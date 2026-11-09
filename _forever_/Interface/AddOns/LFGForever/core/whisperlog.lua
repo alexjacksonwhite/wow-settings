@@ -653,6 +653,23 @@ local function FillRow(row, entry)
 	UpdateActions(row, entry)
 end
 
+--- Whether a whisper arriving now should scroll the log to it: the view sits at
+--- the newest whisper, or the list cannot scroll at all.
+---
+--- BLIZZARD'S EVENT TRACE RULE (Blizzard_EventTrace.lua:667-685): asked BEFORE
+--- the insert, because adding a row moves the percentage -- the ScrollBox keeps
+--- the scroll offset in pixels across a data change (ScrollBox.lua:164-185), so
+--- after the insert a view that was at the end no longer is. So a player who
+--- scrolled up to read stays where they are, and one who scrolls back down is
+--- followed again.
+---
+--- "CANNOT SCROLL" COUNTS AS FOLLOWING: while every row fits there is no range,
+--- the ScrollBox sits at the top (:183-184) and IsAtEnd is false, yet the
+--- whisper that first makes the list scroll must still be shown.
+local function FollowsNewest(scrollBox)
+	return scrollBox:IsAtEnd() or not scrollBox:HasScrollableExtent()
+end
+
 --- Record one whisper, then trim the log to its size (log:Trim).
 local function Record(log, text, name, guid, lineID)
 	-- THE GUID IS THE ONLY ROUTE TO CLASS AND LEVEL: the chat payload carries
@@ -673,6 +690,8 @@ local function Record(log, text, name, guid, lineID)
 	-- (.claude/rules/whisper-location-lookup.md).
 	local actionName = LFGF.Readable(name, nil)
 
+	local follow = FollowsNewest(log.ScrollBox)
+
 	log.Provider:Insert({
 		text = text, name = name,
 		classFilename = classFilename, level = level,
@@ -683,10 +702,13 @@ local function Record(log, text, name, guid, lineID)
 
 	log:Trim()
 
-	-- Follow the conversation. A player who has scrolled up loses their place,
-	-- which is the usual trade for a chat log and the one Blizzard's own chat
-	-- frames make.
-	log.ScrollBox:ScrollToEnd()
+	-- Follow the conversation, unless the player has scrolled up to read. At
+	-- the size cap a paused view still moves up one row per whisper, because
+	-- the trim takes a row from above it and the offset is kept: accepted by the
+	-- author (.claude/rules/whisper-log-follow.md).
+	if follow then
+		log.ScrollBox:ScrollToEnd()
+	end
 
 	-- SAY SO, so the tab can flash. This file owns the log, not the tab strip,
 	-- so it announces rather than reaching across.
@@ -768,6 +790,16 @@ function LFGF.CreateWhisperLog(parent)
 		self.Provider:Remove(entry)
 		self.EmptyText:SetShown(self.Provider:GetSize() == 0)
 	end
+
+	-- BACK TO THE NEWEST WHISPER WHENEVER IT IS HIDDEN: switching to the Filters
+	-- tab hides it (TabSystemOwner.lua:46-51), and so does closing the window,
+	-- since OnHide reaches a shown child whose parent hides. So it comes back on
+	-- the newest whisper, and a whisper that arrives meanwhile is followed.
+	-- OnHide, not OnShow: a window closed on the Filters tab hides nothing here,
+	-- because the tab switch already did.
+	log:SetScript("OnHide", function(self)
+		self.ScrollBox:ScrollToEnd()
+	end)
 
 	-- ONCE PER SESSION. Menu.ModifyMenu appends to a callback registry
 	-- (Menu.lua:2744), so registering per log would stack duplicates -- each

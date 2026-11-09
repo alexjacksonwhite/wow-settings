@@ -38,17 +38,22 @@ local function EllesmereRendered()
     return ok and ellesmereShapes[shape] or nil
 end
 
--- The setting's shape, or on Automatic EllesmereUI's, else GetMinimapShape's. Round without an
--- answer. EllesmereUI comes first: its minimap replaces the stock one.
-local function Uncropped()
-    local forced = ns.db.minimapShape
-    if forced == 2 then return minimapShapes.ROUND end
-    if forced == 3 then return minimapShapes.SQUARE end
+-- The shape Automatic finds: EllesmereUI's, else GetMinimapShape's, round without an answer.
+-- EllesmereUI comes first: its minimap replaces the stock one.
+local function Detected()
     local rendered = EllesmereRendered()
     if rendered then return rendered end
     if not GetMinimapShape then return minimapShapes.ROUND end
     local ok, shape = pcall(GetMinimapShape)
     return ok and minimapShapes[shape] or minimapShapes.ROUND
+end
+
+-- The setting's shape, or on Automatic the one it finds.
+local function Uncropped()
+    local forced = ns.db.minimapShape
+    if forced == 2 then return minimapShapes.ROUND end
+    if forced == 3 then return minimapShapes.SQUARE end
+    return Detected()
 end
 
 -- How high a cropped square reaches, as a share of the half width: the hit rect's insets,
@@ -82,17 +87,11 @@ function ns.InShape(dx, dy, half, quarters)
     return math.abs(dx) <= half and math.abs(dy) <= half * (quarters.height or 1)
 end
 
--- How far it is from (px, py) along (dx, dy) to the rim; nil from outside.
--- (dx, dy) must be one of the four unit axis vectors.
-function ns.RimDistance(px, py, dx, dy, rim, quarters)
-    if not ns.InShape(px, py, rim, quarters) then return nil end
-    -- The quarter the ray ends in: the ray's side on its axis, the point's on the other.
-    local ex, ey = dx ~= 0 and dx or px, dy ~= 0 and dy or py
-    local q = 1 + (ex < 0 and 1 or 0) + (ey > 0 and 2 or 0)
-    local along = px * dx + py * dy
-    if quarters[q] then return math.sqrt(math.max(0, along * along - (px * px + py * py - rim * rim))) - along end
-    if dy ~= 0 then return rim * (quarters.height or 1) - along end
-    return rim - along
-end
-
 ns.MAP_SHAPES = { "Automatic", "Round", "Square" } -- the Minimap shape setting's choices
+
+-- The setting's choice labels, Automatic with what it finds in brackets: Round, Square or Mixed.
+function ns.MapShapeChoices()
+    local found = Detected()
+    local name = found == minimapShapes.ROUND and "Round" or found == minimapShapes.SQUARE and "Square" or "Mixed"
+    return { ("%s (%s)"):format(ns.MAP_SHAPES[1], name), ns.MAP_SHAPES[2], ns.MAP_SHAPES[3] }
+end

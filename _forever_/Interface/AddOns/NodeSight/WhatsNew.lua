@@ -1,4 +1,4 @@
--- NodeSight's What's New dialog (the patch notes).
+-- NodeSight's What's New dialog (the patch notes), and a notice shown once.
 
 local ADDON_NAME, ns = ...
 
@@ -8,9 +8,76 @@ local ipairs = ipairs
 -- What's new
 ---------------------------------------------------------------------------
 -- Newest version first; one without a version uses the .toc's.
-local ShowWhatsNew
+local ShowWhatsNew, ShowNotice
 do
     local WHATS_NEW = {
+        { version = "1.8.1",
+            { "Changes", {
+                { "Scan look.", "While a scan runs, the minimap's circle is see-through instead of dark, so you still see the world around your symbols" },
+            } },
+            { "Fixes", {
+                { "Windows during a scan.", "Opening your bags or moving your mouse onto a window mid-scan pauses the scan, so your minimap comes right back and item tooltips show; it carries on if you're back within 2 seconds. The scan key does nothing while your mouse is over one" },
+                { "Minimap buttons.", "A click during a scan no longer lands on another addon's button on the minimap (a calendar opening by itself, say)" },
+            } },
+        },
+        { version = "1.8.0",
+            { "New", {
+                { "Scan the minimap (key binding).", "WoW Forever's latest update broke how NodeSight read the minimap, so it scans it now: press the key and your minimap is hidden for under a second while it reads where herbs and ore are. Your symbols, your arrow, the minimap's frame and the coordinates stay on screen meanwhile. Set the key with Scan key on the new Scanning page, or in Keybindings > AddOns > NodeSight" },
+                { "Scan as you move (off by default).", "Scans each time you've moved Scan every (yards) (30 by default): not while flying, turning the camera or with your mouse over a window. On the Scanning page" },
+                { "Scan every (seconds) (Off by default).", "Also scans once that many seconds have passed, as soon as you move, so herbs and ore that appear or are taken show up. On the Scanning page" },
+                { "Not in cities and inns (on by default).", "No scans as you move or on the timer there. On the Scanning page" },
+            } },
+            { "Changes", {
+                { "Scan in combat (off by default now).", "Turned off once for everyone who had it on. On the Scanning page" },
+                { "Far away sparkles (Beta).", "They don't work as well since WoW Forever's latest update: whether a far herb is above or below you can't be read any more. They were turned off once for everyone; turn them back on under Beta" },
+                { "Arrow.", "It lets go of a herb or ore as soon as it leaves the minimap" },
+                { "Gathered nodes.", "A herb or ore someone else gathers loses its symbol at the next scan" },
+                { "Scan the minimap checkbox.", "Gone: the scan only runs on its key, with Scan as you move or on its timer" },
+            } },
+        },
+        { version = "1.7.0",
+            { "New", {
+                { "Sparkles on skinnable corpses (Beta) (off by default).", "A looted corpse you can skin sparkles, so you don't run past it. Turn it on in the Sparkle window's new Skinning tab" },
+                { "Landing flies.", "A sparkle style for corpses: flies buzz around the corpse and land on it now and then. Pick it in the Skinning tab" },
+                { "Far away sparkle size (150% by default).", "Far away sparkles are bigger and easier to see. Make them bigger or smaller under Beta" },
+                { "Keep my tracked quest (less accurate sparkles) (off by default).", "Your tracked quest keeps the game's navigation, but Far away sparkles are much less accurate: they borrow the map pin for a moment after you turn or zoom. Under Beta" },
+                { "Line up again every (5 seconds by default).", "How often Far away sparkles line up again with Keep my tracked quest on. Lower is more accurate, but your quest's arrow blinks more often. Under Beta" },
+                { "Symbols near you (Shown by default).", "A symbol on top of your own arrow on the minimap can be see-through or hidden, so you still see which way you face. It replaces See-through near you, under Minimap" },
+                { "Sound (Minimap ping by default).", "Pick which of the game's sounds Sound for new finds plays: Minimap ping, Coins, Whisper, Ready check, Raid warning or Auction bell. Under Sound for new finds on NodeSight's page" },
+                { "Only for skill-ups (off by default).", "Sound for new finds only plays for herbs and ore you can still get a skill-up from. Under Sound for new finds on NodeSight's page" },
+            } },
+            { "Changes", {
+                { "Settings.", "Easier to find your way around: Symbols is now Minimap, the pages have headings, and settings that need another one sit under it and only show while it's on. Shorter tooltips" },
+                { "Rares on the minimap.", "No longer Beta, and it moved to Minimap with Rare symbol" },
+                { "Arrow size.", "The arrow's name and distance now grow and shrink with the arrow" },
+                { "Far away sparkles (Beta).", "They line up better on herbs above you, move smoothly when you turn the camera, no longer flicker and stay on in fights. Their map pin no longer shows on the world map" },
+                { "Sparkles.", "Close-range sparkles fade in over a second instead of popping in, and far away sparkles fade out as you walk up, so the two blend" },
+                { "What's New.", "The button glows after an update until you've opened the notes" },
+            } },
+            { "Fixes", {
+                "Far away sparkles (Beta) could keep the map pin on a node someone else gathered while Switch between herbs and ore had its finder off",
+            } },
+        },
+        { version = "1.6.3",
+            { "New", {
+                { "Switch page.", "Switch between herbs and ore has its own page in Options now, under NodeSight. Each switch costs a global cooldown, so it can wait for a better moment. Thanks to tester617 for all of it on GitHub" },
+                { "Distance between switches (40% of the minimap by default).", "Measure it in percent of what your minimap shows, in yards or in seconds on the move, under Switch" },
+                { "Pauses (on by default).", "No switch while you cast, gather, loot or have something on the cursor, while stealthed, near a herb or ore, for 3 seconds after your own spells or dismounting, or with an enemy targeted within about 40 yards. Each one can be set under Switch" },
+                { "Where to switch (open world, dungeons and raids on, battlegrounds off).", "Plus Only while mounted (off by default), under Switch" },
+            } },
+            { "Changes", {
+                { "Switch between herbs and ore.", "It no longer switches every 15 yards. It never switches while standing still, on a flight path, while dead or during the global cooldown, and after two switches in a row that didn't work it stops for a minute. Yards between switches is gone" },
+                { "Minimap shape.", "Automatic shows what it found in brackets: Round, Square or Mixed. Thanks to tester617" },
+            } },
+        },
+        { version = "1.6.2",
+            { "Changes", {
+                { "Quest objects you loot.", "An object that gave you an item for an unfinished quest sparkles from then on, its other spawns too, until the quest no longer needs the item. Shared by all your characters" },
+            } },
+            { "Fixes", {
+                "Quest objects whose name has nothing in common with the quest item, like Alexston's Chest for A Simple Compass, never sparkled. NodeSight now knows about 400 of the old world's quest objects, in any language",
+            } },
+        },
         { version = "1.6.1",
             { "Fixes", {
                 "Quest objects named like a quest item in the singular, like Cattail for Handful of Cattails, never sparkled. Plurals count now",
@@ -281,6 +348,35 @@ do
         dialog.ShowPage()
         dialog.frame:Show()
     end
+
+    -- Notice: one message in the same look, with an OK button.
+    local notice
+    function ShowNotice(title, body)
+        if not notice then
+            notice = NewFrame("Frame", UIParent)
+            notice:SetFrameStrata("DIALOG")
+            notice:SetToplevel(true)
+            notice:EnableMouse(true)
+            notice:SetPoint("TOP", UIParent, "TOP", 0, -135)
+            notice:SetWidth(WIDTHS[1])
+            local background = notice:CreateTexture(nil, "BACKGROUND", nil, -7)
+            background:SetAtlas("UI-DialogBox-Background-Dark", true)
+            background:SetPoint("TOPLEFT", 7, -7)
+            background:SetPoint("BOTTOMRIGHT", -7, 7)
+            local edge = notice:CreateTexture(nil, "BACKGROUND", nil, -4)
+            edge:SetAtlas("UI-DiamondDialogBox-Border", true)
+            edge:SetAllPoints()
+            notice.text = notice:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+            notice.text:SetPoint("TOP", 0, -20)
+            notice.text:SetWidth(WIDTHS[1] - 40)
+            notice.text:SetJustifyH("LEFT")
+            notice.text:SetSpacing(3)
+            DialogButton(notice, OKAY, function() notice:Hide() end):SetPoint("BOTTOM", 0, 16)
+        end
+        notice.text:SetText(NORMAL_FONT_COLOR:WrapTextInColorCode(title) .. "\n\n" .. body)
+        notice:SetHeight(notice.text:GetStringHeight() + 73)
+        notice:Show()
+    end
 end
 
-ns.ShowWhatsNew = ShowWhatsNew
+ns.ShowWhatsNew, ns.ShowNotice = ShowWhatsNew, ShowNotice

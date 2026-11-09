@@ -656,6 +656,9 @@ SlashCmdList["CULL"] = function(msg)
         Print("Usage: /cull <command> [options]")
         Print("  bulldoze --dry|--force - preview or apply a curated set of CVar defaults")
         Print("  bars unlock, lock, idle, reset - move or hide-when-idle the resource bars")
+        if CullCommands["swing"] then
+            Print("  swing hide or show mh, oh or ranged, melee, status - the swing bars")
+        end
         Print("  debug tree|set|eval - save live frame state to SavedVariables for diagnosis")
         return
     end

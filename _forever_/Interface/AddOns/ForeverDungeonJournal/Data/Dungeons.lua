@@ -710,6 +710,7 @@ DB["The Deadmines"] = {
     }, {
     }, {
         classOnly = "PALADIN",
+        warning = "This is a chain quest with a step in The Deadmines",
         objective = "Wait for Jordan Stilwell to finish forging a weapon for you.",
         rewardSummary = "",
         id = 1806,
@@ -723,6 +724,22 @@ DB["The Deadmines"] = {
         requires = 20,
         turnin = "Jordan Stilwell, Gates of Ironforge, Dun Morogh",
         startMap = { mapID = 1426, x = 0.526, y = 0.368, label = "Jordan Stilwell — Gates of Ironforge", targetName = "Jordan Stilwell" },
+    }, {
+        classOnly = "PALADIN",
+        warning = "This is a chain quest with a step in The Deadmines",
+        objective = "Use the Moonsilver Blade to destroy Old-Fire Eye in Silverpine Forest.",
+        rewardSummary = "Undercity +150  •  Earthen Ring +150  •  Orgrimmar +75",
+        id = 95140,
+        note = "Paladin class quest for undead and tauren. In this dungeon: Whitestone Oak Lumber drops from Goblin Woodcarvers. The other parts are the Enchanted Silver Ingot (Shadowfang Keep) and the Purified Kor Gem (Blackfathom Deeps).",
+        liveXPFallback = 2650,
+        rewardItems = {{267369, "Wolfsbane", 3}},
+        name = "Old Fire-Eye",
+        faction = "Horde",
+        pickup = "Lumina Windsinger, The Sepulcher, Silverpine Forest",
+        level = 26,
+        requires = 20,
+        turnin = "Lumina Windsinger, The Sepulcher, Silverpine Forest",
+        startMap = { mapID = 1421, x = 0.433, y = 0.410, label = "Lumina Windsinger — The Sepulcher", targetName = "Lumina Windsinger" },
     }},
     bosses = {{
             name = "Rhahk'Zor",
@@ -805,7 +822,7 @@ DB["Blackfathom Deeps"] = {
         faction = "Alliance",
         pickup = "Gerrig Bonegrip, Forlorn Cavern, Ironforge (50.8, 5.6)",
         level = 23,
-        requires = 10,
+        requires = 18, -- WoW Forever raised it from 10 (Wowhead Forever, Nov 2026)
         turnin = "Gerrig Bonegrip, Forlorn Cavern, Ironforge",
     }, {
         note = "Introductory step leading to Researching the Corruption.",
@@ -840,6 +857,12 @@ DB["Blackfathom Deeps"] = {
         turnin = "Gershala Nightwhisper, Auberdine, Darkshore",
     }, {
         objective = "Find Argent Guard Thaelrid inside Blackfathom Deeps.",
+        -- A breadcrumb: Blackfathom Villainy can be taken without it, and
+        -- once it is, this quest can no longer be handed in (a player in
+        -- Forever, Nov 2026; Questie's Classic data: next quest in chain
+        -- 1200). Shown in red above the Objective; built from the localized
+        -- quest title in Core/Journal.lua.
+        warning = "Warning: if not completed before accepting Blackfathom Villainy, this quest becomes unavailable.",
         rewardSummary = "Argent Dawn +150  •  Darnassus +150",
         id = 1198,
         liveXPFallback = 2400,
@@ -874,10 +897,10 @@ DB["Blackfathom Deeps"] = {
         rewardChoice = true,
         liveXPFallback = 3300,
         rewardItems = {{7001, "Gravestone Scepter", 3}, {7002, "Arctic Buckler", 3}, {270031, "Dark Ritual Leggings", 3}, {270032, "Cultist's Armguards", 3}},
-        startQuestLink = {
-            id = 1198,
-            name = "In Search of Thaelrid",
-        },
+        -- No startQuestLink ("Requires: In Search of Thaelrid"): Thaelrid
+        -- gives it without the breadcrumb (a player in Forever, Nov 2026).
+        -- Its warning: accepting it first loses In Search of Thaelrid.
+        warning = "Warning: Accept after completing In Search of Thaelrid, or you will lose that quest.",
         name = "Blackfathom Villainy",
         faction = "Alliance",
         pickup = "Argent Guard Thaelrid, inside Blackfathom Deeps",
@@ -989,6 +1012,7 @@ DB["Blackfathom Deeps"] = {
         turnin = "Je'neu Sancrea, Zoram'gar Outpost, Ashenvale",
     }, {
         classOnly = "PALADIN",
+        warning = "This is a chain quest with a step in Blackfathom Deeps",
         objective = "Wait for Jordan Stilwell to finish forging a weapon for you.",
         rewardSummary = "",
         id = 1806,
@@ -1002,6 +1026,22 @@ DB["Blackfathom Deeps"] = {
         requires = 20,
         turnin = "Jordan Stilwell, Gates of Ironforge, Dun Morogh",
         startMap = { mapID = 1426, x = 0.526, y = 0.368, label = "Jordan Stilwell — Gates of Ironforge", targetName = "Jordan Stilwell" },
+    }, {
+        classOnly = "PALADIN",
+        warning = "This is a chain quest with a step in Blackfathom Deeps",
+        objective = "Use the Moonsilver Blade to destroy Old-Fire Eye in Silverpine Forest.",
+        rewardSummary = "Undercity +150  •  Earthen Ring +150  •  Orgrimmar +75",
+        id = 95140,
+        note = "Paladin class quest for undead and tauren. In this dungeon: the Corrupted Kor Gem drops from Blackfathom Sea Witches inside, and from Blackfathom Tide Priestesses and Oracles at the entrance in Ashenvale, once you have Seeking the Kor Gem from Ulric Frostveil at Zoram'gar Outpost. He purifies it. The other parts are Whitestone Oak Lumber (The Deadmines) and the Enchanted Silver Ingot (Shadowfang Keep).",
+        liveXPFallback = 2650,
+        rewardItems = {{267369, "Wolfsbane", 3}},
+        name = "Old Fire-Eye",
+        faction = "Horde",
+        pickup = "Lumina Windsinger, The Sepulcher, Silverpine Forest",
+        level = 26,
+        requires = 20,
+        turnin = "Lumina Windsinger, The Sepulcher, Silverpine Forest",
+        startMap = { mapID = 1421, x = 0.433, y = 0.410, label = "Lumina Windsinger — The Sepulcher", targetName = "Lumina Windsinger" },
     }, {
         classOnly = "WARLOCK",
         objective = "Find 3 Soran'ruk Fragments and 1 Large Soran'ruk Fragment and return them to Doan Karhan.",
@@ -1280,6 +1320,7 @@ DB["Shadowfang Keep"] = {
         turnin = "Dalar Dawnweaver, The Sepulcher, Silverpine Forest",
     }, {
         classOnly = "PALADIN",
+        warning = "This is a chain quest with a step in Shadowfang Keep",
         objective = "Wait for Jordan Stilwell to finish forging a weapon for you.",
         rewardSummary = "",
         id = 1806,
@@ -1293,6 +1334,22 @@ DB["Shadowfang Keep"] = {
         requires = 20,
         turnin = "Jordan Stilwell, Gates of Ironforge, Dun Morogh",
         startMap = { mapID = 1426, x = 0.526, y = 0.368, label = "Jordan Stilwell — Gates of Ironforge", targetName = "Jordan Stilwell" },
+    }, {
+        classOnly = "PALADIN",
+        warning = "This is a chain quest with a step in Shadowfang Keep",
+        objective = "Use the Moonsilver Blade to destroy Old-Fire Eye in Silverpine Forest.",
+        rewardSummary = "Undercity +150  •  Earthen Ring +150  •  Orgrimmar +75",
+        id = 95140,
+        note = "Paladin class quest for undead and tauren. In this dungeon: the Enchanted Silver Ingot lies on a table in Archmage Arugal's room, after you kill him. The other parts are Whitestone Oak Lumber (The Deadmines) and the Purified Kor Gem (Blackfathom Deeps).",
+        liveXPFallback = 2650,
+        rewardItems = {{267369, "Wolfsbane", 3}},
+        name = "Old Fire-Eye",
+        faction = "Horde",
+        pickup = "Lumina Windsinger, The Sepulcher, Silverpine Forest",
+        level = 26,
+        requires = 20,
+        turnin = "Lumina Windsinger, The Sepulcher, Silverpine Forest",
+        startMap = { mapID = 1421, x = 0.433, y = 0.410, label = "Lumina Windsinger — The Sepulcher", targetName = "Lumina Windsinger" },
     }, {
         classOnly = "ROGUE",
         warning = "Solo job: you must do it alone, outside any group.",
@@ -2084,6 +2141,8 @@ FDJ.DB["City of Dalaran"] = {
                 {286987, "Violet Sorcerer's Sandals", "Feet, Cloth", 3, "Dark Caster / Kirin Tor Necromancer"},
                 {286989, "Violet Sorcerer's Wraps", "Hands, Cloth", 3, "Kirin Tor Necromancer / Fallen Mage"},
                 {286988, "Violet Sorcerer's Leggings", "Legs, Cloth", 3, "Fallen Mage / Dark Caster"},
+                -- Seen dropping from a Fragmented Sentry (Discord, Nov 2026).
+                {286995, "Guardian's Emblem", "Neck", 3, "Fragmented Sentry"},
             },
         },
     },
@@ -2503,6 +2562,7 @@ FDJ.DB["Razorfen Kraul"] = {
                 {6694, "Heart of Agamaggan", "Off Hand, Shield", 3},
                 {6692, "Pronged Reaver", "One-Hand, Axe", 3},
                 {273103, "Blueprint: Arcane Salvager", "Blueprint", 2},
+                {17008, "Small Scroll", "Quest Item", 1},
             },
         },
         {
@@ -2735,6 +2795,52 @@ FDJ.DB["Scarlet Monastery: Library"] = {
         turnin = "Dorn Plainstalker, Thousand Needles",
         liveXPFallback = 4200,
     }, {
+        -- Also in the Armory and the Cathedral: Houndmaster Loksey, one of
+        -- the four kills, is in the Library.
+        objective = "Kill High Inquisitor Whitemane, Scarlet Commander Mograine, Herod, the Scarlet Champion and Houndmaster Loksey and then report back to Varimathras in the Undercity.",
+        rewardSummary = "",
+        id = 1048,
+        startMap = { mapID = 1458, x = 0.5620, y = 0.9260, label = "Varimathras — Royal Quarter, Undercity", targetName = "Varimathras" },
+        name = "Into The Scarlet Monastery",
+        faction = "Horde",
+        pickup = "Varimathras, Undercity",
+        level = 42,
+        requires = 33,
+        rewardChoice = true,
+        rewardItems = {{6802, "Sword of Omen", 3}, {6803, "Prophetic Cane", 3}, {10711, "Dragon's Blood Necklace", 3}},
+        note = "Herod is in the Armory; Loksey in the Library; Mograine and Whitemane in the Cathedral.",
+        turnin = "Varimathras, Undercity",
+        liveXPFallback = 5150,
+    }, {
+        note = "Introductory step leading to In the Name of the Light.",
+        warning = "OPTIONAL, not required",
+        objective = "Speak with Brother Anton in Desolace.",
+        rewardSummary = "",
+        id = 6141,
+        name = "Brother Anton",
+        hideFromMainList = true,
+        faction = "Alliance",
+        pickup = "Brother Crowley, Cathedral of Light, Stormwind",
+        level = 39,
+        requires = 34,
+        turnin = "Brother Anton, Nijel's Point, Desolace",
+        liveXPFallback = 300,
+    }, {
+        objective = "Kill High Inquisitor Whitemane, Scarlet Commander Mograine, Herod, the Scarlet Champion and Houndmaster Loksey and then report back to Raleigh the Devout in Southshore.",
+        rewardSummary = "",
+        id = 1053,
+        name = "In the Name of the Light",
+        faction = "Alliance",
+        pickup = "Raleigh the Devout, Southshore",
+        level = 40,
+        requires = 34,
+        rewardChoice = true,
+        rewardItems = {{6829, "Sword of Serenity", 3}, {6830, "Bonebiter", 3}, {6831, "Black Menace", 3}, {11262, "Orb of Lorica", 3}},
+        note = "Herod is in the Armory; Loksey in the Library; Mograine and Whitemane in the Cathedral.\n\nOptional introductory quest:",
+        noteQuestLink = { id = 6141, name = "Brother Anton" },
+        turnin = "Raleigh the Devout, Southshore",
+        liveXPFallback = 4700,
+    }, {
         objective = "Bring 20 Hearts of Zeal from the Scarlet Monastery to Master Apothecary Faranell.",
         rewardSummary = "",
         id = 1113,
@@ -2773,6 +2879,7 @@ FDJ.DB["Scarlet Monastery: Library"] = {
                 {7756, "Dog Training Gloves", "Hands, Leather", 3},
                 {3456, "Dog Whistle", "Trinket", 3},
                 {7710, "Loksey's Training Stick", "Two-Hand, Staff", 3},
+                {274292, "Houndmaster Boomerang", "Thrown", 3},
             },
         },
         {
@@ -2786,6 +2893,7 @@ FDJ.DB["Scarlet Monastery: Library"] = {
                 {274293, "Spellsever Crossbow", "Ranged, Crossbow", 3},
                 {7712, "Mantle of Doan", "Shoulder, Cloth", 2},
                 {7711, "Robe of Doan", "Chest, Cloth", 2},
+                {274294, "Library Walkers", "Feet, Cloth", 2},
                 {7146, "The Scarlet Key", "Key", 2},
             },
         },
@@ -2880,6 +2988,7 @@ FDJ.DB["Scarlet Monastery: Armory"] = {
                 {7719, "Raging Berserker's Helm", "Head, Mail", 3},
                 {7717, "Ravager", "Two-Hand, Axe", 3},
                 {10330, "Scarlet Leggings", "Legs, Mail", 3},
+                {274295, "Band of Crimson Light", "Finger", 3},
             },
         },
         {
@@ -3121,6 +3230,8 @@ FDJ.DB["Razorfen Downs"] = {
             loot = {
                 {10772, "Glutton's Cleaver", "One-Hand, Axe", 3},
                 {10774, "Fleshhide Shoulders", "Shoulder, Leather", 3},
+                {274385, "Abomination Chain", "Neck", 3}, -- confirmed (a player, Nov 2026)
+                {251402, "Plans: Justicar's Boots", "Recipe, Blacksmithing", 3}, -- confirmed (a player, Nov 2026)
             },
         },
         {
@@ -3150,6 +3261,7 @@ FDJ.DB["Razorfen Downs"] = {
                 {10764, "Deathchill Armor", "Chest, Mail", 3},
                 {10765, "Bonefingers", "Hands, Leather", 3},
                 {10761, "Coldrage Dagger", "One-Hand, Dagger", 3},
+                {274381, "Coldbringer Spine", "Two-Hand, Staff", 3}, -- seen dropping (Nov 2026)
             },
         },
     },
@@ -3814,58 +3926,1165 @@ FDJ.DB["Zul'Farrak"] = {
 }
 
 FDJ.DB["The Drowned City"] = {
-    -- Announced by Blizzard; not playable yet, so no boss, loot or quest data.
-    previewOnly = true,
+    -- Not out yet (level 35-40, Forever is capped at 30). Bosses, quests and
+    -- the entrance are known; loot is not. Boss order follows the client's
+    -- six "Staging Area" creatures.
     level = "35-40",
     location = "Stranglethorn Vale",
-    description = "Sunken troll ruins have risen from the sea off the coast of Stranglethorn Vale, west of Grom'gol. Trolls and naga roam the streets of this open-air dungeon, a pirate ship lies wrecked nearby, and the weather builds into a full storm before the final fight. Dive underwater to find the entrance. Known quests so far: The Drowned City (rubbings of the four Tablets of I'lalai) and Magics of the Drowned City (5 I'lalai Fetishes).",
+    description = "I'lalai, a lost Gurubashi troll city, has risen from the sea off the coast of Stranglethorn Vale, west of Grom'gol. Trolls and naga roam the streets of this open-air dungeon, a pirate ship lies wrecked nearby, and the weather builds into a full storm before the final fight. Dive underwater to find the entrance.",
     icon = "Interface\\Icons\\Spell_Frost_SummonWaterElemental",
-    quests = {},
-    bosses = {},
+    quests = {{
+        id = 95775,
+        name = "The Drowned City",
+        level = 40,
+        requires = 30,
+        faction = "Horde",
+        pickup = "Kin'weelay, Grom'gol Base Camp, Stranglethorn Vale",
+        objective = "Use the hide and charcoal to make rubbings of the four Tablets of I'lalai in the Drowned City.",
+        turnin = "Kin'weelay, Grom'gol Base Camp, Stranglethorn Vale",
+        liveXPFallback = 8450,
+        rewardSummary = "",
+        requiredItems = {
+            {270308, "The First Tablet of I'lalai", 1, "Rubbing of the first tablet, inside the Drowned City"},
+            {270309, "The Second Tablet of I'lalai", 1, "Rubbing of the second tablet, inside the Drowned City"},
+            {270310, "The Third Tablet of I'lalai", 1, "Rubbing of the third tablet, inside the Drowned City"},
+            {270311, "The Fourth Tablet of I'lalai", 1, "Rubbing of the fourth tablet, inside the Drowned City"},
+        },
+    }, {
+        -- Follow-up to The Drowned City (Wowhead Forever quest 96078; a
+        -- player, Nov 2026).
+        id = 96078,
+        name = "A Tale Spun Around the Fire",
+        level = 40,
+        requires = 30,
+        faction = "Horde",
+        pickup = "Kin'weelay, Grom'gol Base Camp, Stranglethorn Vale",
+        objective = "Take the tablet etchings to Master Gadrin in Sen'jin Village in Durotar.",
+        turnin = "Master Gadrin, Sen'jin Village, Durotar",
+        liveXPFallback = 2350,
+        rewardSummary = "35s",
+        rewards = "Choose: Ceremonial Mallet, Sacrificial Sword or I'lalai Flayer\nAlso: Translated Tale of I'lalai, Tale of I'lalai in Zandali\n2,350 XP • 35s",
+        rewardItems = {{279885, "Ceremonial Mallet", 3}, {279886, "Sacrificial Sword", 3}, {279887, "I'lalai Flayer", 3}},
+        rewardChoice = true,
+    }, {
+        id = 95776,
+        name = "The Only Good Brinescale...",
+        level = 38,
+        requires = 30,
+        faction = "Horde",
+        pickup = "Commander Aggro'gosh, Grom'gol Base Camp, Stranglethorn Vale",
+        objective = "Kill Var'Taka in the Drowned City.",
+        turnin = "Commander Aggro'gosh, Grom'gol Base Camp, Stranglethorn Vale",
+        note = "Commander Aggro'gosh offers it once Enemies in the Water and Locating the Lost City (Kin'weelay) are both handed in.",
+        liveXPFallback = 9500,
+        rewardSummary = "",
+        rewardChoice = true,
+        rewardItems = {{279888, "Tidesoaked Leggings", 2}, {279889, "Naga Priestess's Mantle", 2}},
+    }, {
+        id = 96774,
+        name = "Ancient Gurubashi Idol",
+        level = 40,
+        requires = 30,
+        faction = "Horde",
+        pickup = "Mazu'kon, Mulgore",
+        objective = "Recover an Ancient Gurubashi Idol from the Drowned City.",
+        turnin = "Mazu'kon, Mulgore",
+        liveXPFallback = 8800,
+        rewardSummary = "Earthen Ring +300  •  Darkspear Trolls +150",
+        requiredItem = {276894, "Ancient Gurubashi Idol", 1, 1, "From the most powerful priest in the Drowned City"},
+    }, {
+        id = 95787,
+        name = "Take Two With Water",
+        level = 40,
+        requires = 30,
+        faction = "Alliance",
+        pickup = "Loremaster Dibbs, Southshore, Hillsbrad Foothills",
+        objective = "Make rubbings of the four Tablets of I'lalai in the Drowned City.",
+        turnin = "Loremaster Dibbs, Southshore, Hillsbrad Foothills",
+        rewardSummary = "",
+        note = "Quest giver not confirmed yet. Lead-in: An Acquaintance in Southshore, taking the Savage Coast Report Bundle to Loremaster Dibbs.",
+    }, {
+        id = 95788,
+        name = "Magics of the Drowned City",
+        level = 40,
+        requires = 30,
+        faction = "Alliance",
+        pickup = "Loremaster Dibbs, Southshore, Hillsbrad Foothills",
+        objective = "Collect 5 I'lalai Fetishes from the trolls in the Drowned City.",
+        turnin = "Loremaster Dibbs, Southshore, Hillsbrad Foothills",
+        rewardSummary = "",
+        requiredItem = {270343, "I'lalai Fetish", 1, 5, "Dropped by the trolls in the Drowned City"},
+    }, {
+        -- Follow-up to Take Two With Water (Wowhead Forever quest 95799).
+        id = 95799,
+        name = "Findings for the Explorer's League",
+        level = 40,
+        requires = 30,
+        faction = "Alliance",
+        pickup = "Loremaster Dibbs, Southshore, Hillsbrad Foothills",
+        objective = "Take Dibbs' I'lalai Translations to Historian Karnik in Ironforge.",
+        turnin = "Historian Karnik, Hall of Explorers, Ironforge",
+        liveXPFallback = 2350,
+        rewardSummary = "35s  •  Stormwind +75  •  Ironforge +50",
+        rewards = "Choose: Ancient Voodoo Pouch or Intrepid Explorer's Chainmail\nAlso: Translated Tale of I'lalai\n2,350 XP • 35s • Stormwind +75 • Ironforge +50",
+        rewardItems = {{279880, "Ancient Voodoo Pouch", 2}, {279881, "Intrepid Explorer's Chainmail", 2}},
+        rewardChoice = true,
+    }, {
+        -- Follow-up to Magics of the Drowned City (Wowhead Forever quest 95798).
+        id = 95798,
+        name = "The Web of Magic",
+        level = 40,
+        requires = 30,
+        faction = "Alliance",
+        pickup = "Loremaster Dibbs, Southshore, Hillsbrad Foothills",
+        objective = "Take the I'lalai Fetish to Abra Cadabra in Dalaran.",
+        turnin = "Abra Cadabra, Dalaran",
+        liveXPFallback = 2350,
+        rewardSummary = "35s  •  Stormwind +75",
+        rewards = "Choose: Rune-Etched Epaulets or Apprentice Sorcerer's Slacks\n2,350 XP • 35s • Stormwind +75",
+        rewardItems = {{279879, "Rune-Etched Epaulets", 2}, {279878, "Apprentice Sorcerer's Slacks", 2}},
+        rewardChoice = true,
+        note = "The Kirin Tor only let noteworthy visitors into Dalaran.",
+    }, {
+        -- The Alliance side of Ancient Gurubashi Idol (Wowhead Forever quest
+        -- 97130). Archmage Timear gives it, outside where the Violet Hold
+        -- stood in Dalaran (a player, Nov 2026); who takes it back is not
+        -- confirmed yet.
+        id = 97130,
+        name = "Ancient Gurubashi Secrets",
+        level = 40,
+        requires = 34,
+        faction = "Alliance",
+        pickup = "Archmage Timear, outside where the Violet Hold stood, Dalaran, Alterac Mountains",
+        objective = "Recover an Ancient Gurubashi Idol from the Drowned City.",
+        turnin = "Archmage Timear, Dalaran (not confirmed)",
+        liveXPFallback = 10450,
+        rewardSummary = "50s  •  Kirin Tor +300  •  Stormwind +150",
+        requiredItem = {276894, "Ancient Gurubashi Idol", 1, 1, "From the most powerful priest in the Drowned City"},
+    }, {
+        -- Krazek's two quests for the Steamwheedle Cartel (Wowhead Forever;
+        -- both factions). The Saltseer Captain has no giver listed there;
+        -- players confirm Krazek gives both (Nov 2026).
+        id = 95789,
+        name = "Shady Saltseers",
+        level = 40,
+        requires = 34,
+        faction = "Both",
+        pickup = "Krazek, Booty Bay, Stranglethorn Vale",
+        objective = "Collect 10 Voodoo-Infused Artifacts from the Saltseer pirates in the Drowned City.",
+        turnin = "Krazek, Booty Bay, Stranglethorn Vale",
+        liveXPFallback = 10450,
+        rewardSummary = "1g  •  Booty Bay +100  •  Ratchet +50  •  Gadgetzan +50  •  Everlook +50",
+        rewards = "Choose: Rusted Troll War Belt or Saltseer's Helm\n10,450 XP • 1g • Booty Bay +100 • Ratchet +50 • Gadgetzan +50 • Everlook +50",
+        rewardItems = {{279882, "Rusted Troll War Belt", 2}, {279930, "Saltseer's Helm", 2}},
+        rewardChoice = true,
+        requiredItem = {270333, "Voodoo-Infused Artifact", 1, 10, "Dropped by the Saltseer pirates in the Drowned City"},
+    }, {
+        id = 95791,
+        name = "The Saltseer Captain",
+        level = 40,
+        requires = 34,
+        faction = "Both",
+        pickup = "Krazek, Booty Bay, Stranglethorn Vale",
+        objective = "Slay Captain Dreadrise and 3 Saltseer Coroners in the Drowned City.",
+        turnin = "Krazek, Booty Bay, Stranglethorn Vale",
+        liveXPFallback = 10450,
+        rewardSummary = "Booty Bay +100  •  Ratchet +50  •  Gadgetzan +50  •  Everlook +50",
+        rewards = "Choose: Mutinous Cuffs or South Seas Shroud\n10,450 XP • Booty Bay +100 • Ratchet +50 • Gadgetzan +50 • Everlook +50",
+        rewardItems = {{279883, "Mutinous Cuffs", 2}, {279884, "South Seas Shroud", 2}},
+        rewardChoice = true,
+    }},
+    bosses = {
+        {
+            name = "Zul'Alai",
+            npcID = 258905, -- Wowhead Forever (1.7.5); 270882 is the client's "Staging Area" copy
+            aliases = {"Zul'Alai"},
+            description = "First boss, an undead troll. Enrages near death and hits the whole group hard.",
+            loot = {},
+        },
+        {
+            name = "Var'Taka",
+            npcID = 258924,
+            aliases = {"Var'Taka", "Zin'aka"},
+            description = "Leader of the naga; the Horde quest The Only Good Brinescale... asks for his death. BlizzCon previews called the second boss Zin'aka.",
+            loot = {},
+        },
+        {
+            name = "Captain Dreadrise",
+            npcID = 260042, -- the quest The Saltseer Captain's target (Wowhead Forever); 270884 is the client's "Staging Area" copy
+            aliases = {"Captain Dreadrise"},
+            loot = {},
+        },
+        {
+            name = "Deathless Marrow",
+            portraitNpcID = 270885, -- the client's "Staging Area" copy, for the picture only
+            aliases = {"Deathless Marrow"},
+            description = "Fought together with a Primeval Elemental.",
+            loot = {},
+        },
+        {
+            -- A rare, seen dropping Gill's Gills (Nov 2026). The items numbered
+            -- right after it (same item level and level, bind on pickup) are
+            -- listed as probable: nobody has seen them drop yet.
+            name = "Gill",
+            npcID = 264177, -- Wowhead Forever (1.7.5); 270888 is the client's "Staging Area" copy
+            aliases = {"Gill"},
+            rare = true,
+            loot = {
+                {286646, "Gill's Gills", "Trinket", 3},
+            },
+            probableLoot = {
+                {286649, "Tidebound Dagger", "Main Hand, Dagger", 3},
+                {286650, "Pyromancer's Baton", "One-Hand, Mace", 3},
+                {286651, "Flamestarter's Signet", "Finger", 3},
+                {286658, "Umbral Scaled Belt", "Waist, Mail", 3},
+                {286662, "Deep-Dweller's Grips", "Hands, Cloth", 3},
+            },
+        },
+        {
+            -- 260274: the creature the Legacy challenge counts as this
+            -- dungeon's final kill (ForeverChanges); unconfirmed.
+            name = "Min'loth the Serpent",
+            npcID = 260274,
+            aliases = {"Min'loth the Serpent", "Min'loth"},
+            description = "Final boss: the Gurubashi witch doctor Min'loth, whose seat of power was I'lalai.",
+            loot = {},
+        },
+    },
 }
 
 FDJ.DB["Krol'dok Stronghold"] = {
-    -- Announced by Blizzard; not playable yet, so no boss, loot or quest data.
-    previewOnly = true,
+    -- Seen in the game (a stream, 2026-11-07): five bosses, their levels and
+    -- one drop each. Handler Ashka is in the game's own data and in
+    -- Blizzard's preview (the ogre woman with two wolves) but was not met in
+    -- that run. NPC IDs from Wowhead Forever (1.7.5). Loot only partly known.
+    fullItemsTBD = true,
     level = "40-45",
     location = "Riverglades",
-    description = "Ogre outrunners have been kidnapping travelers and raiding settlements across the Riverglades. Their trail leads to a fortress of workshops, encampments and guarded inner passages, where strange chanting is heard after nightfall. Known so far: the Krol'dok Compound Key and Krol'dok Ogre Key.",
+    description = "Ogre outrunners have been kidnapping travelers and raiding settlements across the Riverglades. Their trail leads to a fortress of workshops, encampments and guarded inner passages, where strange chanting is heard after nightfall.",
     icon = "Interface\\Icons\\INV_Misc_Key_13",
-    quests = {},
-    bosses = {},
+    -- Quests: Wowhead Forever's list for the dungeon (1.7.7). Their givers
+    -- stand in the Riverglades (Krom'rosh for the Horde, Commander Demar
+    -- Brant and Ashe Amberhall for the Alliance); where exactly is not known
+    -- yet.
+    quests = {{
+        id = 94968,
+        name = "Eye of Mugg",
+        level = 45,
+        requires = 40,
+        faction = "Horde",
+        pickup = "Krom'rosh, Riverglades (exact spot not known yet)",
+        objective = "Infiltrate Krol'dok Stronghold and return to Krom'rosh with proof of their leader's demise.",
+        turnin = "Krom'rosh, Riverglades",
+        liveXPFallback = 13000,
+        rewardSummary = "1g 30s",
+        rewards = "Choose: Rock on Stick, Bigger Rock on Bigger Stick or Stick No Rock\n13,000 XP • 1g 30s",
+        rewardItems = {{279852, "Rock on Stick", 3}, {279480, "Bigger Rock on Bigger Stick", 3}, {279853, "Stick No Rock", 3}},
+        rewardChoice = true,
+        requiredItem = {267086, "Eye of Mugg", 1, 1, "From Overlord Mugg, the last boss of Krol'dok Stronghold"},
+    }, {
+        id = 94972,
+        name = "Tome of Twilight",
+        level = 44,
+        requires = 39,
+        faction = "Horde",
+        pickup = "Riverglades (giver not known yet)",
+        objective = "Recover the Tome of Twilight from Krol'dok Stronghold.",
+        turnin = "Riverglades (not known yet)",
+        liveXPFallback = 12450,
+        rewardSummary = "",
+        rewards = "Choose: Indoctrinated Choker or Convert's Bindings\n12,450 XP",
+        rewardItems = {{279859, "Indoctrinated Choker", 2}, {279860, "Convert's Bindings", 2}},
+        rewardChoice = true,
+        requiredItem = {267104, "Tome of Twilight", 1, 1, "In Krol'dok Stronghold (the Alliance quest of the same name takes it from Nar'gurk)"},
+    }, {
+        id = 94975,
+        name = "A Token of Vengeance",
+        level = 42,
+        requires = 38,
+        faction = "Horde",
+        pickup = "Riverglades (giver not known yet)",
+        objective = "Collect 15 Cultist Ears from the Twilight's Hammer in Krol'dok Stronghold.",
+        turnin = "Riverglades (not known yet)",
+        liveXPFallback = 9250,
+        rewardSummary = "",
+        rewards = "Semblance of Twilight\n9,250 XP",
+        rewardItems = {{267090, "Semblance of Twilight", 2}},
+        requiredItem = {267091, "Cultist Ear", 1, 15, "Dropped by the Twilight's Hammer cultists in Krol'dok Stronghold"},
+    }, {
+        id = 94982,
+        name = "Eye of Mugg",
+        level = 45,
+        requires = 40,
+        faction = "Alliance",
+        pickup = "Commander Demar Brant, Farholde Keep, Riverglades (exact spot not known yet)",
+        objective = "Infiltrate Krol'dok Stronghold and return to Commander Brant with proof of their leader's demise.",
+        turnin = "Commander Demar Brant, Farholde Keep, Riverglades",
+        liveXPFallback = 13000,
+        rewardSummary = "1g 30s  •  Brotherhood of the Horse +150",
+        rewards = "Choose: Rock on Stick, Stick No Rock or Bigger Rock on Bigger Stick\n13,000 XP • 1g 30s • Brotherhood of the Horse +150",
+        rewardItems = {{279852, "Rock on Stick", 3}, {279853, "Stick No Rock", 3}, {279480, "Bigger Rock on Bigger Stick", 3}},
+        rewardChoice = true,
+        requiredItem = {267086, "Eye of Mugg", 1, 1, "From Overlord Mugg, the last boss of Krol'dok Stronghold"},
+    }, {
+        id = 94983,
+        name = "Twilight Mementos",
+        level = 42,
+        requires = 38,
+        faction = "Alliance",
+        pickup = "Farholde Keep, Riverglades (giver not known yet)",
+        objective = "Collect 8 Twilight Bangles from the Twilight's Hammer in Krol'dok Stronghold.",
+        turnin = "Farholde Keep, Riverglades (not known yet)",
+        liveXPFallback = 11500,
+        rewardSummary = "Brotherhood of the Horse +150",
+        requiredItem = {267234, "Twilight Bangle", 1, 8, "Dropped by the Twilight's Hammer cultists in Krol'dok Stronghold"},
+    }, {
+        id = 94984,
+        name = "Tome of Twilight",
+        level = 44,
+        requires = 39,
+        faction = "Alliance",
+        pickup = "Ashe Amberhall, Riverglades (exact spot not known yet)",
+        objective = "Kill Nar'gurk in Krol'dok Stronghold and recover any valuable information.",
+        turnin = "Ashe Amberhall, Riverglades",
+        liveXPFallback = 12450,
+        rewardSummary = "Brotherhood of the Horse +150",
+        rewards = "Choose: Twilight Initiate's Belt or Torn Cultist Cloak\n12,450 XP • Brotherhood of the Horse +150",
+        rewardItems = {{279854, "Twilight Initiate's Belt", 2}, {279855, "Torn Cultist Cloak", 2}},
+        rewardChoice = true,
+        requiredItem = {267104, "Tome of Twilight", 1, 1, "From Nar'gurk in Krol'dok Stronghold"},
+    }, {
+        id = 96771,
+        name = "Vengeance of the Highborne",
+        level = 45,
+        requires = 37,
+        faction = "Alliance",
+        pickup = "Ranath Nightstride, in the inn in Dalaran, Alterac Mountains",
+        objective = "Travel to Krol'dok Stronghold and slay Zalfan Moonshadow.",
+        turnin = "Ranath Nightstride, in the inn in Dalaran, Alterac Mountains",
+        liveXPFallback = 13000,
+        rewardSummary = "65s  •  Kirin Tor +250  •  Brotherhood of the Horse +150",
+        note = "Zalfan Moonshadow, a highborne among the Twilight's Hammer inside the stronghold; where he stands is not known yet.",
+    }, {
+        -- The key quests (Wowhead Forever 94980/94981, 94973/94974): a
+        -- Krol'dok Moulding looted inside starts the first.
+        id = 94981,
+        name = "Key Ingredients",
+        level = 41,
+        requires = 38,
+        faction = "Alliance",
+        pickup = "Alphonse Dumas, Farholde Keep, Riverglades",
+        objective = "Bring 4 Thick Leather and 12 Iron Bars to Alphonse Dumas.",
+        turnin = "Alphonse Dumas, Farholde Keep, Riverglades",
+        liveXPFallback = 3300,
+        rewardSummary = "55s",
+        rewardItems = {{267089, "Krol'dok Compound Key", 1}},
+        requiredItems = {
+            {4304, "Thick Leather", 1, "Leatherworking material: skinning, trade or the auction house (4 needed)"},
+            {3575, "Iron Bar", 1, "Smelted from Iron Ore: mining, trade or the auction house (12 needed)"},
+        },
+        note = "Keep any Krol'dok Moulding you loot: it starts the quest before this one.",
+    }, {
+        id = 94974,
+        name = "Key Ingredients",
+        level = 41,
+        requires = 38,
+        faction = "Horde",
+        pickup = "Kreza Darkthorn, Rog'mar, Riverglades",
+        objective = "Bring 4 Thick Leather and 12 Iron Bar to Kreza Darkthorn.",
+        turnin = "Kreza Darkthorn, Rog'mar, Riverglades",
+        liveXPFallback = 3300,
+        rewardSummary = "55s",
+        rewardItems = {{267089, "Krol'dok Compound Key", 1}},
+        requiredItems = {
+            {4304, "Thick Leather", 1, "Leatherworking material: skinning, trade or the auction house (4 needed)"},
+            {3575, "Iron Bar", 1, "Smelted from Iron Ore: mining, trade or the auction house (12 needed)"},
+        },
+        note = "Keep any Krol'dok Moulding you loot: it starts the quest before this one.",
+    }, {
+        -- Wowhead Forever 94998. Probably the last step after Twilight
+        -- Mementos and Lingering Essence (a reported chain; Wowhead links
+        -- only the first two).
+        id = 94998,
+        name = "Curios of Curiosity",
+        level = 42,
+        requires = 38,
+        faction = "Alliance",
+        pickup = "Ashe Amberhall, Farholde Keep, Riverglades (probably)",
+        objective = "Bring the Satchel of Mementos to Melanie Sable.",
+        turnin = "Melanie Sable (where she stands is not known yet)",
+        liveXPFallback = 3450,
+        rewardSummary = "55s  •  Brotherhood of the Horse +100",
+        rewardItems = {{279850, "Curio-Adorned Necklace", 3}},
+        note = "Probably follows Lingering Essence (not confirmed yet).",
+    }},
+    bosses = {
+        {
+            name = "Slavecrusher Grox",
+            npcID = 258966,
+            aliases = {"Slavecrusher Grox"},
+            loot = {
+                {274996, "Resistance Breaker Spaulder", "Shoulder, Mail", 3},
+                {274997, "Chain of Binding", "Waist, Mail", 3},
+                {274995, "Slavecrusher Scepter", "One-Hand, Mace", 3},
+            },
+        },
+        {
+            name = "Twilight Commander Zarmok",
+            npcID = 258972,
+            aliases = {"Twilight Commander Zarmok", "Zarmok"},
+            loot = {
+                {275000, "Zarmok's Plated Signet", "Finger", 3},
+                {274998, "Shadowlight Athame", "Main Hand, Dagger", 3},
+            },
+        },
+        {
+            -- In the game's data and Blizzard's preview; not met in the run seen so far.
+            name = "War Handler Ashka",
+            npcID = 259281,
+            aliases = {"War Handler Ashka", "Handler Ashka"},
+            loot = {
+                {275001, "Bloodied Gutslicer", "Two-Hand, Sword", 3},
+            },
+            -- A war handler's helm, numbered with Zarmok's Plated Signet.
+            probableLoot = {
+                {275002, "War Handler's Gaze", "Head", 3},
+            },
+        },
+        {
+            name = "Nar'gurk",
+            npcID = 258964,
+            aliases = {"Nar'gurk"},
+            loot = {
+                {275004, "Chain of the Corruptor", "Neck", 3},
+                {275005, "Krol'dok Warplate Chest", "Chest, Plate", 3},
+            },
+        },
+        {
+            name = "Bossman Toof",
+            npcID = 264773,
+            aliases = {"Bossman Toof"},
+            loot = {
+                {286430, "Toofbreaker", "One-Hand, Mace", 3},
+                {286429, "Big-Belly Belt", "Waist, Cloth", 3},
+            },
+        },
+        {
+            -- Final boss. The game's data calls him Overseer Mugg.
+            name = "Overlord Mugg",
+            npcID = 258968,
+            aliases = {"Overlord Mugg", "Overseer Mugg"},
+            loot = {
+                {275009, "Emblem of Slamming", "Trinket", 3},
+                {275007, "Mugg's Jabber", "One-Hand, Fist Weapon", 3},
+                {275010, "Strongly Scented Hood", "Head, Cloth", 3}, -- seen dropping (a player, Nov 2026)
+            },
+            -- Named for him, in the dungeon's batch of item IDs; not seen yet.
+            probableLoot = {
+                {275008, "Mugg's Crosser", "One-Hand, Fist Weapon", 3},
+            },
+        },
+        {
+            -- The dungeon's own armor set (Krol'dok Battlegear): the chest
+            -- drops from Nar'gurk; where the other pieces drop is not known yet.
+            name = "Trash Drops",
+            trash = true,
+            loot = {},
+            probableLoot = {
+                {275006, "Krol'dok Warplate Helmet", "Head, Plate", 3},
+                {287014, "Krol'dok Warplate Pauldrons", "Shoulder, Plate", 3},
+                {287012, "Krol'dok Warplate Gauntlets", "Hands, Plate", 3},
+                {287013, "Krol'dok Warplate Legplates", "Legs, Plate", 3},
+            },
+        },
+    },
 }
 
 FDJ.DB["Alcaz Prison"] = {
-    -- Announced by Blizzard; not playable yet, so no boss, loot or quest data.
-    previewOnly = true,
+    -- Seen in the game (a stream, 2026-11-07): the bosses' levels, one drop
+    -- each and the Horde quest Thrall Needs to Know. Boss list: the game's
+    -- DungeonEncounter data (map 2994); The Questioner comes second (a
+    -- player, Nov 2026). NPC IDs from Wowhead Forever; Overseer Wrex's is not
+    -- known yet (he is found by name). Loot only partly known.
+    -- Quests still being found: "Full Quests TBD" on its Quests tab.
+    fullQuestsTBD = true,
+    fullItemsTBD = true,
     level = "48-53",
     location = "Dustwallow Marsh",
-    description = "Long rumored to hold high-ranking prisoners, including King Varian Wrynn, the prison on Alcaz Island has been out of reach until now. Inside, the Defias Brotherhood and the naga are at war. Known bosses so far: Blazeroar.",
+    description = "Long rumored to hold high-ranking prisoners, including King Varian Wrynn, the prison on Alcaz Island has been out of reach until now. Inside, the Defias Brotherhood and the naga are at war.",
     icon = "Interface\\Icons\\INV_Misc_Key_14",
-    quests = {},
-    bosses = {},
+    -- Quests: Thrall Needs to Know (with its chain) and Blood Red Bandanas
+    -- are added in Data/QuestUpdates.lua (dalaranquests: their quest IDs
+    -- are not public yet).
+    quests = {{
+        -- Wowhead Forever quest 96772 (Zarla's Journal drops from
+        -- Blazeroar); reported to start in Dalaran, the giver is not known.
+        id = 96772,
+        name = "The Dragon's Journal",
+        level = 53,
+        requires = 46,
+        faction = "Alliance",
+        pickup = "Dalaran, Alterac Mountains (giver not known yet)",
+        objective = "Recover Zarla's Journal from the depths of Alcaz Prison.",
+        turnin = "Not known yet",
+        liveXPFallback = 14410,
+        rewardSummary = "80s  •  Kirin Tor +300  •  Stormwind +150",
+        requiredItem = {276890, "Zarla's Journal", 1, 1, "From Blazeroar in Alcaz Prison"},
+        note = "Reported to start in Dalaran; who gives it is not known yet.",
+    }},
+    bosses = {
+        {
+            name = "Overseer Wrex",
+            aliases = {"Overseer Wrex", "Wrex"},
+            loot = {
+                -- Seen in-game (Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Grips of Control", "Hands, Plate", 3, tip = {
+                    "Binds when picked up",
+                    {"Hands", "Plate"},
+                    "342 Armor",
+                    "+12 Stamina",
+                    "+12 Intellect",
+                    "|cff1eff00Equip: Restores 5 mana per 5 sec.|r",
+                    "Requires Level 47",
+                    "Sell Price: 1|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 11|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 47|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+                {276734, "Wrex's Pinky Ring", "Finger", 3}, -- seen dropping (Nov 2026)
+            },
+        },
+        {
+            name = "The Questioner",
+            npcID = 256236,
+            aliases = {"The Questioner", "Questioner"},
+            loot = {
+                {276742, "Girdle of Extracted Answers", "Waist, Plate", 3},
+                {276743, "Fingerbreaker Stamp", "Trinket", 3}, -- seen dropping (Nov 2026)
+                {276741, "Defias Enforcer's Shoulderpads", "Shoulder, Leather", 3}, -- seen dropping (Nov 2026)
+            },
+        },
+        {
+            name = "Tidemistress Ca'zass",
+            npcID = 255997,
+            aliases = {"Tidemistress Ca'zass", "Ca'zass"},
+            loot = {
+                -- Seen in-game (Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Tidesong Wand", "Ranged, Wand", 3, tip = {
+                    "Binds when picked up",
+                    {"Ranged", "Wand"},
+                    {"71 - 133 Frost Damage", "Speed 2.00"},
+                    "(51.0 damage per second)",
+                    "+3 Stamina",
+                    "+4 Intellect",
+                    "|cff1eff00Equip: Improves your chance to get a critical strike by 0.5%.|r",
+                    "Requires Level 47",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 39|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 26|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+                {276736, "Seascale Bracers", "Wrist, Mail", 3}, -- seen dropping (Nov 2026)
+            },
+            -- Named after her; nobody has seen it drop yet.
+            probableLoot = {
+                {276737, "Cloak of the Tidemistress", "Back", 3},
+            },
+        },
+        {
+            name = "Katerina the Cleaner",
+            npcID = 257016,
+            aliases = {"Katerina the Cleaner", "Katerina"},
+            loot = {
+                -- Seen in-game (Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Cutthroat Chestguard", "Chest, Mail", 3, tip = {
+                    "Binds when picked up",
+                    {"Chest", "Mail"},
+                    "322 Armor",
+                    "+20 Stamina",
+                    "|cff1eff00Equip: Improves your chance to hit by 1%.|r",
+                    "|cff1eff00Equip: +32 Attack Power.|r",
+                    "Requires Level 49",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 18|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 22|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            -- Final boss.
+            name = "Blazeroar",
+            npcID = 255702,
+            aliases = {"Blazeroar"},
+            loot = {},
+        },
+        {
+            -- Defias Enforcer's Prowlers seen dropping from the trash (Nov
+            -- 2026). The rest: items numbered with the drops above, at the
+            -- same item levels, and the other pieces of the Defias
+            -- Enforcer's Garb (its Shoulderpads drop from The Questioner);
+            -- which boss drops them is not known yet.
+            name = "Trash Drops",
+            trash = true,
+            loot = {
+                {287021, "Defias Enforcer's Prowlers", "Feet, Leather", 3},
+            },
+            probableLoot = {
+                {276740, "Sentimental Locket", "Neck", 3},
+                {287019, "Defias Enforcer's Mask", "Head, Leather", 3},
+                {287020, "Defias Enforcer's Chest", "Chest, Leather", 3},
+                {276746, "Defias Enforcer's Legguards", "Legs, Leather", 3},
+            },
+        },
+    },
 }
 
 FDJ.DB["Blackmaw Hold"] = {
-    -- Announced by Blizzard; not playable yet, so no boss, loot or quest data.
-    previewOnly = true,
+    -- Seen in the game (a stream, 2026-11-07): boss levels and the drops
+    -- seen so far. Boss list and order: the game's DungeonEncounter data
+    -- (map 2974). NPC IDs from Wowhead Forever. Loot only partly known.
+    -- Quests still being found: "Full Quests TBD" on its Quests tab.
+    -- Order of the first three (Impaan, Bonesnout, Moontouched Wanderer): a
+    -- player, Nov 2026.
+    fullQuestsTBD = true,
+    fullItemsTBD = true,
     level = "55-60",
     location = "Azshara",
     description = "Beyond a long-sealed gate in Azshara lies the furbolg city of the Blackmaw clan, fighting a corruption that spreads through its groves and mountain tunnels. A large max-level dungeon with several routes and bosses; its depths may lead even farther below Azeroth.",
     icon = "Interface\\Icons\\INV_Misc_MonsterClaw_04",
-    quests = {},
-    bosses = {},
+    -- Quests (a reported checklist and a Blackmaw Hold guide, Nov 2026;
+    -- IDs, XP, money, reputation and rewards: Wowhead Forever; givers marked
+    -- where not confirmed).
+    quests = {{
+        id = 92343,
+        name = "Get to the Roots of It",
+        level = 55,
+        requires = 45,
+        faction = "Horde",
+        pickup = "Nara Wildmane, Elder Rise, Thunder Bluff (75.6, 31.0)",
+        objective = "Collect 10 Nordrassil Root Caps in Blackmaw Hold.",
+        turnin = "Nara Wildmane, Elder Rise, Thunder Bluff (75.6, 31.0)",
+        liveXPFallback = 11300,
+        rewardSummary = "Thunder Bluff +150",
+        requiredItems = { {250773, "Nordrassil Root Cap", 1, "Looted inside Blackmaw Hold; everyone in the party can loot them (10 needed)"} },
+    }, {
+        id = 92344,
+        name = "Get to the Roots of It",
+        level = 55,
+        requires = 45,
+        faction = "Alliance",
+        pickup = "Mathrengyl Bearwalker, Cenarion Enclave, Darnassus (35.4, 8.4)",
+        objective = "Collect 10 Nordrassil Root Caps in Blackmaw Hold.",
+        turnin = "Mathrengyl Bearwalker, Cenarion Enclave, Darnassus (35.4, 8.4)",
+        liveXPFallback = 11300,
+        rewardSummary = "Darnassus +150",
+        requiredItems = { {250773, "Nordrassil Root Cap", 1, "Looted inside Blackmaw Hold; everyone in the party can loot them (10 needed)"} },
+    }, {
+        id = 97173,
+        name = "Blackmaw Magic",
+        level = 59,
+        requires = 52,
+        faction = "Alliance",
+        pickup = "Not known yet (probably a mage in Dalaran)",
+        objective = "Obtain a Blackmaw Ritual Totem from Elder Shaman Bloodmane in Blackmaw Hold.",
+        turnin = "Not known yet",
+        liveXPFallback = 12800,
+        rewardSummary = "90s  •  Kirin Tor +300  •  Darnassus +150",
+        requiredItem = {276893, "Blackmaw Ritual Totem", 1, 1, "From Elder Shaman Bloodmane in Blackmaw Hold"},
+        note = "Quest giver not known yet.",
+    }, {
+        id = 97198,
+        name = "Blackmaw Magic",
+        level = 59,
+        requires = 52,
+        faction = "Horde",
+        pickup = "Not known yet (perhaps Alaana Stormwalker, Mulgore)",
+        objective = "Obtain a Blackmaw Ritual Totem from Elder Shaman Bloodmane in Blackmaw Hold.",
+        turnin = "Not known yet",
+        liveXPFallback = 16100,
+        rewardSummary = "90s  •  Earthen Ring +300  •  Thunder Bluff +150",
+        requiredItem = {276893, "Blackmaw Ritual Totem", 1, 1, "From Elder Shaman Bloodmane in Blackmaw Hold"},
+        note = "Quest giver not known yet.",
+    }, {
+        id = 92069,
+        name = "Claws That Rend, Tusks that Gore",
+        level = 58,
+        requires = 45,
+        faction = "Both",
+        pickup = "Ogtinc, Azshara (42.4, 42.6) (probably)",
+        objective = "Bring the Claws of the Great Bear and the Tusks of the Unbroken to Ogtinc in Azshara.",
+        turnin = "Ogtinc, Azshara (42.4, 42.6)",
+        liveXPFallback = 12400,
+        rewardSummary = "Timbermaw Hold +150",
+        rewardItems = {{260213, "Great Bear Claw", 2}, {260214, "Staff of Wild Beasts", 2}, {260215, "Wild Malleus", 2}},
+        rewardChoice = true,
+        requiredItems = {
+            {249697, "Claws of the Great Bear", 1, "From Withermaw in Blackmaw Hold"},
+            {249696, "Tusks of the Unbroken", 1, "From Bonesnout the Unbroken in Blackmaw Hold"},
+        },
+        note = "Withermaw and Bonesnout are on different paths: take both.",
+    }},
+    bosses = {
+        {
+            name = "Impaan the Imprisoner",
+            npcID = 247206,
+            aliases = {"Impaan the Imprisoner", "Impaan"},
+            loot = {
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Flameslash Crescent", "Two-Hand, Axe", 3, tip = {
+                    "Binds when picked up",
+                    {"Two-Hand", "Axe"},
+                    {"145 - 219 Damage", "Speed 3.60"},
+                    "(50.6 damage per second)",
+                    "+19 Strength",
+                    "+8 Intellect",
+                    "|cff1eff00Equip: Improves your chance to hit by 1.5%.|r",
+                    "|cff1eff00Equip: Improves your chance to get a critical strike by 1.0%.|r",
+                    "Requires Level 54",
+                    "Sell Price: 5|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 74|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 57|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+                -- Seen in-game (Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Impish Chain Hood", "Head, Mail", 3, tip = {
+                    "Binds when picked up",
+                    {"Head", "Mail"},
+                    "284 Armor",
+                    "+19 Stamina",
+                    "+16 Spirit",
+                    "|cff1eff00Equip: +34 Attack Power.|r",
+                    "Requires Level 54",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 9|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 35|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            name = "Bonesnout the Unbroken",
+            npcID = 247198,
+            aliases = {"Bonesnout the Unbroken", "Bonesnout"},
+            loot = {
+                -- Seen in-game (Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Lucky Shovelnose Tuft", "Trinket", 3, tip = {
+                    "Binds when picked up",
+                    "Unique-Equipped",
+                    "Trinket",
+                    "+11 Strength",
+                    "+11 Spirit",
+                    "|cff1eff00Use: Increases your chance to Dodge by 5% for 15 sec. (5 Min Cooldown)|r",
+                    "Requires Level 55",
+                    "Sell Price: 1|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 95|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 98|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            -- A rare, seen dropping Claymore of Two Moons (Nov 2026).
+            name = "Moontouched Wanderer",
+            npcID = 269104,
+            aliases = {"Moontouched Wanderer"},
+            description = "Rare spawn.",
+            rare = true,
+            loot = {
+                -- Item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Claymore of Two Moons", "Two-Hand, Sword", 3, tip = {
+                    "Binds when picked up",
+                    {"Two-Hand", "Sword"},
+                    {"121 - 182 Damage", "Speed 3.10"},
+                    "(48.9 damage per second)",
+                    "+17 Stamina",
+                    "|cff1eff00Equip: Your attacks have a chance to Wax, dealing 189 Arcane damage or Wane, granting 40 Strength for 10 sec.|r",
+                    "Requires Level 52",
+                    "Sell Price: 5|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 24|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 1|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Lunarlight Robe", "Chest, Leather", 3, tip = {
+                    "Binds when picked up",
+                    {"Chest", "Leather"},
+                    "163 Armor",
+                    "+17 Stamina",
+                    "+14 Spirit",
+                    "|cff1eff00Equip: Your spells pierce 6 Magical Resistance.|r",
+                    "Requires Level 52",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 8|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 81|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            name = "Withermaw",
+            npcID = 247195,
+            aliases = {"Withermaw"},
+            loot = {
+                -- Seen in-game (Nov 2026); item ID not known yet (0, filled in
+                -- by ItemIdLearner). The tooltip was cut off: armor type,
+                -- required level and sell price not seen.
+                {0, "Withering Grips", "Hands", 3, tip = {
+                    "Hands",
+                    "106 Armor",
+                    "+14 Stamina",
+                    "+12 Intellect",
+                    "|cff1eff00Equip: Increases damage and healing done by magical spells and effects by up to 16.|r",
+                }},
+            },
+        },
+        {
+            name = "Elder Shaman Bloodmane",
+            npcID = 247209,
+            aliases = {"Elder Shaman Bloodmane", "Bloodmane"},
+            loot = {
+                -- Seen in-game (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Veilpiercer Girdle", "Waist, Leather", 3, tip = {
+                    "Binds when picked up",
+                    {"Waist", "Leather"},
+                    "97 Armor",
+                    "+8 Agility",
+                    "+13 Stamina",
+                    "+8 Spirit",
+                    "|cff1eff00Equip: Increased Defense +9.|r",
+                    "Requires Level 56",
+                    "Sell Price: 1|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 37|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 96|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Shamanic Wristguards", "Wrist, Mail", 3, tip = {
+                    "Binds when picked up",
+                    {"Wrist", "Mail"},
+                    "157 Armor",
+                    "+13 Stamina",
+                    "+10 Intellect",
+                    "|cff1eff00Equip: Restores 3 mana per 5 sec.|r",
+                    "Requires Level 56",
+                    "Sell Price: 1|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 63|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 67|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            name = "Blackmaw Behemoth",
+            npcID = 247207,
+            aliases = {"Blackmaw Behemoth"},
+            loot = {
+                -- Seen in-game (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Behemoth Bones", "Trinket", 3, tip = {
+                    "Binds when picked up",
+                    "Unique-Equipped",
+                    "Trinket",
+                    "|cff1eff00Equip: +34 Attack Power.|r",
+                    "|cff1eff00Use: Crack open the bone, healing yourself for 480 to 530 and your nearest ally for 480 to 530. (5 Min Cooldown)|r",
+                    "Requires Level 56",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 9|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 62|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Trousers of the Ebon Giant", "Legs, Cloth", 3, tip = {
+                    "Binds when picked up",
+                    {"Legs", "Cloth"},
+                    "76 Armor",
+                    "+20 Stamina",
+                    "+16 Spirit",
+                    "|cff1eff00Equip: Increases damage and healing done by magical spells and effects by up to 21.|r",
+                    "Requires Level 56",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 10|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 37|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            name = "Unbound Spirit",
+            npcID = 247231,
+            aliases = {"Unbound Spirit"},
+            loot = {
+                -- Seen in-game (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Burnished Pridescales", "Chest, Plate", 3, tip = {
+                    "Binds when picked up",
+                    {"Chest", "Plate"},
+                    "637 Armor",
+                    "+16 Strength",
+                    "+16 Stamina",
+                    "+19 Spirit",
+                    "|cff1eff00Equip: Improves your chance to hit by 1%.|r",
+                    "Requires Level 56",
+                    "Sell Price: 3|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 50|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 68|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            -- Final boss (a player, Nov 2026), though last in the game's
+            -- encounter list is Unbound Spirit.
+            name = "Varrox Bleakhoof",
+            npcID = 247234,
+            aliases = {"Varrox Bleakhoof", "Varrox"},
+            loot = {
+                -- Seen in-game (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Bleak Eye Shoulderplates", "Shoulder, Plate", 3, tip = {
+                    "Binds when picked up",
+                    {"Shoulder", "Plate"},
+                    "485 Armor",
+                    "+14 Agility",
+                    "+14 Stamina",
+                    "+12 Intellect",
+                    "Requires Level 57",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 77|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 73|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {0, "Scalding Flamehoof", "Trinket", 3, tip = {
+                    "Binds when picked up",
+                    "Unique-Equipped",
+                    "Trinket",
+                    "+4 Strength",
+                    "+4 Agility",
+                    "+4 Stamina",
+                    "+4 Intellect",
+                    "+4 Spirit",
+                    "|cff1eff00Use: Increases Fire damage taken by 14% and movement speed by 14% for 20 sec. (5 Min Cooldown)|r",
+                    "Requires Level 57",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 11|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 20|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            -- Only dungeon-specific non-boss drops belong here.
+            name = "Trash Drops",
+            trash = true,
+            loot = {
+                -- Seen dropping from a Legashi Ritualist (Nov 2026); item ID
+                -- not known yet (0, filled in by ItemIdLearner).
+                {0, "Satyr's Touch", "Ranged, Wand", 3, "Legashi Ritualist", tip = {
+                    "Binds when equipped",
+                    {"Ranged", "Wand"},
+                    {"111 Damage", "Speed 1.90"},
+                    "(58.4 damage per second)",
+                    "+9 Stamina",
+                    "|cff1eff00Equip: Improves your chance to hit by 0.5%.|r",
+                    "Requires Level 54",
+                    "Sell Price: 3|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 46|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 34|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+    },
 }
 
 FDJ.DB["Shaper's Terrace"] = {
-    -- Announced by Blizzard; not playable yet, so no boss, loot or quest data.
-    previewOnly = true,
+    -- Open (Nov 2026). Bosses, their levels and drops: a player's screenshots
+    -- (the boss order is not confirmed yet). NPC IDs: Wowhead Forever. The
+    -- drops are not on Wowhead yet (no item IDs).
+    fullQuestsTBD = true,
+    fullItemsTBD = true,
     level = "58-60",
     location = "Un'Goro Crater",
-    description = "An ancient titan facility in the northern hills of Un'Goro Crater, overlooking dinosaurs, tar pits and powerful crystals. Collect power crystals across Un'Goro and use them at the consoles inside the terrace. Known bosses so far: Nanaya, Cinder, Bolt and Snowtalon.",
+    -- Quests: Horde players' quest logs (Nov 2026); Crystalline Elements is
+    -- on Wowhead Forever (95928, its giver's spawn and rewards). The other
+    -- two have stand-in IDs (Data/QuestUpdates.lua, dalaranquests).
+    description = "An ancient titan facility in the northern hills of Un'Goro Crater, overlooking dinosaurs, tar pits and powerful crystals. Collect power crystals across Un'Goro and use them at the consoles inside the terrace.",
     icon = "Interface\\Icons\\INV_Misc_Gem_Crystal_02",
-    quests = {},
-    bosses = {},
+    quests = {{
+        id = 95928,
+        name = "Crystalline Elements",
+        level = 60,
+        requires = 55,
+        faction = "Horde",
+        pickup = "Mayena Earthseeker, Mulgore (34.8, 22.2)",
+        objective = "Bring Mayena Earthseeker a Moist Crystal, a Charged Crystal, a Noxious Crystal and a Fiery Crystal from Shaper's Terrace.",
+        turnin = "Mayena Earthseeker, Mulgore (34.8, 22.2)",
+        liveXPFallback = 17655,
+        rewardSummary = "Orgrimmar +50  •  Earthen Ring +100",
+        rewardItems = {{279904, "Crystalline Pauldrons", 3}, {279906, "Potent Treads", 3}},
+        rewardChoice = true,
+        requiredItems = {
+            {271912, "Moist Crystal", 1, "Inside Shaper's Terrace"},
+            {271898, "Charged Crystal", 1, "Inside Shaper's Terrace"},
+            {271902, "Noxious Crystal", 1, "Inside Shaper's Terrace"},
+            {271894, "Fiery Crystal", 1, "Inside Shaper's Terrace"},
+        },
+        startMap = { mapID = 1412, x = 0.348, y = 0.222, label = "Mayena Earthseeker — Mulgore", targetName = "Mayena Earthseeker" },
+        turninMap = { mapID = 1412, x = 0.348, y = 0.222, label = "Mayena Earthseeker — Mulgore", targetName = "Mayena Earthseeker" },
+    }},
+    bosses = {
+        {
+            name = "Titanosaur",
+            npcID = 253201,
+            aliases = {"Titanosaur"},
+            -- He drops two items every kill (a player, Nov 2026): shown
+            -- under his name on the loot page.
+            lootNote = "LOOT_NOTE_TWO_ITEMS",
+            loot = {
+                -- Seen dropping (a player, Nov 2026).
+                {280009, "Titanosaur Scale Pendant", "Neck", 3},
+                -- Seen dropping (a player, Nov 2026), no tooltip yet: the slot is a guess from the name.
+                {280011, "Deeproar Cord", "Waist, Cloth", 3},
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {280010, "Gargantuan Wristguards", "Wrist, Plate", 3, tip = {
+                    "Binds when picked up",
+                    {"Wrist", "Plate"},
+                    "287 Armor",
+                    "+11 Stamina",
+                    "+5 Spirit",
+                    "|cff1eff00Equip: Improves your chance to hit by 0.8%.|r",
+                    "|cff1eff00Equip: +20 Attack Power.|r",
+                    "Requires Level 58",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 7|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 17|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            name = "Venomridge",
+            npcID = 261813,
+            aliases = {"Venomridge"},
+            loot = {
+                -- Seen dropping (a player, Nov 2026).
+                {280015, "Venomvessel Ring", "Finger", 3},
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {280017, "Octoclaw Chain Boots", "Feet, Mail", 3, tip = {
+                    "Binds when picked up",
+                    {"Feet", "Mail"},
+                    "255 Armor",
+                    "+11 Agility",
+                    "+16 Stamina",
+                    "+14 Intellect",
+                    "Requires Level 58",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 72|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 71|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {280016, "Spiderchitin Wrap", "Chest, Leather", 3, tip = {
+                    "Binds when picked up",
+                    {"Chest", "Leather"},
+                    "176 Armor",
+                    "+18 Strength",
+                    "+24 Stamina",
+                    "|cff1eff00Equip: Increases Feral Combat +1.|r",
+                    "Requires Level 58",
+                    "Sell Price: 3|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 63|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            name = "Thunderhoof",
+            npcID = 261812,
+            aliases = {"Thunderhoof"},
+            loot = {
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {280020, "Deep Jungle Rifle", "Ranged, Gun", 3, tip = {
+                    "Binds when picked up",
+                    {"Ranged", "Gun"},
+                    {"70 - 130 Damage", "Speed 3.10"},
+                    "(32.3 damage per second)",
+                    "+5 Stamina",
+                    "|cff1eff00Equip: Improves your chance to hit by 0.5%.|r",
+                    "|cff1eff00Equip: +14 Attack Power.|r",
+                    "Requires Level 58",
+                    "Sell Price: 4|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 25|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 52|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {280019, "Dinofrill Casque", "Head, Mail", 3, tip = {
+                    "Binds when picked up",
+                    {"Head", "Mail"},
+                    "301 Armor",
+                    "+17 Agility",
+                    "+24 Stamina",
+                    "|cff1eff00Equip: Improves your chance to get a critical strike by 1.0%.|r",
+                    "Requires Level 58",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 55|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 48|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            name = "Direhorn Matriarch",
+            npcID = 262127,
+            aliases = {"Direhorn Matriarch"},
+            loot = {
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {280022, "Scaleguard Scimitar", "One-Hand, Sword", 3, tip = {
+                    "Binds when picked up",
+                    {"One-Hand", "Sword"},
+                    {"63 - 119 Damage", "Speed 2.20"},
+                    "(41.4 damage per second)",
+                    "+8 Stamina",
+                    "|cff1eff00Equip: +14 Attack Power.|r",
+                    "|cff1eff00Equip: Increases the Block Value of your shield by 12.|r",
+                    "Requires Level 58",
+                    "Sell Price: 5|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 71|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 56|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {280021, "Tooth of the Matriarch", "One-Hand, Dagger", 3, tip = {
+                    "Binds when picked up",
+                    {"One-Hand", "Dagger"},
+                    {"49 - 92 Damage", "Speed 1.70"},
+                    "(41.5 damage per second)",
+                    "+10 Agility",
+                    "+7 Nature Resistance",
+                    "|cff1eff00Equip: Improves your chance to get a critical strike by 0.5%.|r",
+                    "Requires Level 58",
+                    "Sell Price: 5|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 69|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 43|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            name = "Bolt",
+            npcID = 262081,
+            aliases = {"Bolt"},
+            loot = {
+                -- Seen dropping (a player, Nov 2026); item ID not known yet (0, filled in by ItemIdLearner).
+                {280032, "Bolt's Charged Eyeball", "Trinket", 3, tip = {
+                    "Binds when picked up",
+                    "Unique-Equipped",
+                    "Trinket",
+                    "|cff1eff00Equip: Dealing damage has a chance to deal 60 Nature damage to you or your current target. Deals 3 times as much damage to Dinosaurs.|r",
+                    "Requires Level 58",
+                    "Sell Price: 2|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 37|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 7|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+        {
+            name = "Vitrix",
+            npcID = 272561,
+            aliases = {"Vitrix"},
+            loot = {
+            },
+            -- The batch's two items no boss is known to drop yet (Wowhead
+            -- Forever 280026-280027): a guess, Vitrix has none listed.
+            probableLoot = {
+                {280026, "Albinofur Grips", "Hands, Mail", 3},
+                {280027, "Crownroar Chestplate", "Chest, Plate", 3},
+            },
+        },
+        {
+            -- Two raptors fought together, not elite but a boss (a player,
+            -- Nov 2026). NPC IDs: Wowhead Forever (Izha'Rel 253218, Tor'Rel
+            -- 261811). Where they come in the order is not known yet.
+            name = "Izha'Rel and Tor'Rel",
+            npcID = 253218,
+            aliases = {"Izha'Rel and Tor'Rel", "Izha'Rel", "Tor'Rel"},
+            description = "Two raptors, fought together. Not elite.",
+            loot = {
+                -- Seen dropping (a player, Nov 2026).
+                {280014, "Raptorscale Bulwark", "Off Hand, Shield", 3},
+                {280013, "Frostfang Mail Vest", "Chest, Mail", 3},
+                -- Seen dropping (a player, Nov 2026).
+                {280012, "Talon of Tor'Rel", "One-Hand, Sword", 3},
+            },
+        },
+        {
+            -- The last boss (a player, Nov 2026). NPC ID: Wowhead Forever.
+            name = "Nanaya",
+            npcID = 261809,
+            aliases = {"Nanaya"},
+            loot = {
+                -- Seen dropping (a player, Nov 2026).
+                {280023, "Nanaya's Control Spire", "Two-Hand, Staff", 3},
+                -- Seen dropping (a player, Nov 2026).
+                {280025, "Leggings of Curation", "Legs, Cloth", 3},
+                -- A crafting reagent; it can drop more than one at a time.
+                {273128, "Maker's Spark", "Crafting Reagent", 2},
+                -- Seen dropping (a player, Nov 2026).
+                {280024, "Legplates of Reinforced Crystal", "Legs, Plate", 3},
+            },
+        },
+        {
+            -- Only dungeon-specific non-boss drops belong here.
+            name = "Trash Drops",
+            trash = true,
+            loot = {
+                -- Seen from an Ironhide Ravasaur (a player, Nov 2026), likely
+                -- from any of the mobs; item ID not known yet (0, filled in by
+                -- ItemIdLearner).
+                {0, "Shaper's Robe", "Chest, Cloth", 3, nil, tip = {
+                    "Binds when equipped",
+                    {"Chest", "Cloth"},
+                    "85 Armor",
+                    "+15 Intellect",
+                    "+15 Spirit",
+                    "|cff1eff00Equip: Increases damage and healing done by magical spells and effects by up to 18.|r",
+                    "|cff1eff00Equip: Increases damage done to Beasts by magical spells and effects by up to 26.|r",
+                    "Requires Level 55",
+                    "Sell Price: 1|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t 94|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 69|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t",
+                }},
+            },
+        },
+    },
 }
 
 FDJ.DB["Sunken Temple"] = {
@@ -5077,6 +6296,19 @@ FDJ.DB["Dire Maul: East"] = {
     },
     bosses = {
         {
+            -- The imp you chase through the wing (a player saw him drop the
+            -- Obsidian Bauble and the recipe, Nov 2026). First, as he is met
+            -- first. IDs: Wowhead Forever.
+            name = "Pusillin",
+            npcID = 14354,
+            aliases = {"Pusillin"},
+            description = "The imp you chase through the Warpwood Quarter; he fights at the end and drops the Crescent Key.",
+            loot = {
+                {18316, "Obsidian Bauble", "Off Hand", 3},
+                {18267, "Recipe: Runn Tum Tuber Surprise", "Recipe, Cooking", 2},
+            },
+        },
+        {
             name = "Zevrim Thornhoof",
             npcID = 11490,
             aliases = {"Zevrim Thornhoof"},
@@ -5084,7 +6316,8 @@ FDJ.DB["Dire Maul: East"] = {
             loot = {
                 {18313, "Helm of Awareness", "Head, Plate", 3},
                 {18323, "Satyr's Bow", "Ranged, Bow", 3},
-                {18319, "Fervent Helm", "Head, Mail", 3},
+                -- It drops with a random enchantment ("of Frost Resistance"...).
+                {18319, "Fervent Helm", "Head, Mail", 3, "", "RANDOM_ENCHANT"},
             },
         },
         {
@@ -5260,16 +6493,8 @@ FDJ.DB["Dire Maul: West"] = {
             loot = {
                 {18390, "Tanglemoss Leggings", "Legs, Leather", 3},
                 {18393, "Warpwood Binding", "Waist, Mail", 3},
-            },
-        },
-        {
-            name = "Illyanna Ravenoak",
-            npcID = 11488,
-            aliases = {"Illyanna Ravenoak"},
-            description = "Hunter with her bear Ferra, on the pylon terraces.",
-            loot = {
-                {18383, "Force Imbued Gauntlets", "Hands, Plate", 3},
-                {18386, "Padre's Trousers", "Legs, Cloth", 3},
+                -- Seen dropping (a player, Nov 2026).
+                {18353, "Stoneflower Staff", "Two-Hand, Staff", 3},
             },
         },
         {
@@ -5291,6 +6516,16 @@ FDJ.DB["Dire Maul: West"] = {
                 {18374, "Flamescarred Shoulders", "Shoulder, Leather", 3},
                 {18397, "Elder Magus Pendant", "Neck", 3},
                 {18371, "Mindtap Talisman", "Trinket", 3},
+            },
+        },
+        {
+            name = "Illyanna Ravenoak",
+            npcID = 11488,
+            aliases = {"Illyanna Ravenoak"},
+            description = "Hunter with her bear Ferra, on the pylon terraces.",
+            loot = {
+                {18383, "Force Imbued Gauntlets", "Hands, Plate", 3},
+                {18386, "Padre's Trousers", "Legs, Cloth", 3},
             },
         },
         {
@@ -5316,6 +6551,8 @@ FDJ.DB["Dire Maul: West"] = {
             npcID = 14506,
             aliases = {"Lord Hel'nurath"},
             description = "Summoned by warlocks in the pentagram near Immol'thar (Dreadsteed of Xoroth).",
+            -- Red line under his name on the loot page.
+            lootNote = "LOOT_NOTE_HELNURATH",
             loot = {
                 {18755, "Xorothian Firestick", "Ranged, Gun", 3},
                 {18756, "Dreadguard's Protector", "Off Hand, Shield", 3},

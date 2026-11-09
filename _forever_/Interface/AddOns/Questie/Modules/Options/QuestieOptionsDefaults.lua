@@ -64,6 +64,7 @@ function QuestieOptionsDefaults:Load()
             enableObjectives = true,
             enableTurnins = true,
             enableAvailable = true,
+            showAvailableQuests = true,
             enableAvailableItems = true,
             enableTooltips = true,
             enableTooltipsItemID = false,
@@ -88,6 +89,7 @@ function QuestieOptionsDefaults:Load()
             trackerShowQuestLevel = true,
             collapseCompletedQuests = false,
             trackerShowQuestFocusButtons = true,
+            trackerShowPlayButtons = true,
             hideCompletedQuestObjectives = false,
             hideBlizzardCompletionText = false,
             hideCompletedAchieveObjectives = true,
@@ -103,6 +105,7 @@ function QuestieOptionsDefaults:Load()
             trackerFadeMinMaxButtons = false,
             trackerFadeQuestItemButtons = false,
             trackerFadeQuestFocusButtons = false,
+            trackerFollowSuperTracking = false,
             trackerDisableHoverFade = false,
             trackerBackdropEnabled = false,
             currentBackdropEnabled = false,
@@ -189,7 +192,8 @@ function QuestieOptionsDefaults:Load()
             iconTheme = "questie",
 
             minimap = {
-                hide = false
+                hide = false,
+                showInCompartment = true
             },
 
             TrackerWidth = 0,

@@ -1,8 +1,8 @@
 
 PLATYNATOR_CONFIG = {
-["Version"] = 1,
 ["CharacterSpecific"] = {
 },
+["Version"] = 1,
 ["Profiles"] = {
 ["DEFAULT"] = {
 ["stack_region_scale_y"] = 1.4,
@@ -10,44 +10,44 @@ PLATYNATOR_CONFIG = {
 ["vertical_offset"] = 0,
 ["aura_highlights"] = {
 [0] = {
-["debuffs"] = {
+["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 0,
 ["r"] = 1,
+["g"] = 0,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
 ["mode"] = "health",
 ["showNone"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 1,
 ["r"] = 0,
+["g"] = 1,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
 ["auras"] = {
 },
 },
-["buffs"] = {
+["debuffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 0,
 ["r"] = 1,
+["g"] = 0,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
 ["mode"] = "health",
 ["showNone"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 1,
 ["r"] = 0,
+["g"] = 1,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
@@ -56,44 +56,44 @@ PLATYNATOR_CONFIG = {
 },
 },
 [1482] = {
-["debuffs"] = {
+["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 0,
 ["r"] = 1,
+["g"] = 0,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
 ["mode"] = "health",
 ["showNone"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 1,
 ["r"] = 0,
+["g"] = 1,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
 ["auras"] = {
 },
 },
-["buffs"] = {
+["debuffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 0,
 ["r"] = 1,
+["g"] = 0,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
 ["mode"] = "health",
 ["showNone"] = {
 ["color"] = {
-["b"] = 0,
-["g"] = 1,
 ["r"] = 0,
+["g"] = 1,
+["b"] = 0,
 },
 ["enabled"] = false,
 },
@@ -102,144 +102,6 @@ PLATYNATOR_CONFIG = {
 },
 },
 [1486] = {
-["debuffs"] = {
-["showIndividualColors"] = true,
-["showAll"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 0,
-["r"] = 1,
-},
-["enabled"] = false,
-},
-["mode"] = "health",
-["showNone"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 1,
-["r"] = 0,
-},
-["enabled"] = false,
-},
-["auras"] = {
-},
-},
-["buffs"] = {
-["showIndividualColors"] = true,
-["showAll"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 0,
-["r"] = 1,
-},
-["enabled"] = false,
-},
-["mode"] = "health",
-["showNone"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 1,
-["r"] = 0,
-},
-["enabled"] = false,
-},
-["auras"] = {
-},
-},
-},
-[1484] = {
-["debuffs"] = {
-["showIndividualColors"] = true,
-["showAll"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 0,
-["r"] = 1,
-},
-["enabled"] = false,
-},
-["mode"] = "health",
-["showNone"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 1,
-["r"] = 0,
-},
-["enabled"] = false,
-},
-["auras"] = {
-},
-},
-["buffs"] = {
-["showIndividualColors"] = true,
-["showAll"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 0,
-["r"] = 1,
-},
-["enabled"] = false,
-},
-["mode"] = "health",
-["showNone"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 1,
-["r"] = 0,
-},
-["enabled"] = false,
-},
-["auras"] = {
-},
-},
-},
-[1491] = {
-["debuffs"] = {
-["showIndividualColors"] = true,
-["showAll"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 0,
-["r"] = 1,
-},
-["enabled"] = false,
-},
-["mode"] = "health",
-["showNone"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 1,
-["r"] = 0,
-},
-["enabled"] = false,
-},
-["auras"] = {
-},
-},
-["buffs"] = {
-["showIndividualColors"] = true,
-["showAll"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 0,
-["r"] = 1,
-},
-["enabled"] = false,
-},
-["mode"] = "health",
-["showNone"] = {
-["color"] = {
-["b"] = 0,
-["g"] = 1,
-["r"] = 0,
-},
-["enabled"] = false,
-},
-["auras"] = {
-},
-},
-},
-[1488] = {
 ["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -286,6 +148,144 @@ PLATYNATOR_CONFIG = {
 },
 },
 [1485] = {
+["debuffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+["buffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+},
+[1484] = {
+["buffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["r"] = 1,
+["g"] = 0,
+["b"] = 0,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["r"] = 0,
+["g"] = 1,
+["b"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+["debuffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["r"] = 1,
+["g"] = 0,
+["b"] = 0,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["r"] = 0,
+["g"] = 1,
+["b"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+},
+[1488] = {
+["debuffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+["buffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+},
+[1491] = {
 ["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -413,20 +413,124 @@ PLATYNATOR_CONFIG = {
 ["pvpWorld"] = false,
 },
 ["cast_scale"] = 1,
-["show_nameplates_only_needed"] = false,
+["mouseover_alpha"] = 1,
 ["nameplate_position"] = "top",
 ["designs_assigned"] = {
 },
 ["design_all"] = {
 },
-["out_of_range_alpha"] = 1,
+["aura_filters"] = {
+[0] = {
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1482] = {
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+["crowdControl"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+[1485] = {
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1484] = {
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1491] = {
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1488] = {
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1486] = {
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+},
 ["when_no_target_alpha"] = 1,
-["cast_alpha"] = 1,
+["target_scale"] = 1.2,
 ["cast_interrupted_timeout"] = 0.3,
-["migration"] = 13,
+["obscured_alpha"] = 0.4,
 ["apply_cvars"] = true,
 ["current_skin"] = "blizzard",
-["global_scale"] = 1,
 ["designs"] = {
 ["_custom"] = {
 ["highlights"] = {
@@ -1246,127 +1350,23 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
-["obscured_alpha"] = 0.4,
-["target_scale"] = 1.2,
+["global_scale"] = 1,
+["migration"] = 13,
+["cast_alpha"] = 1,
 ["click_region_scale_y"] = 1,
-["aura_filters"] = {
-[0] = {
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-[1482] = {
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-["crowdControl"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-[1486] = {
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-[1491] = {
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-[1484] = {
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-[1488] = {
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-[1485] = {
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-},
+["out_of_range_alpha"] = 1,
 ["clickable_nameplates"] = {
 ["friend"] = false,
 ["enemy"] = true,
 },
-["mouseover_alpha"] = 1,
+["show_nameplates_only_needed"] = false,
 ["show_nameplates"] = {
 ["friendlyMinion"] = false,
 ["enemyMinor"] = true,
 ["friendlyPlayer"] = true,
-["friendlyNPC"] = true,
-["enemyMinion"] = true,
 ["enemy"] = true,
+["enemyMinion"] = true,
+["friendlyNPC"] = true,
 },
 },
 },

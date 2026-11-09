@@ -70,6 +70,154 @@ and add the file to OneForAll.toc before UI\MainFrame.lua.
 Changelog (newest first)
 ========================
 
+6.2.1 - New dungeons, leaner sparkles
+=====================================
+- New dungeons: Alcaz Prison, Blackmaw Hold, Krol'dok Stronghold and Shaper's Terrace show their bosses; The Drowned
+  City gets its Primeval Elemental. First loot of the new dungeons (City of Dalaran checked against Wowhead Forever,
+  with Forever drop chances and two blueprints). They no longer say "Not open on the beta yet".
+- Blackfathom Deeps: the dungeon map shows the right picture in every room (Forever Simple World Map by Tarolg, with
+  his agreement).
+- Quest loot sparkles: only switch on the game's loot glow - your outline settings (Self Highlight around your character)
+  stay as they are. Players who had it on get their old outline settings back once.
+- Sparkle on herbs & ore: "Enable Interact Key" and the interact icons on objects are switched on only when you switch the
+  option on - no longer forced again after loading screens or setting changes. Icons on NPCs and above nodes stay your
+  choice. Fewer game settings written (none at logout), and the node's nameplate closes when combat starts.
+- Buff reminder: a watched buff that ran out while you were logged out shows its card right after the login (only buffs
+  this character had before).
+- Gear Planner / item Value: stat weights updated to Sharpie's Gear Judge 3.2.13 (Forever) - new level 60 weights and
+  leveling curves for every class. The top of the background picture fades into the dark, so name, level and spec are
+  readable on every picture.
+- Professions: recipes checked against the WoW Forever recipe data of wowtbc.gg - 7 new Enchanting recipes, Goblin
+  Mining Helmet, corrected skill colours, reagents, recipe items and many missing learn levels. "All recipes" and
+  "Crate rewards" no longer say "(beta)". New recipe filter "Not learned": the recipes this character does not know yet.
+- Dungeon quests: the "Notes" are translated (German, French, Spanish).
+- Dungeon loot: items the server does not send yet say so after a second.
+- Quest data updated (QuestieDB: Silverpine and Priest quest fixes).
+
+6.2.0 - OneForAll speaks German, French and Spanish
+====================================================
+- Languages: Settings > General > Language - English (default), Deutsch, Français, Español, in every game client
+  (a Mexican Spanish client uses Español). In a game client of the same language the names of quests, NPCs, bosses,
+  objects, items, zones and dungeons come in that language too (from the game and from QuestieDB).
+- Professions: a filter (funnel) next to the recipe search - all recipes, my recipes, guild, mine or guild.
+- Dungeon quests: quests in your log with every objective done show "Ready to turn in" (the row green up to the
+  middle); in a quest chain the quest of the page turns green when done; long titles stay on one line.
+- Dungeon loot: the wishlist star sits at the right edge, the drop chance left of it.
+- Quest XP on the experience bar: the tooltip lists every finished quest with its XP.
+- Buff reminder: no cards while you are dead or a ghost; watched buffs keep their spell / item ID, so they still work
+  after switching the game client to another language.
+- Minimap: "Move the minimap" is gone - it fought with the game's Edit Mode (the minimap jumped back and could lock).
+  Move it with Game Menu > Edit Mode; if you had moved it with OneForAll, it is back at the top right once.
+- Bug button and settings footer: our Discord only (CurseForge comments are closed).
+- Data: quests from the newest QuestieDB (07.11.); class quest chains start with their lead-in quests again; 8 dungeon
+  quests no longer show for both factions (Excavation Site, Hall of Thanes, Dalaran); Arcane mages level with arcane
+  spell damage weighted in the Gear Planner.
+- Quest loot sparkles: the option says that the outline around players and targets goes off while it is on.
+- Layout: buttons, side lists and table heads make room for longer texts.
+- The "New" marks of the 6.1 versions are gone.
+
+6.1.9 - Class trainer fix, all tameable beasts, minimap position, quest icons
+============================================================================
+- Class trainer (book button in the spellbook): lower ranks of spells you know
+  (e.g. Battle Shout rank 1 after learning rank 2) no longer show as not learned -
+  the current client no longer names ranks in the spellbook. Mage: Clearcasting
+  (the Arcane Concentration effect) is no longer listed as a trainer spell.
+- Hunter Pets, Where to tame: every tameable beast of each family, about 300 more,
+  including Zephras Isle (Ursera, Vuldren, Galestrider, Shriekling, Prideclaw,
+  Windsong Crawler and the rare ones). The map button shows the area where a beast
+  spawns. "8 Elite" / "10 Rare". Source: wow-petopia.com/forever and QuestieDB.
+- Move the minimap: the minimap no longer jumps back to its default place now and
+  then (the game re-placed it).
+- World map quest icons: "Quest givers (!)" and "Turn-ins (?)" can be switched on
+  and off on their own (both on), also in the map button's list - for when the
+  game's own ? already shows.
+- Dungeon quests: a completed quest has a light green row and a bright green name
+  (no check mark), a quest in your log the darker green; the selected quest gets a
+  gold frame.
+- Quest data from the QuestieDB update of 07.11. (quest icons, rewards, class
+  quests, quest items on nameplates, trainer and vendor spots); trainer data of
+  client build 1.60.1.70862 (Divine Grace, Confounding Flash, Contingency Plan and
+  Dark Sacrifice learned from a quest; enchant learn levels).
+
+6.1.8 - Herb & ore sparkle fix, recipe fixes, more movable windows
+=================================================================
+- Professions, recipe sources: vendors and mobs with an apostrophe in their name
+  (Hula'mahi, Rin'wosho the Trader, the Mosh'Ogg ogres ...) showed a line of raw
+  data instead of their name, zone and faction (GitHub #45, thanks Checkov23).
+- Professions, "Sold by": vendors of both factions (e.g. Kzixx in Duskwood) were
+  hidden for everyone since 6.1.4.
+- Sparkle on herbs & ore works again for players without a controller: since
+  6.1.6 it left the game's "Enable Interact Key" off, and without it the game
+  finds no herbs or ore. It is switched on again while the sparkle is on and
+  given back when you switch the sparkle off.
+- Move / Resize Blizzard windows: also the Social (friends) window, the Calendar
+  and the Shop.
+- Professions: about 390 recipes that showed "?" as learn level now have one
+  (from public recipe lists); the level read at the trainer still replaces it.
+- Professions: the favorite star scrolls with the recipe instead of staying on
+  top of the boxes, and the "learn levels unknown" note is no longer cut off.
+
+6.1.7 - Hotfix
+==============
+- World map: with Remove Fog our icons (quest "!" and "?", flight masters, zone
+  transitions ...) no longer vanish under the uncovered parts of the map - they
+  lay below the map's own layer since 6.1.6.
+
+6.1.6 - More reagent sources, more quest icons, bug fixes
+==========================================================
+Professions
+- Reagent sources also for the reagents that had none: smelted bars ("Smelted
+  with Mining from"), leather and scales ("Skinned from"), fish ("Fished in" with
+  the best zones), enchanting materials ("Disenchanting items of item level
+  ..."), raid materials and containers like clams (data from the WoW Forever
+  item pages of Wowhead). Mobs, vendors and objects inside a dungeon or raid show
+  too, their map button points to its entrance.
+- Profession trainer: no more "Missing on/off parameter in
+  SetTrainerServiceTypeFilter" error when you open it, and the learn levels of
+  recipes are read again.
+- Nearest trainers: the new junior gathering trainers of WoW Forever (e.g.
+  Fanorran Stilloak in Teldrassil) and other trainers that were missing.
+World map and quests
+- Quest data read through QuestieDB itself, with every one of its corrections:
+  about 370 more WoW Forever quests show their "!" at the right giver,
+  repeatable quests no longer do, Children's Week quests only belong to the
+  event, quest givers of one faction no longer show an icon in the other
+  faction's lands; Map Landmarks, Gear Planner quest rewards, class quests and
+  vendor reagents updated too.
+- Library Book quests show their "!" at the librarian only while you carry the
+  book (Friend of the Library: any book) - the new quest data listed them for
+  everyone.
+- Class quests the quest data had for every class (e.g. the priest quest Divine
+  Grace for a paladin, GitHub #41) show only for their class - each one checked
+  against Wowhead.
+- Quest icons let clicks through, so the game's own "?" of a finished quest
+  below ours opens the quest again (GitHub #38).
+- Ruins of Lordaeron: The Wrath of Rath'mael now needs Rear Guard Patrol and The
+  New Plague needs A Recipe For Death first, as on the live servers.
+- Dungeon quests: a quest log button next to "In log" in the quest details and on
+  each step of a quest chain that is in your log; the selected quest in the list
+  keeps its colour (green = in your log, white = not taken) - the yellow looked
+  like a higher-level quest.
+Bug fixes
+- Message history (arrow up in the chat box): commands like /focus or /target
+  are no longer brought back - a recalled command counted as addon code and the
+  game blocked it ("OneForAll tried to call the protected function FocusUnit()").
+- World map: opening it in combat no longer gives "OneForAll tried to call the
+  protected function Button:SetPassThroughButtons()".
+- Sparkle on herbs & ore no longer switches the game's "Enable Interact Key" on -
+  it stays as you set it. With a controller connected the sparkle changes no game
+  settings (it caused "SetPreferredGamepadInteractTarget() blocked" errors), and
+  "Move / Resize Blizzard windows" leave the bags alone (the controller's cursor
+  jumped between the bag slots).
+- Bags full helper: no more blinking when you right-click an open corpse again,
+  it stays in the loot mode when the loot opens again, keeps the item you browsed
+  to while it is still in your bags and no longer reaches off the screen.
+- Gear Planner Value: "spell hit" and "spell crit" on an item count like hit and
+  crit (WoW Forever has one of each) - they counted far too little for melee,
+  e.g. for an Enhancement Shaman.
+- No more login note asking you to /leave the old OFAShare channels - the game
+  keeps them and /leave does nothing; they are harmless.
+
 6.1.5 - Reagent sources, flight times, recipe learn levels, gear value fixes
 ============================================================================
 Professions

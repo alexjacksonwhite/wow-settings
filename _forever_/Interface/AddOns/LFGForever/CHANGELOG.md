@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.2.0
+
+- Fixed: scrolling up in the Whispers tab to read older whispers no longer jumps back to the newest one when a whisper arrives. Scroll back down to the bottom and the list follows new whispers again. Switching to the Filters tab, or closing LFG Forever, brings the list back to the newest whisper.
+
+## 1.1.0
+
+- New: hover the Groups or Players header in the list to see what a click does: "Collapse the Groups list" or "Collapse the Players list" while the list is open, "Expand the Groups list" or "Expand the Players list" while it is collapsed. Translated in every language pack.
+- Changed: on a player's row, the level now sits right after the name, without the gap there was before.
+- Changed: long names in the list are cut a little shorter, as Blizzard's own Group Finder now does, and shorter still on a listing that shows the newcomer icon, so the icon keeps its room.
+
+## 0.33.0 (beta)
+
+- New: a Simplified Chinese language pack, "LFG Forever - Language Pack Chinese Simplified". It works like the other language packs: install and enable it, and LFG Forever is in Simplified Chinese after the next reload.
+- New: the settings page now says where to get LFG Forever in other languages: each language is a separate addon on CurseForge, for example "LFG Forever - Language Pack Korean". You'll find it under Miscellaneous, above the Discord link.
+
+## 0.32.0 (beta)
+
+- New: a Traditional Chinese language pack, "LFG Forever - Language Pack Chinese Traditional". It works like the other language packs: install and enable it, and LFG Forever is in Traditional Chinese after the next reload.
+
+## 0.31.0 (beta)
+
+- New: a French language pack, "LFG Forever - Language Pack French". It works like the other language packs: install and enable it, and LFG Forever is in French after the next reload.
+
+## 0.30.0 (beta)
+
+- New: a German language pack, "LFG Forever - Language Pack German". It works like the other language packs: install and enable it, and LFG Forever is in German after the next reload.
+
 ## 0.29.0 (beta)
 
 - New: a class filter for groups, in the last spot of "Find groups by role". Pick classes in its dropdown, for example Mage and Warlock, and click Search: groups that already have a player of one of those classes are hidden. Players listed on their own and your own group are not affected. It is saved with your filters and in My filters, and Reset filters clears it.

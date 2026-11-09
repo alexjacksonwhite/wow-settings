@@ -1,4 +1,5 @@
 local _, FLT = ...
+local L = FLT.L or setmetatable({}, { __index = function(_, k) return k end }) -- (tests without Locales)
 
 -- Quest icons on the world map (6.0.2, user 01.11.; wish from Discord, "like Questie"): a yellow "!" at quest givers
 -- with a quest you can take now - only quests for your level (not grey, not too high), your side, race and class,
@@ -72,8 +73,9 @@ end
 
 -- the quest log: in the log / finished (reused tables)
 local inLog, complete, titles = {}, {}, {}
+local bagHas = {} -- [itemID] = in the bags (Library Book quests below), per refresh - wiped with the quest log
 local function readLog()
-  wipe(inLog); wipe(complete); wipe(titles)
+  wipe(inLog); wipe(complete); wipe(titles); wipe(bagHas)
   if C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetInfo then
     for i = 1, C_QuestLog.GetNumQuestLogEntries() or 0 do
       local info = C_QuestLog.GetInfo(i)
@@ -96,6 +98,28 @@ local function readLog()
 end
 
 local function done(id) return FLT.IsQuestDone and FLT:IsQuestDone(id) end
+-- Library Book quests (6.1.6, user 06.11.: "dutzende" ! at Owen Thadd, who had none): QuestieDB names the librarians as
+-- givers, but they offer a book quest only while you carry that book (the Friend of the Library quests: any book)
+local bookOf -- [questID] = itemID of its book (FLT.BOOKS), built on first use
+local FRIEND = { [78150] = true, [79536] = true, [82208] = true }
+local function inBags(item)
+  local v = bagHas[item]
+  if v == nil then
+    local n = (C_Item and C_Item.GetItemCount and C_Item.GetItemCount(item)) or (GetItemCount and GetItemCount(item)) or 0
+    v = n > 0; bagHas[item] = v
+  end
+  return v
+end
+local function bookOK(id)
+  if not bookOf then
+    bookOf = {}
+    for _, b in ipairs(FLT.BOOKS or {}) do if b.questId and b.itemId then bookOf[b.questId] = b.itemId end end
+  end
+  local item = bookOf[id]
+  if item then return inBags(item) end
+  if FRIEND[id] then for _, it in pairs(bookOf) do if inBags(it) then return true end end return false end
+  return true
+end
 local function bit(mask, n) return math.floor(mask / 2 ^ (n - 1)) % 2 == 1 end -- masks go past 32 bits (Skyborne)
 
 local me = {}
@@ -120,6 +144,7 @@ local function available(q)
   if q.race and me.race and not bit(q.race, me.race) then return false end
   if q.class > 0 and me.class and not bit(q.class, me.class) then return false end
   if inLog[q.id] or done(q.id) then return false end
+  if not bookOK(q.id) then return false end
   if q.excl then for _, e in ipairs(q.excl) do if inLog[e] or done(e) then return false end end end
   if q.bc and (inLog[q.bc] or done(q.bc)) then return false end -- breadcrumb: its target is already on the way
   if q.preAll then for _, p in ipairs(q.preAll) do if not done(p) then return false end end end
@@ -164,11 +189,17 @@ end
 local function title(q)
   local t = C_QuestLog and C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(q.id or q)
   if type(t) == "string" and t ~= "" and not (FLT.IsSecret and FLT.IsSecret(t)) then return t end
-  return q.name or "?"
+  return q.name and FLT.Name and FLT.Name(q.name) or q.name or "?"
 end
 
 -- Pins -----------------------------------------------------------------------------------------------------------------
 local pool, used = {}, 0
+-- the mouse only for the tooltip: clicks go through to the map below (GitHub #38: our "?" sat on Blizzard's own
+-- turn-in icon and took the click that opens the quest in the quest log)
+local function hoverOnly(f)
+  f:EnableMouse(true)
+  if f.SetMouseClickEnabled then f:SetMouseClickEnabled(false) end
+end
 local spots = {} -- reused per refresh: key "x,y" -> { x, y, name, avail = {}, turnin = {} }
 local spotList = {}
 
@@ -218,7 +249,7 @@ local function showRoute(route, child, w, h, scale, level, s)
           nHits = nHits + 1
           local hf = hits[nHits]
           if not hf then
-            hf = CreateFrame("Frame", nil, routeFrame); hf:EnableMouse(true)
+            hf = CreateFrame("Frame", nil, routeFrame); hoverOnly(hf)
             hf:SetScript("OnEnter", hitEnter); hf:SetScript("OnLeave", hitLeave)
             hits[nHits] = hf
           end
@@ -238,8 +269,8 @@ onEnter = function(pin)
   local s = pin.spot
   if not s or not GameTooltip then return end
   GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
-  GameTooltip:AddLine(s.name, 1, 0.82, 0.2)
-  for _, id in ipairs(s.turnin) do GameTooltip:AddLine("Turn in: " .. (titles[id] or title({ id = id })), 0.4, 0.9, 0.4, true) end
+  GameTooltip:AddLine(FLT.Name and FLT.Name(s.name) or s.name, 1, 0.82, 0.2)
+  for _, id in ipairs(s.turnin) do GameTooltip:AddLine(string.format(L["Turn in: %s"], titles[id] or title({ id = id })), 0.4, 0.9, 0.4, true) end
   for _, q in ipairs(s.avail) do
     local c = GetQuestDifficultyColor and GetQuestDifficultyColor(q.lvl) or { r = 1, g = 1, b = 1 }
     local lo, hi = xpRange(q)
@@ -255,7 +286,7 @@ local function acquire(parent)
   if not pin then
     pin = CreateFrame("Frame", nil, parent)
     pin.tex = pin:CreateTexture(nil, "OVERLAY"); pin.tex:SetAllPoints()
-    pin:EnableMouse(true)
+    hoverOnly(pin)
     pin:SetScript("OnEnter", onEnter); pin:SetScript("OnLeave", onLeave)
     pool[used] = pin
   end
@@ -326,12 +357,13 @@ function MQ.Refresh()
     if d then
       -- zone coordinates (0-100) -> this map's; walking routes only on the zone map itself
       local function at(x, y) return z[2] * 100 + x * z[4], z[3] * 100 + y * z[5] end
-      for _, g in ipairs(d.starts) do
+      local givers, turnins = Q("mapQuestGivers") ~= false, Q("mapQuestTurnins") ~= false -- 6.1.9: each on its own
+      for _, g in ipairs(givers and d.starts or {}) do
         for _, q in ipairs(g.quests) do
           if available(q) then local x, y = at(g.x, g.y); local s = spot(x, y, g.name, whole and g.route or nil); s.avail[#s.avail + 1] = q end
         end
       end
-      for _, e in ipairs(d.ends) do
+      for _, e in ipairs(turnins and d.ends or {}) do
         for _, id in ipairs(e.ids) do
           if complete[id] then local x, y = at(e.x, e.y); local s = spot(x, y, e.name, whole and e.route or nil); s.turnin[#s.turnin + 1] = id end
         end
@@ -379,12 +411,13 @@ function MQ.Apply()
 end
 MQ.QuestieLoaded = questieLoaded
 MQ._mapData, MQ._available, MQ._pool, MQ._xpRange = mapData, available, pool, xpRange -- for tools/tests/t_mapquests.lua
-function MQ._me(t) for k, v in pairs(t) do me[k] = v end end
+function MQ._me(t) for k, v in pairs(t) do me[k] = v end wipe(bagHas) end
 
 local boot = CreateFrame("Frame")
 boot:RegisterEvent("PLAYER_LOGIN")
 boot:SetScript("OnEvent", function(self)
   self:UnregisterAllEvents()
-  if FLT.QoL and FLT.QoL.On then FLT.QoL.On("mapQuests", MQ.Apply); FLT.QoL.On("mapQuestsContinent", MQ.Refresh) end
+  if FLT.QoL and FLT.QoL.On then FLT.QoL.On("mapQuests", MQ.Apply); FLT.QoL.On("mapQuestsContinent", MQ.Refresh)
+    FLT.QoL.On("mapQuestGivers", MQ.Refresh); FLT.QoL.On("mapQuestTurnins", MQ.Refresh) end
   if Q("mapQuests") then MQ.Apply() end
 end)

@@ -20,9 +20,10 @@ local UpdateScanner, Markers = ns.UpdateScanner, ns.Markers
 -- Far sparkles
 ---------------------------------------------------------------------------
 -- Costs more CPU than the rest. While on, it takes over your map pin and
--- tracked quest (restored when nothing is marked or a fight starts). Nothing
--- changes in combat or with the world map open (the map would build its pin
--- frame under our taint).
+-- tracked quest (restored when nothing is marked); the world map doesn't show
+-- that pin (the minimap does: the game itself draws it there). Nothing changes in combat
+-- (the marked node keeps its sparkles) or with the world map open (the map
+-- would build its pin frame under our taint).
 --
 -- A pin has no height and the marker is drawn at your height, so the sparkles
 -- are a column up or down from it, by the minimap's arrow (world.Level) or by
@@ -45,6 +46,27 @@ local function LookOf(kind)
     return kind == "treasure" and "chests" or "others"
 end
 
+-- Glides a screen position (a "one euro" filter): slow, small moves such as the
+-- marker bobbing as you walk are smoothed out, fast ones such as the camera
+-- turning are followed closely. `state` keeps it between frames; x = nil snaps.
+local function Ease(passed, cutoff)
+    return 1 / (1 + 1 / (2 * math.pi * cutoff * passed))
+end
+function world.Glide(state, x, y, passed)
+    if not state.x then
+        state.x, state.y, state.vx, state.vy = x, y, 0, 0
+    elseif passed > 0 then
+        local d = Ease(passed, 1)
+        state.vx = state.vx + ((x - state.x) / passed - state.vx) * d
+        state.vy = state.vy + ((y - state.y) / passed - state.vy) * d
+        local a = Ease(passed, 1 + 0.01 * math.sqrt(state.vx * state.vx + state.vy * state.vy))
+        state.x = state.x + (x - state.x) * a
+        state.y = state.y + (y - state.y) * a
+    end
+    return state.x, state.y
+end
+world.glide = {}
+
 -- Starts ten sparkles in a frame, in the kind's color and size.
 function world.Fill(frame, kind)
     frame.kind = LookOf(kind)
@@ -65,11 +87,25 @@ function world.Fill(frame, kind)
 end
 
 -- Can it be marked, and is it the marked one? Kept until 12 yards; new ones from 16.
+-- Not a held symbol (its finder off with Switch): it may have been gathered since.
 function world.Can(marker)
-    if marker.hard or marker.dim or marker.kind == "rares" or not marker.map or not marker.yards then return false end
+    if marker.hard or marker.dim or marker.held or marker.kind == "rares" or not marker.map or not marker.yards then return false end
     local at = world.at
     local marked = at and at.map == marker.map and (at.mx - marker.mx) ^ 2 + (at.my - marker.my) ^ 2 <= 2.5e-7 or false
     return marker.yards >= (marked and 12 or 16), marked
+end
+
+-- Brightness by distance: full from 18 yards, none at 12 (where a node is let go of).
+function world.Near(yards)
+    return yards and math.max(0, math.min(1, (yards - 12) / 6)) or 1
+end
+
+-- The marked node's distance, nil if the minimap no longer shows it.
+function world.Yards()
+    for _, marker in ipairs(Markers()) do
+        local _, marked = world.Can(marker)
+        if marked then return marker.yards end
+    end
 end
 
 -- Angle between it and your facing (0 to pi).
@@ -78,7 +114,8 @@ function world.Off(marker, facing)
 end
 
 -- Marks the nearest node within 15 degrees of your facing; the current one is
--- kept unless another is 5+ yards nearer.
+-- kept unless another is 5+ yards nearer, and a new one has to be the better
+-- one for half a second.
 function world.Pick()
     local facing = PlayerFacing()
     local least, kept
@@ -92,11 +129,24 @@ function world.Pick()
         end
     end
     if not least then return nil end
-    if kept and GetTime() - (world.taken or 0) < 0.5 then return kept end
+    local now = GetTime()
     local keep = kept and world.Off(kept, facing) <= least + 0.26
     for _, marker in ipairs(Markers()) do
         if world.Can(marker) and world.Off(marker, facing) <= least + 0.26 then
-            if keep and kept.yards - marker.yards <= 5 then return kept end
+            if keep and kept.yards - marker.yards <= 5 then marker = kept end
+            if marker == kept or not kept then
+                world.want = nil
+                return marker
+            end
+            -- Another one is better: wait until it has been for half a second, so
+            -- turning past herbs doesn't move the pin to each of them.
+            local want = world.want
+            if not (want and want.map == marker.map and (want.mx - marker.mx) ^ 2 + (want.my - marker.my) ^ 2 <= 2.5e-7) then
+                world.want = { map = marker.map, mx = marker.mx, my = marker.my, at = now }
+                return kept
+            end
+            if now - want.at < 0.5 then return kept end
+            world.want = nil
             return marker
         end
     end
@@ -107,7 +157,7 @@ end
 -- NodeSightDB.arrowsFlipped = true reverses it.
 function world.Level(marker)
     local left, bottom = Minimap:GetLeft(), Minimap:GetBottom()
-    if marker.far or not (left and bottom and Minimap:IsVisible()) or InCombatLockdown() then return world.level end
+    if marker.far or not (left and bottom and Minimap:IsVisible()) or InCombatLockdown() or ns.KeyScanning() then return world.level end
     local scale = Minimap:GetEffectiveScale()
     Minimap:SetUsingSoftCursor(true)
     local ok, data = pcall(function()
@@ -133,10 +183,42 @@ function world.Level(marker)
     return world.level
 end
 
+-- With Keep my tracked quest: is a quest of yours tracked (or was one when the pin was taken)?
+function world.QuestFirst()
+    if not ns.db.worldKeepQuest then return false end
+    local quest = C_SuperTrack.GetSuperTrackedQuestID()
+    return issecretvalue(quest) or (quest ~= nil and quest ~= 0) or (world.at ~= nil and world.quest ~= nil and world.quest ~= 0)
+end
+
+-- The world map's pin, unseen and not clickable while the pin is ours. Blizzard's
+-- waypoint provider places it again on every change, so a hook on that does it.
+function world.ShowMapPin(pin)
+    if not pin then return end
+    local ours = world.at ~= nil
+    pin:SetAlpha(ours and 0 or 1)
+    pin:EnableMouse(not ours)
+end
+function world.MapPin()
+    local providers = not world.mapHooked and WorldMapFrame and WorldMapFrame.dataProviders
+    if type(providers) == "table" then
+        for provider in pairs(providers) do
+            -- Known by its mixin's function (not by asking: some providers' GetPinTemplate needs an argument).
+            if type(provider) == "table" and WaypointLocationDataProviderMixin and provider.RefreshAllData
+                and provider.GetPinTemplate == WaypointLocationDataProviderMixin.GetPinTemplate then
+                world.mapHooked, world.mapPins = true, provider
+                hooksecurefunc(provider, "RefreshAllData", function(self) world.ShowMapPin(self.pin) end)
+                break
+            end
+        end
+    end
+    if world.mapPins then world.ShowMapPin(world.mapPins.pin) end
+end
+
 -- Puts the map pin on the spot and tracks it.
 function world.Set(at)
     C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(at.map, at.mx, at.my))
     C_SuperTrack.SetSuperTrackedUserWaypoint(true)
+    world.MapPin()
 end
 
 -- Restores your own pin (tracked if it was) and tracked quest.
@@ -144,23 +226,32 @@ function world.Back()
     if world.pin then C_Map.SetUserWaypoint(world.pin) else C_Map.ClearUserWaypoint() end
     C_SuperTrack.SetSuperTrackedUserWaypoint(world.tracked == true)
     if world.quest and world.quest ~= 0 then C_SuperTrack.SetSuperTrackedQuestID(world.quest) end
-    world.at, world.pin, world.quest = nil, nil, nil
+    world.at, world.pin, world.quest, world.peek = nil, nil, nil, nil
+    world.MapPin()
 end
 
--- Fades a sparkle frame in over FADE seconds from `from`.
-local FADE = 0.4
-function world.FadeIn(frame, now, from)
-    local alpha = math.min(1, (now - (from or 0)) / FADE)
+-- Fades a sparkle frame in over FADE seconds from `from`; LET_GO: out, once let go of.
+-- `near`: dimmer as you walk up to the node (world.Near), as the close sparkles take over.
+local FADE, LET_GO = 0.4, 0.5
+function world.FadeIn(frame, now, from, near)
+    local alpha = math.min(1, (now - (from or 0)) / FADE) * (near or 1)
     if alpha < 1 or frame.fading then
         frame:SetAlpha(alpha)
         frame.fading = alpha < 1
     end
 end
 
--- Combat starts: remove the pin now, since nothing can change during the fight.
+-- Combat starts: the marked node keeps its pin and sparkles, and no other is
+-- marked until the fight ends (the game's lockdown starts a moment later).
 function world.Fight()
     world.fight = true
-    if world.at and not (WorldMapFrame and WorldMapFrame:IsShown()) then world.Back() end
+    if world.peek and not (WorldMapFrame and WorldMapFrame:IsShown()) then world.Back() end
+    -- A camera measurement has the pin on its test spot: back on the node.
+    if world.hop and not (WorldMapFrame and WorldMapFrame:IsShown()) then
+        world.hop = nil
+        world.Set(world.at)
+        if world.frame then world.frame:SetAlpha(1) end
+    end
 end
 
 -- Debug readout, only with NodeSightDB.worldReadout = true (set by hand).
@@ -185,8 +276,10 @@ function world.Say(target)
     local camera = world.hop and "measuring" or "not worked out"
     if world.side and not world.hop then
         local focal, pivot, riding = world.Lens()
-        camera = ("%.0f deg, pivot %.1f, %.0f deg down, measured %d of 3%s%s%s"):format(math.deg(2 * math.atan(UIParent:GetHeight() / 2 / focal)),
-            pivot, math.deg(world.down), #world.fits[riding], #world.fits[riding] < 3 and world.fails < 8 and ", stand still for more" or "",
+        local saved = world.Saved(riding) and #world.fits[riding] < 3
+        camera = ("%.0f deg, pivot %.1f, %.0f deg down, %s%s%s%s"):format(math.deg(2 * math.atan(UIParent:GetHeight() / 2 / focal)),
+            pivot, math.deg(world.down), saved and "saved" or ("measured %d of 3"):format(#world.fits[riding]),
+            not saved and #world.fits[riding] < 3 and world.fails < 8 and ", stand still for more" or "",
             world.fit and " (last: " .. world.fit .. ")" or "",
             world.fails > 0 and (", %d tries gave nothing%s"):format(world.fails, world.fails >= 8 and ": left at that" or "") or "")
     end
@@ -298,8 +391,22 @@ function world.Fit(hop, X, Y)
     fits[#fits + 1] = { lens = lens, pivot = pivot }
     local cam = ns.db.cam and ns.db.cam.cvar == world.cvar and ns.db.cam or { cvar = world.cvar }
     cam.lens, cam[riding and "ride" or "pivot"] = world.Middle(fits, "lens"), world.Middle(fits, "pivot")
+    if #fits >= 3 then cam[riding and "rideDone" or "done"] = world.Race() end
     ns.db.cam = cam
     return "ok"
+end
+
+-- The camera's height depends on your race, so a saved measurement is kept per race.
+function world.Race()
+    local _, race = UnitRace("player")
+    if issecretvalue(race) then return nil end
+    return race
+end
+
+-- Measured in an earlier session for this race and field of view?
+function world.Saved(riding)
+    local cam, race = ns.db.cam, world.Race()
+    return cam and cam.cvar == world.cvar and race ~= nil and cam[riding and "rideDone" or "done"] == race or false
 end
 
 -- A camera measurement: the pin moves to a test spot for a third of a second,
@@ -348,6 +455,7 @@ function world.Clear(from)
         local frame = world.others[i]
         if frame:IsShown() then
             frame:Hide()
+            frame.glide.x = nil
             for _, part in ipairs(frame.parts) do
                 part.group:Stop()
                 part.coreGroup:Stop()
@@ -356,12 +464,39 @@ function world.Clear(from)
     end
 end
 
+-- Other sparkle frame i on a node at x, y on screen (UIParent units from the middle), reach yards away.
+function world.Other(i, marker, x, y, reach, now, passed)
+    local frame = world.others[i]
+    if not frame then
+        frame = NewSparkles()
+        frame:SetParent(UIParent)
+        frame:SetFrameStrata("BACKGROUND")
+        frame.glide = {}
+        world.others[i] = frame
+    end
+    -- Another node in this frame: no glide from the last one's place.
+    local glide = frame.glide
+    if glide.name ~= marker.name or (glide.mx - marker.mx) ^ 2 + (glide.my - marker.my) ^ 2 > 6.25e-6 then glide.x = nil end
+    glide.name, glide.mx, glide.my = marker.name, marker.mx, marker.my
+    local gx, gy = world.Glide(glide, x, y, passed)
+    local scale = math.max(0.2, math.min(1, 15 / reach))
+    frame.wide, frame.tall = 60, 560 * math.min(8 / reach, 0.3) / 2 / scale
+    scale = scale * ns.db.worldSize / 100 -- (Far away sparkle size: wider sparkles, a longer column)
+    frame:SetScale(scale)
+    frame:SetSize(frame.wide, frame.tall)
+    frame:ClearAllPoints()
+    frame:SetPoint("CENTER", UIParent, "CENTER", gx / scale, gy / scale)
+    if not frame:IsShown() then frame.fade = now end
+    if not frame:IsShown() or frame.kind ~= LookOf(marker.kind) then world.Fill(frame, marker.kind) end
+    world.FadeIn(frame, now, frame.fade, world.Near(marker.yards))
+end
+
 -- Test spots for a measurement: { radians right of the marked node, distance factor }.
 world.TRIES = { { 0.35, 0.5 }, { -0.35, 0.5 }, { 0.6, 0.5 }, { -0.6, 0.5 }, { 0.35, 1.6 }, { -0.35, 1.6 } }
 
 -- Every frame the marker is visible: work out the camera, place the other
 -- sparkles, and start a measurement when due.
-function world.Several(nav, now, busy)
+function world.Several(nav, now, busy, passed)
     local shown = 0
     world.side = nil
     local at, zoom = world.at, GetCameraZoom and GetCameraZoom()
@@ -378,7 +513,7 @@ function world.Several(nav, now, busy)
             local halfWide, halfTall = UIParent:GetWidth() / 2, UIParent:GetHeight() / 2
             for _, marker in ipairs(Markers()) do -- (nearest first)
                 if shown == 4 then break end
-                if not marker.hard and not marker.dim and marker.kind ~= "rares" and marker.map == map and marker.yards and marker.yards >= 12
+                if not marker.hard and not marker.dim and not marker.held and marker.kind ~= "rares" and marker.map == map and marker.yards and marker.yards >= 12
                     and (at.mx - marker.mx) ^ 2 + (at.my - marker.my) ^ 2 > 2.5e-7
                     and ns.db[LookOf(marker.kind)] then
                     east, north = (marker.mx - px) * wide, (py - marker.my) * tall
@@ -386,22 +521,7 @@ function world.Several(nav, now, busy)
                     local x, y = world.Project(reach, side + math.atan2(east, north) - way, down, zoom, pivot)
                     if x and math.abs(x * focal) < halfWide and math.abs(y * focal) < halfTall then
                         shown = shown + 1
-                        local frame = world.others[shown]
-                        if not frame then
-                            frame = NewSparkles()
-                            frame:SetParent(UIParent)
-                            frame:SetFrameStrata("BACKGROUND")
-                            world.others[shown] = frame
-                        end
-                        local scale = math.max(0.2, math.min(1, 15 / reach))
-                        frame.wide, frame.tall = 60, 560 * math.min(8 / reach, 0.3) / 2 / scale
-                        frame:SetScale(scale)
-                        frame:SetSize(frame.wide, frame.tall)
-                        frame:ClearAllPoints()
-                        frame:SetPoint("CENTER", UIParent, "CENTER", x * focal / scale, y * focal / scale)
-                        if not frame:IsShown() then frame.fade = now end
-                        if not frame:IsShown() or frame.kind ~= LookOf(marker.kind) then world.Fill(frame, marker.kind) end
-                        world.FadeIn(frame, now, frame.fade)
+                        world.Other(shown, marker, x * focal, y * focal, reach, now, passed)
                     end
                 end
             end
@@ -409,7 +529,7 @@ function world.Several(nav, now, busy)
             if not world.stillAt or math.abs(X - world.stillX) + math.abs(Y - world.stillY) > 3 then
                 world.stillX, world.stillY, world.stillAt = X, Y, now
             end
-            if #world.fits[riding] < 3 and world.fails < 8 and not busy and now - (world.tried or -10) >= 4
+            if #world.fits[riding] < 3 and world.fails < 8 and not world.Saved(riding) and not busy and now - (world.tried or -10) >= 4
                 and now - world.stillAt >= 0.4 then
                 for _, try in ipairs(world.TRIES) do
                     local reach, bearing = math.max(10, far * try[2]), way + try[1]
@@ -433,10 +553,95 @@ function world.Several(nav, now, busy)
     world.Clear(shown + 1)
 end
 
+-- Blizzard's marker unseen while world.hide (alpha 0 after its own UpdateAlpha).
+function world.HookMarker()
+    if world.hooked or not (SuperTrackedFrame and SuperTrackedFrame.UpdateAlpha) then return end
+    world.hooked = true
+    hooksecurefunc(SuperTrackedFrame, "UpdateAlpha", function(marker)
+        if world.hide then marker:SetAlpha(0) end
+    end)
+end
+
+-- Keep my tracked quest, with quick pins: while a quest is tracked the pin goes on the
+-- marked node only for a moment, when the view has settled after a turn or zoom, to
+-- read the camera from the game's marker; then the quest gets its navigation back.
+-- Until the next one the sparkles are placed from that reading, turning with you.
+local PEEK_TURN, PEEK_ZOOM, PEEK_STILL, PEEK_GAP = 0.2, 1, 0.5, 2
+function world.Questing(busy)
+    local now, peek = GetTime(), world.peek
+    local map, px, py, wide, tall = MapPosition()
+    local zoom, facing = GetCameraZoom and GetCameraZoom(), PlayerFacing()
+    if issecretvalue(zoom) then zoom = nil end
+    if peek then
+        if busy or now < peek.due then return end
+        -- Read the camera from where the marker is now, then give the quest its way back.
+        local nav = C_Navigation.GetFrame()
+        local X, Y
+        if nav and C_Navigation.HasValidScreenPosition() and not C_Navigation.WasClampedToScreen() then X, Y = world.Where(nav) end
+        local at = world.at
+        if X and zoom and facing and map and at and at.map == map then
+            local focal, pivot = world.Lens()
+            local east, north = (at.mx - px) * wide, (py - at.my) * tall
+            local far, way = math.sqrt(east * east + north * north), math.atan2(east, north)
+            local side, down = world.Camera(X / focal, Y / focal, far, zoom, pivot)
+            if side then world.view = { yaw = way - side, down = down, zoom = zoom, facing = facing, map = map, at = now } end
+        end
+        world.Back()
+        return
+    end
+    if world.at then world.Back() end -- the far sparkles had the pin when the quest was tracked
+    world.hide = false
+    -- Pin again when the view has been still for a moment after a turn or zoom.
+    if facing ~= world.lastFacing or zoom ~= world.lastZoom then world.stillSince = now end
+    world.lastFacing, world.lastZoom = facing, zoom
+    local view = world.view
+    local stale = not view or view.map ~= map or not facing or not zoom
+        or math.abs((facing - view.facing + math.pi) % (2 * math.pi) - math.pi) > PEEK_TURN
+        or math.abs(zoom - view.zoom) > PEEK_ZOOM or now - view.at > ns.db.worldRealign -- (tilts and left-drag turns aren't seen)
+    local quest = C_SuperTrack.GetSuperTrackedQuestID()
+    local target = zoom and facing and not busy and stale and now - (world.stillSince or now) >= PEEK_STILL and now - (world.peeked or -PEEK_GAP) >= PEEK_GAP
+        and not issecretvalue(quest) and world.Pick()
+    if target and C_Map.CanSetUserWaypointOnMap(target.map) then
+        world.pin, world.quest, world.tracked = C_Map.GetUserWaypoint(), quest, C_SuperTrack.IsSuperTrackingUserWaypoint()
+        world.at = { map = target.map, mx = target.mx, my = target.my, kind = target.kind, name = target.name }
+        world.Set(world.at)
+        world.peek, world.peeked = { due = now + (world.wait or 0.3) + 0.1 }, now
+        world.hide = true -- (the game's marker unseen on the herb meanwhile)
+        world.HookMarker()
+        return
+    end
+    -- Sparkles from the last reading: on the nearest nodes in view.
+    if world.frame and world.frame:IsShown() then world.Out() end -- (the marker's own sparkles, from before)
+    if not (view and view.map == map and zoom and facing) then
+        world.shown = 0
+        return world.Clear()
+    end
+    local passed = math.min(now - (world.seen or now), 0.1)
+    world.seen = now
+    local focal, pivot = world.Lens()
+    local yaw = view.yaw - (facing - view.facing) -- (the camera turns with you; facing counts the other way)
+    local halfWide, halfTall, shown = UIParent:GetWidth() / 2, UIParent:GetHeight() / 2, 0
+    for _, marker in ipairs(Markers()) do -- (nearest first)
+        if shown == 5 then break end
+        if not marker.hard and not marker.dim and not marker.held and marker.kind ~= "rares" and marker.map == map and marker.yards and marker.yards >= 12
+            and ns.db[LookOf(marker.kind)] then
+            local east, north = (marker.mx - px) * wide, (py - marker.my) * tall
+            local reach = math.sqrt(east * east + north * north)
+            local x, y = world.Project(reach, math.atan2(east, north) - yaw, view.down, zoom, pivot)
+            if x and math.abs(x * focal) < halfWide and math.abs(y * focal) < halfTall then
+                shown = shown + 1
+                world.Other(shown, marker, x * focal, y * focal, reach, now, passed)
+            end
+        end
+    end
+    world.shown = shown
+    world.Clear(shown + 1)
+end
+
 -- Every frame: move the pin to the target and the sparkles to the marker.
 function world.Update()
     -- Off and nothing left to clean up.
-    if not ns.db.worldMark and not world.at and not world.hop then return end
+    if not ns.db.worldMark and not world.at and not world.hop and not world.letGo then return end
     local busy = world.fight or InCombatLockdown() or (WorldMapFrame and WorldMapFrame:IsShown())
     -- Stopped after an error (see OnUpdate in NodeSight.lua): off until the next reload,
     -- but your own map pin comes back once it's safe to touch (not busy).
@@ -447,6 +652,8 @@ function world.Update()
         end
         return
     end
+    if ns.db.worldMark and world.QuestFirst() then return world.Questing(busy) end
+    world.view = nil
     local target = ns.db.worldMark and world.Pick()
     local at = world.at
     if busy then
@@ -465,15 +672,16 @@ function world.Update()
                 world.at = { map = target.map, mx = target.mx, my = target.my, kind = target.kind, name = target.name }
                 world.Set(world.at)
                 if not same then
-                    world.level, world.asked, world.under, world.heat, world.low = nil, nil, nil, nil, nil
-                    world.plain, world.clear, world.blip, world.was = nil, nil, nil, nil
-                    world.taken = GetTime()
-                    world.fade = world.taken -- the new node's sparkles fade in
+                    world.level, world.asked, world.under, world.heat, world.low, world.stuck = nil, nil, nil, nil, nil, nil
+                    world.plain, world.clear, world.blip, world.was, world.hot = nil, nil, nil, nil, nil
+                    world.fade = GetTime() -- the new node's sparkles fade in
+                    world.glide.x = nil
                 end
             end
         end
     elseif at then
         world.Back() -- nothing left to mark
+        world.letGo = GetTime() -- (its sparkles fade out where they are)
     end
     if ns.db.worldReadout then world.Say(target) end
     -- With that kind's Sparkles setting on, show sparkles and hide Blizzard's
@@ -481,17 +689,13 @@ function world.Update()
     at = world.at
     local sparkly = at and ns.db[LookOf(at.kind)] or false
     world.hide = sparkly and not world.broken -- with no sparkles possible, Blizzard's marker stays
-    if world.hide and not world.hooked and SuperTrackedFrame and SuperTrackedFrame.UpdateAlpha then
-        world.hooked = true
-        hooksecurefunc(SuperTrackedFrame, "UpdateAlpha", function(marker)
-            if world.hide then marker:SetAlpha(0) end
-        end)
-    end
+    if world.hide then world.HookMarker() end
     -- Sparkles on the marker while it's on screen.
     local nav = sparkly and not world.broken and C_Navigation.GetFrame()
     local distance = nav and C_Navigation.GetDistance()
-    local seen = nav and distance and not issecretvalue(distance) and distance > 0
-        and C_Navigation.HasValidScreenPosition() and not C_Navigation.WasClampedToScreen()
+    local placed = nav and distance and not issecretvalue(distance) and distance > 0 and C_Navigation.HasValidScreenPosition()
+    local edge = placed and C_Navigation.WasClampedToScreen()
+    local seen = placed and not edge
     -- Measuring the camera; once it ends (or is called off), on as usual this frame.
     if world.hop then world.Hop(nav, seen, busy) end
     if world.hop then
@@ -504,8 +708,16 @@ function world.Update()
             frame:SetFrameStrata("BACKGROUND")
             world.frame = frame
         end
-        -- Above or below you: checked once a second.
         local now = GetTime()
+        -- Back from the edge before it faded out: fade in from where it got to.
+        if world.gone then
+            world.gone = nil
+            world.fade = now - frame:GetAlpha() * FADE
+            for _, other in ipairs(world.others) do
+                if other:IsShown() then other.fade = now - other:GetAlpha() * FADE end
+            end
+        end
+        -- Above or below you: checked once a second.
         if target and (not world.asked or now - world.asked >= 1) then
             world.level, world.asked = world.Level(target), now
         end
@@ -514,9 +726,13 @@ function world.Update()
         local passed = math.min(now - (world.seen or now), 0.1)
         world.seen = now
         local hidden = C_Navigation.GetTargetState() == 1 and 1 or 0
-        if world.nav ~= nav then world.heat, world.plain, world.clear, world.blip, world.was = nil, nil, nil, nil, nil end
+        if world.nav ~= nav then world.heat, world.plain, world.clear, world.blip, world.was, world.hot = nil, nil, nil, nil, nil, nil end
         world.heat = world.heat and world.heat + (hidden - world.heat) * (1 - math.exp(-passed / 0.5)) or hidden
         if world.heat > 0.8 then world.under = true elseif world.heat < 0.2 then world.under = false end
+        -- Hidden in the ground for a second: the herb is above you, and stays so until you
+        -- reach it, as the marker comes in and out of view over a hillside.
+        world.hot = world.heat > 0.8 and (world.hot or 0) + passed or 0
+        if world.hot >= 1 then world.stuck = true end
         -- In plain view for 2 s: the herb is at or below the marker ("clear").
         if hidden == 1 and not world.was then
             if world.blip and now - world.blip < 3 then world.clear = false end
@@ -528,7 +744,7 @@ function world.Update()
         -- Column height: 8 yards at this distance (max 3 in 10 slope), 20 yards for
         -- "hidden" and "clear". Sparkles shrink with distance.
         local level = world.level or "level"
-        if level == "level" and world.under then
+        if level == "level" and (world.under or world.stuck) then
             level = "hidden"
         elseif level == "level" and world.clear then
             level = "clear"
@@ -552,29 +768,80 @@ function world.Update()
             low, high = world.low + (low - world.low) * step, world.high + (high - world.high) * step
         end
         world.low, world.high, world.shape = low, high, level
+        -- Far away sparkle size: the sparkles and the column grow together.
+        local size = ns.db.worldSize / 100
+        scale, low, high = scale * size, low * size, high * size
         -- base: the area's bottom, relative to the marker
         local wide, tall, base = 60, (high - low) / scale, low / scale
         frame:SetScale(scale)
-        if world.nav ~= nav or math.abs(frame.tall - tall) > 0.5 or math.abs(world.base - base) > 0.5 then
+        -- Held where the marker is on screen, gliding; on the marker itself if
+        -- its place can't be read.
+        local X, Y = world.Where(nav)
+        local px, py
+        if X then
+            X, Y = world.Glide(world.glide, X, Y, passed)
+            px, py = X / scale, Y / scale + base
+        end
+        local resized = world.nav ~= nav or math.abs(frame.tall - tall) > 0.5 or math.abs(world.base - base) > 0.5
+        if resized then
             frame.wide, frame.tall, world.base = wide, tall, base
             frame:SetSize(wide, tall)
+        end
+        -- Placed again only when it moved or the way it's held changed.
+        local moved = px and not (world.px and math.abs(world.px - px) + math.abs(world.py - py) < 0.05)
+        if resized or moved or (not px) ~= (not world.px) then
             frame:ClearAllPoints()
             -- If the marker can't be anchored to, report once and stop.
-            local ok, problem = pcall(frame.SetPoint, frame, "BOTTOM", nav, "CENTER", 0, base)
+            local ok, problem
+            if px then
+                ok, problem = pcall(frame.SetPoint, frame, "BOTTOM", UIParent, "CENTER", px, py)
+            else
+                ok, problem = pcall(frame.SetPoint, frame, "BOTTOM", nav, "CENTER", 0, base)
+            end
             if not ok then
                 world.broken = true
                 frame:Hide()
                 geterrorhandler()("NodeSight: sparkles can't be put on the game's marker: " .. tostring(problem))
                 return
             end
-            world.nav = nav
+            world.nav, world.px, world.py = nav, px, py
         end
         local kind = world.at and world.at.kind
         if not frame:IsShown() then world.fade = now end
         if not frame:IsShown() or frame.kind ~= LookOf(kind) then world.Fill(frame, kind) end
-        world.FadeIn(frame, now, world.fade)
-        world.Several(nav, now, busy)
+        world.FadeIn(frame, now, world.fade, world.Near(world.Yards()))
+        world.Several(nav, now, busy, passed)
+    elseif edge and world.frame and world.frame:IsShown() and world.nav == nav then
+        -- Held at the screen's edge: fade out instead of vanishing, so turning the
+        -- camera past the edge doesn't blink.
+        local now = GetTime()
+        if not world.gone then world.gone, world.goneAlpha = now, world.frame:GetAlpha() end
+        local alpha = world.goneAlpha * (1 - (now - world.gone) / FADE)
+        if alpha <= 0 then
+            world.Out()
+        else
+            world.frame:SetAlpha(alpha)
+            world.frame.fading = true
+            for _, other in ipairs(world.others) do
+                if other:IsShown() then other:SetAlpha(math.min(other:GetAlpha(), alpha)) end
+            end
+        end
+    elseif world.letGo and world.frame and world.frame:IsShown() then
+        -- Let go of (a node within reach, or none left): fade out where they were,
+        -- so the close sparkles take over without a jump.
+        local alpha = 1 - (GetTime() - world.letGo) / LET_GO
+        if alpha <= 0 then
+            world.letGo = nil
+            world.Out()
+        else
+            world.frame:SetAlpha(math.min(world.frame:GetAlpha(), alpha))
+            world.frame.fading = true
+            for _, other in ipairs(world.others) do
+                if other:IsShown() then other:SetAlpha(math.min(other:GetAlpha(), alpha)) end
+            end
+        end
     else
+        world.letGo = nil
         world.Out()
     end
 end
@@ -583,6 +850,7 @@ end
 function world.Out()
     if world.frame and world.frame:IsShown() then
         world.frame:Hide()
+        world.glide.x = nil
         world.nav = nil
         for _, part in ipairs(world.frame.parts) do
             part.group:Stop()

@@ -1,8 +1,11 @@
 # BigWigs
 
-## [v427.8](https://github.com/BigWigsMods/BigWigs/tree/v427.8) (2026-10-23)
-[Full Changelog](https://github.com/BigWigsMods/BigWigs/compare/v427.7...v427.8) [Previous Releases](https://github.com/BigWigsMods/BigWigs/releases)
+## [v427.9](https://github.com/BigWigsMods/BigWigs/tree/v427.9) (2026-11-08)
+[Full Changelog](https://github.com/BigWigsMods/BigWigs/compare/v427.8...v427.9) [Previous Releases](https://github.com/BigWigsMods/BigWigs/releases)
 
-- Core: Don't disable non-boss modules on engage  
-- Parser: Match API calls spanning multiple lines  
-- TheVenomousAbyss/Nekzali: Fix Possession Barrage key  
+- Bump version  
+- Tools/Keystones: Trim realm name in score display  
+- UnitName fixes for WoW Forever, closes #2829  
+- TheVenomousAbyss/CoiledAltar: Update Spiritcackle rename  
+- Plugins/Bars: Allow additional bar callbacks on Forever  
+- TheVenomousAbyss/Sszorak: Extend the capture time on Croswinds message capturing  

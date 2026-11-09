@@ -3,6 +3,170 @@ CullQuestDump = nil
 CullFontDebug = nil
 CullCheatsheetDB = nil
 CullResourceBarsDB = nil
+CullSwingDB = {
+["snapshot"] = {
+["state"] = {
+["ranged"] = {
+["start"] = 0,
+["dur"] = 0,
+["active"] = false,
+},
+["mh"] = {
+["start"] = 27045.582,
+["dur"] = 3.299999952316284,
+["active"] = false,
+},
+["oh"] = {
+["start"] = 0,
+["dur"] = 0,
+["active"] = false,
+},
+},
+["wanted"] = {
+"mh",
+},
+["windup"] = {
+["ping"] = 0.18,
+["block"] = 0.808,
+},
+["rows"] = {
+["mh"] = {
+["y"] = 0,
+["rect"] = {
+["height"] = 13.9999942779541,
+["width"] = 223.3000030517578,
+["left"] = 812.178955078125,
+["bottom"] = 484.9480590820313,
+},
+["height"] = 14,
+["shown"] = true,
+},
+},
+["blizzard"] = {
+["ranged"] = {
+["alpha"] = 0,
+["shown"] = false,
+},
+["mh"] = {
+["alpha"] = 0,
+["shown"] = false,
+},
+["oh"] = {
+["alpha"] = 0,
+["shown"] = false,
+},
+},
+["mode"] = "slot",
+["apis"] = {
+["TooltipInfo"] = true,
+["PlayerSwingType"] = true,
+["UnitRangedDamage"] = true,
+["C_SwingTimer"] = true,
+["IsSpellKnown"] = true,
+["GetNetStats"] = true,
+},
+["container"] = {
+["height"] = 33.00000381469727,
+["width"] = 223.3000030517578,
+["left"] = 812.178955078125,
+["bottom"] = 465.9480895996094,
+},
+},
+["swings"] = {
+{
+["t"] = 27015.832,
+["dur"] = 3.299999952316284,
+["type"] = 0,
+},
+{
+["t"] = 27019.211,
+["dur"] = 3.299999952316284,
+["type"] = 0,
+},
+{
+["t"] = 27030.969,
+["dur"] = 3.299999952316284,
+["type"] = 0,
+},
+{
+["t"] = 27034.24,
+["dur"] = 3.299999952316284,
+["type"] = 0,
+},
+{
+["t"] = 27037.632,
+["dur"] = 3.299999952316284,
+["type"] = 0,
+},
+{
+["t"] = 27042.223,
+["dur"] = 3.299999952316284,
+["type"] = 0,
+},
+{
+["t"] = 27045.582,
+["dur"] = 3.299999952316284,
+["type"] = 0,
+},
+},
+["lastPing"] = 0.18,
+["mp5"] = {
+{
+["manaReadable"] = false,
+["t"] = 26924.454,
+["result"] = "started, mana hidden",
+["spell"] = 20375,
+},
+{
+["manaReadable"] = false,
+["t"] = 26982.257,
+["result"] = "started, mana hidden",
+["spell"] = 20375,
+},
+{
+["manaReadable"] = false,
+["t"] = 27007.907,
+["result"] = "started, mana hidden",
+["spell"] = 20375,
+},
+{
+["manaReadable"] = false,
+["t"] = 27014.057,
+["result"] = "started, mana hidden",
+["spell"] = 20375,
+},
+{
+["manaReadable"] = false,
+["t"] = 27020.895,
+["result"] = "started, mana hidden",
+["spell"] = 20271,
+},
+{
+["manaReadable"] = false,
+["t"] = 27025.219,
+["result"] = "started, mana hidden",
+["spell"] = 20375,
+},
+{
+["manaReadable"] = false,
+["t"] = 27042.015,
+["result"] = "started, mana hidden",
+["spell"] = 20271,
+},
+{
+["manaReadable"] = false,
+["t"] = 27043.64,
+["result"] = "started, mana hidden",
+["spell"] = 1866,
+},
+{
+["manaReadable"] = false,
+["t"] = 27050.711,
+["result"] = "free or unknown",
+["spell"] = 8617,
+},
+},
+}
 CullDebug = {
 ["snapshot"] = {
 ["command"] = "all",

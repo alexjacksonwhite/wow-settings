@@ -11,12 +11,12 @@ TrackerLayout.MARGIN_RIGHT = 30
 ---@field right number
 ---@field quest number Left margin of quest/achievement/recipe titles
 ---@field objective number Left margin of objective lines
----@field buttonSize number Size of the quest focus, VoiceOver play and expand quest (+/-) buttons
+---@field buttonSize number Size of the quest focus, play and expand quest (+/-) buttons
 ---@field itemButtonSize number
 ---@field itemButtonLeft number Left edge of the quest item buttons
 ---@field expandQuestRight number Right edge of the expand quest (+/-) buttons, centered in the quest item button column
----@field playButtonSize number The VoiceOver play button icon has a transparent border, so the button is bigger than the others
----@field playButtonRight number Right edge of the VoiceOver play buttons
+---@field playButtonSize number The play button icon has a transparent border, so the button is bigger than the others
+---@field playButtonRight number Right edge of the VoiceOver and Spoken play buttons
 ---@field focusButtonRight number Right edge of the quest focus buttons
 
 -- Gap between the button slots in front of the quest titles and between the last slot and the title
@@ -34,7 +34,7 @@ local lineWidth = 0
 ---@param updateWidthCallback fun(width: number) Resizes the tracker to the given content width
 ---@param updateHeightCallback fun() Resizes the tracker to its content height
 ---@param isFocusSlotShownCallback fun(): boolean Whether the quest focus buttons get a slot in front of the quest titles
----@param isPlaySlotShownCallback fun(): boolean Whether the VoiceOver play buttons get a slot in front of the quest titles
+---@param isPlaySlotShownCallback fun(): boolean Whether the VoiceOver and Spoken play buttons get a slot in front of the quest titles
 function TrackerLayout.Initialize(trackerBaseFrame, updateWidthCallback, updateHeightCallback, isFocusSlotShownCallback, isPlaySlotShownCallback)
     baseFrame = trackerBaseFrame
     updateWidth = updateWidthCallback
@@ -49,7 +49,7 @@ function TrackerLayout.SetItemColumnShown(shown)
     itemColumnShown = shown
 end
 
----The button slots are laid out from the quest title to the left: [focus] [VoiceOver play] [quest item or +/-] title
+---The button slots are laid out from the quest title to the left: [focus] [play] [quest item or +/-] title
 ---@return TrackerMargins
 function TrackerLayout.GetMargins()
     local fontSizeQuest = Questie.db.profile.trackerFontSizeQuest
@@ -120,7 +120,15 @@ function TrackerLayout.UpdateLineWidth(line, marginLeft)
     local margin = marginLeft + TrackerLayout.MARGIN_RIGHT
     local contentMaxWidth = trackerMaxWidth - margin
 
-    local unboundedWidth = line.label:GetUnboundedStringWidth()
+    local label = line.label
+    -- The unbounded width only depends on text and font, and measuring forces a text layout
+    local text = label:GetText()
+    local font, fontSize, fontFlags = label:GetFont()
+    if line.measuredText ~= text or line.measuredFont ~= font or line.measuredFontSize ~= fontSize or line.measuredFontFlags ~= fontFlags then
+        line.measuredText, line.measuredFont, line.measuredFontSize, line.measuredFontFlags = text, font, fontSize, fontFlags
+        line.measuredWidth = label:GetUnboundedStringWidth()
+    end
+    local unboundedWidth = line.measuredWidth
     if (unboundedWidth + margin) < contentMaxWidth then
         -- If the text width is less than the max tracker width, we update the base frame width to fit the text
         TrackerLayout.UpdateWidth(unboundedWidth + margin)
@@ -138,7 +146,6 @@ function TrackerLayout.UpdateLineWidth(line, marginLeft)
     else
         -- We use the fontSize as reliable way to determine the line height. GetStringHeight can be inconsistent.
         -- We add an extra pixel per line to account for WoW's internal line spacing on top of the raw font size.
-        local _, fontSize = line.label:GetFont()
         local lineHeight = ((fontSize + 1) * line.label:GetNumLines()) + 1 -- add an extra pixel to make sure it really wraps
         line.label:SetHeight(lineHeight)
         line:SetHeight(line.label:GetHeight() + (Questie.db.profile.trackerQuestPadding + 2))

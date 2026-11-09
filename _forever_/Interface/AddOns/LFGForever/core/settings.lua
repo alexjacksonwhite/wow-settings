@@ -6,8 +6,8 @@
 -- and on Invite, each with its message; a Search section (Show all level
 -- activities, Show suggested level ranges, the two guild / friend mark
 -- options, Sort players by); and a Miscellaneous section (the Open LFG Forever key binding, Show
--- minimap button, a Report a bug button, a Reset window position and size
--- button).
+-- minimap button, a sentence about the language packs, a Report a bug button,
+-- a Reset window position and size button).
 --
 -- BLIZZARD'S OWN SETTINGS PANEL, BUILT FROM ITS OWN CONTROLS -- the pattern
 -- BugSack uses on this very client (examples/BugSack/config.lua, whose Forever
@@ -359,8 +359,9 @@ end
 -------------------------------------------------------
 ---------- Miscellaneous
 -------------------------------------------------------
--- The last section, four rows in the author's order: the key binding, Show
--- minimap button, Report a bug, Reset window position. Headed with Blizzard's own string by
+-- The last section, five rows in the author's order: the key binding, Show
+-- minimap button, the language packs sentence, Report a bug, Reset window
+-- position. Headed with Blizzard's own string by
 -- default (MISCELLANEOUS, GlobalStrings/enUS.lua:14324, through core/locale.lua),
 -- so it is translated with the client unless a language pack replaces it.
 -- Until 0.8.0-dev.3 the first two had headers of their own, Minimap and
@@ -393,6 +394,26 @@ end
 -- rather than waiting for a reload.
 local SHOW_MINIMAP_BUTTON_LABEL = L.SETTINGS_MINIMAP_BUTTON_LABEL
 local SHOW_MINIMAP_BUTTON_TOOLTIP = L.SETTINGS_MINIMAP_BUTTON_TOOLTIP
+
+-- The language packs: one gold sentence, right above Report a bug, saying the
+-- other languages are separate addons on CurseForge and naming one by its
+-- exact title. The title is a name, so not a key (like "Discord"): the
+-- translated sentence takes it as its %s, quote marks and all, so no pack can
+-- change it. The same text whether or not a pack is on, by the author's
+-- decision. .claude/rules/language-packs-row.md
+local LANGUAGE_PACK_EXAMPLE = "LFG Forever - Language Pack Korean"
+
+-- OUR OWN TEXT ROW (core/settings.xml): Blizzard has no row whose text can be
+-- set. Its mixin is a global, namespaced, for the XML to name, and holds Init
+-- alone: Blizzard calls a row's Init only when it has one, inside its
+-- protected call (ScrollUtil.lua:1695-1699; Blizzard_SettingsList.lua:57-62),
+-- and a Release only when there is one (ScrollUtil.lua:1703-1707). Set on
+-- every Init, because the list pools rows by template.
+LFGForeverSettingsTextRowMixin = {}
+
+function LFGForeverSettingsTextRowMixin:Init(initializer)
+	self.Text:SetText(initializer.data.text)
+end
 
 -- Report a bug: one of Blizzard's own button rows -- "Found a bug or have an
 -- idea?" beside a Discord button. The whole
@@ -623,7 +644,7 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	end)
 
 	-- Miscellaneous: the header, then the key binding, Show minimap button,
-	-- Report a bug and Reset window position.
+	-- the language packs sentence, Report a bug and Reset window position.
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L.MISCELLANEOUS))
 
 	layout:AddInitializer(KeybindingRow())
@@ -638,6 +659,13 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	Settings.SetOnValueChangedCallback(SAVED.showMinimapButton.variable, function(_, _, value)
 		EventRegistry:TriggerEvent(LFGF.EVENT_MINIMAP_BUTTON_CHANGED, value)
 	end)
+
+	-- The language packs sentence: an element row (Blizzard_Settings.lua:342),
+	-- whose data table is ours. Nothing of ours is written onto Blizzard's
+	-- initializer, and it carries no search tags, so the Options search does
+	-- not find it.
+	layout:AddInitializer(Settings.CreateElementInitializer("LFGForeverSettingsTextRowTemplate",
+		{ text = L.SETTINGS_LANGUAGE_PACKS_FORMAT:format(LANGUAGE_PACK_EXAMPLE) }))
 
 	-- Report a bug, then Reset window position: Blizzard's own button rows
 	-- (Blizzard_SettingControls.lua:1014), added the way BugSack adds its Wipe

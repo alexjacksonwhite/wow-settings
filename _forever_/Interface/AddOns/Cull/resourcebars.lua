@@ -407,10 +407,38 @@ local function ApplyWidth()
     laidOutResource = nil
 end
 
+local subscribers, lastNotified = {}, nil
+
+local function State()
+    return {
+        classBusy = secondaryFrame:IsShown(),
+        powerShown = primary:IsShown(),
+        unlocked = unlocked,
+        inCombat = inCombat,
+    }
+end
+
+-- Fires only when what a subscriber lays out against has changed.
+local function Notify()
+    local state, last = State(), lastNotified
+    if last and last.classBusy == state.classBusy and last.powerShown == state.powerShown
+        and last.unlocked == state.unlocked and last.inCombat == state.inCombat then
+        return
+    end
+    lastNotified = state
+    for _, fn in ipairs(subscribers) do fn(state) end
+end
+
+local function Subscribe(fn)
+    subscribers[#subscribers + 1] = fn
+    fn(State())
+end
+
 local function Tick()
     ApplyWidth()
     UpdatePrimary()
     UpdateSecondary()
+    Notify()
 end
 
 local function ApplyVisibility()
@@ -454,6 +482,7 @@ local function SetUnlocked(on)
     unlocked = on
     container:EnableMouse(on)
     ApplyVisibility()
+    Notify()
 end
 
 container:SetScript("OnDragStart", function(self) self:StartMoving() end)
@@ -526,6 +555,11 @@ CullResourceBars = {
     Tick = Tick,
     Current = function() return primaryID, secondary end,
     Width = function() return barWidth end,
+    Container = function() return container end,
+    Slots = { class = SECONDARY_HEIGHT, gap = BAR_GAP, power = PRIMARY_HEIGHT },
+    State = State,
+    PrimaryBar = function() return primary end,
+    Subscribe = Subscribe,
     Ticks = function()
         local shown = 0
         for _, tick in ipairs(ticks) do

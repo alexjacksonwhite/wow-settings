@@ -302,6 +302,9 @@ QuestieItemDropCorrections.Era = {
     [5669] = { -- Dust Devil Debris
         [832] = 50.0, -- not 100%, not 5%. Could be more than 50%
     },
+    [5734] = { -- Super Reaper 6000 Blueprints
+        [3988] = DropKeys.WOWHEAD,
+    },
     [5801] = { -- Kraul Guano
         [4538] = 100,
         [4539] = 100,
@@ -552,6 +555,9 @@ QuestieItemDropCorrections.Tbc = { -- Corrections for Old World data should only
     },
     [6487] = { -- Vile Familiar Head
         [3101] = 100, -- TO DO double check this. strange that it's TBC only
+    },
+    [6082] = { -- Green Whelp Blood
+        [741] = 25,
     },
     [12334] = { -- Frostmaul Shards
         [7428] = 20,

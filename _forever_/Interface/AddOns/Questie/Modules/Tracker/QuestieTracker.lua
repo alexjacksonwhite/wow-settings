@@ -45,8 +45,8 @@ local QuestieQuest = QuestieLoader:ImportModule("QuestieQuest")
 local QuestieTooltips = QuestieLoader:ImportModule("QuestieTooltips")
 ---@type QuestieLib
 local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
----@type QuestiePlayer
-local QuestiePlayer = QuestieLoader:ImportModule("QuestiePlayer")
+---@type ActiveQuests
+local ActiveQuests = QuestieLoader:ImportModule("ActiveQuests")
 ---@type QuestieCombatQueue
 local QuestieCombatQueue = QuestieLoader:ImportModule("QuestieCombatQueue")
 ---@type QuestEventHandler
@@ -58,6 +58,8 @@ local QuestieDB = QuestieLoader:ImportModule("QuestieDB")
 local l10n = QuestieLoader:ImportModule("l10n")
 ---@type Expansions
 local Expansions = QuestieLoader:ImportModule("Expansions")
+---@type SpokenPlayButton
+local SpokenPlayButton = QuestieLoader:ImportModule("SpokenPlayButton")
 ---@type ThreadLib
 local ThreadLib = QuestieLoader:ImportModule("ThreadLib")
 ---@type CommsVisibility
@@ -148,17 +150,17 @@ DisabledWatchRefresh = function()
         -- callbackFunction on success, errorCallback on failure -- keeping the coalescing intact
         -- across the threaded, multi-frame refresh.
         ThreadLib.Thread(function()
-            for _, quest in pairs(QuestiePlayer.currentQuestlog) do
-                -- currentQuestlog holds a quest object, or a bare ID when the DB has no object.
-                if type(quest) == "table" then
-                    QuestieQuest:PopulateObjectiveNotes(quest)
+            for _, acceptance in ActiveQuests.Iterate() do
+                -- Quests the database lacks have no quest object to draw
+                if acceptance.quest then
+                    QuestieQuest:PopulateObjectiveNotes(acceptance.quest)
                 end
             end
             QuestieQuest:ShowQuestIcons()
             QuestieQuest:HideQuestIcons()
-            for _, quest in pairs(QuestiePlayer.currentQuestlog) do
-                if type(quest) == "table" and (not QuestieQuest:ShouldShowQuestNotes(quest.Id)) then
-                    QuestieTooltips:RemoveQuest(quest.Id)
+            for questId, acceptance in ActiveQuests.Iterate() do
+                if acceptance.quest and (not QuestieQuest:ShouldShowQuestNotes(questId)) then
+                    QuestieTooltips:RemoveQuest(questId)
                 end
             end
         end, 0, "QuestieTracker: disabled-watch map refresh failed", DisabledWatchRefreshDone, function()
@@ -248,7 +250,9 @@ function QuestieTracker.Initialize()
     trackerQuestFrame = TrackerQuestFrame.Initialize(trackerBaseFrame, trackerHeaderFrame)
     TrackerLayout.Initialize(trackerBaseFrame, function(width) QuestieTracker:UpdateWidth(width) end, function() QuestieTracker:UpdateHeight() end,
         function() return Questie.db.profile.trackerShowQuestFocusButtons end,
-        function() return TrackerUtils:IsVoiceOverLoaded() end)
+        function()
+            return Questie.db.profile.trackerShowPlayButtons and (TrackerUtils:IsVoiceOverLoaded() or TrackerUtils:IsSpokenLoaded())
+        end)
 
     if Expansions.Current >= Expansions.Cata or Questie.IsTitanReforged then
         AutoCompleteFrame.Initialize(trackerBaseFrame)
@@ -256,6 +260,9 @@ function QuestieTracker.Initialize()
 
     -- Initialize tracker functions
     TrackerLinePool.Initialize(trackerQuestFrame)
+    if TrackerUtils:IsSpokenLoaded() then
+        SpokenPlayButton.Initialize(function() QuestieTracker:Update() end)
+    end
     TrackerFadeTicker.Initialize(trackerBaseFrame, trackerHeaderFrame)
     QuestieTracker.started = true
 
@@ -1036,7 +1043,7 @@ function QuestieTracker:UpdateFormatting()
             line.label:SetWidth(trackerBaseFrame:GetWidth() - margin)
             line:SetWidth(line.label:GetWidth() + effectiveMarginLeft)
         end)
-        TrackerLinePool.UpdateQuestTitleLines(function(line)
+        TrackerLinePool.ForEachQuestTitleLine(function(line)
             line.label:SetWidth(trackerBaseFrame:GetWidth() - questMarginLeft - trackerMarginRight)
             line:SetWidth(line.label:GetWidth() + questMarginLeft)
 

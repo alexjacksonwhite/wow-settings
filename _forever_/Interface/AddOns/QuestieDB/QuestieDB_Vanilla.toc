@@ -13,7 +13,7 @@
 ## Notes-koKR: Questie 데이터베이스
 ## Notes-zhCN: Questie 数据库
 ## Notes-zhTW: Questie 資料庫
-## Version: 1.0.10
+## Version: 1.0.12
 ## Category: Quests
 ## Category-deDE: Quests
 ## Category-esES: Misiones
@@ -29,7 +29,7 @@
 ## X-Contract-Version: 4
 ## X-Flavor: Vanilla
 ## X-Mode: baked
-## X-BUILD-COMMIT: a37877c1490027ee48e5722bf602adf34f95a6dc
+## X-BUILD-COMMIT: 4d31c10394b11bd133069ecf1662062cdf4d8691
 ## X-BUILD-TIME: 2023-11-14T22:13:20Z
 
 src\config.lua
@@ -6343,7 +6343,8 @@ src\support\eraToForever.lua
 ## X-Quest-1079-15: gRkEOA==
 ## X-Quest-1079-21: hRkWPBkWPRkWPhkWPxkWaQ==
 ## X-Quest-1079-26: gYIYNhiW
-## X-Quest-1079-S: pwFSQ292ZXJ0IE9wcyAtIEFscGhhBBEFFgYYTQsZFmoRGQGWQXAaAhBKhg==
+## X-Quest-1079-29: gYX2BFggUGxhY2UgdGhlIE5HLTUgRXhwbG9zaXZlcyAoQmx1ZSkAgYJGb2JqZWN0GUyH
+## X-Quest-1079-S: pwFSQ292ZXJ0IE9wcyAtIEFscGhhBBEFFgYYTQsZFmoRGQGWQXAaEhBKhg==
 ## X-Quest-1080-2: gYEZD+0=
 ## X-Quest-1080-3: gYEZD+0=
 ## X-Quest-1080-8: gVhXUmV0cmlldmUgdGhlIFZlbnR1cmUgQ28uIExldHRlcnMgZnJvbSBXaW5kc2hlYXIgTWluZSBhdCB0aGUgZWFzdCBlbmQgb2YgV2luZHNoZWFyIENyYWcu
@@ -6352,7 +6353,8 @@ src\support\eraToForever.lua
 ## X-Quest-1080-15: gRkENw==
 ## X-Quest-1080-21: hRkWPBkWPRkWPhkWPxkWaQ==
 ## X-Quest-1080-26: gYIYNhiW
-## X-Quest-1080-S: pwFRQ292ZXJ0IE9wcyAtIEJldGEEEQUWBhhNCxkWahEZAZZBcBoCEEqG
+## X-Quest-1080-29: gYX2BFgfUGxhY2UgdGhlIE5HLTUgRXhwbG9zaXZlcyAoUmVkKQCBgkZvYmplY3QZTJA=
+## X-Quest-1080-S: pwFRQ292ZXJ0IE9wcyAtIEJldGEEEQUWBhhNCxkWahEZAZZBcBoSEEqG
 ## X-Quest-1081-2: gYEZD+8=
 ## X-Quest-1081-3: gYEZHz8=
 ## X-Quest-1081-8: gVgmRmluZCBUeXJhbmRlIFdoaXNwZXJ3aW5kIGluIERhcm5hc3N1cy4=
@@ -6390,10 +6392,10 @@ src\support\eraToForever.lua
 ## X-Quest-1086-2: gYEZDVs=
 ## X-Quest-1086-3: gYEZDVs=
 ## X-Quest-1086-8: gVhUQnJpbmcgdGhlIFRveGljIEZvZ2dlciB0byB0aGUgVmVudHVyZSBDby4gc2t5IHBvcnQsIHRoZW4gcmV0dXJuIHRvIEFwb3RoZWNhcnkgWmFtYWgu
-## X-Quest-1086-9: glZQbGFjZSB0aGUgVG94aWMgRm9nZ2VyoRkBloGC+0BQnCj1wo9c+0BGuuFHrhR7
+## X-Quest-1086-10: gvaBgxlMivYA
 ## X-Quest-1086-13: gRkEKw==
 ## X-Quest-1086-26: gYIYRBiW
-## X-Quest-1086-S: qQFYGlRoZSBGbHlpbmcgTWFjaGluZSBBaXJwb3J0BA0FFwYYsgsZFgYRGQZmFwIYGAJBcBoCABGG
+## X-Quest-1086-S: qQFYGlRoZSBGbHlpbmcgTWFjaGluZSBBaXJwb3J0BA0FFwYYsgsZFgYRGQZmFwIYGAJBcBoCABKG
 ## X-Quest-1087-2: gYEZEGY=
 ## X-Quest-1087-3: gYEZEGY=
 ## X-Quest-1087-8: gVh1S2lsbCA0IFNvbnMgb2YgQ2VuYXJpdXMsIDQgRGF1Z2h0ZXJzIG9mIENlbmFyaXVzIGFuZCA0IENlbmFyaW9uIEJvdGFuaXN0cyBmb3IgQnJhZWx5biBGaXJlaGFuZCBuZWFyIFN1biBSb2NrIFJldHJlYXQu
@@ -33089,8 +33091,7 @@ src\support\eraToForever.lua
 ## X-Npc-3877-7: oRjRgYIgIA==
 ## X-Npc-3877-S: pwFRV2FpbGluZyBHdWFyZHNtYW4EFQUWBgEJGNEMGBhBcBhA
 ## X-Npc-3878-S: pAFVTWFndGhydWxsJ3MgRG9vbWd1YXJkBBQFFAwYWg==
-## X-Npc-3879-7: oRkBS4GC+0A5wo9cKPXD+0A+K4UeuFHs
-## X-Npc-3879-S: pgFURGFyayBTdHJhbmQgQXNzYXNzaW4EFQUVCRkBSwwOQXAYQA==
+## X-Npc-3879-S: pQFURGFyayBTdHJhbmQgQXNzYXNzaW4EFQUVCRkBSwwO
 ## X-Npc-3880-7: oRkBS4GC+0A2OuFHrhR7+0BKfXCj1wo9
 ## X-Npc-3880-10: ghkD/hkEDQ==
 ## X-Npc-3880-11: gRkD/g==
@@ -33437,10 +33438,9 @@ src\support\eraToForever.lua
 ## X-Npc-4047-11: ghkE7hkddQ==
 ## X-Npc-4047-S: qQFMWm9yIExvbmV0cmVlBBg+BRg+CRkGZQwYHQ1BSA5ORWxkZXIgRmFyIFNlZXIPAkFwGQZA
 ## X-Npc-4048-7: oRkBZYGC+0BWaPXCj1wp+0BHSPXCj1wp
-## X-Npc-4048-8: oRkBZYGFgvtAVmhR64UeuPtAR0euFHrhSIL7QFZY9cKPXCn7QEcuFHrhR66C+0BWVmZmZmZm+0BG5R64UeuFgvtAVlj1wo9cKftARyzMzMzMzYL7QFZo9cKPXCn7QEdHrhR64Ug=
 ## X-Npc-4048-10: gRkETQ==
 ## X-Npc-4048-11: hBkEIxkETBkETRkQuQ==
-## X-Npc-4048-S: qAFTRmFsZmluZGVsIFdheXdhcmRlcgQYHAUYHAkZAWUMGFANQUEPAkFwGQbA
+## X-Npc-4048-S: qAFTRmFsZmluZGVsIFdheXdhcmRlcgQYHAUYHAkZAWUMGFANQUEPAkFwGQZA
 ## X-Npc-4049-7: oRGBgvtAQaFHrhR64ftAO+FHrhR64Q==
 ## X-Npc-4049-10: gxkEJhkEJxkELA==
 ## X-Npc-4049-11: gxkEJRkEJhkELA==

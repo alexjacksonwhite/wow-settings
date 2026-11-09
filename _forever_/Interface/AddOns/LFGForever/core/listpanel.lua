@@ -291,6 +291,10 @@ local function LayOutRow(row, isSolo, memberInfo, relation)
 	row.lfgfRelationWidth = LFGF.LayOutRelationIcon(row.LFGFRelation, row.Name, relation,
 		"TOPLEFT", row.PartyIcon, "TOPLEFT", row.NameSoloOffsetX, row.NameSoloOffsetY)
 	row.NewPlayerFriendlyIcon:SetPoint("LEFT", row.ClassIcon, "RIGHT", 2, 0)
+	-- The XML hangs the level off the Discord icon (Browse.xml:168-173),
+	-- which this addon never shows and which still holds its width. Blizzard
+	-- hangs it off the name whenever that icon is hidden (Browse.lua:464-469).
+	row.Level:SetPoint("BOTTOMLEFT", row.Name, "BOTTOMRIGHT", 4, 0)
 
 	-- BOTH OR NEITHER, as Blizzard does (Browse.lua:380-387). A level with no
 	-- class, or a class icon with no level, reads as a rendering fault; showing
@@ -469,7 +473,17 @@ local function ColourRow(row, info, leaderInfo, isDelisted)
 	-- name may reach the role icons in lockdown, which beats a Lua error per
 	-- row, and pinning it would push the level and the newcomer icon, which
 	-- hang off the name's right edge, across the row for every short name.
+	--
+	-- Shorter by the newcomer icon and 1 too while it shows, as Blizzard's own
+	-- clamp is (Browse.lua:481-491). Its width is read, as theirs is, and
+	-- guarded: it hangs off the name, so in lockdown it can be secret.
 	local maxWidth = row.NameMaxWidth - (row.lfgfRelationWidth or 0)
+	if row.NewPlayerFriendlyIcon:IsShown() then
+		local iconWidth = LFGF.ReadableNumbers(row.NewPlayerFriendlyIcon:GetWidth())
+		if iconWidth then
+			maxWidth = maxWidth - iconWidth - 1
+		end
+	end
 	LFGF.SetClampedText(row.Name, info.leaderName, maxWidth)
 
 	row.Name:SetTextColor(nameColor.r, nameColor.g, nameColor.b)
@@ -516,6 +530,8 @@ local function UpdateRow(row, resultID, relation)
 	-- The zone first: the playstyle hangs off it when it is shown.
 	UpdateZone(row, isSolo, memberInfo)
 	UpdatePlaystyle(row, info)
+	-- Before ColourRow too, whose name clamp makes room for it.
+	row.NewPlayerFriendlyIcon:SetShown(Readable(info.newPlayerFriendly, false) == true)
 	ColourRow(row, info, C_LFGList.GetSearchResultLeaderInfo(resultID), isDelisted)
 
 	-- activityIDs carries no NeverSecret either, but it is a TABLE of numbers
@@ -528,8 +544,6 @@ local function UpdateRow(row, resultID, relation)
 	else
 		row.ActivityName:SetFormattedText(L.ACTIVITY_COUNT_FORMAT, #activityIDs)
 	end
-
-	row.NewPlayerFriendlyIcon:SetShown(Readable(info.newPlayerFriendly, false) == true)
 
 	EnsureRowButtons(row)
 	UpdateInviteButton(row, info, isDelisted)
@@ -1177,6 +1191,16 @@ local function PaintDividerIcons(divider, collapsed)
 	divider.CollapseIcon:SetShown(not collapsed)
 end
 
+--- What a click on a box's header does, as its tooltip: "Collapse groups",
+--- "Expand players". One key per sentence, so a language pack never has to
+--- build one from "Collapse" and "groups".
+local function DividerTooltip(dividerType, collapsed)
+	if dividerType == DIVIDER_SOLO then
+		return collapsed and L.LIST_EXPAND_PLAYERS or L.LIST_COLLAPSE_PLAYERS
+	end
+	return collapsed and L.LIST_EXPAND_GROUPS or L.LIST_COLLAPSE_GROUPS
+end
+
 -------------------------------------------------------
 ---------- Building the tree
 -------------------------------------------------------
@@ -1511,8 +1535,23 @@ function LFGF.CreateListPanel(parent)
 				frame.CategoryLabel:Show()
 				PaintDividerIcons(frame, elementNode:IsCollapsed())
 
+				-- The whole header is the click target, so the whole header
+				-- explains it. Blizzard's template has no hover scripts of its
+				-- own (Browse.xml:277-315), and the box pools headers apart
+				-- from the rows (one pool per template), so these never reach a
+				-- row. The state is read on hover, not here.
+				frame:SetScript("OnEnter", function(self)
+					LFGF.ShowTextTooltip(self, DividerTooltip(data.dividerType, elementNode:IsCollapsed()))
+				end)
+				frame:SetScript("OnLeave", GameTooltip_Hide)
+
 				-- Browse.lua:84-93 -- clicking a divider collapses its subtree.
 				frame:SetScript("OnClick", function()
+					-- The tooltip now says the wrong thing; it comes back,
+					-- right, on the next hover (the author's choice over
+					-- switching its text).
+					if GameTooltip:IsOwned(frame) then GameTooltip:Hide() end
+
 					-- ToggleCollapsed RETURNS the new state
 					-- (TreeListDataProvider.lua:193-197), so there is no need to
 					-- read the field back.

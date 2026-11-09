@@ -126,6 +126,11 @@ local L = {
 	SETTINGS_MINIMAP_BUTTON_LABEL = "Show minimap button",
 	SETTINGS_MINIMAP_BUTTON_TOOLTIP = "Show a button on the edge of the minimap that opens and "
 		.. "closes LFG Forever. Drag it to move it. /lfg works either way.",
+	-- The settings page's sentence above Report a bug. %s is a language
+	-- pack's exact title, which stays English; the quote marks around it are
+	-- the translation's.
+	SETTINGS_LANGUAGE_PACKS_FORMAT = "LFG Forever is also available in other languages. "
+		.. "Each one is a separate addon on CurseForge, for example \"%s\".",
 	SETTINGS_REPORT_BUG_LABEL = "Found a bug or have an idea?",
 	SETTINGS_REPORT_BUG_TOOLTIP = "Tell us on Discord.",
 	REPORT_BUG_POPUP_TEXT = "Copy the link with Ctrl+C and paste it into your browser.",
@@ -143,6 +148,11 @@ local L = {
 	SEARCHING = Blizzard("SEARCHING", "Searching..."),
 	LIST_DIVIDER_PLAYERS = Blizzard("LFG_LIST_CATEGORY_SOLO_PLAYERS", "Players"),
 	LIST_DIVIDER_GROUPS = Blizzard("LFG_LIST_CATEGORY_GROUPS", "Groups"),
+	-- The tooltip of each box's header: what a click on it does.
+	LIST_COLLAPSE_GROUPS = "Collapse the Groups list",
+	LIST_COLLAPSE_PLAYERS = "Collapse the Players list",
+	LIST_EXPAND_GROUPS = "Expand the Groups list",
+	LIST_EXPAND_PLAYERS = "Expand the Players list",
 	NO_RESULTS = Blizzard("LFG_LIST_NO_RESULTS_FOUND",
 		"No groups found. If you can't find what you're looking for, consider starting a group."),
 	SEARCH_FAILED = Blizzard("LFG_LIST_SEARCH_FAILED",

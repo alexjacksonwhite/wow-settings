@@ -624,8 +624,9 @@ local function RaisePlayerName()
   name:SetPoint("CENTER", relativeTo, relativePoint, x, PLAYER_NAME_Y)
 end
 
--- Forever clips any masked health texture to its stock ~20 units whatever mask geometry is set, while unmasked
--- textures fill the slot. The generated chrome has square corners, so the fill is Cull's own gradient texture with the masks released.
+-- Forever's atlas fills have 15% transparent rows top and bottom (65% solid), so stretched over the bar they fall short of a
+-- full-height fill. Cull's fill and the segment fills use unpadded textures, with the masks released.
+local HEALTH_SEGMENT_FILL_TEXTURE = "Interface\\Buttons\\WHITE8X8"
 local HEALTH_MASKED_BARS = { "PlayerFrameHealthBarAnimatedLoss", "PlayerFrameTempMaxHealthLoss" }
 local HEALTH_MASKED_BAR_TEXTURES = { "Background", "OverAbsorbGlow", "OverHealAbsorbGlow" }
 local HEALTH_MASKED_SEGMENTS = { "MyHealPredictionBar", "OtherHealPredictionBar", "TotalAbsorbBar", "HealAbsorbBar" }
@@ -648,6 +649,7 @@ local function UseCullHealthFill(hbc, hb)
   for _, key in ipairs(HEALTH_MASKED_SEGMENTS) do
     local segment = hb[key]
     if segment then
+      if segment.Fill then segment.Fill:SetTexture(HEALTH_SEGMENT_FILL_TEXTURE) end
       for _, textureKey in ipairs(HEALTH_MASKED_SEGMENT_TEXTURES) do release(segment[textureKey]) end
     end
   end

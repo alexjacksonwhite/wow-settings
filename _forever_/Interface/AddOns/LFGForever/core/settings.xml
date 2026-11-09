@@ -66,4 +66,36 @@
 			</EditBox>
 		</Frames>
 	</Frame>
+
+	<!--
+		LFG Forever's settings row for a sentence: the one in Miscellaneous that
+		says where the other languages come from. Blizzard's only text row,
+		SettingsAddOnDisabledLabelTemplate (Blizzard_SettingControls.xml:36-47),
+		shows one fixed string and has no code to change it, so this is one of
+		our own, laid out like it: the text at x = 37, where every label starts.
+		It wraps across the row to 20 short of its right edge (the "?" margin
+		above), centred on the row.
+
+		THE HEIGHT IS FIXED. The list takes a row's height from its template
+		(Blizzard_SettingsList.lua:68-71), and nothing of ours may change that.
+		45 is the height of Blizzard's section header (:13) and holds three lines
+		of GameFontNormal; maxLines cuts a longer translation short instead of
+		drawing it over the row below.
+
+		The same rule as the row above: no Blizzard row, no Blizzard row mixin,
+		no script. The mixin holds Init alone. .claude/rules/language-packs-row.md
+	-->
+	<Frame name="LFGForeverSettingsTextRowTemplate" mixin="LFGForeverSettingsTextRowMixin" virtual="true">
+		<Size x="280" y="45"/>
+		<Layers>
+			<Layer level="OVERLAY">
+				<FontString parentKey="Text" inherits="GameFontNormal" justifyH="LEFT" justifyV="MIDDLE" maxLines="3">
+					<Anchors>
+						<Anchor point="LEFT" x="37"/>
+						<Anchor point="RIGHT" x="-20"/>
+					</Anchors>
+				</FontString>
+			</Layer>
+		</Layers>
+	</Frame>
 </Ui>

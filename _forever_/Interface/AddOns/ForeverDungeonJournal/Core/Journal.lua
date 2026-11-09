@@ -184,6 +184,11 @@ FDJ.DUNGEON_MAPS = {
     ["Ruins of Lordaeron"] = {
         floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\RuinsOfLordaeronMap", texBottom = 683 / 1024 } },
         entrance = { floor = 1, x = 0.612, y = 0.214, angle = 180 },
+        -- NPCs who take quests inside the dungeon (quest tracker's ? button):
+        -- Captain Truman stands just inside, by the entrance.
+        turnins = {
+            { npc = "Captain Truman", x = 0.612, y = 0.272 },
+        },
         -- Positions follow the published run order: Witherfang in the long
         -- hallway east of the entrance (King's Alley), The Baron in the
         -- indoor courtyard after it, then the U-shaped path, The Abandoned's
@@ -192,7 +197,7 @@ FDJ.DUNGEON_MAPS = {
         bosses = {
             { name = "Witherfang",        x = 0.668, y = 0.360 },
             { name = "The Baron",         x = 0.615, y = 0.650 }, -- from the author's minimap screenshot (King's Alley, curved road)
-            { name = "Viktor the Vile",   x = 0.530, y = 0.825 }, -- south, below the curved road (author's marked screenshot)
+            { name = "Viktor the Vile",   x = 0.437, y = 0.788 }, -- beside Lordaeron Graveyard (author's black dot, 6 Nov 2026)
             { name = "The Abandoned",     x = 0.395, y = 0.665 },
             { name = "Bjork",             x = 0.345, y = 0.220 },
             { name = "Rath'mael",         x = 0.520, y = 0.600 },
@@ -224,15 +229,22 @@ FDJ.DUNGEON_MAPS = {
         },
     },
 
-    -- Announced dungeons (no boss data yet): the map is their only page.
+    -- No boss positions known yet.
     ["The Drowned City"] = {
         floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DrownedCityMap", texBottom = 683 / 1024 } },
         entrance = { floor = 1, x = 0.846, y = 0.521, angle = 0 }, -- the swirl in Sunken Hollow
         bosses = {},
     },
+    -- No boss positions known yet.
     ["Krol'dok Stronghold"] = {
         floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\KroldokMap", texBottom = 683 / 1024 } },
         entrance = { floor = 1, x = 0.205, y = 0.807, angle = 180 }, -- the swirl where the trail comes in (south-west)
+        bosses = {},
+    },
+    -- No boss positions known yet.
+    ["Alcaz Prison"] = {
+        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\AlcazPrisonMap", texBottom = 683 / 1024 } },
+        entrance = { floor = 1, x = 0.353, y = 0.160, angle = 180 }, -- the swirl at the top of the stairs (label on the left, clear of "Main Unit")
         bosses = {},
     },
     ["Shaper's Terrace"] = {
@@ -402,6 +414,14 @@ FDJ.DUNGEON_MAPS = {
     ["Excavation Site: Wetlands"] = {
         floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ExcavationSiteMap", texBottom = 683 / 1024 } },
         entrance = { floor = 1, x = 0.888, y = 0.258, angle = 180, labelPos = "top" }, -- the swirl at the right of the map
+        -- insidequest: quest NPCs inside (Warcraft Tavern's screenshots):
+        -- Ardin Grassman up on the wooden tower by the Relic Guardian (just
+        -- beside its portrait), Daewyn Songblade's body in a tent at the Lost
+        -- Dig Site, by the dig and the bones.
+        turnins = {
+            { npc = "Ardin Grassman", x = 0.262, y = 0.668 },
+            { npc = "Daewyn Songblade", x = 0.074, y = 0.497 },
+        },
         -- Boss spots as marked by Exehn on the map (2026-10-06).
         bosses = {
             { name = "Saltspine",       x = 0.550, y = 0.361 },
@@ -442,19 +462,28 @@ FDJ.DUNGEON_MAPS = {
         },
     },
     ["Wailing Caverns"] = {
-        floors = { { uiMapID = 279, tiles = "Interface\\WorldMap\\WailingCaverns\\WailingCaverns1_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\WailingCaverns1_s2", x0 = 0.1786, y0 = 0.3783, x1 = 0.1998, y1 = 0.4186 } } } }, -- hides one printed skull west of Lady Anacondra
+        -- The game's own map of Wailing Caverns is the one from patch 4.1,
+        -- after Blizzard cut the eastern maze out of the dungeon. Forever has
+        -- the whole original cave, so the journal shows its own copy of the
+        -- full map from before that patch (Media\\Maps\\WailingCavernsFull,
+        -- 1002x668 in a 1024x1024 texture). The west half is the same on both,
+        -- so its pins did not move.
+        floors = { { uiMapID = 279, tiles = "Interface\\WorldMap\\WailingCaverns\\WailingCaverns1_",
+            texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\WailingCavernsFull", texRight = 1002 / 1024, texBottom = 668 / 1024 } },
         entrance = { floor = 1, x = 0.465, y = 0.590, angle = 200 },
         -- Route: Anacondra on the west side of the first big chamber, drop
         -- into the ravine west to Cobrahn, back through the river (Kresh),
-        -- then east: Pythas, Skum, the Faerie Dragon's caves and the Crag of
-        -- the Everliving where Serpentis stands right before Verdan. Mutanus
-        -- appears at Naralex after the escort.
+        -- then into the eastern maze: Pythas up in the Winding Chasm, Skum by
+        -- the pool in the far south-east, the Faerie Dragon's caves, and the
+        -- rooms by the Crag of the Everliving where Serpentis stands right
+        -- before Verdan. Mutanus appears at Naralex after the escort.
+        -- Pythas and Skum sit on the full map's printed skulls in the east.
         bosses = {
             { name = "Lady Anacondra",        x = 0.310, y = 0.430 },
             { name = "Kresh",                 x = 0.385, y = 0.350 },
             { name = "Lord Cobrahn",          x = 0.155, y = 0.570 },
-            { name = "Lord Pythas",           x = 0.620, y = 0.657 },
-            { name = "Skum",                  x = 0.622, y = 0.734 },
+            { name = "Lord Pythas",           x = 0.856, y = 0.289 },
+            { name = "Skum",                  x = 0.927, y = 0.792 },
             { name = "Deviate Faerie Dragon", x = 0.580, y = 0.600 },
             { name = "Lord Serpentis",        x = 0.615, y = 0.535 },
             { name = "Verdan the Everliving", x = 0.545, y = 0.460 },
@@ -475,6 +504,12 @@ FDJ.DUNGEON_MAPS = {
             { uiMapID = 315, tiles = "Interface\\WorldMap\\ShadowfangKeep\\ShadowfangKeep6_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\ShadowfangKeep6_s1", x0 = 0.6677, y0 = 0.3084, x1 = 0.7016, y1 = 0.3593 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\ShadowfangKeep6_s2", x0 = 0.5289, y0 = 0.6018, x1 = 0.5629, y1 = 0.6527 } } },
         },
         entrance = { floor = 1, x = 0.705, y = 0.605, angle = 0 },
+        -- Deathstalkers in Shadowfang is handed in to Deathstalker Vincent,
+        -- lying just inside the courtyard, right of the steps up from
+        -- Rethilgore's jail (straight ahead of the entrance, past the gate).
+        turnins = {
+            { npc = "Deathstalker Vincent", floor = 1, x = 0.558, y = 0.622 },
+        },
         -- Pins on a printed map marker sit exactly on it; the rest follow the
         -- boss positions published for the Forever client.
         bosses = {
@@ -513,9 +548,8 @@ FDJ.DUNGEON_MAPS = {
             { uiMapID = 223, tiles = "Interface\\WorldMap\\BlackFathomDeeps\\BlackFathomDeeps3_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps3_s1", x0 = 0.5569, y0 = 0.2799, x1 = 0.5908, y1 = 0.3308 } } },
         },
         entrance = { floor = 1, x = 0.455, y = 0.085, angle = -20 },
-        -- Quest objectives you click or loot on the spot (not kills / drops).
-        -- Positions from Wowhead's spawn data for the same map.
-        -- Switched off for now (shown later):
+        -- Quest objectives you click or loot on the spot (not kills / drops):
+        -- now FDJ.MAP_QUEST_PINS (Data/QuestMaps.lua), with the other quests'.
         -- objectives = {
         --     { floor = 1, x = 0.330, y = 0.413, questID = 971, quest = "Knowledge in the Deeps", textKey = "MAP_OBJ_BFD_CHEST" },
         --     { floor = 2, x = 0.414, y = 0.754, questID = 6921, quest = "Amongst the Ruins", textKey = "MAP_OBJ_BFD_FATHOM" },
@@ -582,6 +616,11 @@ FDJ.DUNGEON_MAPS = {
         entrances = {
             { floor = 1, x = 0.618, y = 0.281, angle = 0, labelKey = "MAP_ENTRANCE_ORANGE", color = { 1.00, 0.55, 0.10 } },
             { floor = 1, x = 0.764, y = 0.659, angle = 0, labelKey = "MAP_ENTRANCE_PURPLE", color = { 0.78, 0.45, 1.00 } },
+        },
+        -- turninall: Celebras the Redeemed stands where Celebras the Cursed
+        -- falls (quest tracker's ? button).
+        turnins = {
+            { npc = "Celebras the Redeemed", floor = 2, x = 0.245, y = 0.143 },
         },
         floors = {
             { uiMapID = 280, tiles = "Interface\\WorldMap\\Maraudon\\Maraudon1_" },
@@ -829,9 +868,212 @@ FDJ.StartsInsideDungeon = function(pickupText)
     return text:find("inside ", 1, true) ~= nil
 end
 
+-- insidequest: handed in inside the dungeon: "..., inside Shadowfang Keep",
+-- or the place after the last comma is the dungeon itself ("Baelog,
+-- Uldaman"); never "just outside".
+FDJ.TurnInInsideDungeon = function(turninText, dungeonName)
+    if type(turninText) ~= "string" or turninText == "" then return false end
+    local text = string.lower(turninText)
+    if text:find("outside", 1, true) then return false end
+    if text:find("inside", 1, true) then return true end
+    if type(dungeonName) ~= "string" then return false end
+    local place = text:match(",%s*([^,]-)%s*$")
+    if not place or place == "" then return false end
+    local name = string.lower(dungeonName)
+    return place == name or place == name:match("^(.-):")
+end
+
+-- A chain step done inside the dungeon: handed in there, or its objective
+-- says inside / within this dungeon (The Horn of Xelthos: "inside of
+-- Shadowfang Keep", not on the Scarlet Monastery's pages).
+-- A step counts when any part of it is done in this dungeon: its objective
+-- names the dungeon ("Find the forge in the Deadmines"), or one of its items
+-- comes from there ("Jordan's Hammer, Shadowfang Keep courtyard"; an item
+-- one of its bosses drops). Not "outside" / "near" the dungeon.
+-- details.objectiveInDungeon = true / false settles it by hand.
+FDJ.ObjectiveInsideDungeon = function(details, dungeonName)
+    if type(details) ~= "table" then return false end
+    if details.objectiveInDungeon ~= nil then return details.objectiveInDungeon == true end
+    if FDJ.TurnInInsideDungeon(details.turnin, dungeonName) then return true end
+    if type(dungeonName) ~= "string" then return false end
+    local name = string.lower(dungeonName)
+    name = (name:match("^(.-):") or name):gsub("^the ", "")
+    local function Names(text)
+        if type(text) ~= "string" then return false end
+        text = string.lower(text)
+        if not text:find(name, 1, true) then return false end
+        if text:find("inside", 1, true) or text:find("within", 1, true) then return true end
+        return not (text:find("outside", 1, true) or text:find("near ", 1, true)
+            or text:find("entrance", 1, true))
+    end
+    if Names(details.objective) then return true end
+    local items = details.requiredItems
+    if type(items) ~= "table" then return false end
+    local drops
+    for _, item in ipairs(items) do
+        if type(item) == "table" then
+            if Names(item[4]) then return true end
+            local id = tonumber(item[1])
+            if id and id > 0 then
+                if not drops then
+                    drops = {}
+                    local dungeon = DB[dungeonName]
+                    for _, boss in ipairs(type(dungeon) == "table" and dungeon.bosses or {}) do
+                        for _, loot in ipairs(type(boss) == "table" and boss.loot or {}) do
+                            if type(loot) == "table" and tonumber(loot[1]) then drops[tonumber(loot[1])] = true end
+                        end
+                    end
+                end
+                if drops[id] then return true end
+            end
+        end
+    end
+    return false
+end
+
+-- Chain step rows in the quest list: the small In Dungeon icon after the
+-- step's title (and its tick) when the step is done inside the dungeon.
+FDJ.SetStepRowDungeonIcon = function(row, show)
+    local icon = row.inDungeonIcon
+    if not show then
+        if icon then icon:Hide() end
+        return
+    end
+    if not icon then
+        icon = row:CreateTexture(nil, "OVERLAY")
+        icon:SetSize(20, 20)
+        local ok = icon.SetAtlas and pcall(icon.SetAtlas, icon, "Dungeon", false)
+        if not ok then
+            icon:SetTexture("Interface\\Icons\\INV_Misc_Rune_01")
+            icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        end
+        row.inDungeonIcon = icon
+    end
+    icon:ClearAllPoints()
+    local after = (row.statusIcon and row.statusIcon:IsShown()) and row.statusIcon or row.text
+    icon:SetPoint("LEFT", after, "RIGHT", 3, 0)
+    icon:Show()
+end
+
+-- Quests (and chain steps) handed in inside a dungeon, by quest ID.
+FDJ.HandedInInsideDungeon = function(questID)
+    if not questID then return false end
+    if not FDJ.insideTurnInIDs then
+        local ids = {}
+        for dungeonName, dungeon in pairs(DB) do
+            if type(dungeon) == "table" and type(dungeon.quests) == "table" then
+                for _, quest in ipairs(dungeon.quests) do
+                    if type(quest) == "table" and quest.id then
+                        if FDJ.TurnInInsideDungeon(quest.turnin, dungeonName) then ids[quest.id] = true end
+                        for _, step in ipairs(QUEST_PREREQ_CHAINS[quest.id] or {}) do
+                            local details = type(step) == "table" and step.id and QUEST_PREREQ_DETAILS[step.id]
+                            if type(details) == "table" and FDJ.TurnInInsideDungeon(details.turnin, dungeonName) then
+                                ids[step.id] = true
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        FDJ.insideTurnInIDs = ids
+    end
+    return FDJ.insideTurnInIDs[questID] == true
+end
+
+-- The In Dungeon icon after a quest page's Objective / Turn in header
+-- (key: questObjectiveDungeonIcon / questTurninDungeonIcon), as after
+-- Starts at. show false: hidden.
+FDJ.SetHeaderDungeonIcon = function(key, header, show)
+    local icon = frame and frame[key]
+    if not show or not header or not frame or not frame.questDetailContent then
+        if icon then icon:Hide() end
+        return
+    end
+    if not icon then
+        icon = CreateFrame("Button", nil, frame.questDetailContent)
+        frame[key] = icon
+        icon:SetSize(26, 26)
+        icon.icon = icon:CreateTexture(nil, "ARTWORK")
+        icon.icon:SetAllPoints()
+        local ok = icon.icon.SetAtlas and pcall(icon.icon.SetAtlas, icon.icon, "Dungeon", false)
+        if not ok then
+            icon.icon:SetTexture("Interface\\Icons\\INV_Misc_Rune_01")
+            icon.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        end
+        icon:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+        icon:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(L("IN_DUNGEON"))
+            GameTooltip:Show()
+        end)
+        icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
+    icon:ClearAllPoints()
+    icon:SetPoint("LEFT", header, "RIGHT", 6, 0)
+    icon:Show()
+end
+
+-- A quest started by an item that drops in the dungeon (from one of its
+-- bosses or its trash) starts inside too, whatever its text says.
+FDJ.StartItemDropsIn = function(quest, dungeonName)
+    local item = type(quest) == "table" and quest.startItem
+    local id = type(item) == "table" and item[1]
+    local dungeon = id and dungeonName and DB[dungeonName]
+    if type(dungeon) ~= "table" then return false end
+    for _, boss in ipairs(dungeon.bosses or {}) do
+        for _, loot in ipairs(type(boss) == "table" and boss.loot or {}) do
+            if type(loot) == "table" and loot[1] == id then return true end
+        end
+    end
+    return false
+end
+
+-- A quest that needs a chain first is picked up where its chain starts:
+-- the chain's first step (pendingOnly, for the tracker: the first step not
+-- handed in yet). True/false; nil without a chain, or with every step done.
+FDJ.ChainStartsInside = function(quest, dungeonName, pendingOnly)
+    local chain = type(quest) == "table" and quest.id and QUEST_PREREQ_CHAINS[quest.id]
+    if type(chain) ~= "table" or #chain == 0 then return nil end
+    for _, step in ipairs(chain) do
+        if type(step) == "table" and step.id ~= quest.id and not (pendingOnly and step.id
+            and not step.itemStep and FDJ.QuestTurnedIn and FDJ.QuestTurnedIn(step.id)) then
+            local details = (step.id and QUEST_PREREQ_DETAILS[step.id]) or {}
+            return details.startsInDungeon == true or FDJ.StartsInsideDungeon(details.pickup)
+                or FDJ.StartItemDropsIn(details, dungeonName)
+        end
+    end
+    return nil
+end
+
 -- Quest list rows: a small dungeon icon after "Available from Level X" for
 -- quests that are picked up inside the dungeon (same icon as the quest page).
-FDJ.SetRowDungeonIcon = function(button, show, offsetX)
+-- Where icons go after a quest row's "Available from Level X": its width
+-- and, when the text wraps (French, Spanish...: "Disponible à partir du
+-- niveau" / "24"), the width of its last line and how far up from the
+-- text's bottom that line's middle is (nil when it is one line).
+FDJ.MetaIconSpot = function(fs)
+    local full = fs:GetStringWidth() or 0
+    local box = fs:GetWidth() or 0
+    if box <= 0 or full <= box + 1 then return full, nil end
+    local m = FDJ.metaMeasure
+    if not m then
+        m = UIParent:CreateFontString(nil, "OVERLAY")
+        m:Hide()
+        FDJ.metaMeasure = m
+    end
+    local font, size, flags = fs:GetFont()
+    if font then m:SetFont(font, size or 12, flags) end
+    local line = ""
+    for word in (fs:GetText() or ""):gmatch("%S+") do
+        local try = line == "" and word or (line .. " " .. word)
+        m:SetText(try)
+        if line ~= "" and (m:GetStringWidth() or 0) > box then line = word else line = try end
+    end
+    m:SetText(line)
+    return (m:GetStringWidth() or 0), math.floor((size or 12) / 2 + 1.5)
+end
+
+FDJ.SetRowDungeonIcon = function(button, show, offsetX, wrappedY)
     local icon = button.dungeonStartIcon
     if not show then
         if icon then icon:Hide() end
@@ -858,8 +1100,213 @@ FDJ.SetRowDungeonIcon = function(button, show, offsetX)
         icon:SetScript("OnLeave", function() GameTooltip:Hide() end)
     end
     icon:ClearAllPoints()
-    icon:SetPoint("LEFT", button.meta, "LEFT", offsetX, 0)
+    if wrappedY then
+        icon:SetPoint("LEFT", button.meta, "BOTTOMLEFT", offsetX, wrappedY)
+    else
+        icon:SetPoint("LEFT", button.meta, "LEFT", offsetX, 0)
+    end
     icon:Show()
+end
+
+-- chainturnin: a chain step in the quest log that is handed in inside the
+-- dungeon says so at the top of its page: YOU HAVE IT (gold, a thin black
+-- outline) and a "Turn in: Dungeon" button like Show on Map, with the round
+-- quest ? in it (on the left); a click opens the dungeon map where it is handed in (as
+-- the ? of a quest ready to hand in does). Returns cursorY.
+FDJ.PlaceStepHaveItRow = function(show, questID, details, title, cursorY)
+    local row = frame and frame.questStepHaveIt
+    if not show or not frame or not frame.questDetailContent then
+        if row then row:Hide() end
+        return cursorY
+    end
+    if not row then
+        row = CreateFrame("Frame", nil, frame.questDetailContent)
+        frame.questStepHaveIt = row
+        row:SetHeight(26)
+        row.haveIt = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        row.haveIt:SetPoint("LEFT", row, "LEFT", 0, 0)
+        do
+            local font, size = row.haveIt:GetFont()
+            if font then row.haveIt:SetFont(font, size or 12, "OUTLINE") end
+        end
+        row.haveIt:SetTextColor(1.00, 0.82, 0.10)
+        local button = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+        row.button = button
+        button:SetSize(130, 24)
+        button:SetPoint("LEFT", row.haveIt, "RIGHT", 10, 0)
+        button:RegisterForClicks("LeftButtonUp")
+        row.mark = FDJ.CreateTurnInButton and FDJ.CreateTurnInButton(button, 21)
+        if row.mark then
+            row.mark:SetPoint("LEFT", button, "LEFT", 5, 0)
+            row.mark:SetFrameLevel(button:GetFrameLevel() + 2)
+        end
+        -- The button does what the ? does (the ? itself takes no mouse).
+        local function Forward(script)
+            return function(_, ...)
+                local mark = row.mark
+                local fn = mark and mark:GetScript(script)
+                if fn then fn(mark, ...) end
+            end
+        end
+        button:SetScript("OnClick", function()
+            local mark = row.mark
+            if mark and mark.fdjClick then mark.fdjClick(mark) end
+        end)
+        button:SetScript("OnEnter", Forward("OnEnter"))
+        button:SetScript("OnLeave", Forward("OnLeave"))
+        button:HookScript("OnMouseDown", Forward("OnMouseDown"))
+        button:HookScript("OnMouseUp", Forward("OnMouseUp"))
+    end
+    local button = row.button
+    row.haveIt:SetText(L("YOU_HAVE_IT"))
+    button:SetText(L("TURN_IN_DUNGEON"))
+    local fs = button:GetFontString()
+    local textWidth = fs and fs:GetStringWidth() or 0
+    button:SetWidth(math.max(96, math.min(210, math.ceil(textWidth + 24 + 22))))
+    if fs then
+        fs:ClearAllPoints()
+        fs:SetPoint("CENTER", button, "CENTER", row.mark and 10 or 0, 0)
+    end
+    if row.mark and FDJ.SetTurnInButton then
+        FDJ.SetTurnInButton(row.mark, { id = questID, turnin = details.turnin, turninMap = details.turninMap }, title)
+        local clickable = row.mark:IsMouseEnabled()
+        row.mark:EnableMouse(false)
+        button:EnableMouse(clickable)
+    end
+    row:ClearAllPoints()
+    row:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
+    row:SetWidth(math.max(120, (row.haveIt:GetStringWidth() or 0) + 10 + button:GetWidth()))
+    row:Show()
+    return cursorY + 26 + 8
+end
+
+-- mapfocus: the ? / ! a control opened the dungeon map for pulses a few
+-- seconds (FDJ.MAP_FOCUS_SECONDS), told apart from the other markers: by its
+-- quest, else by where it is.
+do
+FDJ.MAP_FOCUS_SECONDS = 3.5
+local FOCUS_GLOW = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\TickGlow"
+FDJ.FocusDungeonMapQuest = function(questID, floor, x, y)
+    FDJ.dungeonMapFocus = { questID = questID, floor = floor or 1, x = x, y = y,
+        untilT = ((GetTime and GetTime()) or 0) + FDJ.MAP_FOCUS_SECONDS }
+end
+local function FocusMatches(questIDs, floor, x, y)
+    local f = FDJ.dungeonMapFocus
+    if not f or ((GetTime and GetTime()) or 0) > f.untilT then return false end
+    if f.questID and questIDs and questIDs[f.questID] then return true end
+    if f.x and f.y and x and y and (floor or 1) == (f.floor or 1) then
+        return math.abs(f.x - x) < 0.015 and math.abs(f.y - y) < 0.015
+    end
+    return false
+end
+-- The pulse on one marker (on = false: off).
+FDJ.PulseMarker = function(marker, on)
+    if not marker then return end
+    local glow = marker.fdjPulse
+    if not on then
+        if glow then glow:Hide() end
+        if marker.fdjPulsing then marker:SetScript("OnUpdate", nil) marker.fdjPulsing = nil end
+        return
+    end
+    if not glow then
+        glow = marker:CreateTexture(nil, "BACKGROUND")
+        glow:SetTexture(FOCUS_GLOW)
+        glow:SetBlendMode("ADD")
+        glow:SetVertexColor(1, 0.85, 0.2)
+        glow:SetPoint("CENTER")
+        marker.fdjPulse = glow
+        marker:HookScript("OnHide", function(self) FDJ.PulseMarker(self, false) end)
+    end
+    local size = (marker:GetWidth() or 24) * 2.2
+    glow:SetSize(size, size)
+    glow:Show()
+    marker.fdjPulsing = true
+    local untilT = FDJ.dungeonMapFocus and FDJ.dungeonMapFocus.untilT or 0
+    marker:SetScript("OnUpdate", function(self)
+        local now = (GetTime and GetTime()) or 0
+        if now > untilT then FDJ.PulseMarker(self, false) return end
+        glow:SetAlpha(0.35 + 0.65 * (0.5 + 0.5 * math.sin(now * 2 * math.pi * 1.5)))
+    end)
+end
+-- The markers on the map now: the matching ones pulse, the others not.
+FDJ.ApplyDungeonMapFocus = function()
+    local mark = frame and frame.dungeonMapTurnIn
+    if mark and mark:IsShown() and mark.turnIn then
+        local t = mark.turnIn
+        FDJ.PulseMarker(mark, FocusMatches(t.questID and { [t.questID] = true }, t.floor, t.x, t.y))
+    end
+    for _, b in ipairs((FDJ.MapQuestPinButtons and FDJ.MapQuestPinButtons()) or {}) do
+        if b:IsShown() and b.fdjSpots then
+            local ids = {}
+            for _, spot in ipairs(b.fdjSpots) do
+                for _, q in ipairs(spot.shown or {}) do
+                    if q.id then ids[q.id] = true end
+                    if q.main then ids[q.main] = true end
+                end
+            end
+            FDJ.PulseMarker(b, FocusMatches(ids, b.fdjFloor, b.fdjX, b.fdjY))
+        end
+    end
+end
+end
+
+-- glowingshard: a quest whose objective is done somewhere first (The
+-- Glowing Shard: speak with Sputtervalve in Ratchet) gets a Show on Map
+-- button under its objective: the world map, the NPC marked (and targeted
+-- when near, like Show on Map). Returns cursorY.
+FDJ.PlaceObjectiveMapButton = function(quest, cursorY)
+    local spot = type(quest) == "table" and quest.objectiveMap or nil
+    local b = frame and frame.questObjectiveMapButton
+    if type(spot) ~= "table" or not spot.mapID or not frame or not frame.questDetailContent then
+        if b then b:Hide() end
+        return cursorY
+    end
+    if not b then
+        local ok, made = pcall(CreateFrame, "Button", nil, frame.questDetailContent, "UIPanelButtonTemplate,InsecureActionButtonTemplate")
+        if ok and made then
+            b = made
+            b._fdjCanTarget = true
+            b:SetAttribute("useOnKeyDown", false)
+        else
+            b = CreateFrame("Button", nil, frame.questDetailContent, "UIPanelButtonTemplate")
+            b._fdjCanTarget = false
+        end
+        frame.questObjectiveMapButton = b
+        b:SetSize(104, 24)
+        b:RegisterForClicks("LeftButtonUp")
+        -- PostClick keeps the template's own click (the target macro).
+        b:SetScript(b._fdjCanTarget and "PostClick" or "OnClick", function(self)
+            local s = self.fdjSpot
+            local show = FDJ.MapMarkers and FDJ.MapMarkers.ShowRecordedLocationOnMap
+            if not s or not show then return end
+            s = (FDJ.LocalizeMapLocation and FDJ.LocalizeMapLocation(s)) or s
+            FDJ.pendingMarkerQuestTitle = self.fdjQuestTitle
+            FDJ.pendingMarkerQuestID = self.fdjQuestID -- autoclear: gone once the objective is done
+            FDJ.pendingMarkerObjective = true
+            show(s, s.label)
+        end)
+        b:SetScript("OnEnter", function(self)
+            if FDJ.MapMarkers and FDJ.MapMarkers.ConfigureTargetAndMarkAction then
+                FDJ.MapMarkers.ConfigureTargetAndMarkAction(self, self.fdjSpot, true)
+            end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(L("SHOW_ON_MAP"))
+            if type(self.fdjWhere) == "string" and self.fdjWhere ~= "" then GameTooltip:AddLine(self.fdjWhere, 1, 1, 1, true) end
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
+    b.fdjSpot = spot
+    b.fdjWhere = quest.objectiveWhere
+    b.fdjQuestTitle = QuestField(quest.id, "name", quest.name)
+    b.fdjQuestID = quest.id -- autoclear
+    b:SetText(L("SHOW_ON_MAP"))
+    local fs = b:GetFontString()
+    b:SetWidth(math.max(96, math.min(150, math.ceil(((fs and fs:GetStringWidth()) or 0) + 24))))
+    b:ClearAllPoints()
+    b:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -(cursorY - 6))
+    b:Show()
+    return cursorY - 6 + 24 + 12
 end
 
 FDJ.PositionInDungeonIcon = function()
@@ -1114,7 +1561,7 @@ FDJ.INSTANCE_ID_TO_DUNGEON = {
     [389] = "Ragefire Chasm", [36] = "The Deadmines", [43] = "Wailing Caverns", [33] = "Shadowfang Keep",
     [34] = "The Stockade", [48] = "Blackfathom Deeps", [90] = "Gnomeregan", [47] = "Razorfen Kraul",
     [189] = "Scarlet Monastery", [2999] = "Ruins of Lordaeron", [2959] = "City of Dalaran",
-    [2998] = "Excavation Site: Wetlands", [3065] = "Hall of Thanes", [129] = "Razorfen Downs", [70] = "Uldaman", [209] = "Zul'Farrak", [109] = "Sunken Temple", [289] = "Scholomance", [349] = "Maraudon", [230] = "Blackrock Depths",
+    [2998] = "Excavation Site: Wetlands", [3065] = "Hall of Thanes", [2994] = "Alcaz Prison", [2974] = "Blackmaw Hold", [129] = "Razorfen Downs", [70] = "Uldaman", [209] = "Zul'Farrak", [109] = "Sunken Temple", [289] = "Scholomance", [349] = "Maraudon", [230] = "Blackrock Depths",
 }
 FDJ.SCARLET_WING_MAPS = { [302] = "Scarlet Monastery: Graveyard", [303] = "Scarlet Monastery: Library",
     [304] = "Scarlet Monastery: Armory", [305] = "Scarlet Monastery: Cathedral" }
@@ -1277,10 +1724,21 @@ local function RequestQuestRewardData(questID)
     local now = GetTime and GetTime() or 0
     if request and (request.state ~= "failed" or now < request.retryAt) then return end
     if C_QuestLog and type(C_QuestLog.RequestLoadQuestByID) == "function" then
-        questDataRequests[questID] = {state = "pending"}
+        local pendingRequest = {state = "pending"}
+        questDataRequests[questID] = pendingRequest
         local ok = pcall(C_QuestLog.RequestLoadQuestByID, questID)
         if not ok then
             questDataRequests[questID] = {state = "failed", retryAt = now + 30}
+        elseif C_Timer and C_Timer.After then
+            -- A quest the server never answers for (new Forever quests) would
+            -- stay "pending" and show no XP at all: after 3 seconds use the
+            -- stored values instead.
+            C_Timer.After(3, function()
+                if questDataRequests[questID] == pendingRequest and pendingRequest.state == "pending" then
+                    questDataRequests[questID] = {state = "failed", retryAt = (GetTime and GetTime() or 0) + 300}
+                    if FDJ.ScheduleQuestRefresh then FDJ.ScheduleQuestRefresh() end
+                end
+            end)
         end
     end
 end
@@ -1484,8 +1942,18 @@ local function BuildQuestRewardSummary(quest, includeXP)
     return summary
 end
 
+-- devlog: /dj fakelog <questID>: quests shown as if in the quest log.
+FDJ.DEV_FAKE_LOG = FDJ.DEV_FAKE_LOG or {}
+
 local function IsQuestFinished(questID)
     if not questID then return false end
+    if FDJ.DEV_FAKE_LOG[questID] then return false end -- devlog
+    -- malletchain: steps that are not quests, done when the item is held.
+    local pseudo = FDJ.PSEUDO_QUEST_DONE and FDJ.PSEUDO_QUEST_DONE[questID]
+    if pseudo then
+        local ok, done = pcall(pseudo)
+        return ok and done == true
+    end
 
     -- A permanently completed quest is always complete.
     if C_QuestLog and type(C_QuestLog.IsQuestFlaggedCompleted) == "function" then
@@ -1518,9 +1986,10 @@ local function IsQuestFinished(questID)
         return false
     end
 
-    -- A quest with no objectives (go there / deliver this) is reported complete
-    -- by the quest log the moment it is accepted. Treat it as still in
-    -- progress until it is actually turned in.
+    -- A quest with no objectives (talk to someone / deliver this) is reported
+    -- complete by the quest log the moment it is accepted: it is ready to hand
+    -- in, as the game itself shows it (the journal draws its ? until it is
+    -- handed in, not the green tick).
     local objectiveCount
     if C_QuestLog and type(C_QuestLog.GetQuestObjectives) == "function" then
         local ok, objectives = pcall(C_QuestLog.GetQuestObjectives, questID)
@@ -1533,10 +2002,13 @@ local function IsQuestFinished(questID)
             if okCount and type(count) == "number" then objectiveCount = count end
         end
     end
-    if objectiveCount == 0 then
+    -- insidequest: nothing to do but go and speak to someone inside a
+    -- dungeon (Songblade Search, Deathstalkers in Shadowfang): the quest log
+    -- calls it complete as soon as it is accepted, but it is not ready before
+    -- that talk. YOU HAVE IT (in the quest log) until it is handed in there.
+    if objectiveCount == 0 and FDJ.HandedInInsideDungeon and FDJ.HandedInInsideDungeon(questID) then
         return false
     end
-
     if C_QuestLog and type(C_QuestLog.IsComplete) == "function" then
         local ok, value = pcall(C_QuestLog.IsComplete, questID)
         if ok then
@@ -1549,6 +2021,7 @@ end
 
 local function IsQuestInLog(questID)
     if not questID then return false end
+    if FDJ.DEV_FAKE_LOG[questID] then return true end -- devlog
 
     if C_QuestLog and type(C_QuestLog.GetLogIndexForQuestID) == "function" then
         local ok, index = pcall(C_QuestLog.GetLogIndexForQuestID, questID)
@@ -1681,7 +2154,7 @@ FDJ.UpdateQuestShareButton = function(questID, classLabel)
     if not frame or not frame.questShareButton then return 48 end
     local button = frame.questShareButton
 
-    if type(questID) ~= "number" then
+    if type(questID) ~= "number" or questID <= 0 then
         button.questID = nil
         button:Hide()
         return 48
@@ -2066,9 +2539,20 @@ local function FinishPortraitResolve(request, displayID)
     if type(displayID) == "number" and displayID > 0 then
         displayIDCache[request.npcID] = displayID
         portraitRetryAt[request.npcID] = nil
+        if FDJ.WarmPortraitDisplay then pcall(FDJ.WarmPortraitDisplay, displayID) end
     else
-        -- Uncached creatures often need a second request: retry soon.
+        -- Uncached creatures often need a second request: try again in two
+        -- seconds by itself (up to five times), not only on the next click.
         portraitRetryAt[request.npcID] = (GetTime and GetTime() or 0) + 2
+        FDJ.portraitResolveTries = FDJ.portraitResolveTries or {}
+        local npcID = request.npcID
+        local tries = (FDJ.portraitResolveTries[npcID] or 0) + 1
+        FDJ.portraitResolveTries[npcID] = tries
+        if tries < 5 and C_Timer and C_Timer.After then
+            C_Timer.After(2.05, function()
+                if FDJ.QueuePortraitResolve then FDJ.QueuePortraitResolve(npcID) end
+            end)
+        end
     end
 
     request.model:SetScript("OnModelLoaded", nil)
@@ -2084,7 +2568,9 @@ end
 
 local function StartNextPortraitResolve()
     if portraitResolveCurrent or not portraitResolver then return end
-    if not frame or not frame:IsShown() then return end
+    -- While the journal is open, or in the background once the portrait
+    -- warm-up has started; never during a loading screen.
+    if not frame or not (frame:IsShown() or FDJ.portraitWarmup) or FDJ.portraitZoning then return end
 
     local now = GetTime and GetTime() or 0
     if now < (portraitResolveBlockedUntil or 0) then return end
@@ -2129,7 +2615,7 @@ end
 
 local function QueuePortraitResolve(npcID)
     if not npcID or displayIDCache[npcID] or portraitResolveQueued[npcID] then return end
-    if not frame or not frame:IsShown() then return end
+    if not frame or not (frame:IsShown() or FDJ.portraitWarmup) then return end
 
     local now = GetTime and GetTime() or 0
     if now < (portraitResolveBlockedUntil or 0) then return end
@@ -2139,6 +2625,7 @@ local function QueuePortraitResolve(npcID)
     table.insert(portraitResolveQueue, npcID)
     if portraitResolver then portraitResolver:Show() end
 end
+FDJ.QueuePortraitResolve = QueuePortraitResolve
 
 local function CreatePortraitResolver()
     portraitResolver = CreateFrame("Frame")
@@ -2237,6 +2724,11 @@ local function SetBossPortrait(texture, dungeonName, boss)
     -- Encounter Journal creature ID is numeric and safe to use as identity.
     if (not npcID) and data and type(data.creatureID) == "number" and data.creatureID > 0 then
         npcID = data.creatureID
+    end
+    -- A creature with the boss's look, used for the picture only (The
+    -- Drowned City's bosses are known by their test copies so far).
+    if (not npcID) and boss and type(boss.portraitNpcID) == "number" then
+        npcID = boss.portraitNpcID
     end
 
     -- 1) Explicit bundled portrait art. Used only when we have a verified clean
@@ -2342,26 +2834,58 @@ FDJ.InstallRightClickBack = function()
     walk(frame)
 end
 
--- Resolve every boss portrait in the background while the journal is open.
--- Bosses that already have a 2D source return immediately; the rest are
--- queued once, resolved one by one and saved, then visible panels refresh.
+-- Every boss portrait, prepared in the background once per session: it
+-- starts 6 s after logging in (or when the journal first opens, if that is
+-- sooner), a few bosses per frame, and waits out combat and loading screens.
+-- Bundled pictures cost nothing; portraits the game has to draw are rendered
+-- off-screen and kept (Systems/PortraitPool.lua), and Forever bosses whose
+-- display is not known yet are looked up and saved, so the journal shows
+-- them at once.
 local prewarmTexture
 FDJ.PrewarmBossPortraits = function()
-    if not frame then return end
+    if not frame or FDJ.portraitsPrewarmed then return end
+    FDJ.portraitsPrewarmed = true
+    FDJ.portraitWarmup = true
     if not prewarmTexture then
         prewarmTexture = frame:CreateTexture(nil, "BACKGROUND")
         prewarmTexture:SetSize(1, 1)
         prewarmTexture:Hide()
     end
+    local work = {}
     for _, dungeonName in ipairs(FDJ.ORDER or {}) do
         local dungeon = DB[dungeonName]
         for _, boss in ipairs((dungeon and dungeon.bosses) or {}) do
-            if not boss.trash then
-                pcall(SetBossPortrait, prewarmTexture, dungeonName, boss)
-            end
+            if not boss.trash then work[#work + 1] = { dungeonName, boss } end
         end
     end
-    if portraitResolver and #portraitResolveQueue > 0 then portraitResolver:Show() end
+    -- The mobs drawn on Trash Drops rows.
+    for _, displayID in pairs(FDJ.TRASH_MOB_DISPLAY_IDS or {}) do
+        work[#work + 1] = { nil, nil, displayID }
+    end
+    local index = 0
+    local function Step()
+        if FDJ.portraitZoning or (type(InCombatLockdown) == "function" and InCombatLockdown()) then
+            if C_Timer and C_Timer.After then C_Timer.After(1, Step) end
+            return
+        end
+        for _ = 1, 6 do
+            index = index + 1
+            local job = work[index]
+            if not job then break end
+            if job[3] then
+                TrySetDisplayPortrait(prewarmTexture, job[3])
+            else
+                pcall(SetBossPortrait, prewarmTexture, job[1], job[2])
+            end
+        end
+        if portraitResolver and #portraitResolveQueue > 0 then portraitResolver:Show() end
+        if work[index + 1] and C_Timer and C_Timer.After then C_Timer.After(0.05, Step) end
+    end
+    Step()
+end
+-- A display found by the background lookup: render it now.
+FDJ.WarmPortraitDisplay = function(displayID)
+    if prewarmTexture then TrySetDisplayPortrait(prewarmTexture, displayID) end
 end
 
 -- v1.0.23: live unit portrait capture intentionally removed.
@@ -2792,6 +3316,19 @@ function FDJ.AddUnseenItemHint(tooltip)
     return true
 end
 
+-- kroldok: the stats the game showed for an item whose ID is not known
+-- yet (item.tip: a line, or { left, right }).
+function FDJ.AddItemTipLines(tooltip, item)
+    local tip = type(item) == "table" and item.tip
+    for _, line in ipairs(type(tip) == "table" and tip or {}) do
+        if type(line) == "table" then
+            tooltip:AddDoubleLine(line[1], line[2], 1, 1, 1, 1, 1, 1)
+        else
+            tooltip:AddLine(line, 1, 1, 1, true)
+        end
+    end
+end
+
 local function ShowItemTooltip(row)
     if not row.item then return end
 
@@ -2804,8 +3341,15 @@ local function ShowItemTooltip(row)
     itemTooltip:SetOwner(row, "ANCHOR_NONE")
     if itemTooltip.ClearLines then itemTooltip:ClearLines() end
     if not row.item[1] or row.item[1] <= 0 then
-        local r, g, b = QualityColor(row.item[3] or 1)
+        local r, g, b = QualityColor(tonumber(row.item[4]) or tonumber(row.item[3]) or 1)
         itemTooltip:AddLine(row.item[2] or L("ITEM"), r, g, b)
+        for _, line in ipairs(type(row.item.tip) == "table" and row.item.tip or {}) do -- drownedloot
+            if type(line) == "table" then
+                itemTooltip:AddDoubleLine(line[1], line[2], 1, 1, 1, 1, 1, 1)
+            else
+                itemTooltip:AddLine(line, 1, 1, 1, true)
+            end
+        end
         itemTooltip:Show()
         if FDJ.RefreshTooltipBacking then FDJ.RefreshTooltipBacking() end
         PositionPrimaryItemTooltip(row)
@@ -2819,7 +3363,19 @@ local function ShowItemTooltip(row)
     -- when it drops, while the static item ID has no suffix attached to it.
     if type(row.item[6]) == "string" and row.item[6] ~= "" then
         local statText = L(row.item[6])
-        if not InsertTooltipLineBeforeRequiredLevel(itemTooltip, statText, 0.10, 1.00, 0.10) then
+        -- The game may print its own "<Random enchantment>" line already.
+        local already = false
+        if row.item[6] == "RANDOM_ENCHANT" and itemTooltip.GetName and itemTooltip:GetName() then
+            for i = 1, itemTooltip:NumLines() or 0 do
+                local line = _G[itemTooltip:GetName() .. "TextLeft" .. i]
+                local text = line and line:GetText()
+                if text and (text == statText or (ITEM_RANDOM_ENCHANT and text == ITEM_RANDOM_ENCHANT)) then
+                    already = true
+                    break
+                end
+            end
+        end
+        if not already and not InsertTooltipLineBeforeRequiredLevel(itemTooltip, statText, 0.10, 1.00, 0.10) then
             itemTooltip:AddLine(statText, 0.10, 1.00, 0.10, true)
         end
     end
@@ -3146,6 +3702,23 @@ local function MakeQuestButton(parent)
     button.check:SetPoint("TOPRIGHT", button, "TOPRIGHT", -8, -8)
     button.check:Hide()
 
+    -- Ready to hand in: the quest tracker's round ? in place of the tick (a
+    -- click shows where to hand the quest in).
+    if FDJ.CreateTurnInButton then
+        -- bigready: big and on its own (no faction icons) so nobody misses it.
+        button.turnIn = FDJ.CreateTurnInButton(button, 44)
+        button.turnIn:SetPoint("CENTER", button, "TOPRIGHT", -26, -24)
+        button.turnIn:SetFrameLevel(button:GetFrameLevel() + 6)
+    end
+    -- turninlabel: "Turn in" left of the ?, in the quest tracker's green.
+    if button.turnIn then
+        button.turnInLabel = button:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        button.turnInLabel:SetPoint("RIGHT", button.turnIn, "LEFT", 3, 0)
+        button.turnInLabel:SetJustifyH("RIGHT")
+        button.turnInLabel:SetTextColor(0.30, 1.00, 0.36)
+        button.turnInLabel:Hide()
+    end
+
     button.allianceIcon = button:CreateTexture(nil, "OVERLAY")
     button.allianceIcon:SetSize(20, 20)
     button.allianceIcon:SetPoint("TOPRIGHT", button, "TOPRIGHT", -50, -8)
@@ -3261,7 +3834,7 @@ local function MakeQuestButton(parent)
 
     button:SetScript("OnClick", function(self)
         -- Shift-click with a chat box open links the quest instead of selecting it.
-        if FDJ.TryLinkQuest and FDJ.TryLinkQuest(self.questID, self.fdjQuestName, self.fdjQuestLevel) then return end
+        if not self.fdjRPGHidden and FDJ.TryLinkQuest and FDJ.TryLinkQuest(self.questID, self.fdjQuestName, self.fdjQuestLevel) then return end
         SelectQuest(self.questIndex)
     end)
 
@@ -3336,6 +3909,10 @@ local function MakeQuestRewardButton(parent)
             if itemTooltip then itemTooltip:Hide() end
             HideComparisonTooltips()
             local src = self.fdjMapLocation
+            if src.dungeon and FDJ.ShowQuestSpotOnDungeonMap then -- mapquests: a spot in a dungeon
+                FDJ.ShowQuestSpotOnDungeonMap(src)
+                return
+            end
             local loc = {
                 mapID = src.mapID, x = src.x, y = src.y, markerType = src.markerType,
                 label = FDJ.LocalizeFreeText and FDJ.LocalizeFreeText(src.label) or src.label,
@@ -3402,6 +3979,9 @@ local function UpdateModeTabs()
     if frame.dungeonRouteButton and frame.dungeonRouteButton:IsShown() then
         style(frame.dungeonRouteButton, routeActive)
     end
+    -- A chain page's Map tab is its dungeon's map (the Mallet -> Zul'Farrak).
+    local mapOf = DB[selectedDungeon] and DB[selectedDungeon].questChainPage and DB[selectedDungeon].parentDungeon or selectedDungeon
+    if FDJ.RPGStyleMapTab then FDJ.RPGStyleMapTab(frame.mapTab, mapOf) end -- rpgpartial: greyed out
 end
 
 local function UpdateDungeonHeaderTabs()
@@ -3417,6 +3997,24 @@ local function UpdateDungeonHeaderTabs()
         if frame.mapTab then frame.mapTab:Hide() end
         if frame.dungeonRouteButton then frame.dungeonRouteButton:Hide() end
         return
+    end
+
+    -- sleepingbag: a page that is one quest chain has its Quests tab only;
+    -- one that belongs to a dungeon (parentDungeon: the Mallet of
+    -- Zul'Farrak) also gets that dungeon's Bosses and Map tabs, laid out
+    -- below like any dungeon's (FDJ.OpenParentDungeon opens it).
+    local chainParent
+    if currentDungeon and currentDungeon.questChainPage then
+        frame.bossesTab:Hide()
+        frame.questsTab:Show()
+        frame.questsTab:ClearAllPoints()
+        frame.questsTab:SetSize(108, 30)
+        frame.questsTab:SetPoint("TOPRIGHT", -13, -14)
+        if frame.mapTab then frame.mapTab:Hide() end
+        if frame.dungeonRouteButton then frame.dungeonRouteButton:Hide() end
+        if frame.dungeonMapPanel then frame.dungeonMapPanel:Hide() end
+        chainParent = currentDungeon.parentDungeon
+        if not (chainParent and DB[chainParent]) then return end
     end
 
     -- Restore both normal tabs after leaving a hidden recipe-source page.
@@ -3441,7 +4039,7 @@ local function UpdateDungeonHeaderTabs()
 
     if frame.dungeonMapPanel then frame.dungeonMapPanel:Hide() end
     if frame.mapTab then
-        if FDJ.DUNGEON_MAPS[selectedDungeon] then
+        if FDJ.DUNGEON_MAPS[chainParent or selectedDungeon] then
             frame.mapTab:ClearAllPoints()
             frame.mapTab:SetSize(108, 30)
             -- Keep Map in its original tab slot: immediately left of Bosses.
@@ -3544,6 +4142,9 @@ local function UpdateDungeonHeaderTabs()
             frame.mapTab.text:SetPoint("CENTER", frame.mapTab, "CENTER", 7, 0)
         end
     end
+    -- A chain page's Map tab is its dungeon's map (the Mallet -> Zul'Farrak).
+    local mapOf = DB[selectedDungeon] and DB[selectedDungeon].questChainPage and DB[selectedDungeon].parentDungeon or selectedDungeon
+    if FDJ.RPGStyleMapTab then FDJ.RPGStyleMapTab(frame.mapTab, mapOf) end -- rpgpartial: greyed out
 end
 
 local function UpdateFactionButtons()
@@ -3567,6 +4168,10 @@ local function UpdateFactionButtons()
 
     Style(frame.allianceQuestButton, selectedQuestFaction == "Alliance", "Alliance")
     Style(frame.hordeQuestButton, selectedQuestFaction == "Horde", "Horde")
+    -- sleepingbag: a quest chain page shows the character's faction only.
+    local single = DB[selectedDungeon] and DB[selectedDungeon].questChainPage
+    frame.allianceQuestButton:SetShown(not single)
+    frame.hordeQuestButton:SetShown(not single)
 end
 
 local function BuildVisibleQuestIndexes()
@@ -3614,6 +4219,12 @@ local function BuildVisibleQuestIndexes()
     if not selectedVisible then
         allowHiddenQuestSelection = false
         selectedQuest = visibleQuestIndexes[1] or 1
+        for _, index in ipairs(visibleQuestIndexes) do -- rpgpartial: an unlocked one first
+            if not (FDJ.RPGQuestHidden and FDJ.RPGQuestHidden(selectedDungeon, quests[index])) then
+                selectedQuest = index
+                break
+            end
+        end
         ForeverDungeonJournalDB.lastQuest = selectedQuest
     end
 end
@@ -3629,6 +4240,7 @@ RefreshQuestList = function()
     UpdateFactionButtons()
 
     frame.questListTitle:SetText(L("QUESTS") .. "  |  " .. (FDJ.questMainCount or #visibleQuestIndexes))
+    if FDJ.UpdateQuestsTBD then FDJ.UpdateQuestsTBD() end
 
     local contentHeight = 0
     local mainCount = FDJ.questMainCount or #visibleQuestIndexes
@@ -3676,12 +4288,25 @@ RefreshQuestList = function()
             end
 
             local quest = quests[questIndex]
+            -- rpgpartial: RPG Mode, a quest not unlocked yet is a ??? row.
+            local rpgHidden = FDJ.RPGQuestHidden and FDJ.RPGQuestHidden(selectedDungeon, quest) or false
+            button.fdjRPGHidden = rpgHidden
             local complete = IsQuestFinished(quest.id)
             local inLog = IsQuestInLog(quest.id)
+            local ready = complete and inLog and not FDJ.QuestTurnedIn(quest.id)
 
             button.questIndex = questIndex
-            button.name:SetText(QuestField(quest.id, "name", quest.name))
-            button.meta:SetText(L("AVAILABLE_FROM_LEVEL", quest.requires))
+            -- turninlabel: ready to hand in, "Turn in" beside the ?, the
+            -- quest's name kept clear of it.
+            if button.turnInLabel then
+                button.turnInLabel:SetText(L("TURN_IN_LABEL"))
+                button.turnInLabel:SetShown(ready == true)
+                button.fdjTextRoom = ready and math.max(120, math.min(182, 203 - (button.turnInLabel:GetStringWidth() or 0))) or 182
+                button.name:SetWidth(button.fdjTextRoom)
+                button.meta:SetWidth(button.fdjTextRoom)
+            end
+            button.name:SetText(rpgHidden and "???" or QuestField(quest.id, "name", quest.name))
+            button.meta:SetText(rpgHidden and "" or L("AVAILABLE_FROM_LEVEL", quest.requires))
             local titleHeight = math.max(14, button.name:GetStringHeight() or 14)
             local metaHeight = math.max(12, button.meta:GetStringHeight() or 12)
             local baseRowHeight = math.max(48, 9 + titleHeight + 5 + metaHeight + 10)
@@ -3690,8 +4315,11 @@ RefreshQuestList = function()
             button.questID = quest.id
             button.fdjQuestName = quest.name
             button.fdjQuestLevel = quest.level
-            local rawChain = GetQuestPrereqChain(quest)
-            local chain = rawChain
+            local rawChain = (not rpgHidden) and GetQuestPrereqChain(quest) or nil
+            -- turninclean: ready to hand in, the row shows only the big ?
+            -- and "Turn in": no chain, In Dungeon, class or faction icons.
+            -- They all come back with the tick once it is handed in.
+            local chain = (not ready) and rawChain or nil
 
             local chainExpanded = chain and expandedQuestChains[quest.id] == true
 
@@ -3701,18 +4329,27 @@ RefreshQuestList = function()
                 -- Keep the chain control directly to the right of the
                 -- "Available from Level X" text. This keeps it away from long
                 -- quest titles while leaving the faction/class icons on the far right.
-                local metaWidth = button.meta:GetStringWidth() or 0
-                button.chainToggle:SetPoint("LEFT", button.meta, "LEFT", metaWidth + 6, 0)
+                local metaWidth, wrappedY = FDJ.MetaIconSpot(button.meta)
+                if wrappedY then
+                    button.chainToggle:SetPoint("LEFT", button.meta, "BOTTOMLEFT", metaWidth + 6, wrappedY)
+                else
+                    button.chainToggle:SetPoint("LEFT", button.meta, "LEFT", metaWidth + 6, 0)
+                end
             end
             -- startsInDungeon = true on a quest forces the icon even when the
             -- quest has a chain (its chain starts inside the dungeon); the icon
             -- then sits to the right of the chain control.
-            local rowIconOffset = (button.meta:GetStringWidth() or 0) + 6
+            -- A wrapped "Available from Level X" (French...): the icons go
+            -- after its last line, side by side (room enough there).
+            local metaLastWidth, metaWrappedY = FDJ.MetaIconSpot(button.meta)
+            local rowIconOffset = metaLastWidth + 6
             if chain and button.chainToggle then rowIconOffset = rowIconOffset + (button.chainToggle:GetWidth() or 20) + 4 end
-            FDJ.SetRowDungeonIcon(button, quest.startsInDungeon or ((not chain) and FDJ.StartsInsideDungeon(quest.pickup)), rowIconOffset)
+            FDJ.SetRowDungeonIcon(button, (not rpgHidden) and (not ready) and (quest.startsInDungeon or ((not chain) and (FDJ.StartsInsideDungeon(quest.pickup)
+                or FDJ.StartItemDropsIn(quest, selectedDungeon)))
+                or (chain and FDJ.ChainStartsInside(quest, selectedDungeon) == true)), rowIconOffset, metaWrappedY)
             -- With a chain control, the faction icons leave no room to its
             -- right: stack the dungeon icon on top of the chain control.
-            if chain and button.chainToggle and button.dungeonStartIcon and button.dungeonStartIcon:IsShown() then
+            if not metaWrappedY and chain and button.chainToggle and button.dungeonStartIcon and button.dungeonStartIcon:IsShown() then
                 button.dungeonStartIcon:ClearAllPoints()
                 button.dungeonStartIcon:SetPoint("BOTTOM", button.chainToggle, "TOP", 0, -2)
             end
@@ -3806,17 +4443,25 @@ RefreshQuestList = function()
                     local prefix = tostring(chainIndex) .. ". "
                     if step.id and IsQuestFinished(step.id) then
                         if row.statusIcon then
-                            row.statusIcon:SetTexture("Interface\\RaidFrame\\ReadyCheck-Ready")
+                            -- Still to hand in: the quest ? instead of the tick.
+                            row.statusIcon:SetTexture(FDJ.QuestTurnedIn(step.id) and "Interface\\RaidFrame\\ReadyCheck-Ready"
+                                or "Interface\\GossipFrame\\ActiveQuestIcon")
                             row.statusIcon:SetTexCoord(0, 1, 0, 1)
                             row.statusIcon:Show()
                         end
-                        row.text:SetTextColor(0.45, 0.95, 0.50)
+                        if FDJ.QuestTurnedIn(step.id) then
+                            row.text:SetTextColor(0.45, 0.95, 0.50)
+                        else
+                            row.text:SetTextColor(1.00, 0.83, 0.28)
+                        end
                     elseif step.id and IsQuestInLog(step.id) then
                         row.text:SetTextColor(1.00, 0.83, 0.28)
                     else
                         row.text:SetTextColor(0.78, 0.74, 0.66)
                     end
-                    row.text:SetText(prefix .. QuestField(step.id, "name", step.name))
+                    -- acceptOnly (Rig Wars): a step that only has to be in the
+                    -- quest log, not handed in, says so in the list.
+                    row.text:SetText(prefix .. QuestField(step.id, "name", step.name) .. (step.acceptOnly and (" " .. L("STEP_ACCEPT_ONLY")) or ""))
                     if row.haveIt then
                         row.text:SetWidth(0)
                         if step.id and not IsQuestFinished(step.id) and IsQuestInLog(step.id) then
@@ -3847,6 +4492,31 @@ RefreshQuestList = function()
                     if row.statusIcon and row.statusIcon:IsShown() then
                         row.statusIcon:ClearAllPoints()
                         row.statusIcon:SetPoint("LEFT", row.text, "RIGHT", 5, 0)
+                    end
+                    -- No In Dungeon icon in the chain list: players read it as
+                    -- "starts in the dungeon". It shows on the step's page,
+                    -- after Objective, only.
+                    FDJ.SetStepRowDungeonIcon(row, false)
+                    -- A step ready to hand in: our round ? in place of the
+                    -- plain one, clickable to show where it is handed in.
+                    if FDJ.CreateTurnInButton and FDJ.SetTurnInButton then
+                        local ready = step.id and not step.itemStep and IsQuestFinished(step.id)
+                            and not FDJ.QuestTurnedIn(step.id)
+                        if ready then
+                            if not row.turnInMark then
+                                row.turnInMark = FDJ.CreateTurnInButton(row, 16)
+                                row.turnInMark:SetFrameLevel(row:GetFrameLevel() + 3)
+                            end
+                            local d = QUEST_PREREQ_DETAILS[step.id] or {}
+                            FDJ.SetTurnInButton(row.turnInMark, { id = step.id, turnin = d.turnin, turninMap = d.turninMap },
+                                QuestField(step.id, "name", step.name))
+                            if FDJ.ResizeTurnInButton then FDJ.ResizeTurnInButton(row.turnInMark, FDJ.StepMarkSize()) end
+                            row.turnInMark:ClearAllPoints()
+                            row.turnInMark:SetPoint("LEFT", row.text, "RIGHT", 3, 0)
+                            if row.statusIcon then row.statusIcon:Hide() end
+                        elseif row.turnInMark then
+                            FDJ.SetTurnInButton(row.turnInMark, nil)
+                        end
                     end
 
                     row:Show()
@@ -3921,6 +4591,19 @@ RefreshQuestList = function()
                     button.classIcon:SetPoint("TOPRIGHT", button, "TOPRIGHT", -31, iconTopY)
                 end
             end
+            if rpgHidden then -- rpgpartial: nothing to tell it by
+                button.allianceIcon:Hide()
+                button.hordeIcon:Hide()
+                if button.classIcon then button.classIcon:Hide() end
+            end
+            if button.icon and button.icon.SetDesaturated then button.icon:SetDesaturated(rpgHidden) end
+            -- bigready: ready to hand in, the big ? alone (turninclean).
+            -- Handed in: the tick and faction icons.
+            if ready and button.turnIn then
+                button.allianceIcon:Hide()
+                button.hordeIcon:Hide()
+                if button.classIcon then button.classIcon:Hide() end -- turninclean
+            end
 
             if selectedQuest == questIndex then
                 button:SetBackdropColor(unpack(theme.rowSelected))
@@ -3933,12 +4616,15 @@ RefreshQuestList = function()
             end
 
             button.meta:SetTextColor(unpack(theme.muted))
-            button.completeGlow:SetShown(complete)
-            button.check:SetShown(complete)
+            button.completeGlow:SetShown(complete and not ready)
+            button.check:SetShown(complete and not (ready and button.turnIn))
+            if button.turnIn then
+                FDJ.SetTurnInButton(button.turnIn, ready and quest or nil, QuestField(quest.id, "name", quest.name))
+            end
             if button.UpdateHaveItLabel then button:UpdateHaveItLabel() end
             button.haveIt:SetShown(inLog and not complete)
 
-            if complete then
+            if complete and not ready then
                 button.name:SetTextColor(0.30, 1.00, 0.36)
             end
 
@@ -3970,6 +4656,7 @@ RefreshQuestList = function()
     contentHeight = math.max(1, contentHeight - 3)
     frame.questContent:SetHeight(contentHeight)
     UpdateScrollBarVisibility(frame.questListScroll, contentHeight)
+    if FDJ.UpdateQuestTrackButton then FDJ.UpdateQuestTrackButton(selectedDungeon) end -- questtracker
 end
 
 local function GetQuestLogIndexForQuestIDSafe(questID)
@@ -4120,7 +4807,7 @@ end
 -- item tooltip followed by where the item comes from.
 -- Shift-click quest linking. Returns true when something was put in the chat box.
 FDJ.TryLinkQuest = function(questID, name, level)
-    if not questID or not IsModifiedClick or not IsModifiedClick("CHATLINK") then return false end
+    if type(questID) ~= "number" or questID <= 0 or not IsModifiedClick or not IsModifiedClick("CHATLINK") then return false end
     if not ChatEdit_InsertLink then return false end
     if type(ChatEdit_GetActiveWindow) == "function" and not ChatEdit_GetActiveWindow() then return false end
     local title = name
@@ -4145,6 +4832,12 @@ end
 
 FDJ.QuestTurnedIn = function(questID)
     if not questID then return false end
+    if FDJ.DEV_FAKE_LOG[questID] then return false end -- devlog
+    local pseudo = FDJ.PSEUDO_QUEST_DONE and FDJ.PSEUDO_QUEST_DONE[questID] -- malletchain
+    if pseudo then
+        local ok, done = pcall(pseudo)
+        return ok and done == true
+    end
     if C_QuestLog and type(C_QuestLog.IsQuestFlaggedCompleted) == "function" then
         local ok, value = pcall(C_QuestLog.IsQuestFlaggedCompleted, questID)
         return ok and value == true
@@ -4168,9 +4861,14 @@ FDJ.HideStepItemButtons = function()
     if frame.questWarningText then frame.questWarningText:Hide() end
 end
 
+-- Item cards (required / provided items) two to a row, like the rewards:
+-- half the page wide each, filling left then right.
 FDJ.PlaceStepItemButtons = function(items, startIndex, cursorY, width)
     frame.questStepItemButtons = frame.questStepItemButtons or {}
     local theme = THEMES[selectedDungeon] or THEMES["Hall of Thanes"]
+    local full = math.max(260, (frame.questDetailScroll and frame.questDetailScroll:GetWidth() or 350) - 4)
+    width = math.floor((full - 10) / 2)
+    local topY = cursorY
     for i, item in ipairs(items) do
         local index = startIndex + i
         local button = frame.questStepItemButtons[index]
@@ -4194,9 +4892,11 @@ FDJ.PlaceStepItemButtons = function(items, startIndex, cursorY, width)
         button:SetBackdropColor(unpack(theme.lootRow))
         button:SetBackdropBorderColor(unpack(theme.border))
         button:ClearAllPoints()
-        button:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
+        local col = (i - 1) % 2
+        local row = math.floor((i - 1) / 2)
+        button:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", col * (width + 10), -(topY + row * 46))
         button:Show()
-        cursorY = cursorY + 46
+        cursorY = topY + (row + 1) * 46
     end
     return cursorY
 end
@@ -4270,7 +4970,11 @@ local function RefreshPrerequisiteQuestDetail(step)
     if frame.selectedQuestClass then frame.selectedQuestClass:Hide() end
     if frame.selectedQuestClassIcon then frame.selectedQuestClassIcon:Hide() end
     if frame.selectedQuestMetaClassIcon then frame.selectedQuestMetaClassIcon:Hide() end
-    frame.selectedQuestComplete:SetShown(complete)
+    local stepReady = complete and not FDJ.QuestTurnedIn(questID)
+    frame.selectedQuestComplete:SetShown(complete and not (stepReady and frame.selectedQuestTurnIn))
+    if frame.selectedQuestTurnIn then
+        FDJ.SetTurnInButton(frame.selectedQuestTurnIn, stepReady and { id = questID, turnin = details.turnin, turninMap = details.turninMap } or nil, title)
+    end
     UpdatePrerequisiteNavButtons()
 
     -- Prerequisite/quest-chain steps use the same shareability control as
@@ -4347,6 +5051,8 @@ local function RefreshPrerequisiteQuestDetail(step)
 
     if frame.questStartsHeader then frame.questStartsHeader:Hide() end
     if frame.questTurninHeader then frame.questTurninHeader:Hide() end
+    FDJ.SetHeaderDungeonIcon("questObjectiveDungeonIcon") -- insidequest
+    FDJ.SetHeaderDungeonIcon("questTurninDungeonIcon")
     if frame.questMapButton then
         frame.questMapButton.quest = nil
         frame.questMapButton.prereqLocation = nil
@@ -4363,6 +5069,7 @@ local function RefreshPrerequisiteQuestDetail(step)
         frame.questStartLinkButton.questID = nil
         frame.questStartLinkButton:Hide()
     end
+    if frame.questStartRequiresText then frame.questStartRequiresText:Hide() end
     if frame.questLeadsToButton then
         frame.questLeadsToButton.questID = nil
         frame.questLeadsToButton:Hide()
@@ -4389,9 +5096,14 @@ local function RefreshPrerequisiteQuestDetail(step)
     if FDJ.LayoutRepPills then FDJ.LayoutRepPills({}, 0, 0) end
 
     local cursorY = 0
+    FDJ.PlaceObjectiveMapButton(nil, 0) -- glowingshard: not on a chain step's page
+    cursorY = FDJ.PlaceStepHaveItRow(inLog and not FDJ.QuestTurnedIn(questID) -- chainturnin
+        and FDJ.TurnInInsideDungeon(details.turnin, selectedDungeon), questID, details, title, cursorY)
     frame.questObjectiveHeader:ClearAllPoints()
     frame.questObjectiveHeader:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
     frame.questObjectiveHeader:Show()
+    FDJ.SetHeaderDungeonIcon("questObjectiveDungeonIcon", frame.questObjectiveHeader,
+        (not isItemStep) and FDJ.ObjectiveInsideDungeon(details, selectedDungeon)) -- insidequest
     cursorY = cursorY + (frame.questObjectiveHeader:GetStringHeight() or 18) + 4
 
     frame.questDetailText:ClearAllPoints()
@@ -4490,7 +5202,8 @@ local function RefreshPrerequisiteQuestDetail(step)
             frame.questStartItemButton:Show()
             if frame.questStartDungeonIcon then
                 frame.questStartDungeonIcon:Hide()
-                if details.startsInDungeon or FDJ.StartsInsideDungeon(details.pickup) then FDJ.PositionInDungeonIcon() end
+                if details.startsInDungeon or FDJ.StartsInsideDungeon(details.pickup)
+                    or FDJ.StartItemDropsIn(details, selectedDungeon) then FDJ.PositionInDungeonIcon() end
             end
             cursorY = cursorY + 48
         else
@@ -4514,6 +5227,7 @@ local function RefreshPrerequisiteQuestDetail(step)
             frame.questMapButton.quest = nil
             frame.questMapButton.prereqLocation = (FDJ.LocalizeMapLocation and FDJ.LocalizeMapLocation(details.map)) or details.map
             frame.questMapButton.fdjQuestTitle = QuestField(questID, "name", step.name)
+            frame.questMapButton.fdjQuestID = questID -- autoclear
             frame.questMapButton.fdjLabelKey = nil
             if frame.questMapButton.icon then frame.questMapButton.icon:Hide() end
             UpdateQuestActionButtonSizes()
@@ -4530,6 +5244,8 @@ local function RefreshPrerequisiteQuestDetail(step)
         frame.questTurninHeader:ClearAllPoints()
         frame.questTurninHeader:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
         frame.questTurninHeader:Show()
+        FDJ.SetHeaderDungeonIcon("questTurninDungeonIcon", frame.questTurninHeader,
+            (not isItemStep) and FDJ.TurnInInsideDungeon(details.turnin, selectedDungeon)) -- insidequest
         cursorY = cursorY + (frame.questTurninHeader:GetStringHeight() or 18) + 3
         frame.questTurninText:ClearAllPoints()
         frame.questTurninText:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
@@ -4539,6 +5255,11 @@ local function RefreshPrerequisiteQuestDetail(step)
         cursorY = cursorY + (frame.questTurninText:GetStringHeight() or 24) + 8
 
         local startMap, turninMap = details.map, details.turninMap
+        -- No spot given with the step: the turn-in NPC's spot by name (the
+        -- same lookup as the quest tracker's ?).
+        if not turninMap and not isItemStep and FDJ.TurnInSpotFor then
+            turninMap = FDJ.TurnInSpotFor({ id = questID, turnin = details.turnin })
+        end
         local sameNPC = startMap and turninMap and startMap.mapID == turninMap.mapID
             and math.abs((startMap.x or 0) - (turninMap.x or 0)) < 0.01
             and math.abs((startMap.y or 0) - (turninMap.y or 0)) < 0.01
@@ -4548,6 +5269,7 @@ local function RefreshPrerequisiteQuestDetail(step)
             turninButton.quest = nil
             turninButton.prereqLocation = (FDJ.LocalizeMapLocation and FDJ.LocalizeMapLocation(turninMap)) or turninMap
             turninButton.fdjQuestTitle = QuestField(questID, "name", step.name)
+            turninButton.fdjQuestID = questID -- autoclear
             turninButton.fdjLabelKey = "SHOW_TURN_IN"
             if turninButton.icon then turninButton.icon:Show() end
             if FDJ.MapMarkers and FDJ.MapMarkers.ConfigureTargetAndMarkAction then
@@ -4736,17 +5458,21 @@ RefreshQuestDetail = function()
         BuildVisibleQuestIndexes()
         quest = dungeon.quests and dungeon.quests[selectedQuest]
     end
-    if not quest or not QuestMatchesFaction(quest, selectedQuestFaction) then
-        frame.selectedQuestName:SetText(L("NO_QUESTS"))
+    -- rpgpartial: a quest not unlocked yet shows nothing but how to unlock it.
+    local rpgHiddenQuest = quest and QuestMatchesFaction(quest, selectedQuestFaction)
+        and FDJ.RPGQuestHidden and FDJ.RPGQuestHidden(selectedDungeon, quest) or false
+    if not quest or not QuestMatchesFaction(quest, selectedQuestFaction) or rpgHiddenQuest then
+        frame.selectedQuestName:SetText(rpgHiddenQuest and "???" or L("NO_QUESTS"))
         frame.selectedQuestMeta:SetText("")
         if frame.selectedQuestClass then frame.selectedQuestClass:Hide() end
         if frame.selectedQuestClassIcon then frame.selectedQuestClassIcon:Hide() end
         if frame.selectedQuestMetaClassIcon then frame.selectedQuestMetaClassIcon:Hide() end
         frame.selectedQuestComplete:Hide()
+        if frame.selectedQuestTurnIn then frame.selectedQuestTurnIn:Hide() end
         if frame.questShareButton then frame.questShareButton.questID = nil; frame.questShareButton:Hide() end
         if frame.questDetailScroll then frame.questDetailScroll:Hide() end
         if frame.noQuestMessage then
-            frame.noQuestMessage:SetText(L("NO_FACTION_QUESTS", selectedQuestFaction))
+            frame.noQuestMessage:SetText(rpgHiddenQuest and L("RPG_QUEST_HIDDEN") or L((dungeon and dungeon.fullQuestsTBD) and "NO_FACTION_QUESTS_TBD" or "NO_FACTION_QUESTS", selectedQuestFaction))
             frame.noQuestMessage:Show()
         end
         frame.questDetailText:SetText("")
@@ -4758,12 +5484,17 @@ RefreshQuestDetail = function()
         if frame.questNotesHeader then frame.questNotesHeader:Hide() end
         if frame.questMapButton then frame.questMapButton.quest = nil; frame.questMapButton:Hide() end
         if frame.questStartLinkButton then frame.questStartLinkButton.questID = nil; frame.questStartLinkButton:Hide() end
+        if frame.questStartRequiresText then frame.questStartRequiresText:Hide() end
         if frame.questLeadsToButton then frame.questLeadsToButton.questID = nil; frame.questLeadsToButton:Hide() end
         if frame.questStartItemButton then frame.questStartItemButton.item = nil; frame.questStartItemButton:Hide() end
         if frame.questRequiredItemsHeader then frame.questRequiredItemsHeader:Hide() end
         if frame.questRequiredItemButton then frame.questRequiredItemButton.item = nil; frame.questRequiredItemButton:Hide() end
         if frame.questNoteItemButton then frame.questNoteItemButton.item = nil; frame.questNoteItemButton:Hide() end
         if frame.questStartDungeonIcon then frame.questStartDungeonIcon:Hide() end
+        FDJ.PlaceStepHaveItRow(false) -- chainturnin
+        FDJ.PlaceObjectiveMapButton(nil, 0) -- glowingshard
+        FDJ.SetHeaderDungeonIcon("questObjectiveDungeonIcon") -- insidequest
+        FDJ.SetHeaderDungeonIcon("questTurninDungeonIcon")
         if frame.questTurninText then frame.questTurninText:SetText("") end
         frame.questRewardHeader:SetText("")
         if frame.questXPReward then frame.questXPReward:Hide() end
@@ -4782,6 +5513,7 @@ RefreshQuestDetail = function()
     if frame.questDetailScroll then frame.questDetailScroll:Show() end
     if frame.noQuestMessage then frame.noQuestMessage:Hide() end
     if frame.questStartDungeonIcon then frame.questStartDungeonIcon:Hide() end
+    FDJ.PlaceStepHaveItRow(false) -- chainturnin
 
     local detailWidth = math.max(260, (frame.questDetailScroll:GetWidth() or 350) - 4)
     frame.questDetailContent:SetWidth(detailWidth)
@@ -4857,7 +5589,11 @@ RefreshQuestDetail = function()
     frame.questDetailScroll:SetPoint("BOTTOMRIGHT", -31, 16)
 
     if frame.selectedQuestComplete then
-        frame.selectedQuestComplete:SetShown(complete)
+        local ready = complete and not FDJ.QuestTurnedIn(quest.id)
+        frame.selectedQuestComplete:SetShown(complete and not (ready and frame.selectedQuestTurnIn))
+        if frame.selectedQuestTurnIn then
+            FDJ.SetTurnInButton(frame.selectedQuestTurnIn, ready and quest or nil, QuestField(quest.id, "name", quest.name))
+        end
     end
 
     -- Keep the body text identical to Blizzard's parchment quest text. Only
@@ -4888,6 +5624,22 @@ RefreshQuestDetail = function()
         -- Rig Wars warning contains quest titles. Build it from the localized
         -- client/addon quest names so the titles never remain in English on
         -- non-English clients.
+        -- Blackfathom Villainy (Alliance): with In Search of Thaelrid's title.
+        if quest.id == 1200 then
+            local template = FreeText("Warning: Accept after completing %s, or you will lose that quest.")
+            local ok, formatted = pcall(string.format, template, GetLoadedQuestTitle(1198, "In Search of Thaelrid"))
+            if ok and type(formatted) == "string" and formatted ~= "" then
+                warningText = formatted
+            end
+        end
+        -- In Search of Thaelrid: same, with Blackfathom Villainy's title.
+        if quest.id == 1198 then
+            local template = FreeText("Warning: if not completed before accepting %s, this quest becomes unavailable.")
+            local ok, formatted = pcall(string.format, template, GetLoadedQuestTitle(1200, "Blackfathom Villainy"))
+            if ok and type(formatted) == "string" and formatted ~= "" then
+                warningText = formatted
+            end
+        end
         if quest.id == 2841 then
             local template = FreeText("Accept %s before %s. If %s disappears, abandon %s and it will reappear.")
             local rigWarsTitle = GetLoadedQuestTitle(2841, "Rig Wars")
@@ -4906,6 +5658,9 @@ RefreshQuestDetail = function()
     end
 
     cursorY = PlaceHeader(frame.questObjectiveHeader, cursorY)
+    -- insidequest: done and handed in inside the dungeon.
+    FDJ.SetHeaderDungeonIcon("questObjectiveDungeonIcon", frame.questObjectiveHeader,
+        FDJ.TurnInInsideDungeon(quest.turnin, selectedDungeon))
     frame.questDetailText:ClearAllPoints()
     frame.questDetailText:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
     -- Real quest text from the game when known (see Systems/QuestText.lua).
@@ -4917,6 +5672,7 @@ RefreshQuestDetail = function()
     frame.questDetailText:SetText(frame.fdjObjText)
     frame.questDetailText:SetTextColor(0.10, 0.065, 0.025)
     cursorY = cursorY + (frame.questDetailText:GetStringHeight() or 30) + 13
+    cursorY = FDJ.PlaceObjectiveMapButton(quest, cursorY) -- glowingshard
     if FDJ.PlaceQuestDescription then cursorY = FDJ.PlaceQuestDescription(frame, frame.fdjDescText, cursorY, PlaceHeader) end
 
     -- Normal dungeon-quest required items use field 5 for Journal-only source
@@ -4925,6 +5681,7 @@ RefreshQuestDetail = function()
     if quest.requiredItem and type(quest.requiredItem[5]) == "string" and quest.requiredItem[5] ~= "" and frame.questRequiredItemButton then
         cursorY = PlaceHeader(frame.questRequiredItemsHeader, cursorY)
         frame.questRequiredItemButton.item = quest.requiredItem
+        frame.questRequiredItemButton.fdjMapLocation = FDJ.MapQuestItemSpot and FDJ.MapQuestItemSpot(quest.id, quest.requiredItem[1]) or nil -- mapquests
         frame.questRequiredItemButton.fdjSourceText = FreeText(quest.requiredItem[5])
         frame.questRequiredItemButton:SetWidth(math.min(260, rewardWidth))
         frame.questRequiredItemButton.icon:SetTexture(ItemIcon(quest.requiredItem[1]))
@@ -4949,6 +5706,7 @@ RefreshQuestDetail = function()
         if frame.questRequiredItemButton then
             frame.questRequiredItemButton.item = nil
             frame.questRequiredItemButton.fdjSourceText = nil
+            frame.questRequiredItemButton.fdjMapLocation = nil -- mapquests
             frame.questRequiredItemButton:Hide()
         end
     end
@@ -4997,7 +5755,8 @@ RefreshQuestDetail = function()
         frame.questStartItemButton:Show()
         if frame.questStartDungeonIcon then
             frame.questStartDungeonIcon:Hide()
-            if quest.startsInDungeon or (FDJ.StartsInsideDungeon(quest.pickup) and not QUEST_PREREQ_CHAINS[quest.id]) then FDJ.PositionInDungeonIcon() end
+            if quest.startsInDungeon or ((FDJ.StartsInsideDungeon(quest.pickup) or FDJ.StartItemDropsIn(quest, selectedDungeon))
+                and not QUEST_PREREQ_CHAINS[quest.id]) then FDJ.PositionInDungeonIcon() end
         end
         cursorY = cursorY + 44
     elseif quest.startItem then
@@ -5019,7 +5778,8 @@ RefreshQuestDetail = function()
         frame.questStartItemButton:Show()
         if frame.questStartDungeonIcon then
             frame.questStartDungeonIcon:Hide()
-            if quest.startsInDungeon or (FDJ.StartsInsideDungeon(quest.pickup) and not QUEST_PREREQ_CHAINS[quest.id]) then FDJ.PositionInDungeonIcon() end
+            if quest.startsInDungeon or ((FDJ.StartsInsideDungeon(quest.pickup) or FDJ.StartItemDropsIn(quest, selectedDungeon))
+                and not QUEST_PREREQ_CHAINS[quest.id]) then FDJ.PositionInDungeonIcon() end
         end
         cursorY = cursorY + 44
     else
@@ -5052,6 +5812,7 @@ RefreshQuestDetail = function()
         frame.questStartLinkButton.questID = nil
         frame.questStartLinkButton:Hide()
     end
+    if frame.questStartRequiresText then frame.questStartRequiresText:Hide() end
     if frame.questLeadsToButton then
         frame.questLeadsToButton.questID = nil
         frame.questLeadsToButton:Hide()
@@ -5059,6 +5820,20 @@ RefreshQuestDetail = function()
 
     -- Render a direct link to the previous quest AFTER reset/cleanup.
     if quest.startQuestLink and frame.questStartLinkButton then
+        -- leadinrequires: under Starts at, the lead-in named in a line of
+        -- its own ("Requires: In Search of Thaelrid"), then its button.
+        if not frame.questStartRequiresText then
+            frame.questStartRequiresText = frame.questDetailContent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+            frame.questStartRequiresText:SetJustifyH("LEFT")
+        end
+        local requires = frame.questStartRequiresText
+        requires:ClearAllPoints()
+        requires:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
+        requires:SetWidth(math.max(120, (frame.questDetailContent:GetWidth() or 360) - 8))
+        requires:SetText(L("REQUIRES_QUEST", QuestField(quest.startQuestLink.id, "name", quest.startQuestLink.name or L("PREVIOUS_QUEST"))))
+        requires:SetTextColor(0.62, 0.10, 0.05)
+        requires:Show()
+        cursorY = cursorY + (requires:GetStringHeight() or 14) + 6
         frame.questStartLinkButton:ClearAllPoints()
         frame.questStartLinkButton.questID = quest.startQuestLink.id
         frame.questStartLinkButton:SetText(QuestField(quest.startQuestLink.id, "name", quest.startQuestLink.name or L("PREVIOUS_QUEST")))
@@ -5115,6 +5890,7 @@ RefreshQuestDetail = function()
     local showMap = loc and not quest.startItem
     if FDJ.MapMarkers and FDJ.MapMarkers.ConfigureTargetAndMarkAction then
         frame.questMapButton.fdjQuestTitle = QuestField(quest.id, "name", quest.name)
+        frame.questMapButton.fdjQuestID = quest.id -- autoclear
         FDJ.MapMarkers.ConfigureTargetAndMarkAction(frame.questMapButton, showMap and loc or nil, true)
     end
     -- Show Quest Chain always comes first, then Show on Map.
@@ -5141,6 +5917,8 @@ RefreshQuestDetail = function()
     end
 
     cursorY = PlaceHeader(frame.questTurninHeader, cursorY)
+    FDJ.SetHeaderDungeonIcon("questTurninDungeonIcon", frame.questTurninHeader,
+        FDJ.TurnInInsideDungeon(quest.turnin, selectedDungeon)) -- insidequest
     frame.questTurninText:ClearAllPoints()
     frame.questTurninText:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
     frame.questTurninText:SetText(QuestField(quest.id, "turnin", quest.turnin))
@@ -5216,6 +5994,7 @@ RefreshQuestDetail = function()
             frame.questNoteItemButton.item = noteItem
             frame.questNoteItemButton.fdjSourceText = FreeText(noteItem[4])
             frame.questNoteItemButton.mapLocation = quest.noteItemMap
+                or (FDJ.MapQuestItemSpot and FDJ.MapQuestItemSpot(quest.id, noteItem[1])) or nil -- mapquests
             frame.questNoteItemButton.icon:SetTexture(ItemIcon(noteItem[1]))
             local itemName = ItemInfo(noteItem[1])
             frame.questNoteItemButton.name:SetText(itemName or noteItem[2])
@@ -5921,6 +6700,7 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
         -- texture aliases which are missing on certain localized Forever clients.
         local apiTextures, apiLayer
         frame.dungeonMapArtMissing = false
+        frame.dungeonMapArtCopy = false
         if floorData.uiMapID and C_Map and C_Map.GetMapArtLayers and C_Map.GetMapArtLayerTextures then
             -- The stored map ID first; if this client has no art under it, the
             -- map found by the dungeon's name (see Systems/MapArtFinder.lua).
@@ -5946,6 +6726,7 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
             local tileH = tonumber(apiLayer.tileHeight) or 256
             local cols = math.max(1, math.ceil(layerW / tileW))
             local scaleX, scaleY = artW / layerW, artH / layerH
+            local unloaded = false
             for i = 1, #apiTextures do
                 local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
                 local t = Tile(i)
@@ -5953,29 +6734,55 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
                 t:SetPoint("TOPLEFT", holder, "TOPLEFT", col * tileW * scaleX, -row * tileH * scaleY)
                 -- If a file ID does not load on this client, try the tile's path.
                 local loaded = t:SetTexture(apiTextures[i])
-                if loaded == false and floorData.tiles then t:SetTexture(floorData.tiles .. i) end
+                if loaded == false and floorData.tiles then loaded = t:SetTexture(floorData.tiles .. i) end
+                if loaded == false then unloaded = true end
                 t:SetTexCoord(0, 1, 0, 1)
                 t:SetDrawLayer("ARTWORK", 0)
                 t:Show()
             end
+            -- The game lists the map's pictures but this client cannot load
+            -- them: the journal's own copy of the map instead.
+            local copy = unloaded and FDJ.MapArtCopy and FDJ.MapArtCopy(floorData)
+            if copy then
+                for i = 2, #apiTextures do Tile(i):Hide() end
+                local t = Tile(1)
+                t:SetAllPoints(holder)
+                t:SetTexture(copy)
+                t:SetTexCoord(0, 1002 / 1024, 0, 668 / 1024)
+                t:Show()
+                frame.dungeonMapArtCopy = true
+            end
         else
             -- Legacy fallback for clients where the map-art API is unavailable.
             -- Some localized clients (ruRU) do not have these map files at all:
-            -- the file name then has no file ID. Show a plain parchment instead
-            -- of black/green tiles, so the boss pins stay readable.
+            -- the file name then has no file ID. The journal then shows its own
+            -- copy of the map (Media\Maps, the patches already on it); a map
+            -- without a copy gets a plain parchment instead of black/green
+            -- tiles, so the boss pins stay readable.
             local scale = artW / 1002
             local first = Tile(1)
             first:SetTexture(floorData.tiles .. 1)
             frame.dungeonMapArtMissing = FDJ.forceMissingMapArt
                 or (first.GetTextureFileID and not first:GetTextureFileID()) or false
+            local copy = frame.dungeonMapArtMissing and FDJ.MapArtCopy and FDJ.MapArtCopy(floorData)
+            if copy then
+                frame.dungeonMapArtMissing = false
+                frame.dungeonMapArtCopy = true
+            end
             for i = 1, 12 do
                 local col, row = (i - 1) % 4, math.floor((i - 1) / 4)
                 local t = Tile(i)
                 t:ClearAllPoints()
-                if frame.dungeonMapArtMissing then
+                if copy or frame.dungeonMapArtMissing then
                     if i == 1 then
                         t:SetAllPoints(holder)
-                        t:SetColorTexture(0.42, 0.33, 0.20, 1)
+                        if copy then
+                            -- 1002x668 map, top-left in a 1024x1024 texture.
+                            t:SetTexture(copy)
+                            t:SetTexCoord(0, 1002 / 1024, 0, 668 / 1024)
+                        else
+                            t:SetColorTexture(0.42, 0.33, 0.20, 1)
+                        end
                         t:SetDrawLayer("ARTWORK", 0)
                         t:Show()
                     else
@@ -5996,7 +6803,8 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
                 frame.dungeonMapArtMissing and not apiTextures)
         end
         -- Parchment patches that cover the map's printed title banner.
-        for p, patch in ipairs((not (frame.dungeonMapArtMissing and not apiTextures)) and floorData.patches or {}) do
+        for p, patch in ipairs((not (frame.dungeonMapArtMissing and not apiTextures)) and not frame.dungeonMapArtCopy
+            and floorData.patches or {}) do
             local t = Tile(12 + p)
             t:SetDrawLayer("ARTWORK", 1)
             t:SetPoint("TOPLEFT", holder, "TOPLEFT", patch.x0 * artW, -patch.y0 * artH)
@@ -6069,12 +6877,13 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
                 if candidate.name == mapBoss.name then bossRecord, bossIndex = candidate, idx break end
             end
             marker.portrait:SetTexCoord(0, 1, 0, 1)
-            local portraitRecord = bossRecord or (mapBoss.npcID and { name = mapBoss.name, npcID = mapBoss.npcID })
+            local rpgHidden = FDJ.RPGMapBossHidden and FDJ.RPGMapBossHidden(selectedDungeon, bossRecord) or false -- rpgpartial
+            local portraitRecord = (not rpgHidden) and (bossRecord or (mapBoss.npcID and { name = mapBoss.name, npcID = mapBoss.npcID })) or nil
             if not (portraitRecord and SetBossPortrait(marker.portrait, selectedDungeon, portraitRecord)) then
                 marker.portrait:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
                 marker.portrait:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             end
-            marker.bossName = bossRecord and BossName(bossRecord.name) or mapBoss.name
+            marker.bossName = rpgHidden and "???" or (bossRecord and BossName(bossRecord.name) or mapBoss.name)
             local markerDungeon = selectedDungeon
             marker:SetScript("OnClick", function()
                 if not bossIndex then return end
@@ -6241,6 +7050,76 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
     for i = nObj + 1, #frame.dungeonMapObjectives do
         frame.dungeonMapObjectives[i]:Hide()
     end
+
+    -- Yellow ? on the NPC a quest is handed in to, set by the quest tracker's
+    -- ? button; stays until the quest leaves the log or it is right-clicked.
+    -- The tracker's ! puts a yellow ! on the giver instead, until the quest
+    -- is taken.
+    local turnIn = FDJ.dungeonTurnIns and FDJ.dungeonTurnIns[data]
+    if turnIn and turnIn.questID then
+        local gone
+        if turnIn.start then
+            gone = IsQuestInLog(turnIn.questID) or FDJ.QuestTurnedIn(turnIn.questID)
+        else
+            gone = not IsQuestInLog(turnIn.questID)
+        end
+        if gone then
+            FDJ.dungeonTurnIns[data] = nil
+            turnIn = nil
+        end
+    end
+    local mark = frame.dungeonMapTurnIn
+    if turnIn and turnIn.floor == floorIndex and turnIn.x and turnIn.y then
+        if not mark then
+            mark = CreateFrame("Button", nil, holder)
+            mark:RegisterForClicks("RightButtonUp")
+            mark.icon = mark:CreateTexture(nil, "OVERLAY")
+            mark.icon:SetAllPoints()
+            mark.icon:SetTexture("Interface\\GossipFrame\\ActiveQuestIcon")
+            mark:SetScript("OnEnter", function(self)
+                local t = self.turnIn
+                if not t then return end
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                local text = (FDJ.LocalizeFreeText and FDJ.LocalizeFreeText(t.npc)) or t.npc or ""
+                if type(t.title) == "string" and t.title ~= "" then text = text .. " - " .. t.title end -- a short dash
+                GameTooltip:SetText(text)
+                GameTooltip:AddLine(L(t.start and "QUEST_STARTS_HERE" or "TURN_IN_HERE"), 1, 0.82, 0.05)
+                GameTooltip:AddLine(L("MAP_RIGHT_REMOVE"), 1, 1, 1)
+                GameTooltip:Show()
+            end)
+            mark:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            mark:SetScript("OnClick", function(self, button)
+                if button ~= "RightButton" then return end
+                for key, value in pairs(FDJ.dungeonTurnIns or {}) do
+                    if value == self.turnIn then FDJ.dungeonTurnIns[key] = nil end
+                end
+                self.turnIn = nil
+                self:Hide()
+                GameTooltip:Hide()
+                if FDJ.RefreshMapQuestPins then pcall(FDJ.RefreshMapQuestPins) end -- mapquests
+            end)
+            frame.dungeonMapTurnIn = mark
+        end
+        if mark:GetParent() ~= holder then mark:SetParent(holder) end
+        mark.turnIn = turnIn
+        mark.icon:SetTexture(turnIn.start and "Interface\\GossipFrame\\AvailableQuestIcon" or "Interface\\GossipFrame\\ActiveQuestIcon")
+        local size = math.max(24, math.floor(baseH * 0.08))
+        mark:SetSize(size, size)
+        if FDJ.StrokeIcon then FDJ.StrokeIcon(mark, mark.icon, size) end -- mapquests: a black edge
+        mark:SetFrameLevel(holder:GetFrameLevel() + 16)
+        mark:ClearAllPoints()
+        mark:SetPoint("CENTER", holder, "TOPLEFT", turnIn.x * artW, -(turnIn.y * artH))
+        mark:Show()
+    elseif mark then
+        mark.turnIn = nil
+        mark:Hide()
+    end
+
+    -- mapquests: the quests' spots on this level (Systems/MapMarkers.lua).
+    if FDJ.RenderMapQuestPins then
+        pcall(FDJ.RenderMapQuestPins, selectedDungeon, floorIndex, holder, artW, artH, baseH, selectedQuestFaction)
+    end
+    if FDJ.ApplyDungeonMapFocus then pcall(FDJ.ApplyDungeonMapFocus) end -- mapfocus
 end
 
 HideDungeonMap = function()
@@ -6249,6 +7128,7 @@ end
 
 ShowDungeonMap = function()
     if not frame or not FDJ.DUNGEON_MAPS[selectedDungeon] then return end
+    if FDJ.IsDungeonMapLocked and FDJ.IsDungeonMapLocked(selectedDungeon) then return end -- rpgpartial
     -- The map panel may be lent to the world map (M): take it back first.
     if FDJ.DetachWorldMapOverlay then pcall(FDJ.DetachWorldMapOverlay) end
     HideRouteGuide()
@@ -6306,6 +7186,7 @@ SetMode = function(mode)
     frame.questRightPanel:SetShown(not bosses)
 
     UpdateModeTabs()
+    if FDJ.UpdateQuestsTBD then FDJ.UpdateQuestsTBD() end
 
     if bosses then
         RefreshBossList()
@@ -6587,7 +7468,17 @@ end
 
 -- Used by Systems/SettingsPanel.lua.
 FDJ.IsQuestFinished = IsQuestFinished
+-- questtracker: the on-screen quest tracker (Systems/QuestText.lua) reads
+-- the quest log and the list's faction/class filter through these.
+FDJ.IsQuestInLog = IsQuestInLog
+FDJ.QuestMatchesFaction = QuestMatchesFaction
 FDJ.RefreshHomeCards = function()
+    -- turnstutter: only while the home page is on screen. Rebuilding every
+    -- card with the journal closed (a second after each quest turn-in, on a
+    -- dungeon unlock...) was a ~60 ms hitch for nothing: ShowHomePage
+    -- rebuilds them anyway whenever the home page is shown.
+    if not frame or not frame:IsShown() or frame.currentView ~= "home" then return end
+    if frame.homePanel and not frame.homePanel:IsVisible() then return end
     if RefreshHomeDungeonCards then RefreshHomeDungeonCards() end
 end
 
@@ -6656,7 +7547,8 @@ RefreshHomeDungeonCards = function()
         for _, quest in ipairs(dungeon.quests or {}) do
             if QuestMatchesFaction(quest, playerFaction) and not quest.hideFromMainList and not quest.repeatable then
                 factionQuestCount = factionQuestCount + 1
-                if quest.id and IsQuestFinished(quest.id) then finishedCount = finishedCount + 1 end
+                -- questdone: handed in only (ready to turn in is not done yet).
+                if quest.id and FDJ.QuestTurnedIn(quest.id) then finishedCount = finishedCount + 1 end
             end
         end
 
@@ -6777,7 +7669,8 @@ RefreshBossList = function()
                 end
             end
 
-            local boss = dungeon.bosses[i]
+            -- rpgpartial: RPG Mode, a boss not killed yet is a ? ("???").
+            local boss = FDJ.RPGBossView and FDJ.RPGBossView(selectedDungeon, dungeon.bosses[i]) or dungeon.bosses[i]
             button.index = i
             if boss.fdjDungeon then
                 -- Loot Filter page: bosses from every dungeon share one list.
@@ -6843,12 +7736,73 @@ RefreshBossList = function()
     UpdateScrollBarVisibility(frame.bossListScroll, contentHeight)
 end
 
+-- malletchain: on the boss page of a boss with chainButton = { page, quest,
+-- label } (Gahz'rilla: How to get the Mallet), a red button in the header
+-- beside the portrait, under the boss's name (and its Summoned by line),
+-- opening that quest chain page at the step not done yet.
+FDJ.SetBossChainButton = function(boss)
+    local chain = type(boss) == "table" and not boss.fdjDungeon and boss.chainButton or nil
+    local b = frame and frame.bossChainButton
+    if not chain then
+        if b then b:Hide() end
+        return
+    end
+    if not b then
+        b = CreateFrame("Button", nil, frame.selectedBossName:GetParent(), "UIPanelButtonTemplate")
+        b:SetSize(230, 24)
+        b:SetScript("OnClick", function(self)
+            local c = self.chain
+            if not (c and FDJ.OpenQuestChain) then return end
+            local stepID
+            for _, step in ipairs((QUEST_PREREQ_CHAINS and QUEST_PREREQ_CHAINS[c.quest]) or {}) do
+                if type(step) == "table" and step.id and not FDJ.QuestTurnedIn(step.id) then stepID = step.id break end
+            end
+            FDJ.OpenQuestChain(c.page, c.quest, stepID)
+        end)
+        frame.bossChainButton = b
+    end
+    b.chain = chain
+    b:SetText(L(chain.label))
+    b:ClearAllPoints()
+    local below = (frame.selectedBossType and frame.selectedBossType:IsShown()) and frame.selectedBossType or frame.selectedBossName
+    b:SetPoint("TOPLEFT", below, "BOTTOMLEFT", 0, -6)
+    b:Show()
+end
+
+-- lootorder: a boss page lists, in each section, the rarer items first
+-- (epic, rare, uncommon, common...) and materials (crafting reagents, trade
+-- goods) last; items of one group keep the data's order.
+FDJ.IsLootMaterial = function(item)
+    local slot = type(item) == "table" and type(item[3]) == "string" and string.lower(item[3]) or ""
+    return slot:find("reagent", 1, true) ~= nil or slot:find("trade good", 1, true) ~= nil
+        or slot:find("material", 1, true) ~= nil
+end
+FDJ.SortLootRange = function(list, first, last)
+    if type(list) ~= "table" or not first or not last or last - first < 1 then return end
+    local slice = {}
+    for i = first, last do
+        local item = list[i]
+        slice[#slice + 1] = {
+            item = item, pos = i,
+            material = FDJ.IsLootMaterial(item) and 1 or 0,
+            quality = type(item) == "table" and tonumber(item[4]) or 3,
+        }
+    end
+    table.sort(slice, function(a, b)
+        if a.material ~= b.material then return a.material < b.material end
+        if a.quality ~= b.quality then return a.quality > b.quality end
+        return a.pos < b.pos
+    end)
+    for i, entry in ipairs(slice) do list[first + i - 1] = entry.item end
+end
+
 -- "Items Data TBD": dungeons flagged in the data plus every dungeon that has no loot entered
 -- yet (the new level-30 dungeons). Stored on FDJ to stay under Lua's
 -- 200-locals limit for this file.
 FDJ.ShowsItemsTBD = function(name)
     local d = DB[name]
     if not d then return false end
+    if d.questChainPage then return false end -- sleepingbag: no loot to list
     if d.itemsTBD or d.fullItemsTBD then return true end -- loot only partly known
     for _, boss in ipairs(d.bosses or {}) do
         if boss.loot and #boss.loot > 0 then return false end
@@ -6862,6 +7816,22 @@ FDJ.ItemsTBDText = function(name)
     local d = DB[name]
     if d and d.fullItemsTBD then return "Full Items Data TBD" end
     return "Items Data TBD"
+end
+
+-- "Full Quests TBD" (dungeons flagged fullQuestsTBD: Alcaz Prison, Blackmaw
+-- Hold): on the Quests tab only, on the level line after the items notice,
+-- so a faction with few or no quests listed reads as "not found yet".
+FDJ.UpdateQuestsTBD = function()
+    local label = frame and frame.questsTBD
+    if not label then return end
+    local d = DB[selectedDungeon]
+    label:ClearAllPoints()
+    if frame.stockadeItemsTBD and frame.stockadeItemsTBD:IsShown() then
+        label:SetPoint("LEFT", frame.stockadeItemsTBD, "RIGHT", 14, 0)
+    elseif frame.dungeonMeta then
+        label:SetPoint("LEFT", frame.dungeonMeta, "RIGHT", 14, 0)
+    end
+    label:SetShown((d and d.fullQuestsTBD and selectedMode == "quests") and true or false)
 end
 
 RefreshLoot = function()
@@ -6888,6 +7858,7 @@ RefreshLoot = function()
         frame.stockadeLootTBD:SetText(FDJ.ItemsTBDText(selectedDungeon))
         frame.stockadeLootTBD:SetShown(lootTBD)
     end
+    if FDJ.UpdateQuestsTBD then FDJ.UpdateQuestsTBD() end
 
     frame.selectedBossName:SetText(BossName(boss.name))
     if frame.selectedBossRareBorder then
@@ -6909,7 +7880,8 @@ RefreshLoot = function()
         end
     end
 
-    if FDJ.UpdateBossSummon then pcall(FDJ.UpdateBossSummon, frame, boss) end
+    if FDJ.UpdateBossSummon then pcall(FDJ.UpdateBossSummon, frame, boss, THEMES[selectedDungeon] or THEMES["Hall of Thanes"]) end
+    if FDJ.SetBossChainButton then pcall(FDJ.SetBossChainButton, DB[selectedDungeon] and DB[selectedDungeon].bosses[selectedBoss]) end
 
     local hasPortrait = SetBossPortrait(
         frame.selectedBossPortrait,
@@ -6933,6 +7905,13 @@ RefreshLoot = function()
 
     frame.selectedBossDescription:SetText("")
     frame.selectedBossDescription:Hide()
+    if boss.fdjRPGHint then -- rpgpartial: how to reveal this boss
+        frame.selectedBossDescription:SetText(boss.fdjRPGHint)
+        frame.selectedBossDescription:Show()
+    elseif boss.lootNote then -- a red line under the boss name (Titanosaur: Can drop 2 items)
+        frame.selectedBossDescription:SetText("|cffb01010" .. L(boss.lootNote) .. "|r")
+        frame.selectedBossDescription:Show()
+    end
     frame.lootTitle:SetText("")
     frame.lootTitle:Hide()
     frame.lootScroll:ClearAllPoints()
@@ -6949,6 +7928,23 @@ RefreshLoot = function()
     if sharedCount > 0 and FDJ.lootSharedExpanded then
         for _, item in ipairs(sharedList) do loot[#loot + 1] = item end
     end
+    -- probableloot: then, under "Not confirmed, but probable drop" (open),
+    -- the items very likely from this boss that nobody has seen drop yet.
+    local sharedEnd = #loot
+    local probableList = type(boss.probableLoot) == "table" and boss.probableLoot or nil
+    local probableCount = probableList and #probableList or 0
+    if probableCount > 0 and FDJ.lootProbableExpanded then
+        for _, item in ipairs(probableList) do loot[#loot + 1] = item end
+    end
+    -- lootorder: each section grouped by rarity, materials at the bottom
+    -- (the list is a copy: the data keeps its order).
+    if FDJ.SortLootRange then
+        local split = FDJ.lootRecipeSplit
+        FDJ.SortLootRange(loot, 1, split or ownCount)
+        if split then FDJ.SortLootRange(loot, split + 1, ownCount) end
+        FDJ.SortLootRange(loot, ownCount + 1, sharedEnd)
+        FDJ.SortLootRange(loot, sharedEnd + 1, #loot)
+    end
 
     -- Sections, top to bottom: gear, "Recipes & Patterns" (when split off),
     -- "Shared Loot" (when the boss has any). Each divider line sits between.
@@ -6957,7 +7953,8 @@ RefreshLoot = function()
     local sections = {}
     sections[#sections + 1] = { first = 1, last = recipeSplit or ownCount }
     if recipeSplit then sections[#sections + 1] = { line = "recipe", first = recipeSplit + 1, last = ownCount } end
-    if sharedCount > 0 then sections[#sections + 1] = { line = "shared", first = ownCount + 1, last = #loot } end
+    if sharedCount > 0 then sections[#sections + 1] = { line = "shared", first = ownCount + 1, last = sharedEnd } end
+    if probableCount > 0 then sections[#sections + 1] = { line = "probable", first = sharedEnd + 1, last = #loot } end
 
     -- One column normally. When the list would need scrolling, use two
     -- columns (items read left, right, next line) so far less scrolling is
@@ -7226,6 +8223,46 @@ RefreshLoot = function()
         end
     end
 
+    -- probableloot: the "Not confirmed, but probable drop (N)" divider, as
+    -- Shared Loot's: folded by default, a click shows / hides the items.
+    do
+        local line = frame.lootProbableLine
+        if probableCount > 0 and not line then
+            line = CreateFrame("Button", nil, frame.lootContent)
+            frame.lootProbableLine = line
+            line:SetHeight(24)
+            line.rule = line:CreateTexture(nil, "BACKGROUND")
+            line.rule:SetHeight(1)
+            line.rule:SetPoint("BOTTOMLEFT", 0, 0)
+            line.rule:SetPoint("BOTTOMRIGHT", 0, 0)
+            line.rule:SetColorTexture(0.48, 0.40, 0.27, 0.6)
+            line.icon = line:CreateTexture(nil, "ARTWORK")
+            line.icon:SetSize(16, 16)
+            line.icon:SetPoint("LEFT", 4, 0)
+            line.text = line:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+            line.text:SetPoint("LEFT", line.icon, "RIGHT", 6, 0)
+            line.text:SetJustifyH("LEFT")
+            line:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+            line:SetScript("OnClick", function()
+                FDJ.lootProbableExpanded = not FDJ.lootProbableExpanded
+                RefreshLoot()
+            end)
+        end
+        if line then
+            if probableCount > 0 then
+                local open = FDJ.lootProbableExpanded and true or false
+                line.text:SetText(L("PROBABLE_LOOT", probableCount))
+                line.icon:SetTexture(open and "Interface\\Buttons\\UI-MinusButton-Up" or "Interface\\Buttons\\UI-PlusButton-Up")
+                line:ClearAllPoints()
+                line:SetPoint("TOPLEFT", frame.lootContent, "TOPLEFT", 0, -(lineY.probable or 0))
+                line:SetPoint("RIGHT", frame.lootContent, "RIGHT", 0, 0)
+                line:Show()
+            else
+                line:Hide()
+            end
+        end
+    end
+
     local contentHeight = math.max(1, layoutHeight)
     frame.lootContent:SetHeight(contentHeight)
     local viewportHeight = frame.lootScroll:GetHeight() or 0
@@ -7464,7 +8501,60 @@ ShowDungeonPage = function()
     if frame.contentPanel then frame.contentPanel:Show() end
     if frame.backButton then frame.backButton:Show() end
     frame.currentView = "dungeon"
+    if FDJ.UpdateDungeonArrows then FDJ.UpdateDungeonArrows() end
     ForeverDungeonJournalDB.lastView = "dungeon"
+end
+
+-- dungeonarrows: the dungeons the < > arrows beside the Dungeons button step
+-- through, in the home page's order: those shown there that can be opened
+-- (not hidden, not locked by RPG Mode, not a preview without a map).
+FDJ.DungeonNavList = function()
+    local list = {}
+    for _, name in ipairs(ORDER) do
+        local d = DB[name]
+        if d and not (FDJ.HomeFilterHides and FDJ.HomeFilterHides(name))
+            and not FDJ.HiddenDungeons()[name]
+            and not (FDJ.IsDungeonAutoHidden and FDJ.IsDungeonAutoHidden(name))
+            and not (FDJ.IsDungeonLocked and FDJ.IsDungeonLocked(name))
+            and not (d.previewOnly and not FDJ.DUNGEON_MAPS[name]) then
+            list[#list + 1] = name
+        end
+    end
+    return list
+end
+
+-- The next (step 1) or previous (step -1) dungeon; nil past either end
+-- (no wrapping round).
+FDJ.NeighbourDungeon = function(step)
+    local list = FDJ.DungeonNavList()
+    if #list == 0 then return nil end
+    local at
+    for i, name in ipairs(list) do
+        if name == selectedDungeon then at = i break end
+    end
+    if not at then return list[step > 0 and 1 or #list] end
+    return list[at + step]
+end
+
+-- Grey out the arrow that has nowhere to go (first / last dungeon).
+FDJ.UpdateDungeonArrows = function()
+    if not frame then return end
+    for _, arrow in ipairs({ frame.prevDungeonButton, frame.nextDungeonButton }) do
+        if arrow then arrow:SetEnabled(FDJ.NeighbourDungeon(arrow.step) ~= nil) end
+    end
+end
+
+-- Open the next / previous dungeon on the same page: Bosses and Quests stay
+-- as they are (selectedMode); the Map stays open when that dungeon has one.
+FDJ.StepDungeon = function(step)
+    local target = FDJ.NeighbourDungeon(step)
+    if not target or target == selectedDungeon then return end
+    local onMap = frame and frame.dungeonMapPanel and frame.dungeonMapPanel:IsShown()
+    SelectDungeon(target)
+    if onMap and selectedDungeon == target and FDJ.DUNGEON_MAPS[target]
+        and not frame.dungeonMapPanel:IsShown() then
+        ShowDungeonMap()
+    end
 end
 
 ShowHomePage = function()
@@ -7525,6 +8615,7 @@ RefreshAll = function()
         frame.stockadeItemsTBD:SetText(FDJ.ItemsTBDText(selectedDungeon))
         frame.stockadeItemsTBD:SetShown(FDJ.ShowsItemsTBD(selectedDungeon))
     end
+    if FDJ.UpdateQuestsTBD then FDJ.UpdateQuestsTBD() end
 
     UpdateDungeonHeaderTabs()
     UpdateTabs()
@@ -7536,6 +8627,15 @@ RefreshAll = function()
     if dungeon.previewOnly and FDJ.DUNGEON_MAPS[selectedDungeon] and ShowDungeonMap then
         ShowDungeonMap()
         return
+    end
+    -- sleepingbag: a quest chain page opens on its quests; the next
+    -- dungeon opens on the tab used before it.
+    if dungeon.questChainPage then
+        if selectedMode ~= "quests" then FDJ.modeBeforeQuestChain = selectedMode end
+        selectedMode = "quests"
+    elseif FDJ.modeBeforeQuestChain then
+        selectedMode = FDJ.modeBeforeQuestChain
+        FDJ.modeBeforeQuestChain = nil
     end
     SetMode(selectedMode)
 end
@@ -7599,6 +8699,7 @@ SelectDungeon = function(name)
     frame.bossListScroll:SetVerticalScroll(0)
 
     RefreshAll()
+    if FDJ.UpdateDungeonArrows then FDJ.UpdateDungeonArrows() end
 
     if FDJ.DUNGEON_MAPS[name] and #(DB[name].bosses or {}) == 0 and #(DB[name].quests or {}) == 0 then
         ShowDungeonMap()
@@ -7703,6 +8804,20 @@ local function CreateGlobalSearchUI()
     local searchLowerCache, searchLowerCount = {}, 0
     local searchNameCache = {}
     local searchLootCache = setmetatable({}, { __mode = "k" })
+    -- searchlag: an item the client has not loaded yet is asked for once.
+    -- Until its data arrives (GET_ITEM_INFO_RECEIVED -> FDJ.SearchItemArrived)
+    -- the search uses the stored name and does not ask again: asking for every
+    -- unloaded item on every key press made the game send back hundreds of
+    -- item answers, and each one ran the whole search again (the lag after
+    -- typing "dm w").
+    FDJ.searchNamePending = FDJ.searchNamePending or {}
+    FDJ.recipeSearchMiss = FDJ.recipeSearchMiss or {}
+    FDJ.SearchItemArrived = function(itemID)
+        itemID = tonumber(itemID)
+        if not itemID then return end
+        FDJ.searchNamePending[itemID] = nil
+        FDJ.recipeSearchMiss[itemID] = nil
+    end
     local function SearchText(value)
         local raw = tostring(value or "")
         local cached = searchLowerCache[raw]
@@ -7752,10 +8867,14 @@ local function CreateGlobalSearchUI()
         local id, fallback = item[1], item[2]
         local known = id and searchNameCache[id]
         if known then return known end
-        local liveName = id and ItemInfo(id)
-        if liveName and liveName ~= "" then
-            searchNameCache[id] = liveName
-            return liveName
+        local pending = FDJ.searchNamePending
+        if id and not pending[id] then
+            local liveName = ItemInfo(id)
+            if liveName and liveName ~= "" then
+                searchNameCache[id] = liveName
+                return liveName
+            end
+            pending[id] = true -- asked; wait for its data (FDJ.SearchItemArrived)
         end
         return FreeText(fallback or "")
     end
@@ -7786,6 +8905,11 @@ local function CreateGlobalSearchUI()
                 return profession .. " (" .. tostring(cached.skill) .. ")"
             end
             return profession ~= "" and profession or (cached.text or "")
+        end
+        -- searchlag: already read without finding the skill; read it again
+        -- only once the item's data has arrived.
+        if itemID and FDJ.recipeSearchMiss and FDJ.recipeSearchMiss[itemID] then
+            return profession
         end
 
         local skill
@@ -7848,14 +8972,29 @@ local function CreateGlobalSearchUI()
 
         if itemID and skill then
             FDJ.recipeSearchRequirementCache[itemID] = { skill = skill }
-        elseif itemID and C_Item and type(C_Item.RequestLoadItemDataByID) == "function" then
-            pcall(C_Item.RequestLoadItemDataByID, itemID)
+        elseif itemID then
+            if FDJ.recipeSearchMiss then FDJ.recipeSearchMiss[itemID] = true end
+            if C_Item and type(C_Item.RequestLoadItemDataByID) == "function" then
+                pcall(C_Item.RequestLoadItemDataByID, itemID)
+            end
         end
 
         if profession ~= "" and skill then
             return profession .. " (" .. tostring(skill) .. ")"
         end
         return profession
+    end
+
+    -- rpgsearch: dungeons the search leaves out - locked pages, and in RPG
+    -- Mode the "coming soon" ones too (blank pages there).
+    local function SearchSkipsDungeon(dungeonName)
+        if FDJ.IsDungeonLocked and FDJ.IsDungeonLocked(dungeonName) then return true end
+        local dungeon = DB[dungeonName]
+        return (dungeon and dungeon.previewOnly and FDJ.IsRPGMode and FDJ.IsRPGMode()) and true or false
+    end
+
+    local function AddQuestSearchItem(list, item)
+        if item and type(item[1]) == "number" and item[1] > 0 then list[#list + 1] = item end
     end
 
     local function BuildSearchResults(queryText)
@@ -7871,7 +9010,7 @@ local function CreateGlobalSearchUI()
         if query == "" then
             for _, dungeonName in ipairs(ORDER or {}) do
                 local dungeon = DB[dungeonName]
-                if dungeon and not (FDJ.IsDungeonLocked and FDJ.IsDungeonLocked(dungeonName)) then
+                if dungeon and not SearchSkipsDungeon(dungeonName) then
                     results[#results + 1] = {
                         kind = "dungeon",
                         dungeonName = dungeonName,
@@ -7889,7 +9028,7 @@ local function CreateGlobalSearchUI()
         -- One letter only matches dungeon names; items and quests need two.
         for _, dungeonName in ipairs(ORDER or {}) do
             local dungeon = DB[dungeonName]
-            if dungeon and not (FDJ.IsDungeonLocked and FDJ.IsDungeonLocked(dungeonName)) then
+            if dungeon and not SearchSkipsDungeon(dungeonName) then
                 local localizedDungeon = DungeonName(dungeonName)
                 local aliases = DUNGEON_SEARCH_ALIASES[dungeonName]
                 local aliasText = aliases and table.concat(aliases, " ") or ""
@@ -7938,6 +9077,7 @@ local function CreateGlobalSearchUI()
                                 dungeonName = dungeonName,
                                 bossIndex = bossIndex,
                                 itemID = item[1],
+                                item = item, -- kroldok: no ID yet, its stats on hover
                                 displayName = itemName,
                                 subText = localizedDungeon .. "  -  " .. BossName(boss.name),
                                 -- Boss-loot tuple field 5 is optional source/mob text,
@@ -7951,23 +9091,24 @@ local function CreateGlobalSearchUI()
                 end
 
                 for questIndex, quest in ipairs((#query >= 2) and dungeon.quests or {}) do
-                    local questName = QuestField(quest.id, "name", quest.name or "")
+                    local questName -- searchlag: looked up only for a quest that matched
 
                     local questItems = {}
-                    local function AddQuestSearchItem(item)
-                        if item and item[1] and item[1] > 0 then questItems[#questItems + 1] = item end
+                    if not (FDJ.RPGQuestHidden and FDJ.RPGQuestHidden(dungeonName, quest)) then
+                        for _, item in ipairs(quest.rewardItems or {}) do AddQuestSearchItem(questItems, item) end
+                        for _, item in ipairs(quest.additionalRewardItems or {}) do AddQuestSearchItem(questItems, item) end
+                        for _, item in ipairs(quest.noteRewardItems or {}) do AddQuestSearchItem(questItems, item) end
+                        AddQuestSearchItem(questItems, quest.requiredItem)
+                        AddQuestSearchItem(questItems, quest.startItem)
+                        AddQuestSearchItem(questItems, quest.noteItem)
                     end
-                    for _, item in ipairs(quest.rewardItems or {}) do AddQuestSearchItem(item) end
-                    for _, item in ipairs(quest.additionalRewardItems or {}) do AddQuestSearchItem(item) end
-                    for _, item in ipairs(quest.noteRewardItems or {}) do AddQuestSearchItem(item) end
-                    AddQuestSearchItem(quest.requiredItem)
-                    AddQuestSearchItem(quest.startItem)
-                    AddQuestSearchItem(quest.noteItem)
 
                     for _, item in ipairs(questItems) do
                         local itemName = SearchItemDisplayName(item)
                         local matchScore = SearchMatchScore(query, itemName, item[2])
-                        if matchScore then results[#results + 1] = {
+                        if matchScore then
+                            questName = questName or QuestField(quest.id, "name", quest.name or "")
+                            results[#results + 1] = {
                             score = matchScore + 4,
                             kind = "item",
                             mode = "quests",
@@ -8099,7 +9240,8 @@ local function CreateGlobalSearchUI()
                 for _, sourceBoss in ipairs(sourceDungeon.bosses or {}) do
                     -- Recipe-tab rows are synthetic duplicates. Build this hidden
                     -- page from the real bosses only.
-                    if not sourceBoss.recipeTab and not sourceBoss.trash then
+                    if not sourceBoss.recipeTab and not sourceBoss.trash
+                        and not (FDJ.RPGBossHidden and FDJ.RPGBossHidden(sourceDungeonName, sourceBoss)) then
                         for _, sourceItem in ipairs(sourceBoss.loot or {}) do
                             if tonumber(sourceItem[1]) == itemID then
                                 local sourceKey = tostring(sourceDungeonName) .. "|" .. tostring(sourceBoss.name)
@@ -8213,9 +9355,16 @@ local function CreateGlobalSearchUI()
             itemTooltip:Hide()
             itemTooltip:SetOwner(self, "ANCHOR_NONE")
             if itemTooltip.ClearLines then itemTooltip:ClearLines() end
-            local _, liveLink = ItemInfo(result.itemID)
-            itemTooltip:SetHyperlink(liveLink or ("item:" .. result.itemID))
-            FDJ.AddUnseenItemHint(itemTooltip)
+            if (tonumber(result.itemID) or 0) <= 0 then -- kroldok: item ID not known yet
+                local item = result.item or {}
+                local r, g, b = QualityColor(tonumber(item[4]) or 1)
+                itemTooltip:AddLine(result.displayName or item[2] or "", r, g, b)
+                FDJ.AddItemTipLines(itemTooltip, item)
+            else
+                local _, liveLink = ItemInfo(result.itemID)
+                itemTooltip:SetHyperlink(liveLink or ("item:" .. result.itemID))
+                FDJ.AddUnseenItemHint(itemTooltip)
+            end
             itemTooltip:Show()
             if FDJ.RefreshTooltipBacking then FDJ.RefreshTooltipBacking() end
             itemTooltip:ClearAllPoints()
@@ -8336,7 +9485,7 @@ local function CreateGlobalSearchUI()
         searchToken = searchToken + 1
         local token = searchToken
         if userInput and C_Timer and type(C_Timer.After) == "function" and (self:GetText() or "") ~= "" then
-            C_Timer.After(0.18, function()
+            C_Timer.After(0.12, function()
                 if token == searchToken then RefreshSearchResults(self:GetText() or "") end
             end)
         else
@@ -8554,7 +9703,21 @@ local function CreateMainFrame()
 
     frame.backButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     frame.backButton:SetSize(120, 24)
-    frame.backButton:SetPoint("TOPLEFT", 28, -54)
+    frame.backButton:SetPoint("TOPLEFT", 54, -54)
+    -- dungeonarrows: < and > either side of it, to the previous / next
+    -- dungeon (children of the button: shown and hidden with it).
+    for _, spec in ipairs({ { -1, "Prev", "RIGHT", "LEFT", -1 }, { 1, "Next", "LEFT", "RIGHT", 1 } }) do
+        local arrow = CreateFrame("Button", nil, frame.backButton)
+        arrow:SetSize(28, 28)
+        arrow:SetPoint(spec[3], frame.backButton, spec[4], spec[5], 0)
+        arrow:SetNormalTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. spec[2] .. "Page-Up")
+        arrow:SetPushedTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. spec[2] .. "Page-Down")
+        arrow:SetDisabledTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. spec[2] .. "Page-Disabled")
+        arrow:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+        arrow.step = spec[1]
+        arrow:SetScript("OnClick", function(self) FDJ.StepDungeon(self.step) end)
+        frame[spec[1] < 0 and "prevDungeonButton" or "nextDungeonButton"] = arrow
+    end
     frame.backButton:SetText(L("DUNGEONS"))
     frame.backButton.text = frame.backButton.GetFontString and frame.backButton:GetFontString() or nil
     if frame.backButton.text then
@@ -8644,11 +9807,100 @@ local function CreateMainFrame()
         SetMode("bosses")
         if bossIndex then SelectBoss(bossIndex) end
     end
+    -- Quest tracker: the ? of a quest handed in inside a dungeon opens that
+    -- dungeon's map on the NPC's level, with a yellow ? on the NPC (start:
+    -- the ! of a quest picked up there, a yellow ! on the giver).
+    FDJ.ShowTurnInOnDungeonMap = function(dungeonName, spot, questTitle, questID, start)
+        local mapData = FDJ.DUNGEON_MAPS[dungeonName]
+        if not DB[dungeonName] or not mapData or type(spot) ~= "table" then return end
+        -- rpgpartial: the map still locked: the quest's page instead.
+        if FDJ.IsDungeonMapLocked and FDJ.IsDungeonMapLocked(dungeonName) then
+            if FDJ.RPGMapLockedNotice then FDJ.RPGMapLockedNotice(dungeonName) end
+            if questID and FDJ.OpenQuestPage then FDJ.OpenQuestPage(dungeonName, questID) end
+            return
+        end
+        local floor = spot.floor or 1
+        FDJ.dungeonTurnIns = FDJ.dungeonTurnIns or {}
+        FDJ.dungeonTurnIns[mapData] = { floor = floor, x = spot.x, y = spot.y, npc = spot.npc, title = questTitle, questID = questID, start = start and true or nil }
+        FDJ.FocusDungeonMapQuest(questID, floor, spot.x, spot.y) -- mapfocus
+        SelectDungeon(dungeonName)
+        if selectedDungeon ~= dungeonName then return end
+        ShowDungeonMap()
+        if frame.dungeonMapFloor ~= floor then
+            FDJ.ResetDungeonMapView()
+            FDJ.RenderCustomDungeonMap(mapData, floor)
+        end
+        FDJ.ApplyDungeonMapFocus() -- mapfocus
+    end
+    -- mapquests: a quest item lying on one of the map's quest spots (the
+    -- item's click on the quest page): that dungeon map, on its level.
+    FDJ.ShowQuestSpotOnDungeonMap = function(spot)
+        local name = type(spot) == "table" and spot.dungeon or nil
+        local mapData = name and FDJ.DUNGEON_MAPS[name]
+        if not name or not DB[name] or not mapData then return end
+        if FDJ.IsDungeonMapLocked and FDJ.IsDungeonMapLocked(name) then
+            if FDJ.RPGMapLockedNotice then FDJ.RPGMapLockedNotice(name) end
+            return
+        end
+        FDJ.FocusDungeonMapQuest(spot.questID, spot.floor or 1, spot.x, spot.y) -- mapfocus
+        SelectDungeon(name)
+        if selectedDungeon ~= name then return end
+        ShowDungeonMap()
+        local floor = spot.floor or 1
+        if frame.dungeonMapFloor ~= floor then
+            FDJ.ResetDungeonMapView()
+            FDJ.RenderCustomDungeonMap(mapData, floor)
+        end
+        FDJ.ApplyDungeonMapFocus() -- mapfocus
+    end
     FDJ.OpenQuestPage = function(dungeonName, questID)
         if not DB[dungeonName] then return end
         SelectDungeon(dungeonName)
         SetMode("quests")
         if SelectQuestByID then SelectQuestByID(questID) end
+    end
+    -- rpgpartial: the "Dungeon Map Unlocked" popup opens the map.
+    FDJ.OpenDungeonMap = function(dungeonName)
+        if not DB[dungeonName] then return end
+        SelectDungeon(dungeonName)
+        if selectedDungeon == dungeonName and ShowDungeonMap then ShowDungeonMap() end
+    end
+    -- questtracker: a chain step clicked in the quest tracker opens that
+    -- step's page, with the quest's chain unfolded in the list (what Show
+    -- Quest Chain does, for the given step).
+    FDJ.OpenQuestChainStep = function(dungeonName, questID, stepID)
+        if not DB[dungeonName] then return end
+        SelectDungeon(dungeonName)
+        if selectedDungeon ~= dungeonName then return end
+        SetMode("quests")
+        if SelectQuestByID then SelectQuestByID(questID) end
+        local chain = questID and QUEST_PREREQ_CHAINS[questID]
+        if type(chain) ~= "table" then return end
+        local target
+        for _, step in ipairs(chain) do
+            if step.id and step.id == stepID then target = step break end
+        end
+        if not target then return end
+        local parentName
+        for _, quest in ipairs(DB[dungeonName].quests or {}) do
+            if quest.id == questID then parentName = quest.name break end
+        end
+        expandedQuestChains[questID] = true
+        selectedPrereqStep = target
+        selectedPrereqParentQuestName = parentName
+        selectedPrereqParentQuestID = questID
+        if target.id then RequestQuestRewardData(target.id) end
+        RefreshQuestList()
+        RefreshQuestDetail()
+    end
+    -- sleepingbag: a quest with its chain unfolded in the list; with a
+    -- step, that step's page.
+    FDJ.OpenQuestChain = function(dungeonName, questID, stepID)
+        if stepID then return FDJ.OpenQuestChainStep(dungeonName, questID, stepID) end
+        FDJ.OpenQuestPage(dungeonName, questID)
+        if selectedDungeon ~= dungeonName or not QUEST_PREREQ_CHAINS[questID] then return end
+        expandedQuestChains[questID] = true
+        RefreshQuestList()
     end
     FDJ.RefreshLootNow = function()
         if selectedDungeon and DB[selectedDungeon] and frame.lootContent then pcall(RefreshLoot) end
@@ -8805,6 +10057,14 @@ local function CreateMainFrame()
     frame.stockadeItemsTBD:SetShadowColor(0, 0, 0, 1)
     frame.stockadeItemsTBD:SetShadowOffset(1, -1)
     frame.stockadeItemsTBD:Hide()
+    -- "Full Quests TBD": on the Quests tab of a new dungeon whose quests are
+    -- still being found (FDJ.UpdateQuestsTBD).
+    frame.questsTBD = header:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    frame.questsTBD:SetText("Full Quests TBD")
+    frame.questsTBD:SetTextColor(1.00, 0.10, 0.10)
+    frame.questsTBD:SetShadowColor(0, 0, 0, 1)
+    frame.questsTBD:SetShadowOffset(1, -1)
+    frame.questsTBD:Hide()
 
     -- Sub-tabs live inside the dungeon header, to the right of the dungeon name.
     frame.questsTab = CreateModeButton(header, L("QUESTS"), -13)
@@ -8816,9 +10076,36 @@ local function CreateMainFrame()
     frame.stockadeItemsTBD:SetPoint("RIGHT", frame.bossesTab, "LEFT", -12, 0)
     frame.stockadeItemsTBD:SetFontObject("GameFontNormal")
     frame.stockadeItemsTBD:SetTextColor(1.00, 0.10, 0.10)
-    frame.bossesTab:SetScript("OnClick", function() SetMode("bosses") end)
+    -- On a chain page of a dungeon (parentDungeon), Bosses and Map open that
+    -- dungeon: the Mallet of Zul'Farrak -> Zul'Farrak, at Gahz'rilla.
+    FDJ.OpenParentDungeon = function(toMap)
+        local page = DB[selectedDungeon]
+        local parent = page and page.questChainPage and page.parentDungeon
+        if not parent or not DB[parent] then return false end
+        SelectDungeon(parent)
+        if selectedDungeon ~= parent then return true end -- RPG Mode: still locked
+        if toMap then
+            if ShowDungeonMap then ShowDungeonMap() end
+        else
+            SetMode("bosses")
+            for i, boss in ipairs(DB[parent].bosses or {}) do
+                if page.parentBoss and boss.name == page.parentBoss then
+                    SelectBoss(i)
+                    break
+                end
+            end
+        end
+        return true
+    end
+    frame.bossesTab:SetScript("OnClick", function()
+        if FDJ.OpenParentDungeon(false) then return end
+        SetMode("bosses")
+    end)
     frame.questsTab:SetScript("OnClick", function() SetMode("quests") end)
-    frame.mapTab:SetScript("OnClick", function() if ShowDungeonMap then ShowDungeonMap() end end)
+    frame.mapTab:SetScript("OnClick", function()
+        if FDJ.OpenParentDungeon(true) then return end
+        if ShowDungeonMap then ShowDungeonMap() end
+    end)
 
     -- LEFT: boss list remains visible at all times.
     local left = CreateFrame("Frame", nil, content, "BackdropTemplate")
@@ -9053,6 +10340,7 @@ local function CreateMainFrame()
 
     frame.hordeQuestButton = CreateFactionButton("Horde", -10, HORDE_ICON)
     frame.allianceQuestButton = CreateFactionButton("Alliance", -66, ALLIANCE_ICON)
+    if FDJ.CreateQuestTrackButton then FDJ.CreateQuestTrackButton(frame, questLeft) end -- questtracker
 
     local questScroll = CreateFrame(
         "ScrollFrame",
@@ -9147,6 +10435,12 @@ local function CreateMainFrame()
     frame.selectedQuestComplete:SetSize(24, 24)
     frame.selectedQuestComplete:SetPoint("TOPRIGHT", -16, -11)
     frame.selectedQuestComplete:Hide()
+    -- Ready to hand in: the round ? (shows where) in place of the tick.
+    if FDJ.CreateTurnInButton then
+        frame.selectedQuestTurnIn = FDJ.CreateTurnInButton(questInset, 34)
+        frame.selectedQuestTurnIn:SetPoint("CENTER", frame.selectedQuestComplete, "CENTER", 0, 0)
+        frame.selectedQuestTurnIn:SetFrameLevel(questInset:GetFrameLevel() + 8)
+    end
 
     frame.questShareButton = CreateFrame("Button", nil, questInset, "BackdropTemplate")
     frame.questShareButton:SetSize(76, 24)
@@ -9422,6 +10716,10 @@ local function CreateMainFrame()
         if self.mapLocation then
             if itemTooltip then itemTooltip:Hide() end
             HideComparisonTooltips()
+            if self.mapLocation.dungeon and FDJ.ShowQuestSpotOnDungeonMap then -- mapquests
+                FDJ.ShowQuestSpotOnDungeonMap(self.mapLocation)
+                return
+            end
             ShowRecordedLocationOnMap(self.mapLocation, self.mapLocation.label)
             return
         end
@@ -9464,6 +10762,8 @@ local function CreateMainFrame()
         -- Targeting and raid marking, when the quest giver is nearby, are handled
         -- by the secure hardware-click macro configured for this button.
         FDJ.pendingMarkerQuestTitle = self.fdjQuestTitle
+        FDJ.pendingMarkerTurnIn = (self == frame.questTurninMapButton or self.fdjLabelKey == "SHOW_TURN_IN") or nil
+        FDJ.pendingMarkerQuestID = self.fdjQuestID or (self.quest and self.quest.id) -- autoclear
         if self.prereqLocation then
             ShowRecordedLocationOnMap(self.prereqLocation, self.prereqLocation.label)
         else
@@ -9844,12 +11144,7 @@ local function CreateMainFrame()
         -- combat: doing all of it inside OnShow can exceed the client's script
         -- time limit when the journal is opened mid-fight.
         if FDJ.PrewarmBossPortraits and not FDJ.portraitsPrewarmed then
-            local function prewarm()
-                if FDJ.portraitsPrewarmed then return end
-                if type(InCombatLockdown) == "function" and InCombatLockdown() then return end
-                FDJ.portraitsPrewarmed = true
-                pcall(FDJ.PrewarmBossPortraits)
-            end
+            local function prewarm() pcall(FDJ.PrewarmBossPortraits) end
             if C_Timer and C_Timer.After then C_Timer.After(0.1, prewarm) else prewarm() end
         end
 
@@ -10234,6 +11529,28 @@ SlashCmdList.FOREVERDUNGEONJOURNAL = function(msg)
         if FDJ.ToggleSettingsPanel then FDJ.ToggleSettingsPanel() end
         return
     end
+    if msg == "bake" then -- bake: photographs portraits for bundling (Systems/PortraitBake.lua)
+        if FDJ.BakePortraits then FDJ.BakePortraits() end
+        return
+    end
+    if msg:match("^fakelog") then -- devlog
+        local id = tonumber(msg:match("^fakelog%s+(%d+)"))
+        if id then
+            FDJ.DEV_FAKE_LOG[id] = not FDJ.DEV_FAKE_LOG[id] or nil
+            print("|cffffd100Dungeon Journal|r fakelog " .. id .. ": " .. (FDJ.DEV_FAKE_LOG[id] and "ON (shown as in your quest log)" or "OFF"))
+            if frame and frame:IsShown() then
+                if RefreshQuestList then RefreshQuestList() end
+                if RefreshQuestDetail then RefreshQuestDetail() end
+            end
+            if FDJ.RefreshQuestTracker then pcall(FDJ.RefreshQuestTracker) end
+        else
+            local ids = {}
+            for k in pairs(FDJ.DEV_FAKE_LOG) do ids[#ids + 1] = tostring(k) end
+            table.sort(ids)
+            print("|cffffd100Dungeon Journal|r /dj fakelog <questID>: show a quest as if in your quest log (again: off). On: " .. (#ids > 0 and table.concat(ids, ", ") or "none"))
+        end
+        return
+    end
     if msg == "newids" then
         if FDJ.PrintLearnedItemIDs then FDJ.PrintLearnedItemIDs() end
         return
@@ -10380,6 +11697,21 @@ function FDJ.ScheduleQuestRefresh()
     FDJ.questRefreshWorker:Show()
 end
 
+-- rpgpartial: something revealed (RPG Mode): redraw the open page.
+function FDJ.RefreshRPGPage()
+    if not frame or not frame:IsShown() or frame.currentView == "home" then return end
+    if not selectedDungeon or not DB[selectedDungeon] then return end
+    if FDJ.IsDungeonLocked and FDJ.IsDungeonLocked(selectedDungeon) then return end
+    UpdateModeTabs()
+    if selectedMode == "quests" then
+        RefreshQuestList()
+        RefreshQuestDetail()
+    else
+        RefreshBossList()
+        RefreshLoot()
+    end
+end
+
 FDJ.events:SetScript("OnEvent", function(_, event, arg1, arg2)
     local questID, success = arg1, arg2
     if event == "PLAYER_LOGIN" then
@@ -10418,13 +11750,15 @@ FDJ.events:SetScript("OnEvent", function(_, event, arg1, arg2)
         elseif GetAddOnMetadata then
             addonVersion = GetAddOnMetadata("ForeverDungeonJournal", "Version")
         end
-        addonVersion = (addonVersion and tostring(addonVersion)) or "1.6.7"
+        addonVersion = (addonVersion and tostring(addonVersion)) or "1.7.4"
         print("|cffd8a83cDungeon Journal by Exehn|r |cffffffffv" .. addonVersion .. "|r")
         return
     end
 
     if event == "PLAYER_LEAVING_WORLD" then
-        -- v1.0.23 performs no portrait work during zoning.
+        -- No portrait work during zoning: the warm-up and the lookups wait.
+        FDJ.portraitZoning = true
+        FDJ.portraitZoneSerial = (FDJ.portraitZoneSerial or 0) + 1
         return
     end
 
@@ -10441,7 +11775,18 @@ FDJ.events:SetScript("OnEvent", function(_, event, arg1, arg2)
         if itemTooltipQualityCache and questID then
             itemTooltipQualityCache[questID] = nil
         end
-        if frame and frame:IsShown() then
+        -- An item the server does not know: nothing new to show (and asking
+        -- again would only bring the same answer back).
+        if success == false then return end
+        if FDJ.SearchItemArrived then FDJ.SearchItemArrived(questID) end
+        -- searchlag: item data arrives in bursts (a search or a loot page can
+        -- ask for hundreds of items at once). Redraw once per burst, a moment
+        -- after it starts, instead of once per item.
+        if not (frame and frame:IsShown()) or FDJ.itemRedrawPending then return end
+        FDJ.itemRedrawPending = true
+        local function Redraw()
+            FDJ.itemRedrawPending = nil
+            if not (frame and frame:IsShown()) then return end
             if selectedMode == "bosses" then
                 RefreshLoot()
             elseif selectedMode == "quests" then
@@ -10455,6 +11800,11 @@ FDJ.events:SetScript("OnEvent", function(_, event, arg1, arg2)
                 and frame.searchResultsFrame and frame.searchResultsFrame:IsShown() then
                 frame.RefreshSearchResults(frame.searchEditBox:GetText() or "", true)
             end
+        end
+        if C_Timer and type(C_Timer.After) == "function" then
+            C_Timer.After(0.25, function() pcall(Redraw) end)
+        else
+            Redraw()
         end
         return
     end
@@ -10490,6 +11840,19 @@ FDJ.events:SetScript("OnEvent", function(_, event, arg1, arg2)
                     RefreshAll()
                 end
             end)
+            -- Portrait work resumes once the world has settled; the first
+            -- time, the warm-up starts a few seconds later.
+            local serial = FDJ.portraitZoneSerial
+            C_Timer.After(2, function()
+                if FDJ.portraitZoneSerial ~= serial then return end
+                FDJ.portraitZoning = false
+                if portraitResolver and #portraitResolveQueue > 0 then portraitResolver:Show() end
+            end)
+            if not FDJ.portraitsPrewarmed then
+                C_Timer.After(6, function()
+                    if FDJ.PrewarmBossPortraits then pcall(FDJ.PrewarmBossPortraits) end
+                end)
+            end
         end
         return
     end

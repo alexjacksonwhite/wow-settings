@@ -1,0 +1,46 @@
+## Interface: 16001
+## Title: |cFF33D94DAppelSwingsForever|r
+## Notes: Melee and ranged swing timers, range bands and castbar for WoW Forever.
+## IconTexture: Interface\AddOns\AppelSwingsForever\icon
+## Author: Appel
+## Version: 1.8.4
+## DefaultState: enabled
+## SavedVariablesPerCharacter: AppelSwingsForeverDB
+## SavedVariables: AppelSwingsForeverProfiles, AppelSwingsForeverBackup, AppelSwingsForeverClipboard
+
+# LibSharedMedia: the options offer its textures and fonts, and fall back to
+# this addon's own media without it.
+libs\LibStub\LibStub.lua
+libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+libs\LibSharedMedia-3.0\LibSharedMedia-3.0.lua
+
+Core.lua
+Swing.lua
+SwingArt.lua
+SwingBorders.lua
+SwingFill.lua
+SwingWindup.lua
+SwingStyle.lua
+SwingPower.lua
+SwingAutoShot.lua
+SwingLap.lua
+SwingBouk.lua
+SwingBars.lua
+Mob.lua
+Bands.lua
+Yards.lua
+Castbar.lua
+Settings.lua
+SettingsDefaults.lua
+SettingsFrames.lua
+SettingsProfiles.lua
+SettingsShare.lua
+SettingsStyles.lua
+Schema.lua
+Config.lua
+ConfigWidgets.lua
+ConfigLayout.lua
+ConfigRows.lua
+ConfigPages.lua
+ConfigPanel.lua
+EditMode.lua
