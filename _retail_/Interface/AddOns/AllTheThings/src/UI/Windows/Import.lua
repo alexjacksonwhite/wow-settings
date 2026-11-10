@@ -6,8 +6,8 @@ local L = app.L;
 if not app.IsRetail then return; end
 
 -- Global locals
-local ipairs, setmetatable, tonumber, tinsert, wipe
-	= ipairs, setmetatable, tonumber, tinsert, wipe
+local ipairs, setmetatable, tonumber, tremove, wipe
+	= ipairs, setmetatable, tonumber, tremove, wipe
 
 -- Local functions
 local IMPORT_TYPES = {}
@@ -75,11 +75,9 @@ app:CreateWindow("Import", {
 
 			-- if there were no raw ids parsed from the input, try to use the string as a global table reference :O
 			local keychain = {("."):split(str)}
-			local i = 1
 			local t
-			while i <= #keychain do
+			for i = 1, #keychain do
 				t = (t and t[keychain[i]]) or _G[keychain[i]]
-				i = i + 1
 			end
 			if t then
 				for id in pairs(t) do
@@ -123,22 +121,29 @@ app:CreateWindow("Import", {
 		local initialButtons = {
 			{ id = "achievementID", name = ACHIEVEMENTS, icon = app.asset("Category_Achievements") },
 			{ id = "sourceID", name = WARDROBE, icon = 135276 },
-			{ id = "artifactID", name = ITEM_QUALITY6_DESC, icon = app.asset("Weapon_Type_Artifact") },
-			{ id = "azeriteessenceID", name = SPLASH_BATTLEFORAZEROTH_8_2_0_FEATURE2_TITLE, icon = app.asset("Category_AzeriteEssences") },
+			{ minBuild = 70000, id = "artifactID", name = ITEM_QUALITY6_DESC, icon = app.asset("Weapon_Type_Artifact") },
+			{ minBuild = 80200, id = "azeriteessenceID", name = SPLASH_BATTLEFORAZEROTH_8_2_0_FEATURE2_TITLE, icon = app.asset("Category_AzeriteEssences") },
 			{ id = "speciesID", name = AUCTION_CATEGORY_BATTLE_PETS, icon = app.asset("Category_PetJournal") },
-			{ id = "campsiteID", name = WARBAND_SCENES, icon = app.asset("Category_Campsites") },
+			{ minBuild = 110100, id = "campsiteID", name = WARBAND_SCENES, icon = app.asset("Category_Campsites") },
 			{ id = "currencyID", name = CURRENCY, icon = app.asset("Interface_Vendor") },
-			{ id = "decorID", name = CATALOG_SHOP_TYPE_DECOR, icon = app.asset("Category_Housing") },
+			{ minBuild = 110207, id = "decorID", name = CATALOG_SHOP_TYPE_DECOR, icon = app.asset("Category_Housing") },
 			{ id = "explorationID", name = L.EXPLORATION, icon = app.asset("Category_Exploration") },
 			{ id = "factionID", name = L.FACTIONS, icon = app.asset("Category_Factions") },
 			{ id = "flightpathID", name = L.FLIGHT_PATHS, icon = app.asset("Category_FlightPaths") },
-			{ id = "followerID", name = GARRISON_FOLLOWERS, icon = app.asset("Category_Followers") },
-			{ id = "illusionID", name = L.FILTER_ID_TYPES[103], icon = app.asset("Category_Illusions") },
+			{ minBuild = 60000, id = "followerID", name = GARRISON_FOLLOWERS, icon = app.asset("Category_Followers") },
+			{ minBuild = 70000, id = "illusionID", name = L.FILTER_ID_TYPES[103], icon = app.asset("Category_Illusions") },
 			{ id = "modItemID", name = ITEMS, icon = 135276 },
 			{ id = "questID", name = TRACKER_HEADER_QUESTS, icon = app.asset("Interface_Quest_header") },
 			{ id = "spellID", name = SPELLS, icon = 135736 },
 			{ id = "titleID", name = PAPERDOLL_SIDEBAR_TITLES, icon = app.asset("Category_Titles") },
 		}
+
+		for i = #initialButtons, 1, -1 do
+			local minBuild = initialButtons[i].minBuild;
+			if minBuild and app.GameBuildVersion < minBuild then
+				tremove(initialButtons, i);
+			end
+		end
 
 		for _, info in ipairs(initialButtons) do
 			IMPORT_TYPES[info.id:lower()] = info.id
@@ -170,10 +175,12 @@ app:CreateWindow("Import", {
 		end
 
 		function self:ResetToInitialButtons()
-			wipe(self.data.g)
+			local g = self.data.g
+			wipe(g)
 			for _, b in ipairs(initialButtons) do
-				tinsert(self.data.g, ImportButton(b.id, b.name, b.icon))
+				g[#g+1] = ImportButton(b.id, b.name, b.icon)
 			end
+			self.data.SortType = "text"
 			self:Rebuild()
 		end
 
@@ -181,7 +188,7 @@ app:CreateWindow("Import", {
 			local importedRows = {}
 			for _, row in ipairs(self.data.g) do
 				if not row.isButton then
-					tinsert(importedRows, row)
+					importedRows[#importedRows+1] = row
 				end
 			end
 			wipe(self.data.g)
@@ -197,7 +204,7 @@ app:CreateWindow("Import", {
 					return true
 				end,
 			})
-			tinsert(self.data.g, resetButton)
+			self.data.g[#self.data.g+1] = resetButton
 			app.ArrayAppend(self.data.g, importedRows)
 			self:Rebuild()
 		end

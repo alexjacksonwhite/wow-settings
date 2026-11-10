@@ -1,9 +1,3 @@
--- Cull: Swing Timers (state)
--- Per-hand swing state from the forever client's PLAYER_SWING event, no frames. swingbars.lua draws it.
--- Adapted from AppelSwingsForever by Appel. Only forever lanes list this file. A swing duration or type is a
--- secret value in some instances, and those events are skipped.
--- Usage: CullSwing.Progress("mh") is 0 at swing start, 1 when due, nil when idle. Slots: mh, oh, ranged.
-
 local SLOTS = { "mh", "oh", "ranged" }
 local SLOT_BY_TYPE = { [0] = "mh", [1] = "oh", [2] = "ranged" }
 local MAIN_HAND_INV, OFF_HAND_INV, RANGED_INV = 16, 17, 18
@@ -22,7 +16,7 @@ local PING_FALLBACK, PING_REFRESH, PING_MAX_MS, PING_SAVED_MAX = 0.12, 1, 2000, 
 local LATENCY_FACTOR, LATENCY_FLAT = 1.1, 0.11
 local SPEED_MIN, SPEED_MAX, SPEED_TRIES, SPEED_RETRY = 0.5, 10, 10, 0.5
 
-local issecretvalue = issecretvalue or function() return false end
+local issecretvalue = CullBarStyle.IsSecret
 
 local state = {}
 for _, slot in ipairs(SLOTS) do state[slot] = { start = 0, dur = 0, active = false } end
@@ -57,7 +51,6 @@ local function SameSpell(id, reference)
     return name ~= nil and name == SpellName(reference)
 end
 
--- The game's own answer: true, false, or nil when it will not say. Only false means out of reach.
 local function InMeleeReach()
     local E = Enum and Enum.PlayerSwingType
     if not (E and C_SwingTimer and C_SwingTimer.IsTargetWithinSwingRange) then return nil end
@@ -67,8 +60,6 @@ local function InMeleeReach()
     return nil
 end
 
--- World latency in seconds, read at most once a second. It reads 0 for a while after login, so the last session's
--- value stands in until then.
 local function Ping()
     local now = GetTime()
     if now - pingAt >= PING_REFRESH then
@@ -87,7 +78,6 @@ local function Ping()
     return saved and saved > 0 and saved < PING_SAVED_MAX and saved or PING_FALLBACK
 end
 
--- Auto Shot is the spell being repeated: the game's current spell while it is toggled on.
 local function AutoShotOn()
     local IsCurrent = (C_Spell and C_Spell.IsCurrentSpell) or IsCurrentSpell
     if not IsCurrent then return false end
@@ -95,14 +85,10 @@ local function AutoShotOn()
     return ok and current == true
 end
 
--- The next swing starts when its event arrives, a ping after the client's own end. The fill waits full for that
--- instead of emptying and refilling.
 local function ArrivalGrace()
     return Ping() * LATENCY_FACTOR + LATENCY_FLAT
 end
 
--- True while a due swing should keep showing full: a ping's grace, a held-up melee swing in reach, or a ranged shot
--- that is waiting on a stop or retry while Auto Shot is still on.
 local function HoldsFull(slot, overdue)
     if overdue < ArrivalGrace() then return true end
     if overdue >= OVERDUE_HOLD or not (UnitAffectingCombat and UnitAffectingCombat(UNIT)) then return false end
@@ -110,8 +96,6 @@ local function HoldsFull(slot, overdue)
     return InMeleeReach() ~= false
 end
 
--- The fill is the share of the swing elapsed. After a mid-swing speed change (Slice and Dice) it carries on from
--- where it was at the pace that reaches the new end, instead of stepping back.
 local function Progress(slot, now)
     local st = state[slot]
     if not st.active or st.dur <= 0 then return nil end
@@ -144,7 +128,6 @@ local function BowKey()
     return GetInventoryItemID and GetInventoryItemID(UNIT, RANGED_INV) or "any"
 end
 
--- Only a shot teaches the reload, so the slowest one seen per bow is kept: never a hasted one.
 local function NoteReload(duration)
     CullSwingDB = CullSwingDB or {}
     CullSwingDB.reload = CullSwingDB.reload or {}
@@ -159,8 +142,6 @@ local function SavedReload()
     return saved and (saved[BowKey()] or saved.any) or nil
 end
 
--- The right-hand column of the tooltip only, since the left one has the DPS line. First the "Speed" label, then a
--- bare number.
 local function ParseSpeed(text, bare)
     if type(text) ~= "string" or issecretvalue(text) then return nil end
     text = text:gsub(",", ".")
@@ -186,8 +167,6 @@ local function ReadWeaponSpeed()
     end
 end
 
--- The bow's tooltip speed, which haste is measured against since the live speed is hidden in combat. Retried while
--- item data loads, then left alone until the bow changes.
 local function WeaponSpeed()
     local key = BowKey()
     if key ~= speedKey then speedKey, speedTries, weaponSpeed = key, 0, nil end
@@ -204,15 +183,11 @@ local function WindupBase()
     return value and value > 0 and value < WINDUP_LIMIT and value or WINDUP_BASE
 end
 
--- How long before the server's try a stop has to be: the ping, a margin that grows with it, and the server's time
--- to act on the stop, plus the user's offset. The ping of the last shot is kept until the next one.
 local function WindupExtra()
     local lag = CullSwingDB and tonumber(CullSwingDB.lagMs) or 0
     return math.max(0, (state.ranged.ping or Ping()) * LATENCY_FACTOR + LATENCY_FLAT + lag / 1000)
 end
 
--- The Auto Shot windup: moving inside it holds the shot back. Returns the seconds it takes with latency, its share
--- of the reload, and the windup alone. Haste is this reload over the bow's tooltip speed.
 local function Windup(duration)
     local base, extra = WindupBase(), WindupExtra()
     if not duration or duration <= 0 then return base + extra, nil, base end
@@ -223,8 +198,6 @@ local function Windup(duration)
     return block, math.min(block / duration, WINDUP_MAX_SHARE), windup
 end
 
--- The reload restarted without a shot: a melee swing, or getting up from Feign Death. Before the first shot of the
--- session the last reload saved for this bow stands in.
 local function RestartRanged(now)
     local st = state.ranged
     if st.dur <= 0 then st.dur = SavedReload() or 0 end
@@ -272,7 +245,6 @@ local function KnowsAutoShot()
     return state.ranged.dur > 0
 end
 
--- The hands this character has right now, from equipment and spells rather than from having swung.
 local function Wanted()
     local wanted = { "mh" }
     if HasOffHandWeapon() then wanted[#wanted + 1] = "oh" end
@@ -287,15 +259,12 @@ local function EnableRangeChecks()
     pcall(C_SwingTimer.EnableRangeCheck, E.Ranged, true)
 end
 
--- Blizzard's own swing bars switch the shared check off when one of their settings changes, and the reach answer
--- then stops coming. Switched straight back on.
 if hooksecurefunc and C_SwingTimer and C_SwingTimer.EnableRangeCheck then
     hooksecurefunc(C_SwingTimer, "EnableRangeCheck", function(_, on)
         if not on then EnableRangeChecks() end
     end)
 end
 
--- Feign Death restarts both melee swings on the cast, and the Auto Shot reload on getting up.
 local function OnSpellSucceeded(unit, _, spellID)
     if unit ~= UNIT or issecretvalue(spellID) then return end
     local now = GetTime()
@@ -317,8 +286,6 @@ local function GetUp()
     RestartRanged(GetTime())
 end
 
--- A weapon swap restarts the swing at a speed that cannot be read in combat, so the bar goes idle until the
--- next real swing.
 local function OnEquipmentChanged(inventorySlot)
     local slot = SLOT_FOR_INV[inventorySlot]
     if not slot then return end
@@ -331,7 +298,6 @@ for _, event in ipairs({
     "PLAYER_SWING", "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_START", "PLAYER_STARTED_MOVING",
     "PLAYER_EQUIPMENT_CHANGED", "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER_DEAD",
 }) do
-    -- A client that lacks an event must not stop the others registering.
     pcall(ev.RegisterEvent, ev, event)
 end
 ev:SetScript("OnEvent", function(_, event, ...)

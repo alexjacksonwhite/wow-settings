@@ -693,9 +693,9 @@ local function EnlargeHealthBar()
   local fill = hb:GetStatusBarTexture()
   if fill then fill:SetDesaturated(false) end
 
-  -- Paint a solid backdrop under the health fill so the chrome's baked-in
-  -- health/mana divider line doesn't show through when health depletes.
-  if hb and not hbc.__cullBackdrop then
+  -- Mainline only: paint a solid backdrop under the fill so the stock chrome's baked-in
+  -- health/mana divider doesn't show through. Forever's generated chrome has no divider.
+  if not PlayerFrame_UpdateHealthBarVisuals and not hbc.__cullBackdrop then
     local bd = hbc:CreateTexture(nil, "BACKGROUND")
     bd:SetAtlas(HEALTH_BAR_ATLAS)
     bd:SetVertexColor(unpack(HEALTH_BACKDROP_COLOR))

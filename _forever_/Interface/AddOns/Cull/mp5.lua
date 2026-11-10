@@ -1,29 +1,20 @@
--- Cull: Five-Second Rule Timer
--- A marker that sweeps from the right edge of the mana bar to the left over the five seconds after a spell spends
--- mana, when spirit regeneration is paused. The idea follows LH_MP5, which is an estimate from spell costs alone,
--- so this differs where that breaks: a free cast (Clearcasting) is not counted when mana can be read and did not
--- drop, a cast that costs mana is remembered while another resource is shown (a druid shifting form), and death and
--- loading screens clear it. Mana and spell IDs are secret in some instances and then the spell cost is trusted.
--- Forever lanes only. Usage: CullMP5.Remaining() is seconds left, nil when the rule is not running.
-
 if not (CullResourceBars and CullResourceBars.PrimaryBar) then return end
+if not (C_DurationUtil and C_DurationUtil.CreateDuration and Enum and Enum.StatusBarTimerDirection and Enum.StatusBarInterpolation) then return end
 
 local UNIT = "player"
 local MANA = 0
 local DURATION = 5
 local CONFIRM_WINDOW = 0.4
-local LINE_WIDTH = 2
+local LINE_PIXELS = 6
+local LINE_TEXTURE = CullAddonPath .. "textures\\mp5_line.tga"
 local LINE_COLOR = { 1, 1, 1, 0.9 }
-local FLAT_TEXTURE = [[Interface\Buttons\WHITE8X8]]
+local Style = CullBarStyle
+local FLAT_TEXTURE = Style.FLAT_TEXTURE
 local LEVEL_ABOVE_POWER = 3
 
 local startedAt, pendingAt, lastDropAt, lastMana = nil, nil, -math.huge, nil
 
-local function Readable(value)
-    if issecretvalue and issecretvalue(value) then return false end
-    if canaccessvalue and not canaccessvalue(value) then return false end
-    return true
-end
+local Readable = Style.Readable
 
 local function CostsMana(spellID)
     if type(spellID) ~= "number" or not Readable(spellID) then return false end
@@ -46,15 +37,35 @@ local function ReadMana()
     return nil
 end
 
+local bar = CullResourceBars.PrimaryBar()
+local overlay = CreateFrame("StatusBar", nil, bar)
+overlay:SetAllPoints()
+overlay:SetFrameLevel(bar:GetFrameLevel() + LEVEL_ABOVE_POWER)
+overlay:SetStatusBarTexture(FLAT_TEXTURE)
+local fill = overlay:GetStatusBarTexture()
+fill:SetAlpha(0)
+fill:SetSnapToPixelGrid(false)
+fill:SetTexelSnappingBias(0)
+local line = overlay:CreateTexture(nil, "OVERLAY")
+line:SetTexture(LINE_TEXTURE)
+line:SetVertexColor(unpack(LINE_COLOR))
+line:SetSnapToPixelGrid(false)
+line:SetTexelSnappingBias(0)
+line:SetPoint("TOP", fill, "TOPRIGHT")
+line:SetPoint("BOTTOM", fill, "BOTTOMRIGHT")
+line:Hide()
+local sweep = C_DurationUtil.CreateDuration()
+
 local function Start(now)
     startedAt, pendingAt = now, nil
+    sweep:SetTimeFromStart(now, DURATION)
+    overlay:SetTimerDuration(sweep, Enum.StatusBarInterpolation.Immediate, Enum.StatusBarTimerDirection.RemainingTime)
 end
 
 local function Reset()
     startedAt, pendingAt, lastMana = nil, nil, nil
 end
 
--- Last casts and what was decided, written to CullSwingDB.mp5 at logout for debugging from the saved file.
 local castLog = {}
 local LOG_MAX = 30
 
@@ -64,8 +75,6 @@ local function Note(now, spellID, readable, result)
     if #castLog > LOG_MAX then table.remove(castLog, 1) end
 end
 
--- A cast that costs mana starts the rule at once when mana cannot be read, or when it was seen to drop just now.
--- Otherwise it waits CONFIRM_WINDOW for the drop, and a cast that never spends (Clearcasting) is dropped.
 local function OnCast(spellID)
     local costs = CostsMana(spellID)
     local now = GetTime()
@@ -109,17 +118,16 @@ local function Remaining(now)
     return left
 end
 
-local bar = CullResourceBars.PrimaryBar()
-local overlay = CreateFrame("Frame", nil, bar)
-overlay:SetAllPoints()
-overlay:SetFrameLevel(bar:GetFrameLevel() + LEVEL_ABOVE_POWER)
-local line = overlay:CreateTexture(nil, "OVERLAY")
-line:SetTexture(FLAT_TEXTURE)
-line:SetVertexColor(unpack(LINE_COLOR))
-line:SetWidth(LINE_WIDTH)
-line:Hide()
+local function IsEnabled()
+    return not (CullSwingDB and CullSwingDB.enabled and CullSwingDB.enabled.mp5 == false)
+end
 
 local function Draw()
+    if not IsEnabled() then
+        pendingAt = nil
+        line:Hide()
+        return
+    end
     local now = GetTime()
     if pendingAt and now - pendingAt > CONFIRM_WINDOW then
         Note(now, nil, true, "no mana drop, ignored")
@@ -131,12 +139,10 @@ local function Draw()
         line:Hide()
         return
     end
-    local x = floor(bar:GetWidth() * left / DURATION + 0.5)
-    if x ~= line.x then
-        line.x = x
-        line:ClearAllPoints()
-        line:SetPoint("TOPLEFT", overlay, "TOPLEFT", x, 0)
-        line:SetPoint("BOTTOMLEFT", overlay, "BOTTOMLEFT", x, 0)
+    local scale = overlay:GetEffectiveScale()
+    if scale ~= line.scale then
+        line.scale = scale
+        line:SetWidth(LINE_PIXELS / scale)
     end
     line:Show()
 end
@@ -163,15 +169,34 @@ ev:SetScript("OnEvent", function(_, event, unit, _, spellID)
 end)
 ev:SetScript("OnUpdate", Draw)
 
+local function HandleMP5(_, words)
+    local action = words[2] and words[2]:lower()
+    if action == "enable" or action == "disable" then
+        CullSwingDB = CullSwingDB or {}
+        CullSwingDB.enabled = CullSwingDB.enabled or {}
+        CullSwingDB.enabled.mp5 = action == "enable"
+        Draw()
+        CullPrint("five-second rule marker " .. (action == "enable" and "enabled" or "disabled"))
+    elseif action == "status" then
+        CullPrint("five-second rule marker " .. (IsEnabled() and "enabled" or "disabled"))
+    else
+        CullPrint("Usage: /cull mp5 enable, disable, status")
+    end
+end
+
+CullCommands = CullCommands or {}
+CullCommands["mp5"] = HandleMP5
+
 CullMP5 = {
     Remaining = Remaining,
     Draw = Draw,
+    IsEnabled = IsEnabled,
     LineShown = function() return line:IsShown() end,
 }
 
 table.insert(CullFeatures, {
     module = "Five-Second Rule",
     label = "Mana regeneration timer",
-    description = "A marker sweeping across the mana bar for the five seconds after a spell spends mana. An estimate: spell costs decide it, and a cast that spends nothing is ignored when mana can be read",
+    description = "A marker sweeping across the mana bar for the five seconds after a spell spends mana. An estimate: spell costs decide it, and a cast that spends nothing is ignored when mana can be read. /cull mp5 enable or disable",
 })
 -- GENERATED, edit src/modules/mp5.lua

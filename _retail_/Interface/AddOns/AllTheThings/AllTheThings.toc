@@ -2,7 +2,7 @@
 ## IconTexture: Interface/Addons/AllTheThings/assets/logo_32x32
 ## Name: AllTheThings
 ## Author: Crieve
-## Version: 5.4.7
+## Version: 5.4.8
 ## Interface: 11509, 16001, 20506, 30405, 38002, 40402, 50504, 120105, 120107
 ## X-Wago-ID: yQKyY5K7
 ## X-Curse-Project-ID: 267285
@@ -109,7 +109,7 @@ src\Classes\Difficulty.lua
 src\Classes\Factions.lua
 src\Classes\Guild Achievements.lua
 src\Classes\Quests.lua
-src\Classes\Item.Retail.lua
+src\Classes\Item.lua
 src\Classes\BattlePet.lua
 src\Classes\Encounter.lua
 src\Classes\Expansion.lua

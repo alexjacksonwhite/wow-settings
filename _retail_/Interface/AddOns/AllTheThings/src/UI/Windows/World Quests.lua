@@ -9,8 +9,8 @@ if not app.IsRetail then return; end
 if app.GameBuildVersion < 70000 then return; end
 
 -- Global locals
-local ipairs, pairs, tinsert, type, wipe
-	= ipairs, pairs, tinsert, type, wipe
+local ipairs, pairs, type, wipe
+	= ipairs, pairs, type, wipe
 
 -- Implementation
 app:CreateWindow("WorldQuests", {
@@ -171,7 +171,7 @@ app:CreateWindow("WorldQuests", {
 				o.parent = nil
 			end
 			wipe(g);
-			tinsert(g, UpdateButton);
+			g[#g+1] = UpdateButton
 			self.missingData = nil
 			self:AssignChildren();
 			self:Update(true);

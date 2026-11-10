@@ -3044,7 +3044,6 @@ _.Modules.Events.SetEventInformation(242, {
 	_.Modules.Events.CreateSchedule({hour=10,minute=0,month=11,monthDay=16,weekday=3,year=2027},{hour=10,minute=0,month=12,monthDay=7,weekday=3,year=2027})
 })
 _.Modules.Events.SetEventInformation(133900, {
-	_.Modules.Events.CreateSchedule({hour=21,month=11,monthDay=1,weekday=1,year=2026},{hour=23,month=11,monthDay=1,weekday=1,year=2026}),
 	_.Modules.Events.CreateSchedule({hour=21,month=11,monthDay=8,weekday=1,year=2026},{hour=23,month=11,monthDay=8,weekday=1,year=2026}),
 	_.Modules.Events.CreateSchedule({hour=21,month=11,monthDay=15,weekday=1,year=2026},{hour=23,month=11,monthDay=15,weekday=1,year=2026}),
 	_.Modules.Events.CreateSchedule({hour=21,month=11,monthDay=22,weekday=1,year=2026},{hour=23,month=11,monthDay=22,weekday=1,year=2026}),
@@ -3096,7 +3095,8 @@ _.Modules.Events.SetEventInformation(133900, {
 	_.Modules.Events.CreateSchedule({hour=21,month=10,monthDay=10,weekday=1,year=2027},{hour=23,month=10,monthDay=10,weekday=1,year=2027}),
 	_.Modules.Events.CreateSchedule({hour=21,month=10,monthDay=17,weekday=1,year=2027},{hour=23,month=10,monthDay=17,weekday=1,year=2027}),
 	_.Modules.Events.CreateSchedule({hour=21,month=10,monthDay=24,weekday=1,year=2027},{hour=23,month=10,monthDay=24,weekday=1,year=2027}),
-	_.Modules.Events.CreateSchedule({hour=21,month=10,monthDay=31,weekday=1,year=2027},{hour=23,month=10,monthDay=31,weekday=1,year=2027})
+	_.Modules.Events.CreateSchedule({hour=21,month=10,monthDay=31,weekday=1,year=2027},{hour=23,month=10,monthDay=31,weekday=1,year=2027}),
+	_.Modules.Events.CreateSchedule({hour=21,month=11,monthDay=7,weekday=1,year=2027},{hour=23,month=11,monthDay=7,weekday=1,year=2027})
 })
 _.Modules.Events.SetEventInformation(133899, {
 	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=9,monthDay=23,weekday=3,year=2025},{hour=23,minute=59,month=3,monthDay=19,weekday=5,year=2026}),
@@ -11646,7 +11646,7 @@ local ObjectNames = {
 	[404314] = "Chipped Stone Tabled",
 	[404319] = "Time Lost Fragment",
 	[404337] = "Bar Tab Barrel",
-	[404432] = "Bload Soaked Book",
+	[404432] = "Blood Soaked Book",
 	[404480] = "Ragged Mantid Sword",
 	[404492] = "Gilded Vase",
 	[404849] = "Dreadsquall Nest",
@@ -13797,6 +13797,7 @@ local ObjectNames = {
 	[654422] = "Energized Crystal Conductor",
 	[654497] = "Energized Crystal Conductor",
 	[654586] = "Worn Tablet",
+	[654948] = "Massive Treasure Trove",
 	[654950] = "Impressive Treasure Trove",
 	[654975] = "Ingredients",
 	[654977] = "Stormstout Brewery Lantern",
@@ -25363,12 +25364,16 @@ L.QUEST_NAMES = {
 	[39693] = "The Path of Huln",
 	[39714] = "Where Are the Children?",
 	[39717] = "Scouting Mission Complete",
+	[39723] = "First Completion",
+	[39724] = "First Completion",
+	[39725] = "First Completion",
 	[39730] = "Scouting Mission Complete",
 	[39732] = "Scouting Mission Complete",
 	[39734] = "Scouting Mission Complete",
 	[39743] = "Valhallas Heroic Reward Quest",
 	[39744] = "Valhallas Reward Quest",
 	[39745] = "Khadgar Teleport",
+	[39750] = "First Completion",
 	[39770] = "Burn the Candle at Both Ends [NOT USED]",
 	[39785] = "[PH] Walrus Tusks",
 	[39794] = "Lord Maxwell Tyrosus Slotted",
@@ -35964,6 +35969,7 @@ localize(ObjectNames, {
 	[654250] = "Erdhaufen",
 	[654422] = "Energiegeladener Kristallleiter",
 	[654497] = "Energiegeladener Kristallleiter",
+	[654948] = "Gewaltige Schatzkammer",
 	[654975] = "Zutaten",
 	[654977] = "Laterne der Brauerei Sturmbräu",
 	[654980] = "Laterne der Brauerei Sturmbräu",
@@ -44763,6 +44769,7 @@ localize(ObjectNames, {
 	[654250] = "Monticule de poussière",
 	[654422] = "Conducteur de cristal énergisé",
 	[654497] = "Conducteur de cristal énergisé",
+	[654948] = "Tas de trésors énorme",
 	[654975] = "Ingrédients",
 	[654977] = "Lanterne de la brasserie Brune d’Orage",
 	[654980] = "Lanterne de la brasserie Brune d’Orage",
@@ -60837,6 +60844,7 @@ localize(ObjectNames, {
 	[654250] = "Montículo de Terra",
 	[654422] = "Condutor de Cristais Energizados",
 	[654497] = "Condutor de Cristais Energizados",
+	[654948] = "Arca do Tesouro Gigantesca",
 	[654975] = "Ingredientes",
 	[654977] = "Lanterna da Cervejaria Malte do Trovão",
 	[654980] = "Lanterna da Cervejaria Malte do Trovão",
@@ -70110,6 +70118,7 @@ localize(ObjectNames, {
 	[654250] = "Куча грязи",
 	[654422] = "Заряженный хрустальный громоотвод",
 	[654497] = "Заряженный хрустальный громоотвод",
+	[654948] = "Огромный клад",
 	[654975] = "Ингредиенты",
 	[654977] = "Светильник хмелеварни Буйных Портеров",
 	[654980] = "Светильник хмелеварни Буйных Портеров",
@@ -87253,6 +87262,7 @@ localize(ObjectNames, {
 	[654250] = "Montón de tierra",
 	[654422] = "Conductor de cristal energizado",
 	[654497] = "Conductor de cristal energizado",
+	[654948] = "Cofre del tesoro enorme",
 	[654950] = "Cofre del tesoro impresionante",
 	[654975] = "Ingredientes",
 	[654977] = "Farol de la Cervecería del Trueno",
@@ -87636,6 +87646,7 @@ L.TELEPORT_TO_FROM_DUNGEON = "Teletransporte a/desde el calabozo"
 L.TELEPORT_TO_FROM_DUNGEON_DESC = "Haz click aquí para teletransportarte a/desde tu instancia actual.\n\nPuedes utilizar los escenarios de Mist of Pandaria para teletransportarte fuera de la instancia en la que te encuentras."
 L.THIS_IS_BREADCRUMB = "Esta es una misión de exploración optativa."
 L.TITLE_CORE = "Tropa "
+L.TITLE_DEBUG = "|c" .. _.DefaultColors.Red .. "Debug |r"
 L.TITLE_ID = "ID del Titulo"
 L.TITLE_INSANE = "|c" .. _.DefaultColors.Insane .. "Enfermo |r"
 L.TITLE_UNIQUE_APPEARANCE = "Única "
@@ -87938,6 +87949,7 @@ localize(ObjectNames, {
 	[231901] = "Pergaminos de ogro",
 	[231903] = "Informe de Barbajuerga",
 	[231961] = "Voluntad del genesaurio",
+	[232090] = "Spark's Stolen Supplies",
 	[232214] = "Botín de ogro",
 	[232215] = "Reserva personal de Gorr'thogg",
 	[232216] = "Botín de ogro",
@@ -87976,6 +87988,7 @@ localize(ObjectNames, {
 	[233506] = "Carrete perdido de Abu'gar",
 	[233507] = "Alijo olvidado de ogro",
 	[233513] = "Alijo de calavera olvidada",
+	[233520] = "Remains of Explorer Engineer Toldirk Ashlamp",
 	[233526] = "Antiguo cofre titán",
 	[233532] = "Daga tallada con hueso",
 	[233552] = "Contenedor de piedra avejentado",
@@ -88433,6 +88446,7 @@ localize(ObjectNames, {
 	[251008] = "Tablilla antigua Dreygrot",
 	[251034] = "Pila de Escritos Arcanos",
 	[251046] = "Cesta de ropas",
+	[251048] = "Matrix Punchograph 3005-E",
 	[251049] = "Frío del ébano",
 	[251052] = "Cofre del tesoro protegido",
 	[251107] = "Las Matarreyes",
@@ -89835,6 +89849,7 @@ localize(ObjectNames, {
 	[621707] = "Influencia de rojo y oro",
 	[621732] = "Consumo de luz",
 	[621734] = "Farola perdida",
+	[621762] = "Anar'alah Belore",
 	[623258] = "Arcón saqueado",
 	[623259] = "Arcón saqueado",
 	[628953] = "Madera sombraluna",
@@ -89853,6 +89868,7 @@ localize(ObjectNames, {
 	[651047] = "Alijo de relicario",
 	[651085] = "Gema de ritual",
 	[654250] = "Túmulo de barro",
+	[654948] = "Tesoro enorme",
 	[654986] = "Alijo decrépito",
 	[655006] = "Espada de madera de juguete",
 	[655007] = "Espada de madera de juguete",
@@ -99387,6 +99403,7 @@ L.CONTAINS_SLIDER_TOOLTIP = "使用該功能可以自訂指標提示中顯示的
 L.COORDINATES = "座標"
 L.COST = "花費"
 L.COST_DESC = "這裡面包含了獲得或購買這個物品所需要的物品"
+L.COST_TEXT = "|T" .. _.asset("Currency") .. ":0|t |cffdedade" .. BONUS_ROLL_REWARD_CURRENCY .. "|r"
 L.COST_TOTAL = "總花費"
 L.COST_TOTAL_DESC = "其中包含獲得或購買頂級分組內所有物品所需的直觀分類。\n\n注意：目前不包括藥劑/配方需求！"
 L.CREATURES_COUNT = "[%s 隻生物]"
@@ -99772,6 +99789,7 @@ L.PATREON_BUTTON_TOOLTIP = "點擊按鈕複製 URL 以進入 All The Things Patr
 L.PERCENTAGES_CHECKBOX = "顯示完成百分比"
 L.PERCENTAGES_CHECKBOX_TOOLTIP = "如果想查看每行的完成百分比請啟用此選項。\n\n按完成度對組進行著色不受影響。"
 L.PERSONAL_LOOT_DESC = "每位玩家都有獨立的機會拾取對自己職業有用的物品…\n\n…或者像戒指這樣的無用之物。\n\n如果是自己一個人的話，點擊兩次就會自動創建一個隊伍。"
+L.PET_BATTLES = SHOW_PET_BATTLES_ON_MAP_TEXT
 L.PET_BATTLES_TOOLTIP = "此清單顯示所有寵物對戰內容，以及 ATT 資料庫中戰寵的取得方式。"
 L.PET_CAGE_TOOLTIPS_CHECKBOX = "寵物籠"
 L.PET_CAGE_TOOLTIPS_CHECKBOX_TOOLTIP = "啟用此選項以整合寵物籠工具提示。（啟用後，資訊會顯示於 TSM 的額外工具提示，或物品比較工具提示中。）"
@@ -100034,6 +100052,7 @@ L.SPELL_FINDER = "法術搜尋器"
 L.SPELL_ID = "法術 ID"
 L.SPELL_NAME = "法術名稱"
 L.SPLIT = "按難度"
+L.STRANGER_THINGS_LABEL = "Stranger Things"
 L.SUMMARIZE_CHECKBOX = "總結事物"
 L.SUMMARIZE_CHECKBOX_TOOLTIP = "啟用該選項可在指標提示中總結事物。例如，如果一個事物可以變成另一個事物的商人，那麼在指標提示中顯示另一個事物，以提供其多種用途的可見性。如果一個事物作為許多其他事物的容器，這個選項將顯示該容器所包含的所有其他事物。\n\n我們建議你保持此設定開啟。"
 L.SWITCH_NO_NEXT_PROFILE = "沒有可切換的下一個設定檔。"
@@ -100177,6 +100196,7 @@ localize(L.HEADER_NAMES, {
 	[-37] = "暗月馬戲團",
 	[-38] = "時尚大考驗",
 	[-41] = "坐騎修飾",
+	[-46] = MAP_LEGEND_RARE,
 	[-49] = "戰役完成",
 	[-50] = "謎題",
 	[-52] = "馭天者競速",
@@ -100230,6 +100250,9 @@ localize(L.HEADER_NAMES, {
 	[-206] = "入侵：納迦",
 	[-207] = "入侵：海盜",
 	[-208] = "入侵：維酷人",
+	[-216] = ELITE,
+	[-219] = HEIRLOOMS,
+	[-221] = LOOT_JOURNAL_LEGENDARIES,
 	[-224] = "雷霆鑄造",
 	[-225] = "T3套裝",
 	[-228] = "戰鑄",
@@ -100302,11 +100325,18 @@ localize(L.HEADER_NAMES, {
 	[-372] = "狂性儲納所",
 	[-373] = "彈性 (5.4)",
 	[-374] = "廢料場",
+	[-376] = "Leeching Vaults",
+	[-377] = "Reliquary of Opulence",
+	[-378] = "Blood from Stone",
+	[-379] = "Audience with Arrogance",
+	[-380] = "Divergent",
 	[-383] = "地心之戰探究第一季",
 	[-384] = "地心之戰探究第二季",
 	[-385] = "地心之戰探究第三季",
 	[-386] = "奧卡茲島",
+	[-390] = "Kukuru's Cache",
 	[-391] = "襲擊黑暗之門",
+	[-393] = "Sargerei War Council",
 	[-395] = "業餘獵人",
 	[-396] = "被遺忘者死亡小隊",
 	[-397] = "狼人潛獵者",
@@ -100315,6 +100345,7 @@ localize(L.HEADER_NAMES, {
 	[-400] = "翡翠恩惠",
 	[-401] = "紀元邊境",
 	[-403] = "澤斯克拉密庫",
+	[-404] = "Sniffenseeking",
 	[-406] = "斷裂絲線合約",
 	[-407] = "夜暮激戰事件",
 	[-408] = "甦醒機械",
@@ -100327,9 +100358,40 @@ localize(L.HEADER_NAMES, {
 	[-422] = "要塞戰役",
 	[-423] = "鋼鐵入侵",
 	[-424] = "事件隨機判定",
+	[-425] = "Great Odyn and the Firelord",
+	[-426] = "The Wanderer and the Serpent",
+	[-427] = "Halls of Gold and Glory",
+	[-428] = "The Keeper's Eye",
+	[-429] = "First of the Val'kyr",
+	[-430] = "The Sealing of the Halls of Valor",
+	[-431] = "His Name Is Dragonblood",
+	[-432] = "The Last Words of Asgrim the Dreadkiller",
+	[-433] = "A Shieldmaiden's Creed",
+	[-434] = "The Prophecy of Rythas the Oracle",
+	[-435] = "The Lessons of the Blackfist",
+	[-436] = "Volund's Folly",
 	[-437] = "事件隨機判定",
+	[-438] = DUNGEON_FLOOR_NIGHTMARERAID8.." ".._.WOWAPI.GetSpellName(133137),
+	[-439] = DUNGEON_FLOOR_NIGHTMARERAID9.." ".._.WOWAPI.GetSpellName(133137),
+	[-440] = DUNGEON_FLOOR_NIGHTMARERAID7.." ".._.WOWAPI.GetSpellName(133137),
+	[-441] = DUNGEON_FLOOR_NIGHTMARERAID8.." ".._.WOWAPI.GetSpellName(78741),
+	[-442] = DUNGEON_FLOOR_NIGHTMARERAID9.." ".._.WOWAPI.GetSpellName(78741),
+	[-443] = DUNGEON_FLOOR_NIGHTMARERAID7.." ".._.WOWAPI.GetSpellName(78741),
 	[-445] = "失落區域",
 	[-446] = "腐化區域",
+	[-447] = "Broken Mirror",
+	[-448] = "Broken Mirror",
+	[-449] = "Broken Mirror",
+	[-450] = "Broken Mirror",
+	[-451] = "Broken Mirror",
+	[-452] = "Broken Mirror",
+	[-453] = "Broken Mirror",
+	[-454] = "Broken Mirror",
+	[-455] = "Broken Mirror",
+	[-456] = "Broken Mirror",
+	[-457] = "Broken Mirror",
+	[-458] = "Broken Mirror",
+	[-463] = "Clan Aylaag",
 	[-464] = "大狩獵",
 	[-465] = "伊斯凱拉釣魚",
 	[-468] = "夢境灌注",
@@ -100364,10 +100426,14 @@ localize(L.HEADER_NAMES, {
 	[-504] = "公關",
 	[-505] = "艾澤拉斯秘聞",
 	[-506] = "社群線索",
+	[-508] = "Uuna's World Tour",
 	[-511] = "公會商人",
 	[-514] = "《暗影之境》季節性促銷",
 	[-515] = "《巨龍崛起》季節性促銷",
 	[-516] = "《地心之戰》季節性促銷",
+	[-517] = "SteelSeries",
+	[-518] = "Razer",
+	[-519] = "Amazon Prime Gaming",
 	[-520] = "暴雪嘉年華",
 	[-522] = "英雄版",
 	[-523] = "史詩版",
@@ -100449,11 +100515,15 @@ localize(L.HEADER_NAMES, {
 	[-674] = "至暗之夜探究第一季",
 	[-675] = "至暗之夜探究第二季",
 	[-681] = "風瑪利昂襲擊",
+	[-686] = "Saltheril's Soiree",
 	[-687] = "團隊裝備轉換",
+	[-691] = "Treasures of Azeroth",
 	[-694] = "燃燒的遠征：經典週年紀念版 - 外域升級",
 	[-696] = "虛空傳送門",
+	[-700] = "Hati's Aftermath",
 	[-703] = "暗黑破壞神IV：憎恨之王",
 	[-705] = "訓練場",
+	[-708] = "Razer",
 	[-709] = "|cffFF0000『割碎者』歐格姆通常只會在進行每日任務「進攻鋼鐵軍火廠」時出現。自《軍臨天下》上線後，這個任務就未再開放；可購買的任務「Missive: Assault on the Iron Siegeworks」也無法使用。|r",
 	[-712] = "升級中角色",
 	[-713] = "最高等級角色",
@@ -100465,6 +100535,7 @@ localize(L.HEADER_NAMES, {
 	[-719] = "巨龍睦鄰活動",
 	[-720] = "機械地精睦鄰活動",
 	[-722] = "暗黑破壞神II：獄火重生 ─ 術士軍臨",
+	[-723] = "Elemental Invasions",
 	[-729] = "豐足",
 	[-730] = "深淵釣手",
 	[-738] = "哈拉尼爾的傳說",
@@ -100472,22 +100543,33 @@ localize(L.HEADER_NAMES, {
 	[-742] = "儀式地點第",
 	[-745] = "社區郵政路線",
 	[-746] = "專業技能節點",
+	[-748] = "Fanta",
 	[-749] = "裝迷藏競賽",
+	[-750] = "Phase Conduits",
+	[-752] = "Soggy Nest",
+	[-753] = "A Fiery Blast from the Past",
 	[-754] = "法力熔爐移位裝置",
 	[-755] = "暗矛衝刺賽",
 	[-756] = "破碎王座",
 	[-757] = "刺脊崗哨",
 	[-758] = "不散暗影",
 	[-759] = "攤牌",
+	[-760] = "Lunar New Year Adventure",
+	[-761] = "Portal Bridges",
 	[-762] = "阿曼尼睦鄰活動",
 	[-763] = "目前賽季",
 	[-765] = "Prey《至暗之夜》第 1 季",
 	[-766] = "Prey《至暗之夜》第 2 季",
+	[-767] = "Azure Span Treasure Trove",
 	[-770] = "詛咒狂湧",
 	[-771] = "頂級",
 	[-772] = "第一級",
 	[-773] = "第二級",
 	[-774] = "第三級",
+	[-776] = "Crimson Tide Treasure Trove",
+	[-777] = "Lucky Bamboo Tiles",
+	[-778] = "Quicksand Secret Treasure Vault",
+	[-779] = "Azeroth Adventure Handbook",
 	[-780] = "中國促銷活動（正式版）",
 	[-781] = "中國《魔獸世界》21週年",
 	[-783] = "20週年禮包",
@@ -100498,6 +100580,7 @@ localize(L.HEADER_NAMES, {
 	[-790] = "亞基入侵",
 	[-795] = "魔獸永恆收藏",
 	[-797] = "魔獸世界：永恆",
+	[-800] = "Alliance Outrunners",
 })
 localize(L.HEADER_DESCRIPTIONS, {
 	[-24] = "包含完成探究時獎勵的東西。",
@@ -105669,6 +105752,7 @@ localize(ObjectNames, {
 	[673428] = "烏拉特克廢墟",
 	[673637] = "失蹤探險家的賞金",
 	[675629] = "破損的甕",
+	[100000000] = "Sentinax Portal",
 })
 for i,objectID in ipairs(ALLIANCE_BONFIRES) do ObjectNames[objectID] = "聯盟篝火" end
 for i,objectID in ipairs(CANDY_BUCKETS) do ObjectNames[objectID] = "糖果桶" end

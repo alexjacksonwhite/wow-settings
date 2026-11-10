@@ -7,8 +7,8 @@ local coroutine, ipairs, pairs, select, tinsert, wipe
 	= coroutine, ipairs, pairs, select, tinsert, wipe;
 local C_Timer, GetLootThreshold, GetNumGroupMembers, GetRaidRosterInfo
 	= C_Timer, GetLootThreshold, GetNumGroupMembers, GetRaidRosterInfo;
-local GetInstanceInfo, ResetInstances, UnitIsGroupLeader, InCombatLockdown
-	= GetInstanceInfo, ResetInstances, UnitIsGroupLeader, InCombatLockdown;
+local GetInstanceInfo, ResetInstances, UnitIsGroupLeader
+	= GetInstanceInfo, ResetInstances, UnitIsGroupLeader
 local GetDifficultyInfo, GetDungeonDifficultyID, GetRaidDifficultyID, GetLegacyRaidDifficultyID
 	= GetDifficultyInfo, GetDungeonDifficultyID, GetRaidDifficultyID, GetLegacyRaidDifficultyID;
 local GetLootSpecialization, GetNumSpecializations, GetSpecializationInfoByID
@@ -210,7 +210,7 @@ app:CreateWindow("RaidAssistant", {
 				if #g < 1 then
 					for i,option in ipairs(options) do
 						option.parent = t;
-						tinsert(g, option);
+						g[#g+1] = option
 					end
 					app.Sort(g, SortByTextAndPriority);
 					t.OnUpdate = nil;
@@ -449,7 +449,7 @@ app:CreateWindow("RaidAssistant", {
 							local threshold = app.CreateLootThreshold(i);
 							threshold.OnUpdate = app.AlwaysShowUpdate;
 							threshold.parent = data;
-							tinsert(g, threshold);
+							g[#g+1] = threshold
 						end
 					end
 					data.visible = true;
@@ -499,7 +499,7 @@ app:CreateWindow("RaidAssistant", {
 							method.description = L.CLICK_TO_CHANGE;
 							method.OnUpdate = app.AlwaysShowUpdate;
 							method.parent = data;
-							tinsert(g, method);
+							g[#g+1] = method
 						end
 					end
 					data.visible = true;
@@ -565,7 +565,7 @@ app:CreateWindow("RaidAssistant", {
 								else
 									member.isML = isML;
 								end
-								tinsert(data.g, member);
+								data.g[#data.g+1] = member
 							end
 						end
 					end

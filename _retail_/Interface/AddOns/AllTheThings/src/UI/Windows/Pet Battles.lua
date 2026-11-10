@@ -2,6 +2,9 @@
 local _, app = ...;
 local L = app.L;
 
+-- Pet battle gameplay began in Mists; Forever provides its own backport.
+if app.GameBuildVersion < 50004 and not app.IsForever then return; end
+
 -- Global locals
 local ipairs, tinsert
 	= ipairs, tinsert;
@@ -32,9 +35,9 @@ app:CreateWindow("Pet Battles", {
 			end,
 			OnTooltip = function(t, tooltipInfo)
 				if not app.Settings:Get("Show:PetBattles") then
-					tinsert(tooltipInfo, {
+					tooltipInfo[#tooltipInfo+1] = {
 						left = app.Modules.Color.Colorize("WARNING: You have Pet Battles disabled in the Settings!\n\nThis window will likely be empty as a result.", app.Colors.TooltipWarning),
-					});
+					}
 				end
 			end,
 		}));

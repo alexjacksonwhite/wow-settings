@@ -47,6 +47,7 @@ local Recipe = ns.reward.Recipe
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
 
+local Line = ns.poi.Line
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 
@@ -66,7 +67,7 @@ local bhd = Map({id = 2106, settings = false, secret = true}) -- Brackenhide Hol
 ------------------------------------ RARES ------------------------------------
 -------------------------------------------------------------------------------
 
-map.nodes[53013563] = Rare({
+map.nodes[53013563] = RareElite({
     id = 194270,
     vignette = 5267,
     quest = 73866,
@@ -75,7 +76,7 @@ map.nodes[53013563] = Rare({
     }
 }) -- Arcane Devourer
 
-map.nodes[55823132] = Rare({
+map.nodes[55823132] = RareElite({
     id = 194210,
     vignette = nil,
     quest = 73867,
@@ -103,22 +104,6 @@ map.nodes[73032680] = Rare({
     }
 }) -- Beogoka
 
-map.nodes[13584855] = Rare({
-    id = 197557,
-    vignette = nil,
-    quest = 74097,
-    interval = ns.Intervals.FeastInterval({id = 0}),
-    rewards = {
-        Achievement({id = 16678, criteria = 55381}), -- Adventurer of The Azure Span
-        Achievement({id = 16444}), -- Leftovers' Revenge
-        DC.HighlandDrake.ToothyMouth, DC.RenewedProtoDrake.ImpalerHorns,
-        Spacer(), Section(L['shared_drops']),
-        Transmog({item = 200133, slot = L['fist']}), -- Volcanic Chakram
-        Transmog({item = 200247, slot = L['1h_mace']}), -- Inextinguishable Gavel
-        Transmog({item = 200252, slot = L['gun']}) -- Molten Flak Cannon
-    }
-}) -- Bisquius
-
 map.nodes[13432270] = Rare({
     id = 193178,
     vignette = 5184,
@@ -142,7 +127,7 @@ map.nodes[13432270] = Rare({
     }
 }) -- Blightfur
 
-map.nodes[14053096] = Rare({
+map.nodes[14053096] = RareElite({
     id = 197353,
     vignette = {5414, 5891},
     quest = 73985,
@@ -276,7 +261,7 @@ map.nodes[58264391] = Rare({
     pois = {POI({58664339})}
 }) -- Frostpaw
 
-map.nodes[14083747] = Rare({
+map.nodes[14083747] = RareElite({
     id = 197354,
     vignette = {5415, 5892},
     quest = 73996,
@@ -291,7 +276,7 @@ map.nodes[14083747] = Rare({
     }
 }) -- Gnarls
 
-map.nodes[32682911] = Rare({
+map.nodes[32682911] = RareElite({
     id = 193251,
     vignette = 5206,
     quest = 74001,
@@ -311,7 +296,7 @@ map.nodes[32682911] = Rare({
     }
 }) -- Gruffy
 
-map.nodes[19234362] = Rare({
+map.nodes[19234362] = RareElite({
     id = 193269,
     vignette = 5210,
     quest = 74002,
@@ -331,7 +316,7 @@ map.nodes[19234362] = Rare({
     }
 }) -- Grumbletrunk
 
-map.nodes[16213364] = Rare({
+map.nodes[16213364] = RareElite({
     id = 197356,
     vignette = {5416, 5893},
     quest = 74004,
@@ -350,7 +335,7 @@ map.nodes[16213364] = Rare({
     }
 }) -- High Shaman Rotknuckle
 
-map.nodes[36243573] = Rare({
+map.nodes[36243573] = RareElite({
     id = 190244,
     vignette = nil,
     quest = 73883,
@@ -412,7 +397,7 @@ map.nodes[20584943] = Rare({
     pois = {POI({34023076, 34933000})} -- Entrance
 }) -- Notfar the Unbearable
 
-map.nodes[58813260] = Rare({
+map.nodes[58813260] = RareElite({
     id = 197371,
     vignette = nil,
     quest = {73891, 74080},
@@ -456,7 +441,7 @@ map.nodes[58813260] = Rare({
 --     }
 -- }) -- Rusthide
 
-map.nodes[26494939] = Rare({
+map.nodes[26494939] = RareElite({
     id = 193149,
     vignette = 5440,
     quest = 74030,
@@ -475,7 +460,7 @@ map.nodes[26494939] = Rare({
     }
 }) -- Skag the Thrower
 
-map.nodes[10863229] = Rare({
+map.nodes[10863229] = RareElite({
     id = 197344,
     vignette = {5413, 5894},
     quest = 74032,
@@ -556,7 +541,7 @@ map.nodes[59405520] = Rare({
 
 -- These rares/elites are not part of the adventurer achievement for the zone
 
-map.nodes[28564743] = Rare({
+map.nodes[28564743] = RareElite({
     id = 195353,
     vignette = nil,
     quest = nil,
@@ -641,7 +626,7 @@ map.nodes[36723247] = Rare({
     }
 }) -- Sharpfang
 
-map.nodes[76602460] = Rare({
+map.nodes[76602460] = RareElite({
     id = 197183,
     vignette = nil,
     quest = {69338, 69342}, -- hide node on unlocking manuscripts for alts
@@ -682,7 +667,7 @@ map.nodes[56407080] = Rare({
     }
 }) -- Gethdazr
 
-map.nodes[60196818] = Rare({
+map.nodes[60196818] = RareElite({
     id = 201559,
     vignette = {5557, 5889},
     quest = 74533,
@@ -693,7 +678,7 @@ map.nodes[60196818] = Rare({
     }
 }) -- Shiobhan Waterborn
 
-map.nodes[57916842] = Rare({
+map.nodes[57916842] = RareElite({
     id = 201557,
     vignette = {5554, 5887},
     quest = 74532,
@@ -709,7 +694,7 @@ map.nodes[57916842] = Rare({
     }
 }) -- Graniteclaw
 
-map.nodes[56016760] = Rare({
+map.nodes[56016760] = RareElite({
     id = 201558,
     vignette = {5556, 5888},
     quest = 74531,
@@ -722,7 +707,7 @@ map.nodes[56016760] = Rare({
     }
 }) -- Malgain Rockknell
 
-map.nodes[57256464] = Rare({
+map.nodes[57256464] = RareElite({
     id = 201556,
     vignette = {5555, 5890},
     quest = 74535,
@@ -736,7 +721,7 @@ map.nodes[57256464] = Rare({
     }
 }) -- Waterpots
 
-map.nodes[43903096] = Rare({
+map.nodes[43903096] = RareElite({
     id = 201561,
     vignette = {5559, 5884},
     quest = 74544,
@@ -747,7 +732,7 @@ map.nodes[43903096] = Rare({
     }
 }) -- Motivator Krathos
 
-map.nodes[47102582] = Rare({
+map.nodes[47102582] = RareElite({
     id = 201554,
     vignette = {5558, 5886},
     quest = 74536,
@@ -760,7 +745,7 @@ map.nodes[47102582] = Rare({
     }
 }) -- Unstable Arcanogolem
 
-map.nodes[47982349] = Rare({
+map.nodes[47982349] = RareElite({
     id = 201553,
     vignette = {5560, 5883},
     quest = 74545,
@@ -771,7 +756,7 @@ map.nodes[47982349] = Rare({
     }
 }) -- Grand Artificer Zeerak
 
-map.nodes[46932204] = Rare({
+map.nodes[46932204] = RareElite({
     id = 201555,
     vignette = {5561, 5885},
     quest = 74543,
@@ -1789,7 +1774,15 @@ local COMMUNITY_FEAST_REWARDS = {
     Transmog({item = 200882, slot = L['staff']}), -- Big Kinook's Spare Ladle
     ns.reward.Spacer(), Item({item = 200652}), -- Alchemical Flavor Pocket
     Item({item = 192055}), -- Dragon Isles Artifact
-    Item({item = 200071}) -- Sacred Tuskarr Totem
+    Item({item = 200071}), -- Sacred Tuskarr Totem
+    -- Bisquius only spawns during the feast, so his rewards are part of the
+    -- feast node and its official pin hook.
+    Spacer(), Section('{npc:197557}'), -- Bisquius
+    Achievement({id = 16678, criteria = {id = 55381, quest = 74097}}), -- Adventurer of The Azure Span
+    DC.HighlandDrake.ToothyMouth, DC.RenewedProtoDrake.ImpalerHorns, Spacer(),
+    Section(L['shared_drops']), Transmog({item = 200133, slot = L['fist']}), -- Volcanic Chakram
+    Transmog({item = 200247, slot = L['1h_mace']}), -- Inextinguishable Gavel
+    Transmog({item = 200252, slot = L['gun']}) -- Molten Flak Cannon
 }
 
 local COMMUNITY_FEAST_AREA_POIS = {
@@ -1798,28 +1791,20 @@ local COMMUNITY_FEAST_AREA_POIS = {
     [7220] = COMMUNITY_FEAST_REWARDS -- After Feast
 }
 
-map.nodes[13524860] = Collectible({
+-- Mirrors the official feast area POIs; offset straight down so the pins
+-- stay hoverable when they are visible.
+map.nodes[13525160] = Collectible({
     label = L['community_feast_label'],
     icon = 629056,
-    areaPOIs = {7218, 7219, 7220},
+    interval = ns.Intervals.FeastInterval({id = 0}),
     mapID = map.id,
     group = ns.groups.COMMUNITY_FEAST,
     requires = ns.requirement.Reputation(2511, 3, true), -- Iskaara Tuskarr
     rewards = COMMUNITY_FEAST_REWARDS,
-    IsEnabled = function(self)
-        local activePOIs = C_AreaPoiInfo.GetAreaPOIForMap(self.mapID)
-        local possiblePOIs = self.areaPOIs
-        for a = 1, #activePOIs do
-            for p = 1, #possiblePOIs do
-                if activePOIs[a] == possiblePOIs[p] then
-                    return false
-                end
-            end
-        end
-        return true
-    end
+    pois = {Line({13525160, 13524860})}
 }) -- Community Feast
 
+ns.hooks.areapoi.Add(ns.groups.COMMUNITY_FEAST, COMMUNITY_FEAST_AREA_POIS)
 ns.hooks.areapoievent.Add(ns.groups.COMMUNITY_FEAST, COMMUNITY_FEAST_AREA_POIS)
 
 -------------------------------------------------------------------------------

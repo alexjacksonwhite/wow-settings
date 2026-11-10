@@ -100,17 +100,17 @@ local function PlotCachedCoords()
 						if creatureID then
 							if not rootByCreatureID[creatureID] then
 								rootByCreatureID[creatureID] = group;
-								tinsert(root, app.CreateNPC(creatureID));
+								root[#root+1] = app.CreateNPC(creatureID)
 							end
 						elseif objectID then
 							if not rootByObjectID[objectID] then
 								rootByObjectID[objectID] = group;
 								-- TODO: doing this drops the icon for some objects that reference their content to provide a
 								-- suitable .icon
-								tinsert(root, app.CreateObject(objectID));
+								root[#root+1] = app.CreateObject(objectID)
 							end
 						else
-							tinsert(root, group);
+							root[#root+1] = group
 						end
 					end
 
@@ -328,13 +328,13 @@ app.AddEventHandler("OnReady", function()
 							local hashes = { (">"):split(sourcePath) };
 							local ref = app.SearchForSourcePath(app:GetDatabaseRoot().g, hashes, 2, #hashes);
 							if ref then
-								tinsert(root, ref);
+								root[#root+1] = ref
 							else
 								---@diagnostic disable-next-line: undefined-field
 								hashes = { ("ID"):split(sourcePath) };
 								if #hashes == 3 then
 									ref = app.CreateClassInstance(hashes[1] .. "ID", tonumber(hashes[3]));
-									if ref then tinsert(root, ref); end
+									if ref then root[#root+1] = ref end
 								end
 							end
 						end

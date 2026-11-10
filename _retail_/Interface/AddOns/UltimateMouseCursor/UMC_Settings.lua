@@ -508,74 +508,6 @@ function UMC:CreateSettingsPanel()
         UMC:ResetCooldownFrames()
     end)
     
-    --[[ Health Color
-    local healthColorDropdown, healthColorButton = CreateColorModeDropdown(
-        content, "Health Color:", "healthColorMode", "healthCustomColor",
-        "TOPLEFT", castColorDropdown, 0, -25,
-        function() UMC:UpdateHealthRing() end
-    )
-    
-    -- Lock Health Color checkbox (next to health color dropdown)
-    local healthColorLockCheckbox = CreateFrame("CheckButton", "UMC_HealthColorLockCheckbox", content, "InterfaceOptionsCheckButtonTemplate")
-    healthColorLockCheckbox:SetPoint("LEFT", healthColorButton, "RIGHT", 40, 0)
-    _G[healthColorLockCheckbox:GetName() .. "Text"]:SetText("Lock Color")
-    healthColorLockCheckbox:SetChecked(UMC_Config.healthColorLock or false)
-    healthColorLockCheckbox:SetScript("OnClick", function(self)
-        UMC_Config.healthColorLock = self:GetChecked()
-        UMC:UpdateHealthRing()
-    end)
-    
-    -- Power Color (special dropdown with "Power Color" instead of "Class Color")
-    local powerColorDropdown = CreateFrame("Frame", nil, content, "UIDropDownMenuTemplate")
-    powerColorDropdown:SetPoint("TOPLEFT", healthColorDropdown, "BOTTOMLEFT", 0, -25)
-    
-    local powerColorLabel = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    powerColorLabel:SetPoint("BOTTOMLEFT", powerColorDropdown, "TOPLEFT", 20, 0)
-    powerColorLabel:SetText("Power Ring Color:")
-    
-    UIDropDownMenu_SetWidth(powerColorDropdown, 120)
-    
-    local powerColorButton = CreateColorPickerButton(content, "powerCustomColor", "powerColorMode", function() UMC:UpdatePowerRing() end)
-    powerColorButton:SetPoint("LEFT", powerColorDropdown, "RIGHT", 10, 2)
-    
-    -- Enable/disable color button based on mode
-    local function UpdatePowerColorButtonState()
-        local mode = UMC_Config.powerColorMode or "default"
-        if mode == "custom" then
-            powerColorButton:Enable()
-            powerColorButton:SetAlpha(1.0)
-        else
-            powerColorButton:Disable()
-            powerColorButton:SetAlpha(0.5)
-        end
-    end
-    
-    UIDropDownMenu_Initialize(powerColorDropdown, function(self, level, menuList)
-        local info = UIDropDownMenu_CreateInfo()
-        local options = {"Default (Blue)", "Power Color", "Custom Color"}
-        local values = {"default", "power", "custom"}
-        
-        for i, option in ipairs(options) do
-            info.text = option
-            info.checked = (UMC_Config.powerColorMode == values[i])
-            info.func = function()
-                UMC_Config.powerColorMode = values[i]
-                UIDropDownMenu_SetText(powerColorDropdown, option)
-                UpdatePowerColorButtonState()
-                UMC:UpdatePowerRing()
-            end
-            UIDropDownMenu_AddButton(info)
-        end
-    end)
-    
-    -- Set initial text
-    local currentMode = UMC_Config.powerColorMode or "default"
-    local modeText = currentMode == "default" and "Default (Blue)" or 
-                    currentMode == "power" and "Power Color" or "Custom Color"
-    UIDropDownMenu_SetText(powerColorDropdown, modeText)
-    UpdatePowerColorButtonState()
-    ]]--
-    
     -- ===================== HC OUTER RING SUBSECTION =====================
     local hcOuterSubSeparator = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     hcOuterSubSeparator:SetPoint("TOPLEFT", castFillDrainDropdown, "BOTTOMLEFT", 10, -20)
@@ -1322,10 +1254,7 @@ function UMC:CreateSettingsPanel()
         UIDropDownMenu_SetText(ui.castColorDropdown, castModeText)
         ui.castColorButton:UpdateColor()
         ui.castColorButton:Hide()
-        
-        -- Health and Power color sections were removed/commented out from UMC_Settings.lua
-        
-        
+
         local trailMode = UMC_Config.trailColorMode or "default"
         local trailModeText = trailMode == "default" and "Default (White)" or 
                              trailMode == "class" and "Class Color" or 
@@ -1450,9 +1379,6 @@ function UMC:ApplySettings()
     if UMC.GCDBackgroundFrame then UMC.GCDBackgroundFrame:Hide() end
     if UMC.CastFrame then UMC.CastFrame:Hide() end
     if UMC.CastBackgroundFrame then UMC.CastBackgroundFrame:Hide() end
-    if UMC.HealthFrame then UMC.HealthFrame:Hide() end
-    if UMC.HealthBackgroundFrame then UMC.HealthBackgroundFrame:Hide() end
-    if UMC.PowerFrame then UMC.PowerFrame:Hide() end
     if UMC_CursorFrame and UMC_CursorFrame.MainRing then UMC_CursorFrame.MainRing:Hide() end
     
     -- Hide all High Contrast Rings (both old and new versions)
@@ -1470,9 +1396,7 @@ function UMC:ApplySettings()
     
     UMC.enableGCD = false
     UMC.enableCast = false
-    local trackHealth = false
-    local trackPower = false
-    
+
     local slots = {
         {config = UMC_Config.innerRing, size = 50},
         {config = UMC_Config.mainRing, size = 70},
@@ -1509,40 +1433,6 @@ function UMC:ApplySettings()
             if size == 70 and UMC.CastBackgroundFrame then
                 UMC.CastBackgroundFrame:SetSize(size, size)
                 UMC.CastBackgroundFrame:Show()
-            end
-            
-        elseif ringType == "Health" then
-            if UMC.HealthFrame then
-                UMC.HealthFrame:SetSize(size, size)
-                UMC.HealthFrame:Show()
-                trackHealth = true
-            end
-            if UMC.HealthBackgroundFrame then
-                UMC.HealthBackgroundFrame:SetSize(size, size)
-                UMC.HealthBackgroundFrame:Show()
-            end
-            
-        elseif ringType == "Power" then
-            if UMC.PowerFrame then
-                UMC.PowerFrame:SetSize(size, size)
-                UMC.PowerFrame:Show()
-                trackPower = true
-            end
-            
-        elseif ringType == "Health and Power" then
-            if UMC.HealthFrame then
-                UMC.HealthFrame:SetSize(size, size)
-                UMC.HealthFrame:Show()
-                trackHealth = true
-            end
-            if UMC.HealthBackgroundFrame then
-                UMC.HealthBackgroundFrame:SetSize(size, size)
-                UMC.HealthBackgroundFrame:Show()
-            end
-            if UMC.PowerFrame then
-                UMC.PowerFrame:SetSize(size + 10, size + 10)
-                UMC.PowerFrame:Show()
-                trackPower = true
             end
             
         elseif ringType == "Main Ring + GCD" then
@@ -1582,44 +1472,27 @@ function UMC:ApplySettings()
     end
     
     if UMC.TrackerFrame then
+        -- GCD: SPELL_UPDATE_COOLDOWN fires when the GCD actually starts;
+        -- UNIT_SPELLCAST_SUCCEEDED is a backup for instant casts.
         if UMC.enableGCD then
-            UMC.TrackerFrame:RegisterEvent("UNIT_SPELLCAST_SENT")
+            UMC.TrackerFrame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
+            UMC.TrackerFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
         else
-            UMC.TrackerFrame:UnregisterEvent("UNIT_SPELLCAST_SENT")
+            UMC.TrackerFrame:UnregisterEvent("SPELL_UPDATE_COOLDOWN")
+            UMC.TrackerFrame:UnregisterEvent("UNIT_SPELLCAST_SUCCEEDED")
         end
-        
+
+        -- Cast: only the player's casts (otherwise other units' STOP events clear our ring)
         if UMC.enableCast then
-            UMC.TrackerFrame:RegisterEvent("UNIT_SPELLCAST_START")
-            UMC.TrackerFrame:RegisterEvent("UNIT_SPELLCAST_STOP")
-            UMC.TrackerFrame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
-            UMC.TrackerFrame:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
+            UMC.TrackerFrame:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
+            UMC.TrackerFrame:RegisterUnitEvent("UNIT_SPELLCAST_STOP", "player")
+            UMC.TrackerFrame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_START", "player")
+            UMC.TrackerFrame:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", "player")
         else
             UMC.TrackerFrame:UnregisterEvent("UNIT_SPELLCAST_START")
             UMC.TrackerFrame:UnregisterEvent("UNIT_SPELLCAST_STOP")
             UMC.TrackerFrame:UnregisterEvent("UNIT_SPELLCAST_CHANNEL_START")
             UMC.TrackerFrame:UnregisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
-        end
-        
-        if trackHealth then
-            UMC.TrackerFrame:RegisterEvent("UNIT_HEALTH")
-            UMC.TrackerFrame:RegisterEvent("UNIT_MAXHEALTH")
-            if UMC.HealthFrame and UMC.HealthFrame:IsShown() then
-                UMC:UpdateHealthRing()
-            end
-        else
-            UMC.TrackerFrame:UnregisterEvent("UNIT_HEALTH")
-            UMC.TrackerFrame:UnregisterEvent("UNIT_MAXHEALTH")
-        end
-        
-        if trackPower then
-            UMC.TrackerFrame:RegisterEvent("UNIT_POWER_UPDATE")
-            UMC.TrackerFrame:RegisterEvent("UNIT_MAXPOWER")
-            if UMC.PowerFrame and UMC.PowerFrame:IsShown() then
-                UMC:UpdatePowerRing()
-            end
-        else
-            UMC.TrackerFrame:UnregisterEvent("UNIT_POWER_UPDATE")
-            UMC.TrackerFrame:UnregisterEvent("UNIT_MAXPOWER")
         end
     end
     

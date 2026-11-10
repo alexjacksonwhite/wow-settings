@@ -12,16 +12,10 @@ UMC.GCDCooldownFrame = nil
 UMC.GCDBackgroundFrame = nil
 UMC.CastFrame = nil
 UMC.CastBackgroundFrame = nil
-UMC.HealthFrame = nil
-UMC.HealthBackgroundFrame = nil
-UMC.PowerFrame = nil
 
 UMC.currentGroupScale = 1.0 
-UMC.lastGCDTime = 0 
 UMC.isGCDAnimating = false 
 UMC.isCasting = false
-UMC.lastHealthPercent = 1.0
-UMC.lastPowerPercent = 1.0
 
 UMC.trailElements = {}
 UMC.trailActive = {}
@@ -63,7 +57,6 @@ UMC.defaults = {
     innerRing = "GCD",
     mainRing = "Main Ring",
     outerRing = "Cast",
-    usePowerColors = false,
     
     -- Color modes: "default", "class", or "custom"
     reticleColorMode = "default",
@@ -76,14 +69,9 @@ UMC.defaults = {
     gcdCustomColor = {r = 1.0, g = 1.0, b = 1.0},
     castColorMode = "default",
     castCustomColor = {r = 1.0, g = 1.0, b = 1.0},
-    healthColorMode = "default",
-    healthCustomColor = {r = 1.0, g = 1.0, b = 1.0},
-    healthColorLock = false,  
     trailColorMode = "default",
     trailCustomColor = {r = 1.0, g = 1.0, b = 1.0},
-    powerColorMode = "default",
-    powerCustomColor = {r = 1.0, g = 1.0, b = 1.0},
-    
+
     -- Legacy fields (kept for backwards compatibility)
     useMainRingClassColor = false,
     useGCDClassColor = false,
@@ -167,9 +155,6 @@ UMC.ringOptions = {
     "Main Ring + Cast",
     "Cast",
     "GCD",
-    -- "Health and Power",
-    -- "Health",
-    -- "Power",
     "High Contrast Ring",
 }
 
@@ -251,22 +236,13 @@ function UMC:GetClassColor(ringType)
     elseif ringType == "trail" then
         colorMode = UMC_Config.trailColorMode or "default"
         customColor = UMC_Config.trailCustomColor
-    elseif ringType == "power" then
-        colorMode = UMC_Config.powerColorMode or "default"
-        customColor = UMC_Config.powerCustomColor
     end
-    
+
     -- Return custom color if mode is custom
     if colorMode == "custom" and customColor then
         return customColor.r or 1.0, customColor.g or 1.0, customColor.b or 1.0
     end
-    
-    -- Return power type color if mode is "power" (special case for power ring)
-    if colorMode == "power" and ringType == "power" then
-        -- This will be handled by UpdatePowerRing function
-        return nil, nil, nil
-    end
-    
+
     -- Return class color if mode is class
     if colorMode == "class" then
         local _, class = UnitClass("player")
@@ -276,13 +252,8 @@ function UMC:GetClassColor(ringType)
         end
     end
 
-    -- Return default color
-    -- Power ring default is cyan blue (original color), others are white
-    if ringType == "power" then
-        return 0.0, 0.5, 1.0  -- Cyan blue for power (original default)
-    else
-        return 1.0, 1.0, 1.0  -- White for others
-    end
+    -- Return default color (white)
+    return 1.0, 1.0, 1.0
 end
 
 function UMC:ClockToRadians(clockPosition)
@@ -1147,158 +1118,90 @@ end
 
 
 
-function UMC:UpdateHealthRing()
-    if CURRENT_API >= 120000 then return end
-    local healthFrame = UMC.HealthFrame
-    if not healthFrame then return end
+-- ===================== GCD TRACKING =====================
+-- Retail/Midnight: the GCD is read from the dummy spell 61304.
+-- Forever: 61304 does not exist, so we learn a "reference" spell from the
+-- player's own casts (a spell with no cooldown of its own, only the GCD) and
+-- read the GCD from that spell's cooldown, Classic-style.
 
-    local currentHealth = UnitHealth("player")
-    local maxHealth = UnitHealthMax("player")
+UMC.hasGCDSpell = nil      -- lazily detected: does 61304 exist on this client?
+UMC.gcdRefSpellID = nil    -- learned reference spell (Forever)
+UMC.lastCastSpellID = nil
 
-    if maxHealth == 0 then return end
+local function IsReadable(value)
+    return value ~= nil and not (issecretvalue and issecretvalue(value))
+end
 
-    local healthPercent = currentHealth / maxHealth
-    local missingHealthPercent = 1 - healthPercent
+function UMC:HasGCDSpell()
+    if UMC.hasGCDSpell == nil then
+        UMC.hasGCDSpell = C_Spell.GetSpellInfo(GCD_SPELL_ID) ~= nil
+    end
+    return UMC.hasGCDSpell
+end
 
-    local r, g, b
-    
-    -- Check if health color is locked (always use selected color)
-    local healthColorLock = UMC_Config.healthColorLock or false
-    
-    if healthColorLock or healthPercent > 0.70 then
-        -- Use configured health color when locked or when health is high
-        local healthColorMode = UMC_Config.healthColorMode or "default"
-        if healthColorMode == "class" then
-            local _, class = UnitClass("player")
-            if class then
-                local classColor = RAID_CLASS_COLORS[class]
-                if classColor then
-                    r, g, b = classColor.r, classColor.g, classColor.b
-                else
-                    r, g, b = 1.0, 1.0, 1.0  -- Fallback to white
-                end
-            else
-                r, g, b = 1.0, 1.0, 1.0  -- Fallback to white
+-- Stores spellID as the GCD reference if it triggers the GCD and has no own cooldown.
+function UMC:LearnGCDReference(spellID)
+    if UMC:HasGCDSpell() or UMC.gcdRefSpellID then return end
+    if not IsReadable(spellID) then return end
+
+    -- Static spell data: base cooldown 0 and a GCD > 0
+    if GetSpellBaseCooldown then
+        local cooldownMS, gcdMS = GetSpellBaseCooldown(spellID)
+        if IsReadable(cooldownMS) and IsReadable(gcdMS) then
+            if cooldownMS == 0 and gcdMS and gcdMS > 0 then
+                UMC.gcdRefSpellID = spellID
             end
-        elseif healthColorMode == "custom" then
-            local customColor = UMC_Config.healthCustomColor or {r = 1.0, g = 1.0, b = 1.0}
-            r, g, b = customColor.r, customColor.g, customColor.b
-        else
-            -- default mode
-            r, g, b = 1.0, 1.0, 1.0  -- White
+            return
         end
-    elseif healthPercent > 0.50 then
-        r, g, b = 1.0, 0.788, 0.302
-    elseif healthPercent > 0.35 then
-        r, g, b = 1.0, 0.451, 0.184
+    end
+
+    -- Fallback: current cooldown looks like a GCD (0 < duration <= 2s)
+    local info = C_Spell.GetSpellCooldown(spellID)
+    if info and IsReadable(info.duration) and info.duration > 0 and info.duration <= 2 then
+        UMC.gcdRefSpellID = spellID
+    end
+end
+
+-- Syncs the GCD ring with the current global cooldown.
+-- Called on SPELL_UPDATE_COOLDOWN and player spellcast events.
+function UMC:UpdateGCD()
+    local frame = UMC.GCDCooldownFrame
+    if not frame or not UMC.enableGCD then return end
+
+    local spellID
+    if UMC:HasGCDSpell() then
+        spellID = GCD_SPELL_ID
     else
-        r, g, b = 0.8, 0.0, 0.02
+        spellID = UMC.gcdRefSpellID
+        if not spellID then return end -- no reference learned yet
     end
 
-    healthFrame:SetSwipeColor(r, g, b, 0.8)
+    frame:SetReverse((UMC_Config.gcdFillDrain or "fill") == "fill")
 
-    -- Clear previous cooldown state before setting new one
-    healthFrame:SetCooldown(0, 0)
-    healthFrame:Clear()
-    local hugeDuration = 86400
-    local elapsed = missingHealthPercent * hugeDuration
-    healthFrame:SetCooldown(GetTime() - elapsed, hugeDuration)
-    healthFrame:Show()
-
-    UMC.lastHealthPercent = healthPercent
-end
-
-function UMC:HealthEventHandler(self, event, unit)
-    if unit ~= "player" then return end
-
-    UMC:UpdateHealthRing()
-end
-
-function UMC:UpdatePowerRing()
-    if CURRENT_API >= 120000 then return end
-    local powerFrame = UMC.PowerFrame
-    if not powerFrame then return end
-
-    local currentPower = UnitPower("player")
-    local maxPower = UnitPowerMax("player")
-
-    if maxPower == 0 then return end
-
-    local powerPercent = currentPower / maxPower
-    local missingPowerPercent = 1 - powerPercent
-
-    -- Get color using GetClassColor system
-    local r, g, b = UMC:GetClassColor("power")
-    
-    -- If GetClassColor returned nil (power mode), use power type colors
-    if not r then
-        local powerType, powerToken = UnitPowerType("player")
-        
-        if powerType == 0 then
-            r, g, b = 0.00, 0.00, 1.00  -- Mana
-        elseif powerType == 1 then
-            r, g, b = 1.00, 0.00, 0.00  -- Rage
-        elseif powerType == 2 then
-            r, g, b = 1.00, 0.50, 0.25  -- Focus
-        elseif powerType == 3 then
-            r, g, b = 1.00, 1.00, 0.00  -- Energy
-        elseif powerType == 4 then
-            r, g, b = 1.00, 0.96, 0.41  -- Combo Points
-        elseif powerType == 5 then
-            r, g, b = 0.50, 0.50, 0.50  -- Runes
-        elseif powerType == 6 then
-            r, g, b = 0.00, 0.82, 1.00  -- Runic Power
-        elseif powerType == 7 then
-            r, g, b = 0.50, 0.32, 0.55  -- Soul Shards
-        elseif powerType == 8 then
-            r, g, b = 0.30, 0.52, 0.90  -- Lunar Power
-        elseif powerType == 9 then
-            r, g, b = 0.95, 0.90, 0.60  -- Holy Power
-        elseif powerType == 11 then
-            r, g, b = 0.00, 0.50, 1.00  -- Maelstrom
-        elseif powerType == 13 then
-            r, g, b = 0.40, 0.00, 0.80  -- Insanity
-        elseif powerType == 12 then
-            r, g, b = 0.71, 1.00, 0.92  -- Chi
-        elseif powerType == 16 then
-            r, g, b = 0.10, 0.10, 0.98  -- Arcane Charges
-        elseif powerType == 17 then
-            r, g, b = 0.788, 0.259, 0.992  -- Fury
-        elseif powerType == 18 then
-            r, g, b = 1.00, 0.61, 0.00  -- Pain
-        else
-            r, g, b = 0.00, 0.00, 1.00  -- Default to mana blue
+    -- Preferred path: duration objects work even with secret values.
+    -- clearIfZero (default true) clears the ring when no GCD is active.
+    if C_Spell.GetSpellCooldownDuration and frame.SetCooldownFromDurationObject then
+        local durationObj = C_Spell.GetSpellCooldownDuration(spellID)
+        if durationObj and pcall(frame.SetCooldownFromDurationObject, frame, durationObj) then
+            UMC.isGCDAnimating = true
+            frame:Show()
+            return
         end
     end
 
-    powerFrame:SetSwipeColor(r, g, b, 0.8)
-
-    local hugeDuration = 86400
-    local elapsed = missingPowerPercent * hugeDuration
-    powerFrame:SetCooldown(GetTime() - elapsed, hugeDuration)
-    powerFrame:Show()
-
-    UMC.lastPowerPercent = powerPercent
-end
-
-function UMC:PowerEventHandler(self, event, unit)
-    if unit ~= "player" then return end
-
-    UMC:UpdatePowerRing()
-end
-
-function UMC:StartGCDAnimation(startTime, duration)
-    if not UMC.GCDCooldownFrame then return end
-    if not UMC.enableGCD then return end
-    
-    UMC.isGCDAnimating = true
-    
-    -- Simple fill/drain control
-    local fillDrain = UMC_Config.gcdFillDrain or "drain"
-    UMC.GCDCooldownFrame:SetReverse(fillDrain == "fill")
-    
-    UMC.GCDCooldownFrame:SetCooldown(startTime, duration)
-    UMC.GCDCooldownFrame:Show()
+    -- Fallback: plain numbers (only if they are readable).
+    local info = C_Spell.GetSpellCooldown(spellID)
+    if not info then
+        -- Reference spell no longer available (e.g. talent change): learn a new one
+        if spellID == UMC.gcdRefSpellID then UMC.gcdRefSpellID = nil end
+        return
+    end
+    if not IsReadable(info.startTime) or not IsReadable(info.duration) then return end
+    if info.duration > 0 then
+        UMC.isGCDAnimating = true
+        frame:SetCooldown(info.startTime, info.duration)
+        frame:Show()
+    end
 end
 
 
@@ -1344,20 +1247,6 @@ function UMC:StopCastAnimation()
     UMC.isCasting = false
     UMC.CastFrame:Clear()
     UMC.CastFrame:Hide()
-end
-
-function UMC:GCDCastHandler(self, event, unit, spellName, spellId)
-    --if CURRENT_API >= 120000 then return end
-    if GetTime() - UMC.lastGCDTime < 0.1 then return end
-
-    UMC.lastGCDTime = GetTime()
-
-    local GCDInfo = C_Spell.GetSpellCooldown(GCD_SPELL_ID)
-
-    if GCDInfo and GCDInfo.duration > 0 then
-        UMC:StartGCDAnimation(GCDInfo.startTime, GCDInfo.duration)
-    end
-
 end
 
 function UMC:CastEventHandler(self, event, unit) 
@@ -1689,38 +1578,6 @@ function UMC:SetupUI()
     
     castFrame:Hide()
 
-    -- Health Background - use Texture instead of Cooldown since it's always full
-    local healthBgFrame = UMC_CursorFrame:CreateTexture(nil, "ARTWORK")
-    healthBgFrame:SetSize(70, 70)
-    healthBgFrame:SetPoint("CENTER", UMC_CursorFrame, "CENTER")
-    healthBgFrame:SetTexture("Interface\\Addons\\UltimateMouseCursor\\media\\Ring_Main")
-    healthBgFrame:SetVertexColor(0.5, 0.5, 0.5, 0.7)
-    UMC.HealthBackgroundFrame = healthBgFrame
-    healthBgFrame:Hide()
-
-    local healthFrame = CreateFrame("Cooldown", "UMC_HEALTH_COOLDOWN", UMC_CursorFrame)
-    healthFrame:SetSize(70, 70)
-    healthFrame:SetPoint("CENTER", UMC_CursorFrame, "CENTER")
-    healthFrame:SetFrameLevel(3)
-    UMC.HealthFrame = healthFrame
-    healthFrame:SetSwipeTexture("Interface\\Addons\\UltimateMouseCursor\\media\\Ring_Main")
-    healthFrame:SetSwipeColor(1.0, 0.0, 0.0, 0.8)
-    healthFrame:SetReverse(false)
-    healthFrame:SetHideCountdownNumbers(true)
-    healthFrame:Hide()
-
-    local powerFrame = CreateFrame("Cooldown", "UMC_POWER_COOLDOWN", UMC_CursorFrame)
-    powerFrame:SetSize(80, 80)
-    powerFrame:SetPoint("CENTER", UMC_CursorFrame, "CENTER")
-    powerFrame:SetFrameLevel(1)
-    UMC.PowerFrame = powerFrame
-    powerFrame:SetSwipeTexture("Interface\\Addons\\UltimateMouseCursor\\media\\Ring_Main")
-    powerFrame:SetSwipeColor(0.0, 0.5, 1.0, 0.8)
-    powerFrame:SetReverse(false)
-    powerFrame:SetHideCountdownNumbers(true)
-    powerFrame:SetHideCountdownNumbers(true)
-    powerFrame:Hide()
-
     local pingFrame = UMC_CursorFrame:CreateTexture(nil, "OVERLAY")
     pingFrame:SetTexture("Interface\\Addons\\UltimateMouseCursor\\media\\Ring_Main")
     pingFrame:SetBlendMode("ADD")
@@ -1753,11 +1610,6 @@ function UMC:SetupUI()
     crosshairFrame.Left:SetHeight(2)
     crosshairFrame.Right:SetWidth(0)
     crosshairFrame.Right:SetHeight(2)
-
-
-
-    UMC:UpdateHealthRing()
-    UMC:UpdatePowerRing()
 
     UMC:InitializeTrail()
     UMC:InitializeSeasonalParticles()
@@ -1793,15 +1645,22 @@ function UMC:OnInitialize()
         elseif event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED" or event == "PLAYER_DIFFICULTY_CHANGED" then
             UMC:UpdateVisibility()
 
-        elseif event:match("UNIT_SPELLCAST_") then 
-            UMC:GCDCastHandler(self, event, ...)
-            UMC:CastEventHandler(self, event, ...) 
+        elseif event == "SPELL_UPDATE_COOLDOWN" then
+            if not UMC.gcdRefSpellID and UMC.lastCastSpellID then
+                UMC:LearnGCDReference(UMC.lastCastSpellID)
+            end
+            UMC:UpdateGCD()
 
-        elseif event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
-            UMC:HealthEventHandler(self, event, ...)
-
-        elseif event == "UNIT_POWER_UPDATE" or event == "UNIT_MAXPOWER" then
-            UMC:PowerEventHandler(self, event, ...)
+        elseif event:match("^UNIT_SPELLCAST_") then
+            if event == "UNIT_SPELLCAST_SUCCEEDED" or event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_CHANNEL_START" then
+                local _, _, spellID = ...
+                if IsReadable(spellID) then
+                    UMC.lastCastSpellID = spellID
+                    UMC:LearnGCDReference(spellID)
+                end
+            end
+            UMC:UpdateGCD()
+            UMC:CastEventHandler(self, event, ...)
 
         elseif event == "PLAYER_REGEN_DISABLED" then
             UMC.isPlayerInCombat = true

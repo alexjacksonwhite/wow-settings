@@ -1,3 +1,4 @@
-## 6.3.30 (2026-11-04)
+## 6.3.32 (2026-11-09)
 
-- Fixed route names not showing when importing or exporting multiple routes.
+- New and imported routes are added to the bottom of the route list again.
+- New Settings option 'Add new routes at the top', off by default.

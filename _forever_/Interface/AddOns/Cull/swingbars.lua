@@ -1,10 +1,3 @@
--- Cull: Swing Bars
--- Draws CullSwing inside the resource bars' envelope, so it never changes the size the Edit Mode layout was built
--- around. While the class slot above the power bar is free (no combo points, runes, ...), the wanted hands share it as
--- rows. While it is busy, they become thin strips on the power bar's own edges. Rows are children of the resource bars
--- frame, so its width, drag, Edit Mode unlock and idle hiding apply to them too.
--- Usage: /cull swing hide or show mh, oh or ranged, /cull swing melee, /cull swing status
-
 if not (CullSwing and CullResourceBars and CullResourceBars.Subscribe) then return end
 
 local SLOT_HEIGHT = CullResourceBars.Slots.class
@@ -21,11 +14,10 @@ local NAMES = { mh = "main hand", oh = "off hand", ranged = "ranged" }
 local BLIZZARD_FRAMES = {
     mh = "SwingTimerMainHandFrame", oh = "SwingTimerOffHandFrame", ranged = "SwingTimerRangedFrame",
 }
-local FLAT_TEXTURE = [[Interface\Buttons\WHITE8X8]]
-local EMPTY_COLOR = { 0.1, 0.05, 0.12, 0.9 }
+local Style = CullBarStyle
+local FLAT_TEXTURE = Style.FLAT_TEXTURE
+local SLOT_TRACK = { 0.2, 0.11, 0.06, 0.9 }
 local STRIP_TRACK = { 0, 0, 0, 0.75 }
-local BORDER = 1
-local BORDER_SUBLEVEL = -8
 local LEVEL_ABOVE_POWER = 3
 local PREVIEW_LOOP = 2
 local END_FADE = 0.2
@@ -36,7 +28,6 @@ local LAG_MAX_MS = 100
 
 local container = CullResourceBars.Container()
 
--- Rows by slot, each 14 units tall at most, laid out top to bottom in a free slot.
 local function Layout(wanted, classBusy)
     local rows = {}
     if classBusy then
@@ -60,7 +51,6 @@ local function Layout(wanted, classBusy)
 end
 
 
--- The Auto Shot line: from here on the shot is committed, so moving before the fill reaches it holds the shot back.
 local function PlaceLine(bar, share)
     local line = bar.line
     if not share then
@@ -85,14 +75,8 @@ local function CreateRow(key)
     bar:SetStatusBarColor(color[1], color[2], color[3])
     bar:SetMinMaxValues(0, 1)
     bar:SetFrameLevel(container:GetFrameLevel() + LEVEL_ABOVE_POWER)
-    bar.border = bar:CreateTexture(nil, "BACKGROUND", nil, BORDER_SUBLEVEL)
-    bar.border:SetPoint("TOPLEFT", -BORDER, BORDER)
-    bar.border:SetPoint("BOTTOMRIGHT", BORDER, -BORDER)
-    bar.border:SetTexture(FLAT_TEXTURE)
-    bar.border:SetVertexColor(0, 0, 0, 1)
-    bar.track = bar:CreateTexture(nil, "BACKGROUND")
-    bar.track:SetAllPoints()
-    bar.track:SetTexture(FLAT_TEXTURE)
+    bar.border = Style.AddBorder(bar)
+    bar.track = Style.AddTrack(bar)
     bar:Hide()
     if key == "ranged" then
         bar.line = bar:CreateTexture(nil, "OVERLAY")
@@ -111,8 +95,13 @@ local function IsHidden(key)
     return CullSwingDB and CullSwingDB.hidden and CullSwingDB.hidden[key] == true
 end
 
+local function IsEnabled()
+    return not (CullSwingDB and CullSwingDB.enabled and CullSwingDB.enabled.swing == false)
+end
+
 local function Visible()
     local list = {}
+    if not IsEnabled() then return list end
     for _, key in ipairs(CullSwing.Wanted()) do
         if not IsHidden(key) then list[#list + 1] = key end
     end
@@ -123,15 +112,17 @@ local function Place(bar, row, mode)
     bar:ClearAllPoints()
     bar:SetHeight(row.height)
     if mode == "slot" then
-        bar:SetPoint("TOPLEFT", container, "TOPLEFT", 0, -row.y)
-        bar:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, -row.y)
+        local y = (CullResourceBars.Offset("slot") or 0) + row.y
+        bar:SetPoint("TOPLEFT", container, "TOPLEFT", 0, -y)
+        bar:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, -y)
         bar.border:Show()
-        bar.track:SetVertexColor(unpack(EMPTY_COLOR))
+        bar.track:SetVertexColor(unpack(SLOT_TRACK))
         return
     end
+    local power = CullResourceBars.PrimaryBar()
     local lift = row.edge == "bottom" and 0 or POWER_HEIGHT - row.height
-    bar:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", 0, lift)
-    bar:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", 0, lift)
+    bar:SetPoint("BOTTOMLEFT", power, "BOTTOMLEFT", 0, lift)
+    bar:SetPoint("BOTTOMRIGHT", power, "BOTTOMRIGHT", 0, lift)
     bar.border:Hide()
     bar.track:SetVertexColor(unpack(STRIP_TRACK))
 end
@@ -157,9 +148,6 @@ local function SetFillAlpha(bar, alpha)
     bar:SetStatusBarColor(color[1], color[2], color[3], alpha)
 end
 
--- A swing that ended with nothing after it fades out full, like the game's castbar, instead of snapping to empty.
--- Once faded the fill stays at alpha 0 until the next swing starts: restoring alpha in the frame the value drops to
--- empty showed one frame of a full bar in game.
 local function FadeProgress(key, now)
     local ended = CullSwing.State(key).endedAt
     if not ended or now - ended >= END_FADE then return 0, 0 end
@@ -189,15 +177,7 @@ local function SetBlizzardSwingFrames()
     for key, name in pairs(BLIZZARD_FRAMES) do
         local frame = _G[name]
         if frame and frame.SetAlpha then
-            local suppressed = not IsHidden(key)
-            frame.cullSuppressed = suppressed
-            frame:SetAlpha(suppressed and 0 or 1)
-            if not frame.cullHooked then
-                frame.cullHooked = true
-                hooksecurefunc(frame, "SetAlpha", function(self, alpha)
-                    if self.cullSuppressed and alpha ~= 0 then self:SetAlpha(0) end
-                end)
-            end
+            Style.Suppress(frame, IsEnabled() and not IsHidden(key))
         end
     end
 end
@@ -215,7 +195,6 @@ local function Rect(frame)
     return { left = frame:GetLeft(), bottom = frame:GetBottom(), width = frame:GetWidth(), height = frame:GetHeight() }
 end
 
--- Written at logout, so a /reload after playing is all a debugging session needs.
 local function Snapshot()
     CullSwingDB = CullSwingDB or {}
     local snap = { mode = laidOut.mode, container = Rect(container), apis = {}, blizzard = {}, rows = {}, state = {} }
@@ -255,26 +234,29 @@ ev:SetScript("OnEvent", function(_, event)
 end)
 ev:SetScript("OnUpdate", Draw)
 
-local function Print(message)
-    CullPrint(message)
-end
-
 local function HandleSwing(args, words)
     CullSwingDB = CullSwingDB or {}
     CullSwingDB.hidden = CullSwingDB.hidden or {}
     local action, key = words[2] and words[2]:lower(), words[3] and words[3]:lower()
-    if (action == "hide" or action == "show") and NAMES[key] then
+    if action == "enable" or action == "disable" then
+        CullSwingDB.enabled = CullSwingDB.enabled or {}
+        CullSwingDB.enabled.swing = action == "enable"
+        SetBlizzardSwingFrames()
+        Relayout()
+        CullPrint(action == "enable" and "swing bars enabled" or "swing bars disabled, the game's own show again")
+    elseif (action == "hide" or action == "show") and NAMES[key] then
         CullSwingDB.hidden[key] = action == "hide" or nil
         SetBlizzardSwingFrames()
         Relayout()
-        Print(NAMES[key] .. (action == "hide" and " swing bar hidden" or " swing bar shown"))
+        CullPrint(NAMES[key] .. (action == "hide" and " swing bar hidden" or " swing bar shown"))
     elseif args["melee"] then
         local on = CullSwing.ToggleMeleeReset()
-        Print(on and "a melee swing restarts the Auto Shot reload" or "melee swings leave the Auto Shot reload alone")
+        CullPrint(on and "a melee swing restarts the Auto Shot reload" or "melee swings leave the Auto Shot reload alone")
     elseif args["status"] then
         local names = {}
         for _, row in ipairs(laidOut.rows) do names[#names + 1] = row.key .. " " .. row.height end
-        Print((laidOut.mode or "none") .. ": " .. (#names > 0 and table.concat(names, ", ") or "no rows"))
+        CullPrint((IsEnabled() and "" or "disabled, ") .. (laidOut.mode or "none") .. ": "
+            .. (#names > 0 and table.concat(names, ", ") or "no rows"))
     elseif action == "windup" then
         local value = tonumber(key)
         if key == "reset" then
@@ -282,15 +264,15 @@ local function HandleSwing(args, words)
         elseif value and value > 0 and value < WINDUP_LIMIT then
             CullSwingDB.windup = value
         end
-        Print(string.format("Auto Shot windup %.2fs, latency allowance %.2fs, ping %.0f ms",
+        CullPrint(string.format("Auto Shot windup %.2fs, latency allowance %.2fs, ping %.0f ms",
             select(3, CullSwing.Windup(0)), select(1, CullSwing.Windup(0)) - select(3, CullSwing.Windup(0)),
             CullSwing.Ping() * 1000))
     elseif action == "lag" then
         local value = tonumber(key)
         if value and value >= 0 and value <= LAG_MAX_MS then CullSwingDB.lagMs = value end
-        Print(string.format("extra latency allowance %d ms (0 to %d)", CullSwingDB.lagMs or 0, LAG_MAX_MS))
+        CullPrint(string.format("extra latency allowance %d ms (0 to %d)", CullSwingDB.lagMs or 0, LAG_MAX_MS))
     else
-        Print("Usage: /cull swing hide or show mh, oh or ranged, melee, windup, lag, status")
+        CullPrint("Usage: /cull swing enable, disable, hide or show mh, oh or ranged, melee, windup, lag, status")
     end
 end
 
@@ -309,6 +291,6 @@ CullSwingBars = {
 table.insert(CullFeatures, {
     module = "Swing Timers",
     label = "Swing bars in the resource bars",
-    description = "Main hand, off hand and Auto Shot timers from the game's own swing event, in the free class resource slot or as strips on the power bar when combo points use it. /cull swing hide mh, oh or ranged",
+    description = "Main hand, off hand and Auto Shot timers from the game's own swing event, in the free class resource slot or as strips on the power bar when combo points use it. /cull swing enable or disable, /cull swing hide mh, oh or ranged",
 })
 -- GENERATED, edit src/modules/swingbars.lua

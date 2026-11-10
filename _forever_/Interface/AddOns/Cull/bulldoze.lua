@@ -238,6 +238,12 @@ local BULLDOZE_CVARS = {
         desc    = "Error Speech (the spoken \"ability isn't ready yet\" lines)",
         possible_values = { "0", "1" },
     },
+    Sound_ZoneMusicNoDelay = {
+        force   = "1",
+        default = "0",
+        desc    = "Music Looping (the Loop Music checkbox; zone music repeats without the silent gap)",
+        possible_values = { "0", "1" },
+    },
     alwaysCompareItems = {
         force   = "0",
         default = "0",

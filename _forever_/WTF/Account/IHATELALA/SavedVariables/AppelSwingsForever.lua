@@ -3,13 +3,7 @@ AppelSwingsForeverProfiles = nil
 AppelSwingsForeverBackup = {
 ["Player-6794-0052D63C"] = {
 ["settings"] = {
-["stack_apart"] = {
-["ranged"] = true,
-["mob"] = true,
-["power"] = true,
-["bands"] = true,
-["health"] = true,
-},
+["random_colours_reset"] = true,
 ["castbar"] = {
 ["font_color"] = {
 1,
@@ -21,7 +15,7 @@ AppelSwingsForeverBackup = {
 ["texture_atlas"] = "ui-swingtimerbar-filling-mainhand",
 ["bg_mode"] = "blizzard",
 ["texture"] = "Forever",
-["show_timer"] = true,
+["blizzard_frame"] = false,
 ["show_icon"] = true,
 ["font_flags"] = "",
 ["frame_art"] = "swing",
@@ -35,13 +29,8 @@ AppelSwingsForeverBackup = {
 },
 ["width"] = 240,
 ["font_size"] = 11,
-["bg_color"] = {
-0,
-0,
-0,
-0.6,
-},
-["blizzard_frame"] = false,
+["font"] = "Friz Quadrata TT",
+["show_timer"] = true,
 ["color_cast"] = {
 0.25,
 0.6,
@@ -56,7 +45,12 @@ AppelSwingsForeverBackup = {
 1,
 },
 ["font_path"] = "Fonts\\FRIZQT__.TTF",
-["font"] = "Friz Quadrata TT",
+["bg_color"] = {
+0,
+0,
+0,
+0.6,
+},
 },
 ["random_off"] = {
 ["colours"] = true,
@@ -174,39 +168,14 @@ AppelSwingsForeverBackup = {
 },
 },
 ["ramp_version"] = 63,
-["positions"] = {
-["ranged"] = {
-["y"] = -60,
-["relPoint"] = "CENTER",
-["point"] = "CENTER",
-["x"] = 0,
+["stack_apart"] = {
+["ranged"] = true,
+["mob"] = true,
+["power"] = true,
+["bands"] = true,
+["health"] = true,
 },
-["mob"] = {
-["y"] = 0,
-["relPoint"] = "CENTER",
-["point"] = "CENTER",
-["x"] = 0,
-},
-["power"] = {
-["y"] = -90,
-["relPoint"] = "CENTER",
-["point"] = "CENTER",
-["x"] = 0,
-},
-["bands"] = {
-["y"] = -30,
-["relPoint"] = "CENTER",
-["point"] = "CENTER",
-["x"] = 0,
-},
-["health"] = {
-["y"] = -120,
-["relPoint"] = "CENTER",
-["point"] = "CENTER",
-["x"] = 0,
-},
-},
-["random_colours_reset"] = true,
+["use_blizzard_castbar"] = true,
 ["skin"] = "default",
 ["locked"] = false,
 ["bars"] = {
@@ -398,18 +367,18 @@ AppelSwingsForeverBackup = {
 ["show_pct"] = false,
 ["width"] = 240,
 ["font_size"] = 11,
-["font"] = "Friz Quadrata TT",
-["value_pos"] = "CENTER",
-["bg_mode"] = "blizzard",
-["height"] = 18,
-["blizzard_frame"] = false,
-["hidden"] = true,
 ["bg_color"] = {
 0,
 0,
 0,
 0.6,
 },
+["value_pos"] = "CENTER",
+["bg_mode"] = "blizzard",
+["height"] = 18,
+["blizzard_frame"] = false,
+["hidden"] = true,
+["font"] = "Friz Quadrata TT",
 },
 ["health"] = {
 ["font_color"] = {
@@ -454,13 +423,44 @@ AppelSwingsForeverBackup = {
 ["show_pct"] = false,
 },
 },
-["use_blizzard_castbar"] = true,
+["positions"] = {
+["ranged"] = {
+["y"] = -60,
+["relPoint"] = "CENTER",
+["point"] = "CENTER",
+["x"] = 0,
+},
+["mob"] = {
+["y"] = 0,
+["relPoint"] = "CENTER",
+["point"] = "CENTER",
+["x"] = 0,
+},
+["power"] = {
+["y"] = -90,
+["relPoint"] = "CENTER",
+["point"] = "CENTER",
+["x"] = 0,
+},
+["bands"] = {
+["y"] = -30,
+["relPoint"] = "CENTER",
+["point"] = "CENTER",
+["x"] = 0,
+},
+["health"] = {
+["y"] = -120,
+["relPoint"] = "CENTER",
+["point"] = "CENTER",
+["x"] = 0,
+},
+},
 ["stack_gaps"] = {
-["castbar"] = 4.276985733597368,
-["oh"] = 4.276985733597368,
+["castbar"] = 3.333333587646485,
+["oh"] = 3.333333587646485,
 },
 },
-["saved"] = 1794190306,
+["saved"] = 1794219342,
 },
 }
 AppelSwingsForeverClipboard = nil

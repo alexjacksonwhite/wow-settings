@@ -3,13 +3,7 @@ AppelSwingsForeverProfiles = nil
 AppelSwingsForeverBackup = {
 ["Player-6794-0052D63C"] = {
 ["settings"] = {
-["stack_apart"] = {
-["ranged"] = true,
-["mob"] = true,
-["power"] = true,
-["bands"] = true,
-["health"] = true,
-},
+["random_colours_reset"] = true,
 ["castbar"] = {
 ["font_color"] = {
 1,
@@ -17,16 +11,21 @@ AppelSwingsForeverBackup = {
 1,
 1,
 },
-["texture_path"] = "",
+["font_path"] = "Fonts\\FRIZQT__.TTF",
 ["texture_atlas"] = "ui-swingtimerbar-filling-mainhand",
 ["show_icon"] = true,
 ["texture"] = "Forever",
-["show_timer"] = true,
 ["blizzard_frame"] = false,
+["bg_color"] = {
+0,
+0,
+0,
+0.6,
+},
 ["font_flags"] = "",
 ["show_latency"] = true,
 ["plain_border"] = false,
-["font"] = "Friz Quadrata TT",
+["show_timer"] = true,
 ["color_failed"] = {
 0.85,
 0.25,
@@ -35,13 +34,8 @@ AppelSwingsForeverBackup = {
 },
 ["width"] = 240,
 ["font_size"] = 11,
-["bg_color"] = {
-0,
-0,
-0,
-0.6,
-},
-["frame_art"] = "swing",
+["font"] = "Friz Quadrata TT",
+["texture_path"] = "",
 ["color_cast"] = {
 0.25,
 0.6,
@@ -55,7 +49,7 @@ AppelSwingsForeverBackup = {
 0.55,
 1,
 },
-["font_path"] = "Fonts\\FRIZQT__.TTF",
+["frame_art"] = "swing",
 ["bg_mode"] = "blizzard",
 },
 ["random_off"] = {
@@ -174,8 +168,14 @@ AppelSwingsForeverBackup = {
 },
 },
 ["ramp_version"] = 63,
+["stack_apart"] = {
+["ranged"] = true,
+["mob"] = true,
+["power"] = true,
+["bands"] = true,
+["health"] = true,
+},
 ["use_blizzard_castbar"] = true,
-["random_colours_reset"] = true,
 ["skin"] = "default",
 ["locked"] = false,
 ["bars"] = {
@@ -200,7 +200,7 @@ AppelSwingsForeverBackup = {
 ["show_label"] = true,
 ["bg_mode"] = "blizzard",
 ["texture"] = "Forever",
-["show_timer"] = true,
+["blizzard_frame"] = false,
 ["font_flags"] = "",
 ["frame_art"] = "swing",
 ["plain_border"] = false,
@@ -217,7 +217,7 @@ AppelSwingsForeverBackup = {
 ["height"] = 18,
 ["font"] = "Friz Quadrata TT",
 ["atlas_raw"] = true,
-["blizzard_frame"] = false,
+["show_timer"] = true,
 },
 ["mob"] = {
 ["font_color"] = {
@@ -278,7 +278,7 @@ AppelSwingsForeverBackup = {
 ["show_label"] = true,
 ["bg_mode"] = "blizzard",
 ["texture"] = "Forever",
-["show_timer"] = true,
+["blizzard_frame"] = false,
 ["font_flags"] = "",
 ["frame_art"] = "swing",
 ["plain_border"] = false,
@@ -295,7 +295,7 @@ AppelSwingsForeverBackup = {
 ["height"] = 18,
 ["font"] = "Friz Quadrata TT",
 ["atlas_raw"] = true,
-["blizzard_frame"] = false,
+["show_timer"] = true,
 },
 ["mh"] = {
 ["font_color"] = {
@@ -318,7 +318,7 @@ AppelSwingsForeverBackup = {
 ["show_label"] = true,
 ["bg_mode"] = "blizzard",
 ["texture"] = "Forever",
-["show_timer"] = true,
+["blizzard_frame"] = false,
 ["font_flags"] = "",
 ["frame_art"] = "swing",
 ["plain_border"] = false,
@@ -335,7 +335,7 @@ AppelSwingsForeverBackup = {
 ["height"] = 18,
 ["font"] = "Friz Quadrata TT",
 ["atlas_raw"] = true,
-["blizzard_frame"] = false,
+["show_timer"] = true,
 },
 ["health"] = {
 ["font_color"] = {
@@ -359,7 +359,7 @@ AppelSwingsForeverBackup = {
 ["pct_pos"] = "RIGHT",
 ["bg_mode"] = "blizzard",
 ["texture"] = "Forever",
-["blizzard_frame"] = false,
+["show_timer"] = true,
 ["font_flags"] = "",
 ["frame_art"] = "swing",
 ["plain_border"] = false,
@@ -377,7 +377,7 @@ AppelSwingsForeverBackup = {
 ["height"] = 18,
 ["font_path"] = "Fonts\\FRIZQT__.TTF",
 ["font"] = "Friz Quadrata TT",
-["show_timer"] = true,
+["blizzard_frame"] = false,
 },
 ["power"] = {
 ["font_color"] = {
@@ -405,16 +405,16 @@ AppelSwingsForeverBackup = {
 ["font_flags"] = "",
 ["frame_art"] = "swing",
 ["plain_border"] = false,
-["font"] = "Friz Quadrata TT",
-["show_pct"] = false,
-["width"] = 240,
-["font_size"] = 11,
 ["bg_color"] = {
 0,
 0,
 0,
 0.6,
 },
+["show_pct"] = false,
+["width"] = 240,
+["font_size"] = 11,
+["font"] = "Friz Quadrata TT",
 ["value_pos"] = "CENTER",
 ["hidden"] = true,
 ["height"] = 18,
@@ -456,11 +456,11 @@ AppelSwingsForeverBackup = {
 },
 },
 ["stack_gaps"] = {
-["oh"] = 4.276985733597368,
-["castbar"] = 4.276985733597368,
+["oh"] = 3.333333587646485,
+["castbar"] = 3.333333587646485,
 },
 },
-["saved"] = 1794189631,
+["saved"] = 1794219228,
 },
 }
 AppelSwingsForeverClipboard = nil

@@ -1,5 +1,5 @@
 
-WT_SpellbookIcon = "tome"
+WT_SpellbookIcon = "question"
 WT_Minimap = {
 ["hide"] = true,
 }
@@ -11,6 +11,6 @@ WT_ScrollTwoPages = true
 WT_FloatingFramePoint = nil
 WT_WaypointProvider = nil
 WT_ProfessionTabPosition = nil
-WT_ProfessionIcon = "workshop"
+WT_ProfessionIcon = "question"
 WT_HideProfessionTab = false
 WT_TrainAll = nil

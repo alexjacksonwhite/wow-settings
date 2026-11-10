@@ -3,8 +3,8 @@ local _, app = ...;
 local L = app.L;
 
 -- Global locals
-local ipairs, pairs, tinsert, tonumber, tostring
-	= ipairs, pairs, tinsert, tonumber, tostring;
+local ipairs, pairs, tonumber, tostring
+	= ipairs, pairs, tonumber, tostring;
 
 -- Implementation
 local __SearchSetup = {
@@ -129,7 +129,7 @@ app:CreateWindow("Item Filter", {
 				if #g < 1 then
 					for i,option in ipairs(options) do
 						option.parent = t.data;
-						tinsert(g, option);
+						g[#g+1] = option
 					end
 					if SearchSetup.value then
 						local results = app:BuildSearchResponseRetailStyle(SearchSetup.field, SearchSetup.value, SearchSetup.drop, SearchSetup.criteria)

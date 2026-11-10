@@ -607,7 +607,7 @@ local SetPortraitTextureFromDisplayID = SetPortraitTextureFromCreatureDisplayID;
 local PortaitSettingsCache = setmetatable({}, {__index = app.ReturnTrue });
 local function SetPortraitIcon(self, data)
 	local icon = data.icon;
-	if PortaitSettingsCache.ALL and PortaitSettingsCache[data.key] then
+	if PortaitSettingsCache.ALL and (not icon or PortaitSettingsCache[data.key]) then
 		local displayID = app.GetDisplayID(data);
 		if displayID then
 			if self.context ~= "displayID" or self.texture ~= displayID then
@@ -1651,7 +1651,7 @@ local function InternalBuildFlatSearchFilteredResponse(groups, filter, t)
 		for i,group in ipairs(groups) do
 			if not group.IgnoreBuildRequests then
 				if filter(group) then
-					tinsert(t, app.CloneClassInstance(group));
+					t[#t+1] = app.CloneClassInstance(group)
 				elseif group.g then
 					InternalBuildFlatSearchFilteredResponse(group.g, filter, t);
 				end
@@ -1687,14 +1687,14 @@ local function InternalBuildSearchFilteredResponse(groups, filter)
 			if not group.IgnoreBuildRequests then
 				if filter(group) then
 					if not t then t = {}; end
-					tinsert(t, app.CloneClassInstance(group));
+					t[#t+1] = app.CloneClassInstance(group)
 				else
 					local response = InternalBuildSearchFilteredResponse(group.g, filter);
 					if response then
 						if not t then t = {}; end
 						local clone = app.CloneClassInstance(group, true);
 						clone.g = response;
-						tinsert(t, clone);
+						t[#t+1] = clone
 					end
 				end
 			end
@@ -2768,7 +2768,7 @@ local function BuildWindow(suffix)
 		end;
 		handlers.QUEST_LOG_UPDATE = delayedUpdate;
 	end
-	if not definition.IgnorePetBattleEvents and app.GameBuildVersion > 50000 then
+	if not definition.IgnorePetBattleEvents and (app.GameBuildVersion >= 50004 or app.IsForever) then
 		-- Pet Battles were added with MOP and we want all of our windows to hide when participating.
 		local WasHiddenByPetBattle;
 		handlers.PET_BATTLE_OPENING_START = function()
@@ -2965,7 +2965,7 @@ function app:CreateWindowForAddon(addonName, definition)
 			definition.Commands = commands;
 		end
 		for i,cmd in ipairs({(","):split(cmdStr)}) do
-			tinsert(commands, cmd:trim());
+			commands[#commands+1] = cmd:trim()
 		end
 	end
 	return app:CreateWindow(GetAddOnMetadata(addonName, "X-Suffix") or addonName, definition);
@@ -3302,7 +3302,7 @@ local function AssignCategoryForResult(self, categories, result)
 				result.sourceQuests = {};
 			end
 			if not app.contains(result.sourceQuests, questID) then
-				tinsert(result.sourceQuests, questID);
+				result.sourceQuests[#result.sourceQuests+1] = questID
 			end
 		else
 			local sourceQuests = app.GetRelativeValue(o, "sourceQuests");
@@ -3310,12 +3310,12 @@ local function AssignCategoryForResult(self, categories, result)
 				if not result.sourceQuests then
 					result.sourceQuests = {};
 					for k,questID in ipairs(sourceQuests) do
-						tinsert(result.sourceQuests, questID);
+						result.sourceQuests[#result.sourceQuests+1] = questID
 					end
 				else
 					for k,questID in ipairs(sourceQuests) do
 						if not app.contains(result.sourceQuests, questID) then
-							tinsert(result.sourceQuests, questID);
+							result.sourceQuests[#result.sourceQuests+1] = questID
 						end
 					end
 				end
@@ -3405,7 +3405,7 @@ local function BuildCategorizedSearchFunctionForClassTypes(key, fallbackText, ..
 					AssignCategoryForResult(data, categories, o);
 				end
 				for key,category in pairs(categories) do
-					tinsert(data.g, category);
+					data.g[#data.g+1] = category
 					category.SortType = "name";
 					category.parent = data;
 				end
@@ -3455,7 +3455,7 @@ local function BuildFlatSearchFunctionForClassTypes(key, fallbackText, ...)
 					local o = app.CloneClassInstance(__o);
 					o.sourceParent = __o.parent;
 					o.__o = __o;
-					tinsert(g, o);
+					g[#g+1] = o
 				end
 				if #g < 1 then
 					tinsert(g, app.CreateRawText(fallbackText or UNKNOWN, {
@@ -3497,7 +3497,7 @@ local DynamicCategoryHeaders = {
 	{ id = "toyID", name = TOY_BOX, icon = app.asset("Category_ToyBox") },
 };
 app.AddDynamicCategoryHeader = function(header)
-	tinsert(DynamicCategoryHeaders, header);
+	DynamicCategoryHeaders[#DynamicCategoryHeaders+1] = header
 end
 local TypeGroupOverridesForDynamicCategoryHeader = {
 	visible = true

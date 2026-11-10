@@ -636,7 +636,7 @@ app:CreateWindow("Auctions", {
 				if #g < 1 then
 					for i,option in ipairs(data.options) do
 						option.g = {};
-						tinsert(g, option);
+						g[#g+1] = option
 						if option.Metas then
 							for j,meta in ipairs(option.Metas) do
 								data.metas[meta] = option;
@@ -699,7 +699,7 @@ app:CreateWindow("Auctions", {
 										if searchResults and #searchResults > 0 then
 											local craftedItem = app.CloneClassInstance(searchResults[1]);
 											craftedItem.OnClick = OnClickForAuctionItem;
-											tinsert(entry.g, craftedItem);
+											entry.g[#entry.g+1] = craftedItem
 										end
 									end
 								else

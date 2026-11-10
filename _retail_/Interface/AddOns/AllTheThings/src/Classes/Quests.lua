@@ -280,6 +280,31 @@ if not C_QuestLog_IsComplete then
 	end
 end
 
+local GetQuestLogQuestText = GetQuestLogQuestText;
+local GetQuestLogSelection, SelectQuestLogEntry = GetQuestLogSelection, SelectQuestLogEntry;
+local function GetQuestLogText(questID)
+	if not GetQuestLogQuestText then return end
+	local questLogIndex = GetQuestLogIndexByID(questID);
+	if not questLogIndex or questLogIndex < 1 then return end
+	-- Modern clients and Forever use indexed text even if compatibility globals exist.
+	if not app.IsClassic or not GetQuestLogSelection or not SelectQuestLogEntry then
+		return GetQuestLogQuestText(questLogIndex);
+	end
+
+	local previousSelection = GetQuestLogSelection() or 0;
+	if previousSelection == questLogIndex then
+		return GetQuestLogQuestText();
+	end
+	local success, lore, objective = pcall(function()
+		SelectQuestLogEntry(questLogIndex);
+		return GetQuestLogQuestText();
+	end);
+	local restored, restoreError = pcall(SelectQuestLogEntry, previousSelection);
+	if not success then error(lore, 0) end
+	if not restored then error(restoreError, 0) end
+	return lore, objective;
+end
+
 -- Quest Links
 local GetQuestLinkForObject
 do
@@ -693,15 +718,15 @@ local function GenerateSourceQuestString(quest)
 		if quest.missingReqs or quest.prereqs then
 			local info = {};
 			for sq,c in pairs(quest.prereqs) do
-				tinsert(info, sq);
-				tinsert(info, c)
+				info[#info+1] = sq
+				info[#info+1] = c
 			end
 			return app.TableConcat(info, nil, nil, ":");
 		elseif quest.sourceQuests then
 			local info = {};
 			for _,sq in ipairs(quest.sourceQuests) do
-				tinsert(info, sq);
-				tinsert(info, IsQuestFlaggedCompleted(sq) and "1" or "0")
+				info[#info+1] = sq
+				info[#info+1] = IsQuestFlaggedCompleted(sq) and "1" or "0"
 			end
 			return app.TableConcat(info, nil, nil, ":");
 		end
@@ -1159,6 +1184,41 @@ else
 	end
 end
 
+-- Abandon Quest
+-- Opens the game's own abandon confirmation popup for a quest in the player's quest log
+-- (the same flow as the quest log's Abandon button), so nothing is abandoned without confirmation.
+local function ShowAbandonQuestPopup(questID)
+	if not questID or not StaticPopup_Show then return end
+	local questLogIndex = GetQuestLogIndexByID(questID)
+	if not questLogIndex or questLogIndex < 1 then return end
+
+	---@diagnostic disable-next-line: undefined-global
+	local C_QuestLog_SetAbandonQuest, C_QuestLog_SetSelectedQuest, C_QuestLog_GetSelectedQuest = C_QuestLog.SetAbandonQuest, C_QuestLog.SetSelectedQuest, C_QuestLog.GetSelectedQuest
+	local title
+	if C_QuestLog_SetAbandonQuest and C_QuestLog_SetSelectedQuest then
+		-- Modern quest log API
+		local previousSelection = C_QuestLog_GetSelectedQuest and C_QuestLog_GetSelectedQuest()
+		C_QuestLog_SetSelectedQuest(questID)
+		C_QuestLog_SetAbandonQuest()
+		title = C_QuestLog.GetTitleForQuestID and C_QuestLog.GetTitleForQuestID(questID)
+		if previousSelection then C_QuestLog_SetSelectedQuest(previousSelection) end
+	else
+		-- Index-based quest log API
+		---@diagnostic disable-next-line: undefined-global
+		local SetAbandonQuest, GetAbandonQuestName = SetAbandonQuest, GetAbandonQuestName
+		if not SetAbandonQuest or not SelectQuestLogEntry then return end
+		local previousSelection = GetQuestLogSelection and GetQuestLogSelection() or 0
+		SelectQuestLogEntry(questLogIndex)
+		SetAbandonQuest()
+		title = GetAbandonQuestName and GetAbandonQuestName()
+		SelectQuestLogEntry(previousSelection)
+	end
+
+	if StaticPopup_Hide then StaticPopup_Hide("ABANDON_QUEST_WITH_ITEMS") end
+	StaticPopup_Show("ABANDON_QUEST", title or tostring(questID))
+end
+app.ShowAbandonQuestPopup = ShowAbandonQuestPopup
+
 -- Breadcrumb Checking
 -- Will print a warning message and play a warning sound if the given QuestID being completed will prevent being able to complete a breadcrumb
 -- (as far as ATT is capable of knowing)
@@ -1170,11 +1230,17 @@ local function PrintBreadcrumbWarning(accepted, bc)
 	end
 
 	local acceptQuestID, bcQuestID = accepted.questID, bc.questID
-	app.print(L.QUEST_PREVENTS_BREADCRUMB_COLLECTION_FORMAT:format(
+	local message = L.QUEST_PREVENTS_BREADCRUMB_COLLECTION_FORMAT:format(
 		acceptText,
 		app:Linkify(acceptQuestID, app.Colors.ChatLink, "search:questID:"..acceptQuestID),
 		bcText,
-		app:Linkify(bcQuestID, app.Colors.ChatLink, "search:questID:"..bcQuestID)))
+		app:Linkify(bcQuestID, app.Colors.ChatLink, "search:questID:"..bcQuestID))
+	-- Offer a one-click way to abandon the accepted quest while it's in the quest log
+	local questLogIndex = GetQuestLogIndexByID(acceptQuestID)
+	if questLogIndex and questLogIndex > 0 then
+		message = message.." "..app:Linkify(ABANDON_QUEST or "Abandon Quest", app.Colors.ChatLinkError, "abandon:"..acceptQuestID)
+	end
+	app.print(message)
 	app.Audio:PlayRemoveSound()
 end
 
@@ -1236,7 +1302,7 @@ local criteriaFuncs = {
 	label_questID = L.LOCK_CRITERIA_QUEST_LABEL,
 	text_questID = function(questID)
 		-- sometimes we can get nice names from non-server quests... so use their actual implementation
-		local questObject = app.SearchForObject("questID", questID, "field")
+		local questObject = Search("questID", questID, "field")
 		local questName
 		if questObject then questName = app.TryColorizeName(questObject) end
 		return ("[%d] %s"):format(questID, questName or RETRIEVING_DATA);
@@ -1285,7 +1351,7 @@ local criteriaFuncs = {
 	end,
 	label_sourceID = L.LOCK_CRITERIA_SOURCE_LABEL or "Known Appearance",
 	text_sourceID = function(sourceID)
-		local group = app.SearchForObject("sourceID", sourceID, "field") or app.CreateItemSource(sourceID)
+		local group = Search("sourceID", sourceID, "field") or app.CreateItemSource(sourceID)
 		return group.link or group.text or RETRIEVING_DATA;
 	end,
 
@@ -1294,7 +1360,7 @@ local criteriaFuncs = {
 	end,
 	label_toyID = L.LOCK_CRITERIA_TOY_LABEL or "Known Toy",
 	text_toyID = function(toyID)
-		local group = app.SearchForObject("toyID", toyID, "field") or app.CreateToy(toyID)
+		local group = Search("toyID", toyID, "field") or app.CreateToy(toyID)
 		return group.link or group.text or RETRIEVING_DATA;
 	end,
 
@@ -1303,7 +1369,7 @@ local criteriaFuncs = {
 	end,
 	label_decorID = L.LOCK_CRITERIA_DECOR_LABEL or "Known Decor",
 	text_decorID = function(decorID)
-		local group = app.SearchForObject("decorID", decorID, "field") or app.CreateDecor(decorID)
+		local group = Search("decorID", decorID, "field") or app.CreateDecor(decorID)
 		return group.link or group.text or RETRIEVING_DATA;
 	end,
 };
@@ -1325,7 +1391,7 @@ local AWQuestLockers = setmetatable({
 	end,
 	-- spellID is always account-wide when it's a mount, so any mount lock will lock account-wide
 	spellID = function(spellID)
-		local o = app.SearchForObject("mountID", spellID)
+		local o = Search("mountID", spellID)
 		return o and true or nil
 	end,
 	questID = function(id)
@@ -1487,10 +1553,6 @@ app.GlobalVariants.WithAutoName = {
 	end,
 }
 
-app.GlobalVariants.Combine(
-	app.GlobalVariants.AndLockCriteria,
-	app.GlobalVariants.WithAutoName)
-
 -- Party Sync Support
 local IsQuestReplayable = C_QuestLog.IsQuestReplayable
 local OnSetVisibilityForNestedQuest
@@ -1555,7 +1617,7 @@ local QuestWithReputationCostCollectibles = setmetatable({}, {
 			-- TODO: adjust when givesReputation exists
 			local maxReputation = quest.maxReputation
 			if maxReputation then
-				local faction = app.SearchForObject("factionID", maxReputation[1], "key") or app.CreateFaction(maxReputation[1])
+				local faction = Search("factionID", maxReputation[1], "key") or app.CreateFaction(maxReputation[1])
 				-- only case to treat as 'possible' cost collectible is when character does NOT exceed the maxReputation
 				if not faction:CompareReputation(maxReputation[2]) then
 					-- app.PrintDebug("QuestWithReputation.costCollectibles",app:SearchLink(quest),"=>",app:SearchLink(faction))
@@ -1580,10 +1642,24 @@ app.AddEventHandler("OnRefreshCollectionsDone", function()
 	-- which have checked their CostCollectibles
 	-- otherwise these only get updated based on chained Item costs onto the Quest
 	local next = next
+	---@type function
+	local RGRF = app.Modules.Filter.Filters.RecursiveGroupRequirementsFilter
 	local CostRunner = app.Modules.Costs.Runner
-	local CollectibleAsCost = app.CollectibleAsCost
+	local _
+	local function UpdateVisibleQuestsCollectibleAsCost(quest)
+		-- when checking collectibleAsCost directly, skip anything which is filtered out
+		if not RGRF(quest) then
+			quest.isCost = nil
+			-- app.PrintDebug("clearing cost on filtered quest!",app:SearchLink(quest))
+			app.DirectGroupUpdate(quest)
+			return
+		else
+			_ = quest.collectibleAsCost
+			-- app.PrintDebug("checked collectibleAsCost on visible quest!",_,app:SearchLink(quest))
+		end
+	end
 	for quest in next,QuestsWhichDeterminedCost do
-		CostRunner.Run(CollectibleAsCost, quest)
+		CostRunner.Run(UpdateVisibleQuestsCollectibleAsCost, quest)
 	end
 end)
 app.GlobalVariants.AndMaxReputation = {
@@ -1598,15 +1674,11 @@ app.GlobalVariants.AndMaxReputation = {
 	end,
 }
 
-app.GlobalVariants.Combine(
+local questVariants = app.GlobalVariants.DoAllCombinations(
 	app.GlobalVariants.AndLockCriteria,
-	app.GlobalVariants.AndMaxReputation)
-app.GlobalVariants.Combine(
 	app.GlobalVariants.WithAutoName,
-	app.GlobalVariants.AndMaxReputation)
-app.GlobalVariants.Combine(
-	app.GlobalVariants.AndLockCriteriaWithAutoName,
-	app.GlobalVariants.AndMaxReputation)
+	app.GlobalVariants.AndMaxReputation
+)
 
 local createQuest = app.CreateClass("Quest", "questID", {
 	CACHE = function() return CACHE end,
@@ -1617,6 +1689,10 @@ local createQuest = app.CreateClass("Quest", "questID", {
 	name = function(t)
 		-- TODO: need app.GetAutomaticHeaderData to provide name if not returned from server prior to using QuestNameDefault
 		return QuestNameFromID[t.questID] or RETRIEVING_DATA
+	end,
+	lore = function(t)
+		local lore = GetQuestLogText(t.questID);
+		if lore and lore ~= "" then return lore end
 	end,
 	icon = function(t)
 		-- TODO: need app.GetAutomaticHeaderData to provide icon
@@ -1726,15 +1802,7 @@ local createQuest = app.CreateClass("Quest", "questID", {
 		end
 	end,
 	indicatorIcon = GetQuestIndicator,
-	variants = {
-		app.GlobalVariants.AndLockCriteriaWithAutoNameAndMaxReputation,
-		app.GlobalVariants.AndLockCriteriaAndMaxReputation,
-		app.GlobalVariants.WithAutoNameAndMaxReputation,
-		app.GlobalVariants.AndLockCriteriaWithAutoName,
-		app.GlobalVariants.AndLockCriteria,
-		app.GlobalVariants.WithAutoName,
-		app.GlobalVariants.AndMaxReputation,
-	}
+	variants = questVariants
 },
 "AsBonusReputation", {
 	RootConstructor = "CreateHQTBonusRep",
@@ -1746,7 +1814,7 @@ local createQuest = app.CreateClass("Quest", "questID", {
 		if IsRetrieving(parentName) then return end
 
 		local factionID = t.maxReputation[1]
-		local faction = app.SearchForObject("factionID", factionID, "key") or app.CreateFaction(factionID)
+		local faction = Search("factionID", factionID, "key") or app.CreateFaction(factionID)
 		-- "Bonus Reputation: Faction [SourceName]"
 		local name = QuestBonusReputationFormat:format(faction.name, parentName)
 		t.name = name
@@ -1909,37 +1977,27 @@ app.AddEventHandler("OnLoad", function()
 		Process = function(t, reference, tooltipInfo)
 			if reference.questID and not reference.objectiveID then
 				local objectified = false;
-				local questLogIndex = GetQuestLogIndexByID(reference.questID);
-				if questLogIndex then
-					local lore, objective = GetQuestLogQuestText(questLogIndex);
-					if lore and app.Settings:GetTooltipSetting("Lore") then
-						tinsert(tooltipInfo, {
-							left = lore,
-							color = app.Colors.TooltipLore,
-							wrap = true,
-						});
-					end
-					if objective then
-						tinsert(tooltipInfo, {
-							left = REQUIREMENTS,
-							r = 1, g = 1, b = 1,
-						});
-						tinsert(tooltipInfo, {
-							left = objective,
-							r = 0.4, g = 0.8, b = 1,
-							wrap = true,
-						});
-						objectified = true;
-					end
+				local _, objective = GetQuestLogText(reference.questID);
+				if objective then
+					tooltipInfo[#tooltipInfo+1] = {
+						left = REQUIREMENTS,
+						r = 1, g = 1, b = 1,
+					}
+					tooltipInfo[#tooltipInfo+1] = {
+						left = objective,
+						r = 0.4, g = 0.8, b = 1,
+						wrap = true,
+					}
+					objectified = true;
 				end
 				if not reference.saved then
 					local objectives = C_QuestLog_GetQuestObjectives(reference.questID);
 					if objectives and #objectives > 0 then
 						if not objectified then
-							tinsert(tooltipInfo, {
+							tooltipInfo[#tooltipInfo+1] = {
 								left = REQUIREMENTS,
 								r = 1, g = 1, b = 1,
-							});
+							}
 						end
 						for i,objective in ipairs(objectives) do
 							local text = objective.text;
@@ -1959,12 +2017,12 @@ app.AddEventHandler("OnLoad", function()
 								reference.working = true;
 							end
 
-							tinsert(tooltipInfo, {
+							tooltipInfo[#tooltipInfo+1] = {
 								left = "  " .. text,
 								right = app.GetCompletionIcon(objective.finished),
 								r = 1, g = 1, b = 1,
 								wrap = true,
-							});
+							}
 						end
 					end
 				end
@@ -2091,7 +2149,7 @@ app.AddEventHandler("OnLoad", function()
 					for i=1,#nextQuests do
 						nextQuestID = nextQuests[i]
 						if nextQuestID > 0 then
-							nq = app.SearchForObject("questID", nextQuestID, "field");
+							nq = Search("questID", nextQuestID, "field");
 							-- existing quest group
 							if nq then
 								nextq[#nextq + 1] = nq
@@ -2495,7 +2553,7 @@ local function NestSourceQuests(questChainRoot, group)
 				end
 
 				-- If the quest was valid, attach it.
-				if sourceQuest then tinsert(prereqs, sourceQuest); end
+				if sourceQuest then prereqs[#prereqs+1] = sourceQuest end
 			end
 		end
 
@@ -2503,19 +2561,19 @@ local function NestSourceQuests(questChainRoot, group)
 		sourceQuests = {};
 		if #prereqs > 0 then
 			for sourceQuestID,i in pairs(subSourceQuests) do
-				tinsert(sourceQuests, tonumber(sourceQuestID));
+				sourceQuests[#sourceQuests+1] = tonumber(sourceQuestID)
 			end
 			-- print("Shifted pre-reqs down & next sq layer",#prereqs)
 			-- app.PrintTable(sourceQuests)
 			-- print("---")
-			tinsert(prereqs, {
+			prereqs[#prereqs+1] = {
 				text = L.UPON_COMPLETION,
 				description = L.UPON_COMPLETION_DESC,
 				icon = 135932,
 				visible = true,
 				expanded = true,
 				g = g,
-			});
+			}
 			g = prereqs;
 		end
 	end
@@ -2560,7 +2618,7 @@ local function NestSourceQuests(questChainRoot, group)
 			end
 			if lastprereq.g then
 				for i,data in ipairs(lastprereq.g) do
-					tinsert(g, data);
+					g[#g+1] = data
 				end
 			end
 			prereqs = g;

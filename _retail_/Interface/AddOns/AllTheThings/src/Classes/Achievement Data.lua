@@ -78,7 +78,7 @@ local function GetRelatedThingsForExaltedReputations(t, objects)
 		if not IgnoredReputationsForAchievements[factionID] then
 			for j,o in ipairs(g) do
 				if o.key == "factionID" then
-					tinsert(objects, o);
+					objects[#objects+1] = o
 					break;
 				end
 			end
@@ -92,14 +92,14 @@ end
 local function GetRelatedThingsForMounts(t, objects)
 	for spellID,spells in pairs(GetFieldContainer("mountID")) do
 		for i,spell in ipairs(spells) do
-			tinsert(objects, spell);
+			objects[#objects+1] = spell
 			break;
 		end
 	end
 end
 local function GetRelatedThingsForPets(t, objects)
 	for i,pets in pairs(GetFieldContainer("speciesID")) do
-		tinsert(objects, pets[1]);
+		objects[#objects+1] = pets[1]
 	end
 end
 local function GetRelatedThingsForQuest(t, objects)
@@ -109,7 +109,7 @@ end
 local function GetRelatedThingsForReputation(t, objects)
 	local faction = app.CreateFaction(t.asset);
 	if t.amount ~= 42000 then faction.minReputation = { t.asset, t.amount }; end
-	tinsert(objects, faction);
+	objects[#objects+1] = faction
 end
 local function GetRelatedThingsForSkillRanks(t, objects)
 	local spellID = t.spellID;
@@ -432,11 +432,11 @@ local ForSubAchievementFields = {	-- Type 8
 	end,
 };
 local function OnTooltipForCriteriaData(criteria, tooltipInfo)
-	tinsert(tooltipInfo, {
+	tooltipInfo[#tooltipInfo+1] = {
 		left = " [" .. criteria.__criteriaUID .. "]: " .. tostring(criteria.text),
 		right = "(" .. tostring(criteria.asset or "--") .. " @ " .. tostring(criteria.type) .. ") " .. tostring(criteria.progress) .. " / " .. tostring(criteria.total) .. " " .. app.GetCompletionIcon(criteria.collected),
 		r = 1, g = 1, b = 1
-	});
+	}
 end
 local CreateCriteriaType = app.CreateClass("CriteriaType", "__criteriaUID", {
 	RefreshCollectionOnly = true,
@@ -507,11 +507,11 @@ local function OnTooltipForAchievementData(t, tooltipInfo)
 	local criteriaData = t.criteriaData;
 	if #criteriaData > 0 then
 		if not t.collectible and app.GameBuildVersion < 30000 then
-			tinsert(tooltipInfo, {
+			tooltipInfo[#tooltipInfo+1] = {
 				left = "\n \nCRIEVE NOTE: This achievement cannot be collected prior to Wrath Classic as it lacks any permanent collectible criteria.",
 				r = 1, g = 0.6, b = 0.6,
 				wrap = true
-			});
+			}
 		end
 
 		if IsShiftKeyDown() then
@@ -520,22 +520,22 @@ local function OnTooltipForAchievementData(t, tooltipInfo)
 				criteria.OnTooltip(criteria, criteriaInfo);
 			end
 			if #criteriaInfo > 0 then
-				tinsert(tooltipInfo, { left = " " });
-				tinsert(tooltipInfo, {
+				tooltipInfo[#tooltipInfo+1] = { left = " " }
+				tooltipInfo[#tooltipInfo+1] = {
 					left = "Total Criteria",
 					right = tostring(#criteriaInfo),
 					r = 0.8, g = 0.8, b = 1
-				});
+				}
 				for i,info in ipairs(criteriaInfo) do
-					tinsert(tooltipInfo, info);
+					tooltipInfo[#tooltipInfo+1] = info
 				end
 			end
 		else
-			tinsert(tooltipInfo, {
+			tooltipInfo[#tooltipInfo+1] = {
 				left = "Hold Shift to see all criteria associated with this achievement.",
 				r = 0.8, g = 0.8, b = 1,
 				wrap = true
-			});
+			}
 		end
 	end
 end

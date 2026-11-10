@@ -1,8 +1,8 @@
 
 PLATYNATOR_CONFIG = {
+["Version"] = 1,
 ["CharacterSpecific"] = {
 },
-["Version"] = 1,
 ["Profiles"] = {
 ["DEFAULT"] = {
 ["stack_region_scale_y"] = 1.4,
@@ -10,44 +10,44 @@ PLATYNATOR_CONFIG = {
 ["vertical_offset"] = 0,
 ["aura_highlights"] = {
 [0] = {
-["buffs"] = {
+["debuffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
 ["color"] = {
-["r"] = 1,
-["g"] = 0,
 ["b"] = 0,
+["g"] = 0,
+["r"] = 1,
 },
 ["enabled"] = false,
 },
 ["mode"] = "health",
 ["showNone"] = {
 ["color"] = {
-["r"] = 0,
-["g"] = 1,
 ["b"] = 0,
+["g"] = 1,
+["r"] = 0,
 },
 ["enabled"] = false,
 },
 ["auras"] = {
 },
 },
-["debuffs"] = {
+["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
 ["color"] = {
-["r"] = 1,
-["g"] = 0,
 ["b"] = 0,
+["g"] = 0,
+["r"] = 1,
 },
 ["enabled"] = false,
 },
 ["mode"] = "health",
 ["showNone"] = {
 ["color"] = {
-["r"] = 0,
-["g"] = 1,
 ["b"] = 0,
+["g"] = 1,
+["r"] = 0,
 },
 ["enabled"] = false,
 },
@@ -56,44 +56,44 @@ PLATYNATOR_CONFIG = {
 },
 },
 [1482] = {
-["buffs"] = {
+["debuffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
 ["color"] = {
-["r"] = 1,
-["g"] = 0,
 ["b"] = 0,
+["g"] = 0,
+["r"] = 1,
 },
 ["enabled"] = false,
 },
 ["mode"] = "health",
 ["showNone"] = {
 ["color"] = {
-["r"] = 0,
-["g"] = 1,
 ["b"] = 0,
+["g"] = 1,
+["r"] = 0,
 },
 ["enabled"] = false,
 },
 ["auras"] = {
 },
 },
-["debuffs"] = {
+["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
 ["color"] = {
-["r"] = 1,
-["g"] = 0,
 ["b"] = 0,
+["g"] = 0,
+["r"] = 1,
 },
 ["enabled"] = false,
 },
 ["mode"] = "health",
 ["showNone"] = {
 ["color"] = {
-["r"] = 0,
-["g"] = 1,
 ["b"] = 0,
+["g"] = 1,
+["r"] = 0,
 },
 ["enabled"] = false,
 },
@@ -102,52 +102,6 @@ PLATYNATOR_CONFIG = {
 },
 },
 [1486] = {
-["buffs"] = {
-["showIndividualColors"] = true,
-["showAll"] = {
-["color"] = {
-["r"] = 1,
-["g"] = 0,
-["b"] = 0,
-},
-["enabled"] = false,
-},
-["mode"] = "health",
-["showNone"] = {
-["color"] = {
-["r"] = 0,
-["g"] = 1,
-["b"] = 0,
-},
-["enabled"] = false,
-},
-["auras"] = {
-},
-},
-["debuffs"] = {
-["showIndividualColors"] = true,
-["showAll"] = {
-["color"] = {
-["r"] = 1,
-["g"] = 0,
-["b"] = 0,
-},
-["enabled"] = false,
-},
-["mode"] = "health",
-["showNone"] = {
-["color"] = {
-["r"] = 0,
-["g"] = 1,
-["b"] = 0,
-},
-["enabled"] = false,
-},
-["auras"] = {
-},
-},
-},
-[1485] = {
 ["debuffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -194,52 +148,6 @@ PLATYNATOR_CONFIG = {
 },
 },
 [1484] = {
-["buffs"] = {
-["showIndividualColors"] = true,
-["showAll"] = {
-["color"] = {
-["r"] = 1,
-["g"] = 0,
-["b"] = 0,
-},
-["enabled"] = false,
-},
-["mode"] = "health",
-["showNone"] = {
-["color"] = {
-["r"] = 0,
-["g"] = 1,
-["b"] = 0,
-},
-["enabled"] = false,
-},
-["auras"] = {
-},
-},
-["debuffs"] = {
-["showIndividualColors"] = true,
-["showAll"] = {
-["color"] = {
-["r"] = 1,
-["g"] = 0,
-["b"] = 0,
-},
-["enabled"] = false,
-},
-["mode"] = "health",
-["showNone"] = {
-["color"] = {
-["r"] = 0,
-["g"] = 1,
-["b"] = 0,
-},
-["enabled"] = false,
-},
-["auras"] = {
-},
-},
-},
-[1488] = {
 ["debuffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -286,6 +194,98 @@ PLATYNATOR_CONFIG = {
 },
 },
 [1491] = {
+["debuffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+["buffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+},
+[1488] = {
+["buffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["r"] = 1,
+["g"] = 0,
+["b"] = 0,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["r"] = 0,
+["g"] = 1,
+["b"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+["debuffs"] = {
+["showIndividualColors"] = true,
+["showAll"] = {
+["color"] = {
+["r"] = 1,
+["g"] = 0,
+["b"] = 0,
+},
+["enabled"] = false,
+},
+["mode"] = "health",
+["showNone"] = {
+["color"] = {
+["r"] = 0,
+["g"] = 1,
+["b"] = 0,
+},
+["enabled"] = false,
+},
+["auras"] = {
+},
+},
+},
+[1485] = {
 ["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -356,7 +356,7 @@ PLATYNATOR_CONFIG = {
 ["top"] = 0.08,
 ["bottom"] = 0.1,
 },
-["style"] = "_deer",
+["style"] = "_custom",
 ["click_region_scale_x"] = 1,
 ["simplified_scale"] = 0.6,
 ["stack_region_scale_x"] = 1.2,
@@ -403,7 +403,7 @@ PLATYNATOR_CONFIG = {
 ["criteria"] = {
 "can-attack",
 },
-["style"] = "_deer",
+["style"] = "_custom",
 },
 },
 ["instances_name_only_size"] = 2,
@@ -413,124 +413,20 @@ PLATYNATOR_CONFIG = {
 ["pvpWorld"] = false,
 },
 ["cast_scale"] = 1,
-["mouseover_alpha"] = 1,
+["show_nameplates_only_needed"] = false,
 ["nameplate_position"] = "top",
 ["designs_assigned"] = {
 },
 ["design_all"] = {
 },
-["aura_filters"] = {
-[0] = {
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-[1482] = {
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-["crowdControl"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-[1485] = {
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-[1484] = {
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-[1491] = {
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-[1488] = {
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-[1486] = {
-["buffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-["debuffs"] = {
-["include"] = {
-},
-["exclude"] = {
-},
-},
-},
-},
+["out_of_range_alpha"] = 1,
 ["when_no_target_alpha"] = 1,
-["target_scale"] = 1.2,
+["cast_alpha"] = 1,
 ["cast_interrupted_timeout"] = 0.3,
-["obscured_alpha"] = 0.4,
+["migration"] = 13,
 ["apply_cvars"] = true,
 ["current_skin"] = "blizzard",
+["global_scale"] = 1,
 ["designs"] = {
 ["_custom"] = {
 ["highlights"] = {
@@ -539,42 +435,42 @@ PLATYNATOR_CONFIG = {
 ["layer"] = 0,
 ["asset"] = "MM: Arrow",
 ["width"] = 1.23,
+["kind"] = "target",
 ["height"] = 1.22,
-["anchor"] = {
-},
 ["sliced"] = true,
 ["color"] = {
 ["a"] = 1,
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
-["kind"] = "target",
+["anchor"] = {
+},
 },
 {
 ["color"] = {
 ["a"] = 1,
-["b"] = 0.9215686917304992,
-["g"] = 0.3725490272045136,
 ["r"] = 0.6941176652908325,
+["g"] = 0.3725490272045136,
+["b"] = 0.9215686917304992,
 },
 ["layer"] = 0,
 ["asset"] = "MM: 7px",
 ["width"] = 1.03,
 ["scale"] = 1,
+["kind"] = "mouseover",
 ["anchor"] = {
 },
-["height"] = 1.2,
 ["sliced"] = true,
-["kind"] = "mouseover",
+["height"] = 1.2,
 ["includeTarget"] = true,
 },
 {
 ["color"] = {
 ["a"] = 1,
-["r"] = 1,
-["g"] = 1,
 ["b"] = 1,
+["g"] = 1,
+["r"] = 1,
 },
 ["layer"] = 3,
 ["asset"] = "MM: 7px",
@@ -589,28 +485,28 @@ PLATYNATOR_CONFIG = {
 ["colors"] = {
 ["cast"] = {
 ["a"] = 1,
-["r"] = 1,
-["g"] = 0.09411764705882351,
 ["b"] = 0.1529411764705883,
+["g"] = 0.09411764705882351,
+["r"] = 1,
 },
 ["channel"] = {
 ["a"] = 1,
-["r"] = 0.0392156862745098,
-["g"] = 0.2627450980392157,
 ["b"] = 1,
+["g"] = 0.2627450980392157,
+["r"] = 0.0392156862745098,
 },
 },
 },
 },
+["kind"] = "automatic",
 ["height"] = 1.05,
+["sliced"] = true,
+["scale"] = 1,
 ["anchor"] = {
 "TOP",
 0,
 -8.5,
 },
-["sliced"] = true,
-["scale"] = 1,
-["kind"] = "automatic",
 },
 },
 ["specialBars"] = {
@@ -618,127 +514,70 @@ PLATYNATOR_CONFIG = {
 ["scale"] = 1,
 ["auras"] = {
 {
-["sorting"] = {
-["reversed"] = false,
-["kind"] = "duration",
-},
-["direction"] = "RIGHT",
-["kind"] = "debuffs",
-["pandemic"] = {
-["show"] = true,
-["color"] = {
-["a"] = 1,
-["r"] = 1,
-["g"] = 1,
-["b"] = 1,
-},
-},
-["scale"] = 1,
-["showSwipe"] = true,
-["showCountdown"] = true,
-["height"] = 1,
-["showTooltips"] = true,
-["layer"] = 1,
-["limit"] = 30,
-["texts"] = {
-["countdown"] = {
-["visible"] = true,
-["anchor"] = {
-},
-["scale"] = 1.17,
-["color"] = {
-["r"] = 1,
-["g"] = 1,
-["b"] = 1,
-},
-["showFractions"] = false,
-},
-["stacks"] = {
-["scale"] = 0.92,
-["color"] = {
-["r"] = 1,
-["g"] = 1,
-["b"] = 1,
-},
-["anchor"] = {
-"TOPRIGHT",
-12,
--1,
-},
-["visible"] = true,
-},
-},
-["anchor"] = {
-"BOTTOMLEFT",
--63,
-25,
-},
-["padding"] = 0.1,
-["showType"] = false,
 ["filters"] = {
 ["includeExtras"] = true,
 ["important"] = true,
 ["fromYou"] = true,
 },
-},
-{
-["sorting"] = {
-["reversed"] = false,
-["kind"] = "duration",
-},
-["direction"] = "LEFT",
-["padding"] = 0.1,
-["purgeable"] = {
-["show"] = false,
+["direction"] = "RIGHT",
+["showType"] = false,
+["pandemic"] = {
+["show"] = true,
 ["color"] = {
 ["a"] = 1,
-["r"] = 1,
-["g"] = 1,
 ["b"] = 1,
+["g"] = 1,
+["r"] = 1,
 },
 },
 ["scale"] = 1,
 ["showSwipe"] = true,
 ["showCountdown"] = true,
-["layer"] = 1,
+["padding"] = 0.1,
 ["showTooltips"] = true,
-["height"] = 1,
+["anchor"] = {
+"BOTTOMLEFT",
+-63,
+25,
+},
 ["limit"] = 30,
 ["texts"] = {
 ["countdown"] = {
 ["visible"] = true,
-["anchor"] = {
-},
-["scale"] = 1.17,
 ["color"] = {
-["r"] = 1,
-["g"] = 1,
 ["b"] = 1,
+["g"] = 1,
+["r"] = 1,
 },
 ["showFractions"] = false,
+["scale"] = 1.17,
+["anchor"] = {
+},
 },
 ["stacks"] = {
-["scale"] = 0.92,
 ["color"] = {
-["r"] = 1,
-["g"] = 1,
 ["b"] = 1,
+["g"] = 1,
+["r"] = 1,
 },
+["visible"] = true,
 ["anchor"] = {
 "TOPRIGHT",
 12,
 -1,
 },
-["visible"] = true,
+["scale"] = 0.92,
 },
 },
-["anchor"] = {
-"LEFT",
--98,
-0,
+["height"] = 1,
+["kind"] = "debuffs",
+["layer"] = 1,
+["sorting"] = {
+["kind"] = "duration",
+["reversed"] = false,
 },
-["kind"] = "buffs",
-["showType"] = true,
+},
+{
 ["filters"] = {
 ["enrage"] = false,
 ["dispellable"] = true,
@@ -748,84 +587,141 @@ PLATYNATOR_CONFIG = {
 ["magic"] = false,
 ["defensive"] = false,
 },
+["direction"] = "LEFT",
+["showType"] = true,
+["purgeable"] = {
+["show"] = false,
+["color"] = {
+["a"] = 1,
+["b"] = 1,
+["g"] = 1,
+["r"] = 1,
 },
-{
-["direction"] = "RIGHT",
-["filters"] = {
-["includeExtras"] = false,
-["fromYou"] = false,
-},
-["sorting"] = {
-["reversed"] = false,
-["kind"] = "duration",
 },
 ["scale"] = 1,
-["layer"] = 1,
+["showSwipe"] = true,
 ["showCountdown"] = true,
-["kind"] = "crowdControl",
+["kind"] = "buffs",
 ["showTooltips"] = true,
 ["anchor"] = {
-"RIGHT",
-101,
+"LEFT",
+-98,
 0,
 },
 ["limit"] = 30,
-["showType"] = false,
-["height"] = 1,
-["padding"] = 0.1,
-["showSwipe"] = true,
 ["texts"] = {
 ["countdown"] = {
 ["visible"] = true,
-["anchor"] = {
-},
-["scale"] = 1.17,
 ["color"] = {
-["r"] = 1,
-["g"] = 1,
 ["b"] = 1,
+["g"] = 1,
+["r"] = 1,
 },
 ["showFractions"] = false,
+["scale"] = 1.17,
+["anchor"] = {
+},
 },
 ["stacks"] = {
-["scale"] = 0.92,
 ["color"] = {
-["r"] = 1,
-["g"] = 1,
 ["b"] = 1,
+["g"] = 1,
+["r"] = 1,
 },
+["visible"] = true,
 ["anchor"] = {
 "TOPRIGHT",
 12,
 -1,
 },
-["visible"] = true,
+["scale"] = 0.92,
 },
+},
+["height"] = 1,
+["padding"] = 0.1,
+["layer"] = 1,
+["sorting"] = {
+["kind"] = "duration",
+["reversed"] = false,
+},
+},
+{
+["direction"] = "RIGHT",
+["texts"] = {
+["countdown"] = {
+["visible"] = true,
+["color"] = {
+["b"] = 1,
+["g"] = 1,
+["r"] = 1,
+},
+["showFractions"] = false,
+["scale"] = 1.17,
+["anchor"] = {
+},
+},
+["stacks"] = {
+["color"] = {
+["b"] = 1,
+["g"] = 1,
+["r"] = 1,
+},
+["visible"] = true,
+["anchor"] = {
+"TOPRIGHT",
+12,
+-1,
+},
+["scale"] = 0.92,
+},
+},
+["showSwipe"] = true,
+["scale"] = 1,
+["layer"] = 1,
+["showCountdown"] = true,
+["padding"] = 0.1,
+["showTooltips"] = true,
+["height"] = 1,
+["limit"] = 30,
+["showType"] = false,
+["anchor"] = {
+"RIGHT",
+101,
+0,
+},
+["kind"] = "crowdControl",
+["sorting"] = {
+["kind"] = "duration",
+["reversed"] = false,
+},
+["filters"] = {
+["includeExtras"] = false,
+["fromYou"] = false,
 },
 },
 },
 ["regions"] = {
-["click"] = {
-["width"] = 1,
-["height"] = 2.86,
-["kind"] = "click",
-["anchor"] = {
-"TOP",
-0,
-20.1,
-},
-["autoSized"] = true,
-},
 ["stack"] = {
-["width"] = 1.1,
-["height"] = 3.43,
-["kind"] = "stack",
+["autoSized"] = true,
 ["anchor"] = {
 "TOP",
 0,
 24.57,
 },
+["kind"] = "stack",
+["height"] = 3.43,
+["width"] = 1.1,
+},
+["click"] = {
 ["autoSized"] = true,
+["anchor"] = {
+"TOP",
+0,
+20.1,
+},
+["kind"] = "click",
+["height"] = 2.86,
+["width"] = 1,
 },
 },
 ["font"] = {
@@ -837,18 +733,26 @@ PLATYNATOR_CONFIG = {
 ["version"] = 32,
 ["bars"] = {
 {
-["relativeTo"] = 0,
+["absorb"] = {
+["color"] = {
+["a"] = 1,
+["b"] = 1,
+["g"] = 1,
+["r"] = 1,
+},
+["asset"] = "MM: Absorb Wide",
+},
 ["animate"] = false,
 ["scale"] = 1,
 ["layer"] = 1,
 ["border"] = {
+["height"] = 1,
 ["color"] = {
 ["a"] = 1,
-["b"] = 0.2274509966373444,
-["g"] = 0.2431372702121735,
 ["r"] = 0.1607843190431595,
+["g"] = 0.2431372702121735,
+["b"] = 0.2274509966373444,
 },
-["height"] = 1,
 ["asset"] = "MM: 4px",
 ["width"] = 1,
 },
@@ -856,41 +760,41 @@ PLATYNATOR_CONFIG = {
 {
 ["colors"] = {
 ["tapped"] = {
-["b"] = 0.4313725490196079,
-["g"] = 0.4313725490196079,
 ["r"] = 0.4313725490196079,
+["g"] = 0.4313725490196079,
+["b"] = 0.4313725490196079,
 },
 },
 ["kind"] = "tapped",
 },
 {
 ["enabled"] = {
-["offtank"] = true,
-["warning"] = true,
-["safe"] = false,
 ["transition"] = true,
+["warning"] = true,
+["offtank"] = true,
+["safe"] = false,
 },
 ["tanksOnly"] = false,
 ["colors"] = {
-["transition"] = {
-["b"] = 0,
-["g"] = 0.6274509803921569,
-["r"] = 1,
+["offtank"] = {
+["r"] = 0.05882352941176471,
+["g"] = 0.6666666666666666,
+["b"] = 0.7843137254901961,
 },
-["warning"] = {
-["r"] = 0.8,
-["g"] = 0,
+["transition"] = {
+["r"] = 1,
+["g"] = 0.6274509803921569,
 ["b"] = 0,
 },
 ["safe"] = {
-["b"] = 0.9019607843137256,
+["r"] = 0.05882352941176471,
 ["g"] = 0.5882352941176471,
-["r"] = 0.05882352941176471,
+["b"] = 0.9019607843137256,
 },
-["offtank"] = {
-["b"] = 0.7843137254901961,
-["g"] = 0.6666666666666666,
-["r"] = 0.05882352941176471,
+["warning"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 0.8,
 },
 },
 ["kind"] = "threat",
@@ -900,19 +804,19 @@ PLATYNATOR_CONFIG = {
 {
 ["colors"] = {
 ["neutral"] = {
-["r"] = 1,
-["g"] = 0.9254901960784314,
 ["b"] = 0.2901960784313726,
+["g"] = 0.9254901960784314,
+["r"] = 1,
 },
 ["hostile"] = {
-["r"] = 1,
-["g"] = 0.4823529720306397,
 ["b"] = 0.3725490272045136,
+["g"] = 0.4823529720306397,
+["r"] = 1,
 },
 ["friendly"] = {
-["b"] = 0,
-["g"] = 1,
 ["r"] = 0.8784313725490196,
+["g"] = 1,
+["b"] = 0,
 },
 },
 ["kind"] = "quest",
@@ -927,29 +831,29 @@ PLATYNATOR_CONFIG = {
 },
 ["colors"] = {
 ["boss"] = {
-["r"] = 0,
-["g"] = 1,
 ["b"] = 0.9764706492424012,
+["g"] = 1,
+["r"] = 0,
 },
 ["melee"] = {
-["b"] = 0.9882352941176472,
-["g"] = 0.9882352941176472,
 ["r"] = 0.9882352941176472,
+["g"] = 0.9882352941176472,
+["b"] = 0.9882352941176472,
 },
 ["caster"] = {
-["b"] = 0.7372549019607844,
-["g"] = 0.4549019607843137,
 ["r"] = 0,
+["g"] = 0.4549019607843137,
+["b"] = 0.7372549019607844,
 },
 ["trivial"] = {
-["b"] = 0.3333333333333333,
-["g"] = 0.5568627450980392,
 ["r"] = 0.6980392156862745,
+["g"] = 0.5568627450980392,
+["b"] = 0.3333333333333333,
 },
 ["miniboss"] = {
-["r"] = 0.4745098352432251,
-["g"] = 0,
 ["b"] = 0.615686297416687,
+["g"] = 0,
+["r"] = 0.4745098352432251,
 },
 },
 ["kind"] = "eliteType",
@@ -964,93 +868,77 @@ PLATYNATOR_CONFIG = {
 {
 ["colors"] = {
 ["inCombat"] = {
-["b"] = 0,
-["g"] = 0,
 ["r"] = 1,
+["g"] = 0,
+["b"] = 0,
 },
 },
 ["kind"] = "inCombat",
 },
 {
 ["colors"] = {
-["unfriendly"] = {
-["r"] = 1,
-["g"] = 0.5058823529411764,
-["b"] = 0,
-},
 ["neutral"] = {
-["b"] = 0,
+["r"] = 1,
 ["g"] = 1,
-["r"] = 1,
-},
-["hostile"] = {
 ["b"] = 0,
-["g"] = 0,
-["r"] = 1,
 },
 ["friendly"] = {
-["b"] = 0,
-["g"] = 1,
 ["r"] = 0,
+["g"] = 1,
+["b"] = 0,
+},
+["hostile"] = {
+["r"] = 1,
+["g"] = 0,
+["b"] = 0,
+},
+["unfriendly"] = {
+["b"] = 0,
+["g"] = 0.5058823529411764,
+["r"] = 1,
 },
 },
 ["kind"] = "reaction",
 },
 },
-["absorb"] = {
+["marker"] = {
 ["color"] = {
-["a"] = 1,
-["r"] = 1,
-["g"] = 1,
 ["b"] = 1,
+["g"] = 1,
+["r"] = 1,
 },
-["asset"] = "MM: Absorb Wide",
+["applyColor"] = true,
+["asset"] = "MM: Glow",
 },
-["foreground"] = {
-["asset"] = "MM: Fade Bottom",
-},
-["anchor"] = {
-},
-["kind"] = "health",
 ["background"] = {
 ["color"] = {
 ["a"] = 1,
-["r"] = 1,
-["g"] = 1,
 ["b"] = 1,
+["g"] = 1,
+["r"] = 1,
 },
 ["applyColor"] = true,
 ["asset"] = "MM: Solid Grey",
 },
-["marker"] = {
-["color"] = {
-["r"] = 1,
-["g"] = 1,
-["b"] = 1,
+["foreground"] = {
+["asset"] = "MM: Fade Bottom",
 },
-["applyColor"] = true,
-["asset"] = "MM: Glow",
+["kind"] = "health",
+["anchor"] = {
 },
+["relativeTo"] = 0,
 },
 {
-["marker"] = {
-["color"] = {
-["r"] = 1,
-["g"] = 1,
-["b"] = 1,
-},
-["applyColor"] = true,
-["asset"] = "MM: Glow",
-},
+["scale"] = 1,
 ["layer"] = 2,
 ["border"] = {
+["height"] = 1,
 ["color"] = {
 ["a"] = 1,
-["b"] = 0.2274509966373444,
-["g"] = 0.2431372702121735,
 ["r"] = 0.1607843190431595,
+["g"] = 0.2431372702121735,
+["b"] = 0.2274509966373444,
 },
-["height"] = 1,
 ["asset"] = "MM: 4px",
 ["width"] = 1,
 },
@@ -1058,14 +946,14 @@ PLATYNATOR_CONFIG = {
 {
 ["colors"] = {
 ["notReady"] = {
-["b"] = 0,
-["g"] = 0,
 ["r"] = 1,
+["g"] = 0,
+["b"] = 0,
 },
 ["ready"] = {
-["b"] = 0,
-["g"] = 1,
 ["r"] = 0,
+["g"] = 1,
+["b"] = 0,
 },
 },
 ["kind"] = "interruptReady",
@@ -1073,64 +961,72 @@ PLATYNATOR_CONFIG = {
 {
 ["colors"] = {
 ["uninterruptable"] = {
-["b"] = 0.7647058823529411,
-["g"] = 0.7529411764705882,
 ["r"] = 0.5137254901960784,
+["g"] = 0.7529411764705882,
+["b"] = 0.7647058823529411,
 },
 },
 ["kind"] = "uninterruptableCast",
 },
 {
 ["colors"] = {
-["cast"] = {
-["b"] = 0,
-["g"] = 0.5490196078431373,
-["r"] = 0.9882352941176472,
-},
 ["empowered"] = {
-["r"] = 0.0196078431372549,
-["g"] = 0.7764705882352941,
 ["b"] = 0.4,
+["g"] = 0.7764705882352941,
+["r"] = 0.0196078431372549,
+},
+["cast"] = {
+["r"] = 0.9882352941176472,
+["g"] = 0.5490196078431373,
+["b"] = 0,
 },
 ["interrupted"] = {
-["b"] = 0.8784313725490196,
-["g"] = 0.211764705882353,
 ["r"] = 0.9882352941176472,
+["g"] = 0.211764705882353,
+["b"] = 0.8784313725490196,
 },
 ["channel"] = {
-["r"] = 0.5686274766921997,
-["g"] = 0.7764706611633301,
 ["b"] = 0.3607843220233917,
+["g"] = 0.7764706611633301,
+["r"] = 0.5686274766921997,
 },
 },
 ["kind"] = "cast",
 },
 },
-["scale"] = 1,
+["marker"] = {
+["color"] = {
+["b"] = 1,
+["g"] = 1,
+["r"] = 1,
+},
+["applyColor"] = true,
+["asset"] = "MM: Glow",
+},
+["background"] = {
+["color"] = {
+["a"] = 1,
+["b"] = 1,
+["g"] = 1,
+["r"] = 1,
+},
+["applyColor"] = true,
+["asset"] = "MM: Solid Grey",
+},
 ["anchor"] = {
 "TOP",
 0,
 -9,
 },
+["kind"] = "cast",
 ["foreground"] = {
 ["asset"] = "MM: Fade Bottom",
 },
-["kind"] = "cast",
-["background"] = {
-["color"] = {
-["a"] = 1,
-["r"] = 1,
-["g"] = 1,
-["b"] = 1,
-},
-["applyColor"] = true,
-["asset"] = "MM: Solid Grey",
-},
 ["interruptMarker"] = {
 ["color"] = {
-["r"] = 1,
-["g"] = 1,
 ["b"] = 1,
+["g"] = 1,
+["r"] = 1,
 },
 ["asset"] = "MM: Transparency",
 },
@@ -1143,31 +1039,31 @@ PLATYNATOR_CONFIG = {
 -60,
 -11.5,
 },
-["scale"] = 0.5,
 ["color"] = {
-["b"] = 0.4980392156862745,
-["g"] = 0.4823529411764706,
 ["r"] = 0.3921568627450981,
+["g"] = 0.4823529411764706,
+["b"] = 0.4980392156862745,
 },
-["kind"] = "cannotInterrupt",
-["asset"] = "normal/shield-soft",
+["scale"] = 0.5,
 ["layer"] = 3,
+["asset"] = "normal/shield-soft",
+["kind"] = "cannotInterrupt",
 },
 {
 ["openWorldOnly"] = true,
-["color"] = {
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
-},
-["kind"] = "elite",
-["scale"] = 0.8,
-["layer"] = 3,
-["asset"] = "special/blizzard-elite-midnight",
 ["anchor"] = {
 "LEFT",
 -61,
 0,
+},
+["layer"] = 3,
+["scale"] = 0.8,
+["kind"] = "elite",
+["asset"] = "special/blizzard-elite-midnight",
+["color"] = {
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
 },
 {
@@ -1176,48 +1072,48 @@ PLATYNATOR_CONFIG = {
 0,
 20,
 },
-["scale"] = 1,
 ["color"] = {
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
-["kind"] = "raid",
-["asset"] = "normal/blizzard-raid",
+["scale"] = 1,
 ["layer"] = 3,
+["asset"] = "normal/blizzard-raid",
+["kind"] = "raid",
 },
 {
 ["square"] = false,
+["scale"] = 1,
+["layer"] = 3,
+["color"] = {
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
+["kind"] = "castIcon",
+["asset"] = "normal/cast-icon",
 ["anchor"] = {
 "TOPLEFT",
 -78,
 -10,
 },
-["kind"] = "castIcon",
-["color"] = {
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
-},
-["layer"] = 3,
-["asset"] = "normal/cast-icon",
-["scale"] = 1,
 },
 {
-["color"] = {
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
-},
-["kind"] = "rare",
-["includeElites"] = false,
-["scale"] = 0.84,
-["layer"] = 3,
-["asset"] = "normal/blizzard-rare-midnight",
 ["anchor"] = {
 "BOTTOMRIGHT",
 70.5,
 0,
+},
+["layer"] = 3,
+["includeElites"] = false,
+["scale"] = 0.84,
+["kind"] = "rare",
+["asset"] = "normal/blizzard-rare-midnight",
+["color"] = {
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
 },
 },
@@ -1236,12 +1132,12 @@ PLATYNATOR_CONFIG = {
 8,
 },
 ["kind"] = "creatureName",
-["scale"] = 1.1,
 ["color"] = {
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
+["scale"] = 1.1,
 },
 {
 ["abbreviate"] = true,
@@ -1251,52 +1147,52 @@ PLATYNATOR_CONFIG = {
 ["formatMultiple"] = "%s (%s)",
 ["maxWidth"] = 0,
 ["significantFigures"] = 0,
-["align"] = "CENTER",
-["displayTypes"] = {
-"absolute",
+["hideWhen01"] = false,
+["color"] = {
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
 ["showPercentSymbol"] = true,
 ["anchor"] = {
 },
 ["kind"] = "health",
-["color"] = {
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
+["displayTypes"] = {
+"absolute",
 },
-["hideWhen01"] = false,
+["align"] = "CENTER",
 },
 {
 ["showInterrupted"] = true,
 ["truncate"] = true,
 ["color"] = {
-["b"] = 1,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
 ["layer"] = 2,
 ["maxWidth"] = 0.5,
 ["colors"] = {
 ["npc"] = {
 ["neutral"] = {
-["b"] = 0,
-["g"] = 1,
 ["r"] = 1,
+["g"] = 1,
+["b"] = 0,
 },
 ["tapped"] = {
-["b"] = 0.4313725490196079,
-["g"] = 0.4313725490196079,
 ["r"] = 0.4313725490196079,
+["g"] = 0.4313725490196079,
+["b"] = 0.4313725490196079,
 },
 ["hostile"] = {
-["b"] = 0,
-["g"] = 0,
 ["r"] = 1,
+["g"] = 0,
+["b"] = 0,
 },
 ["friendly"] = {
-["b"] = 0,
-["g"] = 1,
 ["r"] = 0,
+["g"] = 1,
+["b"] = 0,
 },
 },
 },
@@ -1306,19 +1202,19 @@ PLATYNATOR_CONFIG = {
 -12,
 },
 ["kind"] = "castSpellName",
-["scale"] = 0.93,
 ["align"] = "LEFT",
+["scale"] = 0.93,
 },
 {
 ["truncate"] = true,
-["align"] = "RIGHT",
+["color"] = {
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
 ["layer"] = 2,
 ["maxWidth"] = 0.36,
-["color"] = {
-["b"] = 1,
-["g"] = 1,
-["r"] = 1,
-},
+["align"] = "RIGHT",
 ["anchor"] = {
 "TOPRIGHT",
 60,
@@ -1330,14 +1226,14 @@ PLATYNATOR_CONFIG = {
 },
 {
 ["truncate"] = true,
-["align"] = "RIGHT",
+["color"] = {
+["b"] = 1,
+["g"] = 1,
+["r"] = 1,
+},
 ["layer"] = 2,
 ["maxWidth"] = 0.36,
-["color"] = {
-["r"] = 1,
-["g"] = 1,
-["b"] = 1,
-},
+["align"] = "RIGHT",
 ["anchor"] = {
 "TOPRIGHT",
 60,
@@ -1347,26 +1243,185 @@ PLATYNATOR_CONFIG = {
 ["scale"] = 0.89,
 ["applyClassColors"] = true,
 },
+{
+["scale"] = 1,
+["layer"] = 2,
+["maxWidth"] = 0,
+["autoColors"] = {
+{
+["enabled"] = {
+["safe"] = true,
+["transition"] = true,
+["offtank"] = false,
+["warning"] = true,
+},
+["combatOnly"] = true,
+["colors"] = {
+["transition"] = {
+["r"] = 1,
+["g"] = 0.6274509803921569,
+["b"] = 0,
+},
+["warning"] = {
+["r"] = 0.8,
+["g"] = 0,
+["b"] = 0,
+},
+["safe"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["offtank"] = {
+["r"] = 0.05882352941176471,
+["g"] = 0.6666666666666666,
+["b"] = 0.7843137254901961,
+},
+},
+["kind"] = "threat",
+["tanksOnly"] = false,
+["instancesOnly"] = false,
+},
+},
+["showWhenGrouped"] = true,
+["color"] = {
+["b"] = 1,
+["g"] = 1,
+["r"] = 1,
+},
+["anchor"] = {
+"RIGHT",
+59.5,
+0,
+},
+["kind"] = "threatDifferential",
+["align"] = "CENTER",
+["shorten"] = "NONE",
 },
 },
 },
-["global_scale"] = 1,
-["migration"] = 13,
-["cast_alpha"] = 1,
+},
+["obscured_alpha"] = 0.4,
+["target_scale"] = 1.2,
 ["click_region_scale_y"] = 1,
-["out_of_range_alpha"] = 1,
+["aura_filters"] = {
+[0] = {
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1482] = {
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+["crowdControl"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+[1486] = {
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1491] = {
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1484] = {
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1488] = {
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+[1485] = {
+["buffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+["debuffs"] = {
+["include"] = {
+},
+["exclude"] = {
+},
+},
+},
+},
 ["clickable_nameplates"] = {
 ["friend"] = false,
 ["enemy"] = true,
 },
-["show_nameplates_only_needed"] = false,
+["mouseover_alpha"] = 1,
 ["show_nameplates"] = {
 ["friendlyMinion"] = false,
 ["enemyMinor"] = true,
 ["friendlyPlayer"] = true,
-["enemy"] = true,
-["enemyMinion"] = true,
 ["friendlyNPC"] = true,
+["enemyMinion"] = true,
+["enemy"] = true,
 },
 },
 },

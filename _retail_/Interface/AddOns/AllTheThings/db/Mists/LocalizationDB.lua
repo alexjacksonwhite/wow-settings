@@ -2051,7 +2051,6 @@ _.Modules.Events.SetEventInformation(242, {
 	_.Modules.Events.CreateSchedule({hour=10,minute=0,month=11,monthDay=16,weekday=3,year=2027},{hour=10,minute=0,month=12,monthDay=7,weekday=3,year=2027})
 })
 _.Modules.Events.SetEventInformation(133900, {
-	_.Modules.Events.CreateSchedule({hour=21,month=11,monthDay=1,weekday=1,year=2026},{hour=23,month=11,monthDay=1,weekday=1,year=2026}),
 	_.Modules.Events.CreateSchedule({hour=21,month=11,monthDay=8,weekday=1,year=2026},{hour=23,month=11,monthDay=8,weekday=1,year=2026}),
 	_.Modules.Events.CreateSchedule({hour=21,month=11,monthDay=15,weekday=1,year=2026},{hour=23,month=11,monthDay=15,weekday=1,year=2026}),
 	_.Modules.Events.CreateSchedule({hour=21,month=11,monthDay=22,weekday=1,year=2026},{hour=23,month=11,monthDay=22,weekday=1,year=2026}),
@@ -2103,7 +2102,8 @@ _.Modules.Events.SetEventInformation(133900, {
 	_.Modules.Events.CreateSchedule({hour=21,month=10,monthDay=10,weekday=1,year=2027},{hour=23,month=10,monthDay=10,weekday=1,year=2027}),
 	_.Modules.Events.CreateSchedule({hour=21,month=10,monthDay=17,weekday=1,year=2027},{hour=23,month=10,monthDay=17,weekday=1,year=2027}),
 	_.Modules.Events.CreateSchedule({hour=21,month=10,monthDay=24,weekday=1,year=2027},{hour=23,month=10,monthDay=24,weekday=1,year=2027}),
-	_.Modules.Events.CreateSchedule({hour=21,month=10,monthDay=31,weekday=1,year=2027},{hour=23,month=10,monthDay=31,weekday=1,year=2027})
+	_.Modules.Events.CreateSchedule({hour=21,month=10,monthDay=31,weekday=1,year=2027},{hour=23,month=10,monthDay=31,weekday=1,year=2027}),
+	_.Modules.Events.CreateSchedule({hour=21,month=11,monthDay=7,weekday=1,year=2027},{hour=23,month=11,monthDay=7,weekday=1,year=2027})
 })
 _.Modules.Events.SetEventInformation(133899, {
 	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=9,monthDay=23,weekday=3,year=2025},{hour=23,minute=59,month=3,monthDay=19,weekday=5,year=2026}),
@@ -32922,6 +32922,7 @@ L.SYM_ROW_INFORMATION = "click derecho para ver contenido adicional que su fuent
 L.TELEPORT_TO_FROM_DUNGEON = "Teletransporte a/desde el calabozo"
 L.THIS_IS_BREADCRUMB = "Esta es una misión de exploración optativa."
 L.TITLE_CORE = "Tropa "
+L.TITLE_DEBUG = "|c" .. _.DefaultColors.Red .. "Debug |r"
 L.TITLE_ID = "ID del Titulo"
 L.TITLE_INSANE = "|c" .. _.DefaultColors.Insane .. "Enfermo |r"
 L.TITLE_UNIQUE_APPEARANCE = "Única "
@@ -37464,6 +37465,7 @@ L.CONTAINS_SLIDER_TOOLTIP = "使用該功能可以自訂指標提示中顯示的
 L.COORDINATES = "座標"
 L.COST = "花費"
 L.COST_DESC = "這裡面包含了獲得或購買這個物品所需要的物品"
+L.COST_TEXT = "|T" .. _.asset("Currency") .. ":0|t |cffdedade" .. BONUS_ROLL_REWARD_CURRENCY .. "|r"
 L.COST_TOTAL = "總花費"
 L.COST_TOTAL_DESC = "其中包含獲得或購買頂級分組內所有物品所需的直觀分類。\n\n注意：目前不包括藥劑/配方需求！"
 L.CREATURES_COUNT = "[%s 隻生物]"
@@ -37847,6 +37849,7 @@ L.PATREON_BUTTON_TOOLTIP = "點擊按鈕複製 URL 以進入 All The Things Patr
 L.PERCENTAGES_CHECKBOX = "顯示完成百分比"
 L.PERCENTAGES_CHECKBOX_TOOLTIP = "如果想查看每行的完成百分比請啟用此選項。\n\n按完成度對組進行著色不受影響。"
 L.PERSONAL_LOOT_DESC = "每位玩家都有獨立的機會拾取對自己職業有用的物品…\n\n…或者像戒指這樣的無用之物。\n\n如果是自己一個人的話，點擊兩次就會自動創建一個隊伍。"
+L.PET_BATTLES = SHOW_PET_BATTLES_ON_MAP_TEXT
 L.PET_BATTLES_TOOLTIP = "此清單顯示所有寵物對戰內容，以及 ATT 資料庫中戰寵的取得方式。"
 L.PET_CAGE_TOOLTIPS_CHECKBOX = "寵物籠"
 L.PET_CAGE_TOOLTIPS_CHECKBOX_TOOLTIP = "啟用此選項以整合寵物籠工具提示。（啟用後，資訊會顯示於 TSM 的額外工具提示，或物品比較工具提示中。）"
@@ -38111,6 +38114,7 @@ L.SPELL_FINDER = "法術搜尋器"
 L.SPELL_ID = "法術 ID"
 L.SPELL_NAME = "法術名稱"
 L.SPLIT = "按難度"
+L.STRANGER_THINGS_LABEL = "Stranger Things"
 L.SUMMARIZE_CHECKBOX = "總結事物"
 L.SUMMARIZE_CHECKBOX_TOOLTIP = "啟用該選項可在指標提示中總結事物。例如，如果一個事物可以變成另一個事物的商人，那麼在指標提示中顯示另一個事物，以提供其多種用途的可見性。如果一個事物作為許多其他事物的容器，這個選項將顯示該容器所包含的所有其他事物。\n\n我們建議你保持此設定開啟。"
 L.SWITCH_NO_NEXT_PROFILE = "沒有可切換的下一個設定檔。"
@@ -38306,6 +38310,8 @@ localize(L.HEADER_NAMES, {
 	[-87] = "最後的箱子",
 	[-97] = "聖物",
 	[-103] = "資料片前夕",
+	[-216] = ELITE,
+	[-219] = HEIRLOOMS,
 	[-224] = "雷霆鑄造",
 	[-225] = "T3套裝",
 	[-228] = "戰鑄",
@@ -38351,6 +38357,7 @@ localize(L.HEADER_NAMES, {
 	[-369] = "瘟疫工坊",
 	[-371] = "霜翼大廳",
 	[-372] = "狂性儲納所",
+	[-390] = "Kukuru's Cache",
 	[-398] = "幼鱗托育所",
 	[-414] = "元素桎梏",
 	[-415] = "食人妖入侵",
@@ -38403,6 +38410,7 @@ localize(L.HEADER_NAMES, {
 	[-592] = "《魔獸世界》週年紀念",
 	[-610] = "Crieve 的從未實裝清單",
 	[-611] = "異種蠍皇族",
+	[-612] = "Obsidian Fragment Exchange",
 	[-648] = "通靈學院的回憶",
 	[-652] = "贊達拉入侵",
 	[-654] = "採集",
@@ -38412,15 +38420,23 @@ localize(L.HEADER_NAMES, {
 	[-659] = "暮光協助",
 	[-660] = "暮光雙人組",
 	[-661] = "暮光地帶",
+	[-691] = "Treasures of Azeroth",
 	[-694] = "燃燒的遠征：經典週年紀念版 - 外域升級",
+	[-723] = "Elemental Invasions",
+	[-760] = "Lunar New Year Adventure",
+	[-767] = "Azure Span Treasure Trove",
 	[-771] = "頂級",
 	[-772] = "第一級",
 	[-773] = "第二級",
 	[-774] = "第三級",
 	[-775] = "Titanforged 促銷活動",
+	[-776] = "Crimson Tide Treasure Trove",
+	[-777] = "Lucky Bamboo Tiles",
+	[-778] = "Quicksand Secret Treasure Vault",
 	[-781] = "中國《魔獸世界》21週年",
 	[-782] = "中國促銷活動（經典版）",
 	[-784] = "20週年經典版禮包",
+	[-800] = "Alliance Outrunners",
 })
 localize(L.HEADER_DESCRIPTIONS, {
 	[-36] = "你可能需要在特定節日的活動中才能完成本節中的事物。",
@@ -40517,6 +40533,7 @@ localize(ObjectNames, {
 	[223538] = "河語者的三叉戟",
 	[223539] = "雪迅虎爪",
 	[253069] = "深黑蓮花",
+	[100000000] = "Sentinax Portal",
 	[100000001] = "未點燃的火炬",
 })
 for i,objectID in ipairs(ALLIANCE_BONFIRES) do ObjectNames[objectID] = "聯盟篝火" end

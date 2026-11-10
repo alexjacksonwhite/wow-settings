@@ -30,7 +30,7 @@ app:CreateWindow("ItemFinder", {
 					end
 				end
 			});
-			-- This class is also defined in Item.Retail though it is extremely different
+			-- This class is also defined in Item.lua though it is extremely different
 			local CreateItemHarvester = app.ExtendClass("Item", "ItemFinder.ItemHarvester", "itemID", {
 				IsClassIsolated = true,
 				collectible = app.ReturnTrue,
@@ -105,7 +105,7 @@ app:CreateWindow("ItemFinder", {
 														local classes = {};
 														local _,list = (":"):split(text);
 														for i,className in ipairs({(","):split(list)}) do
-															tinsert(classes, app.ClassInfoByClassName[className:trim()].classID);
+															classes[#classes+1] = app.ClassInfoByClassName[className:trim()].classID
 														end
 														if #classes > 0 then
 															info.classes = classes;
@@ -119,10 +119,10 @@ app:CreateWindow("ItemFinder", {
 														for raceName,_ in pairs(racesByText) do
 															local race = app.RaceDB[raceName];
 															if type(race) == 'number' then
-																tinsert(races, race);
+																races[#races+1] = race
 															else
 																for _,raceID in pairs(race) do
-																	tinsert(races, raceID);
+																	races[#races+1] = raceID
 																end
 															end
 														end
