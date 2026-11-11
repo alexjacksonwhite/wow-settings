@@ -236,7 +236,7 @@ local function OpenJournalNow(mapID)
   local journalInstanceID = dungeon.journalInstanceID
     or (C_EncounterJournal and C_EncounterJournal.GetInstanceForGameMap(mapID))
   if not journalInstanceID then
-    print(("|cff33ff99Cull|r: no dungeon journal entry for %s (mapID %s)")
+    CullPrint(("no dungeon journal entry for %s (mapID %s)")
       :format(dungeon.name, tostring(mapID)))
     return
   end
@@ -259,7 +259,7 @@ end
 local function OpenJournal(mapID)
   if InCombatLockdown() then
     pendingJournalMapID = mapID
-    print("|cff33ff99Cull|r: dungeon journal opens when you leave combat")
+    CullPrint("dungeon journal opens when you leave combat")
     return
   end
   OpenJournalNow(mapID)
@@ -307,9 +307,9 @@ local function SetClickThrough(on, announce)
   UpdateTitle()
 
   if announce then
-    print(clickThrough
-      and "|cff33ff99Cull|r: cheatsheet click-through |cffff8c40on|r, clicks pass to the world"
-      or "|cff33ff99Cull|r: cheatsheet click-through off")
+    CullPrint(clickThrough
+      and "cheatsheet click-through |cffff8c40on|r, clicks pass to the world"
+      or "cheatsheet click-through off")
   end
 end
 
@@ -633,7 +633,7 @@ local function CopyURL(url)
   if CullChat and CullChat.ShowCopyBox then
     CullChat.ShowCopyBox(url)
   else
-    print("|cff33ff99Cull|r: " .. url)
+    CullPrint(url)
   end
 end
 
@@ -960,7 +960,6 @@ end)
 -- ============
 -- Slash command
 -- ============
-local CHAT_PREFIX = "|cff33ff99Cull|r: "
 local KEY_COLOR = "|cffffd100"
 local DIM_COLOR = "|cff808080"
 
@@ -977,14 +976,14 @@ end
 
 local function PrintList()
   local list = SortedDungeons()
-  print(CHAT_PREFIX .. ("%d dungeons"):format(#list))
+  CullPrint(("%d dungeons"):format(#list))
   for index, item in ipairs(list) do
     print(("  %s%d|r  %s  %s(map %d)|r"):format(KEY_COLOR, index, item.dungeon.name, DIM_COLOR, item.mapID))
   end
 end
 
 local function PrintHelp()
-  print(CHAT_PREFIX .. "cheatsheet commands")
+  CullPrint("cheatsheet commands")
   print(("  %s/cs|r         show the dungeon you are in, or hide the panel"):format(KEY_COLOR))
   print(("  %s/cs list|r    every dungeon with its number"):format(KEY_COLOR))
   print(("  %s/cs 3|r       open a dungeon by number, anywhere"):format(KEY_COLOR))
@@ -1017,12 +1016,12 @@ SlashCmdList["CULLCHEATSHEET"] = function(msg)
   if query ~= "" then
     local item = FindDungeon(query)
     if not item then
-      print(CHAT_PREFIX .. ("no dungeon matches '%s'. Try %s/cs list|r"):format(query, KEY_COLOR))
+      CullPrint(("no dungeon matches '%s'. Try %s/cs list|r"):format(query, KEY_COLOR))
       return
     end
     previewMapID = item.mapID
     ShowFor(item.mapID)
-    print(CHAT_PREFIX .. ("previewing %s %s(map %d)|r"):format(item.dungeon.name, DIM_COLOR, item.mapID))
+    CullPrint(("previewing %s %s(map %d)|r"):format(item.dungeon.name, DIM_COLOR, item.mapID))
     return
   end
 
@@ -1039,7 +1038,7 @@ SlashCmdList["CULLCHEATSHEET"] = function(msg)
     return
   end
 
-  print(CHAT_PREFIX .. ("no cheatsheet for %s (instanceType %s, mapID %s). Try %s/cs list|r")
+  CullPrint(("no cheatsheet for %s (instanceType %s, mapID %s). Try %s/cs list|r")
     :format(name or "unknown", instanceType or "none", tostring(instanceMapID), KEY_COLOR))
 end
 

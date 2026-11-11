@@ -42,9 +42,6 @@ fadeDriver:Hide()
 
 fadeDriver:SetScript("OnUpdate", function(_, dt)
   local any = false
-  if InCombatLockdown() then
-    return
-  end
   for bar, fade in pairs(activeFades) do
     fade.elapsed = fade.elapsed + dt
     local progress = fade.elapsed / fade.duration
@@ -63,7 +60,7 @@ fadeDriver:SetScript("OnUpdate", function(_, dt)
 end)
 
 local function FadeBar(bar, targetAlpha, duration)
-  if InCombatLockdown() or InProtectedActionBarState() then return end
+  if InProtectedActionBarState() then return end
   local currentAlpha = bar:GetAlpha()
   if math.abs(currentAlpha - targetAlpha) < 0.01 then
     bar:SetAlpha(targetAlpha)
@@ -141,7 +138,7 @@ local function SetupBar(cfg)
 
     -- Enforcement ticker: snap to 0 if Blizzard resets alpha while not hovered
     bar.__cullTicker = C_Timer.NewTicker(0.2, function()
-      if InCombatLockdown() or InProtectedActionBarState() then return end
+      if InProtectedActionBarState() then return end
       if not bar.__cullHovered and not activeFades[bar] then
         if bar:GetAlpha() > 0 then
           bar:SetAlpha(0)
@@ -160,16 +157,16 @@ local function SetupBar(cfg)
   end
 end
 
--- Permanently kill the main bar's gryphon/wyvern end-cap art by hiding it and
--- neutering the methods Blizzard uses to re-show it. No tickers, no fighting.
+-- Permanently kill the main bar's gryphon/wyvern end-cap art by hiding it and re-hiding it after Blizzard
+-- shows it. Post-hooks only: replacing the methods taints Blizzard's secure code when it calls them.
 local function HideActionBarArt()
   local endCaps = MainActionBar and MainActionBar.EndCaps
   if not endCaps or endCaps.__cullKilled then return end
   endCaps:SetAlpha(0)
   endCaps:Hide()
-  endCaps.SetAlpha = function() end
-  endCaps.Show = function() end
-  endCaps.SetShown = function() end
+  hooksecurefunc(endCaps, "SetAlpha", function(self, alpha) if alpha ~= 0 then self:SetAlpha(0) end end)
+  hooksecurefunc(endCaps, "Show", function(self) self:Hide() end)
+  hooksecurefunc(endCaps, "SetShown", function(self) self:Hide() end)
   endCaps.__cullKilled = true
 end
 

@@ -3,9 +3,10 @@
 ## Author: Alex White
 ## Version: 0.2
 ## IconTexture: Interface\Icons\ability_rogue_smoke
-## SavedVariables: CullQuestDump, CullFontDebug, CullCheatsheetDB, CullResourceBarsDB
+## SavedVariables: CullQuestDump, CullFontDebug, CullCheatsheetDB, CullResourceBarsDB, CullSwingDB, CullCastDB, CullDebug
 
 main.lua
+screen.lua
 icons.lua
 notices.lua
 fonts.lua
@@ -14,12 +15,21 @@ sounds.lua
 ah.lua
 chathistory.lua
 chat.lua
+chatscale.lua
 questlog.lua
+bagspace.lua
+barstyle.lua
 resourcebars.lua
+swing.lua
+swingbars.lua
+castbars.lua
+mp5.lua
 durability.lua
+itemlevel.lua
 naked.lua
 teleport-items.lua
 cheatsheet.lua
 bulldoze.lua
+debug.lua
 settings.lua
 # GENERATED, edit src/lanes/forever/beta/Cull.toc

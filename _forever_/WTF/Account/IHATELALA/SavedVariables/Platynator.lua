@@ -193,7 +193,7 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
-[1484] = {
+[1491] = {
 ["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -285,7 +285,7 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
-[1491] = {
+[1484] = {
 ["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {

@@ -1,0 +1,64 @@
+
+ElvDB = {
+["profileKeys"] = {
+["Brenda Whitehorse"] = "Default",
+},
+["DisabledAddOns"] = {
+},
+["namespaces"] = {
+},
+["class"] = {
+["CAMWOW US1 Realm 1 PvE"] = {
+["Brenda Whitehorse"] = "PALADIN",
+},
+},
+["profiles"] = {
+["Default"] = {
+["chat"] = {
+["panelSnapLeftID"] = 1,
+},
+["dbConverted"] = 16.01,
+["actionbar"] = {
+["bar6"] = {
+["enabled"] = true,
+["buttonsPerRow"] = 6,
+["buttons"] = 6,
+},
+["microbar"] = {
+["buttons"] = 11,
+},
+["bar5"] = {
+["enabled"] = false,
+["buttonsPerRow"] = 12,
+["buttons"] = 12,
+},
+},
+["convertPages"] = true,
+},
+},
+["gold"] = {
+["CAMWOW US1 Realm 1 PvE"] = {
+["Brenda Whitehorse"] = 16973,
+},
+},
+["faction"] = {
+["CAMWOW US1 Realm 1 PvE"] = {
+["Brenda Whitehorse"] = "Alliance",
+},
+},
+["serverID"] = {
+[6794] = {
+["CAMWOW US1 Realm 1 PvE"] = true,
+},
+},
+}
+ElvPrivateDB = {
+["profileKeys"] = {
+["Brenda Whitehorse"] = "Brenda Whitehorse",
+},
+["profiles"] = {
+["Brenda Whitehorse"] = {
+["install_complete"] = 16.01,
+},
+},
+}

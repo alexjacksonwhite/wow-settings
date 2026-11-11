@@ -14,6 +14,10 @@ local TICK_INTERVAL = 0.1
 local MAX_SEGMENTS = 10
 local DEFAULT_POINT, DEFAULT_X, DEFAULT_Y = "CENTER", 0, -180
 local VIEWER_FRAME = "EssentialCooldownViewer"
+local GAMEPAD_BAR_FRAME = "GamepadMainActionBarFrame"
+local GAMEPAD_GAP = 48
+local MANAGED_VIEWERS = { "BuffIconCooldownViewer", "EssentialCooldownViewer", "UtilityCooldownViewer" }
+local RELAYOUT_DELAY = 1
 local MIN_SYNC_WIDTH = 1
 local SAVED_POINT = "BOTTOMLEFT"
 local FLAT_TEXTURE = Style.FLAT_TEXTURE
@@ -463,17 +467,78 @@ local function SavePosition()
     CullResourceBarsDB.x, CullResourceBarsDB.y = container:GetLeft(), container:GetBottom()
 end
 
+local function GamepadBar()
+    local gamepad = _G[GAMEPAD_BAR_FRAME]
+    return gamepad and gamepad:IsShown() and gamepad or nil
+end
+
+local function ManagedFrames()
+    local managed = GetBottomManagedFrameContainer and GetBottomManagedFrameContainer()
+    return managed and GamepadBar() and managed or nil
+end
+
+local dragging = false
+
+local function IsSaved()
+    return CullResourceBarsDB and CullResourceBarsDB.point
+end
+
+local function ViewerActive(viewer)
+    if not (viewer and viewer:IsShown()) then return false end
+    for _, child in ipairs({ viewer:GetChildren() }) do
+        if child ~= viewer.Selection and child:IsShown() then return true end
+    end
+    return false
+end
+
+local function TopViewer()
+    for _, name in ipairs(MANAGED_VIEWERS) do
+        if ViewerActive(_G[name]) then return _G[name] end
+    end
+end
+
+local function DefaultAnchor()
+    if GamepadBar() then
+        local viewer = ManagedFrames() and TopViewer()
+        if viewer then return viewer, BAR_GAP end
+        return GamepadBar(), GAMEPAD_GAP
+    end
+    return _G[VIEWER_FRAME], BAR_GAP
+end
+
+local function DockManagedFrames()
+    local managed = ManagedFrames()
+    if not managed then return end
+    managed:ClearAllPoints()
+    if IsSaved() or dragging then
+        managed:SetPoint("TOP", container, "BOTTOM", 0, -BAR_GAP)
+    else
+        managed:SetPoint("BOTTOM", GamepadBar(), "TOP", 0, BAR_GAP)
+    end
+end
+
+local lastAnchor
+
 local function RestorePosition()
     local db = CullResourceBarsDB
-    local anchor = _G[VIEWER_FRAME]
+    local anchor, gap = DefaultAnchor()
+    lastAnchor = anchor
     container:ClearAllPoints()
-    if db and db.point then
+    if IsSaved() then
         container:SetPoint(db.point, UIParent, db.relPoint, db.x, db.y)
     elseif anchor then
-        container:SetPoint("BOTTOM", anchor, "TOP", 0, BAR_GAP)
+        container:SetPoint("BOTTOM", anchor, "TOP", 0, gap)
     else
         container:SetPoint(DEFAULT_POINT, UIParent, DEFAULT_POINT, DEFAULT_X, DEFAULT_Y)
     end
+    DockManagedFrames()
+end
+
+local managedHooked = false
+local function HookManagedFrames()
+    if managedHooked or not ManageFramePositions then return end
+    managedHooked = true
+    hooksecurefunc("ManageFramePositions", DockManagedFrames)
 end
 
 local function SetCastSlot(height)
@@ -496,16 +561,23 @@ local function SetUnlocked(on)
     Notify()
 end
 
-container:SetScript("OnDragStart", function(self) self:StartMoving() end)
+container:SetScript("OnDragStart", function(self)
+    dragging = true
+    DockManagedFrames()
+    self:StartMoving()
+end)
 container:SetScript("OnDragStop", function(self)
     self:StopMovingOrSizing()
+    dragging = false
     SavePosition()
+    DockManagedFrames()
 end)
 container:SetScript("OnUpdate", function(_, elapsed)
     elapsedSinceTick = elapsedSinceTick + elapsed
     if elapsedSinceTick < TICK_INTERVAL then return end
     elapsedSinceTick = 0
     Tick()
+    if GamepadBar() and not (IsSaved() or dragging) and DefaultAnchor() ~= lastAnchor then RestorePosition() end
 end)
 
 if EditModeManagerFrame and EditModeManagerFrame.EnterEditMode and EditModeManagerFrame.ExitEditMode then
@@ -528,7 +600,9 @@ ev:SetScript("OnEvent", function(_, event, unit)
     if UNIT_EVENTS[event] and unit ~= UNIT then return end
     if event == "PLAYER_ENTERING_WORLD" then
         Stack()
+        HookManagedFrames()
         RestorePosition()
+        C_Timer.After(RELAYOUT_DELAY, RestorePosition)
     end
     if event == "PLAYER_REGEN_DISABLED" then inCombat = true end
     if event == "PLAYER_REGEN_ENABLED" then inCombat = false end

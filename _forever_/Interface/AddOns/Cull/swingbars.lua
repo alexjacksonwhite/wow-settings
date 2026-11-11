@@ -186,9 +186,6 @@ CullResourceBars.Subscribe(function(state)
     classBusy, unlocked = state.classBusy, state.unlocked
     Relayout()
 end)
-CullSwing.Subscribe(function(slot)
-    if slot == "ranged" and not rows.ranged and not IsHidden("ranged") then Relayout() end
-end)
 
 local function Rect(frame)
     if not frame then return nil end

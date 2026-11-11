@@ -12,11 +12,13 @@ BAGANATOR_CONFIG = {
 },
 ["Anakin Whitehorse-PvP"] = {
 },
+["Bankk Whitehorse-PvP"] = {
+},
 ["Vince Whitehorse-PvP"] = {
 },
 ["Danedrad Whitehorse-PvP"] = {
 },
-["Bankk Whitehorse-PvP"] = {
+["Vince Whitehorse-RPPvP"] = {
 },
 ["Brenda Whitehorse-PvE"] = {
 },
@@ -28,7 +30,7 @@ BAGANATOR_CONFIG = {
 ["Profiles"] = {
 ["DEFAULT"] = {
 ["guild_view_width"] = 14,
-["junk_plugin"] = "oneforall_junk",
+["junk_plugin"] = "poor_quality",
 ["reduce_spacing"] = false,
 ["upgrade_plugin"] = "none",
 ["automatic_categories_added"] = {
@@ -165,8 +167,7 @@ BAGANATOR_CONFIG = {
 ["junk_plugin_ignored"] = {
 ["none"] = true,
 },
-["currencies_tracked"] = {
-},
+["icon_text_quality_colors"] = false,
 ["saved_searches"] = {
 },
 ["lock_frames"] = false,
@@ -193,7 +194,8 @@ BAGANATOR_CONFIG = {
 ["add_to_category_buttons_2"] = "drag",
 ["view_type"] = "unset",
 ["bank_current_tab"] = 1,
-["icon_text_quality_colors"] = false,
+["currencies_tracked"] = {
+},
 ["character_bank_view_width"] = 14,
 ["icon_text_font_size"] = 14,
 ["bag_view_type"] = "category",
@@ -210,25 +212,6 @@ BAGANATOR_CONFIG = {
 "LEFT",
 0,
 0,
-},
-["debug_keywords"] = false,
-["new_items_flashing"] = true,
-["auto_sort_on_open"] = false,
-["category_migration"] = 5,
-["show_buttons_on_alt"] = false,
-["bag_view_show_bag_slots"] = false,
-["debug_timers"] = false,
-["guild_view_dialog_position"] = {
-"BOTTOM",
-"Baganator_GuildViewFrame",
-"TOP",
-0,
-0,
-},
-["bag_view_position"] = {
-"BOTTOMRIGHT",
--45.000244140625,
-55.83331298828125,
 },
 ["skins"] = {
 ["blizzard"] = {
@@ -249,6 +232,25 @@ BAGANATOR_CONFIG = {
 ["empty_slot_background"] = false,
 },
 },
+["new_items_flashing"] = true,
+["auto_sort_on_open"] = false,
+["category_migration"] = 5,
+["show_buttons_on_alt"] = false,
+["bag_view_show_bag_slots"] = false,
+["debug_timers"] = false,
+["guild_view_dialog_position"] = {
+"BOTTOM",
+"Baganator_GuildViewFrame",
+"TOP",
+0,
+0,
+},
+["bag_view_position"] = {
+"BOTTOMRIGHT",
+-45.000244140625,
+55.83331298828125,
+},
+["debug_keywords"] = false,
 ["upgrade_plugin_ignored"] = {
 },
 ["show_sort_button_2"] = true,

@@ -1,6 +1,7 @@
 
 ElvDB = {
 ["profileKeys"] = {
+["Vince Whitehorse"] = "Default",
 ["Brenda Whitehorse"] = "Default",
 },
 ["DisabledAddOns"] = {
@@ -8,45 +9,57 @@ ElvDB = {
 ["namespaces"] = {
 },
 ["class"] = {
+["CAMWOW US1 Realm 9 RP PvP"] = {
+["Vince Whitehorse"] = "WARRIOR",
+},
 ["CAMWOW US1 Realm 1 PvE"] = {
 ["Brenda Whitehorse"] = "PALADIN",
 },
 },
 ["profiles"] = {
 ["Default"] = {
-["convertPages"] = true,
+["chat"] = {
+["panelSnapLeftID"] = 1,
+},
 ["dbConverted"] = 16.01,
 ["actionbar"] = {
+["bar6"] = {
+["enabled"] = true,
+["buttonsPerRow"] = 6,
+["buttons"] = 6,
+},
 ["microbar"] = {
 ["buttons"] = 11,
 },
 ["bar5"] = {
 ["enabled"] = false,
-["buttons"] = 12,
 ["buttonsPerRow"] = 12,
-},
-["bar6"] = {
-["enabled"] = true,
-["buttons"] = 6,
-["buttonsPerRow"] = 6,
+["buttons"] = 12,
 },
 },
-["chat"] = {
-["panelSnapLeftID"] = 1,
-},
+["convertPages"] = true,
 },
 },
 ["gold"] = {
+["CAMWOW US1 Realm 9 RP PvP"] = {
+["Vince Whitehorse"] = 54,
+},
 ["CAMWOW US1 Realm 1 PvE"] = {
-["Brenda Whitehorse"] = 35987,
+["Brenda Whitehorse"] = 16973,
 },
 },
 ["serverID"] = {
 [6794] = {
 ["CAMWOW US1 Realm 1 PvE"] = true,
 },
+[6927] = {
+["CAMWOW US1 Realm 9 RP PvP"] = true,
+},
 },
 ["faction"] = {
+["CAMWOW US1 Realm 9 RP PvP"] = {
+["Vince Whitehorse"] = "Horde",
+},
 ["CAMWOW US1 Realm 1 PvE"] = {
 ["Brenda Whitehorse"] = "Alliance",
 },
@@ -54,9 +67,13 @@ ElvDB = {
 }
 ElvPrivateDB = {
 ["profileKeys"] = {
+["Vince Whitehorse"] = "Vince Whitehorse",
 ["Brenda Whitehorse"] = "Brenda Whitehorse",
 },
 ["profiles"] = {
+["Vince Whitehorse"] = {
+["install_complete"] = 16.01,
+},
 ["Brenda Whitehorse"] = {
 ["install_complete"] = 16.01,
 },
