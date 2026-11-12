@@ -4,10 +4,10 @@ Details_StreamerDB = {
 ["Flexican - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
 ["Bank - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
 ["Brenda - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
-["Dane - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
+["Neovim - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
 ["Anakin - CAMWOW US1 Realm 9 RP PvP"] = "Bank - CAMWOW US1 Realm 1 PvE",
 ["Danedrad - CAMWOW US1 Realm 9 RP PvP"] = "Bank - CAMWOW US1 Realm 1 PvE",
-["Neovim - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
+["Dane - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
 },
 ["profiles"] = {
 ["Bank - CAMWOW US1 Realm 1 PvE"] = {

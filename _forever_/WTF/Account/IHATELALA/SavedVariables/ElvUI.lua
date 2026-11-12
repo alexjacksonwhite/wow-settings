@@ -42,18 +42,10 @@ ElvDB = {
 },
 ["gold"] = {
 ["CAMWOW US1 Realm 9 RP PvP"] = {
-["Vince Whitehorse"] = 54,
+["Vince Whitehorse"] = 464,
 },
 ["CAMWOW US1 Realm 1 PvE"] = {
-["Brenda Whitehorse"] = 16973,
-},
-},
-["serverID"] = {
-[6794] = {
-["CAMWOW US1 Realm 1 PvE"] = true,
-},
-[6927] = {
-["CAMWOW US1 Realm 9 RP PvP"] = true,
+["Brenda Whitehorse"] = 35987,
 },
 },
 ["faction"] = {
@@ -64,6 +56,14 @@ ElvDB = {
 ["Brenda Whitehorse"] = "Alliance",
 },
 },
+["serverID"] = {
+[6794] = {
+["CAMWOW US1 Realm 1 PvE"] = true,
+},
+[6927] = {
+["CAMWOW US1 Realm 9 RP PvP"] = true,
+},
+},
 }
 ElvPrivateDB = {
 ["profileKeys"] = {
@@ -72,7 +72,6 @@ ElvPrivateDB = {
 },
 ["profiles"] = {
 ["Vince Whitehorse"] = {
-["install_complete"] = 16.01,
 },
 ["Brenda Whitehorse"] = {
 ["install_complete"] = 16.01,
