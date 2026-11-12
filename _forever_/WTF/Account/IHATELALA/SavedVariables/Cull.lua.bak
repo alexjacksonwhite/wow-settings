@@ -4,7 +4,7 @@ CullFontDebug = nil
 CullCheatsheetDB = nil
 CullResourceBarsDB = nil
 CullSwingDB = {
-["lastPing"] = 0.105,
+["lastPing"] = 0.099,
 ["swings"] = {
 },
 ["snapshot"] = {
@@ -29,17 +29,17 @@ CullSwingDB = {
 "mh",
 },
 ["windup"] = {
-["ping"] = 0.105,
-["block"] = 0.7255,
+["ping"] = 0.099,
+["block"] = 0.7189,
 },
 ["rows"] = {
 ["mh"] = {
 ["y"] = 0,
 ["rect"] = {
-["height"] = 13.99998092651367,
-["width"] = 222.9998931884766,
-["left"] = 955.1668090820312,
-["bottom"] = 447.2000427246094,
+["height"] = 13.99999904632568,
+["width"] = 223.0000305175781,
+["left"] = 955.1666259765625,
+["bottom"] = 212.0000152587891,
 },
 ["height"] = 14,
 ["shown"] = true,
@@ -70,71 +70,17 @@ CullSwingDB = {
 },
 ["container"] = {
 ["height"] = 50.99999618530273,
-["width"] = 222.9998931884766,
-["left"] = 955.1668090820312,
-["bottom"] = 410.2000427246094,
+["width"] = 223.0000305175781,
+["left"] = 955.1666259765625,
+["bottom"] = 175.0000152587891,
 },
 },
 ["mp5"] = {
 {
 ["manaReadable"] = false,
-["t"] = 227851.06,
+["t"] = 82679.404,
 ["result"] = "free or unknown",
 ["spell"] = 836,
-},
-{
-["manaReadable"] = false,
-["t"] = 228040.004,
-["result"] = "free or unknown",
-["spell"] = 6477,
-},
-{
-["manaReadable"] = false,
-["t"] = 228310.642,
-["result"] = "free or unknown",
-["spell"] = 22810,
-},
-{
-["manaReadable"] = false,
-["t"] = 228318.937,
-["result"] = "free or unknown",
-["spell"] = 22810,
-},
-{
-["manaReadable"] = false,
-["t"] = 228329.204,
-["result"] = "free or unknown",
-["spell"] = 22810,
-},
-{
-["manaReadable"] = false,
-["t"] = 228341.978,
-["result"] = "free or unknown",
-["spell"] = 22810,
-},
-{
-["manaReadable"] = false,
-["t"] = 228348.63,
-["result"] = "free or unknown",
-["spell"] = 22810,
-},
-{
-["manaReadable"] = false,
-["t"] = 228358.706,
-["result"] = "free or unknown",
-["spell"] = 22810,
-},
-{
-["manaReadable"] = false,
-["t"] = 228367.414,
-["result"] = "free or unknown",
-["spell"] = 22810,
-},
-{
-["manaReadable"] = false,
-["t"] = 228381.003,
-["result"] = "free or unknown",
-["spell"] = 22810,
 },
 },
 ["reload"] = {

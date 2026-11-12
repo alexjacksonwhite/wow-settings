@@ -15,6 +15,13 @@ local DEFAULT_ROOTS = {
     { "PetFrame", 2 },
     { "ChatFrame1", 1 },
     { "CullXPBar", 1 },
+    { "GamepadMainActionBarFrame", 5 },
+    { "CullResourceBarsFrame", 1 },
+    { "EssentialCooldownViewer", 1 },
+    { "UtilityCooldownViewer", 1 },
+    { "BuffIconCooldownViewer", 1 },
+    { "BuffBarCooldownViewer", 1 },
+    { "BottomManagedFrameContainer", 1 },
 }
 local MAX_DEPTH = 6
 local MAX_TABLE_ENTRIES = 40

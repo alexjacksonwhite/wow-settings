@@ -1,7 +1,7 @@
 
 BugGrabberDB = {
 ["lastSanitation"] = 3,
-["session"] = 37,
+["session"] = 39,
 ["errors"] = {
 {
 ["message"] = "LUA_WARNING: Unable to create frame type: Minimap",
