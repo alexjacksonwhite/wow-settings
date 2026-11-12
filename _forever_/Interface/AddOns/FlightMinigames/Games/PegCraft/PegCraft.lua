@@ -602,7 +602,7 @@ local DESC_ARGS = {
     flameshock = function(v) return v[2] end,
     bigironbomb = function(v) return v[2] end,
     rainoffire = function(v) return v[2] end,
-    shadowflame = function(v) return v[2], v[3] end,
+    shadowflame = function(v) return v[3], v[2] end,
         shield = function() return Game.SHIELD_ORBS end,
     gemcutter = function() return Game.EnchantValues({ Rank = function() return 1 end }) end,
     mirrorimage = function() return Pct(Game.IRONFOE), Game.IRONFOE_MAX end,
@@ -636,6 +636,10 @@ local KW_ARGS = {
 local KEYWORD_COLOR = "|cff1eff00"
 local BASE_HEX, MULT_HEX = "|cff4db8ff", "|cffff6b61"
 local TRIGGER_HEX = "|cffb0b0b0"
+-- A number says what it adds in words as well as colour: [+5] reads "+5 Base", [m+2] "+2 Mult".
+function K.Words(text)
+    return (text:gsub("%[(%+%d[^%]]*)%]", "[%1 " .. L.AP_G_BASE .. "]"):gsub("%[m(%+%d[^%]]*)%]", "[m%1 " .. L.AP_G_MULT .. "]"))
+end
 local function Keywords(raw)
     local list, seen = {}, {}
     for k in (raw or ""):gmatch("{(%w+)") do
@@ -702,7 +706,7 @@ local function BuffDesc(key, g)
     return table.concat(parts, "\n\n")
 end
 
--- A buff's text in its three rows, coloured: the trigger (dimmed), what it does,
+-- A buff's text in its three rows, coloured: the trigger (gold), what it does,
 -- then any limit (dimmed, its numbers white). A one-line text is all effect.
 function BuffParts(key)
     local text = L["AP_B_" .. key:upper() .. "_DESC"] or ""
@@ -713,7 +717,7 @@ function BuffParts(key)
         local ok, out = pcall(string.format, text, unpack(args))
         if ok then text = out end
     end
-    text = Tint(Plurals(text))
+    text = Tint(K.Words(Plurals(text)))
     -- {name} or {name:N}: the keyword, with its count in brackets, like Explode(1)
     text = text:gsub("{(%w+):?([^}]*)}", function(k, n)
         local name = L["AP_KW_" .. k:upper()]
@@ -721,16 +725,16 @@ function BuffParts(key)
         return KEYWORD_COLOR .. name .. (n ~= "" and ("(" .. n .. ")") or "") .. "|r"
     end)
     -- colour codes inside a dimmed line hand back to the dim
-    local function dim(line) return TRIGGER_HEX .. line:gsub("|r", "|r" .. TRIGGER_HEX) .. "|r" end
+    local function dim(line, hex) hex = hex or TRIGGER_HEX; return hex .. line:gsub("|r", "|r" .. hex) .. "|r" end
     local trigger, body, limit = text:match("^([^\n]*)\n?([^\n]*)\n?(.*)$")
     if body == "" and limit == "" then return "", trigger, "" end
-    return dim(trigger), body, limit ~= "" and dim(WhiteDigits(limit)) or ""
+    return dim(trigger, "|cffffd100"), body, limit ~= "" and dim(WhiteDigits(limit)) or ""
 end
 -- What an enchantment does, with Large Brilliant Shard's numbers when `g` holds it.
 local function EnchantTip(kind, g)
     local crusader, fiery, mongoose = (g or Game):EnchantValues()
-    if kind == "crusader" then return Tint(L.AP_KW_CRUSADER_TIP:format(Num(crusader))) end
-    if kind == "fiery" then return Tint(L.AP_KW_FIERY_TIP:format(Num(fiery))) end
+    if kind == "crusader" then return Tint(K.Words(L.AP_KW_CRUSADER_TIP:format(Num(crusader)))) end
+    if kind == "fiery" then return Tint(K.Words(L.AP_KW_FIERY_TIP:format(Num(fiery)))) end
     if kind == "mongoose" then return Tint(L.AP_KW_MONGOOSE_TIP:format(Num(mongoose))) end
 end
 -- {name} or {name:N} in a tip is the keyword in green, like in a buff's text
@@ -752,7 +756,7 @@ local function RuneTip(k, g, raw)
         local ok, out = pcall(string.format, text, unpack(list))
         if ok then text = out end
     end
-    text = Tint(Plurals(text))
+    text = Tint(K.Words(Plurals(text)))
     return raw and text or KeywordText(text)
 end
 -- the keyword lines a buff's tooltip adds (or `text`'s, a menu tip's). Proc's heading says it is a chance, Proc(%).
@@ -768,7 +772,7 @@ local function KeywordTip(key, g, text)
         -- Enchanted's tip can show the three values: its %s are Crusader's, Fiery's, Mongoose's
         if k == "enchanted" then
             local cr, fi, mo = game:EnchantValues()
-            tip = Tint(L.AP_KW_ENCHANTED_TIP:format(Num(cr), Num(fi), Num(mo)))
+            tip = Tint(K.Words(L.AP_KW_ENCHANTED_TIP:format(Num(cr), Num(fi), Num(mo))))
         end
         -- Enhanced's eight enhancements are named, not each explained: the tip stays short
         for n in tip:gmatch("{(%w+)") do
@@ -1039,6 +1043,63 @@ function K.CogIcon(size) return "|TInterface/Icons/INV_Misc_Gear_01:" .. (size o
 local function Friz()
     local f = Media.FontFile()
     return (f == "Fonts\\ARKai_T.ttf" or f == "Fonts\\FRIZQT___CYR.TTF") and f or "Fonts\\FRIZQT__.TTF"
+end
+
+-- The Colorblind option: letters that say what colour alone would. A peg's quality is the big
+-- letter on it (plain pegs stay bare, so the ones that matter stand out), its enchantments small
+-- letters at its corner. A letter goes once its peg is lit.
+K.CB_KIND = { orange = "L", green = "R", purple = "E" }
+K.CB_ENCH = { crusader = "C", fiery = "F", mongoose = "M" }
+K.CB_RARITY = { common = "C", uncommon = "U", rare = "R", epic = "E", legendary = "L" }
+K.CB_ALPHA, K.CB_ENCH_X, K.CB_ENCH_Y = 0.92, 9, -7
+K.GuideMarks = {}
+
+function K.MakeMark(layer, size, outline)
+    local fs = layer:CreateFontString(nil, "OVERLAY")
+    fs:SetFont(Friz(), size, outline)
+    fs:SetTextColor(1, 1, 1)
+    fs:SetAlpha(K.CB_ALPHA)
+    fs:Hide()
+    return fs
+end
+
+function K.PaintMarks(v, kind, enchant, enchant2, done)
+    local on = ns.db.pegColorblind and not done
+    local a = on and K.CB_KIND[kind] or false
+    if v.cbA ~= a then
+        v.cbA = a
+        if a then v.cbKind:SetText(a) end
+        v.cbKind:SetShown(a and true or false)
+    end
+    local b = on and enchant and K.CB_ENCH[enchant] or false
+    if b and enchant2 then b = b .. (K.CB_ENCH[enchant2] or "") end
+    if v.cbE ~= b then
+        v.cbE = b
+        if b then v.cbEnch:SetText(b) end
+        v.cbEnch:SetShown(b and true or false)
+    end
+end
+
+function K.PlaceMarks(v, x, y)
+    if v.cbA then Media.Place(v.cbKind, x, y) end
+    if v.cbE then Media.Place(v.cbEnch, x + K.CB_ENCH_X, y + K.CB_ENCH_Y) end
+end
+
+-- A buff's name, led by its rarity's letter under the Colorblind option.
+function K.RarityName(name, rarity)
+    if not ns.db.pegColorblind then return name end
+    return "[" .. (K.CB_RARITY[rarity] or "?") .. "] " .. name
+end
+
+-- The option turned on or off: everything on screen now follows at once.
+function K.RefreshMarks()
+    Module:PaintPegs()
+    for _, game in ipairs({ AP.Duel, AP.Group }) do
+        for _, panel in pairs(game.panels or {}) do
+            for _, v in ipairs(panel.shown) do game:PaintPeg(v) end
+        end
+    end
+    for _, fs in ipairs(K.GuideMarks) do fs:SetShown(ns.db.pegColorblind and true or false) end
 end
 
 -- a count in an icon's bottom-right corner (stacks, counters, the shop and bag): Friz outlined, with
@@ -2072,9 +2133,10 @@ function Module:Build(container)
             g:Hide()
             glints[i] = g
         end
+        local cbKind, cbEnch = K.MakeMark(pegLayer, 13, "THICKOUTLINE"), K.MakeMark(pegLayer, 10, "OUTLINE")
         tex:Hide(); gem:Hide(); glow:Hide(); socket:Hide(); shine:Hide(); rim:Hide(); edge:Hide(); twinkle:Hide(); mark:Hide(); mark2:Hide(); aura:Hide(); shade:Hide(); blob:Hide()
         return { tex = tex, gem = gem, glow = glow, socket = socket, shine = shine, rim = rim, edge = edge, edge2 = edge2, twinkle = twinkle, mark = mark, mark2 = mark2,
-            aura = aura, motes = motes, shade = shade, blob = blob, glints = glints }
+            aura = aura, motes = motes, shade = shade, blob = blob, glints = glints, cbKind = cbKind, cbEnch = cbEnch }
     end, function(v)
         v.tex:Hide(); v.gem:Hide(); v.glow:Hide(); v.socket:Hide(); v.shine:Hide(); v.rim:Hide(); v.edge:Hide(); v.edge2:Hide(); v.twinkle:Hide(); v.mark:Hide(); v.mark2:Hide()
         for _, g in ipairs(v.glints) do g:Hide() end
@@ -2083,6 +2145,7 @@ function Module:Build(container)
         v.aura:Hide()
         for _, m in ipairs(v.motes) do m:Hide() end
         v.twinkleOn, v.markOn, v.edgeOn, v.edgeKind, v.ex, v.ey = nil, nil, nil, nil, nil, nil
+        K.PaintMarks(v, nil, nil, nil, true)
     end)
 
     -- the cannon's gears: two bronze cogs under the cannon, over the board and its
@@ -3205,6 +3268,8 @@ function Module:CreatePages()
             row.label:SetText(line and line.text or "")
             row.value:SetText(line and ((line.cogs >= 0 and "+" or "") .. ns.FormatNumber(line.cogs)) or "")
             row.amount = line and line.cogs or nil
+            -- (an empty row is hidden: it takes the mouse, and with no Cogs the buttons sit under it)
+            row:SetShown(line ~= nil)
             row.label:SetTextColor(1, 1, 1)
             if line and line.first then row.label:SetTextColor(0.64, 0.21, 0.93) end
         end
@@ -4141,8 +4206,10 @@ K.BUFF_CARDS_Y = K.BUFF_BOARD_TOP - 82
 K.CARD_W, K.CARD_STEP = 128, 136
 K.COUNTER_H, K.COUNTER_IN = 72, 12
 K.WARE, K.WARE_GAP = 32, 8
--- the tops of a buff card's rows: name (two lines of 13), trigger, effect and limit (three of 10)
-K.CARD_ROWS = { name = -62, trigger = -94, effect = -132, limit = -170 }
+-- a buff card's bands, top to bottom: icon, name and its type line; a rule; the trigger; a
+-- rule; the effect, each under the one before; and at the foot, over a rule of its own, any limit
+K.CARD_ROWS = { name = -48, type = 2, gap = 5, foot = 8 }
+K.CARD_RULE = { 0.55, 0.43, 0.2, 0.7 }
 -- a buff card's plate, faintly in its rarity's hue: the tooltip's dark blue, turned
 K.CARD_PLATES = {
     common    = { 0.09, 0.09, 0.11 },
@@ -4180,30 +4247,40 @@ function Module:CreateBuffsPage()
             self.pendingBuff = (self.pendingBuff ~= b.key) and b.key or nil
             page.refresh()
         end, true)
-        -- no rarity line: the name's colour says it. The rest sits in fixed rows, each
-        -- room for two or three lines, so every card's trigger, effect and limit line up
+        -- under the name, its type line (rarity and school); then the three bands of its text,
+        -- a thin rule between each: trigger, effect, and any limit along the foot
         card.line:Hide()
         card.trig = Widgets.Text(card, 10, "white")
         card.lim = Widgets.Text(card, 10, "white")
+        card.rules = {}
+        for k = 1, 3 do
+            local t = card:CreateTexture(nil, "ARTWORK")
+            t:SetColorTexture(K.CARD_RULE[1], K.CARD_RULE[2], K.CARD_RULE[3], K.CARD_RULE[4])
+            t:SetHeight(1)
+            t:Hide()
+            card.rules[k] = t
+        end
         -- an Enchanted offer: its enchantment along the card's foot, in its colour
         card.ench = Widgets.Text(card, 11, "white")
         card.ench:SetPoint("BOTTOM", card, "BOTTOM", 0, 8)
-        -- its school along the card's top, above the icon; what it upgrades at the foot (above the enchantment, if any)
+        -- its type line under the name; what it upgrades at the foot (above the enchantment, if any)
         card.school = Widgets.Text(card, 10, "white")
         card.school:SetJustifyH("CENTER")
-        card.school:SetPoint("TOP", card, "TOP", 0, -9)
-        card.icon:ClearAllPoints()
-        card.icon:SetPoint("TOP", card, "TOP", 0, -23)
+        card.school:SetPoint("TOP", card.name, "BOTTOM", 0, -K.CARD_ROWS.type)
         card.upLine = Widgets.Text(card, 10, "white")
         card.upLine:SetJustifyH("CENTER")
         card.upLine:SetText("|cffffd100" .. L.AP_UPGRADES .. "|r")
-        local rows = { { card.name, K.CARD_ROWS.name }, { card.trig, K.CARD_ROWS.trigger },
-            { card.desc, K.CARD_ROWS.effect }, { card.lim, K.CARD_ROWS.limit } }
-        for _, r in ipairs(rows) do
-            r[1]:ClearAllPoints()
-            r[1]:SetPoint("TOP", card, "TOP", 0, r[2])
-            r[1]:SetJustifyH("CENTER")
+        local R = K.CARD_ROWS
+        for _, fs in ipairs({ card.name, card.trig, card.desc, card.lim }) do
+            fs:ClearAllPoints()
+            fs:SetJustifyH("CENTER")
         end
+        card.name:SetPoint("TOP", card, "TOP", 0, R.name)
+        card.rules[1]:SetPoint("TOP", card.school, "BOTTOM", 0, -R.gap)
+        card.trig:SetPoint("TOP", card.rules[1], "BOTTOM", 0, -R.gap)
+        card.rules[2]:SetPoint("TOP", card.trig, "BOTTOM", 0, -R.gap)
+        card.desc:SetPoint("TOP", card.rules[2], "BOTTOM", 0, -R.gap)
+        card.rules[3]:SetPoint("BOTTOM", card.lim, "TOP", 0, R.gap)
         -- sparks rising along its edges, in its rarity's colour
         card.sparks = {}
         for k = 1, 9 do
@@ -4652,7 +4729,7 @@ function Module:CreateBuffsPage()
                 local plate = K.CARD_PLATES[def.rarity] or K.CARD_PLATES.common
                 card.border.plate:SetColorTexture(plate[1], plate[2], plate[3], 0.94)
                 card.icon:SetTexture(BuffTex(key))
-                card.name:SetText(L[name])
+                card.name:SetText(K.RarityName(L[name], def.rarity))
                 if def.rarity == "common" then card.name:SetTextColor(1, 1, 1)
                 else card.name:SetTextColor(col[1], col[2], col[3]) end
                 local trig, body, lim = BuffParts(key)
@@ -4665,11 +4742,19 @@ function Module:CreateBuffsPage()
                 end
                 card.ench:SetShown(ench ~= nil)
                 local school, up = Game.SCHOOL[key], g:UpgradeOf(key)
-                local tag = school and L["AP_SCHOOL_" .. school:upper()] or nil
-                card.school:SetText(tag or "")
+                local tag = L["AP_RARITY_" .. def.rarity:upper()]
+                if school then tag = L.AP_CARD_TYPE:format(tag, L["AP_SCHOOL_" .. school:upper()]) end
+                card.school:SetText(tag)
                 card.school:SetTextColor(0.62, 0.62, 0.62)
                 card.school:SetWidth(cw - 14)
-                card.school:SetShown(tag ~= nil)
+                card.school:Show()
+                -- the limit rides the foot, above the Upgrade and enchantment lines when they show
+                card.lim:ClearAllPoints()
+                card.lim:SetPoint("BOTTOM", card, "BOTTOM", 0, K.CARD_ROWS.foot + (ench and 16 or 0) + (up and 12 or 0))
+                for k, t in ipairs(card.rules) do
+                    t:SetWidth(cw - 26)
+                    t:SetShown((k < 3 and trig ~= "") or (k == 3 and lim ~= ""))
+                end
                 card.upLine:SetWidth(cw - 14)
                 card.upLine:ClearAllPoints()
                 card.upLine:SetPoint("BOTTOM", card, "BOTTOM", 0, ench and 24 or 8)
@@ -5620,6 +5705,7 @@ function Module:UpdateEditions()
                 if v.edgeOn then
                     v.edgeOn = false
                     self.enchDirty = true
+                    K.PaintMarks(v, p.kind, nil, nil, p.lit or p.gone)
                     v.edge:Hide(); v.edge2:Hide(); v.aura:Hide()
                     for _, m in ipairs(v.motes) do m:Hide() end
                 end
@@ -5635,6 +5721,8 @@ function Module:UpdateEditions()
                 end
                 if v.edgeKind ~= look then
                     v.edgeKind = look
+                    K.PaintMarks(v, p.kind, p.enchant, p.enchant2, p.lit)
+                    K.PlaceMarks(v, p.x, p.y)
                     self.enchDirty = true
                     local c = ENCHANT_COLORS[kind] or GOLD
                     if kind == "fiery" and v.brick then
@@ -5694,6 +5782,7 @@ function Module:PlaceMovers()
             if p.angle and v.brick then v.shade:SetRotation(K.PegFace(p)); Module.PlaceShine(v.shine, p) end
             if v.glow:IsShown() then Place(v.glow, p.x, p.y) end
             if v.rim:IsShown() then Place(v.rim, p.x, p.y) end
+            K.PlaceMarks(v, p.x, p.y)
             if v.edgeOn then Place(v.edge, p.x, p.y); Place(v.edge2, p.x, p.y) end
             if p.angle then
                 v.tex:SetRotation(K.PegFace(p))
@@ -5716,6 +5805,7 @@ function Module:PaintPegs()
         local v = p.v
         if v then
             if p.gone then
+                K.PaintMarks(v, nil, nil, nil, true)
                 -- a peg mid-pop is hidden by its own animation when it ends
                 if not v.popping then v.tex:Hide(); v.shine:Hide(); v.gem:Hide(); v.glow:Hide(); v.socket:Hide(); v.rim:Hide(); v.shade:Hide(); v.blob:Hide() end
             else
@@ -5809,6 +5899,8 @@ function Module:PaintPegs()
                 local sh = (p.lit and p.mod == "bomb") and K.CHAR.shine or 1
                 v.shine:SetVertexColor(sh, sh, sh)
                 v.blob:SetShown(not v.brick)
+                K.PaintMarks(v, p.kind, p.enchant, p.enchant2, p.lit)
+                K.PlaceMarks(v, p.x, p.y)
                 -- being dealt or swept: where its move has it
                 if v.away then Module.PegAt(p, v, v.awayDy, v.awayA) end
             end
@@ -7628,7 +7720,7 @@ function Module:BuffTip(anchor)
             local col = RarityColor(def.rarity)
             t.key = key
             t.icon:SetTexture(BuffTex(key))
-            t.name:SetText(L["AP_B_" .. key:upper()])
+            t.name:SetText(K.RarityName(L["AP_B_" .. key:upper()], def.rarity))
             if def.rarity == "common" then t.name:SetTextColor(1, 1, 1)
             else t.name:SetTextColor(col[1], col[2], col[3]) end
             t.desc:SetText(BuffDesc(key, not run and g or nil))
@@ -8784,6 +8876,7 @@ function Module:PegPop(p)
     local face = v.brick and v.tex or v.gem
     local size = v.brick and v.size or GEM_SIZE      -- its true size, not a hit pop's swell
     v.popping = true
+    K.PaintMarks(v, nil, nil, nil, true)
     v.shade:Hide(); v.blob:Hide(); v.shine:Hide()
     for _, g in ipairs(v.glints) do g:Hide() end
     v.glintMod = nil
@@ -8917,6 +9010,8 @@ function Module.PegAt(p, v, dy, a)
     Place(v.blob, x + 1, y + 4.5); v.blob:SetAlpha(0.75 * a)
     Place(v.glow, x, y); v.glow:SetAlpha(a)
     Place(v.rim, x, y); v.rim:SetAlpha(a)
+    K.PlaceMarks(v, x, y)
+    v.cbKind:SetAlpha(a * K.CB_ALPHA); v.cbEnch:SetAlpha(a * K.CB_ALPHA)
     if v.brick then
         Place(v.shine, x - 2.5, y - 2.5); v.shine:SetAlpha(0.85 * a)
         -- a turning brick keeps turning on its way down, rather than landing with a jump
@@ -11211,6 +11306,8 @@ function Module:Options()
     return {
         { kind = "check", tbl = ns.db, key = "pegFastTally", label = "AP_OPT_FAST_TALLY", tip = "AP_OPT_FAST_TALLY_TIP", default = false },
         { kind = "check", tbl = ns.db, key = "pegNoHoverTips", label = "AP_OPT_NO_PEG_TIPS", tip = "AP_OPT_NO_PEG_TIPS_TIP", default = false },
+        { kind = "check", tbl = ns.db, key = "pegColorblind", label = "AP_OPT_COLORBLIND", tip = "AP_OPT_COLORBLIND_TIP", default = false,
+            onChange = K.RefreshMarks },
     }
 end
 

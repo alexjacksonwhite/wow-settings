@@ -81,6 +81,20 @@ local function FindActivity(dungeonName)
                     return aid, i
                 end
             end
+            -- Names that differ a little ("The Stockade" / "Stormwind
+            -- Stockades"): one contains the other, plural "s" ignored.
+            local stem = wanted:gsub("s$", "")
+            if #stem >= 5 then
+                for _, aid in ipairs(ids) do
+                    local ok2, i = pcall(C_LFGList.GetActivityInfoTable, aid)
+                    if ok2 and type(i) == "table" then
+                        for _, n in ipairs({ Norm(i.fullName), Norm(i.shortName) }) do
+                            local ns = n:gsub("s$", "")
+                            if ns ~= "" and (ns:find(stem, 1, true) or stem:find(ns, 1, true)) then return aid, i end
+                        end
+                    end
+                end
+            end
         end
     end
     return id, info
@@ -550,7 +564,11 @@ function FDJ.ShowLFGMenu(anchor)
         end
         -- (A "List me for this dungeon" entry was tried: the game does not
         -- let addons create listings, so it was removed.)
-        m.disable = Item(1, function() FDJ.SetLFGButtonHidden(true) end)
+        -- 2.0.4: Disable opens Options at its line (highlighted); the player
+        -- ticks it there, so they know where to undo it.
+        m.disable = Item(1, function()
+            if FDJ.OpenSettingsAt then FDJ.OpenSettingsAt("OPT_HIDE_LFG") else FDJ.SetLFGButtonHidden(true) end
+        end)
         -- Closes on its own once the mouse has been away for a moment.
         m:SetScript("OnUpdate", function(self, elapsed)
             if self:IsMouseOver() or (self.fdjAnchor and self.fdjAnchor:IsMouseOver()) then

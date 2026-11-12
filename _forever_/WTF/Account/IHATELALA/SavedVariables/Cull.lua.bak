@@ -4,8 +4,68 @@ CullFontDebug = nil
 CullCheatsheetDB = nil
 CullResourceBarsDB = nil
 CullSwingDB = {
-["lastPing"] = 0.099,
+["lastPing"] = 0.114,
 ["swings"] = {
+{
+["t"] = 92148.22,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
+{
+["t"] = 92150.22,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
+{
+["t"] = 92152.42,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
+{
+["t"] = 92154.496,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
+{
+["t"] = 92156.52,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
+{
+["t"] = 92255.928,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
+{
+["t"] = 92258.12,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
+{
+["t"] = 92260.153,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
+{
+["t"] = 92261.453,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
+{
+["t"] = 92263.653,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
+{
+["t"] = 92265.895,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
+{
+["t"] = 92267.92,
+["dur"] = 2.099999904632568,
+["type"] = 0,
+},
 },
 ["snapshot"] = {
 ["state"] = {
@@ -15,8 +75,8 @@ CullSwingDB = {
 ["active"] = false,
 },
 ["mh"] = {
-["start"] = 0,
-["dur"] = 0,
+["start"] = 92267.92,
+["dur"] = 2.099999904632568,
 ["active"] = false,
 },
 ["oh"] = {
@@ -29,17 +89,17 @@ CullSwingDB = {
 "mh",
 },
 ["windup"] = {
-["ping"] = 0.099,
-["block"] = 0.7189,
+["ping"] = 0.114,
+["block"] = 0.7354,
 },
 ["rows"] = {
 ["mh"] = {
 ["y"] = 0,
 ["rect"] = {
-["height"] = 13.99999904632568,
-["width"] = 223.0000305175781,
-["left"] = 955.1666259765625,
-["bottom"] = 212.0000152587891,
+["height"] = 13.9999942779541,
+["width"] = 223.0000610351563,
+["left"] = 812.328857421875,
+["bottom"] = 427.6481323242188,
 },
 ["height"] = 14,
 ["shown"] = true,
@@ -70,17 +130,77 @@ CullSwingDB = {
 },
 ["container"] = {
 ["height"] = 50.99999618530273,
-["width"] = 223.0000305175781,
-["left"] = 955.1666259765625,
-["bottom"] = 175.0000152587891,
+["width"] = 223.0000610351563,
+["left"] = 812.328857421875,
+["bottom"] = 390.6480712890625,
 },
 },
 ["mp5"] = {
 {
 ["manaReadable"] = false,
-["t"] = 82679.404,
+["t"] = 92150.429,
 ["result"] = "free or unknown",
-["spell"] = 836,
+["spell"] = 772,
+},
+{
+["manaReadable"] = false,
+["t"] = 92160.654,
+["result"] = "free or unknown",
+["spell"] = 8613,
+},
+{
+["manaReadable"] = false,
+["t"] = 92169.22,
+["result"] = "free or unknown",
+["spell"] = 2575,
+},
+{
+["manaReadable"] = false,
+["t"] = 92174.387,
+["result"] = "free or unknown",
+["spell"] = 2575,
+},
+{
+["manaReadable"] = false,
+["t"] = 92258.553,
+["result"] = "free or unknown",
+["spell"] = 772,
+},
+{
+["manaReadable"] = false,
+["t"] = 92263.653,
+["result"] = "free or unknown",
+["spell"] = 284,
+},
+{
+["manaReadable"] = false,
+["t"] = 92267.92,
+["result"] = "free or unknown",
+["spell"] = 284,
+},
+{
+["manaReadable"] = false,
+["t"] = 92272.454,
+["result"] = "free or unknown",
+["spell"] = 8613,
+},
+{
+["manaReadable"] = false,
+["t"] = 92277.128,
+["result"] = "free or unknown",
+["spell"] = 2575,
+},
+{
+["manaReadable"] = false,
+["t"] = 92281.72,
+["result"] = "free or unknown",
+["spell"] = 2575,
+},
+{
+["manaReadable"] = false,
+["t"] = 92286.62,
+["result"] = "free or unknown",
+["spell"] = 2575,
 },
 },
 ["reload"] = {

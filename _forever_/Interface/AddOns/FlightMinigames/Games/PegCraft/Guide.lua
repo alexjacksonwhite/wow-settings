@@ -105,6 +105,19 @@ local function Peg(f, size, kind, mod, enchant)
         ring:SetSize(size * 1.25, size * 1.25)
         ring:SetPoint("CENTER")
     end
+    -- the Colorblind option's letters
+    local letter, tag = K.CB_KIND[kind], enchant and K.CB_ENCH[enchant]
+    local on = ns.db.pegColorblind and true or false
+    if letter then
+        local fs = K.MakeMark(f, math.max(10, math.floor(size * 0.6)), "THICKOUTLINE")
+        fs:SetText(letter); fs:SetPoint("CENTER"); fs:SetShown(on)
+        K.GuideMarks[#K.GuideMarks + 1] = fs
+    end
+    if tag then
+        local fs = K.MakeMark(f, math.max(9, math.floor(size * 0.45)), "OUTLINE")
+        fs:SetText(tag); fs:SetPoint("CENTER", size * 0.42, size * 0.34); fs:SetShown(on)
+        K.GuideMarks[#K.GuideMarks + 1] = fs
+    end
 end
 
 -- An icon in an action button's bronze frame.
@@ -754,6 +767,16 @@ local function Chapters()
                     { art = { icon = ICON .. "Spell_Holy_PowerInfusion" }, title = kw("fever"), text = T("AP_G_KW_FEVER", Game.FEVER) },
                     { art = { buff = "squid" }, title = kw("fading"), text = T("AP_G_KW_FADING") },
                     { art = { buff = "blink" }, title = kw("active"), text = T("AP_G_KW_ACTIVE") },
+                }, { gap = 6 }),
+            } },
+            { "AP_G_KEYWORDS_SCORING", {
+                Rows({
+                    { art = { buff = "brotherhood" }, title = kw("final"), text = T("AP_G_KW_FINAL") },
+                    { art = { buff = "arcaneshot" }, title = kw("shape"), text = T("AP_G_KW_SHAPE") },
+                    { art = { buff = "orders" }, title = kw("wanted"), text = T("AP_G_KW_WANTED") },
+                    { art = { buff = "mark" }, title = kw("marked"), text = T("AP_G_KW_MARKED") },
+                    { art = { buff = "defensivestance" }, title = kw("forms"), text = T("AP_G_KW_FORMS") },
+                    { art = { buff = "sealright" }, title = kw("seals"), text = T("AP_G_KW_SEALS") },
                 }, { gap = 6 }),
             } },
         } },

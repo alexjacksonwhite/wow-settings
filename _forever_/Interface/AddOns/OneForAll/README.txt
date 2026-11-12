@@ -27,6 +27,7 @@ Commands
 /oneforall cheapest     Show the cheapest item in your bags
 /oneforall buttons      List the minimap buttons the button collector holds
 /oneforall trainer      Show what the last class trainer visit read
+/oneforall gv           How the Gear Value of the item under the mouse comes about (or /ofa gv [item link])
 /oneforall errors       Show errors OneForAll caught (for bug reports); "errors clear" empties the list
 /oneforall mem          Show how much memory OneForAll uses right now
 /oneforall thanks       Show the last buffs seen by "Thanks for buffs"
@@ -69,6 +70,129 @@ and add the file to OneForAll.toc before UI\MainFrame.lua.
 
 Changelog (newest first)
 ========================
+
+6.2.5 - Special Quests, movable info bar, Gear Planner values
+=============================================================
+- Armory: new list "Special Quests" - quest chains with an unusual reward, for now the Cozy Sleeping Bag (both
+  factions, the first steps on your faction's side of the map) and Wolfsbane for Horde paladins: rewards, every step
+  with its quest giver and a map button, and a check for the quests you have done. More to come.
+- Gear Planner / item tooltips: the Upgrade / Downgrade % is now of your whole gear's Value, not of the replaced item
+  (a weak worn item made every small gain look huge, e.g. "+68%" for a slightly better dagger). With one decimal.
+- One-handers for dual wield: the item goes to the hand where it gains the most Value (before: the most % of that
+  slot, so a strong main hand was often compared with the weak off hand).
+- Protection warriors and paladins no longer get two-handers suggested while wearing a one-hander and a shield.
+- Assassination rogues level on Gear Judge's dagger curve (it was the general rogue curve).
+- Custom weights: weapon DPS and speed per hand (main hand, off hand, ranged / wand), health, health per 5 sec. and
+  mana are in the editor now - before, hidden values from the copied spec counted and the shown "Weapon DPS" did
+  nothing on melee weapons. Only what the editor shows counts; a negative weapon speed = faster weapons are better.
+  Older custom weights keep their melee DPS.
+- /ofa gv: shows how the Gear Value of the item under the mouse comes about (weights, worn Value per slot, the
+  replaced item, change, whole gear, result). Also /ofa gv with a shift-clicked item link.
+- Info bar: Shift-drag moves it along the screen edge; drop it in the lower half of the screen and it sits at the bottom
+  (upside down, it slides in from below). Right-click menu: "At the bottom of the screen" and "Back to the middle";
+  Quality of Life > Interface > Info bar: "Bar position" Reset puts it back at the top middle.
+- Info bar gold: alts no longer show 0 gold (the money read at logout was 0).
+- Characters with the same first name (WoW Forever surnames) are no longer mixed up: the gold list of the info bar,
+  "Twinks:" in recipe tooltips and the alt stock of the Crafting List keep them apart (with the class after the name).
+  Each character shows up again after its next login.
+- Guild members on the map: guild members who share their position with the addon OpenMap show too (OpenMap
+  compatibility, thanks to CaptainBritish).
+- Class trainer list: many spells were missing because the game has their learn level in another field - Dash (druid),
+  Redemption and Turn Undead (paladin), the Shaman weapon imbues, Water Breathing / Walking, Far Sight, Astral Recall,
+  Unending Breath, Eye of Kilrogg, Sense Demons, Detect Invisibility, Shadow Ward (warlock), Scare Beast, Eagle Eye,
+  Beast Lore, Aspect of the Beast, Call / Dismiss / Feed Pet (hunter) and more.
+- Druids can use polearms in WoW Forever (from level 20), rogues one-handed axes: the Armory offers them now.
+- Hunter Pets: Furious Howl ranks show the right attack power (13 / 31-38 / 68 / 84).
+- Auto turn-in / accept leaves repeatable quests alone (Mangletooth's Blood Shard quests were turned in again and again).
+- Minimap button collector: TomTom's waypoint pins stay on the minimap.
+- With Leatrix Plus the OneForAll minimap button is a LibDBIcon button, so Leatrix's button bag can take it.
+- Short green stats: also "Block Value" (capital letters), threat (+1% Threat) and feral attack power lines.
+- Data: game client 1.60.1.70888 (new enchants, trainer spells), QuestieDB update (quest givers and turn-ins, the new
+  Riverglades profession trainers), talents of 10 Nov.
+
+6.2.4 - All dungeon quests, Dalaran Sewer Key, Map buttons
+===========================================================
+- Dungeons & Raids: 70 missing dungeon quests added with their prerequisite chains - City of Dalaran now has its 4
+  quests per faction with the quest chain before them, the new Forever dungeons (Krol'dok Stronghold, Blackmaw Hold,
+  The Drowned City, Alcaz Prison, Shaper's Terrace) got their quests, plus the Dire Maul books and librams, Sunken
+  Temple class quests and more.
+- City of Dalaran: new key page "Dalaran Sewer Key" - it comes with Heart of Disruption from the Image of Archmage
+  Modera; the Alliance lead-in and the Horde quests in Tarren Mill, with the Grimy Key as a loot line with its own
+  Map button.
+- Every quest and chain step whose start has coordinates has a Map button (also in Riverglades, Silithus, Mount Hyjal,
+  Zephras Isle, Deadwind Pass, Shen'dralas); missing quest givers and coordinates filled in from QuestieDB.
+- Quest list: quests for other classes are hidden; the new eye button shows them all. Class quests show the class
+  name in your language.
+- Key / attunement pages: the steps look like the dungeon quest list (done = green row, in log = green text), the
+  step page shows the status with the quest log scroll, the key box only on the key itself.
+- Razorfen Kraul: "An Unholy Alliance" is the Small Scroll step; the follow-up (Ambassador Malcin) is only in Razorfen
+  Downs - it showed "In log" in Razorfen Kraul after both were done.
+- Quest list header: the share and eye buttons sit side by side and on one line with the faction buttons.
+
+6.2.3 - Gear Planner "All slots", dungeon quests on the map, symbols
+======================================================================
+- Gear Planner, Suggested: new button "All slots" - the 3 best upgrades of every slot at once, grouped under small
+  slot headings (also in the Wishlist's "All slots"). A click on a slot shows that slot again.
+- Gear Planner filter: new section "Armor type" with the armor your class can wear. By default the types you can wear
+  now; mail / plate can be picked before level 40 and are on by default from level 40.
+- World map quest marks: dungeon and raid quests show "[D35]" / "[R60]" and the dungeon's short name in the tooltip,
+  and the "!" / "?" gets a small dungeon (or raid) swirl. Shift-click opens the quest in Dungeons & Raids.
+- World map: our quest "!" / "?" no longer catch clicks - they go to the map below (zoom into a zone, Blizzard's quest
+  icons); the tooltip still shows on mouseover. They are always drawn above book and dungeon entrance icons.
+- Symbols instead of coloured dots, easier to tell apart with colour weakness: Professions (check = you, guild flag =
+  guild, also in the boss loot's recipe drops), Library Books (check, bag, bank, pencil, "!", ring) and the guild
+  flag on a dungeon entrance while a guild member is inside (was a green dot).
+- "Craft" (recipe view, Crafting List) selects the chosen recipe in the profession window, also in WoW Forever's new
+  profession window (Enchanting); before, it opened on the first recipe.
+- Quest XP on the experience bar also works while a reputation is tracked (Discord report by sparklebeard).
+- Hunter Pets: learned ability ranks are recognised on client languages without a OneForAll translation, e.g. Russian
+  (Discord report by andrei_al).
+- Gear Value: a one-hand weapon is compared with each hand as that hand values it; the off hand uses its own weapon
+  speed weight (Discord report by Jax).
+- Data update: QuestieDB (Forever NPC and quest fixes), Sharpie's Gear Judge 3.3.2 weights.
+
+6.2.2 - Info bar, guild members on the map
+==========================================
+- New Quality of Life option "Info bar" (Interface, off): a band at the top middle of the screen, empty at first -
+  right-click it to add what you want: gold (with your other characters), free bag slots, durability, experience,
+  location with coordinates, clock, FPS and latency, new trainer spells, Library Books, hearthstone (use it with a
+  click), class reagent (hunters: all arrows / bullets, with the icon of your ammo), guild and friends online, mail,
+  the Value spec, OneForAll tabs and the game's windows (Character, Spellbook, Talents, Map / Quests, Looking for
+  Group, Calendar, Legacy, Shop, Guild, Friends). Drag elements to change the order; pin it or let it fold up to a
+  small tab; size, "Stay open" time, background colour, opacity and a "Default" button.
+- New: guild members who also use OneForAll show on the world map (zone and continent, class colour; tooltip with
+  name, level, class, zone). Inside a dungeon they show as a green dot on its entrance with "Guild members inside:".
+  Members in your group get no dot. One switch for both ways in the new Quality of Life category "Guild": switched
+  off, your position is not sent and you see nobody.
+- Noteworthy changes popup for 6.2.2 (shown once), with a picture of the info bar.
+- Class trainer window (hunters): new mode "Pet training" - the ranks the pet trainers teach by level with training
+  points and costs, and the pet trainers of your faction with a Map button.
+- Trainer list: mage Comprehend Scroll; rogue poisons with their levels; learned trap ranks no longer show as missing;
+  Teleports / Portals of the other faction are no longer listed; spells of the other side are marked when you look at
+  another class; the shaman's Totemic Projection has its new name.
+- Tooltips: the quests you can take or turn in at an NPC (Quality of Life > Tooltips > "Quests on NPCs", on; off
+  while Questie is loaded).
+- Gear Value / Gear Planner: item set bonuses count (a second tooltip line shows the change with the set bonus);
+  items with a random suffix get their arrow in Baganator and the loot roll window; dungeon quest rewards show the
+  dungeon swirl (a click opens the quest) and are suggested for both factions; stat weights from Sharpie's Gear
+  Judge 3.3.0.
+- Professions: the search also finds recipes by their materials ("coarse thread").
+- Buff reminder: a click always buffs you, also with a friendly target; a buff that missed you brings its card back;
+  Find Herbs / Minerals / Treasure are suggested; warlock Spellstones and Firestones can be added.
+- Dungeons: level ranges as the game's Looking For Group list shows them; quests of dungeons in the other faction's
+  territory are shown right and a quest in your log always counts; new quest colours (teal = chain started, green =
+  in your log); The Drowned City loot; Blackmaw Hold lists the Moontouched Wanderer; odd boss notes removed; Trouble
+  in the Deeps no longer listed for Blackfathom Deeps.
+- Check low spell ranks: action bars 6, 7 and 8 are checked too.
+- Quest XP on the experience bar: new switch "Only tracked quests" (off).
+- Nearby Library Book alerts: "Snooze 30 min" button.
+- Bag bar: a quiver / ammo pouch shows all your arrows / bullets instead of the game's "*" (Quality of Life >
+  Interface > "All ammo on the quiver", on for hunters).
+- Quality of Life and Settings are locked in combat and free again after the fight (avoids errors from Blizzard
+  windows locked in combat).
+- Move windows: a window opens right at its saved place; windows are kept on the screen only while you drag them, and
+  a window another addon hides (TSM's crafting and vendor view) is left alone; the Legacy window can be moved.
+- Quest data updated (QuestieDB).
 
 6.2.1 - New dungeons, leaner sparkles
 =====================================

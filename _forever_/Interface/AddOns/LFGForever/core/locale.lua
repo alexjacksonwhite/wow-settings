@@ -134,6 +134,9 @@ local L = {
 	SETTINGS_REPORT_BUG_LABEL = "Found a bug or have an idea?",
 	SETTINGS_REPORT_BUG_TOOLTIP = "Tell us on Discord.",
 	REPORT_BUG_POPUP_TEXT = "Copy the link with Ctrl+C and paste it into your browser.",
+	-- The window header's Report a bug, beside Blizzard's bug icon. Its
+	-- tooltip is the two sentences above.
+	REPORT_BUG = "Report a bug",
 	SETTINGS_RESET_WINDOW_LABEL = "Window position and size",
 	SETTINGS_RESET_WINDOW_TOOLTIP = "Move the LFG Forever window back to where it first opened, at its original size.",
 	MISCELLANEOUS = Blizzard("MISCELLANEOUS", "Miscellaneous"),
@@ -142,6 +145,8 @@ local L = {
 
 	-- core/listpanel.lua
 	ASK_TO_JOIN = "Ask to Join",
+	-- The same button's tooltip once the group was asked this session.
+	ASK_TO_JOIN_AGAIN = "Ask to join again",
 	GROUP_INVITE = Blizzard("GROUP_INVITE", "Group Invite"),
 	LEVEL_ABBR = Blizzard("LEVEL_ABBR", "Lvl"),
 	ACTIVITY_COUNT_FORMAT = Blizzard("LFGBROWSE_ACTIVITY_COUNT", "%d |4activity:activities;"),

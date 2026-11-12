@@ -2,7 +2,7 @@
 ## Interface: 120105, 120107, 50504, 20506, 11509, 16001
 ## X-Min-Interface: 120105, 120107, 50504, 20506, 11509, 16001
 ## Title: Rarity: Collector's Edition
-## Version: (v0.3.1)
+## Version: (v0.4.0)
 ## X-Curse-Project-ID: 1614412
 
 ## Notes: Tracks rare drops, including companions and mounts
@@ -172,6 +172,7 @@ Core\Detection.lua
 Core\EventHandlers.lua
 Core\GUI.lua
 Core\HolidayEvents.lua
+Core\KillDetection.lua
 Core\Profiling.lua
 Core\Serialization.lua
 Core\Session.lua

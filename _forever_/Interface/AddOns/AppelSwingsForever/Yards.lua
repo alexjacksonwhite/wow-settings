@@ -99,7 +99,6 @@ function yards.Fit(pts)
         end
     end
     if #keep < 4 or hi - lo < 8 then return nil end
-    -- Forever's Auto Shot measured ~69-89 yd/s, Arcane Shot ~43.
     local a, k = Line(keep)
     if not Plausible(a, k) then return nil end
     -- Third return: how far off one hit's time typically is (s).
@@ -299,8 +298,6 @@ function yards.Step(st, now, dt, lo, hi, sp, x, y, still, mine, lookDt)
     -- Where you really are now (ex, ey): the game hands addons a position
     -- st.lag s older than the one its range checks use, and changes it only
     -- every few frames, so it is carried on along your velocity by both.
-    -- Uncorrected, a mob placed walking in read 1-1.5 yd short walking back
-    -- out (/asf yards log; the lag measured ~0.1 s).
     local ex, ey = x, y
     if x then ex, ey = Ahead(st, now) end
 

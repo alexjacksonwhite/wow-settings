@@ -462,7 +462,21 @@ local function ensureMarker()
   return marker
 end
 
+-- a controller in use (GamePadEnable alone is 1 also without one, user 06.11.)
+local function padActive()
+  if not GetCVar or GetCVar("GamePadEnable") ~= "1" then return false end
+  local ok, ids = pcall(function() return C_GamePad and C_GamePad.GetAllDeviceIDs and C_GamePad.GetAllDeviceIDs() end)
+  return ok and type(ids) == "table" and #ids > 0
+end
 local function forceMap(mapID)
+  -- the map is open already: only switch it (no panel shown from our code)
+  if WorldMapFrame and WorldMapFrame:IsShown() and WorldMapFrame.SetMapID then
+    if pcall(WorldMapFrame.SetMapID, WorldMapFrame, mapID) then return true end
+  end
+  -- with a controller the map must be opened by the player (6.2.2, Discord kaanu 08.11.): opened from addon code it
+  -- tainted the game's panel handling, and closing it with the controller hit ADDON_ACTION_FORBIDDEN
+  -- SetPreferredGamepadInteractTarget() until /reload. "pending": shown when the player opens the map.
+  if padActive() then return "pending" end
   -- C_Map.OpenWorldMap is the most reliable route on modern Classic clients.
   if C_Map and C_Map.OpenWorldMap then
     local ok = pcall(C_Map.OpenWorldMap, mapID)
@@ -580,7 +594,24 @@ function FLT:ShowOnMap(book)
   local m = ensureMarker()
   if m then m:Hide() end
 
-  if not forceMap(mapID) then
+  local opened = forceMap(mapID)
+  if opened == "pending" then
+    FLT._mapPending = { book = book, mapID = mapID }
+    if not FLT._mapPendingHook and WorldMapFrame and WorldMapFrame.HookScript then
+      FLT._mapPendingHook = true
+      WorldMapFrame:HookScript("OnShow", function(f)
+        local p = FLT._mapPending
+        if not p then return end
+        FLT._mapPending = nil
+        if f.SetMapID then pcall(f.SetMapID, f, p.mapID) end
+        C_Timer.After(0.05, function() positionMarker(p.book, p.mapID) end)
+        C_Timer.After(0.25, function() positionMarker(p.book, p.mapID) end)
+      end)
+    end
+    self.Msg(L["Open the world map (M) - the place is marked there."])
+    return
+  end
+  if not opened then
     self.Msg("The world map could not be opened.")
     return
   end
@@ -590,12 +621,32 @@ function FLT:ShowOnMap(book)
   C_Timer.After(0.25, function() positionMarker(book, mapID) end)
 end
 
+-- where a quest (or a step of its chain) starts: our checked QUEST_START_MAPS first, else the coordinates in its pickup
+-- text ("Tran'gul, Riverglades (59.4, 44.2)"), else QuestieDB (FLT.QuestStart). 6.2.4, user 10.11.: every quest and
+-- chain step with coordinates gets the Map button. Built on first use per text.
+local pickupLoc = {} -- pickup text -> loc or false
+function FLT:QuestLoc(id, pickup)
+  local loc = id and self.QUEST_START_MAPS and self.QUEST_START_MAPS[id]
+  if loc then return loc end
+  if type(pickup) == "string" then
+    local c = pickupLoc[pickup]
+    if c == nil then
+      local who, zone, x, y = pickup:match("^(.-), (.-) %((%-?[%d%.]+), (%-?[%d%.]+)%)")
+      local mapID = zone and self:FindMapID(zone)
+      c = mapID and { mapID = mapID, x = tonumber(x), y = tonumber(y), label = (FLT.PlaceText or tostring)(who .. ", " .. zone) } or false
+      pickupLoc[pickup] = c
+    end
+    if c then return c end
+  end
+  return id and FLT.QuestStart and FLT.QuestStart(id) or nil
+end
+
 function FLT:ShowQuestStartOnMap(quest)
   if not quest or not quest.id then
     self.Msg("No recorded quest-start location is available.")
     return
   end
-  local loc = self.QUEST_START_MAPS and self.QUEST_START_MAPS[quest.id]
+  local loc = self:QuestLoc(quest.id, quest.starts)
   if not loc then
     self.Msg("No reliable map position is recorded for this quest start yet.")
     return

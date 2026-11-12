@@ -191,6 +191,7 @@ local function QsOnShotFrame(now)
     qsEndAt = now + QS_DURATION
     addon_data.core.tickers.quickshots = QsTick
     if active then return end  -- refresh: haste unchanged
+    swing.ForgetLive()
     local st = swing.state.ranged
     if st.dur <= 0 then return end
     qsProcAt = now
@@ -205,7 +206,18 @@ local function QsOnShotFrame(now)
     Shift(st, pure / QS_HASTE - pure, "Quick Shots proc")
 end
 
-addon_data.core.RegisterPlayerEvent("UNIT_AURA", function()
+-- A change that only removed auras can't be a proc.
+local function OnlyRemoved(info)
+    return not info.isFullUpdate and not info.addedAuras and not info.updatedAuraInstanceIDs
+        and info.removedAuraInstanceIDs ~= nil
+end
+
+addon_data.core.RegisterPlayerEvent("UNIT_AURA", function(_, info)
+    -- Anything hidden from the addon counts, as it did without this.
+    if type(info) == "table" then
+        local ok, removed = pcall(OnlyRemoved, info)
+        if ok and removed == true then return end
+    end
     auraAt = GetTime()
     if auraAt == shotAt then QsOnShotFrame(auraAt) end
 end)
@@ -228,14 +240,16 @@ function swing.QuickShotsShot(now)
     -- Ended early (Aspect of the Hawk switched off, say): the last reload ran
     -- hasted, the buff should still be up, but this one comes back slow.
     if st.qsHasted and qsEndAt > 0 and now < qsEndAt and st.prevDur
-        and st.dur > st.prevDur * QS_CONFIRM then
+        and st.dur > st.prevDur * QS_CONFIRM and not (st.rfHasted and now >= swing.RfEndAt()) then
         qsEndAt, qsBase = 0, nil
         addon_data.core.tickers.quickshots = nil
+        swing.ForgetLive()
         st.qsNote = "Quick Shots ended early"  -- for /asf log
     end
     -- Whether this reload runs hasted: the buff was already up when it began.
     -- A proc on this very shot only shortens its windup (QsOnShotFrame).
     st.qsHasted = (qsEndAt > 0 and now < qsEndAt) or nil
+    st.rfHasted = now < swing.RfEndAt() or nil
     if auraAt == now then QsOnShotFrame(now) end
 end
 
@@ -243,19 +257,27 @@ end
 -- shot to report the slower one: put it back to unhasted for the next start.
 -- In combat Forever hides the live speed, so otherwise a switch-on used the
 -- stale hasted reload. Only once that reload is over.
-function swing.QsUnhaste(st)
-    if not st.qsHasted or (qsEndAt > 0 and GetTime() < qsEndAt) then return end
-    if st.dur <= 0 or GetTime() < st.start + st.dur then return end
+local function Unhaste(st, factor, note)
     local _, _, before = RunBlock(st)
-    st.qsHasted = nil
-    st.dur = (st.dur - (st.wuShift or 0)) * QS_HASTE
+    local ended = st.start + st.dur
+    st.dur = (st.dur - (st.wuShift or 0)) * factor
     st.wuShift = nil
-    st.qsNote = "Quick Shots ran out while idle"  -- for /asf log
+    -- Only the next start is slower. Kept at its old end, the finished reload
+    -- doesn't come back to life and pull the bar off a switch-on's fill.
+    st.start = ended - st.dur
+    st.qsNote = note  -- for /asf log
     -- A late shot already planned (a failed press at the switch-on) is a
     -- slower windup after the same try: its try must not move earlier, or a
     -- stop in time reads as too late.
     local _, _, after = RunBlock(st)
     if st.lapEnd then st.lapEnd = st.lapEnd + after - before end
+end
+
+function swing.QsUnhaste(st)
+    if not st.qsHasted or (qsEndAt > 0 and GetTime() < qsEndAt) then return end
+    if st.dur <= 0 or GetTime() < st.start + st.dur then return end
+    st.qsHasted = nil
+    Unhaste(st, QS_HASTE, "Quick Shots ran out while idle")
 end
 
 -- The reload a switch-on from idle should time its windup by. Quick Shots
@@ -268,6 +290,10 @@ function swing.QsColdReload(st, dur)
     return dur
 end
 
+function swing.QsUp()
+    return qsEndAt > 0 and GetTime() < qsEndAt
+end
+
 -- Only runs while Quick Shots is up.
 function QsTick()
     if qsEndAt == 0 then addon_data.core.tickers.quickshots = nil return end
@@ -275,6 +301,7 @@ function QsTick()
     if now < qsEndAt then return end
     qsEndAt, qsBase = 0, nil
     addon_data.core.tickers.quickshots = nil
+    swing.ForgetLive()
     local st = swing.state.ranged
     if not (st.active and st.dur > 0) then
         -- Auto Shot off: no shot will report the slower reload.
@@ -287,6 +314,55 @@ function QsTick()
         Shift(st, pure * QS_HASTE - pure, "Quick Shots ended")
     end
 end
+
+-- Rapid Fire (+40% ranged speed for 15s). Your own cast, so the event gives
+-- its start even in combat. Like Quick Shots, the running reload keeps its
+-- length and only a windup that hasn't begun changes speed.
+local RF_SPELL, RF_HASTE, RF_DURATION = 3045, 1.4, 15
+local rfEndAt = 0
+
+function swing.RfEndAt() return rfEndAt end
+
+function swing.RfUnhaste(st)
+    if not st.rfHasted or GetTime() < rfEndAt then return end
+    if st.dur <= 0 or GetTime() < st.start + st.dur then return end
+    st.rfHasted = nil
+    Unhaste(st, RF_HASTE, "Rapid Fire ran out while idle")
+end
+
+-- As QsColdReload: the last reload may have run before it was cast.
+function swing.RfColdReload(st, dur)
+    if dur > 0 and not st.rfHasted and GetTime() < rfEndAt then return dur / RF_HASTE, true end
+    return dur
+end
+
+-- Only runs while Rapid Fire is up.
+local function RfTick()
+    local now = GetTime()
+    if now < rfEndAt then return end
+    addon_data.core.tickers.rapidfire = nil
+    swing.ForgetLive()
+    local st = swing.state.ranged
+    if not (st.active and st.dur > 0) then
+        if player.autoShotOn == false then swing.RfUnhaste(st) end
+        return
+    end
+    local _, _, pure = RunBlock(st)
+    if now < st.start + st.dur - pure then Shift(st, pure * RF_HASTE - pure, "Rapid Fire ended") end
+end
+
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_SUCCEEDED", function(_, _, spellID)
+    if issecretvalue and issecretvalue(spellID) then return end
+    if spellID ~= RF_SPELL then return end
+    local now = GetTime()
+    rfEndAt = now + RF_DURATION
+    addon_data.core.tickers.rapidfire = RfTick
+    swing.ForgetLive()
+    local st = swing.state.ranged
+    if not (st.active and st.dur > 0) then return end
+    local _, _, pure = RunBlock(st)
+    if now < st.start + st.dur - pure then Shift(st, pure / RF_HASTE - pure, "Rapid Fire") end
+end)
 
 -- Default line colours. A picked colour (cfg.windup_color) replaces the
 -- light part; the dark rim stays.
@@ -444,6 +520,8 @@ end
 -- Live ranged speed, polled every 0.1s. Always hidden in combat on Forever.
 local LIVE_POLL = 0.1
 local liveReload, nextLivePoll = nil, 0
+local LIVE_RECENT = 5
+local liveLast, liveLastAt
 
 -- Check for a hidden value before comparing, or it errors.
 local function ReadLiveReload()
@@ -458,7 +536,19 @@ local function PollLiveReload(now)
     nextLivePoll = now + LIVE_POLL
     local v = ReadLiveReload()
     liveReload = v
+    if v then liveLast, liveLastAt = v, now end
     return v
+end
+
+-- Combat hides the live speed, but one read just before it still counts:
+-- Rapid Fire popped before the pull has to time the first shot.
+function swing.RecentLive(now)
+    return liveLastAt and now - liveLastAt < LIVE_RECENT and liveLast or nil
+end
+-- A haste buff started or ended since that read: it's the old speed now.
+-- Used after Rapid Fire ran out, a switch-on took its faster reload.
+function swing.ForgetLive()
+    liveLastAt = nil
 end
 
 -- Pop-in and slide times for the line. Set to effectively instant.
@@ -528,6 +618,9 @@ local TRUST_MARGIN = 0.05
 local function TrustWindow()
     return MoveWindow() - TRUST_MARGIN
 end
+-- Shots land up to about this long after the bar's end on the same try, so
+-- a move that soon after it is still at the windup's very end.
+local SHOT_NOISE = 0.1
 
 player.moveStopAt, player.moveStartAt = -1, -1
 -- A jump in place sends no movement event, but the server still counts it
@@ -906,5 +999,5 @@ local function PlaceWindupLine(f, trackW, inCombat, now)
 end
 
 P.Windup, P.RunBlock, P.PollLiveReload, P.MoveWindow = Windup, RunBlock, PollLiveReload, MoveWindow
-P.TrustWindow = TrustWindow
+P.TrustWindow, P.SHOT_NOISE = TrustWindow, SHOT_NOISE
 P.StyleWindupLine, P.AnchorWindupLine, P.PlaceWindupLine = StyleWindupLine, AnchorWindupLine, PlaceWindupLine

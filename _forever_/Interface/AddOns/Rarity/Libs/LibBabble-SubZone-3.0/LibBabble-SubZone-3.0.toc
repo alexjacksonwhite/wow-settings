@@ -23,9 +23,10 @@
 ## Title-zhTW: Lib: Babble-SubZone-3.0
 ## Notes-zhTW: 用於本地化遊戲內子區域名稱的函式庫。
 ## Author: Arith
+## Version: 12.1-release4
 ## X-Category: Library
 ## X-License: MIT
-## X-Date: 2026-10-15T01:54:19Z
+## X-Date: 2026-11-09T10:01:45Z
 ## X-Website: https://www.curseforge.com/wow/addons/libbabble-subzone-3-0
 ## X-Credits: Thanks to the WoW community, WowAce, CurseForge, Warcraft Wiki, wow.tools, Wago Tools (QartemisT), and all contributors.
 ## Category: Libraries

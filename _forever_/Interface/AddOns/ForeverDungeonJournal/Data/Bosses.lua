@@ -21,7 +21,9 @@ FDJ.BOSS_LEVELS = {
         ["Venomridge"] = "61",
         ["Thunderhoof"] = "61",
         ["Direhorn Matriarch"] = "61",
+        ["Cinder"] = "61",
         ["Bolt"] = "62",
+        ["Snowtalon"] = "62",
         ["Vitrix"] = "62",
         ["Izha'Rel and Tor'Rel"] = "61",
         ["Nanaya"] = "62",
@@ -35,6 +37,8 @@ FDJ.BOSS_LEVELS = {
         ["Blackmaw Behemoth"] = "59",
         ["Unbound Spirit"] = "59",
         ["Moontouched Wanderer"] = "55",
+        ["Gortek the Apprentice"] = "55",
+        ["Tunnelweb Matriarch"] = "55",
     },
     ["Alcaz Prison"] = {
         ["Overseer Wrex"] = "50",
@@ -46,6 +50,7 @@ FDJ.BOSS_LEVELS = {
     ["Krol'dok Stronghold"] = {
         ["Slavecrusher Grox"] = "42",
         ["Twilight Commander Zarmok"] = "43",
+        ["War Handler Ashka"] = "43",
         ["Nar'gurk"] = "44",
         ["Bossman Toof"] = "42",
         ["Overlord Mugg"] = "45",
@@ -91,15 +96,20 @@ FDJ.BOSS_LEVELS = {
         ["Revelosh"] = "40",
         ["The Lost Dwarves"] = "41",
         ["Ironaya"] = "40",
+        ["Obsidian Sentinel"] = "42",
         ["Ancient Stone Keeper"] = "44",
         ["Galgann Firehammer"] = "45",
         ["Grimlok"] = "45",
         ["Archaedas"] = "47",
     },
     ["Zul'Farrak"] = {
+        ["Theka the Martyr"] = "46",
         ["Antu'sul"] = "48",
         ["Witch Doctor Zum'rah"] = "46",
+        ["Nekrum Gutchewer"] = "45",
         ["Shadowpriest Sezz'ziz"] = "47",
+        ["Sergeant Bly"] = "45",
+        ["Hydromancer Velratha"] = "46",
         ["Gahz'rilla"] = "46",
         ["Zerillis"] = "45",
         ["Sandarr Dunereaver"] = "45",
@@ -109,13 +119,11 @@ FDJ.BOSS_LEVELS = {
     },
     ["Sunken Temple"] = {
         ["Atal'alarion"] = "50",
-        ["Dreamscythe"] = "53",
-        ["Weaver"] = "51",
+        ["Dreamscythe & Weaver"] = "51-53",
         ["Avatar of Hakkar"] = "55",
         ["Jammal'an the Prophet"] = "54",
         ["Ogom the Wretched"] = "53",
-        ["Morphaz"] = "52",
-        ["Hazzas"] = "53",
+        ["Morphaz & Hazzas"] = "52-53",
         ["Shade of Eranikus"] = "55",
     },
     ["Scholomance"] = {
@@ -174,6 +182,7 @@ FDJ.BOSS_LEVELS = {
         ["Hearthsinger Forresten"] = "57",
         ["The Unforgiven"] = "57",
         ["Timmy the Cruel"] = "58",
+        ["Malor the Zealous"] = "60",
         ["Postmaster Malown"] = "60",
         ["Cannon Master Willey"] = "60",
         ["Archivist Galford"] = "60",
@@ -208,6 +217,7 @@ FDJ.BOSS_LEVELS = {
         ["Hurley Blackbreath"] = "55",
         ["Phalanx"] = "55",
         ["Ribbly Screwspigot"] = "53",
+        ["Theldren"] = "60",
         ["Plugger Spazzring"] = "55",
         ["Ambassador Flamelash"] = "57",
         ["Panzor the Invincible"] = "57",
@@ -216,7 +226,7 @@ FDJ.BOSS_LEVELS = {
         ["Princess Moira Bronzebeard"] = "58",
         ["Emperor Dagran Thaurissan"] = "59",
     },
-    ["Blackrock Depths"] = {
+    ["Upper Blackrock Spire"] = {
         ["Pyroguard Emberseer"] = "60",
         ["Solakar Flamewreath"] = "60",
         ["Jed Runewatcher"] = "59",
@@ -227,13 +237,13 @@ FDJ.BOSS_LEVELS = {
         ["Lord Valthalak"] = "62",
         ["General Drakkisath"] = "62",
     },
-    ["Blackrock Depths"] = {
-        ["Spirestone Butcher"] = "59",
-        ["Spirestone Battle Lord"] = "59",
-        ["Spirestone Lord Magus"] = "59",
-        ["Highlord Omokk"] = "62",
-        ["Shadow Hunter Vosh'gajin"] = "60",
-        ["War Master Voone"] = "60",
+    ["Lower Blackrock Spire"] = {
+        ["Spirestone Butcher"] = "57",
+        ["Spirestone Battle Lord"] = "58",
+        ["Spirestone Lord Magus"] = "58",
+        ["Highlord Omokk"] = "59",
+        ["Shadow Hunter Vosh'gajin"] = "58",
+        ["War Master Voone"] = "59",
         ["Mother Smolderweb"] = "59",
         ["Crystal Fang"] = "60",
         ["Urok Doomhowl"] = "60",
@@ -242,7 +252,7 @@ FDJ.BOSS_LEVELS = {
         ["Halycon"] = "59",
         ["Gizrul the Slavener"] = "60",
         ["Ghok Bashguud"] = "59",
-        ["Overlord Wyrmthalak"] = "63",
+        ["Overlord Wyrmthalak"] = "60",
     },
     ["Razorfen Downs"] = {
         ["Tuten'kash"] = "40",
@@ -408,6 +418,7 @@ FDJ.STATIC_DISPLAY_IDS = {
     [260322] = 144209,  -- Saltspine
     [260325] = 144210,  -- Shadetooth
     [260326] = 144224,  -- Relic Guardian
+    [260808] = 9010,    -- Highland Horror (quest target, Wowhead Forever)
 
     -- City of Dalaran
     [247126] = 145787,  -- Atrexis the Grave Knight
@@ -551,6 +562,7 @@ FDJ.STATIC_DISPLAY_IDS = {
     [10558] = 10482,  -- Hearthsinger Forresten
     [10516] = 10771,  -- The Unforgiven
     [10808] = 571,    -- Timmy the Cruel
+    [11032] = 10458,  -- Malor the Zealous
     [11143] = 10669,  -- Postmaster Malown
     [10997] = 10674,  -- Cannon Master Willey
     [10811] = 10544,  -- Archivist Galford
@@ -612,9 +624,13 @@ FDJ.STATIC_DISPLAY_IDS = {
     [2748] = 5988,  -- Archaedas
 
     -- Zul'Farrak
+    [7272] = 6696,  -- Theka the Martyr
     [8127] = 7353,  -- Antu'sul
     [7271] = 6434,  -- Witch Doctor Zum'rah
+    [7796] = 6690,  -- Nekrum Gutchewer
     [7275] = 6441,  -- Shadowpriest Sezz'ziz
+    [7604] = 6433,  -- Sergeant Bly (Wowhead Forever model)
+    [7795] = 6685,  -- Hydromancer Velratha
     [7273] = 7271,  -- Gahz'rilla
     [10082] = 9293,  -- Zerillis
     [10080] = 9291,  -- Sandarr Dunereaver
@@ -632,6 +648,8 @@ FDJ.STATIC_DISPLAY_IDS = {
     [270885] = 142245,  -- Deathless Marrow (the client's "Staging Area" copy)
     [270887] = 129945,  -- Primeval Elemental (the client's "Staging Area" copy)
     [264177] = 144023,  -- Gill
+    [264172] = 144022,  -- Umbra
+    [260468] = 142457,  -- "Pyromancer" Braxton
     [260274] = 142322,  -- Min'loth the Serpent
     -- Krol'dok Stronghold
     [258966] = 141217,  -- Slavecrusher Grox
@@ -641,6 +659,7 @@ FDJ.STATIC_DISPLAY_IDS = {
     [264773] = 14424,   -- Bossman Toof
     [258968] = 141218,  -- Overlord Mugg
     -- Alcaz Prison
+    [255391] = 7914,    -- Overseer Wrex
     [255997] = 4973,    -- Tidemistress Ca'zass
     [257016] = 2317,    -- Katerina the Cleaner
     [256236] = 140092,  -- The Questioner
@@ -664,6 +683,7 @@ FDJ.STATIC_DISPLAY_IDS = {
     [247207] = 130436,  -- Blackmaw Behemoth
     [247231] = 131644,  -- Unbound Spirit
     [269104] = 12235,   -- Moontouched Wanderer
+    [269111] = 145808,  -- Gortek the Apprentice
 }
 
 -- 1.9.4: Primeval Elemental (The Drowned City) has no NPC ID of its own yet:
@@ -708,4 +728,19 @@ FDJ.TRASH_MOB_DISPLAY_IDS = {
     ["Scarlet Myrmidon"] = 2514, -- npc 4295
     ["Scarlet Champion"] = 2460, -- npc 4302
     ["Scarlet Centurion"] = 2499, -- npc 4301
+    -- The Drowned City
+    ["Risen Sentry"] = 145398, -- npc 258792
+    ["Champion of the Deep"] = 145404, -- npc 258797
+    ["Brinescale Sorceress"] = 4975, -- npc 258804
+    ["Makrura Snapper"] = 2426, -- npc 258897
+    -- Krol'dok Stronghold
+    ["Twilight Grunt"] = 140001, -- npc 258042
+    ["Twilight Lieutenant"] = 143142, -- npc 258104
+    ["Redridge Prisoner"] = 487, -- npc 257900
+    -- Alcaz Prison
+    ["Alcaz Chaplain"] = 138722, -- npc 255262
+    ["Alcaz Jailer"] = 138843, -- npc 255377 and 271784
+    ["Strashaz Soldier"] = 4764, -- npc 255995
+    ["Slavering Hound"] = 6195, -- npc 255267
+    ["Defias Truthfinder"] = 144356, -- npc 255271
 }

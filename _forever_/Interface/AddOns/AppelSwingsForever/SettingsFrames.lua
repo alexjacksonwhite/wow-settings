@@ -86,14 +86,8 @@ local NOT_FLUSH = { bands = true, mob = true }
 -- (seamPx, SwingBorders.lua) share one line, drawn as one border; any
 -- other border (art, a Random roll's) touches the other's edge to edge,
 -- never drawn over it.
--- Äppel keeps the ranged bar's bottom border and the main hand's top border
--- as two lines, edge to edge, instead of one shared seam. The castbar sits
--- the same way under the bar above it, so both gaps match.
-local function OwnBorders(ka, kb)
-    return config.DB().appel_look == true and ((ka == "ranged" and kb == "mh") or kb == "castbar")
-end
-local function FlushGap(a, b, fa, fb, ka, kb)
-    if fa and fa.seamPx and fb and fb.seamPx and not OwnBorders(ka, kb) then
+local function FlushGap(a, b, fa, fb)
+    if fa and fa.seamPx and fb and fb.seamPx then
         return math.max(a[8], b and b[8] or 0)
     end
     return a[6] + (b and b[6] or 0)
@@ -122,7 +116,7 @@ local function DefaultPos(key)
         local gap = DEFAULT_POS[slotAbove].y - home.y - ((a[4] - a[2]) + h) / 2
         if db.stack_flush and not NOT_FLUSH[key] and not NOT_FLUSH[above] then
             -- Flush (Äppel): right under the bar above (FlushGap).
-            gap = FlushGap(a, FrameRect(f), frames[above], f, above, key)
+            gap = FlushGap(a, FrameRect(f), frames[above], f)
         else
             local b = above2 and frames[above2] and FrameRect(frames[above2])
             local stacked = false
@@ -135,17 +129,6 @@ local function DefaultPos(key)
             -- stack's wider spacing, so the bars that follow stay as they were.
             local kept = tonumber(db.stack_gaps[key])
             if not stacked and kept and kept >= 0 and kept <= STACK_GAP_MAX then gap = kept end
-        end
-        -- Äppel: the ranged bar sits higher by what its own bottom border
-        -- needs (OwnBorders), so the main hand under it stays where it was.
-        if key == "ranged" and db.stack_flush and StackMember(db, "mh") and frames.mh
-            and OwnBorders("ranged", "mh") then
-            -- Border reaches straight from the frames: they need no spot yet.
-            local sw, U = addon_data.swing, UIParent:GetEffectiveScale()
-            local _, ry1, _, gy1 = sw.BorderReach(f)
-            local _, ry2, _, gy2 = sw.BorderReach(frames.mh)
-            local k1, k2 = f:GetEffectiveScale() / U, frames.mh:GetEffectiveScale() / U
-            gap = gap - ((ry1 * k1 + ry2 * k2) - math.max(gy1 * k1, gy2 * k2))
         end
         gap = math.max(R(gap), 0)
         db.stack_gaps[key] = gap
@@ -465,7 +448,7 @@ local function KeepFlushUnder(db, frames, before, slack)
                         or math.abs((a0[2] - b0[4]) - (a0[6] + b0[6])) <= slack) then
                     local a1, b1 = FrameRect(frames[up]), FrameRect(f)
                     -- As DefaultPos: one line, or touching (FlushGap).
-                    local dy = a1 and b1 and (a1[2] - FlushGap(a1, b1, frames[up], f, up, key)) - b1[4]
+                    local dy = a1 and b1 and (a1[2] - FlushGap(a1, b1, frames[up], f)) - b1[4]
                     if dy and math.abs(dy) > slack then
                         local s = f:GetEffectiveScale() / UIParent:GetEffectiveScale()
                         db.positions[key] = { point = p.point, relPoint = p.relPoint, x = p.x, y = (p.y or 0) + dy / s }

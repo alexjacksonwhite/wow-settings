@@ -107,6 +107,8 @@ do
         center_line_width = { 1, 10 }, center_line_height = { 10, 100 },        latency_offset_ms = { 0, 100 },
         -- As their boxes allow: Light strength, the clip timer's offsets.
         lap_strength = { 20, 150 }, clip_x = { -500, 500 }, clip_y = { -500, 500 },
+        label_x = { -99, 99 }, label_y = { -99, 99 }, timer_x = { -99, 99 }, timer_y = { -99, 99 },
+        spam_x = { -99, 99 }, spam_y = { -99, 99 },
     }
     local function CleanNumber(key, v)
         if v ~= v or v == math.huge or v == -math.huge then return nil end
@@ -142,7 +144,7 @@ do
         shot_glow_color = true, move_tick_color = true, center_line_color = true,
         windup_color = true, bouk_color = true, retry_color = true, spam_color = true, power_color = true,
         clip_good = true, clip_medium = true, clip_bad = true,
-        color_cast = true, color_channel = true, color_failed = true, latency_color = true,
+        multi_color = true, aimed_color = true, color_cast = true, color_channel = true, color_failed = true, latency_color = true,
     }
     local COLOUR_MAPS = { colors = true, power_colors = true }
     local function ScalarWhereColourGoes(parts)

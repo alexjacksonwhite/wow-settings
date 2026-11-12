@@ -20,7 +20,7 @@ local PIT_SHADE, PIT_ALPHA = 28, 0.85     -- the shadow the wood's edges throw o
 local PIT_EDGE, PIT_EDGE_ALPHA = 2, 0.92 -- and hard along the wood itself, hiding the map under the frame's edge
 local XP_FILL = "UI-HUD-ExperienceBar-Fill-Experience"
 local MAX_FX = 110
-local MAX_SPEED = 2
+local MAX_SPEED = 4     -- the speed button runs 1x, 2x, 4x
 
 local Module = {
     id = "gemwaves",
@@ -763,7 +763,7 @@ function Module:Build(container)
     local enemyLayer = self.enemyLayer
     local ROOT_SCALE, ROOT_ALPHA = 0.85, 0.85     -- the Druid's roots: soft cartoon vines, kept modest
     self.enemyPool = Media.Pool(function()
-        local v = {}
+        local v = { d = {} }        -- d: how Dress last left each piece
         v.frame = CreateFrame("Frame", nil, enemyLayer)
         v.frame:SetAllPoints(enemyLayer)
         local enemyLayer = v.frame
@@ -852,7 +852,11 @@ function Module:Build(container)
         end
         return v
     end, function(v)
-        v.icon:Hide(); v.edge:Hide(); v.rim:Hide(); v.armor:Hide(); v.smoke:Hide(); v.drift:Stop(); v.hpBg:Hide(); v.hp:Hide(); v.shadow:Hide(); v.shine:Hide(); v.gloss:Hide()
+        -- every piece hangs off the creature's own frame, so hiding that puts
+        -- it all away; Dress remembers how each piece was left (v.d) and only
+        -- changes what the next creature wears differently
+        v.frame:Hide()
+        if v.d.drift then v.drift:Stop(); v.d.drift = false end
         if v.rooted then for _, r in ipairs(v.roots) do r:Hide() end; v.rootPulse:Stop() end      -- only shown while rooted
         if v.rejuv then v.rejuv.Hide() end
         v.rooted, v.rootTier = nil, nil
@@ -988,7 +992,12 @@ function Module:Build(container)
         v.shade:SetVertexColor(0, 0, 0)
         v.glow:Hide(); v.core:Hide(); v.tail:Hide(); v.shade:Hide()   -- born hidden, shown as a shot needs them
         return v
-    end, function(v) v.glow:Hide(); v.core:Hide(); v.tail:Hide(); v.shade:Hide() end)
+    end, function(v)
+        v.core:Hide()
+        if v.glowOn then v.glowOn = nil; v.glow:Hide() end
+        if v.tailOn then v.tailOn = nil; v.tail:Hide() end
+        if v.shadeOn then v.shadeOn = nil; v.shade:Hide() end
+    end)
 
     local fxLayer = self.fxLayer
     self.texPool = Media.Pool(function()
@@ -2313,55 +2322,95 @@ end
 -- elites grow with what they carry
 local BOSS_SIZE = { ogrelord = 51, whelp = 54, drake = 61, dragon = 72, onyxia = 86, steamtank = 46 }
 
+-- Dresses `v` as creature `e`. A creature is dressed again each time it loses
+-- a layer, and its pieces come off the shelf as the last wearer left them, so
+-- each piece is only touched when it must change (v.d holds how it was left).
 local function Dress(v, e)
+    local d = v.d
     local key = e.boss or HL.LAYERS[e.layer].key
-    v.icon:SetTexture(Pick(ENEMY_ART[key]))
-    v.shine:SetTexture(Pick(ENEMY_ART[key]))
+    if d.art ~= key then
+        d.art = key
+        v.icon:SetTexture(Pick(ENEMY_ART[key]))
+    end
     local size = e.boss and (BOSS_SIZE[e.boss] or 34) or LAYER_SIZE[e.layer]
-    v.icon:SetSize(size, size)
     v.size = size
-    if v.roots[1] then v.SizeRoots() end
     -- the gloss: a soft white spot up and to the left, as a cartoon gem catches the light
-    local glossy = not e.boss and GEM[e.layer] and GEM[e.layer].shine ~= nil
-    v.gloss:SetShown(glossy and true or false)
-    if glossy then
+    -- (the gems with a shine: the same art added over them, PaintCreature shows it)
+    local glossy = not e.boss and GEM[e.layer] and GEM[e.layer].shine ~= nil or false
+    if glossy and d.shineArt ~= key then
+        d.shineArt = key
+        v.shine:SetTexture(Pick(ENEMY_ART[key]))
+    end
+    if d.gloss ~= glossy then d.gloss = glossy; v.gloss:SetShown(glossy) end
+    if glossy and d.glossSize ~= size then
+        d.glossSize = size
         v.gloss:SetSize(size * 0.5, size * 0.4)
         v.gloss:ClearAllPoints()
         v.gloss:SetPoint("CENTER", v.icon, "CENTER", -size * 0.17, size * 0.2)
     end
-    -- the ring art's band ends at 90% of its square, so a big face needs a bigger square than +6
-    local ring = math.max(size + 6, (size + 3) / 0.88)
-    v.shadow:SetSize(ring + 6, ring + 6)
-    v.rim:SetSize(ring, ring)
-    v.edge:SetSize(ring + 3, ring + 3)
-    -- the plate's band sits over the rim; the haze covers the gem, trailing up
-    v.armor:SetSize(ring + 10, ring + 10)
-    v.smoke:SetSize(ring * HAZE_SIZE, ring * HAZE_SIZE)
-    v.smoke:ClearAllPoints()
-    v.smoke:SetPoint("CENTER", v.icon, "CENTER", 0, ring * HAZE_RISE)
-    local rim = (e.boss and RED) or LAYER_RIM[e.layer]
-    v.rim:SetVertexColor(rim[1], rim[2], rim[3], 1)
+    if d.size ~= size then
+        d.size = size
+        v.icon:SetSize(size, size)
+        -- the ring art's band ends at 90% of its square, so a big face needs a bigger square than +6
+        local ring = math.max(size + 6, (size + 3) / 0.88)
+        v.shadow:SetSize(ring + 6, ring + 6)
+        v.rim:SetSize(ring, ring)
+        v.edge:SetSize(ring + 3, ring + 3)
+        -- the plate's band sits over the rim; the haze covers the gem, trailing up
+        v.armor:SetSize(ring + 10, ring + 10)
+        v.smoke:SetSize(ring * HAZE_SIZE, ring * HAZE_SIZE)
+        v.smoke:ClearAllPoints()
+        v.smoke:SetPoint("CENTER", v.icon, "CENTER", 0, ring * HAZE_RISE)
+    end
+    if v.rooted then v.SizeRoots() end
+    local rim = e.boss or e.layer
+    if d.rim ~= rim then
+        d.rim = rim
+        local c = (e.boss and RED) or LAYER_RIM[e.layer]
+        v.rim:SetVertexColor(c[1], c[2], c[3], 1)
+    end
     -- armour: a steel band; fortified, a gold one (round armour, a shell or an elite)
-    v.armor:SetShown((e.armored or e.fortified) and true or false)
-    if e.fortified then v.armor:SetVertexColor(GOLD[1], GOLD[2], GOLD[3]) else v.armor:SetVertexColor(STEEL[1], STEEL[2], STEEL[3]) end
+    local armor = (e.armored or e.fortified) and true or false
+    if d.armor ~= armor then d.armor = armor; v.armor:SetShown(armor) end
+    local gold = e.fortified and true or false
+    if d.gold ~= gold then
+        d.gold = gold
+        if gold then v.armor:SetVertexColor(GOLD[1], GOLD[2], GOLD[3]) else v.armor:SetVertexColor(STEEL[1], STEEL[2], STEEL[3]) end
+    end
     -- stealth: the gem faded under a grey haze;
     -- regrowing: Rejuvenation's motes rising (fainter on a stealthed gem)
     local smoky = e.stealth and true or false
-    v.smoke:SetShown(smoky)
-    if not smoky then v.drift:Stop()
-    elseif not v.drift:IsPlaying() then v.drift:Play() end
+    if d.smoke ~= smoky then d.smoke = smoky; v.smoke:SetShown(smoky) end
+    if d.drift ~= smoky then
+        d.drift = smoky
+        if smoky then v.drift:Play() else v.drift:Stop() end
+    end
     if e.regrow then
         v.rejuv = v.rejuv or MakeRejuv(v.frame, v.icon)
-        v.rejuv.Show(size, e.stealth)
+        local r = v.rejuv
+        if not r.on or r.size ~= size or r.faint ~= smoky then
+            r.size, r.faint = size, smoky
+            r.Show(size, e.stealth)
+        end
     elseif v.rejuv then
         v.rejuv.Hide()
     end
-    local a = e.stealth and 0.4 or 1
-    v.icon:SetAlpha(a); v.edge:SetAlpha(a); v.rim:SetAlpha(a); v.shadow:SetAlpha(a * 0.55); v.shine:SetAlpha(a); v.gloss:SetAlpha(a * 0.7)
-    v.armor:SetAlpha(e.stealth and 0.7 or 1)
-    v.hpBg:SetShown(e.boss ~= nil or e.shell ~= nil)
-    v.hp:SetShown(e.boss ~= nil or e.shell ~= nil)
-    v.icon:Show(); v.edge:Show(); v.rim:Show(); v.shadow:Show()
+    if d.faint ~= smoky then
+        d.faint = smoky
+        local a = smoky and 0.4 or 1
+        v.icon:SetAlpha(a); v.edge:SetAlpha(a); v.rim:SetAlpha(a); v.shadow:SetAlpha(a * 0.55); v.shine:SetAlpha(a); v.gloss:SetAlpha(a * 0.7)
+        v.armor:SetAlpha(smoky and 0.7 or 1)
+    end
+    local bar = e.boss ~= nil or e.shell ~= nil
+    if d.bar ~= bar then
+        d.bar = bar
+        v.hpBg:SetShown(bar)
+        v.hp:SetShown(bar)
+    end
+    if not d.shown then
+        d.shown = true
+        v.icon:Show(); v.edge:Show(); v.rim:Show(); v.shadow:Show()
+    end
     v.look = key
     v.layer, v.armored, v.stealth, v.fortified = e.layer, e.armored, e.stealth, e.fortified
     v.tint = nil        -- painted afresh below, in its colour and state
@@ -2459,6 +2508,7 @@ function Module:DrawEnemies()
             -- ENEMY_BUILDS the rest wait a frame or two to be drawn
             if pool.Spare() == 0 then built = built + 1 end
             v = pool.Acquire()
+            v.frame:Show()
             self.eVis[e] = v
         end
         if v then
@@ -2478,14 +2528,21 @@ function Module:DrawEnemies()
                 or ((e.slowT > now or (e.glueT and e.glueT > now)) and 1) or 0
             if v.tint ~= tint then
                 v.tint = tint
-                PaintCreature(v.icon, v.look, not e.boss and e.layer or nil,
-                    STATE_TINT[tint] or nil, v.shine)
+                -- a creature's paint is its layer's (an elite's: none) in its state's tint
+                local paint = (e.boss and 0 or e.layer) * 8 + tint
+                if v.d.paint ~= paint then
+                    v.d.paint = paint
+                    PaintCreature(v.icon, v.look, not e.boss and e.layer or nil,
+                        STATE_TINT[tint] or nil, v.shine)
+                end
             end
             local glued = e.glueT and e.glueT > now
             local rooted = glued or (e.rootT and e.rootT > now) or false
             if (v.rooted or false) ~= rooted then
                 v.rooted = rooted
-                if rooted and not v.roots[1] then v.MakeRoots() end
+                if rooted then
+                    if v.roots[1] then v.SizeRoots() else v.MakeRoots() end
+                end
                 for _, r in ipairs(v.roots) do r:SetShown(rooted) end
                 if not rooted then v.rootPulse:Stop(); v.rootTier = nil end
             end
@@ -2573,6 +2630,7 @@ function Module:DrawShots(dt)
                 v.glow:SetVertexColor(c[1], c[2], c[3], 0.7)
                 v.glow:SetSize(glow, glow)
                 v.glow:Show()
+                v.glowOn = true
             end
             -- the streak: the look's own, or one in the path's colour once upgraded
             local tail = look.tail > 0 and look.tail * (1 + 0.12 * power) or (power >= 2 and tint and not look.lob and 12 + 3 * power) or 0
@@ -2580,10 +2638,12 @@ function Module:DrawShots(dt)
                 v.tail:SetVertexColor(c[1], c[2], c[3], look.orb and 0.9 or 0.75)
                 v.tail:SetSize(tail, math.max(4, v.size * (look.orb and 0.9 or 0.45)))
                 v.tail:Show()
+                v.tailOn = true
             end
             if look.lob then
                 v.shade:SetSize(v.size * 0.8, v.size * 0.4)
                 v.shade:Show()
+                v.shadeOn = true
             end
             v.glowSize, v.tailLen = glow, tail
             v.core:SetAlpha(1); v.glow:SetAlpha(1); v.tail:SetAlpha(1)
@@ -3280,7 +3340,7 @@ function Module:SendWave()
 end
 
 function Module:CycleSpeed()
-    self.speed = self.speed % MAX_SPEED + 1
+    self.speed = self.speed >= MAX_SPEED and 1 or self.speed * 2
     Sound("click")
     self:RefreshControls()
 end

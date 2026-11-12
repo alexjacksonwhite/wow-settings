@@ -799,7 +799,7 @@ local function newEnemy(self, lane, layer, bossKey, traits, d, seg, hpMul, speed
     self.nextId = self.nextId + 1
     local e = { id = self.nextId, lane = lane, d = d or 0, seg = seg or 1, layer = layer, boss = bossKey,
         speedMul = speed or 1, regrowT = Game.REGROW_TIME, slowT = 0, slowF = 1, freezeT = 0, born = self.t,
-        wave = self.spawnWave }
+        wave = self.spawnWave, x = 0, y = 0, gi = 0, touch = 0 }
     if bossKey then
         e.maxHp = floor(BOSSES[bossKey].hp * (hpMul or 1))
         e.hp = e.maxHp
@@ -843,48 +843,41 @@ end
 
 function Game:GridAdd(e, gi)
     local cx, cy = cellOf(e.x, e.y)
-    local c = self.grid[cy * GCOLS + cx + 1]
-    local n = c.n + 1
-    c.n, c[n] = n, e
+    local k = cy * GCOLS + cx + 1
+    local n = self.gridN[k] + 1
+    self.gridN[k], self.grid[k][n] = n, e
     e.gi = gi
 end
 
+-- self.grid[k]: the creatures in cell k, in list order; self.gridN[k]: how many.
 function Game:BuildGrid()
-    local grid = self.grid
+    local grid, gridN = self.grid, self.gridN
     if not grid then
-        grid = {}
-        for k = 1, GCOLS * GROWS do grid[k] = { n = 0 } end
-        self.grid = grid
+        grid, gridN = {}, {}
+        for k = 1, GCOLS * GROWS do grid[k], gridN[k] = {}, 0 end
+        self.grid, self.gridN = grid, gridN
     end
     for k = 1, #grid do
-        local c = grid[k]
-        for j = c.n, 1, -1 do c[j] = nil end
-        c.n = 0
+        local n = gridN[k]
+        if n > 0 then
+            local c = grid[k]
+            for j = n, 1, -1 do c[j] = nil end
+            gridN[k] = 0
+        end
     end
     local enemies = self.enemies
     for i = 1, #enemies do
         local e = enemies[i]
-        if not e.dead then self:GridAdd(e, i) end
-    end
-end
-
--- The creatures (list place <= `last`) in the cells the box touches, in no order.
-local near = {}
-function Game:Near(x0, y0, x1, y1, last)
-    local grid, n = self.grid, 0
-    local c0, r0 = cellOf(x0, y0)
-    local c1, r1 = cellOf(x1, y1)
-    for cy = r0, r1 do
-        for cx = c0, c1 do
-            local c = grid[cy * GCOLS + cx + 1]
-            for j = 1, c.n do
-                local e = c[j]
-                if e.gi <= last then n = n + 1; near[n] = e end
-            end
+        if not e.dead then
+            local cx, cy = floor(e.x / CELL), floor(e.y / CELL)
+            if cx < 0 then cx = 0 elseif cx >= GCOLS then cx = GCOLS - 1 end
+            if cy < 0 then cy = 0 elseif cy >= GROWS then cy = GROWS - 1 end
+            local k = cy * GCOLS + cx + 1
+            local n = gridN[k] + 1
+            gridN[k], grid[k][n] = n, e
+            e.gi = i
         end
     end
-    for j = #near, n + 1, -1 do near[j] = nil end
-    return near, n
 end
 
 function Game:SpawnDue()
@@ -1388,8 +1381,9 @@ local SHATTER_S = { dtype = "shatter", dmg = 1, splash = 0, pierce = 1, noArmor 
 Game.SEEK_REACH = 130           -- how far a seeking dart looks for something to steer at
 Game.SEEK_TURN = 0.5            -- how sharply it turns a step
 Game.SEEK_SPARE = 40            -- flight a locked-on dart keeps beyond its target's distance
-local cand = {}                 -- the creatures a straight shot's step may touch, reused
-local function byGi(a, b) return a.gi < b.gi end
+-- the cells a straight shot's step crosses: each one's creatures, how many, and how far along it the shot has looked
+local runs, runN, runAt = {}, {}, {}
+Game.touchStamp = 0             -- marks the creatures one shot's step touched (e.touch)
 
 -- One step of a straight shot: move, then strike anything it now touches.
 -- Returns true when the shot is spent.
@@ -1417,72 +1411,125 @@ function Game:MoveStraight(sh)
     local sdx, sdy = sx - px, sy - py
     local now = self.t
     local r = s.hitR or Game.DART_R
-    -- only the cells the step's line (and its reach) crosses; a seeking dart
-    -- also looks round the whole of its seeking reach
-    local list, count = enemies, #enemies
-    local box, nb, reach2
     if self.gridLive then
-        local x0, y0, x1, y1 = min(px, sx) - r, min(py, sy) - r, max(px, sx) + r, max(py, sy) + r
-        -- (one already locked on keeps its mark: no need to look round)
+        -- only the cells the step's line crosses. Each cell lists its creatures in
+        -- list order, so taking whichever cell's next one is earliest walks them
+        -- in list order, and stops as soon as the shot is spent.
+        local grid, gridN = self.grid, self.gridN
+        local last = #enemies           -- what this step's strikes split off is not struck by it
+        local hit = sh.hit
+        local step2, r2 = step * step, r * r
+        local c0, r0 = cellOf(min(px, sx) - r, min(py, sy) - r)
+        local c1, r1 = cellOf(max(px, sx) + r, max(py, sy) + r)
+        local m = 0
+        for cy = r0, r1 do
+            local base = cy * GCOLS + 1
+            for k = base + c0, base + c1 do
+                local n = gridN[k]
+                if n > 0 then m = m + 1; runs[m], runN[m], runAt[m] = grid[k], n, 1 end
+            end
+        end
+        local stamp = Game.touchStamp + 1
+        Game.touchStamp = stamp
+        while m > 0 do
+            local e, at
+            if m == 1 then
+                at = 1
+                e = runs[1][runAt[1]]
+            else
+                local gi
+                for j = 1, m do
+                    local o = runs[j][runAt[j]]
+                    local og = o.gi
+                    if not gi or og < gi then e, gi, at = o, og, j end
+                end
+            end
+            -- that cell's next, or the cell is done
+            local nextAt = runAt[at] + 1
+            if nextAt > runN[at] then
+                runs[at], runN[at], runAt[at] = runs[m], runN[m], runAt[m]
+                runs[m] = nil
+                m = m - 1
+            else
+                runAt[at] = nextAt
+            end
+            if not e.dead and not hit[e] then
+                local u = (e.x - px) * sdx + (e.y - py) * sdy
+                u = u > 0 and (u < step2 and u / step2 or 1) or 0
+                local dx, dy = e.x - (px + sdx * u), e.y - (py + sdy * u)
+                if dx * dx + dy * dy <= r2 then
+                    e.touch = stamp     -- touched: never a seeking dart's lock-on (it is struck, or can't be)
+                    if canSee(e, s, now) then
+                        hit[e] = true
+                        if s.splash > 0 and not sh.fragment then
+                            for j = m, 1, -1 do runs[j] = nil end
+                            sh.tx, sh.ty = sh.x, sh.y
+                            self:Impact(sh)
+                            return true
+                        end
+                        self.hitSet = hit
+                        self:Hit(e, s.dmg, s, sh.tower)
+                        self.hitSet = nil
+                        sh.pierce = sh.pierce - 1
+                        if sh.pierce <= 0 then
+                            for j = m, 1, -1 do runs[j] = nil end
+                            return true
+                        end
+                    end
+                end
+            end
+        end
+        -- a seeking dart with nothing locked looks round its whole reach for the
+        -- nearest it can strike that the step's line missed (strikes above change
+        -- no other creature); level, the earlier in the list
         if seeking and not seekE then
             local reach = s.seekReach or Game.SEEK_REACH
-            reach2 = reach * reach
-            x0, y0, x1, y1 = min(x0, sx - reach), min(y0, sy - reach), max(x1, sx + reach), max(y1, sy + reach)
-        end
-        box, nb = self:Near(x0, y0, x1, y1, count)
-        -- keep those the step's line touches (where they stand cannot change
-        -- below), then put those few back in list order
-        count = 0
-        for j = 1, nb do
-            local e = box[j]
-            local u = (e.x - px) * sdx + (e.y - py) * sdy
-            u = u > 0 and (u < step * step and u / (step * step) or 1) or 0
-            local dx, dy = e.x - (px + sdx * u), e.y - (py + sdy * u)
-            if dx * dx + dy * dy <= r * r then
-                count = count + 1; cand[count] = e
-                box[j] = false      -- touched: never a seeking dart's lock-on (it is struck, or can't be)
-            end
-        end
-        for j = #cand, count + 1, -1 do cand[j] = nil end
-        if count > 1 then table.sort(cand, byGi) end
-        list = cand
-    end
-    local seekHere = seeking and not box        -- with the grid, the lock-on is chosen below, from `box`
-    for i = 1, count do
-        local e = list[i]
-        if not e.dead and not sh.hit[e] then
-            local u = (e.x - px) * sdx + (e.y - py) * sdy
-            u = u > 0 and (u < step * step and u / (step * step) or 1) or 0
-            local dx, dy = e.x - (px + sdx * u), e.y - (py + sdy * u)
-            if dx * dx + dy * dy <= r * r and canSee(e, s, now) then
-                sh.hit[e] = true
-                if s.splash > 0 and not sh.fragment then
-                    sh.tx, sh.ty = sh.x, sh.y
-                    self:Impact(sh)
-                    return true
+            local reach2 = reach * reach
+            c0, r0 = cellOf(sx - reach, sy - reach)
+            c1, r1 = cellOf(sx + reach, sy + reach)
+            for cy = r0, r1 do
+                local base = cy * GCOLS + 1
+                for k = base + c0, base + c1 do
+                    local n = gridN[k]
+                    if n > 0 then
+                        local c = grid[k]
+                        for j = 1, n do
+                            local e = c[j]
+                            local ex, ey = e.x - sx, e.y - sy
+                            local d2 = ex * ex + ey * ey
+                            if d2 <= reach2 and (not seekD or d2 < seekD or (d2 == seekD and e.gi < seekE.gi))
+                                and e.gi <= last and e.touch ~= stamp and not e.dead and not hit[e] and canSee(e, s, now) then
+                                seekE, seekD = e, d2
+                            end
+                        end
+                    end
                 end
-                self.hitSet = sh.hit
-                self:Hit(e, s.dmg, s, sh.tower)
-                self.hitSet = nil
-                sh.pierce = sh.pierce - 1
-                if sh.pierce <= 0 then return true end
-            elseif seekHere then
-                local ex, ey = e.x - sx, e.y - sy
-                local d2 = ex * ex + ey * ey
-                if d2 <= (s.seekReach or Game.SEEK_REACH) ^ 2 and (not seekD or d2 < seekD) and canSee(e, s, now) then seekE, seekD = e, d2 end
             end
         end
-    end
-    -- the nearest in reach the step's line missed (strikes above change no
-    -- other creature); level, the earlier in the list, as a walk of it would pick
-    if seeking and box and not seekE then
-        for j = 1, nb do
-            local e = box[j]
-            if e and not e.dead and not sh.hit[e] then
-                local ex, ey = e.x - sx, e.y - sy
-                local d2 = ex * ex + ey * ey
-                if d2 <= reach2 and (not seekD or d2 < seekD or (d2 == seekD and e.gi < seekE.gi)) and canSee(e, s, now) then
-                    seekE, seekD = e, d2
+    else
+        -- no grid: every creature, in list order
+        for i = 1, #enemies do
+            local e = enemies[i]
+            if not e.dead and not sh.hit[e] then
+                local u = (e.x - px) * sdx + (e.y - py) * sdy
+                u = u > 0 and (u < step * step and u / (step * step) or 1) or 0
+                local dx, dy = e.x - (px + sdx * u), e.y - (py + sdy * u)
+                if dx * dx + dy * dy <= r * r and canSee(e, s, now) then
+                    sh.hit[e] = true
+                    if s.splash > 0 and not sh.fragment then
+                        sh.tx, sh.ty = sh.x, sh.y
+                        self:Impact(sh)
+                        return true
+                    end
+                    self.hitSet = sh.hit
+                    self:Hit(e, s.dmg, s, sh.tower)
+                    self.hitSet = nil
+                    sh.pierce = sh.pierce - 1
+                    if sh.pierce <= 0 then return true end
+                elseif seeking then
+                    local ex, ey = e.x - sx, e.y - sy
+                    local d2 = ex * ex + ey * ey
+                    if d2 <= (s.seekReach or Game.SEEK_REACH) ^ 2 and (not seekD or d2 < seekD) and canSee(e, s, now) then seekE, seekD = e, d2 end
                 end
             end
         end
@@ -1557,15 +1604,19 @@ local function blastAt(self, x, y, r, dmg, s, t, cap)
     -- those in it are picked before any is struck: what they split into
     -- (added to the end of the list) is not struck by the same blast
     wipe(inBlast); wipe(blastD)
-    for _, o in ipairs(self.enemies) do
-        if not o.dead then
-            local d2 = (o.x - x) ^ 2 + (o.y - y) ^ 2
-            if d2 <= r2 then inBlast[#inBlast + 1] = o; blastD[o] = d2 end
+    local enemies, n = self.enemies, 0
+    for i = 1, #enemies do
+        local o = enemies[i]
+        local dx = o.x - x
+        if dx <= r and dx >= -r and not o.dead then
+            local dy = o.y - y
+            local d2 = dx * dx + dy * dy
+            if d2 <= r2 then n = n + 1; inBlast[n] = o; blastD[o] = d2 end
         end
     end
-    cap = cap or #inBlast
-    if #inBlast > cap then table.sort(inBlast, byBlastD) end
-    for i = 1, min(cap, #inBlast) do
+    cap = cap or n
+    if n > cap then table.sort(inBlast, byBlastD) end
+    for i = 1, min(cap, n) do
         local o = inBlast[i]
         if not o.dead then self:Hit(o, dmg, s, t) end
     end
@@ -1775,19 +1826,38 @@ function Game:Fly(t)
     local n = s.orbit or 0
     t.orbitA = n > 0
     if n > 0 then
-        t.orbitT = self.t
+        local now = self.t
+        t.orbitT = now
         local hit = t.orbitHit or {}
         t.orbitHit = hit
+        -- a hammer's mark on a creature lasts 0.4 s: the spent ones are dropped now and then
+        if (t.orbitSweep or 0) <= now then
+            t.orbitSweep = now + 2
+            for e, till in pairs(hit) do
+                if till <= now then hit[e] = nil end
+            end
+        end
+        local enemies, detect = self.enemies, s.detect
+        local reach = Game.ORBIT_HIT
+        local reach2 = reach * reach
         for k, p in ipairs(t.fly) do
             for i = 1, n do
                 local hx, hy = Game.OrbitPoint(t, p, i)
-                for _, e in ipairs(self.enemies) do
-                    if not e.dead and not (e.stealth and not s.detect)
-                        and (e.x - hx) ^ 2 + (e.y - hy) ^ 2 <= Game.ORBIT_HIT ^ 2
-                        and (hit[e] or 0) <= self.t then
-                        hit[e] = self.t + 0.4
-                        self:Hit(e, 1, ORBIT_S, t)
+                -- to the end of the list as it grows: what a struck gem splits into is in reach too
+                local j = 1
+                local e = enemies[1]
+                while e do
+                    local dx = e.x - hx
+                    if dx <= reach and dx >= -reach then
+                        local dy = e.y - hy
+                        if dx * dx + dy * dy <= reach2 and not e.dead and not (e.stealth and not detect)
+                            and (hit[e] or 0) <= now then
+                            hit[e] = now + 0.4
+                            self:Hit(e, 1, ORBIT_S, t)
+                        end
                     end
+                    j = j + 1
+                    e = enemies[j]
                 end
             end
         end
@@ -1929,8 +1999,11 @@ function Game:Chill(t)
     local s = t.s
     local now = self.t
     local r2 = s.range * s.range
-    for _, e in ipairs(self.enemies) do
-        if not e.dead and (e.x - t.x) ^ 2 + (e.y - t.y) ^ 2 <= r2 and not (e.boss and BOSSES[e.boss].immovable) then
+    local enemies, tx, ty = self.enemies, t.x, t.y
+    for i = 1, #enemies do
+        local e = enemies[i]
+        local dx, dy = e.x - tx, e.y - ty
+        if dx * dx + dy * dy <= r2 and not e.dead and not (e.boss and BOSSES[e.boss].immovable) then
             local immune = (e.boss and BOSSES[e.boss] or LAYERS[e.layer]).immune
             if not (immune and immune.frost) then
                 local heavy = e.boss or e.layer >= HL.HEAVY_LAYER
@@ -1946,14 +2019,22 @@ end
 function Game:Viral()
     local now = self.t
     local enemies = self.enemies
-    for _, e in ipairs(enemies) do
+    local n = #enemies
+    for i = 1, n do
+        local e = enemies[i]
         if not e.dead and e.viral and e.freezeT > now and e.freezeT - now > 0.2 then
-            for _, o in ipairs(enemies) do
-                if not o.dead and o ~= e and o.freezeT <= now and not o.boss and o.layer < HL.HEAVY_LAYER
-                    and (o.x - e.x) ^ 2 + (o.y - e.y) ^ 2 <= 18 * 18 then
-                    local immune = LAYERS[o.layer].immune
-                    if not (immune and immune.frost) then
-                        o.freezeT, o.iceLeft, o.viral, o.shardTower = now + (e.freezeT - now) * 0.8, 1, true, e.shardTower
+            local x, y = e.x, e.y
+            for j = 1, n do
+                local o = enemies[j]
+                local dx = o.x - x
+                if dx <= 18 and dx >= -18 then
+                    local dy = o.y - y
+                    if dx * dx + dy * dy <= 324 and not o.dead and o ~= e and o.freezeT <= now and not o.boss
+                        and o.layer < HL.HEAVY_LAYER then
+                        local immune = LAYERS[o.layer].immune
+                        if not (immune and immune.frost) then
+                            o.freezeT, o.iceLeft, o.viral, o.shardTower = now + (e.freezeT - now) * 0.8, 1, true, e.shardTower
+                        end
                     end
                 end
             end
@@ -2253,11 +2334,14 @@ function Game:Burst(t)
     local r2 = s.range * s.range
     local most = s.fan or s.novaCap or math.huge      -- novaCap: Ring of Fire's pierce
     wipe(burst)
-    for _, e in ipairs(self.enemies) do
-        if #burst >= most then break end
-        if (e.x - t.x) ^ 2 + (e.y - t.y) ^ 2 <= r2 and canSee(e, s, now) then burst[#burst + 1] = e end
+    local enemies, tx, ty, n = self.enemies, t.x, t.y, 0
+    for i = 1, #enemies do
+        if n >= most then break end
+        local e = enemies[i]
+        local dx, dy = e.x - tx, e.y - ty
+        if dx * dx + dy * dy <= r2 and canSee(e, s, now) then n = n + 1; burst[n] = e end
     end
-    if #burst == 0 then return false end
+    if n == 0 then return false end
     t.lastAct = now
     t.angle = math.atan2(burst[1].y - t.y, burst[1].x - t.x)
     local owner = t.parent or t
@@ -2345,6 +2429,7 @@ function Game:MoveEnemy(e)
     end
 end
 
+local alive = {}                -- the waves with a creature still on the road, reused
 function Game:Step()
     self.t = self.t + Game.STEP
     self:SpawnDue()
@@ -2374,7 +2459,7 @@ function Game:Step()
     -- a wave whose last creature is gone pays out
     local awaiting = self.awaiting
     if awaiting and next(awaiting) then
-        local alive = {}
+        wipe(alive)
         for i = 1, n do alive[enemies[i].wave or 0] = true end
         for w in pairs(awaiting) do
             if not alive[w] then

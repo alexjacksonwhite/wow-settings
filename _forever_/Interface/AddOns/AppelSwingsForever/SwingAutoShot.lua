@@ -79,26 +79,34 @@ local ON_SETTLE = 0.15
 -- PressesTick's guess). Plain averages for the first few, then each new one
 -- moves it LAG_WEIGHT of the way, so an odd shot can't throw it far.
 local onLag, pressLag = { v = 0.07, n = 0 }, { v = 0, n = 0 }
+-- Under Quick Shots a press's shot comes about 0.05s later than the windup
+-- math says, so it learns on its own. Sharing one value dragged the normal
+-- shots off after every proc.
+local pressLagQs = { v = 0.05, n = 0 }
 local LAG_WEIGHT, LAG_AVERAGE = 0.3, 4
 -- Kept with the character's settings (shot_lags), so the first pull after
 -- a /reload starts from what was learned. A saved value outside what a shot
 -- can teach (Learn's limits) is dropped and learned again.
-local LAG_RANGE = { on = { -0.05, 0.3 }, press = { -0.15, 0.15 } }
+local LAG_RANGE = { on = { -0.05, 0.3 }, press = { -0.15, 0.15 }, pressQs = { -0.15, 0.15 } }
 addon_data.core.RegisterEvent("ADDON_LOADED", function(name)
     if name ~= "AppelSwingsForever" or type(AppelSwingsForeverDB) ~= "table" then return end
     local db = AppelSwingsForeverDB
     db.shot_lags = type(db.shot_lags) == "table" and db.shot_lags or {}
     local saved = db.shot_lags
-    for key, fresh in pairs({ on = onLag, press = pressLag }) do
+    for key, fresh in pairs({ on = onLag, press = pressLag, pressQs = pressLagQs }) do
         local l, r = saved[key], LAG_RANGE[key]
         if not (type(l) == "table" and type(l.v) == "number" and type(l.n) == "number"
             and l.v >= r[1] and l.v <= r[2]) then
             l = fresh
             saved[key] = l
         end
-        if key == "on" then onLag = l else pressLag = l end
+        if key == "on" then onLag = l elseif key == "press" then pressLag = l else pressLagQs = l end
     end
 end)
+-- The press lag for a windup starting now.
+local function PressLag()
+    return swing.QsUp and swing.QsUp() and pressLagQs or pressLag
+end
 local function Learn(l, sample)
     l.n = l.n + 1
     l.v = l.v + (sample - l.v) * (l.n < LAG_AVERAGE and 1 / l.n or LAG_WEIGHT)
@@ -114,15 +122,35 @@ function swing.LearnShot(st, now)
         and player.moveStartAt <= st.lapAt then
         local _, _, pure = RunBlock(st)
         local lag = now - st.lapAt - pure - swing.Ping()
-        if lag >= -0.05 and lag <= 0.3 then
+        -- A hasted first shot comes earlier than the windup math says, and
+        -- learning it dragged the normal first shots early too.
+        local sped = (swing.QsUp and swing.QsUp()) or (swing.RfEndAt and st.lapAt < swing.RfEndAt())
+        if sped then
+            note = string.format("first shot %+.3fs off the estimate, hasted, not learned", now - st.lapEnd)
+        elseif lag >= -0.05 and lag <= 0.3 then
             Learn(onLag, lag)
             note = string.format("first shot %+.3fs off the estimate, lag now %.3f", now - st.lapEnd, onLag.v)
         end
-    elseif st.pressDue and math.abs(now - st.pressDue) <= 0.15 then
-        Learn(pressLag, now - st.pressDue + pressLag.v)
-        note = string.format("press shot %+.3fs off the estimate, press lag now %+.3f", now - st.pressDue, pressLag.v)
+    elseif st.pressDue and math.abs(now - st.pressDue) <= 0.1 then
+        -- Into the one the estimate used, with the value it used.
+        local l = st.pressLagT or pressLag
+        Learn(l, now - st.pressDue + (st.pressLagV or l.v))
+        note = string.format("press shot %+.3fs off the estimate, %spress lag now %+.3f", now - st.pressDue,
+            l == pressLagQs and "Quick Shots " or "", l.v)
     end
     if note and swing.LogBarNote then swing.LogBarNote(note) end
+end
+
+-- Right after a red range error the game can say Auto Shot went off while
+-- the server keeps shooting, with no word that it's on. A shot whose windup
+-- began after the switch-off means it's still on. One shot right after it
+-- is only the windup that was already running.
+function swing.ShotWhileOff(st, now)
+    if player.autoShotOn ~= false or player.pendingOn then return end
+    local _, _, pure = RunBlock(st)
+    if now - player.autoOffAt <= pure + 0.2 then return end
+    player.autoShotOn = true
+    if swing.LogBarNote then swing.LogBarNote("shot with Auto Shot off: it's still on") end
 end
 
 
@@ -141,10 +169,16 @@ local function StartLap(st, at, shot, why)
     st.lapByCast = nil  -- set from the client's own Auto Shot cast
     st.blocked = nil  -- a try failed while standing still
     st.moveCheck = nil  -- a move waiting on the game's answer (LapOnMove)
+    st.lapUnsure = nil  -- a stop close to the try, waiting to see (UnsureTick)
 end
 
 -- The last red error for facing away, range or line of sight (UI_ERROR_MESSAGE, below).
 local blockErrAt, BLOCK_NEAR = 0, 0.2
+local blockErrText
+local DoubtOff  -- below, with STOP_AUTOREPEAT_SPELL
+-- How long after a macro's off-and-on in one frame (player.flipAt) its
+-- switch-offs and failures are taken as noise.
+local FLIP_NEAR = 0.3
 
 -- Spam cue (SwingBars.lua's red road). Once a press or a try fails, the
 -- server tries again every 0.5s from that failure, and the shot waits for
@@ -273,8 +307,8 @@ end
 --   the server in time: that try fails, often silently, and so does every
 --   try after it until one comes after the stop.
 local CANCEL_RETRY = 0.70
--- A move while the windup runs: whether it cancelled the windup isn't
--- guessed. The game interrupts the Auto Shot cast about 0.2s after a move
+-- A move late in the windup: whether it cancelled the windup isn't
+-- guessed (an early one is, see EARLY_MOVE). The game interrupts the Auto Shot cast about 0.2s after a move
 -- that did (UNIT_SPELLCAST_INTERRUPTED below) and says nothing when the shot
 -- still goes, so until then the shot counts as coming (st.moveCheck, which
 -- holds the bar).
@@ -287,6 +321,28 @@ local function AnswerWait() return math.max(0.25, swing.Ping() + 0.15) end
 -- How long past its expected time a waiting shot still counts as maybe
 -- winding up: two server retries. Longer than that, something else holds it.
 local OVERDUE_ASK = 2 * AUTO_RETRY
+-- A move this long or more before the shot cancels it.
+local EARLY_MOVE = 0.12
+-- A stop this close before the server's try may or may not reach it in
+-- time, and the try itself drifts a little.
+local STOP_UNSURE = 0.17
+-- How long after the try its failure would have shown up by.
+local function UnsureAnswer() return math.max(0.15, swing.Ping() + 0.1) end
+
+-- A stop close to the try (LapOnMove): no failure by UnsureAnswer after it
+-- means the stop made it, so the shot is the one that was due.
+local function UnsureTick()
+    local st = swing.state.ranged
+    local u = st.lapUnsure
+    if not u then addon_data.core.tickers.unsure = nil return end
+    if GetTime() < u.try + UnsureAnswer() then return end
+    st.lapUnsure = nil
+    addon_data.core.tickers.unsure = nil
+    -- A press, a move or Auto Shot going off has its own say.
+    if st.pressDue or player.moving or player.autoShotOn == false then return end
+    st.lapAt, st.lapEnd, st.lapT0, st.lapP0 = u.try, u.shot, nil, nil
+    st.waited = "lap: stop made the try"
+end
 
 local function CancelFromMove(st, c, why)
     StartLap(st, c.at, c.at + CANCEL_RETRY + c.pure + RETRY_SHOW, why)
@@ -323,7 +379,6 @@ function swing.LapOnMove(started, now)
     local shot = math.max(st.start + st.dur, st.lapEnd or 0)
     local try = shot - pure - RETRY_SHOW
     if started then
-        st.moveFrom = now
         -- A second move before the answer keeps the first: that's the one
         -- that would have cancelled it.
         local c = st.moveCheck
@@ -335,11 +390,14 @@ function swing.LapOnMove(started, now)
             -- On the retry timer, on a first shot from rest, or past the
             -- expected shot (a retry we didn't see), a move before the edge
             -- nearly always cancels it, so the bar drops at once instead of
-            -- waiting on the answer (doubt).
+            -- waiting on the answer (doubt). So does any move more than
+            -- EARLY_MOVE before the shot: every one seen got cancelled, and
+            -- the bar ran up to full first while it waited.
             local doubt = swing.OnRetryTimer(st) or st.lapSolo or now >= shot
+                or shot - now > EARLY_MOVE
             -- Past the move line's edge: without an answer the shot still
             -- fires, on a retry too.
-            local edge = now < shot and shot - now < P.TrustWindow()
+            local edge = now < shot + P.SHOT_NOISE and shot - now < P.TrustWindow()
             st.moveCheck = { at = now, pure = pure, edge = edge, doubt = doubt,
                 by = edge and shot + MOVE_ANSWER or now + AnswerWait() }
             addon_data.core.tickers.movecheck = MoveCheckTick
@@ -348,13 +406,25 @@ function swing.LapOnMove(started, now)
     end
     -- A stop reaches the server a little after you make it, so one just
     -- before the try can go either way (the server's retries also drift by
-    -- about 0.1s). Any stop before the try counts as in time: guessing late
-    -- wrongly leaves the bar short at the shot, while guessing in time wrongly
-    -- only has it wait full for one extra try.
-    if (st.moveFrom or now) < try and now > try then
+    -- about 0.1s). A stop well before the try counts as in time; one within
+    -- STOP_UNSURE of it is waited on (below).
+    -- player.moveStartAt, not a time kept here: a move that began before
+    -- Auto Shot was on (right after a /reload) has to count too.
+    if player.moveStartAt < try and now > try then
         local reached = try + math.ceil((now - try) / AUTO_RETRY) * AUTO_RETRY
         StartLap(st, reached - AUTO_RETRY, reached + pure + RETRY_SHOW, "lap: stop too late for the try")
         st.lapGuess = true
+    elseif player.moveStartAt < try and now > try - STOP_UNSURE and not st.pressDue then
+        -- Just before the try it's a coin flip. Guessing "in time" made the
+        -- zone go fast, then slow when the try failed, then fast again on a
+        -- press. So it paces later and only ever speeds up: when no failure
+        -- comes (UnsureTick), or a press goes through. How much later goes
+        -- with the odds, so a stop that nearly made it barely slows.
+        local miss = 1 - (try - now) / STOP_UNSURE
+        StartLap(st, try, shot + AUTO_RETRY * miss, "lap: stop close to the try")
+        st.lapByServer = true
+        st.lapUnsure = { try = try, shot = shot }
+        addon_data.core.tickers.unsure = UnsureTick
     end
 end
 
@@ -373,6 +443,7 @@ local function ApplyStart(now)
     st.lapSolo = nil
     -- Quick Shots may have run out since that last hasted reload.
     if swing.QsUnhaste then swing.QsUnhaste(st) end
+    if swing.RfUnhaste then swing.RfUnhaste(st) end
     if st.dur <= 0 then st.dur = SavedReload() or 0 end
     if st.dur <= 0 then return end
     if st.start <= 0 or st.start + st.dur <= now then
@@ -384,12 +455,21 @@ local function ApplyStart(now)
         local hasted
         st.dur, hasted = swing.QsColdReload(st, st.dur)
         if hasted then st.qsHasted, st.qsNote = true, "Quick Shots still up from the last shot" end
-        local live = PollLiveReload(now)
+        st.dur, hasted = swing.RfColdReload(st, st.dur)
+        if hasted then st.rfHasted = true end
+        local live = PollLiveReload(now) or swing.RecentLive(now)
         if live and math.abs(live - st.dur) >= 0.02 then st.dur = live end
         st.start, st.active = now - st.dur, false
     end
     -- The shot never comes sooner than the switch-on's own wait, even with a
     -- reload still running.
+    -- Switched on while moving but stopped before the switch-on counted: that
+    -- stop found Auto Shot not on yet and started nothing, so the first shot
+    -- is timed from it here. A failed try still re-times it as usual.
+    local from = now
+    if st.lapSolo and st.onMoving and not player.moving and player.moveStopAt >= now then
+        st.onMoving, from = false, player.moveStopAt
+    end
     -- Switched on while moving: the first try fails, so show nothing until
     -- that failure (or a stop) starts the lap.
     if st.lapSolo and st.onMoving then return end
@@ -402,10 +482,10 @@ local function ApplyStart(now)
         st.lapGuess = true
         return
     end
-    local shot = now + pure + OnExtra()
+    local shot = from + pure + OnExtra()
     -- If the client reported its own cast, that wins over our estimate.
     if st.lapByCast and st.lapEnd then return end
-    if shot > math.max(st.start + st.dur, st.lapEnd or 0) then StartLap(st, now, shot, "lap: switch-on") end
+    if shot > math.max(st.start + st.dur, st.lapEnd or 0) then StartLap(st, from, shot, "lap: switch-on") end
 end
 
 -- Whether Auto Shot can't reach the target right now: the game's ranged
@@ -428,11 +508,16 @@ function swing.PendingSpan()
     if st.start > 0 and st.start + st.dur > at then return nil end
     -- The press already failed, so the shot is a retry away.
     if st.lapAt and st.lapAt >= at then return nil end
+    -- Switched on while moving, then stopped: drawn from the stop (as
+    -- ApplyStart times it).
+    local moved = st.onMoving
+    if moved and not player.moving and player.moveStopAt >= at then at, moved = player.moveStopAt, false end
     -- Moving at or since the press: no shot coming yet.
-    if st.onMoving or player.moving or player.moveStartAt > at then return nil end
+    if moved or player.moving or player.moveStartAt > at then return nil end
     -- Same reload ApplyStart will use.
     local dur = swing.QsColdReload(st, st.dur > 0 and st.dur - (st.wuShift or 0) or SavedReload() or 0)
-    local live = PollLiveReload(at)
+    dur = swing.RfColdReload(st, dur)
+    local live = PollLiveReload(at) or swing.RecentLive(at)
     if live and math.abs(live - dur) >= 0.02 then dur = live end
     if dur <= 0 then return nil end
     local _, _, pure = Windup(dur)
@@ -460,6 +545,22 @@ function swing.PendingLeft(now)
 end
 local SettleOn  -- below
 addon_data.core.RegisterEvent("START_AUTOREPEAT_SPELL", function()
+    player.offDoubtAt = nil
+    -- Off and back on in the same frame (a macro's melee ability does that on
+    -- every press): the server never stopped, so nothing changes.
+    if GetTime() == player.lastStopAt then
+        player.flipAt = GetTime()
+        -- A switch-on still settling just carries on.
+        if player.pendingOn and player.pendingStopAt == GetTime() then
+            player.pendingStopAt = nil
+            return
+        end
+        if player.onBeforeStop then
+            player.autoShotOn, player.autoOffAt, player.pendingOn = true, player.offBeforeStop, nil
+            player.pendingStopAt = nil
+            return
+        end
+    end
     -- Spamming !Auto Shot fires this again while it's already on.
     if player.autoShotOn then return end
     if not player.pendingOn then
@@ -474,12 +575,25 @@ addon_data.core.RegisterEvent("START_AUTOREPEAT_SPELL", function()
         -- the press came through). A red error marks it again.
         swing.state.ranged.faceBlockAt = nil
     end
+    if not player.pendingOn then player.pendingStopAt = nil end
     player.pendingOn = player.pendingOn or GetTime()
     addon_data.core.tickers.autoshoton = SettleOn
 end)
 -- Only runs while a switch-on is waiting to count.
 function SettleOn()
     if not player.pendingOn then addon_data.core.tickers.autoshoton = nil return end
+    -- Switched off again before it counted, with no switch-on in that frame:
+    -- as if it never came on. Unless that came right after a macro's
+    -- off-and-on, when the server never stopped.
+    local cut = player.pendingStopAt
+    if cut and GetTime() > cut then
+        player.pendingStopAt = nil
+        if not (player.flipAt and cut - player.flipAt <= FLIP_NEAR) then
+            player.pendingOn = nil
+            addon_data.core.tickers.autoshoton = nil
+            return
+        end
+    end
     if GetTime() - player.pendingOn < ON_SETTLE then return end
     addon_data.core.tickers.autoshoton = nil
     local at = player.pendingOn
@@ -516,10 +630,18 @@ addon_data.core.RegisterEvent("UI_ERROR_MESSAGE", function(a, b)
     local kind = Is(a) or Is(b)
     if kind then
         blockErrAt = GetTime()
+        blockErrText = Is(a) and a or b
         local st = swing.state.ranged
         -- No shot is coming: your press got this (out of range it never even
         -- goes out), or the server's own try did. SwingBars.lua holds the bar.
-        st.faceBlockAt, st.faceBlockWhy = blockErrAt, kind
+        -- Except a range error once the windup runs: the server only checks
+        -- range when it begins, so that shot still fires.
+        local _, _, wu = RunBlock(st)
+        local due = math.max(st.start + st.dur, st.lapEnd or 0)
+        local running = kind == "range" and st.start > 0 and not player.moving
+            and player.moveStopAt <= due - wu and blockErrAt >= due - wu and blockErrAt < due + 0.4
+        if not running then st.faceBlockAt, st.faceBlockWhy = blockErrAt, kind end
+        if kind ~= "range" then st.faceErrAt = blockErrAt end
         -- Holding a key down retries the cast every frame, and every retry
         -- sends the error again: log the same one once a second at most.
         local text = Is(a) and a or b
@@ -538,6 +660,99 @@ addon_data.core.RegisterEvent("UI_ERROR_MESSAGE", function(a, b)
         end
     end
 end)
+-- The client's own word on whether Auto Shot is repeating, or nil if it
+-- can't be read.
+local function ClientAutoOn()
+    local ok, on
+    if C_Spell and C_Spell.IsAutoRepeatSpell then
+        ok, on = pcall(C_Spell.IsAutoRepeatSpell, 75)
+    elseif IsAutoRepeatSpell then
+        ok, on = pcall(IsAutoRepeatSpell, SpellName(75))
+    end
+    if ok and not (issecretvalue and issecretvalue(on)) and type(on) == "boolean" then return on end
+    return nil
+end
+-- STOP_AUTOREPEAT_SPELL right after a red range error can be wrong (the
+-- server keeps shooting and no START follows), so ask the client for a
+-- little while after one.
+local OFF_ASK, OFF_ASK_EVERY = 1.5, 0.1
+local offAskAt, offAskYes = 0, 0
+local function OffAskTick()
+    local now = GetTime()
+    if player.autoShotOn ~= false or player.pendingOn or now - player.autoOffAt > OFF_ASK then
+        addon_data.core.tickers.offask = nil
+        return
+    end
+    if now - offAskAt < OFF_ASK_EVERY then return end
+    offAskAt = now
+    -- Twice in a row, so a real switch-on's START has had time to come.
+    offAskYes = ClientAutoOn() == true and offAskYes + 1 or 0
+    if offAskYes >= 2 then
+        addon_data.core.tickers.offask = nil
+        player.autoShotOn = true
+        if swing.LogBarNote then swing.LogBarNote("Auto Shot off was wrong: the client says it's still on") end
+    end
+end
+-- A macro with a melee ability and !Auto Shot (Raptor Strike first) switches
+-- Auto Shot off and on in one frame on every press, then off again a moment
+-- later while the server keeps shooting, with no word that it's on. That
+-- last switch-off is doubted: Auto Shot counts as on until a shot proves
+-- it, or none comes in time.
+local DOUBT_WAIT = 0.6
+local RANGE_TEXTS
+local doubtLogAt = -1
+local function DoubtTick()
+    local at = player.offDoubtAt
+    if not at or player.autoShotOn ~= true then
+        player.offDoubtAt = nil
+        addon_data.core.tickers.offdoubt = nil
+        return
+    end
+    local st, now = swing.state.ranged, GetTime()
+    if st.swungAt and st.swungAt > at then
+        player.offDoubtAt = nil
+        addon_data.core.tickers.offdoubt = nil
+        return
+    end
+    -- The server's own failed tries say it's still trying, so still on.
+    local due = math.max(st.start + st.dur, st.lapEnd or 0, at, player.moveStopAt, player.serverFailAt or 0)
+    if player.moving or (player.inCombat and now < due + DOUBT_WAIT) or ClientAutoOn() == true then return end
+    player.offDoubtAt = nil
+    addon_data.core.tickers.offdoubt = nil
+    player.autoShotOn = false
+    if swing.LogBarNote then swing.LogBarNote("no shot came: Auto Shot really was off") end
+end
+function DoubtOff(now)
+    if player.autoShotOn ~= false or player.pendingOn or not player.inCombat then return end
+    -- Only right after an off-and-on in one frame, which such a macro does
+    -- on every press. A plain Auto Shot button never does that.
+    if not (player.flipAt and now - player.flipAt <= FLIP_NEAR) then return end
+    if not RANGE_TEXTS then
+        RANGE_TEXTS = {}
+        for _, k in ipairs({ "ERR_OUT_OF_RANGE", "SPELL_FAILED_OUT_OF_RANGE" }) do
+            if type(_G[k]) == "string" then RANGE_TEXTS[_G[k]] = true end
+        end
+    end
+    -- A red error just now other than "out of range" (too close, facing,
+    -- line of sight) says Auto Shot really can't go.
+    if now - blockErrAt <= BLOCK_NEAR and not (blockErrText and RANGE_TEXTS[blockErrText]) then return end
+    -- A real "out of range" or the dead zone does stop it.
+    if swing.RangedOut() == true or P.InMeleeReach() == true then return end
+    local b = addon_data.bands
+    if b and b.SpellInRange and b.SpellInRange(75, "target") == false then return end
+    -- Only once Auto Shot had counted as on, or while shots are coming. A
+    -- switch-on still settling has to set up its own first shot.
+    local st = swing.state.ranged
+    if st.dur <= 0 or st.start <= 0 then return end
+    if not (player.onBeforeStop or (st.swungAt and now - st.swungAt <= st.dur + 1.5)) then return end
+    player.autoShotOn, player.offDoubtAt = true, now
+    addon_data.core.tickers.offdoubt = DoubtTick
+    -- Every press of such a macro does it, so the log says it once a second.
+    if swing.LogBarNote and now - doubtLogAt >= 1 then
+        doubtLogAt = now
+        swing.LogBarNote("Auto Shot off right after an off-and-on: kept on until a shot says")
+    end
+end
 addon_data.core.RegisterEvent("STOP_AUTOREPEAT_SPELL", function()
     local now = GetTime()
     if now - blockErrAt <= BLOCK_NEAR then swing.state.ranged.blockedAt = now end
@@ -549,18 +764,31 @@ addon_data.core.RegisterEvent("STOP_AUTOREPEAT_SPELL", function()
         st.waited, st.lapGuess, st.blocked = u.waited, u.lapGuess, u.blocked
         if swing.LogTry then swing.LogTry("that was Auto Shot going off, retry undone", player.moving) end
     end
-    -- Turned off again before it counted: as if it never came on.
-    if player.pendingOn then player.pendingOn = nil return end
+    player.offDoubtAt, player.lastStopAt = nil, now
+    player.onBeforeStop, player.offBeforeStop = player.autoShotOn == true, player.autoOffAt
+    -- Turned off again before it counted: SettleOn decides, a frame later,
+    -- once it's clear whether a switch-on came with it.
+    if player.pendingOn then
+        player.pendingStopAt = now
+        return
+    end
     player.autoShotOn, player.autoOffAt = false, now
+    DoubtOff(now)
+    if now - blockErrAt <= BLOCK_NEAR + 0.2 then
+        offAskAt, offAskYes = 0, 0
+        addon_data.core.tickers.offask = OffAskTick
+    end
 end)
 -- New target while Auto Shot is off (usually the old one died): switching on
 -- again is a fresh start, not a flicker.
 addon_data.core.RegisterEvent("PLAYER_TARGET_CHANGED", function()
     if player.autoShotOn == false then player.autoOffAt = 0 end
-    swing.state.ranged.faceBlockAt = nil
+    swing.state.ranged.faceBlockAt, swing.state.ranged.faceErrAt = nil, nil
     swing.state.ranged.spamAt = nil
 end)
 local function NoteRetry(st, now)
+    -- Two failures in one frame: keep the state from before the first.
+    if retryUndo and retryUndo.at == now then return end
     retryUndo = { at = now, lapAt = st.lapAt, lapEnd = st.lapEnd, lapT0 = st.lapT0,
         lapP0 = st.lapP0, waited = st.waited, lapGuess = st.lapGuess, blocked = st.blocked }
 end
@@ -612,6 +840,7 @@ addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_SENT", function(_, _, guid, 
         if now - at > PRESS_KEEP then pressIDs[id] = nil end
     end
     pressIDs[guid] = now
+    swing.state.ranged.lastPressAt = now
     if player.autoShotOn then
         pendingPresses[guid] = now
         addon_data.core.tickers.presses = PressesTick
@@ -675,14 +904,34 @@ addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_FAILED_QUIET", function(_, g
     lastFailID = guid
     local st, now = swing.state.ranged, GetTime()
     local pressAt = pressIDs[guid]
+    -- Auto Shot switched off earlier in this frame (a macro's melee ability
+    -- does that on every press): the failure only says so, it's no try.
+    if player.lastStopAt == now then
+        if pressAt then pendingPresses[guid] = nil end
+        return LogTry(guid, "that was Auto Shot going off")
+    end
+    if not pressAt then player.serverFailAt = now end
+    -- Standing, right after a macro's off-and-on: failures then, your
+    -- press's or the server's, are noise. The shot still comes on time.
+    if player.flipAt and now - player.flipAt <= FLIP_NEAR and not player.moving
+        and now - player.moveStopAt > MoveWindow() then
+        if pressAt then pendingPresses[guid] = nil end
+        return LogTry(guid, "stale, right after an off-and-on", not pressAt)
+    end
     if pressAt and now - pressAt <= PRESS_KEEP then
         pendingPresses[guid] = nil
         -- The first press of a switch-on failing right away counts as a real
         -- failed try: the server tries again AUTO_RETRY later. Later presses
         -- fail because the windup is already going, so they don't count.
-        -- Not when this failure is just Auto Shot being switched off.
+        -- Not when this failure is just Auto Shot being switched off, or right
+        -- after spamming while facing away, when it says nothing about the try.
+        -- Right after a stop, a landing or a quick Auto Shot flip the windup is
+        -- already running, and that's why the press failed.
+        local _, _, wuOn = RunBlock(st)
         if st.onFirstPress == guid and now - pressAt <= PRESS_NEAR and st.dur > 0 and st.start > 0
-            and not (player.autoShotOn == false and player.autoOffAt == now) then
+            and (player.moving or (now - player.moveStopAt >= wuOn and now - player.autoOffAt >= wuOn))
+            and not (player.autoShotOn == false and player.autoOffAt == now)
+            and not (st.faceErrAt and now - st.faceErrAt < 1) then
             st.onFirstPress = false
             NoteRetry(st, now)
             Retry(st, now)
@@ -812,7 +1061,10 @@ function PressesTick()
     SpamTail(st, through)
     st.spamAt = nil
     local _, _, pure = RunBlock(st)
-    local shot = through + pure + PRESS_SHOW + pressLag.v
+    local lag = PressLag()
+    local shot = through + pure + PRESS_SHOW + lag.v
+    -- LearnShot learns into the one used here.
+    st.pressLagT, st.pressLagV = lag, lag.v
     -- A press inside the running windup restarts it, unless it reached the
     -- server before the windup began (within about half a ping).
     -- Based on only a couple of cases so far.
@@ -858,16 +1110,7 @@ addon_data.core.RegisterEvent("PLAYER_ENTERING_WORLD", function()
     if ok and issecretvalue and issecretvalue(speed) then ok = false end
     swing.ResetMoving(ok and type(speed) == "number" and speed > 0 or false)
     -- A loading screen can swallow STOP_AUTOREPEAT_SPELL, so ask the client.
-    local okA, on
-    if C_Spell and C_Spell.IsAutoRepeatSpell then
-        okA, on = pcall(C_Spell.IsAutoRepeatSpell, 75)
-    elseif IsAutoRepeatSpell then
-        okA, on = pcall(IsAutoRepeatSpell, SpellName(75))
-    end
-    player.autoShotOn = nil
-    if okA and not (issecretvalue and issecretvalue(on)) and type(on) == "boolean" then
-        player.autoShotOn = on
-    end
+    player.autoShotOn = ClientAutoOn()
 end)
 
 -- The reload can run out a little before the shot is reported. In combat the

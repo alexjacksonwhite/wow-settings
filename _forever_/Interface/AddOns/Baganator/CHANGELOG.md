@@ -1,7 +1,8 @@
 # Baganator
 
-## [846](https://github.com/TheMouseNest/Baganator/tree/846) (2026-11-08)
-[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/845...846) 
+## [850](https://github.com/TheMouseNest/Baganator/tree/850) (2026-11-12)
+[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/849...850) 
 
-- EUI: Fix skin for quest markers  
-- Forever: Fix sorting bank  
+- More gamepad improvements  
+- Gamepad: Glows on bank when focussed  
+- Polish  

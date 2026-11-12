@@ -2,7 +2,7 @@
 ## Title: Frugal's Flight Minigames
 ## Notes: Peg'gul and GemWaves, /games to open
 ## Author: Tom
-## Version: 2.6.4
+## Version: 2.6.9
 ## Category: Miscellaneous
 ## IconTexture: Interface\Icons\INV_Misc_Dice_02
 ## SavedVariables: FrugalFlightMinigamesDB

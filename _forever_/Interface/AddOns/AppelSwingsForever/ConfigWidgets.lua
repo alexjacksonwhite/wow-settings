@@ -144,17 +144,30 @@ end
 -- Just above the thing hovered, from its left edge: to its right it covered
 -- a checkbox's own label, and a row's (a whole block wide) landed on the
 -- other column or past the window's edge.
+-- The window's own tooltip, a step larger than the game's so it reads as
+-- easily as the options do. Its own frame: scaling the game's tooltip would
+-- carry over to every other tooltip.
+local TIP_SCALE = 1.15
+local tip
+local function Tip()
+    if not tip then
+        tip = CreateFrame("GameTooltip", "AppelSwingsForeverTip", UIParent, "GameTooltipTemplate")
+        tip:SetScale(TIP_SCALE)
+    end
+    return tip
+end
 local function AttachTip(frame, title, text)
     if not title then return end
     frame:HookScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_NONE")
-        GameTooltip:ClearAllPoints()
-        GameTooltip:SetPoint("BOTTOMLEFT", self, "TOPLEFT", 0, 4)
-        GameTooltip:SetText(title, 1, 1, 1)
-        if text then GameTooltip:AddLine(text, nil, nil, nil, true) end
-        GameTooltip:Show()
+        local t = Tip()
+        t:SetOwner(self, "ANCHOR_NONE")
+        t:ClearAllPoints()
+        t:SetPoint("BOTTOMLEFT", self, "TOPLEFT", 0, 4)
+        t:SetText(title, 1, 1, 1)
+        if text then t:AddLine(text, nil, nil, nil, true) end
+        t:Show()
     end)
-    frame:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    frame:HookScript("OnLeave", function() if tip then tip:Hide() end end)
 end
 
 -- first, last: only those widgets (a page refreshing just its own controls:
@@ -173,6 +186,7 @@ function config.RefreshPanel(first, last)
         elseif w.kind == "dropdown" then
             -- Re-reads every choice's "is selected", which updates the text.
             pcall(w.frame.GenerateMenu, w.frame)
+            if w.frame.asfSample then w.frame.asfSample() end
         elseif w.kind == "label" then
             w.frame:SetText(tostring(w.get()))
         elseif w.kind == "swatch" then
@@ -228,6 +242,16 @@ local function NewCheckbox(parent)
     return cb
 end
 
+-- One text size for everything you click or type in: boxes, dropdowns and
+-- their small marks. A step under the option labels.
+local CONTROL_FONT = 12
+local function ControlSize(fs)
+    local path, _, flags = fs:GetFont()
+    if path then pcall(fs.SetFont, fs, path, CONTROL_FONT, flags) end
+end
+
+local boxFont
+
 -- The game's input box, tinted to the page, or a plain one where the template
 -- is missing.
 local function NewInputBox(parent)
@@ -242,6 +266,30 @@ local function NewInputBox(parent)
     -- The same bronze as every other rim on the page; Blizzard's own input
     -- box art is the silver one, and its text the white one.
     TintInputBox(eb)
+    -- An edit box ignores SetFont after its template, so it gets a font
+    -- object of its own at the controls' size. It takes only the font file,
+    -- never inherits: an edit box's font object inheriting back into
+    -- itself crashes the client.
+    local fo = boxFont
+    if fo == nil then
+        fo = false
+        -- The dropdowns' face, so box and dropdown text match. The box's own
+        -- chat font is a narrow one that looks a size smaller.
+        local path, flags
+        if GameFontHighlight then path, _, flags = GameFontHighlight:GetFont() end
+        if not path then path, _, flags = eb:GetFont() end
+        if path and CreateFont then
+            local f = CreateFont("AppelSwingsForeverBoxFont")
+            if pcall(f.SetFont, f, path, CONTROL_FONT, flags or "") then
+                -- The dropdowns' shadow too, or the box text looks thinner.
+                f:SetShadowOffset(1, -1)
+                f:SetShadowColor(0, 0, 0, 1)
+                fo = f
+            end
+        end
+        boxFont = fo
+    end
+    if fo then eb:SetFontObject(fo) end
     Gilded(eb)
     eb:SetAutoFocus(false)
     return eb
@@ -262,13 +310,15 @@ end
 -- fine: keep the value to a tenth (Width/Height) while showing it rounded.
 local function NewNumberBox(parent, minv, maxv, get, set, fine)
     local eb = NewInputBox(parent)
-    eb:SetSize(30, 20)
+    -- Room for "-210" in the dropdowns' wider face.
+    eb:SetSize(34, 20)
     eb:SetMaxLetters(fine and 5 or 3)
     eb:SetJustifyH("CENTER")
     eb:SetTextInsets(0, 0, 0, 0)
     EvenFrame(eb)
 
     eb.range = eb:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    ControlSize(eb.range)
     eb.range:SetPoint("LEFT", eb, "RIGHT", 7, 0)
     eb.range:SetText(minv .. "-" .. maxv)
 
@@ -484,7 +534,7 @@ end
 -- The Settings window's dropdown: Blizzard's dropdown button and menu.
 local MENU_ROW_H = 20
 local MENU_MAX_ROWS = 14
-local DROPDOWN_W = 112
+local DROPDOWN_W = 108
 -- Shorter than the row, so stacked dropdowns have air between them.
 local DROPDOWN_H = 21
 
@@ -535,7 +585,9 @@ local DROPDOWN_TEXT_X, DROPDOWN_ARROW_ROOM = 8, 20
 -- Re-anchor the text LEFT/RIGHT so it centres vertically at any height.
 local function DropdownText(dd, template)
     if not dd.Text then return end
-    dd.Text:SetFontObject(template or "GameFontHighlightSmall")
+    -- The size of the text in the number and name boxes beside them.
+    dd.Text:SetFontObject(template or "GameFontHighlight")
+    if not template then ControlSize(dd.Text) end
     KeepGold(dd.Text)
     -- Blizzard's dropdown repaints its text on every hover and press
     -- (OnButtonStateChanged: white on WowStyle1), which the SetText hook
@@ -544,6 +596,7 @@ local function DropdownText(dd, template)
         dd.__asfGoldState = true
         hooksecurefunc(dd, "OnButtonStateChanged", function(self)
             if self:IsEnabled() then Gilded(self.Text) end
+            if not template then ControlSize(self.Text) end
         end)
     end
     dd.Text:ClearAllPoints()
@@ -611,7 +664,50 @@ local function RememberScroll(dd)
     end)
 end
 
-local function NewDropdown(parent, listFn, getName, set, preview, width)
+-- A closed texture dropdown shows its pick filling the box, under the name,
+-- in the bar's own colour (tint()) when it has one. Returns the repaint, or nil.
+local function ClosedSample(dd, listFn, getName, preview, tint)
+    if preview ~= "texture" then return nil end
+    -- The texture is drawn under the name, so the name moves to a frame above it.
+    local top = CreateFrame("Frame", nil, dd)
+    top:SetAllPoints()
+    top:SetFrameLevel(dd:GetFrameLevel() + 6)
+    dd.Text:SetParent(top)
+    local t = dd:CreateTexture(nil, "BACKGROUND", nil, 2)
+    t:SetPoint("TOPLEFT", 3, -3)
+    t:SetPoint("BOTTOMRIGHT", -DROPDOWN_ARROW_ROOM, 3)
+    local function Paint()
+        local n, e = getName(), nil
+        for _, x in ipairs(listFn()) do
+            if x.name == n then e = x break end
+        end
+        t:SetShown(e and true or false)
+        if not e then return end
+        PaintSample(t, e)
+        local c = tint and tint()
+        if c == "raw" then
+            -- Art shown in its own colours, as the bar shows it.
+            t:SetDesaturated(false)
+            t:SetVertexColor(1, 1, 1, 1)
+        elseif type(c) == "table" then
+            if e.atlas or (e.path and e.path ~= "") then
+                t:SetVertexColor(c[1], c[2], c[3], 1)
+            else
+                t:SetColorTexture(c[1], c[2], c[3], 1)
+            end
+        end
+        t:SetAlpha(0.75)
+    end
+    -- A new fill colour comes through ApplySettings, not a panel refresh.
+    if tint then
+        config.applyHooks[#config.applyHooks + 1] = function()
+            if dd:IsVisible() then Paint() end
+        end
+    end
+    return Paint
+end
+
+local function NewDropdown(parent, listFn, getName, set, preview, width, tint)
     width = width or DROPDOWN_W
     local holder = CreateFrame("Frame", nil, parent)
     local dd = CreateFrame("DropdownButton", nil, holder, "WowStyle1DropdownTemplate")
@@ -620,6 +716,8 @@ local function NewDropdown(parent, listFn, getName, set, preview, width)
     -- with its smaller text so a name like "Friz Quadrata TT" fits.
     DropdownText(dd)
     PageFace(dd)
+    dd.asfSample = ClosedSample(dd, listFn, getName, preview, tint)
+    if dd.asfSample then dd.asfSample() end
 
     dd:SetPoint("LEFT", holder, "LEFT", 0, 0)
     dd:SetHeight(DROPDOWN_H)
@@ -648,7 +746,10 @@ local function NewDropdown(parent, listFn, getName, set, preview, width)
                         config.ApplySettings()
                     end
                     local refresh = type(light) == "function"
-                        and function() pcall(dd.GenerateMenu, dd) end or config.RefreshPanel
+                        and function()
+                            pcall(dd.GenerateMenu, dd)
+                            if dd.asfSample then dd.asfSample() end
+                        end or config.RefreshPanel
                     -- After the menu has finished its own pick: rebuilding
                     -- every dropdown's menu from inside one is not safe.
                     if C_Timer and C_Timer.After then

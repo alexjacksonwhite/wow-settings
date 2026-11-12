@@ -421,78 +421,19 @@ end
 -- row's centre and does not wrap (Blizzard_SettingControls.lua:340-341,
 -- SettingsListElementTemplate wordwrap="false"), about 200px on this 920-wide
 -- panel. The button carries the "tell us on" half.
-local DISCORD_URL = "https://discord.com/invite/z6BU5Rkdsy"
-
+--
+-- The button opens the Report a bug popup, which the window header's Report a
+-- bug opens too (core/window.lua), so the popup lives in core/main.lua
+-- (LFGF.ShowReportBug). .claude/rules/report-bug-header.md
 local REPORT_BUG_LABEL = L.SETTINGS_REPORT_BUG_LABEL
 -- A name, so not a key: it reads "Discord" in every language.
 local REPORT_BUG_BUTTON = "Discord"
 local REPORT_BUG_TOOLTIP = L.SETTINGS_REPORT_BUG_TOOLTIP
 
--- THE LINK IS SHOWN TO COPY, NOT OPENED. Addon code may do neither of the
--- obvious things: LaunchURL and CopyToClipboard are both HasRestrictions
--- (URLDocumentation.lua:12, OsDocumentation.lua:12), and CopyToClipboard has
--- already been refused from this addon in the client. So the popup holds the
--- link in a text box, selected, for the player's own Ctrl+C -- what every
--- example addon that shows a link does.
-local REPORT_BUG_POPUP = "LFGFOREVER_REPORT_BUG"
-local REPORT_BUG_POPUP_TEXT = L.REPORT_BUG_POPUP_TEXT
-
--- Wide enough to show the whole link; GameDialogMixin:SetupEditBox reads it
--- (GameDialog.lua:253). The default is 130 (GameDialog.xml:212).
-local REPORT_BUG_EDITBOX_WIDTH = 260
-
--- ALWAYS SET, because the text box is shared. Blizzard reuses four popup
--- frames, one edit box each (GameDialog.xml:348-367, StaticPopup.lua:389-393),
--- and SetupEditBox applies a letter limit ONLY when the dialog defines one
--- (GameDialog.lua:248-251); nothing resets it. Without this the popup inherits
--- whatever limit the previous dialog left -- 24 after Blizzard's generic input
--- box (GameDialogDefs.lua:213), 31 after a guild note -- and the link does not
--- fit. Exactly the link's length also keeps the copy box from growing. The link
--- is plain ASCII, so its byte length is its letter count.
-local REPORT_BUG_MAX_LETTERS = #DISCORD_URL
-
--- Defined once, at file scope: StaticPopupDialogs is a shared registry, and the
--- key is namespaced because every addon's dialogs live in it.
-StaticPopupDialogs[REPORT_BUG_POPUP] = {
-	text = REPORT_BUG_POPUP_TEXT,
-	button1 = L.CLOSE,
-	hasEditBox = 1,
-	maxLetters = REPORT_BUG_MAX_LETTERS,
-	editBoxWidth = REPORT_BUG_EDITBOX_WIDTH,
-
-	-- Runs synchronously inside StaticPopup_Show, with the link as `data`
-	-- (StaticPopup.lua:591-596). The text box is reached through the dialog's
-	-- accessor (GameDialog.lua:242), not a field.
-	OnShow = function(dialog, url)
-		local editBox = dialog:GetEditBox()
-		editBox:SetText(url)
-		editBox:SetFocus()
-		editBox:HighlightText()
-	end,
-
-	-- READ-ONLY, the way a copy box should be: anything typed over the link is
-	-- put back at once. The hook is called with the dialog's data
-	-- (SharedTemplates.lua:69-74), which is the link itself.
-	EditBoxOnTextChanged = function(editBox, url)
-		if editBox:GetText() ~= url then
-			editBox:SetText(url)
-			editBox:HighlightText()
-		end
-	end,
-
-	-- Escape in the box closes the popup -- Blizzard's own helper
-	-- (StaticPopup.lua:152-154).
-	EditBoxOnEscapePressed = StaticPopup_StandardEditBoxOnEscapePressed,
-
-	timeout = 0,
-	whileDead = 1,
-	hideOnEscape = 1,
-}
-
---- The Discord button's click: open the popup, the link passed as `data` -- the
---- FOURTH argument, so it is there before OnShow runs (StaticPopup.lua:309).
+--- The Discord button's click. LFGF.ShowReportBug is looked up when the button
+--- is clicked, not when the page is built.
 local function ShowReportBug()
-	StaticPopup_Show(REPORT_BUG_POPUP, nil, nil, DISCORD_URL)
+	LFGF.ShowReportBug()
 end
 
 -- Reset window position and size: one of Blizzard's own button rows, the last

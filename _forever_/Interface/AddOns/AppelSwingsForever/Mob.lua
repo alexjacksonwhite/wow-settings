@@ -16,7 +16,9 @@ local SpellName = swing.SpellName
 swing.logging = false
 local YELLOW, GREEN, RED = "|cffffd100", "|cff40ff40", "|cffff4040"
 local function Log(fmt, ...)
-    print("|cFF33D94DASF|r " .. string.format(fmt, ...) .. "|r")
+    local s = string.format(fmt, ...)
+    print("|cFF33D94DASF|r " .. s .. "|r")
+    if swing.TraceNote then swing.TraceNote(s) end
 end
 
 function swing.ToggleLog()
@@ -998,6 +1000,7 @@ end
 -- comes early with no cast to explain it had a parry the game hasn't
 -- reported yet. A ranged one gets its log line.
 function swing.OnMhSwing(slot, st, now, dur)
+    if slot == "mh" and swing.LogMelee then swing.LogMelee(st, now) end
     if slot == "mh" then
         local early = st.active and st.dur > 0 and st.start + st.dur - now >= EARLY
             and now - lastCastAt > TAG_WINDOW
@@ -1053,4 +1056,76 @@ end
 -- A one-off note about how the bar is drawn (Bouk's style switching looks).
 function swing.LogBarNote(s)
     if swing.logging then Log("%.2f  %s, %s", GetTime(), s, SinceShot()) end
+end
+
+-- /asf log, melee: attack on and off, Raptor Strike from the press to its
+-- swing, and every main-hand swing with how long it waited, to see what
+-- holds up the first swing when you run in from range.
+do
+    local RAPTOR = 2973
+    local attackAt, raptorAt = nil, nil
+    local function Plain(v) return v ~= nil and not (issecretvalue and issecretvalue(v)) end
+    local function IsRaptor(id) return Plain(id) and SpellName(id) == SpellName(RAPTOR) end
+    local function Reach()
+        local E = Enum and Enum.PlayerSwingType
+        if not (E and C_SwingTimer and C_SwingTimer.IsTargetWithinSwingRange) then return "reach ?" end
+        local ok, r = pcall(C_SwingTimer.IsTargetWithinSwingRange, E.MainHand)
+        if not ok or not Plain(r) then return "reach ?" end
+        return (r == true or r == 1) and "in melee" or "out of melee"
+    end
+    -- How long until the main hand may swing, from the bar.
+    local function Ready(now)
+        local st = swing.state.mh
+        if not st.active or st.dur <= 0 then return "swing ready" end
+        local left = st.start + st.dur - now
+        return left <= 0 and "swing ready" or string.format("swing ready in %.2fs", left)
+    end
+    local function Since(at, now, what)
+        return at and string.format(", %.2fs after %s", now - at, what) or ""
+    end
+
+    addon_data.core.RegisterEvent("PLAYER_ENTER_COMBAT", function()
+        local now = GetTime()
+        attackAt = now
+        if swing.logging then Log("%.2f  melee attack on, %s, %s", now, Reach(), Ready(now)) end
+    end)
+    addon_data.core.RegisterEvent("PLAYER_LEAVE_COMBAT", function()
+        local now = GetTime()
+        attackAt = nil
+        if swing.logging then Log("%.2f  melee attack off, %s", now, Reach()) end
+    end)
+    addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_SENT", function(_, _, _, spellID)
+        if not IsRaptor(spellID) then return end
+        local now = GetTime()
+        raptorAt = now
+        if swing.logging then
+            Log("%.2f  Raptor Strike pressed, %s, %s, attack %s", now, Reach(), Ready(now), attackAt and "on" or "off")
+        end
+    end)
+    local function Failed(what)
+        return function(_, _, spellID)
+            if not IsRaptor(spellID) then return end
+            local now = GetTime()
+            if swing.logging then Log("%s%.2f  Raptor Strike %s%s", YELLOW, now, what, Since(raptorAt, now, "the press")) end
+            raptorAt = nil
+        end
+    end
+    addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_FAILED", Failed("failed"))
+    addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_INTERRUPTED", Failed("interrupted"))
+    addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_SUCCEEDED", function(_, _, spellID)
+        if not IsRaptor(spellID) then return end
+        local now = GetTime()
+        if swing.logging then Log("%.2f  Raptor Strike went off%s", now, Since(raptorAt, now, "the press")) end
+    end)
+
+    -- Called from OnMhSwing before the bar restarts, so st still holds when
+    -- this swing was due.
+    function swing.LogMelee(st, now)
+        if swing.logging then
+            local due = (st.active and st.dur > 0) and string.format(", %+.2fs vs ready", now - st.start - st.dur) or ""
+            Log("%s%.2f  melee swing%s%s%s%s", GREEN, now, raptorAt and " (Raptor queued)" or "", due,
+                Since(attackAt, now, "attack on"), Since(raptorAt, now, "Raptor press"))
+        end
+        raptorAt = nil
+    end
 end

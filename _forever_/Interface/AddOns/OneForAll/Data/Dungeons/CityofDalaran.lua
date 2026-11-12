@@ -3,7 +3,7 @@ local ADDON, FLT = ...
 -- City of Dalaran: quests from QuestieDB Forever, rewards and loot checked against
 -- Wowhead (Forever), wowforevertalents.com and foreverchanges.pro. See DUNGEON_DATA_SOURCES.txt.
 FLT.DUNGEON_REGISTRY["City of Dalaran"] = {
-    level = "28-33",
+    level = "28-35",
     location = "Alterac Mountains",
     description = "A WoW Forever dungeon inside the shielded city of Dalaran. Boss loot has not been recorded yet.",
     icon = "Interface\\Icons\\Spell_Arcane_Blink",
@@ -93,6 +93,42 @@ FLT.DUNGEON_REGISTRY["City of Dalaran"] = {
             },
             rewardSummary = "9,400 XP",
             note = "Two reward choices; item names not known yet.",
+        },
+        {
+            level = 33,
+            id = 92457,
+            name = "Starving Arcane",
+            requires = 24,
+            faction = "Alliance",
+            pickup = "Image of Archmage Modera, Alterac Mountains (14.3, 59.6)",
+            objective = "Defeat 8 Seeking Remnants, 8 Saturated Remnants, and 8 Mana Echoes inside the City of Dalaran for Archmage Modera outside of Dalaran.",
+            turnin = "Image of Archmage Modera, Alterac Mountains",
+            rewardItems = {
+            },
+        },
+        {
+            level = 33,
+            id = 92458,
+            name = "Heart of Disruption",
+            requires = 24,
+            faction = "Alliance",
+            pickup = "Image of Archmage Modera, Alterac Mountains (14.3, 59.6)",
+            objective = "Collect the Arcane Mote for the Image of Archmage Modera near the City of Dalaran.",
+            turnin = "Image of Archmage Modera, Alterac Mountains",
+            rewardItems = {
+            },
+        },
+        {
+            level = 33,
+            id = 96984,
+            name = "Heart of Disruption",
+            requires = 24,
+            faction = "Horde",
+            pickup = "Image of Archmage Modera, Alterac Mountains (14.3, 59.6)",
+            objective = "Collect the Arcane Mote in the City of Dalaran for Magus Wordeen Voidglare in Tarren Mill.",
+            turnin = "Magus Wordeen Voidglare, Hillsbrad Foothills",
+            rewardItems = {
+            },
         },
     },
     bosses = {

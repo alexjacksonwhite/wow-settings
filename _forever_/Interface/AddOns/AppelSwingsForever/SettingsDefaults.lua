@@ -21,7 +21,7 @@ local function BarDefaults(label, r, g, b)
         texture_path = "",
         font = "Default",
         font_path = STANDARD_TEXT_FONT,
-        font_size = 11,
+        font_size = 12,
         font_flags = "",
         font_color = { 1, 1, 1, 1 },
         -- Blizzard's casting bar frame around the bar.
@@ -61,10 +61,10 @@ local DEFAULTS = {
         texture_path = "",
         font = "Default",
         font_path = STANDARD_TEXT_FONT,
-        font_size = 11,
+        font_size = 12,
         font_flags = "",
         font_color = { 1, 1, 1, 1 },
-        color_cast    = { 0.25, 0.60, 0.95, 1 },
+        color_cast   = { 0.25, 0.60, 0.95, 1 },
         color_channel = { 0.35, 0.80, 0.55, 1 },
         color_failed  = { 0.85, 0.25, 0.20, 1 },
     },
@@ -240,7 +240,7 @@ do
     if class ~= "HUNTER" then DEFAULTS.bands.enabled = false end
 end
 
-local DEFAULTS_VERSION = 63
+local DEFAULTS_VERSION = 64
 
 -- How far apart the switched-off frames wait (UIParent units): room for the
 -- range check, the tallest.
@@ -759,6 +759,16 @@ local function UpgradeDB(db, from)
                 if cfg.show_pip == false then cfg.pip_look = "none" end
                 cfg.show_pip = nil
             end
+        end
+    end
+
+    if from < 64 then
+        -- The default text size went from 11 to 12. An 11 can't be told from
+        -- one picked by hand, so it moves too; anything else stays.
+        local sections = { db.castbar }
+        for _, bar in pairs(db.bars or {}) do sections[#sections + 1] = bar end
+        for _, cfg in pairs(sections) do
+            if type(cfg) == "table" and cfg.font_size == 11 then cfg.font_size = 12 end
         end
     end
 end

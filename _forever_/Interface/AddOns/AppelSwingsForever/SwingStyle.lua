@@ -2,6 +2,21 @@ local _, addon_data = ...
 local swing = addon_data.swing
 local P = swing.P
 local Unsnap, TEXT_PAD, ApplyTrack, PipOf, UseCastbarPip = P.Unsnap, P.TEXT_PAD, P.ApplyTrack, P.PipOf, P.UseCastbarPip
+
+-- Where a text can sit: its own point, the bar's, then which way pad pushes.
+local TEXT_SPOTS = {
+    LEFT = { "LEFT", "LEFT", 1, 0 }, CENTER = { "CENTER", "CENTER", 0, 0 }, RIGHT = { "RIGHT", "RIGHT", -1, 0 },
+    OUTSIDE_LEFT = { "RIGHT", "LEFT", -1, 0 }, OUTSIDE_RIGHT = { "LEFT", "RIGHT", 1, 0 },
+    ABOVE = { "BOTTOM", "TOP", 0, 1 }, BELOW = { "TOP", "BOTTOM", 0, -1 },
+}
+-- pad: the gap from the bar's end when on the bar. halfH: for the timer,
+-- a 1 px tall frame whose digits hang past it on both sides.
+function swing.PlaceText(t, bar, pos, x, y, pad, halfH)
+    local s = TEXT_SPOTS[pos] or TEXT_SPOTS.CENTER
+    local gap = (pos == "OUTSIDE_LEFT" or pos == "OUTSIDE_RIGHT") and TEXT_PAD or pad
+    t:ClearAllPoints()
+    t:SetPoint(s[1], bar, s[2], s[3] * gap + (x or 0), s[4] * (2 + (halfH or 0)) + (y or 0))
+end
 local StyleWindupLine = P.StyleWindupLine
 
 -- Styling a bar from its settings (ApplyStyle).
@@ -142,22 +157,24 @@ function swing.ApplyStyle(slot, cfg)
     -- The label follows the track so it never sits under the frame's edge.
     local tx = (f.track and f.track[1] or 0) + TEXT_PAD
     local showTimer = cfg.show_timer == true
-    f.timer:ClearAllPoints()
-    f.timer:SetPoint("RIGHT", f, "RIGHT", -tx, 0)
-    f.text:ClearAllPoints()
-    f.text:SetPoint("LEFT", f, "LEFT", tx, 0)
+    local labelPos, timerPos = cfg.label_pos or "LEFT", cfg.timer_pos or "RIGHT"
+    swing.PlaceText(f.text, f, labelPos, cfg.label_x, cfg.label_y, tx)
     -- With the timer on, a long label stops short of it; left-justified, as
     -- two anchored edges would centre it.
     f.text:SetJustifyH("LEFT")
-    if showTimer then f.text:SetPoint("RIGHT", f.timer, "LEFT", -TEXT_PAD, 0) end
+    if showTimer and labelPos == "LEFT" and timerPos == "RIGHT" then
+        f.text:SetPoint("RIGHT", f.timer, "LEFT", -TEXT_PAD, (cfg.label_y or 0) - (cfg.timer_y or 0))
+    end
 
+    local timerSize = cfg.timer_size or cfg.font_size or 11
     local fontPath = cfg.font_path or STANDARD_TEXT_FONT
     if fontPath then
         swing.SetFontSafe(f.text, fontPath, cfg.font_size or 11, cfg.font_flags, cfg.font_shadow)
         -- The timer's own font, size and outline (Fonts page), else the label's.
-        f.timer:SetFontSpec(cfg.timer_font_path or fontPath, cfg.timer_size or cfg.font_size or 11,
+        f.timer:SetFontSpec(cfg.timer_font_path or fontPath, timerSize,
             cfg.timer_flags or cfg.font_flags, cfg.font_shadow)
     end
+    swing.PlaceText(f.timer, f, timerPos, cfg.timer_x, cfg.timer_y, tx, timerSize / 2)
     -- The box: d.d, or d.dd with two decimals (right-click on Show timer), in
     -- this font.
     local two = cfg.timer_2dp == true

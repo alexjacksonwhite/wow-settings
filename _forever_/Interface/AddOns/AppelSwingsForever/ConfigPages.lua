@@ -6,7 +6,7 @@ local FontList = S.FontList
 local SameColour = S.SameColour
 local SafeAtlas = addon_data.swing.SafeAtlas
 local shared = config.shared
-local AddClipPopout, AddPopout, AttachTip, BAND_KEYS = shared.AddClipPopout, shared.AddPopout, shared.AttachTip, shared.BAND_KEYS
+local AddClipTopic, AddPopout, AttachTip, BAND_KEYS = shared.AddClipTopic, shared.AddPopout, shared.AttachTip, shared.BAND_KEYS
 local BRONZE_RIM, BoxFrame, CARD_FILL, CARD_LINE = shared.BRONZE_RIM, shared.BoxFrame, shared.CARD_FILL, shared.CARD_LINE
 local CopyColour, DROPDOWN_W, INK_FONT, InkFont = shared.CopyColour, shared.DROPDOWN_W, shared.INK_FONT, shared.InkFont
 local LABEL_COLOR, LABEL_GAP, LABEL_X, LIST_BAR_ATLAS = shared.LABEL_COLOR, shared.LABEL_GAP, shared.LABEL_X, shared.LIST_BAR_ATLAS
@@ -14,6 +14,7 @@ local NewCheckbox, NewDropdown, NewInputBox, NewLayout = shared.NewCheckbox, sha
 local NewNumberBox, NewRedBar, NewSwatch, NewTextBox = shared.NewNumberBox, shared.NewRedBar, shared.NewSwatch, shared.NewTextBox
 local PAGE_TABS, PageHeader, ROW, ROW_PITCH = shared.PAGE_TABS, shared.PageHeader, shared.ROW, shared.ROW_PITCH
 local Sound, TipOver, widgets = shared.Sound, shared.TipOver, shared.widgets
+local BigText = shared.BigText
 
 -- The pages: swing bars, castbar, range check, fonts, profiles.
 
@@ -84,33 +85,34 @@ local function BuildSwingPage(page, key, title)
     -- main-hand page.
     local _, class = UnitClass("player")
     local queueOpts = key == "mh" and (class == "WARRIOR" or class == "DRUID" or class == "HUNTER")
-    local head = PageHeader(page, title, key)
-    -- Two bars that share a menu entry: each page carries both tabs, with
-    -- its own one lit (AppelSwings' Melee page).
-    local tabs = PAGE_TABS[key]
-    if tabs then
-        local prev = head
-        for _, tab in ipairs(tabs) do
-            local b = NewRedBar(page, tab[2], 84, 26, true)
-            b:SetPoint("LEFT", prev, "RIGHT", prev == head and 14 or 4, 0)
-            b:SetLit(tab[1] == key)
-            b:SetScript("OnClick", function() config.SelectSection(tab[1]) end)
-            prev = b
-        end
-    end
+    PageHeader(page, title, key)
     local L = NewLayout(page)
+    -- Left: what the bar does, then its size and place. Right: its look.
+    -- Ranged has a second tab, under its style cards, for the shot's own
+    -- options: the chosen style's on the left, the clip timer on the right.
+    local ranged = key == "ranged"
+    if ranged then L:Tabs({ "Bar", "Features" }) end
+    -- Two bars that share a menu entry (Melee's hands): each page carries
+    -- both in the same tab row, its own one lit; the other leads to its page.
+    local hands = PAGE_TABS[key]
+    if hands then
+        local names, open = {}, 1
+        for i, tab in ipairs(hands) do
+            names[i] = tab[2]
+            if tab[1] == key then open = i end
+        end
+        L:Tabs(names, { open = open, go = function(i) config.SelectSection(hands[i][1]) end })
+    end
 
     -- How the bar fills (melee) or which ranged style it wears, as cards
-    -- over both columns.
+    -- over the topics.
     if key == "mh" or key == "oh" then
         L:Cards(MeleeCards(cfg))
-    elseif key == "ranged" then
+    elseif ranged then
         L:Cards(RangedCards(cfg))
     end
 
-    -- Left: what the bar shows and does, then its colours. Right: the ranged
-    -- style's own settings, then size and place, then the art.
-    L:Block("General", "short", { col = 1 })
+    L:Block("Basics", nil, { col = 1 })
     if key == "mob" then
         ROW.show_bar(L, cfg, "Fills toward your target's next swing, timed from when its hits "
             .. "really land. Shows while you target an enemy NPC: it works on NPCs only, not "
@@ -135,27 +137,69 @@ local function BuildSwingPage(page, key, title)
         ROW.show_bar(L, cfg)
         ROW.start_full(L, cfg)
     end
-    ROW.show_label(L, cfg)
+    do
+        -- Cleared, the bar goes back to its own name.
+        local labelCheck = ROW.show_label(L, cfg)
+        local nameBox = NewInputBox(labelCheck:GetParent())
+        nameBox:SetSize(40, 20)
+        nameBox:SetPoint("LEFT", labelCheck.label, "RIGHT", 12, 0)
+        nameBox:SetMaxLetters(32)
+        -- Only as wide as its text.
+        local nameProbe = nameBox:CreateFontString(nil, "OVERLAY", "ChatFontNormal")
+        nameProbe:Hide()
+        nameBox:HookScript("OnTextChanged", function(self)
+            local path, size, flags = self:GetFont()
+            if path then nameProbe:SetFont(path, size, flags) end
+            nameProbe:SetText(self:GetText())
+            self:SetWidth(math.max(30, math.min(140, math.ceil(nameProbe:GetStringWidth()) + 20)))
+            -- The box was narrower when the text went in and stays scrolled.
+            if not self:HasFocus() then self:SetCursorPosition(0) end
+        end)
+        -- Left at "Power", the power bar names your current power on its own.
+        local function AutoName()
+            if key ~= "power" or cfg().label ~= "Power" then return nil end
+            local token = addon_data.swing.PowerToken()
+            local name = type(token) == "string" and _G[token]
+            return type(name) == "string" and name or nil
+        end
+        local function Show() nameBox:SetText(AutoName() or cfg().label or "") end
+        local function Commit()
+            local text = strtrim(nameBox:GetText() or "")
+            if text == AutoName() then return Show() end
+            local own = (DEFAULTS.bars[key] or {}).label
+            cfg().label = text ~= "" and text or own
+            config.ApplySettings()
+            Show()
+        end
+        nameBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+        nameBox:SetScript("OnEscapePressed", function(self) Show() self:ClearFocus() end)
+        nameBox:SetScript("OnEditFocusLost", Commit)
+        Show()
+        widgets[#widgets + 1] = { kind = "custom", refresh = Show }
+    end
     if key == "power" or key == "health" then
         -- Its "timer" is the value (stored as show_timer, so Copy/Paste carry
-        -- it), and a %. Right-click on either moves it: left, middle, right.
-        local POS_NAME = { LEFT = "(left)", CENTER = "(centre)", RIGHT = "(right)" }
-        local NEXT_POS = { LEFT = "CENTER", CENTER = "RIGHT", RIGHT = "LEFT" }
-        local MOVE_TIP = "\n\n|cFF33D94DRight-click: on the left, in the middle, or on the right. "
-            .. "In the same spot as the other, both show together.|r"
-        local function PosText(name, posKey, def)
-            local function label() return name .. " " .. POS_NAME[cfg()[posKey] or def] end
-            return function() cfg()[posKey] = NEXT_POS[cfg()[posKey] or def] end,
-                label, name .. " " .. POS_NAME.CENTER
+        -- it), and a %. A dropdown beside each picks where on the bar it
+        -- sits; in the same spot as the other, both show together.
+        local POS_NAME = { LEFT = "Left", CENTER = "Centre", RIGHT = "Right" }
+        local POS_LIST = { { name = "Left", key = "LEFT" }, { name = "Centre", key = "CENTER" },
+            { name = "Right", key = "RIGHT" } }
+        local POS_W = 72
+        local function PosButton(cb, posKey, def)
+            local dd = NewDropdown(cb:GetParent(), function() return POS_LIST end,
+                function() return POS_NAME[cfg()[posKey] or def] end,
+                function(sel) cfg()[posKey] = sel.key end, nil, POS_W)
+            dd:SetPoint("LEFT", cb.label, "RIGHT", 10, 0)
+            L:Extent(LABEL_X + 20 + cb.label:GetStringWidth() + 10 + POS_W)
         end
-        L:RightClick(L:Check("Show value",
+        PosButton(L:Check("Show value",
             function() return cfg().show_timer == true end,
             function(v) cfg().show_timer = v end,
-            "Shows how much you have." .. MOVE_TIP), PosText("Show value", "value_pos", "CENTER"))
-        L:RightClick(L:Check("Show %",
+            "Shows how much you have."), "value_pos", "CENTER")
+        PosButton(L:Check("Show %",
             function() return cfg().show_pct == true end,
             function(v) cfg().show_pct = v end,
-            "Shows how full the bar is, in percent." .. MOVE_TIP), PosText("Show %", "pct_pos", "RIGHT"))
+            "Shows how full the bar is, in percent."), "pct_pos", "RIGHT")
     end
     if key == "power" then
         -- Both on unless unticked (nil counts as on).
@@ -181,19 +225,21 @@ local function BuildSwingPage(page, key, title)
     if key == "ranged" then
         ROW.melee_reset(L, cfg)
         ROW.latency_comp(L, cfg)
-        AddClipPopout(L, page, cfg)
+        AddClipTopic(L, cfg, { col = 2, tab = 2 })
 
         -- The chosen style's own block, in one slot: the Default and Two
         -- bands styles draw the Auto Shot and move lines; Bouk's does not.
         local function Mode() local c = cfg() return c.bouk_style and "bouk" or (c.two_band and "two" or "default") end
         local function LineBlock(name, mode)
-            L:Block(name, nil, { col = 2, group = "rstyle", showIf = function() return Mode() == mode end })
-            ROW.windup_colour(L, cfg, ROW.windup_line(L, cfg))
-            ROW.move_tick_colour(L, cfg, ROW.move_tick(L, cfg))
+            L:Block(name, nil, { col = 1, tab = 2, group = "rstyle", showIf = function() return Mode() == mode end })
+            -- The plain ones first, then the three with a menu beside them.
             ROW.show_lap(L, cfg)
-            ROW.past_line(L, cfg)
+            ROW.move_tick_colour(L, cfg, ROW.move_tick(L, cfg))
             ROW.shot_glow(L, cfg)
+            -- Shortest line to longest.
             ROW.spam_cue(L, cfg)
+            ROW.windup_colour(L, cfg, ROW.windup_line(L, cfg))
+            ROW.past_line(L, cfg)
             AddPopout(L, page, cfg, "Line sizes", "Line sizes  >",
                 "Width and height of the Auto Shot line and the move line.",
                 function(P) P:Block("Lines") ROW.windup_size(P, cfg) end)
@@ -202,10 +248,18 @@ local function BuildSwingPage(page, key, title)
         -- No Auto Shot line and no Glow on each shot here: neither shows over
         -- Bouk's style (SwingBouk.lua's DrawBouk, SwingLap.lua's DrawGlow). The move line sits
         -- on its shot phase.
-        L:Block("Bouk's / YaHT", nil, { col = 2, group = "rstyle", showIf = function() return Mode() == "bouk" end })
+        L:Block("Bouk's / YaHT", nil, { col = 1, tab = 2, group = "rstyle", showIf = function() return Mode() == "bouk" end })
         ROW.move_tick_colour(L, cfg, ROW.move_tick(L, cfg))
         ROW.bouk_bands(L, cfg)
         ROW.bouk_fill(L, cfg)
+        L:Check("Show Multi-Shot",
+            function() return cfg().bouk_multi == true end,
+            function(v) cfg().bouk_multi = v or nil end,
+            "Multi-Shot's cast fills this bar as a shot phase. While on, the castbar leaves it to this bar.")
+        L:Check("Show Aimed Shot",
+            function() return cfg().bouk_aimed == true end,
+            function(v) cfg().bouk_aimed = v or nil end,
+            "Aimed Shot's cast fills this bar as a shot phase. While on, the castbar leaves it to this bar.")
         ROW.hide_idle(L, cfg)
         ROW.late_pace(L, cfg)
         ROW.spam_cue(L, cfg)
@@ -220,7 +274,7 @@ local function BuildSwingPage(page, key, title)
         LineBlock("Two bands style", "two")
     end
 
-    L:Block("Size", nil, { col = 2 })
+    L:Block("Size and place", nil, { col = 1 })
     ROW.size(L, cfg, key)
     ROW.position(L, cfg, key)
     ROW.ooc_alpha(L, cfg, key)
@@ -228,7 +282,21 @@ local function BuildSwingPage(page, key, title)
     -- windup zone or Auto Shot line.
     if key == "mh" or key == "oh" then ROW.hide_idle(L, cfg, true) end
 
-    L:Block("Colours", nil, { col = 1 })
+    -- Look: one line per part of the bar, its art with its colour right
+    -- beside it. Then the colours that stand alone.
+    L:Block("Look", nil, { col = 2 })
+    ROW.style(L, cfg, key)
+    ROW.texture(L, cfg, key)
+    if key ~= "power" then L:Join(function() ROW.fill_colour(L, cfg, key) end) end
+    ROW.border(L, cfg)
+    L:Join(function() ROW.border_colour(L, cfg) end)
+    ROW.behind(L, cfg)
+    L:Join(function() ROW.background(L, cfg, key) end)
+    if key ~= "power" and key ~= "health" then
+        ROW.pip_look(L, cfg, key)
+        L:Join(function() ROW.pip_colour(L, cfg) end)
+    end
+    ROW.text_colour(L, cfg, key)
     -- The power bar's fill wears its power's colour unless one is picked: a
     -- swatch for each power the class uses, so a druid sets mana, rage and
     -- energy in any form ("Mana colour" alone on a caster).
@@ -263,31 +331,20 @@ local function BuildSwingPage(page, key, title)
                     p.power_colors[token] = nil
                 end)
         end
-    else
-        ROW.fill_colour(L, cfg, key)
     end
-    ROW.background(L, cfg, key)
-    ROW.text_colour(L, cfg, key)
     if queueOpts then ROW.queued_colour(L, cfg) end
     if queueOpts and class == "WARRIOR" then ROW.cleave_colour(L, cfg) end
     -- Bouk's style's reload colour (only Bouk's style uses it).
-    if key == "ranged" then ROW.bouk_colour(L, cfg) end
-    ROW.border_colour(L, cfg)
-    if key ~= "power" and key ~= "health" then ROW.pip_colour(L, cfg) end
-
-    L:Block("Appearance", "short", { col = 2 })
-    ROW.style(L, cfg, key)
-    ROW.border(L, cfg)
-    ROW.texture(L, cfg, key)
-    ROW.behind(L, cfg)
-    if key ~= "power" and key ~= "health" then
-        ROW.pip_look(L, cfg, key)
+    if key == "ranged" then
+        ROW.bouk_colour(L, cfg)
+        ROW.multi_colour(L, cfg)
+        ROW.aimed_colour(L, cfg)
     end
     if key == "mob" then
-        L:Note("For one NPC attacking you (your target), timed from the hits you take.\n"
-            .. "Players: hidden. Your target on someone else: empty.\n"
-            .. "Several enemies on you: last beat, dimmed (enemy nameplates on).\n"
-            .. "New mob: dimmed at first. Target it before the pull to learn it sooner.")
+        L:Note("Made only for one mob hitting you at a time. Shows when the NPC you're targeting will hit you next, timed from the hits you take.\n\n"
+            .. "If your target is attacking someone else, the bar is empty. If it's a player, the bar is hidden.\n\n"
+            .. "With several enemies on you, it dims and keeps the last timing it had. Spotting this needs enemy nameplates on.\n\n"
+            .. "A mob it hasn't seen before stays dimmed at first. Target it before the pull so it learns the mob sooner.")
     end
 
     L:Arrange()
@@ -298,31 +355,33 @@ local function BuildCastbarPage(page)
     local function cfg() return db.castbar end
     PageHeader(page, "Castbar", "castbar")
     local L = NewLayout(page)
-
-    L:Block("General", "short", { col = 1 })
+    L:Block("Basics", nil, { col = 1 })
     ROW.use_blizzard(L)
     ROW.show_timer(L, cfg, "Shows the time left on the cast.")
+    L:Check("Show Multi-Shot",
+        function() return cfg().show_multishot ~= false end,
+        function(v) cfg().show_multishot = v end,
+        "Shows Multi-Shot's cast on this bar.")
     ROW.latency(L, cfg)
 
-    L:Block("Size", nil, { col = 2 })
+    L:Block("Size and place", nil, { col = 1 })
     ROW.size(L, cfg, "castbar")
     ROW.position(L, cfg, "castbar")
 
-    L:Block("Colours", nil, { col = 1 })
-    ROW.cast_colour(L, cfg)
-    ROW.cast_colours_rest(L, cfg)
-    ROW.background(L, cfg, "castbar")
-    ROW.text_colour(L, cfg, "castbar")
-    ROW.border_colour(L, cfg)
-    ROW.pip_colour(L, cfg)
-
-    L:Block("Appearance", "short", { col = 2 })
+    -- Each part's art with its colour right beside it.
+    L:Block("Look", nil, { col = 2 })
     ROW.style(L, cfg, "castbar")
-    ROW.border(L, cfg)
     ROW.texture(L, cfg, "castbar")
+    L:Join(function() ROW.cast_colour(L, cfg) end)
+    ROW.border(L, cfg)
+    L:Join(function() ROW.border_colour(L, cfg) end)
     ROW.behind(L, cfg)
+    L:Join(function() ROW.background(L, cfg, "castbar") end)
     ROW.pip_look(L, cfg, "castbar")
+    L:Join(function() ROW.pip_colour(L, cfg) end)
     ROW.spell_icon(L, cfg)
+    ROW.text_colour(L, cfg, "castbar")
+    ROW.cast_colours_rest(L, cfg)
 
     L:Arrange()
 end
@@ -513,29 +572,23 @@ local function BuildBandsPage(page)
     local function cfg() return db.bands end
     PageHeader(page, "Range check", "bands")
     local L = NewLayout(page)
-
-    L:Block("General", "short", { col = 1 })
+    L:Block("Basics", nil, { col = 1 })
     ROW.readout(L, cfg)
     ROW.show_yards(L, cfg)
     ROW.yards_unit(L, cfg)
     ROW.castbar_look(L, cfg)
-    -- Holds the left column (measured across every page) at the width the
-    -- pages are laid out for.
-    L:Extent(LABEL_X + 2 * (19 + 8 + 93) + 8)
 
-    L:Block("Size", nil, { col = 2 })
+    L:Block("Size and place", nil, { col = 1 })
     ROW.size(L, cfg, "bands")
     ROW.position(L, cfg, "bands")
     ROW.ooc_alpha(L, cfg, "bands")
 
-    L:Block("Colours", nil, { col = 1 })
-    ROW.text_colour(L, cfg, "bands")
-    ROW.border_colour(L, cfg)
-
-    L:Block("Appearance", "short", { col = 2 })
+    L:Block("Look", nil, { col = 2 })
     ROW.style(L, cfg, "bands")
-    ROW.border(L, cfg)
     ROW.texture(L, cfg, "bands")
+    ROW.border(L, cfg)
+    L:Join(function() ROW.border_colour(L, cfg) end)
+    ROW.text_colour(L, cfg, "bands")
 
     -- The bands as a "ribbon": one bar across the page, segments in order
     -- (closest left to furthest right), each a band in its colour, doubling as
@@ -575,9 +628,9 @@ local FONT_SIZE_MAX = 64
 -- than the other dropdowns so a name like "Friz Quadrata TT" fits.
 -- The bar list on the left; the editor's lines right of it share these
 -- columns, so they read as one grid. As wide as the old table page.
-local FONTS_NAV_W, FONTS_NAV_GAP, FONTS_NAV_H = 112, 14, 19
+local FONTS_NAV_W, FONTS_NAV_GAP, FONTS_NAV_H = 112, 14, 23
 local EDIT_X = LABEL_X + FONTS_NAV_W + FONTS_NAV_GAP
-local FONT_COL_X, FONT_DD_W = EDIT_X + 58, 140
+local FONT_COL_X, FONT_DD_W = EDIT_X + 66, 140
 local SIZE_COL_X = FONT_COL_X + FONT_DD_W + 14
 local OUTLINE_COL_X = SIZE_COL_X + 30 + 18
 local FONTS_RIGHT = OUTLINE_COL_X + DROPDOWN_W
@@ -634,6 +687,9 @@ local function BuildFontsPage(page)
         c.timer_font, c.timer_font_path = d.timer_font, d.timer_font_path
         c.latency_size, c.latency_flags = d.latency_size, d.latency_flags
         c.spam_font, c.spam_font_path, c.spam_size, c.spam_flags = d.spam_font, d.spam_font_path, d.spam_size, d.spam_flags
+        c.label_pos, c.label_x, c.label_y = nil, nil, nil
+        c.timer_pos, c.timer_x, c.timer_y = nil, nil, nil
+        c.spam_pos, c.spam_x, c.spam_y = nil, nil, nil
         c.font_color = CopyColour(d.font_color or { 1, 1, 1, 1 })
     end
 
@@ -696,6 +752,7 @@ local function BuildFontsPage(page)
     pvLabel:SetPoint("LEFT", 4, 0)
     local pvTimer = pvBar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     pvTimer:SetPoint("RIGHT", -4, 0)
+    local pvSpam = pvBar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     -- What each bar's sample says.
     local SAMPLE = { castbar = "Aimed Shot", bands = "Melee", power = "Mana", health = "Health" }
     local NAMES = {}
@@ -719,8 +776,8 @@ local function BuildFontsPage(page)
         end
         sw.PaintFill(pvFill, c.texture_atlas, c.texture_path, fc, c.atlas_raw, true)
         pvFill:SetWidth(band and barW or barW * 0.62)
-        pvLabel:ClearAllPoints()
-        if band then pvLabel:SetPoint("CENTER") else pvLabel:SetPoint("LEFT", 4, 0) end
+        sw.PlaceText(pvLabel, pvBar, c.label_pos or (band and "CENTER" or "LEFT"), c.label_x, c.label_y, 4)
+        sw.PlaceText(pvTimer, pvBar, c.timer_pos or "RIGHT", c.timer_x, c.timer_y, 4)
         local path = c.font_path or STANDARD_TEXT_FONT
         local tc = c.font_color or { 1, 1, 1, 1 }
         sw.SetFontSafe(pvLabel, path, c.font_size or d.font_size or 11, c.font_flags, c.font_shadow)
@@ -733,6 +790,23 @@ local function BuildFontsPage(page)
                 c.timer_flags or c.font_flags, c.font_shadow)
             pvTimer:SetTextColor(tc[1], tc[2], tc[3], tc[4] or 1)
             pvTimer:SetText((key == "power" or key == "health") and "100%" or "1.4")
+        end
+        local spam = Sel() == "ranged" and c.spam_cue ~= false and c.spam_text ~= false
+        pvSpam:SetShown(spam)
+        if spam then
+            local size = c.spam_size or sw.SpamAutoSize(pvBar:GetHeight())
+            sw.SetFontSafe(pvSpam, c.spam_font_path or path, size, c.spam_flags or "THICKOUTLINE", false)
+            pvSpam:SetTextColor(1, 0.78, 0.78, 1)
+            pvSpam:SetText("SPAM")
+            -- Automatic sits in the windup box, unless a timer on the bar is there.
+            local inBox = not c.spam_pos and not c.bouk_style and not c.two_band
+                and not (c.show_timer and (c.timer_pos or "RIGHT") == "RIGHT")
+            if inBox then
+                pvSpam:ClearAllPoints()
+                pvSpam:SetPoint("CENTER", pvBar, "LEFT", barW * 0.887 + (c.spam_x or 0), c.spam_y or 0)
+            else
+                sw.PlaceText(pvSpam, pvBar, c.spam_pos or "CENTER", c.spam_x, c.spam_y, 4)
+            end
         end
     end
     widgets[#widgets + 1] = { kind = "custom", refresh = Preview }
@@ -793,7 +867,7 @@ local function BuildFontsPage(page)
     -- Column heads, small, over the columns every line shares.
     row = L:Row()
     for _, h in ipairs({ { "Font", FONT_COL_X }, { "Size", SIZE_COL_X }, { "Outline", OUTLINE_COL_X } }) do
-        local fs = row:CreateFontString(nil, "OVERLAY", InkFont("GameFontHighlightSmall"))
+        local fs = row:CreateFontString(nil, "OVERLAY", InkFont("GameFontHighlightSmall", 12))
         fs:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", h[2] + 2, 2)
         fs:SetText(h[1])
     end
@@ -834,12 +908,23 @@ local function BuildFontsPage(page)
         function(v) Write(function(c) c.timer_size = v end, true) end)
     local secondOutline = Outline(row, function() return cfg().timer_flags or cfg().font_flags end,
         function(f) Write(function(c) c.timer_flags = f end, true) end)
-    local noSecond = row:CreateFontString(nil, "OVERLAY", InkFont("GameFontHighlightSmall"))
+    local noSecond = row:CreateFontString(nil, "OVERLAY", InkFont("GameFontHighlightSmall", 12))
     noSecond:SetPoint("LEFT", row, "LEFT", FONT_COL_X + 2, 0)
     noSecond:SetText("The range check has no timer.")
     noSecond:SetTextColor(LABEL_COLOR[1], LABEL_COLOR[2], LABEL_COLOR[3])
 
-    -- Colour, shadow and Reset on one line, Reset on the block's right edge.
+    -- The castbar's Latency and the ranged bar's Spam share the row under
+    -- the timer; no bar has both, and the others say so to keep the shape.
+    local latency = L:Row()
+    -- The ranged bar's clip timer has the line under that (empty for the
+    -- other bars, so the block keeps its shape).
+    local clipRow = L:Row()
+    local noExtra = latency:CreateFontString(nil, "OVERLAY", InkFont("GameFontHighlightSmall", 12))
+    noExtra:SetPoint("LEFT", latency, "LEFT", FONT_COL_X + 2, 0)
+    noExtra:SetText("This bar has no extra text.")
+    noExtra:SetTextColor(LABEL_COLOR[1], LABEL_COLOR[2], LABEL_COLOR[3])
+
+    -- Colour and shadow on one line; Reset goes with Copy and Paste below.
     row = L:Row()
     Label(row, "Colour", "Colour", "The colour of all of this bar's text. The same as Text colour on the bar's own page.")
     local swatch = NewSwatch(row, function() return cfg().font_color or { 1, 1, 1, 1 } end,
@@ -884,12 +969,15 @@ local function BuildFontsPage(page)
     -- every bar but the castbar.
     local CLIP_KEYS = { "font", "font_path", "font_size", "font_flags", "font_shadow", "font_color",
         "timer_font", "timer_font_path", "timer_size", "timer_flags", "latency_size", "latency_flags",
-        "spam_font", "spam_font_path", "spam_size", "spam_flags" }
-    local TIMER_KEYS = { timer_font = true, timer_font_path = true, timer_size = true, timer_flags = true }
+        "spam_font", "spam_font_path", "spam_size", "spam_flags",
+        "label_pos", "label_x", "label_y", "timer_pos", "timer_x", "timer_y", "spam_pos", "spam_x", "spam_y" }
+    local TIMER_KEYS = { timer_font = true, timer_font_path = true, timer_size = true, timer_flags = true,
+        timer_pos = true, timer_x = true, timer_y = true }
     local LATENCY_KEYS = { latency_size = true, latency_flags = true }
-    local SPAM_KEYS = { spam_font = true, spam_font_path = true, spam_size = true, spam_flags = true }
+    local SPAM_KEYS = { spam_font = true, spam_font_path = true, spam_size = true, spam_flags = true,
+        spam_pos = true, spam_x = true, spam_y = true }
     row = L:Row()
-    local copied = row:CreateFontString(nil, "OVERLAY", InkFont("GameFontHighlightSmall"))
+    local copied = row:CreateFontString(nil, "OVERLAY", InkFont("GameFontHighlightSmall", 12))
     copied:SetPoint("LEFT", row, "LEFT", EDIT_X, 0)
     copied:SetTextColor(LABEL_COLOR[1], LABEL_COLOR[2], LABEL_COLOR[3])
     local function ShowCopied()
@@ -898,6 +986,9 @@ local function BuildFontsPage(page)
     end
     local copy = NewRedBar(row, "Copy", RESET_W, 20, true)
     copy:SetPoint("LEFT", row, "LEFT", FONTS_RIGHT - 2 * RESET_W - 6, 0)
+    reset:SetParent(row)
+    reset:ClearAllPoints()
+    reset:SetPoint("RIGHT", copy, "LEFT", -6, 0)
     AttachTip(copy, "Copy", "Copies this bar's whole text setup: the label's font, size, outline, colour and shadow, the timer's, and the castbar's latency text.")
     copy:SetScript("OnClick", function()
         Sound(true)
@@ -935,9 +1026,6 @@ local function BuildFontsPage(page)
     end)
     ShowCopied()
 
-    -- Last, so hiding it for the other bars leaves no gap. The castbar's
-    -- Latency and the ranged bar's Spam share the row; no bar has both.
-    local latency = L:Row()
     local latLabel = Label(latency, "Latency", "Latency", "The castbar's latency text (its ms, by the red zone): its size and outline.")
     local latSize = Size(latency, function() return cfg().latency_size or 9 end,
         function(v) Write(function(c) c.latency_size = v end) end)
@@ -961,6 +1049,88 @@ local function BuildFontsPage(page)
         function(v) Write(function(c, key) if key == "ranged" then c.spam_size = v end end) end)
     local spamOutline = Outline(latency, function() return cfg().spam_flags or "THICKOUTLINE" end,
         function(f) Write(function(c, key) if key == "ranged" then c.spam_flags = f end end) end)
+    -- The clip timer's +0.00 (Ranged page, Features). Unset, it takes the
+    -- bar's font, size 10 and a plain outline (thick, if that was ticked
+    -- when it was still a box on the Ranged page).
+    local clipLabel = Label(clipRow, "Clip", "Clip timer", "The clip timer's text on the ranged bar: its own "
+        .. "font, size and outline. Same as label follows the bar's font.")
+    local clipFont = NewDropdown(clipRow, TimerFonts, function() return cfg().clip_font or SAME end,
+        function(e)
+            Write(function(c, key)
+                if key ~= "ranged" then return end
+                if e.same then c.clip_font, c.clip_font_path = nil, nil
+                else c.clip_font, c.clip_font_path = e.name, e.path end
+            end)
+        end, "font", FONT_DD_W)
+    clipFont:SetPoint("LEFT", clipRow, "LEFT", FONT_COL_X, 0)
+    local clipSize = Size(clipRow, function() return cfg().clip_size or 10 end,
+        function(v) Write(function(c, key) if key == "ranged" then c.clip_size = v end end) end)
+    local clipOutline = Outline(clipRow,
+        function()
+            local c = cfg()
+            return c.clip_flags or (c.clip_thick and "THICKOUTLINE" or "OUTLINE")
+        end,
+        function(f) Write(function(c, key) if key == "ranged" then c.clip_flags = f end end) end)
+
+    -- Where each text sits on its bar, and a nudge in pixels from there.
+    L:Block("Position", nil, { col = 1 })
+    row = L:Row()
+    for _, h in ipairs({ { "Where", FONT_COL_X }, { "X", SIZE_COL_X }, { "Y", OUTLINE_COL_X } }) do
+        local fs = row:CreateFontString(nil, "OVERLAY", InkFont("GameFontHighlightSmall", 12))
+        fs:SetPoint("BOTTOMLEFT", row, "BOTTOMLEFT", h[2] + 2, 2)
+        fs:SetText(h[1])
+    end
+    local SPOTS = { { name = "Left", pos = "LEFT" }, { name = "Center", pos = "CENTER" }, { name = "Right", pos = "RIGHT" },
+        { name = "Outside left", pos = "OUTSIDE_LEFT" }, { name = "Outside right", pos = "OUTSIDE_RIGHT" },
+        { name = "Above", pos = "ABOVE" }, { name = "Below", pos = "BELOW" } }
+    local SPOT_NAME = {}
+    for _, e in ipairs(SPOTS) do SPOT_NAME[e.pos] = e.name end
+    local AUTO = "Automatic"
+    local SPAM_SPOTS = { { name = AUTO } }
+    for _, e in ipairs(SPOTS) do SPAM_SPOTS[#SPAM_SPOTS + 1] = e end
+    -- def: the spot nil stands for (nil for Automatic). Picking it saves nil,
+    -- which keeps the castbar's own spot beside its latency zone.
+    local function PositionRow(name, tip, prefix, def, secondOnly, ranged)
+        local r = L:Row()
+        local tag = Label(r, name, name, tip)
+        local posKey, xKey, yKey = prefix .. "_pos", prefix .. "_x", prefix .. "_y"
+        local function W(fn)
+            Write(function(c, key)
+                -- All bars leaves the range check's centred text alone.
+                if Sel() == ALL and key == "bands" then return end
+                if not ranged or key == "ranged" then fn(c, key) end
+            end, secondOnly)
+        end
+        local function DefFor(key)
+            if type(def) == "function" then return def(key) end
+            return def
+        end
+        local function Default()
+            if ranged then return AUTO end
+            return SPOT_NAME[DefFor(Sel())]
+        end
+        local dd = NewDropdown(r, function() return ranged and SPAM_SPOTS or SPOTS end,
+            function() return SPOT_NAME[cfg()[posKey]] or Default() end,
+            function(e)
+                W(function(c, key) c[posKey] = e.pos ~= DefFor(key) and e.pos or nil end)
+            end, nil, FONT_DD_W)
+        dd:SetPoint("LEFT", r, "LEFT", FONT_COL_X, 0)
+        local function Offset(key, x)
+            local b = NewNumberBox(r, -99, 99, function() return cfg()[key] or 0 end,
+                function(v) W(function(c) c[key] = v ~= 0 and v or nil end) end)
+            b.range:SetText("")
+            b.range:Hide()
+            b:SetPoint("LEFT", r, "LEFT", x + 3, 0)
+            return b
+        end
+        return r, tag, dd, Offset(xKey, SIZE_COL_X), Offset(yKey, OUTLINE_COL_X)
+    end
+    PositionRow("Label", "Where the bar's name sits.", "label", function(key)
+        return key == "bands" and "CENTER" or "LEFT"
+    end)
+    local posTimerRow = PositionRow("Timer", "Where the countdown sits.", "timer", "RIGHT", true)
+    local posSpamRow = PositionRow("Spam", "Where the SPAM word sits. Automatic puts it in the windup box, or mid-bar when "
+        .. "the timer is in the way.", "spam", nil, false, true)
 
     -- The lines this bar has: Value on the power and health bars, no second
     -- text on the range check, Latency on the castbar only, Spam on the
@@ -975,10 +1145,14 @@ local function BuildFontsPage(page)
         secondSize:SetShown(second ~= nil)
         secondOutline:SetShown(second ~= nil)
         noSecond:SetShown(second == nil)
-        latency:SetShown(key == "castbar" or key == "ranged")
-        local lat = key == "castbar"
+        local lat, spam = key == "castbar", key == "ranged"
+        noExtra:SetShown(not lat and not spam)
         for _, w in ipairs({ latLabel, latSize, latOutline }) do w:SetShown(lat) end
-        for _, w in ipairs({ spamLabel, spamFont, spamSize, spamOutline }) do w:SetShown(not lat) end
+        for _, w in ipairs({ spamLabel, spamFont, spamSize, spamOutline }) do w:SetShown(spam) end
+        for _, w in ipairs({ clipLabel, clipFont, clipSize, clipOutline }) do w:SetShown(spam) end
+        -- The power and health value has its own spot (right-click on its page).
+        posTimerRow:SetShown(key ~= "bands" and key ~= "power" and key ~= "health")
+        posSpamRow:SetShown(key == "ranged")
         NavPaint()
         Preview()
     end
@@ -1021,12 +1195,17 @@ local function BuildProfilesPage(page)
     -- Share: this character's settings as a string to send, or someone
     -- else's pasted in.
     L:Block("Share")
+    -- Two rows' height for one row of buttons taller than a row, so they
+    -- clear the heading's line above and the next block below.
     local share = L:Row()
-    local copy = NewRedBar(share, "Export", 70, 22, true)
-    copy:SetPoint("LEFT", share, "LEFT", LABEL_X - 2, 0)
+    L:Row()
+    local copy = NewRedBar(share, "Export", 90, 30, true)
+    BigText(copy)
+    copy:SetPoint("TOPLEFT", share, "TOPLEFT", LABEL_X - 2, -8)
     copy:SetScript("OnClick", function() StaticPopup_Show("APPELSWINGSFOREVER_EXPORT") end)
-    local paste = NewRedBar(share, "Import", 70, 22, true)
-    paste:SetPoint("LEFT", copy, "RIGHT", 4, 0)
+    local paste = NewRedBar(share, "Import", 90, 30, true)
+    BigText(paste)
+    paste:SetPoint("LEFT", copy, "RIGHT", 6, 0)
     paste:SetScript("OnClick", function() StaticPopup_Show("APPELSWINGSFOREVER_IMPORT") end)
 
     local listBlock = L:Block("Saved profiles")

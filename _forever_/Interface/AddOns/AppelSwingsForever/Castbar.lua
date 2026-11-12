@@ -82,17 +82,29 @@ local lagSide
 
 -- The name's left edge and the timer's right edge: the track's ends (the left
 -- past an inside icon), or beside the latency zone at its end.
+local function CustomSpot(c, prefix)
+    return c and (c[prefix .. "_pos"] or (c[prefix .. "_x"] or 0) ~= 0 or (c[prefix .. "_y"] or 0) ~= 0)
+end
 local function AnchorText()
     local ix = frame.track and frame.track[1] or 0
-    if lagSide == "LEFT" then
+    local c = frame.asfTextCfg
+    if CustomSpot(c, "label") then
+        local pos = c.label_pos or "LEFT"
+        addon_data.swing.PlaceText(frame.name, frame, pos, c.label_x, c.label_y, ix + (pos == "LEFT" and IconInset() or 0) + TEXT_PAD)
+    elseif lagSide == "LEFT" then
         frame.name:SetPoint("LEFT", frame.lag, "RIGHT", TEXT_PAD, 0)
     else
         frame.name:SetPoint("LEFT", frame, "LEFT", ix + IconInset() + TEXT_PAD, 0)
     end
-    frame.timer:ClearAllPoints()
-    if lagSide == "RIGHT" then
+    if CustomSpot(c, "timer") then
+        local pos = c.timer_pos or "RIGHT"
+        addon_data.swing.PlaceText(frame.timer, frame, pos, c.timer_x, c.timer_y, ix + (pos == "LEFT" and IconInset() or 0) + TEXT_PAD,
+            (c.timer_size or c.font_size or 11) / 2)
+    elseif lagSide == "RIGHT" then
+        frame.timer:ClearAllPoints()
         frame.timer:SetPoint("RIGHT", frame.lag, "LEFT", -TEXT_PAD, 0)
     else
+        frame.timer:ClearAllPoints()
         frame.timer:SetPoint("RIGHT", frame, "RIGHT", -(ix + TEXT_PAD), 0)
     end
 end
@@ -192,9 +204,12 @@ function castbar.ApplyStyle(cfg)
     -- Name and timer follow the track so they never slide under the frame.
     local ix = frame.track and frame.track[1] or 0
     local iy = frame.track and frame.track[2] or 0
+    frame.asfTextCfg = cfg
     frame.name:ClearAllPoints()
     AnchorText()
-    frame.name:SetPoint("RIGHT", frame.timer, "LEFT", -TEXT_PAD, 0)
+    if not CustomSpot(cfg, "label") and not CustomSpot(cfg, "timer") then
+        frame.name:SetPoint("RIGHT", frame.timer, "LEFT", -TEXT_PAD, 0)
+    end
 
     -- The icon, after the track is known: inside, a square the track's height
     -- at its left end; beside, a bar-height square left of the bar.
@@ -625,6 +640,16 @@ local function Fail(failed, castGUID, spellID)
         local going = UnitChannelInfo("player")
         if Hidden(going) or going then return end
     end
+    -- Multi-Shot is drawn from the press, so a press the game refused (on
+    -- cooldown) was never a cast.
+    if addon_data.swing.IsMultiShot(state.spellID) then
+        if failed then
+            Clear()
+            return
+        end
+        -- Interrupted at the very end, the shot still goes off a moment later.
+        if GetTime() > state.endTime - addon_data.swing.MULTI_LATE then return end
+    end
     EngineEnd()
     -- Blizzard's castbar shows it instead; a failure state here would never
     -- run out (Update skips the hidden bar).
@@ -768,8 +793,36 @@ end
 addon_data.core.tickers.castbar = Update
 
 addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_START", function(_, castGUID, spellID)
+    -- Left to the ranged bar when Bouk's style shows Aimed Shot there.
+    local sw = addon_data.swing
+    local r = sw.bars and sw.bars.ranged and sw.bars.ranged.cfg
+    if r and r.bouk_style and r.bouk_aimed == true and not r.hidden and sw.IsAimedShot(spellID)
+        and sw.AimedReadable() then return end
     state.castGUID, state.spellID = castGUID, spellID
     Begin("cast")
+end)
+-- No cast start or casting info comes for Multi-Shot, so it's drawn from SENT.
+-- Left to the ranged bar when Bouk's style shows it there.
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_SENT", function(_, _, castGUID, spellID)
+    local sw = addon_data.swing
+    if castbar.use_blizzard or state.kind or not sw.IsMultiShot(spellID) or sw.player.moving then return end
+    local s = Settings()
+    if s.show_multishot == false then return end
+    local rb = sw.bars and sw.bars.ranged
+    local r = rb and rb.cfg
+    if r and r.bouk_style and r.bouk_multi == true then return end
+    local info = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(spellID)
+    EngineEnd()
+    failUntil = 0
+    state.castGUID, state.spellID, state.kind = castGUID, spellID, "cast"
+    shownUnits = nil
+    state.startTime = GetTime()
+    state.endTime = state.startTime + sw.MultiCastLen()
+    SetFillColor(sw.Col(s.multi_color) or sw.MULTI_COLOR)
+    HideLag()
+    frame.name:SetText(info and info.name or "Multi-Shot")
+    ShowIcon(s.show_icon and info and info.iconID or nil)
+    ShowForCast()
 end)
 addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_CHANNEL_START", function(_, castGUID, spellID)
     state.castGUID, state.spellID = castGUID, spellID

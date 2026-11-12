@@ -229,13 +229,13 @@ end
 -- Blizzard's Edit Mode its own grid is the one shown, so its spacing counts.
 function em.GridSpacing()
     local _, spacing = em.GridInfo()
-    return em.withBlizzard and spacing or spacing * 2 / 3
+    return em.withBlizzard and spacing or spacing / 3
 end
 
 -- What the toolbar shows, so the link to Blizzard's settings can be seen.
 function em.GridText()
     local shown, spacing, snap = em.GridInfo()
-    return "Blizzard's Edit Mode: grid " .. (shown and tostring(spacing) or "off")
+    return "Blizzard's Edit Mode: grid " .. tostring(spacing) .. (shown and "" or " (hidden there)")
         .. ", snap " .. (snap and "on" or "off")
 end
 
@@ -520,8 +520,8 @@ local function NewOverlay(key, frame)
         -- Only this frame moves; the bars under it stay (and can be snapped to).
         config.PinFollowers(self.key)
         -- Blizzard's settings as they are now, for this drag.
-        local shown, spacing, snap = em.GridInfo()
-        f.asfSnap, f.asfGrid = snap, shown and em.GridSpacing() or nil
+        local _, _, snap = em.GridInfo()
+        f.asfSnap, f.asfGrid = snap, em.GridSpacing()
         f.asfRects = em.SnapRects(f)
         f.asfDragging = true
         f:StartMoving()
@@ -595,14 +595,13 @@ function em.SetMenu(button)
     em.UpdateButton()
 end
 
--- The Edit mode button: lit and glowing while edit mode is switched on.
+-- The Edit mode button: lit while edit mode is switched on.
 function em.UpdateButton()
     local b = editButton
     if not b then return end
     local on = not config.DB().edit_off
     b:SetLit(on)
     b:SetText(on and "Edit mode: On" or "Edit mode: Off")
-    if b.glow then b.glow:SetShown(on) end
 end
 
 -- The Edit mode button's right-click: what grid and snapping follow, then
@@ -679,7 +678,8 @@ local function ShowScreen(on)
             end
         end
         em.Repaint()
-        DrawGrid(not em.withBlizzard and (em.GridInfo()))
+        -- Our grid always shows in our edit mode, at Blizzard's spacing.
+        DrawGrid(not em.withBlizzard)
         keys:Show()
     else
         for _, o in pairs(em.overlays) do
@@ -758,7 +758,7 @@ end
 
 function em.OnBlizzardExit()
     em.withBlizzard = false
-    if em.active then DrawGrid(em.GridInfo()) end
+    if em.active then DrawGrid(true) end
 end
 
 core.RegisterEvent("PLAYER_LOGIN", function()

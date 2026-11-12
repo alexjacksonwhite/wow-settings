@@ -130,8 +130,20 @@ local function RestartRanged(r, now)
     r.dur = r.dur - (r.wuShift or 0)
     r.wuShift, r.qsNote, r.lapAt, r.lapEnd = nil, nil, nil, nil
     r.lapT0, r.lapP0, r.pressDue, r.lapSolo = nil, nil, nil, nil
-    r.lapPace = nil
+    r.lapPace, r.lapUnsure = nil, nil
+    r.blocked, r.lapGuess, r.lapByServer, r.lapByCast, r.pressThroughAt = nil, nil, nil, nil, nil
     if r.dur <= 0 then r.dur = SavedReload() or 0 end
+    -- The new reload runs at the haste now, not the last shot's: a buff that
+    -- ran out since slows it, a Rapid Fire or Quick Shots up since speeds it.
+    if swing.QsUnhaste then swing.QsUnhaste(r) end
+    if swing.RfUnhaste then swing.RfUnhaste(r) end
+    if r.dur > 0 and swing.QsColdReload then
+        local hasted
+        r.dur, hasted = swing.QsColdReload(r, r.dur)
+        if hasted then r.qsHasted = true end
+        r.dur, hasted = swing.RfColdReload(r, r.dur)
+        if hasted then r.rfHasted = true end
+    end
     if r.dur > 0 then r.start, r.active, r.ping = now, true, swing.Ping() end
 end
 
@@ -147,12 +159,15 @@ function swing.OnPlayerSwing(dur, swingType)
     -- If you stood through the last reload, the move line stays on over the shot.
     st.stoodLast = st.swungAt ~= nil and not st.movedSince
     if slot == "ranged" and swing.LearnShot then swing.LearnShot(st, now) end
+    if slot == "ranged" and swing.ShotWhileOff then swing.ShotWhileOff(st, now) end
     st.swungAt = now
     if slot == "ranged" then st.prevDur = st.dur > 0 and st.dur - (st.wuShift or 0) or nil end
     st.start, st.dur, st.active = now, dur, true
     st.waited, st.lapAt, st.lapEnd, st.wuShift, st.qsNote, st.onAt = nil, nil, nil, nil, nil, nil
     st.lapT0, st.lapP0, st.pressDue, st.lapSolo, st.pressThroughAt = nil, nil, nil, nil, nil
     st.lapPace = nil
+    -- The lap's marks go with it, or they stick until the next lap starts.
+    st.blocked, st.lapGuess, st.lapByServer, st.lapByCast, st.lapUnsure = nil, nil, nil, nil, nil
     -- The shot is reported about half a ping after it fired, so a move in
     -- that gap belongs to the new reload.
     st.movedSince = slot == "ranged" and swing.MovedJustNow and swing.MovedJustNow(now) or nil
@@ -197,6 +212,9 @@ do
         end
     end)
     addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_START", function() feigning = false end)
+    -- An instant (a trap) ends the feign with no cast start. A shot or swing
+    -- after it means you're up, so a later move mustn't restart the reload.
+    addon_data.core.RegisterEvent("PLAYER_SWING", function() feigning = false end)
     addon_data.core.RegisterEvent("PLAYER_STARTED_MOVING", GetUp)
     if hooksecurefunc and JumpOrAscendStart then hooksecurefunc("JumpOrAscendStart", GetUp) end
 end
@@ -495,6 +513,8 @@ do
     local lastShotAt, lastShotDur, lastClip = nil, nil, nil
     local previewing = false
     local text
+    -- The ranged bar is hidden by "Hide when idle": the timer goes with it.
+    local idleHidden = false
 
     -- Parented to UIParent rather than the ranged bar, so hiding the bar
     -- keeps the clip timer. Still anchored to the bar.
@@ -516,7 +536,7 @@ do
         local holder = fs:GetParent()
         if swing.StopFade then swing.StopFade(holder) end
         holder:SetAlpha(1)
-        holder:Show()
+        holder:SetShown(not idleHidden)
         if not (delay and cfg and cfg.clip_timer) then
             fs:Hide()
             return
@@ -531,6 +551,12 @@ do
         fs:SetText(string.format("+%.2f", delay))
         fs:SetTextColor(c[1], c[2], c[3], c[4] or 1)
         fs:Show()
+    end
+
+    function swing.ClipIdleHide(on)
+        if on == idleHidden then return end
+        idleHidden = on
+        Text():GetParent():SetShown(not on)
     end
 
     function swing.NoteShot(now, dur)
@@ -582,7 +608,7 @@ do
         local fs = Text()
         swing.SetFontSafe(fs, cfg.clip_font_path or cfg.font_path or STANDARD_TEXT_FONT,
             cfg.clip_size or 10,
-            cfg.clip_thick and "THICKOUTLINE" or "OUTLINE")
+            cfg.clip_flags or (cfg.clip_thick and "THICKOUTLINE" or "OUTLINE"))
         Anchor(cfg)
         if not previewing then Show(lastClip) end
     end

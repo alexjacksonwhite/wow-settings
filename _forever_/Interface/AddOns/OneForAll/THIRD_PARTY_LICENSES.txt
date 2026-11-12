@@ -42,6 +42,7 @@ Data/VendorReagents.lua, class quests with their givers for the trainer window i
 Data/ClassQuests.lua, quest givers and turn-ins for the quest icons on the world map in
 Data/QuestPins.lua, mobs that drop quest items for the quest marks on nameplates in Data/QuestDrops.lua,
 vendors, mobs and objects for the reagents of the profession recipes in Data/ReagentSources.lua,
+special quest chains with their givers and rewards for the Armory in Data/SpecialQuests.lua,
 the German, French and Spanish names of quests, NPCs, objects and items and the quest objectives in
 Locales/Names_deDE.lua, Names_frFR.lua and Names_esES.lua
 from its l10n translations)
@@ -85,7 +86,7 @@ SOFTWARE.
 
 --- Sharpie's Gear Judge (Forever Edition) ---
 The stat weights of the gear planner ("Value", Data/GearWeights.lua) are taken from Sharpie's Gear Judge
-3.2.13 (Forever Edition; first taken from 3.2.3, updated 08.11.2026, still MIT) by Supersharpie: the level-60 profiles and leveling curves of every class
+3.3.2 (Forever Edition; first taken from 3.2.3, updated 10.11.2026, still MIT) by Supersharpie: the level-60 profiles and leveling curves of every class
 (Classes/Forever/*.lua and Classes/Forever/Curves/*.lua), converted to OneForAll's format. No code was taken.
 
 MIT License

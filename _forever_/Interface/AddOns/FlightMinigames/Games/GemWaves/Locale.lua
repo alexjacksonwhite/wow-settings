@@ -31,7 +31,7 @@ ns.AddStrings("enUS", {
     HL_SEND_NEXT = "Next wave",
     HL_AUTO = "Auto",
     HL_AUTO_TIP = "Send each wave as soon as the last one is beaten.",
-    HL_SPEED_TIP = "Game speed (F)",
+    HL_SPEED_TIP = "Game speed: 1x, 2x or 4x (F)",
     HL_WAVE_PAY = "Wave %d paid %s",
     HL_INCOME = "Merchants: +%s",
     HL_AUTO_GOLD = "+%s gold",

@@ -54,12 +54,14 @@ local GROUP_ROWS, GROUP_ROW_H, SUB_H = 3, 16, 14   -- a game's guild groups: row
 local PLAQUE_TOP, PLAQUE_H = 6, 80    -- the score's framed plaque at the sidebar's head, as far in as its sides
 local STAT_H, STAT_ROWS = 17, 3       -- the run's ledger lines under it
 local BANNER_H = 20                   -- a score list's heading band
-local BAND_BUTTON_H, BAND_FONT = 20, 11   -- buttons sitting in the title band
-local BAND_ICON_W = BAND_BUTTON_H + 2      -- the band's icon buttons (scale, >>), near-square like the pause and fold glyphs
+local BAND_BUTTON_H, BAND_FONT = 24, 11   -- buttons sitting in the title band: the close button's height
+local BAND_ICON_W = BAND_BUTTON_H          -- the band's icon buttons are square, as the close button
+local BAND_GAP = 2                         -- between the band's buttons
 -- the close button fills the band's height and tucks into the corner, as Forever's own windows' do;
 -- the fold arrow beside it is the same size (its art has a margin of its own)
 -- (the metal's visible top edge is about 9px into the frame, its right edge about 1px)
-local CLOSE_SIZE, CLOSE_TOP, CLOSE_IN, FOLD_SIZE = 24, 10, 1.5, 24
+local CLOSE_SIZE, CLOSE_TOP, CLOSE_IN, FOLD_SIZE = 24, 10, 2, 24
+local BUTTON_MID = CLOSE_TOP + CLOSE_SIZE / 2   -- every button in the band centres on the close button's line
 -- The border's top edge has a title strip in its art: at scale 0.8 it is about
 -- 26px tall and its middle sits 21px down.
 local BORDER_SCALE, BAND_MID = 0.8, 21
@@ -196,6 +198,102 @@ function Window:BuildFrame()
         SHADE_IN, BAND_CLEAR, SHADE_IN, SHADE_IN)
 end
 
+-- The close button's red and bronze, for the band's other buttons. The set has no blank square,
+-- but the wide button's two ends have the same face: the left half of its left end and the right
+-- half of its right end make one, a strip of its centre between them when `w` is wider than `h`.
+-- Forever's bronze where there is one.
+local RED_HALF = 64     -- of the art's 128
+local function redArt(name)
+    local c60 = name .. "-c60"
+    if Media.HasAtlas(c60) then return c60 end
+    return Media.HasAtlas(name) and name or nil
+end
+
+local function paintRed(tex, piece, state, side)
+    local name = redArt(piece .. state)
+    local info = name and C_Texture.GetAtlasInfo(name)
+    if not info then tex:SetColorTexture(0.32, 0.04, 0.03, 1); return end
+    local L, R = info.leftTexCoord, info.rightTexCoord
+    if side then
+        local cut = (R - L) * RED_HALF / info.width
+        if side == "left" then R = L + cut else L = R - cut end
+    end
+    tex:SetTexture(info.file or info.filename)
+    tex:SetTexCoord(L, R, info.topTexCoord, info.bottomTexCoord)
+end
+
+-- A piece of `name`'s art (x0, y0 to x1, y1 of its 128), turned a quarter left: how a bar or an
+-- arrow of the set's own gold is laid on a blank face. False when the client has no such art.
+local function redMark(tex, name, x0, y0, x1, y1)
+    name = redArt(name)
+    local info = name and C_Texture.GetAtlasInfo(name)
+    if not info then return false end
+    local du, dv = (info.rightTexCoord - info.leftTexCoord) / info.width,
+        (info.bottomTexCoord - info.topTexCoord) / info.height
+    local L, R = info.leftTexCoord + x0 * du, info.leftTexCoord + x1 * du
+    local T, B = info.topTexCoord + y0 * dv, info.topTexCoord + y1 * dv
+    tex:SetTexture(info.file or info.filename)
+    tex:SetTexCoord(R, T, L, T, R, B, L, B)
+    return true
+end
+
+-- Takes the same arguments as Widgets.Button. button.glyph holds what is drawn on its face (it
+-- moves in with a press; a mark with .grey set stays desaturated); button.SetHeld(on) keeps it pressed in.
+local function redButton(parent, w, h, key, onClick, fontSize)
+    local button = CreateFrame("Button", nil, parent)
+    button:SetSize(w, h)
+    local left, right = button:CreateTexture(nil, "BACKGROUND"), button:CreateTexture(nil, "BACKGROUND")
+    left:SetPoint("TOPLEFT")
+    left:SetPoint("BOTTOMLEFT")
+    left:SetWidth(h / 2)
+    right:SetPoint("TOPRIGHT")
+    right:SetPoint("BOTTOMRIGHT")
+    right:SetWidth(h / 2)
+    local middle
+    if w > h then
+        middle = button:CreateTexture(nil, "BACKGROUND")
+        middle:SetPoint("TOPLEFT", left, "TOPRIGHT")
+        middle:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT")
+    end
+    local lit = w > h and "128-RedButton-Highlight" or "RedButton-Highlight"
+    if Media.HasAtlas(lit) then button:SetHighlightAtlas(lit, "ADD") end
+
+    local glyph = CreateFrame("Frame", nil, button)
+    glyph:SetSize(w, h)
+    glyph:SetPoint("CENTER")
+    button.glyph = glyph
+
+    local down, held = false, false
+    local function paint()
+        local enabled = button:IsEnabled()
+        local pressed = enabled and (down or held)
+        local state = not enabled and "-disabled" or pressed and "-pressed" or ""
+        paintRed(left, "128-redbutton-left", state, "left")
+        paintRed(right, "128-redbutton-right", state, "right")
+        if middle then paintRed(middle, "_128-redbutton-center", state) end
+        glyph:SetPoint("CENTER", 0, pressed and -1 or 0)
+        for _, mark in ipairs({ glyph:GetRegions() }) do mark:SetDesaturated(mark.grey or not enabled) end
+    end
+    button:HookScript("OnMouseDown", function(_, mouse) if mouse == "LeftButton" then down = true; paint() end end)
+    button:HookScript("OnMouseUp", function() down = false; paint() end)
+    button:HookScript("OnHide", function() down = false; paint() end)
+    button:HookScript("OnEnable", paint)
+    button:HookScript("OnDisable", paint)
+    function button.SetHeld(on) held = on; paint() end
+    paint()
+
+    if fontSize then
+        button:SetNormalFontObject(Media.Font(fontSize, "gold", ""))
+        button:SetHighlightFontObject(Media.Font(fontSize, "white", ""))
+        button:SetDisabledFontObject(Media.Font(fontSize, "gray", ""))
+        button:SetPushedTextOffset(0, -1)
+    end
+    if onClick then button:SetScript("OnClick", onClick) end
+    button:SetScript("PostClick", function() Widgets.Click("button") end)
+    if key then Widgets.OnRefresh(function() button:SetText(L[key]) end) end
+    return button
+end
+
 function Window:BuildTitleBand()
     local top, frame = self.top, self.frame
 
@@ -211,9 +309,10 @@ function Window:BuildTitleBand()
     -- in a game, an arrow beside the close button folds the sidebar away and back
     local fold = CreateFrame("Button", nil, top)
     fold:SetSize(FOLD_SIZE, FOLD_SIZE)
-    fold:SetPoint("RIGHT", top, "TOPRIGHT", -(CLOSE_IN + CLOSE_SIZE), -BAND_MID)
+    fold:SetPoint("RIGHT", top, "TOPRIGHT", -(CLOSE_IN + CLOSE_SIZE + BAND_GAP), -BUTTON_MID)
     fold:SetFrameLevel(top:GetFrameLevel() + 600)
-    fold:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+    if Media.HasAtlas("RedButton-Highlight") then fold:SetHighlightAtlas("RedButton-Highlight", "ADD")
+    else fold:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD") end
     fold:SetScript("OnClick", function()
         Widgets.Click("select")
         ns.db.sidebarFolded = not ns.db.sidebarFolded
@@ -232,7 +331,7 @@ function Window:BuildTitleBand()
     -- the band is the window's drag strip
     local strip = CreateFrame("Frame", nil, top)
     strip:SetPoint("TOPLEFT", 4, 0)
-    strip:SetPoint("TOPRIGHT", -(CLOSE_IN + CLOSE_SIZE + FOLD_SIZE), 0)
+    strip:SetPoint("TOPRIGHT", -(CLOSE_IN + CLOSE_SIZE + BAND_GAP + FOLD_SIZE), 0)
     strip:SetHeight(INSET_TOP)
     strip:EnableMouse(true)
     strip:RegisterForDrag("LeftButton")
@@ -950,13 +1049,19 @@ end
 
 function Window:CreateScaleButton()
     -- a magnifying glass (the search box's own) in place of the word
-    local button = Widgets.Button(self.top, BAND_ICON_W, BAND_BUTTON_H, nil, nil, BAND_FONT)
-    local glass = button:CreateTexture(nil, "OVERLAY")
-    glass:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
-    glass:SetSize(BAND_BUTTON_H - 4, BAND_BUTTON_H - 4)
+    local button = redButton(self.top, BAND_ICON_W, BAND_BUTTON_H)
+    local glass = button.glyph:CreateTexture(nil, "OVERLAY")
+    if Media.HasAtlas("communities-icon-searchmagnifyingglass") then
+        glass:SetAtlas("communities-icon-searchmagnifyingglass")   -- 76px, where the search box's is 16
+        glass.grey = true
+        glass:SetDesaturated(true)
+    else
+        glass:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
+    end
+    glass:SetSize(16, 16)
     glass:SetPoint("CENTER", 0, 0)
     glass:SetVertexColor(1, 0.82, 0)
-    button:SetPoint("RIGHT", self.foldButton, "LEFT", -2, 0)
+    button:SetPoint("RIGHT", self.foldButton, "LEFT", -BAND_GAP, 0)
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     local hasMenu = MenuUtil and MenuUtil.CreateContextMenu
     button:SetScript("OnClick", function(b, mouse)
@@ -1000,16 +1105,13 @@ function Window:CreateFooter()
 
     local scale = self:CreateScaleButton()
 
-    local menu = Widgets.Button(top, 90, BAND_BUTTON_H, "MAIN_MENU", function() self:OpenHub() end, BAND_FONT)
-    menu:SetPoint("LEFT", top, "TOPLEFT", INSET_SIDE + 2, -BAND_MID)
+    local menu = redButton(top, 90, BAND_BUTTON_H, "MAIN_MENU", function() self:OpenHub() end, BAND_FONT)
+    menu:SetPoint("LEFT", top, "TOPLEFT", INSET_SIDE + 2, -BUTTON_MID)
     self.gamesButton = menu
 
     -- in a game, Pause brings up its menu, and again carries on
     -- in a game, Pause (an icon) takes the menu's place, but for on the game's own menu (RefreshBand)
-    -- a bare button: the glyph below is itself the button's art
-    local pause = CreateFrame("Button", nil, top)
-    -- the same size as the fold arrow: both glyphs are the client's 32px page-button art
-    pause:SetSize(FOLD_SIZE, FOLD_SIZE)
+    local pause = redButton(top, BAND_ICON_W, BAND_BUTTON_H)
     pause:SetScript("OnClick", function()
         local game = self.activeGame
         if not game then return end
@@ -1019,18 +1121,14 @@ function Window:CreateFooter()
             game:Pause({})
         end
     end)
-    pause:SetScript("PostClick", function() Widgets.Click("button") end)
-    pause:SetPoint("LEFT", top, "TOPLEFT", INSET_SIDE + 2, -BAND_MID)
-    -- the pause sign: the client's own stopwatch pause glyph, gold (lit white under the mouse,
-    -- as the buttons' words are), like the scale button's glass
-    local sign = pause:CreateTexture(nil, "ARTWORK")
-    sign:SetTexture("Interface\\TimeManager\\PauseButton")
-    sign:SetAllPoints()
-    local lit = pause:CreateTexture(nil, "HIGHLIGHT")
-    lit:SetTexture("Interface\\TimeManager\\PauseButton")
-    lit:SetAllPoints()
-    lit:SetBlendMode("ADD")
-    lit:SetAlpha(0.35)
+    pause:SetPoint("LEFT", top, "TOPLEFT", INSET_SIDE + 2, -BUTTON_MID)
+    -- the pause sign: two of the set's minus bars, stood on end
+    for _, x in ipairs({ -2.5, 2.5 }) do
+        local bar = pause.glyph:CreateTexture(nil, "ARTWORK")
+        bar:SetSize(4, 10.5)
+        bar:SetPoint("CENTER", x, 0)
+        if not redMark(bar, "128-redbutton-minus", 36, 54, 92, 75) then bar:SetColorTexture(1, 0.82, 0, 1) end
+    end
     pause:HookScript("OnEnter", function(b)
         GameTooltip:SetOwner(b, "ANCHOR_BOTTOM")
         GameTooltip:SetText(L.PAUSE)
@@ -1050,18 +1148,26 @@ end
 -- Beside Pause, for a game with game:FastState() (shown, can press, on) and game:SetFast(down):
 -- a ">>" that hurries the board's moving pieces between shots while held. Kept in step by RefreshFast.
 function Window:CreateFastButton()
-    local fast = Widgets.Button(self.top, BAND_ICON_W, BAND_BUTTON_H, nil, nil, BAND_FONT)
+    local fast = redButton(self.top, BAND_ICON_W, BAND_BUTTON_H, nil, nil, BAND_FONT)
     -- hurries only while held
     local function hold(down)
         local game = self.activeGame
         if game and game.SetFast then game:SetFast(down) end
         self:RefreshFast()
     end
-    fast:SetScript("OnMouseDown", function(_, button) if button == "LeftButton" then hold(true) end end)
-    fast:SetScript("OnMouseUp", function(_, button) if button == "LeftButton" then hold(false) end end)
-    fast:SetScript("OnHide", function() hold(false) end)
-    fast:SetPoint("LEFT", self.pauseButton, "RIGHT", 2, 0)
-    fast:SetText(">>")
+    fast:HookScript("OnMouseDown", function(_, button) if button == "LeftButton" then hold(true) end end)
+    fast:HookScript("OnMouseUp", function(_, button) if button == "LeftButton" then hold(false) end end)
+    fast:HookScript("OnHide", function() hold(false) end)
+    fast:SetPoint("LEFT", self.pauseButton, "RIGHT", BAND_GAP, 0)
+    -- two of the set's down arrows, turned to point onward
+    local drawn = true
+    for _, x in ipairs({ -3.1, 3.1 }) do
+        local arrow = fast.glyph:CreateTexture(nil, "ARTWORK")
+        arrow:SetSize(6.2, 6.75)
+        arrow:SetPoint("CENTER", x, 0)
+        drawn = redMark(arrow, "128-redbutton-arrowdown", 40, 45, 88, 89) and drawn
+    end
+    if not drawn then fast:SetText(">>") end
     fast:SetScript("OnEnter", function(b)
         GameTooltip:SetOwner(b, "ANCHOR_BOTTOM")
         GameTooltip:SetText(L.FAST_FORWARD)
@@ -1081,11 +1187,10 @@ function Window:RefreshFast()
     if game and game.FastState and self.pauseButton:IsShown() then shown, can, on = game:FastState() end
     if fast.shown ~= shown then fast.shown = shown; fast:SetShown(shown) end
     if not shown then return end
-    -- while on it holds its pushed look, its word lit white
+    -- while on it stays pressed in
     if fast.on ~= on then
         fast.on = on
-        if on then fast:SetButtonState("PUSHED", true) else fast:SetButtonState("NORMAL") end
-        fast:SetNormalFontObject(Media.Font(BAND_FONT, on and "white" or "gold", ""))
+        fast.SetHeld(on)
     end
     if fast.can ~= can then fast.can = can; fast:SetEnabled(can) end
 end
@@ -1434,9 +1539,15 @@ function Window:ApplyFold()
         self.content:SetWidth(wide)
         width = wide + 2 * INSET_SIDE + 2 * pad
     end
-    local arrow = folded and "Next" or "Prev"
-    self.foldButton:SetNormalTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. arrow .. "Page-Up")
-    self.foldButton:SetPushedTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. arrow .. "Page-Down")
+    if Media.HasAtlas("RedButton-Expand") then
+        local art = folded and "RedButton-Expand" or "RedButton-Condense"
+        self.foldButton:SetNormalAtlas(art)
+        self.foldButton:SetPushedAtlas(art .. "-pressed")
+    else
+        local arrow = folded and "Next" or "Prev"
+        self.foldButton:SetNormalTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. arrow .. "Page-Up")
+        self.foldButton:SetPushedTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. arrow .. "Page-Down")
+    end
     self.foldButton:SetShown(game ~= nil and not wide)
     self.scaleButton:SetShown(game ~= nil)
     self.sidebar:SetShown(game ~= nil and not folded and not wide)

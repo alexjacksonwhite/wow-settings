@@ -93,9 +93,10 @@ function config.SetSkin(skin)
     -- is what resets them.
     -- (Which bars show stays the style's: positions stack from it.)
     local GENERAL = { "start_full", "show_label", "show_timer", "timer_2dp",
+        "label_pos", "label_x", "label_y", "timer_pos", "timer_x", "timer_y", "spam_pos", "spam_x", "spam_y",
         "queue_tint", "queue_raptor", "melee_reset", "windup_line", "late_wait", "windup_moving", "latency_comp", "latency_offset_ms",
         "show_lap", "shot_glow", "past_on", "past_rest", "move_tick", "two_band", "fill_right", "bouk_style",
-        "bouk_bands", "bouk_fill", "hide_idle", "retry_pulse", "spam_cue", "spam_text", "center_line" }
+        "bouk_bands", "bouk_fill", "bouk_multi", "bouk_aimed", "hide_idle", "retry_pulse", "spam_cue", "spam_text", "center_line" }
     -- Default keeps nothing: picking it puts everything back as a new
     -- character has it. Nor does a pick from Äppel's setup: its options
     -- are Appel's own (Colour past line on, the Auto Shot line off...), not

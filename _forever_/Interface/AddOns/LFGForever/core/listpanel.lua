@@ -84,6 +84,25 @@ local ASK_TO_JOIN_ICON_ATLAS = "transmog-icon-chat"
 -- as its filter-section titles.
 local ASK_TO_JOIN_LABEL = L.ASK_TO_JOIN
 
+-- A GROUP ALREADY ASKED keeps its bubble and gains a small check on the
+-- bubble's lower right, and its tooltip says "Ask to join again". No atlas in
+-- the running client's dump is a bubble with a check, so the check is a second
+-- texture. It is Blizzard's own Group Finder check, which their retail finder
+-- puts on this same button template (Blizzard_GroupFinder/Mainline/
+-- LFGList.xml:384); 11x13 in the dump, drawn at 9x11, the author's choice, so
+-- the bubble still reads. The offset is by eye. .claude/rules/asked-to-join-mark.md.
+local ASKED_CHECK_ATLAS = "groupfinder-icon-greencheckmark"
+local ASKED_CHECK_WIDTH, ASKED_CHECK_HEIGHT = 9, 11
+
+-- The groups asked this session, partyGUID -> true. Only a click on the Ask to
+-- Join button adds one, by the author's decision: nothing listens to whispers.
+-- Keyed by the GROUP'S ID, not the leader's name and not the searchResultID:
+-- partyGUID is NeverSecret (LFGListInfoDocumentation.lua:1013), and Blizzard's
+-- retail finder remembers declined groups across searches by it (Blizzard_
+-- GroupFinder/Mainline/LFGList.lua:321, :2842), while nothing says a
+-- searchResultID survives the next search. In memory only: a /reload forgets.
+local askedParties = {}
+
 -- THE WHISPER IS A SETTING NOW: "Auto-whisper on Ask to Join" and its message,
 -- under Options -> AddOns -> LFG Forever (core/settings.lua). The text, with
 -- its placeholders (%class%, %level%, %talents%, %role%) filled in, comes from
@@ -112,6 +131,25 @@ local function EnsureRowButtons(row)
 	row.LFGFInvite = CreateRowButton(row, INVITE_ICON_ATLAS, L.GROUP_INVITE)
 	row.LFGFAskToJoin = CreateRowButton(row, ASK_TO_JOIN_ICON_ATLAS, ASK_TO_JOIN_LABEL)
 	row.DataDisplay:SetPoint("RIGHT", row.LFGFInvite, "LEFT", -2, -1)
+
+	-- Anchored to the bubble, so the template's press nudge, which moves only
+	-- self.Icon (SharedUIPanelTemplates.lua:929-945), moves the check too.
+	-- ApplyActionLockTo (core/main.lua) dims it with the bubble.
+	local button = row.LFGFAskToJoin
+	local check = button:CreateTexture(nil, "OVERLAY")
+	check:SetAtlas(ASKED_CHECK_ATLAS)
+	check:SetSize(ASKED_CHECK_WIDTH, ASKED_CHECK_HEIGHT)
+	check:SetPoint("CENTER", button.Icon, "BOTTOMRIGHT", -1, 3)
+	check:Hide()
+	button.Check = check
+end
+
+--- Show whether the group on this row was asked: the check and the tooltip,
+--- both ways, because rows are pooled. The template reads tooltipText when it
+--- is hovered (SharedUIPanelTemplates.lua:956-962).
+local function ShowAsked(button, asked)
+	button.Check:SetShown(asked)
+	button.tooltipText = asked and L.ASK_TO_JOIN_AGAIN or ASK_TO_JOIN_LABEL
 end
 
 --- Whether a row's actions (Invite, Ask to Join) may show at all: a live
@@ -217,6 +255,12 @@ end
 --- when the player walks into a dungeon. If that reading is wrong the branch is
 --- dead and costs nothing; if it is right, the alternative is a refused call
 --- the player sees as an error from this addon.
+---
+--- A CLICK MARKS THE GROUP as asked (askedParties, above), whichever way it
+--- goes, the whisper box included, by the author's decision. After the guard,
+--- so a click that does nothing marks nothing; a click the cooldown refuses
+--- never reaches the action (RunAction, core/main.lua). A tooltip showing
+--- under the mouse is shown again, so it says the new text at once.
 local function UpdateAskToJoinButton(row, info, isDelisted, isSolo)
 	local button = row.LFGFAskToJoin
 	button.action = nil
@@ -227,10 +271,20 @@ local function UpdateAskToJoinButton(row, info, isDelisted, isSolo)
 		return
 	end
 
+	local partyGUID = Readable(info.partyGUID, nil)
+	ShowAsked(button, partyGUID ~= nil and askedParties[partyGUID] == true)
+
 	local leaderName = info.leaderName
 	button.action = function()
 		if not canaccessvalue(leaderName) then
 			return
+		end
+		if partyGUID ~= nil then
+			askedParties[partyGUID] = true
+			ShowAsked(button, true)
+			if GameTooltip:IsOwned(button) then
+				button:GetScript("OnEnter")(button)
+			end
 		end
 		local message = LFGF.AskToJoinMessage()
 		if message == nil then

@@ -52,6 +52,9 @@ local KEYS = {
 
     show_label = { "text", SWING }, show_timer = { "text", TIMED },
     timer_2dp = { "text", TIMED }, font_size = { "text" }, font_flags = { "text" },
+    label_pos = { "text" }, label_x = { "text" }, label_y = { "text" },
+    timer_pos = { "text", TIMED }, timer_x = { "text", TIMED }, timer_y = { "text", TIMED },
+    spam_pos = { "text", RANGED }, spam_x = { "text", RANGED }, spam_y = { "text", RANGED },
     font_shadow = { "text" }, timer_size = { "text", TIMED }, timer_flags = { "text", TIMED },
     timer_font = { "text", TIMED }, timer_font_path = { "text", TIMED },
     latency_size = { "text", CAST }, latency_flags = { "text", CAST },
@@ -69,6 +72,7 @@ local KEYS = {
     windup_color = { "colours", RANGED },
     move_tick_color = { "colours", RANGED }, center_line_color = { "colours", RANGED }, shot_glow_color = { "colours", RANGED },
     past_color = { "colours", RANGED }, spam_color = { "colours", RANGED },
+    multi_color = { "colours", { ranged = true, castbar = true } }, aimed_color = { "colours", RANGED },
     color_cast = { "colours", CAST }, color_channel = { "colours", CAST },
     color_failed = { "colours", CAST }, latency_color = { "colours", CAST },
     latency_text = { "text", CAST },
@@ -80,7 +84,7 @@ local KEYS = {
     move_tick = { "none" }, latency_comp = { "none" }, latency_offset_ms = { "none" },
     bouk_style = { "none" }, show_lap = { "none" }, lap_strength = { "none" },
     shot_glow = { "none" }, past_on = { "none" }, past_rest = { "none" }, bouk_bands = { "none" }, bouk_fill = { "none" }, hide_idle = { "none" }, retry_pulse = { "none" }, spam_cue = { "none" }, spam_text = { "none" },
-    center_line = { "none" },
+    center_line = { "none" }, show_multishot = { "none" }, bouk_multi = { "none" }, bouk_aimed = { "none" },
     -- No longer read (its checkbox went in 1.7.2; always on), still in saves.
     zone_speedup = { "none" },
     -- No longer read (Classic look, its code removed), still in saves.

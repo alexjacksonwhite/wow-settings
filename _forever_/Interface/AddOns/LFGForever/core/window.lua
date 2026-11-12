@@ -499,6 +499,64 @@ local function BuildDragBar(frame, content)
 	frame.DragBar = dragBar
 end
 
+-- REPORT A BUG, in the header: the strip under the title bar
+-- (TopTileStreaks, y -21 down, SharedUIPanelTemplates.xml:634-640), at its
+-- right end, above the filter panel. Blizzard's camelot Group Browser puts
+-- its 16-high gear in the same strip, at TOPRIGHT (-12, -32)
+-- (Blizzard_LFGVanilla_Browse.xml:593-596). Ours sits at the same height and
+-- ends where LFG Forever's settings gear below it ends: the filter panel's
+-- right edge (INSET_RIGHT) less its row padding. Below the title bar, so the
+-- drag bar never takes its clicks; above the panels (INSET_TOP).
+--
+-- The icon is Blizzard's own bug, a FILE that only Blizzard's PTR issue
+-- reporter uses (Blizzard_PTRFeedback_FrameTemplates.xml:11, OnlyBetaAndPTR),
+-- so whether the live client ships it is a client check.
+-- .claude/rules/report-bug-header.md
+local REPORT_BUG_ICON_FILE = "Interface\\HelpFrame\\HelpIcon-Bug"
+local REPORT_BUG_ICON_SIZE = 16
+local REPORT_BUG_ICON_TO_TEXT_GAP = 2
+local REPORT_BUG_HEIGHT = 16
+local REPORT_BUG_TOP = -32
+
+--- The header's Report a bug: one Button holding the icon and the words, sized
+--- to both so the whole of it is clickable. The words are the button's own
+--- font string, in LFGF.CreateRowLink's fonts, so the engine turns them white
+--- on hover with no script -- as the filter sections' headers do
+--- (BuildHeader, core/filterpanel_shared.lua). A left click opens the Report
+--- a bug popup (core/main.lua), which plays its own sound; a Button answers
+--- left clicks only by default. No combat check: the popup has none.
+local function BuildReportBug(content)
+	local button = CreateFrame("Button", nil, content)
+
+	local icon = button:CreateTexture(nil, "ARTWORK")
+	icon:SetTexture(REPORT_BUG_ICON_FILE)
+	icon:SetSize(REPORT_BUG_ICON_SIZE, REPORT_BUG_ICON_SIZE)
+	icon:SetPoint("LEFT", button, "LEFT", 0, 0)
+	button.Icon = icon
+
+	local text = button:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+	text:SetPoint("LEFT", icon, "RIGHT", REPORT_BUG_ICON_TO_TEXT_GAP, 0)
+	button:SetFontString(text)
+	button:SetNormalFontObject(GameFontNormalSmall)
+	button:SetHighlightFontObject(GameFontHighlightSmall)
+	button:SetText(L.REPORT_BUG)
+	-- Measured after SetText: our own string, never secret.
+	button:SetSize(REPORT_BUG_ICON_SIZE + REPORT_BUG_ICON_TO_TEXT_GAP + text:GetStringWidth(),
+		REPORT_BUG_HEIGHT)
+	button:SetPoint("TOPRIGHT", content, "TOPRIGHT",
+		INSET_RIGHT - LFGF.FilterShared.ROW_PADDING, REPORT_BUG_TOP)
+
+	button:SetScript("OnEnter", function(self)
+		LFGF.ShowTooltip(self, L.SETTINGS_REPORT_BUG_LABEL, L.SETTINGS_REPORT_BUG_TOOLTIP)
+	end)
+	button:SetScript("OnLeave", GameTooltip_Hide)
+	button:SetScript("OnClick", function()
+		LFGF.ShowReportBug()
+	end)
+
+	content.ReportBug = button
+end
+
 --- The resize grip: Blizzard's PanelResizeButtonTemplate
 --- (Mainline/SharedUIPanelTemplates.xml:1642, mixin SharedUIPanelTemplates.lua
 --- :1635-1778), the one Event Trace uses, at Event Trace's offsets
@@ -600,6 +658,7 @@ local function BuildWindow()
 	BuildContentPanels(content)
 	BuildSideTabs(frame)
 	BuildDragBar(frame, content)
+	BuildReportBug(content)
 	BuildResizeButton(frame, content)
 	ClampToScreen(frame)
 

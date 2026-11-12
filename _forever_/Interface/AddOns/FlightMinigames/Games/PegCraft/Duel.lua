@@ -313,10 +313,15 @@ function Duel:Invited(sender, id, seed, maps, master, stake, tier, title)
     if FlashClientIcon then FlashClientIcon() end
     local match = Match(stake)
     local wager = ""
-    if match > 0 then
-        wager = (match < stake and L.AP_DUEL_WAGER_ALL or L.AP_DUEL_WAGER):format(ns.FormatNumber(match))
+    -- what they put up, always, and what the duel will be for
+    if match > 0 and match < stake then
+        wager = L.AP_DUEL_WAGER_ALL:format(ns.FormatNumber(stake), ns.FormatNumber(match), ns.FormatNumber(match))
+    elseif match > 0 then
+        wager = L.AP_DUEL_WAGER:format(ns.FormatNumber(match))
     elseif (stake or 0) > 0 and WagersOn() and ns.Cosmetics.Flagged() then
         wager = L.AP_DUEL_WAGER_BARRED:format(ns.FormatNumber(stake))
+    elseif (stake or 0) > 0 and WagersOn() then
+        wager = L.AP_DUEL_WAGER_NONE:format(ns.FormatNumber(stake))
     end
     -- (mid-fight it is turned down: no popup, and the challenger hears why)
     if ns.PlayingInCombat() then
@@ -1002,13 +1007,14 @@ function Duel:BuildPanel(root, who)
         v.shine:SetAlpha(0.85)
         v.rim = pegLayer:CreateTexture(nil, "ARTWORK", nil, 3)
         v.rim:SetBlendMode("ADD")
-        v.all = { v.blob, v.shade, v.glow, v.tex, v.gem, v.socket, v.shine, v.rim }
+        v.cbKind, v.cbEnch = AP.K.MakeMark(pegLayer, 13, "THICKOUTLINE"), AP.K.MakeMark(pegLayer, 10, "OUTLINE")
+        v.all = { v.blob, v.shade, v.glow, v.tex, v.gem, v.socket, v.shine, v.rim, v.cbKind, v.cbEnch }
         for _, t in ipairs(v.all) do t:Hide() end
         return v
     end, function(v)
         for _, t in ipairs(v.all) do t:Hide(); t:SetAlpha(1) end
         v.blob:SetAlpha(0.75); v.shade:SetAlpha(0.38); v.shine:SetAlpha(0.85)
-        v.popT, v.peg = nil, nil
+        v.popT, v.peg, v.cbA, v.cbE = nil, nil, nil, nil
     end)
     p.shown = {}
 
@@ -1194,6 +1200,27 @@ function Duel:BuildTop(root)
     t.sparkLine:SetColorTexture(1, 0.95, 0.8, 0.95)
     t.sparkLine:SetSize(2, bh)
     t.by, t.bh = by, bh
+    -- the pot (a wagered duel only), under the middle of the bar: a turning cog and both
+    -- stakes in gold, on a glow in the colour of whoever is ahead
+    local pot = { y = -(by + bh + 12) }
+    pot.glow = root:CreateTexture(nil, "ARTWORK", nil, 1)
+    pot.glow:SetTexture(Media.Tex("glow"))
+    pot.glow:SetBlendMode("ADD")
+    pot.glow:SetSize(150, 30)
+    pot.glow:SetPoint("CENTER", root, "TOPLEFT", w / 2, pot.y)
+    pot.text = root:CreateFontString(nil, "OVERLAY")
+    pot.text:SetFontObject(Media.Font(14, "gold"))
+    pot.text:SetPoint("CENTER", root, "TOPLEFT", w / 2 + 12, pot.y)
+    pot.gear = root:CreateTexture(nil, "ARTWORK", nil, 3)
+    pot.gear:SetTexture(Tex("gear"))
+    pot.gear:SetSize(18, 18)
+    pot.gear:SetPoint("RIGHT", pot.text, "LEFT", -4, 0)
+    pot.label = root:CreateFontString(nil, "OVERLAY")
+    pot.label:SetFontObject(Media.Font(9, "gray"))
+    pot.label:SetPoint("RIGHT", pot.gear, "LEFT", -4, 0)
+    pot.label:SetText(L.AP_DUEL_POT)
+    pot.color = { GOLD[1], GOLD[2], GOLD[3] }
+    t.pot = pot
     t[ME].score:SetPoint("TOPLEFT", root, "TOPLEFT", bx, -(by + bh + 5))
     t[THEM].score:SetPoint("TOPRIGHT", root, "TOPLEFT", bx + bw, -(by + bh + 5))
     t.share = 0.5
@@ -1342,6 +1369,9 @@ function Duel:BuildCount(root)
     c.order = f:CreateFontString(nil, "OVERLAY")
     c.order:SetFontObject(Media.Font(18, "white"))
     c.order:SetPoint("TOP", c.number, "BOTTOM", 0, -6)
+    c.wager = f:CreateFontString(nil, "OVERLAY")
+    c.wager:SetFontObject(Media.Font(14, "gold"))
+    c.wager:SetPoint("TOP", c.order, "BOTTOM", 0, -4)
     f:Hide()
     return c
 end
@@ -1489,6 +1519,12 @@ function Duel:ResetView()
     self.result.pick:Hide()
     self.count.shown = nil
     self.count.order:SetText(m.first == ME and L.AP_DUEL_YOU_FIRST or L.AP_DUEL_YOU_SECOND)
+    local stake = m.stake or 0
+    self.count.wager:SetText(stake > 0 and L.AP_DUEL_POT_EACH:format(ns.FormatNumber(stake)) or "")
+    local pot = self.top.pot
+    pot.text:SetText(ns.FormatNumber(stake * 2))
+    pot.lead, pot.bump = nil, 0
+    for _, o in ipairs({ pot.glow, pot.gear, pot.text, pot.label }) do o:SetShown(stake > 0) end
     for who, p in pairs(self.panels) do
         local side = self:SideOf(who)
         self:ReleaseAll(p)
@@ -1605,12 +1641,15 @@ local function PlaceV(v, dy)
     local x, y = peg.x, peg.y + (dy or 0)
     for _, t in ipairs({ v.tex, v.gem, v.socket, v.rim, v.glow }) do Place(t, x, y) end
     if v.brick then Place(v.shine, x - 2.5, y - 2.5) end
+    AP.K.PlaceMarks(v, x, y)
     Place(v.shade, x + 1, y + 1.5)
     Place(v.blob, x + 1, y + 4.5)
 end
 
 function Duel:PaintPeg(v)
     local peg = v.peg
+    AP.K.PaintMarks(v, peg.kind, nil, nil, peg.lit or peg.gone)
+    AP.K.PlaceMarks(v, peg.x, peg.y)
     local c = COLORS[peg.kind] or COLORS.blue
     local face = v.brick and v.tex or v.gem
     if not v.brick and v.kind ~= peg.kind then
@@ -1974,6 +2013,7 @@ function Duel:RenderCount()
     end
     c.number:SetAlpha(f < 0.1 and f / 0.1 or (f < 0.7 and 1 or math.max(0, 1 - (f - 0.7) / 0.3)))
     c.order:SetAlpha(Clamp(t / 0.2, 0, 1) * (t > D.COUNT - 0.3 and (D.COUNT - t) / 0.3 or 1))
+    c.wager:SetAlpha(c.order:GetAlpha())
     c.frame:Show()
 end
 
@@ -2008,6 +2048,24 @@ function Duel:RenderTop(dt, now)
     t.spark:SetAlpha(0.7 + 0.3 * math.sin(now * 5))
     t.sparkLine:ClearAllPoints()
     t.sparkLine:SetPoint("CENTER", t.spark, "CENTER")
+    if (m.stake or 0) > 0 then
+        -- the pot: its glow drifts to the leader's colour, and it jumps when the lead changes hands
+        local pot = t.pot
+        local lead = a > b and ME or (b > a and THEM or nil)
+        if lead ~= pot.lead then
+            if lead and pot.lead ~= nil then pot.bump = 1 end
+            pot.lead = lead or false
+        end
+        local want = lead == ME and ME_COLOR or (lead == THEM and THEM_COLOR or GOLD)
+        local c, k = pot.color, math.min(1, dt * 4)
+        for i = 1, 3 do c[i] = c[i] + (want[i] - c[i]) * k end
+        pot.bump = math.max(0, (pot.bump or 0) - dt * 2.5)
+        pot.glow:SetVertexColor(c[1], c[2], c[3])
+        pot.glow:SetAlpha(0.35 + 0.1 * math.sin(now * 2.2) + 0.5 * pot.bump)
+        pot.glow:SetSize(150 + 60 * pot.bump, 30 + 14 * pot.bump)
+        pot.gear:SetRotation(-now * (0.7 + 6 * pot.bump))
+        pot.text:SetScale(1 + 0.25 * pot.bump)
+    end
     for who, f in pairs(self.foot) do
         if f.turn then
             local on = m.turn == who and m.phase == "PLAY" and not m.over

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- New: once you click Ask to Join on a group, its button gets a small green check and says "Ask to join again", so you can see which groups you've already asked. The mark stays until you reload or log out. Translated in every language pack.
+
+## 1.3.0
+
+- New: a "Report a bug" button at the top right of the LFG Forever window, under the title. Click it to get the Discord link, the same one the Discord button in the settings opens. Translated in every language pack.
+
 ## 1.2.0
 
 - Fixed: scrolling up in the Whispers tab to read older whispers no longer jumps back to the newest one when a whisper arrives. Scroll back down to the bottom and the list follows new whispers again. Switching to the Filters tab, or closing LFG Forever, brings the list back to the newest whisper.

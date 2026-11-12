@@ -4,6 +4,7 @@
 ## Version: 0.2
 ## IconTexture: Interface\Icons\ability_rogue_smoke
 ## SavedVariables: CullQuestDump, CullFontDebug, CullCheatsheetDB, CullResourceBarsDB, CullSwingDB, CullCastDB, CullDebug
+## SavedVariablesPerCharacter: CullMinimapDB
 
 main.lua
 screen.lua
@@ -23,6 +24,7 @@ resourcebars.lua
 swing.lua
 swingbars.lua
 castbars.lua
+minimap.lua
 mp5.lua
 durability.lua
 itemlevel.lua

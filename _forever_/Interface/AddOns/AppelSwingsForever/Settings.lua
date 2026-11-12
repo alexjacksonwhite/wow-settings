@@ -160,13 +160,12 @@ end
 -- section with this.
 SKINS.aeppel = {
     label = "Äppel",
-    -- The cooldown manager's bar fill.
-    texture = "Cooldown manager", texture_path = "", texture_atlas = "UI-HUD-CoolDownManager-Bar",
-    -- Retail's slate edge (the player frame's silver line, a dark pixel
-    -- inside) on a warm near-black, a touch see-through, so the fills stand out.
-    blizzard_frame = false, plain_border = true, border_round = true, border_style = "slate",
+    -- A plain flat fill.
+    texture = "Flat", texture_path = "",
+    -- A thick black line on a dark, see-through track, so the fills stand out.
+    blizzard_frame = false, plain_border = true, border_round = true, border_style = "blackthick",
     border_color = { 0.57, 0.55, 0.52, 1 }, border_inner = { 0.03, 0.02, 0.04, 1 },
-    bg_mode = "color", bg_color = { 0.07, 0.07, 0.06, 0.92 },
+    bg_mode = "color", bg_color = { 0.02, 0.02, 0.02, 0.70 },
     font = "Prototype", font_path = MEDIA_PATH .. "Fonts\\Prototype.ttf", font_flags = "",
     -- Pip style: Classic spark.
     pip_look = "classic",

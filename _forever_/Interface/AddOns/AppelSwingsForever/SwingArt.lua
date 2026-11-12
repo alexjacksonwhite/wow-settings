@@ -345,6 +345,10 @@ function Pip.Host(f)
         f.asfPipHost = CreateFrame("Frame", nil, f)
         f.asfPipHost:SetAllPoints(f)
     end
+    -- Above the bars stacked next to this one: the big spark hangs over
+    -- them, and the bar below hid its lower half, so it looked off centre.
+    local lvl = f:GetFrameLevel() + 10
+    if f.asfPipHost:GetFrameLevel() ~= lvl then f.asfPipHost:SetFrameLevel(lvl) end
     return f.asfPipHost
 end
 

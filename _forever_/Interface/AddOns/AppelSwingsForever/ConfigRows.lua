@@ -110,7 +110,11 @@ local function AddTextureChoice(L, cfgFn, keepRaw)
             cfg.texture_path = sel.path
             cfg.texture_atlas = sel.atlas
             if not keepRaw then cfg.atlas_raw = nil end
-        end, "texture")
+        end, "texture", nil, function()
+            local cfg = cfgFn()
+            if cfg.atlas_raw and cfg.texture_atlas then return "raw" end
+            return cfg.color or cfg.color_cast
+        end)
 end
 
 -- X and Y (Size, under Height): the frame's centre from the
@@ -196,11 +200,14 @@ local function AddBehindChoice(L, cfg)
 end
 
 local SPELLBOOK_PAGE = "spellbook-Page-Right-C60"
--- How much of the page art's edges is cut off (fractions of its size): the
--- binding shadow on the left and the fold shadow along the top. The left cut
--- must clear the whole binding shadow, or it is stretched across the panel.
-local PAGE_CUT_LEFT, PAGE_CUT_RIGHT, PAGE_CUT_TOP, PAGE_CUT_BOTTOM = 0.30, 0.04, 0.12, 0.04
+-- Without its stacked-page edges: this much of the art's right and bottom.
+local PAGE_CUT_RIGHT, PAGE_CUT_BOTTOM = 0.04, 0.04
+-- The art's top is a dark band, always cut.
+local PAGE_CUT_TOP = 0.12
 
+-- The page art is drawn at its own size, as the spellbook draws it, and only
+-- what doesn't fit is cut, from the left (binding) and top (fold). Cropping
+-- more and stretching the rest back up blurred the parchment.
 -- shade: darken the page to this brightness (1 is the page as it is).
 -- keepEdges: keep the art's bottom/right stacked-page edges (options page only).
 local function SpellbookBackdrop(window, area, shade, keepEdges)
@@ -212,14 +219,29 @@ local function SpellbookBackdrop(window, area, shade, keepEdges)
     if not SafeAtlas(page, SPELLBOOK_PAGE) then
         page:SetColorTexture(0.1, 0.08, 0.06, 1)
     end
-    if page:GetAtlas() then
-        -- Crop off the binding and fold shadows.
-        local ulx, uly, _, lly, urx = page:GetTexCoord()
-        local w, hgt = urx - ulx, lly - uly
-        local cutR = keepEdges and 0 or PAGE_CUT_RIGHT
-        local cutB = keepEdges and 0 or PAGE_CUT_BOTTOM
-        page:SetTexCoord(ulx + w * PAGE_CUT_LEFT, urx - w * cutR,
-            uly + hgt * PAGE_CUT_TOP, lly - hgt * cutB)
+    local info = page:GetAtlas() and C_Texture.GetAtlasInfo(SPELLBOOK_PAGE)
+    if info and info.width and info.width > 0 and info.height and info.height > 0 then
+        local l, r = info.leftTexCoord, info.rightTexCoord
+        local t, b = info.topTexCoord, info.bottomTexCoord
+        local artW, artH = info.width, info.height
+        t = t + (b - t) * PAGE_CUT_TOP
+        artH = artH * (1 - PAGE_CUT_TOP)
+        if not keepEdges then
+            r = r - (r - l) * PAGE_CUT_RIGHT
+            b = b - (b - t) * PAGE_CUT_BOTTOM
+            artW, artH = artW * (1 - PAGE_CUT_RIGHT), artH * (1 - PAGE_CUT_BOTTOM)
+        end
+        local function Fit()
+            local w, h = f:GetSize()
+            if not (w and h and w > 0 and h > 0) then return end
+            -- One scale for both ways, just enough to cover the area.
+            local s = math.max(w / artW, h / artH)
+            local cutX = math.max(0, 1 - w / s / artW)
+            local cutY = math.max(0, 1 - h / s / artH)
+            page:SetTexCoord(l + (r - l) * cutX, r, t + (b - t) * cutY, b)
+        end
+        f:SetScript("OnSizeChanged", Fit)
+        Fit()
     end
     if shade then page:SetVertexColor(shade, shade, shade) end
     return f
@@ -266,6 +288,7 @@ end
 local openPops = {}
 local function AddPopout(L, page, cfg, title, buttonText, tip, build, onShow, onHide, labelText)
     local row = L:Row()
+    L:Light(row)
     local open = NewRedBar(row, buttonText, 120, 22, true)
     if labelText then
         -- "Line sizes" with the button on the right of it, like a labelled control.
@@ -352,44 +375,24 @@ local function AddPopout(L, page, cfg, title, buttonText, tip, build, onShow, on
     return pop
 end
 
--- The Ranged page's clip timer: a button that opens its settings in a
--- pop-out beside the window.
-local function AddClipPopout(L, page, cfg)
-    AddPopout(L, page, cfg, "Clip timer", "Clip timer  >", "Opens the Auto Shot clip timer settings.",
-        function(P) P:Block("Text")
-    P:Check("Show clip timer",
+-- The Ranged page's clip timer, as a topic of its own. It previews while
+-- the topic is open.
+local function AddClipTopic(L, cfg, opts)
+    local block = L:Block("Clip timer", nil, opts)
+    local P = L
+    L:Check("Show clip timer",
         function() return cfg().clip_timer == true end,
         function(v) cfg().clip_timer = v end,
         "After every Auto Shot, shows how much later than one reload after "
             .. "the last shot it fired, as +0.00: green, orange from 0.25s, red "
             .. "from 0.50s. Melee hits that restart the reload count. Shown "
-            .. "until the next shot, cleared when combat ends. Previews while "
-            .. "this pop-out is open.")
+            .. "until the next shot, cleared when combat ends."
+            .. "\n\nIts font, size and outline are on the Fonts & Position page, under Ranged.")
     P:Check("In the windup",
         function() return cfg().clip_zone == true end,
         function(v) cfg().clip_zone = v or nil end,
         "Centres the clip timer in the bar past the Auto Shot line instead of "
             .. "the bar's middle (needs the line or Colour past line on).")
-    P:Check("Thick outline",
-        function() return cfg().clip_thick == true end,
-        function(v) cfg().clip_thick = v end,
-        "A heavier text outline, for reading against busy backgrounds.")
-    -- nil follows the ranged bar's font (the Font picker's).
-    local SAME_FONT = "Same as the bar"
-    P:Choice("Font", function()
-            local out = { { name = SAME_FONT } }
-            for _, e in ipairs(FontList()) do out[#out + 1] = e end
-            return out
-        end,
-        function() return cfg().clip_font or SAME_FONT end,
-        function(sel)
-            cfg().clip_font = sel.path and sel.name or nil
-            cfg().clip_font_path = sel.path
-        end, "font",
-        "The clip timer's font. Same as the bar uses the ranged bar's font.")
-    P:Number("Font size", 6, 40,
-        function() return cfg().clip_size or 10 end,
-        function(v) cfg().clip_size = v end)
     -- Offsets from the ranged bar's centre, like AddPosition's boxes.
     for _, axis in ipairs({ "x", "y" }) do
         local label = axis == "x" and "X" or "Y"
@@ -408,7 +411,6 @@ local function AddClipPopout(L, page, cfg)
         P:Labelled(label, eb, r)
     end
 
-    P:Block("Colours")
     for _, c in ipairs({ { "good", "No clip" }, { "medium", "Medium clip" }, { "bad", "High clip" } }) do
         local k = "clip_" .. c[1]
         P:Swatch(c[2],
@@ -416,9 +418,8 @@ local function AddClipPopout(L, page, cfg)
             function(v) cfg()[k] = v end,
             function() cfg()[k] = nil end)
     end
-        end,
-        function() addon_data.swing.SetClipPreview(true) end,
-        function() addon_data.swing.SetClipPreview(false) end)
+    block.inset:HookScript("OnShow", function() addon_data.swing.SetClipPreview(true) end)
+    block.inset:HookScript("OnHide", function() addon_data.swing.SetClipPreview(false) end)
 end
 
 -- One function per control the bar pages and the edit-mode panel share, so
@@ -441,7 +442,7 @@ function ROW.start_full(L, cfg, tip)
 end
 
 function ROW.show_label(L, cfg)
-    L:Check("Show label",
+    return L:Check("Show label",
         function() return cfg().show_label end,
         function(v) cfg().show_label = v end)
 end
@@ -453,7 +454,7 @@ function ROW.show_timer(L, cfg, tip)
         function(v) cfg().show_timer = v end,
         (tip or "Shows the time until this bar's next swing on its right side.") .. RIGHT_CLICK_DECIMALS),
         function() cfg().timer_2dp = not (cfg().timer_2dp == true) end,
-        function() return TimerLabel(cfg()) end, TimerLabel({ timer_2dp = true }))
+        function() return TimerLabel(cfg()) end, TimerLabel({}), TimerLabel({ timer_2dp = true }))
 end
 
 
@@ -508,9 +509,10 @@ function ROW.windup_line(L, cfg)
             .. "\n\nWhen the shot is late (you moved, or a try failed), the bar "
             .. "stays full and lights up brighter to the shot (Show second lap)."
             .. LATE_TIP
-            .. "\n\n|cFF33D94DRight-click: pace late shots, or wait at the line.|r"),
+            .. "\n\n|cFF33D94DThe menu beside it: pace late shots, or wait at the line.|r"),
         function() FlipLate(cfg) end,
-        function() return LateLabel(cfg(), "Auto Shot line") end, "Auto Shot line (late: wait)")
+        function() return LateLabel(cfg(), "Auto Shot line") end,
+        "Auto Shot line (late: pace)", "Auto Shot line (late: wait)")
 end
 
 -- Bouk's style has no Auto Shot line box, so its own: ticked paces.
@@ -563,7 +565,7 @@ end
 -- Right-click: where the bar rests with Start at 100% (cfg.past_rest, nil
 -- counts as at the line; SwingBars.lua's IdleFill).
 local function PastLabel(s)
-    return "Colour past line " .. (s.past_rest == false and "(rest full)" or "(rest at line)")
+    return "Colour past line " .. (s.past_rest == false and "(rest full)" or "(rest: line)")
 end
 function ROW.past_line(L, cfg)
     local cb = L:RightClick(L:Check("Colour past line",
@@ -572,12 +574,10 @@ function ROW.past_line(L, cfg)
         "Colours the bar past the Auto Shot line; the fill covers it as it passes."
             .. "\n\nWith Start at 100%, the bar rests at the Auto Shot line, so it "
             .. "never jumps back there when you start shooting."
-            .. "\n\n|cFF33D94DRight-click: rest at the line, or full.|r"),
+            .. "\n\n|cFF33D94DThe menu beside it: rest at the line, or full.|r"),
         -- Not "and nil or": that is always false.
         function() if cfg().past_rest == false then cfg().past_rest = nil else cfg().past_rest = false end end,
-        function() return PastLabel(cfg()) end, PastLabel({}))
-    -- Sized for the longer label, so the swatch beside it always fits.
-    cb.label:SetText(PastLabel({}))
+        function() return PastLabel(cfg()) end, PastLabel({}), PastLabel({ past_rest = false }))
     L:SideSwatch(cb,
         function() return addon_data.swing.PastColour(cfg()) end,
         function(c, opened)
@@ -585,7 +585,6 @@ function ROW.past_line(L, cfg)
             cfg().past_color = c
         end,
         function() cfg().past_color = nil end)
-    cb.label:SetText(PastLabel(cfg()))
 end
 
 
@@ -797,6 +796,26 @@ function ROW.bouk_colour(L, cfg)
         function() cfg().bouk_color = nil end)
 end
 
+-- nil is SwingBouk.lua's MULTI_COLOR.
+function ROW.multi_colour(L, cfg)
+    L:Swatch("Multi-Shot", function() return cfg().multi_color or CopyColour(addon_data.swing.MULTI_COLOR) end,
+        function(c, opened)
+            if cfg().multi_color == nil and SameColour(c, opened) then return end
+            cfg().multi_color = c
+        end,
+        function() cfg().multi_color = nil end)
+end
+
+-- nil is SwingBouk.lua's AIMED_COLOR.
+function ROW.aimed_colour(L, cfg)
+    L:Swatch("Aimed Shot", function() return cfg().aimed_color or CopyColour(addon_data.swing.AIMED_COLOR) end,
+        function(c, opened)
+            if cfg().aimed_color == nil and SameColour(c, opened) then return end
+            cfg().aimed_color = c
+        end,
+        function() cfg().aimed_color = nil end)
+end
+
 -- Bouk's style as two bars facing each other (SwingBouk.lua's DrawBouk). Off
 -- unless ticked (nil).
 function ROW.bouk_bands(L, cfg)
@@ -857,7 +876,7 @@ end
 -- SwingLap.lua's SpamColour. Closing the picker on it unchanged keeps nil.
 -- Right-click: the SPAM word on or off (cfg.spam_text, nil counts as on).
 local function SpamLabel(s)
-    return s.spam_text == false and "Spam cue (no text)" or "Spam cue"
+    return s.spam_text == false and "Spam cue (no text)" or "Spam cue (with text)"
 end
 function ROW.spam_cue(L, cfg)
     local cb = L:RightClick(L:Check("Spam cue",
@@ -876,12 +895,10 @@ function ROW.spam_cue(L, cfg)
             .. "\n\nBouk's style has no box, so it always shows the whole bar."
             .. "\n\nShown while you move too: keep pressing and the shot starts "
             .. "the moment you stop. Not shown while the target can't be shot."
-            .. "\n\nThe word's font, size and outline are on the Fonts page."
-            .. "\n\n|cFF33D94DRight-click: the SPAM text on or off (the red stays).|r"),
+            .. "\n\nThe word's font, size and outline are on the Fonts & Position page."
+            .. "\n\n|cFF33D94DThe menu beside it: the SPAM text on or off (the red stays).|r"),
         function() if cfg().spam_text == false then cfg().spam_text = nil else cfg().spam_text = false end end,
-        function() return SpamLabel(cfg()) end, SpamLabel({ spam_text = false }))
-    -- Sized for the longer label, so the swatch beside it always fits.
-    cb.label:SetText(SpamLabel({ spam_text = false }))
+        function() return SpamLabel(cfg()) end, SpamLabel({}), SpamLabel({ spam_text = false }))
     L:SideSwatch(cb,
         function() return addon_data.swing.SpamColour(cfg()) end,
         function(c, opened)
@@ -889,7 +906,6 @@ function ROW.spam_cue(L, cfg)
             cfg().spam_color = c
         end,
         function() cfg().spam_color = nil end)
-    cb.label:SetText(SpamLabel(cfg()))
 end
 
 ROW.border_colour = AddBorderColour
@@ -980,12 +996,14 @@ end
 
 ROW.behind = AddBehindChoice
 
+-- Worded as the other bars' box. Saved the other way round, as
+-- use_blizzard_castbar: hidden, the game's own cast bar takes over.
 function ROW.use_blizzard(L)
     local db = config.DB()
-    L:Check("Use Blizzard's castbar",
-        function() return db.use_blizzard_castbar end,
-        function(v) db.use_blizzard_castbar = v end,
-        "Leaves the game's own cast bar alone and hides this one.")
+    L:Check("Show this bar",
+        function() return not db.use_blizzard_castbar end,
+        function(v) db.use_blizzard_castbar = not v end,
+        "Unticked, this castbar is hidden and the game's own cast bar shows instead.")
 end
 
 -- Off unless ticked (nil).
@@ -1024,6 +1042,7 @@ function ROW.cast_colour(L, cfg)
 end
 
 function ROW.cast_colours_rest(L, cfg)
+    ROW.multi_colour(L, cfg)
     L:Swatch("Channel", function() return cfg().color_channel end,
         function(c) cfg().color_channel = c end,
         function() cfg().color_channel = config.DefaultColour(DEFAULTS.castbar.color_channel, cfg()) end)
@@ -1116,5 +1135,5 @@ local CARD_FILL, CARD_LINE = { 0.20, 0.85, 0.30 }, { 0.95, 0.95, 0.95 }
 
 
 shared.CopyColour, shared.BAND_KEYS, shared.SpellbookBackdrop, shared.NoPortrait = CopyColour, BAND_KEYS, SpellbookBackdrop, NoPortrait
-shared.CenterTitle, shared.AddPopout, shared.AddClipPopout, shared.ROW = CenterTitle, AddPopout, AddClipPopout, ROW
+shared.CenterTitle, shared.AddPopout, shared.AddClipTopic, shared.ROW = CenterTitle, AddPopout, AddClipTopic, ROW
 shared.PAGE_TABS, shared.CARD_FILL, shared.CARD_LINE = PAGE_TABS, CARD_FILL, CARD_LINE

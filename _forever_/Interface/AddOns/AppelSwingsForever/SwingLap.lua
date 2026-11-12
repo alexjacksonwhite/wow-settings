@@ -91,8 +91,10 @@ function swing.FireProgress(f, now)
         -- Moving before the windup begins: that try fails, so draw nothing.
         -- Moving during it drops it at once too, rather than running on until
         -- the game says it was cancelled. Only a move in its last bit (the
-        -- move line's edge) still lets the shot fire.
-        if player.moving and (now < stop - pure or player.moveStartAt < stop - swing.P.TrustWindow()) then
+        -- move line's edge) still lets the shot fire. A tap that's over before
+        -- the game has answered stays dropped, or the bar blinked back.
+        if (player.moving or st.moveCheck)
+            and (now < stop - pure or player.moveStartAt < stop - swing.P.TrustWindow()) then
             f.asfFireKey = nil
             return nil
         end
@@ -411,13 +413,14 @@ end
 
 function swing.DrawPast(f, on, lineX, fw, trackW, two, lineR, w2)
     local maxW = two and trackW / 2 or trackW
+    local a = swing.PastColour(f.cfg)[4] or 1
     if on and lineX then
-        PutSeg(f, "asfPast", f.fill, false, math.max(lineX, fw), maxW, maxW, 1, "past")
+        PutSeg(f, "asfPast", f.fill, false, math.max(lineX, fw), maxW, maxW, a, "past")
     else
         Hide(f, "asfPast")
     end
     if on and two and lineR and f.fill2 then
-        PutSeg(f, "asfPast2", f.fill2, true, math.max(lineR, w2), maxW, maxW, 1, "past")
+        PutSeg(f, "asfPast2", f.fill2, true, math.max(lineR, w2), maxW, maxW, a, "past")
     else
         Hide(f, "asfPast2")
     end
@@ -436,13 +439,14 @@ end
 -- two: Two bands, each band its own road; w2 is the right band's fill.
 function swing.DrawRoad(f, on, fw, trackW, two, w2)
     local maxW = two and trackW / 2 or trackW
+    local a = swing.SpamColour(f.cfg)[4] or 1
     if on then
-        PutSeg(f, "asfRoad", f.fill, false, fw, maxW, maxW, 1, "road")
+        PutSeg(f, "asfRoad", f.fill, false, fw, maxW, maxW, a, "road")
     else
         Hide(f, "asfRoad")
     end
     if on and two and f.fill2 then
-        PutSeg(f, "asfRoad2", f.fill2, true, w2 or 0, maxW, maxW, 1, "road")
+        PutSeg(f, "asfRoad2", f.fill2, true, w2 or 0, maxW, maxW, a, "road")
     else
         Hide(f, "asfRoad2")
     end
@@ -501,10 +505,9 @@ end
 -- second) to full in T seconds. The speed changes over the first ease
 -- seconds (GLIDE_EASE unless given), then holds steady until the shot.
 -- Returns the fill after tau seconds.
-local GLIDE_EASE = 0.1
--- A press bringing the shot sooner: just pick up the new pace. A long ease
--- in that short windup read as the bar visibly speeding up.
-swing.PRESS_EASE = 0.04
+local GLIDE_EASE = 0.06
+-- A press bringing the shot sooner picks up its pace the same quick way.
+swing.PRESS_EASE = 0.06
 function swing.ZoneGlide(g, v0, T, tau, ease)
     local left = 1 - g
     if left <= 0 or T <= 0 or tau >= T then return 1 end
@@ -516,7 +519,9 @@ function swing.ZoneGlide(g, v0, T, tau, ease)
     local s = (left - v0 * E / 2) / (T - E / 2)
     local x
     if tau < E then
-        x = g + v0 * tau + (s - v0) * tau * tau / (2 * E)
+        -- The speed follows an S-curve, so the change has no hard start or end.
+        local u = tau / E
+        x = g + v0 * tau + (s - v0) * E * u * u * u * (1 - u / 2)
     else
         x = g + (v0 + s) / 2 * E + s * (tau - E)
     end

@@ -158,25 +158,28 @@ end
 -- the others, placed here), Lock frames and Live preview.
 -- Edit mode's bottom, from the window's: level with the Copy / Paste /
 -- Share row (the page's bottom, 12 up, and their 10 inside it).
-local FOOT_EDIT_H, FOOT_Y = 36, 12 + 10
-local FOOT_H = FOOT_Y + FOOT_EDIT_H + 6 + 28 + 8 + 19 + 4 + 19 + 12
+-- The menu's text: the game's gold (white on the open entry), at a size
+-- that sits with the options' text on the page.
+local NAV_FONT_SIZE = 14
+local function NavFont(fs, open)
+    fs:SetFontObject(open and "GameFontHighlight" or "GameFontNormal")
+    local path, _, flags = fs:GetFont()
+    if path then pcall(fs.SetFont, fs, path, NAV_FONT_SIZE, flags) end
+end
+
+local FOOT_EDIT_H, FOOT_Y = 32, 12 + 10
+-- A menu entry's height (Profiles, in the foot, is one too).
+local NAV_ENTRY_H = 35
+local FOOT_H = FOOT_Y + FOOT_EDIT_H + 6 + NAV_ENTRY_H + 8 + 19 + 4 + 19 + 12
 local function AddMenuFoot(db, NAV_LEVEL, profilesBtn)
-    -- Edit mode: one bar as wide as the menu entries, lit and glowing while
-    -- on. Left-click turns it on or off; right-click offers Undo and Revert all.
+    -- Edit mode: one bar as wide as the menu entries, lit while on.
+    -- Left-click turns it on or off; right-click offers Undo and Revert all.
     local edit = NewRedBar(ui.panel, "Edit mode", NAV_W - 6, FOOT_EDIT_H, true)
     BigText(edit)
+    -- Green while on: red read like an error.
+    edit.litTint = { 0.35, 0.9, 0.4 }
     edit:SetPoint("BOTTOMLEFT", 13, FOOT_Y)
     edit:SetFrameLevel(NAV_LEVEL)
-    if HasAtlas(LIST_BAR_ATLAS) then
-        local host = edit.bar or edit
-        edit.glow = host:CreateTexture(nil, "OVERLAY")
-        edit.glow:SetAllPoints(edit)
-        edit.glow:SetAtlas(LIST_BAR_ATLAS)
-        edit.glow:SetBlendMode("ADD")
-        edit.glow:SetVertexColor(1, 0.75, 0.2)
-        edit.glow:SetAlpha(0.7)
-        edit.glow:Hide()
-    end
     edit:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     edit:SetScript("OnClick", function(self, button)
         local em = addon_data.editmode
@@ -203,9 +206,10 @@ local function AddMenuFoot(db, NAV_LEVEL, profilesBtn)
     local lock = NewCheckbox(ui.panel)
     lock:SetFrameLevel(NAV_LEVEL)
     -- In from the menu's left edge, clear of the ornate line's corner.
-    lock:SetPoint("BOTTOMLEFT", 18, FOOT_Y + FOOT_EDIT_H + 6 + 28 + 8)
+    lock:SetPoint("BOTTOMLEFT", 18, FOOT_Y + FOOT_EDIT_H + 6 + NAV_ENTRY_H + 8)
     lock.text = lock:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     lock.text:SetPoint("LEFT", lock, "RIGHT", 4, 0)
+    NavFont(lock.text)
     lock.text:SetText("Lock frames")
     lock:SetChecked(db.locked and true or false)
     lock:SetScript("OnClick", function(self)
@@ -225,6 +229,7 @@ local function AddMenuFoot(db, NAV_LEVEL, profilesBtn)
     live:SetPoint("BOTTOMLEFT", lock, "TOPLEFT", 0, 4)
     live.text = live:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     live.text:SetPoint("LEFT", live, "RIGHT", 4, 0)
+    NavFont(live.text)
     live.text:SetText("Live preview")
     live:SetChecked(not db.preview_off)
     live:SetScript("OnClick", function(self)
@@ -233,6 +238,14 @@ local function AddMenuFoot(db, NAV_LEVEL, profilesBtn)
         db.preview_off = (not on) or nil
         addon_data.swing.loopOff = not on
     end)
+    -- A faint light behind the two boxes, as behind the page's options;
+    -- dimmer, the menu being darker.
+    local glow = lock:CreateTexture(nil, "BACKGROUND")
+    glow:SetTexture("Interface\\AddOns\\AppelSwingsForever\\Images\\SoftPanel")
+    glow:SetVertexColor(1, 1, 1, 0.07)
+    if glow.SetTextureSliceMargins then pcall(glow.SetTextureSliceMargins, glow, 24, 24, 24, 24) end
+    glow:SetPoint("TOPLEFT", live, "TOPLEFT", -16, 14)
+    glow:SetPoint("BOTTOMRIGHT", lock, "BOTTOMLEFT", NAV_W - 10, -14)
     AttachTip(live, "Live preview", "While this window is open, idle swing bars fill "
         .. "over and over so their look can be seen moving. Untick to keep them still.")
     widgets[#widgets + 1] = { kind = "check", frame = live, get = function() return not db.preview_off end }
@@ -285,8 +298,8 @@ local function BuildPanel()
     -- The menu column on the left, the options page on the right. Under the
     -- portrait: the Style heading and picker, then the entries under their
     -- headings.
-    local NAV_TOP, NAV_HEAD = -74, 26
-    local STYLE_TOP = NAV_TOP - NAV_HEAD
+    local NAV_TOP = -74
+    local STYLE_TOP = NAV_TOP
     local TOP = STYLE_TOP - STYLE_PICK_H - 6
     -- The pages start just under the title bar, on the parchment.
     local PAGE_TOP = -32
@@ -316,46 +329,48 @@ local function BuildPanel()
         end
     end
 
-    -- The menu entries' height (tall: the extra bars, a little taller) and
-    -- the space between them.
-    local NAV_ENTRY_H, NAV_TALL_H, NAV_SPACE = 28, 32, 3
+    -- The space between the menu's entries (more before a new group).
+    local NAV_SPACE, NAV_GROUP_GAP = 3, 8
 
-    -- heading: a heading above the entry. foot: placed at the menu's foot
+    -- gap: a new group starts here. foot: placed at the menu's foot
     -- (AddMenuFoot) instead of in the list. icon: beside the name.
     local sections = {
-        { key = "mh",       label = "Melee", also = "oh", heading = "Bars", icon = "INV_Sword_04" },
         { key = "ranged",   label = "Ranged", icon = "INV_Weapon_Bow_07" },
+        { key = "mh",       label = "Melee", also = "oh", icon = "INV_Sword_04" },
         { key = "castbar",  label = "Castbar", icon = "Spell_Nature_Lightning" },
-        { key = "bands",    label = "Range check", heading = "Other", tall = true, icon = "INV_Misc_Spyglass_02" },
-        { key = "mob",      label = "Enemy swing", tall = true, icon = "Ability_Warrior_Challange" },
-        { key = "power",    label = "Power bar", tall = true, icon = "Spell_Holy_MagicalSentry" },
-        { key = "health",   label = "Health bar", tall = true, icon = "Spell_Holy_Heal" },
-        { key = "fonts",    label = "Fonts", heading = "Text", icon = "INV_Misc_Note_01" },
+        { key = "bands",    label = "Range check", gap = true, icon = "INV_Misc_Spyglass_02" },
+        { key = "mob",      label = "Enemy swing", icon = "Ability_Warrior_Challange" },
+        { key = "power",    label = "Power bar", icon = "Spell_Holy_MagicalSentry" },
+        { key = "health",   label = "Health bar", icon = "Spell_Holy_Heal" },
+        { key = "fonts",    label = "Fonts &\nPosition", gap = true, height = 46, icon = "INV_Misc_Note_01" },
         { key = "profiles", label = "Profiles", foot = true, icon = "INV_Misc_Book_09" },
     }
+    -- Whether each entry's bar is shown (a hidden bar's entry is dimmed).
+    local function BarDot(a, b)
+        return {
+            get = function() return not db.bars[a].hidden or (b ~= nil and not db.bars[b].hidden) end,
+            set = function(on)
+                db.bars[a].hidden = not on
+                if b then db.bars[b].hidden = not on end
+            end,
+        }
+    end
+    local dots = {
+        ranged = BarDot("ranged"), mh = BarDot("mh", "oh"), mob = BarDot("mob"),
+        power = BarDot("power"), health = BarDot("health"),
+        castbar = { get = function() return not db.use_blizzard_castbar end,
+            set = function(on) db.use_blizzard_castbar = not on end },
+        bands = { get = function() return db.bands.enabled and true or false end,
+            set = function(on) db.bands.enabled = on end },
+    }
+    -- Repainted on every change of a setting, so ticking a bar on or off on
+    -- its page shows in the menu at once.
+    local navPaints = {}
+    config.applyHooks[#config.applyHooks + 1] = function()
+        for _, paint in ipairs(navPaints) do paint() end
+    end
     -- The next entry's top, going down the list.
     local navY = TOP - 4
-    local navHeads = CreateFrame("Frame", nil, ui.panel)
-    navHeads:SetAllPoints()
-    navHeads:SetFrameLevel(NAV_LEVEL)
-    -- A heading in ink with the spellbook's curly divider under it, its top
-    -- at y; NAV_HEAD tall.
-    local function NavHeading(text, y)
-        local fs = navHeads:CreateFontString(nil, "OVERLAY", InkFont("SystemFont_Large"))
-        fs:SetPoint("TOPLEFT", ui.panel, "TOPLEFT", 13 + 4, y)
-        fs:SetText(text)
-        local line = navHeads:CreateTexture(nil, "ARTWORK")
-        if SafeAtlas(line, "spellbook-divider", true) then
-            line:SetPoint("TOPLEFT", fs, "BOTTOMLEFT", -6, -2)
-            line:SetPoint("RIGHT", ui.panel, "TOPLEFT", 13 + NAV_W - 6, 0)
-        else
-            line:SetPoint("TOPLEFT", fs, "BOTTOMLEFT", 0, -3)
-            line:SetPoint("RIGHT", ui.panel, "TOPLEFT", 13 + NAV_W - 10, 0)
-            line:SetColorTexture(BRONZE_RIM[1], BRONZE_RIM[2], BRONZE_RIM[3], 0.5)
-            Hairline(line, true)
-        end
-    end
-    NavHeading("Style", NAV_TOP)
 
     ui.panel.pages = {}
     ui.panel.navButtons = {}
@@ -368,7 +383,10 @@ local function BuildPanel()
             -- The open section's bar glows and its text turns white.
             local open = k == key or btn.also == key
             btn.sel:SetShown(open)
-            btn.text:SetFontObject(open and "GameFontHighlight" or "GameFontNormal")
+            NavFont(btn.text, open)
+            btn.text:SetJustifyH("LEFT")
+            -- A new font puts the text back to full strength.
+            if btn.dim then btn.dim() end
             if open then btn.tab = key end
         end
         local d = config.DB()
@@ -417,13 +435,9 @@ local function BuildPanel()
         end
 
         local btn = CreateFrame("Button", nil, ui.panel)
-        btn:SetSize(NAV_W - 6, sec.tall and NAV_TALL_H or NAV_ENTRY_H)
+        btn:SetSize(NAV_W - 6, sec.height or NAV_ENTRY_H)
         if not sec.foot then
-            if sec.heading then
-                navY = navY - 4
-                NavHeading(sec.heading, navY)
-                navY = navY - NAV_HEAD
-            end
+            if sec.gap then navY = navY - NAV_GROUP_GAP end
             btn:SetPoint("TOPLEFT", 13, navY)
             navY = navY - btn:GetHeight() - NAV_SPACE
         end
@@ -472,8 +486,25 @@ local function BuildPanel()
         icon:SetTexture("Interface\\Icons\\" .. sec.icon)
         icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         btn.text = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        NavFont(btn.text)
         btn.text:SetPoint("LEFT", edge, "RIGHT", 6, 0)
+        btn.text:SetJustifyH("LEFT")
         btn.text:SetText(sec.label)
+
+        -- A hidden bar's entry is faded, its icon too but keeping its colour.
+        local dot = dots[sec.key]
+        if dot then
+            local function Paint()
+                local on = dot.get()
+                btn.text:SetAlpha(on and 1 or 0.55)
+                btn.box:SetAlpha(on and 1 or 0.7)
+                icon:SetAlpha(on and 1 or 0.55)
+            end
+            widgets[#widgets + 1] = { kind = "custom", refresh = Paint }
+            navPaints[#navPaints + 1] = Paint
+            btn.dim = Paint
+            Paint()
+        end
 
         -- Melee reopens the tab used last.
         btn.also = sec.also
@@ -554,7 +585,9 @@ local function BuildPanel()
 
     -- A saved section that no longer exists would leave every page hidden.
     local last = db.last_section
-    Select(ui.panel.pages[last] and last or "mh")
+    -- First time: a hunter lands on Ranged, where the styles are.
+    local _, class = UnitClass("player")
+    Select(ui.panel.pages[last] and last or (class == "HUNTER" and "ranged" or "mh"))
     config.RefreshPanel()
 end
 

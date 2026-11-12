@@ -39,6 +39,7 @@ local BOUK_WHITE_FOREVER = { 1, 1, 1, 0.95 }
 -- Äppel's: a warm grey like its borders, still well clear of the dark track.
 local BOUK_WHITE_AEPPEL = { 0.68, 0.67, 0.64, 0.95 }
 swing.BOUK_WHITE = BOUK_WHITE
+swing.MULTI_COLOR = { 0.25, 0.27, 0.75, 1 }
 function swing.BoukWhite(cfg)
     local db = addon_data.config and addon_data.config.DB and addon_data.config.DB()
     local skin = cfg and cfg.style or (db and db.skin)
@@ -62,8 +63,12 @@ end
 local function BoukPaint(f, w, r, wl, rl)
     local cfg = f.cfg or {}
     local c = cfg.color or BOUK_FILL
+    if f.asfBkMulti then c = swing.Col(cfg.multi_color) or swing.MULTI_COLOR
+    elseif f.asfBkAimed then c = swing.Col(cfg.aimed_color) or swing.AIMED_COLOR end
     local m = swing.Col(cfg.bouk_color) or swing.BoukWhite(cfg)
-    local atlas, path, raw = cfg.texture_atlas, cfg.texture_path, cfg.atlas_raw
+    -- Casts are tinted even on the game's own art, which is otherwise shown untinted.
+    local atlas, path, raw = cfg.texture_atlas, cfg.texture_path,
+        cfg.atlas_raw and not (f.asfBkMulti or f.asfBkAimed)
     local bands = wl ~= nil
     if f.asfBkAtlas == atlas and f.asfBkPath == path and f.asfBkRaw == raw and f.asfBkC1 == c[1]
         and f.asfBkC2 == c[2] and f.asfBkC3 == c[3] and f.asfBkC4 == c[4] and f.asfBkM1 == m[1]
@@ -222,6 +227,101 @@ local function BoukCenterLine(f, cfg, bands, ix, half, a)
     end
 end
 
+-- Multi-Shot has a real cast on Forever, but the game sends no cast start for
+-- it: only SENT, then SUCCEEDED or INTERRUPTED. Its length is the same hasted
+-- 0.5s as Auto Shot's windup.
+local MULTI_SHOT = { [2643] = true, [14288] = true, [14289] = true, [14290] = true, [25294] = true }
+function swing.IsMultiShot(id)
+    return not (issecretvalue and issecretvalue(id)) and MULTI_SHOT[id] == true
+end
+function swing.MultiCastLen()
+    local st = swing.state.ranged
+    if st.dur <= 0 then return 0.5 end
+    local _, _, pure = RunBlock(st)
+    return pure
+end
+local multiFrom, multiTo, multiGuid
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_SENT", function(_, _, guid, spellID)
+    -- Like Auto Shot, it can't start while you move or jump.
+    if not swing.IsMultiShot(spellID) or player.moving then return end
+    multiFrom, multiGuid = GetTime(), guid
+    multiTo = multiFrom + swing.MultiCastLen()
+end)
+local function MultiOver(_, guid, spellID)
+    if not multiFrom or not swing.IsMultiShot(spellID) then return end
+    -- A press that failed mid-cast isn't the cast ending.
+    if not (issecretvalue and (issecretvalue(guid) or issecretvalue(multiGuid))) and guid ~= multiGuid then return end
+    multiFrom = nil
+end
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_SUCCEEDED", MultiOver)
+-- Interrupted at the very end, the shot still goes off a moment later.
+swing.MULTI_LATE = 0.1
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_INTERRUPTED", function(event, guid, spellID)
+    if multiTo and GetTime() > multiTo - swing.MULTI_LATE then return end
+    MultiOver(event, guid, spellID)
+end)
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_FAILED", MultiOver)
+-- How far the cast is, 0 to 1, or nil with none running.
+local function MultiShare(now)
+    if not multiFrom then return nil end
+    if now >= multiTo then multiFrom = nil return nil end
+    return (now - multiFrom) / (multiTo - multiFrom)
+end
+
+-- The cast's time left, or nil with none running.
+function swing.MultiLeft(now)
+    return MultiShare(now) and multiTo - now or nil
+end
+
+-- Aimed Shot does get a cast start, so its times come from the game. Hidden
+-- times (in a dungeon) can't be drawn here, so the castbar keeps it then.
+swing.AIMED_COLOR = { 0.85, 0.62, 0.18, 1 }
+local AIMED_SHOT = 19434
+local aimFrom, aimTo, aimGuid
+function swing.IsAimedShot(id)
+    return id ~= nil and not (issecretvalue and issecretvalue(id))
+        and swing.SpellName(id) == swing.SpellName(AIMED_SHOT)
+end
+local function AimTimes()
+    local _, _, _, s, e = UnitCastingInfo("player")
+    if not s or not e or (issecretvalue and (issecretvalue(s) or issecretvalue(e))) then return nil end
+    return s / 1000, e / 1000
+end
+function swing.AimedReadable()
+    return AimTimes() ~= nil
+end
+local function AimStart(_, guid, spellID)
+    if not swing.IsAimedShot(spellID) then return end
+    aimFrom, aimTo = AimTimes()
+    aimGuid = guid
+end
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_START", AimStart)
+-- Pushback moves the end. Times gone hidden keep the old ones, since the
+-- castbar already left the cast to this bar.
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_DELAYED", function(_, _, spellID)
+    if not aimFrom or not swing.IsAimedShot(spellID) then return end
+    local s, e = AimTimes()
+    if s then aimFrom, aimTo = s, e end
+end)
+local function AimOver(_, guid, spellID)
+    if not aimFrom or not swing.IsAimedShot(spellID) then return end
+    -- Pressing it again mid-cast fails that press, not the cast.
+    if not (issecretvalue and (issecretvalue(guid) or issecretvalue(aimGuid))) and guid ~= aimGuid then return end
+    aimFrom = nil
+end
+for _, e in ipairs({ "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_FAILED",
+    "UNIT_SPELLCAST_SUCCEEDED" }) do
+    addon_data.core.RegisterPlayerEvent(e, AimOver)
+end
+local function AimShare(now)
+    if not aimFrom then return nil end
+    if now >= aimTo then aimFrom = nil return nil end
+    return math.max(now - aimFrom, 0) / (aimTo - aimFrom)
+end
+function swing.AimedLeft(now)
+    return AimShare(now) and aimTo - now or nil
+end
+
 -- Draws Bouk's style over the track (the caller leaves the normal fill
 -- empty) and hides the Auto Shot line. on = false puts everything back.
 function swing.DrawBouk(f, on, p, trackW)
@@ -241,7 +341,14 @@ function swing.DrawBouk(f, on, p, trackW)
     local cfg = f.cfg or {}
     local drain = not cfg.bouk_fill
     local white, red, ls, off, preview = BoukShares(f, p, trackW, ix, drain)
-    local a = f.asfIdleA or 1
+    local drawNow = addon_data.core.DrawTime()
+    local multi = cfg.bouk_multi == true and MultiShare(drawNow)
+    local aimed = not multi and cfg.bouk_aimed == true and AimShare(drawNow)
+    if multi or aimed then white, red = 0, multi or aimed end
+    f.asfBkMulti = multi and true or nil
+    f.asfBkAimed = aimed and true or nil
+    -- A cast from rest (an Aimed Shot opener) is never faded as idle.
+    local a = (multi or aimed) and 1 or f.asfIdleA or 1
     -- "Two bands": two bars facing each other. The shot phase grows out from
     -- the middle; the reload drains back into it (or with "fill", grows in
     -- from both ends).

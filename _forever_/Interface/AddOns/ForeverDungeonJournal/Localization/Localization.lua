@@ -50,6 +50,7 @@ FDJ.Locales.enUS = {
     REQUIRED_PREREQUISITE = "Required prerequisite",
     OBJECTIVE = "Objective",
     STARTS_AT = "Starts at",
+    OBTAIN = "Obtain",
     TURN_IN = "Turn in",
     NOTES = "Notes",
     SHARE = "Share",
@@ -142,6 +143,10 @@ FDJ.Locales.enUS = {
     LF_ARMOR_TIP = "Hides armor pieces of other types. Weapons, shields, rings, necks, trinkets and cloaks always stay.",
     CHAIN_REQUIRED = "Requires a quest chain first.",
     CHAIN_STEP = "You are on step %d of %d.",
+    GUIDE = "Guide",
+    HOW_TO_COMPLETE = "How to complete",
+    GUIDE_TIP = "Click to show the steps to complete this quest",
+    GUIDE_STEP = "Guide: step %d of %d",
     SHOW_NEXT_STEP_MAP = "Show next step on Map",
     LF_SHOW = "Show results",
     LF_SHOW_TIP = "Opens a page listing every boss, in every dungeon, that drops loot matching the filters above.",
@@ -296,6 +301,7 @@ FDJ.Locales.enUS = {
     MAP_LEFT_TARGET = "Left Click to target and mark quest giver if nearby",
     MAP_RIGHT_REMOVE = "Right Click to remove marker",
     MAP_PATROL = "Walks around: the line shows the path",
+    MAP_QUEST_TARGET = "Quest target",
     MAP_MARKED = "marked %s on the map.",
     MAP_OPEN_FAILED = "could not open the recorded map location.",
     MAP_COMBAT = "the map can't open during combat. Press %s to see the marked spot.",
@@ -358,6 +364,7 @@ FDJ.Locales.deDE = {
     REQUIRED_PREREQUISITE = "Benötigte Vorquest",
     OBJECTIVE = "Ziel",
     STARTS_AT = "Startet bei",
+    OBTAIN = "Erhalten",
     TURN_IN = "Abgeben bei",
     NOTES = "Hinweise",
     SHARE = "Teilen",
@@ -447,6 +454,10 @@ FDJ.Locales.deDE = {
     LF_ARMOR_TIP = "Blendet Rüstungsteile anderer Typen aus. Waffen, Schilde, Ringe, Halsketten, Schmuckstücke und Umhänge bleiben immer sichtbar.",
     CHAIN_REQUIRED = "Erfordert zuerst eine Questreihe.",
     CHAIN_STEP = "Du bist bei Schritt %d von %d.",
+    GUIDE = "Anleitung",
+    HOW_TO_COMPLETE = "So schließt du sie ab",
+    GUIDE_TIP = "Klicken, um die Schritte zum Abschließen dieser Quest anzuzeigen",
+    GUIDE_STEP = "Anleitung: Schritt %d von %d",
     SHOW_NEXT_STEP_MAP = "Nächsten Schritt auf Karte zeigen",
     LF_SHOW = "Ergebnisse",
     LF_SHOW_TIP = "Öffnet eine Seite mit allen Bossen aus allen Dungeons, die zur Auswahl passende Beute fallen lassen.",
@@ -601,6 +612,7 @@ FDJ.Locales.deDE = {
     MAP_LEFT_TARGET = "Linksklick, um den Questgeber in der Nähe anzuvisieren und zu markieren",
     MAP_RIGHT_REMOVE = "Rechtsklick zum Entfernen der Markierung",
     MAP_PATROL = "Läuft umher: die Linie zeigt den Weg",
+    MAP_QUEST_TARGET = "Questziel",
     MAP_MARKED = "%s auf der Karte markiert.",
     MAP_OPEN_FAILED = "Der gespeicherte Kartenort konnte nicht geöffnet werden.",
     MAP_COMBAT = "Die Karte lässt sich im Kampf nicht öffnen. Drücke %s, um die markierte Stelle zu sehen.",
@@ -915,6 +927,21 @@ function FDJ.LocalizeDungeonField(internalName, field, fallback)
 end
 
 function FDJ.LocalizeQuestField(questID, field, fallback)
+    -- Quest lists, trackers and prerequisite pages must use the same title as
+    -- the player's client. Only query it for the matching journal language;
+    -- another language still uses the verified static translations below.
+    if field == "name" and FDJ.GetLanguage() ~= "itIT"
+        and FDJ.CanUseClientLocalizedText() and type(questID) == "number"
+        and questID > 0 and questID < 1000000 and C_QuestLog then
+        local getter = C_QuestLog.GetTitleForQuestID or C_QuestLog.GetQuestInfo
+        if type(getter) == "function" then
+            local ok, title = pcall(getter, questID)
+            if ok and not (type(issecretvalue) == "function" and issecretvalue(title))
+                and type(title) == "string" and title ~= "" then
+                return title
+            end
+        end
+    end
     local content = ContentTable()
     local entry = content and content.quests and content.quests[questID]
     local value = entry and entry[field]

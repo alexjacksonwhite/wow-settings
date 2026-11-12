@@ -1,4 +1,431 @@
-DungeonJournal 1.7.4
+DungeonJournal 2.0.3
+
+CHANGES IN 2.0.3
+- Dungeon Tracker on solo runs and grey mobs: the tracker now starts with
+  the first kill of any mob, grey ones included. Inside a dungeon the game
+  hides which mob died, and Forever has no "<mob> dies" chat lines at all, so
+  a kill without XP used to go uncounted (and a solo run with only grey mobs
+  never started). The kill event itself still says your group landed the
+  killing blow, and that is now counted. A mob that also gives XP, or a boss,
+  is still counted once.
+- Dungeon Tracker after stepping out: a kill on a grey mob was thrown away
+  at the next loading screen, so a run that had only those looked empty and
+  the next trip outside deleted it (tracker gone, "/dj tracker" said it
+  starts with the first kill). Those kills are kept now.
+- Dungeon Tracker outside the dungeon (corpse run, vendor): the timer showed
+  0:00 until you went back in. It keeps counting now.
+- Dungeon Tracker reset button, right after the dungeon's name (the game's
+  own refresh button, as on the Looking For Group panel). It asks first,
+  then ends the run; the tracker stays on screen at 0 (time, XP, gold) with
+  every boss alive, and the next kill starts the new run. /dj reset does the
+  same. Use it when your group leader resets the dungeon: only the player
+  who resets gets the game's "has been reset" line, so only their own run
+  ends by itself.
+- Options > Dungeon Tracker > Hide Tracker (at the top): closing the tracker
+  with its X ticks it, and the tracker stays hidden for that run until
+  "/dj tracker" (or Track on screen in the Character Logs) unticks it, or you
+  untick it there. A new run unticks it by itself and the tracker works as
+  usual. For players who missed the "/dj tracker" note.
+- New installs: after the New Dungeon Tracker note, a second note with a
+  yellow arrow points at the tracker's bosses: "Right-click bosses to see
+  loot on tracker" (once per account, until OK or a boss is right-clicked).
+- Not finished runs (reset, left, ended) show their time in the Character
+  Logs instead of "-".
+- Tracker boss portraits: the tooltip shows just the boss's name until it's
+  killed (no more "not killed" and "Click: target it." lines), plus
+  "Right-click to show loot": a right-click opens a line of the boss's loot
+  right under its portrait (hover an item for its tooltip); right-click the
+  boss again to close it, or keep the mouse off the tracker and the line for
+  2 seconds. Left-click still targets the boss. At most 5 items to a row.
+  Rares too (found or not): right-click shows their loot.
+  Shift-click an item there to link it in chat. Patterns shared by several bosses are left out (patterns only
+  that boss drops, and epic ones, are shown), and a quest item no longer
+  shows once you have done its quest (repeatable quests like The Medallion
+  of Faith keep theirs). The boss whose loot is open glows like the journal's
+  emblems.
+- Right-click > Hide on the Sleeping Bag and Character Logs icons (and
+  Disable on the LFG eye) now opens Options at that line, highlighted: tick
+  it there, so you know where to turn it back on.
+- Tracker Options menu (right-click the tracker): opens right on the
+  cursor and goes away as soon as the mouse leaves it.
+- New shortcuts: /dj alcaz, /dj bmh (Blackmaw Hold), /dj krol, /dj shaper,
+  /dj dc (The Drowned City).
+- /dj tracker inside a dungeon now also shows how many kills, XP lines and
+  boss kills the game reported this session (for bug reports).
+- The "New Dungeon Tracker" note only shows on a new install (until you click
+  OK). Updating the addon no longer shows it.
+- Stratholme Living: Malor the Zealous now shows his Forever loot (Scarlet
+  Malice, Plate of the Scarlet Bastion) next to the Medallion of Faith.
+- Krol'dok Stronghold: Mugg's Crosser is now confirmed Overlord Mugg loot
+  (drop confirmed by Meteora), no longer "probable".
+- Dungeon names in every language for the nine Forever dungeons (Hall of
+  Thanes, Ruins of Lordaeron, Excavation Site: Wetlands, City of Dalaran, The
+  Drowned City, Krol'dok Stronghold, Alcaz Prison, Blackmaw Hold, Shaper's
+  Terrace), from Wowhead Forever's localized zone names. The last five had
+  none yet. Italian shows these nine in English (there is no Italian client).
+  Quest texts and quest giver lines use the new names too.
+- Dungeon names for the 26 Classic dungeons and wings in German, French,
+  Spanish, Portuguese, Russian, Korean and both Chinese, as the game client
+  names them: e.g. Schwarzfelstiefen, Profondeurs de Rochenoire, Templo de
+  Atal'Hakkar (Sunken Temple), Stratholme - Haupttor / Dienstboteneingang
+  (Living / Undead), Düsterbruch - Ost. Portuguese Razorfen Kraul is now
+  Urzal dos Tuscos (it had the Razorfen Downs name). Italian keeps its names.
+  The world map's Scarlet Monastery wing buttons still show only the wing.
+- Alcaz Prison loot: every boss now has its full loot, each item checked on
+  Wowhead Forever as dropped by that boss. New: Katerina's Shanker, Zarla's
+  Snack Pouch and Beastbond Robe. Grips of Control, Tidesong Wand and
+  Cutthroat Chestguard have their real item IDs. Cloak of the Tidemistress,
+  Sentimental Locket (Katerina) and Defias Enforcer's Legguards (Blazeroar)
+  are confirmed. Blazeroar was empty. Quest items: Ca'zass's Head, Ornate
+  Shackle Key and Zarla's Journal (hidden on the tracker once their quests
+  are done). Trash: Defias Enforcer's Mask confirmed, Compound Gloves (cloth,
+  from Defias Truthfinder) added, the Chest still probable.
+- Old Fire-Eye (undead paladin): the chain now starts where the game starts
+  it, with the six quests before The Debt: Diplomatic Incident (Danitha Morr,
+  Bandarion Keep, Tirisfal Glades), A Curious Pair, A Grim Fate, Into Fenris
+  Keep, Lumina Windsinger and The Windshaper's Wrath (reported on Discord by
+  belpickle and xperl73).
+- Scarlet Monastery Library: the mage quest Rituals of Power, with Hidden
+  Secrets and Get the Scoop as its chain (reported on Discord by Phoen1x).
+- Zul'Farrak: the mage quest A Lesson in Literacy (Farraki Papyrus from the
+  zombies of the graves); the giver is your faction's: Garion Wendell in
+  Stormwind or Owen Thadd in Undercity (reported on Discord by Vakos and
+  Phoen1x). Clicking the quill or the resin marks where they drop on the map,
+  as does the Fenris Isle Key on its Old Fire-Eye step.
+- Shadowfang Keep: Blueprint: Tanning Rack from Razorclaw the Butcher
+  (reported on Discord by KramS).
+- Zul'Farrak: Mutilator from Dustwraith, Hydra Leather Legs from Gahz'rilla,
+  Gutcutter Hatchet from Nekrum Gutchewer.
+- Krol'dok Stronghold: Stretched Footpads in the trash drops, with the mobs
+  that drop them (Twilight Grunt, Twilight Lieutenant, Redridge Prisoner).
+- Alcaz Prison trash drops now name the mobs each piece drops from, with
+  their portraits (Defias Enforcer's Prowlers and Mask, Compound Gloves).
+- Dungeon Tracker, The Deadmines: Sneed's Shredder now counts as killed
+  when Sneed dies (he comes out of it). On characters that get no XP from
+  it, the Shredder stayed "not killed", so the run never completed
+  (reported on Discord by Panda).
+- Dungeon Tracker, Blackrock Depths: the Ring of Law is one entry (only one
+  challenger comes per run). It shows the challenger once you target or kill
+  it, and counts as killed when the fight ends. Princess Moira is no longer
+  needed to complete a run (she can be saved); she shows up on the tracker
+  only if she is killed.
+- Dungeon Tracker, Dire Maul: West: Lord Hel'nurath (summoned by warlocks for
+  their Dreadsteed) is no longer on the tracker and no longer needed, so a
+  run now completes at Prince Tortheldrin. He stays in the journal.
+- The Drowned City: Sword of Dismemberment in the trash drops (Risen Sentry,
+  Champion of the Deep, Brinescale Sorceress, Makrura Snapper); Linken's
+  Boots of Iron as shared loot of every boss (and the rare Gill); Umbral
+  Scaled Belt (Umbra) and Viscera Spaulders (Deathless Marrow) confirmed.
+- Zul'Farrak: Ruuzlu is a boss of his own now, right before Chief Ukorz
+  Sandscalp, with his own loot (Sandfury Guillotine, Peacekeeper Wand). On
+  the Dungeon Tracker he is counted with the Chief's fight when his own death
+  can't be seen (no XP at a high level). Sandarr Dunereaver's loot added
+  (Sandarr's Shoulders, Bloodsand Belt).
+- Blackmaw Hold: Octofinger Gauntlets added to the Tunnelweb Matriarch.
+- Shaper's Terrace: Heartflame Gauntlets added to Vitrix's and Cinder's
+  loot, Crownroar Chestplate to Snowtalon's (seen in Loot Rolls from them).
+- Trash drop pages with mob portraits (Krol'dok Stronghold, Ruins of
+  Lordaeron, Alcaz Prison) get the Compact view button too when the list is
+  too long; compact rows leave the portraits out, the item's tooltip still
+  names the mobs.
+- Loot pages always open in the detailed view. Compact View is one click on
+  the "N items" line, and it is remembered for that page only.
+- The Cozy Sleeping Bag's quest page no longer has the < > dungeon arrows
+  beside the Dungeons button (it isn't a dungeon).
+- The Deadmines, Toxic Soil (Alliance): the journal entry is now Destruction
+  in Deadmines, the quest you do inside the dungeon (plant the explosives at
+  the forge), with the nine quests before it as its chain; "You have it"
+  shows on it (reported on Discord by oriol600). The last step, using the
+  detonator at the exit, is no longer listed.
+- Maraudon, Shadowshard Fragments (Alliance): Show on Map pointed near
+  Brackenwall Village; Archmage Tervosh is in the tower on Theramore Isle
+  (reported on Discord by Nyby).
+- Shaper's Terrace: all six quests. New for the Alliance: Panic at the
+  Digsite, Mapping the Way Forward and Digestible Research. The Horde's The
+  Dark Crystal and Essence of Seeping Slimes now have their real quest IDs,
+  XP and reputation; Crystalline Elements, The Dark Crystal, Essence of
+  Seeping Slimes and Panic at the Digsite can be shared. Who gives them
+  (except Mayena Earthseeker) is not known yet.
+- Quest titles use the game client's own title on non-English clients
+  (Italian excluded), and the verified localization data
+  (Localization/Content_Verified.lua, see LOCALIZATION-AUDIT.md) is included.
+- Dungeon Tracker on non-English clients (reported on Discord by Krixx and
+  Trinii, German client):
+  - Bosses are matched by the game's encounter ID, the same number on every
+    language, for all Classic and Forever dungeons. A boss kill counts even
+    where the journal has no translation of its name, and the boss learns its
+    local name (no more extra grey skulls for the same boss).
+  - The Drowned City and Krol'dok Stronghold are recognised by their instance
+    ID ("Die Versunkene Stadt" was not), so their runs complete.
+  - Runs saved without their dungeon are fixed when you go back in.
+  - German names for the three bosses with no encounter event (Obsidian
+    Sentinel, Spirestone Battle Lord, Spirestone Lord Magus).
+- Dungeon Tracker after a reset:
+  - A boss that dies again after you left and came back means the dungeon
+    was reset (for example by the group leader, whose reset message the rest
+    of the group doesn't get): the old run ends and a new one starts.
+  - A run whose bosses are all down is no longer resumed when you go back in.
+- Boss and dungeon names from your own game client: on a non-English client
+  the journal asks the game for every boss's and dungeon's name at login and
+  uses those (also for the new Forever dungeons and bosses that had no
+  translation). The tracker matches kills by them too.
+- /dj tracker inside a dungeon before the first kill now says the tracker
+  starts with the first kill.
+- Stratholme Living: Malor the Zealous added after Timmy the Cruel (optional;
+  Medallion of Faith from Malor's Strongbox).
+  Postmaster Malown is optional too: Living runs never counted as complete
+  unless he was summoned.
+- Dungeon Tracker in Scarlet Monastery, Dire Maul, Stratholme and Blackrock
+  Spire (reported on Discord by Leiv): after a corpse run, /reload or relog
+  the tracker stayed hidden and /dj tracker said there was no run until the
+  next kill. Coming back in now continues the run's wing.
+
+
+CHANGES IN 2.0.37
+- Razorfen Kraul: the level 20 Warrior armor chains were missing.
+  - Alliance: Furen's Armor (Fire Hardened Hauberk). Steps: The Rethban
+    Gauntlet, The Shieldsmith, Fire Hardened Mail.
+  - Horde: Brutal Hauberk. Steps: Trial at the Field of Giants, Speak with
+    Thun'grim, Brutal Armor.
+  - Fire Hardened Mail and Brutal Armor need the Vial of Phlogiston from
+    Roogug; every other material is listed with where it drops.
+  - The optional follow-up pieces (Coif/Helm, Gauntlets, Leggings/
+    Legguards) are shown under the note.
+  - Roogug's loot shows the Vial of Phlogiston (quest item).
+
+CHANGES IN 2.0.36
+- Razorfen Kraul: the Shaman weapon chain (reported on Discord by
+  kAldown: Elemental Aid was missing).
+  - New Shaman entry The Tempest's Weapons (Alliance and Horde), like the
+    other class chains: Elemental Aid is its Razorfen Kraul step, then
+    Storm, Earth, and Fire (20 Twisted Totems; the Horde also has Eyes on
+    the Sky) and the elite Heed My Call ritual in Thousand Needles.
+  - Rewards: Rage of the Storm, Lightning's Grasp or Tidebringer's Claw;
+    Alliance Shamans also get Elementalist's Guard.
+  - Charlga Razorflank's loot shows the Tattered Note (quest item).
+  - The Horde quest givers after the dungeon aren't confirmed yet; the
+    entry says to follow the quest log.
+
+CHANGES IN 2.0.35
+- Dungeon Tracker on solo runs (reported on Discord by Zanth, Ragefire
+  Chasm): the tracker only appeared at the first boss. Inside Forever
+  dungeons the game hides what a mob is, so a trash kill counted only when
+  it gave XP. Overlevelled or level-capped players get no XP, and their
+  trash kills were ignored.
+  - A trash death during a fight (yours or your party's, or up to 3 seconds
+    after it ends) now counts, so the tracker starts on the first trash kill.
+  - Common critters (rats, roaches, beetles, snakes...) still don't count.
+
+CHANGES IN 2.0.34
+- Blackrock Depths: Theldren is marked "0.5 Quest Event", like Lord
+  Valthalak in Upper Blackrock Spire.
+
+CHANGES IN 2.0.33
+- Dungeon Tracker on non-English clients (reported on Discord, City of
+  Dalaran in German): bosses killed under their German names showed up a
+  second time as unknown skulls, and the run could never be completed.
+  - German names added for 19 bosses of the Forever dungeons.
+  - Bosses are also matched by their name in the game's own language: the
+    one seen on the boss, and the one in the Encounter Journal (matched by
+    model, so it works in every language).
+  - Runs already recorded are repaired at login: the bosses get their
+    journal names and a run with every boss down counts as completed.
+  - As a last resort, a run completes once as many unknown-named boss kills
+    as bosses still open are recorded.
+
+CHANGES IN 2.0.32
+- Blackmaw Hold quests checked against Forever's official list:
+  - New: The Twin Bears (Lorekeeper Nok, Ursolan), Blackmaw Reclamation
+    (Varrox Bleakhoof's head for Gatekeeper Rageroar, Ursolan), and the
+    repeatable Feeding Time! and Blackmaw Pouches.
+  - Blackmaw Pouches: its real quest ID, both factions, Timbermaw +150.
+  - A Lost Memento: 11,300 XP.
+- Sunken Temple:
+  - Into the Depths and Secret of the Circle now start with The Sunken
+    Temple (Angelas Moonbreeze for the Alliance, Witch Doctor Uzer'i for the
+    Horde, both in Feralas), then The Stone Circle.
+  - XP corrected to WoW Forever's values for every quest and chain step,
+    class quests included (most showed Classic's, about half).
+
+CHANGES IN 2.0.31
+- Blackrock Depths: new Forever quest Fragment of the Firelands (Horde,
+  Alaana Stormwalker on Skywatcher Plateau, Mulgore; 14,800 XP, 85s,
+  Cenarion Circle +300). Reported by Snax on Discord.
+- Blackrock Depths: The Challenge added (Banner of Provocation, Theldren),
+  with its chain: Anthion's Old Friend, Falrin's Vendetta, The Instigator's
+  Enchantment.
+- Blackrock Depths: quest XP corrected to WoW Forever's values for every
+  quest and chain step (most showed Classic's, about half).
+
+CHANGES IN 2.0.30
+- Blackrock Depths loot completed:
+  - Lord Incendius: Incendic Bracers. Phalanx: Rockfist. Ambassador
+    Flamelash: Circle of Flame. Emperor Dagran Thaurissan: Ironfoe.
+  - The Seven (Chest of The Seven): The Hammer of Grace, Ghostshroud and
+    Haunting Specter Leggings.
+  - New: Theldren (Ring of Law, summoned with the Banner of Provocation;
+    not on the Dungeon Tracker) with his and the Arena Spoils' loot.
+  - New: Secret Safe (Black Vault, after Watchman Doomgrip) with its four
+    items.
+  - New: Trash Drops with the 13 Blackrock Depths zone drops.
+- Maraudon: checked, nothing missing (the extra items some sites list are
+  random world drops).
+
+CHANGES IN 2.0.29
+- Data Rescue: the punch card steps say "Obtain" instead of "Starts at".
+- Dungeon Tracker: when the group resets a dungeon ("<Dungeon> has been
+  reset."), an unfinished run of it ends and its tracker goes away. Corpse
+  runs and vendor trips still continue the same run.
+- Dungeon Tracker: entering a dungeon no longer shows another dungeon's
+  unfinished run (wrong title and bosses) until the first kill.
+- Dungeon Tracker, Stratholme: the run and its tracker now start with the
+  first Crimson (Living) or Black Guard / Acolyte / Crypt / Bile Spewer /
+  Venom Belcher (Undead) kill; before, only a boss kill or an English room
+  name started them.
+
+CHANGES IN 2.0.28
+- Blackmaw Hold: Blackmaw Chain Belt added to Blackmaw Behemoth's loot.
+- Blackrock Depths: Ribbly Screwspigot now also lists Wayfarer's Knapsack,
+  Ribbly's Quiver and Ribbly's Bandolier.
+
+CHANGES IN 2.0.27
+- Gnomeregan, Data Rescue: the punch cards are no longer shown as a quest
+  chain you need first. You take Data Rescue straight from Master Mechanic
+  Castpipe; the cards are how you complete it.
+  - Quest list: a small red Guide button replaces the chain icon and opens
+    the punch card steps under the quest, as before.
+  - Quest page: a How to complete button at the top replaces "Requires a
+    quest chain first." and Show Quest Chain. It opens the step you are on
+    (with a Yellow Punch Card in your bags it opens the Blue card step).
+  - Step pages say "Guide: step 2 of 5" instead of "Required prerequisite".
+  - Any quest can be switched to this in Data/QuestChains.lua with
+    FDJ.QUEST_GUIDE_CHAINS[questID] = true.
+
+
+CHANGES IN 2.0.26
+- Uldaman and Zul'Farrak: every quest and chain step that asks for items now
+  shows them as item cards with the count and where to get them (for
+  example Lore for a Price: Silver Bar ×5).
+- Scarab Shells: red note that Tran'rek must be handed in first if it is in
+  your quest log, or you can't accept Scarab Shells (not even shared).
+
+CHANGES IN 2.0.25
+- Uldaman: the necklace quests now end where the game ends them:
+  - Alliance: Restoring the Necklace (Talvash del Kissel) gives Talvash's
+    Enhancing Necklace; the earlier steps are in its chain.
+  - Horde: Deliver the Gems and Necklace Recovery, Take 3 added; Jarkal
+    Mossmeld gives Jarkal's Enhancing Necklace at the end.
+- Uldaman: The Platinum Discs (Alliance) ends with Dinita Stonemantle in the
+  Vault of Ironforge, who gives the potion / Thawpelt Sack choice.
+- Uldaman and Zul'Farrak: quest XP corrected to WoW Forever's values (most
+  pay about twice their Classic XP).
+
+CHANGES IN 2.0.24
+- Razorfen Downs: new quest Agamaggan's Blood (Kog'thug the Brave, Bristleback
+  Retreat in Shen'dralas), the end of Rot and Regret's chain, with how to get
+  the blood (click a Cauldron of Agamaggan's Blood in the tents).
+- Razorfen Downs: quest XP corrected to WoW Forever's values (A Host of Evil
+  8,200, Extinguishing the Idol 10,100, Bring the End 9,050, Bring the Light
+  10,200, An Unholy Alliance 7,350, The Coldbringer's Eye 8,600).
+- Bring the End / Bring the Light: Vanquisher's Sword added to the reward
+  choices, plus Undercity / Stormwind reputation. An Unholy Alliance:
+  Cultist's Chestguard added to the reward choices.
+- The Coldbringer's Eye (Alliance): real quest ID, level 41 (from 34), and
+  Archmage Lan'dalock's exact spot at the Violet Hold entrance.
+
+CHANGES IN 2.0.23
+- Maraudon: Rot and Regret now shows how to unlock it. The Shen'dralas pylon
+  quests (Strange Pylons, Fragments of the Pylons, Powering the Pylons, A
+  Brief History Lesson, Meeting the Magister) open the area; Mithera then
+  gives Word of the Woods, which leads to Woodwyrd. Every step has its NPC,
+  map spot and tips.
+- Rot and Regret: where the Vial of Earth Song Water is (the pools Rotgrip
+  swims in) and how to finish it (use it on the burning tree next to
+  Woodwyrd).
+- Maraudon: quest XP corrected to WoW Forever's values (about twice the
+  Classic amounts), plus Darkspear Trolls and Cenarion Circle reputation.
+
+CHANGES IN 2.0.22
+- Alcaz Prison: every quest now has its quest giver and real quest ID.
+  - Horde: Eitrigg (Grommash Hold) > Nazeer Bloodspike (Brackenwall Village)
+    > Sergeant Ulka on Alcaz Island, who gives No Orc Left Behind, A Little
+    Payback and Blood Red Bandanas. Thrall Needs to Know shows the whole chain.
+  - A Little Payback: given and taken back by Sergeant Ulka; its three
+    reward choices added.
+  - New Alliance quests: Somber News (with The Secret Prison in its chain)
+    and A Bit of Wet Work, from Mathias Shaw (SI:7) and Sully McCleary in
+    Theramore, with the Jaina disguise step explained.
+  - New for both factions: More Valuable Than Gold (free Mason Connery with
+    The Questioner's key, then find his treasure in Moonbrook). Warning:
+    don't kill The Questioner before the last boss.
+  - The Dragon's Journal: Archmage Lan'dalock at the Violet Hold entrance
+    (15.4, 73.8) gives it and takes it back.
+  - XP corrected to the current values.
+- Krol'dok Stronghold (Horde): Show Them How It's Done added at the start of
+  the chains (players' report).
+
+CHANGES IN 2.0.21
+- Quest item cards now show how many you need after the item's name (for
+  example Key Ingredients: Thick Leather ×4, Iron Bar ×12).
+- Krol'dok Stronghold:
+  - Key Ingredients (both factions): red note at the top, "The key from this
+    quest unlocks the upper side of the dungeon."
+  - Alliance Eye of Mugg has its full chain: Scraps of Knowledge, The Western
+    Front, No Soldier Left Behind, Carving a Path, Bring Me His Head, News to
+    Farholde (then Demar Brant offers Eye of Mugg).
+  - Twilight Mementos chain now starts with Saving Sunnyglade and goes
+    through Sergeant Riftan's quests before Bring Me His Head.
+  - Horde chains start with Encroaching Twilight and Clugfist's Decree; real
+    givers and spots for The Wayward Warrior, Carving a Path, Rise Up! and
+    It Is Time, Brother....
+  - Map spots corrected: Demar Brant (66.6, 81.0), Tran'gul (59.4, 44.0),
+    Sergeant Riftan (30.6, 49.0).
+
+CHANGES IN 2.0.20
+- Krol'dok Stronghold quests, checked against Wowhead Forever and players'
+  reports on Discord:
+  - Horde: Tome of Twilight comes from Tran'gul at Rog'mar and A Token of
+    Vengeance from Da'grosh at the Twilight's Shroud. All three Horde dungeon
+    quests now show their chain (The Wayward Warrior, Break Their Chains,
+    Carving a Path, Rise Up!, Bring Me His Head; then It Is Time, Brother...
+    for Eye of Mugg and Tome of Twilight).
+  - Alliance: Sergeant Riftan gives and takes Twilight Mementos and gives
+    Lingering Essence; Curios of Curiosity is confirmed as the last step and
+    ends at Melanie Sable in Farholde Keep. Ashe Amberhall's spot is marked.
+  - Key quests: the Krol'dok Moulding drops from Tunk, at the forge beside
+    War Handler Ashka; Alphonse Dumas and Kreza Darkthorn are marked.
+  - Quest XP set to the current values (Eye of Mugg 11,500, Tome of Twilight
+    11,050, Twilight Mementos 10,200, A Token of Vengeance 8,200, Vengeance
+    of the Highborne 11,500); Zalfan Moonshadow's whereabouts in the notes.
+- Alcaz Prison: The Dragon's Journal starts from Archmage Lan'dalock at the
+  Violet Hold entrance in Dalaran.
+
+CHANGES IN 2.0.19
+- Zul'Farrak: added Sandfury Pauldrons (item 274638) to Theka the Martyr's
+  normal boss loot alongside Sacrificial Chain Vest.
+
+CHANGES IN 2.0.18
+- Dungeon Tracker / Character Logs: The Drowned City (and other newer dungeons)
+  is recognised again, so the tracker lists all its bosses, not only the ones
+  killed. Runs already recorded there get their dungeon back too.
+
+CHANGES IN 2.0.17
+- Blackrock Depths: fixed missing boss levels for all 26 boss entries.
+- Lower Blackrock Spire: fixed missing boss levels for all 15 boss entries;
+  aligned seven old level values with published Classic Era references.
+- Upper Blackrock Spire: fixed missing boss levels for all 9 boss entries.
+- Cause: three boss-level tables accidentally used the same Blackrock Depths
+  dictionary key; LBRS/UBRS now have their own dungeon keys.
+- No loot, quests, portraits, boss order, or other dungeons changed.
+- Boss-level references are from Classic-era tables published on Forever
+  reference sites; live Forever changes may differ.
+
+
+CHANGES IN 2.0.16
+- Alcaz Prison: Overseer Wrex now has a boss portrait. The boss entry uses
+  NPC ID 255391 and creature display ID 7914 from Wowhead Forever. Both the
+  list portrait and the boss-detail portrait use the existing live portrait
+  renderer; no changes to loot or other bosses.
 
 INSTALLATION
 Exit WoW, then extract this ZIP so
@@ -10,7 +437,188 @@ The addon folder, keybinding and saved-variable names are unchanged, so existing
 preferences carry over. Character progress is read from the game.
 Command: /dj.
 
+CHANGES IN 2.0.5
+- Blackmaw Hold: Plans: Breastplate of Salvation now appears in the separate
+  Recipes & Patterns tab, sourced from Trash Drops. It is no longer displayed
+  on the normal Trash Drops loot page.
+- The recipe tab now collects recipes from trash pages as well as bosses and
+  shows their source. Recipe search can also resolve trash-only recipes.
+
+CHANGES IN 2.0.4
+- Scholomance / Kirtonos the Herald: completed the nine-piece boss-specific
+  loot list from https://www.wowhead.com/forever/npc=10506/kirtonos-the-herald.
+- Added Stoneform Shoulders (#13955), Clutch of Andros (#13956), and
+  Gravestone War Axe (#13983). The other six Kirtonos loot entries were
+  already present and remain unchanged.
+- Excluded generic world BoE drops, materials, and other non-boss-specific
+  entries from the NPC's much larger aggregate drop list.
+- Source caveat: the Forever loot table may change; in-game tooltips take
+  precedence over older Classic item stats.
+
+CHANGES IN 2.0.3
+- Blackmaw Hold trash: Plans: Breastplate of Salvation (Blacksmithing 300),
+  Grove Subjugator's Blade, and Tormented Cuffs. The plans are listed in
+  the dungeon-wide Recipes & Patterns tab (source: Trash Drops).
+- Blackmaw Hold bosses: Apprentice's Protective Treads (Gortek),
+  Horns of Varrox (Varrox Bleakhoof), Cowl of Dark Ambition (Unbound Spirit).
+- Removed Feathered Charm Necklace from the dungeon Trash Drops page pending
+  drop-source confirmation. It remains the starting item for A Lost Memento
+  on the Quests tab; the quest and its reward are unchanged.
+
+CHANGES IN 2.0.2
+- Blackmaw Hold: Den Champion's Binding (trash), Cloak of the Fleshborer
+  (Withermaw), and Tuskblade Halberd (Bonesnout the Unbroken).
+- Blackmaw Hold: level 55 rare elite Tunnelweb Matriarch with its
+  Tunnelweb Pincer dagger.
+- Blackmaw Hold: A Lost Memento, an item-start quest from Feathered Charm
+  Necklace, with Nama's Cherished Necklace as the reward. Quest item also
+  was initially in Trash Drops (removed in 2.0.3 pending drop verification).
+  Exact loot mob, quest turn-in NPC, and quest level (provisional 57) await verification.
+
+CHANGES IN 2.0.1
+- City of Dalaran: Starving Arcane shows level 30, like An Alarming Request,
+  the quest that must be done before it.
+
+CHANGES IN 2.0
+- The Drowned City: Serpentbane Crown confirmed for Min'loth the Serpent.
+- Developer test commands removed.
+- Character Logs: a Party button next to the dungeon name lists who did the
+  run, in class colours (runs recorded from now on).
+- Character Logs: run dates follow the game clock's settings (12/24-hour,
+  realm or local time); English shows e.g. Nov 9  9:01 PM.
+- Character Logs: Trash killed is now a plain count instead of a percentage.
+- Character Logs: hovering an item no longer compares it with your gear;
+  hold Shift to compare.
+- /dj export: compressed FDJ3 character snapshots for permanent website links,
+  including quest/RPG progress and the latest 100 Character Logs.
+- Razorfen Downs: The Coldbringer's Eye (Horde) is given and taken back
+  by Sutara Plainstalker, Skywatcher Plateau, Mulgore (map pin added).
+- The first time the Dungeon Tracker shows up, a note with an arrow points
+  at it: New Dungeon Tracker, "Right Click" to disable. It stays until OK
+  is clicked; until then, right-clicking the note or the tracker opens
+  Options > Dungeon Tracker with Never track dungeons highlighted.
+- New Options page "RPG Mode": Enable (same switch as RPG Mode on the
+  Dungeon list page), Hide Quest Achievement Popups, Hide Boss
+  Achievement Popups, Mute Achievements, and an Achievement Popup sound
+  slider (now 15% quieter by default: 85%).
+- Blackfathom Deeps (Alliance): once Blackfathom Villainy is handed in
+  without In Search of Thaelrid done, Thaelrid can't be done any more. It then no
+  longer counts towards the dungeon's quests (so the dungeon can still show
+  as completed), and its row is greyed out: "Unavailable, read quest
+  warning" (still clickable).
+- The first time you click the WoW Forever emblem (only Forever dungeons
+  shown), a note with an arrow points at it: Switch back to full view.
+- Quest items a boss drops (An Unsent Letter from Edwin VanCleef, and the
+  like) now say where: "Looted from Edwin VanCleef, The Deadmines". Clicking
+  the item opens that boss's loot with the item glowing (3 seconds, or until
+  you hover it).
+- The Drowned City: new Trash Drops page with Risen Sentry's Links (Legs,
+  Mail), dropped by the Risen Sentry, shown with its portrait.
+- Wailing Caverns: Lord Serpentis drops the Blueprint: Journeyman Campfire.
+- The Drowned City: new level 38 rare, Umbra (a murloc), with Deep-Dweller's Grips as a
+  confirmed drop (it was listed as a probable drop from Gill).
+- Blackmaw Hold: new level 55 rare, Gortek the Apprentice, who drops Fist of
+  Revelation. Elder Shaman Bloodmane drops Bloody Claws of Attack, and the
+  Unbound Spirit drops the Flamebreak Talisman.
+- Show Location: the entrance button now works for Krol'dok Stronghold,
+  Alcaz Prison, Blackmaw Hold and Shaper's Terrace.
+- No more "found the item ID of ..." lines in chat: the journal still learns
+  item IDs on its own, silently (/dj newids lists them). Five learned IDs
+  are now built in.
+- Razorfen Downs: Plaguemaw the Rotting's loot is listed (Swine Fists,
+  Plaguerot Sprig, and the new Decaying Flesh Bands).
+- Razorfen Downs: Plaguemaw the Rotting is not a rare: he comes at the end of
+  Extinguishing the Idol. He is listed after Tuten'kash, and his page says
+  "Spawns at the end of ? Extinguishing the Idol" (click it for the quest).
+- Krol'dok Stronghold: Slavecrusher Grox drops the Blueprint: Expert Campfire.
+- Razorfen Downs: Ragglesnout's loot is listed (X'caliboar, Savage Boar's
+  Guard, Boar Champion's Belt, Plans: Sentinel's Boots).
+- Zul'Farrak: Witch Doctor Zum'rah also drops Jumanza Grips.
+- More loot: Avenger's Armor (Razorfen Kraul trash); The Rockpounder and
+  Stoneslayer (Archaedas, whose Archaedic Stone now shows "Random
+  enchantment"); Blade of the Wretched and Eater of the Dead (Ogom the
+  Wretched); Chloromesh Girdle and Brusslehide Leggings (Razorlash); Blade of
+  Eternal Darkness (Princess Theradras).
+- Sliverblade is listed with the Scarlet Monastery trash drops (very rare).
+- The Looking For Group eye now finds The Stockade ("Stormwind Stockades" in
+  the group list) and other dungeons whose list name differs a little.
+- The Drowned City: Gill is level 38, and the Tidebound Dagger is a confirmed
+  drop from Gill (it was listed as a probable drop).
+- Krol'dok Stronghold: Bossman Toof drops the Band of Bossman (Finger).
+- The Stockade: Kam Deepfury drops the Pattern: Trapper's Leather Helm.
+- Krol'dok Stronghold: Nar'gurk drops the Krol'dok Warplate Helmet (it was a
+  probable trash drop).
+- The Drowned City: new level 38 rare elite, "Pyromancer" Braxton, with the
+  Pyromancer's Baton (seen dropping) and the Flamestarter's Signet; both were
+  listed as Gill's probable loot.
+- The Drowned City: the Umbral Scaled Belt is now Umbra's probable loot
+  (it was Gill's).
+- Stratholme: Baroness Anastari drops Wail of the Banshee.
+- Stratholme: Undead: Magistrate Barthilas is listed after Maleki the Pallid.
+- Krol'dok Stronghold: War Handler Ashka is level 43, and War Handler's Gaze
+  is a confirmed drop from him (it was listed as probable).
+- Zul'Farrak: Dustwraith drops the Desertwalker Cane; Chief Ukorz Sandscalp
+  also drops Ripsaw, Embrace of the Lycan and Jang'thraze the Protector;
+  Antu'sul also drops the Lifeblood Amulet and Sang'thraze the Deflector.
+- Zul'Farrak: Ruuzlu is no longer listed as a boss of his own (he is fought
+  together with Chief Ukorz Sandscalp). In the Character Logs that fight
+  counts as done once both of them are dead.
+- New: Character Logs. Your character's portrait left of Favourites on the
+  main page (or /dj log) opens a log of this character's dungeon runs, recorded on their
+  own. Each run shows its time (first trash kill to last boss kill), deaths,
+  how much of the trash was killed, the XP from mobs, every boss (killed or
+  not) and every kind of trash killed with the XP it gave, the items you
+  pressed Need on (won or lost), and the time spent outside. A run is one
+  copy of the dungeon: a corpse run after releasing, or stepping out to a
+  vendor and coming back, carries on the same run; a reset dungeon starts a
+  new one. The red X on a run deletes it (after asking).
+  While a run is going, "Track on screen" shows its time, XP and bosses in a
+  small window you can drag anywhere by its top; bosses are shown by portrait, greyed
+  out with an X once killed (the log's boss list uses the same portraits).
+  Hover a killed boss (on screen or in the log) to see what it dropped and
+  who got it, with the dice (Need) or coin (Greed) and the number they rolled.
+  Won Need rolls in the log show the dice and your roll too.
+  Each run's page has its dungeon's card art faintly behind it.
+  Time outside: a Death Walk (released spirit, ghost run back) shows the
+  Spirit Healer's portrait; Stepped out is a trip out alive.
+  Right-click the portrait icon to hide it (Options: Hide Character Logs
+  icon brings it back; /dj log still opens the log).
+  The on-screen tracker has a size grip in its bottom right corner
+  (right-click it for 100%).
+  A run counts as completed (and its clock stops) only once every boss is
+  dead, not just the last one; rares and bosses that need a quest or a
+  summoning item to appear don't count.
+  The tracker also opens by itself when you enter a dungeon in a group
+  (close it with its X for that run). It shows the dungeon's rares too:
+  faded until found; one found alive glows gold with a soft chime (at once,
+  then 4, 8, 16... seconds apart). Click a rare's portrait to target it and
+  mark it with a skull (that also stops the glow and the chime).
+  Click a boss's portrait on the tracker to target it (no mark).
+  At the level cap (no XP to earn), the tracker and the log show the gold
+  and silver the run earned instead of the mobs' XP; below it the tracker
+  shows Time, Mobs XP and Gold side by side. Each run's page shows the
+  money it earned at the top right (gold and silver, or silver and copper
+  below one gold).
+  The tracker can always be moved, in combat too (the portraits' click
+  areas catch up once the fight is over).
+  Options > Dungeon Tracker: Never track dungeons (the tracker no longer
+  opens by itself), Show Tracker for solo runs too, Hide Time, Hide Mobs XP, Hide Gold, Hide Bosses (and rares). Right-click the
+  tracker for a menu with Options that opens that page.
+
 CHANGES IN 1.7.4
+- Quest tracker: in an opened quest chain, a step ready to hand in (Lost
+  Relic Carry in Prehistoric Prism) shows the round ? after its name, like
+  the other quests, instead of the small ? in front of it.
+- Excavation Site: Wetlands map: the Highland Horror (Horrors in the
+  Highland) is on the map, north of the Lost Dig Site, with the game's
+  quest badge (the yellow !) on its portrait to show it is a quest target.
+  Clicking it opens the quest.
+- Dungeon maps: a quest spot shows ? when it is where a quest in your log is
+  handed in or done, even if another quest also starts there (Daewyn
+  Songblade in the Excavation Site: Wetlands). A spot with nothing for you
+  right now (quests not taken yet, or already taken or done) is greyed out.
+  Clicking a spot opens the quest in your log. The pins update as you take
+  or hand in quests.
 - The Stockade, The Color of Blood: Nikova Raskol's map pin is in Old Town
   (it was Classic's spot, north of Old Town on Forever's Stormwind map).
   She walks around, so the map shows her path as a loop, drawn like the
@@ -46,7 +654,7 @@ CHANGES IN 1.7.4
 - Quest tracker: the chain step under a quest shows its number ("1. The
   Greenwarden"). Clicking a turn-in ? also targets and marks the NPC when
   you are near, like Show on Map.
-- Quest list: "Available from Level X" is shorter in French ("À partir du
+- Quest list: "Available from Level X" is shorter in French ("Ã€ partir du
   niveau"), Spanish, Portuguese and Italian, so it fits on one line and the
   chain and In Dungeon icons sit as in English, clear of the faction icons. A step's page shows "Show Turn In" whenever the turn-in NPC's spot
   is known (e.g. The Greenwarden: Rethiel in the Green Belt).
@@ -178,7 +786,7 @@ CHANGES IN 1.7.3
   art (its loading screen).
 - Boss portraits of The Drowned City, Krol'dok Stronghold, Alcaz Prison and
   Blackmaw Hold no longer stay question marks: they are drawn at login with
-  the other dungeons' (Overseer Wrex's once his NPC ID is known).
+  the other dungeons' (including Overseer Wrex, whose NPC ID is now known).
 - The Drowned City:
   - New map, with the Eternal Amphitheater and the Abyssal Dais named.
   - Alliance quests are chains now: Findings for the Explorer's League and
@@ -509,7 +1117,7 @@ CHANGES IN 1.6.4
   tooltip on dungeon covers was removed; the City of Dalaran cover no longer
   shows a black strip at the bottom.
 - Wailing Caverns: Lord Pythas moved to his correct spot on the map.
-- French: "Une requête apeurée" quest name and objective corrected.
+- French: "Une requÃªte apeurÃ©e" quest name and objective corrected.
 - Options: "Show all class quests" label matches the other options.
 
 CHANGES IN 1.6.3
@@ -625,7 +1233,7 @@ CHANGES IN 1.6.1
 - New items whose ID was not known yet fill in their icon and tooltip by
   themselves once you see the item in game (tooltip, loot, roll or chat link).
 - The pop-up about the /dj command no longer appears at login.
-- Spanish: dungeon names now match the game (Salón de los Feudales, Minas de
+- Spanish: dungeon names now match the game (SalÃ³n de los Feudales, Minas de
   la Muerte, Mazmorras de Ventormenta).
 
 CHANGES IN 1.6.0

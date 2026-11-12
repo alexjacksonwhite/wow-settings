@@ -1,7 +1,8 @@
 # Platynator
 
-## [542](https://github.com/TheMouseNest/Platynator/tree/542) (2026-11-08)
-[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/541...542) 
+## [545](https://github.com/TheMouseNest/Platynator/tree/545) (2026-11-11)
+[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/544...545) 
 
-- Remove rogue stealth threat fix (causes threat to lag)  
-- Fix missing unregister  
+- Fix typo  
+- Style Select: Custom: Add "Grouped" criteria  
+- Bugfix when altering a style in combat with auras attached  

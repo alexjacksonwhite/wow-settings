@@ -72,6 +72,19 @@ local function Now() return GetTime() end
 local function Clamp(x, a, b) return x < a and a or (x > b and b or x) end
 local function EaseOut(t) t = Clamp(t, 0, 1); return 1 - (1 - t) ^ 3 end
 local function MyName() return ns.PlayerName() end
+-- Whether `name` is you. A message's sender can spell your realm unlike the client's own
+-- realm name (spaces, case, a region on the end), so the realm only has to agree once both
+-- are squeezed down to letters and digits, and either side having none counts as agreeing.
+local function Squeeze(realm) return (realm or ""):gsub("[^%w]", ""):lower() end
+local function IsMe(name)
+    local me = MyName()
+    if not (Usable(name) and Usable(me)) then return false end
+    local who, realm = name:match("^([^-]+)-?(.*)$")
+    if not who or who:lower() ~= me:lower() then return false end
+    local mine = Squeeze(GetNormalizedRealmName and GetNormalizedRealmName() or "")
+    realm = Squeeze(realm)
+    return realm == "" or mine == "" or realm == mine or realm:sub(1, #mine) == mine or mine:sub(1, #realm) == realm
+end
 local function NewId() return ("%x%x"):format(math.random(0, 0xfffff), math.floor(GetTime() * 10) % 0xfff) end
 local function Muted() return ns.db and ns.db.mute end
 
@@ -90,7 +103,7 @@ end
 
 -- The unit a group member's name belongs to.
 local function UnitOf(name)
-    if Same(name, MyName()) then return "player" end
+    if IsMe(name) then return "player" end
     local raid = IsInRaid and IsInRaid()
     local n = GetNumGroupMembers and GetNumGroupMembers() or 0
     for i = 1, raid and n or n - 1 do
@@ -170,6 +183,8 @@ StaticPopupDialogs["PEGCRAFT_GROUP_LEAVE"] = {
 -- Receiving --------------------------------------------------------------------------
 
 local function Row(m, full)
+    -- you have one row, however your name was spelled
+    if IsMe(full) then full = Full(MyName()) end
     local key = full:lower()
     local row = m.rows[key]
     if not row then
@@ -184,7 +199,7 @@ end
 function Group:OnMessage(text, sender)
     local kind, id, a, b, c, d, e, f, g = strsplit(TAB, text)
     if type(kind) ~= "string" or kind:sub(1, 1) ~= "G" or not id then return end
-    if Same(sender, MyName()) then return end            -- our own, come back to us
+    if IsMe(sender) then return end            -- our own, come back to us
     if kind == "GI" then
         local proto, seed = tonumber(a), tonumber(b)
         if proto ~= G.PROTOCOL or not BOARDS[c] then return end

@@ -232,17 +232,41 @@ local function MeleeFallback(unit)
     return nil
 end
 
--- Second return: the Auto Shot answer when it was asked (nil otherwise), so
--- Current() does not ask it twice.
-local function MeleeCheck(unit)
-    -- Every spell is asked: one that cannot be used now (Claw in bear form)
-    -- may say out of range while another (Maul) reaches. Any in range wins.
+-- A druid's Claw and Maul only count in their own form. In caster form one
+-- of them said "in range" from 40 yd away, so the readout stuck on Melee.
+local IS_DRUID = select(2, UnitClass("player")) == "DRUID"
+local DRUID_FORM_SPELL = { [1] = { 1082 }, [5] = { 6807 }, [8] = { 6807 } }
+local NO_SPELLS = {}
+
+-- Your melee ability's answer: true, false, or nil when there's none to ask.
+local function MeleeSpellAnswer(unit)
+    local list = MELEE_SPELLS
+    if IS_DRUID then
+        local ok, form = pcall(GetShapeshiftFormID)
+        list = ok and form and not (issecretvalue and issecretvalue(form))
+            and DRUID_FORM_SPELL[form] or NO_SPELLS
+    end
+    -- Any in range wins.
     local melee
-    for i = 1, #MELEE_SPELLS do
-        local v = SpellInRange(MELEE_SPELLS[i], unit)
+    for i = 1, #list do
+        local v = SpellInRange(list[i], unit)
         if v == true then melee = true break end
         if v == false then melee = false end
     end
+    -- A spell the current stance or form can't use (Hamstring in Defensive
+    -- Stance, Stormstrike in Ghost Wolf) may say "in range" from anywhere.
+    -- Past the 20 yd items nothing is in melee, so then it's no answer.
+    -- Hunters keep Wing Clip as it is.
+    if melee and not IS_HUNTER and AnyInRange(LADDER[4].items, unit) == false then
+        return nil
+    end
+    return melee
+end
+
+-- Second return: the Auto Shot answer when it was asked (nil otherwise), so
+-- Current() does not ask it twice.
+local function MeleeCheck(unit)
+    local melee = MeleeSpellAnswer(unit)
     if melee == nil then
         -- No melee ability to ask: fall back to the item check.
         return MeleeFallback(unit)
@@ -278,13 +302,7 @@ local function Off(key) return bands.hidden and bands.hidden[key] end
 -- For /asf yards: your melee ability's own answer and Auto Shot's, apart
 -- (InMelee says melee only when the first reaches and the second does not).
 function bands.MeleeParts(unit)
-    local melee
-    for i = 1, #MELEE_SPELLS do
-        local v = SpellInRange(MELEE_SPELLS[i], unit)
-        if v == true then melee = true break end
-        if v == false then melee = false end
-    end
-    return melee, SpellInRange(SPELL_AUTO_SHOT, unit)
+    return MeleeSpellAnswer(unit), SpellInRange(SPELL_AUTO_SHOT, unit)
 end
 
 function bands.InMelee()
@@ -503,6 +521,7 @@ function bands.ApplyStyle(cfg)
     end
 
     sw.SetFontSafe(strip.text, cfg.font_path or STANDARD_TEXT_FONT, cfg.font_size or 15, cfg.font_flags, cfg.font_shadow)
+    sw.PlaceText(strip.text, strip, cfg.label_pos or "CENTER", cfg.label_x, cfg.label_y, 4)
     local tc = cfg.font_color or { 1, 1, 1, 1 }
     bands.fontColor = tc
     strip.text:SetTextColor(tc[1], tc[2], tc[3], tc[4] or 1)
