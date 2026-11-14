@@ -12,10 +12,10 @@ LFGForeverDB = {
 ["showMinimapButton"] = false,
 ["filters"] = {
 ["playstyles"] = {
-["Learning"] = true,
-["FunRelaxed"] = true,
-["FunSerious"] = true,
 ["Expert"] = true,
+["Learning"] = true,
+["FunSerious"] = true,
+["FunRelaxed"] = true,
 },
 ["playerRoles"] = {
 ["tank"] = true,
