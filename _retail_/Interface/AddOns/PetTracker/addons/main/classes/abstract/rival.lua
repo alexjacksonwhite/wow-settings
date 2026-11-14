@@ -53,11 +53,12 @@ function Rival:GetMapName()
 	local map = self:GetMap()
 	if map then
 		local info = C.Map.GetMapInfo(map)
-		local parent = C.Map.GetMapInfo(info.parentMapID)
-		return info.name .. ', ' .. parent.name
-	else
-		return UNKNOWN
+		if info then
+			local parent = C.Map.GetMapInfo(info.parentMapID)
+			return info.name .. (parent and (', ' .. parent.name) or '')
+		end
 	end
+	return UNKNOWN
 end
 
 function Rival:GetLocation()
@@ -104,8 +105,8 @@ function Rival:GetRewards()
 		count = tonumber(count, 36)
 
 		tinsert(rewards, {
+			icon = (C.CurrencyInfo.GetCurrencyInfo(id) or Addon.None).iconFileID,
 			link = C.CurrencyInfo.GetCurrencyLink(id, count),
-			icon = C.CurrencyInfo.GetCurrencyInfo(id).iconFileID,
 			count = count
 		})
 	end

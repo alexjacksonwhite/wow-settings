@@ -24,7 +24,6 @@ local RSCustomNpcs = private.ImportLib("RareScannerCustomNpcs")
 local RSProvider = private.ImportLib("RareScannerProvider")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSRoute = private.ImportLib("RareScannerRoute")
-local RSMinimapTracking = private.ImportLib("RareScannerMinimapTracking")
 local RSTelemetry = private.ImportLib("RareScannerTelemetry")
 
 ---============================================================================
@@ -145,9 +144,6 @@ function RSCommandLine.SlashCommand(command, ...)
 					-- Refresh the options panel
 					private.refreshCustomNpcs = true
 					LibStub("AceConfigRegistry-3.0"):NotifyChange("RareScanner Custom NPCs")
-
-					-- Invalidate minimap tracking cache
-					RSMinimapTracking.ResetCache()
 				end
 			end)
 		end

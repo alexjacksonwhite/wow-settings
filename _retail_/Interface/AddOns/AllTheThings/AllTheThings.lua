@@ -503,11 +503,60 @@ app.AddEventHandler("OnLoad", function()
 		encounterID = false,
 		explorationID = false,
 	})
+	-- Lists the groups which select a symselector header (e.g. the vendors of a shared vendor armor set) as its Sources
+	local function AddSymSelectorSourceLines(tooltipInfo, reference)
+		local Symlink = app.Modules.Symlink
+		local refs = Symlink and Symlink.GetSymSelectorReferences and Symlink.GetSymSelectorReferences(reference.symselector)
+		if not refs or #refs == 0 then return end
+		local settings = app.Settings
+		if not settings:GetTooltipSetting("SourceLocations") then return end
+		local FilterCharacter = app.Modules.Filter.Filters.RecursiveCharacterRequirementsFilter
+		local showAll = app.MODE_DEBUG_OR_ACCOUNT
+		local texts = {}
+		local ref, text
+		for i=1,#refs do
+			ref = refs[i]
+			if ref.parent then
+				text = GenerateSourcePath(ref, 1)
+				if not FilterCharacter(ref) then
+					-- another race/faction: only listed when showing everything (Account/Debug mode)
+					if showAll then texts[#texts + 1] = text..NotCurrentCharacterTexture end
+				else
+					texts[#texts + 1] = text
+				end
+			end
+		end
+		if #texts == 0 then return end
+		app.Sort(texts, app.SortDefaults.Strings)
+		local maximum = settings:GetTooltipSetting("Locations")
+		local wrap = settings:GetTooltipSetting("SourceLocations:Wrapping")
+		local count, left, right = 0
+		for i=1,#texts do
+			text = texts[i]
+			if i == 1 or texts[i - 1] ~= text then
+				count = count + 1
+				if count <= maximum then
+					left, right = DESCRIPTION_SEPARATOR:split(app.AbbreviateString(text))
+					tooltipInfo[#tooltipInfo + 1] = { left = left, right = right, wrap = wrap }
+				end
+			end
+		end
+		if count > maximum then
+			tooltipInfo[#tooltipInfo + 1] = { left = (L.AND_OTHER_SOURCES):format(count - maximum), wrap = wrap }
+		end
+		tooltipInfo.hasSourceLocations = true
+	end
 	app.Settings.CreateInformationType("SourceLocations", {
 		priority = 2.799,
 		text = "Source Locations",
 		HideCheckBox = true,
 		Process = function(t, reference, tooltipInfo)
+			if reference.symselector then
+				if not tooltipInfo.hasSourceLocations then
+					AddSymSelectorSourceLines(tooltipInfo, reference)
+				end
+				return
+			end
 			local key = reference.key
 			local id = key == "itemID" and reference.modItemID or reference[key]
 			if key and id and SourceShowKeys[key] then
@@ -902,8 +951,33 @@ local function GetSearchResults(method, paramA, paramB, options)
 
 	return group, group.working
 end
+-- Track the NPC whose merchant window is open, so searches can prefer that vendor's sources (see lib/Sort.lua)
+do
+	local issecretvalue = app.WOWAPI.issecretvalue
+	app.AddEventRegistration("MERCHANT_SHOW", function()
+		local guid = UnitGUID("npc")
+		local npcID
+		if guid and not issecretvalue(guid) then
+			local guidType, _, _, _, _, id = ("-"):split(guid)
+			if guidType == "Creature" or guidType == "Vehicle" then npcID = tonumber(id) end
+		end
+		app.CurrentMerchantNPCID = npcID
+	end)
+	app.AddEventRegistration("MERCHANT_CLOSED", function()
+		app.CurrentMerchantNPCID = nil
+	end)
+end
 app.GetCachedSearchResults = function(method, paramA, paramB, options)
 	-- app.print("GCSR",paramA,paramB,options and options.IgnoreCache)
+	-- Results can differ by open merchant, so cache them per merchant
+	local merchantNPCID = app.CurrentMerchantNPCID
+	if merchantNPCID then
+		local key = (paramB and paramA..":"..paramB or paramA) .. "@" .. merchantNPCID
+		if options and options.IgnoreCache then
+			return GetSearchResults(method, paramA, paramB, options)
+		end
+		return app.GetCachedData(key, GetSearchResults, method, paramA, paramB, options);
+	end
 	if options then
 		if options.IgnoreCache then
 			return GetSearchResults(method, paramA, paramB, options)
@@ -1073,6 +1147,10 @@ local function BuildSourceParent(group)
 								NestObject(parent, thing, true)
 							end
 							break
+						-- or a header which is linked into other places by a symselector (e.g. a shared vendor armor set)
+						elseif parent.symselector then
+							parents[#parents + 1] = CreateObject(parent, true)
+							break
 						-- or a map
 						elseif parent.mapID then
 							parent = app.CreateVisualHeaderWithGroups(CreateObject(parent, true))
@@ -1157,17 +1235,43 @@ local function BuildSourceParent(group)
 						end
 					end
 				end
-				-- Things tagged with qss should show the quest starters as a Source
+				-- Things tagged with qss should show where the quest starters are obtained as a Source
+				-- (e.g. the object a book is looted from, with the book nested inside),
+				-- or the quest starter itself when it has no known source
 				if thing.qss then
 					for _,id in ipairs(thing.qss) do
-						-- app.PrintDebug("Root Provider",type,id);
-						local pRef = SearchForObject("itemID", id, "field");
-						if pRef then
-							pRef = CreateObject(pRef, true);
-							parents[#parents + 1] = pRef
-						else
-							pRef = app.CreateItem(id);
-							parents[#parents + 1] = pRef
+						local found
+						local items = SearchForField("itemID", id)
+						if items then
+							for _,item in ipairs(items) do
+								local itemParent = item.parent
+								while itemParent do
+									local itemParentKey = itemParent.key
+									if itemParentKey and itemParent[itemParentKey] and itemParent.hash ~= groupHash
+										and (thingKeys[itemParentKey] or itemParent.npcID) then
+										local pRef = CreateObject(itemParent, true)
+										local itemRef = CreateObject(item, true)
+										-- always show the quest starter and its source, even when the starter isn't collectible
+										itemRef.OnSetVisibility = app.AlwaysShowUpdate
+										pRef._showAsSource = true
+										NestObject(pRef, itemRef, true)
+										parents[#parents + 1] = pRef
+										found = true
+										break
+									end
+									itemParent = itemParent.parent
+								end
+							end
+						end
+						if not found then
+							local pRef = SearchForObject("itemID", id, "field");
+							if pRef then
+								pRef = CreateObject(pRef, true);
+								parents[#parents + 1] = pRef
+							else
+								pRef = app.CreateItem(id);
+								parents[#parents + 1] = pRef
+							end
 						end
 					end
 				end
@@ -1224,7 +1328,7 @@ local function BuildSourceParent(group)
 		for _,parent in ipairs(parents) do
 			-- if there's nothing nested under the parent, then force it to be visible
 			-- otherwise the visibility can be driven by the nested thing
-			parent.OnSetVisibility = not parent.g and app.AlwaysShowUpdate or nil	-- TODO: filter actual unobtainable sources...
+			parent.OnSetVisibility = (not parent.g or parent._showAsSource) and app.AlwaysShowUpdate or nil	-- TODO: filter actual unobtainable sources...
 		end
 		PriorityNestObjects(sourceGroup, parents, nil, app.Modules.Filter.Filters.RecursiveCharacterRequirementsFilter, app.Modules.Filter.Filters.RecursiveGroupRequirementsFilter);
 		NestObject(group, sourceGroup, nil, 1);

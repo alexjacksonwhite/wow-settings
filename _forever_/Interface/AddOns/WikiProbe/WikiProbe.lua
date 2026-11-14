@@ -210,6 +210,77 @@ local function StopLog()
   Say("stopped. Type /reload to write the log to disk.")
 end
 
+local ACTIONBAR_EVENTS = {
+  "UPDATE_BONUS_ACTIONBAR", "ACTIONBAR_PAGE_CHANGED", "UPDATE_SHAPESHIFT_FORM", "UPDATE_SHAPESHIFT_FORMS",
+  "UPDATE_OVERRIDE_ACTIONBAR", "UPDATE_EXTRA_ACTIONBAR", "UPDATE_STEALTH", "UPDATE_POSSESS_BAR",
+  "UPDATE_VEHICLE_ACTIONBAR",
+  "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UNIT_ENTERED_VEHICLE", "UNIT_EXITED_VEHICLE",
+}
+local ACTIONBAR_UNIT_EVENTS = { UNIT_ENTERED_VEHICLE = true, UNIT_EXITED_VEHICLE = true }
+local ACTIONBAR_GETTERS = {
+  { "form", function() return GetShapeshiftForm() end },
+  { "formID", function() return GetShapeshiftFormID() end },
+  { "numForms", function() return GetNumShapeshiftForms() end },
+  { "bonusOffset", function() return GetBonusBarOffset() end },
+  { "bonusIndex", function() return GetBonusBarIndex() end },
+  { "page", function() return C_ActionBar.GetActionBarPage() end },
+  { "hasBonus", function() return C_ActionBar.HasBonusActionBar() end },
+  { "hasOverride", function() return C_ActionBar.HasOverrideActionBar() end },
+  { "hasVehicle", function() return C_ActionBar.HasVehicleActionBar() end },
+  { "hasTemp", function() return C_ActionBar.HasTempShapeshiftActionBar() end },
+  { "hasExtra", function() return C_ActionBar.HasExtraActionBar() end },
+  { "possess", function() return C_ActionBar.IsPossessBarVisible() end },
+  { "overrideIndex", function() return C_ActionBar.GetOverrideBarIndex() end },
+  { "stealth", function() return IsStealthed() end },
+  { "combat", function() return InCombatLockdown() end },
+  { "button1Action", function() return ActionButton1.action end },
+  { "button1Slot", function() return ActionButton1:GetAttribute("action") end },
+  { "button1Page", function() return ActionButton1:GetAttribute("actionpage") end },
+  { "mainPage", function() return MainActionBar:GetAttribute("actionpage") end },
+  { "button1Texture", function() return C_ActionBar.GetActionTexture(ActionButton1.action) end },
+  { "stanceBarShown", function() return StanceBar:IsShown() end },
+  { "overrideBarShown", function() return OverrideActionBar:IsShown() end },
+}
+
+local function ActionBarState()
+  local state = {}
+  for _, getter in ipairs(ACTIONBAR_GETTERS) do
+    local ok, value = pcall(getter[2])
+    state[getter[1]] = ok and Render(value) or "<error>"
+  end
+  return state
+end
+
+local function ActionBarRecord(label, args)
+  WikiProbeDB = WikiProbeDB or {}
+  WikiProbeDB.actionbar = WikiProbeDB.actionbar or { meta = Meta(), entries = {} }
+  local entries = WikiProbeDB.actionbar.entries
+  local state = ActionBarState()
+  entries[#entries + 1] = { t = GetTime(), event = label, args = args, state = state }
+  Say(string.format("%s form=%s bonus=%s page=%s btn1=%s stealth=%s combat=%s", label, state.form, state.bonusOffset,
+    state.page, state.button1Action, state.stealth, state.combat))
+end
+
+local actionbarFrame = CreateFrame("Frame")
+actionbarFrame:SetScript("OnEvent", function(_, event, ...)
+  local args = {}
+  for index = 1, select("#", ...) do args[index] = Render((select(index, ...))) end
+  ActionBarRecord(event, args)
+end)
+
+local function StartActionBar()
+  for _, event in ipairs(ACTIONBAR_EVENTS) do
+    local ok
+    if ACTIONBAR_UNIT_EVENTS[event] then
+      ok = pcall(actionbarFrame.RegisterUnitEvent, actionbarFrame, event, "player")
+    else
+      ok = pcall(actionbarFrame.RegisterEvent, actionbarFrame, event)
+    end
+    if not ok then Say("unknown event " .. event) end
+  end
+  Say("actionbar logging on. Change state, use /wikiprobe mark LABEL, then /wikiprobe stop and /reload.")
+end
+
 SLASH_WIKIPROBE1 = "/wikiprobe"
 SlashCmdList["WIKIPROBE"] = function(message)
   local words = {}
@@ -221,11 +292,16 @@ SlashCmdList["WIKIPROBE"] = function(message)
     StartLog(words)
   elseif command == "stop" then
     StopLog()
+    actionbarFrame:UnregisterAllEvents()
   elseif command == "clear" then
     WikiProbeDB = nil
     Say("cleared. Type /reload to write it.")
+  elseif command == "actionbar" then
+    StartActionBar()
+  elseif command == "mark" then
+    ActionBarRecord("MARK " .. table.concat(words, " "), {})
   else
-    Say("/wikiprobe dump | log EVENT [EVENT ...] | stop | clear, then /reload")
+    Say("/wikiprobe dump | log EVENT [EVENT ...] | actionbar | mark LABEL | stop | clear, then /reload")
   end
 end
 

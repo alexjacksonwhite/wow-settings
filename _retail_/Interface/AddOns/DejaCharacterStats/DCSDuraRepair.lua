@@ -540,7 +540,7 @@ local function attempt_ilvl(v,attempts)
 		local value = nItem:GetCurrentItemLevel()
 		if value then --ilvl of nil probably indicates that there's no tem in that slot
 			if value > 0 then --ilvl of 0 probably indicates that item is not fully loaded
-				local r, g, b = GetItemQualityColor(nItem:GetItemQuality());
+				local r, g, b = C_Item.GetItemQualityColor(nItem:GetItemQuality());
 				v.ilevel:SetTextColor(r, g, b, 1) --upvalue call
 				if ( v==CharacterShirtSlot ) or ( v==CharacterTabardSlot ) then
 					v.ilevel:SetText("")

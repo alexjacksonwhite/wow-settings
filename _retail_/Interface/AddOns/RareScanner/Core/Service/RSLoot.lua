@@ -19,6 +19,94 @@ local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTooltipScanners = private.ImportLib("RareScannerTooltipScanners")
 
 ---============================================================================
+-- Upgrades
+---============================================================================
+
+-- Equipment slots where each inventory type can be equipped
+RSLoot.EQUIP_SLOTS = {
+	INVTYPE_HEAD = { 1 },
+	INVTYPE_NECK = { 2 },
+	INVTYPE_SHOULDER = { 3 },
+	INVTYPE_CHEST = { 5 },
+	INVTYPE_ROBE = { 5 },
+	INVTYPE_WAIST = { 6 },
+	INVTYPE_LEGS = { 7 },
+	INVTYPE_FEET = { 8 },
+	INVTYPE_WRIST = { 9 },
+	INVTYPE_HAND = { 10 },
+	INVTYPE_FINGER = { 11, 12 },
+	INVTYPE_TRINKET = { 13, 14 },
+	INVTYPE_CLOAK = { 15 },
+	INVTYPE_WEAPON = { 16, 17 },
+	INVTYPE_2HWEAPON = { 16 },
+	INVTYPE_WEAPONMAINHAND = { 16 },
+	INVTYPE_RANGED = { 16 },
+	INVTYPE_RANGEDRIGHT = { 16 },
+	INVTYPE_WEAPONOFFHAND = { 17 },
+	INVTYPE_SHIELD = { 17 },
+	INVTYPE_HOLDABLE = { 17 },
+}
+
+-- Cheap check (no tooltips): the item level is higher than the equipped one of the same type
+function RSLoot.IsUpgrade(itemID, itemLink)
+	local _, _, _, equipLoc, _, classID, subClassID = C_Item.GetItemInfoInstant(itemID)
+	local slots = RSLoot.EQUIP_SLOTS[equipLoc]
+	if (not slots) then
+		return false
+	end
+
+	local itemLevel = C_Item.GetDetailedItemLevelInfo(itemLink)
+	if (not itemLevel) then
+		return false
+	end
+
+	local lowestEquippedLevel
+	for _, slot in ipairs(slots) do
+		local equippedLink = GetInventoryItemLink("player", slot)
+		if (equippedLink) then
+			-- Only compares with items of the same type (cloth with cloth, swords with swords...)
+			local _, _, _, _, _, equippedClassID, equippedSubClassID = C_Item.GetItemInfoInstant(equippedLink)
+			if (equippedClassID == classID and equippedSubClassID == subClassID) then
+				local equippedLevel = C_Item.GetDetailedItemLevelInfo(equippedLink) or 0
+				if (not lowestEquippedLevel or equippedLevel < lowestEquippedLevel) then
+					lowestEquippedLevel = equippedLevel
+				end
+			end
+		-- Empty slots count only for items that don't need proficiency (jewelry, cloaks, trinkets)
+		elseif (classID == 4 and (subClassID == 0 or equipLoc == "INVTYPE_CLOAK")) then
+			return true
+		end
+	end
+
+	return lowestEquippedLevel ~= nil and itemLevel > lowestEquippedLevel
+end
+
+-- Sort criteria of the loot: upgrades first, then quality, then drop chance and finally name
+function RSLoot.CompareItems(chances, itemIDA, qualityA, isUpgradeA, itemIDB, qualityB, isUpgradeB)
+	if (isUpgradeA ~= isUpgradeB) then
+		return isUpgradeA
+	end
+
+	qualityA, qualityB = qualityA or 1, qualityB or 1
+	if (qualityA ~= qualityB) then
+		return qualityA > qualityB
+	end
+
+	local chanceA = tonumber(chances[itemIDA]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE
+	local chanceB = tonumber(chances[itemIDB]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE
+	if (chanceA ~= chanceB) then
+		return chanceA > chanceB
+	end
+
+	local nameA, nameB = C_Item.GetItemNameByID(itemIDA), C_Item.GetItemNameByID(itemIDB)
+	if (nameA and nameB and nameA ~= nameB) then
+		return strcmputf8i(nameA, nameB) < 0
+	end
+
+	return itemIDA < itemIDB
+end
+
+---============================================================================
 -- Filters to apply to the loot displayed under the main button and the worldmap
 ---============================================================================
 

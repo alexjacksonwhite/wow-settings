@@ -654,7 +654,7 @@ DCS_TableData.StatData.REPAIR_COST = {
 		MoneyFrame_Update(statFrame.MoneyFrame, totalCost)
 		statFrame.MoneyFrame:Hide()
 
-		local totalRepairCost = GetCoinTextureString(totalCost)
+		local totalRepairCost = C_CurrencyInfo.GetCoinTextureString(totalCost)
 		local gold = floor(totalCost / 10000)
 		local silver = floor(mod(totalCost / 100, 100))
 		local copper = mod(totalCost, 100)

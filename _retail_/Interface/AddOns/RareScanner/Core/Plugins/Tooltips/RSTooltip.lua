@@ -104,7 +104,7 @@ local ItemToolTipComp2 = CreateFrame("GameTooltip", "RSMapItemToolTipComp2", nil
 local InfoToolTip = CreateFrame("GameTooltip", "RSMapInfoToolTip", nil, "GameTooltipTemplate")
 ItemToolTip.shoppingTooltips = { ItemToolTipComp1, ItemToolTipComp2 }
 local function showItemToolTip(cell, args)
-	local itemID, itemLink, itemClassID, itemSubClassID, isLink = unpack(args)
+	local itemID, itemLink, itemClassID, itemSubClassID, isLink, dropChance = unpack(args)
 	if (isLink) then
 		ItemToolTip:SetScale(RSConfigDB.GetChatLootAchievTooltipsScale())
 	else
@@ -127,7 +127,7 @@ local function showItemToolTip(cell, args)
 	ItemToolTip:SetFrameLevel(cell:GetParent():GetParent():GetParent():GetFrameLevel() + 100)
 	
 	-- Adds extra information
-	RSLootTooltip.AddRareScannerInformation(ItemToolTip, itemLink, itemID, itemClassID, itemSubClassID)
+	RSLootTooltip.AddRareScannerInformation(ItemToolTip, itemLink, itemID, itemClassID, itemSubClassID, dropChance)
 	ItemToolTip:Show()
 end
 
@@ -379,6 +379,25 @@ local function AddNotesTooltip(tooltip, pin)
 	end
 end
 
+-- Green arrow over the icon of the loot that is an upgrade
+local function SetUpgradeArrow(cell, isUpgrade)
+	if (isUpgrade and not cell.upgradeArrow) then
+		cell.upgradeArrow = cell:CreateTexture(nil, "OVERLAY")
+		cell.upgradeArrow:SetAtlas("bags-greenarrow")
+		cell.upgradeArrow:SetSize(12, 12)
+		cell.upgradeArrow:SetPoint("TOPLEFT", cell, "TOPLEFT", 1, -1)
+	end
+
+	if (cell.upgradeArrow) then
+		cell.upgradeArrow:SetShown(isUpgrade)
+	end
+end
+
+-- The label cells are reused by other tooltips
+function RareScannerMapTooltip.LabelPrototype:ReleaseCell()
+	SetUpgradeArrow(self, false)
+end
+
 local function AddLootTooltip(tooltip, pin, isLink)
 	local lootAdded = false
 	
@@ -407,30 +426,15 @@ local function AddLootTooltip(tooltip, pin, isLink)
 		for i, itemID in ipairs(itemsIDs) do
 			local itemLink, itemRarity, itemEquipLoc, iconFileDataID, itemClassID, itemSubClassID = RSGeneralDB.GetItemInfo(itemID)
 			if (iconFileDataID and not RSLoot.IsFiltered(pin.POI.entityID, itemID, itemLink, itemRarity, itemEquipLoc, itemClassID, itemSubClassID)) then
-				local itemInfo = { itemID, itemLink, itemRarity, itemEquipLoc, iconFileDataID, itemClassID, itemSubClassID }
+				local itemInfo = { itemID, itemLink, itemRarity, itemEquipLoc, iconFileDataID, itemClassID, itemSubClassID, RSLoot.IsUpgrade(itemID, itemLink) }
 				tinsert(itemsIDsFiltered, itemInfo)
 			end
 		end
 	end
 		
-	-- Sort loot by quality, then by drop chance and finally by name (same order as the explorer)
+	-- Sort loot by upgrades first, then by quality, then by drop chance and finally by name
 	table.sort(itemsIDsFiltered, function(a, b)
-		local qualityA, qualityB = a[3] or 1, b[3] or 1
-		if (qualityA ~= qualityB) then
-			return qualityA > qualityB
-		end
-
-		local chanceA, chanceB = tonumber(chances[a[1]]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE, tonumber(chances[b[1]]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE
-		if (chanceA ~= chanceB) then
-			return chanceA > chanceB
-		end
-
-		local nameA, nameB = C_Item.GetItemNameByID(a[1]), C_Item.GetItemNameByID(b[1])
-		if (nameA and nameB and nameA ~= nameB) then
-			return strcmputf8i(nameA, nameB) < 0
-		end
-
-		return a[1] < b[1]
+		return RSLoot.CompareItems(chances, a[1], a[3], a[8], b[1], b[3], b[8])
 	end)
 
 	-- Add loot to the tooltip
@@ -454,7 +458,8 @@ local function AddLootTooltip(tooltip, pin, isLink)
 			end
 
 			tooltip:SetCell(line, j, "|T"..iconFileDataID..":24|t", nil, "LEFT", 1, nil, nil, nil, nil, 20, 20)
-			tooltip:SetCellScript(line, j, "OnEnter", showItemToolTip, { itemInfo[1], itemLink, itemClassID, itemSubClassID, isLink });
+			SetUpgradeArrow(tooltip.lines[line].cells[j], itemInfo[8])
+			tooltip:SetCellScript(line, j, "OnEnter", showItemToolTip, { itemInfo[1], itemLink, itemClassID, itemSubClassID, isLink, tonumber(chances[itemInfo[1]]) });
 			tooltip:SetCellScript(line, j, "OnEvent", showHideItemComparationTooltip)
 			tooltip:SetCellScript(line, j, "OnLeave", hideItemToolTip)
 			tooltip:SetCellScript(line, j, "OnMouseDown", filterItem, { itemInfo[1], itemClassID, itemSubClassID, itemLink })

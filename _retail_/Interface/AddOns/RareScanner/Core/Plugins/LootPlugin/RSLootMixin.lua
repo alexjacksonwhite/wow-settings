@@ -18,7 +18,6 @@ local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
 -- RareScanner services
-local RSLoot = private.ImportLib("RareScannerLoot")
 local RSLootTooltip = private.ImportLib("RareScannerLootTooltip")
 
 
@@ -52,8 +51,8 @@ function RSLootMixin:OnEnter()
 		toolTip:SetParent(self)
 	
 		-- Adds extra information
-		RSLootTooltip.AddRareScannerInformation(toolTip, itemLink, self.itemID, itemClassID, itemSubClassID)
-		
+		RSLootTooltip.AddRareScannerInformation(toolTip, itemLink, self.itemID, itemClassID, itemSubClassID, self.dropChance)
+
 		toolTip:Show()
 		self:RegisterEvent("MODIFIER_STATE_CHANGED")
 
@@ -71,7 +70,7 @@ function RSLootMixin:OnMouseDown(button)
 	RSLootTooltip.HandleInputEvents(button, self.itemLink, self.itemClassID, self.itemSubClassID, self.itemID)
 end
 
-function RSLootMixin:AddItem(itemID, numActive)
+function RSLootMixin:AddItem(itemID, numActive, dropChance, isUpgrade)
 	local itemLink, _, _, iconFileDataID, itemClassID, itemSubClassID = RSGeneralDB.GetItemInfo(itemID)
 
 	-- Set item icon
@@ -80,6 +79,8 @@ function RSLootMixin:AddItem(itemID, numActive)
 	self.itemLink = itemLink
 	self.itemClassID = itemClassID
 	self.itemSubClassID = itemSubClassID
+	self.dropChance = dropChance
+	self.Upgrade:SetShown(isUpgrade)
 	self:Show()
 
 	-- Add frame and position icons

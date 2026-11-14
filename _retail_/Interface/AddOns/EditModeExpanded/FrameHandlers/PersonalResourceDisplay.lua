@@ -9,8 +9,17 @@ function addon:initPersonalResourceDisplay()
     
     addon:registerFrame(PersonalResourceDisplayFrame.HealthBarsContainer, L["Health Bar"], db.PersonalResourceDisplayHealth, PersonalResourceDisplayFrame, "TOPLEFT", false)
     lib:SetDontResize(PersonalResourceDisplayFrame.HealthBarsContainer)
-    PersonalResourceDisplayFrame.HealthBarsContainer:SetSize(200, 15)
     addon:registerFrame(PersonalResourceDisplayFrame.PowerBar, L["Power Bar"], db.PersonalResourceDisplayPower, PersonalResourceDisplayFrame, "TOPLEFT", false)
     lib:SetDontResize(PersonalResourceDisplayFrame.PowerBar)
-    addon:registerFrame(PersonalResourceDisplayFrame.ClassFrameContainer, L["Class Powers"], db.PersonalResourceDisplayClass, PersonalResourceDisplayFrame, "TOPLEFT", false)    
+    if PersonalResourceDisplayFrame.ClassFrameContainer then
+        if PersonalResourceDisplayFrame.ClassFrameContainer:IsShown() then
+            addon:registerFrame(PersonalResourceDisplayFrame.ClassFrameContainer, L["Class Powers"], db.PersonalResourceDisplayClass, PersonalResourceDisplayFrame, "TOPLEFT", false)
+            lib:SetDontResize(PersonalResourceDisplayFrame.ClassFrameContainer)
+        else
+            addon.hookScriptOnce(PersonalResourceDisplayFrame.ClassFrameContainer, "OnShow", function()
+                addon:registerFrame(PersonalResourceDisplayFrame.ClassFrameContainer, L["Class Powers"], db.PersonalResourceDisplayClass, PersonalResourceDisplayFrame, "TOPLEFT", false)
+                lib:SetDontResize(PersonalResourceDisplayFrame.ClassFrameContainer)
+            end)
+        end
+    end
 end

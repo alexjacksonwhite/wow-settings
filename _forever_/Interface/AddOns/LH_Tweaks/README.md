@@ -1,6 +1,6 @@
 <h1 style="color: #d9a94b;">LH Tweaks</h1>
 
-<p>Add a shared settings hub for LH addons and small WoW UI improvements for chat, tooltips, merchants, and fishing.</p>
+<p>Add a shared settings hub for LH addons and small WoW UI improvements for chat, tooltips, merchants, quests, and fishing.</p>
 
 <p>Small changes to the World of Warcraft UI, with a place for all my LH addons in the game's own Settings menu.</p>
 
@@ -18,13 +18,18 @@
 
 <ul>
   <li><strong>Chat window freedom:</strong> Move standard chat windows beyond the screen edges and hide their scrollbars. Place the chat input above the window and give it a simple dark background with a muted gold border.</li>
-  <li><strong>Move the location bar and tooltip:</strong> Unlock and drag the zone name bar with its attached buttons, or move the default tooltip using its small drag handle and position preview. Lock either one at its saved position or reset it.</li>
+  <li><strong>Move the location bar and tooltip:</strong> Unlock and drag the zone name bar with its attached buttons, or move the default tooltip using its small drag handle and position preview. Lock either one at its saved position or reset it. Choose the texture of the health bar below the tooltip from a dropdown with previews of available status bar textures.</li>
   <li><strong>Merchant chores:</strong> Automatically repair your gear with your own gold when you can afford it, and sell grey items from your bags. If Leatrix Plus already handles either action, LH Tweaks leaves that action to it.</li>
   <li><strong>Fishing loot:</strong> Pick up fishing catches without briefly opening the loot window. If something remains, the normal loot window appears so you can collect it yourself. Other loot works as usual.</li>
   <li><strong>Equipment glow:</strong> Show a thicker, brighter quality-colored border on uncommon or better equipment in Blizzard bags and on the character sheet. Common white items keep their standard border. This is enabled by default and can be turned off in Settings or with <code>/lh_tweaks glow-equipment off</code>.</li>
+  <li><strong>Quest tracker order:</strong> Optionally sort tracked quests by quest level, lowest first. Quests at the same level keep their tracked order. Enable it in Settings or with <code>/lh_tweaks sort-quests-by-level on</code>.</li>
 </ul>
 
 <p>Find these options under <strong>Options → AddOns → LH Tweaks</strong>. Settings are saved per character. Use <strong>Enable all</strong> or <strong>Disable all</strong> there, or type <code>/lh_tweaks all on</code> or <code>/lh_tweaks all off</code>. Type <code>/lh_tweaks help</code> for individual commands. Merchant options take effect on your next merchant visit.</p>
+
+<h2 style="color: #c78be6;">Use another character's settings</h2>
+
+<p>Configure the main character, then log out to save its settings. On another character, choose the main character under <strong>Use settings from</strong> in LH Tweaks. The choice is applied to every enabled LH addon with a settings profile. <strong>Apply to all</strong> repeats it after enabling another addon. You can choose a different source for any addon on its own settings page. Choose <strong>This character</strong> in LH Tweaks to restore each addon's own settings. The UI reloads when a source changes. Display, appearance, visibility, and other general options are borrowed. Monitored buffs and exceptions in LH BuffReminders, class spells in LH Range, per-character cooldown filters, and combat-session data remain separate. A source character appears in an addon's list after that addon has been loaded on the character and the character has logged out. WoW: Forever's complete first and last name is shown after that character logs in once with this version. If an addon has no saved settings for the selected source, the bulk action leaves that addon's choice unchanged.</p>
 
 <h2 style="color: #d9a94b;">The companion addons</h2>
 
@@ -44,6 +49,7 @@
   <li><strong>LH Range:</strong> Shows melee range, configurable spell-range zones for every class, and a live non-Mana resource bar in melee range.</li>
   <li><strong>LH BuffReminders:</strong> Reminds you when class buffs are missing.</li>
   <li><strong>LH Skills:</strong> Shows profession skills in a compact, movable display with rank colors and skill-up flashes.</li>
+  <li><strong>LH Socials:</strong> Shows a compact, auto-hiding guild roster from a handle at the screen edge, with online members, sorting and whispers.</li>
   <li><strong>LH Stats:</strong> Keeps your money, free bag slots and remaining ammo visible below the minimap.</li>
   <li><strong>LH SwingTimer:</strong> Adds minimal main-hand and ranged swing timers beneath the player cast bar.</li>
   <li><strong>LH TinyDPS:</strong> A compact damage and healing display using the game's built-in meter data.</li>
@@ -62,6 +68,33 @@
 <p>Thanks to Woffle of Dark Iron [US] and discoteq for <a href="https://www.curseforge.com/wow/addons/doomcooldownpulse">Doom_CooldownPulse</a>, and to Sideshow and Talyrius for <a href="https://www.curseforge.com/wow/addons/tinydps">TinyDPS</a>. Their work deserves recognition. LH CooldownPulse carries that pulse idea forward for this UI; LH TinyDPS is my own compact display for WoW's built-in meter data.</p>
 
 <h2 style="color: #73c9c4;">Changelog</h2>
+
+<p><strong>0.11.2 - Forever and Retail</strong></p>
+
+<ul>
+  <li>Added a per-character tooltip health bar texture dropdown with previews of built-in and available LibSharedMedia status bar textures.</li>
+</ul>
+
+<p><strong>0.11.1 - Forever and Retail</strong></p>
+
+<ul>
+  <li>Use cached quest levels when sorting the tracker and leave its order unchanged if the client supplies restricted quest data.</li>
+  <li>Added LH Socials to the companion addon list.</li>
+</ul>
+
+<p><strong>0.11.0 - Forever and Retail</strong></p>
+
+<ul>
+  <li>Added per-addon character settings profiles and an account-wide snapshot store for sharing general options across characters.</li>
+  <li>Choosing a source in LH Tweaks applies it to enabled companion addons; Apply to all repeats the choice after enabling another addon.</li>
+  <li>Show WoW: Forever first and last names in the source list after each character logs in with this version. Existing profile keys remain compatible.</li>
+</ul>
+
+<p><strong>0.10.9 - Forever and Retail</strong></p>
+
+<ul>
+  <li>Added an optional ascending quest-level order to Blizzard's quest tracker.</li>
+</ul>
 
 <p><strong>0.10.8 - Forever and Retail</strong></p>
 

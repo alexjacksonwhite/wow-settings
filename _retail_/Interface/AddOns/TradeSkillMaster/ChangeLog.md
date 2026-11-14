@@ -1,16 +1,17 @@
-## v4.15.5 Changes
+## v4.15.7 Changes
 
-* [Forever] Fixed account syncing never connecting
-* [Forever] Fixed error when gaining profession skill
-* [Forever] Fixed Prepare Buy being blocked for commodities after changing the quantity
-* [Forever] Fixed random enchant suffixes and other bonus IDs being stripped from items
-* [Forever] Added Bank as a gathering source
-* [Forever] Fixed other-faction characters' inventory showing in tooltips, crafting and gathering
-* [All] Fixed error when opening an ignored profession with the crafting UI open
-* [All] Fixed the Region Avg Daily Sold tooltip setting doing nothing
-* [All] Fixed market value tooltip options showing the trend when it wasn't selected
-* [All] Fixed market value tooltips being off by default on new installs
-* [All] Fixed the mail recipient box hiding behind the TSM window after closing its dropdown
-* [All] Made group and operation tree rows more compact
+* [Retail] Fixed Warehousing treating the warbank as the character bank when using Baganator or Bagnon
+* [Retail] Fixed missing conversion data for herb parts, ore nuggets and other items
+* [Classic] Fixed Black Market AH scanning on MoP Classic
+* [Classic] Fixed profession search filters hiding recipes from TSM on Burning Crusade Classic
+* [All] Fixed the game freezing when starting a Shopping scan of large groups
+* [All] Fixed bank moves, such as Auctioning shortfall to bags, moving double the quantity from partial stacks
+* [All] Fixed error when applying, removing or viewing groups on a Warehousing operation
+* [All] Fixed the Crafting restock dialog's Total Items count growing after switching profiles or importing groups
+* [All] Fixed the Gathering list not updating after changing its sources
+* [All] Fixed error when moving the Destroying window in combat
+* [All] Fixed TSM's merchant switch button overlapping buttons from other addons
+* [All] Improved performance when selecting, moving, renaming and importing large groups and applying operations to many groups
+* [All] Improved performance of price calculations
 
 [Known Issues](https://support.tradeskillmaster.com/en_US/known_issues)

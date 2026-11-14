@@ -1,6 +1,6 @@
--- Cull: Action Bar Mouseover
--- Makes action bars, the bag bar, and micro menu invisible until moused over
--- (fade in/out), and hides the main bar's end-cap artwork entirely
+-- Cull: Action Bars
+-- Mouseover fade for the action bars, bag bar and micro menu, the main bar's end-cap artwork hidden,
+-- and the main bar kept on its own buttons through stances and stealth
 
 -- ============
 -- Config
@@ -192,6 +192,109 @@ end)
 C_Timer.After(1, SetupAllBars)
 
 -- ============
+-- Stance Paging
+-- ============
+-- A secure handler sets actionpage on each button, which wins over the bar's page and holds in combat.
+do
+  local BUTTON_COUNT = 12
+  local STATE_ATTRIBUTE = "state-paging"
+  local CONDITIONS = "[overridebar][vehicleui][possessbar][shapeshift][bonusbar:5] ; [bar:1,bonusbar:1/2/3/4] 1;"
+  local SETUP_SNIPPET = string.format("buttons = newtable() count = %d", BUTTON_COUNT)
+  local STATE_SNIPPET = [[
+    local page = tonumber(newstate)
+    for index = 1, count do buttons[index]:SetAttribute("actionpage", page) end
+  ]]
+  local CLEAR_SNIPPET = [[
+    for index = 1, count do buttons[index]:SetAttribute("actionpage", nil) end
+  ]]
+
+  if RegisterAttributeDriver and UnregisterAttributeDriver and SecureCmdOptionParse then
+    local handler = CreateFrame("Frame", nil, nil, "SecureHandlerStateTemplate")
+    local ready = false
+
+    local function IsEnabled()
+      return not (CullPagingDB and CullPagingDB.enabled == false)
+    end
+
+    local function Prepare()
+      if ready then return true end
+      for index = 1, BUTTON_COUNT do
+        if not _G["ActionButton" .. index] then return false end
+      end
+      handler:Execute(SETUP_SNIPPET)
+      for index = 1, BUTTON_COUNT do
+        handler:SetFrameRef("button" .. index, _G["ActionButton" .. index])
+        handler:Execute(string.format("buttons[%d] = self:GetFrameRef('button%d')", index, index))
+      end
+      handler:SetAttribute("_onstate-paging", STATE_SNIPPET)
+      ready = true
+      return true
+    end
+
+    local function ApplyPaging()
+      if InCombatLockdown() then
+        handler:RegisterEvent("PLAYER_REGEN_ENABLED")
+        return
+      end
+      handler:UnregisterEvent("PLAYER_REGEN_ENABLED")
+      if not Prepare() then return end
+      if IsEnabled() then
+        handler:SetAttribute(STATE_ATTRIBUTE, SecureCmdOptionParse(CONDITIONS))
+        RegisterAttributeDriver(handler, STATE_ATTRIBUTE, CONDITIONS)
+      else
+        UnregisterAttributeDriver(handler, STATE_ATTRIBUTE)
+        handler:Execute(CLEAR_SNIPPET)
+      end
+    end
+
+    handler:RegisterEvent("PLAYER_ENTERING_WORLD")
+    handler:SetScript("OnEvent", function() ApplyPaging() end)
+
+    local function DescribePaging()
+      local button = ActionButton1
+      local bonus = C_ActionBar and C_ActionBar.GetBonusBarOffset and C_ActionBar.GetBonusBarOffset()
+      return string.format("%s, bonus bar %s, ActionButton1 actionpage %s, action %s",
+        IsEnabled() and "enabled" or "disabled", tostring(bonus),
+        tostring(button and button:GetAttribute("actionpage")), tostring(button and button.action))
+    end
+
+    local PROBED_CONDITIONALS = {
+      "overridebar", "vehicleui", "possessbar", "shapeshift", "bonusbar", "bonusbar:1", "bonusbar:5", "bar:1",
+      "bar:1,bonusbar:1/2/3/4",
+    }
+
+    local function ProbePaging()
+      local results = {}
+      for _, conditional in ipairs(PROBED_CONDITIONALS) do
+        local ok, result = pcall(SecureCmdOptionParse, "[" .. conditional .. "] yes; no")
+        results[#results + 1] = conditional .. "=" .. (ok and tostring(result) or "error")
+      end
+      local ok, parsed = pcall(SecureCmdOptionParse, CONDITIONS)
+      CullPrint("paging probe: ready " .. tostring(ready) .. ", state " .. tostring(handler:GetAttribute(STATE_ATTRIBUTE))
+        .. ", parsed " .. (ok and tostring(parsed) or "error"))
+      CullPrint("paging probe: " .. table.concat(results, ", "))
+    end
+
+    CullCommands = CullCommands or {}
+    CullCommands["paging"] = function(_, words)
+      local action = words[2] and words[2]:lower()
+      if action == "enable" or action == "disable" then
+        CullPagingDB = CullPagingDB or {}
+        CullPagingDB.enabled = action == "enable"
+        ApplyPaging()
+        CullPrint("stance paging " .. action .. "d" .. (InCombatLockdown() and " after combat" or ""))
+      elseif action == "status" then
+        CullPrint("stance paging " .. DescribePaging())
+      elseif action == "probe" then
+        ProbePaging()
+      else
+        CullPrint("Usage: /cull paging enable, disable, status, probe")
+      end
+    end
+  end
+end
+
+-- ============
 -- Feature Registry
 -- ============
 table.insert(CullFeatures, {
@@ -203,5 +306,10 @@ table.insert(CullFeatures, {
   module = "ActionBars",
   label = "Action Bar Artwork",
   description = "Hides the gryphon/wyvern end-cap art on the main action bar"
+})
+table.insert(CullFeatures, {
+  module = "ActionBars",
+  label = "Stance Paging",
+  description = "The main action bar keeps its own buttons when you change stance, form or stealth. Vehicle, override and possess bars still take over. /cull paging enable, disable or status"
 })
 -- GENERATED, edit src/modules/actionbar.lua

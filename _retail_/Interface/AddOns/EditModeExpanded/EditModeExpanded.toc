@@ -1,6 +1,6 @@
-## Interface: 120100, 50504, 20506, 16001
+## Interface: 120105, 50504, 20506, 16001
 ## Title: Edit Mode Expanded
-## Version: 12.1-013
+## Version: 12.1-026
 ## Notes: Expands Edit Mode to apply to other frames
 ## Author: Teelo
 ## SavedVariables: EditModeExpandedADB
@@ -36,7 +36,7 @@ Locales\zhTW.lua [AllowLoadTextLocale zhTW]
 Locales\koKR.lua [AllowLoadTextLocale koKR]
 
 FrameHandlers\ActionBars.lua [AllowLoadGameType standard, mists, camelot, tbc]
-FrameHandlers\AlertFrame.lua [AllowLoadGameType standard]
+FrameHandlers\AlertFrame.lua [AllowLoadGameType standard, camelot]
 FrameHandlers\BattlefieldMapFrame.lua [AllowLoadGameType standard, camelot]
 FrameHandlers\BelowMinimapContainer.lua [AllowLoadGameType standard, mists, camelot, tbc]
 FrameHandlers\BonusRoll.lua [AllowLoadGameType standard, mists, camelot, tbc]
@@ -60,6 +60,7 @@ FrameHandlers\Minimap.lua [AllowLoadGameType standard, mists, camelot, tbc]
 FrameHandlers\ObjectiveTracker.lua [AllowLoadGameType standard, mists, camelot, tbc]
 FrameHandlers\PersonalResourceDisplay.lua [AllowLoadGameType standard, camelot]
 FrameHandlers\Pet.lua [AllowLoadGameType standard, mists, camelot, tbc]
+FrameHandlers\PlayerCastBar.lua [AllowLoadGameType standard, camelot]
 FrameHandlers\PlayerFrame.lua [AllowLoadGameType standard, mists, camelot, tbc]
 FrameHandlers\Raid.lua [AllowLoadGameType standard, mists, camelot, tbc]
 FrameHandlers\StanceBar.lua [AllowLoadGameType standard, mists, camelot, tbc]
@@ -70,6 +71,7 @@ FrameHandlers\TargetOfTarget.lua [AllowLoadGameType standard, mists, camelot, tb
 FrameHandlers\Tooltip.lua [AllowLoadGameType standard, camelot]
 FrameHandlers\Tooltip-tbc.lua [AllowLoadGameType mists, tbc]
 FrameHandlers\TopCenterContainer.lua [AllowLoadGameType standard, mists, camelot, tbc]
+FrameHandlers\TotemBar.lua [AllowLoadGameType camelot]
 FrameHandlers\TotemFrame.lua [AllowLoadGameType standard, camelot]
 
 AutoLayoutChanges.lua

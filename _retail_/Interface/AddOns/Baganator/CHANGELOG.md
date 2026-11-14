@@ -1,7 +1,6 @@
 # Baganator
 
-## [846](https://github.com/TheMouseNest/Baganator/tree/846) (2026-11-08)
-[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/845...846) 
+## [856](https://github.com/TheMouseNest/Baganator/tree/856) (2026-11-14)
+[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/855...856) 
 
-- EUI: Fix skin for quest markers  
-- Forever: Fix sorting bank  
+- Retail: Categories: Fix error when viewing bank  

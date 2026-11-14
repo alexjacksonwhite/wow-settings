@@ -53,7 +53,7 @@ private.NPC_SPAWN_INFO = {
 	[162829] = { exact = 60 }, -- Razkazzar <Lord of Axes>
 	[165047] = { exact = 60 }, -- Soulsmith Yol-Mattar
 	[229853] = { min = 600, max = 840 }, -- Siris the Sea Scorpion
-	[230940] = { min = 600, max = 1080 }, -- Tally Doublespeak <Chief Darkfuse Propagandist>
+	[230940] = { min = 600, max = 1140 }, -- Tally Doublespeak <Chief Darkfuse Propagandist>
 	[230946] = { min = 600, max = 960 }, -- V.V. Goosworth <Disgraced Slimeologist>
 	[230995] = { min = 600, max = 1200 }, -- Nitro <Black Blood Hound>
 	[231012] = { min = 600, max = 1200 }, -- Candy Stickemup <Gutter Thief>
@@ -82,4 +82,26 @@ private.NPC_SPAWN_INFO = {
 	[261142] = { min = 300, max = 600 }, -- Destra
 	[263456] = { min = 300, max = 600, final = true }, -- Szarith the Fanged
 	[265237] = { min = 300, max = 600 }, -- Lockjaw <The Snapper>
+	[73277] = { exact = 1200 }, -- Leafmender
+	[82998] = { min = 300, max = 480 }, -- Matron of Sin
+	[105632] = { exact = 60 }, -- Broodmother Shu'malis
+	[111197] = { exact = 60 }, -- Anax
+	[120393] = { exact = 60 }, -- Siegemaster Voraan
+	[126199] = { exact = 60 }, -- Vrax'thul
+	[147260] = { exact = 60 }, -- Conflagros
+	[151627] = { min = 1800, max = 3060 }, -- Mr. Fixthis
+	[151933] = { min = 1140, max = 1800 }, -- Malfunctioning Beastbot
+	[152182] = { min = 900, max = 1800 }, -- Rustfeather
+	[155055] = { min = 60, max = 180 }, -- Gurg the Hivethief
+	[159155] = { exact = 60 }, -- High Inquisitor Dacian
+	[162845] = { exact = 60 }, -- Orrholyn <Lord of Bloodletting>
+	[179108] = { min = 300, max = 480 }, -- Kroke the Tormented
+	[200885] = { min = 1380, max = 1920 }, -- Lady Shaz'ra
+	[200960] = { min = 1500, max = 1920 }, -- Warden Entrix <Hand of Lapisagos>
+	[231310] = { exact = 60 }, -- Darkfuse Precipitant
+	[268049] = { min = 300, max = 600, final = true }, -- Siltmouth <The Unflappable>
+	[72909] = { exact = 1200 }, -- Gu'chi the Swarmbringer
+	[250321] = { min = 420, max = 900 }, -- Pterrock
+	[256808] = { min = 300, max = 900 }, -- Ravengerus
+	[268090] = { min = 300, max = 600 }, -- Kari'zah the Forgotten
 }

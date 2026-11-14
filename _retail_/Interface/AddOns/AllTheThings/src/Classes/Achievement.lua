@@ -7,8 +7,8 @@ end
 local L = app.L
 
 -- Globals
-local setmetatable, rawget, select, tostring, ipairs, pairs, tinsert, tonumber
-	= setmetatable, rawget, select, tostring, ipairs, pairs, tinsert, tonumber
+local setmetatable, rawget, select, tostring, ipairs, pairs, tonumber
+	= setmetatable, rawget, select, tostring, ipairs, pairs, tonumber
 
 -- WoW API Cache
 local GetAchievementNumCriteria,GetAchievementInfo,GetAchievementLink,GetAchievementCriteriaInfo,GetAchievementCategory,GetAchievementCriteriaInfoByID
@@ -552,3 +552,11 @@ do
 	app.AddGenericFieldConverter("criteriaID")
 	app.AddSimpleCollectibleSwap("AchievementCriteria", "Achievements")
 end
+
+-- Add a Quest LockCriteria based on achID & Achievement info
+app.AddEventHandler("OnLoad", function()
+	app.AddQuestLockCriteriaFuncs("achID",
+		function(achID) return select(4, GetAchievementInfo(achID)) end,
+		ACHIEVEMENT_UNLOCKED or "Achievement Earned",
+		function(achID) return select(2, GetAchievementInfo(achID)) end)
+end)

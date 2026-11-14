@@ -822,6 +822,7 @@ L.QUEST_ID = "Quest ID"
 L.QUEST_ITEMS = "Quest Items"
 L.QUEST_LOOP = "Likely just broke out of an infinite source quest loop."
 L.QUEST_MAY_BE_REMOVED = "Failed to acquire information. This quest may have been removed from the game. "
+L.QUEST_MOBS = "Quest Mobs"
 L.QUEST_OBJECTIVE_INVALID = "Invalid Quest Objective"
 L.QUEST_ONCE_PER_ACCOUNT = "Once-Per-Account Quest"
 L.QUEST_PREVENTS_BREADCRUMB_COLLECTION_FORMAT = "Quest '%s' %s will prevent collection of '%s' %s"
@@ -1053,6 +1054,8 @@ L.SWITCH_NO_NEXT_PROFILE = "No next profile to switch to."
 L.SYM_ROW_INFORMATION = "Right Click to see additional content which is Sourced in another location"
 L.SYM_ROW_SKIP_DESC = "Linked content is only displayed in the tooltip for this object."
 L.SYMLINK = "Sym-Link"
+L.SYMSELECTOR_REFERENCES = "Also Available From"
+L.SYMSELECTOR_REFERENCES_DESC = "Places which also offer this through a shared listing, such as the vendors which sell a common vendor armor set."
 L.SYNC_CHARACTERS_TOOLTIP = "This shows all of the characters on your account."
 L.SYNC_PAGE = "Sync"
 L.TELEPORT_TO_FROM_DUNGEON = "Teleport to/from Dungeon"
@@ -5544,6 +5547,7 @@ local ObjectNames = {
 	[1627] = "Dalaran Crate",
 	[1628] = "Grave Moss",
 	[1673] = "Fel Cone",
+	[1685] = "Forge",
 	[1721] = "Locked ball and chain",
 	[1722] = "Locked ball and chain",
 	[1723] = "Mudsnout Blossom",
@@ -8486,6 +8490,7 @@ local ObjectNames = {
 	[233768] = "Pale Elixir",
 	[233773] = "Bag of Herbs",
 	[233792] = "Pile of Rubble",
+	[233805] = "Spiced Barbed Trout",
 	[233899] = [[XD-57 "Bullseye" Guided Rocket Kit]],
 	[233917] = "Femur of Improbability",
 	[233956] = "Bloody Blade",
@@ -13936,6 +13941,7 @@ local ObjectNames = {
 	[676760] = "Sturdy Chest",
 	[676761] = "Sturdy Chest",
 	[677414] = "Mislaid Curiosity",
+	[677416] = "Mislaid Curiosity",
 	[677417] = "Mislaid Curiosity",
 	[677418] = "Mislaid Curiosity",
 	[689304] = "Ancestral Bounty",
@@ -15301,6 +15307,7 @@ local ObjectModels = {
 	[1627] = 198168,
 	[1628] = 219463,
 	[1673] = 467768,
+	[1685] = 189193,
 	[1721] = 197946,
 	[1722] = 197946,
 	[1723] = 219474,
@@ -18185,6 +18192,7 @@ local ObjectModels = {
 	[233768] = 892744,
 	[233773] = 902296,
 	[233792] = 656602,
+	[233805] = 189088,
 	[233899] = 953811,
 	[233917] = 376266,
 	[233956] = 969884,
@@ -27948,6 +27956,7 @@ localize(ObjectNames, {
 	[1627] = "Kiste aus Dalaran",
 	[1628] = "Grabmoos",
 	[1673] = "Teufelszapfen",
+	[1685] = "Schmiede",
 	[1721] = "Verschlossene Kugel und Kette",
 	[1722] = "Verschlossene Kugel und Kette",
 	[1723] = "Morastschnauzenkappe",
@@ -30773,6 +30782,7 @@ localize(ObjectNames, {
 	[233768] = "Elixier der Fahlen",
 	[233773] = "Beutel voller Kräuter",
 	[233792] = "Trümmerhaufen",
+	[233805] = "Gewürzte Stachelforelle",
 	[233899] = [[Baukasten für Lenkrakete XD-57 "Volltreffer"]],
 	[233917] = "Femur der Unwahrscheinlichkeit",
 	[233956] = "Blutige Klinge",
@@ -36012,6 +36022,7 @@ localize(ObjectNames, {
 	[673657] = "Schlangenhort",
 	[673863] = "Verknöchertes Relikt",
 	[675629] = "Zerbrochene Urne",
+	[677416] = "Verlegte Kuriosität",
 	[9999908] = "|cFFFFFFFFSchritt 1:|r Gather Consumables.",
 	[9999909] = "|cFFFFFFFFSchritt 2:|r Caverns of Consumption",
 	[9999910] = "|cFFFFFFFFSchritt 3:|r Fire Barrier",
@@ -39571,6 +39582,7 @@ localize(ObjectNames, {
 	[233768] = "Élixir de blafard",
 	[233773] = "Sac d’herbes",
 	[233792] = "Pile de débris",
+	[233805] = "Truite épineuse épicée",
 	[233899] = "Kit de fusée à guidage thermique XD-57 « Dans le mille »",
 	[233917] = "Fémur d’improbabilité",
 	[233956] = "Lame ensanglantée",
@@ -44813,6 +44825,7 @@ localize(ObjectNames, {
 	[673657] = "Cache du serpent",
 	[673863] = "Relique ossifiée",
 	[675629] = "Urne brisée",
+	[677416] = "Curiosité fourvoyée",
 	[9000000] = "Pierre de vent sculptée",
 	[9999908] = "|cFFFFFFFFÉtape 1:|r Rassemblez les consommables.",
 	[9999909] = "|cFFFFFFFFÉtape 2:|r Caverns of Consumption",
@@ -45143,6 +45156,7 @@ localize(ObjectNames, {
 	[1621] = "Grandespina",
 	[1627] = "Cassa di Dalaran",
 	[1673] = "Vilpigna",
+	[1685] = "Forgia",
 	[1731] = "Vena di Rame",
 	[1740] = "Documenti della Lega dei Tagliagole",
 	[1765] = "Cassa di Legno Consumata",
@@ -47625,6 +47639,7 @@ localize(ObjectNames, {
 	[233768] = "Elisir dei Pallidi",
 	[233773] = "Sacca di Erbe",
 	[233792] = "Mucchio di Macerie",
+	[233805] = "Trota Marmorata Speziata",
 	[233899] = [[Kit per Razzo Guidato XD-57 "Occhio di Falco"]],
 	[233917] = "Femore dell'Improbabilità",
 	[233956] = "Lama Insanguinata",
@@ -53017,6 +53032,7 @@ localize(ObjectNames, {
 	[1627] = "Caixote de Dalaran",
 	[1628] = "Musgo-de-tumba",
 	[1673] = "Pinha Vil",
+	[1685] = "Forja",
 	[1721] = "Bola e corrente presas",
 	[1722] = "Bola e Corrente Trancada",
 	[1723] = "Cogumelo Fuçalama",
@@ -55776,6 +55792,7 @@ localize(ObjectNames, {
 	[233768] = "Eixir Pálido",
 	[233773] = "Saco de Ervas",
 	[233792] = "Pilha de Destroços",
+	[233805] = "Truta Barbada Picante",
 	[233899] = [[Kit de Míssil Teleguiado "Namoscas" XD-57]],
 	[233917] = "Fêmur da Improbabilidade",
 	[233956] = "Lâmina Sangrenta",
@@ -60930,6 +60947,7 @@ localize(ObjectNames, {
 	[676759] = "Baú Resistente",
 	[676760] = "Baú Resistente",
 	[676761] = "Baú Resistente",
+	[677416] = "Curiosidade Desviada",
 	[701639] = "Tabuleta Amani",
 	[705929] = "Tesouro Mal Guardado",
 	[9999912] = "|cFFFFFFFFStep 5:|r Vigia Diligente",
@@ -62048,6 +62066,7 @@ localize(ObjectNames, {
 	[1627] = "Ящик из Даларана",
 	[1628] = "Могильный мох",
 	[1673] = "Шишка Скверны",
+	[1685] = "Горн",
 	[1721] = "Запертые шар и цепь",
 	[1722] = "Запертые шар и цепь",
 	[1723] = "Цветок Грязного Рыла",
@@ -64910,6 +64929,7 @@ localize(ObjectNames, {
 	[233768] = "Эликсир бледнокожих",
 	[233773] = "Мешок трав",
 	[233792] = "Груда обломков",
+	[233805] = "Шипастая форель с пряностями",
 	[233899] = [[Самонаводящаяся ракета XD-57 "Яблочко"]],
 	[233917] = "Странная бедренная кость",
 	[233956] = "Кровавый клинок",
@@ -70162,6 +70182,7 @@ localize(ObjectNames, {
 	[673657] = "Змеиное сокровище",
 	[673863] = "Окостеневшая реликвия",
 	[675629] = "Разбитая урна",
+	[677416] = "Потерянная вещица",
 	[9999908] = "|cFFFFFFFFШаг 1:|r Соберите Расходники.",
 	[9999909] = "|cFFFFFFFFШаг 2:|r Пещера Увядания",
 	[9999910] = "|cFFFFFFFFШаг 3:|r Огненный Барьер",
@@ -70535,6 +70556,7 @@ localize(ObjectNames, {
 	[1627] = "달라란 상자",
 	[1628] = "무덤이끼",
 	[1673] = "악의 열매",
+	[1685] = "가열로",
 	[1721] = "단단히 잠긴 족쇄",
 	[1722] = "단단히 잠긴 족쇄",
 	[1723] = "진흙주둥이꽃",
@@ -73268,6 +73290,7 @@ localize(ObjectNames, {
 	[233768] = "어슴푸레 빛나는 비약",
 	[233773] = "약초 가방",
 	[233792] = "돌 무더기",
+	[233805] = "매콤한 미늘 송어 구이",
 	[233899] = [[XD-57 "백발백중" 유도 로켓 조립 도구]],
 	[233917] = "비현실성의 다리뼈",
 	[233956] = "피투성이 칼",
@@ -78001,6 +78024,7 @@ localize(ObjectNames, {
 	[673657] = "뱀의 비축품",
 	[673863] = "골화 성물",
 	[675629] = "깨진 단지",
+	[677416] = "잘못 놓인 진귀품",
 	[9999912] = "|cFFFFFFFFStep 5:|r 성실한 감시자",
 	[9999915] = "|cFFFFFFFFStep 8:|r 바위 감시병",
 	[9999917] = "|cFFFFFFFFStep 10:|r 이상한 돌",
@@ -79298,6 +79322,7 @@ localize(ObjectNames, {
 	[1627] = "Cajón de Dalaran",
 	[1628] = "Musgo de tumba",
 	[1673] = "Bellota vil",
+	[1685] = "Forja",
 	[1721] = "Cadena con bola de preso",
 	[1722] = "Cadena con bola de preso",
 	[1723] = "Flor Morrobarro",
@@ -82141,6 +82166,7 @@ localize(ObjectNames, {
 	[233768] = "Elixir pálido",
 	[233773] = "Bolsa de hierbas",
 	[233792] = "Montón de escombros",
+	[233805] = "Trucha espinosa con especias",
 	[233899] = [[Equipo de cohete guiado "Diana" XD-57]],
 	[233917] = "Fémur de improbabilidad",
 	[233956] = "Hoja ensangrentada",
@@ -87354,6 +87380,7 @@ localize(ObjectNames, {
 	[676759] = "Cofre robusto",
 	[676760] = "Cofre robusto",
 	[676761] = "Cofre robusto",
+	[677416] = "Curiosidad extraviada",
 	[705929] = "Tesoro extraviado",
 	[9999912] = "|cFFFFFFFFStep 5:|r Vigía diligente",
 	[9999915] = "|cFFFFFFFFStep 8:|r Vigía de piedra",
@@ -91639,6 +91666,7 @@ localize(ObjectNames, {
 	[1627] = "达拉然板条箱",
 	[1628] = "墓地苔",
 	[1673] = "魔锥果",
+	[1685] = "熔炉",
 	[1721] = "坚固链球",
 	[1722] = "坚固链球",
 	[1723] = "泥头花",
@@ -100783,6 +100811,7 @@ localize(ObjectNames, {
 	[1623] = "野鋼花",
 	[1627] = "達拉然板條箱",
 	[1673] = "魔錐果",
+	[1685] = "熔爐",
 	[1721] = "堅固鏈球",
 	[1722] = "堅固鏈球",
 	[1723] = "泥頭花",
@@ -105752,6 +105781,7 @@ localize(ObjectNames, {
 	[673428] = "烏拉特克廢墟",
 	[673637] = "失蹤探險家的賞金",
 	[675629] = "破損的甕",
+	[677416] = "亂放的珍品",
 	[100000000] = "Sentinax Portal",
 })
 for i,objectID in ipairs(ALLIANCE_BONFIRES) do ObjectNames[objectID] = "聯盟篝火" end

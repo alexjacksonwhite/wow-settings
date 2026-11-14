@@ -1,8 +1,10 @@
 # Vendor
 
-## [6.1.2-89-gc554d09](https://github.com/typicalzergling/vendor/tree/c554d09abce64369169e7a3bddb4c61d9fe2eb85) (2026-09-21)
-[Full Changelog](https://github.com/typicalzergling/vendor/compare/6.1.2...c554d09abce64369169e7a3bddb4c61d9fe2eb85) 
+## [6.1.2-91-g52d355c](https://github.com/typicalzergling/vendor/tree/52d355c0f2b09254b04c07e48a8f7ea65858153f) (2026-11-01)
+[Full Changelog](https://github.com/typicalzergling/vendor/compare/6.1.2...52d355c0f2b09254b04c07e48a8f7ea65858153f) 
 
+- Forever update  
+- Update notes  
 - Add forever, fix chat lockdown  
 - Recover latest version  
 - Midnight update and perf improvements  

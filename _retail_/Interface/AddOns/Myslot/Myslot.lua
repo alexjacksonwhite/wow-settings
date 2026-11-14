@@ -365,7 +365,8 @@ local function KeyToByte(key, command)
 
     mod = mod or "NONE"
 
-    if not MySlot.MOD_KEYS[mod] then
+    local modCode, modMask = MySlot:EncodeModKey(mod)
+    if not modCode then
         MySlot:Print(L["[WARN] Ignore unsupported Key Binding [ %s ] , contact %s please"]:format(mod, MYSLOT_AUTHOR))
         return nil
     end
@@ -377,15 +378,43 @@ local function KeyToByte(key, command)
         msg.key = MySlot.KEYS["KEYCODE"]
         msg.keycode = key
     end
-    msg.mod = MySlot.MOD_KEYS[mod]
+    msg.mod = modCode
+    msg.modmask = modMask
 
     return msg
 end
 -- }}}
 
-function MySlot:GetBindingInfo(index)
-    -- might more than 1
-    local _command, _, key1, key2 = GetBinding(index)
+-- "GAMEPAD" for controller buttons (PAD1, SHIFT-PADDUP, ...), "KEYBOARD" for
+-- everything else, including mouse buttons.
+function MySlot:GetBindingKind(key)
+    local gamepad
+    if IsBindingForGamePad then
+        gamepad = IsBindingForGamePad(key)
+    else
+        gamepad = key:find("^PAD") or key:find("%-PAD")
+    end
+    return gamepad and "GAMEPAD" or "KEYBOARD"
+end
+
+-- opt.ignoreBinding skips every key; opt.ignoreBindings[KEYBOARD|GAMEPAD]
+-- skips one kind.
+function MySlot:IsBindingKeyIgnored(opt, key)
+    if not opt then
+        return false
+    end
+    if opt.ignoreBinding then
+        return true
+    end
+    return opt.ignoreBindings ~= nil and opt.ignoreBindings[self:GetBindingKind(key)] == true
+end
+
+function MySlot:GetBindingInfo(index, opt)
+    -- GetBinding returns every key bound to the command; gamepad users often
+    -- have a PAD* button on top of two keyboard keys. Pass true so PAD* keys
+    -- are returned even when gamepad support is disabled.
+    local _command = GetBinding(index, true)
+    local allKeys = { select(3, GetBinding(index, true)) }
 
     if not _command then
         return
@@ -402,10 +431,25 @@ function MySlot:GetBindingInfo(index)
 
     msg.id = command
 
-    msg.key1 = KeyToByte(key1)
-    msg.key2 = KeyToByte(key2)
+    local kept = {}
+    for i = 1, table.maxn(allKeys) do
+        local key = allKeys[i]
+        if key and not self:IsBindingKeyIgnored(opt, key) then
+            local k = KeyToByte(key)
+            if k then
+                kept[#kept + 1] = k
+            end
+        end
+    end
 
-    if msg.key1 or msg.key2 then
+    msg.key1 = kept[1]
+    msg.key2 = kept[2]
+    for i = 3, #kept do
+        msg.keys = msg.keys or {}
+        table.insert(msg.keys, kept[i])
+    end
+
+    if msg.key1 or msg.key2 or msg.keys then
         return msg
     else
         return nil
@@ -940,6 +984,137 @@ function MySlot:ApplyTalentString(str, onDone)
 end
 -- }}}
 
+do
+    -- Explicit gameplay/UI settings from Blizzard_SettingsDefinitions_Frame.
+    -- Related presentation values are applied in the same order as Blizzard's UI.
+    local names = {
+        "autoLootDefault", "deselectOnClick", "interactOnLeftClick", "autoClearAFK",
+        "autointeract", "cameraSmoothTrackingStyle", "cameraWaterCollision", "cameraSmoothStyle",
+        "autoSelfCast", "enableMouseoverCast", "empowerTapControls", "ActionButtonUseKeyHeldSpell",
+        "showTargetOfTarget", "doNotFlashLowHealthWarning", "lossOfControl",
+        "lockActionBars", "countdownForCooldowns",
+        "spellActivationOverlayOpacity", "displaySpellActivationOverlays",
+        "statusTextDisplay", "statusText", "showInGameNavigation",
+        "chatBubbles", "chatBubblesParty", "chatBubblesRaid",
+        "nameplateShowSelf", "nameplateShowAll", "nameplateShowEnemies",
+        "nameplateShowEnemyMinions", "nameplateShowEnemyMinus", "nameplateShowFriendlyPlayers",
+        "nameplateShowFriendlyPlayerMinions", "nameplateShowFriendlyNpcs",
+        "nameplateShowFriendlyClassColor", "nameplateShowClassColor",
+    }
+    local allowed = {}
+    for _, name in ipairs(names) do allowed[name:lower()] = name end
+
+    local function APIs()
+        local info = (C_CVar and C_CVar.GetCVarInfo) or _G.GetCVarInfo
+        local set = (C_CVar and C_CVar.SetCVar) or _G.SetCVar
+        return info, set
+    end
+
+    function MySlot:IsCVarSupported()
+        local info, set = APIs()
+        return type(info) == "function" and type(set) == "function"
+    end
+
+    local function Pack(...)
+        return select("#", ...), { ... }
+    end
+
+    local function Read(name)
+        local info = APIs()
+        if type(info) ~= "function" then return nil, L["CVar API unavailable"] end
+        local count, r = Pack(pcall(info, name))
+        local ok, value = r[1], r[2]
+        if not ok then return nil, tostring(value), true end
+        if type(value) ~= "string" then return nil, L["CVar not available on this client"] end
+        -- r[1] is pcall's status, so info's return i is r[i + 1].
+        local returned = count - 1
+        local locked, secure, readOnly = r[6], r[7], r[8]
+        -- Older clients omit readOnly; a read-only write is still caught by ApplyCVars'
+        -- read-back verification. locked/secure stay mandatory since those writes are unsafe.
+        if returned == 6 then readOnly = false end
+        if returned < 6 or locked ~= false or secure ~= false or readOnly ~= false then
+            return nil, L["CVar is protected or its permissions are unavailable"]
+        end
+        return value
+    end
+
+    function MySlot:GetCVars()
+        if not self:IsCVarSupported() then
+            self:Print(L["CVar API unavailable"])
+            return nil
+        end
+        local entries = {}
+        for _, name in ipairs(names) do
+            local value, reason, failed = Read(name)
+            if failed then
+                self:Print(L["Could not read CVar %s: %s"]:format(name, reason))
+                return nil -- A selected-category backup must not silently lose values.
+            end
+            if value ~= nil then
+                local entry = _MySlot.CVar()
+                entry.name, entry.value = name, value
+                entries[#entries + 1] = entry
+            end
+        end
+        return entries
+    end
+
+    function MySlot:ApplyCVars(entries)
+        local applied, skipped, failed = 0, 0, 0
+        local pending = {}
+        for _, entry in ipairs(entries or {}) do
+            local name = type(entry) == "table" and entry.name
+            local canonical = type(name) == "string" and allowed[name:lower()]
+            local reason
+            if not canonical then
+                reason = L["CVar is not in the gameplay/UI allowlist"]
+            elseif type(entry.value) ~= "string" or entry.value:find("\0", 1, true) then
+                reason = L["Invalid CVar value"]
+            elseif pending[canonical] ~= nil then
+                reason = L["Duplicate CVar entry"]
+            end
+            if reason then
+                skipped = skipped + 1
+                self:Print(L["Skipped CVar %s: %s"]:format(tostring(name or "?"), reason))
+            else
+                pending[canonical] = entry.value
+            end
+        end
+
+        for _, name in ipairs(names) do
+            local value = pending[name]
+            if value ~= nil then
+                local current, reason = Read(name)
+                local _, set = APIs()
+                if InCombatLockdown() then
+                    reason = L["Import is not allowed when you are in combat"]
+                elseif type(set) ~= "function" then
+                    reason = L["CVar API unavailable"]
+                end
+                if reason then
+                    skipped = skipped + 1
+                    self:Print(L["Skipped CVar %s: %s"]:format(name, reason))
+                elseif current == value then
+                    applied = applied + 1
+                else
+                    local ok, result = pcall(set, name, value)
+                    local actual, readReason = Read(name)
+                    if not ok or result == false or actual ~= value then
+                        failed = failed + 1
+                        local detail = not ok and tostring(result)
+                            or readReason or L["CVar value was not accepted"]
+                        self:Print(L["Could not apply CVar %s: %s"]:format(name, detail))
+                    else
+                        applied = applied + 1
+                    end
+                end
+            end
+        end
+        self:Print(L["CVars: %d applied, %d skipped, %d failed."]:format(applied, skipped, failed))
+        return applied, skipped, failed
+    end
+end
+
 function MySlot:Export(opt)
     -- ver nop nop nop crc32 crc32 crc32 crc32
 
@@ -995,7 +1170,7 @@ function MySlot:Export(opt)
     msg.bind = {}
     if not opt.ignoreBinding then
         for i = 1, GetNumBindings() do
-            local m = self:GetBindingInfo(i)
+            local m = self:GetBindingInfo(i, opt)
             if m then
                 msg.bind[#msg.bind + 1] = m
             end
@@ -1032,6 +1207,11 @@ function MySlot:Export(opt)
             c.modifiers = info.modifiers or 0
             msg.clickBinding[#msg.clickBinding + 1] = c
         end
+    end
+
+    if opt.ignoreCVars == false then
+        msg.cvar = self:GetCVars()
+        if not msg.cvar then return nil end
     end
 
     local ct = msg:Serialize()
@@ -1157,6 +1337,7 @@ function MySlot:Import(text, opt)
 
     if IsEmptyTable(msg.slot) and IsEmptyTable(msg.bind) and IsEmptyTable(msg.macro)
         and IsEmptyTable(msg.clickBinding)
+        and IsEmptyTable(msg.cvar)
         and (msg.cooldownManager == nil or msg.cooldownManager == "") and not force then
         MySlot:Print(L["Nothing to import"])
         return
@@ -1173,9 +1354,13 @@ end
 -- Build a lookup of the character's current macros keyed by both "name_body"
 -- and "body". Scanning all 138 macro slots is expensive, so callers that do
 -- many lookups (RecoverData) should build this once and reuse it instead of
--- rebuilding per lookup.
-function MySlot:BuildMacroIndex()
-    local localMacro = {}
+-- rebuilding per lookup. Pass `into` to refill an existing index in place, and
+-- `noYield` to scan within the current frame.
+function MySlot:BuildMacroIndex(into, noYield)
+    local localMacro = into or {}
+    for k in pairs(localMacro) do
+        localMacro[k] = nil
+    end
     for i = 1, MAX_ACCOUNT_MACROS + MAX_CHARACTER_MACROS do
         local name, _, body = GetMacroInfo(i)
         if name then
@@ -1183,28 +1368,59 @@ function MySlot:BuildMacroIndex()
             localMacro[name .. "_" .. body] = i
             localMacro[body] = i
         end
-        if i % 30 == 0 then
+        if not noYield and i % 30 == 0 then
             MaybeYield()
         end
     end
     return localMacro
 end
 
+-- Look up a macro in the index, verifying the cached slot still holds it.
+-- Returns the index, or nil when the macro is missing from the index or the
+-- cached slot no longer holds it.
+local function LookupMacro(localMacro, name, body)
+    local idx = localMacro[name .. "_" .. body]
+    local needName = idx ~= nil
+    idx = idx or localMacro[body]
+    if not idx then
+        return nil
+    end
+    local curName, _, curBody = GetMacroInfo(idx)
+    if curName and UnifyCRLF(curBody) == body and (not needName or curName == name) then
+        return idx
+    end
+    return nil
+end
+
 -- Find macro by index/name/body. Pass a prebuilt localMacro index (see
 -- BuildMacroIndex) to avoid rescanning every macro slot on each call.
+--
+-- WoW keeps macros sorted by name, so CreateMacro (ours or another addon's,
+-- e.g. between async import frames) shifts existing macros to new indices.
+-- Another addon may also create or delete macros, so a miss or a cached slot
+-- that no longer holds the macro means the index may be stale: refill it in
+-- place once, without yielding, so the result stays valid for the caller's
+-- immediate PickupMacro. https://github.com/tg123/myslot/issues/142
 function MySlot:FindMacro(macroInfo, localMacro)
     if not macroInfo then
         return
     end
 
-    localMacro = localMacro or MySlot:BuildMacroIndex()
+    local fresh = not localMacro
+    localMacro = localMacro or MySlot:BuildMacroIndex(nil, true)
 
     local name = macroInfo["name"]
     local body = macroInfo["body"]
     body = UnifyCRLF(body)
 
+    local idx = LookupMacro(localMacro, name, body)
+    if not idx and not fresh then
+        MySlot:BuildMacroIndex(localMacro, true)
+        idx = LookupMacro(localMacro, name, body)
+    end
+
     -- Return index if found or nil
-    return localMacro[name .. "_" .. body] or localMacro[body]
+    return idx
 end
 
 -- {{{ FindOrCreateMacro
@@ -1314,80 +1530,236 @@ local function CreateFlyoutSpellbookMap()
     return flyouts
 end
 
--- Blizzard's CooldownViewerLayoutManagerMixin:NotifyListeners() is just a broadcast
--- of "CooldownViewerSettings.OnDataChanged" to every registered listener. One of
--- those listeners lives in Blizzard_CooldownViewer/GroupBuffFilter.lua and calls the
--- protected C_UnitAuras.SetHiddenGroupBuffs(); with MySlot anywhere on the call stack
--- that one call is refused and the client prints [ADDON_ACTION_BLOCKED]. No addon can
--- make it succeed -- taint follows the call stack, including through C_Timer and event
--- callbacks -- so instead of broadcasting we poke the listeners we actually need:
--- the live viewer frames and, if it is loaded, the settings panel.
+-- Blizzard_CooldownViewer keeps the live Cooldown Manager state (layout manager,
+-- data provider, serializer cache, viewer frames) in plain Lua tables. Any value
+-- MySlot writes into those tables is tainted, and that taint sticks until /reload:
+-- every later secure read -- UNIT_AURA handling, Edit Mode, "Copy to Clipboard" --
+-- then runs tainted and trips over the viewers' DisallowTaintedAccess aura map or a
+-- protected call (see #130, #133). Blizzard only reads the datastore once, at login,
+-- and offers no event to re-read it (unlike Edit Mode's EDIT_MODE_LAYOUTS_UPDATED).
 --
--- Nothing is lost by skipping the broadcast: the hidden group-buff list never reached
--- the C layer on this pass anyway (the call was blocked either way), and Blizzard
--- re-syncs it on the next untainted OnDataChanged -- a reload, spec change, or any
--- edit made in the Cooldown Manager settings panel.
-local COOLDOWN_VIEWER_FRAMES = {
-    "EssentialCooldownViewer",
-    "UtilityCooldownViewer",
-    "BuffIconCooldownViewer",
-    "BuffBarCooldownViewer",
-}
+-- So MySlot never touches that live state. It writes the persisted blob through
+-- C_CooldownViewer.SetLayoutData, which Blizzard loads untainted on the next login or
+-- /reload. Until then the blob is "pending": Blizzard's automatic saves (e.g. on a
+-- spec change) would serialize its stale in-memory layouts over it, so those get
+-- reverted. To apply the layout right away, the user can paste a single-layout
+-- string into Blizzard's own Import Layout dialog (see GetCooldownLayoutImportString).
+local cooldownPendingBlob     -- blob MySlot wrote that Blizzard has not loaded yet
+local cooldownAnnouncePending = false
+local cooldownWriting = false
+local cooldownHookInstalled = false
 
-local function RefreshCooldownViewers()
-    for _, name in ipairs(COOLDOWN_VIEWER_FRAMES) do
-        local viewer = _G[name]
-        if viewer and viewer.OnCooldownDataChanged then
-            viewer:OnCooldownDataChanged()
-        end
-    end
-
-    if CooldownViewerSettings and CooldownViewerSettings.RefreshLayout then
-        CooldownViewerSettings:RefreshLayout()
-    end
+local function IsCooldownSettingsShown()
+    local settings = CooldownViewerSettings
+    return settings and settings.IsShown and settings:IsShown() and true or false
 end
 
--- The live Cooldown Manager keeps an in-memory copy of the layouts in
--- CooldownViewerSettings. Writing the datastore with C_CooldownViewer.SetLayoutData
--- alone does NOT update that copy, so the visible bars never refresh and the stale
--- copy overwrites our blob on the next save. To actually apply an imported layout we
--- push it through the settings serializer, reload the in-memory layouts from the
--- datastore, activate the layout for the current spec, and refresh the live viewers
--- (see RefreshCooldownViewers above for why we do not use NotifyListeners).
-local function ApplyCooldownLayout(blob)
-    if not (C_CooldownViewer and C_CooldownViewer.SetLayoutData) then
+-- Runs after every C_CooldownViewer.SetLayoutData call, including Blizzard's own.
+local function OnCooldownLayoutDataSet(data)
+    if cooldownWriting or not cooldownPendingBlob or data == cooldownPendingBlob then
+        return
+    end
+
+    if IsCooldownSettingsShown() then
+        -- The user saved something in the Cooldown Manager panel; that wins.
+        cooldownPendingBlob = nil
+        MySlot:Print(L["You saved changes in the Cooldown Manager, so the layout Myslot saved earlier will not be applied."])
+        return
+    end
+
+    -- An automatic save of Blizzard's stale in-memory layouts; keep the import.
+    cooldownWriting = true
+    C_CooldownViewer.SetLayoutData(cooldownPendingBlob)
+    cooldownWriting = false
+end
+
+local function WriteCooldownLayoutData(blob, quiet)
+    if C_CooldownViewer.GetLayoutData() == blob then
         return false
     end
 
-    local settings = CooldownViewerSettings
-    local layoutManager = settings and settings.GetLayoutManager and settings:GetLayoutManager()
-    local serializer = settings and settings.GetSerializer and settings:GetSerializer()
-    local dataProvider = settings and settings.GetDataProvider and settings:GetDataProvider()
-
-    if layoutManager and serializer and dataProvider
-        and serializer.SetSerializedData and serializer.ReadData
-        and layoutManager.InitMemberVariables and layoutManager.ClearActiveLayout
-        and dataProvider.SwitchToBestLayoutForSpec then
-        serializer:SetSerializedData(blob)        -- write datastore + clear serializer cache
-        layoutManager:InitMemberVariables()       -- drop stale in-memory layouts
-        layoutManager:ClearActiveLayout()
-        serializer:ReadData()                     -- re-read layouts from the datastore
-        dataProvider:SwitchToBestLayoutForSpec()  -- activate the layout for the current spec
-
-        if dataProvider.MarkDirty then
-            dataProvider:MarkDirty()
-        end
-
-        if layoutManager.SetHasPendingChanges then
-            layoutManager:SetHasPendingChanges(false)
-        end
-
-        RefreshCooldownViewers()                  -- refresh the live bars + settings panel
-    else
-        -- Settings UI unavailable; fall back to a plain datastore write.
-        C_CooldownViewer.SetLayoutData(blob)
+    if not cooldownHookInstalled and hooksecurefunc then
+        hooksecurefunc(C_CooldownViewer, "SetLayoutData", OnCooldownLayoutDataSet)
+        cooldownHookInstalled = true
     end
 
+    cooldownWriting = true
+    C_CooldownViewer.SetLayoutData(blob)
+    cooldownWriting = false
+    cooldownPendingBlob = blob
+    if not quiet then
+        cooldownAnnouncePending = true
+    end
+    return true
+end
+
+-- Saves `blob` as-is as the pending Cooldown Manager data (applied on next login or
+-- /reload), replacing every layout, without announcing it or prompting for a reload
+-- (used to restore a snapshot). Use this instead of C_CooldownViewer.SetLayoutData,
+-- whose writes are reverted while an import is pending.
+function MySlot:SetCooldownManagerLayout(blob)
+    if not (C_CooldownViewer and C_CooldownViewer.GetLayoutData and C_CooldownViewer.SetLayoutData) then
+        return false
+    end
+
+    WriteCooldownLayoutData(blob, true)
+    cooldownAnnouncePending = false
+    return true
+end
+
+-- Build a private copy of Blizzard's Cooldown Manager settings objects, loaded from
+-- `blob`. Only tables MySlot owns are written, so nothing Blizzard reads later
+-- becomes tainted. The data provider's Init is skipped (it registers game events),
+-- and the layout manager's notifications are silenced: the stock versions broadcast
+-- CooldownViewerSettings.OnPendingChanges / OnDataChanged, which would run
+-- Blizzard's listeners (tainted) against the live state.
+local function CreateCooldownLayoutSandbox(blob)
+    if not (CreateFromMixins and CooldownViewerLayoutManagerMixin
+        and CooldownViewerSettingsDataProviderMixin
+        and CooldownViewerDataStoreSerializationMixin) then
+        return nil
+    end
+
+    local store = { data = blob or "" }
+    local persistence = {
+        GetSerializedData = function() return store.data end,
+        SetSerializedData = function(_, data) store.data = data end,
+        ClearSerializedData = function() store.data = "" end,
+    }
+
+    local layoutManager = CreateFromMixins(CooldownViewerLayoutManagerMixin)
+    local dataProvider = CreateFromMixins(CooldownViewerSettingsDataProviderMixin)
+    local serializer = CreateFromMixins(CooldownViewerDataStoreSerializationMixin)
+
+    layoutManager.NotifyListeners = function() end
+    layoutManager.SetHasPendingChanges = function(self, hasPendingChanges, isVerboseChange)
+        self.isVerboseChange = self.isVerboseChange or isVerboseChange
+        self.hasPendingChanges = hasPendingChanges
+    end
+
+    layoutManager:Init(dataProvider, serializer)
+    serializer:Init(layoutManager, persistence)
+    dataProvider:SetLayoutManager(layoutManager)
+    layoutManager:SetHasPendingChanges(false)
+
+    -- SwitchToBestLayoutForSpec is a no-op until the display data exists.
+    dataProvider:GetOrderedCooldownIDs()
+    dataProvider:SwitchToBestLayoutForSpec()
+
+    return layoutManager, dataProvider, store, serializer
+end
+
+local MYSLOT_COOLDOWN_LAYOUT_NAME = "Myslot"
+
+-- Like the "Myslot" talent loadout, an imported profile does not replace the
+-- player's own Cooldown Manager layouts. For each of the player's class specs the
+-- profile has a layout for, that layout is added as "Myslot" (replacing an earlier
+-- "Myslot" layout of that spec) and made the spec's active layout. A spec the
+-- profile set to Blizzard's default layout is switched to the default. The current
+-- spec goes first, since Blizzard allows only a few layouts per character.
+-- Returns the merged blob plus the number of specs imported and skipped (full).
+local function MergeCooldownLayouts(currentBlob, profileBlob)
+    local source = CreateCooldownLayoutSandbox(profileBlob)
+    local target, _, store, serializer = CreateCooldownLayoutSandbox(currentBlob)
+    if not (source and target) then
+        return nil
+    end
+
+    local _, _, classID = UnitClass("player")
+    local currentTag = target:GetCurrentSpecTag()
+    local function IsPlayerClass(specTag)
+        return classID and math.floor(specTag / 10) == classID
+    end
+
+    -- The profile's layout per spec: the one last active there, else any of them.
+    local chosen, useDefault = {}, {}
+    for specTag, layoutID in source:EnumeratePreviouslyActiveLayoutIDs() do
+        if source:IsDefaultLayoutID(layoutID) then
+            useDefault[specTag] = true
+        else
+            chosen[specTag] = source:GetLayout(layoutID)
+        end
+    end
+    for _, layout in source:EnumerateLayouts() do
+        local specTag = CooldownManagerLayout_GetClassAndSpecTag(layout)
+        if not useDefault[specTag] then
+            chosen[specTag] = chosen[specTag] or layout
+        end
+    end
+
+    local specTags = {}
+    for specTag in pairs(chosen) do
+        if IsPlayerClass(specTag) then
+            specTags[#specTags + 1] = specTag
+        end
+    end
+    table.sort(specTags, function(a, b)
+        if (a == currentTag) ~= (b == currentTag) then
+            return a == currentTag
+        end
+        return a < b
+    end)
+
+    local imported, skipped = 0, 0
+
+    for specTag in pairs(useDefault) do
+        if IsPlayerClass(specTag) then
+            target:SetPreviouslyActiveLayoutForSpecToDefault(specTag)
+            imported = imported + 1
+        end
+    end
+
+    for _, specTag in ipairs(specTags) do
+        local stale = {}
+        for layoutID, layout in target:EnumerateLayouts() do
+            if CooldownManagerLayout_GetClassAndSpecTag(layout) == specTag
+                and CooldownManagerLayout_GetName(layout) == MYSLOT_COOLDOWN_LAYOUT_NAME then
+                stale[#stale + 1] = layoutID
+            end
+        end
+        for _, layoutID in ipairs(stale) do
+            target:RemoveLayout(layoutID)
+        end
+
+        if target:AreLayoutsFullyMaxed() then
+            skipped = skipped + 1
+        else
+            local copy = target:CopyLayout(chosen[specTag])
+            CooldownManagerLayout_SetName(copy, MYSLOT_COOLDOWN_LAYOUT_NAME)
+            local added = target:CheckAddFullLayout(copy, CooldownManagerLayout_GetID(copy))
+            target:SetPreviouslyActiveLayout(added)
+            imported = imported + 1
+        end
+    end
+
+    serializer:WriteData()
+    return store.data, imported, skipped
+end
+
+-- Imports a profile's Cooldown Manager data as "Myslot" layouts (see
+-- MergeCooldownLayouts). Applied on the next login or /reload.
+function MySlot:ImportCooldownManagerLayout(profileBlob)
+    if not (C_CooldownViewer and C_CooldownViewer.GetLayoutData and C_CooldownViewer.SetLayoutData) then
+        return false
+    end
+
+    local ok, merged, imported, skipped = pcall(MergeCooldownLayouts, C_CooldownViewer.GetLayoutData(), profileBlob)
+    if not (ok and merged) then
+        self:Print(L["Could not import the Cooldown Manager layout"])
+        return false
+    end
+
+    if skipped > 0 then
+        self:Print(L["Skipped %d Cooldown Manager layout(s): this character already has the maximum number of layouts."]:format(skipped))
+    end
+    if imported == 0 then
+        if skipped == 0 then
+            self:Print(L["The profile has no Cooldown Manager layout for your class"])
+        end
+        return false
+    end
+
+    WriteCooldownLayoutData(merged)
     return true
 end
 
@@ -1395,10 +1767,10 @@ end
 -- Cooldown Manager, mirroring CooldownViewerSettings drag-to-category behavior.
 -- SetLayoutData("") only resets to the Blizzard default layout (which still shows
 -- the default cooldowns), so to actually empty the bars we move each cooldown into
--- the hidden pseudo-categories (HiddenSpell / HiddenAura) via the settings data
--- provider and persist the result.
+-- the hidden pseudo-categories (HiddenSpell / HiddenAura) on a private copy of the
+-- settings objects and write the re-serialized layouts back to the datastore.
 local function MoveAllCooldownsToNotDisplayed()
-    if not (CooldownViewerSettings and CooldownViewerSettings.GetDataProvider) then
+    if not (C_CooldownViewer and C_CooldownViewer.GetLayoutData and C_CooldownViewer.SetLayoutData) then
         return false
     end
 
@@ -1416,44 +1788,70 @@ local function MoveAllCooldownsToNotDisplayed()
         [category.TrackedBar] = hiddenAura,
     }
 
-    local dataProvider = CooldownViewerSettings:GetDataProvider()
-    if not (dataProvider and dataProvider.SetCooldownToCategory) then
-        return false
-    end
-    local getActiveCooldownIDs = dataProvider.GetOrderedCooldownIDsForCategory
-    local getDefaultCooldownIDs = C_CooldownViewer
-        and C_CooldownViewer.GetCooldownViewerCategorySet
-    if not getActiveCooldownIDs and not getDefaultCooldownIDs then
+    local ok, layoutManager, dataProvider, store = pcall(CreateCooldownLayoutSandbox, C_CooldownViewer.GetLayoutData())
+    if not (ok and layoutManager and dataProvider and store
+        and dataProvider.SetCooldownToCategory and dataProvider.GetOrderedCooldownIDsForCategory) then
         return false
     end
 
-    for cooldownCategory, hiddenCategory in pairs(hiddenByCategory) do
-        if hiddenCategory ~= nil then
-            local cooldownIDs
-            if getActiveCooldownIDs then
-                cooldownIDs = dataProvider:GetOrderedCooldownIDsForCategory(cooldownCategory)
-            else
-                cooldownIDs = getDefaultCooldownIDs(cooldownCategory, false)
-            end
+    ok = pcall(function()
+        for cooldownCategory, hiddenCategory in pairs(hiddenByCategory) do
+            local cooldownIDs = dataProvider:GetOrderedCooldownIDsForCategory(cooldownCategory)
             if cooldownIDs then
                 for _, cooldownID in ipairs(cooldownIDs) do
                     dataProvider:SetCooldownToCategory(cooldownID, hiddenCategory)
                 end
             end
         end
+
+        layoutManager:SaveLayouts()
+    end)
+    if not ok then
+        return false
     end
 
-    if dataProvider.MarkDirty then
-        dataProvider:MarkDirty()
-    end
-
-    if CooldownViewerSettings.SaveCurrentLayout then
-        CooldownViewerSettings:SaveCurrentLayout()
-    end
-
-    RefreshCooldownViewers()
-
+    WriteCooldownLayoutData(store.data)
     return true
+end
+
+-- The current spec's layout from the pending blob, encoded the way Blizzard's
+-- "Copy to Clipboard" does, so it can be pasted into the Cooldown Manager's own
+-- Import Layout dialog. That import runs from the user's click on Blizzard's UI,
+-- so it is untainted and applies immediately. Nil when nothing is pending or the
+-- profile has no layout for the current spec.
+function MySlot:GetCooldownLayoutImportString()
+    if not cooldownPendingBlob then
+        return nil
+    end
+
+    local ok, result = pcall(function()
+        local layoutManager, _, _, serializer = CreateCooldownLayoutSandbox(cooldownPendingBlob)
+        local layoutID = layoutManager and layoutManager:GetActiveLayoutID()
+        if layoutID then
+            return serializer:SerializeLayouts(layoutID)
+        end
+    end)
+    return ok and result or nil
+end
+
+-- Tell the user once that the Cooldown Manager layout was saved and applies on the
+-- next login or /reload: a chat line with a link to apply the current spec's layout
+-- now, and a prompt offering to reload right away.
+function MySlot:AnnounceCooldownManagerPending()
+    if not cooldownAnnouncePending then
+        return
+    end
+    cooldownAnnouncePending = false
+
+    local msg = L["Cooldown Manager layout saved. It takes effect the next time you log in or /reload."]
+    if self.FormatCooldownApplyLink and self:GetCooldownLayoutImportString() then
+        msg = msg .. " " .. self.FormatCooldownApplyLink(L["Apply now"])
+    end
+    self:Print(msg)
+
+    if StaticPopup_Show and StaticPopupDialogs and StaticPopupDialogs["MYSLOT_RELOAD_COOLDOWN"] then
+        StaticPopup_Show("MYSLOT_RELOAD_COOLDOWN")
+    end
 end
 
 -- Cooldown Manager (Cooldown Viewer) is retail-only in practice. Its
@@ -1462,7 +1860,8 @@ end
 -- SetLayoutData and even IsCooldownViewerAvailable) is ALSO present on Classic
 -- clients where that addon never loads, so neither a namespace check nor
 -- IsCooldownViewerAvailable() can tell the two apart. Detect the addon actually
--- being loaded (which also guarantees CooldownViewerSettings, used by import).
+-- being loaded (which also guarantees the Cooldown Manager settings mixins that
+-- Clear uses).
 local IsAddOnLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or _G.IsAddOnLoaded
 function MySlot:IsCooldownManagerSupported()
     return IsAddOnLoaded
@@ -1620,9 +2019,10 @@ function MySlot:RecoverData(msg, opt)
     -- {{{ Macro
     local macro = {}
 
-    -- Maps an exported macro id (source character slot index) to the macro id
-    -- it resolved to on this character. Click bindings of type Macro reference a
-    -- macro by index, so they need this remap to survive import.
+    -- Maps an exported macro id (source character slot index) to the macro it
+    -- resolved to on this character. Click bindings of type Macro reference a
+    -- macro by index, so they re-resolve through this map when applied: later
+    -- macro creations may have shifted the index found here.
     local macroIdMap = {}
 
     -- Build the local macro index once and reuse it for every lookup below.
@@ -1672,7 +2072,7 @@ function MySlot:RecoverData(msg, opt)
         end
 
         if newid then
-            macroIdMap[macroId] = newid
+            macroIdMap[macroId] = info
             for _, slotId in pairs(macro[macroId] or {}) do
                 if not opt.actionOpt.ignoreActionBars[math.ceil(slotId / 12)] then
                     PickupMacro(newid)
@@ -1852,33 +2252,30 @@ function MySlot:RecoverData(msg, opt)
                 command = MySlot.R_BINDS[b.id]
             end
 
-            if b.key1 then
-                local mod, key = MySlot.R_MOD_KEYS[b.key1.mod], MySlot.R_KEYS[b.key1.key]
-                if key == "KEYCODE" then
-                    key = b.key1.keycode
-                end
-                key = (mod ~= "NONE" and (mod .. "-") or "") .. key
-                local bindingContext = 1
-
-                if C_KeyBindings and C_KeyBindings.GetBindingContextForAction then
-                     bindingContext = C_KeyBindings.GetBindingContextForAction(command)
-                end
-
-                SetBinding(key, command, bindingContext)
+            local bindingContext = 1
+            if C_KeyBindings and C_KeyBindings.GetBindingContextForAction then
+                bindingContext = C_KeyBindings.GetBindingContextForAction(command)
             end
 
-            if b.key2 then
-                local mod, key = MySlot.R_MOD_KEYS[b.key2.mod], MySlot.R_KEYS[b.key2.key]
-                if key == "KEYCODE" then
-                    key = b.key2.keycode
-                end
-                key = (mod ~= "NONE" and (mod .. "-") or "") .. key
-                local bindingContext = 1
+            local keys = { b.key1, b.key2 }
+            for _, k in ipairs(b.keys or {}) do
+                table.insert(keys, k)
+            end
 
-                if C_KeyBindings and C_KeyBindings.GetBindingContextForAction then
-                     bindingContext = C_KeyBindings.GetBindingContextForAction(command)
+            -- key1/key2 may be nil, so iterate by index rather than ipairs
+            for i = 1, table.maxn(keys) do
+                local k = keys[i]
+                local mod = k and MySlot:DecodeModKey(k.mod, k.modmask)
+                local key = k and MySlot.R_KEYS[k.key]
+                if key == "KEYCODE" then
+                    key = k.keycode
                 end
-                SetBinding(key, command, bindingContext)
+                if mod and key then
+                    key = (mod ~= "NONE" and (mod .. "-") or "") .. key
+                    if not self:IsBindingKeyIgnored(opt.actionOpt, key) then
+                        SetBinding(key, command, bindingContext)
+                    end
+                end
             end
 
             bindProcessed = bindProcessed + 1
@@ -1919,21 +2316,22 @@ function MySlot:RecoverData(msg, opt)
 
     if not opt.actionOpt.ignoreCooldownManager and msg.cooldownManager and msg.cooldownManager ~= ""
         and self:IsCooldownManagerSupported() then
-        ApplyCooldownLayout(msg.cooldownManager)
+        self:ImportCooldownManagerLayout(msg.cooldownManager)
     end
 
 
     if not opt.actionOpt.ignoreClickBindings and not IsEmptyTable(msg.clickBinding)
         and self:IsClickBindingSupported() then
         -- Enum.ClickBindingType.Macro; macros are referenced by index, which the
-        -- macro restore above may have relocated, so remap through macroIdMap.
+        -- macro restore above may have relocated, so re-resolve via macroIdMap.
         local MACRO_TYPE = (Enum and Enum.ClickBindingType and Enum.ClickBindingType.Macro) or 2
         local profile = {}
         for _, c in ipairs(msg.clickBinding) do
             local actionID = c.actionID
             local keep = true
             if c.type == MACRO_TYPE then
-                actionID = macroIdMap[c.actionID]
+                local info = macroIdMap[c.actionID]
+                actionID = info and self:FindMacro(info, localMacro)
                 keep = actionID ~= nil
             end
             if keep then
@@ -1949,7 +2347,12 @@ function MySlot:RecoverData(msg, opt)
     end
 
 
+    if opt.actionOpt.ignoreCVars == false and not IsEmptyTable(msg.cvar) then
+        self:ApplyCVars(msg.cvar)
+    end
+
     MySlot:Print(L["All slots were restored"])
+    MySlot:AnnounceCooldownManagerPending()
 end
 
 function MySlot:Clear(what, opt)
@@ -1973,11 +2376,12 @@ function MySlot:Clear(what, opt)
             end
         end
     elseif what == "BINDING" then
+        -- opt.KEYBOARD / opt.GAMEPAD select which kinds of key to remove.
         for i = 1, GetNumBindings() do
-            local action, _, key1, key2 = GetBinding(i)
+            local action = GetBinding(i, true)
 
-            for _, key in pairs({ key1, key2 }) do
-                if key then
+            for _, key in pairs({ select(3, GetBinding(i, true)) }) do
+                if key and opt and opt[self:GetBindingKind(key)] then
                     local bindingContext = 1
 
                     if C_KeyBindings and C_KeyBindings.GetBindingContextForAction then
@@ -1989,8 +2393,8 @@ function MySlot:Clear(what, opt)
         end
         SaveBindings(GetCurrentBindingSet())
     elseif what == "COOLDOWNMANAGER" then
-        if self:IsCooldownManagerSupported() then
-            MoveAllCooldownsToNotDisplayed()
+        if self:IsCooldownManagerSupported() and not MoveAllCooldownsToNotDisplayed() then
+            self:Print(L["Could not clear the Cooldown Manager layout"])
         end
     elseif what == "CLICKBINDING" then
         -- Remove all click bindings by committing an empty profile.

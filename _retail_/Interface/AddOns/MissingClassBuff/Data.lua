@@ -3,12 +3,18 @@
 
 local ADDON_NAME, MCB = ...
 local MyAddon = MCB.MyAddon
+--the old globals only exist while the loadDeprecationFallbacks CVar is on
+local IsEncounterInProgress = C_InstanceEncounter.IsEncounterInProgress
+local GetSpecialization = C_SpecializationInfo.GetSpecialization
+local GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
 MCB.MISSING_TEXT = "MISSING"
 MCB.WRONG_TEXT = "WRONG"
 MCB.MISSING_STANCE_TEXT = "USE STANCE"
 MCB.MISSING_AURA_TEXT = "USE AURA"
 MCB.MISSING_ATTUNEMENT_TEXT = "USE ATTUNEMENT"
 MCB.MISSING_PET_TEXT = "SUMMON PET"
+--hunters' spells are Call Pet 1-5
+MCB.CALL_PET_TEXT = "CALL PET"
 MCB.PET_DEAD_TEXT = "REVIVE PET"
 MCB.APPLY_LETHAL_TEXT = "APPLY LETHAL"
 MCB.APPLY_NON_LETHAL_TEXT = "APPLY NON-LETHAL"
@@ -17,6 +23,28 @@ MCB.BUFF_ALLY_TEXT = "BUFF ALLY"
 MCB.USE_FLASK_TEXT = "USE FLASK"
 MCB.EAT_FOOD_TEXT = "EAT FOOD"
 MCB.USE_OIL_TEXT = "USE WEAPON BUFF"
+MCB.MAIN_HAND_TEXT = "MAIN HAND"
+MCB.OFF_HAND_TEXT = "OFF HAND"
+MCB.ALLY_MISSING_TEXT = "ALLY MISSING"
+--how the missing text is shown when an ally (not the player) is missing a class buff
+MCB.NOTIFICATION_STYLES = {
+    GENERIC = "generic",
+    GENERIC_WITH_ALLY = "genericWithAlly",
+    CLASS_NAME = "className",
+    CHARACTER_NAME = "characterName",
+}
+MCB.NOTIFICATION_STYLE_NAMES = {
+    [MCB.NOTIFICATION_STYLES.GENERIC] = "Generic",
+    [MCB.NOTIFICATION_STYLES.GENERIC_WITH_ALLY] = "Generic with Ally",
+    [MCB.NOTIFICATION_STYLES.CLASS_NAME] = "Ally Shows Class Name",
+    [MCB.NOTIFICATION_STYLES.CHARACTER_NAME] = "Ally Shows Character Name",
+}
+MCB.NOTIFICATION_STYLE_ORDER = {
+    MCB.NOTIFICATION_STYLES.GENERIC,
+    MCB.NOTIFICATION_STYLES.GENERIC_WITH_ALLY,
+    MCB.NOTIFICATION_STYLES.CLASS_NAME,
+    MCB.NOTIFICATION_STYLES.CHARACTER_NAME,
+}
 MCB.DEFAULT_BUFF = {
     spellId = 455050, showInCombat = false, text = MCB.MISSING_TEXT
 }
@@ -28,19 +56,19 @@ MCB.instanceType = nil
 --priority is currently unused
 --settingsId is an id to reference the buff in the settings, doesn't matter what it is as long as it DOESN'T CHANGE and is unique per entry, try not to use id 1 -> leads to dictionary storage shenanigans
 -- whitelist is for spells that Blizzard has whitelist from being secret
---CURRENT SETTINGS_ID MAX IS 35 IN WARLOCK
+--CURRENT SETTINGS_ID MAX IS 36 IN WARLOCK
 MCB.BALANCE_MOONKIN = {priority = 10, settingsId = 33, spellId = 24858, showInCombat = true, ignoreAsBuff = true, learned = false, specIds = {102}, additionalSettingsText = "Only checks as Balance", text = MCB.MISSING_TEXT} -- Moonkin form
 MCB.SHADOW_FORM = {priority = 10, settingsId = 11, spellId = 232698, showInCombat = true, ignoreAsBuff = true, learned = false, ignoreDuration = true, onlySelf = true, text = MCB.MISSING_TEXT, specIds = {258}, extraBuffSpellIds = {194249}} -- shadowform
 MCB.CLASS_BUFFS = {
     ["DRUID"] = {
         MCB.BALANCE_MOONKIN,
         {priority = 20, settingsId = 31, spellId = 1126, learned = true, whitelist = true, showInCombat = false, text = MCB.MISSING_TEXT}, -- Mark of the Wild
-        {priority = 30, settingsId = 34, spellId = 474750, learned = true, whitelist = false, showInCombat = false, onlyOnePerGroup = true, ignoreSelf = true, overrideIgnoreAllies = true, playerCanHaveMultiples = true, clickingUsesTarget = true, text = MCB.BUFF_ALLY_TEXT}, -- Symbiotic Relationship
+        {priority = 30, settingsId = 34, spellId = 474750, learned = true, whitelist = false, showInCombat = false, onlyOnePerGroup = true, ignoreSelf = true, overrideIgnoreAllies = true, playerCanHaveMultiples = true, clickingUsesTarget = true, clickingCantTargetSelf = true, text = MCB.BUFF_ALLY_TEXT}, -- Symbiotic Relationship
     },
     ["EVOKER"] = {      
-        {priority = 10, settingsId = 2, spellId = 381748, spellbookId = 364342, learned = true, whitelist = true, showInCombat = false, text = MCB.MISSING_TEXT, ignoreRangeCheck = true,
-            extraBuffSpellIds = {381732, 381741, 381746, 381749, 381750, 381751, 381752, 381753, 381754, 381756, 381757, 381758, 442744, 432658, 432652, 432655}}, --Blessing of the Bronze
-        {priority = 20, settingsId = 3, spellId = 369459, learned = false, whitelist = true, showInCombat = false, clickingUsesTarget = true, overrideIgnoreAllies = true, ignoreSelf = true, text = MCB.BUFF_ALLY_TEXT, requiresHealerInGroup = true, additionalSettingsText = "Uses the role system for detection. See below for more info."}, -- source of magic
+        {priority = 10, settingsId = 2, spellId = 381748, spellbookId = 364342, learned = true, whitelist = true, showInCombat = false, text = MCB.MISSING_TEXT, rangeCheckYards = 40,
+            extraBuffSpellIds = {381732, 381741, 381746, 381749, 381750, 381751, 381752, 381753, 381754, 381756, 381757, 381758, 442744, 432658, 432652, 432655, 432674}}, --Blessing of the Bronze
+        {priority = 20, settingsId = 3, spellId = 369459, learned = false, whitelist = true, showInCombat = false, clickingUsesTarget = true, clickingCantTargetSelf = true, overrideIgnoreAllies = true, ignoreSelf = true, text = MCB.BUFF_ALLY_TEXT, requiresHealerInGroup = true, additionalSettingsText = "Uses the role system for detection. See below for more info."}, -- source of magic
         {priority = 30, settingsId = 4, spellId = 412710, learned = false, showInCombat = false, clickingUsesTarget = true, text = MCB.MISSING_TEXT, onlyOnePerGroup = true, specIds = {1473}}, --Timelessness
     },
     ["MAGE"] = {
@@ -48,10 +76,11 @@ MCB.CLASS_BUFFS = {
         {priority = 20, settingsId = 6, spellId = 210126, spellbookId = 205022, clickableId = 1459, showInCombat = false, onlySelf = true, text = MCB.MISSING_TEXT} -- Arcane Familiar
     },
     ["PALADIN"] = {
-        {priority = 10, settingsId = 7, spellId = 53563, whitelist = false,  spellOverlayCompatible = true, showInCombat = true, excludeIfKnown = {200025}, learned = false, onlyOnePerGroup = true, playerCanHaveMultiples = true, clickingUsesTarget = true, mutuallyExclusiveWith = {156910}, ignoreDuration = true, text = MCB.MISSING_TEXT}, -- Beacon of Light
-        {priority = 20, settingsId = 8, spellId = 156910, whitelist = false,  spellOverlayCompatible = true, spellOverlayNeedsParty = true, showInCombat = true, learned = false, onlyOnePerGroup = true, playerCanHaveMultiples = true,  clickingUsesTarget = true, mutuallyExclusiveWith = {53563}, ignoreDuration = true, text = MCB.MISSING_TEXT}, -- Beacon of Faith
-        {priority = 30, settingsId = 9, spellId = 433550, whitelist = false, spellbookId = 433568, learned = false, onlySelf = true, text = MCB.MISSING_TEXT}, --rite of sanctification talent
-        {priority = 40, settingsId = 10, spellId = 433584, whitelist = false,  spellbookId = 433583, learned = false, onlySelf = true, text = MCB.MISSING_TEXT}  --rite of adjuration talent
+        {priority = 10, settingsId = 7, spellId = 53563, whitelist = false,  spellOverlayCompatible = true, showInCombat = true, excludeIfKnown = {200025}, learned = false, onlyOnePerGroup = true, playerCanHaveMultiples = true, clickingUsesTarget = true, overrideIgnoreAllies = true, mutuallyExclusiveWith = {156910}, ignoreDuration = true, text = MCB.MISSING_TEXT}, -- Beacon of Light
+        {priority = 20, settingsId = 8, spellId = 156910, whitelist = false,  spellOverlayCompatible = true, spellOverlayNeedsParty = true, showInCombat = true, learned = false, onlyOnePerGroup = true, playerCanHaveMultiples = true,  clickingUsesTarget = true, overrideIgnoreAllies = true, mutuallyExclusiveWith = {53563}, ignoreDuration = true, text = MCB.MISSING_TEXT}, -- Beacon of Faith
+        --the rites are cast on a weapon (targeting hand), targetSlot lets the secure button put them on the main hand directly
+        {priority = 30, settingsId = 9, spellId = 433550, whitelist = false, spellbookId = 433568, targetSlot = 16, learned = false, onlySelf = true, text = MCB.MISSING_TEXT}, --rite of sanctification talent
+        {priority = 40, settingsId = 10, spellId = 433584, whitelist = false,  spellbookId = 433583, targetSlot = 16, learned = false, onlySelf = true, text = MCB.MISSING_TEXT}  --rite of adjuration talent
     },
     ["PRIEST"] = {
         MCB.SHADOW_FORM,
@@ -65,17 +94,25 @@ MCB.CLASS_BUFFS = {
         {priority = 50, settingsId = 17, spellId = 383648, whitelist = false, spellbookId = 974, clickingUsesTarget = true, showInCombat = false, ignoreSelf = true, onlyOnePerGroup = true, playerCanHaveMultiples = true, text = MCB.BUFF_ALLY_TEXT,
             extraBuffSpellIds = {974}, additionalSettingsText = "For allies in your group"}, --earth shield on ally in group
         {priority = 60, settingsId = 18, spellId = 318038, weaponEnchantSlot = "main", learned = false, showInCombat = false, onlySelf = true, text = MCB.MISSING_TEXT, specIds = {262}, additionalSettingsText = "Only checks as Elemental",}, --flametongue on ele is main hand
-        {priority = 70, settingsId = 19, spellId = 462757, weaponEnchantSlot = "off", learned = false, showInCombat = false, onlySelf = true, text = MCB.MISSING_TEXT, specIds = {262}}, --thunderstrike ward
+        {priority = 70, settingsId = 19, spellId = 462757, weaponEnchantSlot = "off", needsShield = true, learned = false, showInCombat = false, onlySelf = true, text = MCB.MISSING_TEXT, specIds = {262}}, --thunderstrike ward
         {priority = 80, settingsId = 20, spellId = 33757, weaponEnchantSlot = "main", learned = false, showInCombat = false, onlySelf = true, text = MCB.MISSING_TEXT}, --windfury weapon imbue
         {priority = 90, settingsId = 21, spellId = 318038, weaponEnchantSlot = "off", learned = false, showInCombat = false, onlySelf = true, text = MCB.MISSING_TEXT, specIds = {263}, additionalSettingsText = "Only checks as Enhancement",}, --flametongue on enhance is offhand
         {priority = 100, settingsId = 22, spellId = 382021, weaponEnchantSlot = "main", learned = false, showInCombat = false, onlySelf = true, text = MCB.MISSING_TEXT}, --earthliving weapon imbue
-        {priority = 110, settingsId = 23, spellId = 457481, weaponEnchantSlot = "off", learned = false, showInCombat = false, onlySelf = true, text = MCB.MISSING_TEXT}, --tide guard shield imbue
+        {priority = 110, settingsId = 23, spellId = 457481, weaponEnchantSlot = "off", needsShield = true, learned = false, showInCombat = false, onlySelf = true, text = MCB.MISSING_TEXT}, --tide guard shield imbue
     },
     ["WARLOCK"] = {
-        {priority = 10, settingsId = 35, spellId = 196099, spellbookId = 108503, onlySelf = true, ignoreDuration = true, showInCombat = false, text = MCB.MISSING_TEXT, specIds = {265, 267}} -- Grimoire of Sacrifice
+        --needsPetFirst: with no demon out to sacrifice, the summon pet reminder is shown instead. 30s cooldown, hideOnCooldown waits it out
+        {priority = 10, settingsId = 35, spellId = 196099, spellbookId = 108503, onlySelf = true, ignoreDuration = true, showInCombat = false, needsPetFirst = true, hideOnCooldown = true, text = MCB.MISSING_TEXT, specIds = {265, 267}}, -- Grimoire of Sacrifice
+        --itemsInBags: not a buff, missing while none of these items is in the bags. create healthstone makes a healthstone (5512),
+        --the demonic one with pact of gluttony (224464) and a bloodstone with its pvp talent (235895). bag counts aren't secret,
+        --so this works in keys out of combat too. ahead of soulstone: a soulstone can still be cast mid fight, a healthstone can't
+        {priority = 20, settingsId = 37, spellId = 6201, whitelist = false, learned = false, showInCombat = false, onlySelf = true, ignoreDuration = true, itemsInBags = {5512, 224464, 235895}, zoneSetting = "showHealthstone", text = MCB.MISSING_TEXT}, -- Create Healthstone
+        --once a soulstone is used it goes on a 10 minute cooldown, hideOnCooldown keeps MISSING away until it can be cast again.
+        --zoneSetting names the per-zone table in the profile's zoneSettings that picks where it shows
+        {priority = 30, settingsId = 36, spellId = 20707, whitelist = false, learned = false, showInCombat = false, onlyOnePerGroup = true, clickingUsesTarget = true, overrideIgnoreAllies = true, ignoreDuration = true, hideOnCooldown = true, zoneSetting = "showSoulstone", text = MCB.MISSING_TEXT} -- Soulstone
     },
     ["WARRIOR"] = {
-        {priority = 10, settingsId = 24, spellId = 6673, learned = true, whitelist = true,  ignoreRangeCheck = true, showInCombat = false, text = MCB.MISSING_TEXT} -- Battle Shout
+        {priority = 10, settingsId = 24, spellId = 6673, learned = true, whitelist = true,  rangeCheckYards = 40, showInCombat = false, text = MCB.MISSING_TEXT} -- Battle Shout
     },
     --THE ORDER OF THE ROGUE BUFFS MATTERS BECAUSE OF THIS -> we put the defaults LAST(ish) so that defaultLethal and defaultNonLethal are ONLY populated at the last 
     --look of these buffs by the default tag, otherwise the dragon tempered code will not pick up the right poison to use as dragon tempered
@@ -91,9 +128,9 @@ MCB.CLASS_BUFFS = {
     }
 }
 
-MCB.FLASK_DEFAULT_BUFF = {spellId = 432021, disableClicking = true, onlySelf = true, text = MCB.USE_FLASK_TEXT }
-MCB.FOOD_DEFAULT_BUFF = {spellId = 19705, disableClicking = true, onlySelf = true, text = MCB.EAT_FOOD_TEXT}
-MCB.OIL_DEFAULT_BUFF = {spellId = 451874, disableClicking = true, onlySelf = true, text = MCB.USE_OIL_TEXT}
+MCB.FLASK_DEFAULT_BUFF = {spellId = 432021, disableClicking = true, onlySelf = true, isConsumable = true, text = MCB.USE_FLASK_TEXT }
+MCB.FOOD_DEFAULT_BUFF = {spellId = 19705, disableClicking = true, onlySelf = true, isConsumable = true, text = MCB.EAT_FOOD_TEXT}
+MCB.OIL_DEFAULT_BUFF = {spellId = 451874, disableClicking = true, onlySelf = true, isConsumable = true, text = MCB.USE_OIL_TEXT}
 
 MCB.WELL_FED_NAME = C_Spell.GetSpellName(19705)
 MCB.HEARTY_WELL_FED_NAME = C_Spell.GetSpellName(462187)
@@ -119,7 +156,8 @@ MCB.FLASK_DATA = { --TWW FLASKS
     [431972] = true, -- Swiftness
     [431974] = true, -- Mastery
     [431973] = true, -- Versatility
-    --Midnight Flasks - ids not final
+    [432473] = true, -- Saving Graces
+    --Midnight Flasks
     [1235057] = true, -- Thalassian Resistance
     [1235110] = true, -- Blood Knights
     [1235111] = true, -- Shattered Sun
@@ -151,7 +189,7 @@ MCB.EVOKER_ATTUNEMENTS = {
 }
 
 MCB.HUNTER_PET_MISSING = {
-    spellId = 883, showInCombat = true, isPet = true, text = MCB.MISSING_PET_TEXT
+    spellId = 883, showInCombat = true, isPet = true, text = MCB.CALL_PET_TEXT
 }
 
 MCB.HUNTER_PET_DEAD = {
@@ -159,11 +197,11 @@ MCB.HUNTER_PET_DEAD = {
 }
 
 MCB.HUNTER_ALL_PETS = {
-    {spellId = 883, showInCombat = true, isPet = true, text = MCB.MISSING_PET_TEXT, default = true }, -- call pet 1
-    {spellId = 83242, showInCombat = true, isPet = true, text = MCB.MISSING_PET_TEXT}, -- call pet 2
-    {spellId = 83243, showInCombat = true, isPet = true, text = MCB.MISSING_PET_TEXT}, -- call pet 3
-    {spellId = 83244, showInCombat = true, isPet = true, text = MCB.MISSING_PET_TEXT}, -- call pet 4
-    {spellId = 83245, showInCombat = true, isPet = true, text = MCB.MISSING_PET_TEXT}, -- call pet 5
+    {spellId = 883, showInCombat = true, isPet = true, text = MCB.CALL_PET_TEXT, default = true }, -- call pet 1
+    {spellId = 83242, showInCombat = true, isPet = true, text = MCB.CALL_PET_TEXT}, -- call pet 2
+    {spellId = 83243, showInCombat = true, isPet = true, text = MCB.CALL_PET_TEXT}, -- call pet 3
+    {spellId = 83244, showInCombat = true, isPet = true, text = MCB.CALL_PET_TEXT}, -- call pet 4
+    {spellId = 83245, showInCombat = true, isPet = true, text = MCB.CALL_PET_TEXT}, -- call pet 5
 }
 
 MCB.WARLOCK_PET = {
@@ -214,7 +252,8 @@ MCB.CLASS_STATE = {
     isShaman = false,
     isWarlock = false,
     isSacrificeWarlock = false,
-    isWarrior = false
+    isWarrior = false,
+    hasAllyBuffs = false
 }
 MCB.CLASS_NAME = ""
 MCB.CURRENT_SPEC_ID = 0
@@ -256,12 +295,22 @@ MCB.CURRENT_MYTHIC_PLUS_DUNGEONS = {
 
 }
 
+--The War Within instances from its later patches have ids above the Midnight cutoff
+MCB.TWW_INSTANCES_ABOVE_MIDNIGHT_CUTOFF = {
+    [2769] = true, -- Liberation of Undermine
+    [2773] = true, -- Operation: Floodgate
+    [2810] = true, -- Manaforge Omega
+    [2830] = true, -- Eco-Dome Al'dani
+}
+
 function MCB.isLegacyContent()
     local function IsDungeonInCurrentMPlusPool()
         --we are literally in m+ right now
         if MCB.instanceDifficultyId == 8 then
             return true
         end
+        --does nothing once the season's list is complete
+        MCB.populateMPlusDungeons()
         return MCB.CURRENT_MYTHIC_PLUS_DUNGEONS[MCB.instanceId] or false
     end
     if MCB.instanceId then
@@ -274,7 +323,7 @@ function MCB.isLegacyContent()
         else
             instanceIdsForExpansion = 2900 --this is a wild guess for next expac
         end
-        if MCB.instanceId < instanceIdsForExpansion then
+        if MCB.instanceId < instanceIdsForExpansion or (expansionLevel == 11 and MCB.TWW_INSTANCES_ABOVE_MIDNIGHT_CUTOFF[MCB.instanceId]) then
             --backup check
             if IsDungeonInCurrentMPlusPool() then
                 return false
@@ -299,19 +348,9 @@ function MCB.ShouldCheckForPet()
         and MCB.getZoneSettings(MCB.instanceType).showPets
 end
 
---unused atm
-function MCB.HasWeaponEnchantsInList(buffs)
-    for _, buff in ipairs(buffs) do
-        if buff.weaponEnchantSlot then
-            return true
-        end
-    end
-    return false
-end
-
 function MCB.needsShapeshiftFormCheck()
     local inCombat = InCombatLockdown() or IsEncounterInProgress()
-    return (MCB.CLASS_STATE.isWarrior and not MyAddon.db.profile.ignoreWarriorStance) 
+    return (MCB.CLASS_STATE.isWarrior and not MyAddon.db.profile.ignoreWarriorStances)
         or (MCB.CLASS_STATE.isPaladin and not MyAddon.db.profile.ignorePaladinAuras)
         or (MCB.CLASS_STATE.isAugmentationEvoker and not MyAddon.db.profile.ignoreEvokerAttunements)
         or (MCB.CLASS_STATE.isBalanceDruidWithMoonkin and (inCombat or not MyAddon.db.profile.ignoreMoonkinFormOOC) and not MCB.GetSettingsValue("ignoredSettingsIds")[MCB.BALANCE_MOONKIN.settingsId])
@@ -344,6 +383,10 @@ function MCB.doShapeshiftFormCheck()
     if MCB.CLASS_STATE.isBalanceDruidWithMoonkin then
         local _, active, _, spellId = GetShapeshiftFormInfo(currentFormIndex)
         if spellId ~= MCB.BALANCE_MOONKIN.spellId then
+            --cat, bear and travel are picked on purpose (armor, dash, movement) and can't cast the balance rotation by accident
+            if MyAddon.db.profile.ignoreMoonkinInOtherForms and MCB.isDruidInCatBearOrTravelForm() then
+                return false, nil
+            end
             MCB.ShowMissingMessage(MCB.BALANCE_MOONKIN)
             return true, MCB.BALANCE_MOONKIN
         end
@@ -423,110 +466,77 @@ function MCB.showBuffsInCombatCheck()
     return false
 end
 
-function MCB.NeedAuraStanceNotification(stances, auraInfoCache)
-    local buffToDisplay = nil
-    local hasMissingBuff = nil
-    local buffWasFound = false
-    local hasLearnedAStance = false
-    local overrideDefaultSpellId = false
-    local hasOverrideDefaultDisplaying = false
-    --these values can be "true" if user did not select a spell and only selected the checkbox to override
-    --still works as expected because "true" will not match any spellIds
-    if MCB.CLASS_STATE.isPaladin and MyAddon.db.profile.overrideDefaultPaladinAura then
-        overrideDefaultSpellId = MyAddon.db.profile.overrideDefaultPaladinAura
-    elseif MCB.CLASS_STATE.isAugmentationEvoker and MyAddon.db.profile.overrideEvokerAttunement then
-        overrideDefaultSpellId =  MyAddon.db.profile.overrideEvokerAttunement
-    end
-    for _, stance in ipairs(stances) do
-        if stance.learned then
-            hasLearnedAStance = true
-            if stance.default and not hasOverrideDefaultDisplaying  then
-                buffToDisplay = stance
-            end
-            if overrideDefaultSpellId and overrideDefaultSpellId == stance.spellId then
-                buffToDisplay = stance
-                hasOverrideDefaultDisplaying = true
-            end
-            if MCB.CheckUnit("player", stance, auraInfoCache) then
-                buffWasFound = false
-
-            else
-                buffWasFound = true
-                break;
-            end
-        end
-    end
-    hasMissingBuff = not buffWasFound and hasLearnedAStance
-    if hasMissingBuff and not buffToDisplay then
-        buffToDisplay = stances[1]
-    end
-    if hasMissingBuff then
-        MCB.ShowMissingMessage(buffToDisplay)
-    else
-        buffToDisplay = nil
-    end
-    return hasMissingBuff, buffToDisplay
-end
-
 function MCB.isPlayerMounted()
     return IsMounted() or UnitOnTaxi("player") or UnitInVehicle("player") or UnitHasVehicleUI("player") or MCB.isDruidConsideredMounted()
 end
 
 function MCB.isDruidConsideredMounted()
-    if MCB.CLASS_STATE.isDruid and MyAddon.db.profile.treatTravelFormAsMount then
-        local shapeShiftId = GetShapeshiftFormID()
-        if shapeShiftId and (shapeShiftId == 29 or shapeShiftId == 27 or shapeShiftId == 3) then
-            return true
-        end
-    end
-    return false
+    return MCB.CLASS_STATE.isDruid and MyAddon.db.profile.treatTravelFormAsMount and MCB.isDruidMountFormId(GetShapeshiftFormID())
 end
 
-function MCB.isUnitWeCareAbout(unit)
-    if unit == "player" or (unit and (unit:find("party") or unit:find("raid"))) then
-        return true
+--travel forms that count as a mount (3 travel, 27 swift flight, 29 flight). shared with the UPDATE_SHAPESHIFT_FORM handler
+function MCB.isDruidMountFormId(formId)
+    return formId == 3 or formId == 27 or formId == 29
+end
+
+--form ids: 1 cat, 4 aquatic (travel form in water, not a mount), 5 bear, plus the mount forms
+function MCB.isDruidInCatBearOrTravelForm()
+    local shapeShiftId = GetShapeshiftFormID()
+    return shapeShiftId == 1 or shapeShiftId == 4 or shapeShiftId == 5 or MCB.isDruidMountFormId(shapeShiftId)
+end
+
+--a hunter pet's corpse disappears a few seconds after it dies, but the pet stays dead and Call Pet fails, and then there's
+--no "pet" unit to ask. remember the death so the reminder still says REVIVE PET. a dead pet can't be dismissed, so this
+--only clears once a living pet shows up. lost on /reload, which falls back to CALL PET
+MCB.HUNTER_PET_DIED = false
+
+--the corpse is put back when the Revive Pet cast starts and taken away again partway through, and for a moment as it
+--goes it reads as a living pet. nothing during the cast counts, the pet that's really alive afterwards clears the death
+local function isCastingRevivePet()
+    local spellId = select(9, UnitCastingInfo("player"))
+    return spellId == MCB.HUNTER_PET_DEAD.spellId
+end
+
+--the helpers below are file level so a pet check (every check for pet classes, combat too) doesn't make new functions
+local function getDeadPetNotification()
+    if MCB.CLASS_STATE.isWarlock then
+        return MCB.handleWarlockPetNotificationChoice(MCB.WARLOCK_PET)
+    elseif MCB.CLASS_STATE.isDeathKnight then
+        return MCB.UNHOLY_GHOUL_MISSING
+    elseif MCB.CLASS_STATE.isHunter then
+        MCB.HUNTER_PET_DIED = true
+        return MCB.HUNTER_PET_DEAD
+    elseif MCB.CLASS_STATE.isMage then
+        return MCB.FROST_ELEMENTAL_MISSING
     end
-    return false
+end
+
+local function getMissingPetNotification()
+    if MCB.CLASS_STATE.isWarlock then
+        return MCB.handleWarlockPetNotificationChoice(MCB.WARLOCK_PET)
+    elseif MCB.CLASS_STATE.isDeathKnight then
+        return MCB.UNHOLY_GHOUL_MISSING
+    elseif MCB.CLASS_STATE.isHunter then
+        if MCB.HUNTER_PET_DIED then
+            return MCB.HUNTER_PET_DEAD
+        end
+        return MCB.handleHunterPetNotificationChoice(MCB.HUNTER_PET_MISSING)
+    elseif MCB.CLASS_STATE.isMage then
+        return MCB.FROST_ELEMENTAL_MISSING
+    end
 end
 
 function MCB.NeedPetMissingNotification()
-    local function petShouldBeMissingState()
-        if MCB.isPlayerMounted() then
-            return true
-        end
-        return false
-    end
-    local function getDeadNotification()
-        if MCB.CLASS_STATE.isWarlock then
-            return MCB.handleWarlockPetNotificationChoice(MCB.WARLOCK_PET)
-        elseif MCB.CLASS_STATE.isDeathKnight then
-            return MCB.UNHOLY_GHOUL_MISSING
-        elseif MCB.CLASS_STATE.isHunter then
-            return MCB.HUNTER_PET_DEAD
-        elseif MCB.CLASS_STATE.isMage then
-            return MCB.FROST_ELEMENTAL_MISSING
-        end
-    end
-
-    local function getMissingNotification()
-        if MCB.CLASS_STATE.isWarlock then
-            return MCB.handleWarlockPetNotificationChoice(MCB.WARLOCK_PET)
-        elseif MCB.CLASS_STATE.isDeathKnight then
-                return MCB.UNHOLY_GHOUL_MISSING
-        elseif MCB.CLASS_STATE.isHunter then
-            return MCB.handleHunterPetNotificationChoice(MCB.HUNTER_PET_MISSING)
-        elseif MCB.CLASS_STATE.isMage then
-            return MCB.FROST_ELEMENTAL_MISSING
-        end
-    end
-    if MCB.ShouldCheckForPet() and not petShouldBeMissingState() then
+    if MCB.ShouldCheckForPet() and not MCB.isPlayerMounted() then
         local notificationBuff = nil
         if UnitExists("pet") then
             if UnitIsDead("pet") then
-                notificationBuff = getDeadNotification()
+                notificationBuff = getDeadPetNotification()
+            elseif MCB.CLASS_STATE.isHunter and MCB.HUNTER_PET_DIED and not isCastingRevivePet() then
+                MCB.HUNTER_PET_DIED = false
             end
         else
-            notificationBuff = getMissingNotification()
+            notificationBuff = getMissingPetNotification()
         end
         if notificationBuff and notificationBuff.learned then
             return notificationBuff
@@ -682,6 +692,13 @@ function MCB.setRogueWithImprovedWoundPoison()
 end
 
 function MCB.cacheCustomItemIds()
+    --the consumables settings show these items' names, which are only there once the item data is loaded
+    local profile = MyAddon.db.profile
+    for _, itemId in ipairs({profile.flaskClickToCastId, profile.foodClickToCastId, profile.oilClickToCastId}) do
+        if itemId and itemId ~= 0 then
+            C_Item.RequestLoadItemDataByID(itemId)
+        end
+    end
     if MyAddon.db.profile.customSpellIds and #MyAddon.db.profile.customSpellIds > 0 then
          for _, spellEntry in ipairs(MyAddon.db.profile.customSpellIds) do
             if spellEntry.clickableType and spellEntry.clickableType == MCB.CLICK_TO_CAST_SPELL_TYPES.ITEM then

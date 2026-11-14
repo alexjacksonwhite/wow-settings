@@ -26,11 +26,11 @@ BigWigs3DB = {
 ["Danedrad Whitehorse"] = "Default",
 ["Neovim Bytheway"] = "Default",
 ["Flexican Whitehorse"] = "Default",
-["Brenda Whitehorse"] = "Default",
-["Bankk Whitehorse"] = "Default",
-["Dane Whitehorse"] = "Default",
-["Anakin Whitehorse"] = "Default",
 ["Vince Whitehorse"] = "Default",
+["Bankk Whitehorse"] = "Default",
+["Anakin Whitehorse"] = "Default",
+["Dane Whitehorse"] = "Default",
+["Brenda Whitehorse"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {

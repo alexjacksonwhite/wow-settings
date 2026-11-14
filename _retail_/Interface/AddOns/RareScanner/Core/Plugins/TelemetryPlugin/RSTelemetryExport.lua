@@ -39,7 +39,9 @@ function RSTelemetryExport.BuildText()
 	local samples = {}
 	for npcID, npcData in pairs(RSTelemetryDB.GetAllTelemetryNpcs()) do
 		for _, sample in ipairs(npcData.samples) do
-			table.insert(samples, { npcID = npcID, sample = sample })
+			if (not RSTelemetryDB.IsObfuscatedGuidSample(sample)) then
+				table.insert(samples, { npcID = npcID, sample = sample })
+			end
 		end
 	end
 

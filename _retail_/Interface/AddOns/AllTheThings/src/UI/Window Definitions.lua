@@ -533,6 +533,12 @@ local function ForceExpandGroupsRecursively(group, expanded)
 	local g = group.g
 	-- app.PrintDebug("EGR.F",app:SearchLink(group),expanded)
 	if not g then return end
+	-- groups marked 'collapsedByDefault' stay collapsed through the first forced expansion only (e.g. a new popout)
+	if expanded and group.collapsedByDefault then
+		group.collapsedByDefault = nil
+		group.expanded = nil
+		return
+	end
 	group.expanded = expanded
 	for i=1,#g do
 		ForceExpandGroupsRecursively(g[i], expanded);
@@ -607,7 +613,8 @@ local SetPortraitTextureFromDisplayID = SetPortraitTextureFromCreatureDisplayID;
 local PortaitSettingsCache = setmetatable({}, {__index = app.ReturnTrue });
 local function SetPortraitIcon(self, data)
 	local icon = data.icon;
-	if PortaitSettingsCache.ALL and (not icon or PortaitSettingsCache[data.key]) then
+	-- Quests started by an item show that item's icon rather than the quest giver's portrait
+	if PortaitSettingsCache.ALL and (not icon or PortaitSettingsCache[data.key]) and not (icon and data.qss) then
 		local displayID = app.GetDisplayID(data);
 		if displayID then
 			if self.context ~= "displayID" or self.texture ~= displayID then

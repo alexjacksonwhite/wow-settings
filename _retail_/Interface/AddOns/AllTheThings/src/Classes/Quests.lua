@@ -733,6 +733,36 @@ local function GenerateSourceQuestString(quest)
 	end
 	return "?";
 end
+-- Remembers who offered the quest in the most recent quest dialog, so that quest reports can name the quest giver
+local LastQuestDialog = {}
+local QuestGiverTypePrefixes = { Creature = "n", Vehicle = "n", GameObject = "o", Player = "player" }
+app.AddEventRegistration("QUEST_DETAIL", function(questStartItemID)
+	local questID = GetQuestID()
+	if not questID or questID == 0 then return end
+	local giver
+	if type(questStartItemID) == "number" and questStartItemID > 0 then
+		giver = "i:"..questStartItemID
+	else
+		local issecretvalue = app.WOWAPI.issecretvalue
+		local unit = UnitExists("questnpc") and "questnpc" or "npc"
+		local guid = UnitGUID(unit)
+		if guid and not issecretvalue(guid) then
+			local guidtype, _, _, _, _, id = ("-"):split(guid)
+			local prefix = QuestGiverTypePrefixes[guidtype]
+			if prefix == "player" then
+				giver = "shared by a player"
+			elseif prefix and tonumber(id) then
+				giver = prefix..":"..id
+				local name = UnitName(unit)
+				if name and not issecretvalue(name) then
+					giver = giver.." "..name
+				end
+			end
+		end
+	end
+	LastQuestDialog.questID = questID
+	LastQuestDialog.giver = giver
+end)
 local function BuildDiscordQuestInfoTable(id, infoText, questChange, questRef, checks)
 	-- Builds a table to be used in the SetupReportDialog to display text which is copied into Discord for player reports
 	local info = {
@@ -746,6 +776,10 @@ local function BuildDiscordQuestInfoTable(id, infoText, questChange, questRef, c
 		end
 	end
 	info.sq = GenerateSourceQuestString(questRef or id)
+	-- include the quest giver when the quest was just viewed or accepted through a quest dialog
+	if questChange ~= "completed" and LastQuestDialog.giver and LastQuestDialog.questID == id then
+		info.giver = LastQuestDialog.giver
+	end
 	return info;
 end
 local function SearchForQuestData(questID)
@@ -1267,16 +1301,6 @@ end
 local LockedQuestCache, LockedBreadcrumbCache = {}, {}
 -- Lock Criteria for Complex Quest Locking
 local criteriaFuncs = {
-	-- TODO: When Achievements get moved to their own file, add these to app.QuestLockCriteriaFunctions in that file.
-	-- The achievement functions would be cached more efficiently in that file and be able to version properly.
-	achID = function(achievementID)
-		return select(4, GetAchievementInfo(achievementID))
-	end,
-	label_achID = ACHIEVEMENT_UNLOCKED or "Achievement Earned",
-	text_achID = function(achievementID)
-		return select(2, GetAchievementInfo(achievementID));
-	end,
-
 	lvl = function(lvl)
 		return app.Level >= lvl;
 	end,
@@ -1373,6 +1397,24 @@ local criteriaFuncs = {
 		return group.link or group.text or RETRIEVING_DATA;
 	end,
 };
+-- Allows adding a lockCriteria for a specific 'lockID' (i.e. "toyID") if it doesn't already exist
+app.AddQuestLockCriteriaFuncs = function(lockIDName, lockIDfunc, label, textFunc)
+	local fail
+	if type(lockIDName) ~= "string" then fail = true app.report("AddQuestLockCriteriaFuncs failed","lockIDName must be a string") end
+	if type(lockIDfunc) ~= "function" then fail = true app.report("AddQuestLockCriteriaFuncs failed","lockIDfunc must be a function") end
+	if type(label) ~= "string" then fail = true app.report("AddQuestLockCriteriaFuncs failed","label must be a string") end
+	if type(textFunc) ~= "function" then fail = true app.report("AddQuestLockCriteriaFuncs failed","textFunc must be a function") end
+	if criteriaFuncs[lockIDName] then
+		fail = true
+		app.report("AddQuestLockCriteriaFuncs failed",lockIDName,"already exists as a defined Lock Criteria")
+	end
+
+	if fail then return end
+
+	criteriaFuncs[lockIDName] = lockIDfunc
+	criteriaFuncs["label_"..lockIDName] = label
+	criteriaFuncs["text_"..lockIDName] = textFunc
+end
 app.AddEventHandler("OnLoad", function()
 	criteriaFuncs.spellID = app.IsSpellKnownHelper
 end)
@@ -1501,7 +1543,6 @@ local function LockedAsBreadcrumb(t)
 	end
 end
 app.LockedAsQuest = LockedAsQuest;
-app.QuestLockCriteriaFunctions = criteriaFuncs;
 local function QuestWithReputationDescription(t)
 	if app.Settings.Collectibles.Reputations then
 		local factionID = t.maxReputation[1];
@@ -2196,7 +2237,6 @@ app.AddEventHandler("OnLoad", function()
 			if lockCriteria then
 				-- list the reasons this may become locked due to lock criteria
 				local critKey, critValue;
-				local critFuncs = app.QuestLockCriteriaFunctions;
 				local critFunc;
 				tooltipInfo[#tooltipInfo + 1] = {
 					left = L.UNAVAILABLE_WARNING_FORMAT:format(lockCriteria[1]),
@@ -2205,10 +2245,10 @@ app.AddEventHandler("OnLoad", function()
 				for i=2,#lockCriteria,2 do
 					critKey = lockCriteria[i];
 					critValue = lockCriteria[i + 1];
-					critFunc = critFuncs[critKey];
+					critFunc = criteriaFuncs[critKey];
 					if critFunc then
-						local label = critFuncs["label_"..critKey];
-						local text = tostring(critFuncs["text_"..critKey](critValue))
+						local label = criteriaFuncs["label_"..critKey];
+						local text = tostring(criteriaFuncs["text_"..critKey](critValue))
 						-- TODO: probably a more general way to check this on lines that can be retrieving
 						if not reference.working and IsRetrieving(text) then
 							reference.working = true
@@ -2223,9 +2263,8 @@ app.AddEventHandler("OnLoad", function()
 			if altQuests then
 				-- list the reasons this may become locked due to altQuests specifically
 				local critValue;
-				local critFuncs = app.QuestLockCriteriaFunctions;
-				local critFunc = critFuncs.questID;
-				local label = critFuncs.label_questID;
+				local critFunc = criteriaFuncs.questID;
+				local label = criteriaFuncs.label_questID;
 				local text;
 				tooltipInfo[#tooltipInfo + 1] = {
 					left = L.UNAVAILABLE_WARNING_FORMAT:format(1),
@@ -2234,7 +2273,7 @@ app.AddEventHandler("OnLoad", function()
 				for i=1,#altQuests,1 do
 					critValue = altQuests[i];
 					if critFunc then
-						text = critFuncs.text_questID(critValue);
+						text = criteriaFuncs.text_questID(critValue);
 						tooltipInfo[#tooltipInfo + 1] = {
 							left = app.GetCompletionIcon(critFunc(critValue)).." "..label..": "..text,
 						}
@@ -2291,7 +2330,7 @@ app.AddEventRegistration("CRITERIA_UPDATE", RefreshAllQuestInfo)
 app.AddEventRegistration("BAG_NEW_ITEMS_UPDATED", softRefresh)
 app.AddEventRegistration("QUEST_WATCH_UPDATE", softRefresh)
 -- Classic has Objectives that need to be updated whereas Retail can just redraw the Quest group itself
-local QuestEventUpdateFunction = app.IsClassic and app.DirectGroupUpdate or app.DirectGroupRedraw
+local QuestEventUpdateFunction = (app.IsClassic or app.IsForever) and app.DirectGroupUpdate or app.DirectGroupRedraw
 app.AddEventRegistration("QUEST_ACCEPTED", function(questLogIndex, questID)
 	if not questID then questID = questLogIndex; end	-- NOTE: In Classic there's an extra parameter.
 	softRefresh();
@@ -2326,13 +2365,40 @@ end)
 
 -- popout handler for Quest Items group
 local function AddQuestItems(group)
-	local qis = group.qis
-	if not qis then return end
-
-	local g = {}
-	for i=1,#qis do
-		g[#g + 1] = app.CreateItem(qis[i], {OnSetVisibility=app.AlwaysShowUpdate})
+	local g, added = {}, {}
+	local function AddQuestItem(itemID)
+		if not itemID or added[itemID] then return end
+		added[itemID] = true
+		g[#g + 1] = app.CreateItem(itemID, {OnSetVisibility=app.AlwaysShowUpdate})
 	end
+
+	local qis = group.qis
+	if qis then
+		for i=1,#qis do
+			AddQuestItem(qis[i])
+		end
+	end
+	-- items used by a quest are often listed as providers on the quest or on its objectives
+	local function AddProviderItems(providers)
+		if not providers then return end
+		for _,provider in ipairs(providers) do
+			if provider[1] == "i" then
+				AddQuestItem(provider[2])
+			end
+		end
+	end
+	if group.questID then
+		AddProviderItems(group.providers)
+		local children = group.g
+		if children then
+			for _,child in ipairs(children) do
+				if child.objectiveID then
+					AddProviderItems(child.providers)
+				end
+			end
+		end
+	end
+	if #g == 0 then return end
 
 	-- Show Quest Items
 	local questItems = app.CreateRawText(L.QUEST_ITEMS, {
@@ -2347,6 +2413,95 @@ local function AddQuestItems(group)
 	app.NestObject(group, questItems);
 end
 app.AddEventHandler("OnNewPopoutGroup", AddQuestItems)
+
+-- popout handler for Quest Mobs group: creatures (cr/crs) and NPC providers on a quest or its objectives
+local function AddQuestMobs(group)
+	if not group.questID then return end
+
+	local g, added = {}, {}
+	local function AddQuestMob(npcID)
+		if not npcID or npcID < 1 or added[npcID] then return end
+		added[npcID] = true
+		g[#g + 1] = app.CreateNPC(npcID, {OnSetVisibility=app.AlwaysShowUpdate})
+	end
+	local function AddMobsFrom(ref)
+		local crs = ref.crs
+		if crs then
+			for i=1,#crs do
+				AddQuestMob(crs[i])
+			end
+		end
+		local providers = ref.providers
+		if providers then
+			for _,provider in ipairs(providers) do
+				if provider[1] == "n" then
+					AddQuestMob(provider[2])
+				end
+			end
+		end
+	end
+
+	AddMobsFrom(group)
+	local children = group.g
+	if children then
+		for _,child in ipairs(children) do
+			if child.objectiveID then
+				AddMobsFrom(child)
+			end
+		end
+	end
+	if #g == 0 then return end
+
+	-- Show Quest Mobs
+	local questMobs = app.CreateRawText(L.QUEST_MOBS or "Quest Mobs", {
+		icon = app.asset("Interface_Zone_drop"),
+		collapsedByDefault = true,
+		-- shown only while Quest Objectives are enabled
+		OnUpdate = function(data)
+			data.visible = app.Settings.Collectibles.QuestObjectives and true or false
+			return true
+		end,
+		OnClick = app.UI.OnClick.IgnoreRightClick,
+		skipFull = true,
+		skipContains = true,
+		SortPriority = -2.94,
+		g = g,
+	})
+	app.NestObject(group, questMobs);
+end
+app.AddEventHandler("OnNewPopoutGroup", AddQuestMobs)
+
+-- popout handler for Objectives group: keeps a quest's objectives off the root of the popout
+-- (registered after Quest Items/Mobs, which read the objectives from the root first)
+local function GroupQuestObjectives(group)
+	if not group.questID then return end
+	local children = group.g
+	if not children then return end
+
+	local objectives, others = {}, {}
+	for _,child in ipairs(children) do
+		if child.objectiveID then
+			objectives[#objectives + 1] = child
+		else
+			others[#others + 1] = child
+		end
+	end
+	if #objectives == 0 then return end
+	group.g = others
+
+	-- Show Objectives
+	-- no AlwaysShowUpdate: the header only shows while at least one of its objectives is visible
+	local questObjectives = app.CreateRawText(L.OBJECTIVES, {
+		icon = DefaultQuestIcon,
+		OnClick = app.UI.OnClick.IgnoreRightClick,
+		skipFull = true,
+		skipContains = true,
+		SortPriority = -2.96,
+		g = objectives,
+	})
+	app.NestObject(group, questObjectives);
+end
+app.AddEventHandler("OnNewPopoutGroup", GroupQuestObjectives)
 
 
 -- Quest Nesting Behaviours

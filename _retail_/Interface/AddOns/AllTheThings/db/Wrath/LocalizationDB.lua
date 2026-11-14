@@ -819,6 +819,7 @@ L.QUEST_ID = "Quest ID"
 L.QUEST_ITEMS = "Quest Items"
 L.QUEST_LOOP = "Likely just broke out of an infinite source quest loop."
 L.QUEST_MAY_BE_REMOVED = "Failed to acquire information. This quest may have been removed from the game. "
+L.QUEST_MOBS = "Quest Mobs"
 L.QUEST_OBJECTIVE_INVALID = "Invalid Quest Objective"
 L.QUEST_ONCE_PER_ACCOUNT = "Once-Per-Account Quest"
 L.QUEST_PREVENTS_BREADCRUMB_COLLECTION_FORMAT = "Quest '%s' %s will prevent collection of '%s' %s"
@@ -1050,6 +1051,8 @@ L.SWITCH_NO_NEXT_PROFILE = "No next profile to switch to."
 L.SYM_ROW_INFORMATION = "Right Click to see additional content which is Sourced in another location"
 L.SYM_ROW_SKIP_DESC = "Linked content is only displayed in the tooltip for this object."
 L.SYMLINK = "Sym-Link"
+L.SYMSELECTOR_REFERENCES = "Also Available From"
+L.SYMSELECTOR_REFERENCES_DESC = "Places which also offer this through a shared listing, such as the vendors which sell a common vendor armor set."
 L.SYNC_CHARACTERS_TOOLTIP = "This shows all of the characters on your account."
 L.SYNC_PAGE = "Sync"
 L.TELEPORT_TO_FROM_DUNGEON = "Teleport to/from Dungeon"
@@ -2733,7 +2736,7 @@ local ObjectNames = {
 	[68] = "Wanted Poster",
 	[76] = "An Empty Jar",
 	[119] = "Abercrombie's Crate",
-	[256] = "Wanted!",
+	[256] = "WANTED",
 	[257] = "Suspicious Barrel",
 	[259] = "Half-buried Barrel",
 	[261] = "Damaged Crate",
@@ -2779,6 +2782,7 @@ local ObjectNames = {
 	[1627] = "Dalaran Crate",
 	[1628] = "Grave Moss",
 	[1673] = "Fel Cone",
+	[1685] = "Forge",
 	[1721] = "Locked ball and chain",
 	[1722] = "Locked ball and chain",
 	[1723] = "Mudsnout Blossom",
@@ -4748,7 +4752,7 @@ local ObjectModels = {
 	[68] = 199421,
 	[76] = 199180,
 	[119] = 190543,
-	[256] = 199421,
+	[256] = 199424,
 	[257] = 198280,
 	[259] = 199563,
 	[261] = 198168,
@@ -4794,6 +4798,7 @@ local ObjectModels = {
 	[1627] = 198168,
 	[1628] = 219463,
 	[1673] = 202013,
+	[1685] = 189193,
 	[1721] = 197946,
 	[1722] = 197946,
 	[1723] = 219474,
@@ -7622,6 +7627,7 @@ localize(ObjectNames, {
 	[1627] = "Kiste aus Dalaran",
 	[1628] = "Grabmoos",
 	[1673] = "Teufelszapfen",
+	[1685] = "Schmiede",
 	[1721] = "Verschlossene Kugel und Kette",
 	[1722] = "Verschlossene Kugel und Kette",
 	[1723] = "Morastschnauzenkappe",
@@ -9477,7 +9483,7 @@ localize(ObjectNames, {
 	[68] = "Avis de recherche",
 	[76] = "Une jarre vide",
 	[119] = "Caisse d'Abercrombie",
-	[256] = "Avis de recherche !",
+	[256] = "AVIS DE RECHERCHE",
 	[257] = "Tonneau suspect",
 	[259] = "Tonneau à moitié enseveli",
 	[261] = "Caisse endommagée",
@@ -11073,7 +11079,7 @@ localize(ObjectNames, {
 	[68] = "Manifesto dei Ricercati",
 	[76] = "Giara Vuota",
 	[119] = "Cassa di Abercrombie",
-	[256] = "Ricercato!",
+	[256] = "RICERCATO",
 	[257] = "Barile Sospetto",
 	[259] = "Barile Mezzo Sepolto",
 	[261] = "Cassa Danneggiata",
@@ -11105,6 +11111,7 @@ localize(ObjectNames, {
 	[1621] = "Grandespina",
 	[1627] = "Cassa di Dalaran",
 	[1673] = "Vilpigna",
+	[1685] = "Forgia",
 	[1731] = "Vena di Rame",
 	[1740] = "Documenti della Lega dei Tagliagole",
 	[1765] = "Cassa di Legno Consumata",
@@ -12319,7 +12326,7 @@ localize(ObjectNames, {
 	[68] = "Pôster de Procura-se",
 	[76] = "Jarra Vazia",
 	[119] = "Caixote do Abercrombie",
-	[256] = "Procura-se!",
+	[256] = "PROCURA-SE",
 	[257] = "Barril Suspeito",
 	[259] = "Barril Semienterrado",
 	[261] = "Caixote Danificado",
@@ -12365,6 +12372,7 @@ localize(ObjectNames, {
 	[1627] = "Caixote de Dalaran",
 	[1628] = "Musgo-de-tumba",
 	[1673] = "Pinha Vil",
+	[1685] = "Forja",
 	[1721] = "Bola e corrente presas",
 	[1722] = "Bola e Corrente Trancada",
 	[1723] = "Cogumelo Fuçalama",
@@ -14516,7 +14524,7 @@ localize(ObjectNames, {
 	[68] = [[Плакат "Разыскивается"]],
 	[76] = "Пустой кувшин",
 	[119] = "Ящик Аберкромби",
-	[256] = "Разыскивается!",
+	[256] = "РАЗЫСКИВАЕТСЯ",
 	[257] = "Подозрительная бочка",
 	[259] = "Полузакопанная бочка",
 	[261] = "Поврежденный ящик",
@@ -14562,6 +14570,7 @@ localize(ObjectNames, {
 	[1627] = "Ящик из Даларана",
 	[1628] = "Могильный мох",
 	[1673] = "Шишка Скверны",
+	[1685] = "Горн",
 	[1721] = "Запертые шар и цепь",
 	[1722] = "Запертые шар и цепь",
 	[1723] = "Цветок Грязного Рыла",
@@ -16203,6 +16212,7 @@ localize(ObjectNames, {
 	[1627] = "달라란 상자",
 	[1628] = "무덤이끼",
 	[1673] = "악의 열매",
+	[1685] = "가열로",
 	[1721] = "단단히 잠긴 족쇄",
 	[1722] = "단단히 잠긴 족쇄",
 	[1723] = "진흙주둥이꽃",
@@ -18508,7 +18518,7 @@ localize(ObjectNames, {
 	[68] = "Cartel de Se busca",
 	[76] = "Una jarra vacía",
 	[119] = "Cajón de Abercrombie",
-	[256] = "¡Se busca!",
+	[256] = "SE BUSCA",
 	[257] = "Barrica sospechosa",
 	[259] = "Barrica semienterrada",
 	[261] = "Cajón dañado",
@@ -18554,6 +18564,7 @@ localize(ObjectNames, {
 	[1627] = "Cajón de Dalaran",
 	[1628] = "Musgo de tumba",
 	[1673] = "Bellota vil",
+	[1685] = "Forja",
 	[1721] = "Cadena con bola de preso",
 	[1722] = "Cadena con bola de preso",
 	[1723] = "Flor Morrobarro",
@@ -20377,6 +20388,7 @@ localize(L.HEADER_DESCRIPTIONS, {
 })
 localize(ObjectNames, {
 	[76] = "Un tarro vacío",
+	[256] = "¡Se busca!",
 	[290] = "Guardarropa de Cejade",
 	[1560] = "Cofre de almacenamiento",
 	[1562] = "Cofre del mariscal Haggard",
@@ -21804,6 +21816,7 @@ localize(ObjectNames, {
 	[1627] = "达拉然板条箱",
 	[1628] = "墓地苔",
 	[1673] = "魔锥果",
+	[1685] = "熔炉",
 	[1721] = "坚固链球",
 	[1722] = "坚固链球",
 	[1723] = "泥头花",
@@ -24496,6 +24509,7 @@ localize(ObjectNames, {
 	[1623] = "野鋼花",
 	[1627] = "達拉然板條箱",
 	[1673] = "魔錐果",
+	[1685] = "熔爐",
 	[1721] = "堅固鏈球",
 	[1722] = "堅固鏈球",
 	[1723] = "泥頭花",

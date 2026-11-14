@@ -22,7 +22,6 @@ local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
 local RareScannerBlizzardMapProvider
 local RSMacro = private.ImportLib("RareScannerMacro")
-local RSMinimapTracking = private.ImportLib("RareScannerMinimapTracking")
 local RSTelemetry = private.ImportLib("RareScannerTelemetry")
 
 -- RareScanner internal libraries
@@ -785,13 +784,6 @@ local function OnPlayerEnteringWorld(rareScannerButton)
 	-- Ensure Soft Interact CVars are active if the option is enabled by default
 	if (RSConfigDB.IsScanningSoftInteract()) then
 		RSEventHandler.UpdateSoftInteractCVars(true)
-	end
-
-	-- Start or stop class skills minimap tracking depending on user option
-	if (RSConfigDB.IsScanningClassSkills()) then
-		RSMinimapTracking.Start()
-	else
-		RSMinimapTracking.Stop()
 	end
 
 	if (not RSConfigDB.IsAutohidingInIntances()) then

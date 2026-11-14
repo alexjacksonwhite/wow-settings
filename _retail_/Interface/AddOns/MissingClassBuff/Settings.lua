@@ -4,9 +4,76 @@
 local ADDON_NAME, MCB = ...
 local MyAddon = MCB.MyAddon
 local LEM = LibStub('LibEditMode')
+--the old global only exists while the loadDeprecationFallbacks CVar is on
+local IsEncounterInProgress = C_InstanceEncounter.IsEncounterInProgress
 MissingClassBuffDB = MissingClassBuffDB or {}
 
 MCB.CLICK_TO_CAST_SPELL_TYPES = {TOY = "toy", SPELL = "spell", ITEM = "item"}
+
+--bump this and update the popup text whenever there's a new feature to announce
+MCB.FEATURE_NOTICE_VERSION = 1
+
+StaticPopupDialogs["MISSINGCLASSBUFF_NEW_FEATURES"] = {
+    --%s is the example notification built in MCB.buildFeatureNoticeExample
+    text = "|cffffd100Missing Class Buff|r\n\nNew: Notification Styles!\n\n" ..
+        "A new settings tab was added that lets you customize how the notification (Missing text) looks when an ally is missing your buff, including showing their class or character name.\n\n%s\n\n" ..
+        "You can also pick a different notification style for each zone.\n\nCheck out the new Notification Styles tab in the settings.",
+    button1 = "Open Settings",
+    button2 = "Close",
+    OnAccept = function()
+        local AceConfigDialog = LibStub("AceConfigDialog-3.0")
+        AceConfigDialog:Open("MissingClassBuff")
+        AceConfigDialog:SelectGroup("MissingClassBuff", "notificationStyles")
+    end,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    preferredIndex = 3,
+}
+
+--shows once per account, waits until out of combat so it doesn't pop up mid pull
+function MCB.ShowFeatureNoticeIfNeeded()
+    if (MissingClassBuffDB.lastSeenFeatureNotice or 0) >= MCB.FEATURE_NOTICE_VERSION then
+        return
+    end
+    if InCombatLockdown() or IsEncounterInProgress() then
+        C_Timer.After(10, MCB.ShowFeatureNoticeIfNeeded)
+        return
+    end
+    MissingClassBuffDB.lastSeenFeatureNotice = MCB.FEATURE_NOTICE_VERSION
+    StaticPopup_Show("MISSINGCLASSBUFF_NEW_FEATURES", MCB.buildFeatureNoticeExample())
+end
+
+--mimics the real notification with the player's own group buff icon and their name over MISSING
+function MCB.buildFeatureNoticeExample()
+    local exampleBuff = MCB.DEFAULT_BUFF
+    for _, buff in ipairs(MCB.BUFFS or {}) do
+        if not buff.ignoreAsBuff and not buff.onlySelf and not buff.onlyOnePerGroup and buff.text == MCB.MISSING_TEXT then
+            exampleBuff = buff
+            break
+        end
+    end
+    local text = MCB.FormatMissingText(MCB.DEFAULT_BUFF, "player", true, MCB.NOTIFICATION_STYLES.CHARACTER_NAME)
+    local icon = MCB.GetSpellTexture(exampleBuff.spellId) or MCB.GetSpellTexture(MCB.DEFAULT_BUFF.spellId)
+    if icon then
+        return "|T" .. icon .. ":40:40|t\n" .. text
+    end
+    return text
+end
+
+--with custom buffs off the options below the switch are greyed out and the list text is grey, so it doesn't look like it's
+--being tracked. editing the list (add, remove, reorder) stays usable, only options that change behavior grey out
+local function customBuffsOff()
+    return not MyAddon.db.profile.showCustomSpellIds
+end
+
+--the same for anything that does nothing while the setting it depends on is off, greyed instead of hidden
+local function profileSettingOff(settingName)
+    return function() return not MyAddon.db.profile[settingName] end
+end
+local function profileSettingOn(settingName)
+    return function() return MyAddon.db.profile[settingName] and true or false end
+end
 
 MCB.customSpellIdsError = ""
 MCB.flaskClickToCastError = ""
@@ -42,12 +109,12 @@ MCB.EDIT_MODE_SETTINGS = {
         end,
         set = function(layoutName, value)
             MCB.SetLayoutSettingValue(layoutName, "iconWidth", value)
-            MCB.SetLayoutSettingValue(layoutName, "frameWidth", value)
+            --the frame is 20 wider than the icon (same as height and the defaults), save what's actually drawn
+            MCB.SetLayoutSettingValue(layoutName, "frameWidth", value + 20)
             MCB.MISSING_FRAME.iconFrame:SetWidth(value)
             MCB.MISSING_FRAME:SetWidth(value + 20)
-            if not InCombatLockdown() then
-                MCB.SECURE_BUTTON:SetWidth(value)
-            end
+            --resizes the click area and keeps it on the icon, waits for combat to end if needed
+            MCB.placeSecureButton(layoutName)
             if MCB.MasqueGroup then
                 MCB.MasqueGroup:ReSkin()
             end
@@ -71,9 +138,7 @@ MCB.EDIT_MODE_SETTINGS = {
             MCB.SetLayoutSettingValue(layoutName, "frameHeight", value + 20)
             MCB.MISSING_FRAME.iconFrame:SetHeight(value)
             MCB.MISSING_FRAME:SetHeight(value + 20)
-            if not InCombatLockdown() then
-                MCB.SECURE_BUTTON:SetHeight(value)
-            end
+            MCB.placeSecureButton(layoutName)
             if MCB.MasqueGroup then
                 MCB.MasqueGroup:ReSkin()
             end
@@ -153,7 +218,7 @@ MCB.EDIT_MODE_SETTINGS = {
         end,
         set = function(layoutName, value)
             MCB.SetLayoutSettingValue(layoutName, "fontSize", value)
-            local fontObject = _G[MCB.DEFAULT_SETTINGS.textFont]
+            local fontObject = _G[MCB.DEFAULT_SETTINGS.textFont] or GameFontNormal
             local font, _, flags = fontObject:GetFont()
             MCB.MISSING_FRAME.text:SetFont(font, value, "OUTLINE")
         end,
@@ -190,11 +255,16 @@ MCB.ZONE_NAME_MAPPING = {
 }
 
 function MCB.GetLayoutSettingValue(layoutName, settingName)
-    return MissingClassBuffDB["layouts"][layoutName][settingName]
+    --a layout that was never set up has nothing saved yet, show the default
+    local layoutSettings = MCB.getLayoutSettings(layoutName)
+    if not layoutSettings then
+        return MCB.DEFAULT_SETTINGS[settingName]
+    end
+    return layoutSettings[settingName]
 end
 
 function MCB.SetLayoutSettingValue(layoutName, settingName, value)
-    MissingClassBuffDB["layouts"][layoutName][settingName] = value
+    MCB.ensureLayoutSettings(layoutName)[settingName] = value
 end
 
 function MCB.addToSettingsTable(settingsName, value)
@@ -222,6 +292,11 @@ end
 
 
 function MCB.InstantiateSettings()
+    --AceDB creates profileKeys the first time it runs, so if it's missing this is a fresh install
+    --fresh installs don't need to hear about new features, everything is new to them
+    if not MissingClassBuffDB.profileKeys then
+        MissingClassBuffDB.lastSeenFeatureNotice = MCB.FEATURE_NOTICE_VERSION
+    end
     local defaults = {
         profile = {
             ignoreLethalPoisons = false,
@@ -244,6 +319,7 @@ function MCB.InstantiateSettings()
             ignoreDeathKnightPets = false,
             ignoreMagePets = false,
             ignoreMoonkinFormOOC = true,
+            ignoreMoonkinInOtherForms = true,
             ignoreShadowFormOOC = false,
             treatTravelFormAsMount = true,
             checkForCrusaderInCombat = true,
@@ -251,6 +327,8 @@ function MCB.InstantiateSettings()
             notifyWhenDurationLow = true,
             durationLeft = 5,
             makeIconClickable = true,
+            --a key or controller button that clicks the icon, "" = none
+            castKeybind = "",
             trackFood = false,
             trackFlask = false,
             trackOil = false,
@@ -279,6 +357,8 @@ function MCB.InstantiateSettings()
             },
             advancedSettingsAcknowledgement = false,
             debounceCheckThrottle = .25,
+            notificationStyle = MCB.NOTIFICATION_STYLES.GENERIC_WITH_ALLY,
+            useZoneNotificationStyles = false,
             difficultySettings = {
                 ["party"] = {
                     ["normal"] = {
@@ -379,6 +459,13 @@ function MCB.InstantiateSettings()
                     ignoreRange = {
                     },
                     showBuffNotificationsInCombat = false,
+                    notificationStyle = MCB.NOTIFICATION_STYLES.GENERIC_WITH_ALLY,
+                    showSoulstone = {
+                        ["WARLOCK"] = true
+                    },
+                    showHealthstone = {
+                        ["WARLOCK"] = true
+                    },
                     showInCombatGlows = {
                         ["PALADIN"] = true
                     }
@@ -396,6 +483,13 @@ function MCB.InstantiateSettings()
                     ignoreRange = {
                     },
                     showBuffNotificationsInCombat = false,
+                    notificationStyle = MCB.NOTIFICATION_STYLES.GENERIC_WITH_ALLY,
+                    showSoulstone = {
+                        ["WARLOCK"] = true
+                    },
+                    showHealthstone = {
+                        ["WARLOCK"] = true
+                    },
                     showInCombatGlows = {
                         ["PALADIN"] = true
                     }
@@ -408,13 +502,18 @@ function MCB.InstantiateSettings()
                     showCustomSpellIds = false,
                     ignoreAlliesGlobally = false,
                     ignoreAllies = {
-                        ["EVOKER"] = true,
-                        ["WARRIOR"] = true
                     },
                     ignoreRangeGlobally = false,
                     ignoreRange = {
                     },
                     showBuffNotificationsInCombat = false,
+                    notificationStyle = MCB.NOTIFICATION_STYLES.GENERIC_WITH_ALLY,
+                    showSoulstone = {
+                        ["WARLOCK"] = true
+                    },
+                    showHealthstone = {
+                        ["WARLOCK"] = true
+                    },
                     showInCombatGlows = {
                         ["PALADIN"] = true
                     }
@@ -427,13 +526,16 @@ function MCB.InstantiateSettings()
                     showCustomSpellIds = false,
                     ignoreAlliesGlobally = true,
                     ignoreAllies = {
-                        ["EVOKER"] = true,
-                        ["WARRIOR"] = true
                     },
                     ignoreRangeGlobally = false,
                     ignoreRange = {
                     },
                     showBuffNotificationsInCombat = false,
+                    notificationStyle = MCB.NOTIFICATION_STYLES.GENERIC_WITH_ALLY,
+                    showSoulstone = {
+                    },
+                    showHealthstone = {
+                    },
                     showInCombatGlows = {
                     }
                 },
@@ -445,13 +547,16 @@ function MCB.InstantiateSettings()
                     showCustomSpellIds = false,
                     ignoreAlliesGlobally = true,
                     ignoreAllies = {
-                        ["EVOKER"] = true,
-                        ["WARRIOR"] = true
                     },
                     ignoreRangeGlobally = false,
                     ignoreRange = {
                     },
                     showBuffNotificationsInCombat = false,
+                    notificationStyle = MCB.NOTIFICATION_STYLES.GENERIC_WITH_ALLY,
+                    showSoulstone = {
+                    },
+                    showHealthstone = {
+                    },
                     showInCombatGlows = {
                     }
                 },
@@ -463,13 +568,18 @@ function MCB.InstantiateSettings()
                     showCustomSpellIds = false,
                     ignoreAlliesGlobally = false,
                     ignoreAllies = {
-                        ["EVOKER"] = true,
-                        ["WARRIOR"] = true
                     },
                     ignoreRangeGlobally = false,
                     ignoreRange = {
                     },
                     showBuffNotificationsInCombat = false,
+                    notificationStyle = MCB.NOTIFICATION_STYLES.GENERIC_WITH_ALLY,
+                    showSoulstone = {
+                    },
+                    --a healthstone lasts until it's used up or a long logout, so in the open world it's a rare one-click reminder
+                    showHealthstone = {
+                        ["WARLOCK"] = true
+                    },
                     showInCombatGlows = {
                     }
                 }
@@ -502,22 +612,53 @@ function MCB.InstantiateSettings()
                         name = " ",
                         order = 1,
                     },
-                    iconClickable = {
-                        name = "Make Icon Clickable",
+                    clickToCast = {
+                        name = "Click to Cast",
+                        inline = true,
                         order = 2,
-                        desc = "Allows you to click on the notification icon to attempt to cast the missing buff",
-                        type = "toggle",
-                        width = "full",
-                        get = function(_)
-                            return MyAddon.db.profile.makeIconClickable
-                        end,
-                        set = function(_, value)
-                            MyAddon.db.profile.makeIconClickable = value
-                            if not value and not InCombatLockdown() then
-                                MCB.SECURE_BUTTON:Hide()
-                            end
-                            MCB.CheckForMissings()
-                        end
+                        type = "group",
+                        args = {
+                            iconClickable = {
+                                name = "Make Icon Clickable",
+                                order = 1,
+                                desc = "Allows you to click on the notification icon to attempt to cast the missing buff",
+                                type = "toggle",
+                                width = "full",
+                                get = function(_)
+                                    return MyAddon.db.profile.makeIconClickable
+                                end,
+                                set = function(_, value)
+                                    MyAddon.db.profile.makeIconClickable = value
+                                    if not value and not InCombatLockdown() then
+                                        MCB.SECURE_BUTTON:Hide()
+                                    end
+                                    MCB.applyCastKeybind()
+                                    MCB.CheckForMissings()
+                                end
+                            },
+                            castKeybind = {
+                                name = "Cast Key",
+                                order = 2,
+                                desc = "A key or controller button that does the same as clicking the icon. Press Escape while setting it to clear it.",
+                                type = "keybinding",
+                                get = function(_)
+                                    return MyAddon.db.profile.castKeybind
+                                end,
+                                set = function(_, value)
+                                    MyAddon.db.profile.castKeybind = value
+                                    MCB.applyCastKeybind()
+                                end,
+                                disabled = function() return not MyAddon.db.profile.makeIconClickable end,
+                            },
+                            castKeybindHelp = {
+                                type = "description",
+                                order = 3,
+                                width = "full",
+                                name = "Pressing the cast key does the same as clicking the icon, on a keyboard or controller. While a "
+                                    .. "reminder you can click is showing, the key casts it instead of its usual action (like an action bar "
+                                    .. "slot). The rest of the time, including all of combat, the key works as usual.",
+                            },
+                        },
                     },
                     ignoreWhileMounted = {
                         name = "Ignore Buffs While Mounted",
@@ -641,6 +782,7 @@ function MCB.InstantiateSettings()
                             duration = {
                                 name = "Duration Remaining",
                                 type = "range",
+                                disabled = profileSettingOff("notifyWhenDurationLow"),
                                 desc = "Select minutes",
                                 min = 1,
                                 max = 45,
@@ -792,6 +934,20 @@ function MCB.InstantiateSettings()
                                     MCB.CheckForMissings()
                                 end
                             },
+                            ignoreMoonkinInOtherForms = {
+                                name = "Don't check Moonkin Form while in Cat, Bear or Travel Form",
+                                desc = "You likely shifted on purpose, and can't cast your Balance spells by accident in those forms",
+                                order = 2.5,
+                                type = "toggle",
+                                width = "full",
+                                get = function(_)
+                                    return MyAddon.db.profile.ignoreMoonkinInOtherForms
+                                end,
+                                set = function(_, value)
+                                    MyAddon.db.profile.ignoreMoonkinInOtherForms = value
+                                    MCB.CheckForMissings()
+                                end
+                            },
                             treatTravelFormAsMount = {
                                 name = "Treat Travel Form as a mount",
                                 order = 3,
@@ -911,16 +1067,6 @@ function MCB.InstantiateSettings()
                                 name = " ",
                                 order = 19,
                             },
-                            explanation = {
-                                type = "description",
-                                name = "Due to API limitations and issues with Blessing of the Bronze, this addon is unable to do range checks correctly on an Evoker. No range check will be done when checking allies for Blessing of the Bronze. Please select Ignore Allies for the appropriate zones to avoid annoyances with the notification. Range checks will be done for other Evoker buffs.",
-                                order = 20,
-                            },
-                            linebreak3 = {
-                                type = "description",
-                                name = " ",
-                                order = 21,
-                            },
                             explanation2 = {
                                 type = "description",
                                 name = "Source of Magic detection is done by looking for a player in your party or raid with the healer role set. If players do not have their roles set correctly, detection can go wrong. EX: No healers in group but a shadow priest has their role set to healer, this addon will think they are a valid target.",
@@ -932,74 +1078,84 @@ function MCB.InstantiateSettings()
                         name = "Hunter",
                         type = "group",
                         args = {
-                            ignorePet = {
-                                name = "Ignore Pet",
+                            --its own box so the pet options read as one section
+                            callPet = {
+                                name = "Call Pet",
+                                inline = true,
                                 order = 1,
-                                type = "toggle",
-                                get = function(_)
-                                    return MyAddon.db.profile.ignoreHunterPets
-                                end,
-                                set = function(_, value)
-                                    MyAddon.db.profile.ignoreHunterPets = value
-                                    MCB.CheckForMissings()
-                                end
-                            },
-                            linebreak = {
-                                type = "description",
-                                name = " ",
-                                order = 2,
-                            },
-                            ignorePetWhileMarksman = {
-                                name = "Ignore Pet While Marksman",
-                                order = 3,
-                                type = "toggle",
-                                width = "full",
-                                get = function(_)
-                                    return MyAddon.db.profile.ignoreHunterPetsWhenMarksman
-                                end,
-                                set = function(_, value)
-                                    MyAddon.db.profile.ignoreHunterPetsWhenMarksman = value
-                                    MCB.CheckForMissings()
-                                end
-                            },
-                            linebreak2 = {
-                                type = "description",
-                                name = " ",
-                                order = 5,
-                            },
-                            callPetHeader = {
-                                type = "description",
-                                name = function() return MCB.GetTextForBuff(MCB.HUNTER_PET_MISSING) end,
-                                order = 11,
-                                fontSize = "medium",
-                                hidden = function() return MyAddon.db.profile.ignoreHunterPets end,
-                            },
-                            overrideSummonPets = {
-                                name = "Override Default Summon Pet (If Learned)",
-                                desc = "Choose a specific call pet to display as the missing pet notification instead of the default call pet. Will only override correctly if the spell is learned.",
-                                order = 12,
-                                type = "toggle",
-                                width = "full",
-                                get = function() return MyAddon.db.profile.overrideHunterCallPet end,
-                                set = function(_, value)
-                                    MyAddon.db.profile.overrideHunterCallPet = value
-                                    MCB.CheckForMissings()
-                                end,
-                                hidden = function() return MyAddon.db.profile.ignoreHunterPets end,
-                            },
-                            petSelect = {
-                                name = "Select Preferred Pet",
-                                type = "select",
-                                order = 13,
-                                width = "double",
-                                values = function() return MCB.GetSelectionOptionsFromPetTable(MCB.HUNTER_ALL_PETS) end,
-                                get = function() return MyAddon.db.profile.overrideHunterCallPet end,
-                                set = function(_, value)
-                                    MyAddon.db.profile.overrideHunterCallPet = value
-                                    MCB.CheckForMissings()
-                                end,
-                                disabled = function() return not MyAddon.db.profile.overrideHunterCallPet end,
-                                hidden = function() return MyAddon.db.profile.ignoreHunterPets end,
+                                type = "group",
+                                args = {
+                                    ignorePet = {
+                                        name = "Ignore Pet",
+                                        order = 1,
+                                        type = "toggle",
+                                        get = function(_)
+                                            return MyAddon.db.profile.ignoreHunterPets
+                                        end,
+                                        set = function(_, value)
+                                            MyAddon.db.profile.ignoreHunterPets = value
+                                            MCB.CheckForMissings()
+                                        end
+                                    },
+                                    linebreak = {
+                                        type = "description",
+                                        name = " ",
+                                        order = 2,
+                                    },
+                                    ignorePetWhileMarksman = {
+                                        name = "Ignore Pet While Marksman",
+                                        order = 3,
+                                        type = "toggle",
+                                        width = "full",
+                                        disabled = profileSettingOn("ignoreHunterPets"),
+                                        get = function(_)
+                                            return MyAddon.db.profile.ignoreHunterPetsWhenMarksman
+                                        end,
+                                        set = function(_, value)
+                                            MyAddon.db.profile.ignoreHunterPetsWhenMarksman = value
+                                            MCB.CheckForMissings()
+                                        end
+                                    },
+                                    linebreak2 = {
+                                        type = "description",
+                                        name = " ",
+                                        order = 5,
+                                    },
+                                    callPetHeader = {
+                                        type = "description",
+                                        name = function() return MCB.GetTextForBuff(MCB.HUNTER_PET_MISSING) end,
+                                        order = 11,
+                                        fontSize = "medium",
+                                        hidden = function() return MyAddon.db.profile.ignoreHunterPets end,
+                                    },
+                                    overrideSummonPets = {
+                                        name = "Override Default Summon Pet (If Learned)",
+                                        desc = "Choose a specific call pet to display as the missing pet notification instead of the default call pet. Will only override correctly if the spell is learned.",
+                                        order = 12,
+                                        type = "toggle",
+                                        width = "full",
+                                        get = function() return MyAddon.db.profile.overrideHunterCallPet end,
+                                        set = function(_, value)
+                                            MyAddon.db.profile.overrideHunterCallPet = value
+                                            MCB.CheckForMissings()
+                                        end,
+                                        hidden = function() return MyAddon.db.profile.ignoreHunterPets end,
+                                    },
+                                    petSelect = {
+                                        name = "Select Preferred Pet",
+                                        type = "select",
+                                        order = 13,
+                                        width = "double",
+                                        values = function() return MCB.GetSelectionOptionsFromPetTable(MCB.HUNTER_ALL_PETS) end,
+                                        get = function() return MyAddon.db.profile.overrideHunterCallPet end,
+                                        set = function(_, value)
+                                            MyAddon.db.profile.overrideHunterCallPet = value
+                                            MCB.CheckForMissings()
+                                        end,
+                                        disabled = function() return not MyAddon.db.profile.overrideHunterCallPet end,
+                                        hidden = function() return MyAddon.db.profile.ignoreHunterPets end,
+                                    }
+                                }
                             }
                         }
                     },
@@ -1083,6 +1239,7 @@ function MCB.InstantiateSettings()
                                 order = 3.5,
                                 type = "toggle",
                                 width = "full",
+                                disabled = profileSettingOn("ignorePaladinAuras"),
                                 get = function(_)
                                     return MyAddon.db.profile.checkForCrusaderInCombat
                                 end,
@@ -1166,6 +1323,7 @@ function MCB.InstantiateSettings()
                                 order = 24,
                                 inline = true,
                                 type = "group",
+                                disabled = function() return MyAddon.db.profile.useBuffGlows["PALADIN"] ~= true end,
                                 args = MCB.createZoneSettingsCheckboxes("showInCombatGlows", "PALADIN")
                             },
                         }
@@ -1182,7 +1340,7 @@ function MCB.InstantiateSettings()
                                 args = MCB.createIgnoreBuffsCheckboxes("PRIEST")
                             },
                             ignoreFormOOC = {
-                                name = "Only check Shadow Form in combat",
+                                name = "Only check Shadowform in combat",
                                 order = 2,
                                 type = "toggle",
                                 width = "full",
@@ -1256,6 +1414,7 @@ function MCB.InstantiateSettings()
                                 order = 4.2,
                                 type = "toggle",
                                 width = "full",
+                                disabled = profileSettingOn("ignoreNonLethalPoisons"),
                                 get = function(_)
                                     return MyAddon.db.profile.ignoreCripplingPoison
                                 end,
@@ -1314,6 +1473,8 @@ function MCB.InstantiateSettings()
                                 order = 11.2,
                                 type = "toggle",
                                 width = "full",
+                                --hidden like the lethal override options around it
+                                hidden = function() return MyAddon.db.profile.ignoreLethalPoisons end,
                                 get = function() return MyAddon.db.profile.overrideLethalWoundWithTalent end,
                                 set = function(_, value)
                                     MyAddon.db.profile.overrideLethalWoundWithTalent = value
@@ -1424,57 +1585,85 @@ function MCB.InstantiateSettings()
                                 type = "group",
                                 args = MCB.createIgnoreBuffsCheckboxes("WARLOCK")
                             },
-                            ignorePet = {
-                                name = "Ignore Pet",
-                                order = 1,
-                                type = "toggle",
-                                width = "full",
-                                get = function(_)
-                                    return MyAddon.db.profile.ignoreWarlockPets
-                                end,
-                                set = function(_, value)
-                                    MyAddon.db.profile.ignoreWarlockPets = value
-                                    MCB.CheckForMissings()
-                                end
+                            showSoulstone = {
+                                name = "Show Soulstone in these zones only",
+                                order = .7,
+                                inline = true,
+                                type = "group",
+                                args = MCB.createZoneSettingsCheckboxes("showSoulstone", "WARLOCK")
                             },
-                            linebreak2 = {
+                            showHealthstone = {
+                                name = "Show Healthstone in these zones only",
+                                order = .8,
+                                inline = true,
+                                type = "group",
+                                args = MCB.createZoneSettingsCheckboxes("showHealthstone", "WARLOCK")
+                            },
+                            healthstoneHelp = {
                                 type = "description",
-                                name = " ",
-                                order = 5,
+                                order = .85,
+                                name = "The Healthstone reminder shows while you have no Healthstone in your bags, out of combat, and comes before Soulstone. With Make Icon Clickable on, clicking it casts Create Healthstone. It should work in Mythic+ keys.\n",
                             },
-                            callPetHeader = {
-                                type = "description",
-                                name = function() return MCB.GetTextForBuff(MCB.WARLOCK_PET) end,
-                                order = 11,
-                                fontSize = "medium",
-                                hidden = function() return MyAddon.db.profile.ignoreWarlockPets end,
-                            },
-                            overrideSummonPets = {
-                                name = "Override Default Summon Pet (If Learned)",
-                                desc = "Choose a specific pet to display as the missing pet notification instead of the default pet. Will only override correctly if the spell is learned.",
-                                order = 12,
-                                type = "toggle",
-                                width = "full",
-                                get = function() return MyAddon.db.profile.overrideWarlockSummonPet end,
-                                set = function(_, value)
-                                    MyAddon.db.profile.overrideWarlockSummonPet = value
-                                    MCB.CheckForMissings()
-                                end,
-                                hidden = function() return MyAddon.db.profile.ignoreWarlockPets end,
-                            },
-                            petSelect = {
-                                name = "Select Preferred Pet",
-                                type = "select",
-                                order = 13,
-                                width = "double",
-                                values = function() return MCB.GetSelectionOptionsFromPetTable(MCB.WARLOCK_ALL_PETS) end,
-                                get = function() return MyAddon.db.profile.overrideWarlockSummonPet end,
-                                set = function(_, value)
-                                    MyAddon.db.profile.overrideWarlockSummonPet = value
-                                    MCB.CheckForMissings()
-                                end,
-                                disabled = function() return not MyAddon.db.profile.overrideWarlockSummonPet end,
-                                hidden = function() return MyAddon.db.profile.ignoreWarlockPets end,
+                            --its own box right after Ignore Buffs, the pet reminder wins over soulstone and healthstone
+                            summonPet = {
+                                name = "Summon Pet",
+                                inline = true,
+                                order = .6,
+                                type = "group",
+                                args = {
+                                    ignorePet = {
+                                        name = "Ignore Pet",
+                                        order = 1,
+                                        type = "toggle",
+                                        width = "full",
+                                        get = function(_)
+                                            return MyAddon.db.profile.ignoreWarlockPets
+                                        end,
+                                        set = function(_, value)
+                                            MyAddon.db.profile.ignoreWarlockPets = value
+                                            MCB.CheckForMissings()
+                                        end
+                                    },
+                                    linebreak2 = {
+                                        type = "description",
+                                        name = " ",
+                                        order = 5,
+                                    },
+                                    callPetHeader = {
+                                        type = "description",
+                                        name = function() return MCB.GetTextForBuff(MCB.WARLOCK_PET) end,
+                                        order = 11,
+                                        fontSize = "medium",
+                                        hidden = function() return MyAddon.db.profile.ignoreWarlockPets end,
+                                    },
+                                    overrideSummonPets = {
+                                        name = "Override Default Summon Pet (If Learned)",
+                                        desc = "Choose a specific pet to display as the missing pet notification instead of the default pet. Will only override correctly if the spell is learned.",
+                                        order = 12,
+                                        type = "toggle",
+                                        width = "full",
+                                        get = function() return MyAddon.db.profile.overrideWarlockSummonPet end,
+                                        set = function(_, value)
+                                            MyAddon.db.profile.overrideWarlockSummonPet = value
+                                            MCB.CheckForMissings()
+                                        end,
+                                        hidden = function() return MyAddon.db.profile.ignoreWarlockPets end,
+                                    },
+                                    petSelect = {
+                                        name = "Select Preferred Pet",
+                                        type = "select",
+                                        order = 13,
+                                        width = "double",
+                                        values = function() return MCB.GetSelectionOptionsFromPetTable(MCB.WARLOCK_ALL_PETS) end,
+                                        get = function() return MyAddon.db.profile.overrideWarlockSummonPet end,
+                                        set = function(_, value)
+                                            MyAddon.db.profile.overrideWarlockSummonPet = value
+                                            MCB.CheckForMissings()
+                                        end,
+                                        disabled = function() return not MyAddon.db.profile.overrideWarlockSummonPet end,
+                                        hidden = function() return MyAddon.db.profile.ignoreWarlockPets end,
+                                    }
+                                }
                             }
                         }
                     },
@@ -1507,6 +1696,7 @@ function MCB.InstantiateSettings()
                                 order = 2.5,
                                 type = "toggle",
                                 width = "full",
+                                disabled = profileSettingOn("ignoreWarriorStances"),
                                 get = function(_)
                                     return MyAddon.db.profile.checkForWrongWarriorStance
                                 end,
@@ -1523,19 +1713,106 @@ function MCB.InstantiateSettings()
                                 type = "group",
                                 args = MCB.createZoneSettingsCheckboxes("ignoreAllies", "WARRIOR")
                             },
-                            explanation = {
-                                type = "description",
-                                name = "Due to API limitations, this addon is unable to do range checks correctly on a Warrior. No range check will be done when checking allies for missing buffs. Please select Ignore Allies for the appropriate zones to avoid annoyances with the notification.",
+                            ignoreRange = {
+                                name = "Display notification anyway when allies out of range",
                                 order = 4,
+                                inline = true,
+                                type = "group",
+                                args = MCB.createZoneSettingsCheckboxes("ignoreRange", "WARRIOR")
                             }
                         }
                     }
                 }
             },
+            notificationStyles = {
+                name = "Notification Styles",
+                inline = false,
+                order = 3,
+                type = "group",
+                args = {
+                    description = {
+                        type = "description",
+                        order = 1,
+                        name = "Choose how the notification text looks when an ally is missing one of your class buffs. When you are the one missing a buff, the text will always be MISSING or REAPPLY. " ..
+                        "Stances, pets, poisons and consumables are not affected.\n\n" ..
+                        "Buffs where only one person in the group needs your buff (Beacons, Timelessness, etc.) will show ALLY MISSING in any style with ally information. Buffs that already say BUFF ALLY will keep that text.",
+                    },
+                    hideTextNote = {
+                        type = "description",
+                        order = 1.5,
+                        name = "\nTo hide the notification text completely, open Edit Mode, select MCBFrame and check |cffffd100Hide Text|r.\n",
+                    },
+                    globalStyle = {
+                        type = "select",
+                        name = "Notification Style",
+                        order = 2,
+                        width = 1.5,
+                        values = MCB.NOTIFICATION_STYLE_NAMES,
+                        sorting = MCB.NOTIFICATION_STYLE_ORDER,
+                        get = function(_)
+                            return MyAddon.db.profile.notificationStyle
+                        end,
+                        set = function(_, value)
+                            MyAddon.db.profile.notificationStyle = value
+                            MCB.NotificationStyleChanged()
+                        end,
+                        disabled = function() return MyAddon.db.profile.useZoneNotificationStyles end,
+                    },
+                    linebreak1 = {
+                        type = "description",
+                        name = " ",
+                        order = 3,
+                    },
+                    useZoneStyles = {
+                        type = "toggle",
+                        name = "Use a different style for each zone",
+                        order = 4,
+                        width = "full",
+                        get = function(_)
+                            return MyAddon.db.profile.useZoneNotificationStyles
+                        end,
+                        set = function(_, value)
+                            MyAddon.db.profile.useZoneNotificationStyles = value
+                            MCB.NotificationStyleChanged()
+                        end,
+                    },
+                    zoneStyles = {
+                        type = "group",
+                        name = "Zone Notification Styles",
+                        inline = true,
+                        order = 5,
+                        hidden = function() return not MyAddon.db.profile.useZoneNotificationStyles end,
+                        args = MCB.createZoneNotificationStyleSelects(),
+                    },
+                    linebreak2 = {
+                        type = "description",
+                        name = " ",
+                        order = 6,
+                    },
+                    examplesHeader = {
+                        type = "description",
+                        name = "Examples",
+                        fontSize = "large",
+                        order = 7,
+                    },
+                    examplesDescription = {
+                        type = "description",
+                        name = "How an ally missing a buff will look in each style, using your character as the ally.",
+                        order = 8,
+                    },
+                    examples = {
+                        type = "group",
+                        name = "",
+                        inline = true,
+                        order = 9,
+                        args = MCB.createNotificationStyleExamples(),
+                    },
+                }
+            },
             consumables = {
                 name = "Consumables",
                 inline = false,
-                order = 3,
+                order = 4,
                 type = "group",
                 args = {
                     flaskgroup = {
@@ -1563,18 +1840,21 @@ function MCB.InstantiateSettings()
                                 inline = true,
                                 order = 16,
                                 type = "group",
+                                disabled = profileSettingOff("trackFlask"),
                                 args = MCB.createIgnoreGlobalCheckboxes("trackFlask")
                             },
                             dungeonDifficulties = { type = "group",
                                 name = "Dungeon Difficulties to Track In",
                                 inline = true,
                                 order = 20,
+                                disabled = profileSettingOff("trackFlask"),
                                 args = MCB.GetDifficultyToggles("party", "showFlask")
                             },
                             raidDifficulties = { type = "group",
                                 name = "Raid Difficulties to Track In",
                                 inline = true,
                                 order = 25,
+                                disabled = profileSettingOff("trackFlask"),
                                 args = MCB.GetDifficultyToggles("raid", "showFlask")
                             },
                             legacyContent = {
@@ -1582,6 +1862,7 @@ function MCB.InstantiateSettings()
                                 order = 30,
                                 name = "Ignore Legacy Dungeons and Raids (old expansions)",
                                 width = "full",
+                                disabled = profileSettingOff("trackFlask"),
                                 get = function(_)
                                     return MyAddon.db.profile.ignoreLegacyContentForFlask
                                 end,
@@ -1627,18 +1908,21 @@ function MCB.InstantiateSettings()
                                 inline = true,
                                 order = 27,
                                 type = "group",
+                                disabled = profileSettingOff("trackFood"),
                                 args = MCB.createIgnoreGlobalCheckboxes("trackFood")
                             },
                             dungeonDifficulties = { type = "group",
                                 name = "Dungeon Difficulties to Track In",
                                 inline = true,
                                 order = 30,
+                                disabled = profileSettingOff("trackFood"),
                                 args = MCB.GetDifficultyToggles("party", "showFood")
                             },
                             raidDifficulties = { type = "group",
                                 name = "Raid Difficulties to Track In",
                                 inline = true,
                                 order = 35,
+                                disabled = profileSettingOff("trackFood"),
                                 args = MCB.GetDifficultyToggles("raid", "showFood")
                             },
                             legacyContent = {
@@ -1646,6 +1930,7 @@ function MCB.InstantiateSettings()
                                 order = 40,
                                 name = "Ignore Legacy Dungeons and Raids (old expansions)",
                                 width = "full",
+                                disabled = profileSettingOff("trackFood"),
                                 get = function(_)
                                     return MyAddon.db.profile.ignoreLegacyContentForFood
                                 end,
@@ -1691,18 +1976,21 @@ function MCB.InstantiateSettings()
                                 inline = true,
                                 order = 27,
                                 type = "group",
+                                disabled = profileSettingOff("trackOil"),
                                 args = MCB.createIgnoreGlobalCheckboxes("trackOil")
                             },
                             dungeonDifficulties = { type = "group",
                                 name = "Dungeon Difficulties to Track In",
                                 inline = true,
                                 order = 30,
+                                disabled = profileSettingOff("trackOil"),
                                 args = MCB.GetDifficultyToggles("party", "showOil")
                             },
                             raidDifficulties = { type = "group",
                                 name = "Raid Difficulties to Track In",
                                 inline = true,
                                 order = 35,
+                                disabled = profileSettingOff("trackOil"),
                                 args = MCB.GetDifficultyToggles("raid", "showOil")
                             },
                             legacyContent = {
@@ -1710,6 +1998,7 @@ function MCB.InstantiateSettings()
                                 order = 40,
                                 name = "Ignore Legacy Dungeons and Raids (old expansions)",
                                 width = "full",
+                                disabled = profileSettingOff("trackOil"),
                                 get = function(_)
                                     return MyAddon.db.profile.ignoreLegacyContentForOil
                                 end,
@@ -1751,6 +2040,7 @@ function MCB.InstantiateSettings()
                             duration = {
                                 name = "Duration Remaining",
                                 type = "range",
+                                disabled = profileSettingOff("notifyForConsumables"),
                                 desc = "Select minutes",
                                 min = 1,
                                 max = 45,
@@ -1784,7 +2074,7 @@ function MCB.InstantiateSettings()
                             flaskGroup = {
                                 name = "Flasks",
                                 inline = true,
-                                order = 2, 
+                                order = 2,
                                 type = "group",
                                 args = {
                                      flaskDesc = {
@@ -1950,7 +2240,7 @@ function MCB.InstantiateSettings()
             customSpellIds = {
                 name = "Custom Buffs",
                 inline = false,
-                order = 4,
+                order = 5,
                 type = "group",
                 args = {
                     enableSpellIds = {
@@ -1967,6 +2257,13 @@ function MCB.InstantiateSettings()
                             MCB.CheckForMissings()
                         end
                     },
+                    disabledNotice = {
+                        type = "description",
+                        order = 1.5,
+                        fontSize = "large",
+                        name = "\n|cFFFF4040Custom buffs are turned off.|r Tick Enable Custom Spell IDs above to track them.\n",
+                        hidden = function() return not customBuffsOff() end,
+                    },
                     description = {
                         type="description",
                         order = 2,
@@ -1974,7 +2271,9 @@ function MCB.InstantiateSettings()
                     },
                     removeSpellIds = {
                         type = "group",
-                        name = "Currently Tracked Buffs",
+                        name = function()
+                            return customBuffsOff() and "Currently Tracked Buffs |cFFFF4040(off, not being tracked)|r" or "Currently Tracked Buffs"
+                        end,
                         inline = true,
                         order = 3,
                         args = {}, -- handled dynamically by MCB.UpdateCustomSpellOptions
@@ -2016,7 +2315,8 @@ function MCB.InstantiateSettings()
                         type = "toggle",
                         width = "full",
                         order = 8,
-                        name = "Hide notification if item or toy for click-to-cast is on cooldown",
+                        disabled = customBuffsOff,
+                        name = "Hide notification if the click-to-cast item, toy or spell is on cooldown",
                         get = function(_)
                             return MyAddon.db.profile.hideCustomIfItemOnCD
                         end,
@@ -2029,6 +2329,7 @@ function MCB.InstantiateSettings()
                         type = "toggle",
                         width = "full",
                         order = 9,
+                        disabled = customBuffsOff,
                         name = "Hide notification if item for click-to-cast is not in the character's inventory",
                         get = function(_)
                             return MyAddon.db.profile.hideCustomIfItemNotInInventory
@@ -2043,18 +2344,21 @@ function MCB.InstantiateSettings()
                         inline = true,
                         order = 10,
                         type = "group",
+                        disabled = customBuffsOff,
                         args = MCB.createIgnoreGlobalCheckboxes("showCustomSpellIds")
                     },
                     dungeonDifficulties = { type = "group",
                         name = "Dungeon Difficulties to Track In",
                         inline = true,
                         order = 20,
+                        disabled = customBuffsOff,
                         args = MCB.GetDifficultyToggles("party", "showCustom")
                     },
                     raidDifficulties = { type = "group",
                         name = "Raid Difficulties to Track In",
                         inline = true,
                         order = 25,
+                        disabled = customBuffsOff,
                         args = MCB.GetDifficultyToggles("raid", "showCustom")
                     },
                     legacyContent = {
@@ -2062,6 +2366,7 @@ function MCB.InstantiateSettings()
                         order = 30,
                         name = "Ignore Legacy Dungeons and Raids (old expansions)",
                         width = "full",
+                        disabled = customBuffsOff,
                         get = function(_)
                             return MyAddon.db.profile.ignoreLegacyContentForCustom
                         end,
@@ -2085,6 +2390,7 @@ function MCB.InstantiateSettings()
                         inline = true,
                         order = 50,
                         type = "group",
+                        disabled = customBuffsOff,
                         args = {
                             enable = {
                                 name = "Enable",
@@ -2101,6 +2407,7 @@ function MCB.InstantiateSettings()
                             duration = {
                                 name = "Duration Remaining",
                                 type = "range",
+                                disabled = function() return customBuffsOff() or not MyAddon.db.profile.notifyForCustom end,
                                 desc = "Select minutes",
                                 min = 1,
                                 max = 45,
@@ -2122,19 +2429,26 @@ function MCB.InstantiateSettings()
     }
 
     local AceConfigDialog = LibStub("AceConfigDialog-3.0")
-    LibStub("AceConfigDialog-3.0"):SetDefaultSize("MissingClassBuff", 700, 700)
+    AceConfigDialog:SetDefaultSize("MissingClassBuff", 700, 700)
     LibStub("AceConfig-3.0"):RegisterOptionsTable("MissingClassBuff", MCB.settings)
     AceConfigDialog:AddToBlizOptions("MissingClassBuff", "Missing Class Buff")
-    MyAddon:RegisterChatCommand("mcb", function(_)
+    MyAddon:RegisterChatCommand("mcb", function(input)
+        --"/mcb preview" shows your target (or you) in the current notification style
+        if input and input:trim():lower() == "preview" then
+            local unit = UnitIsPlayer("target") and "target" or "player"
+            MCB.ShowMissingMessage(MCB.DEFAULT_BUFF, MCB.FormatMissingText(MCB.DEFAULT_BUFF, unit, true), true)
+            MCB.MISSING_FRAME:Show()
+            return
+        end
         AceConfigDialog:Open("MissingClassBuff")
     end)
 
     -- Add multi-spec support to profiles
     local LibDualSpec = LibStub('LibDualSpec-1.0')
-    LibDualSpec:EnhanceDatabase(MyAddon.db, "myAddon")
+    LibDualSpec:EnhanceDatabase(MyAddon.db, ADDON_NAME)
     LibDualSpec:EnhanceOptions(MCB.settings.args.profile, MyAddon.db)
 
-    MCB:UpdateCustomSpellOptions()
+    MCB.UpdateCustomSpellOptions()
 end
 
 function MCB.GetSettingsValue(settingName)
@@ -2178,6 +2492,18 @@ function MCB.removeValueFromArray(array, value)
 end
 
 function MyAddon:OnProfileChanged(event, dbName)
+    MCB.CHECK_THROTTLE = MyAddon.db.profile.debounceCheckThrottle
+    MCB.applyCastKeybind()
+    MCB.cacheCustomItemIds()
+    MCB.customSpellIdsError = ""
+    MCB.flaskClickToCastError = ""
+    MCB.foodClickToCastError = ""
+    MCB.oilClickToCastError = ""
+    -- LibDualSpec can switch profiles before the options table is built
+    if MCB.settings and MCB.settings.args and MCB.settings.args.customSpellIds then
+        MCB.UpdateCustomSpellOptions()
+        LibStub("AceConfigRegistry-3.0"):NotifyChange("MissingClassBuff")
+    end
     MCB.CheckForMissings()
 end
 
@@ -2215,8 +2541,9 @@ function MCB.createIgnoreBuffsCheckboxes(classArrayName)
 end
 
 function MCB.createSpellNameWithIcon(spellId)
-    local spellName = C_Spell.GetSpellName(spellId)
-    local spellTexture = C_Spell.GetSpellTexture(spellId)
+    --a spell blizzard removed would break the whole settings window, show a placeholder instead
+    local spellName = C_Spell.GetSpellName(spellId) or ("spell " .. tostring(spellId))
+    local spellTexture = C_Spell.GetSpellTexture(spellId) or 134400
     return string.format("|T%s:0|t %s", spellTexture, spellName)
 end
 
@@ -2281,6 +2608,64 @@ function MCB.createIgnoreGlobalCheckboxes(settingName)
     return args
 end
 
+function MCB.NotificationStyleChanged()
+    MCB.CheckForMissings()
+    if LEM:IsInEditMode() then
+        MCB.ShowEditModePreview()
+    end
+end
+
+function MCB.createZoneNotificationStyleSelects()
+    local args = {}
+    for zoneName, zoneInfo in pairs(MCB.ZONE_NAME_MAPPING) do
+        args[zoneName] = {
+            type = "select",
+            name = zoneInfo.name,
+            order = zoneInfo.order,
+            width = 1.5,
+            values = MCB.NOTIFICATION_STYLE_NAMES,
+            sorting = MCB.NOTIFICATION_STYLE_ORDER,
+            get = function(_)
+                return MyAddon.db.profile.zoneSettings[zoneName].notificationStyle
+            end,
+            set = function(_, value)
+                MyAddon.db.profile.zoneSettings[zoneName].notificationStyle = value
+                MCB.NotificationStyleChanged()
+            end
+        }
+    end
+    return args
+end
+
+function MCB.createNotificationStyleExamples()
+    local args = {}
+    for i, style in ipairs(MCB.NOTIFICATION_STYLE_ORDER) do
+        args[style .. "Title"] = {
+            type = "description",
+            order = i * 10 + 1,
+            width = "full",
+            fontSize = "large",
+            name = "|cffffd100" .. MCB.NOTIFICATION_STYLE_NAMES[style] .. "|r",
+        }
+        args[style .. "Example"] = {
+            type = "description",
+            order = i * 10 + 2,
+            width = "full",
+            fontSize = "medium",
+            name = function()
+                return MCB.FormatMissingText(MCB.DEFAULT_BUFF, "player", true, style)
+            end,
+        }
+        args[style .. "Spacer"] = {
+            type = "description",
+            order = i * 10 + 3,
+            width = "full",
+            name = " ",
+        }
+    end
+    return args
+end
+
 function MCB.handleCustomBuffInput(value)
     local clickingUsesTarget = false;
     if not value then
@@ -2306,6 +2691,10 @@ function MCB.handleCustomBuffInput(value)
             spellType = MCB.CLICK_TO_CAST_SPELL_TYPES.TOY
         elseif spellTypeInputLower == MCB.CLICK_TO_CAST_SPELL_TYPES.ITEM then
             spellType = MCB.CLICK_TO_CAST_SPELL_TYPES.ITEM
+        elseif spellTypeInputLower == "target" and not clickTarget then
+            --"1234,5678,target": the help text says target goes at the end, so that's a spell cast on the target
+            spellType = MCB.CLICK_TO_CAST_SPELL_TYPES.SPELL
+            clickingUsesTarget = true
         else
             MCB.customSpellIdsError = "|cFFFF0000Please enter a valid spell type as the third parameter. Valid spell types are 'spell', 'item' or 'toy'.|r"
             return false
@@ -2382,99 +2771,121 @@ function MCB.UpdateCustomSpellOptions()
         local spellType = spellEntry.clickableType
         local clickingUsesTarget = spellEntry.clickingUsesTarget
         local spellInfo = C_Spell.GetSpellInfo(spellId);
-        
-        if spellInfo then
-            local ids = ""
-            if spellClickableId then
-                if spellType then
-                    ids = spellInfo.name .. "\n(Buff ID: " .. spellId .. ", Click to Cast ID: " .. spellClickableId .. ", Cast Type: " .. spellType .. ")"
-                else
-                    ids = spellInfo.name .. "\n(Buff ID: " .. spellId .. ", Click to Cast ID: " .. spellClickableId .. ")"
-                end
+        local spellName = spellInfo and spellInfo.name or "|cFFFF0000Unknown spell (not found on this client)|r"
+
+        local ids = ""
+        if spellClickableId then
+            if spellType then
+                ids = spellName .. "\n(Buff ID: " .. spellId .. ", Click to Cast ID: " .. spellClickableId .. ", Cast Type: " .. spellType .. ")"
             else
-                ids = spellInfo.name .. "\n(Buff ID: " .. spellId .. ")"
+                ids = spellName .. "\n(Buff ID: " .. spellId .. ", Click to Cast ID: " .. spellClickableId .. ")"
             end
-            if clickingUsesTarget then
-                ids = ids .. " + target";
-            end
-
-            args["desc" .. i] = {
-                type = "description",
-                name = ids,
-                image = spellInfo.iconID,
-                fontSize = "medium",
-                width = 2.2, -- Use most of the width
-                order = (i * 10) + 1,
-            }
-
-            args["up" .. i] = {
-                type = "execute",
-                name = "",
-                image = [[Interface\Buttons\UI-ScrollBar-ScrollUpButton-Up]],
-                imageWidth = 40,
-                imageHeight = 40,
-                order = (i * 10) + 2,
-                width = 0.2,
-                disabled = (i == 1), -- Can't move the first item up
-                func = function()
-                    local item = table.remove(spellTable, i)
-                    table.insert(spellTable, i - 1, item)
-                    MCB.UpdateCustomSpellOptions()
-                    MCB.CheckForMissings()
-                end,
-            }
-
-            args["down" .. i] = {
-                type = "execute",
-                name = "", 
-                image = [[Interface\Buttons\UI-ScrollBar-ScrollDownButton-Up]],
-                imageWidth = 40,
-                imageHeight = 40,
-                order = (i * 10) + 3,
-                width = 0.2,
-                disabled = (i == totalSpells), -- Can't move the last item down
-                func = function()
-                    local item = table.remove(spellTable, i)
-                    table.insert(spellTable, i + 1, item)
-                    MCB.UpdateCustomSpellOptions()
-                    MCB.CheckForMissings()
-                end,
-            }
-
-            args["remove" .. i] = {
-                type = "execute",
-                name = "",
-                image = [[Interface\Buttons\UI-GroupLoot-Pass-Up]],
-                imageWidth = 25,
-                imageHeight = 25,
-                confirm = true,
-                confirmText = "Delete this buff?",
-                order = (i * 10) + 4,
-                width = 0.2,
-                func = function()
-                    table.remove(spellTable, i)
-                    MCB.UpdateCustomSpellOptions()
-                    MCB.CheckForMissings()
-                end,
-            }
-
-            --force next buff onto new line
-            args["spacer" .. i] = {
-                type = "description",
-                name = " ",
-                order = (i * 10) + 5,
-                width = "full"
-            }
+        else
+            ids = spellName .. "\n(Buff ID: " .. spellId .. ")"
         end
+        if clickingUsesTarget then
+            ids = ids .. " + target";
+        end
+
+        --descriptions don't grey out with the group, so the text is greyed by hand
+        args["desc" .. i] = {
+            type = "description",
+            name = function() return customBuffsOff() and "|cFF808080" .. ids .. "|r" or ids end,
+            image = spellInfo and spellInfo.iconID or 134400,
+            fontSize = "medium",
+            width = 2.2, -- Use most of the width
+            order = (i * 10) + 1,
+        }
+
+        args["up" .. i] = {
+            type = "execute",
+            name = "",
+            image = [[Interface\Buttons\UI-ScrollBar-ScrollUpButton-Up]],
+            imageWidth = 40,
+            imageHeight = 40,
+            order = (i * 10) + 2,
+            width = 0.2,
+            disabled = (i == 1), -- Can't move the first item up
+            func = function()
+                local item = table.remove(spellTable, i)
+                table.insert(spellTable, i - 1, item)
+                MCB.UpdateCustomSpellOptions()
+                MCB.CheckForMissings()
+            end,
+        }
+
+        args["down" .. i] = {
+            type = "execute",
+            name = "", 
+            image = [[Interface\Buttons\UI-ScrollBar-ScrollDownButton-Up]],
+            imageWidth = 40,
+            imageHeight = 40,
+            order = (i * 10) + 3,
+            width = 0.2,
+            disabled = (i == totalSpells), -- Can't move the last item down
+            func = function()
+                local item = table.remove(spellTable, i)
+                table.insert(spellTable, i + 1, item)
+                MCB.UpdateCustomSpellOptions()
+                MCB.CheckForMissings()
+            end,
+        }
+
+        args["remove" .. i] = {
+            type = "execute",
+            name = "",
+            image = [[Interface\Buttons\UI-GroupLoot-Pass-Up]],
+            imageWidth = 25,
+            imageHeight = 25,
+            confirm = true,
+            confirmText = "Delete this buff?",
+            order = (i * 10) + 4,
+            width = 0.2,
+            func = function()
+                table.remove(spellTable, i)
+                MCB.UpdateCustomSpellOptions()
+                MCB.CheckForMissings()
+            end,
+        }
+
+        --force next buff onto new line
+        args["spacer" .. i] = {
+            type = "description",
+            name = " ",
+            order = (i * 10) + 5,
+            width = "full"
+        }
     end
+end
+
+--an item's name is only there once its data has loaded, which can take a moment after it's typed in or after login.
+--one request per item per session (so a callback that comes straight back can't ask again), the settings redraw when it arrives
+local consumableNameRequested = {}
+--one redraw on the next frame for any number of items, and never from inside the options build itself
+local consumableRedrawPending = false
+local function redrawWhenItemLoaded()
+    if consumableRedrawPending then
+        return
+    end
+    consumableRedrawPending = true
+    C_Timer.After(0, function()
+        consumableRedrawPending = false
+        LibStub("AceConfigRegistry-3.0"):NotifyChange("MissingClassBuff")
+    end)
 end
 
 function MCB.GetConsumableClickToCastDisplay(itemId)
     if not itemId or itemId == 0 then return "" end
-    
+
     local itemApiId, _, _, _, itemIcon = C_Item.GetItemInfoInstant(itemId)
     local itemName = C_Item.GetItemInfo(itemId)
-    if not itemName then itemName = "" end
+    if not itemName then
+        itemName = ""
+        if itemApiId and not consumableNameRequested[itemApiId] then
+            consumableNameRequested[itemApiId] = true
+            Item:CreateFromItemID(itemApiId):ContinueOnItemLoad(redrawWhenItemLoaded)
+        end
+    end
 
     if itemApiId and itemIcon then
         return string.format("|T%d:20:20:0:0|t %s [ID: %d]", itemIcon, itemName, itemApiId)
@@ -2489,12 +2900,13 @@ function MCB.handleSettingConsumableClickToCast(itemIdValue)
         return nil, "|cFFFF0000Please enter a numeric ID.|r"
     end
     
-    local itemName, _, _, _, itemIcon = C_Item.GetItemInfoInstant(itemId)
-    if not (itemName and itemIcon) then
+    --GetItemInfoInstant gives back the real item id, so "13931.0" saves as 13931 and builds a working "item:13931"
+    local resolvedItemId, _, _, _, itemIcon = C_Item.GetItemInfoInstant(itemId)
+    if not (resolvedItemId and itemIcon) then
         return nil, "|cFFFF0000Please enter a valid item.|r"
     end
-    
-    return itemId, ""
+
+    return resolvedItemId, ""
 end
 
 function MCB.GetPoisonOptionsByType(poisonType)

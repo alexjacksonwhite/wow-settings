@@ -71,6 +71,103 @@ and add the file to OneForAll.toc before UI\MainFrame.lua.
 Changelog (newest first)
 ========================
 
+6.2.8 - Dungeon quest chains and rewards, Brazilian Portuguese
+==============================================================
+- Dungeon quests: every dungeon quest checked against QuestieDB and Wowhead Forever. 48 missing quest chains and
+  pre-quests (The Drowned City, Alcaz Prison, Krol'dok Stronghold, Blackmaw Hold, Ruins of Lordaeron ...), 33 missing
+  quests (among them all new WoW Forever ones of the old dungeons) and the rewards of all dungeon quests (about 80 quests
+  corrected: rewards of another quest, new Forever choices, missing rewards). Items given on top of the chosen reward
+  show under "You will also receive:". The chain steps show quest giver, turn-in (with map buttons), level and objective.
+- Dungeon quests: "Unavailable" only when you cannot take a quest (level, faction, race, class); a chain not started yet
+  shows "Available | Chain", a started one "Chain started" and the step you are at. The Drowned City lists its quests like
+  in the game (pre-quests only as chain steps).
+- Boss loot: the new WoW Forever drops of all dungeons (53 items, e.g. Herod's Band of Crimson Light), new bosses Ruuzlu
+  (Zul'Farrak), Malor the Zealous, Crimson Hammersmith, Black Guard Swordsmith and Ezra Grimm (Stratholme), trash drops of
+  Ruins of Lordaeron.
+- Armory > Quests (Cozy Sleeping Bag and the other chains): steps show Done / In log / Ready to turn in like the dungeon
+  quests; click a step for its start, turn-in (map buttons), level and objective; the map button points to the turn-in
+  once the quest is in your log.
+- Shaman class quests: the Air Totem row has the whole Call of Air chain with the "Chain" button.
+- Gear Planner: dungeon quest rewards count from the level you can take the quest at (Wingblade was missing from 1 - 20);
+  Greatstaff of the Necrokhans, the City of Dalaran and Library Books rewards are in it.
+- Skill-Up guide: "Buy" in the vendor section while a merchant who sells it is open.
+- Profit: Reset button; Frilled Lichen, Pristine Leather and Torbernite no longer count as vendor items (only a black
+  market NPC lists them), so Cerulean Dye no longer shows a huge profit.
+- Trainers: no more freeze when buying at a trainer; the trainer is read once per visit.
+- Nameplate quest marks: on plates with the level above the bar the mark sits right of the bar.
+- New language: Brazilian Portuguese (translation by ValadaresX), with quest and NPC names in a Brazilian client.
+
+6.2.7 - New Forever dungeons filled in, Buy at the merchant, Tooltip at the mouse
+==================================================================================
+- New Forever dungeons: boss loot for Blackmaw Hold, Shaper's Terrace, Krol'dok Stronghold and Alcaz Prison (about 70 items
+  with the boss that drops them), boss names as in the game, boss levels, portraits (an icon where the game cannot draw the
+  model) and creature types, drop chances for Krol'dok Stronghold and Alcaz Prison, new bosses and rares (Zarla Ober, Umbra,
+  "Pyromancer" Braxton, Kroog, Gortek the Apprentice, Tunnelweb Matriarch, Ravasaur Hunters), their trash drops (56 blue
+  items), 17 more dungeon quests and map buttons for all their entrances. No more "Partial data" warning on them.
+- Dungeons: a boss level and type learned by targeting the boss show at once and win over the stored ones; arrow buttons
+  next to "Dungeons" switch to the previous / next dungeon of the list.
+- Dungeon quests: "Starts at" and "Turn in" have a Map button wherever the place is known; an NPC or a drop inside the
+  dungeon points to its entrance. Also for the key / attunement steps.
+- Crafting List: with a merchant open who sells a missing material, a "Buy" button buys exactly what is missing. Next to a
+  material not (all) in your bags it says where it is - "(12 in bank)", "(5 on <character>)".
+- Skill-Up Helper and Profit: the bank and your other characters count; new switch "Without other characters' materials"
+  (off by default). Skill-Up Helper: tidier header, item names that were not loaded yet are filled in, the "Materials"
+  rows sit at the left edge. "Send to Auctionator" waits for item names instead of dropping them.
+- Bank: read on every change while it is open and once more when you close it.
+- Tailoring: the coloured bags need one bolt more in WoW Forever (Green Silk Pack 5 Bolts of Silk Cloth ...); when the
+  profession window shows other materials than OneForAll's data, the window's amounts are used everywhere.
+- New Quality of Life option "Tooltip at the mouse" (off by default): six positions around the mouse, separate switches to
+  keep the usual place in dungeons and raids and on battlegrounds.
+- Nearby Library Book alerts: new switch "Not while flying" (off by default). Library Books info window: the librarians on
+  their own rows with crest, place and a Map button.
+- Quests on NPCs (tooltip): dungeon and raid quests show "D" / "R" and the dungeon's name.
+- Talent planner: ranks come from the talent data, not from the client (Marksmanship "Improved Stings" has 3 ranks).
+
+6.2.6 - Skill-Up Helper, Profit, new stat weights
+=================================================
+- New: Skill-Up Helper (Professions > every crafting profession, also Cooking and First Aid): the cheapest way from your
+  skill to a target - auction house prices from Auctionator (if installed), vendor prices and trainer fees; materials you
+  have (bags, bank, other characters) count as free. A big progress bar, the costs as tiles, when Auctionator last scanned,
+  the steps with ranks to train, tools (runed rods, Blacksmith Hammer, Arclight Spanner ...) and intermediates to make
+  first; patterns from vendors and the auction house are planned by default. The plan keeps its recipes after buying,
+  relogging or a reload; "Recalculate" works it out again.
+- Skill-Up guide window: walks you through it step by step (auction house, vendors, trainer, materials, crafts) and sends
+  the shopping list to Auctionator. "Craft" / "Craft all" in the current step, a small progress bar and your chance of a
+  skill point per craft, right-click marks a step done, finished shopping sections get a green check, materials say where
+  they are when not in your bags and shrink while you craft, "Learn at the trainer" names the recipe and the nearest
+  trainer who really teaches it, pattern steps name the pattern. Alt-right-click on the minimap button opens the last guide.
+- New: Profit (Professions > a profession > "Profit"): recipes that sell for more than their materials cost (Auctionator
+  prices, after the 5% cut), only known recipes by default; filters for learn level and least profit; select recipes with
+  a craft count and see the gold to invest and the profit; send the materials to Auctionator (what is in your bags is left
+  out, cheaper raw materials when making a material yourself costs less) or put them on the Crafting List; right-click
+  opens the recipe.
+- Gear Planner / item Value: new stat weights based on SimGear Forever by Frostmil (simulated per spec and level), with
+  OneForAll's own changes for leveling: Intellect and Spirit for casters and healers, Stamina, mana and health per 5 sec.,
+  healers' crit, Protection Paladin block value, Bear Stamina, smooth values from 50 to 60, no wand DPS for classes without
+  one. Weapon speed counts per spec (Cat and Bear: weapon DPS only, their speed is fixed by the form). Your own custom
+  weights stay as they are.
+- New Quality of Life option "Disenchant value" (Tooltips, off by default): what green, blue and purple weapons and armor
+  are worth disenchanted, at Auctionator prices (only with Auctionator).
+- Key bindings in their own "OneForAll" section (Options > Keybindings): the window, each main tab, the Skill-Up Helper,
+  the last Skill-Up guide, Profit and the Crafting List; pressing the key again closes the window.
+- Hide chat also hides the "Social" friends button next to the chat.
+- Professions: the Crafting List button moved into All recipes / Favorites; trainer fees are read and remembered; recipe
+  vendors and mobs have their map button again (many had no position); clicking a crafted item in the Gear Planner or the
+  dungeon loot opens its recipe even with a recipe filter set.
+- Crafting List / Skill-Up Helper: the reagent bag counts as bags (it was read as bank and counted twice), the bank is no
+  longer counted twice, characters with the same first name no longer take over each other's bank; Darkmoon Faire items
+  no longer count as vendor materials.
+- Dungeons: quests only some races can take show as unavailable for the others (Compendium of the Fallen); The Eye of
+  Bhossca and The Horn of Xelthos track the right quest step; an unavailable quest says why (faction, class, level or which
+  chain step comes first); coordinates only next to a Map button; Gnomeregan teleporter note fixed.
+- Library Books: the third reward tier is at 25 books (level 35); a book marked by hand counts as turned in.
+- Move Blizzard windows: the loot window stays at the mouse with "Open loot window at mouse".
+- Square minimap: the round ring no longer comes back (thanks to ProEvilz).
+- Loot feed: money lines without the coin icon in front.
+- Quest XP on the experience bar: the mark stays inside the bar and has the fill's height and pointed end.
+- Noteworthy changes for 6.2.6 (shown once, bigger window): Skill-Up Helper, Profit, new stat weights.
+- Data update: QuestieDB (Forever NPC / quest fixes, quest icons, reagent sources, hunter pet spawns, names).
+
 6.2.5 - Special Quests, movable info bar, Gear Planner values
 =============================================================
 - Armory: new list "Special Quests" - quest chains with an unusual reward, for now the Cozy Sleeping Bag (both

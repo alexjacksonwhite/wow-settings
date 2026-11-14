@@ -11,8 +11,15 @@ message Charactor {
 
 	repeated ClickBinding clickBinding = 6;
 
+	repeated CVar cvar = 7;
+
 	optional uint32 ver = 14;
 	optional string name = 15;
+}
+
+message CVar {
+	optional string name = 1;
+	optional string value = 2;
 }
 
 message ClickBinding {
@@ -59,11 +66,19 @@ message Bind {
 
 	optional Key key1 = 2;
 	optional Key key2 = 3;
+
+	// keys beyond key1/key2, e.g. gamepad buttons bound alongside keyboard keys
+	repeated Key keys = 4;
 }
 
 message Key {
 	required uint32 key = 1;
 	required uint32 mod = 2;
+
+	// bitmask of modifiers: ALT=1, CTRL=2, SHIFT=4, META=8. Preferred over mod when present.
+	// mod keeps the legacy code so older versions can still import; combos without one
+	// (e.g. ALT-CTRL-SHIFT-META) are written as CUSTOM, which older versions don't apply.
+	optional uint32 modmask = 3;
 
 	optional string keycode = 15;
 }

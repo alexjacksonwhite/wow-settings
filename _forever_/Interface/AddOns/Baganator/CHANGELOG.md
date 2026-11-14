@@ -1,8 +1,6 @@
 # Baganator
 
-## [850](https://github.com/TheMouseNest/Baganator/tree/850) (2026-11-12)
-[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/849...850) 
+## [856](https://github.com/TheMouseNest/Baganator/tree/856) (2026-11-14)
+[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/855...856) 
 
-- More gamepad improvements  
-- Gamepad: Glows on bank when focussed  
-- Polish  
+- Retail: Categories: Fix error when viewing bank  

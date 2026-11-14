@@ -351,20 +351,20 @@ function RSConfigDB.SetScanningWithMacroPerChar(value)
 	private.db.general.scanWithMacroPerChar = value
 end
 
+function RSConfigDB.IsMacroGlowEnabled()
+	return private.db.general.macroGlow
+end
+
+function RSConfigDB.SetMacroGlowEnabled(value)
+	private.db.general.macroGlow = value
+end
+
 function RSConfigDB.IsScanningSoftInteract()
 	return private.db.general.scanSoftInteract
 end
 
 function RSConfigDB.SetScanningSoftInteract(value)
 	private.db.general.scanSoftInteract = value
-end
-
-function RSConfigDB.IsScanningClassSkills()
-	return private.db.general.scanClassSkills
-end
-
-function RSConfigDB.SetScanningClassSkills(value)
-	private.db.general.scanClassSkills = value
 end
 
 function RSConfigDB.IsPingingTarget()

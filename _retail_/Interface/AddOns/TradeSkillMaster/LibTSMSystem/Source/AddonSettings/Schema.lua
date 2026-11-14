@@ -76,7 +76,8 @@ function Schema.Get()
 	-- [149] updated global.auctionUIContext.{auctioningAuctionScrollingTable,myAuctionsScrollingTable,shoppingAuctionScrollingTable,sniperScrollingTable}
 	-- [150] renamed the Forever realms to Normal, Roleplay, and Roleplay PvP
 	-- [151] cleared factionrealm.internalData.{crafts,craftingQueue}, factionrealm.userData.craftingCooldownIgnore on classic
-	return Settings.NewSchema(151, 102)
+	-- [152] added global.internalData.groupImportResults
+	return Settings.NewSchema(152, 102)
 		:EnterScope("global")
 			:EnterNamespace("debug")
 				:AddBoolean("chatLoggingEnabled", false, 102)
@@ -91,6 +92,7 @@ function Schema.Get()
 				:AddNumber("warbankMoney", 0, 128)
 				:AddString("warbankGoldLog", "", 128)
 				:AddNumber("warbankGoldLogLastUpdate", 0, 128)
+				:AddTable("groupImportResults", {}, 152)
 			:LeaveNamespace()
 			:EnterNamespace("appearanceOptions")
 				:AddBoolean("taskListBackgroundLock", false, 102)

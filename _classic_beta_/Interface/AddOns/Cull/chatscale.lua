@@ -30,16 +30,16 @@ local function MinSize()
 end
 
 -- Returns the width and height, in chat frame units, that keep the chat frame clear of the
--- obstacle frame, never below the minimum size. Anything we cannot measure yet leaves the size alone.
-local function FitAroundFrame(obstacle, width, height, gap)
-    if not (obstacle and obstacle:IsShown()) then return width, height end
+-- player frame, never below the minimum size. Anything we cannot measure yet leaves the size alone.
+local function FitAroundPlayerFrame(width, height, gap)
+    if not (PlayerFrame and PlayerFrame:IsShown()) then return width, height end
     local chatLeft, chatBottom = ChatFrame1:GetLeft(), ChatFrame1:GetBottom()
-    local left, right, bottom, top = obstacle:GetLeft(), obstacle:GetRight(), obstacle:GetBottom(), obstacle:GetTop()
+    local left, right, bottom, top = PlayerFrame:GetLeft(), PlayerFrame:GetRight(), PlayerFrame:GetBottom(), PlayerFrame:GetTop()
     if not (chatLeft and chatBottom and left and right and bottom and top) then return width, height end
 
-    local chatUnits, obstacleUnits = UIUnits(ChatFrame1), UIUnits(obstacle)
+    local chatUnits, playerUnits = UIUnits(ChatFrame1), UIUnits(PlayerFrame)
     chatLeft, chatBottom = chatLeft * chatUnits, chatBottom * chatUnits
-    left, right, bottom, top = left * obstacleUnits, right * obstacleUnits, bottom * obstacleUnits, top * obstacleUnits
+    left, right, bottom, top = left * playerUnits, right * playerUnits, bottom * playerUnits, top * playerUnits
     local w, h = width * chatUnits, height * chatUnits
 
     local overlaps = chatLeft < right + gap and chatLeft + w > left - gap
@@ -66,9 +66,7 @@ local function Apply()
     local height = max(HEIGHT_RATIO * screenHeight, minHeight)
     -- Full size first, so the chat frame's position is measured for the box we are fitting.
     ChatFrame1:SetSize(Round(width), Round(height))
-    local gap = CLEARANCE_RATIO * screenHeight
-    width, height = FitAroundFrame(PlayerFrame, width, height, gap)
-    width, height = FitAroundFrame(GamepadMainActionBarFrame, width, height, gap)
+    width, height = FitAroundPlayerFrame(width, height, CLEARANCE_RATIO * screenHeight)
     ChatFrame1:SetSize(Round(width), Round(height))
 
     if FCF_SetChatWindowFontSize then

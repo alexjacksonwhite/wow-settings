@@ -1,8 +1,9 @@
-## Interface: 120000, 120001, 120005, 120100
+## Interface: 120000, 120001, 120005, 120100, 120105, 120107
 ## Title: Missing Class Buff
+## IconTexture: Interface\Icons\Spell_Nature_Regeneration
 ## Notes: Notifies you if the class buff you provide is missing from one of your party or raid members
 ## Author: Kaloryth
-## Version: 1.5.10
+## Version: 1.7.6
 ## X-DB-Version: 137
 ## RequiredDeps:
 ## OptionalDeps: Masque, LibDualSpec-1.0

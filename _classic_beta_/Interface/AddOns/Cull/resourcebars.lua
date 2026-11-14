@@ -14,8 +14,6 @@ local TICK_INTERVAL = 0.1
 local MAX_SEGMENTS = 10
 local DEFAULT_POINT, DEFAULT_X, DEFAULT_Y = "CENTER", 0, -180
 local VIEWER_FRAME = "EssentialCooldownViewer"
-local GAMEPAD_BAR_FRAME = "GamepadMainActionBarFrame"
-local RELAYOUT_DELAY = 1
 local MIN_SYNC_WIDTH = 1
 local SAVED_POINT = "BOTTOMLEFT"
 local FLAT_TEXTURE = Style.FLAT_TEXTURE
@@ -465,15 +463,9 @@ local function SavePosition()
     CullResourceBarsDB.x, CullResourceBarsDB.y = container:GetLeft(), container:GetBottom()
 end
 
-local function DefaultAnchor()
-    local gamepad = _G[GAMEPAD_BAR_FRAME]
-    if gamepad and gamepad:IsShown() then return gamepad end
-    return _G[VIEWER_FRAME]
-end
-
 local function RestorePosition()
     local db = CullResourceBarsDB
-    local anchor = DefaultAnchor()
+    local anchor = _G[VIEWER_FRAME]
     container:ClearAllPoints()
     if db and db.point then
         container:SetPoint(db.point, UIParent, db.relPoint, db.x, db.y)
@@ -537,7 +529,6 @@ ev:SetScript("OnEvent", function(_, event, unit)
     if event == "PLAYER_ENTERING_WORLD" then
         Stack()
         RestorePosition()
-        C_Timer.After(RELAYOUT_DELAY, RestorePosition)
     end
     if event == "PLAYER_REGEN_DISABLED" then inCombat = true end
     if event == "PLAYER_REGEN_ENABLED" then inCombat = false end

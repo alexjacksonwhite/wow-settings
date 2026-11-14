@@ -4,69 +4,7 @@ CullFontDebug = nil
 CullCheatsheetDB = nil
 CullResourceBarsDB = nil
 CullSwingDB = {
-["lastPing"] = 0.114,
-["swings"] = {
-{
-["t"] = 92148.22,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-{
-["t"] = 92150.22,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-{
-["t"] = 92152.42,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-{
-["t"] = 92154.496,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-{
-["t"] = 92156.52,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-{
-["t"] = 92255.928,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-{
-["t"] = 92258.12,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-{
-["t"] = 92260.153,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-{
-["t"] = 92261.453,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-{
-["t"] = 92263.653,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-{
-["t"] = 92265.895,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-{
-["t"] = 92267.92,
-["dur"] = 2.099999904632568,
-["type"] = 0,
-},
-},
+["lastPing"] = 0.141,
 ["snapshot"] = {
 ["state"] = {
 ["ranged"] = {
@@ -75,8 +13,8 @@ CullSwingDB = {
 ["active"] = false,
 },
 ["mh"] = {
-["start"] = 92267.92,
-["dur"] = 2.099999904632568,
+["start"] = 0,
+["dur"] = 0,
 ["active"] = false,
 },
 ["oh"] = {
@@ -89,17 +27,17 @@ CullSwingDB = {
 "mh",
 },
 ["windup"] = {
-["ping"] = 0.114,
-["block"] = 0.7354,
+["ping"] = 0.141,
+["block"] = 0.7651,
 },
 ["rows"] = {
 ["mh"] = {
 ["y"] = 0,
 ["rect"] = {
-["height"] = 13.9999942779541,
-["width"] = 223.0000610351563,
-["left"] = 812.328857421875,
-["bottom"] = 427.6481323242188,
+["height"] = 13.99998092651367,
+["width"] = 279.3998413085938,
+["left"] = 926.966796875,
+["bottom"] = 522.5000610351562,
 },
 ["height"] = 14,
 ["shown"] = true,
@@ -130,85 +68,41 @@ CullSwingDB = {
 },
 ["container"] = {
 ["height"] = 50.99999618530273,
-["width"] = 223.0000610351563,
-["left"] = 812.328857421875,
-["bottom"] = 390.6480712890625,
+["width"] = 279.3998413085938,
+["left"] = 926.966796875,
+["bottom"] = 485.5000610351563,
 },
+},
+["swings"] = {
 },
 ["mp5"] = {
 {
 ["manaReadable"] = false,
-["t"] = 92150.429,
+["t"] = 150782.101,
 ["result"] = "free or unknown",
-["spell"] = 772,
+["spell"] = 836,
 },
 {
 ["manaReadable"] = false,
-["t"] = 92160.654,
-["result"] = "free or unknown",
-["spell"] = 8613,
+["t"] = 150831.858,
+["result"] = "started, mana hidden",
+["spell"] = 20375,
 },
 {
 ["manaReadable"] = false,
-["t"] = 92169.22,
-["result"] = "free or unknown",
-["spell"] = 2575,
-},
-{
-["manaReadable"] = false,
-["t"] = 92174.387,
-["result"] = "free or unknown",
-["spell"] = 2575,
-},
-{
-["manaReadable"] = false,
-["t"] = 92258.553,
-["result"] = "free or unknown",
-["spell"] = 772,
-},
-{
-["manaReadable"] = false,
-["t"] = 92263.653,
-["result"] = "free or unknown",
-["spell"] = 284,
-},
-{
-["manaReadable"] = false,
-["t"] = 92267.92,
-["result"] = "free or unknown",
-["spell"] = 284,
-},
-{
-["manaReadable"] = false,
-["t"] = 92272.454,
-["result"] = "free or unknown",
-["spell"] = 8613,
-},
-{
-["manaReadable"] = false,
-["t"] = 92277.128,
-["result"] = "free or unknown",
-["spell"] = 2575,
-},
-{
-["manaReadable"] = false,
-["t"] = 92281.72,
-["result"] = "free or unknown",
-["spell"] = 2575,
-},
-{
-["manaReadable"] = false,
-["t"] = 92286.62,
-["result"] = "free or unknown",
-["spell"] = 2575,
+["t"] = 150885.818,
+["result"] = "started, mana hidden",
+["spell"] = 20375,
 },
 },
 ["reload"] = {
-[2504] = 2.091000080108643,
+[287060] = 1.800000071525574,
 ["any"] = 2.091000080108643,
+[2504] = 2.091000080108643,
 },
 }
 CullCastDB = nil
+CullPagingDB = nil
 CullDebug = {
 ["snapshot"] = {
 ["command"] = "all",

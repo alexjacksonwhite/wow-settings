@@ -338,13 +338,16 @@ scanner_button.LootBar.itemFramesPool.InitItemList = function(self, atlasName, e
 
 	-- Extract entity loot
 	local lootTable = nil
+	parent.chances = {}
 	if (RSConstants.IsNpcAtlas(atlasName) and RSNpcDB.GetNpcLoot(entityID)) then
+		parent.chances = RSNpcDB.GetNpcLootChance(entityID) or {}
 		if (RSConfigDB.IsFilteringByExplorerResults()) then
 			lootTable = RSCollectionsDB.GetEntityCollectionsLoot(entityID, RSConstants.ITEM_SOURCE.NPC)
 		else
 			lootTable = RSNpcDB.GetNpcLoot(entityID)
 		end
 	elseif (RSConstants.IsContainerAtlas(atlasName) and RSContainerDB.GetContainerLoot(entityID)) then
+		parent.chances = RSContainerDB.GetContainerLootChance(entityID) or {}
 		if (RSConfigDB.IsFilteringByExplorerResults()) then
 			lootTable = RSCollectionsDB.GetEntityCollectionsLoot(entityID, RSConstants.ITEM_SOURCE.CONTAINER)
 		else
@@ -464,17 +467,26 @@ scanner_button.LootBar.itemFramesPool.ShowIfReady = function(self)
 		return
 	end
 	
-	local currentIndex = 1
+	local chances = self.chances or {}
+	local sortedItems = {}
 	for itemID, loaded in pairs (self.items) do
 		if (loaded == true) then
-			if (currentIndex <= RSConfigDB.GetMaxNumItemsToShow()) then
-				local itemFrame = self:Acquire()
-				itemFrame:AddItem(itemID, self:GetNumActive())
-				currentIndex = currentIndex + 1
-			else
-				break
-			end
+			local itemLink, itemRarity = RSGeneralDB.GetItemInfo(itemID)
+			tinsert(sortedItems, { itemID, itemRarity, itemLink ~= nil and RSLoot.IsUpgrade(itemID, itemLink) })
 		end
+	end
+
+	table.sort(sortedItems, function(a, b)
+		return RSLoot.CompareItems(chances, a[1], a[2], a[3], b[1], b[2], b[3])
+	end)
+
+	for i, itemInfo in ipairs(sortedItems) do
+		if (i > RSConfigDB.GetMaxNumItemsToShow()) then
+			break
+		end
+
+		local itemFrame = self:Acquire()
+		itemFrame:AddItem(itemInfo[1], self:GetNumActive(), tonumber(chances[itemInfo[1]]), itemInfo[3])
 	end
 end
 scanner_button.LootBar.LootBarToolTip = CreateFrame("GameTooltip", "LootBarToolTip", scanner_button, "GameTooltipTemplate")

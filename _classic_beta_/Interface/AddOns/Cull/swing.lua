@@ -4,19 +4,7 @@ local MAIN_HAND_INV, OFF_HAND_INV, RANGED_INV = 16, 17, 18
 local SLOT_FOR_INV = { [MAIN_HAND_INV] = "mh", [OFF_HAND_INV] = "oh", [RANGED_INV] = "ranged" }
 local RESTARTS = { mh = { "mh", "oh" }, oh = { "mh", "oh" }, ranged = { "ranged" } }
 local OFF_HAND_WEAPONS = { INVTYPE_WEAPONOFFHAND = true, INVTYPE_WEAPON = true }
-local RANGED_WEAPONS = { INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true, INVTYPE_THROWN = true }
 local OVERDUE_HOLD = 5
-local CLASS_SWINGS = {
-    HUNTER = { offHand = true, ranged = true },
-    WARRIOR = { offHand = true, ranged = true },
-    ROGUE = { offHand = true, ranged = true },
-    SHAMAN = { offHand = true, ranged = false },
-    PALADIN = { offHand = false, ranged = false },
-    DRUID = { offHand = false, ranged = false },
-    PRIEST = { offHand = false, ranged = true },
-    MAGE = { offHand = false, ranged = true },
-    WARLOCK = { offHand = false, ranged = true },
-}
 local AUTO_SHOT = 75
 local FEIGN_DEATH = 5384
 local SLICE_AND_DICE = 5171
@@ -33,9 +21,14 @@ local issecretvalue = CullBarStyle.IsSecret
 local state = {}
 for _, slot in ipairs(SLOTS) do state[slot] = { start = 0, dur = 0, active = false } end
 
+local subscribers = {}
 local feigning = false
 local pingAt, ping = -1, nil
 local speedKey, speedTries, speedRetryAt, weaponSpeed = nil, 0, 0, nil
+
+local function Notify(slot)
+    for _, fn in ipairs(subscribers) do fn(slot) end
+end
 
 local function SlotForType(swingType)
     if issecretvalue(swingType) then return nil end
@@ -132,22 +125,21 @@ local function Rescale(slot, now)
 end
 
 local function BowKey()
-    return GetInventoryItemID and GetInventoryItemID(UNIT, RANGED_INV) or nil
+    return GetInventoryItemID and GetInventoryItemID(UNIT, RANGED_INV) or "any"
 end
 
 local function NoteReload(duration)
-    local key = BowKey()
-    if not key then return end
     CullSwingDB = CullSwingDB or {}
     CullSwingDB.reload = CullSwingDB.reload or {}
+    local key = BowKey()
     local known = CullSwingDB.reload[key]
     if not known or duration > known then CullSwingDB.reload[key] = duration end
+    if not CullSwingDB.reload.any or duration > CullSwingDB.reload.any then CullSwingDB.reload.any = duration end
 end
 
 local function SavedReload()
     local saved = CullSwingDB and CullSwingDB.reload
-    local key = BowKey()
-    return saved and key and saved[key] or nil
+    return saved and (saved[BowKey()] or saved.any) or nil
 end
 
 local function ParseSpeed(text, bare)
@@ -206,35 +198,7 @@ local function Windup(duration)
     return block, math.min(block / duration, WINDUP_MAX_SHARE), windup
 end
 
-local function ClassSwings()
-    local _, class = UnitClass(UNIT)
-    if not class or issecretvalue(class) then return nil end
-    return CLASS_SWINGS[class]
-end
-
-local function CanUseRanged()
-    local swings = ClassSwings()
-    return swings == nil or swings.ranged
-end
-
-local function CanUseOffHand()
-    local swings = ClassSwings()
-    return swings == nil or swings.offHand
-end
-
-local function EquipLoc(inventorySlot)
-    local id = GetInventoryItemID and GetInventoryItemID(UNIT, inventorySlot)
-    if not (id and C_Item and C_Item.GetItemInfoInstant) then return nil end
-    local ok, _, _, _, equipLoc = pcall(C_Item.GetItemInfoInstant, id)
-    return ok and equipLoc or nil
-end
-
-local function HasRangedWeapon()
-    return CanUseRanged() and RANGED_WEAPONS[EquipLoc(RANGED_INV)] == true
-end
-
 local function RestartRanged(now)
-    if not HasRangedWeapon() then return end
     local st = state.ranged
     if st.dur <= 0 then st.dur = SavedReload() or 0 end
     if st.dur > 0 then st.start, st.active, st.ping = now, true, Ping() end
@@ -263,17 +227,28 @@ local function OnSwing(duration, swingType)
         NoteReload(duration)
     end
     if slot ~= "ranged" and MeleeResetsRanged() then RestartRanged(now) end
+    Notify(slot)
 end
 
 local function HasOffHandWeapon()
-    if not CanUseOffHand() then return false end
-    return OFF_HAND_WEAPONS[EquipLoc(OFF_HAND_INV)] == true
+    local id = GetInventoryItemID and GetInventoryItemID(UNIT, OFF_HAND_INV)
+    if not id then return false end
+    if not (C_Item and C_Item.GetItemInfoInstant) then return true end
+    local ok, _, _, _, equipLoc = pcall(C_Item.GetItemInfoInstant, id)
+    if not ok then return true end
+    return OFF_HAND_WEAPONS[equipLoc] == true
+end
+
+local function KnowsAutoShot()
+    if IsSpellKnown and IsSpellKnown(AUTO_SHOT) then return true end
+    if C_SpellBook and C_SpellBook.IsSpellKnown and C_SpellBook.IsSpellKnown(AUTO_SHOT) then return true end
+    return state.ranged.dur > 0
 end
 
 local function Wanted()
     local wanted = { "mh" }
     if HasOffHandWeapon() then wanted[#wanted + 1] = "oh" end
-    if HasRangedWeapon() then wanted[#wanted + 1] = "ranged" end
+    if KnowsAutoShot() then wanted[#wanted + 1] = "ranged" end
     return wanted
 end
 
@@ -315,7 +290,7 @@ local function OnEquipmentChanged(inventorySlot)
     local slot = SLOT_FOR_INV[inventorySlot]
     if not slot then return end
     for _, restarted in ipairs(RESTARTS[slot]) do state[restarted].active, state[restarted].endedAt = false, nil end
-    if slot == "ranged" then state.ranged.dur, state.ranged.ping = 0, nil end
+    Notify(slot)
 end
 
 local ev = CreateFrame("Frame")
@@ -357,6 +332,7 @@ CullSwing = {
         local _, share = Windup(duration)
         return share
     end,
+    Subscribe = function(fn) subscribers[#subscribers + 1] = fn end,
     ToggleMeleeReset = function()
         CullSwingDB = CullSwingDB or {}
         CullSwingDB.meleeReset = not MeleeResetsRanged()

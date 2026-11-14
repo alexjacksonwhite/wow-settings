@@ -353,6 +353,18 @@ end
 -- Samples
 ---============================================================================
 
+--- Old versions of the addon don't know that the GUIDs are obfuscated and calculate a random spawn time. Their death time is real, so
+-- a sample without the live mark and with the death or the spawn after the launch can only come from them (the data of before the launch is never touched).
+-- The spawn also counts because an old kill can be paired with a creature seen after the launch
+function RSTelemetryDB.IsObfuscatedGuidSample(sample)
+	if (RSTelemetryDB.IsGuidTimeReliable() or sample.live) then
+		return false
+	end
+
+	local launchTime = RSConstants.TELEMETRY_OBFUSCATED_GUID_TIME
+	return (type(sample.deathTime) == "number" and sample.deathTime >= launchTime) or (type(sample.spawnTime) == "number" and sample.spawnTime >= launchTime)
+end
+
 -- Checks the format of a sample and that its respawn is possible, no matter when it was saved
 local function IsValidSampleFormat(npcID, sample)
 	if (not npcID or type(sample) ~= "table" or not RSNpcDB.GetInternalNpcInfo(npcID)) then
@@ -435,6 +447,10 @@ local function GetSampleRejectionReason(npcID, sample)
 		return "format"
 	end
 
+	if (RSTelemetryDB.IsObfuscatedGuidSample(sample)) then
+		return "obfuscatedGuid"
+	end
+
 	if (not IsPlausibleRespawn(npcID, sample)) then
 		return "implausible"
 	end
@@ -484,7 +500,7 @@ local function RemoveOldestSample(npcSamples)
 	table.remove(npcSamples, 1)
 end
 
--- Returns true if the sample was added, or false and the reason (format, respawnTooShort, respawnTooLong, implausible, future, tooOld, duplicate, senderLimit)
+-- Returns true if the sample was added, or false and the reason (format, respawnTooShort, respawnTooLong, obfuscatedGuid, implausible, future, tooOld, duplicate, senderLimit)
 function RSTelemetryDB.AddSample(npcID, sample)
 	local telemetry = GetTelemetry()
 	if (not telemetry) then
@@ -710,7 +726,7 @@ function RSTelemetryDB.CleanNpcData(npcID)
 	for index = #npcData.samples, 1, -1 do
 		local sample = npcData.samples[index]
 		sample.id = nil
-		if (not IsValidSampleFormat(npcID, sample) or not IsPlausibleRespawn(npcID, sample)) then
+		if (not IsValidSampleFormat(npcID, sample) or RSTelemetryDB.IsObfuscatedGuidSample(sample) or not IsPlausibleRespawn(npcID, sample)) then
 			table.remove(npcData.samples, index)
 		end
 	end

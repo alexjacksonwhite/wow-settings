@@ -11,8 +11,8 @@ local issecretvalue = app.WOWAPI.issecretvalue;
 -- Encapsulates the functionality for interacting with and hooking into game Tooltips
 
 -- Global locals
-local ipairs, pairs, InCombatLockdown, pcall, tinsert, tostring, tonumber, math_sqrt, GameTooltip, table_concat
-	= ipairs, pairs, InCombatLockdown, pcall, tinsert, tostring, tonumber, math.sqrt, GameTooltip, table.concat
+local ipairs, pairs, InCombatLockdown, pcall, tostring, tonumber, math_sqrt, GameTooltip, table_concat
+	= ipairs, pairs, InCombatLockdown, pcall, tostring, tonumber, math.sqrt, GameTooltip, table.concat
 
 local timeFormatter = CreateFromMixins(SecondsFormatterMixin);
 timeFormatter:Init(1, SecondsFormatter.Abbreviation.Truncate);
@@ -239,6 +239,7 @@ for i,guid in ipairs({
 	"Player-4372-0000390A",	-- Crieve-Atiesh
 	"Player-5117-014EE29A",	-- Crieve-Atiesh (Era)
 	"Player-5813-01CEF978",	-- Crieve-Wild Growth (SOD)
+	"Player-6929-00142E16",	-- Grieve Hoardkeeper
 }) do
 	PLAYER_TOOLTIPS[guid] = tooltipFunction;
 end
@@ -295,6 +296,7 @@ for i,guid in ipairs({
 	"Player-1091-08D77F91",	-- Lightag-Bloodscalp EU
 	"Player-1091-04FEE76F",	-- Tagrond-Bloodscalp EU
 	"Player-1091-0ADDA19E",	-- Gutentag-Bloodscalp EU
+	"Player-6949-000B9A0B", -- Fizzi SteamWrench EU (Forever)
 	-- Darkal
 	"Player-3391-0A512DEB",	-- Claella-Silvermoon EU
 	"Player-3391-07DAA0FA",	-- Cresaida-Silvermoon EU
@@ -862,11 +864,247 @@ do
 	end
 end
 
-local function TryShowUnitTooltipInfo(self, guid)
+-- Secret Unit Tooltips (prototype)
+-- Inside instances, a unit's GUID and name can be secret: addon code may pass them to the client but may not read,
+-- compare or branch on them, so ATT cannot look up which NPC is under the cursor.
+-- Workaround (same technique as Questie's Forever tooltips): prebuild ATT's tooltip text for every NPC in the
+-- current map, then let secret-safe client APIs compare the secret unit name against each candidate's name and
+-- produce display text in which only the matching candidate's block is visible. Lua never learns which NPC matched.
+local SecretUnitTooltip = {}
+do
+	local Enum, C_Intl, C_StringUtil, C_CurveUtil = Enum, C_Intl, C_StringUtil, C_CurveUtil
+	local MAX_CANDIDATES = 120	-- Upper bound on NPCs per map, so a huge zone can't stall the tooltip
+
+	-- The selection only works if every secret-safe helper exists on this client.
+	local function CanSelect()
+		return Enum and Enum.CollationStrength and Enum.CollationStrength.Identical
+			and Enum.NormalizationForm and Enum.NormalizationForm.Nfc
+			and C_Intl and type(C_Intl.CompareStrings) == "function" and type(C_Intl.IsNormalized) == "function"
+			and C_StringUtil and type(C_StringUtil.TruncateWhenZero) == "function" and type(C_StringUtil.WrapString) == "function"
+			and C_CurveUtil and type(C_CurveUtil.EvaluateColorValueFromBoolean) == "function"
+	end
+
+	-- Equal strings compare as 0, which truncates to empty text. Any difference keeps a decomposed e + combining acute
+	-- accent, which is not NFC-normalized. So the marker is normalized only when the strings matched.
+	-- The result may be secret and must only be passed on to other client APIs, never branched on.
+	local function Matches(text, publicText)
+		local comparison = C_Intl.CompareStrings(text, publicText, Enum.CollationStrength.Identical)
+		local marker = C_StringUtil.WrapString(C_StringUtil.TruncateWhenZero(comparison), "e\204\129", "")
+		return C_Intl.IsNormalized(marker, Enum.NormalizationForm.Nfc)
+	end
+	-- A gate of 1 completes a glyph-free color code in front of the presentation; 0 truncates to empty text,
+	-- and WrapString then drops the whole fragment.
+	local function DisplayFragment(gate, presentation)
+		local token = C_StringUtil.TruncateWhenZero(gate)
+		return C_StringUtil.WrapString(token, "|c0000000", "|r" .. presentation)
+	end
+	-- 1 if the unit name matches any of the names, else 0 (possibly secret; only ever passed on to client APIs).
+	local function AnyNameMatches(unitName, names)
+		local gate = 0
+		for _,name in ipairs(names) do
+			gate = C_CurveUtil.EvaluateColorValueFromBoolean(Matches(unitName, name), 1, gate)
+		end
+		return gate
+	end
+
+	local function ColorCode(r, g, b)
+		return ("|cff%02x%02x%02x"):format((r or 1) * 255, (g or 1) * 255, (b or 1) * 255)
+	end
+	-- Turns one of ATT's tooltipInfo entries into the left and right text of a row, with its colors inlined.
+	local function EntryToRow(entry)
+		-- Wrapped paragraphs (lore, descriptions, quest notes) can't wrap inside the single double line, where they
+		-- would stretch the tooltip and push the right column out of line, so leave them out.
+		if entry.wrap then return end
+		if entry.color then
+			entry.a, entry.r, entry.g, entry.b = HexToARGB(entry.color)
+			entry.color = nil
+		end
+		local left, right = entry.left, entry.right
+		-- Rows built from secret text (e.g. a name the client keeps secret in instances) can't be compared, used as
+		-- keys or searched, so leave them out.
+		if issecretvalue(left) or issecretvalue(right) then return end
+		if not left and not right then return end
+		local leftText = left and (entry.r and (ColorCode(entry.r, entry.g, entry.b) .. left .. "|r") or left) or " "
+		local rightText = right and (entry.r2 and (ColorCode(entry.r2, entry.g2, entry.b2) .. right .. "|r")
+			or (entry.r and (ColorCode(entry.r, entry.g, entry.b) .. right .. "|r")) or right) or " "
+		return leftText, rightText
+	end
+	-- The progress summary goes on the tooltip's first row, next to the unit name, like a normal ATT tooltip.
+	local function EntryToSummary(entry)
+		local summaryText = entry.summaryText
+		if issecretvalue(entry.left) or issecretvalue(entry.right) or issecretvalue(summaryText) then return end
+		if entry.left or entry.right then return end
+		if summaryText and summaryText ~= "" and summaryText ~= "---" then return summaryText end
+	end
+
+	-- Collects the NPC IDs referenced anywhere under the current map's groups.
+	local function CollectNPCIDs(group, ids, count)
+		if count[1] >= MAX_CANDIDATES then return end
+		local function Add(id)
+			if type(id) == "number" and id > 0 and not ids[id] then ids[id] = true; count[1] = count[1] + 1 end
+		end
+		Add(group.npcID)
+		Add(group.creatureID)
+		Add(group.cr)
+		Add(group.qg)
+		for _,field in ipairs({ "crs", "qgs" }) do
+			local list = group[field]
+			if list then
+				for _,id in ipairs(list) do Add(id) end
+			end
+		end
+		-- Quest objectives point at their kill targets through { "n", id } providers.
+		local providers = group.providers
+		if providers then
+			for _,provider in ipairs(providers) do
+				if provider[1] == "n" then Add(provider[2]) end
+			end
+		end
+		local g = group.g
+		if g then
+			for _,child in ipairs(g) do CollectNPCIDs(child, ids, count) end
+		end
+	end
+
+	local NPCSearchOptions = { AppendSearchParams = { "none", true }, ForceDifficulty = true }
+	-- NPCs whose text still showed "Retrieving data" are searched again without the search cache, which would
+	-- otherwise hand back the same unfinished text
+	local FreshNPCSearchOptions = { AppendSearchParams = { "none", true }, ForceDifficulty = true, IgnoreCache = true }
+	local RetryNPCs = {}
+	local IsRetrieving = app.Modules.RetrievingData.IsRetrieving
+	local CandidatesByMapID = {}
+	local function BuildCandidates(mapID)
+		local ids, count = {}, { 0 }
+		for _,group in ipairs(SearchForField("mapID", mapID) or app.EmptyTable) do
+			CollectNPCIDs(group, ids, count)
+		end
+		-- NPCs whose text is identical apart from their Creature ID (e.g. several "Mining Monkey" IDs) share one
+		-- candidate, so a shared name shows one block instead of one per ID.
+		local candidates, byContent, working = {}, {}, false
+		for npcID in pairs(ids) do
+			local name = app.NPCNameFromID[npcID]
+			-- Inside instances the client hands out NPC names as secrets too; CompareStrings accepts those, so keep them.
+			if issecretvalue(name) or (name and name ~= "") then
+				app.SetSkipLevel(1)
+				local options = RetryNPCs[npcID] and FreshNPCSearchOptions or NPCSearchOptions
+				local ok, group, groupWorking = pcall(app.GetCachedSearchResults, SearchForObject, "npcID", npcID, options)
+				app.SetSkipLevel(0)
+				-- Item names/links still loading ("Retrieving data"): build what we can, but don't keep this result
+				if ok and (groupWorking or (group and group.working)) then working = true end
+				local tooltipInfo = ok and group and TooltipInfoCache[group]
+				if tooltipInfo and #tooltipInfo > 0 then
+					-- Left and right columns keep the same number of lines, so each right value stays beside its left value.
+					-- The 'shared' columns leave out the Creature ID row, which is the only row that differs per ID.
+					local lefts, rights, sharedLefts, sharedRights, summary = {}, {}, {}, {}, nil
+					for _,entry in ipairs(tooltipInfo) do
+						local leftText, rightText = EntryToRow(entry)
+						if leftText then
+							lefts[#lefts + 1] = leftText
+							rights[#rights + 1] = rightText
+							if entry.left ~= L.CREATURE_ID then
+								sharedLefts[#sharedLefts + 1] = leftText
+								sharedRights[#sharedRights + 1] = rightText
+							end
+						end
+						summary = summary or EntryToSummary(entry)
+					end
+					-- Item names that hadn't loaded yet: keep what we have for now and retry this NPC fresh
+					local retrieving = false
+					for _,leftText in ipairs(lefts) do
+						if IsRetrieving(leftText) then retrieving = true break end
+					end
+					RetryNPCs[npcID] = retrieving or nil
+					if retrieving then working = true end
+					if #lefts > 0 or summary then
+						local sharedLeft = #sharedLefts > 0 and table_concat(sharedLefts, "\n") or nil
+						local sharedRight = #sharedRights > 0 and table_concat(sharedRights, "\n") or nil
+						local key = (sharedLeft or "") .. "\0" .. (sharedRight or "") .. "\0" .. (summary or "")
+						local candidate = byContent[key]
+						if candidate then
+							-- A second ID with the same text: show the shared text without any one Creature ID
+							candidate.names[#candidate.names + 1] = name
+							candidate.left, candidate.right = sharedLeft, sharedRight
+						else
+							candidate = {
+								names = { name },
+								left = #lefts > 0 and table_concat(lefts, "\n") or nil,
+								right = #rights > 0 and table_concat(rights, "\n") or nil,
+								summary = summary,
+							}
+							byContent[key] = candidate
+							candidates[#candidates + 1] = candidate
+						end
+					end
+				end
+			end
+		end
+		-- Only keep a finished build; an unfinished one is rebuilt on the next hover
+		if not working then CandidatesByMapID[mapID] = candidates end
+		return candidates, working
+	end
+	-- Rebuild lazily after the map changes or ATT refreshes collection data.
+	local function WipeCandidates() wipe(CandidatesByMapID) end
+	app.AddEventHandler("OnCurrentMapIDChanged", WipeCandidates)
+	app.AddEventHandler("OnRefreshComplete", WipeCandidates)
+
+	-- Adds the block of whichever candidate's name matches the secret unit name. Returns true if anything was added.
+	SecretUnitTooltip.TryAttach = function(tooltip, unitName)
+		-- Test for nil only after ruling out a secret: a secret name is never nil.
+		if not issecretvalue(unitName) and not unitName then app.PrintDebug("SecretUnitTooltip: no unit name") return end
+		if not CanSelect() then app.PrintDebug("SecretUnitTooltip: secret-safe APIs unavailable") return end
+		-- Skip Mythic+ keys: tooltips there should stay light, and every hover would compare against the whole map
+		if (C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive())
+			or select(3, GetInstanceInfo()) == 8 then
+			return
+		end
+		local mapID = app.CurrentMapID
+		if not mapID then app.PrintDebug("SecretUnitTooltip: no current map") return end
+		local candidates, working = CandidatesByMapID[mapID], false
+		if not candidates then candidates, working = BuildCandidates(mapID) end
+		-- No delayed redraw while the text is still loading: redrawing a tooltip of secret data from addon code
+		-- taints it and Blizzard's line handlers then fail on secret values. The next hover shows the finished text.
+		if #candidates == 0 then return end
+		local leftOutput, rightOutput, summaryOutput, anyText, anySummary = "", "", "", false, false
+		for _,candidate in ipairs(candidates) do
+			local gate = AnyNameMatches(unitName, candidate.names)
+			if candidate.left then
+				anyText = true
+				leftOutput = leftOutput .. DisplayFragment(gate, candidate.left)
+				rightOutput = rightOutput .. DisplayFragment(gate, candidate.right or " ")
+			end
+			if candidate.summary then
+				anySummary = true
+				summaryOutput = summaryOutput .. DisplayFragment(gate, candidate.summary)
+			end
+		end
+		-- Progress on the first row, next to the unit name (the name row's own text is secret, so it isn't measured).
+		if anySummary then
+			local rightText = _G[SafeGetName(tooltip) .. "TextRight1"]
+			if rightText then
+				if tooltip.CloseButton then
+					-- The close button covers the right edge, so pad like a normal ATT tooltip does
+					summaryOutput = summaryOutput .. "     "
+				end
+				rightText:SetText(summaryOutput)
+				rightText:Show()
+			end
+		end
+		-- The line count can't depend on a secret, so this is always exactly one (possibly empty) double line,
+		-- holding the matching candidate's rows as multi-line left and right text.
+		-- No colors passed: uncolored rows use the tooltip's default text color, like ATT's normal AddDoubleLine rows.
+		if anyText then tooltip:AddDoubleLine(leftOutput, rightOutput) end
+		return true
+	end
+end
+app.SecretUnitTooltip = SecretUnitTooltip
+
+local function TryShowUnitTooltipInfo(self, guid, unitName)
 	if app.Settings:GetTooltipSetting("guid") then self:AddDoubleLine(L.GUID, guid) end
 
 	-- Account for Blizzard Shenanigans
 	if issecretvalue(guid) then
+		if InCombatLockdown() and app.Settings:GetTooltipSetting("DisplayInCombatExceptNPCs") then return true end
+		if SecretUnitTooltip.TryAttach(self, unitName) then return true end
 		if app.Settings:GetTooltipSetting("creatureID") then
 			if InCombatLockdown() and app.Settings:GetTooltipSetting("DisplayInCombatExceptNPCs") then return end
 			self:AddDoubleLine(L.CREATURE_ID, "<secret value???>");
@@ -886,7 +1124,8 @@ local function TryShowUnitTooltipInfo(self, guid)
 		end
 	elseif t == "Creature" or t == "Vehicle" then
 		if InCombatLockdown() and app.Settings:GetTooltipSetting("DisplayInCombatExceptNPCs") then return end
-		if spawn_uid then
+		-- Forever obfuscates the spawn timestamp in NPC GUIDs (since build 70425), so the Alive/Spawned math gives nonsense there
+		if spawn_uid and not app.IsForever then
 			local showAliveTime = app.Settings:GetTooltipSetting("Alive");
 			local showSpawnTime = app.Settings:GetTooltipSetting("Spawned");
 			if showAliveTime or showSpawnTime then
@@ -1100,7 +1339,7 @@ if TooltipDataProcessor and (app.GameBuildVersion > 60000 or app.IsForever) then
 
 		-- Does the tooltip have a target?
 		if self.AllTheThingsProcessing and target and id then
-			if TryShowUnitTooltipInfo(self, id) then
+			if TryShowUnitTooltipInfo(self, id, target) then
 				return true;
 			end
 		end
@@ -1152,6 +1391,8 @@ if TooltipDataProcessor and (app.GameBuildVersion > 60000 or app.IsForever) then
 					local content = ttdata.lines;
 					if content and #content > 0 then
 						local text = content[1].leftText;
+						-- minimap mouseover text can be secret (12.0+), and splitting it errors
+						if not text or issecretvalue(text) then return true; end
 						local arr = { ("|"):split(text) };
 						if #arr == 3 then text = arr[3]:sub(2); end
 						local objectID = GetBestObjectIDForName(text);

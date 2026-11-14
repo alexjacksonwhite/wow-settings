@@ -16,7 +16,6 @@ local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 -- RareScanner services
 local RSMacro = private.ImportLib("RareScannerMacro")
 local RSEventHandler = private.ImportLib("RareScannerEventHandler")
-local RSMinimapTracking = private.ImportLib("RareScannerMinimapTracking")
 
 -- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
@@ -307,24 +306,6 @@ function RSGeneralOptions.GetGeneralOptions()
 					end,
 					width = "full",
 				},
-				scanClassSkills = {
-					order = 19,
-					name = AL["ENABLE_SCAN_CLASS_SKILLS"],
-					desc = AL["ENABLE_SCAN_CLASS_SKILLS_DESC"],
-					type = "toggle",
-					get = function() return RSConfigDB.IsScanningClassSkills() end,
-					set = function(_, value)
-						RSConfigDB.SetScanningClassSkills(value)
-						if (value) then
-							RSMinimapTracking.Start()
-						else
-							RSMinimapTracking.Stop()
-						end
-					end,
-					width = "full",
-					-- Not compatible with retail (yet/hopefully)
-					disabled = function() return WOW_PROJECT_ID == WOW_PROJECT_MAINLINE end,
-				},
 				scanWithMacro = {
 					order = 20,
 					name = AL["ENABLE_SCAN_MACRO"],
@@ -338,6 +319,7 @@ function RSGeneralOptions.GetGeneralOptions()
 						else
 							RSConfigDB.SetScanningWithMacroPerChar(false)
 							RSMacro.DeleteMacro()
+							RSMacro.UpdateGlow()
 						end
 					end,
 					validate = function(_, value)
@@ -349,6 +331,19 @@ function RSGeneralOptions.GetGeneralOptions()
 						return true
 					end,
 					width = "full",
+				},
+				scanWithMacroGlow = {
+					order = 20.5,
+					name = AL["ENABLE_SCAN_MACRO_GLOW"],
+					desc = AL["ENABLE_SCAN_MACRO_GLOW_DESC"],
+					type = "toggle",
+					get = function() return RSConfigDB.IsMacroGlowEnabled() end,
+					set = function(_, value)
+						RSConfigDB.SetMacroGlowEnabled(value)
+						RSMacro.UpdateMacro(true)
+					end,
+					width = "full",
+					disabled = function() return not RSConfigDB.IsScanningWithMacro() end,
 				},
 				scanWithMacroPerChar = {
 					order = 21,

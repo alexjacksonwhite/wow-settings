@@ -126,7 +126,7 @@ local function IsNpcNearby(npcID, mapID, playerx, playery)
 	return false
 end
 
-function RSMacro.UpdateMacro(forced)
+local function RefreshMacro(forced)
 	if (not RSConfigDB.IsScanningWithMacro()) then
 		return
 	end
@@ -255,3 +255,96 @@ function RSMacro.UpdateMacro(forced)
 		lastMacroBody = macro
 	end
 end
+
+function RSMacro.UpdateMacro(forced)
+	RefreshMacro(forced)
+	RSMacro.UpdateGlow()
+end
+
+---============================================================================
+-- Glow functions
+-- Shows the spell ready glow in the action buttons with the macro when a
+-- rare is nearby
+---============================================================================
+
+local isGlowing = false
+
+local function IsMacroButton(button)
+	if (not button.action) then
+		return false
+	end
+	
+	local actionType, macroIndex = GetActionInfo(button.action)
+	return actionType == "macro" and macroIndex and GetMacroInfo(macroIndex) == RSConstants.RARESCANNER_MACRO_NAME
+end
+
+-- Own frames: touching the ones of Blizzard (ActionButtonSpellAlertManager) taints the action buttons
+local glowFrames = {}
+
+local function SetButtonGlow(button, show)
+	local glowFrame = glowFrames[button]
+	if (show) then
+		if (not glowFrame) then
+			glowFrame = CreateFrame("Frame", nil, button, "ActionButtonSpellAlertTemplate")
+			glowFrame:SetSize(button:GetWidth() * 1.4, button:GetHeight() * 1.4)
+			glowFrame:SetPoint("CENTER", button, "CENTER", 0, 0)
+			glowFrames[button] = glowFrame
+		end
+		
+		if (not glowFrame:IsShown()) then
+			glowFrame:Show()
+			glowFrame.ProcStartAnim:Play()
+		end
+	elseif (glowFrame and glowFrame:IsShown()) then
+		glowFrame.ProcStartAnim:Stop()
+		glowFrame:Hide()
+	end
+end
+
+local function RefreshGlowButtons()
+	if (not ActionBarButtonEventsFrame) then
+		return
+	end
+	
+	ActionBarButtonEventsFrame:ForEachFrame(function(button)
+		SetButtonGlow(button, isGlowing and IsMacroButton(button))
+	end)
+end
+
+local function IsAnyNpcNearby()
+	local playerMapID = C_Map.GetBestMapForUnit("player")
+	if (not playerMapID or playerMapID ~= lastPlayerMapID or not nearbyNpcIDs) then
+		return false
+	end
+	
+	local playerMapPosition = C_Map.GetPlayerMapPosition(playerMapID, "player")
+	if (not playerMapPosition) then
+		return false
+	end
+	
+	local playerx, playery = playerMapPosition:GetXY()
+	for _, npcID in ipairs(nearbyNpcIDs) do
+		if (GetNotFilteredNpcName(npcID) and IsNpcNearby(npcID, playerMapID, playerx, playery)) then
+			return true
+		end
+	end
+	
+	return false
+end
+
+function RSMacro.UpdateGlow()
+	local show = RSConfigDB.IsScanningWithMacro() and RSConfigDB.IsMacroGlowEnabled() and IsAnyNpcNearby()
+	if (show ~= isGlowing) then
+		isGlowing = show
+		RefreshGlowButtons()
+	end
+end
+
+-- Buttons can change their action (macro moved, bar page changed)
+local glowEventFrame = CreateFrame("Frame")
+glowEventFrame:RegisterEvent("ACTIONBAR_SLOT_CHANGED")
+glowEventFrame:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
+glowEventFrame:SetScript("OnEvent", function()
+	-- Wait until Blizzard updates the buttons
+	C_Timer.After(0, RefreshGlowButtons)
+end)

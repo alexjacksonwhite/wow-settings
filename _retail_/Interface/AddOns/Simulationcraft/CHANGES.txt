@@ -1,10 +1,10 @@
-lightweight tag 8741352777a1d22ec7c89cbd051cd736f6025c6e 12.1.5-01
+lightweight tag 83fdb00762fa0fb9ba3e3251a8fa7f3e4a92edba 12.1.5-04
 Author:	Dave Hendler <sollaires@gmail.com>
-Date:	Mon Oct 12 11:38:35 2026 -0700
+Date:	Thu Nov 5 14:37:45 2026 -0800
 
-commit 8741352777a1d22ec7c89cbd051cd736f6025c6e
+commit 83fdb00762fa0fb9ba3e3251a8fa7f3e4a92edba
 Author: Dave Hendler <sollaires@gmail.com>
-Date:   Mon Oct 12 11:38:35 2026 -0700
+Date:   Thu Nov 5 14:37:45 2026 -0800
 
-    12.1.5 release
+    Handle Forever surname
 

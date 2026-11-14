@@ -10,6 +10,106 @@ local locationState
 local locationReset = false
 local worldReady = false
 local tooltipState, tooltipReset
+local tooltipBarState
+local tooltipBarTextures = {
+    { key = "Blizzard", path = "Interface\\TargetingFrame\\UI-StatusBar" },
+    { key = "Blizzard Character Skills Bar", path = "Interface\\PaperDollInfoFrame\\UI-Character-Skills-Bar" },
+    { key = "Blizzard Raid Bar", path = "Interface\\RaidFrame\\Raid-Bar-Hp-Fill" },
+    { key = "Solid", path = "Interface\\Buttons\\WHITE8X8" },
+}
+
+local function TooltipMedia()
+    return LibStub and LibStub("LibSharedMedia-3.0", true)
+end
+
+local function TooltipBarPath(key)
+    if type(key) ~= "string" or key == "default" then return nil end
+    local media = TooltipMedia()
+    if media then
+        local path = media:HashTable("statusbar")[key]
+        if path then return path end
+    end
+    for _, entry in ipairs(tooltipBarTextures) do
+        if entry.key == key then return entry.path end
+    end
+end
+
+local function ApplyTooltipBarTexture()
+    local bar = GameTooltipStatusBar
+    if not bar then return end
+    if not tooltipBarState then
+        local texture = bar:GetStatusBarTexture()
+        tooltipBarState = { bar = bar, original = texture and texture:GetTexture() or tooltipBarTextures[1].path,
+            atlas = texture and texture.GetAtlas and texture:GetAtlas() }
+        hooksecurefunc(bar, "SetStatusBarTexture", function(self)
+            local state = tooltipBarState
+            if state and not state.busy and state.bar == self and LH_TweaksDB then
+                local path = TooltipBarPath(LH_TweaksDB.tooltipHealthBarTexture)
+                if path then
+                    state.busy = true
+                    self:SetStatusBarTexture(path)
+                    state.busy = false
+                end
+            end
+        end)
+    end
+    local state = tooltipBarState
+    local path = TooltipBarPath(LH_TweaksDB.tooltipHealthBarTexture)
+    if not path and not state.applied then return end
+    state.busy = true
+    if path then
+        bar:SetStatusBarTexture(path)
+    elseif state.atlas then
+        bar:GetStatusBarTexture():SetAtlas(state.atlas)
+    elseif state.original then
+        bar:SetStatusBarTexture(state.original)
+    end
+    state.busy = false
+    state.applied = path ~= nil
+end
+local questSortFrames = {}
+local questSortApplied
+
+local function ApplyQuestSort()
+    local enabled = LH_TweaksDB.sortQuestsByLevel == true
+    local changed = questSortApplied ~= enabled
+    questSortApplied = enabled
+    for _, frame in pairs({ QuestObjectiveTracker, CampaignQuestObjectiveTracker }) do
+        if frame and type(frame.BuildQuestWatchInfos) == "function" then
+            if not questSortFrames[frame] then
+                local original = frame.BuildQuestWatchInfos
+                frame.BuildQuestWatchInfos = function(self, ...)
+                    local infos = original(self, ...)
+                    if LH_TweaksDB.sortQuestsByLevel and #infos > 1 then
+                        local levels = {}
+                        for _, entry in ipairs(infos) do
+                            -- QuestCache already contains the quest log info. During a
+                            -- live update the API can return secret quest data, which
+                            -- must not reach a Lua sort comparison.
+                            if issecretvalue and (issecretvalue(entry) or issecretvalue(entry.quest)) then
+                                return infos
+                            end
+                            local level = entry.quest and entry.quest.level
+                            if (issecretvalue and issecretvalue(level)) or type(level) ~= "number" then
+                                return infos
+                            end
+                            levels[entry] = level
+                        end
+                        table.sort(infos, function(a, b)
+                            if levels[a] ~= levels[b] then return levels[a] < levels[b] end
+                            return a.index < b.index
+                        end)
+                    end
+                    return infos
+                end
+                questSortFrames[frame] = true
+                frame:MarkDirty()
+            elseif changed then
+                frame:MarkDirty()
+            end
+        end
+    end
+end
 
 local function UpdateLocationLayout(state, detached)
     local cluster = MinimapCluster
@@ -508,6 +608,8 @@ Apply = function()
     end
     ApplyLocationBar()
     ApplyTooltip()
+    ApplyTooltipBarTexture()
+    ApplyQuestSort()
     applied = LH_TweaksDB.chatWindow == true
     InstallFunctionHooks()
     local frames = DiscoverFrames()
@@ -596,6 +698,7 @@ local function AutoRepair()
 end
 
 local function Help()
+    Print("/lh_tweaks sort-quests-by-level on|off - sort tracked quests from lowest to highest quest level.")
     Print("/lh_tweaks glow-equipment on|off - show a stronger quality glow on equipment in bags and on the character sheet.")
     Print("/lh_tweaks instant-fishing-loot on|off - collect fishing loot without flashing the loot window; show remaining items if collection fails.")
     Print("/lh_tweaks replace-chatbar-frame on|off - use the LH_ExpBar border for chat input, or restore the standard border.")
@@ -619,6 +722,7 @@ SlashCmdList.LH_TWEAKS = function(message)
     if (command == "" or command == "help") and value == "" and extra == "" then
         Help()
     elseif command == "status" and value == "" and extra == "" then
+        Print("sort-quests-by-level: " .. (LH_TweaksDB.sortQuestsByLevel and "on" or "off"))
         Print("glow-equipment: " .. (LH_TweaksDB.glowEquipment and "on" or "off"))
         Print("remove-chatwindow-move-limit: " .. (LH_TweaksDB.chatWindow and "on" or "off") .. (pending and " (pending)" or ""))
         Print("move-chatbar-to-top: " .. (LH_TweaksDB.moveChatBarToTop and "on" or "off") .. (pending and " (pending)" or ""))
@@ -639,6 +743,7 @@ SlashCmdList.LH_TWEAKS = function(message)
         LH_TweaksDB.unlockTooltip = enabled
         LH_TweaksDB.instantFishingLoot = enabled
         LH_TweaksDB.glowEquipment = enabled
+        LH_TweaksDB.sortQuestsByLevel = enabled
         Apply()
         if LH_Tweaks and LH_Tweaks.RefreshEquipmentGlow then LH_Tweaks:RefreshEquipmentGlow() end
         Print("All tweaks: " .. value .. (pending and " (layout changes pending; apply after combat or when UI frames load)" or ""))
@@ -668,6 +773,10 @@ SlashCmdList.LH_TWEAKS = function(message)
         LH_TweaksDB.glowEquipment = value == "on"
         if LH_Tweaks and LH_Tweaks.RefreshEquipmentGlow then LH_Tweaks:RefreshEquipmentGlow() end
         Print("glow-equipment: " .. value)
+    elseif command == "sort-quests-by-level" and (value == "on" or value == "off") and extra == "" then
+        LH_TweaksDB.sortQuestsByLevel = value == "on"
+        Apply()
+        Print("sort-quests-by-level: " .. value)
     elseif command == "auto-sell-greys" and (value == "on" or value == "off") and extra == "" then
         if value == "on" and LeatrixHandles("autoSellGreys") then
             Print("Auto-sell greys is already handled by Leatrix Plus.")
@@ -703,7 +812,37 @@ end
 -- Shared configuration host. Companion addons can register their own pages.
 LH_Tweaks = { modules = {} }
 local Hub = LH_Tweaks
+
+function Hub:GetTooltipBarTextures()
+    local options, seen = {}, {}
+    for _, entry in ipairs(tooltipBarTextures) do
+        options[#options + 1] = { key = entry.key, path = TooltipBarPath(entry.key) }
+        seen[entry.key] = true
+    end
+    local media = TooltipMedia()
+    if media then
+        for _, key in ipairs(media:List("statusbar") or {}) do
+            if not seen[key] then
+                local path = TooltipBarPath(key)
+                if path then options[#options + 1] = { key = key, path = path } end
+            end
+        end
+    end
+    return options
+end
+
+function Hub:GetDefaultTooltipBarTexture()
+    return tooltipBarState and tooltipBarState.original or tooltipBarTextures[1].path
+end
+
+function Hub:SetTooltipBarTexture(key)
+    if not LH_TweaksDB or (key ~= "default" and not TooltipBarPath(key)) then return end
+    LH_TweaksDB.tooltipHealthBarTexture = key
+    ApplyTooltipBarTexture()
+    if self.RefreshSettings then self:RefreshSettings() end
+end
 Hub.features = {
+    { key = "sortQuestsByLevel", command = "sort-quests-by-level", section = "Quests", label = "Sort tracked quests by level (ascending)", tooltip = "Show lower-level quests first in Blizzard's quest tracker. Quests at the same level keep their tracked order." },
     { key = "chatWindow", command = "remove-chatwindow-move-limit", section = "Chat", label = "Allow chat windows beyond screen edges", tooltip = "Remove movement limits and hide standard chat scrollbars." },
     { key = "moveChatBarToTop", command = "move-chatbar-to-top", section = "Chat", label = "Move chat input above the chat window", tooltip = "Place the input field above the chat window instead of below it." },
     { key = "replaceChatBarFrame", command = "replace-chatbar-frame", section = "Chat", label = "Replace the chat input border", tooltip = "Use the black background and muted gold border from LH_ExpBar. Disable to restore the Blizzard border." },
@@ -733,6 +872,7 @@ function Hub:RestoreDefaults()
     if not initialized then return end
     for _, feature in ipairs(self.features) do LH_TweaksDB[feature.key] = feature.key == "glowEquipment" end
     LH_TweaksDB.locationBarPosition, LH_TweaksDB.tooltipPosition = nil, nil
+    LH_TweaksDB.tooltipHealthBarTexture = "default"
     locationReset, tooltipReset = true, true
     Apply()
     if self.RefreshEquipmentGlow then self:RefreshEquipmentGlow() end
@@ -756,8 +896,13 @@ events:SetScript("OnEvent", function(_, event, name)
         LH_TweaksDB.unlockTooltip = LH_TweaksDB.unlockTooltip == true
         LH_TweaksDB.instantFishingLoot = LH_TweaksDB.instantFishingLoot == true
         LH_TweaksDB.glowEquipment = LH_TweaksDB.glowEquipment ~= false
+        LH_TweaksDB.sortQuestsByLevel = LH_TweaksDB.sortQuestsByLevel == true
+        if type(LH_TweaksDB.tooltipHealthBarTexture) ~= "string" then LH_TweaksDB.tooltipHealthBarTexture = "default" end
         if not ValidLocation(LH_TweaksDB.tooltipPosition) then LH_TweaksDB.tooltipPosition = nil end
         if not ValidLocation(LH_TweaksDB.locationBarPosition) then LH_TweaksDB.locationBarPosition = nil end
+        local profileKeys = {"locationBarPosition", "tooltipPosition", "tooltipHealthBarTexture"}
+        for _, feature in ipairs(Hub.features) do profileKeys[#profileKeys + 1] = feature.key end
+        LH_LayoutProfiles:Register(addonName, LH_TweaksDB, LH_TweaksDB, profileKeys)
         initialized = true
     end
     if event == "MERCHANT_SHOW" then

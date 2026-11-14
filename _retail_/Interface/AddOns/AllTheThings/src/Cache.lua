@@ -835,6 +835,17 @@ fieldConverters.cost = function(group, value)
 		end
 	end
 end
+-- Attunements (requirements to enter, never costs): cache the groups so the Attunements window can find them,
+-- and the attunement items so the Costs module keeps them visible until the character has one.
+fieldConverters.attunement = function(group, value)
+	CacheField(group, "attunement", true);
+	for i=1,#value do
+		local attunement = value[i];
+		if attunement[1] == "i" then
+			CacheField(group, "itemIDAsAttunement", attunement[2]);
+		end
+	end
+end
 fieldConverters.currencyID = function(group, value)
 	CacheField(group, "currencyID", value);
 end
@@ -957,6 +968,20 @@ end
 -- symselector will make it easier to select specific headers when many share the same ID without having to traverse huge grouping selections
 fieldConverters.symselector = function(group, value)
 	CacheField(group, "symselector", value);
+end
+-- Reverse lookup for symselector: caches each group whose sym selects a given symselector under 'symselectorRef',
+-- so the groups which pull in a shared header (e.g. vendors selecting a vendor armor set) can be listed for it.
+-- Referenced in Modules/Symlink (GetSymSelectorReferences)
+fieldConverters.sym = function(group, value)
+	local cmd
+	for i=1,#value do
+		cmd = value[i]
+		if type(cmd) == "table" and cmd[1] == "select" and cmd[2] == "symselector" then
+			for j=3,#cmd do
+				CacheField(group, "symselectorRef", cmd[j]);
+			end
+		end
+	end
 end
 end
 
