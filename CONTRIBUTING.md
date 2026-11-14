@@ -25,8 +25,9 @@ folder and every account it finds, and is POSIX `sh`.
 ```
 
 Add `--dry` (or `DRY=1` to `make`) to either command to list the files that differ
-between source and destination without copying anything. Under WSL, point
-`WIN_ROOT` at the `/mnt` path: `WIN_ROOT=/mnt/f/games/"World of Warcraft" ./sync.sh pull win --dry`.
+between source and destination without copying anything. On a box set up by the playground repo's
+`make setup`, new shells export `WIN_ROOT` from its `machines.yaml` (the `/mnt` path under WSL). Elsewhere, set it by hand:
+`WIN_ROOT=/mnt/f/games/"World of Warcraft" ./sync.sh pull win --dry`.
 
 `--sv-only` and `--addons-only` limit either command to one half. `push mac --force`
 skips the check that refuses to run while WoW is open. `push win`
