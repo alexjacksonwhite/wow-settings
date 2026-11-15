@@ -35,8 +35,8 @@
 #
 # Needs rsync. Files are compared by size and mtime (within 1s), not content, and only what differs is copied.
 # Addon folders sync in parallel and flavors run concurrently. Under WSL, drives under /mnt are listed through
-# powershell.exe to pick the addon folders that changed (stat over 9p is the bottleneck); with no powershell.exe,
-# or on hosts whose find lacks -printf (macOS), every addon folder is compared with rsync instead.
+# powershell.exe to pick the addon folders that changed (stat over 9p is the bottleneck). Elsewhere find lists them
+# with GNU -printf or BSD stat -f (macOS); with no fast lister, every addon folder is compared with rsync instead.
 # git does not keep mtimes, so the first pull or push after a fresh checkout copies everything that git rewrote.
 # After a push, the verify pass is skipped when nothing was copied.
 # POSIX sh: runs under dash, busybox, and bash.
@@ -114,6 +114,7 @@ BLIZZARD_ADDON_GLOB="Blizzard_*"
 TAB="$(printf '\t')"
 MTIME_WINDOW=1
 GITKEEP=".gitkeep"
+# shellcheck disable=SC2016
 PS_MANIFEST='Get-ChildItem -LiteralPath $r -Recurse -File -Force | ForEach-Object { "{0}|{1}|{2}" -f $_.FullName.Substring($r.Length+1).Replace("\","/"), $_.Length, ([DateTimeOffset]$_.LastWriteTimeUtc).ToUnixTimeSeconds() }'
 
 EXIT_NO_INSTALL=3
@@ -221,7 +222,13 @@ manifest() {
       rm -f "$mf_raw"
       ;;
     *)
-      (cd "$1" && find . -type f -printf '%P|%s|%Ts\n')
+      if [ -n "$(find . -maxdepth 0 -printf x 2>/dev/null)" ]; then
+        (cd "$1" && find . -type f -printf '%P|%s|%Ts\n')
+      elif stat -f '%m' . >/dev/null 2>&1; then
+        (cd "$1" && find . -type f -exec stat -f '%N|%z|%m' {} + | sed 's|^\./||')
+      else
+        return 1
+      fi
       ;;
   esac
 }
@@ -315,7 +322,7 @@ sync_flavor() {
   if [ "$4" = 1 ] && [ -d "$sf_src/$ADDONS_SUBPATH" ]; then
     echo "[$TAG] $3/$ADDONS_SUBPATH"
     copy_addons "$sf_src/$ADDONS_SUBPATH" "$sf_dst/$ADDONS_SUBPATH"
-    COPIED=$((COPIED + 1))
+    FLAVOR_COPIED=$((FLAVOR_COPIED + 1))
   fi
 
   [ "$WITH_SV" = 1 ] || return 0
@@ -332,7 +339,7 @@ sync_flavor() {
       backup_sv "$sf_dst/$ACCOUNTS_SUBPATH/$sf_account/$SV_DIRNAME" "$3/$ACCOUNTS_SUBPATH/$sf_account/$SV_DIRNAME"
     fi
     copy_dir_contents "$sf_account_dir$SV_DIRNAME" "$sf_dst/$ACCOUNTS_SUBPATH/$sf_account/$SV_DIRNAME"
-    COPIED=$((COPIED + 1))
+    FLAVOR_COPIED=$((FLAVOR_COPIED + 1))
   done
 }
 
@@ -346,9 +353,9 @@ sync_all() {
     sa_flavor="$(basename "$sa_flavor_dir")"
     [ -z "$FLAVOR" ] || [ "$FLAVOR" = "$sa_flavor" ] || continue
     {
-      COPIED=0
+      FLAVOR_COPIED=0
       if sync_flavor "$1" "$2" "$sa_flavor" "$3" "$4" >"$sa_tmp/$sa_n.out" 2>&1; then
-        echo "$COPIED" >"$sa_tmp/$sa_n.count"
+        echo "$FLAVOR_COPIED" >"$sa_tmp/$sa_n.count"
       else
         : >"$sa_tmp/$sa_n.fail"
       fi

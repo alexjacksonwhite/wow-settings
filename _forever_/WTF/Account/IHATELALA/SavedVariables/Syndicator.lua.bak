@@ -1,20 +1,20 @@
 
 SYNDICATOR_CONFIG = {
-["show_guild_banks_in_tooltips"] = true,
-["show_tooltips_on_shift"] = false,
+["show_inventory_tooltips"] = true,
 ["debug"] = false,
-["tooltips_connected_realms_only_2"] = true,
-["show_equipped_items_in_tooltips"] = true,
+["show_tooltips_on_shift"] = false,
 ["show_currency_tooltips"] = true,
+["show_equipped_items_in_tooltips"] = true,
+["tooltips_connected_realms_only_2"] = true,
 ["show_character_race_icons"] = true,
 ["tooltips_character_limit"] = 4,
 ["show_blank_line_before_inventory"] = false,
 ["tooltips_faction_only"] = false,
-["debug_timers"] = false,
 ["tooltips_sort_by_name"] = false,
-["auction_value_source"] = "none",
+["debug_timers"] = false,
 ["show_total_line_after_characters"] = false,
-["show_inventory_tooltips"] = true,
+["auction_value_source"] = "none",
+["show_guild_banks_in_tooltips"] = true,
 ["no_auction_value_source"] = false,
 }
 SYNDICATOR_DATA = {
@@ -313,6 +313,7 @@ SYNDICATOR_DATA = {
 },
 ["bankTabs"] = {
 {
+["depositFlags"] = 0,
 ["name"] = "Tab 1",
 ["slots"] = {
 {
@@ -748,10 +749,10 @@ SYNDICATOR_DATA = {
 ["iconTexture"] = 134074,
 },
 },
-["depositFlags"] = 0,
 ["iconTexture"] = 134400,
 },
 {
+["depositFlags"] = 0,
 ["name"] = "Tab 2",
 ["slots"] = {
 {
@@ -827,7 +828,6 @@ SYNDICATOR_DATA = {
 ["iconTexture"] = 134181,
 },
 },
-["depositFlags"] = 0,
 ["iconTexture"] = 134400,
 },
 },
@@ -2860,8 +2860,6 @@ SYNDICATOR_DATA = {
 },
 ["bankTabs"] = {
 {
-["depositFlags"] = 0,
-["name"] = "Tab 1",
 ["slots"] = {
 {
 ["itemCount"] = 1,
@@ -3198,9 +3196,12 @@ SYNDICATOR_DATA = {
 ["iconTexture"] = 656683,
 },
 },
+["depositFlags"] = 0,
+["name"] = "Tab 1",
 ["iconTexture"] = 134400,
 },
 {
+["depositFlags"] = 0,
 ["name"] = "Tab 2",
 ["slots"] = {
 {
@@ -3216,7 +3217,6 @@ SYNDICATOR_DATA = {
 {
 },
 },
-["depositFlags"] = 0,
 ["iconTexture"] = 134400,
 },
 },
@@ -3284,15 +3284,15 @@ SYNDICATOR_DATA = {
 },
 {
 ["itemCount"] = 1,
-["itemID"] = 5519,
+["itemID"] = 1116,
 ["isBound"] = true,
 ["hasLoot"] = false,
-["quality"] = 1,
-["itemLink"] = "|cnIQ1:|Hitem:5519::::::::34:1486:::::::::|h[Iron Pommel]|h|r",
-["iconTexture"] = 134334,
+["quality"] = 2,
+["itemLink"] = "|cnIQ2:|Hitem:1116::::::::34:1486::11:::::::|h[Ring of Pure Silver]|h|r",
+["iconTexture"] = 133343,
 },
 {
-["itemCount"] = 4,
+["itemCount"] = 6,
 ["itemID"] = 3397,
 ["isBound"] = true,
 ["hasLoot"] = false,
@@ -3410,12 +3410,12 @@ SYNDICATOR_DATA = {
 },
 {
 ["itemCount"] = 1,
-["itemID"] = 1712,
+["itemID"] = 4234,
 ["isBound"] = false,
 ["hasLoot"] = false,
 ["quality"] = 1,
-["itemLink"] = "|cnIQ1:|Hitem:1712::::::::34:1486:::::::::|h[Scroll of Spirit II]|h|r",
-["iconTexture"] = 134937,
+["itemLink"] = "|cnIQ1:|Hitem:4234::::::::34:1486:::::::::|h[Heavy Leather]|h|r",
+["iconTexture"] = 134256,
 },
 },
 {
@@ -3438,6 +3438,13 @@ SYNDICATOR_DATA = {
 ["iconTexture"] = 134948,
 },
 {
+["itemCount"] = 10,
+["itemID"] = 2319,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:2319::::::::34:1486:::::::::|h[Medium Leather]|h|r",
+["iconTexture"] = 134254,
 },
 {
 ["itemCount"] = 1,
@@ -3449,8 +3456,22 @@ SYNDICATOR_DATA = {
 ["iconTexture"] = 133741,
 },
 {
+["itemCount"] = 4,
+["itemID"] = 3730,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:3730::::::::34:1486:::::::::|h[Big Bear Meat]|h|r",
+["iconTexture"] = 133970,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 3702,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 0,
+["itemLink"] = "|cnIQ0:|Hitem:3702::::::::34:1486:::::::::|h[Bear Gall Bladder]|h|r",
+["iconTexture"] = 134339,
 },
 {
 ["itemCount"] = 4,
@@ -3471,8 +3492,22 @@ SYNDICATOR_DATA = {
 ["iconTexture"] = 133738,
 },
 {
+["itemCount"] = 20,
+["itemID"] = 2318,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:2318::::::::34:1486:::::::::|h[Light Leather]|h|r",
+["iconTexture"] = 134252,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 5471,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:5471::::::::34:1486:::::::::|h[Stag Meat]|h|r",
+["iconTexture"] = 134370,
 },
 {
 ["itemCount"] = 4,
@@ -3504,18 +3539,67 @@ SYNDICATOR_DATA = {
 ["iconTexture"] = 133974,
 },
 {
+["itemCount"] = 5,
+["itemID"] = 2940,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 0,
+["itemLink"] = "|cnIQ0:|Hitem:2940::::::::34:1486:::::::::|h[Bloody Bear Paw]|h|r",
+["iconTexture"] = 134297,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 11407,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:11407::::::::34:1486:::::::::|h[Torn Bear Pelt]|h|r",
+["iconTexture"] = 134360,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 5871,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 0,
+["itemLink"] = "|cnIQ0:|Hitem:5871::::::::34:1486:::::::::|h[Large Hoof]|h|r",
+["iconTexture"] = 132368,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 783,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:783::::::::34:1486:::::::::|h[Light Hide]|h|r",
+["iconTexture"] = 134369,
 },
 {
+["itemCount"] = 2,
+["itemID"] = 1015,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:1015::::::::34:1486:::::::::|h[Lean Wolf Flank]|h|r",
+["iconTexture"] = 133970,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 3301,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 0,
+["itemLink"] = "|cnIQ0:|Hitem:3301::::::::34:1486:::::::::|h[Sharp Canine]|h|r",
+["iconTexture"] = 133725,
 },
 {
+["itemCount"] = 7,
+["itemID"] = 2318,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:2318::::::::34:1486:::::::::|h[Light Leather]|h|r",
+["iconTexture"] = 134252,
 },
 {
 ["itemCount"] = 1,
@@ -3528,20 +3612,41 @@ SYNDICATOR_DATA = {
 },
 {
 ["itemCount"] = 1,
-["itemID"] = 2290,
+["itemID"] = 5815,
+["isBound"] = true,
+["hasLoot"] = false,
+["quality"] = 2,
+["itemLink"] = "|cnIQ2:|Hitem:5815::::::::34:1486::11:::::::|h[Glacial Stone]|h|r",
+["iconTexture"] = 133484,
+},
+},
+{
+{
+["itemCount"] = 1,
+["itemID"] = 3174,
 ["isBound"] = false,
 ["hasLoot"] = false,
 ["quality"] = 1,
-["itemLink"] = "|cnIQ1:|Hitem:2290::::::::34:1486:::::::::|h[Scroll of Intellect II]|h|r",
-["iconTexture"] = 134937,
-},
-},
-{
-{
+["itemLink"] = "|cnIQ1:|Hitem:3174::::::::34:1486:::::::::|h[Spider Ichor]|h|r",
+["iconTexture"] = 134437,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 1081,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:1081::::::::34:1486:::::::::|h[Crisp Spider Meat]|h|r",
+["iconTexture"] = 134321,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 1205,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:1205::::::::34:1486:::::::::|h[Melon Juice]|h|r",
+["iconTexture"] = 132796,
 },
 {
 ["itemCount"] = 1,
@@ -3553,16 +3658,58 @@ SYNDICATOR_DATA = {
 ["iconTexture"] = 134851,
 },
 {
+["itemCount"] = 3,
+["itemID"] = 3685,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:3685::::::::34:1486:::::::::|h[Raptor Egg]|h|r",
+["iconTexture"] = 132834,
 },
 {
+["itemCount"] = 4,
+["itemID"] = 4306,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:4306::::::::34:1486:::::::::|h[Silk Cloth]|h|r",
+["iconTexture"] = 132905,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 4538,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:4538::::::::34:1486:::::::::|h[Snapvine Watermelon]|h|r",
+["iconTexture"] = 133978,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 1786,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 0,
+["itemLink"] = "|cnIQ0:|Hitem:1786::::::::34:1486:::::::::|h[Cross-stitched Vest]|h|r",
+["iconTexture"] = 135031,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 2658,
+["isBound"] = true,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:2658::::::::34:1486:::::::::|h[Ados Fragment]|h|r",
+["iconTexture"] = 135235,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 2659,
+["isBound"] = true,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:2659::::::::34:1486:::::::::|h[Modr Fragment]|h|r",
+["iconTexture"] = 135237,
 },
 },
 {
@@ -3617,12 +3764,40 @@ SYNDICATOR_DATA = {
 },
 {
 {
+["itemCount"] = 7,
+["itemID"] = 3356,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:3356::::::::34:1486:::::::::|h[Kingsblood]|h|r",
+["iconTexture"] = 134183,
 },
 {
+["itemCount"] = 4,
+["itemID"] = 2453,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:2453::::::::34:1486:::::::::|h[Bruiseweed]|h|r",
+["iconTexture"] = 134181,
 },
 {
+["itemCount"] = 1,
+["itemID"] = 2450,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:2450::::::::34:1486:::::::::|h[Briarthorn]|h|r",
+["iconTexture"] = 134412,
 },
 {
+["itemCount"] = 4,
+["itemID"] = 785,
+["isBound"] = false,
+["hasLoot"] = false,
+["quality"] = 1,
+["itemLink"] = "|cnIQ1:|Hitem:785::::::::34:1486:::::::::|h[Mageroyal]|h|r",
+["iconTexture"] = 133436,
 },
 {
 },
@@ -3681,7 +3856,7 @@ SYNDICATOR_DATA = {
 },
 ["mail"] = {
 },
-["money"] = 159001,
+["money"] = 159222,
 ["equipped"] = {
 {
 },
@@ -4646,8 +4821,6 @@ SYNDICATOR_DATA = {
 },
 ["bankTabs"] = {
 {
-["depositFlags"] = 0,
-["name"] = "Tab 1",
 ["slots"] = {
 {
 ["itemCount"] = 1,
@@ -4774,6 +4947,8 @@ SYNDICATOR_DATA = {
 {
 },
 },
+["depositFlags"] = 0,
+["name"] = "Tab 1",
 ["iconTexture"] = 134400,
 },
 },
@@ -5824,20 +5999,20 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 1,
 ["bank"] = 0,
 },
-["item:2318"] = {
-["void"] = 0,
-["auctions"] = 0,
-["mail"] = 0,
-["bags"] = 0,
-["equipped"] = 0,
-["bank"] = 0,
-},
 ["item:4920"] = {
 ["void"] = 0,
 ["auctions"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
 ["equipped"] = 1,
+["bank"] = 0,
+},
+["item:118"] = {
+["void"] = 0,
+["auctions"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
 ["bank"] = 0,
 },
 ["item:4917"] = {
@@ -5856,11 +6031,11 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 1,
 ["bank"] = 0,
 },
-["item:11584"] = {
+["item:2901"] = {
 ["void"] = 0,
 ["auctions"] = 0,
 ["mail"] = 0,
-["bags"] = 10,
+["bags"] = 1,
 ["equipped"] = 0,
 ["bank"] = 0,
 },
@@ -5872,11 +6047,11 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:118"] = {
+["item:2318"] = {
 ["void"] = 0,
 ["auctions"] = 0,
 ["mail"] = 0,
-["bags"] = 1,
+["bags"] = 0,
 ["equipped"] = 0,
 ["bank"] = 0,
 },
@@ -5912,11 +6087,11 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:2901"] = {
+["item:11584"] = {
 ["void"] = 0,
 ["auctions"] = 0,
 ["mail"] = 0,
-["bags"] = 1,
+["bags"] = 10,
 ["equipped"] = 0,
 ["bank"] = 0,
 },
@@ -6188,7 +6363,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:11845"] = {
+["item:3473"] = {
 ["mail"] = 0,
 ["bags"] = 0,
 ["void"] = 0,
@@ -6252,7 +6427,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:3473"] = {
+["item:11845"] = {
 ["mail"] = 0,
 ["bags"] = 0,
 ["void"] = 0,
@@ -7212,14 +7387,6 @@ SYNDICATOR_SUMMARIES = {
 },
 },
 ["Dane Whitehorse"] = {
-["item:49"] = {
-["mail"] = 0,
-["bags"] = 0,
-["void"] = 0,
-["auctions"] = 0,
-["equipped"] = 1,
-["bank"] = 0,
-},
 ["item:2266"] = {
 ["mail"] = 1,
 ["bags"] = 0,
@@ -7228,7 +7395,15 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:2947"] = {
+["item:49"] = {
+["mail"] = 0,
+["bags"] = 0,
+["void"] = 0,
+["auctions"] = 0,
+["equipped"] = 1,
+["bank"] = 0,
+},
+["item:2092"] = {
 ["mail"] = 0,
 ["bags"] = 0,
 ["void"] = 0,
@@ -7268,7 +7443,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 1,
 ["bank"] = 0,
 },
-["item:2092"] = {
+["item:2947"] = {
 ["mail"] = 0,
 ["bags"] = 0,
 ["void"] = 0,
@@ -7376,20 +7551,20 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 1,
 ["bank"] = 0,
 },
-["item:2318"] = {
-["mail"] = 0,
-["bags"] = 3,
-["void"] = 0,
-["auctions"] = 0,
-["equipped"] = 0,
-["bank"] = 0,
-},
 ["item:6058"] = {
 ["mail"] = 0,
 ["bags"] = 0,
 ["void"] = 0,
 ["auctions"] = 0,
 ["equipped"] = 1,
+["bank"] = 0,
+},
+["item:2770"] = {
+["mail"] = 0,
+["bags"] = 12,
+["void"] = 0,
+["auctions"] = 0,
+["equipped"] = 0,
 ["bank"] = 0,
 },
 ["item:2589"] = {
@@ -7416,15 +7591,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:2512"] = {
-["mail"] = 0,
-["bags"] = 1023,
-["void"] = 0,
-["auctions"] = 0,
-["equipped"] = 0,
-["bank"] = 0,
-},
-["item:5392"] = {
+["item:5394"] = {
 ["mail"] = 0,
 ["bags"] = 0,
 ["void"] = 0,
@@ -7432,9 +7599,17 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 1,
 ["bank"] = 0,
 },
-["item:2770"] = {
+["item:3365"] = {
 ["mail"] = 0,
-["bags"] = 12,
+["bags"] = 0,
+["void"] = 0,
+["auctions"] = 0,
+["equipped"] = 1,
+["bank"] = 0,
+},
+["item:2318"] = {
+["mail"] = 0,
+["bags"] = 3,
 ["void"] = 0,
 ["auctions"] = 0,
 ["equipped"] = 0,
@@ -7456,7 +7631,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 1,
 ["bank"] = 0,
 },
-["item:2101"] = {
+["item:5392"] = {
 ["mail"] = 0,
 ["bags"] = 0,
 ["void"] = 0,
@@ -7480,7 +7655,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 1,
 ["bank"] = 0,
 },
-["item:3365"] = {
+["item:2101"] = {
 ["mail"] = 0,
 ["bags"] = 0,
 ["void"] = 0,
@@ -7488,12 +7663,12 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 1,
 ["bank"] = 0,
 },
-["item:2901"] = {
+["item:1367"] = {
 ["mail"] = 0,
-["bags"] = 1,
+["bags"] = 0,
 ["void"] = 0,
 ["auctions"] = 0,
-["equipped"] = 0,
+["equipped"] = 1,
 ["bank"] = 0,
 },
 ["item:5465"] = {
@@ -7512,20 +7687,20 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:1367"] = {
+["item:2901"] = {
 ["mail"] = 0,
-["bags"] = 0,
+["bags"] = 1,
 ["void"] = 0,
 ["auctions"] = 0,
-["equipped"] = 1,
+["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:5394"] = {
+["item:2512"] = {
 ["mail"] = 0,
-["bags"] = 0,
+["bags"] = 1023,
 ["void"] = 0,
 ["auctions"] = 0,
-["equipped"] = 1,
+["equipped"] = 0,
 ["bank"] = 0,
 },
 ["item:2652"] = {
@@ -7554,13 +7729,13 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 8,
 },
-["item:6909"] = {
+["item:3385"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 0,
+["bags"] = 1,
 ["equipped"] = 0,
-["bank"] = 1,
+["bank"] = 0,
 },
 ["item:4238"] = {
 ["auctions"] = 0,
@@ -7578,7 +7753,23 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
+["item:4306"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 4,
+["equipped"] = 0,
+["bank"] = 0,
+},
 ["item:3898"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:5471"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
@@ -7626,13 +7817,13 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 1,
 },
-["item:3679"] = {
+["item:6948"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 0,
+["bags"] = 1,
 ["equipped"] = 0,
-["bank"] = 1,
+["bank"] = 0,
 },
 ["item:2692"] = {
 ["auctions"] = 0,
@@ -7647,6 +7838,30 @@ SYNDICATOR_SUMMARIES = {
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 4,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:2319"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 6,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:1081"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:2450"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
 ["equipped"] = 0,
 ["bank"] = 0,
 },
@@ -7666,11 +7881,11 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 1,
 },
-["item:17058"] = {
+["item:2940"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 4,
+["bags"] = 5,
 ["equipped"] = 0,
 ["bank"] = 0,
 },
@@ -7714,6 +7929,70 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 1,
 ["bank"] = 0,
 },
+["item:6953"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 0,
+["equipped"] = 1,
+["bank"] = 0,
+},
+["item:1537"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 0,
+["equipped"] = 0,
+["bank"] = 1,
+},
+["item:9538"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 0,
+["equipped"] = 1,
+["bank"] = 0,
+},
+["item:4538"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:785"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 2,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:2933"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 0,
+["equipped"] = 1,
+["bank"] = 0,
+},
+["item:9840"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 0,
+["equipped"] = 1,
+["bank"] = 0,
+},
+["item:7416"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 0,
+["equipped"] = 1,
+["bank"] = 0,
+},
 ["item:7005"] = {
 ["auctions"] = 0,
 ["void"] = 0,
@@ -7722,13 +8001,29 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:6906"] = {
+["item:1205"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:3702"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:273842"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
-["equipped"] = 0,
-["bank"] = 1,
+["equipped"] = 1,
+["bank"] = 0,
 },
 ["item:2252"] = {
 ["auctions"] = 0,
@@ -7736,6 +8031,14 @@ SYNDICATOR_SUMMARIES = {
 ["mail"] = 0,
 ["bags"] = 1,
 ["equipped"] = 0,
+["bank"] = 0,
+},
+["item:9625"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 0,
+["equipped"] = 1,
 ["bank"] = 0,
 },
 ["item:250486"] = {
@@ -7786,6 +8089,14 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
+["item:2681"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 8,
+["equipped"] = 0,
+["bank"] = 0,
+},
 ["item:17057"] = {
 ["auctions"] = 0,
 ["void"] = 0,
@@ -7794,7 +8105,23 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:1712"] = {
+["item:859"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 0,
+["equipped"] = 1,
+["bank"] = 0,
+},
+["item:279870"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 0,
+["equipped"] = 1,
+["bank"] = 0,
+},
+["item:3174"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
@@ -7802,12 +8129,20 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:6953"] = {
+["item:1282"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
 ["equipped"] = 1,
+["bank"] = 0,
+},
+["item:3531"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 20,
+["equipped"] = 0,
 ["bank"] = 0,
 },
 ["item:281149"] = {
@@ -7818,13 +8153,13 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:2678"] = {
+["item:783"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 0,
+["bags"] = 1,
 ["equipped"] = 0,
-["bank"] = 20,
+["bank"] = 0,
 },
 ["item:872"] = {
 ["auctions"] = 0,
@@ -7858,13 +8193,13 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:9538"] = {
+["item:3352"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
-["equipped"] = 1,
-["bank"] = 0,
+["equipped"] = 0,
+["bank"] = 1,
 },
 ["item:216619"] = {
 ["auctions"] = 0,
@@ -7874,36 +8209,36 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 6,
 },
-["item:2933"] = {
+["item:7344"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
-["equipped"] = 1,
-["bank"] = 0,
+["equipped"] = 0,
+["bank"] = 1,
 },
-["item:7416"] = {
+["item:3210"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
-["equipped"] = 1,
-["bank"] = 0,
+["equipped"] = 0,
+["bank"] = 1,
 },
-["item:273842"] = {
+["item:273293"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
-["equipped"] = 1,
-["bank"] = 0,
+["equipped"] = 0,
+["bank"] = 1,
 },
-["item:9625"] = {
+["item:3730"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 0,
-["equipped"] = 1,
+["bags"] = 4,
+["equipped"] = 0,
 ["bank"] = 0,
 },
 ["item:211527"] = {
@@ -7930,13 +8265,13 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:9840"] = {
+["item:2575"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
-["equipped"] = 1,
-["bank"] = 0,
+["equipped"] = 0,
+["bank"] = 1,
 },
 ["item:3680"] = {
 ["auctions"] = 0,
@@ -7954,7 +8289,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:7344"] = {
+["item:3233"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
@@ -7962,7 +8297,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 1,
 },
-["item:203754"] = {
+["item:6906"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
@@ -7978,21 +8313,21 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:279870"] = {
+["item:6320"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
-["equipped"] = 1,
-["bank"] = 0,
+["equipped"] = 0,
+["bank"] = 1,
 },
-["item:1282"] = {
+["item:6909"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
-["equipped"] = 1,
-["bank"] = 0,
+["equipped"] = 0,
+["bank"] = 1,
 },
 ["item:203755"] = {
 ["auctions"] = 0,
@@ -8002,21 +8337,21 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 1,
 },
-["item:3531"] = {
+["item:5871"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 20,
+["bags"] = 1,
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:1537"] = {
+["item:3356"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 0,
+["bags"] = 7,
 ["equipped"] = 0,
-["bank"] = 1,
+["bank"] = 0,
 },
 ["item:2000"] = {
 ["auctions"] = 0,
@@ -8026,13 +8361,13 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 1,
 },
-["item:2290"] = {
+["item:2678"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 1,
+["bags"] = 0,
 ["equipped"] = 0,
-["bank"] = 0,
+["bank"] = 20,
 },
 ["item:1717"] = {
 ["auctions"] = 0,
@@ -8058,20 +8393,20 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:273293"] = {
+["item:10284"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
 ["equipped"] = 0,
-["bank"] = 1,
+["bank"] = 20,
 },
-["item:22250"] = {
+["item:1729"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 0,
-["equipped"] = 1,
+["bags"] = 1,
+["equipped"] = 0,
 ["bank"] = 0,
 },
 ["item:6290"] = {
@@ -8082,7 +8417,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 8,
 },
-["item:2575"] = {
+["item:3679"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
@@ -8090,13 +8425,13 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 1,
 },
-["item:3352"] = {
+["item:9309"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 0,
+["bags"] = 7,
 ["equipped"] = 0,
-["bank"] = 1,
+["bank"] = 0,
 },
 ["item:6117"] = {
 ["auctions"] = 0,
@@ -8106,11 +8441,11 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 1,
 },
-["item:3385"] = {
+["item:3337"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 1,
+["bags"] = 3,
 ["equipped"] = 0,
 ["bank"] = 0,
 },
@@ -8122,7 +8457,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:3233"] = {
+["item:203754"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
@@ -8130,20 +8465,20 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 1,
 },
-["item:10284"] = {
+["item:1116"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:22250"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
-["equipped"] = 0,
-["bank"] = 20,
-},
-["item:9309"] = {
-["auctions"] = 0,
-["void"] = 0,
-["mail"] = 0,
-["bags"] = 7,
-["equipped"] = 0,
+["equipped"] = 1,
 ["bank"] = 0,
 },
 ["item:209850"] = {
@@ -8162,36 +8497,12 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 3,
 },
-["item:6320"] = {
+["item:270017"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 0,
-["equipped"] = 0,
-["bank"] = 1,
-},
-["item:2681"] = {
-["auctions"] = 0,
-["void"] = 0,
-["mail"] = 0,
-["bags"] = 8,
-["equipped"] = 0,
-["bank"] = 0,
-},
-["item:3210"] = {
-["auctions"] = 0,
-["void"] = 0,
-["mail"] = 0,
-["bags"] = 0,
-["equipped"] = 0,
-["bank"] = 1,
-},
-["item:6948"] = {
-["auctions"] = 0,
-["void"] = 0,
-["mail"] = 0,
-["bags"] = 1,
-["equipped"] = 0,
+["equipped"] = 1,
 ["bank"] = 0,
 },
 ["item:3669"] = {
@@ -8199,6 +8510,14 @@ SYNDICATOR_SUMMARIES = {
 ["void"] = 0,
 ["mail"] = 0,
 ["bags"] = 2,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:1786"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
 ["equipped"] = 0,
 ["bank"] = 0,
 },
@@ -8210,7 +8529,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 1,
 ["bank"] = 0,
 },
-["item:1729"] = {
+["item:11407"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
@@ -8218,20 +8537,36 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:859"] = {
+["item:2453"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 0,
-["equipped"] = 1,
+["bags"] = 4,
+["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:270017"] = {
+["item:1015"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
-["bags"] = 0,
-["equipped"] = 1,
+["bags"] = 2,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:2318"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 21,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:17058"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 4,
+["equipped"] = 0,
 ["bank"] = 0,
 },
 ["item:2886"] = {
@@ -8242,15 +8577,7 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 9,
 },
-["item:3337"] = {
-["auctions"] = 0,
-["void"] = 0,
-["mail"] = 0,
-["bags"] = 3,
-["equipped"] = 0,
-["bank"] = 0,
-},
-["item:2779"] = {
+["item:5815"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
@@ -8258,7 +8585,15 @@ SYNDICATOR_SUMMARIES = {
 ["equipped"] = 0,
 ["bank"] = 0,
 },
-["item:5519"] = {
+["item:3301"] = {
+["auctions"] = 0,
+["void"] = 0,
+["mail"] = 0,
+["bags"] = 1,
+["equipped"] = 0,
+["bank"] = 0,
+},
+["item:2779"] = {
 ["auctions"] = 0,
 ["void"] = 0,
 ["mail"] = 0,
