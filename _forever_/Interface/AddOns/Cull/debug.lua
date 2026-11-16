@@ -27,16 +27,13 @@ local MAX_DEPTH = 6
 local MAX_TABLE_ENTRIES = 40
 local MAX_SERIALIZE_DEPTH = 3
 local SECRET = "secret"
-local WARN_COLOR = "|cffff6600"
-
-local issecretvalue = issecretvalue or function() return false end
 
 local function IsObject(value)
     return type(value) == "table" and type(value.GetObjectType) == "function"
 end
 
 local function Show(value)
-    if issecretvalue(value) then return SECRET end
+    if IsSecret(value) then return SECRET end
     local kind = type(value)
     if kind == "number" then
         return value == math.floor(value) and string.format("%d", value) or string.format("%.1f", value)
@@ -72,7 +69,7 @@ local function KeyOf(parent, child)
 end
 
 local function Serialize(value, depth)
-    if issecretvalue(value) then return SECRET end
+    if IsSecret(value) then return SECRET end
     if IsObject(value) then
         return "<" .. Show(Call(value, "GetObjectType")) .. " " .. Show(Call(value, "GetName") or "") .. ">"
     end
@@ -127,7 +124,7 @@ local function Fields(object)
         end
     end
     local pointCount = Call(object, "GetNumPoints")
-    if issecretvalue(pointCount) then
+    if IsSecret(pointCount) then
         table.insert(parts, "points=" .. SECRET)
         pointCount = 0
     end
@@ -177,7 +174,7 @@ local function Store(command, lines)
 end
 
 local function Fail(message)
-    CullPrint("Debug: " .. message, WARN_COLOR)
+    CullPrint("Debug: " .. message, CullColors.alert)
 end
 
 local function DebugTree(words)
@@ -234,7 +231,7 @@ local function PathTo(object)
     local labels, node = {}, object
     while node do
         local name = Call(node, "GetName")
-        if type(name) == "string" and not issecretvalue(name) and _G[name] == node then
+        if type(name) == "string" and not IsSecret(name) and _G[name] == node then
             table.insert(labels, 1, name)
             return table.concat(labels, ".")
         end
@@ -342,7 +339,7 @@ local traceHooked = {}
 
 local function TraceStack()
     local stack = debugstack(3, TRACE_STACK_LINES, 0)
-    if issecretvalue(stack) then return SECRET end
+    if IsSecret(stack) then return SECRET end
     return (stack:gsub("\n", " < "):gsub("Interface\\AddOns\\", ""))
 end
 

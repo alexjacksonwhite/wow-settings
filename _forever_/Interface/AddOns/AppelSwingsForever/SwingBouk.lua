@@ -401,6 +401,28 @@ function swing.DrawBouk(f, on, p, trackW)
     -- whole pixels the steps were uneven, which looked like an uneven speed.
     local qw, qr, qwl, qrl
     local ex = true
+    -- A shot phase pulled back to the line while you stand (out of reach, a
+    -- red error, Auto Shot switched off) keeps its width and fades out over
+    -- PULL_FADE instead of sliding back, as the other styles' fill does.
+    -- Moves still drop it at once, and a shot or the idle fade never start
+    -- it. One band in fill mode has its own cross-fade (CANCEL_FADE) below.
+    local pk
+    if drain or bands then
+        local PULL_FADE = swing.PULL_FADE
+        local now = addon_data.core.DrawTime()
+        local at = swing.state.ranged.swungAt
+        local shot = at and now - at < 0.05
+        local prev = f.asfBkPrevRedD
+        if prev and prev > 0.02 and red == 0 and f.asfZoneHeld and not player.moving
+            and not shot and not multi and not aimed then
+            f.asfBkPullAt, f.asfBkPullRed = now, prev
+        end
+        f.asfBkPrevRedD = red
+        if f.asfBkPullAt then
+            local k = (now - f.asfBkPullAt) / PULL_FADE
+            if k >= 1 or red > 0 or player.moving or multi or aimed then f.asfBkPullAt = nil else pk = k end
+        end
+    end
     if bands then
         if relayout then
             wl:ClearAllPoints()
@@ -422,8 +444,16 @@ function swing.DrawBouk(f, on, p, trackW)
             qw = BoukBar(w, white / 2, trackW, a, true, ex)
             qwl = BoukBar(wl, white / 2, trackW, a, false, ex)
         end
-        qr = BoukMid(r, red / 2, trackW, a, false, ex)
-        qrl = BoukMid(rl, red / 2, trackW, a, true, ex)
+        if pk then
+            local fa = a * (1 - pk)
+            BoukMid(r, f.asfBkPullRed / 2, trackW, fa, false, ex)
+            BoukMid(rl, f.asfBkPullRed / 2, trackW, fa, true, ex)
+            -- No pip on a fading bar.
+            qr, qrl = nil, nil
+        else
+            qr = BoukMid(r, red / 2, trackW, a, false, ex)
+            qrl = BoukMid(rl, red / 2, trackW, a, true, ex)
+        end
     else
         -- Fill mode: a cancelled shot phase (moved, out of range, facing)
         -- turns the bar all white. Cross-fade over CANCEL_FADE instead of
@@ -432,7 +462,8 @@ function swing.DrawBouk(f, on, p, trackW)
         -- the bar on purpose.
         local xk, sk
         if not drain then
-            local CANCEL_FADE = 0.1
+            -- The same length as every other style's pull-back fade.
+            local CANCEL_FADE = swing.PULL_FADE
             local now = addon_data.core.DrawTime()
             local at = swing.state.ranged.swungAt
             local shot = at and now - at < 0.05
@@ -452,7 +483,12 @@ function swing.DrawBouk(f, on, p, trackW)
                 if k >= 1 or white > 0 or red == 0 then f.asfBkSAt = nil else sk = k end
             end
         end
-        if sk then
+        if pk then
+            qw = BoukBar(w, white, trackW, a, not drain, ex)
+            BoukBar(r, f.asfBkPullRed, trackW, a * (1 - pk), false, ex)
+            -- No pip on a fading bar.
+            qr = nil
+        elseif sk then
             -- Keep the white whole while it fades out under the shot phase.
             qw = BoukBar(w, 1, trackW, a * (1 - sk), not drain, ex)
             qr = BoukBar(r, red, trackW, a * sk, false, ex)

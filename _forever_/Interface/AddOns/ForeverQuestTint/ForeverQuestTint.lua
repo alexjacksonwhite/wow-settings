@@ -211,6 +211,9 @@ local function SkinRegion(tex)
                 skinRegions[tex] = region
             end
             local dx = rewardsRight and rewardsRight < texRight and rewardsRight - texRight or 0
+            -- Run REWARDS_OVERLAP under the panel's top edge (its rim starts below the reported edge), so the
+            -- glow's strongest part reaches the panel instead of ending short of it.
+            if rewardsTop then rewardsTop = rewardsTop - REWARDS_OVERLAP end
             local dy = rewardsTop and rewardsTop > texBottom and rewardsTop < texTop and rewardsTop - texBottom or 0
             if region.fqtAnchor ~= tex or region.fqtX ~= dx or region.fqtY ~= dy then
                 region.fqtAnchor, region.fqtX, region.fqtY = tex, dx, dy
@@ -1307,7 +1310,7 @@ local function UpdateTrackerLogo(block, wanted)
     badge:Show()
 end
 
-local function ApplyMarker(fs, wanted, padBlock, keep)
+local function ApplyMarker(fs, wanted, padBlock, keep, glue)
     local cur = fs:GetText()
     if not cur then return end
     local base = cur
@@ -1316,14 +1319,29 @@ local function ApplyMarker(fs, wanted, padBlock, keep)
     end
     local new = base
     local useMarker = wanted and ns.cfg.marker and (ns.cfg.markerIcon or ns.cfg.markerSymbol ~= "")
+    -- glue (the journal's rows): nothing to redo while the text, the marker and the width are as last measured.
+    local glueKey = glue and (tostring(useMarker and MarkerGlyph() or false) .. "|" .. (fs:GetWidth() or 0))
+    if glueKey and fs.fqtMarked and cur == fs.fqtMarked and fs.fqtGlueKey == glueKey then return end
     if useMarker then
         if ns.cfg.markerAtStart then
             new = MarkerGlyph() .. " " .. base
         else
-            new = base .. " " .. MarkerGlyph()
+            new = base .. (glue and "\194\160" or " ") .. MarkerGlyph()
         end
     end
     fs.fqtBase = base
+    fs.fqtGlueKey = glueKey
+    if glue and useMarker and not ns.cfg.markerAtStart and fs.GetStringHeight and new ~= cur then
+        -- A name that fits on its lines but whose marker would wrap alone onto a new line: move the name's last
+        -- word down with the marker instead, so the marker stays beside text.
+        fs:SetText(base)
+        local baseHeight = fs:GetStringHeight()
+        fs:SetText(new)
+        if fs:GetStringHeight() > baseHeight + 0.5 then
+            local prefix, last = base:match("^(.-)%s+(%S+)$")
+            if prefix then new = prefix .. "\n" .. last .. "\194\160" .. MarkerGlyph() end
+        end
+    end
     if new ~= cur then
         fs.fqtPad = 0
         if padBlock and useMarker and fs.GetStringHeight then
@@ -1895,6 +1913,319 @@ local function HookMarkers()
     end
 end
 
+-- EllesmereUI's own quest tracker (its "new" tracker, drawn instead of Blizzard's): a list of rows it rebuilds from
+-- scratch, with a public hook that runs for each quest title row (EllesmereUI.RegisterQuestTrackerRow). The title is
+-- marked there, and the optional logo sits on the hook's slot frame, which EllesmereUI hides on rows that are not
+-- quest titles (rows are reused). Kept in one table: the file is near Lua's limit of 200 locals in one scope.
+local Ell = { registered = false, ID = "ForeverQuestTint" }
+ns.Ell = Ell
+
+function Ell.Row(slot, questID, fs)
+    local marked = IsMarked(questID)
+    ApplyMarker(fs, marked)
+    local row = slot:GetParent()
+    -- A marker that would wrap the title onto another line would overlap the row below: leave that title plain.
+    if fs.fqtMarked and fs.fqtBase and fs.fqtMarked ~= fs.fqtBase and row and row.lastH
+        and fs:GetStringHeight() > row.lastH + 1 then
+        fs:SetText(fs.fqtBase)
+        fs.fqtMarked = fs.fqtBase
+    end
+    local badge = slot.fqtLogo
+    if marked and ns.cfg.trackerLogo and row then
+        if not badge then
+            badge = slot:CreateTexture(nil, "OVERLAY")
+            badge:SetTexture(LOGO_PATH)
+            badge:SetSize(TRACKER_LOGO_SIZE, TRACKER_LOGO_SIZE)
+            badge:SetPoint("TOPRIGHT", row, "TOPRIGHT", TRACKER_LOGO_X, TRACKER_LOGO_Y)
+            slot.fqtLogo = badge
+        end
+        badge:Show()
+    elseif badge then
+        badge:Hide()
+    end
+end
+
+function Ell.Hook()
+    if Ell.registered then return end
+    local E = _G.EllesmereUI
+    if type(E) ~= "table" or type(E.RegisterQuestTrackerRow) ~= "function" then return end
+    Ell.registered = E.RegisterQuestTrackerRow(Ell.ID, Ell.Row, 0) and true or false
+end
+
+function Ell.Refresh()
+    Ell.Hook()
+    local E = _G.EllesmereUI
+    if Ell.registered and type(E) == "table" and type(E.RefreshQuestTrackerRows) == "function" then
+        E.RefreshQuestTrackerRows()
+    end
+end
+
+-- Debugging aid for Questie's icons (/fqt questie [questID]): what each icon of a quest looks like to this addon.
+function Ell.QuestieReport(questID)
+    local n = 0
+    for _, frame in ipairs(questieFrames) do
+        local data = frame.data
+        if data and frame:IsShown() and (not questID or data.Id == questID) and IsMarked(data.Id) then
+            n = n + 1
+            local tex = frame.texture
+            local kind = "other"
+            if type(Questie) == "table" and type(Questie.usedIcons) == "table" then
+                for name, key in pairs(Questie) do
+                    if type(name) == "string" and name:find("^ICON_TYPE_") and type(key) == "number"
+                        and Questie.usedIcons[key] == frame.fqtIcon then
+                        kind = name:gsub("^ICON_TYPE_", "")
+                        break
+                    end
+                end
+            end
+            print(("  quest %s %s: icon %s, tintable %s, colour %.2f/%.2f/%.2f alpha %.2f, size %.0f, tint %s"):format(
+                tostring(data.Id), frame.miniMapIcon and "minimap" or "map", kind, tostring(QuestieTintable(frame)),
+                tex and tex.r or 1, tex and tex.g or 1, tex and tex.b or 1, tex and tex.a or 1, frame:GetHeight() or 0,
+                frame.fqtSolid and frame.fqtSolid:IsShown() and "drawn" or "not drawn"))
+        end
+    end
+    print(("Forever Quest Tint: %d shown Questie icon(s) of non-vanilla quests%s (hooked frames: %d)"):format(
+        n, questID and (" for quest " .. questID) or "", #questieFrames))
+end
+
+-- Pretty Wide Quest Log (addon): on Forever it replaces the quest log with a window of its own (PrettyWideQuestLogFrame),
+-- drawing the parchment as window art and the quest details on a pane frame over it (the child that has a ContrastBG).
+-- That art isn't an atlas to copy, so the shown quest's details get the flat teal wash over the whole pane. PWQL keeps
+-- the game's selected quest in step with the pane, so the quest is read from there; its own state isn't reachable.
+-- The quest giver window is still the game's, so the existing tint applies to it as usual.
+local PW = { KEY = "pwql", SCALE = 1, ALPHA = 0.85, elapsed = 0 }
+ns.PW = PW
+
+function PW.Refresh()
+    local window = _G.PrettyWideQuestLogFrame
+    if not (window and ns.cfg) then return end
+    local pane = PW.pane
+    if not pane then
+        for _, child in ipairs({ window:GetChildren() }) do
+            if child.ContrastBG then
+                pane = child
+                PW.pane = child
+                break
+            end
+        end
+        if not pane then return end
+    end
+    local id = C_QuestLog and C_QuestLog.GetSelectedQuest and C_QuestLog.GetSelectedQuest()
+    if window:IsVisible() and pane:IsVisible() and ns.cfg.showTint and IsMarked(id) then
+        ApplyFlat(PW.KEY, pane, pane, PW.SCALE, PW.ALPHA, nil, "BACKGROUND", false)
+    else
+        HideFlat(PW.KEY)
+    end
+end
+
+function PW.Hook()
+    local window = _G.PrettyWideQuestLogFrame
+    if PW.hooked or not (window and window.HookScript) then return end
+    PW.hooked = true
+    -- The selection changes without a script of ours to hook, so look while the window is open (a child's OnUpdate
+    -- only runs while its window is shown).
+    local keeper = CreateFrame("Frame", nil, window)
+    keeper:SetScript("OnUpdate", function(_, dt)
+        PW.elapsed = PW.elapsed + dt
+        if PW.elapsed < 0.1 then return end
+        PW.elapsed = 0
+        PW.Refresh()
+    end)
+    window:HookScript("OnShow", PW.Refresh)
+    window:HookScript("OnHide", function() HideFlat(PW.KEY) end)
+    PW.Refresh()
+end
+
+-- DungeonJournal (addon, ForeverDungeonJournal): its Quests tab has a list of quest rows (each with .questID and a
+-- .name text) and a details pane (frame.questTextInset) drawn over a parchment texture (frame.questParchment). Marked
+-- quests get the marker after their name in both, and the flat teal wash over the details pane. The addon rewrites
+-- the row texts whenever it rebuilds the list and never says which quest is selected, so while the window is open
+-- the selection is read from its saved state (lastDungeon / lastQuest, an index into FDJ.DB[dungeon].quests).
+local DJ = { KEY = "fdj", SCALE = 0.7, ALPHA = 0.85, elapsed = 0, tries = 0 }
+ns.DJ = DJ
+
+-- The journal rebuilds its list on every click: each row's text, then its height, then the list's height. A fix a
+-- frame later is drawn one frame late (a flicker), so the marker and the extra line are put back by hooks that run
+-- the moment each of those is written, before anything is drawn. The periodic check below is only a safety net.
+local function DJFdj()
+    local fdj = _G.ForeverDungeonJournal_NS
+    return fdj and fdj.DB and fdj
+end
+
+function DJ.SelectedQuestID()
+    local fdj, db = DJFdj(), _G.ForeverDungeonJournalDB
+    if not (fdj and db) then return nil end
+    local dungeon = fdj.GetSelectedDungeon and fdj.GetSelectedDungeon() or db.lastDungeon
+    local quests = dungeon and fdj.DB[dungeon] and fdj.DB[dungeon].quests
+    local quest = quests and quests[db.lastQuest or 1]
+    return quest and quest.id
+end
+
+-- A row's quest. Its index is set before its text; its questID only after, so the index is read first.
+local function DJRowID(row)
+    local fdj = DJFdj()
+    local dungeon = fdj and fdj.GetSelectedDungeon and fdj.GetSelectedDungeon()
+    local quests = dungeon and fdj.DB[dungeon] and fdj.DB[dungeon].quests
+    local quest = quests and row.questIndex and quests[row.questIndex]
+    return quest and quest.id or row.questID
+end
+
+-- The marker on a row's name; returns how much taller the name got from it (a marker that wraps onto another line
+-- makes it taller than the row the journal sized for it).
+function DJ.MarkRow(row)
+    local name = row.name
+    DJ.busy = true
+    ApplyMarker(name, IsMarked(DJRowID(row)), nil, nil, true)
+    local pad = 0
+    if name.fqtBase and name.fqtMarked ~= name.fqtBase and name:GetText() == name.fqtMarked then
+        local key = name.fqtMarked .. "|" .. (name:GetWidth() or 0)
+        if name.fqtDJKey ~= key then
+            name:SetText(name.fqtBase)
+            local h0 = name:GetStringHeight()
+            name:SetText(name.fqtMarked)
+            name.fqtDJPad = math.max(0, name:GetStringHeight() - h0)
+            name.fqtDJKey = key
+        end
+        pad = name.fqtDJPad or 0
+    end
+    row.fqtDJPad = pad
+    DJ.busy = nil
+    return pad
+end
+
+-- The row made taller by that line. The journal resets the height on every rebuild, so it is added again whenever
+-- the height isn't the padded one.
+function DJ.HeightRow(row)
+    local pad, h = row.fqtDJPad or 0, row:GetHeight()
+    -- A height the journal set while the marker was already on the name was measured with it: nothing to add.
+    if row.fqtDJSizedH and math.abs(h - row.fqtDJSizedH) <= 0.5 then pad = 0 end
+    DJ.busy = true
+    if pad > 0 then
+        if not row.fqtDJPaddedH or math.abs(h - row.fqtDJPaddedH) > 0.5 then
+            row:SetHeight(h + pad)
+            row.fqtDJPaddedH = h + pad
+        end
+    elseif row.fqtDJPaddedH then
+        if math.abs(h - row.fqtDJPaddedH) <= 0.5 then row:SetHeight(h - (row.fqtDJLastPad or 0)) end
+        row.fqtDJPaddedH = nil
+    end
+    row.fqtDJLastPad = pad
+    DJ.busy = nil
+end
+
+-- The scrolled list is as tall as the rows the journal counted, so the lines are added there too.
+function DJ.FixContent(content)
+    local total = 0
+    for _, row in ipairs({ content:GetChildren() }) do
+        if row.questIndex and row.name and row:IsShown() then total = total + (row.fqtDJLastPad or 0) end
+    end
+    local ch = content:GetHeight()
+    DJ.busy = true
+    if total > 0 then
+        if not content.fqtDJPaddedH or math.abs(ch - content.fqtDJPaddedH) > 0.5 then
+            content:SetHeight(ch + total)
+            content.fqtDJPaddedH = ch + total
+        elseif math.abs((content.fqtDJLastTotal or 0) - total) > 0.5 then
+            content:SetHeight(ch - (content.fqtDJLastTotal or 0) + total)
+            content.fqtDJPaddedH = content:GetHeight()
+        end
+    elseif content.fqtDJPaddedH then
+        if math.abs(ch - content.fqtDJPaddedH) <= 0.5 then content:SetHeight(ch - (content.fqtDJLastTotal or 0)) end
+        content.fqtDJPaddedH = nil
+    end
+    content.fqtDJLastTotal = total
+    DJ.busy = nil
+end
+
+local function DJHookRow(row)
+    if row.fqtDJHooked then return end
+    row.fqtDJHooked = true
+    hooksecurefunc(row.name, "SetText", function()
+        if not DJ.busy then DJ.MarkRow(row) end
+    end)
+    hooksecurefunc(row, "SetHeight", function()
+        if DJ.busy then return end
+        row.fqtDJSizedH = row:GetHeight()
+        DJ.MarkRow(row)
+        DJ.HeightRow(row)
+    end)
+end
+
+local function DJHookWindow(window)
+    if window.fqtDJHooked then return end
+    window.fqtDJHooked = true
+    local content, name = window.questContent, window.selectedQuestName
+    if content then
+        hooksecurefunc(content, "SetHeight", function()
+            if not DJ.busy then DJ.FixContent(content) end
+        end)
+    end
+    if name then
+        hooksecurefunc(name, "SetText", function()
+            if DJ.busy then return end
+            DJ.busy = true
+            ApplyMarker(name, IsMarked(DJ.SelectedQuestID()), nil, nil, true)
+            DJ.busy = nil
+        end)
+    end
+end
+
+function DJ.Refresh()
+    local window = _G.ForeverDungeonJournalFrame
+    if not (window and ns.cfg) then return end
+    DJHookWindow(window)
+    local pane = window.questTextInset
+    local shown = window:IsVisible() and pane and pane:IsVisible()
+    local content = window.questContent
+    if shown and content then
+        for _, row in ipairs({ content:GetChildren() }) do
+            if row.questIndex and row.name and row.name.GetText then
+                DJHookRow(row)
+                DJ.MarkRow(row)
+                DJ.HeightRow(row)
+            end
+        end
+        DJ.FixContent(content)
+    end
+    -- The details pane.
+    local id = shown and DJ.SelectedQuestID()
+    local name = window.selectedQuestName
+    if name and shown then
+        DJ.busy = true
+        ApplyMarker(name, IsMarked(id), nil, nil, true)
+        DJ.busy = nil
+    end
+    if shown and window.questParchment and ns.cfg.showTint and IsMarked(id) then
+        ApplyFlat(DJ.KEY, pane, window.questParchment, DJ.SCALE, DJ.ALPHA, nil, "BACKGROUND", false)
+    else
+        HideFlat(DJ.KEY)
+    end
+end
+
+function DJ.Hook()
+    local window = _G.ForeverDungeonJournalFrame
+    if DJ.hooked then return end
+    if not (window and window.HookScript) then
+        -- The journal builds its window a little after login; look again shortly.
+        if DJ.tries < 30 and C_Timer then
+            DJ.tries = DJ.tries + 1
+            C_Timer.After(1, DJ.Hook)
+        end
+        return
+    end
+    DJ.hooked = true
+    local keeper = CreateFrame("Frame", nil, window)
+    keeper:SetScript("OnUpdate", function(_, dt)
+        DJ.elapsed = DJ.elapsed + dt
+        if DJ.elapsed < 0.1 then return end
+        DJ.elapsed = 0
+        DJ.Refresh()
+    end)
+    window:HookScript("OnShow", DJ.Refresh)
+    window:HookScript("OnHide", function() HideFlat(DJ.KEY) end)
+    DJ.Refresh()
+end
+
 local loader = CreateFrame("Frame")
 loader:RegisterEvent("PLAYER_LOGIN")
 loader:RegisterEvent("ADDON_LOADED")
@@ -1929,6 +2260,9 @@ loader:SetScript("OnEvent", function(_, event, name)
     HookQuestieTracker()
     HookStoryline()
     MapPins.Hook()
+    Ell.Hook()
+    PW.Hook()
+    DJ.Hook()
 end)
 HookLog()
 HookMarkers()
@@ -1939,6 +2273,9 @@ HookCUIF()
 HookQuestie()
 HookStoryline()
 MapPins.Hook()
+Ell.Hook()
+PW.Hook()
+DJ.Hook()
 
 -- Called by the options panel after any setting changes.
 function ns.Reapply()
@@ -1963,6 +2300,11 @@ function ns.Reapply()
     RefreshLog()
     RefreshLogList()
     RefreshTracker()
+    Ell.Refresh()
+    PW.Hook()
+    PW.Refresh()
+    DJ.Hook()
+    DJ.Refresh()
     QueueScan()
 end
 
@@ -2013,6 +2355,9 @@ local function Status()
     print(("  Questie: %s (map icons %s, %d hooked)  Storyline: %s (hooked %s)"):format(loaded("Questie"),
         questieHooked and "hooked" or "not hooked", #questieFrames, loaded("Storyline"), tostring(slHooked)))
     print(("  Questie tracker: %s"):format(#questieLines > 0 and (#questieLines .. " lines hooked") or "not hooked"))
+    print(("  EllesmereUI own tracker rows: %s  Pretty Wide Quest Log: %s"):format(Ell.registered and "hooked" or "not hooked",
+        PW.hooked and "hooked" or "not hooked"))
+    print(("  DungeonJournal: %s (hooked %s)"):format(loaded("ForeverDungeonJournal"), tostring(DJ.hooked == true)))
 end
 
 SLASH_FQT1 = "/fqt"
@@ -2021,6 +2366,10 @@ SlashCmdList.FQT = function(msg)
     local cmd, arg = msg:match("^(%S+)%s*(.*)$")
     if cmd == "preview" or cmd == "glow" then
         ns.SetPreview(arg)
+        return
+    end
+    if cmd == "questie" then
+        Ell.QuestieReport(tonumber(arg))
         return
     end
     if msg == "status" then

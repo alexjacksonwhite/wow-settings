@@ -10,7 +10,7 @@ local SKIP_SLOTS = {
 local savedGear = {}
 local isNaked = false
 
-local ERROR_COLOR = "|cffff6060"
+local ERROR_COLOR = CullColors.error
 
 local function BuildFreeBagSlots()
   local free = {}

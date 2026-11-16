@@ -1,4 +1,878 @@
-DungeonJournal 2.0.5
+DungeonJournal 2.0.8
+
+CHANGES IN 2.0.8 (the release after 2.0.7)
+- RPG Mode, for players who installed the journal late: a dungeon done
+  before then can be marked as done. Quests come first: a handed-in quest
+  that proves the final boss died (e.g. The Unsent Letter, from VanCleef:
+  The Deadmines) opens the page for real, and is checked again the moment
+  a locked page is clicked. Only when no quest proves it, clicking a
+  locked page opens a small box with the usual locked text and "I already
+  did this dungeon before installing"; that shows the dungeon's name and
+  asks to confirm, then the whole page opens, as when its final boss dies
+  (a line in chat, no achievement popup). A page half opened by its
+  quests has the same button under each hidden boss ("???"). The locked
+  page's tooltip says it can be clicked. Only the whole dungeon, not
+  single bosses. The box is as wide as its buttons need in every language.
+  In every language. (Asked on Discord by Akaria: Horde Deadmines has no
+  quest that proves it.)
+- RPG Mode reads WoW Forever's Legacy Challenges. With Account-Wide
+  Unlocks on, every dungeon your account has completed in Novice,
+  Experienced and Master Spelunker opens its page, as if its final boss
+  had died: one line in chat, no popups. It is read after logging in and
+  whenever a challenge moves on, in every client language. Not from
+  Legacy: Ragefire Chasm and Hall of Thanes (Legacy has one tick for
+  both) and The Stockade (not in its lists); they keep the quests, the
+  kills and "I already did this dungeon". The other dungeons Legacy lists
+  no longer have that button while the option is on: their locked page
+  says it opens by itself once Legacy shows the dungeon done. Switched
+  off, the journal stops reading Legacy and every character is back to
+  its own unlocks, with the button on every page; nothing saved changes.
+  In every language.
+- RPG Mode: Account-Wide Unlocks is now on by default. Switching it off
+  is kept (before, off was simply not saved, so it shows on once).
+- RPG Mode: a locked dungeon page tears open as its bosses die, on every
+  dungeon. The parchment tears away diagonally and the dungeon's picture
+  shows through, as much of the card as bosses are dead, counted for each
+  dungeon (Ragefire Chasm, 4 bosses: a quarter each; The Deadmines, 8: an
+  eighth each; Blackrock Depths, 25: a little each). A group of bosses
+  (Sunken Temple's Altar Bosses) counts once, as on the boss list. The
+  final boss opens the whole page as before. With "Show dungeon quests",
+  the half-open pages tear the same way.
+- Scarlet Monastery: Cathedral, new for Alliance Paladins: A Brother In
+  Need (Katherine the Pure in Stormwind sends you to Aeonas in the
+  Cathedral's rear chamber), with its whole chain: the Strange Orb from
+  Darkshore to Return to Delgren (6 steps), then Battle at the Mannoroc
+  Coven, The Broken Hammer, A Lost Brother and Orders from the Grand
+  Crusader (the boat from Menethil Harbor to Aeonas's hut). Its quest page
+  links to what follows: By The Light's Grace (heal Aeonas inside the
+  dungeon) and Aeonas the Vindicated (Stormwind; Pauldrons of
+  Vindication). That the orb chain unlocks it is what players report.
+- Zul'Farrak: Sul'thraze the Lasher (epic two-hand sword, level 50) is
+  now on Antu'sul's and Chief Ukorz Sandscalp's loot, on a row of its own
+  right under the sword it comes from (Sang'thraze the Deflector on
+  Antu'sul, Jang'thraze the Protector on the Chief), joined to it by a
+  line and always shown. Its row says what to combine it with; its
+  tooltip names both halves and their bosses. It works like any other
+  row (Shift-click to link, Ctrl-click to try on, right-click to
+  favourite), the search finds it on both bosses, and the Loot Filter
+  greys it out for classes that can't use it. In every language.
+- Arrow: Raleigh the Devout (Southshore) stands upstairs in the inn: once
+  the arrow shows his portrait, it says "Go upstairs" under the yards. In
+  every language.
+- Arrow: after you hand Raleigh the Devout Brother Anton's letter (Down the
+  Scarlet Path), he reads it in a short scene before he offers In the Name
+  of the Light. The arrow stays on him and says "Wait for the RP" until
+  the scene's last line; the journal times it, so the next time (any
+  character) it counts down the seconds. In every language.
+- Quests you only see because "Show all class quests" or "Show all
+  profession quests" is on (another class's quest, or one for a
+  profession you don't have) no longer count: not in the home page's
+  quest count, not for its green tick, not for hiding dungeons whose
+  quests are done, not in the quest tracker, not in the
+  character export. They still show in the dungeon's quest list. (Asked on
+  Discord by Doudou: a warrior never got The Deadmines' tick because of
+  the paladin quest.)
+- Shaper's Terrace: Bolt's Charged Eyeball now also on Vitrix's loot
+  (it drops from Bolt and Vitrix).
+- Quest list: a quest whose quest chain you have finished, and that you
+  can take now (your level, faction and class allow it), gets the game's
+  golden spell-alert glow round its row, the swirling aura of a proc on an
+  action button (Destruction in Deadmines once the Toxic Soil steps are
+  handed in). It goes once you take the quest.
+- Quest list, in every dungeon (tried on The Deadmines and Scarlet
+  Monastery: Library first):
+  - Only your faction's quests are listed, with your faction's crest
+    alone at the top. New option "Show both factions' quests" (Options)
+    brings back the Alliance / Horde switch.
+  - The rows no longer show faction crests. In their place, a quest you
+    haven't taken has a round ! (as big as the turn-in ?). Its quest chain
+    not done yet: "Show Quest Chain", and a click opens the chain at the
+    step to do next (as the Show Quest Chain button), so nobody runs to
+    the quest giver too early. The chain done (or no chain): "Show pickup
+    on map", and a click shows where the quest is picked up on the map. A
+    quest with no spot on the map (one an item starts) says "How to pick
+    it up" and opens its page.
+  - A dungeon with no quests for your faction says so (it no longer
+    switches to the other faction's list).
+  - Once its quest chain is done, "Pick it up" shows beside the !, so the
+    quest isn't forgotten.
+    It sits on the title's line, clear of the quest chain and In Dungeon
+    icons, which stay side by side on the line below.
+- The golden glow on a quest you can now take is a little calmer, and
+  cleaner: no more little squares running round the edge. The soft golden
+  glow round the row now breathes slowly, and a soft beam of light glides
+  across the row once each time you open the quest page (journal opened,
+  dungeon changed, Quests tab); after that only the glow
+  (Media/ChainSheen.tga: restart the game once to see it). It only glows while the row says "Pick it up" (not once the
+  quest is in your log). New option on the Quests page: Remove quest glow
+  on chain step "Pick it up" ("Pick it up" stays).
+- Scarlet Monastery, the big map (M): once the dungeon tracker knows the
+  wing (a kill of a mob or boss only that wing has), the map shows that
+  wing straight away. The Graveyard / Library / Armory / Cathedral buttons
+  now really switch the map (in the Armory they did nothing, the game's
+  room name won), and they sit down the map's left side, clear of other
+  addons' map buttons, boss pins and the Hide quests / Boss icons boxes,
+  no longer over the bosses at the top right. World Map stays top right.
+- Fixed, Scarlet Monastery: walking into the Cathedral, the tracker and
+  the map said Graveyard until a Scarlet Wizard died. The four portals
+  stand side by side and the Cathedral's was taken for the Graveyard's.
+  Now an entrance only counts as a wing's when it is that exact portal,
+  and the guess from the entrance is no longer taken as proof: the
+  tracker waits for the room name or a kill. A mob two wings share rules
+  the others out: the first Scarlet Myrmidon or Defender (Armory or
+  Cathedral) says Cathedral at once, the likeliest; if it was the Armory,
+  its first mob of its own (a Scarlet Soldier, Evoker, Guardsman,
+  Protector or Conjuror) puts it right.
+- Options: a new Quests page, after Dungeon list, with the quest options
+  moved there from Dungeon list: Show all class quests, Show all
+  profession quests and Show both factions' quests (with it on, the quest
+  list's crests let you switch to the other faction's quests as before).
+- Quest rewards: In the Name of the Light now shows its reputation
+  (Stormwind +200; Alliance, Darnassus, Ironforge and Gnomeregan Exiles +50
+  each), and Past Due its Kirin Tor +100.
+- Search: the search bar finds bosses too (two letters or more, like
+  items): their picture, their dungeon under the name, and a click opens
+  the boss's page. A boss comes before items that match the same way.
+  Faster search: only the results on screen look up their icons (and a
+  recipe's skill), and scrolling the results no longer searches again
+  (a search like "ma" used to look up over 600 icons each time).
+- Stratholme: Living: Ezra Grimm, a boss page of his own after Postmaster
+  Malown (the smoke shop's keeper, who comes when you touch the box of
+  tobacco for The Great Fras Siabi; not on the Dungeon Tracker, like Death
+  Knight Darkreaver). Loot: Ezra's Seal of
+  Authenticity, Grimm's Packing Gloves, Luxurious Smoking Jacket (it was on
+  the Trash Drops), Grimm's Premium Tobacco (the quest's item), Essence of
+  Anarchy and Blueprint: Anarchist's Workbench. Found by "Fras Siabi" too.
+  His page shows his quest, The Great Fras Siabi, right of his name with a
+  !: click it to open the quest.
+- Scholomance: Death Knight Darkreaver, a boss page of his own after
+  Darkmaster Gandling, marked "Paladin Mount Quest Boss" (in every
+  language) where other bosses say Rare. He is summoned in Rattlegore's
+  room for the paladin's epic mount quest and the shaman's The Darkreaver
+  Menace. Loot: Specter's Blade, Malicious Axe, Necromantic Band,
+  Oblivion's Touch, and the two quest items, Charger's Lost Soul and
+  Darkreaver's Head.
+- Scholomance: Kormok, a boss page of his own after Death Knight
+  Darkreaver, marked "0.5 Quest Event" like Theldren and Lord Valthalak:
+  summoned in Ras Frostwhisper's room with the Brazier from the Dungeon Set
+  2 quests. Not on the Dungeon Tracker. Loot: Blade of Necromancy, Ironweave
+  Pants, Amalgam's Band, and the Left and Right Piece of Lord Valthalak's
+  Amulet.
+- Loot: more of the audit's items, now confirmed: Krol'dok Stronghold's
+  Trash Drops: Twilight Enforcer's Legs, Guise of Battle, Supreme Smasher
+  and Shadow-Seer Orb. Its trash drops them all, so that page names no
+  mobs and shows no mob pictures.
+  Maraudon, Lord Vyletongue: Putridus Wall. Scarlet Monastery: Swampchill
+  Fetish (Library, Armory and Cathedral trash, very rare).
+- Loot: 68 items that were missing from the journal, added where they
+  drop (and the Wildheart Belt on Quartermaster Zigris too):
+  Blackrock Depths: Backroom Bulwark (Phalanx), Savage Gladiator
+  Shoulders (Grizzle). Lower Blackrock Spire: Quartermaster Zigris's
+  Dungeon Set 1 belts and bracers. Upper Blackrock Spire: Blackblade of
+  Shahram (General Drakkisath). The Deadmines: Goblin Mail Leggings
+  (Goblin Shipbuilder). Razorfen Kraul: Armor Piercer (Razorfen
+  Spearhide). Dire Maul East: Band of Vigor and Pimgib's Collar
+  (Lethtendris and her imp), Breakwater Legguards and Riptide Shoes
+  (Hydrospawn), and a new Trash Drops page (Marksman Bands). Dire Maul
+  West: two each for Tsu'zee, Illyanna Ravenoak and Magister Kalendris.
+  Dire Maul North: the three guards' eight greens. Scarlet Monastery: 12
+  very rare Scarlet drops (Mark of Kern, Watchman Pauldrons, Beguiler
+  Robes, Chesterfall Musket, Fight Club, Bloodspiller, Flintrock
+  Shoulders, Ruthless Shiv, Archon Chestpiece, Warchief Kilt, Tainted
+  Pierce, The Butcher), each on the Trash Drops of the wings whose mobs
+  drop it. Scholomance: Alanna's Embrace, Death's Clutch and Spellbound
+  Tome (Ras Frostwhisper), Headmaster's Charge, Coif of Elements and
+  Lightforge Helm (Darkmaster Gandling). Stratholme: Hand of the Zealous (Malor), The
+  Postmaster's Band (Postmaster Malown), Luxurious Smoking Jacket (Ezra
+  Grimm), and Maleki's, Nerub'enkan's and
+  Baroness Anastari's four each, Idol of Brutality (Barthilas). Zul'Farrak:
+  Spellshock Leggings (Antu'sul), Bloodletter Scalpel (Ruuzlu). The new
+  trash rows show their mobs' pictures.
+- Loot pages: when an item has the item it makes on a row under it
+  (Sul'thraze the Lasher under Sang'thraze), the next item takes the
+  space under its neighbour: on Antu'sul, Spellshock Leggings now sits
+  right under Lifeblood Amulet.
+- Razorfen Kraul: An Unholy Alliance is now its first step only (the
+  Small Scroll from Charlga Razorflank, taken to Varimathras). The final
+  step and the whole chain are on Razorfen Downs, with its warning: the
+  quest is done OUTSIDE Razorfen Downs, so do it before going in.
+- Krol'dok Stronghold, Horde: the quest chain of Eye of Mugg, Tome of
+  Twilight and A Token of Vengeance is whole now (it jumped from
+  Encroaching Twilight to Clugfist's Decree). Added: A Message in Blood,
+  Food for the Taking, Twilight Missives, Digging for Answers, The Purple
+  Ones (two quests with that name), Sickening Lights, Twilight No More!,
+  Spread the Word, Land of Giants, Might Makes Right, Unworthy Champion,
+  and Rumblings of Discontent before Rise Up!. Each step has its giver,
+  hand-in and place. The Alliance chain is unchanged.
+- Quest list: with "Pick it up" showing, "Available from Level X" no
+  longer wraps onto two lines; the chain and In Dungeon icons stay right
+  after it.
+- Stratholme, Baron Rivendare: added the drops that were missing:
+  Skullforge Reaver, Bonescraper, the other five Dungeon Set 1 legs (Kilt
+  of Elements, Dreadmist Leggings, Wildheart Kilt, Lightforge Legplates,
+  Legplates of Valor) and the Head of Baron Rivendare (Above and Beyond).
+- Fixed, arrow: it could say "Fly to" a flight point the character has
+  never found (Chillwind Camp from Southshore). The journal's list of
+  found flight points only ever grew; now every flight map you open puts
+  it right: a place the map shows as not found is taken off.
+- Fixed, arrow: it still said "Fly to Chillwind Camp" at Southshore's
+  gryphon master after the flight map was opened. The Forever client
+  marks the flight points you have not found as "distant", not "none", so
+  they stayed on the list. Now only the place you are at and the places
+  you can fly to count as found, and the arrow changes as soon as the
+  flight map opens.
+- Item sets: click a piece of a set (e.g. Dreadmist Belt) and the whole
+  set shows in a row of icons right over the item, head to feet, the
+  piece you clicked framed in gold; the tooltip always goes over the row
+  (never covered) and may reach right up to the screen's top there (the
+  game no longer moves it while the row is open). Only one still
+  too tall is made wider, so its long lines wrap less and it gets
+  shorter. Only if the journal sits so high
+  that even the widest can't fit does it go beside the row. Move onto the row and hover
+  any piece for its own tooltip; Shift-click links
+  it, Ctrl-click tries it on. Click the item again, or move off both, and
+  it goes. The tooltip says "Click to show the whole set". Every set with a
+  piece in the journal: Dungeon Set 1, Defias Leather, the Scholomance
+  sets, The Postmaster, Ironweave and Forever's own (Violet Sorcerer's,
+  Rotmender's, Krol'dok, Defias Enforcer's...), 26 in all. In every
+  language.
+- Fixed: a few seconds of lag after logging in or /reload (reported on
+  Discord). A few seconds after login the journal draws the bosses'
+  portraits in the background, so they show at once when you open it; it
+  drew dozens a second (each one loads a creature model), and most of
+  them twice. Now each one once, at most one new one every tenth of a
+  second, so the work is spread over about twenty seconds instead of five.
+- Item sets: once you move on to another item, the set's row is gone for
+  good: back on the piece it stays closed until you click it again.
+- Zul'Farrak: Spellshock Leggings (Antu'sul) and Bloodletter Scalpel
+  (Ruuzlu) say "Extremely rare drop" in their tooltip (in every language).
+- Item sets: going up from the item to its set's row of icons no longer
+  closes it when the mouse crosses the item above (compact view, a quick
+  move): the space between the item and the row keeps the mouse on its
+  way. Stopping there for a second closes the row as before, so the item
+  under it can be hovered.
+- Fixed, Scholomance: Dreadmist Wraps are hands, not wrist (their row
+  said "Wrist, Cloth").
+- Upper Blackrock Spire, Blackhand's Command: not in WoW Forever for now,
+  like Attunement to the Core. It is greyed out in the list ("Not available
+  as of now" on hover) and no longer counts towards the dungeon's quests or
+  the quest tracker.
+- Fixed, Loot Filter: an item could stay greyed out for the whole session
+  though it had a stat you picked (reported on Discord by swisp for items
+  with a green "Equip:" line, e.g. Slitherwrap Girdle, +9 Agility). When
+  the filter read an item before the server had sent its details, it kept
+  that empty read: other addons' lines (vendor price, item level...) made
+  it look complete. Now such a read is never kept, every item is read
+  again once its details arrive, and the five main stats (Strength,
+  Agility, Stamina, Intellect, Spirit) are also checked against the game's
+  own item stats.
+- Fixed, Loot Filter: "Only show loot my class can use" greyed out every
+  polearm for Druids, who can train Polearms in WoW Forever (Felbough Arm,
+  same report).
+- Arrow: "Fly to ..." starts with a small flight icon, the cursor the
+  game shows over a flight master.
+- Arrow: it learns where quest NPCs really stand. The journal's spots
+  come from web maps and can be some yards off (Zaruk in Hammerfall: the
+  arrow pointed 12 yards past him; his spot is now the game's own). Now, whenever
+  you talk to an NPC the arrow knows, the place is kept for your account
+  and the arrow leads there from then on.
+
+CHANGES IN 2.0.7 (the release after 2.0.6)
+- Blackrock Depths, Fragment of the Firelands (Horde): the fragment drops
+  from Magmus. The quest says so, lists the fragment
+  as the item it needs, and Magmus' loot lists it; the old "which one
+  drops it isn't confirmed yet" note is gone (reported on Discord by
+  Vakos).
+- Recipes & Patterns pages: small profession icons (the game's own:
+  Alchemy, Blacksmithing, Enchanting, Engineering, Leatherworking,
+  Tailoring, Cooking) in the middle of the "N items" line, between the
+  count and the Compact view button. Only the professions the page has
+  recipes of (no Tailoring icon in a dungeon with no Tailoring recipe),
+  and only when it has two or more. They glow softly like the journal's
+  other round buttons; a click shows that profession's recipes only and
+  lights the icon up like the Forever-only emblem, a second click shows
+  all again. Hovering names the profession. The choice is dropped on
+  another dungeon's page. The icons sit in a small rounded dark box, and
+  a click only hides the other professions' recipes: the page keeps its
+  layout (columns, Compact view button, scroll bar, the icons' place).
+- Fixed: going into or out of a dungeon (reported for Wailing Caverns) could
+  leave the loading screen flickering for ever, so the game had to be ended.
+  2.0.6 added 38 trash mobs whose portraits the journal looked up in the
+  background with hidden models after every login, for minutes (most of
+  them never found). Now: nothing is looked up by itself after logging in,
+  a mob's portrait is looked up when a page shows it, never while you are
+  inside a dungeon (it waits until you are out), only while the journal
+  window is open, and a mob the game doesn't give is remembered and not
+  tried again for a week. (Reported on Discord as crashes on loading
+  screens: boats, the Deeprun Tram, entering cities.)
+- Fixed, RPG Mode: a final boss the Dungeon Tracker counted could leave its
+  page locked. Inside dungeons Forever hides who died, and RPG Mode only
+  went by the boss's name; the tracker knows a boss by its encounter ID,
+  the same number in every client language. Now every boss the tracker
+  counts counts in RPG Mode too (the final boss unlocks the page), and so
+  does a boss event's encounter ID on its own. At login, the bosses
+  already in your Character Logs are counted, so pages missed before open
+  then. (Reported on Discord by Matanaliz: Scarlet Monastery Armory on a
+  Russian client, Herod killed, run completed, page still locked.)
+- Quest list: the Track button sits under the "Quests" title instead of
+  beside it.
+- Open the Maw: the Deathstalker Agent's pickup spot is where he stands
+  (51.4, 59.2), the same as his turn-in; it pointed at the dungeon's door.
+- Dungeon Tracker: a boss also counts as killed when its own loot shows up:
+  an item only that boss drops (not the dungeon's trash, not shared loot,
+  no recipe) being rolled on, looted or seen in a loot window. Inside a
+  dungeon the game hides which mob died, so a boss with no "fight over"
+  event, killed by a character it gives no XP, wasn't crossed off: the Ring
+  of Law stayed a skull while the group rolled on Ok'thor's Ban'thok Sash.
+  It is crossed off now, with the challenger's own portrait.
+- Dungeon Tracker, Shadowfang Keep: the Fel Steed / Shadow Charger (the
+  stable horses, no boss fight) are off the tracker and the run pages; their
+  kills count as trash. A run used to need them dead, so it stayed "In
+  progress" when they were skipped, or killed without the journal seeing it
+  (inside a dungeon the game names a dying mob only in the XP line, and they
+  give no XP to a higher character). Runs stuck that way are put right at
+  login. They stay in the journal with their loot.
+- Scarlet Monastery: Cathedral: every boss lists the recipes recorded
+  dropping from it (the Boots plans, Leather Shoes, Mail Boots and Cord
+  patterns): High Inquisitor Fairbanks 19, Scarlet Commander Mograine 20,
+  High Inquisitor Whitemane 18.
+- Scarlet Monastery: Armory: Herod lists the 20 recipes recorded dropping
+  from him (5 Boots plans, 5 Leather Shoes and 4 Mail Boots patterns, 6
+  Cord patterns, the same set as Arcanist Doan). The Drowned City: no recipe
+  is recorded from its bosses yet, so nothing was added there.
+- Scarlet Monastery: Graveyard and Library: every boss lists the recipes
+  it has been recorded dropping on WoW Forever (Recipes & Patterns tab).
+  Graveyard: the 5 Chain Helm plans, 6 Leather Helm patterns and 6 Filigreed
+  Circlet patterns on Interrogator Vishas and Bloodmage Thalnos (all 17),
+  Azshir the Sleepless (15), Ironspine (15) and Fallen Champion (9).
+  Library: Houndmaster Loksey the same 17 plus Blueprint: Trapper's
+  Workbench (in his loot); Arcanist Doan 5 Boots plans, 5 Leather Shoes
+  and 4 Mail Boots patterns, 6 Cord patterns. Nothing already listed was
+  taken out (Pattern: Defender's Leather Kilt stays on Thalnos).
+- Uldaman: 12 recipes recorded dropping from its bosses are listed:
+  The Lost Dwarves (from Eric "The Swift") Plans: Warder's Boots and
+  Pattern: Stalker's Mail Boots; Galgann Firehammer Plans: Justicar's
+  Boots; Archaedas 9 gloves recipes (Skulker's, Mender's and Skycaller's
+  Leather Gauntlets, Skycaller's Mail Gauntlets, Fiery, Gilded and Radiant
+  Gloves, Plans: Sentinel's and Warder's Gloves). Warder's Boots stays on
+  Obsidian Sentinel too. Krol'dok Stronghold: nothing new (Blueprint:
+  Expert Campfire was already on Slavecrusher Grox).
+- Maraudon: every boss lists the gloves recipes recorded dropping from it
+  (37 in all): Noxxion 4, Razorlash 5, Meshlok the Harvester 1, Celebras
+  the Cursed 4, Landslide 8, Tinkerer Gizlock 6, Rotgrip 4, Princess
+  Theradras 5.
+- Zul'Farrak: the same for Antu'sul 7, Witch Doctor Zum'rah 9,
+  Shadowpriest Sezz'ziz 7, Gahz'rilla 7, Zerillis 1 (Plans: Warder's
+  Boots), Dustwraith 1 (Plans: Sentinel's Boots) and Chief Ukorz Sandscalp
+  10, and Theka the Martyr 4, Nekrum Gutchewer 3, Sergeant Bly 3 (with
+  his Stalker's Mail Boots) and Ruuzlu 9.
+- Razorfen Downs: every boss lists the recipes recorded dropping from it
+  (the Boots plans, Leather Shoes, Mail Boots and Cord patterns, as in
+  Scarlet Monastery): Tuten'kash 16, Plaguemaw the Rotting 17, Mordresh
+  Fire Eye 18, Glutton 17, Ragglesnout 6 (and his Sentinel's Boots),
+  Amnennar the Coldbringer 15.
+- Recipes & Patterns pages with many of the Forever recipe sets that drop
+  all over (the gloves, boots, cords and helms; 10 or more, e.g. The
+  Deadmines, Blackfathom Deeps, The Stockade, Gnomeregan, Razorfen Kraul
+  and Downs, Scarlet Monastery, Uldaman, Zul'Farrak, Maraudon) show no
+  portraits any more: up to 180 of the same faces on a page, all drawn
+  by the game at once (Gnomeregan could freeze). Like Dire Maul: North,
+  they go to two columns when long, with the bosses after the recipe's
+  profession and in its tooltip ("Drops from"). Epic recipes keep their
+  bosses' portraits. Pages of a dungeon's own recipes (Blackrock Depths,
+  Blackrock Spire, Stratholme, Scholomance...) are unchanged.
+- Sunken Temple: Jammal'an the Prophet lists the 5 recipes recorded
+  dropping from him (Pattern: Black Gloves, Skycaller's Mail Gauntlets,
+  Stalker's Mail Gauntlets, Warden's Leather Gauntlets, Plans: Warder's
+  Gloves) and Blueprint: Fishing Hut. Alcaz Prison: no recipe drops known.
+- Blackrock Depths: Lord Roccor (Formula: Smoking Heart of the Mountain),
+  Pyromancer Loregrain (Formula: Enchant Weapon - Fiery Weapon), Golem
+  Lord Argelmach (Blueprint: Master Forge) and Plugger Spazzring
+  (Schematic: Goblin Jumper Cables XL); Trash Drops: Plans: Dark Iron
+  Sunderer, Dark Iron Mail and Dark Iron Shoulders (the Blacksmithing
+  Plans), Schematic: Dark Iron Bomb, Dark Iron Rifle, Gnomish Alarm-O-Bot,
+  Master Engineer's Goggles and World Enlarger, each with the mob that
+  drops it.
+- Lower Blackrock Spire: Quartermaster Zigris also drops Blueprint: Iron
+  Oven; and five trash recipes with their mobs (Plans: Stalwart Helm,
+  Pattern: Robe of the Archmage, Volcanic Shoulders, Formula: Enchant
+  Weapon - Superior Striking, Enchant Gloves - Greater Strength) are on its
+  Recipes & Patterns page. (Their Trash Drops entry has no row of its own:
+  it would be an empty page.) Plans: Stalwart Helm is listed with the
+  dungeon's own recipes at the top (under Robe of the Archmage), not with
+  the Forever recipe sets that drop all over.
+- Blackrock Depths and Lower Blackrock Spire: the mobs that drop these
+  trash recipes have their portraits on the Recipes & Patterns page
+  (Weapon Technician, Doomforge Craftsman and Arcanasmith, Ribbly's Crony,
+  Hammered Patron, Bloodaxe Veteran, Firebrand Pyromancer and Legionnaire,
+  Spirestone Warlord and Mystic).
+- Upper Blackrock Spire: Pyroguard Emberseer (Formula: Molten Heart of the
+  Mountain), Solakar Flamewreath (Schematic: Hyper-Radiant Flame
+  Reflector), Goraluk Anvilcrack (Pattern: Invulnerable Mail, Elemental
+  Leatherworking), Gyth (Recipe: Flask of Chromatic Resistance), General
+  Drakkisath (Recipe: Flask of the Titans), and Blackhand Elite's Formula:
+  Enchant 2H Weapon - Superior Impact on the Recipes & Patterns page.
+- Lower Blackrock Spire: Mother Smolderweb drops Formula: Dormant Heart of
+  the Mountain.
+- Dire Maul: East: Hydrospawn lists Pattern: Truefaith Gloves.
+- Dire Maul: West: Magister Kalendris drops Pattern: Big Bag of
+  Enchantment.
+- Dire Maul: North: the 11 patterns from Knot Thimblejack's Cache (the
+  crate Knot leaves after Free Knot!) are on the Recipes & Patterns page:
+  Belt of the Archmage, Felcloth, Inferno and Mooncloth Gloves, Cloak of
+  Warding (Tailoring); Girdle of Insight, Mongoose Boots, Swift Flight
+  Bracers, Chromatic Cloak, Hide of the Wild, Shifting Cloak
+  (Leatherworking). The cache has no row of its own in the list.
+- Stratholme: Living: Cannon Master Willey drops Plans: Heartseeker
+  (Weaponsmith), Balnazzar Pattern: Truefaith Vestments and Recipe: Flask
+  of Distilled Wisdom; Plans: Serenity (Master Hammersmith) is in the
+  Blacksmithing Plans on the Scarlet side, under Trash Drops.
+- Stratholme: Undead: Maleki the Pallid drops Plans: Hammer of the Titans
+  (Master Hammersmith); Plans: Corruption (Master Swordsmith) is in the
+  Blacksmithing Plans on the Service Gate side, under Trash Drops.
+- Scholomance: Ras Frostwhisper drops Recipe: Flask of Supreme Power and
+  Blueprint: Alchemy Laboratory;
+  Darkmaster Gandling Pattern: Robe of the Void and Recipe: Major Mana
+  Potion; Spectral Researchers Pattern: Pristine Scorpid Leggings (new in
+  Forever), listed with Scholomance's own recipes at the top.
+
+CHANGES IN 2.0.6 (the release after 2.0.5; the builds below, 2.0.6 to
+2.0.54, were its test builds)
+- Options > General > Auto Item Comparison: the journal's item tooltips
+  compare with your equipped item right away, without holding Shift. Off
+  by default (Shift as before). In every language.
+- Scholomance: Trash Drops page: Magister's Belt
+  (Scholomance Adept), Dreadmist Belt (Scholomance Necromancer), Wildheart
+  Bracers (Diseased Ghoul), Formula: Enchant Weapon - Lifestealing and
+  Pattern: Wicked Leather Armor (Spectral Researcher), Formula: Enchant 2H
+  Weapon - Major Spirit (Scholomance Adept), Pattern: Runic Leather Armor
+  (Scholomance Dark Summoner), Dark Rune, Skin of Shadow, Shadowcraft
+  Bracers, Wildheart Belt, Bindings of Elements, Lightforge Bracers, each
+  with its mobs' portraits, and the seven rare BoEs of its trash (Coldstone
+  Slippers, Tattered Leather Hood, Icy Tomb Spaulders, Malefic Bracers,
+  Innervating Band, Belt of the Ordained, Bonebrace Hauberk). All
+  confirmed. The four recipes are on the Recipes & Patterns tab.
+- Blackmaw Hold trash: Plans: Breastplate of Salvation drops from Legashi
+  Summoner (was "Blackmaw Hold trash"), Pattern: Timbermaw Tunic from
+  Blackmaw Druid: both with the mob's portrait.
+- Stratholme: Trash Drops pages on both sides, each item with the mobs of
+  that side as portraits: the Tier 0 bracers and belts (Magister's,
+  Dreadmist, Devout, Wildheart, Shadowcraft, Beaststalker's, Elements,
+  Lightforge; Belt of Valor on the Undead side), the seven rare BoEs of all
+  its trash (Gracious Cape, Sacred Cloth Leggings, Plaguehound Leggings,
+  Morlune's Bracer, Stratholme Militia Shoulderguard, Plaguebat Fur Gloves,
+  Juno's Shadow: "Drops from: ALL Trash"), Righteous Orb (Living) and
+  Frayed Abomination Stitching (Undead). Recipes, on the Recipes & Patterns
+  tab: Living: Formula: Enchant 2H Weapon - Major Intellect (Crimson
+  Sorcerer), Pattern: Runic Leather Shoulders (Crimson Battle Mage),
+  Schematic: Ultra-Flash Shadow Reflector and Schematic: Voice
+  Amplification Modulator (Crimson Inquisitor). Undead: Formula: Enchant
+  Weapon - Unholy Weapon (Thuzadin Shadowcaster), Pattern: Ghostweave Pants
+  (Spectral Citizen), Pattern: Wicked Leather Belt (Ghoul Ravener).
+- Sunken Temple map: the six serpent statues that bring Atal'alarion are
+  on it, drawn as the statue itself with its number (1 to 6, the order to
+  use them: South, North, Southwest, Southeast, Northwest, Northeast) over
+  its head, all facing the pit; mouse-over says which one and where it
+  stands ("Statue 1 of 6 - South") and what to do. In every language.
+- Quest items that are green in the game show green in the journal (they
+  were white): Frayed Abomination Stitching, Essence of Eranikus and the
+  Gemstones of Spirestone, Smolderthorn and Bloodaxe.
+- Item colours: the journal asked the game for quality colours in an old way
+  this client no longer has, so any colour it worked out itself came out
+  blue (green quest items, and items whose data was still loading). It now
+  asks the game the current way, with the standard colours as backup.
+- Stratholme: Undead, Baron Rivendare: Runeblade of Baron Rivendare (epic
+  two-hand sword).
+- Gnomeregan: Grubbis' portrait is a picture bundled with the addon, like
+  the other bosses'. The game drew his new Forever model live, and on the
+  Recipes & Patterns tab (he is on 17 rows there) that could freeze the
+  game: black screen, then a graphics card error.
+- Track (the quest tracker window) is on every dungeon's quest list again,
+  as in 2.0.5: 2.0.50 had taken it off by mistake. Only the dungeon route
+  (the arrow guide through a dungeon's quests) is held back for now.
+- Trash Drops pages with items from certain mobs and items from all trash:
+  the all-trash ones say "Drops from: ALL Trash" in their tooltip (no label
+  on the row): Ruins of Lordaeron (Rotmender's Garb, Gloves, Sash), Sunken
+  Temple (its twelve rare BoEs), Scholomance (its seven rare BoEs). In
+  every language.
+
+CHANGES IN 2.0.54
+- Show Quest Chain opens "You just need 1 of the following quests:" (even
+  if you closed it) and its quests light up gold for about 3 seconds, the
+  same pulse as an option the journal points you to in Options.
+
+CHANGES IN 2.0.53
+- Quest chains: "1. You just need 1 of the following quests:" is open
+  from the start, its quests listed below it (players missed the +). The
+  - still closes it.
+
+CHANGES IN 2.0.52
+- The Mallet of Zul'Farrak page: Track brings up the waypoint arrow
+  again, as in 2.0.5 (players already use it). 2.0.51 had taken it off.
+
+CHANGES IN 2.0.51
+- Dungeon Tracker, Altar Bosses: the + sits a little higher on the
+  portrait, clear of the portrait under it.
+- Quest tracker windows (Track) are drawn above the game's own quest list:
+  where the two met, the game's quest lines showed through the window.
+- The Mallet of Zul'Farrak page: Track no longer brings up the waypoint
+  arrow (the arrow is for the Cozy Sleeping Bag's chain only, as Onyxia
+  Attunement already was).
+
+CHANGES IN 2.0.50
+- Dungeon Tracker, Altar Bosses: the + is on the bottom edge of the
+  portrait now, and the row of the six opens inside the tracker, under
+  all the bosses (it opened in a box over the portrait).
+- Track (the quest tracker window) is off the dungeons' quest lists for
+  now; it comes back once it is ready. The Cozy Sleeping Bag keeps it,
+  with its arrow, as before (the Onyxia Attunement and Mallet of
+  Zul'Farrak pages keep their Track too).
+
+CHANGES IN 2.0.49
+- Dungeon Tracker, Sunken Temple: the Altar Bosses are on it as one
+  portrait with a small + on top. Click it (or the portrait) and a row of
+  the six (Gasher, Hukku, Loro, Mijan, Zolo, Zul'Lor) opens above it, each
+  crossed out when killed; with all six dead the Altar Bosses portrait is
+  crossed out too. Click again to close it (it stays as you left it).
+  Hover: how many are dead. Right-click: their loot, as for every boss.
+
+CHANGES IN 2.0.48
+- Quest chains: the header over interchangeable steps now reads
+  "You just need 1 of the following quests:" (was "Pick one of the
+  following quests:"), in all 10 languages.
+
+CHANGES IN 2.0.47
+- Clicking Report no longer nudges the options cogwheel a few pixels:
+  the Report button keeps its width (it was measured again on the click).
+
+CHANGES IN 2.0.46
+- Options cogwheel in the journal's title bar, left of Report: Blizzard's
+  own cogwheel from the Looking For Group panel. "Options" on mouse-over;
+  a click opens the journal's options (as right-clicking the minimap
+  button or /dj options does).
+
+CHANGES IN 2.0.45
+- A Lost Memento (Blackmaw Hold): its note is gone (in every language).
+
+CHANGES IN 2.0.44
+- Repeatable quests, in every dungeon, have Blizzard's blue ? instead of
+  the yellow !: in the quest list, on the dungeon maps' quest pins and the
+  arrow (a spot with only repeatable quests), in item sources and in
+  Favourites.
+
+CHANGES IN 2.0.43
+- Blackmaw Reclamation's chain: the turn-in ? of Timbermaw Reinforcements
+  and Chieftain Bloodmaw now shows Gorn One Eye in Timbermaw Hold (Felwood
+  65.2, 2.6) on the map (it did nothing before); Show on Map for Chieftain
+  Bloodmaw and Blackmaw Counter-Offensive too, and his portrait on the
+  arrow.
+- "1. Pick one of the following quests:" closed with one of its quests
+  ready to hand in: the clickable round ? on that line (was a plain ?).
+
+CHANGES IN 2.0.42
+- Blackmaw Reclamation's chain: step 1 is "1. Pick one of the following
+  quests:" with a + after it; a click opens the three below it, one a
+  line ("- Master Feardred", "- Thinning Their Forces", "- Later, Satyr").
+  Any one of them does step 1 (the others are not needed); then 2. Return
+  to Rageroar to 5. Blackmaw Counter-Offensive. The quest tracker lists
+  them the same way. "Pick one of the following quests:" in every language.
+
+CHANGES IN 2.0.41
+- Blackmaw Reclamation's chain: 1. Master Feardred, then 2. Thinning
+  Their Forces / Later, Satyr (either one) on the line below it, then
+  3. Return to Rageroar to 6. Blackmaw Counter-Offensive. In the quest
+  tracker too.
+
+CHANGES IN 2.0.40
+- A chain step that is a choice of quests (Blackmaw Reclamation's step 1)
+  is one line now, without "or": "1. Master Feardred / Thinning Their
+  Forces / Later, Satyr". Each quest name is still clickable on its own.
+  In the quest tracker too (there, once one of them is in the quest log,
+  that one is shown alone).
+- Chain lists never run over their border: a name too long for its line
+  ends in "..." (the one that runs over it; the whole name shows on
+  mouse-over). Measured as drawn, so in every language.
+
+CHANGES IN 2.0.39
+- The Twin Bears (Blackmaw Hold): Lorekeeper Nok at Ursolan gives it and
+  takes it back (confirmed), with a map pin (41.4, 20.0). In every language.
+- The waypoint arrow shows the portraits of the Blackmaw Hold quest NPCs
+  pinned lately: Commander Truesong, Gatekeeper Rageroar, Korsa, Graal,
+  Unele and Lorekeeper Nok.
+
+CHANGES IN 2.0.38
+- A Lost Memento (Blackmaw Hold): the Feathered Charm Necklace drops from
+  the satyrs and imps in Blackmaw Hold (seen in game), in every language.
+
+CHANGES IN 2.0.37
+- Blackmaw Hold:
+  - Blackmaw Reclamation's chain starts at the beginning now: step 1 is
+    any ONE of Korsa's three quests (Master Feardred, or Thinning Their
+    Forces, or Later, Satyr). They share the number 1 and doing one of
+    them ticks the whole step; the steps after count on from 2. The quest
+    tracker does the same.
+  - Blackmaw Magic (Alliance): Archmage Timear takes it back (confirmed).
+  - Blackmaw Magic (Horde): the Desolace note is gone; in Forever Muln
+    Earthfury is only in Mulgore.
+  - A Lost Memento: Unele at Ursolan takes it (confirmed).
+  - Blackmaw Reclamation and The Twin Bears: required level 47 is
+    confirmed, so "the required level isn't confirmed yet" is gone.
+  - All of these texts are translated into every language.
+
+CHANGES IN 2.0.36
+- Blackmaw Hold quests:
+  - Blackmaw Magic: Archmage Timear in Dalaran gives the Alliance quest
+    (his hand-in is not confirmed yet); Muln Earthfury in Mulgore gives and
+    takes the Horde one. Both have map pins now.
+  - Blackmaw Reclamation: Gatekeeper Rageroar at Ursolan (42.4, 20.2), with
+    a map pin, and the quest chain that unlocks it: Return to Rageroar,
+    Timbermaw Reinforcements, Chieftain Bloodmaw, Blackmaw Counter-Offensive
+    (the first step comes after any one of Korsa's three quests). Players
+    report it needs Timbermaw Hold reputation Friendly, not Neutral.
+  - Beneath Nordrassil (Alliance): Commander Truesong in Azshara gives it.
+  - Claws That Rend, Tusks that Gore: Ogtinc both gives and takes it.
+  - A Lost Memento: probably handed in to Unele at Ursolan (a guide's
+    report), with a map pin.
+  - Blackmaw Pouches: Ekkal's exact spot (42.0, 38.9).
+  - Feeding Time!: the note now follows the quest's completion text (you
+    feed a hungry lasher).
+  - All of these texts are translated into every language.
+
+CHANGES IN 2.0.35
+- Gnomeregan and Razorfen Kraul: every boss now lists every recipe it has
+  been seen dropping (Wowhead and Icy Veins Forever drop records): the
+  Chain Helm plans, Leather Helm patterns and Filigreed Circlet patterns
+  (the rares: the ones recorded so far). Mekgineer Thermaplugg also has 15
+  engineering schematics (Mechanical Squirrel, Shadow Goggles, Flame
+  Deflector, Moonsight Rifle, Discombobulator Ray, Goblin Rocket Boots,
+  Gnomish Cloaking Device, Craftsman's Monocle and more), Crowd Pummeler
+  9-60 Schematic: 9-60 Battery Pack, Viscous Fallout Pattern: Truefaith
+  Gloves. These dungeon-own recipes sit at the top of the Recipes &
+  Patterns tab.
+
+CHANGES IN 2.0.34
+- Dungeon Tracker, Upper Blackrock Spire: Warchief Rend Blackhand counts
+  as killed. The Gyth / Rend fight's end (Rend's death) was counted as Gyth
+  only; it now counts Rend, and Gyth too if his own death wasn't counted
+  already.
+- Dungeon Tracker: a boss's name learned in the game can no longer take
+  another boss's own name (Gyth had learned Rend's, and took his kills).
+
+CHANGES IN 2.0.33
+- The Stockade and Blackfathom Deeps: every boss now also lists every
+  recipe it has actually been seen dropping (Wowhead and Icy Veins Forever
+  drop records, thousands of kills each). Targorr, Ghamoo-ra and Lady
+  Sarevess: the Chain Leggings plans, Leather Pants patterns and Filigreed
+  Leggings patterns. Kam Deepfury, Hamhock, Dextren Ward, Bazil Thredd,
+  Bruegal Ironknuckle, Gelihast, Lorgus Jett, Old Serra'kis, Twilight Lord
+  Kelris and Aku'mai: the Chain Helm plans, Leather Helm patterns and
+  Filigreed Circlet patterns. Nothing already listed was taken out.
+
+CHANGES IN 2.0.32
+- Razorfen Downs, Agamaggan's Blood: its two Maraudon disclaimers (the
+  quest's and the Rot and Regret step's) in all ten languages.
+
+CHANGES IN 2.0.31
+- Razorfen Downs, Agamaggan's Blood: the quest's page says "WARNING: This
+  chain has a step in Maraudon" at the top, and the chain's Rot and Regret
+  step has its Maraudon line at the top too, above the Objective. Other
+  steps' warnings stay where they were.
+
+CHANGES IN 2.0.30
+- Razorfen Downs, Agamaggan's Blood chain: the Rot and Regret step says
+  "Yes, this step is in MARAUDON. It's needed to unlock this Razorfen
+  quest." (in red, as the other step warnings). Maraudon's own Rot and
+  Regret page is unchanged.
+
+CHANGES IN 2.0.29
+- Recipes & Patterns tab: the dungeon's own recipes are at the top now,
+  above the usual Forever sets that drop everywhere (Sunken Temple: Green
+  Dragonscale Leggings and Enchant Cloak - Greater Resistance first; also
+  Blackrock Depths, Blackrock Spire, Dire Maul, Blackmaw Hold).
+- Sunken Temple: Atal'ai Witch Doctor's portrait shows (the game is asked
+  for its look by its NPC ID, as for the Dalaran mobs).
+
+CHANGES IN 2.0.28
+- Sunken Temple: a Trash Drops page. Twelve rare BoEs that drop from all
+  kinds of trash there (Soulcatcher Halo, Mistwalker Boots, Murkwater
+  Gauntlets, Slimescale Bracers, Silvershell Leggings, Mindseye Circle,
+  Winter's Bite, Stealthblade, Ragehammer, Deathblow, Bludgeon of the
+  Grinning Dog, Stinging Bow), and Slitherscale Boots from Spawn of
+  Hakkar, with its portrait. Two trash recipes on the Recipes & Patterns
+  tab, each with its mob's portrait: Pattern: Green Dragonscale Leggings
+  (Murk Worm), Formula: Enchant Cloak - Greater Resistance (Atal'ai Witch
+  Doctor).
+
+CHANGES IN 2.0.27
+- Blackfathom Deeps: every boss now lists every recipe it drops, not one
+  boss per recipe: all the recipes the game's own Encounter Journal gives
+  for Ghamoo-ra, Lady Sarevess, Gelihast, Twilight Lord Kelris, Old
+  Serra'kis and Aku'mai (46 more boss entries; the same 35 recipes on the
+  Recipes & Patterns tab). Ghamoo-ra and Lady Sarevess share the helm,
+  hood and leggings patterns; the later four share the chain leggings,
+  leather leggings and circlet patterns.
+
+CHANGES IN 2.0.26
+- Sunken Temple, Altar Bosses: the + sits right after the name now (at
+  the row's far end it was easy to miss).
+- Blackfathom Deeps: 13 more recipes on its bosses (Recipes & Patterns
+  tab, 35 now): Plans: Crusader's Silvered Chain Helm, Pattern: Defender's
+  Leather Hood and Pattern: Filigreed Pristine Leggings (Ghamoo-ra); Plans:
+  Veteran's and Guard's Silvered Chain Helm, Pattern: Stormrider's,
+  Wisdom's and Trapper's Leather Hood, Pattern: Filigreed Pearly and
+  Shining Leggings (Lady Sarevess); Pattern: Filigreed Pristine Circlet
+  (Gelihast); Plans: Crusader's Silvered Chain Leggings (Twilight Lord
+  Kelris); Pattern: Filigreed Shining Circlet (Old Serra'kis).
+- Excavation Site: Wetlands: nothing to add (its two blueprints were
+  already in).
+
+CHANGES IN 2.0.25
+- Sunken Temple, Altar Bosses: no level on the group itself (the list and
+  its page). A + at the right of its row unfolds the six trolls under it,
+  a - folds them away again; folded until opened, and remembered. Opening
+  one of the trolls' pages (a favourite, a tooltip) unfolds them; folding
+  them away while a troll's page is shown shows the group's page instead.
+
+CHANGES IN 2.0.24
+- Sunken Temple: a new first entry, "Altar Bosses", with the six Atal'ai
+  troll guardians under it as their own smaller rows: Gasher, Hukku, Loro,
+  Mijan, Zolo and Zul'Lor (portraits and levels too). All six share one
+  loot table: Atal'ai Spaulders, Breastplate and Gloves (blue), Atal'ai
+  Leggings, Boots and Girdle (green), every piece Binds when picked up with
+  a <Random enchantment>. The group's page and each troll's page list it.
+- The Loot Filter page, the search bar and item tooltips name the group
+  once ("Altar Bosses"), not each troll again.
+- RPG Mode: the group opens once any of the six has been seen.
+- The six stay off the Dungeon Tracker and out of the run history's boss
+  list, as before (their kills count as trash there).
+
+CHANGES IN 2.0.23
+- Loot list: the Compact view / Detailed view button shows no tooltip on
+  hover any more. It still lights up under the mouse and switches the view.
+
+CHANGES IN 2.0.22
+- Waypoint arrow: a destination helper under the yards. When the spot is
+  in a city or a named town, the arrow says where to go: "Get to Dalaran",
+  "Get to Ironforge", "Get to Southshore". A spot out in the open says
+  nothing (its zone alone would be too broad). The line goes away once
+  you are in the city or the town. The next step (fly, boat, the point on
+  the way) stays under it. In all ten languages.
+- Magus Olvek's second map spot is labelled Dalaran too (was Alterac
+  Mountains), as his other one already was.
+
+CHANGES IN 2.0.21
+- Wailing Caverns: 9 recipes on its bosses (Recipes & Patterns tab):
+  Pattern: Wisdom's Leather Gloves (Lord Cobrahn), Blueprint: Field Guide
+  (Lady Anacondra), Pattern: Filigreed Pristine / Silky / Pearly Leggings
+  (Lord Pythas), Filigreed Shadow Leggings (Skum), Filigreed Flame
+  Leggings (Lord Serpentis), Filigreed Shining Leggings (Verdan the
+  Everliving), Pattern: Brawler's Leather Hood (Mutanus the Devourer).
+- Shadowfang Keep: Pattern: Filigreed Pristine, Flame and Shadow Leggings
+  on Razorclaw the Butcher.
+
+CHANGES IN 2.0.20
+- Ruins of Lordaeron, Trash Drops: the ALL TRASH label is off Rotmender's
+  Garb, Gloves and Sash again. They are listed without a mob, as the
+  trash drops of Alcaz Prison are.
+
+CHANGES IN 2.0.19
+- Blackrock Depths: the quest Rocknot's Ale is gone from the quest list
+  and from the dungeon map (11 quests, was 12).
+
+CHANGES IN 2.0.18
+- Waypoint arrow: the NPC's portrait instead of the raid mark. The arrow
+  asked the game for the NPC's look once and gave up for the whole session
+  if the game had not met that NPC yet (Librarian Mae Paledust in
+  Ironforge showed the blue square). It now asks again every few seconds,
+  as the trash mob portraits do, tries again later if that fails too, and
+  keeps the look it learned for next time.
+
+CHANGES IN 2.0.17
+- The Deadmines: 30 more recipes on its bosses (Recipes & Patterns tab):
+  Plans: Acolyte's Gloves (Rhahk'Zor), Plans: Guard's Gloves (Sneed), the
+  five Chain Shirt plans, the six Leather Armor patterns and Pattern:
+  Filigreed Shadow Gown (Gilnid), the five Chain Leggings plans, Plans:
+  Acolyte's Silvered Chain Helm, the six Leather Pants patterns and the
+  four Filigreed Leggings patterns (Edwin VanCleef).
+
+CHANGES IN 2.0.16
+- Small internal changes.
+
+CHANGES IN 2.0.15
+- Lower Blackrock Spire, Overlord Wyrmthalak: Mark of the Dragon Lord (epic
+  ring) added to his loot.
+
+CHANGES IN 2.0.14
+- Blackmaw Hold, Trash Drops: Nature Guardian's Legguards, Blackmaw
+  Bindings, Furbolg Berserker's Boots and Pattern: Timbermaw Tunic (epic,
+  in Recipes & Patterns), with the mobs that drop them. Spearfisher's Waders
+  and Demon Worshipper's Necklace under "probable drop".
+- Shaper's Terrace, Trash Drops: Predator's Shroud and Ancient Mattock,
+  with the mobs that drop them. Naturopathy Footpads, Tattered Explorer's
+  Cuffs, Dinosaur Hide Belt, Time-Forgotten Bindings, Pauldrons of the Stone
+  Guardian, Predaceous Band and Pylon Poker under "probable drop".
+
+CHANGES IN 2.0.13
+- Loot Filter, game clients in other languages than English: the schools
+  under Spell Damage's arrow (Fire, Frost, Nature, Shadow, Arcane, Holy) now
+  work too, and items that add one school's damage (Flamestarter's Signet:
+  Fire) count as Spell Damage, as they do in English.
+
+CHANGES IN 2.0.12
+- Loot Filter: an armor piece with no armor type listed (Blindwatcher's
+  Sight, Shadowfang Keep) now shows whichever armor type is ticked. With
+  Cloak / Ring / Neck / Trinket ticked too it was left out (reported on
+  Discord by oviar).
+- Armor and weapon types added where they were missing: Unstable
+  Crystalline Shoulderpads, War Handler's Gaze and Withering Grips
+  (Leather), Guardian's Dualblade (Two-Hand Axe), so the Armor and Weapon
+  filters find them.
+
+CHANGES IN 2.0.11
+- Fixed: on a game client in any language other than English (Chinese,
+  German, French, Spanish, Portuguese, Russian, Korean, Italian), the Loot
+  Filter found nothing for Healing, Spell Damage, Attack Power, Critical
+  Strike, Hit, Defense Rating, MP5 and HP5 (reported on Discord by Sunday).
+  These are now read from the game's own item stats, which are the same in
+  every language. English clients work as before.
+  (Spell Damage with schools picked from its arrow still reads the English
+  tooltip wording.)
+
+CHANGES IN 2.0.10
+- Alcaz Prison: the Defias Enforcer's Chest is a confirmed trash drop now
+  (it was under "probably drops"). Every trash mob there drops all of the
+  Trash Drops items, so their rows no longer show single mobs' portraits.
+
+CHANGES IN 2.0.9
+- Ruins of Lordaeron: Rotmender's Garb, Gloves and Sash drop from every
+  trash mob there, not from one mob each. Their rows on the Trash Drops page
+  now say ALL TRASH (in the gold letters of a rare boss's RARE) instead of
+  one mob's portrait, in every language.
+
+CHANGES IN 2.0.8
+- Home page: a dungeon with no quests for your character (e.g. "0 quests")
+  now gets the green checkmark once you have killed its last boss, the same
+  checkmark finished dungeons get for their quests (suggested on Discord by
+  Tim). Hover it: "Last boss killed". It counts kills the addon has seen
+  (the run log), and stays for that character once earned.
+
+CHANGES IN 2.0.7
+- Fixed: on a character's very first login with the addon, going straight
+  into a dungeon could freeze the loading screen (around 80%) until the
+  game was closed (reported on Discord by Caretaker). The addon's
+  background lookups (monster pictures, item IDs) now pause for every
+  loading screen and carry on a few seconds after you arrive.
+- The trash mob pictures looked up the first time are now found a few at a
+  time instead of all at once.
+- Blackmaw Hold: Shamanic Wristguards (Elder Shaman Bloodmane) and Satyr's
+  Touch (trash) now have their item IDs, so they show their real icon,
+  tooltip and name in every language.
+- Uldaman, The Platinum Discs: the Reward Voucher now has its item ID too.
+
+CHANGES IN 2.0.6
+- Loot pages: hovering the Compact / Detailed button no longer throws a
+  Lua error ("bad argument #5 to 'SetText'"); its tooltip shows again
+  (reported on Discord by 585Robin).
 
 CHANGES IN 2.0.5
 Quests

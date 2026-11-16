@@ -70,6 +70,13 @@ addon_data.core.RegisterEvent("PLAYER_ENTERING_WORLD", function() player.channel
 -- AUTO_FLICKER counts as a flicker (casting something turns it off and on).
 player.autoOffAt = 0
 local AUTO_FLICKER = 0.5
+-- Right after a stop or a landing the server hasn't seen it yet: a press
+-- then fails as if you were still moving and restarts its tries from the
+-- press (see FAILED_QUIET). In a 43-minute watch, of the last presses
+-- before a shot that failed within 0.15 s of a stop, 18 of 19 moved the
+-- try; from 0.15-0.2 s only 2 of 10. At 0.14 it went both ways, and a wrong
+-- guess leaves the bar short at the shot, so the edge is kept short of it.
+local STOP_SEEN = 0.13
 -- A switch-on only counts once Auto Shot has stayed on this long, so a press
 -- the game turns straight back off (facing away) doesn't move the bar.
 local ON_SETTLE = 0.15
@@ -118,8 +125,9 @@ end
 -- through a retry or a move is skipped, as is anything far off.
 function swing.LearnShot(st, now)
     local note
+    -- Not one that waited out a hidden reload: its shot came at the reload's end.
     if st.lapSolo and st.waited == "lap: switch-on" and st.lapAt and st.lapEnd
-        and player.moveStartAt <= st.lapAt then
+        and player.moveStartAt <= st.lapAt and not st.hiddenEnd then
         local _, _, pure = RunBlock(st)
         local lag = now - st.lapAt - pure - swing.Ping()
         -- A hasted first shot comes earlier than the windup math says, and
@@ -243,8 +251,13 @@ local SPAM_MIN_ON, SPAM_COOLDOWN = 0, 0
 -- windup would start; a press there lands right as the reload ends, and with
 -- a retry armed the server's next try is later still, so there's time to
 -- react. With the reload over (the whole bar) it's always now.
+-- Not while moving or within STOP_SEEN of a stop: a press then fails and
+-- pushes the shot a retry later (presses within 0.13 s of a stop cost 0.09 s
+-- on average and often a whole retry), so the word asks for it only once a
+-- press can go through.
 local function SpamWord(st, level, leaving, now)
     if leaving then return false end
+    if player.moving or now - player.moveStopAt < STOP_SEEN then return false end
     if level == "bar" then return true end
     return st.dur > 0 and st.start > 0 and now >= st.start + st.dur - RunBlock(st)
 end
@@ -376,7 +389,8 @@ function swing.LapOnMove(started, now)
     local st = swing.state.ranged
     if player.autoShotOn == false or st.dur <= 0 or st.start <= 0 then return end
     local _, _, pure = RunBlock(st)
-    local shot = math.max(st.start + st.dur, st.lapEnd or 0)
+    -- A hidden reload drawn as a cold start still runs to its own end.
+    local shot = math.max(st.start + st.dur, st.lapEnd or 0, st.hiddenEnd or 0)
     local try = shot - pure - RETRY_SHOW
     if started then
         -- A second move before the answer keeps the first: that's the one
@@ -429,6 +443,23 @@ function swing.LapOnMove(started, now)
 end
 
 -- Auto Shot was switched on at `now` (called by SettleOn below).
+-- Out of Auto Shot's reach right now, by the checks the bar's hold at the
+-- line uses: melee reach, the swing range, the spell range (dead zone or too
+-- far). nil when none answers, or for a target just picked (its first
+-- answers aren't trusted, bands.Settling).
+function swing.ReachOutNow()
+    local b = addon_data.bands
+    if b and b.Settling and b.Settling() then return nil end
+    if P.InMeleeReach() == true then return true end
+    local out = swing.RangedOut()
+    if out ~= nil then return out end
+    if not (b and b.SpellInRange and b.ValidTarget and b.ValidTarget("target")) then return nil end
+    local r = b.SpellInRange(75, "target")
+    if r == nil then return nil end
+    return r == false
+end
+local ReachTick  -- below
+
 local function ApplyStart(now)
     local st = swing.state.ranged
     -- Only off for a moment (an ability cast): the server kept shooting, so
@@ -446,7 +477,18 @@ local function ApplyStart(now)
     if swing.RfUnhaste then swing.RfUnhaste(st) end
     if st.dur <= 0 then st.dur = SavedReload() or 0 end
     if st.dur <= 0 then return end
-    if st.start <= 0 or st.start + st.dur <= now then
+    -- A reload still running that the bar hid when the fight ended: drawn as
+    -- a cold start from the switch-on that lands on that reload's own end,
+    -- not shown popping up part way.
+    -- Only for a clean switch-on (standing, no move since the press): the
+    -- move and retry paths time from the faked reload end.
+    local clean = not st.onMoving and not player.moving and player.moveStartAt <= now
+    local hiddenEnd = clean and swing.HiddenReload(now) and st.start + st.dur or nil
+    st.hiddenEnd = hiddenEnd
+    if hiddenEnd then
+        st.lapSolo = true
+        st.start, st.active = now - st.dur, false
+    elseif st.start <= 0 or st.start + st.dur <= now then
         -- From idle there's no reload to wait out: only the lap shows, up to
         -- the first shot. Drop any Quick Shots shift from the last reload and
         -- take the live speed.
@@ -473,6 +515,17 @@ local function ApplyStart(now)
     -- Switched on while moving: the first try fails, so show nothing until
     -- that failure (or a stop) starts the lap.
     if st.lapSolo and st.onMoving then return end
+    -- Switched on out of reach (too close, too far): no try can start a
+    -- windup, so show nothing until reach comes back (ReachTick), as a move
+    -- waits for its stop. A switch-on with a press already fails at once; one
+    -- without (a new target, a macro) had the first shot fill and sit full.
+    st.reachWait = nil
+    if st.lapSolo and swing.ReachOutNow() == true then
+        st.reachWait = now
+        addon_data.core.tickers.reachwait = ReachTick
+        if swing.LogBarNote then swing.LogBarNote("switched on out of reach: first shot waits for reach") end
+        return
+    end
     local _, _, pure = RunBlock(st)
     -- Moved after the press but before the switch-on counted: that cancelled
     -- the windup the press started.
@@ -483,6 +536,7 @@ local function ApplyStart(now)
         return
     end
     local shot = from + pure + OnExtra()
+    if hiddenEnd then shot = math.max(shot, hiddenEnd) end
     -- If the client reported its own cast, that wins over our estimate.
     if st.lapByCast and st.lapEnd then return end
     if shot > math.max(st.start + st.dur, st.lapEnd or 0) then StartLap(st, from, shot, "lap: switch-on") end
@@ -501,11 +555,24 @@ end
 -- A switch-on from idle only counts ON_SETTLE after the press, but its lap is
 -- drawn from the press so it grows smoothly from the left.
 -- Returns the press time and the lap's length, or nil.
+-- A reload still running at `at` that the bar hid when the fight ended (as
+-- SwingBars.lua's dropped bars), without "Start at 100%": a switch-on then
+-- draws it as a cold start.
+function swing.HiddenReload(at)
+    local rb = swing.bars and swing.bars.ranged
+    local cfg = rb and rb.cfg
+    if not cfg or cfg.start_full or swing.preview then return false end
+    local st, endAt = swing.state.ranged, player.combatEndAt
+    return endAt ~= nil and st.start > 0 and st.dur > 0 and st.start <= endAt and st.start + st.dur > at
+end
+
 function swing.PendingSpan()
     local at = player.pendingOn
     if not at or at - player.autoOffAt < AUTO_FLICKER then return nil end
     local st = swing.state.ranged
-    if st.start > 0 and st.start + st.dur > at then return nil end
+    -- Drawn to the hidden reload's end, at the earliest.
+    local hiddenEnd = swing.HiddenReload(at) and st.start + st.dur or nil
+    if not hiddenEnd and st.start > 0 and st.start + st.dur > at then return nil end
     -- The press already failed, so the shot is a retry away.
     if st.lapAt and st.lapAt >= at then return nil end
     -- Switched on while moving, then stopped: drawn from the stop (as
@@ -514,6 +581,8 @@ function swing.PendingSpan()
     if moved and not player.moving and player.moveStopAt >= at then at, moved = player.moveStopAt, false end
     -- Moving at or since the press: no shot coming yet.
     if moved or player.moving or player.moveStartAt > at then return nil end
+    -- Out of reach: no shot either (ApplyStart then waits for reach).
+    if swing.ReachOutNow() == true then return nil end
     -- Same reload ApplyStart will use.
     local dur = swing.QsColdReload(st, st.dur > 0 and st.dur - (st.wuShift or 0) or SavedReload() or 0)
     dur = swing.RfColdReload(st, dur)
@@ -522,14 +591,52 @@ function swing.PendingSpan()
     if dur <= 0 then return nil end
     local _, _, pure = Windup(dur)
     local len = pure + OnExtra()
+    if hiddenEnd then len = math.max(len, hiddenEnd - at) end
     if len <= 0 then return nil end
     return at, len
 end
+-- A first shot waiting for reach (ApplyStart): it starts once reach has
+-- been back REACH_BACK, timed from the first "in reach" answer, as a stop
+-- times one. Ends when Auto Shot goes off, a shot comes or a lap started.
+local REACH_BACK = 0.1
+function ReachTick()
+    local st = swing.state.ranged
+    if not st.reachWait or player.autoShotOn ~= true or not st.lapSolo or st.lapAt then
+        st.reachWait, st.reachBackAt = nil, nil
+        addon_data.core.tickers.reachwait = nil
+        return
+    end
+    local now = GetTime()
+    if swing.ReachOutNow() ~= false then st.reachBackAt = nil return end
+    st.reachBackAt = st.reachBackAt or now
+    if now - st.reachBackAt < REACH_BACK then return end
+    local from = st.reachBackAt
+    st.reachWait, st.reachBackAt = nil, nil
+    addon_data.core.tickers.reachwait = nil
+    -- Moving now: the stop starts it, as for a switch-on while moving.
+    if player.moving then st.onMoving = true return end
+    local _, _, pure = RunBlock(st)
+    local shot = from + pure + OnExtra()
+    if st.hiddenEnd then shot = math.max(shot, st.hiddenEnd) end
+    if swing.LogBarNote then swing.LogBarNote("back in reach: first shot timed from now") end
+    -- Drawn from empty now, landing on that shot (from `from` it would
+    -- appear REACH_BACK of the way in at once).
+    StartLap(st, math.min(now, shot - 0.05), shot, "lap: switch-on")
+end
+
+-- How long a fill pulled back to the line while standing takes to fade out.
+-- One length for every style (SwingBars.lua's ghost, SwingBouk.lua).
+swing.PULL_FADE = 0.15
 -- How far a cold start (first shot from rest, press `at` to shot `to`) is
 -- drawn, 0 to 1: one steady pace from the press, as the windup itself runs.
 -- All cold start drawing goes through here so the pieces line up.
+swing.COLD_SLOW = 1.1
 function swing.ColdShare(at, to, now)
-    local len = to - at
+    -- Drawn COLD_SLOW slower than the shot's own time: the whole bar in
+    -- under half a second read as rushed. The shot then usually fires a
+    -- little short of full, and the bar finishes at its own pace
+    -- (SwingBars.lua). Only the drawing; the shot's time stays as it is.
+    local len = (to - at) * swing.COLD_SLOW
     if len <= 0 then return 1 end
     return math.max(0, math.min(1, (now - at) / len))
 end
@@ -568,6 +675,12 @@ addon_data.core.RegisterEvent("START_AUTOREPEAT_SPELL", function()
             swing.state.ranged.onFirstPress = false
         else
             swing.state.ranged.onFirstPress = nil
+            -- A buff that ran out while idle slows the first shot. Known now,
+            -- so the fill drawn from the press already has the right pace
+            -- and line (ApplyStart did it only once the switch-on counted).
+            local st = swing.state.ranged
+            if swing.QsUnhaste then swing.QsUnhaste(st) end
+            if swing.RfUnhaste then swing.RfUnhaste(st) end
         end
         swing.state.ranged.onMoving = player.moving
         -- Switching on is a new try, as a press is: an old facing or range
@@ -642,6 +755,8 @@ addon_data.core.RegisterEvent("UI_ERROR_MESSAGE", function(a, b)
             and player.moveStopAt <= due - wu and blockErrAt >= due - wu and blockErrAt < due + 0.4
         if not running then st.faceBlockAt, st.faceBlockWhy = blockErrAt, kind end
         if kind ~= "range" then st.faceErrAt = blockErrAt end
+        -- The game's word on range, for the bar's hold at the edge (WindupZone).
+        if kind == "range" then player.rangeErrAt = blockErrAt end
         -- Holding a key down retries the cast every frame, and every retry
         -- sends the error again: log the same one once a second at most.
         local text = Is(a) and a or b
@@ -823,6 +938,17 @@ local PressesTick  -- below
 -- that flicker apart from a real switch-off.
 player.otherCastAt = -1
 local CAST_NEAR = 0.1
+-- The last frames another spell failed and Auto Shot failed. A red error in
+-- a frame where another spell was tried and Auto Shot didn't fail is that
+-- spell's (spamming it while facing away), not your Auto Shot press's.
+local otherFailAt, autoFailAt = -1, -1
+local function OthersError(at)
+    return (player.otherCastAt == at or otherFailAt == at) and autoFailAt ~= at
+end
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_FAILED", function(_, _, spellID)
+    if not Readable(spellID) then return end
+    if IsAutoShot(spellID) then autoFailAt = GetTime() else otherFailAt = GetTime() end
+end)
 function swing.OffByCast()
     return player.autoShotOn == false and math.abs(player.otherCastAt - player.autoOffAt) <= CAST_NEAR
         and GetTime() - player.autoOffAt < AUTO_FLICKER
@@ -835,7 +961,21 @@ addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_SENT", function(_, _, guid, 
     if not Readable(guid) then return end
     local now = GetTime()
     -- A new press may well face the right way; a red error marks it again.
-    swing.state.ranged.faceBlockAt = nil
+    -- Unless the reload and any lap are already over: then the bar would
+    -- show that old lap full. The hold stays until the press goes through
+    -- (PressesTick), which fills from the press instead: from empty, or on
+    -- from the line for a bar held there.
+    local held = swing.state.ranged
+    local rb = swing.bars and swing.bars.ranged
+    local drawnEmpty = not (rb and rb.asfShownP and rb.asfShownP > 0.02)
+    local inBox = swing.DrawnInBox and swing.DrawnInBox(rb)
+    if held.faceBlockAt and player.autoShotOn and held.dur > 0 and held.start > 0
+        and now >= math.max(held.start + held.dur, held.lapEnd or 0)
+        and (drawnEmpty or inBox or not held.lapSolo) then
+        held.heldPressAt, held.heldInBox = now, inBox and not drawnEmpty
+    else
+        held.faceBlockAt = nil
+    end
     for id, at in pairs(pressIDs) do
         if now - at > PRESS_KEEP then pressIDs[id] = nil end
     end
@@ -899,6 +1039,7 @@ end)
 -- The game sends every failure twice. Only the first copy is used.
 local lastFailID
 addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_FAILED_QUIET", function(_, guid, spellID)
+    if IsAutoShot(spellID) then autoFailAt = GetTime() end
     if not (IsAutoShot(spellID) and Readable(guid)) then return end
     if guid == lastFailID then return end
     lastFailID = guid
@@ -963,6 +1104,21 @@ addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_FAILED_QUIET", function(_, g
                 ArmSpam(st, now)
                 return LogTry(guid, (player.moving and "press while moving" or "press before the windup")
                     .. ", server retries 0.5s later")
+            end
+        end
+        -- Within STOP_SEEN of a stop: its next try comes AUTO_RETRY after the
+        -- press, whether in the reload or past it.
+        local sinceStop = pressAt - player.moveStopAt
+        if now - pressAt <= PRESS_NEAR and not player.moving and player.autoShotOn and st.dur > 0 and st.start > 0
+            and sinceStop >= 0 and sinceStop < STOP_SEEN and not st.pressThroughAt and not st.pressDue then
+            local _, _, wu = RunBlock(st)
+            local shot = pressAt + AUTO_RETRY + wu + RETRY_SHOW
+            if shot > math.max(st.start + st.dur, st.lapEnd or 0) then
+                NoteRetry(st, now)
+                StartLap(st, pressAt, shot, "lap: your press moved the server's try")
+                st.lapByServer = true
+                ArmSpam(st, now)
+                return LogTry(guid, "press right after a stop, server retries 0.5s later")
             end
         end
         -- Past the reload, a press that fails because you're moving restarts
@@ -1045,7 +1201,7 @@ function PressesTick()
         if now - at >= wait then
             pendingPresses[guid] = nil
             -- A red error with no failure report still means it didn't go through.
-            local errored = blockErrAt >= at and blockErrAt - at <= wait
+            local errored = blockErrAt >= at and blockErrAt - at <= wait and not OthersError(blockErrAt)
             if not errored and (not through or at > through) then through = at end
         end
     end
@@ -1072,6 +1228,15 @@ function PressesTick()
     if shot > cur + 0.03 then
         if st.dur > 0 and st.start > 0 and through < cur and through >= cur - pure + swing.Ping() / 2 then
             StartLap(st, through, shot, "lap: your press restarted the windup")
+            st.pressDue = shot
+            if swing.LogPress then swing.LogPress(player.moving, true) end
+        elseif st.heldPressAt == through and through >= cur then
+            -- Held by a red error with nothing left to wait for: this press
+            -- starts the shot, so the fill runs from it.
+            st.faceBlockAt, st.faceErrAt, st.heldPressAt = nil, nil, nil
+            -- Held at the line: the windup zone carries on from there.
+            if st.heldInBox then st.lapSolo = nil end
+            StartLap(st, through, shot, "lap: your press went through after a red error")
             st.pressDue = shot
             if swing.LogPress then swing.LogPress(player.moving, true) end
         end

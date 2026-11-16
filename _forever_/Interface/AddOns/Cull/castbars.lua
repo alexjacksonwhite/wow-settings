@@ -10,11 +10,11 @@ local BLIZZARD_FRAMES = {
 local HEIGHT = 14
 local Style = CullBarStyle
 local FLAT_TEXTURE = Style.FLAT_TEXTURE
-local TRACK_COLOR = { 0.24, 0.17, 0.02, 0.9 }
-local CAST_COLOR = { 1, 0.7, 0 }
-local CHANNEL_COLOR = { 0.35, 0.85, 0.4 }
-local SHIELD_COLOR = { 0.6, 0.6, 0.6 }
-local FAILED_COLOR = { 0.8, 0.2, 0.2 }
+local TRACK_COLOR = CullColors.castTrack
+local CAST_COLOR = CullColors.cast
+local CHANNEL_COLOR = CullColors.castChannel
+local SHIELD_COLOR = CullColors.gray
+local FAILED_COLOR = CullColors.castFailed
 local SHIELD_SUBLEVEL = 1
 local TEXT_INSET = 4
 local TIME_RESERVE = 34
@@ -27,7 +27,6 @@ local TEST_NAME = "Cull cast bar test"
 local PREVIEW_LOOP = 2
 local PREVIEW_TEXT = "Cast bar"
 
-local issecretvalue = Style.IsSecret
 local Readable = Style.Readable
 local RUNNING = { cast = true, channel = true }
 
@@ -113,6 +112,11 @@ local function SuppressFades(frame)
     end
 end
 
+local function OnDemand()
+    local saved = CullCastDB and CullCastDB.onDemand
+    return saved == nil or saved
+end
+
 local function Dock()
     local player = bars.player
     if not (player and player.docked) then return end
@@ -123,7 +127,8 @@ end
 local function DockGroup()
     local player = bars.player
     if not (player and player.docked and CullResourceBars.SetCastSlot) then return end
-    CullResourceBars.SetCastSlot(IsEnabled("player") and HEIGHT or nil)
+    local active = unlocked or not OnDemand() or (states.player ~= nil and states.player.kind ~= nil)
+    CullResourceBars.SetCastSlot(IsEnabled("player") and active and HEIGHT or nil)
     Dock()
 end
 
@@ -141,7 +146,7 @@ local function SetShield(bar, notInterruptible)
     local shield = bar.shield
     if shield.SetAlphaFromBoolean then
         shield:SetAlphaFromBoolean(notInterruptible)
-    elseif not issecretvalue(notInterruptible) then
+    elseif not IsSecret(notInterruptible) then
         shield:SetAlpha(notInterruptible and 1 or 0)
     else
         shield:SetAlpha(0)
@@ -150,7 +155,7 @@ end
 
 local function Placeholder(unit, now)
     local bar = bars[unit]
-    local mode = bar.source:IsShown() and (unlocked and "preview" or (IsEnabled(unit) and "empty")) or nil
+    local mode = bar.source:IsShown() and (unlocked and "preview" or (IsEnabled(unit) and not (bar.docked and OnDemand()) and "empty")) or nil
     if not mode then
         bar.mode = nil
         bar:Hide()
@@ -173,7 +178,12 @@ local function Clear(unit)
     states[unit] = {}
     local bar = bars[unit]
     bar.mode = nil
-    if bar.docked then Placeholder(unit, GetTime()) else bar:Hide() end
+    if bar.docked then
+        Placeholder(unit, GetTime())
+        if unit == "player" then DockGroup() end
+    else
+        bar:Hide()
+    end
 end
 
 local function Begin(unit, stale)
@@ -191,7 +201,7 @@ local function Begin(unit, stale)
     if stale and Readable(castID) and castID == stale then return false end
     local state = { kind = channel and "channel" or "cast", duration = duration }
     if Readable(castID) then state.castID = castID end
-    if not issecretvalue(notInterruptible) then state.notInterruptible = notInterruptible end
+    if not IsSecret(notInterruptible) then state.notInterruptible = notInterruptible end
     states[unit] = state
     bar.mode = nil
     local color = channel and CHANNEL_COLOR or CAST_COLOR
@@ -202,6 +212,7 @@ local function Begin(unit, stale)
     Fit(bar)
     bar:SetAlpha(GROUP_ALPHA)
     bar:Show()
+    if unit == "player" then DockGroup() end
     return true
 end
 
@@ -304,13 +315,14 @@ local function StartTest()
             Fit(bar)
             bar:SetAlpha(GROUP_ALPHA)
             bar:Show()
+            if unit == "player" then DockGroup() end
         end
     end
     return true
 end
 
 local function SetTime(bar, remaining)
-    if remaining == nil or issecretvalue(remaining) then
+    if remaining == nil or IsSecret(remaining) then
         bar.time:SetText("")
     else
         bar.time:SetFormattedText("%.1f", remaining)
@@ -390,6 +402,10 @@ local function HandleCast(args, words)
         SetBlizzardFrames()
         if IsEnabled(unit) then Refresh(unit) else Clear(unit) end
         CullPrint(unit .. (action == "enable" and " cast bar enabled" or " cast bar disabled, the game's own shows again"))
+    elseif action == "stack" and (unit == "always" or unit == "casting") then
+        CullCastDB.onDemand = unit == "casting"
+        DockGroup()
+        CullPrint(unit == "casting" and "player cast bar takes room in the stack only while casting" or "player cast bar always takes room in the stack")
     elseif args["test"] then
         CullPrint(StartTest() and "test cast on every cast bar for " .. TEST_SECONDS .. " seconds"
             or "close Edit Mode and /cull bars lock first")
@@ -401,7 +417,7 @@ local function HandleCast(args, words)
         end
         CullPrint(table.concat(parts, ", "))
     else
-        CullPrint("Usage: /cull cast enable or disable player, target or focus, test, status")
+        CullPrint("Usage: /cull cast enable or disable player, target or focus, stack always or casting, test, status")
     end
 end
 

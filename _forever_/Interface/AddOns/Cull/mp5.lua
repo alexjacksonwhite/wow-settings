@@ -7,10 +7,9 @@ local DURATION = 5
 local CONFIRM_WINDOW = 0.4
 local LINE_PIXELS = 6
 local LINE_TEXTURE = CullAddonPath .. "textures\\mp5_line.tga"
-local LINE_COLOR = { 1, 1, 1, 0.9 }
+local LINE_COLOR = CullColors.barLine
 local Style = CullBarStyle
 local FLAT_TEXTURE = Style.FLAT_TEXTURE
-local LEVEL_ABOVE_POWER = 3
 
 local startedAt, pendingAt, lastDropAt, lastMana = nil, nil, -math.huge, nil
 
@@ -40,7 +39,7 @@ end
 local bar = CullResourceBars.PrimaryBar()
 local overlay = CreateFrame("StatusBar", nil, bar)
 overlay:SetAllPoints()
-overlay:SetFrameLevel(bar:GetFrameLevel() + LEVEL_ABOVE_POWER)
+overlay:SetFrameLevel(bar:GetFrameLevel() + Style.LEVEL_ABOVE_POWER)
 overlay:SetStatusBarTexture(FLAT_TEXTURE)
 local fill = overlay:GetStatusBarTexture()
 fill:SetAlpha(0)

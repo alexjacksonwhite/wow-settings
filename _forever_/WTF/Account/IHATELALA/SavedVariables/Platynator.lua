@@ -193,7 +193,7 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
-[1491] = {
+[1484] = {
 ["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -285,7 +285,7 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
-[1484] = {
+[1491] = {
 ["buffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -1463,7 +1463,7 @@ PLATYNATOR_CONFIG = {
 },
 },
 ["global_scale"] = 1,
-["migration"] = 13,
+["migration"] = 14,
 ["cast_alpha"] = 1,
 ["click_region_scale_y"] = 1,
 ["out_of_range_alpha"] = 1,

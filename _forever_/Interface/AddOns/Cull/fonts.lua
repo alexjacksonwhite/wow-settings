@@ -73,10 +73,9 @@ local function ApplyFonts()
   ApplyFont(_G["GameTooltipHeader"],      uiFont)
   ApplyFont(_G["GameTooltipTextSmall"],   uiFont)
 
-  -- Action bars (hotkeys, stack counts)
+  -- Action bars (stack counts); NumberFontNormalSmall is left alone, the hotkey range dot is U+25CF, which Roboto lacks
   ApplyFont(_G["GameNormalNumberFont"],   uiFont)
   ApplyFont(_G["NumberFontNormal"],       uiFont)
-  ApplyFont(_G["NumberFontNormalSmall"],  uiFont)
   ApplyFont(_G["NumberFontNormalRight"],  uiFont)
   ApplyFont(_G["NumberFontNormalYellow"], uiFont)
 

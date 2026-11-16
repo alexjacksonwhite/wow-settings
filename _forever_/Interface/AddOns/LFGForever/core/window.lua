@@ -709,3 +709,12 @@ end
 function LFGF.OpenWindow()
 	Prepare():Show()
 end
+
+--- Open the window on the Player ratings tab, building it if needed. Used by
+--- the "rate players who left" chat link (core/rateleavers.lua). Shown first,
+--- so the tab's list is shown once, when the tab switch reaches it.
+function LFGF.OpenPlayerRatings()
+	local frame = Prepare()
+	frame:Show()
+	frame.Content.FilterPanel:ShowPlayerRatingsTab()
+end

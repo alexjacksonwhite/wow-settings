@@ -1,27 +1,25 @@
 if not (CullSwing and CullResourceBars and CullResourceBars.Subscribe) then return end
 
-local SLOT_HEIGHT = CullResourceBars.Slots.class
+local SLOT_HEIGHT = math.floor(CullResourceBars.Slots.class / 4)
 local POWER_HEIGHT = CullResourceBars.Slots.power
 local ROW_GAP = 1
-local MIN_ROW = 4
+local MIN_ROW = 2
 local STRIP_HEIGHT = 3
 local STRIP_MAX = 2
-local WEIGHT = { mh = 1, oh = 1, ranged = 2 }
 local STRIP_EDGES = { "bottom", "top" }
-local MELEE_COLOR = { 0.72, 0.52, 0.40 }
-local COLORS = { mh = MELEE_COLOR, oh = MELEE_COLOR, ranged = { 0.41, 0.75, 0.12 } }
+local MELEE_COLOR = CullColors.swingMelee
+local COLORS = { mh = MELEE_COLOR, oh = MELEE_COLOR, ranged = CullColors.swingRanged }
 local NAMES = { mh = "main hand", oh = "off hand", ranged = "ranged" }
 local BLIZZARD_FRAMES = {
     mh = "SwingTimerMainHandFrame", oh = "SwingTimerOffHandFrame", ranged = "SwingTimerRangedFrame",
 }
 local Style = CullBarStyle
 local FLAT_TEXTURE = Style.FLAT_TEXTURE
-local SLOT_TRACK = { 0.2, 0.11, 0.06, 0.9 }
-local STRIP_TRACK = { 0, 0, 0, 0.75 }
-local LEVEL_ABOVE_POWER = 3
+local SLOT_TRACK = CullColors.swingSlotTrack
+local STRIP_TRACK = CullColors.shadow
 local PREVIEW_LOOP = 2
 local END_FADE = 0.2
-local LINE_COLOR = { 1, 1, 1, 0.9 }
+local LINE_COLOR = CullColors.barLine
 local LINE_WIDTH = 1
 local WINDUP_LIMIT = 2
 local LAG_MAX_MS = 100
@@ -37,17 +35,14 @@ local function Layout(wanted, classBusy)
         return { mode = "strip", rows = rows }
     end
     local count = #wanted
-    if count == 0 then return { mode = "slot", rows = rows } end
-    local extra = SLOT_HEIGHT - count * MIN_ROW - (count - 1) * ROW_GAP
-    local total = 0
-    for _, key in ipairs(wanted) do total = total + WEIGHT[key] end
-    local y = 0
+    if count == 0 then return { mode = "slot", rows = rows, height = 0 } end
+    local needed = count * MIN_ROW + (count - 1) * ROW_GAP
+    local height = math.max(SLOT_HEIGHT, needed)
+    local each = MIN_ROW + math.floor((height - needed) / count)
     for i, key in ipairs(wanted) do
-        local height = MIN_ROW + math.floor(extra * WEIGHT[key] / total)
-        rows[i] = { key = key, y = y, height = height }
-        y = y + height + ROW_GAP
+        rows[i] = { key = key, y = (i - 1) * (each + ROW_GAP), height = each }
     end
-    return { mode = "slot", rows = rows }
+    return { mode = "slot", rows = rows, height = height }
 end
 
 
@@ -74,7 +69,7 @@ local function CreateRow(key)
     local color = COLORS[key]
     bar:SetStatusBarColor(color[1], color[2], color[3])
     bar:SetMinMaxValues(0, 1)
-    bar:SetFrameLevel(container:GetFrameLevel() + LEVEL_ABOVE_POWER)
+    bar:SetFrameLevel(container:GetFrameLevel() + Style.LEVEL_ABOVE_POWER)
     bar.border = Style.AddBorder(bar)
     bar.track = Style.AddTrack(bar)
     bar:Hide()
@@ -102,7 +97,7 @@ end
 local function Visible()
     local list = {}
     if not IsEnabled() then return list end
-    for _, key in ipairs(CullSwing.Wanted()) do
+    for _, key in ipairs(CullSwing.Wanted(unlocked)) do
         if not IsHidden(key) then list[#list + 1] = key end
     end
     return list
@@ -127,8 +122,13 @@ local function Place(bar, row, mode)
     bar.track:SetVertexColor(unpack(STRIP_TRACK))
 end
 
+local meleeShown, gated = true, false
+
 local function Relayout()
+    gated = CullSwing.MeleeGated()
+    meleeShown = CullSwing.MeleeActive()
     local layout = Layout(Visible(), classBusy)
+    CullResourceBars.SetSlotHeight(layout.mode == "slot" and layout.height or nil)
     laidOut = { mode = layout.mode, rows = layout.rows }
     local used = {}
     for _, row in ipairs(layout.rows) do
@@ -156,6 +156,7 @@ end
 
 local function Draw()
     if not container:IsShown() then return end
+    if gated and (CullSwing.MeleeActive() or unlocked) ~= (meleeShown or unlocked) then Relayout() end
     local now = GetTime()
     for _, row in ipairs(laidOut.rows) do
         local bar = rows[row.key]
@@ -166,7 +167,10 @@ local function Draw()
         elseif not progress then
             progress, alpha = FadeProgress(row.key, now)
         end
-        bar:SetValue(progress)
+        if bar.drawn ~= progress then
+            bar.drawn = progress
+            bar:SetValue(progress)
+        end
         SetFillAlpha(bar, alpha)
         bar:Show()
         if bar.line then PlaceLine(bar, laidOut.mode == "slot" and CullSwing.WindupShare() or nil) end

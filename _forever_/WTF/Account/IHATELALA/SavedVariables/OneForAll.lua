@@ -18,22 +18,22 @@ OneForAllDB = {
 },
 ["Blacksmithing"] = {
 [3324] = true,
-[2661] = true,
+[3319] = true,
 [3115] = true,
 [9983] = true,
-[3323] = true,
+[2663] = true,
 [1252229] = true,
-[2737] = true,
+[2660] = true,
 [3320] = true,
 [1245287] = true,
 [12260] = true,
-[2662] = true,
 [7408] = true,
-[2660] = true,
-[2663] = true,
-[3319] = true,
+[2662] = true,
+[2737] = true,
+[3323] = true,
+[2661] = true,
 },
-["t"] = 1794656548,
+["t"] = 1794817004,
 ["First Aid"] = {
 [1230117] = true,
 [3275] = true,
@@ -68,13 +68,22 @@ OneForAllDB = {
 [7408] = 40,
 },
 },
-["window"] = {
-["top"] = 945.3125,
-["left"] = 546.875,
+["talentPresets"] = {
+[2] = {
+{
+["ranks"] = {
 },
-["collapsedSets"] = {
+["entries"] = {
 },
-["dungeonMapKey"] = true,
+},
+{
+["ranks"] = {
+},
+["entries"] = {
+},
+},
+},
+},
 ["profiles"] = {
 ["Default"] = {
 ["qol"] = {
@@ -101,12 +110,12 @@ OneForAllDB = {
 1084,
 },
 ["GameMenuFrame"] = {
-937,
-837,
+933,
+830,
 },
 ["SettingsPanel"] = {
-605,
-1084,
+750,
+1097,
 },
 ["CharacterFrame"] = {
 81,
@@ -138,19 +147,19 @@ OneForAllDB = {
 },
 ["PlayerSpellsFrame"] = {
 15,
-1081,
+1079,
 },
 ["LootFrame"] = {
 589,
 645,
 },
 ["QuestFrame"] = {
-68,
-1020,
+72,
+1016,
 },
 ["GossipFrame"] = {
 20,
-1055,
+1054,
 },
 ["ItemTextFrame"] = {
 16,
@@ -176,6 +185,10 @@ OneForAllDB = {
 ["socialMigrated"] = true,
 ["questSparkles"] = true,
 ["lowRankKeep"] = {
+},
+["flightPos"] = {
+1141,
+1115,
 },
 ["lmTransport"] = true,
 ["mmHide"] = false,
@@ -201,6 +214,13 @@ OneForAllDB = {
 ["dungeonMapKey"] = true,
 },
 },
+["window"] = {
+["top"] = 945.3125,
+["left"] = 546.875,
+},
+["collapsedSets"] = {
+},
+["craftInvBank2"] = true,
 ["qol"] = {
 ["sparkleOrig"] = {
 ["outlineModeShowLootEffectWhenDisabled"] = "1",
@@ -225,12 +245,12 @@ OneForAllDB = {
 1084,
 },
 ["GameMenuFrame"] = {
-937,
-837,
+933,
+830,
 },
 ["SettingsPanel"] = {
-605,
-1084,
+750,
+1097,
 },
 ["CharacterFrame"] = {
 81,
@@ -262,15 +282,15 @@ OneForAllDB = {
 },
 ["PlayerSpellsFrame"] = {
 15,
-1081,
+1079,
 },
 ["LootFrame"] = {
 589,
 645,
 },
 ["QuestFrame"] = {
-68,
-1020,
+72,
+1016,
 },
 ["ItemTextFrame"] = {
 16,
@@ -278,7 +298,7 @@ OneForAllDB = {
 },
 ["GossipFrame"] = {
 20,
-1055,
+1054,
 },
 },
 ["lmFlight"] = true,
@@ -301,6 +321,10 @@ OneForAllDB = {
 ["questSparkles"] = true,
 ["lowRankKeep"] = {
 },
+["flightPos"] = {
+1141,
+1115,
+},
 ["lmTransport"] = true,
 ["unitTarget"] = true,
 ["lootFeedMoney"] = true,
@@ -318,22 +342,7 @@ OneForAllDB = {
 ["bagSlots"] = true,
 ["bagsFull"] = true,
 },
-["talentPresets"] = {
-[2] = {
-{
-["ranks"] = {
-},
-["entries"] = {
-},
-},
-{
-["ranks"] = {
-},
-["entries"] = {
-},
-},
-},
-},
+["dungeonMapKey"] = true,
 ["trainerCosts"] = {
 ["WARRIOR"] = {
 ["#11601"] = {
@@ -1195,9 +1204,9 @@ OneForAllDB = {
 ["c"] = 3100,
 ["l"] = 20,
 },
-["#1239570"] = {
-["c"] = 29000,
-["l"] = 60,
+["Seal of Righteousness|0"] = {
+["c"] = 27000,
+["l"] = 58,
 },
 ["Seal of the Crusader|0"] = {
 ["c"] = 24000,
@@ -1207,11 +1216,11 @@ OneForAllDB = {
 ["c"] = 26000,
 ["l"] = 56,
 },
-["Seal of Righteousness|0"] = {
-["c"] = 27000,
-["l"] = 58,
-},
 ["#1311595"] = {
+["c"] = 29000,
+["l"] = 60,
+},
+["#1239570"] = {
 ["c"] = 29000,
 ["l"] = 60,
 },
@@ -1636,14 +1645,28 @@ OneForAllDB = {
 ["craftList"] = {
 },
 ["altRecipes"] = {
-["Brenda-CAMWOW US1 Realm 1 PvE"] = {
-["Cooking"] = {
+["Player-6927-0178D294"] = {
+["Tailoring"] = {
 },
-["class"] = "PALADIN",
-["First Aid"] = {
+["Blacksmithing"] = {
+[3324] = true,
+[1252229] = true,
+[3115] = true,
+[9983] = true,
+[2663] = true,
+[3319] = true,
+[3320] = true,
+[2660] = true,
+[1245287] = true,
+[12260] = true,
+[7408] = true,
+[2662] = true,
+[2737] = true,
+[3323] = true,
+[2661] = true,
 },
-},
-["Vince-CAMWOW US1 Realm 9 RP PvP"] = {
+["name"] = "Vince",
+["full"] = "Vince Whitehorse",
 ["Cooking"] = {
 [2539] = true,
 [2540] = true,
@@ -1651,29 +1674,27 @@ OneForAllDB = {
 [2538] = true,
 [1229737] = true,
 },
-["Blacksmithing"] = {
-[3324] = true,
-[2661] = true,
-[3115] = true,
-[9983] = true,
-[3323] = true,
-[1252229] = true,
-[2737] = true,
-[3320] = true,
-[1245287] = true,
-[12260] = true,
-[2662] = true,
-[7408] = true,
-[2660] = true,
-[2663] = true,
-[3319] = true,
-},
 ["class"] = "WARRIOR",
 ["First Aid"] = {
 [1230117] = true,
 [3275] = true,
 },
-["Tailoring"] = {
+["realm"] = "CAMWOW US1 Realm 9 RP PvP",
+},
+["Player-6927-0011A74F"] = {
+["Cooking"] = {
+},
+["name"] = "Danedrad",
+["class"] = "ROGUE",
+["First Aid"] = {
+},
+["realm"] = "CAMWOW US1 Realm 9 RP PvP",
+},
+["Brenda-CAMWOW US1 Realm 1 PvE"] = {
+["Cooking"] = {
+},
+["class"] = "PALADIN",
+["First Aid"] = {
 },
 },
 },
@@ -1694,34 +1715,23 @@ OneForAllDB = {
 },
 ["faction"] = "Horde",
 },
-["Vince-CAMWOW US1 Realm 9 RP PvP"] = {
+["Player-6927-0178D294"] = {
+["bank"] = {
+},
+["name"] = "Vince",
+["faction"] = "Horde",
+["class"] = "WARRIOR",
 ["bags"] = {
-[2836] = 5,
-[2589] = 75,
-[929] = 1,
-[5466] = 10,
-[1251] = 16,
-[1705] = 1,
-[5469] = 7,
-[2835] = 30,
-[769] = 13,
+[2581] = 24,
+[4592] = 6,
+[5469] = 8,
 [6214] = 1,
-[2862] = 19,
+[2862] = 17,
+[769] = 3,
+[2592] = 1,
 },
-["bank"] = {
-[249391] = 2,
-[4238] = 1,
-[2840] = 65,
-[5465] = 7,
-},
-["faction"] = "Horde",
-},
-["Danedrad-CAMWOW US1 Realm 9 RP PvP"] = {
-["bags"] = {
-},
-["faction"] = "Horde",
-["bank"] = {
-},
+["full"] = "Vince Whitehorse",
+["realm"] = "CAMWOW US1 Realm 9 RP PvP",
 },
 ["Flexican-CAMWOW US1 Realm 1 PvE"] = {
 ["bags"] = {
@@ -1730,15 +1740,6 @@ OneForAllDB = {
 ["faction"] = "Alliance",
 ["bank"] = {
 },
-},
-["Neovim-CAMWOW US1 Realm 1 PvE"] = {
-["bags"] = {
-[159] = 2,
-[4536] = 4,
-},
-["bank"] = {
-},
-["faction"] = "Alliance",
 },
 ["Brenda-CAMWOW US1 Realm 1 PvE"] = {
 ["bags"] = {
@@ -1757,10 +1758,24 @@ OneForAllDB = {
 [723] = 6,
 },
 ["bank"] = {
-[6290] = 8,
-[2681] = 10,
 },
 ["faction"] = "Alliance",
+},
+["Neovim-CAMWOW US1 Realm 1 PvE"] = {
+["bags"] = {
+[159] = 2,
+[4536] = 4,
+},
+["bank"] = {
+},
+["faction"] = "Alliance",
+},
+["Dane-CAMWOW US1 Realm 1 PvE"] = {
+["bags"] = {
+},
+["faction"] = "Alliance",
+["bank"] = {
+},
 },
 ["Bank-CAMWOW US1 Realm 1 PvE"] = {
 ["bags"] = {
@@ -1775,10 +1790,14 @@ OneForAllDB = {
 },
 ["faction"] = "Alliance",
 },
-["Dane-CAMWOW US1 Realm 1 PvE"] = {
+["Player-6927-0011A74F"] = {
+["name"] = "Danedrad",
+["faction"] = "Horde",
+["realm"] = "CAMWOW US1 Realm 9 RP PvP",
+["class"] = "ROGUE",
 ["bags"] = {
+[2589] = 17,
 },
-["faction"] = "Alliance",
 ["bank"] = {
 },
 },
@@ -1786,8 +1805,8 @@ OneForAllDB = {
 ["recipeHits"] = {
 },
 ["petTeachAlerts"] = true,
-["newsSeen"] = "6.2.0",
-["flightFactor"] = 0.9755079712796362,
+["newsSeen"] = "6.2.6",
+["flightFactor"] = 0.9772606375173369,
 ["talentPlans"] = {
 [2] = {
 ["ranks"] = {
@@ -1809,21 +1828,21 @@ OneForAllDB = {
 [110882] = 137880,
 [105636] = 130360,
 [105696] = 130425,
-[105630] = 130354,
+[113631] = 141293,
 [105634] = 130358,
 [105323] = 130017,
 [110875] = 137873,
 [110879] = 137877,
-[105702] = 130431,
+[105639] = 130363,
 [105626] = 130350,
-[105693] = 130422,
+[105630] = 130354,
 [105697] = 130426,
 [105638] = 130362,
 [105327] = 130021,
 [105331] = 130025,
 [105335] = 130029,
 [105706] = 130435,
-[105639] = 130363,
+[105324] = 130018,
 [105698] = 130427,
 [105699] = 130428,
 [105705] = 130434,
@@ -1834,10 +1853,10 @@ OneForAllDB = {
 [105627] = 130351,
 [105694] = 130423,
 [105320] = 130014,
-[105324] = 130018,
+[105702] = 130431,
 [110872] = 137870,
 [105332] = 130026,
-[113631] = 141293,
+[105693] = 130422,
 [105707] = 130436,
 [110873] = 137871,
 [110874] = 137872,
@@ -1848,13 +1867,14 @@ OneForAllDB = {
 },
 },
 ["flightTimes"] = {
-["Orgrimmar, Durotar>Crossroads, The Barrens"] = 110.2030000000086,
 ["Thunder Bluff, Mulgore>Crossroads, The Barrens"] = 158.3569999999891,
+["Orgrimmar, Durotar>Crossroads, The Barrens"] = 110.2030000000086,
+["Crossroads, The Barrens>Thunder Bluff, Mulgore"] = 182.1230000000214,
 },
 ["questShare"] = {
 ["popup"] = true,
 },
-["flightPace"] = 1068.380519236084,
+["flightPace"] = 1179.184626779142,
 ["shareStatus"] = {
 },
 ["dungeonBrowse"] = {

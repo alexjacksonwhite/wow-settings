@@ -57,7 +57,7 @@ BAGANATOR_CONFIG = {
 },
 ["show_search_box"] = true,
 ["debug_categories_search"] = false,
-["bank_view_show_bag_slots"] = false,
+["bank_view_show_bag_slots"] = true,
 ["bank_view_width"] = 18,
 ["sort_method"] = "type",
 ["reverse_groups_sort_order"] = false,
@@ -138,8 +138,8 @@ BAGANATOR_CONFIG = {
 },
 ["bank_view_position"] = {
 "BOTTOMLEFT",
-312.4999694824219,
-619.166748046875,
+221.6666870117188,
+579.1668701171875,
 },
 ["recent_include_owned"] = false,
 ["guild_view_position_2"] = {
@@ -196,6 +196,10 @@ BAGANATOR_CONFIG = {
 ["default_tradegoods"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = -1,
+["addedItems"] = {
+["i:5956"] = true,
+["i:2901"] = true,
+},
 },
 },
 ["warband_bank_view_width"] = 14,
@@ -203,8 +207,7 @@ BAGANATOR_CONFIG = {
 ["add_to_category_buttons_2"] = "drag",
 ["view_type"] = "unset",
 ["bank_current_tab"] = 1,
-["currencies_tracked"] = {
-},
+["icon_text_quality_colors"] = false,
 ["character_bank_view_width"] = 14,
 ["icon_text_font_size"] = 14,
 ["bag_icon_size"] = 37,
@@ -215,6 +218,7 @@ BAGANATOR_CONFIG = {
 ["sort_ignore_bank_slots_count"] = 0,
 ["upgrade_plugin_ignored"] = {
 },
+["debug_keywords"] = false,
 ["skins"] = {
 ["blizzard"] = {
 ["no_frame_borders"] = false,
@@ -234,7 +238,6 @@ BAGANATOR_CONFIG = {
 ["empty_slot_background"] = false,
 },
 },
-["debug_keywords"] = false,
 ["bag_view_position"] = {
 "BOTTOMRIGHT",
 -123.333251953125,
@@ -273,7 +276,8 @@ BAGANATOR_CONFIG = {
 0,
 },
 ["lock_frames"] = false,
-["icon_text_quality_colors"] = false,
+["currencies_tracked"] = {
+},
 ["junk_plugin_ignored"] = {
 ["none"] = true,
 },

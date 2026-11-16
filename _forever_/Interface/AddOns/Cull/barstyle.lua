@@ -4,8 +4,7 @@ local BORDER_SUBLEVEL = -8
 local GRADIENT_DARK = 0.6
 local TEXT_FONT = "GameFontHighlightSmall"
 local TEXT_SIZE = 14
-
-local IsSecret = issecretvalue or function() return false end
+local LEVEL_ABOVE_POWER = 3
 
 local function Readable(value)
     if IsSecret(value) then return false end
@@ -18,7 +17,7 @@ local function AddBorder(frame)
     border:SetPoint("TOPLEFT", frame, "TOPLEFT", -BORDER, BORDER)
     border:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", BORDER, -BORDER)
     border:SetTexture(FLAT_TEXTURE)
-    border:SetVertexColor(0, 0, 0, 1)
+    border:SetVertexColor(unpack(CullColors.black))
     return border
 end
 
@@ -61,14 +60,28 @@ local function Suppress(frame, on)
     return true
 end
 
+local function ClassColor(class)
+    if not class or IsSecret(class) then return nil end
+    local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
+    if color then return color.r, color.g, color.b end
+    return nil
+end
+
+local function UnitClassColor(unit)
+    local _, class = UnitClass(unit)
+    return ClassColor(class)
+end
+
 CullBarStyle = {
     FLAT_TEXTURE = FLAT_TEXTURE,
-    IsSecret = IsSecret,
+    LEVEL_ABOVE_POWER = LEVEL_ABOVE_POWER,
     Readable = Readable,
     AddBorder = AddBorder,
     AddTrack = AddTrack,
     CreateText = CreateText,
     ColorBar = ColorBar,
+    ClassColor = ClassColor,
+    UnitClassColor = UnitClassColor,
     Suppress = Suppress,
 }
 -- GENERATED, edit src/modules/barstyle.lua

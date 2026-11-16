@@ -19,7 +19,7 @@ local TITLE_BAR_HEIGHT = 24
 local TOGGLE_SIZE = 18
 -- A padlock reads as "the panel is inert" far better than an eye does.
 local CLICK_THROUGH_ICON = "lock"
-local CLICK_THROUGH_SUFFIX = " |cffff8c40(click-through)|r"
+local CLICK_THROUGH_SUFFIX = " " .. ColorCode(CullColors.highlight) .. "(click-through)|r"
 local DIMMED_ALPHA = 0.45
 -- Ties in frame level make hit testing undefined, so the title bar is pinned above the
 -- frame (to keep dragging) and below the buttons (so they get their own clicks).
@@ -46,12 +46,12 @@ local WOWHEAD_NPC_URL = "https://www.wowhead.com/npc=%d"
 local SOURCE_ROW_HEIGHT = 18
 local SOURCE_ICON_SIZE = 16
 local ABILITY_INDENT = 16
-local LINK_COLOR = { 0.6, 0.8, 1 }
-local ABILITY_COLOR = { 0.62, 0.62, 0.68 }
-local ENCOUNTER_COLOR = { 1, 0.82, 0 }
-local HOVER_COLOR = { 1, 1, 1 }
+local LINK_COLOR = CullColors.sheetLink
+local ABILITY_COLOR = CullColors.sheetAbility
+local ENCOUNTER_COLOR = CullColors.gold
+local HOVER_COLOR = CullColors.white
 
-local HIGHLIGHT_COLOR = "|cffff8c40"
+local HIGHLIGHT_COLOR = ColorCode(CullColors.highlight)
 -- Verbs worth spotting mid-fight. Suffixes are matched too, so "interrupt" also
 -- covers interrupts, interrupted and interrupting. Add a word and it takes effect.
 local HIGHLIGHT_WORDS = {
@@ -308,7 +308,7 @@ local function SetClickThrough(on, announce)
 
   if announce then
     CullPrint(clickThrough
-      and "cheatsheet click-through |cffff8c40on|r, clicks pass to the world"
+      and "cheatsheet click-through " .. ColorCode(CullColors.highlight) .. "on|r, clicks pass to the world"
       or "cheatsheet click-through off")
   end
 end
@@ -409,7 +409,7 @@ local function EnsureFrame()
     title:SetFrameLevel(baseLevel + BUTTON_LEVEL)
     title:SetScript("OnClick", function() OpenJournal(builtMapID) end)
     title:SetScript("OnEnter", function(self)
-      frame.TitleText:SetTextColor(1, 1, 1)
+      frame.TitleText:SetTextColor(unpack(CullColors.white))
       GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
       ---@diagnostic disable-next-line: missing-parameter
       GameTooltip:SetText(InCombatLockdown()
@@ -418,7 +418,7 @@ local function EnsureFrame()
       GameTooltip:Show()
     end)
     title:SetScript("OnLeave", function()
-      frame.TitleText:SetTextColor(1, 0.82, 0)
+      frame.TitleText:SetTextColor(unpack(CullColors.gold))
       GameTooltip_Hide()
     end)
     -- The title covers part of the drag bar, so hand dragging back to the frame.
@@ -477,7 +477,7 @@ local function AcquireHeader(index)
   if not header then
     header = content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     header:SetJustifyH("LEFT")
-    header:SetTextColor(1, 0.82, 0)
+    header:SetTextColor(unpack(CullColors.gold))
     headers[index] = header
   end
   header:Show()
@@ -581,9 +581,9 @@ local function LayoutRow(row, entry, spells, y)
   row.text:SetWidth(CONTENT_WIDTH - x)
   row.text:SetText(FlagPrefix(entry) .. Highlight(entry.text))
   if entry.important then
-    row.text:SetTextColor(1, 0.55, 0.25)
+    row.text:SetTextColor(unpack(CullColors.sheetImportant))
   else
-    row.text:SetTextColor(0.88, 0.88, 0.88)
+    row.text:SetTextColor(unpack(CullColors.sheetBody))
   end
 
   local height = math.max(SPELL_ICON_SIZE, row.text:GetStringHeight())
@@ -656,7 +656,7 @@ end
 -- Indexed rather than unpack(), which is a Lua 5.1 global and not portable. Declared
 -- above every caller: a local referenced before its declaration reads as nil.
 local function Colorize(fontString, color)
-  fontString:SetTextColor(color[1], color[2], color[3])
+  fontString:SetTextColor(unpack(color))
 end
 
 local function SourceRowOnEnter(self)
@@ -683,7 +683,7 @@ local function AcquireSourceHeader(index)
   if not header then
     header = sourcesContent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     header:SetJustifyH("LEFT")
-    header:SetTextColor(1, 0.82, 0)
+    header:SetTextColor(unpack(CullColors.gold))
     sourceHeaders[index] = header
   end
   header:Show()
@@ -960,8 +960,8 @@ end)
 -- ============
 -- Slash command
 -- ============
-local KEY_COLOR = "|cffffd100"
-local DIM_COLOR = "|cff808080"
+local KEY_COLOR = ColorCode(CullColors.gold)
+local DIM_COLOR = ColorCode(CullColors.dim)
 
 -- Registration order is pairs order over a map-ID keyed table, which is undefined. Sorting
 -- by name is what makes "/cs 3" mean the same dungeon in the next session.

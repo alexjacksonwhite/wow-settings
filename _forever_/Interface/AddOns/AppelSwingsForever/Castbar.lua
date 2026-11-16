@@ -569,6 +569,7 @@ local function Clear()
     state.kind = nil
     state.castGUID = nil
     state.spellID = nil
+    state.multiIntAt = nil
     if failUntil == 0 then
         HideAfterCast()
     end
@@ -606,6 +607,7 @@ local function Begin(kind)
     end
 
     failUntil = 0
+    state.multiIntAt = nil
     state.kind = kind
     shownUnits = nil
     state.startTime = startMS / 1000
@@ -622,34 +624,9 @@ local function Begin(kind)
     if not castbar.use_blizzard then ShowForCast() end
 end
 
--- Only the cast on screen can fail (FAILED fires for any rejected attempt),
--- as in Blizzard's castbar.
-local function Fail(failed, castGUID, spellID)
-    if not state.kind then return end
-    -- Hidden IDs cannot be compared: the failure is taken as the cast's.
-    if not (Hidden(castGUID) or Hidden(state.castGUID)) then
-        if state.castGUID and castGUID and castGUID ~= state.castGUID then return end
-    end
-    if not (Hidden(spellID) or Hidden(state.spellID)) then
-        if state.spellID and spellID and spellID ~= state.spellID then return end
-    end
-    -- Pressing a channel again mid-channel (Eagle Eye) fails the press, with
-    -- the same spell, while the channel goes on: only a channel that has
-    -- stopped can fail. Hidden: taken as still going.
-    if state.kind == "channel" then
-        local going = UnitChannelInfo("player")
-        if Hidden(going) or going then return end
-    end
-    -- Multi-Shot is drawn from the press, so a press the game refused (on
-    -- cooldown) was never a cast.
-    if addon_data.swing.IsMultiShot(state.spellID) then
-        if failed then
-            Clear()
-            return
-        end
-        -- Interrupted at the very end, the shot still goes off a moment later.
-        if GetTime() > state.endTime - addon_data.swing.MULTI_LATE then return end
-    end
+-- The red "Failed" / "Interrupted" look, held for FAIL_HOLD.
+local function ShowFail(failed)
+    state.multiIntAt = nil
     EngineEnd()
     -- Blizzard's castbar shows it instead; a failure state here would never
     -- run out (Update skips the hidden bar).
@@ -669,6 +646,60 @@ local function Fail(failed, castGUID, spellID)
     state.kind = nil
     failUntil = GetTime() + FAIL_HOLD
     ShowForCast()
+end
+
+-- A Multi-Shot press the game refused straight away was never a cast: it
+-- goes without a trace, not filled up as if it had gone off.
+local function QuietHide()
+    state.multiIntAt = nil
+    EngineEnd()
+    HideLag()
+    Pip(false)
+    Trail(nil)
+    shownUnits = nil
+    frame.timer:SetText("")
+    state.kind, state.castGUID, state.spellID = nil, nil, nil
+    failUntil, fadeAt = 0, 0
+    frame:SetAlpha(1)
+    frame:Hide()
+    ShowPreview()
+end
+-- A refusal comes in the same frame (cooldown, range) or from the server
+-- one ping later.
+local MULTI_REFUSED = 0.05
+-- An interrupted Multi-Shot often still goes off 0.05-0.1s later; it only
+-- shows as interrupted once this passes without it.
+local MULTI_WAIT = 0.2
+
+-- Only the cast on screen can fail (FAILED fires for any rejected attempt),
+-- as in Blizzard's castbar.
+local function Fail(failed, castGUID, spellID)
+    if not state.kind then return end
+    -- Hidden IDs cannot be compared: the failure is taken as the cast's.
+    if not (Hidden(castGUID) or Hidden(state.castGUID)) then
+        if state.castGUID and castGUID and castGUID ~= state.castGUID then return end
+    end
+    if not (Hidden(spellID) or Hidden(state.spellID)) then
+        if state.spellID and spellID and spellID ~= state.spellID then return end
+    end
+    -- Pressing a channel again mid-channel (Eagle Eye) fails the press, with
+    -- the same spell, while the channel goes on: only a channel that has
+    -- stopped can fail. Hidden: taken as still going.
+    if state.kind == "channel" then
+        local going = UnitChannelInfo("player")
+        if Hidden(going) or going then return end
+    end
+    -- Multi-Shot is drawn from the press.
+    if addon_data.swing.IsMultiShot(state.spellID) then
+        local sw = addon_data.swing
+        if GetTime() - state.startTime <= sw.Ping() + MULTI_REFUSED then return QuietHide() end
+        -- Wait to see if it goes off anyway (Update).
+        if not failed then
+            state.multiIntAt = state.multiIntAt or GetTime()
+            return
+        end
+    end
+    ShowFail(failed)
 end
 
 -- Blizzard's casting bar is hidden while ours is in use, and restored on switch
@@ -745,6 +776,12 @@ local function Update()
     -- The engine draws it, and STOP ends it.
     if state.engine then return end
 
+    -- An interrupted Multi-Shot that didn't go off after all.
+    if state.multiIntAt and GetTime() - state.multiIntAt >= MULTI_WAIT then
+        ShowFail(false)
+        return
+    end
+
     local span = state.endTime - state.startTime
     if span <= 0 then
         Clear()
@@ -753,8 +790,12 @@ local function Update()
 
     local remaining = state.endTime - now
     if remaining <= 0 then
-        Clear()
-        return
+        -- Waiting on an interrupted Multi-Shot: it sits full until it's known.
+        if not state.multiIntAt then
+            Clear()
+            return
+        end
+        remaining = 0
     end
 
     -- A channel drains right to left; a cast fills left to right.
@@ -814,6 +855,7 @@ addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_SENT", function(_, _, castGU
     local info = C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(spellID)
     EngineEnd()
     failUntil = 0
+    state.multiIntAt = nil
     state.castGUID, state.spellID, state.kind = castGUID, spellID, "cast"
     shownUnits = nil
     state.startTime = GetTime()

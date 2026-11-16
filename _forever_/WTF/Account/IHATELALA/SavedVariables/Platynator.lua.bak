@@ -147,7 +147,7 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
-[1491] = {
+[1484] = {
 ["debuffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -193,7 +193,7 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
-[1484] = {
+[1491] = {
 ["debuffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {

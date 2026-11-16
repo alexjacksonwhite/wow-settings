@@ -5,9 +5,10 @@
 -- Join and Invite messages): the whisper log size, Auto-whisper on Ask to Join
 -- and on Invite, each with its message; a Search section (Show all level
 -- activities, Show suggested level ranges, the two guild / friend mark
--- options, Sort players by); and a Miscellaneous section (the Open LFG Forever key binding, Show
--- minimap button, a sentence about the language packs, a Report a bug button,
--- a Reset window position and size button).
+-- options, Sort players by); and a Miscellaneous section (the Open LFG Forever
+-- key binding, Player ratings, Show minimap button, a sentence about the
+-- language packs, a Report a bug button, a Reset window position and size
+-- button).
 --
 -- BLIZZARD'S OWN SETTINGS PANEL, BUILT FROM ITS OWN CONTROLS -- the pattern
 -- BugSack uses on this very client (examples/BugSack/config.lua, whose Forever
@@ -359,9 +360,9 @@ end
 -------------------------------------------------------
 ---------- Miscellaneous
 -------------------------------------------------------
--- The last section, five rows in the author's order: the key binding, Show
--- minimap button, the language packs sentence, Report a bug, Reset window
--- position. Headed with Blizzard's own string by
+-- The last section, six rows in the author's order: the key binding, Player
+-- ratings, Show minimap button, the language packs sentence, Report a bug,
+-- Reset window position. Headed with Blizzard's own string by
 -- default (MISCELLANEOUS, GlobalStrings/enUS.lua:14324, through core/locale.lua),
 -- so it is translated with the client unless a language pack replaces it.
 -- Until 0.8.0-dev.3 the first two had headers of their own, Minimap and
@@ -579,16 +580,29 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	-- list sorts again without knowing the Settings API.
 	local playerSortOrder = RegisterSetting(category, "playerSortOrder", L.SETTINGS_PLAYER_SORT_LABEL)
 	Settings.CreateDropdown(category, playerSortOrder, PlayerSortOptions,     -- :410
-		L.SETTINGS_PLAYER_SORT_TOOLTIP)
+		L.SETTINGS_PLAYER_SORT_PARTS_TOOLTIP)
 	Settings.SetOnValueChangedCallback(SAVED.playerSortOrder.variable, function(_, _, value)
 		EventRegistry:TriggerEvent(LFGF.EVENT_PLAYER_SORT_ORDER_CHANGED, value)
 	end)
 
-	-- Miscellaneous: the header, then the key binding, Show minimap button,
-	-- the language packs sentence, Report a bug and Reset window position.
+	-- Miscellaneous: the header, then the key binding, Player ratings, Show
+	-- minimap button, the language packs sentence, Report a bug and Reset
+	-- window position.
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L.MISCELLANEOUS))
 
 	layout:AddInitializer(KeybindingRow())
+
+	-- Player ratings: one of Blizzard's checkbox rows, on by default. While it
+	-- is on, the window has a third tab where recent allies are rated
+	-- (core/playerratings.lua); its change is announced, the minimap button's
+	-- way, so the tab comes and goes at once. The label is the tab's own title,
+	-- and the tooltip one sentence on what the feature is for.
+	-- .claude/rules/player-ratings.md
+	local showPlayerRatings = RegisterSetting(category, "showPlayerRatings", L.PLAYER_RATINGS)
+	Settings.CreateCheckbox(category, showPlayerRatings, L.SETTINGS_PLAYER_RATINGS_TOOLTIP)
+	Settings.SetOnValueChangedCallback(SAVED.showPlayerRatings.variable, function(_, _, value)
+		EventRegistry:TriggerEvent(LFGF.EVENT_PLAYER_RATINGS_CHANGED, value)
+	end)
 
 	-- Show minimap button. Its change is re-announced over EventRegistry, the
 	-- whisper log size's pattern above, so core/minimap.lua shows or hides the

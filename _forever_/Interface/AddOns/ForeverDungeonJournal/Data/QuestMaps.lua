@@ -3,7 +3,7 @@ FDJ = FDJ or _G.ForeverDungeonJournal_NS
 
 FDJ.QUEST_START_MAPS = {
     -- Excavation Site: Wetlands prerequisite quest giver.
-    [95663] = { mapID = 1417, x = 0.740, y = 0.360, label = "Zaruk — Hammerfall", targetName = "Zaruk", detail = "Start Dragonmaw Rumors here" },
+    [95663] = { mapID = 1417, x = 0.7454, y = 0.3563, label = "Zaruk — Hammerfall", targetName = "Zaruk", detail = "Start Dragonmaw Rumors here" },
 
     -- Hall of Thanes quest givers.
     [96394] = { mapID = 1455, x = 0.333, y = 0.481, label = "Afadra Dunwall — top of Old Ironforge", targetName = "Afadra Dunwall", detail = "Top of Old Ironforge, outside the dungeon" },
@@ -200,7 +200,7 @@ FDJ.QUEST_START_MAPS = {
     [95682] = { mapID = 1437, x = 0.514, y = 0.592, label = "Deathstalker Agent — Wetlands", targetName = "Deathstalker Agent" },
     [95697] = { mapID = 1454, x = 0.574, y = 0.534, label = "Borstan — Orgrimmar", targetName = "Borstan" },
     [95772] = { mapID = 1433, x = 0.256, y = 0.464, label = "Dorin Songblade — Redridge Mountains", targetName = "Dorin Songblade" },
-    [96800] = { mapID = 1416, x = 0.094, y = 0.626, label = "Magus Olvek — Alterac Mountains", targetName = "Magus Olvek" },
+    [96800] = { mapID = 1416, x = 0.094, y = 0.626, label = "Magus Olvek — Dalaran", targetName = "Magus Olvek" },
     [96984] = { mapID = 1421, x = 0.684, y = 0.452, label = "Image of Archmage Modera — Silverpine Forest", targetName = "Image of Archmage Modera" },
     [96986] = { mapID = 1424, x = 0.624, y = 0.204, label = "Melisara — Hillsbrad Foothills", targetName = "Melisara" },
     [96988] = { mapID = 1458, x = 0.458, y = 0.732, label = "Doctor Martin Felben — Undercity", targetName = "Doctor Martin Felben" },
@@ -353,9 +353,6 @@ FDJ.MAP_QUEST_PINS = {
             } },
             { name = "Lokhtos Darkbargainer", quests = {
                 { id = 7604, name = "A Binding Contract", dungeon = "Blackrock Depths", acts = { "end" } },
-            } },
-            { name = "Private Rocknot", quests = {
-                { id = 4295, name = "Rocknot's Ale", dungeon = "Blackrock Depths", acts = { "start", "end" } },
             } },
         } },
         { floor = 2, x = 0.632, y = 0.732, spots = {

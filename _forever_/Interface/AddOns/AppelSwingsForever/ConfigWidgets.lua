@@ -164,7 +164,10 @@ local function AttachTip(frame, title, text)
         t:ClearAllPoints()
         t:SetPoint("BOTTOMLEFT", self, "TOPLEFT", 0, 4)
         t:SetText(title, 1, 1, 1)
-        if text then t:AddLine(text, nil, nil, nil, true) end
+        -- A function: built as it shows (text that follows a setting).
+        local body = text
+        if type(body) == "function" then body = body() end
+        if body then t:AddLine(body, nil, nil, nil, true) end
         t:Show()
     end)
     frame:HookScript("OnLeave", function() if tip then tip:Hide() end end)

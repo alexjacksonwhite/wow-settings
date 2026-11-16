@@ -93,7 +93,10 @@ function swing.FireProgress(f, now)
         -- the game says it was cancelled. Only a move in its last bit (the
         -- move line's edge) still lets the shot fire. A tap that's over before
         -- the game has answered stays dropped, or the bar blinked back.
-        if (player.moving or st.moveCheck)
+        -- Waiting out a hidden reload, a move before its windup cancels
+        -- nothing, so the fill keeps going rather than blinking out.
+        local waiting = st.hiddenEnd and now < st.hiddenEnd - pure
+        if (player.moving or st.moveCheck) and not waiting
             and (now < stop - pure or player.moveStartAt < stop - swing.P.TrustWindow()) then
             f.asfFireKey = nil
             return nil
@@ -134,6 +137,8 @@ function swing.FireProgress(f, now)
     if f.asfFireSkip then return nil end
     local len = stop - f.asfFireAt
     if len <= 0 then return 1 end
+    -- A first shot from rest is drawn a little slower, as ColdShare does.
+    if st.lapSolo then len = len * swing.COLD_SLOW end
     local p0 = f.asfFireP0
     return math.min(1, p0 + (1 - p0) * (now - f.asfFireAt) / len)
 end
@@ -194,6 +199,19 @@ local function PaintLit(f, t, solo)
             end
             return
         end
+    end
+    if solo == "ghost" then
+        -- The part of the fill a pull-back took away, painted as the fill
+        -- itself while it fades out (swing.DrawGhost).
+        t:SetBlendMode("BLEND")
+        swing.PaintFill(t, cfg.texture_atlas, cfg.texture_path, c, cfg.atlas_raw, true)
+        if not ((cfg.texture_atlas or "") ~= "" or (cfg.texture_path or "") ~= "") then
+            t:SetColorTexture(1, 1, 1, 1)
+            t:SetVertexColor(c[1], c[2], c[3], c[4] or 1)
+        end
+        t.boostOn = false
+        if t.boost then t.boost:Hide() end
+        return
     end
     if solo == "past" or solo == "road" then
         -- The empty track past the Auto Shot line (or the spam cue's part
@@ -423,6 +441,24 @@ function swing.DrawPast(f, on, lineX, fw, trackW, two, lineR, w2)
         PutSeg(f, "asfPast2", f.fill2, true, math.max(lineR, w2), maxW, maxW, a, "past")
     else
         Hide(f, "asfPast2")
+    end
+end
+
+-- A pull-back's lost part, from the fill's new end (to) to where it was
+-- (from), both 0 to 1 of a band, at alpha a. nil from hides it. With two
+-- bands each band gets its own.
+function swing.DrawGhost(f, from, to, a, trackW, two)
+    if not (from and f.fill) then
+        Hide(f, "asfGhost")
+        Hide(f, "asfGhost2")
+        return
+    end
+    local maxW = two and trackW / 2 or trackW
+    PutSeg(f, "asfGhost", f.fill, f.fromRight and true or false, to * maxW, from * maxW, maxW, a, "ghost")
+    if two and f.fill2 then
+        PutSeg(f, "asfGhost2", f.fill2, true, to * maxW, from * maxW, maxW, a, "ghost")
+    else
+        Hide(f, "asfGhost2")
     end
 end
 

@@ -151,7 +151,7 @@ local function BuildSwingPage(page, key, title)
             local path, size, flags = self:GetFont()
             if path then nameProbe:SetFont(path, size, flags) end
             nameProbe:SetText(self:GetText())
-            self:SetWidth(math.max(30, math.min(140, math.ceil(nameProbe:GetStringWidth()) + 20)))
+            self:SetWidth(math.max(30, math.min(140, math.ceil(nameProbe:GetStringWidth()) + 12)))
             -- The box was narrower when the text went in and stays scrolled.
             if not self:HasFocus() then self:SetCursorPosition(0) end
         end)
@@ -508,6 +508,48 @@ local function AddRangeRibbon(L, cfg)
     end)
     AttachTip(showCb, "Shown", "Show the selected band on the readout.")
 
+    -- The band's sound (BandSounds.lua): played when you come into this band.
+    local function soundOf(key)
+        local s = cfg().sounds
+        return s and s[key] or "None"
+    end
+    local B = addon_data.bands
+    local sndFs = erow:CreateFontString(nil, "OVERLAY", INK_FONT)
+    sndFs:SetPoint("LEFT", showFs, "RIGHT", 18, 0)
+    sndFs:SetText("Sound")
+    sndFs:SetTextColor(LABEL_COLOR[1], LABEL_COLOR[2], LABEL_COLOR[3])
+    local sndDd = NewDropdown(erow,
+        function() return B and B.SoundList and B.SoundList() or { { name = "None" } } end,
+        function()
+            local n = soundOf(Selected())
+            -- One from an addon that's gone: still named, marked missing.
+            if B and B.SoundKnown and not B.SoundKnown(n) then return n .. " (missing)" end
+            return n
+        end,
+        function(sel)
+            local c = cfg()
+            c.sounds = c.sounds or {}
+            c.sounds[Selected()] = sel.name ~= "None" and sel.name or nil
+            if B and B.PlaySound then B.PlaySound(sel.name) end
+        end, nil, 170)
+    sndDd:SetPoint("LEFT", sndFs, "RIGHT", 6, 0)
+    AttachTip(sndDd, "Sound", "Played when you come into the selected band. It has to hold "
+        .. "a moment first, so a flicker on an edge stays quiet, and two sounds are "
+        .. "never less than a second apart. Sounds other addons share show up here too.")
+    local test = CreateFrame("Button", nil, erow, "UIPanelButtonTemplate")
+    test:SetSize(52, 22)
+    test:SetText("Test")
+    test:SetPoint("LEFT", sndDd, "RIGHT", 6, 0)
+    test:SetScript("OnClick", function()
+        local n = soundOf(Selected())
+        if n == "None" then return end
+        if not (B and B.PlaySound and B.PlaySound(n)) then
+            print("|cFF33D94DAppelSwingsForever:|r couldn't play \"" .. n .. "\".")
+        end
+    end)
+    AttachTip(test, "Test", "Plays the selected band's sound.")
+    local sndInner = select(1, sndDd:GetChildren())
+
     local function RefreshEditor()
         local key = Selected()
         local c = colorOf(key)
@@ -515,6 +557,12 @@ local function AddRangeRibbon(L, cfg)
         -- Not while typing: that would wipe a half-entered name.
         if not nameBox:HasFocus() then nameBox:SetText(nameOf(key)) end
         showCb:SetChecked(not isOff(key))
+        -- The sound picker shows the newly selected band's sound.
+        if sndInner and sndInner.GenerateMenu then pcall(sndInner.GenerateMenu, sndInner) end
+        -- A band that's switched off is never shown, so its sound can't play.
+        local on = not isOff(key)
+        sndDd:SetAlpha(on and 1 or 0.4)
+        test:SetEnabled(on)
     end
 
     for _, key in ipairs(BAND_KEYS) do
@@ -576,6 +624,7 @@ local function BuildBandsPage(page)
     ROW.readout(L, cfg)
     ROW.show_yards(L, cfg)
     ROW.yards_unit(L, cfg)
+    ROW.dz_meter(L, cfg)
     ROW.castbar_look(L, cfg)
 
     L:Block("Size and place", nil, { col = 1 })
@@ -588,6 +637,8 @@ local function BuildBandsPage(page)
     ROW.texture(L, cfg, "bands")
     ROW.border(L, cfg)
     L:Join(function() ROW.border_colour(L, cfg) end)
+    -- The dead-zone boxes' colours and texture.
+    ROW.dz_look(L, cfg)
     ROW.text_colour(L, cfg, "bands")
 
     -- The bands as a "ribbon": one bar across the page, segments in order

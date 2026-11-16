@@ -429,7 +429,7 @@ end
 -- character they made the account-wide file large. A character not logged in
 -- for BACKUP_DAYS (deleted, most likely) loses its copy.
 local BACKUP_SKIP = { mob_speeds = true, mob_delays = true, mob_learned = true, mob_seen = true,
-    mob_dual = true, mob_order = true, yards_calib = true, yards_close = true, trace = true, shot_lags = true, last_ping = true }
+    mob_dual = true, mob_order = true, yards_calib = true, yards_close = true, trace = true, watch = true, shot_lags = true, last_ping = true }
 local BACKUP_DAYS = 180
 addon_data.core.RegisterEvent("PLAYER_LOGOUT", function()
     local key = BackupKey()

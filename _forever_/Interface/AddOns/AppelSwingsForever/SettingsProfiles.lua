@@ -36,7 +36,7 @@ local NOT_IN_PROFILE = { last_section = true, ranged_reload = true, mob_speeds =
     yards_close = true, yards_calib = true, yards_lag = true, yards_offset = true, windup = true,
     range_blocked = true,
     -- /asf trace's recording (SwingBars.lua): a debug capture, this session's only.
-    trace = true,
+    trace = true, watch = true,
     -- This character's learned shot timing (SwingAutoShot.lua) and last ping
     -- (SwingWindup.lua).
     shot_lags = true, last_ping = true }

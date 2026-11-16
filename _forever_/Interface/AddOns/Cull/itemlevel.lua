@@ -3,12 +3,10 @@
 
 if not (TooltipDataProcessor and Enum and Enum.TooltipDataType and C_Item and C_Item.GetItemInfo) then return end
 
-local issecretvalue = issecretvalue or function() return false end
-
 local ITEM_CLASS_WEAPON = 2
 local ITEM_CLASS_ARMOR = 4
 local GET_ITEM_INFO_CLASS_INDEX = 12
-local LEVEL_COLOR = "|cffffd100"
+local LEVEL_COLOR = ColorCode(CullColors.gold)
 local DISPLAY_FORMAT = "ItemLevel %d"
 local FALLBACK_NATIVE_FORMAT = "Item Level %d"
 
@@ -18,7 +16,7 @@ local function HasLevelLine(data)
     if levelPrefix == "" then return false end
     for _, line in ipairs(data.lines or {}) do
         local text = line.leftText
-        if text and not issecretvalue(text) and text:find(levelPrefix, 1, true) then return true end
+        if text and not IsSecret(text) and text:find(levelPrefix, 1, true) then return true end
     end
     return false
 end
@@ -48,7 +46,7 @@ end
 local function AddItemLevel(tooltip, data)
     if not data or HasLevelLine(data) then return end
     local link = ItemRef(data)
-    if not link or issecretvalue(link) or not IsGear(link) then return end
+    if not link or IsSecret(link) or not IsGear(link) then return end
     local level = ItemLevel(link)
     if not level or level <= 0 then return end
     tooltip:AddLine(LEVEL_COLOR .. string.format(DISPLAY_FORMAT, level) .. "|r")

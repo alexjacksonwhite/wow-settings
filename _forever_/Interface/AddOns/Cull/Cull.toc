@@ -3,8 +3,10 @@
 ## Author: Alex White
 ## Version: 0.2
 ## IconTexture: Interface\Icons\ability_rogue_smoke
-## SavedVariables: CullQuestDump, CullFontDebug, CullCheatsheetDB, CullResourceBarsDB, CullSwingDB, CullCastDB, CullPagingDB, CullDebug
+## SavedVariables: CullQuestDump, CullFontDebug, CullCheatsheetDB, CullResourceBarsDB, CullSwingDB, CullCastDB, CullPagingDB, CullShinyDB, CullDebug
+## SavedVariablesPerCharacter: CullMinimapDB
 
+colors.lua
 main.lua
 screen.lua
 icons.lua
@@ -23,10 +25,13 @@ resourcebars.lua
 swing.lua
 swingbars.lua
 castbars.lua
+xpframe.lua
+minimap.lua
 mp5.lua
 durability.lua
 itemlevel.lua
 naked.lua
+shiny.lua
 teleport-items.lua
 cheatsheet.lua
 bulldoze.lua

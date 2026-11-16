@@ -1,6 +1,7 @@
 
 LFGForeverDB = {
 ["showAllLevelRanges"] = true,
+["showPlayerRatings"] = true,
 ["showActivityLevelRanges"] = true,
 ["askToJoinAutoWhisper"] = true,
 ["markGuildmates"] = true,

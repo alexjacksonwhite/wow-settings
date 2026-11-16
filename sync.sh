@@ -22,6 +22,10 @@
 # - pull mac:   pulls SavedVariables + AddOns from the MacBook -> local
 # - push mac:   pushes SavedVariables + AddOns from local -> MacBook
 #
+# Addon folders deleted on the source are removed from the destination: pull win deletes them locally (so git sees
+# the deletion) and every push deletes them on the target. Blizzard_* folders are never removed, and nothing is
+# pruned when the source has no addon folders at all. --dry lists them as "Only in".
+#
 # Blizzard_* addon folders are never copied to mac and never pushed to win, and in those directions each
 # addon folder is replaced whole, so files an addon update removed do not linger.
 #
@@ -94,6 +98,12 @@ fi
 REPLACE_ADDONS=0
 case "$MODE/$PLATFORM" in
   push/win | pull/mac | push/mac) REPLACE_ADDONS=1 ;;
+esac
+
+# Addon folders deleted on the source are removed from the destination: pull win (the authoritative install) and every push.
+PRUNE_ADDONS=0
+case "$MODE/$PLATFORM" in
+  pull/win | push/*) PRUNE_ADDONS=1 ;;
 esac
 
 # ----------------------------
@@ -264,6 +274,34 @@ changed_addons() {
   rm -rf "$cha_tmp"
 }
 
+# prune_addons SRC DST: removes addon folders from DST that SRC no longer has; Blizzard's own are kept. Skipped when SRC has none.
+prune_addons() {
+  pa_found=0
+  for pa_dir in "$1"/*/; do
+    [ -d "$pa_dir" ] && pa_found=1
+  done
+  if [ "$pa_found" = 0 ]; then
+    echo "[WARN] no addon folders in $1, not pruning $2"
+    return 0
+  fi
+  for pa_dir in "$2"/*/; do
+    [ -d "$pa_dir" ] || continue
+    pa_name="$(basename "$pa_dir")"
+    # shellcheck disable=SC2254
+    case "$pa_name" in
+      $BLIZZARD_ADDON_GLOB) continue ;;
+    esac
+    [ ! -d "$1/$pa_name" ] || continue
+    if [ "$DRY" = 1 ]; then
+      echo "  Only in $2: $pa_name"
+    else
+      echo "[REMOVE] $2/$pa_name"
+      rm -rf "${2:?}/$pa_name"
+      echo changed >>"$CHANGE_MARK"
+    fi
+  done
+}
+
 # copy_addons SRC DST: syncs addon folders in parallel. Replace mode makes each folder match whole and skips Blizzard's own.
 copy_addons() {
   ca_tmp="$(mktemp -d)"
@@ -306,6 +344,7 @@ copy_addons() {
     echo "[ERROR] rsync failed for an addon folder under $1"
     exit 1
   fi
+  [ "$PRUNE_ADDONS" = 0 ] || prune_addons "$1" "$2"
 }
 
 # sync_flavor SRC_ROOT DST_ROOT FLAVOR WITH_ADDONS REQUIRE_DST

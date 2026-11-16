@@ -724,6 +724,45 @@ function yards.InMelee()
 end
 yards.Offset = Offset
 
+-- The last edge crossed and the closing speed measured between it and the
+-- one before (yd/s, negative closing in), with the bracket the checks give
+-- now: for the dead-zone meter, which carries the yards on at that speed
+-- while you stand (a mob's speed is hidden in combat, so the number here
+-- waits for the next edge). nil unless that speed was measured, not guessed.
+function yards.Closing()
+    if not (valid and st.last and st.rate) or st.guessed then return nil end
+    return st.last.at, st.last.t, st.rate, st.lo, st.hi
+end
+
+-- The yards from the target's placed spot (exact; nil until it is placed).
+function yards.Placed() return valid and st.tx and yards.Shown(st, GetTime()) or nil end
+-- Edges the range readout learns where they flip (the dead zone's start,
+-- melee reach while moving): saved and kept like melee reach.
+function yards.Edge(key) return yards.Learned(LearnedList(key)) end
+function yards.LearnEdge(key, d)
+    local r = yards.Learn(LearnedList(key, true), d)
+    Say(string.format("%s: %.2f yd this time (learned %s)", key, d, r and string.format("%.2f", r) or "not yet"))
+    return r
+end
+
+-- The dead zone's two ends in range-check yards: Auto Shot's minimum range
+-- (from the spell, asked once a second) and the learned melee reach. Either
+-- is nil while unknown.
+local dzMin, dzAt = nil, -1
+function yards.DeadZone()
+    local now = GetTime()
+    if now - dzAt > 1 then
+        dzAt = now
+        local lo = SpellRange(75)
+        dzMin = Plain(lo) and type(lo) == "number" and lo > 0 and lo or nil
+    end
+    local reach
+    for i = 1, #rungs do
+        if rungs[i].key == "melee" then reach = rungs[i].r end
+    end
+    return dzMin, Plain(reach) and type(reach) == "number" and reach or nil
+end
+
 -- The readout text: one number, nil while nothing is known (the strip then
 -- keeps its band's name).
 function yards.Text()
@@ -763,9 +802,10 @@ local POLL, acc = 1 / 60, 0
 local FULL, nextFull = 0.2, 0
 local function Tick(elapsed)
     -- Only while something reads the yards: the range readout's "Show
-    -- yards" (bands.Label) or /asf yards log. Else every look and every
-    -- check here was work no one saw; learning waits until it is on.
-    if not (yards.logging or (bands.showYards and bands.enabled ~= false)) then
+    -- yards" (bands.Label), its dead-zone boxes, or /asf yards log. Else
+    -- every look and every check here was work no one saw; learning waits
+    -- until it is on.
+    if not (yards.logging or ((bands.showYards or (bands.MeterWanted and bands.MeterWanted())) and bands.enabled ~= false)) then
         if valid ~= nil then
             valid, placed, lastPX, posSpeed = nil, nil, nil, nil
             Reset()

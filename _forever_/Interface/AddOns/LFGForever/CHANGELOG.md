@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0
+
+- New: Player ratings, a new tab that lists the players you recently played with. Rate each one 1 to 3 stars.
+  - Rated players are marked red, silver or green in the LFG list and the Whispers tab, and players you rated 1 star go to the bottom of the list.
+  - A line in chat warns you when a player you rated 1 star joins your party.
+  - On by default. You can turn it off under Miscellaneous in the settings.
+- New: Add WoW Friend in the right-click menu of a whisper or an ally.
+- Changed: your friends now come before your guild members in the LFG list.
+
 ## 1.4.0
 
 - New: once you click Ask to Join on a group, its button gets a small green check and says "Ask to join again", so you can see which groups you've already asked. The mark stays until you reload or log out. Translated in every language pack.

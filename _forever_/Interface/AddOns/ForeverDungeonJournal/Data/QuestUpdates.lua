@@ -1297,6 +1297,201 @@ FDJ.NPC_FLOORS = {
 }
 -- END npcfloors
 
+-- BEGIN droprare
+-- droprare (2.0.8, M 15 Nov 2026): the tooltip line of a loot entry with
+-- dropNote = "EXTREMELY_RARE_DROP" (Zul'Farrak: Spellshock Leggings 1/440,
+-- Bloodletter Scalpel 1/611).
+do
+    local texts = {
+        enUS = "Extremely rare drop", deDE = "Extrem seltene Beute", frFR = "Butin extrêmement rare",
+        esES = "Botín extremadamente raro", esMX = "Botín extremadamente raro", itIT = "Bottino estremamente raro",
+        ptBR = "Saque extremamente raro", ruRU = "Чрезвычайно редкая добыча", koKR = "극히 드문 전리품",
+        zhCN = "极其稀有的掉落", zhTW = "極其稀有的掉落",
+    }
+    for locale, text in pairs(texts) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t and t.EXTREMELY_RARE_DROP == nil then t.EXTREMELY_RARE_DROP = text end
+    end
+end
+-- chainglowoff (2.0.8): the Quests page option that removes the glow
+-- (glowstep, M 15 Nov 2026: its name says "chain step")
+do
+    local texts = {
+        enUS = { "Remove quest glow on chain step \"Pick it up\"", "A quest whose chain you have finished, and that you can take now, glows gold in the quest list. Tick this to remove the glow (\"Pick it up\" stays)." },
+        deDE = { "Questleuchten bei „Annehmen“ (Questreihen-Schritt) entfernen", "Eine Quest, deren Questreihe du abgeschlossen hast und die du jetzt annehmen kannst, leuchtet in der Questliste golden. Anhaken, um das Leuchten zu entfernen („Annehmen“ bleibt)." },
+        frFR = { "Retirer la lueur des quêtes « À prendre » (étape de suite)", "Une quête dont vous avez fini la suite, et que vous pouvez prendre, brille en doré dans la liste des quêtes. Cochez pour retirer la lueur (« À prendre » reste)." },
+        esES = { "Quitar el brillo de misiones «Recoger» (paso de cadena)", "Una misión cuya cadena has terminado y que ya puedes recoger brilla en dorado en la lista de misiones. Márcalo para quitar el brillo («Recoger» se queda)." },
+        itIT = { "Rimuovi il bagliore delle missioni «Da prendere» (passo della catena)", "Una missione di cui hai finito la catena, e che ora puoi prendere, brilla d'oro nell'elenco delle missioni. Spunta per togliere il bagliore («Da prendere» resta)." },
+        ptBR = { "Remover o brilho das missões \"Pegar\" (etapa de cadeia)", "Uma missão cuja cadeia você terminou, e que já pode pegar, brilha dourada na lista de missões. Marque para remover o brilho (\"Pegar\" continua)." },
+        ruRU = { "Убрать свечение заданий «Взять» (шаг цепочки)", "Задание, цепочку которого вы прошли и которое уже можно взять, светится золотом в списке заданий. Отметьте, чтобы убрать свечение («Взять» останется)." },
+        koKR = { "연계 퀘스트 단계 \"수락 가능\" 빛 효과 끄기", "연계 퀘스트를 마쳐 지금 받을 수 있는 퀘스트는 퀘스트 목록에서 금빛으로 빛납니다. 체크하면 빛 효과가 사라집니다(\"수락 가능\"은 남습니다)." },
+        zhCN = { "移除任务链步骤“可以接取”的任务光效", "已完成任务链、现在可以接取的任务会在任务列表中发出金光。勾选后移除光效（“可以接取”仍会显示）。" },
+        zhTW = { "移除任務鏈步驟「可以接取」的任務光效", "已完成任務鏈、現在可以接取的任務會在任務列表中發出金光。勾選後移除光效（「可以接取」仍會顯示）。" },
+    }
+    texts.esMX = texts.esES
+    for locale, pair in pairs(texts) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t then
+            if t.OPT_HIDE_CHAIN_GLOW == nil then t.OPT_HIDE_CHAIN_GLOW = pair[1] end
+            if t.OPT_HIDE_CHAIN_GLOW_TIP == nil then t.OPT_HIDE_CHAIN_GLOW_TIP = pair[2] end
+        end
+    end
+end
+-- bossquest (2.0.8): the tooltip of the quest beside a boss's name
+do
+    local tips = {
+        enUS = "Click to open the quest", deDE = "Klicken, um die Quest zu öffnen", frFR = "Cliquez pour ouvrir la quête",
+        esES = "Haz clic para abrir la misión", esMX = "Haz clic para abrir la misión", itIT = "Clicca per aprire la missione",
+        ptBR = "Clique para abrir a missão", ruRU = "Нажмите, чтобы открыть задание", koKR = "클릭하여 퀘스트 열기",
+        zhCN = "点击打开任务", zhTW = "點擊打開任務",
+    }
+    for locale, text in pairs(tips) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t and t.BOSS_QUEST_TIP == nil then t.BOSS_QUEST_TIP = text end
+    end
+end
+-- END droprare
+
+-- BEGIN rarelabels
+-- darkreaver (2.0.8, M 15 Nov 2026): a boss's own label in place of "Rare"
+-- (rareLabel), in the player's language when it is listed here.
+do
+    local LABELS = {
+        ["Paladin Mount Quest Boss"] = {
+            deDE = "Paladin-Reittierquest-Boss", frFR = "Boss quête monture paladin",
+            esES = "Jefe misión montura paladín", esMX = "Jefe misión montura paladín",
+            itIT = "Boss destriero paladino", ptBR = "Chefe montaria de paladino",
+            ruRU = "Босс квеста коня паладина", koKR = "성기사 탈것 퀘스트 보스",
+            zhCN = "圣骑士坐骑任务首领", zhTW = "聖騎士坐騎任務首領",
+        },
+    }
+    function FDJ.RareLabelText(label)
+        if type(label) ~= "string" then return nil end
+        local byLang = LABELS[label]
+        local lang = FDJ.GetLanguage and FDJ.GetLanguage() or nil
+        return (byLang and lang and byLang[lang]) or label
+    end
+end
+-- END rarelabels
+
+-- BEGIN questrowtrial
+-- questrowtrial (2.0.8, M 15 Nov 2026, tried on The Deadmines and Scarlet Monastery: Library first): the
+-- quest list of these dungeons shows the character's own faction only
+-- (unless "Show both factions' quests" is on in the options; the crest at
+-- the top is the character's, locked), and its rows have no faction crests:
+-- in their place a round ! (as big as the turn-in ?) that shows how to pick
+-- the quest up, with "Pick it up" beside it once its quest chain is done.
+FDJ.QUESTROW_TRIAL = {
+    ["The Deadmines"] = true,
+    ["Scarlet Monastery: Library"] = true, -- (M, 15 Nov 2026: "now do the same for scarlet lib quests")
+}
+-- questrowall (2.0.8, M 15 Nov 2026: "roll this update for every single
+-- dungeon"): every dungeon's quest list now (the list above is what was
+-- tried first).
+FDJ.QUESTROW_ALL = true
+do
+    local strings = {
+        enUS = { "Pick it up", "How to pick it up", "Its quest chain first: %s", "Show both factions' quests",
+            "Lets you switch a dungeon's quest list to the other faction's quests (the crests at the top of the list). Off: you only see your own faction's quests.",
+            "Your faction's quests. To see the other faction's too: Options, \"Show both factions' quests\".", "Show pickup on map" },
+        deDE = { "Annehmen", "So nimmst du sie an", "Erst die Questreihe: %s", "Quests beider Fraktionen anzeigen",
+            "Lässt dich die Questliste eines Dungeons auf die Quests der anderen Fraktion umschalten (die Wappen oben in der Liste). Aus: Du siehst nur die Quests deiner Fraktion.",
+            "Die Quests deiner Fraktion. Um auch die der anderen zu sehen: Optionen, \"Quests beider Fraktionen anzeigen\".", "Annahmeort auf der Karte zeigen" },
+        frFR = { "À prendre", "Comment la prendre", "D'abord sa suite de quêtes : %s", "Afficher les quêtes des deux factions",
+            "Permet d'afficher dans la liste des quêtes d'un donjon celles de l'autre faction (les blasons en haut de la liste). Désactivé : vous ne voyez que les quêtes de votre faction.",
+            "Les quêtes de votre faction. Pour voir aussi celles de l'autre : Options, « Afficher les quêtes des deux factions ».", "Afficher sur la carte où la prendre" },
+        esES = { "Recoger", "Cómo conseguirla", "Primero su cadena de misiones: %s", "Mostrar misiones de ambas facciones",
+            "Te deja cambiar la lista de misiones de una mazmorra a las de la otra facción (los blasones de arriba de la lista). Desactivado: solo ves las misiones de tu facción.",
+            "Las misiones de tu facción. Para ver también las de la otra: Opciones, «Mostrar misiones de ambas facciones».", "Mostrar en el mapa dónde conseguirla" },
+        itIT = { "Da prendere", "Come prenderla", "Prima la sua catena di missioni: %s", "Mostra le missioni di entrambe le fazioni",
+            "Ti permette di passare l'elenco delle missioni di un'istanza a quelle dell'altra fazione (gli stemmi in cima all'elenco). Disattivato: vedi solo le missioni della tua fazione.",
+            "Le missioni della tua fazione. Per vedere anche quelle dell'altra: Opzioni, «Mostra le missioni di entrambe le fazioni».", "Mostra sulla mappa dove prenderla" },
+        ptBR = { "Pegar", "Como pegá-la", "Primeiro a cadeia de missões: %s", "Mostrar missões das duas facções",
+            "Permite trocar a lista de missões de uma masmorra para as da outra facção (os brasões no topo da lista). Desligado: você só vê as missões da sua facção.",
+            "As missões da sua facção. Para ver também as da outra: Opções, \"Mostrar missões das duas facções\".", "Mostrar no mapa onde pegá-la" },
+        ruRU = { "Взять", "Как взять задание", "Сначала цепочка заданий: %s", "Показывать задания обеих фракций",
+            "Позволяет переключать список заданий подземелья на задания другой фракции (гербы вверху списка). Выкл.: видны только задания вашей фракции.",
+            "Задания вашей фракции. Чтобы видеть и задания другой: Настройки, «Показывать задания обеих фракций».", "Показать на карте, где взять" },
+        koKR = { "수락 가능", "퀘스트 받는 방법", "먼저 연계 퀘스트: %s", "양 진영 퀘스트 보기",
+            "던전 퀘스트 목록을 다른 진영의 퀘스트로 바꿀 수 있습니다(목록 위의 문장). 끄기: 자신의 진영 퀘스트만 보입니다.",
+            "자신의 진영 퀘스트입니다. 다른 진영 퀘스트도 보려면: 설정, \"양 진영 퀘스트 보기\".", "받는 곳을 지도에 표시" },
+        zhCN = { "可以接取", "如何接取", "先完成任务链：%s", "显示两个阵营的任务",
+            "可以将副本的任务列表切换为另一阵营的任务（列表顶部的徽记）。关闭：只显示你所在阵营的任务。",
+            "你所在阵营的任务。要同时查看另一阵营的任务：选项，“显示两个阵营的任务”。", "在地图上显示接取地点" },
+        zhTW = { "可以接取", "如何接取", "先完成任務鏈：%s", "顯示兩個陣營的任務",
+            "可以將副本的任務列表切換為另一陣營的任務（列表頂部的徽記）。關閉：只顯示你所在陣營的任務。",
+            "你所在陣營的任務。要同時查看另一陣營的任務：選項，「顯示兩個陣營的任務」。", "在地圖上顯示接取地點" },
+    }
+    strings.esMX = strings.esES
+    local keys = { "PICK_IT_UP", "PICKUP_HOW", "PICKUP_CHAIN_FIRST", "OPT_BOTH_FACTIONS", "OPT_BOTH_FACTIONS_TIP", "FACTION_LOCKED_TIP", "PICKUP_ON_MAP" }
+    for locale, texts in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t then
+            for i, key in ipairs(keys) do
+                if t[key] == nil then t[key] = texts[i] end
+            end
+        end
+    end
+end
+-- END questrowtrial
+
+-- BEGIN npcupstairs
+-- upstairs (2.0.8, M 15 Nov 2026): quest NPCs up a flight of stairs inside a
+-- building (Raleigh the Devout: upstairs in the Southshore inn). Once the
+-- arrow shows the NPC's portrait (the NPC is in reach), it says "Go
+-- upstairs" under the yards.
+FDJ.NPC_UPSTAIRS = {
+    ["Raleigh the Devout"] = true,
+}
+do
+    local strings = {
+        enUS = "Go upstairs", deDE = "Geh nach oben", frFR = "Montez à l'étage", esES = "Sube al piso de arriba",
+        itIT = "Sali al piano di sopra", ptBR = "Suba as escadas", ruRU = "Поднимитесь наверх",
+        koKR = "위층으로 올라가세요", zhCN = "上楼", zhTW = "上樓",
+    }
+    strings.esMX = strings.esES
+    for locale, text in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t and t.ARROW_GO_UP == nil then t.ARROW_GO_UP = text end
+    end
+end
+-- END npcupstairs
+
+-- BEGIN questrp
+-- questrp (2.0.8, M 15 Nov 2026): a quest whose hand-in starts a little scene
+-- before the NPC offers the next quest (Down the Scarlet Path: Raleigh the
+-- Devout breaks the seal on Anton's letter, reads it, speaks, throws it on
+-- the table; then In the Name of the Light). The arrow stays on the NPC and
+-- says "Wait for the RP" until the scene's last line (lines = how many the
+-- NPC says or emotes); the time it took is kept, so the next time it counts
+-- down. The lines: AzerothCore creature_text, NPC 3980 (SOURCES.txt).
+FDJ.QUEST_RP = {
+    [1052] = { npc = 3980, name = "Raleigh the Devout", lines = 3 },
+}
+do
+    local strings = {
+        enUS = { "Wait for the RP", "Wait for the RP (%ds)" },
+        deDE = { "Warte auf die Szene", "Warte auf die Szene (%d s)" },
+        frFR = { "Attendez la fin de la scène", "Attendez la fin de la scène (%d s)" },
+        esES = { "Espera a que termine la escena", "Espera a que termine la escena (%d s)" },
+        itIT = { "Aspetta la fine della scena", "Aspetta la fine della scena (%d s)" },
+        ptBR = { "Aguarde o fim da cena", "Aguarde o fim da cena (%d s)" },
+        ruRU = { "Дождитесь конца сценки", "Дождитесь конца сценки (%d с)" },
+        koKR = { "장면이 끝날 때까지 기다리세요", "장면이 끝날 때까지 기다리세요 (%d초)" },
+        zhCN = { "等待剧情结束", "等待剧情结束（%d秒）" },
+        zhTW = { "等待劇情結束", "等待劇情結束（%d秒）" },
+    }
+    strings.esMX = strings.esES
+    for locale, pair in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t then
+            if t.ARROW_RP_WAIT == nil then t.ARROW_RP_WAIT = pair[1] end
+            if t.ARROW_RP_WAIT_TIME == nil then t.ARROW_RP_WAIT_TIME = pair[2] end
+        end
+    end
+end
+-- END questrp
+
 -- BEGIN dalaranquests
 -- Kirin Tor quests from Archmage Lan'dalock in Dalaran (Alterac Mountains),
 -- seen in the game on 2026-11-06. Alliance for now: Dalaran is where the
@@ -1319,15 +1514,15 @@ do
             level = 60,
             requires = 55,
             faction = "Both",
-            pickup = "Ekkal, Ruins of Eldarath, Azshara (41.8, 38.8)",
+            pickup = "Ekkal, Ruins of Eldarath, Azshara (42.0, 38.9)", -- blackmawaudit (2.0.36)
             objective = "Enter Blackmaw Hold and recover 5 Blackmaw Pouches for Ekkal at the Ruins of Eldarath in Azshara.",
-            turnin = "Ekkal, Ruins of Eldarath, Azshara (41.8, 38.8)",
+            turnin = "Ekkal, Ruins of Eldarath, Azshara (42.0, 38.9)",
             rewardSummary = "90s  •  Timbermaw Hold +150",
             liveXPFallback = 13200,
             requiredItem = { 273050, "Blackmaw Pouch", 1, 5, "From the Blackmaw furbolgs inside Blackmaw Hold" },
             note = "Afterwards Ekkal takes more pouches as a repeatable quest (Timbermaw Hold +100).",
-            startMap = { mapID = 1447, x = 0.418, y = 0.388, label = "Ekkal — Ruins of Eldarath, Azshara", targetName = "Ekkal" },
-            turninMap = { mapID = 1447, x = 0.418, y = 0.388, label = "Ekkal — Ruins of Eldarath, Azshara", targetName = "Ekkal" },
+            startMap = { mapID = 1447, x = 0.420, y = 0.389, label = "Ekkal — Ruins of Eldarath, Azshara", targetName = "Ekkal" },
+            turninMap = { mapID = 1447, x = 0.420, y = 0.389, label = "Ekkal — Ruins of Eldarath, Azshara", targetName = "Ekkal" },
         } },
         -- shapersquests (2.0.4): real IDs, XP and reputation from Wowhead
         -- Forever (quest tooltips) and ForeverChanges, cross-checked with the
@@ -2059,6 +2254,10 @@ do
         pickup = AT_WOODWYRD, turnin = AT_WOODWYRD, map = WOODWYRD, turninMap = WOODWYRD,
         requiredItems = { {258296, "Vial of Earth Song Water", 1, "From the small geyser in the pools Rotgrip swims around in, Maraudon"} },
         note = "A Maraudon dungeon quest (see Maraudon). Use the vial on the burning tree next to Woodwyrd, not on Woodwyrd himself.",
+        -- rfdstep (2.0.30): only on this chain's step page (Agamaggan's Blood,
+        -- Razorfen Downs); Maraudon's own Rot and Regret page has no such line.
+        warning = "Yes, this step is in MARAUDON. It's needed to unlock this Razorfen quest.",
+        warningTop = true, -- 2.0.31: above the Objective
     }
     D[93601] = {
         level = 45, requires = 35,
@@ -2097,6 +2296,8 @@ do
         }
         for _, q in ipairs(db.quests) do
             if FOREVER_XP[q.id] then q.liveXPFallback = FOREVER_XP[q.id] end
+            -- rfdstep (2.0.31): the chain's Rot and Regret step is done in Maraudon.
+            if q.id == 93604 and not q.warning then q.warning = "WARNING: This chain has a step in Maraudon" end
             if q.id == 3341 or q.id == 3636 then
                 q.rewardItems = { {10824, "Amberglow Talisman", 3}, {270081, "Purified Ring", 3}, {10823, "Vanquisher's Sword", 3} }
                 q.rewardSummary = (q.id == 3341) and "Undercity +150" or "Stormwind +150"
@@ -2235,7 +2436,7 @@ do
         objective = "Take your reward voucher to Dinita Stonemantle in the Vault of Ironforge.",
         turnin = "Dinita Stonemantle, The Vault, Ironforge (33.8, 60.2)",
         startMap = MAGELLAS, turninMap = DINITA,
-        providedItem = { 0, "Reward Voucher", 1, "Given by High Explorer Magellas when you accept the quest" },
+        providedItem = { 8070, "Reward Voucher", 1, "Given by High Explorer Magellas when you accept the quest" },
         liveXPFallback = 420,
         rewardSummary = "",
         rewardChoice = true,
@@ -2410,13 +2611,19 @@ do
                 requires = 49,
                 pickup = "Alaana Stormwalker, Skywatcher Plateau, Mulgore (33.4, 22.5)",
                 startMap = { mapID = 1412, x = 0.334, y = 0.225, label = "Alaana Stormwalker — Skywatcher Plateau", targetName = "Alaana Stormwalker", detail = "Where the skycutter lands, northwest of Thunder Bluff" },
-                objective = "Recover a Fragment of the Firelands from Blackrock Depths for Alaana Stormwalker in Mulgore.",
+                objective = "Recover a Fragment of the Firelands from Magmus in Blackrock Depths for Alaana Stormwalker in Mulgore.",
                 turnin = "Alaana Stormwalker, Skywatcher Plateau, Mulgore (33.4, 22.5)",
                 liveXPFallback = 14800,
                 rewardSummary = "85s  •  Cenarion Circle +300",
                 rewards = "14,800 XP • 85s • Cenarion Circle +300",
                 rewardItems = {},
-                note = "Get the fragment from the Firelands elementals inside Blackrock Depths. Which one drops it isn't confirmed yet; please report it on Discord. Seen picked up at level 49.",
+                -- fragmentmagmus (2.0.7): Wowhead Forever item 277129, "Dropped by:
+                -- Magmus" (Vakos on Discord, M, 14 Nov 2026). Wowhead's 20.48% is left out:
+                -- for a quest item it should be every kill while on the quest (M).
+                requiredItems = {
+                    {277129, "Fragment of the Firelands", 1, "Drops from Magmus in Blackrock Depths"},
+                },
+                note = "The Fragment of the Firelands drops from Magmus, the guardian at the door to the Imperial Seat in Blackrock Depths. Seen picked up at level 49.",
             })
         end
         if not have[9015] then
@@ -2469,8 +2676,8 @@ end
 do
     local D, C, XP = FDJ.QUEST_PREREQ_DETAILS, FDJ.QUEST_PREREQ_CHAINS, FDJ.FOREVER_QUEST_XP_FALLBACK
     local bh = FDJ.DB and FDJ.DB["Blackmaw Hold"]
-    local EKKAL = "Ekkal, Ruins of Eldarath, Azshara (41.8, 38.8)"
-    local EKKAL_MAP = { mapID = 1447, x = 0.418, y = 0.388, label = "Ekkal — Ruins of Eldarath, Azshara", targetName = "Ekkal" }
+    local EKKAL = "Ekkal, Ruins of Eldarath, Azshara (42.0, 38.9)" -- blackmawaudit (2.0.36)
+    local EKKAL_MAP = { mapID = 1447, x = 0.420, y = 0.389, label = "Ekkal — Ruins of Eldarath, Azshara", targetName = "Ekkal" }
     if bh then
         bh.quests = bh.quests or {}
         local have = {}
@@ -2478,27 +2685,31 @@ do
         local function Add(q) if not have[q.id] then table.insert(bh.quests, q) have[q.id] = true end end
         Add({
             id = 92066, name = "The Twin Bears", faction = "Both", level = 55, requires = 47,
-            pickup = "Lorekeeper Nok, Ursolan (probably; he takes the totems)",
+            pickup = "Lorekeeper Nok, Ursolan, Azshara (41.4, 20.0)", -- confirmed by M; spot: Wowhead Forever (2.0.39)
             objective = "Find the Totem of Ursoc and the Totem of Ursol inside Blackmaw Hold. Then, return them to Lorekeeper Nok at Ursolan.",
-            turnin = "Lorekeeper Nok, Ursolan",
+            turnin = "Lorekeeper Nok, Ursolan, Azshara (41.4, 20.0)",
+            startMap = { mapID = 1447, x = 0.414, y = 0.200, label = "Lorekeeper Nok — Ursolan, Azshara", targetName = "Lorekeeper Nok" },
+            turninMap = { mapID = 1447, x = 0.414, y = 0.200, label = "Lorekeeper Nok — Ursolan, Azshara", targetName = "Lorekeeper Nok" },
             liveXPFallback = 11300,
             rewardSummary = "Timbermaw Hold +150",
             rewards = "11,300 XP • Timbermaw Hold +150",
             rewardChoice = true,
             rewardItems = { {279891, "Guidance of Ursoc", 2}, {279892, "Wisdom of Ursol", 2} },
-            note = "Needs Timbermaw Hold reputation Neutral or better. The required level isn't confirmed yet.",
+            note = "Needs Timbermaw Hold reputation Neutral or better.",
         })
         Add({
             id = 92065, name = "Blackmaw Reclamation", faction = "Both", level = 60, requires = 47,
-            pickup = "Gatekeeper Rageroar, Ursolan (probably; he takes the head)",
+            pickup = "Gatekeeper Rageroar, Ursolan, Azshara (42.4, 20.2)", -- blackmawaudit (2.0.36)
             objective = "Bring Varrox Bleakhoof's Head to Gatekeeper Rageroar at Ursolan.",
-            turnin = "Gatekeeper Rageroar, Ursolan",
+            turnin = "Gatekeeper Rageroar, Ursolan, Azshara (42.4, 20.2)",
+            startMap = { mapID = 1447, x = 0.424, y = 0.202, label = "Gatekeeper Rageroar — Ursolan, Azshara", targetName = "Gatekeeper Rageroar" },
+            turninMap = { mapID = 1447, x = 0.424, y = 0.202, label = "Gatekeeper Rageroar — Ursolan, Azshara", targetName = "Gatekeeper Rageroar" },
             liveXPFallback = 13200,
             rewardSummary = "Timbermaw Hold +150",
             rewards = "13,200 XP • Timbermaw Hold +150",
             rewardChoice = true,
             rewardItems = { {260216, "Ouroboros Ring", 3}, {260217, "Eagle's Head Signet", 3}, {260218, "Malefactor's End", 3}, {260219, "Engraved Band", 3} },
-            note = "Varrox Bleakhoof, the last boss, has the head. Needs Timbermaw Hold reputation Neutral or better. The required level isn't confirmed yet.",
+            note = "Varrox Bleakhoof, the last boss, has the head. Comes after the Blackmaw Counter-Offensive chain. Players report it needs Timbermaw Hold reputation Friendly.",
         })
         Add({
             id = 96246, name = "Blackmaw Pouches", faction = "Both", level = 60, requires = 55,
@@ -2520,7 +2731,7 @@ do
             rewardSummary = "Regurgitated Seed Pod",
             rewards = "Regurgitated Seed Pod",
             rewardItems = { {249900, "Regurgitated Seed Pod", 1} },
-            note = "Repeatable. The quest text sends you after the Legashi satyrs. Who gives it isn't known yet; please report it on Discord.",
+            note = "Repeatable. By its completion text you feed the flesh to a hungry lasher, which spits out a seed pod. Where it is isn't known yet; please report it on Discord.", -- blackmawaudit (2.0.36)
         })
         for _, q in ipairs(bh.quests) do
             if q.id == 92070 then q.liveXPFallback = 11300 end
@@ -3313,13 +3524,36 @@ do
     }
 
     -- Horde
+    -- muggchain (2.0.8, M 15 Nov 2026: his "Eye of Mugg: Horde chain audit",
+    -- a player's report that the list jumped from Encroaching Twilight to
+    -- Clugfist's Decree): the whole way to Clugfist's Decree is listed now.
+    -- Krom'rosh's two first quests, then Tran'gul's two Twilight quests,
+    -- Clubtoe's quests in the Sunnyglade cave (two quests are called The
+    -- Purple Ones: 95417, then 95601), back to Tran'gul, on to Clugfist and
+    -- his two quests. Quests done side by side follow each other in the list
+    -- (every step is needed). Rise Up! stays (a player's report on Wowhead's
+    -- 94968 lists it; the quest databases don't), with the quest that leads
+    -- to it, Rumblings of Discontent, before it.
     local horde = {
+        { id = 93786, name = "A Message in Blood" },
+        { id = 93787, name = "Food for the Taking" },
         { id = 94483, name = "Show Them How It's Done" },
         { id = 94672, name = "Encroaching Twilight" },
+        { id = 94680, name = "Twilight Missives" },
+        { id = 94727, name = "Digging for Answers" },
+        { id = 95417, name = "The Purple Ones" },
+        { id = 95601, name = "The Purple Ones" },
+        { id = 95602, name = "Sickening Lights" },
+        { id = 95427, name = "Twilight No More!" },
+        { id = 95418, name = "Spread the Word" },
+        { id = 95420, name = "Land of Giants" },
+        { id = 95424, name = "Might Makes Right" },
+        { id = 95425, name = "Unworthy Champion" },
         { id = 95428, name = "Clugfist's Decree" },
         { id = 94744, name = "The Wayward Warrior" },
         { id = 94748, name = "Break Their Chains" },
         { id = 94745, name = "Carving a Path" },
+        { id = 95431, name = "Rumblings of Discontent" },
         { id = 95432, name = "Rise Up!" },
         { id = 94768, name = "Bring Me His Head" },
     }
@@ -3378,6 +3612,105 @@ do
     local XP = FDJ.FOREVER_QUEST_XP_FALLBACK
     XP[94877] = 3150; XP[94886] = 380; XP[94888] = 3750; XP[94889] = 3750; XP[94891] = 4050
     XP[94672] = 3300; XP[95428] = 330
+
+    -- muggchain (2.0.8): the steps added to the Horde chain, and what was
+    -- not known about the old ones. Givers, hand-ins, levels and XP: Icy
+    -- Veins Forever and forever-xp.com (they agree); where they stand:
+    -- forever-xp.com.
+    local CLUBTOE = { mapID = M, x = 0.500, y = 0.470, label = "Clubtoe — Sunnyglade cave, Riverglades", targetName = "Clubtoe" }
+    local BRUTE = { mapID = M, x = 0.492, y = 0.467, label = "Twilight Brute — Sunnyglade cave, Riverglades", targetName = "Twilight Brute" }
+    local AT_TRANGUL = "Tran'gul, Rog'mar, Riverglades (59.5, 44.0)"
+    local AT_CLUBTOE = "Clubtoe, in the cave under Sunnyglade, Riverglades (50.0, 47.0; the cave's entrance is near 50, 46)"
+    local AT_BRUTE = "Twilight Brute, in the cave under Sunnyglade, Riverglades (49.2, 46.7)"
+    local AT_CLUGFIST = "Clugfist, Bolder'ok, Riverglades (64.4, 14.8)"
+    local AT_CRAGROG = "Crag'rog, Riverglades (27.4, 37.0)"
+    D[93786] = {
+        level = 36, requires = 35,
+        objective = "Slay 12 Meadowsbrook Farmhands, then return to Krom'rosh with news of your success.",
+        pickup = AT_KROM, turnin = AT_KROM, map = KROM, turninMap = KROM,
+        note = "Done alongside Food for the Taking.",
+    }
+    D[93787] = {
+        level = 36, requires = 36,
+        objective = "Steal 6 Feed Satchels from the Alliance farm in Meadowsbrook then return to Krom'rosh.",
+        pickup = AT_KROM, turnin = AT_KROM, map = KROM, turninMap = KROM,
+        note = "Done alongside A Message in Blood. Krom'rosh offers Show Them How It's Done once this is handed in.",
+    }
+    D[94483].level, D[94483].requires = 39, 36
+    D[94483].pickup, D[94483].turnin = AT_KROM, AT_KROM
+    D[94483].map, D[94483].turninMap = KROM, KROM
+    D[94672].note = "Done alongside Twilight Missives; Tran'gul gives Digging for Answers once both are handed in."
+    D[94680] = {
+        level = 41, requires = 36,
+        objective = "Retrieve 3 Twilight Missives from Twilight Shadowmancers in Sunnyglade for Tran'gul in Rog'mar.",
+        pickup = AT_TRANGUL, turnin = AT_TRANGUL, map = TRANGUL, turninMap = TRANGUL,
+        note = "Done alongside Encroaching Twilight; Tran'gul gives Digging for Answers once both are handed in.",
+    }
+    D[94727] = {
+        level = 40, requires = 36,
+        objective = "Convince a Twilight's Hammer miner in Sunnyglade to divulge their secrets.",
+        pickup = AT_TRANGUL, turnin = AT_CLUBTOE, map = TRANGUL, turninMap = CLUBTOE,
+    }
+    D[95417] = {
+        level = 40, requires = 36,
+        objective = "Find missing ogres in the caves beneath Sunnyglade for Clubtoe.",
+        pickup = AT_CLUBTOE, turnin = AT_BRUTE, map = CLUBTOE, turninMap = BRUTE,
+        note = "The first of two quests called The Purple Ones. Clubtoe gives Sickening Lights at the same time.",
+    }
+    D[95601] = {
+        level = 40, requires = 36,
+        objective = "Kill 5 Empowered Brutes and 10 Twilight Ritualists then return to Clubtoe in Sunnyglade.",
+        pickup = AT_BRUTE, turnin = AT_CLUBTOE, map = BRUTE, turninMap = CLUBTOE,
+        note = "The second of two quests called The Purple Ones. Done alongside Sickening Lights; both are needed for Twilight No More!.",
+    }
+    D[95602] = {
+        level = 40, requires = 36,
+        objective = "Destroy 5 Twilight Ritual Circles found throughout the caves underneath Sunnyglade.",
+        pickup = AT_CLUBTOE, turnin = AT_CLUBTOE, map = CLUBTOE, turninMap = CLUBTOE,
+        note = "Done alongside The Purple Ones; both are needed for Twilight No More!.",
+    }
+    D[95427] = {
+        level = 41, requires = 36,
+        objective = "Kill Chogg'Zac in the Sunnyglade cave and collect their heads for Clubtoe.",
+        pickup = AT_CLUBTOE, turnin = AT_CLUBTOE, map = CLUBTOE, turninMap = CLUBTOE,
+        requiredItems = { {265750, "Chogg's Head", 1, "From Chogg'Zac in the Sunnyglade cave"}, {265751, "Zac's Head", 1, "From Chogg'Zac in the Sunnyglade cave"} },
+        note = "Chogg'Zac is an elite.",
+    }
+    D[95418] = {
+        level = 40, requires = 36,
+        objective = "Deliver the head of Chogg to Tran'gul in Rog'mar.",
+        pickup = AT_CLUBTOE, turnin = AT_TRANGUL, map = CLUBTOE, turninMap = TRANGUL,
+    }
+    D[95420] = {
+        level = 40, requires = 36,
+        objective = "Deliver Chogg's head to the ogre city to the north.",
+        pickup = AT_TRANGUL, turnin = AT_CLUGFIST, map = TRANGUL, turninMap = CLUGFIST,
+    }
+    D[95424] = {
+        level = 41, requires = 36,
+        objective = "Kill 7 Twilight Maulers and 7 Twilight Firecallers for Clugfist in Bolder'ok.",
+        pickup = AT_CLUGFIST, turnin = AT_CLUGFIST, map = CLUGFIST, turninMap = CLUGFIST,
+        note = "Done alongside Unworthy Champion; both are needed for Clugfist's Decree.",
+    }
+    D[95425] = {
+        level = 42, requires = 36,
+        objective = "Collect Skullthumper from Klunk for Clugfist in Bolder'ok.",
+        pickup = AT_CLUGFIST, turnin = AT_CLUGFIST, map = CLUGFIST, turninMap = CLUGFIST,
+        note = "Done alongside Might Makes Right; both are needed for Clugfist's Decree. Skullthumper is reported to drop near 75, 27.",
+    }
+    D[94748].note = "Done alongside Carving a Path; both are needed for Bring Me His Head."
+    D[94745].note = "Done alongside Break Their Chains; both are needed for Bring Me His Head."
+    D[95431] = {
+        level = 41, requires = 38,
+        objective = "Look for the Bolder'ok ogre in the nearby cave.",
+        pickup = AT_DAGROSH, turnin = AT_CRAGROG, map = DAGROSH, turninMap = CRAGROG,
+        note = "Leads to Rise Up!. Not confirmed as needed for Bring Me His Head: a player reports it, the quest databases don't list it.",
+    }
+    D[95432].note = "Comes after Rumblings of Discontent. Not confirmed as needed for Bring Me His Head: a player reports it, the quest databases don't list it."
+    D[95278].providedItem = {268705, "Blood and Battle", 1, "Given by Da'grosh when you accept the quest"}
+    XP[93786] = 2800; XP[93787] = 2800; XP[94680] = 2450; XP[94727] = 320
+    XP[95417] = 320; XP[95601] = 3150; XP[95602] = 3150; XP[95427] = 3300
+    XP[95418] = 320; XP[95420] = 320; XP[95424] = 3300; XP[95425] = 3450; XP[95431] = 330
 end
 -- END kroldokchains2
 -- END kroldokquests
@@ -3393,7 +3726,8 @@ do
     local NARA = { mapID = 1456, x = 0.756, y = 0.310, label = "Nara Wildmane — Elder Rise, Thunder Bluff", targetName = "Nara Wildmane" }
     local MATHRENGYL = { mapID = 1457, x = 0.354, y = 0.084, label = "Mathrengyl Bearwalker — Cenarion Enclave, Darnassus", targetName = "Mathrengyl Bearwalker" }
     local JEDIGA = { mapID = 1447, x = 0.225, y = 0.514, label = "Jediga — Valormok, Azshara", targetName = "Jediga" }
-    local OGTINC = { mapID = 1447, x = 0.424, y = 0.426, label = "Ogtinc — Azshara", targetName = "Ogtinc" }
+    local OGTINC = { mapID = 1447, x = 0.424, y = 0.427, label = "Ogtinc — Azshara", targetName = "Ogtinc" } -- 42.7 (blackmawaudit, 2.0.36)
+    local TRUESONG = { mapID = 1447, x = 0.118, y = 0.783, label = "Commander Truesong — Azshara", targetName = "Commander Truesong" }
     FDJ.QUEST_START_MAPS[92343] = NARA
     FDJ.QUEST_START_MAPS[92344] = MATHRENGYL
     FDJ.QUEST_START_MAPS[92069] = OGTINC
@@ -3409,9 +3743,9 @@ do
     FDJ.QUEST_PREREQ_DETAILS[92345] = {
         level = 55, requires = 45,
         objective = "Speak with Mathrengyl Bearwalker in the Cenarion Enclave in Darnassus.",
-        pickup = "Southern Azshara (giver not known yet)",
+        pickup = "Commander Truesong, Azshara (11.8, 78.3)", -- blackmawaudit (2.0.36)
         turnin = "Mathrengyl Bearwalker, Cenarion Enclave, Darnassus",
-        turninMap = MATHRENGYL,
+        map = TRUESONG, turninMap = MATHRENGYL,
     }
     FDJ.FOREVER_QUEST_XP_FALLBACK[92345] = 560
     FDJ.FOREVER_QUEST_XP_FALLBACK[92346] = 560
@@ -3427,6 +3761,115 @@ do
     end
 end
 -- END blackmawquests
+
+-- BEGIN blackmawaudit
+-- Blackmaw Hold Quest Update Audit (14 Nov 2026), checked against Icy Veins
+-- Forever (quests and NPC spawns) and Questie-derived data (pd.zroot.it):
+-- the two Blackmaw Magic givers, and the chain before Blackmaw Reclamation.
+-- Gatekeeper Rageroar's spot (42.4, 20.2) is from players (the audit); no
+-- database has his spawn yet. Unele (A Lost Memento): her spawn is Icy
+-- Veins' (NPC 249855). M confirmed Unele and Archmage Timear as the
+-- hand-ins, and Muln Earthfury in Mulgore only (2.0.37).
+do
+    local TIMEAR = { mapID = 1416, x = 0.154, y = 0.740, label = "Archmage Timear — Dalaran", targetName = "Archmage Timear" }
+    local MULN = { mapID = 1412, x = 0.334, y = 0.225, label = "Muln Earthfury — Skywatcher Plateau, Mulgore", targetName = "Muln Earthfury" }
+    local RAGEROAR = { mapID = 1447, x = 0.424, y = 0.202, label = "Gatekeeper Rageroar — Ursolan, Azshara", targetName = "Gatekeeper Rageroar" }
+    local KORSA = { mapID = 1447, x = 0.630, y = 0.233, label = "Korsa — Legashi Stronghold, Azshara", targetName = "Korsa" }
+    local UNELE = { mapID = 1447, x = 0.434, y = 0.174, label = "Unele — Ursolan, Azshara", targetName = "Unele" }
+    local RAGEROAR_TEXT = "Gatekeeper Rageroar, Ursolan, Azshara (42.4, 20.2)"
+    local GORN = "Gorn One Eye, Timbermaw Hold"
+    -- Gorn One Eye in the Timbermaw Hold tunnel: Wowhead Forever's spawn of
+    -- NPC 11555, Felwood 65.2, 2.6 (2.0.43; the turn-in ? goes there).
+    local GORN_MAP = { mapID = 1448, x = 0.652, y = 0.026, label = "Gorn One Eye — Timbermaw Hold, Felwood", targetName = "Gorn One Eye" }
+    FDJ.QUEST_START_MAPS[97173] = TIMEAR
+    FDJ.QUEST_START_MAPS[97198] = MULN
+    FDJ.QUEST_START_MAPS[92065] = RAGEROAR
+    FDJ.QUEST_START_MAPS[92066] = { mapID = 1447, x = 0.414, y = 0.200, label = "Lorekeeper Nok — Ursolan, Azshara", targetName = "Lorekeeper Nok" } -- 2.0.39
+    for _, quest in ipairs((FDJ.DB["Blackmaw Hold"] and FDJ.DB["Blackmaw Hold"].quests) or {}) do
+        if quest.id == 97173 then quest.turninMap = TIMEAR end -- confirmed (2.0.37)
+        if quest.id == 97198 then quest.turninMap = MULN end
+        if quest.id == 92070 then quest.turninMap = UNELE end -- confirmed (2.0.37)
+    end
+    -- Blackmaw Reclamation comes after Blackmaw Counter-Offensive (Icy Veins
+    -- and Wowhead Forever's quest series). Step 1 is any ONE of Master
+    -- Feardred 86777, Thinning Their Forces 86792, Later, Satyr 86796 (the
+    -- databases: "one of"; M, 2.0.42): "1. Pick one of the following
+    -- quests:", the three below it (pickone).
+    FDJ.QUEST_PREREQ_CHAINS[92065] = {
+        { id = 86777, name = "Master Feardred", choice = 1 },
+        { id = 86792, name = "Thinning Their Forces", choice = 1 },
+        { id = 86796, name = "Later, Satyr", choice = 1 },
+        { id = 86797, name = "Return to Rageroar" },
+        { id = 86798, name = "Timbermaw Reinforcements" },
+        { id = 87346, name = "Chieftain Bloodmaw" },
+        { id = 86814, name = "Blackmaw Counter-Offensive" },
+    }
+    FDJ.QUEST_PREREQ_DETAILS[86797] = {
+        level = 53, requires = 47,
+        objective = "Return to Gatekeeper Rageroar at Ursolan.",
+        pickup = "Korsa, outside Legashi Stronghold, Azshara (63.0, 23.3)",
+        turnin = RAGEROAR_TEXT,
+        map = KORSA, turninMap = RAGEROAR,
+    }
+    -- Step 1's quests (2.0.37). Korsa starts and ends Master Feardred (Wowhead
+    -- Forever); her spots and Graal's cage: Icy Veins' spawns of 236770, 237007.
+    local KORSA_TEXT = "Korsa, outside Legashi Stronghold, Azshara (63.0, 23.3)"
+    local GRAAL = { mapID = 1447, x = 0.659, y = 0.144, label = "Graal — Legashi Stronghold, Azshara", targetName = "Graal" }
+    FDJ.QUEST_PREREQ_DETAILS[86777] = {
+        level = 53, requires = 47,
+        objective = "Kill Master Feardred, and bring his amulet to Korsa.",
+        pickup = KORSA_TEXT, turnin = KORSA_TEXT,
+        map = KORSA, turninMap = KORSA,
+        requiredItems = { {235334, "Feardred's Amulet", 1, "From Master Feardred"} },
+    }
+    FDJ.QUEST_PREREQ_DETAILS[86792] = {
+        level = 54, requires = 47,
+        objective = "Kill 6 Legashi Hellraisers, 4 Legashi Soulstealers, and 2 Legashi Blackguards for Korsa outside Legashi Stronghold.",
+        pickup = KORSA_TEXT, turnin = KORSA_TEXT,
+        map = KORSA, turninMap = KORSA,
+    }
+    FDJ.QUEST_PREREQ_DETAILS[86796] = {
+        level = 54, requires = 47,
+        objective = "Help Graal break out of Legashi Stronghold, then inform Korsa outside Legashi Stronghold.",
+        pickup = "Graal, caged in Legashi Stronghold, Azshara (65.9, 14.4)",
+        turnin = KORSA_TEXT,
+        map = GRAAL, turninMap = KORSA,
+    }
+    -- Any one of the three does step 1 (Core/Journal.lua reads this table).
+    FDJ.QUEST_DONE_BY = FDJ.QUEST_DONE_BY or {}
+    FDJ.QUEST_DONE_BY[86777] = { 86792, 86796 }
+    FDJ.QUEST_DONE_BY[86792] = { 86777, 86796 }
+    FDJ.QUEST_DONE_BY[86796] = { 86777, 86792 }
+    FDJ.QUEST_PREREQ_DETAILS[86798] = {
+        level = 55, requires = 47,
+        objective = "Speak to Gorn One Eye in Timbermaw Hold and ask him to provide reinforcements.",
+        pickup = RAGEROAR_TEXT,
+        turnin = GORN,
+        map = RAGEROAR, turninMap = GORN_MAP,
+    }
+    FDJ.QUEST_PREREQ_DETAILS[87346] = {
+        level = 55, requires = 47,
+        objective = "Kill Chieftain Bloodmaw and bring his mace to Gorn One Eye in Timbermaw Hold.",
+        pickup = GORN,
+        turnin = GORN,
+        map = GORN_MAP, turninMap = GORN_MAP,
+        requiredItems = { {236631, "Bloodmaw's Basher", 1, "From Chieftain Bloodmaw"} },
+        note = "Chieftain Bloodmaw is in Felwood, south of Timbermaw Hold.",
+    }
+    FDJ.QUEST_PREREQ_DETAILS[86814] = {
+        level = 55, requires = 47,
+        objective = "Plant the Timbermaw War Banner at the Legashi Stronghold in Azshara. Kill Prince Halanox, report your victory to Gatekeeper Rageroar at Ursolan.",
+        pickup = GORN,
+        turnin = RAGEROAR_TEXT,
+        map = GORN_MAP, turninMap = RAGEROAR,
+        providedItem = {235518, "Timbermaw War Banner", 1, "Given by Gorn One Eye when you accept the quest"},
+        note = "Elite quest: bring a group for Prince Halanox.",
+    }
+    local XP = FDJ.FOREVER_QUEST_XP_FALLBACK
+    XP[86797] = 525; XP[86798] = 550; XP[87346] = 5650; XP[86814] = 7050
+    XP[86777] = 5250; XP[86792] = 5450; XP[86796] = 5450
+end
+-- END blackmawaudit
 
 -- BEGIN shapersquests
 -- Shaper's Terrace: Crystalline Elements' giver, Mayena Earthseeker, in
@@ -3770,4 +4213,5 @@ do
     }
 end
 -- END onyxiaattunement
+
 

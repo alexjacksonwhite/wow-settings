@@ -85,6 +85,7 @@ FDJ.Locales.enUS = {
     NO_FACTION_QUESTS = "No %s quests recorded for this dungeon.",
     NO_FACTION_QUESTS_TBD = "No %s quests known for this dungeon yet. It is new and its quests are still being found.",
     STEP_ACCEPT_ONLY = "(accept only)",
+    CHAIN_PICK_ONE = "You just need 1 of the following quests:",
     LOOT_NOTE_TWO_ITEMS = "Can drop 2 items",
     LOOT_NOTE_HELNURATH = "Summoned by the Warlock epic mount quest",
     UNIQUE_TRASH = "Unique dungeon trash drops",
@@ -109,6 +110,8 @@ FDJ.Locales.enUS = {
     OPT_DUNGEON_LIST = "Dungeon list",
     OPT_HIDE_ITEM_LINE = "Hide journal line on item tooltips",
     OPT_HIDE_ITEM_LINE_TIP = "Removes the line that shows which boss or quest an item comes from.",
+    OPT_AUTO_COMPARE = "Auto Item Comparison",
+    OPT_AUTO_COMPARE_TIP = "Item tooltips in the journal compare with your equipped item right away, without holding Shift.",
     MALLET_HOW = "How to get the Mallet",
     OPT_HIDE_MINIMAP = "Hide minimap button",
     OPT_HIDE_MINIMAP_TIP = "Type /dj minimap to bring the button back.",
@@ -395,6 +398,7 @@ FDJ.Locales.deDE = {
     NO_FACTION_QUESTS = "Keine %s-Quests für diesen Dungeon erfasst.",
     NO_FACTION_QUESTS_TBD = "Noch keine %s-Quests für diesen Dungeon bekannt. Er ist neu und seine Quests werden noch gesammelt.",
     STEP_ACCEPT_ONLY = "(nur annehmen)",
+    CHAIN_PICK_ONE = "Du brauchst nur 1 der folgenden Quests:",
     LOOT_NOTE_TWO_ITEMS = "Kann 2 Gegenstände droppen",
     LOOT_NOTE_HELNURATH = "Beschworen durch die epische Reittier-Quest der Hexenmeister",
     UNIQUE_TRASH = "Einzigartige Beute von Trashmobs",
@@ -419,6 +423,8 @@ FDJ.Locales.deDE = {
     OPT_DUNGEON_LIST = "Dungeonliste",
     OPT_HIDE_ITEM_LINE = "Journalzeile in Gegenstandstooltips ausblenden",
     OPT_HIDE_ITEM_LINE_TIP = "Entfernt die Zeile, die zeigt, von welchem Boss oder aus welcher Quest ein Gegenstand stammt.",
+    OPT_AUTO_COMPARE = "Automatischer Gegenstandsvergleich",
+    OPT_AUTO_COMPARE_TIP = "Gegenstandstooltips im Journal vergleichen sofort mit deinem angelegten Gegenstand, ohne dass du Shift gedrückt hältst.",
     MALLET_HOW = "So bekommst du den Hammer",
     OPT_HIDE_MINIMAP = "Minikartenknopf ausblenden",
     OPT_HIDE_MINIMAP_TIP = "Mit /dj minimap holst du den Knopf zurück.",
@@ -774,6 +780,7 @@ end
 -- instead of requiring a translation entry for every possible amount.
 local REPUTATION_NAMES = {
     deDE = {
+        ["Alliance"] = "Allianz", -- repfix (2.0.8)
         ["Gadgetzan"] = "Gadgetzan",
         ["Kirin Tor"] = "Kirin Tor",
         ["Gnomeregan Exiles"] = "Gnomeregangnome",
@@ -788,6 +795,7 @@ local REPUTATION_NAMES = {
         ["Undercity"] = "Unterstadt",
     },
     frFR = {
+        ["Alliance"] = "Alliance", -- repfix (2.0.8)
         ["Gadgetzan"] = "Gadgetzan",
         ["Kirin Tor"] = "Kirin Tor",
         ["Gnomeregan Exiles"] = "Exilés de Gnomeregan",
@@ -802,6 +810,7 @@ local REPUTATION_NAMES = {
         ["Undercity"] = "Fossoyeuse",
     },
     esES = {
+        ["Alliance"] = "Alianza", -- repfix (2.0.8)
         ["Gadgetzan"] = "Gadgetzan",
         ["Kirin Tor"] = "Kirin Tor",
         ["Gnomeregan Exiles"] = "Exiliados de Gnomeregan",
@@ -816,6 +825,7 @@ local REPUTATION_NAMES = {
         ["Undercity"] = "Entrañas",
     },
     itIT = {
+        ["Alliance"] = "Alleanza", -- repfix (2.0.8)
         ["Gadgetzan"] = "Gadgetzan",
         ["Kirin Tor"] = "Kirin Tor",
         ["Gnomeregan Exiles"] = "Esuli di Gnomeregan",
@@ -830,6 +840,7 @@ local REPUTATION_NAMES = {
         ["Undercity"] = "Sepulcra",
     },
     ptBR = {
+        ["Alliance"] = "Aliança", -- repfix (2.0.8)
         ["Gadgetzan"] = "Geringontzan",
         ["Kirin Tor"] = "Kirin Tor",
         ["Gnomeregan Exiles"] = "Exilados de Gnomeregan",
@@ -844,6 +855,7 @@ local REPUTATION_NAMES = {
         ["Undercity"] = "Cidade Baixa",
     },
     ruRU = {
+        ["Alliance"] = "Альянс", -- repfix (2.0.8)
         ["Gadgetzan"] = "Прибамбасск",
         ["Kirin Tor"] = "Kirin Tor",
         ["Gnomeregan Exiles"] = "Изгнанники Гномрегана",
@@ -858,6 +870,7 @@ local REPUTATION_NAMES = {
         ["Undercity"] = "Подгород",
     },
     koKR = {
+        ["Alliance"] = "얼라이언스", -- repfix (2.0.8)
         ["Gadgetzan"] = "가젯잔",
         ["Kirin Tor"] = "Kirin Tor",
         ["Gnomeregan Exiles"] = "놈리건 추방자",
@@ -872,6 +885,7 @@ local REPUTATION_NAMES = {
         ["Undercity"] = "언더시티",
     },
     zhCN = {
+        ["Alliance"] = "联盟", -- repfix (2.0.8)
         ["Gadgetzan"] = "加基森",
         ["Kirin Tor"] = "Kirin Tor",
         ["Gnomeregan Exiles"] = "诺莫瑞根流亡者",
@@ -886,6 +900,7 @@ local REPUTATION_NAMES = {
         ["Undercity"] = "幽暗城",
     },
     zhTW = {
+        ["Alliance"] = "聯盟", -- repfix (2.0.8)
         ["Gadgetzan"] = "加基森",
         ["Kirin Tor"] = "Kirin Tor",
         ["Gnomeregan Exiles"] = "諾姆瑞根流亡者",

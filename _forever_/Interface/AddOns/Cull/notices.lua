@@ -17,9 +17,9 @@ local LAYOUT = {
 }
 
 local STYLES = {
-  header = { fontSizeRatio = 0.040, color = { 1, 0.8, 0 } },
-  item   = { fontSizeRatio = 0.022, color = { 1, 1, 1 } },
-  hint   = { fontSizeRatio = 0.016, color = { 0.6, 0.6, 0.6 } },
+  header = { fontSizeRatio = 0.040, color = CullColors.gold },
+  item   = { fontSizeRatio = 0.022, color = CullColors.white },
+  hint   = { fontSizeRatio = 0.016, color = CullColors.gray },
 }
 
 local DEFAULT_STYLE = "header"
@@ -64,7 +64,7 @@ local function LayoutNotice(notice)
     local style = StyleFor(line.style)
     local size = FontSize(style.fontSizeRatio)
     line.text:SetFont(STANDARD_TEXT_FONT, size, "OUTLINE")
-    line.text:SetTextColor(style.color[1], style.color[2], style.color[3], 1)
+    line.text:SetTextColor(unpack(style.color))
 
     local w = math.max(math.ceil(line.text:GetStringWidth()), size)
     local h = math.ceil(size * LINE_HEIGHT_RATIO)

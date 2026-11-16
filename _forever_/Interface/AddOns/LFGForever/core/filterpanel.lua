@@ -140,13 +140,13 @@ local SETTINGS_GEAR_HOVER_ALPHA = 1.0
 local SETTINGS_GEAR_GAP = ACTIVITY_TO_SEARCH_GAP
 local SETTINGS_GEAR_PRESS_X, SETTINGS_GEAR_PRESS_Y = 1, -1
 
--- THE TWO SECTION HEADERS END IN A TEXT LINK, not an icon: "Reset filters"
--- on "Find groups by role", "Clear chat" on "Messages from players". Five icons
--- were tried for Clear chat (common-search-clearbutton, GM-raidMarker-remove,
--- transmog-icon-remove, communities-icon-redx, communities-chat-icon-minus)
--- and none read right in the client, and Reset filters' funnel
--- (Map-Filter-Button) said "open filters" as readily as "reset them". Words
--- say it; see AddHeaderLink.
+-- THE SECTION HEADERS END IN A TEXT LINK, not an icon: "Reset filters" on
+-- "Find groups by role", "Clear chat" on "Messages from players", "Clear
+-- player rating" on "Recent allies". Five icons were tried for Clear chat
+-- (common-search-clearbutton, GM-raidMarker-remove, transmog-icon-remove,
+-- communities-icon-redx, communities-chat-icon-minus) and none read right in
+-- the client, and Reset filters' funnel (Map-Filter-Button) said "open
+-- filters" as readily as "reset them". Words say it; see AddHeaderLink.
 
 local TAB_STRIP_INSET_X = 18
 -- Flush: a top tab's art is drawn to meet the panel it belongs to, and
@@ -1182,8 +1182,10 @@ end
 -------------------------------------------------------
 ---------- The tabs
 -------------------------------------------------------
--- TWO TABS over one column: FILTERS, holding all three filter sections, and
--- WHISPERS, holding the log core/whisperlog.lua builds.
+-- THREE TABS over one column: FILTERS, holding the filter sections; WHISPERS,
+-- holding the log core/whisperlog.lua builds; and PLAYER RATINGS, holding
+-- Blizzard's Recent Allies (core/playerratings.lua), shown only while its
+-- setting is on.
 --
 -- BLIZZARD'S TabSystem, not a pair of buttons of ours. Shared\TabSystem\ is
 -- gated only [ExcludeLoadGameType vanilla tbc] (Blizzard_SharedXML.toc:131-134),
@@ -1269,12 +1271,9 @@ local MY_FILTER_PROBLEMS = {
 	full = function() return MY_FILTERS_FULL end,
 }
 
---- A name as it is SHOWN: every | doubled, because a font string reads | as
---- the start of an escape sequence (patterns-ui.md, "| In A FontString Needs
---- Doubling"). The saved name stays as typed.
-local function ShownName(name)
-	return (string.gsub(name, "|", "||"))
-end
+--- A name as it is SHOWN, every | doubled (core/main.lua). The saved name stays
+--- as typed.
+local ShownName = LFGF.ShownName
 
 --- One chat line about a filter: 'LFG Forever: filter "Tanks" saved.'
 --- `sentence` is the whole line after the title, with a %s for the name, so a
@@ -1315,58 +1314,9 @@ local function SaveMyFilterFromPopup(dialog, data)
 	return false
 end
 
--- THE OKAY TOOLTIP, and why it is put back. Blizzard's popup has no tooltip for
--- its buttons, so ours goes on the button itself. But that button is
--- Blizzard's: the popups are four reused frames (GameDialog.xml:348-367), each
--- owning its buttons (:181-184), and per dialog Blizzard resets only their
--- text, enabled state and pulse (GameDialogMixin:SetupButtons,
--- GameDialog.lua:319-341). Left in place, our scripts would reach the next
--- dialog in that frame -- one of Blizzard's own, say. So OnShow keeps what was
--- there, and OnHide puts it back. Kept here, in a table of ours, not on
--- Blizzard's frame. OnClick is never touched.
-local okayRestore = setmetatable({}, { __mode = "k" })
-
-local function HookOkayTooltip(dialog)
-	local okay = dialog:GetButton1()
-	okayRestore[okay] = {
-		motion = okay:GetMotionScriptsWhileDisabled(),
-		onEnter = okay:GetScript("OnEnter"),
-		onLeave = okay:GetScript("OnLeave"),
-	}
-	-- A disabled button fires no OnEnter unless told to; Blizzard sets the
-	-- same flag on its own Role Check button for its reason tooltip
-	-- (Blizzard_LFGVanilla_Listing.xml:413).
-	okay:SetMotionScriptsWhileDisabled(true)
-	okay:SetScript("OnEnter", function(self)
-		local reason = MyFilterReason(dialog:GetEditBox():GetText())
-		if self:IsEnabled() or reason == nil then
-			return
-		end
-		-- Titled with what the popup is for, the same title as the Save new
-		-- filter link's own tooltip (the author's choice).
-		LFGF.ShowTooltip(self, LFGF.SAVE_NEW_FILTER_LABEL, reason)
-	end)
-	okay:SetScript("OnLeave", function(self)
-		if GameTooltip:GetOwner() == self then
-			GameTooltip:Hide()
-		end
-	end)
-end
-
-local function RestoreOkay(dialog)
-	local okay = dialog:GetButton1()
-	local saved = okayRestore[okay]
-	if not saved then
-		return
-	end
-	okayRestore[okay] = nil
-	if GameTooltip:GetOwner() == okay then
-		GameTooltip:Hide()
-	end
-	okay:SetMotionScriptsWhileDisabled(saved.motion)
-	okay:SetScript("OnEnter", saved.onEnter)
-	okay:SetScript("OnLeave", saved.onLeave)
-end
+-- THE OKAY TOOLTIP is the shared one (LFGF.HookPopupOkayTooltip, core/main.lua),
+-- titled with what the popup is for, the same title as the Save new filter
+-- link's own tooltip (the author's choice).
 
 -- Defined once, at file scope: StaticPopupDialogs is a shared registry. The
 -- data -- the panel and the snapshot taken when Save new filter was clicked --
@@ -1388,12 +1338,12 @@ StaticPopupDialogs[LFGF.MY_FILTER_POPUP] = {
 	hasEditBox = 1,
 	maxLetters = LFGF.MY_FILTER_NAME_MAX_LETTERS,
 	OnShow = function(dialog)
-		HookOkayTooltip(dialog)
+		LFGF.HookPopupOkayTooltip(dialog, LFGF.SAVE_NEW_FILTER_LABEL, MyFilterReason)
 		dialog:GetEditBox():SetText("")
 		dialog:GetEditBox():SetFocus()
 		UpdateMyFilterOkay(dialog)
 	end,
-	OnHide = RestoreOkay,
+	OnHide = LFGF.RestorePopupOkay,
 	OnAccept = SaveMyFilterFromPopup,
 	EditBoxOnTextChanged = function(editBox)
 		UpdateMyFilterOkay(editBox:GetParent())
@@ -1655,7 +1605,22 @@ local function BuildTabGlow(panel)
 	end, panel)
 end
 
---- Build the strip and hand the two tabs their contents.
+--- Show or hide the Player ratings tab, by its setting.
+---
+--- SetTabShown HIDES ONLY THE BUTTON (TabSystemTemplates.lua:328-331), as
+--- Blizzard's camelot Friends frame uses it for its own Recent Allies tab
+--- (Camelot/FriendsFrame.lua:622). So a tab hidden while it is the current one
+--- would leave its content on screen: move to Filters first, which hides it
+--- (TabSystemOwner.lua:46-51). Blizzard's Friends frame does the same after
+--- hiding a tab (TryUpdateInvalidTabSelection, :634-640).
+local function ShowRatingsTab(panel, shown)
+	if not shown and panel:GetTab() == panel.ratingsTabID then
+		panel:SetTab(panel.filtersTabID)
+	end
+	panel.TabSystem:SetTabShown(panel.ratingsTabID, shown)
+end
+
+--- Build the strip and hand the three tabs their contents.
 ---
 --- THE POOL IS REBUILT ON PURPOSE. TabSystemMixin:OnLoad reads self.tabTemplate
 --- when it creates the button pool (TabSystemTemplates.lua:281), and that field
@@ -1715,6 +1680,21 @@ local function BuildTabs(panel)
 	whispers:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -ROW_PADDING, ROW_PADDING)
 	panel.WhisperLog = whispers
 
+	-- THE PLAYER RATINGS TAB: one section, "Recent allies", built and placed
+	-- exactly as the Whispers one, with the list under its rule.
+	local ratingsSection = BuildSection(panel, L.RECENT_ALLIES_SECTION_TITLE)
+	ratingsSection:SetHeight(ratingsSection.Title:GetStringHeight()
+		+ SECTION_TITLE_TO_RULE_GAP + SECTION_RULE_HEIGHT)
+	ratingsSection:SetPoint("TOPLEFT", panel.CategoryDropdown, "BOTTOMLEFT", 0,
+		-(FILTER_ROW_OVERHANG + SECTION_TOP_GAP))
+	panel.RatingsSection = ratingsSection
+
+	local ratings = LFGF.CreatePlayerRatings(panel)
+	ratings:SetPoint("TOPLEFT", ratingsSection.Divider, "BOTTOMLEFT", 0,
+		-SECTION_RULE_TO_CONTENT_GAP)
+	ratings:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -ROW_PADDING, ROW_PADDING)
+	panel.PlayerRatings = ratings
+
 	-- Listed top to bottom, matching the stack. Membership is a REGISTRATION,
 	-- not an order -- the tracker shows all of a tab's elements whatever order
 	-- they arrive in -- so this is for the reader. Every section must be here:
@@ -1724,6 +1704,7 @@ local function BuildTabs(panel)
 		panel.MiscellaneousSection)
 	panel.whispersTabID = panel:AddNamedTab(LFGF.WHISPERS_TAB_TITLE,
 		whispersSection, whispers)
+	panel.ratingsTabID = panel:AddNamedTab(L.PLAYER_RATINGS, ratingsSection, ratings)
 
 	-- One link per section header, in the same place on both tabs. Each is a
 	-- child of its section, so the tabs show and hide it with no callback.
@@ -1732,13 +1713,26 @@ local function BuildTabs(panel)
 	BuildMyFilterControls(panel)
 	panel.ClearChatLink = AddHeaderLink(whispersSection,
 		LFGF.CLEAR_CHAT_LABEL, function() whispers:Clear() end)
+	-- Always on, by the author's decision (2026-11-14): with nobody rated the
+	-- popup still opens, and its Okay says why it is off. Looked up when
+	-- clicked; core/playerratings.lua owns the popup.
+	panel.ClearPlayerRatingLink = AddHeaderLink(ratingsSection,
+		L.CLEAR_PLAYER_RATING, function() LFGF.ShowClearPlayerRating() end)
 
 	BuildTabGlow(panel)
 
 	-- Filters is where a Group Finder starts. SetTab rather than
 	-- SetTabVisuallySelected: the first one has to run the tracker too, or every
-	-- element of both tabs is left showing.
+	-- element of every tab is left showing.
 	panel:SetTab(panel.filtersTabID)
+
+	-- The Player ratings tab follows its setting, now and on every change
+	-- (core/settings.lua announces it). Owned by the panel, whose other
+	-- callbacks are on other events: one callback per owner per event.
+	ShowRatingsTab(panel, LFGF.ShowPlayerRatings())
+	EventRegistry:RegisterCallback(LFGF.EVENT_PLAYER_RATINGS_CHANGED, function(_, shown)
+		ShowRatingsTab(panel, shown == true)
+	end, panel)
 end
 
 -------------------------------------------------------
@@ -1995,7 +1989,8 @@ local function MeasureLayout(panel)
 	local separatorWidth = HEADER_LINK_GAP + Width(LFGF.SEPARATOR, separator) + HEADER_LINK_GAP
 	-- Every Filters-tab title starts after its +/- and the gap, and is followed
 	-- by room for the warning a collapsed section can show (BuildHeader,
-	-- core/filterpanel_shared.lua). The Whispers title has neither.
+	-- core/filterpanel_shared.lua). The Whispers and Recent allies titles have
+	-- neither.
 	local headerIcons = Shared.COLLAPSE_ICON_WIDTH + Shared.COLLAPSE_ICON_TO_TITLE_GAP
 		+ Shared.TITLE_TO_WARNING_GAP + Shared.WARNING_ICON_SIZE
 	local function TitleWidth(text) return headerIcons + Width(text, "GameFontNormalLarge") end
@@ -2005,6 +2000,8 @@ local function MeasureLayout(panel)
 		+ separatorWidth + Width(LFGF.RESET_FILTERS_LABEL, link)
 	local whispersTitleLine = Width(LFGF.WHISPERS_SECTION_TITLE, "GameFontNormalLarge")
 		+ MIN_ROW_GAP + Width(LFGF.CLEAR_CHAT_LABEL, link)
+	local ratingsTitleLine = Width(L.RECENT_ALLIES_SECTION_TITLE, "GameFontNormalLarge")
+		+ MIN_ROW_GAP + Width(L.CLEAR_PLAYER_RATING, link)
 	-- The Miscellaneous row (core/filterpanel_miscellaneous.lua): the Playstyle
 	-- label in the checkbox labels' font, the gap and its dropdown's fixed
 	-- width; then the least gap, and the Languages label, gap and dropdown,
@@ -2031,7 +2028,8 @@ local function MeasureLayout(panel)
 	local content = math.max(MostColumns(PLAYER_ROLE_ROWS) * playerColumn,
 		MostColumns(classRows) * playerColumn,
 		MostColumns(GROUP_FILTER_ROWS) * groupColumn,
-		searchRow, groupTitleLine, whispersTitleLine, playstyleRow, groupClassRow,
+		searchRow, groupTitleLine, whispersTitleLine, ratingsTitleLine, playstyleRow,
+		groupClassRow,
 		TitleWidth(LFGF.ROLE_SECTION_TITLE), TitleWidth(LFGF.CLASS_SECTION_TITLE),
 		TitleWidth(LFGF.MISCELLANEOUS_SECTION_TITLE))
 	local panelWidth = math.max(FILTER_PANEL_WIDTH, 2 * ROW_PADDING + content)
@@ -2147,6 +2145,15 @@ function LFGF.CreateFilterPanel(parent)
 	--- shape is what is saved and what My filters keep, and activities are
 	--- neither (.claude/rules/saved-filters.md).
 	function panel:SelectedActivityIDs() return CopyTable(self.selectedActivityIDs) end
+
+	--- Switch to the Player ratings tab, while its setting shows it. Called by
+	--- LFGF.OpenPlayerRatings (core/window.lua). SetTab, so the tab's list is
+	--- shown and the other tabs' content hidden (TabSystemOwner.lua:46-51).
+	function panel:ShowPlayerRatingsTab()
+		if LFGF.ShowPlayerRatings() then
+			self:SetTab(self.ratingsTabID)
+		end
+	end
 
 	local category = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
 	category:SetWidth(CATEGORY_DROPDOWN_WIDTH)

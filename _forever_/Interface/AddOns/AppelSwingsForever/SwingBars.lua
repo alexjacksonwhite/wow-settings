@@ -156,13 +156,26 @@ end
 -- will likely beat it and the speed-up after a slowdown read as a rush. With
 -- no press lately it paces to the shot, but never below PACE_FLOOR of its own
 -- pace, so it stays close to flat and may wait a little at full.
-local SPAM_KEEP, PACE_FLOOR = 0.5, 0.8
+-- Never faster than PACE_CAP of its own pace either: a shot sooner than that
+-- comes with the bar a little short of full instead of a sprint. After the
+-- zone's first change of pace it only ever speeds up.
+-- PACE_FLOOR 0.7 (was 0.8): in a 43-minute watch it cut time sat full by
+-- 10% with no more sharp pace changes or short shots; 0.6 and 0.5 cut more
+-- but changed pace noticeably more often.
+local SPAM_KEEP, PACE_FLOOR, PACE_CAP = 0.5, 0.7, 1.25
 
 -- Auto Shot going off after a press went through doesn't stop that press's
 -- windup, the shot still fires (the game does this on "Target too close").
 local function PressRun(rs, now)
     return rs.pressDue and rs.pressThroughAt and player.autoOffAt >= rs.pressThroughAt
         and now < rs.pressDue + 0.1 or false
+end
+-- Whether the bar is drawn at or past its Auto Shot line (in the windup box).
+function swing.DrawnInBox(f)
+    local bandW = f and f.asfTrackW and (f.twoBand and f.asfTrackW / 2 or f.asfTrackW)
+    local ls = f and f.asfLineX and bandW and bandW > 0
+        and (f.asfLineX - (f.track and f.track[1] or 0)) / bandW
+    return ls and ls > 0 and ls < 1 and f.asfShownP and f.asfShownP >= ls - 0.01 or false
 end
 local function ZoneStanding(f, rs, ls, zt, lineT, shown, dt, now)
     local want
@@ -183,7 +196,9 @@ local function ZoneStanding(f, rs, ls, zt, lineT, shown, dt, now)
     -- "Late: pace" (the default; right-click the Auto Shot line): a late shot
     -- the game told us about gets the same glide, slower or faster, so the
     -- zone ends on it instead of waiting at the line.
-    local pace = not to and not rs.lapGuess and not rs.blocked and rs.lapByServer and rs.lapEnd
+    -- Not for a stop close to the try (lapUnsure): it keeps its own pace
+    -- until the game says, so it changes pace once at most, not slow then fast.
+    local pace = not to and not rs.lapGuess and not rs.blocked and not rs.lapUnsure and rs.lapByServer and rs.lapEnd
         and not (f.cfg and f.cfg.late_wait) and rs.lapEnd or nil
     to = to or pace
     local barV = (1 - ls) / zt
@@ -200,17 +215,30 @@ local function ZoneStanding(f, rs, ls, zt, lineT, shown, dt, now)
             f.asfZoneLogged = to
             swing.LogZone(nil)
         end
-    elseif to and to > now and (early or to >= rs.start + rs.dur) then
+    -- A capped glide can still be running after its shot was due.
+    elseif to and (to > now or (f.asfGlideTo == to and f.asfGlideEnd > now))
+        and (early or to >= rs.start + rs.dur) then
         if f.asfGlideTo ~= to then
-            -- From a standstill (held at the line) it goes straight to the
-            -- pace that lands on the shot, not the zone's own pace first,
-            -- which then braked down to it.
+            -- The pace that lands on the shot, kept between PACE_FLOOR (late
+            -- shots, not while spamming; a press's shot never slows it) and
+            -- PACE_CAP of the zone's own pace.
+            -- Not the press that made this late shot (it failed and moved the
+            -- server's try): that one won't beat it, and the zone filled at
+            -- full pace and sat full ~0.5 s.
+            local pressing = rs.lastPressAt and now - rs.lastPressAt < SPAM_KEEP
+                and not (rs.lapByServer and rs.lapAt and math.abs(rs.lapAt - rs.lastPressAt) < 0.02)
+            local lo = barV * ((pace and not pressing) and PACE_FLOOR or 1)
+            local hi = barV * PACE_CAP
+            if f.asfPacedFrom == f.asfZoneFrom then lo = math.max(lo, math.min(hi, f.asfHeldV or 0)) end
+            f.asfPacedFrom = f.asfZoneFrom
+            local s = math.max(lo, math.min(hi, (1 - shown) / math.max(to - now, 1e-3)))
+            -- From a standstill (held at the line) it goes straight to that
+            -- pace, not the zone's own pace first, which then braked down to it.
             local v = f.asfHeldV or 0
-            if v <= 0 then v = (1 - shown) / (to - now) end
+            if v <= 0 then v = s end
             -- shown is last frame's fill, so start there or this frame stands still.
             f.asfGlideTo, f.asfGlideAt, f.asfGlideP, f.asfGlideV = to, now - dt, shown, v
-            local pressing = rs.lastPressAt and now - rs.lastPressAt < SPAM_KEEP
-            f.asfGlideEnd = pace and math.min(to, now + (1 - shown) / (barV * (pressing and 1 or PACE_FLOOR))) or to
+            f.asfGlideEnd = now + (1 - shown) / s
             if f.asfZoneLogged ~= to and swing.LogZone then
                 f.asfZoneLogged = to
                 swing.LogZone(now + (1 - shown) / barV - to)
@@ -292,6 +320,10 @@ end
 -- Returns the ranged bar's fill.
 local function WindupZone(f, p, now)
     local rs = swing.state.ranged
+    -- A pull-back to the line while standing goes back at once, and every
+    -- style fades the part it lost (DrawRanged's ghost, SwingBouk.lua's
+    -- PULL_FADE) instead of sliding it back.
+    local boukFade = true
     -- In melee reach or out of Auto Shot range, no shot can fire. The game's
     -- answer flickers right at the edge, so a change only counts once it has
     -- held for REACH_SETTLE (except on a new target).
@@ -414,7 +446,20 @@ local function WindupZone(f, p, now)
     local windupRunning = autoOn and now >= lockDue - lockPure and now < lockDue + LOCK_LATE
         and player.moveStopAt <= lockDue - lockPure
         and not (f.asfReach == true and f.asfReachFrom and f.asfReachFrom < lockDue - lockPure)
-    local close = not locked and ((f.asfReach == true and not windupRunning)
+    -- Gone out of reach just before the try (within REACH_EDGE): the
+    -- server's view of where the target is lags ours a little, so its try can
+    -- still go through. No telling yet: keep filling and wait for the game's
+    -- answer, a failed try or a range error, as a move at the edge does. With
+    -- one it holds at the line (fading what it lost); with none the shot fires
+    -- on a full bar. In watched fights the answer came 0.2-0.45 s after the
+    -- hold every time no shot came, and never when one did.
+    local REACH_EDGE = 0.3
+    local reachFrom = f.asfReach == true and f.asfReachFrom
+    local edgeWait = reachFrom and autoOn and not player.moving and not rs.blocked
+        and reachFrom >= lockDue - lockPure - REACH_EDGE and now < lockDue + LOCK_LATE
+        and (player.serverFailAt or 0) < reachFrom and (player.rangeErrAt or 0) < reachFrom
+        or false
+    local close = not locked and ((f.asfReach == true and not windupRunning and not edgeWait)
         or ((rs.faceBlockAt ~= nil or swing.Channeling(now)) and autoOn))
     -- Spamming while facing away flips Auto Shot off and on every few frames
     -- and each press clears the error, so it stays held for a moment after
@@ -424,7 +469,7 @@ local function WindupZone(f, p, now)
     local faceAge = rs.faceErrAt and now - rs.faceErrAt
     if not close and not locked and faceAge
         and (faceAge < FACE_HOLD or (faceAge < FACE_FLIP_MAX and now - player.autoOffAt < FACE_FLIP))
-        and not (rs.pressDue and rs.pressThroughAt and rs.pressThroughAt > rs.faceErrAt)
+        and not (rs.pressDue and rs.pressThroughAt and rs.pressThroughAt >= rs.faceErrAt)
         and not (rs.swungAt and rs.swungAt > rs.faceErrAt) then
         close = true
     end
@@ -474,7 +519,10 @@ local function WindupZone(f, p, now)
         -- coming).
         local pastOn = f.cfg and f.cfg.past_on and not f.cfg.bouk_style
         if pastOn and crossed and shown > ls then shown = ls end
-        if (player.inCombat or pastOn) and OffSettled(now) then
+        -- Faded out instead of eased (see boukFade above).
+        if boukFade and (player.inCombat or pastOn) and OffSettled(now) then
+            want = ls
+        elseif (player.inCombat or pastOn) and OffSettled(now) then
             local DROP_EASE = 0.1
             if not f.asfEaseAt and shown > ls + 1e-6 then f.asfEaseAt, f.asfEaseFrom = now, shown end
             local k = f.asfEaseAt and (now - f.asfEaseAt) / DROP_EASE or 1
@@ -495,7 +543,8 @@ local function WindupZone(f, p, now)
         want = ls
         -- Out of reach, standing: the game says so late, often with the bar
         -- already past the line, so glide back instead of jumping.
-        if close and not player.moving then
+        -- Faded out instead (see boukFade above).
+        if close and not player.moving and not boukFade then
             local REACH_EASE = 0.25
             if not f.asfReachEaseAt and shown > ls + 1e-6 then f.asfReachEaseAt, f.asfReachEaseFrom = now, shown end
             local k = f.asfReachEaseAt and (now - f.asfReachEaseAt) / REACH_EASE or 1
@@ -523,6 +572,9 @@ local function RangedProgress(f, cfg, p, now)
     -- Your press failed with a facing or range error: no shot until something
     -- changes, so no cold start and no waiting full. A shot ends it too.
     if rs.faceBlockAt and rs.swungAt and rs.swungAt > rs.faceBlockAt then rs.faceBlockAt = nil end
+    -- So does a press that went through, even in the error's own frame (the
+    -- error was another spell's then).
+    if rs.faceBlockAt and rs.pressThroughAt and rs.pressThroughAt >= rs.faceBlockAt then rs.faceBlockAt = nil end
     -- A range hold ends once the game says the target is in reach again.
     if rs.faceBlockAt and rs.faceBlockWhy == "range" and InShotRange() then rs.faceBlockAt = nil end
     -- Only while Auto Shot is on: off, a red error from another ability
@@ -562,7 +614,13 @@ local function RangedProgress(f, cfg, p, now)
             tostring(f.asfLineX ~= nil), tostring(rs.dur > 0 and rs.start > 0)))
     end
     local hold = f.asfOffHold
-    if hold and (not player.inCombat or (rs.swungAt and rs.swungAt > hold)) then f.asfOffHold, hold = nil, nil end
+    -- A switch-on filling from the line keeps it to its shot, even if the
+    -- fight ends first: let go mid-windup, it dropped to the whole-bar cold start.
+    local switching = player.pendingOn ~= nil
+        or (rs.lapSolo and player.autoShotOn == true and rs.lapEnd and now < rs.lapEnd + 1) or false
+    if hold and ((not player.inCombat and not switching) or (rs.swungAt and rs.swungAt > hold)) then
+        f.asfOffHold, hold = nil, nil
+    end
     local rangedFull = false
     -- A switch-on that hasn't counted yet keeps a zone just entered too, or
     -- the fill stood still from the reload's end until it counted. Not an
@@ -572,14 +630,29 @@ local function RangedProgress(f, cfg, p, now)
             and now - f.asfLineT < 0.5)) then
         p, rangedFull = 1, true
     end
-    -- Blocked in combat also waits at the line.
-    local atLine = hold or ((blocked or faced) and player.inCombat and f.asfZoneMode and f.asfLineX
+    -- Blocked in combat also waits at the line, but only a bar that was in
+    -- the windup box: one drawn below it (empty, or a first shot part way)
+    -- would jump up to the line. It stays where it is instead.
+    local atLine = hold or ((blocked or faced) and (f.asfInZone or swing.DrawnInBox(f))
+        and player.inCombat and f.asfZoneMode and f.asfLineX
         and rs.dur > 0 and rs.start > 0)
     if not p and atLine then p = 1 end
+    -- Let go of a hold at the line with the first shot's own fill long over:
+    -- the windup zone carries on from the line, or that old fill showed full.
+    if atLine and rs.lapSolo then f.asfBoxHeld = true end
+    if f.asfBoxHeld and not atLine then
+        f.asfBoxHeld = nil
+        if rs.lapSolo and now >= math.max(rs.start + rs.dur, rs.lapEnd or 0) then rs.lapSolo = nil end
+    end
     -- Second lap over a late shot; for the first shot from idle, only the lap.
     f.asfLap, f.asfLapSolo = swing.LapFill(f, rangedFull, now)
     if atLine or faced then f.asfLapSolo = nil end
     if faced then f.asfLap = nil end
+    -- A first shot part way when a red error stops it eases back to empty
+    -- (SOLO_DROP below) instead of vanishing in one frame.
+    if faced and not atLine and not p and f.asfSoloP and f.asfSoloP > 0.02 then
+        f.asfLap, f.asfLapSolo = 0, true
+    end
     -- The cold start is drawn from the press, before the switch-on counts.
     if not p and not faced and not f.asfLapSolo and cfg and not cfg.start_full then
         local pl = swing.PendingLap(now)
@@ -613,18 +686,25 @@ local function RangedProgress(f, cfg, p, now)
         f.asfSoloDropAt = nil
     end
     p = WindupZone(f, p, now)
-    -- If the shot arrives just before the cold start's fill reaches the end,
-    -- glide it to full over 0.05s instead of jumping. From further back that
-    -- glide would be a whole fake fill in a blink, so the new reload just starts.
+    -- The cold start is drawn a little slower than its shot (COLD_SLOW), so
+    -- the shot usually fires short of full: the bar then finishes at the pace
+    -- it was going, then the reload shows. Only for a shot that came while it
+    -- was drawn, from past halfway, and for COLD_FINISH at most. From further
+    -- back that would be a whole fake fill, so the new reload just starts.
+    local COLD_FINISH = 0.15
     if f.asfLapSolo then
+        local prevP, prevT = f.asfSoloP, f.asfSoloT
+        if prevP and prevT and now > prevT and p > prevP then f.asfSoloV = (p - prevP) / (now - prevT) end
         f.asfSoloP, f.asfSoloT = p, now
     elseif f.asfSoloP then
         local at = swing.state.ranged.swungAt
-        if f.asfSoloP < 1 and f.asfSoloP > 0.75 and at and now - at < 0.05 then
-            local from = math.min(f.asfSoloT or at, at)
-            p = f.asfSoloP + (1 - f.asfSoloP) * (now - from) / (at + 0.05 - from)
+        local v, from = f.asfSoloV, f.asfSoloT
+        local q = v and v > 0 and from and at and at >= from - 0.02 and now - at < COLD_FINISH
+            and f.asfSoloP > 0.5 and f.asfSoloP + v * (now - from)
+        if q and q < 1 then
+            p = q
         else
-            f.asfSoloP = nil
+            f.asfSoloP, f.asfSoloV = nil, nil
         end
     end
     return p, rangedFull
@@ -826,6 +906,26 @@ end
 -- The ranged bar's extra layers: the second lap, "Colour past line", the
 -- spam cue and the shot glow.
 local function DrawRanged(f, cfg, p, fw, filled, trackW, two, rangedFull, now, w2)
+    -- A pull-back to the line while standing (out of reach, a red error,
+    -- Auto Shot switched off) goes back at once (WindupZone), and the part
+    -- it lost fades out over GHOST_FADE. Moves stay instant; a shot never
+    -- starts it. Bouk's style fades its own shot phase (SwingBouk.lua).
+    local GHOST_FADE = swing.PULL_FADE
+    if cfg and not cfg.bouk_style then
+        local prev = f.asfGhostPrevP
+        local at = swing.state.ranged.swungAt
+        local shot = at and now - at < 0.05
+        if prev and prev > p + 0.02 and f.asfZoneHeld and not player.moving and not shot then
+            f.asfGhostAt, f.asfGhostFrom = now, prev
+        end
+        f.asfGhostPrevP = p
+        local k = f.asfGhostAt and (now - f.asfGhostAt) / GHOST_FADE
+        if k and (k >= 1 or p >= f.asfGhostFrom or player.moving) then f.asfGhostAt, k = nil, nil end
+        swing.DrawGhost(f, k and f.asfGhostFrom or nil, p, k and (1 - k) * (f.asfIdleA or 1) or 0, trackW, two)
+    elseif f.asfGhostAt or f.asfGhostPrevP then
+        f.asfGhostAt, f.asfGhostPrevP = nil, nil
+        swing.DrawGhost(f, nil)
+    end
     -- Not while held out of reach (pressing can't help there).
     local level, leaving, sayWord
     if cfg and cfg.spam_cue ~= false and f.asfReach ~= true and swing.SpamCue then
@@ -1045,19 +1145,249 @@ end
 -- the spam cue as drawn: b (red in the box) or w (whole bar), and S (word),
 -- then ":" and the timer's number when it shows one. Shots get a line of their own. /asf log runs along and its lines are kept
 -- in trace.log, so one /reload brings back both.
+-- It also keeps the raw events the addon got (trace.raw) and what the game
+-- answered to the polled checks whenever that changed (trace.world), so a
+-- fight can be played back through the addon outside the game. Secret
+-- values are stored as "<s>", never read.
 local TRACE_MAX = 60
+local RAW_MAX = 60000
+-- The recording running now: the trace or the watch, never both.
+local rec
 local trace, traceTimer
-local TraceTick  -- below
+local TraceTick, StopWatch  -- below
+local SECRET = "<s>"
+local function IsSecret(v) return issecretvalue ~= nil and issecretvalue(v) end
+local function SafeCopy(v, depth)
+    if v == nil then return nil end
+    if IsSecret(v) then return SECRET end
+    local t = type(v)
+    if t == "number" or t == "boolean" or t == "string" then return v end
+    if t ~= "table" or depth >= 3 then return "<" .. t .. ">" end
+    local ok, c = pcall(function()
+        local c, n = {}, 0
+        for k, x in pairs(v) do
+            n = n + 1
+            if n > 40 then break end
+            if not IsSecret(k) and (type(k) == "string" or type(k) == "number") then
+                c[k] = SafeCopy(x, depth + 1)
+            end
+        end
+        return c
+    end)
+    return ok and c or "<table>"
+end
+-- The watch stops when its record is full; the trace just stops adding.
+local function RecFull(what)
+    if rec and rec.isWatch and StopWatch then StopWatch("record", what) end
+end
+-- The watch packs its records as lines of text, PACK_N to a string: saved
+-- as tables, an hour of entries made a settings file of 12 MB with ~150,000
+-- separate values, near what the game's loader takes in one file. Line:
+-- tab-separated fields; a value is #number, $text, T/F, _ (nil) or a table
+-- written out as a Lua table ({...}). Values are already SafeCopy'd: no
+-- secrets, no deeper than 3, at most 40 entries a table.
+local PACK_N = 200
+local ESC = { ["\\"] = "\\\\", ["\t"] = "\\t", ["\n"] = "\\n" }
+local function Lit(v, depth)
+    local t = type(v)
+    if t == "number" then return (v == v and v ~= math.huge and v ~= -math.huge) and tostring(v) or "0" end
+    if t == "boolean" then return v and "true" or "false" end
+    if t == "string" then return string.format("%q", v) end
+    if t == "table" and depth < 4 then
+        local parts = {}
+        for k, x in pairs(v) do
+            local key = type(k) == "number" and ("[" .. Lit(k, depth) .. "]") or ("[" .. string.format("%q", tostring(k)) .. "]")
+            parts[#parts + 1] = key .. "=" .. Lit(x, depth + 1)
+        end
+        return "{" .. table.concat(parts, ",") .. "}"
+    end
+    return "nil"
+end
+local function Enc(r, v)
+    local t = type(v)
+    if v == nil then return "_" end
+    if t == "number" then return "#" .. tostring(v) end
+    if t == "boolean" then return v and "T" or "F" end
+    if t == "string" then return "$" .. (v:gsub("[\\\t\n]", ESC)) end
+    if t == "table" then return (Lit(v, 0):gsub("[\\\t\n]", ESC)) end
+    return "$<" .. t .. ">"
+end
+local function Flush(r)
+    if r.rawCur and #r.rawCur > 0 then
+        r.rawText[#r.rawText + 1] = table.concat(r.rawCur, "\n")
+        wipe(r.rawCur)
+    end
+    if r.worldCur and #r.worldCur > 0 then
+        r.worldText[#r.worldText + 1] = table.concat(r.worldCur, "\n")
+        wipe(r.worldCur)
+    end
+end
+swing.WatchPack = Flush
+local function RawRec(event, ...)
+    local r = rec
+    if not r or not (r.raw or r.rawText) then return end
+    if r.skip and r.skip[event] then return end
+    local raw = r.raw
+    if (r.rawN or #raw) >= (r.rawMax or RAW_MAX) then return RecFull("events") end
+    local n = select("#", ...)
+    local a = {}
+    for i = 1, math.min(n, 12) do a[i] = SafeCopy((select(i, ...)), 0) end
+    local now = GetTime()
+    -- The watch keeps one of a spammed error (held key, "Target too close"
+    -- hundreds of times a second) per 0.1 s: the same error again only
+    -- refreshes what the bar already knows.
+    if r.spam and r.spam[event] then
+        local key = event
+        for i = 1, #a do key = key .. "|" .. tostring(a[i]) end
+        local last = r.spamLast[key]
+        if last and now - last < 0.1 then return end
+        r.spamLast[key] = now
+    end
+    if r.rawText then
+        local parts = { addon_data.core.frameNo, now, event, n }
+        for i = 1, math.min(n, 12) do parts[4 + i] = Enc(r, a[i]) end
+        r.rawCur[#r.rawCur + 1] = table.concat(parts, "\t")
+        r.rawN = r.rawN + 1
+        if #r.rawCur >= PACK_N then Flush(r) end
+        return
+    end
+    raw[#raw + 1] = { f = addon_data.core.frameNo, t = now, e = event, n = n, a = a }
+end
+-- The polled checks, each asked safely; nil when the client lacks it.
+local function Ask(fn, ...)
+    if not fn then return nil end
+    local ok, v = pcall(fn, ...)
+    if not ok then return "<err>" end
+    return SafeCopy(v, 0)
+end
+local function WorldNow()
+    local E = Enum and Enum.PlayerSwingType
+    local ST = C_SwingTimer and C_SwingTimer.IsTargetWithinSwingRange
+    local ping
+    if GetNetStats then
+        local ok, _, _, _, world = pcall(GetNetStats)
+        ping = ok and SafeCopy(world, 0) or nil
+    end
+    return {
+        mov = Ask(IsPlayerMoving),
+        rr = E and Ask(ST, E.Ranged),
+        mr = E and Ask(ST, E.MainHand),
+        sr = C_Spell and Ask(C_Spell.IsSpellInRange, 75, "target"),
+        sr1 = Ask(IsSpellInRange, swing.SpellName and swing.SpellName(75) or "Auto Shot", "target"),
+        fal = Ask(IsFalling),
+        -- The range strip's own answers, which the bar's reach checks use.
+        bim = addon_data.bands and Ask(addon_data.bands.InMelee),
+        bsr = addon_data.bands and Ask(addon_data.bands.SpellInRange, 75, "target"),
+        ar = Ask(IsAutoRepeatSpell, swing.SpellName and swing.SpellName(75) or "Auto Shot"),
+        spd = Ask(UnitRangedDamage, "player"),
+        ping = ping,
+        cmb = Ask(InCombatLockdown),
+        ctl = Ask(HasFullControl),
+        tgt = Ask(UnitGUID, "target"),
+        -- The range readout's band (Melee, Dead zone, 10 yd...).
+        band = addon_data.bands and addon_data.bands.shownBand or nil,
+    }
+end
+local function NoteWorld()
+    local r = rec
+    local w, last = r.world, r.lastWorld
+    if not (w or r.worldText) or not last then return end
+    if (r.worldN or #w) >= (r.rawMax or RAW_MAX) then return RecFull("game answers") end
+    local now = WorldNow()
+    local function Add(k, v)
+        if r.worldText then
+            r.worldCur[#r.worldCur + 1] = table.concat({ addon_data.core.frameNo, GetTime(), k, Enc(r, v) }, "\t")
+            r.worldN = r.worldN + 1
+            if #r.worldCur >= PACK_N then Flush(r) end
+        else
+            w[#w + 1] = { f = addon_data.core.frameNo, t = GetTime(), k = k, v = v }
+        end
+    end
+    for k, v in pairs(now) do
+        if last[k] ~= v then
+            last[k] = v
+            Add(k, v)
+        end
+    end
+    -- A value gone nil is stored as "<nil>".
+    for k in pairs(last) do
+        if now[k] == nil and last[k] ~= "<nil>" then
+            last[k] = "<nil>"
+            Add(k, "<nil>")
+        end
+    end
+end
+-- One summary line from the range readout (a dead-zone visit, Bands.lua),
+-- kept with the game's answers under "dz" while something records. Never
+-- ends a recording: past the cap it is just left out.
+function swing.NoteRange(text)
+    local r = rec
+    if not r or not r.lastWorld or not (r.world or r.worldText) then return end
+    if (r.worldN or #r.world) >= (r.rawMax or RAW_MAX) then return end
+    if r.worldText then
+        r.worldCur[#r.worldCur + 1] = table.concat({ addon_data.core.frameNo, GetTime(), "dz", Enc(r, text) }, "\t")
+        r.worldN = r.worldN + 1
+        if #r.worldCur >= PACK_N then Flush(r) end
+    else
+        r.world[#r.world + 1] = { f = addon_data.core.frameNo, t = GetTime(), k = "dz", v = text }
+    end
+end
+-- Shared start and end of a recording: raw events, the game's answers, the
+-- bow's speed and the learned lags at the start (for playing it back), the
+-- log (quiet for the watch: kept, not printed).
+local function StartRec(r, quiet, packed)
+    if packed then
+        r.rawText, r.rawCur, r.rawN = {}, {}, 0
+        r.worldText, r.worldCur, r.worldN = {}, {}, 0
+    else
+        r.raw, r.world = {}, {}
+    end
+    r.lastWorld = {}
+    local ok, spd = pcall(swing.WeaponSpeed, 18)
+    r.bowSpeed = ok and SafeCopy(spd, 0) or nil
+    r.shotLags = SafeCopy(AppelSwingsForeverDB.shot_lags, 0)
+    r.when = time and time() or nil
+    rec = r
+    addon_data.core.rawRec = RawRec
+    -- A jump is a key press, not an event: kept as "ASF_JUMP".
+    if not swing.traceJumpHooked and hooksecurefunc and JumpOrAscendStart then
+        swing.traceJumpHooked = true
+        hooksecurefunc("JumpOrAscendStart", function()
+            if rec then pcall(RawRec, "ASF_JUMP") end
+        end)
+    end
+    if not swing.logging then
+        swing.logQuiet = quiet or nil
+        swing.ToggleLog()
+        r.ownLog = true
+    end
+end
+local function EndRec(r)
+    if r.ownLog and swing.logging then swing.ToggleLog() end
+    swing.logQuiet = nil
+    r.ownLog, r.lastWorld = nil, nil
+    if rec == r then
+        rec = nil
+        addon_data.core.rawRec = nil
+    end
+end
+
 local function StopTrace(msg)
-    if trace.ownLog and swing.logging then swing.ToggleLog() end
+    EndRec(trace)
     trace = nil
     if traceTimer then traceTimer:Hide() end
     print("|cFF33D94DASF|r " .. msg .. " /reload to save it.")
 end
 function swing.ToggleTrace()
     if trace then return StopTrace("trace stopped.") end
-    trace = { started = date and date("%Y-%m-%d %H:%M:%S"), from = GetTime(), frames = {}, log = {} }
+    if rec then
+        print("|cFF33D94DASF|r /asf watch is on: stop it first (/asf watch).")
+        return
+    end
+    trace = { started = date and date("%Y-%m-%d %H:%M:%S"), from = GetTime(), frames = {}, log = {},
+        frameFrom = addon_data.core.frameNo }
     AppelSwingsForeverDB.trace = trace
+    StartRec(trace, false)
     if not traceTimer then
         traceTimer = UIParent:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
         traceTimer:SetPoint("TOP", UIParent, "TOP", 0, -100)
@@ -1066,15 +1396,17 @@ function swing.ToggleTrace()
     traceTimer:Show()
     print("|cFF33D94DASF|r trace on: play a fight, then /asf trace again (stops by itself after "
         .. TRACE_MAX .. "s), then /reload.")
-    if not swing.logging then
-        swing.ToggleLog()
-        trace.ownLog = true
-    end
     addon_data.core.tickers.trace = TraceTick
 end
+local WatchNote  -- below
 function swing.TraceNote(s)
-    if trace then
-        trace.log[#trace.log + 1] = string.format("%.3f ", GetTime()) .. s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    if not rec then return end
+    local clean = s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+    local line = string.format("%.3f ", GetTime()) .. clean
+    if trace then trace.log[#trace.log + 1] = line end
+    if rec.isWatch and WatchNote then
+        local ok, err = pcall(WatchNote, line, clean)
+        if not ok and swing.RecBroke then swing.RecBroke(err) end
     end
 end
 -- Its own ticker, so the countdown and the stop run even with the ranged bar hidden.
@@ -1092,11 +1424,14 @@ function TraceTick()
     end
 end
 local SPAM_FLAG = { box = "b", bar = "w" }
-local function TraceFrame(f, p, now, unseen)
-    local out, st = trace.frames, swing.state.ranged
-    if st.swungAt and st.swungAt ~= trace.shot then
-        trace.shot = st.swungAt
-        out[#out + 1] = string.format("shot %.4f %.3f", st.swungAt, st.dur)
+-- This frame of the ranged bar as a trace line, and a "shot" line before it
+-- when a shot came since the last one.
+local function FrameLine(f, p, now, unseen)
+    local st = swing.state.ranged
+    local shotLine
+    if st.swungAt and st.swungAt ~= rec.shot then
+        rec.shot = st.swungAt
+        shotLine = string.format("shot %.4f %.3f", st.swungAt, st.dur)
     end
     local ix = f.track and f.track[1] or 0
     local w = f.asfTrackW and (f.twoBand and f.asfTrackW / 2 or f.asfTrackW)
@@ -1104,13 +1439,347 @@ local function TraceFrame(f, p, now, unseen)
     local lateAt = st.lapEnd and (st.lapByServer or st.blocked) and st.lapEnd - RunBlock(st)
     local mc = st.moveCheck
     local shown = f.asfTimerUnits and string.format(":%.2f", f.asfTimerUnits / (f.asfTimerScale or 10)) or ""
-    out[#out + 1] = string.format("%.4f %.3f %.4f %.4f %s%s%s%s%s%s%s%s%s%s%s%s", now, GetTime(), p or -1, ls,
+    local line = string.format("%.4f %.3f %.4f %.4f %s%s%s%s%s%s%s%s%s%s%s%s #%d", now, GetTime(), p or -1, ls,
         f.asfZoneHeld and "H" or "-", player.moving and "M" or "-", player.autoShotOn ~= false and "A" or "-",
         f.asfReach == true and "R" or "-", st.faceBlockAt and "F" or "-", st.blocked and "B" or "-",
         lateAt and now < lateAt and "L" or "-", mc and now < mc.by and "W" or "-",
         st.lapGuess and st.lapEnd and now < st.lapEnd and "C" or "-",
-        not unseen and SPAM_FLAG[f.asfSpamLevel] or "-", not unseen and f.asfSpamOn and "S" or "-", shown)
+        not unseen and SPAM_FLAG[f.asfSpamLevel] or "-", not unseen and f.asfSpamOn and "S" or "-", shown,
+        addon_data.core.frameNo)
+    return shotLine, line
 end
+
+-- /asf watch: an hour or two of normal play, keeping only the moments where
+-- the ranged bar looked wrong or might have. The last few seconds of frames
+-- and log lines are kept in memory; when a check below trips, WATCH_BEFORE
+-- before to WATCH_AFTER after it is saved with what tripped it. The raw
+-- events and the game's answers are kept for the whole session (without the
+-- health/power spam) so it can be played back outside the game.
+-- Never grows past its caps: WATCH_MOMENTS moments, WATCH_RAW raw entries,
+-- WATCH_SECS of play; it stops by itself and says so. A new watch replaces
+-- the last, and a watch or trace older than KEEP_DAYS is deleted at login.
+-- Severity: 3 an error, 2 looks wrong, 1 worth a look.
+local WATCH_MOMENTS = 60
+local WATCH_RAW = 60000
+local WATCH_SECS = 2 * 3600
+local WATCH_BEFORE, WATCH_AFTER = 2, 1
+local WATCH_REPEAT = 3   -- the same kind of moment again within this counts once
+local KEEP_DAYS = 3
+local WATCH_SKIP = { UNIT_POWER_FREQUENT = true, UNIT_HEALTH = true, UNIT_MAXHEALTH = true,
+    UNIT_MAXPOWER = true, UNIT_DISPLAYPOWER = true, NAME_PLATE_UNIT_ADDED = true, NAME_PLATE_UNIT_REMOVED = true }
+local WATCH_SPAM = { UI_ERROR_MESSAGE = true, UNIT_SPELLCAST_FAILED = true }
+local watch, watchText
+-- Kept out of the saved table: the rings and what the checks remember.
+local RING_N, LOG_N = 3000, 300
+local ring, ringHead = {}, 0
+local logRing, logHead = {}, 0
+local ws = {}
+
+local function ShowWatch(text, r, g, b)
+    if not watchText then
+        watchText = UIParent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        watchText:SetPoint("TOP", UIParent, "TOP", 0, -100)
+    end
+    watchText:SetText(text)
+    watchText:SetTextColor(r or 0.2, g or 0.85, b or 0.3)
+    watchText:Show()
+end
+local function WatchLabel()
+    if not watch then return end
+    local n, bad = #watch.moments, 0
+    for i = 1, n do if (watch.moments[i].sev or 0) >= 2 then bad = bad + 1 end end
+    ShowWatch(string.format("ASF watch on: %d/%d moments saved (%d look wrong)", n, WATCH_MOMENTS, bad))
+end
+
+local function Flag(kind, sev, text)
+    if not watch then return end
+    local now = GetTime()
+    local m = ws.pending
+    if m then
+        if #m.why < 8 then m.why[#m.why + 1] = text end
+        if sev > m.sev then m.sev = sev end
+        return
+    end
+    local last = ws.lastKind[kind]
+    if last and now - last.at < WATCH_REPEAT then
+        last.at = now
+        local saved = watch.moments[last.i]
+        if saved then saved.repeats = (saved.repeats or 0) + 1 end
+        return
+    end
+    m = { at = now, sev = sev, kind = kind, why = { text }, started = date and date("%H:%M:%S") }
+    ws.pending, ws.pendingTo = m, now + WATCH_AFTER
+    ws.lastKind[kind] = { at = now, i = #watch.moments + 1 }
+end
+
+local function SaveMoment(m)
+    local from = m.at - WATCH_BEFORE
+    local frames, log = {}, {}
+    for k = 1, RING_N do
+        local e = ring[(ringHead + k - 1) % RING_N + 1]
+        if e and e.t and e.t >= from then
+            -- Every frame near the moment, every third further out.
+            if e.shot or math.abs(e.t - m.at) <= 0.4 or k % 3 == 0 then frames[#frames + 1] = e.line end
+        end
+    end
+    for k = 1, LOG_N do
+        local e = logRing[(logHead + k - 1) % LOG_N + 1]
+        if e and e.t and e.t >= from then log[#log + 1] = e.line end
+    end
+    -- One string each, not one per line (see PACK_N).
+    m.frameText, m.logText = table.concat(frames, "\n"), table.concat(log, "\n")
+    watch.moments[#watch.moments + 1] = m
+    if #watch.moments >= WATCH_MOMENTS then return StopWatch("full") end
+    WatchLabel()
+end
+
+local function Remember(t, line, shot)
+    ringHead = ringHead % RING_N + 1
+    local e = ring[ringHead]
+    if not e then e = {} ring[ringHead] = e end
+    e.t, e.line, e.shot = t, line, shot
+end
+
+function WatchNote(line, s)
+    logHead = logHead % LOG_N + 1
+    local e = logRing[logHead]
+    if not e then e = {} logRing[logHead] = e end
+    e.t, e.line = GetTime(), line
+    -- The log's own verdict on a shot: far off the bar's end.
+    local off = s:find("shot") and tonumber(s:match("bar ([+-]%d+%.%d+)s"))
+    if off then ws.off, ws.offAt = off, GetTime() end
+    if off then
+        local a = math.abs(off)
+        if a >= 0.3 then Flag("late", 2, string.format("shot %+.2fs off the bar", off))
+        elseif a >= 0.15 then Flag("late", 1, string.format("shot %+.2fs off the bar", off)) end
+    end
+    if s:find("Auto Shot off was wrong") or s:find("no shot came") or s:find("shot with Auto Shot off") then
+        Flag("doubt", 1, (s:gsub("^%S+%s+", "")))
+    end
+end
+
+-- The checks, once per ranged frame. Each compares with the frame before.
+local function WatchFrame(f, p, now, shotLine, line)
+    local st = swing.state.ranged
+    local gt = GetTime()
+    if shotLine then Remember(st.swungAt or gt, shotLine, true) end
+    Remember(now, line, false)
+    local pp = p or -1
+    local held, moving = f.asfZoneHeld and true or false, player.moving and true or false
+    -- A switch-on still settling counts as on.
+    local on = player.autoShotOn ~= false or player.pendingOn ~= nil
+    if player.pendingOn ~= nil or (on and ws.prev and not ws.prev.on) then ws.onAt = now end
+    local prev = ws.prev
+    -- A shot: the bar as it was just before it.
+    if st.swungAt and st.swungAt ~= ws.judged then
+        ws.judged = st.swungAt
+        if prev and prev.p >= 0 then
+            local short = 1 - prev.p
+            if prev.held and short > 0.04 then
+                Flag("held", 2, string.format("shot fired while the bar was held at the line (%d%% short)", short * 100 + 0.5))
+            elseif prev.solo then
+                if short > 0.25 then Flag("short", 1, string.format("first shot came %d%% short", short * 100 + 0.5)) end
+            elseif short > 0.2 then
+                Flag("short", 2, string.format("shot came with the bar %d%% short", short * 100 + 0.5))
+            elseif short > 0.08 then
+                Flag("short", 1, string.format("shot came with the bar %d%% short", short * 100 + 0.5))
+            end
+            -- Sitting full only counts when the shot was late too: the log's
+            -- verdict on this shot (WatchNote, just before) says how far off.
+            local wait = ws.fullFrom and st.swungAt - ws.fullFrom
+            local off = ws.offAt and math.abs(ws.offAt - st.swungAt) < 0.1 and ws.off
+            if off and math.abs(off) < 0.15 then wait = nil end
+            if wait and wait > 0.6 then
+                Flag("full", 2, string.format("bar sat full %d ms before the shot", wait * 1000 + 0.5))
+            elseif wait and wait > 0.3 then
+                Flag("full", 1, string.format("bar sat full %d ms before the shot", wait * 1000 + 0.5))
+            end
+        end
+        ws.fullFrom = nil
+    end
+    local shotAge = st.swungAt and now - st.swungAt
+    local restarted = ws.start ~= nil and st.start ~= ws.start
+    if prev and prev.p >= 0 and pp >= 0 then
+        local d, dt = pp - prev.p, now - prev.t
+        -- A drop while standing that no shot, move, Auto Shot off or melee
+        -- swing explains.
+        -- After a shot a cold start finishes at its own pace (COLD_FINISH)
+        -- before the new reload shows: up to 0.2 s.
+        if -d > 0.04 and not (shotAge and shotAge < 0.2) and not moving and not prev.moving
+            and on and prev.on and not restarted then
+            -- A pull-back to the line (held) is the bar being right; only a shot
+            -- firing during the hold is flagged (above).
+            if not held then
+                Flag("drop", 2, string.format("bar dropped %d%% -> %d%% while standing", prev.p * 100 + 0.5, pp * 100 + 0.5))
+            end
+        end
+        -- A rise more than its own pace explains (a long frame alone isn't one).
+        if d > 0.04 and dt > 0 and math.abs(d - (prev.v or 0) * dt) > 0.015 then
+            if ws.onAt and now - ws.onAt < 0.4 then
+                Flag("jump", 1, string.format("bar jumped %d%% -> %d%% at a switch-on", prev.p * 100 + 0.5, pp * 100 + 0.5))
+            else
+                Flag("jump", 2, string.format("bar jumped forward %d%% -> %d%%", prev.p * 100 + 0.5, pp * 100 + 0.5))
+            end
+        end
+    end
+    if pp >= 0.999 then ws.fullFrom = ws.fullFrom or now else ws.fullFrom = nil end
+    -- Pace, smoothed, for the next frame's jump check.
+    local v
+    if prev and prev.p >= 0 and pp >= 0 and now > prev.t and math.abs(pp - prev.p) < 0.04 then
+        local inst = (pp - prev.p) / (now - prev.t)
+        v = prev.v and (prev.v * 0.7 + inst * 0.3) or inst
+    end
+    local n = ws.cur or {}
+    ws.cur = prev or {}
+    n.t, n.p, n.held, n.moving, n.on, n.v, n.solo = now, pp, held, moving, on, v, f.asfLapSolo and true or false
+    ws.prev = n
+    ws.start = st.start
+end
+
+-- The saving, the time limit and the label.
+local function WatchTick()
+    if not watch then addon_data.core.tickers.watch = nil return end
+    local now = GetTime()
+    if ws.pending and now >= ws.pendingTo then
+        local m = ws.pending
+        ws.pending = nil
+        SaveMoment(m)
+        if not watch then return end
+    end
+    if now - watch.from > WATCH_SECS then StopWatch("time") end
+end
+
+function StopWatch(why, what)
+    if not watch then return end
+    if ws.pending then
+        local m = ws.pending
+        ws.pending = nil
+        watch.moments[#watch.moments + 1] = m
+        m.frameText, m.logText = "", ""
+    end
+    local w = watch
+    watch = nil
+    w.stopped = date and date("%Y-%m-%d %H:%M:%S")
+    w.stopReason = why
+    w.isWatch, w.spam, w.spamLast, w.skip = nil, nil, nil, nil
+    Flush(w)
+    w.rawCur, w.worldCur = nil, nil
+    EndRec(w)
+    addon_data.core.onError = nil
+    addon_data.core.tickers.watch = nil
+    local n = #w.moments
+    local msg
+    -- Stopped by itself: the label stays up (orange) until the next watch
+    -- or a reload, so it is not missed mid-fight.
+    if why == "full" then
+        msg = string.format("ASF watch full: %d moments saved, stopped. /reload to save it", n)
+    elseif why == "record" then
+        msg = string.format("ASF watch stopped: its record of %s is full (%d moments saved). /reload to save it",
+            what or "events", n)
+    elseif why == "time" then
+        msg = string.format("ASF watch stopped after %d minutes (%d moments saved). /reload to save it", WATCH_SECS / 60, n)
+    elseif why == "broke" then
+        msg = string.format("ASF watch hit an error of its own and stopped (%d moments saved). /reload to save it", n)
+    else
+        msg = string.format("ASF watch stopped (%d moments saved). /reload to save it", n)
+    end
+    print("|cFF33D94DASF|r " .. msg:gsub("^ASF ", ""))
+    if why == "stopped" then
+        ShowWatch(msg)
+        if C_Timer and C_Timer.After then
+            C_Timer.After(10, function() if not watch and watchText then watchText:Hide() end end)
+        end
+    else
+        ShowWatch(msg, 1, 0.55, 0.1)
+    end
+end
+
+function swing.ToggleWatch(arg)
+    if arg == "clear" then
+        if watch then StopWatch("stopped") end
+        AppelSwingsForeverDB.watch = nil
+        if watchText then watchText:Hide() end
+        print("|cFF33D94DASF|r watch data deleted.")
+        return
+    end
+    if watch then return StopWatch("stopped") end
+    if rec then
+        print("|cFF33D94DASF|r /asf trace is on: stop it first (/asf trace).")
+        return
+    end
+    watch = { started = date and date("%Y-%m-%d %H:%M:%S"), from = GetTime(), moments = {},
+        isWatch = true, skip = WATCH_SKIP, rawMax = WATCH_RAW }
+    AppelSwingsForeverDB.watch = watch
+    -- Not saved (set after the saved table is handed over, cleared at the end).
+    watch.spam, watch.spamLast = WATCH_SPAM, {}
+    ws = { lastKind = {} }
+    ring, ringHead, logRing, logHead = {}, 0, {}, 0
+    StartRec(watch, true, true)
+    addon_data.core.onError = function(err)
+        if watch then Flag("error", 3, "Lua error: " .. tostring(err):sub(1, 300)) end
+    end
+    addon_data.core.tickers.watch = WatchTick
+    WatchLabel()
+    print(string.format("|cFF33D94DASF|r watch on: play normally (up to %d minutes). It keeps only moments where the "
+        .. "bar looked wrong (up to %d). /asf watch again to stop, then /reload.", WATCH_SECS / 60, WATCH_MOMENTS))
+end
+
+-- One recorder, called once per ranged frame.
+local function RecFrameNow(f, p, now, unseen)
+    NoteWorld()
+    local shotLine, line = FrameLine(f, p, now, unseen)
+    if rec == trace then
+        local out = trace.frames
+        if shotLine then out[#out + 1] = shotLine end
+        out[#out + 1] = line
+    elseif watch then
+        WatchFrame(f, p, now, shotLine, line)
+    end
+end
+-- Never lets the recorder take the bar down: an error in it stops the
+-- recording (one chat line) and the bar draws on.
+local function RecBroke(err)
+    local s = tostring(err):sub(1, 200)
+    if watch then
+        StopWatch("broke")
+        print("|cFF33D94DASF|r watch error: " .. s)
+    elseif trace then
+        StopTrace("trace hit an error of its own (" .. s .. ") and stopped.")
+    end
+end
+local function RecFrame(f, p, now, unseen)
+    local ok, err = pcall(RecFrameNow, f, p, now, unseen)
+    if not ok then RecBroke(err) end
+end
+swing.RecBroke = RecBroke
+-- Packed before the game writes the settings, so a reload mid-watch keeps
+-- the last lines too.
+addon_data.core.RegisterEvent("PLAYER_LOGOUT", function()
+    if watch then pcall(Flush, watch) end
+end)
+
+-- Old recordings go: a trace or watch saved more than KEEP_DAYS ago is
+-- deleted at login, so neither sits in the settings file for good. One from
+-- before they were dated starts its clock now.
+addon_data.core.RegisterEvent("ADDON_LOADED", function(name)
+    if name ~= "AppelSwingsForever" then return end
+    local db = AppelSwingsForeverDB
+    local now = time and time()
+    if not (db and now) then return end
+    for _, k in ipairs({ "trace", "watch" }) do
+        local r = db[k]
+        if type(r) == "table" then
+            local when = tonumber(r.when)
+            if not when then
+                r.when = now
+            elseif now - when > KEEP_DAYS * 86400 then
+                db[k] = nil
+                print("|cFF33D94DASF|r an old /asf " .. k .. " recording was deleted (older than "
+                    .. KEEP_DAYS .. " days).")
+            end
+        end
+    end
+end)
 
 local function UpdateBars()
     local now = addon_data.core.DrawTime()
@@ -1156,7 +1825,8 @@ local function UpdateBars()
                 local dropped = p and player.combatEndAt and not swing.preview
                     and (slot == "mh" or slot == "oh" or slot == "ranged")
                     and swing.state[slot].start <= player.combatEndAt
-                    and not (slot == "ranged" and (player.autoShotOn == true or player.pendingOn ~= nil))
+                    and not (slot == "ranged" and (player.autoShotOn == true
+                        or (player.pendingOn ~= nil and not swing.HiddenReload(player.pendingOn))))
                 if dropped then p = nil end
                 local rangedFull = false
                 if slot == "ranged" then p, rangedFull = RangedProgress(f, cfg, p, now) end
@@ -1226,7 +1896,7 @@ local function UpdateBars()
                     f.asfDrawnPaint, f.asfDrawnPaint2 = f.fill.asfPaintGen, f.fill2 and f.fill2.asfPaintGen
                 end
                 -- After drawing, so the spam cue is this frame's.
-                if slot == "ranged" and trace then TraceFrame(f, traceP, now, unseen) end
+                if slot == "ranged" and rec then RecFrame(f, traceP, now, unseen) end
                 if slot == "ranged" then LineUnderPip(f) end
                 if cfg and cfg.show_timer then UpdateTimer(f, cfg, slot, dropped, rangedFull, looping, now) end
             end

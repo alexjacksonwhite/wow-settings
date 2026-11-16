@@ -1,0 +1,31 @@
+
+XPPortraitDB = {
+["nameplate"] = {
+["y"] = 0,
+["x"] = 0,
+["size"] = 0,
+},
+["levelRing"] = "around",
+["portrait"] = {
+["y"] = 0,
+["x"] = 0,
+["size"] = 0,
+},
+["hideTracker"] = false,
+["petStyle"] = "portrait",
+["showRested"] = true,
+["fillLook"] = "animated",
+["v"] = 7,
+["animate"] = false,
+["ringTexture"] = "textured",
+["style"] = "nameplate",
+["hideNative"] = false,
+["levelText"] = "level",
+["level"] = {
+["y"] = 0,
+["x"] = 0,
+["size"] = 0,
+},
+["repAtMax"] = true,
+["showQuest"] = false,
+}

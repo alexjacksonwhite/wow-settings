@@ -63,6 +63,8 @@ end
 -- (the game's error handler), but the rest of the list runs, so the range
 -- strip cannot take the swing fill down with it.
 local function Report(err)
+    -- /asf watch keeps the moment an error came (SwingBars.lua).
+    if core.onError then pcall(core.onError, err) end
     local h = geterrorhandler and geterrorhandler()
     if h then h(err) end
 end
@@ -80,6 +82,8 @@ local handlerFails = {}
 frame:SetScript("OnEvent", function(_, event, ...)
     local list = core.handlers[event]
     if not list then return end
+    -- /asf trace's raw event record (SwingBars.lua), nil when off.
+    if core.rawRec then pcall(core.rawRec, event, ...) end
     local t0 = perfEvents and debugprofilestop and debugprofilestop()
     for i = 1, #list do
         local fn = list[i]
@@ -267,6 +271,12 @@ SlashCmdList.APPELSWINGSFOREVER = function(msg)
     end
     if msg and msg:lower():match("^%s*trace%s*$") and addon_data.swing then
         addon_data.swing.ToggleTrace()
+        return
+    end
+    -- /asf watch: keep only the bad moments of a long session; /asf watch clear deletes it.
+    local watchArg = msg and msg:lower():match("^%s*watch%s*(%a*)%s*$")
+    if watchArg and addon_data.swing and addon_data.swing.ToggleWatch then
+        addon_data.swing.ToggleWatch(watchArg)
         return
     end
     -- /asf windup: what the bar uses; /asf windup 0.55 sets the bar's

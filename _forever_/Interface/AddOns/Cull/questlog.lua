@@ -26,7 +26,7 @@ local function CheckQuestLogCapacity(threshold)
   local max = C_QuestLog.GetMaxNumQuestsCanAccept()
   local remaining = max - count
   if remaining <= (threshold or SLOTS_REMAINING_WARNING) then
-    local color = remaining <= 0 and "|cffff0000" or "|cffffcc00"
+    local color = remaining <= 0 and CullColors.red or CullColors.warn
     CullPrint("Quests: " .. count .. "/" .. max, color)
   end
 end

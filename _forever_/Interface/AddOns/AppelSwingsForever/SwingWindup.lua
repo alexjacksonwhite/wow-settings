@@ -702,14 +702,50 @@ do
         Update(now)
         if swing.LogBarNote then swing.LogBarNote(lost and "lost control" or "control back") end
     end
+    -- Aimed Shot holds you in place for its whole cast, but the game can
+    -- still send a move start then (seen 50 ms long, past START_SETTLE).
+    -- Tracked by the cast's own events; a long-gone one counts as over.
+    local AIM_MAX = 4
+    local aimKey, aimAt
+    local function Key(guid)
+        if guid == nil or (issecretvalue and issecretvalue(guid)) then return true end
+        return guid
+    end
+    local function Aiming(now)
+        if aimKey and now - aimAt > AIM_MAX then aimKey = nil end
+        return aimKey ~= nil
+    end
+    addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_START", function(_, guid, id)
+        if swing.IsAimedShot and swing.IsAimedShot(id) then aimKey, aimAt = Key(guid), GetTime() end
+    end)
+    local function AimEnd(_, guid, id)
+        if not aimKey or not (swing.IsAimedShot and swing.IsAimedShot(id)) then return end
+        -- Pressing it again mid-cast fails that press, not the cast.
+        local k = Key(guid)
+        if k ~= true and aimKey ~= true and k ~= aimKey then return end
+        aimKey = nil
+    end
+    for _, e in ipairs({ "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_FAILED",
+        "UNIT_SPELLCAST_SUCCEEDED" }) do
+        addon_data.core.RegisterPlayerEvent(e, AimEnd)
+    end
     addon_data.core.RegisterEvent("PLAYER_STARTED_MOVING", function()
         if keys then return end
-        startPendingAt = GetTime()
+        local now = GetTime()
+        if Aiming(now) then
+            if swing.LogMoveStart then swing.LogMoveStart(now, "aimed") end
+            return
+        end
+        startPendingAt = now
         addon_data.core.tickers.movestart = StartTick
     end)
     addon_data.core.RegisterEvent("PLAYER_STOPPED_MOVING", function()
         -- A start that hadn't counted yet: as if it never came.
-        if startPendingAt then startPendingAt = nil return end
+        if startPendingAt then
+            if swing.LogMoveStart then swing.LogMoveStart(startPendingAt, "cut") end
+            startPendingAt = nil
+            return
+        end
         if not keys then return end
         keys = false
         local now = GetTime()

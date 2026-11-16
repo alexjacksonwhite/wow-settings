@@ -1,6 +1,6 @@
 # Baganator
 
-## [856](https://github.com/TheMouseNest/Baganator/tree/856) (2026-11-14)
-[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/855...856) 
+## [860](https://github.com/TheMouseNest/Baganator/tree/860) (2026-11-15)
+[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/859...860) 
 
-- Retail: Categories: Fix error when viewing bank  
+- Remove leftover print  

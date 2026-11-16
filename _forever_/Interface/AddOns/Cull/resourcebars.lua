@@ -3,13 +3,14 @@ local BAR_WIDTH = 223
 local PRIMARY_HEIGHT = 15
 local SECONDARY_HEIGHT = 14
 local BAR_GAP = 4
+local SWING_GAP = 0
 local GROUP_ALPHA = 0.75
 local TICK_THICKNESS = 1
-local TICK_COLOR = { 0, 0, 0, 1 }
+local TICK_COLOR = CullColors.black
 local OVERLAY_LEVEL_OFFSET = 2
 local MANA_ID, MANA_TOKEN = 0, "MANA"
-local MANA_COLOR = { 0.2, 0.5, 0.9 }
-local EMPTY_COLOR = { 0.1, 0.05, 0.12, 0.9 }
+local MANA_COLOR = CullColors.mana
+local EMPTY_COLOR = CullColors.resourceEmpty
 local TICK_INTERVAL = 0.1
 local MAX_SEGMENTS = 10
 local DEFAULT_POINT, DEFAULT_X, DEFAULT_Y = "CENTER", 0, -180
@@ -22,7 +23,7 @@ local MIN_SYNC_WIDTH = 1
 local SAVED_POINT = "BOTTOMLEFT"
 local FLAT_TEXTURE = Style.FLAT_TEXTURE
 local UNLOCK_ALPHA = 0.35
-local FALLBACK_COLOR = { 1, 1, 1 }
+local FALLBACK_COLOR = CullColors.white
 local UNIT = "player"
 local ABBREVIATE_ABOVE = 100000
 
@@ -49,24 +50,9 @@ local TIP_OF_THE_SPEAR_MAX = 3
 local ICICLES_MAX = 5
 local COMBO_POINTS_MAX = 5
 
-local COLORS = {
-    combo = { 0.878, 0.176, 0.180 },
-    chi = { 0.024, 0.741, 0.784 },
-    runes = { 0.55, 0.75, 0.95 },
-    stagger = { 0.52, 1.0, 0.52 },
-    vengeance = { 0.341, 0.063, 0.459 },
-    devourer = { 0.50, 0.25, 0.80 },
-    maelstromWeapon = { 0.0, 0.5, 1.0 },
-    tipOfTheSpear = { 0.6, 0.8, 0.2 },
-    icicles = { 0.020, 0.714, 0.910 },
-}
+local COLORS = CullColors.resource
 
-local SPEC_BLOOD, SPEC_FROST, SPEC_UNHOLY = 250, 251, 252
-local RUNE_COLORS = {
-    [SPEC_BLOOD] = { 1, 0.2, 0.3 },
-    [SPEC_FROST] = { 0, 0.6, 1 },
-    [SPEC_UNHOLY] = { 0.1, 1, 0.1 },
-}
+local RUNE_COLORS = CullColors.rune
 
 local function Power(id, color) return { kind = "power", id = id, segmented = true, color = color } end
 local function Aura(spells, max, color, segmented)
@@ -108,7 +94,6 @@ local function Resolve(class, specID, primary)
     return entry.byPrimary and entry.byPrimary[primary]
 end
 
-local issecretvalue = Style.IsSecret
 local hasSpecialization = GetSpecialization ~= nil
 
 local SMOOTH = Enum and Enum.StatusBarInterpolation and Enum.StatusBarInterpolation.ExponentialEaseOut
@@ -123,7 +108,7 @@ local elapsedSinceTick = 0
 local function CachePlayerClass()
     if playerClass then return end
     local _, class = UnitClass(UNIT)
-    if class and not issecretvalue(class) then playerClass = class end
+    if class and not IsSecret(class) then playerClass = class end
 end
 
 local function GetSpecID()
@@ -133,7 +118,7 @@ local function GetSpecID()
 end
 
 local function FormatValue(value)
-    if issecretvalue(value) then return value end
+    if IsSecret(value) then return value end
     if AbbreviateNumbers and value >= ABBREVIATE_ABOVE then return AbbreviateNumbers(value) end
     return floor(value + 0.5)
 end
@@ -157,7 +142,7 @@ local function ViewerWidth()
     local viewer = _G[VIEWER_FRAME]
     if not (viewer and viewer:IsShown()) then return nil end
     local width = viewer:GetWidth()
-    if not width or issecretvalue(width) or width <= MIN_SYNC_WIDTH then return nil end
+    if not width or IsSecret(width) or width <= MIN_SYNC_WIDTH then return nil end
     return width
 end
 
@@ -173,7 +158,7 @@ container:Hide()
 local handle = container:CreateTexture(nil, "OVERLAY")
 handle:SetAllPoints()
 handle:SetTexture(FLAT_TEXTURE)
-handle:SetVertexColor(0.2, 1, 0.6, UNLOCK_ALPHA)
+handle:SetVertexColor(unpack(CullColorAlpha(CullColors.unlockHandle, UNLOCK_ALPHA)))
 handle:Hide()
 
 local function CreateBar(parent, width, height)
@@ -360,7 +345,7 @@ local function ApplyWidth()
     laidOutResource = nil
 end
 
-local DEFAULT_ORDER = { "slot", "power", "cast" }
+local DEFAULT_ORDER = { "cast", "slot", "power" }
 local ORDER_ALIASES = {
     cast = "cast", power = "power", mana = "power", primary = "power",
     swing = "slot", slot = "slot", class = "slot", secondary = "slot",
@@ -382,24 +367,31 @@ local function SavedOrder()
     return IsOrder(saved) and saved or DEFAULT_ORDER
 end
 
-local castHeight, offsets, layoutRevision = nil, {}, 0
+local castHeight, slotHeight, offsets, layoutRevision = nil, nil, {}, 0
+
+local function GapBetween(above, below)
+    local swingAndPower = (above == "slot" and below == "power") or (above == "power" and below == "slot")
+    return slotHeight and swingAndPower and SWING_GAP or BAR_GAP
+end
 
 local function Stack()
-    local heights = { slot = SECONDARY_HEIGHT, power = PRIMARY_HEIGHT, cast = castHeight }
-    local y = 0
+    local heights = { slot = slotHeight or SECONDARY_HEIGHT, power = PRIMARY_HEIGHT, cast = castHeight }
+    local y, previous = 0, nil
     offsets = {}
     for _, item in ipairs(SavedOrder()) do
         local height = heights[item]
-        if height then
+        if height and height > 0 then
+            if previous then y = y + GapBetween(previous, item) end
             offsets[item] = y
-            y = y + height + BAR_GAP
+            y = y + height
+            previous = item
         end
     end
-    container:SetHeight(y - BAR_GAP)
+    container:SetHeight(y)
     primary:ClearAllPoints()
     primary:SetPoint("TOP", container, "TOP", 0, -offsets.power)
     secondaryFrame:ClearAllPoints()
-    secondaryFrame:SetPoint("TOP", container, "TOP", 0, -offsets.slot)
+    secondaryFrame:SetPoint("TOP", container, "TOP", 0, -(offsets.slot or 0))
     layoutRevision = layoutRevision + 1
 end
 
@@ -548,6 +540,13 @@ local function SetCastSlot(height)
     Notify()
 end
 
+local function SetSlotHeight(height)
+    if slotHeight == height then return end
+    slotHeight = height
+    Stack()
+    Notify()
+end
+
 local function OrderLabels()
     local labels = {}
     for i, item in ipairs(SavedOrder()) do labels[i] = ORDER_LABELS[item] end
@@ -666,6 +665,7 @@ CullResourceBars = {
     Width = function() return barWidth end,
     Container = function() return container end,
     Slots = { class = SECONDARY_HEIGHT, power = PRIMARY_HEIGHT },
+    SetSlotHeight = SetSlotHeight,
     SetCastSlot = SetCastSlot,
     Offset = function(item) return offsets[item] end,
     Order = function() return { unpack(SavedOrder()) } end,

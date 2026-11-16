@@ -1,0 +1,32 @@
+Sounds for the range band cues
+
+These sound files come from WeakAuras SharedMedia, by the WeakAuras Team
+(https://www.curseforge.com/wow/addons/weakauras-sharedmedia), which credits
+them as below. Most were originally published on www.soundbible.com.
+They are used here under their own licences; the licence texts are in this
+folder. Only sounds with a stated licence are included.
+
+HeartbeatSingle  - Creative Commons CC0 1.0 - original by bart (https://opengameart.org/content/heartbeat-sounds), modified by Jieiku (https://github.com/Jieiku)
+BatmanPunch      - Creative Commons Sampling Plus 1.0 - CGEffex (http://www.freesound.org/people/CGEffex/)
+BikeHorn         - Creative Commons Sampling Plus 1.0 - StickInTheMud
+BoxingArenaSound - Creative Commons Attribution 3.0 - Samantha Enrico
+Bleat            - Creative Commons Attribution 3.0 - Mike Koenig
+CatMeow2         - Creative Commons Attribution 3.0 - Mr Smith
+KittenMeow       - Creative Commons Attribution 3.0 - Mike Koenig
+RobotBlip        - Creative Commons Attribution 3.0 - Marianne Gagnon
+SharpPunch       - Creative Commons Sampling Plus 1.0 - CGEffex (http://www.freesound.org/people/CGEffex/)
+WaterDrop        - Creative Commons Attribution 3.0 - Mike Koenig
+AirHorn          - Creative Commons Attribution 3.0 - Mike Koenig
+Applause         - Creative Commons Attribution 3.0 - Mike Koenig
+BananaPeelSlip   - Creative Commons Sampling Plus 1.0 - suinho
+Blast            - Creative Commons Attribution 3.0 - Mike Koenig
+CartoonVoiceBaritone - Creative Commons Attribution 3.0 - BlastwaveFx.com
+CartoonWalking   - Creative Commons Attribution 3.0 - Mike Koenig
+CowMooing        - Creative Commons Attribution 3.0 - Mike Koenig
+RingingPhone     - Creative Commons Attribution 3.0 - Mike Koenig
+RoaringLion      - Creative Commons Attribution 3.0 - Mike Koenig
+Shotgun          - Creative Commons Attribution 3.0 - Mike Koenig
+SquishFart       - Creative Commons Sampling Plus 1.0 - timtube
+TempleBellHuge   - Creative Commons Attribution 3.0 - Mike Koenig
+Torch            - Creative Commons Attribution 3.0 - Mike Koenig
+WarningSiren     - Creative Commons Attribution 3.0 - snottyboy

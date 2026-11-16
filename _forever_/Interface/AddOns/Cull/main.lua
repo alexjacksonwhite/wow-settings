@@ -2,17 +2,36 @@
 local ADDON_NAME = ...
 CullAddonPath = "Interface\\AddOns\\" .. ADDON_NAME .. "\\"
 
+-- Feature flags, flipped by editing the defaults. XPBar is the old bar under the portrait, being sunset.
+-- XPOnName and XPOnPortrait are alternatives: at most one is on, and if both are set the portrait ring wins.
+-- A table already in CullFlags (the tests and scripts/fakewow.py set one) overrides the defaults.
+local FLAG_DEFAULTS = {
+  XPBar = false,
+  XPOnName = false,
+  XPOnPortrait = true,
+  HealthClassColor = true,
+}
+CullFlags = CullFlags or {}
+for flag, default in pairs(FLAG_DEFAULTS) do
+  if CullFlags[flag] == nil then CullFlags[flag] = default end
+end
+if CullFlags.XPOnName and CullFlags.XPOnPortrait then CullFlags.XPOnName = false end
+
 -- Every chat line Cull prints goes through here so they all start with "[Cull]".
 -- With a color the whole line takes it; without one only the prefix is tinted.
 local PREFIX = "[Cull] "
-local PREFIX_COLOR = "|cff33ff99"
 
 function CullPrint(message, color)
   if color then
-    print(color .. PREFIX .. message .. "|r")
+    print(ColorCode(color) .. PREFIX .. message .. "|r")
   else
-    print(PREFIX_COLOR .. PREFIX .. "|r" .. message)
+    print(ColorCode(CullColors.prefix) .. PREFIX .. "|r" .. message)
   end
+end
+
+-- Secret values (12.1) can't be compared or used in string ops; clients without the API never have any.
+function IsSecret(value)
+  return issecretvalue ~= nil and issecretvalue(value)
 end
 
 -- ============
@@ -174,8 +193,8 @@ local COMBAT_NOTICE = {
   fadeOut          = 0.55,
   enterGlyphs      = { "››", "‹‹" },
   leaveGlyphs      = { "‹‹", "››" },
-  enterColor       = { 0.9, 0.3, 0.3 },
-  leaveColor       = { 1.0, 0.85, 0.55 },
+  enterColor       = CullColors.combatEnter,
+  leaveColor       = CullColors.combatLeave,
 }
 
 -- Rested-area notices: slower, softer, smaller than combat notices.
@@ -190,7 +209,7 @@ local RESTED_NOTICE = {
   hold             = 1.6,
   fadeOut          = 1.2,
   glyphs           = { "Zz", "Zz" },
-  color            = { 0.6, 0.75, 1.0 },
+  color            = CullColors.restedEnter,
 }
 
 local RESTED_LEAVE_NOTICE = {
@@ -203,7 +222,7 @@ local RESTED_LEAVE_NOTICE = {
   hold             = 0.8,
   fadeOut          = 0.9,
   glyphs           = { "Zz", "Zz" },
-  color            = { 1.0, 0.85, 0.55 },
+  color            = CullColors.combatLeave,
   slideOutward     = true,
 }
 
@@ -292,8 +311,8 @@ local function ShowCombatNotice(glyphs, color, cfg)
 
   f.left:SetText(glyphs[1])
   f.right:SetText(glyphs[2])
-  f.left:SetTextColor(color[1], color[2], color[3], 1)
-  f.right:SetTextColor(color[1], color[2], color[3], 1)
+  f.left:SetTextColor(unpack(color))
+  f.right:SetTextColor(unpack(color))
 
   if f.__holdTimer then f.__holdTimer:Cancel() end
   if f.__hideTimer then f.__hideTimer:Cancel() end
@@ -394,10 +413,10 @@ local XP_BAR_HEIGHT         = 8
 local XP_BAR_LEFT_INSET   = 0
 local XP_BAR_RIGHT_INSET  = 0
 local XP_BAR_FRAME_LEVEL_BOOST = 20 -- keeps the bar drawn above PlayerFrame's ornate border art
-local XP_BAR_COLOR        = { 0.62, 0.2, 0.86 } -- purple
-local XP_BAR_RESTED_COLOR = { 0.2, 0.55, 0.95 } -- blue
-local XP_BAR_BG_COLOR     = { 0, 0, 0, 0.6 }
-local XP_BAR_BORDER_COLOR = { 0, 0, 0, 1 }
+local XP_BAR_COLOR        = CullColors.xpBar
+local XP_BAR_RESTED_COLOR = CullColors.xpBarRested
+local XP_BAR_BG_COLOR     = CullColors.xpBarBg
+local XP_BAR_BORDER_COLOR = CullColors.black
 local XP_BAR_BORDER_SIZE  = 1
 local XP_BAR_BORDER_FILE  = "Interface\\Buttons\\WHITE8x8"
 local XP_BAR_STRATA       = "MEDIUM"
@@ -419,6 +438,7 @@ end
 
 local function CreateCullXPBar()
   if cullXPBar then return cullXPBar end
+  if not CullFlags.XPBar then return end
   if not PlayerFrame then return end
 
   local f = CreateFrame("StatusBar", "CullXPBar", PlayerFrame, "BackdropTemplate")
@@ -519,6 +539,7 @@ end
 
 local function HideDefaultXPBar()
   if ForeverStockFrame() then return end
+  if not (CullFlags.XPBar or CullFlags.XPOnName or CullFlags.XPOnPortrait) then return end
   HideStatusTrackingContainer("MainStatusTrackingBarContainer")
   HideStatusTrackingContainer("SecondaryStatusTrackingBarContainer")
 end
@@ -531,11 +552,12 @@ local HEALTH_FILL_TOP_Y = 9.5
 local HEALTH_FILL_LEFT_X = 2.5
 local HEALTH_FILL_WIDTH = 119
 local HEALTH_FILL_TEXTURE = CullAddonPath .. "textures\\health_fill.tga"
-local HEALTH_FILL_COLOR = { 1, 1, 1 }
+local HEALTH_GREEN_TINT = CullColors.green
 local HEALTH_MASK_LEFT_OFFSET = -2
 local HEALTH_TEXT_Y = 6
 local HEALTH_TEXT_SIDE_INSET = 6
 local PLAYER_NAME_Y = -27.5
+local PLAYER_NAME_IN_BOX_Y = -24.25
 local MAINLINE_MASK_OPAQUE_FRACTION = 0.4
 local MAINLINE_MASK_EXTRA_WIDTH = 4
 local MAINLINE_HEALTH_OVERSHOOT = 2
@@ -566,7 +588,7 @@ end
 -- health/mana divider line when health depletes. Uses the same rounded atlas
 -- as the fill so it matches the bar's corner shape.
 local HEALTH_BAR_ATLAS             = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health"
-local HEALTH_BACKDROP_COLOR        = { 0, 0, 0, 1 }
+local HEALTH_BACKDROP_COLOR        = CullColors.black
 local HEALTH_BACKDROP_INSET_LEFT   = -0.25
 local HEALTH_BACKDROP_INSET_RIGHT  = 0.0
 local HEALTH_BACKDROP_INSET_TOP    = 0.0
@@ -607,12 +629,36 @@ local function SetHealthTextOffset(hbc, y)
   if hbc.RightText then hbc.RightText:SetPoint("RIGHT", hbc, "RIGHT", -HEALTH_TEXT_SIDE_INSET, y) end
 end
 
--- The stock rest and combat glows are shaped for the stock chrome, so they are hidden with it.
+local COMBAT_GLOW_TEXTURE = CullAddonPath .. "textures\\combat_glow.tga"
+local COMBAT_GLOW_COLOR = CullColors.red
+local COMBAT_GLOW_SCALE = 1.3
+local combatGlow
+
+local function UpdateCombatGlow()
+  if combatGlow then combatGlow:SetShown(UnitAffectingCombat("player") and true or false) end
+end
+
+-- Cull draws its own steady ring in combat, sized from the portrait, because the stock glows pulse on auto-attack and spill over the bar.
+local function PlaceCombatGlow(container)
+  local portrait = container and container.PlayerPortrait
+  if not (portrait and container.CreateTexture) then return end
+  if not combatGlow then
+    combatGlow = container:CreateTexture(nil, "OVERLAY")
+    combatGlow:SetTexture(COMBAT_GLOW_TEXTURE)
+    combatGlow:SetVertexColor(unpack(COMBAT_GLOW_COLOR))
+    combatGlow:SetPoint("CENTER", portrait, "CENTER")
+  end
+  local size = portrait:GetWidth() * COMBAT_GLOW_SCALE
+  combatGlow:SetSize(size, size)
+  UpdateCombatGlow()
+end
+
 local function HideStockPlayerGlows()
   local container = PlayerFrame and PlayerFrame.PlayerFrameContainer
   local main = GetPlayerFrameContentMain()
-  KillTexture(container and container.FrameFlash)
   KillTexture(main and main.StatusTexture)
+  KillTexture(container and container.FrameFlash)
+  PlaceCombatGlow(container)
 end
 
 local function RaisePlayerName()
@@ -621,7 +667,7 @@ local function RaisePlayerName()
   if not name then return end
   local _, relativeTo, relativePoint, x = name:GetPoint(1)
   name:ClearAllPoints()
-  name:SetPoint("CENTER", relativeTo, relativePoint, x, PLAYER_NAME_Y)
+  name:SetPoint("CENTER", relativeTo, relativePoint, x, CullFlags.XPOnName and PLAYER_NAME_IN_BOX_Y or PLAYER_NAME_Y)
 end
 
 -- Forever's atlas fills have 15% transparent rows top and bottom (65% solid), so stretched over the bar they fall short of a
@@ -632,9 +678,17 @@ local HEALTH_MASKED_BAR_TEXTURES = { "Background", "OverAbsorbGlow", "OverHealAb
 local HEALTH_MASKED_SEGMENTS = { "MyHealPredictionBar", "OtherHealPredictionBar", "TotalAbsorbBar", "HealAbsorbBar" }
 local HEALTH_MASKED_SEGMENT_TEXTURES = { "Fill", "TiledFillOverlay", "LeftShadow", "RightShadow" }
 
+local function HealthFillColor()
+  if CullFlags.HealthClassColor then
+    local r, g, b = CullBarStyle.UnitClassColor("player")
+    if r then return r, g, b end
+  end
+  return unpack(HEALTH_GREEN_TINT)
+end
+
 local function UseCullHealthFill(hbc, hb)
   hb:SetStatusBarTexture(HEALTH_FILL_TEXTURE)
-  hb:SetStatusBarColor(unpack(HEALTH_FILL_COLOR))
+  hb:SetStatusBarColor(HealthFillColor())
   local mask = hbc.HealthBarMask
   if not mask then return end
   local function release(texture)
@@ -784,6 +838,39 @@ local function HidePlayerHitIndicator()
   HideHitIndicator(main and main.HitIndicator)
 end
 
+local function HidePlayerAttackIcon()
+  local contextual = PlayerFrame and PlayerFrame.PlayerFrameContent and PlayerFrame.PlayerFrameContent.PlayerFrameContentContextual
+  KillTexture(contextual and contextual.AttackIcon)
+end
+
+local REST_LEVEL_TEXT = "Zz"
+
+local function ShowRestLevelText()
+  local text = _G.PlayerLevelText
+  if text and IsResting and IsResting() then text:SetText(REST_LEVEL_TEXT) end
+end
+
+local function UpdateRestLevelText()
+  local text = _G.PlayerLevelText
+  if not text then return end
+  if IsResting and IsResting() then
+    ShowRestLevelText()
+  else
+    text:SetText(tostring((UnitEffectiveLevel or UnitLevel)("player")))
+  end
+end
+
+-- The level badge says Zz while resting, so the looping rest icon is hidden. Blizzard rewrites the level on its own updates; the hook puts the Zz back.
+local function UseRestLevelText()
+  local contextual = PlayerFrame and PlayerFrame.PlayerFrameContent and PlayerFrame.PlayerFrameContent.PlayerFrameContentContextual
+  KillTexture(contextual and contextual.PlayerRestLoop)
+  if not _G.__CULL_RestLevelHooked and PlayerFrame_UpdateLevel then
+    hooksecurefunc("PlayerFrame_UpdateLevel", ShowRestLevelText)
+    _G.__CULL_RestLevelHooked = true
+  end
+  UpdateRestLevelText()
+end
+
 local function HidePetHitIndicator()
   HideHitIndicator(PetHitIndicator)
 end
@@ -911,6 +998,8 @@ local function ApplyImpl()
     HidePowerBar()
     HidePowerFeedback()
     HidePlayerHitIndicator()
+    HidePlayerAttackIcon()
+    UseRestLevelText()
   end
   HidePetHitIndicator()
   HidePvpArt()
@@ -933,6 +1022,7 @@ for event in pairs(EVENTS) do
   ev:RegisterEvent(event)
 end
 ev:SetScript("OnEvent", function(_, event)
+  UpdateCombatGlow()
   if event == "PLAYER_REGEN_DISABLED" then
     ShowCombatEnter()
     return
@@ -945,6 +1035,7 @@ ev:SetScript("OnEvent", function(_, event)
     else
       ShowRestedLeave()
     end
+    UpdateRestLevelText()
     UpdateCullXPBar()
     return
   end
@@ -977,12 +1068,18 @@ local mainFeatures = {
   { module = "Core", label = "UI Error Messages", description = "Suppresses \"Out of range\", \"Not enough mana\", etc." },
   { module = "Core", label = "PvP Art", description = "Hides faction icons, prestige badges on player and target frames" },
   { module = "Core", label = "Extra Action Button Art", description = "Hides ornamental frame around extra action button" },
-  { module = "Core", label = "Custom XP Bar", description = "Replaces the default experience bar with a purple bar (blue while rested) under the player portrait" },
   { module = "Core", label = "PTR Feedback Position", description = "Moves the PTR/Beta feedback prompt to the top-left corner" },
   { module = "Core", label = "Combat Notice", description = "Shows red/green text on combat enter/leave" },
+  { module = "Core", label = "Rested Level Text", description = "Shows a still Zz in place of the player level while resting, and hides the looping rest icon" },
   { module = "Core", label = "/rl", description = "Reload UI shortcut" },
 }
 for _, entry in ipairs(mainFeatures) do
   table.insert(CullFeatures, entry)
+end
+if CullFlags.XPBar then
+  table.insert(CullFeatures, { module = "Core", label = "Custom XP Bar", description = "Replaces the default experience bar with a purple bar (blue while rested) under the player portrait" })
+end
+if CullFlags.HealthClassColor then
+  table.insert(CullFeatures, { module = "Core", label = "Class Colored Health Bar", description = "Tints the player frame health bar with your class color instead of green" })
 end
 -- GENERATED, edit src/modules/main.lua

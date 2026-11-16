@@ -93,7 +93,10 @@ local KEYS = {
     -- saved settings: the test builds' own options and the /asf lapbox test.
     move_landing = { "none" }, wst_style = { "none" }, lap_box = { "none" }, lap_color = { "none" },
     queue_tint = { "none" }, queue_raptor = { "none" }, show_latency = { "none" }, bands_off = { "none" },
-    show_yards = { "none" }, yards_no_unit = { "none" }, yards_font_was = { "none" },
+    show_yards = { "none" }, yards_no_unit = { "none" }, yards_font_was = { "none" }, dz_meter = { "none" }, dz_inst_only = { "none" }, dz_gradient = { "none" }, dz_texture = { "none" }, dz_tex_name = { "none" }, dz_tex_path = { "none" },
+    sounds = { "none" }, sound_channel = { "none" },
+    -- No longer read (the dead-zone meter's Colour look, removed), still in saves.
+    dz_look = { "none" },
 }
 
 -- The group a setting belongs to, "none" for one that never travels, nil

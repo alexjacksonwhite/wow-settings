@@ -35,21 +35,21 @@ EventUtil.ContinueOnAddOnLoaded("Cull", function()
     local header = content:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     header:SetPoint("TOPLEFT", 0, -y)
     header:SetText(mod)
-    header:SetTextColor(1, 0.82, 0)
+    header:SetTextColor(unpack(CullColors.gold))
     y = y + HEADER_SPACING
 
     for _, feat in ipairs(grouped[mod]) do
       local label = content:CreateFontString(nil, "OVERLAY", "GameFontNormal")
       label:SetPoint("TOPLEFT", 8, -y)
       label:SetText(feat.label)
-      label:SetTextColor(1, 1, 1)
+      label:SetTextColor(unpack(CullColors.white))
       y = y + ITEM_SPACING
 
       if feat.description then
         local desc = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         desc:SetPoint("TOPLEFT", 16, -y)
         desc:SetText(feat.description)
-        desc:SetTextColor(0.6, 0.6, 0.6)
+        desc:SetTextColor(unpack(CullColors.gray))
         y = y + DESC_SPACING
       end
     end

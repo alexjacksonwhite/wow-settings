@@ -1110,6 +1110,90 @@ function ROW.show_yards(L, cfg)
             .. "reads e.g. 45+ yd: at least that far.")
 end
 
+-- Off unless ticked (true).
+-- The menu beside it: everywhere, or only in dungeons and raids
+-- (cfg.dz_inst_only; never battlegrounds or arenas then).
+local function DzWhere(s) return "Predict melee distance " .. (s.dz_inst_only and "(instances)" or "(anywhere)") end
+function ROW.dz_meter(L, cfg)
+    L:RightClick(L:Check("Predict melee distance",
+        function() return cfg().dz_meter == true end,
+        function(v) cfg().dz_meter = v or nil end,
+        function()
+            local tip = "In the dead zone, a row of boxes fills as you walk in toward "
+                .. "melee and empties as you back out. If it can't follow the "
+                .. "distance, you see the normal readout. Not used with Show yards "
+                .. "instead of bands."
+                .. "\n\n|cFF33D94DThe menu beside it: anywhere, or instances (dungeons and raids only).|r"
+            -- Widths near the current one where every box is the same size.
+            local list = addon_data.bands.MeterWidths(4, 6)
+            if #list > 0 then
+                local now = math.floor((cfg().width or 0) + 0.5)
+                local parts = {}
+                for _, e in ipairs(list) do
+                    parts[#parts + 1] = string.format("%d (%d)%s", e[1], e[2], e[1] == now and " now" or "")
+                end
+                tip = tip .. "\n\n|cFFFFFF00Recommended widths, even boxes (box count):\n"
+                    .. table.concat(parts, ", ") .. "|r"
+            end
+            return tip
+        end),
+        function() cfg().dz_inst_only = not cfg().dz_inst_only or nil end,
+        function() return DzWhere(cfg()) end, DzWhere({}), DzWhere({ dz_inst_only = true }))
+end
+
+-- The dead-zone boxes' colours and texture.
+function ROW.dz_look(L, cfg)
+    local COLOURS = { { name = "Dead zone to Melee" }, { name = "Dead zone colour", plain = true } }
+    L:Choice("Box colours", function() return COLOURS end,
+        function() return cfg().dz_gradient == false and "Dead zone colour" or "Dead zone to Melee" end,
+        function(sel)
+            if sel.plain then cfg().dz_gradient = false else cfg().dz_gradient = nil end
+        end, nil,
+        "Fade from your Dead zone colour to your Melee colour, or use the "
+            .. "Dead zone colour for every box.")
+    -- dz_texture: "flat", "bar" the readout's own texture (Blizzard's art
+    -- too), "own" the file in dz_tex_path (named dz_tex_name), or nil: the
+    -- style decides, Blizzard on Default and Forever (bands.MeterLook). Own
+    -- picks are files only.
+    local FOLLOW = "Follow readout"
+    local function Looks()
+        local c = cfg()
+        local follow = { name = FOLLOW, follow = true, path = c.texture_path or "",
+            atlas = (c.texture_atlas ~= "" and c.texture_atlas) or nil }
+        local out = { follow, { name = "Flat", path = "" } }
+        for _, t in ipairs(TextureList()) do
+            if not t.atlas and t.path and t.path ~= "" then
+                out[#out + 1] = { name = t.name, path = t.path }
+            end
+        end
+        return out
+    end
+    L:Choice("Box texture", Looks,
+        function()
+            local c = cfg()
+            if c.dz_texture == "own" and c.dz_tex_name then return c.dz_tex_name end
+            if c.dz_texture == "bar" then return FOLLOW end
+            if addon_data.bands.MeterBlizzard(c) then return addon_data.bands.DZ_BLIZZARD.name end
+            return "Flat"
+        end,
+        function(sel)
+            local c = cfg()
+            if sel.follow then
+                c.dz_texture, c.dz_tex_name, c.dz_tex_path = "bar", nil, nil
+            elseif sel.path == "" then
+                c.dz_texture, c.dz_tex_name, c.dz_tex_path = "flat", nil, nil
+            else
+                c.dz_texture, c.dz_tex_name, c.dz_tex_path = "own", sel.name, sel.path
+            end
+        end, "texture",
+        "Follow readout uses the readout's own Texture, Blizzard's art included. "
+            .. "Or pick any bar texture for the boxes.",
+        function()
+            local cols = cfg().colors
+            return type(cols) == "table" and cols.DEAD or nil
+        end)
+end
+
 -- On unless unticked (nil), so existing settings keep the "yd".
 function ROW.yards_unit(L, cfg)
     L:Check("Show \"yd\" after the yards",

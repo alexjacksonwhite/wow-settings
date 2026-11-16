@@ -105,8 +105,9 @@ local L = {
 	-- one "<name>: <line>" per order (Blizzard_Settings.lua:416-496). Keep each
 	-- name short: the dropdown is 220 wide (Blizzard_SettingControls.lua:818).
 	SETTINGS_PLAYER_SORT_LABEL = "Sort players by",
-	SETTINGS_PLAYER_SORT_TOOLTIP = "How players are ordered in the Players list. Your own listing "
-		.. "comes first, then guild members and friends.",
+	SETTINGS_PLAYER_SORT_PARTS_TOOLTIP = "How players are ordered in the Players list. Your own listing "
+		.. "comes first, then friends, players you rated 3 stars and guild members. "
+		.. "Players you rated 1 star come last.",
 	PLAYER_SORT_NEWEST = "Newest listings",
 	PLAYER_SORT_NEWEST_TOOLTIP = "New listings at the top.",
 	PLAYER_SORT_OLDEST = "Oldest listings",
@@ -123,6 +124,11 @@ local L = {
 	BINDING_OPEN_WINDOW = "Open LFG Forever",
 	KEYBINDINGS = Blizzard("SETTINGS_KEYBINDINGS_LABEL", "Keybindings"),
 	SETTINGS_KEYBINDING_TOOLTIP = "Set the key on Blizzard's Keybindings page.",
+	-- "Player ratings", the second row of Miscellaneous: one key for the row's
+	-- label and the tab's title (core/playerratings.lua), so the two read alike.
+	PLAYER_RATINGS = "Player ratings",
+	SETTINGS_PLAYER_RATINGS_TOOLTIP = "Rate recent allies on how they behaved and played, "
+		.. "so next time you know who to invite and who to avoid.",
 	SETTINGS_MINIMAP_BUTTON_LABEL = "Show minimap button",
 	SETTINGS_MINIMAP_BUTTON_TOOLTIP = "Show a button on the edge of the minimap that opens and "
 		.. "closes LFG Forever. Drag it to move it. /lfg works either way.",
@@ -171,6 +177,60 @@ local L = {
 	REMOVE = Blizzard("REMOVE", "Remove"),
 	INVITE = Blizzard("INVITE", "Invite"),
 	CONTINUED = Blizzard("CONTINUED", "..."),
+
+	-- core/playerratings.lua: the Player ratings tab's one section, its notices,
+	-- the "<time> ago" of a row's second line, and the words of Blizzard's own
+	-- Recent Allies tooltip (Blizzard_RecentAlliesTemplates.lua:153-225), all
+	-- Blizzard's. The two tab names in the not-ready sentence are Blizzard's too,
+	-- so a client keeps its own words.
+	RECENT_ALLIES_SECTION_TITLE = "Recent allies",
+	NO_RECENT_ALLIES = "No recent allies yet.",
+	RECENT_ALLIES_UNAVAILABLE = "Recent Allies are not available.",
+	RECENT_ALLIES_NOT_READY_FORMAT = "Open %s > %s to load your allies.",
+	FRIENDS = Blizzard("FRIENDS", "Friends"),
+	RECENT_ALLIES = Blizzard("CONTACTS_RECENT_ALLIES_TAB_NAME", "Recent Allies"),
+	RECENT_ACTIVITIES = Blizzard("RECENT_ALLY_RECENT_ACTIVITIES_LABEL", "Recent Activities"),
+	RECENT_ALLY_TIME_FORMAT = Blizzard("RECENT_ALLY_INTERACTION_TIME_FORMAT", "%s ago"),
+	RECENT_ALLY_LEVEL_RACE_FORMAT = Blizzard("RECENT_ALLY_TOOLTIP_LEVEL_RACE_FORMAT", "Level %d  %s  %s"),
+	RECENT_ALLY_NOTE_FORMAT = Blizzard("RECENT_ALLY_NOTE_FORMAT",
+		"|TInterface\\FriendsFrame\\UI-FriendsFrame-Note:0:0:0:0:1:1:0:1:0:1:255:209:0|t %s"),
+	-- A player from LFG Forever's own list of the last party members
+	-- (core/recentparty.lua) on top of the tab: the activity on their second
+	-- line and in their tooltip, worded like the server's "Fought Together" (the
+	-- author's choice), and the tooltip's level line, Blizzard's.
+	PARTY_MEMBER_ACTIVITY = "Grouped Together",
+	PARTY_MEMBER_LEVEL_FORMAT = Blizzard("UNIT_LEVEL_TEMPLATE", "Level %d"),
+	-- The chat line printed after "LFG Forever: " when a player you rated 1
+	-- star joins your party (core/recentparty.lua), the author's wording. The
+	-- first %s is the player's name (in red), the second the gold star icon,
+	-- which comes right after "1 star".
+	PARTY_ONE_STAR_JOINED_FORMAT = "%s joined your party. You rated the player 1 star %s.",
+	-- The rating stars' tooltip, the author's wording (option A of six): the
+	-- sentence comes first and is drawn as the tooltip's title, then one line
+	-- per rating, each a key of its own.
+	PLAYER_RATING_MARKED = "Rated players are marked in red, silver or green in the LFG player listings and the Whispers tab.",
+	PLAYER_RATING_ONE_STAR_LINE = "1 star - I don't want to group with this player",
+	PLAYER_RATING_TWO_STARS_LINE = "2 stars - I'm fine grouping with this player",
+	PLAYER_RATING_THREE_STARS_LINE = "3 stars - I want to group with this player",
+	-- Clear player rating: the link at the right end of the Recent allies
+	-- title line, the popup it opens (the label above the box, and the two
+	-- reasons its Okay is off, after the link's words as the tooltip's title)
+	-- and the chat line printed after "LFG Forever: " once a rating is
+	-- cleared. Each %s is the player's name as the rating is saved under it.
+	CLEAR_PLAYER_RATING = "Clear player rating",
+	CLEAR_PLAYER_RATING_PROMPT = "Enter the player's character name:",
+	CLEAR_PLAYER_RATING_EMPTY = "Type a player's name.",
+	CLEAR_PLAYER_RATING_UNKNOWN_FORMAT = 'No rating saved for "%s".',
+	PLAYER_RATING_CLEARED_FORMAT = 'rating for "%s" cleared.',
+
+	-- core/rateleavers.lua: the chat line posted after players leave your party,
+	-- the author's wording. %s is the link, whose words are the second key; a
+	-- click opens the Player ratings tab. The third is printed after
+	-- "LFG Forever: " when the link is clicked while Player ratings is off, and
+	-- its %s is PLAYER_RATINGS.
+	RATE_LEAVERS_FORMAT = "Players left your party. Do you want to rate them? %s",
+	RATE_LEAVERS_LINK = "Rate them",
+	RATE_LEAVERS_TURNED_OFF_FORMAT = "turn on %s in the settings to rate players.",
 
 	-- core/filterpanel.lua
 	ROLE_SECTION_TITLE = "Find players by role and level",

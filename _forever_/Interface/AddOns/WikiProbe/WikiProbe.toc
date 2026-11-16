@@ -1,9 +1,0 @@
-## Interface: 120105, 16001
-## Title: WikiProbe
-## Notes: Dumps the client API surface and logs event payloads to SavedVariables for the wiki generators.
-## Author: Alex White
-## Version: 1
-## SavedVariables: WikiProbeDB
-
-EventNames.lua
-WikiProbe.lua

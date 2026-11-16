@@ -17,7 +17,8 @@ swing.logging = false
 local YELLOW, GREEN, RED = "|cffffd100", "|cff40ff40", "|cffff4040"
 local function Log(fmt, ...)
     local s = string.format(fmt, ...)
-    print("|cFF33D94DASF|r " .. s .. "|r")
+    -- /asf watch runs the log quietly: kept, not printed.
+    if not swing.logQuiet then print("|cFF33D94DASF|r " .. s .. "|r") end
     if swing.TraceNote then swing.TraceNote(s) end
 end
 
@@ -856,6 +857,28 @@ function swing.LogMove(moving, at)
         Log("%.2f  %s, %s", at, moving and "moving" or "stopped", SinceShot())
     end
 end
+-- Move starts the bar threw away ("cut": a stop came within START_SETTLE;
+-- "aimed": during an Aimed Shot cast). The game sends them every frame for
+-- a while, so a burst is one line, printed once it's over.
+local FLIP_GAP = 0.1
+local flips
+local function FlushFlips()
+    local b = flips
+    if not b then return end
+    flips = nil
+    Log("%.2f  game: %d fake move starts over %.2fs (%d cut by a stop, %d during Aimed Shot), %s",
+        b.from, b.cut + b.aimed, b.last - b.from, b.cut, b.aimed, b.since)
+end
+function swing.LogMoveStart(at, kind)
+    if not (swing.logging and autoOn) then return end
+    if flips and at - flips.last > FLIP_GAP then FlushFlips() end
+    if not flips then flips = { from = at, last = at, cut = 0, aimed = 0, since = SinceShot() } end
+    flips.last = at
+    flips[kind] = flips[kind] + 1
+end
+addon_data.core.tickers.logflips = function()
+    if flips and GetTime() - flips.last > FLIP_GAP then FlushFlips() end
+end
 -- Jumping or falling (counts as moving). running: still moving on landing.
 function swing.LogAir(up, now, running)
     if up then moveAt = now elseif not running then stopAt = now end
@@ -893,6 +916,97 @@ local function LogGap(tryAt, ok)
     gapFor = stopAt
     if ok then PrintGap(tryAt - stopAt, true) else gapFail = { at = tryAt, gap = tryAt - stopAt } end
 end
+
+-- /asf log, Aimed Shot and Multi-Shot: every event of each cast with the time
+-- since its press, red errors right after a press, and on the next Auto Shot
+-- how long before it the cast ended (does a cast push the shot back?).
+local CAST_ERR_WINDOW = 0.5
+local casts = {}  -- by cast GUID: { name, at = press time }
+local castRun     -- the cast believed to be going: { name, at, guid }
+local castEndAt, castEndName = 0, nil
+local castSentAt, castSentName = -1, nil
+-- An interrupted Multi-Shot never sends its end, so it's over once its
+-- cast time has passed.
+local function CastStale(now)
+    if not castRun then return end
+    local len = castRun.name == "Multi-Shot" and swing.MultiCastLen and swing.MultiCastLen() + 0.3 or 4
+    if now - castRun.at > len then castRun = nil end
+end
+local lastEvt, lastEvtAt
+local function CastKind(id)
+    if id == nil or (issecretvalue and issecretvalue(id)) then return nil end
+    if swing.IsMultiShot and swing.IsMultiShot(id) then return "Multi-Shot" end
+    if swing.IsAimedShot and swing.IsAimedShot(id) then return "Aimed Shot" end
+end
+local function GuidKey(guid)
+    if guid == nil or (issecretvalue and issecretvalue(guid)) then return "?" end
+    return guid
+end
+local function CastEvent(what, ended, failed)
+    return function(_, guid, id)
+        local name = CastKind(id)
+        if not name then return end
+        local now, key = GetTime(), GuidKey(guid)
+        local c = casts[key]
+        -- STOP and SUCCEEDED both end a cast, and INTERRUPTED can follow a
+        -- quiet failure: only what comes before the end is news.
+        if not c then return end
+        -- The game sends INTERRUPTED a few times in one frame.
+        if lastEvt == key .. what and lastEvtAt == now then return end
+        lastEvt, lastEvtAt = key .. what, now
+        local since = string.format("%.3fs after its press", now - c.at)
+        if ended then
+            casts[key] = nil
+            if castRun and castRun.guid == key then
+                castRun = nil
+                if not failed then castEndAt, castEndName = now, name end
+            end
+        end
+        if what == "started" and name == "Aimed Shot" then
+            castRun = { name = name, at = now, guid = key }
+            local _, _, _, s, e = UnitCastingInfo("player")
+            if s and e and not (issecretvalue and (issecretvalue(s) or issecretvalue(e))) then
+                since = since .. string.format(", cast %.2fs", (e - s) / 1000)
+            end
+        end
+        if swing.logging then
+            Log("%s%.2f  %s %s, %s, %s", failed and YELLOW or "", now, name, what, since, SinceShot())
+        end
+    end
+end
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_SENT", function(_, _, guid, id)
+    local name = CastKind(id)
+    if not name then return end
+    local now, key = GetTime(), GuidKey(guid)
+    casts[key] = { name = name, at = now }
+    castSentAt, castSentName = now, name
+    -- Multi-Shot gets no start event: its press is the start. A press during
+    -- a cast is refused, so it doesn't replace the cast.
+    CastStale(now)
+    if name == "Multi-Shot" and not swing.player.moving and not castRun then
+        castRun = { name = name, at = now, guid = key }
+    end
+    if swing.logging then
+        Log("%.2f  %s press, %s%s, Auto Shot %s, %s", now, name,
+            swing.player.moving and "moving" or "standing",
+            (name == "Multi-Shot" and swing.player.moving) and " (castbar won't draw it)" or "",
+            autoOn and "on" or "off", SinceShot())
+    end
+end)
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_START", CastEvent("started"))
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_DELAYED", CastEvent("pushed back"))
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_SUCCEEDED", CastEvent("went off", true))
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_STOP", CastEvent("stopped", true))
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_FAILED", CastEvent("failed", true, true))
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_FAILED_QUIET", CastEvent("failed quietly", true, true))
+addon_data.core.RegisterPlayerEvent("UNIT_SPELLCAST_INTERRUPTED", CastEvent("interrupted", false, true))
+addon_data.core.RegisterEvent("UI_ERROR_MESSAGE", function(a, b)
+    if not swing.logging or GetTime() - castSentAt > CAST_ERR_WINDOW then return end
+    local text = type(b) == "string" and b or a
+    if type(text) ~= "string" or (issecretvalue and issecretvalue(text)) then return end
+    Log("%s%.2f  game error %.3fs after a %s press: %s", YELLOW, GetTime(),
+        GetTime() - castSentAt, castSentName, text)
+end)
 
 local function LogShot(st, now, dur)
     local prev = lastShotAt
@@ -942,6 +1056,12 @@ local function LogShot(st, now, dur)
     local tags = {}
     if st.waited then tags[#tags + 1] = st.waited end
     if st.qsNote then tags[#tags + 1] = st.qsNote end
+    CastStale(now)
+    if castRun then
+        tags[#tags + 1] = string.format("during %s (pressed %.2fs before)", castRun.name, now - castRun.at)
+    elseif castEndAt > prev then
+        tags[#tags + 1] = string.format("after %s (ended %.2fs before)", castEndName, now - castEndAt)
+    end
     local speed = swing.WeaponSpeed and swing.WeaponSpeed(18)
     if speed then tags[#tags + 1] = string.format("haste x%.2f", speed / dur) end
     Log("%.2f  shot %s, %s  [%s]", now, how, bar, table.concat(tags, ", "))

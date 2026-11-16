@@ -24,14 +24,11 @@ local function CleanURL(url)
     return url
 end
 
--- Chat text can arrive as a secret string in 12.1; string ops on one error.
-local issecretvalue = issecretvalue or function() return false end
-
 -- ============
 -- Text stripping (shared)
 -- ============
 local function StripFormatting(text)
-    if not text or issecretvalue(text) then return "" end
+    if not text or IsSecret(text) then return "" end
     -- Remove textures and atlas refs first (they don't nest)
     text = text:gsub("|T.-|t", "")
     text = text:gsub("|A.-|a", "")
@@ -46,7 +43,7 @@ local function StripFormatting(text)
 end
 
 local function StripNonColorFormatting(text)
-    if not text or issecretvalue(text) then return "" end
+    if not text or IsSecret(text) then return "" end
     text = text:gsub("|T.-|t", "")
     text = text:gsub("|A.-|a", "")
     text = text:gsub("|H.-|h(.-)|h", "%1")
@@ -69,7 +66,7 @@ local CHAT_EVENTS = {
 }
 
 local function URLFilter(_, _, msg, ...)
-    if issecretvalue(msg) then return end
+    if IsSecret(msg) then return end
     -- Skip if message already contains hyperlinks wrapping URLs (another addon handled it)
     if msg:find("|Hurl:") or msg:find("|Hcullurl:") then return end
 
@@ -79,7 +76,7 @@ local function URLFilter(_, _, msg, ...)
             url = CleanURL(url)
             if #url < 5 then return url end
             changed = true
-            return "|cff00ccff|Hcullurl:" .. url .. "|h[" .. url .. "]|h|r"
+            return ColorCode(CullColors.link) .. "|Hcullurl:" .. url .. "|h[" .. url .. "]|h|r"
         end)
         if changed then break end
     end
@@ -152,7 +149,7 @@ local function WrapAddMessage(chatFrame)
     if chatFrame.__cullShortChannels or not original then return end
     chatFrame.__cullShortChannels = true
     chatFrame.AddMessage = function(self, text, ...)
-        if type(text) == "string" and not issecretvalue(text) then
+        if type(text) == "string" and not IsSecret(text) then
             text = ShortenChannelNames(text)
         end
         return original(self, text, ...)
@@ -184,8 +181,8 @@ local function CreateCopyBox()
         tile = true, tileSize = 16, edgeSize = 16,
         insets = { left = 4, right = 4, top = 4, bottom = 4 },
     })
-    f:SetBackdropColor(0, 0, 0, 0.9)
-    f:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
+    f:SetBackdropColor(unpack(CullColors.editBackdrop))
+    f:SetBackdropBorderColor(unpack(CullColors.editBorder))
     f:SetTextInsets(6, 6, 0, 0)
     f:Hide()
 
@@ -265,7 +262,7 @@ local function ShowChatCopy(chatFrame)
 
     chatFrame = chatFrame or SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME
     if not chatFrame or not chatFrame.GetNumMessages then
-        CullPrint("No active chat frame found.", "|cffff6600")
+        CullPrint("No active chat frame found.", CullColors.alert)
         return
     end
 
@@ -274,7 +271,7 @@ local function ShowChatCopy(chatFrame)
     for i = 1, count do
         local text, r, g, b = chatFrame:GetMessageInfo(i)
         -- Drop the line whole, or the colour maths below runs on secret numbers.
-        if text and not issecretvalue(text) and not issecretvalue(r) then
+        if text and not IsSecret(text) and not IsSecret(r) then
             text = StripNonColorFormatting(text)
             if r and g and b then
                 local color = string.format("|cff%02x%02x%02x", r * 255, g * 255, b * 255)

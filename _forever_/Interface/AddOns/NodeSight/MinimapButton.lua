@@ -1,9 +1,9 @@
--- NodeSight's minimap button (LibDBIcon, from Libs): left click opens the sparkle
--- window, Shift left click says where the settings are, right click turns every kind of
--- sparkle on or off, Shift right click switching between herbs and ore. Its place is
--- saved with the settings.
+-- NodeSight's minimap button (LibDBIcon, from Libs): left click opens NodeSight's window on
+-- its settings, Shift left click on the sparkles, right click turns every kind of sparkle
+-- on or off, Shift right click switching between herbs and ore. Its place is saved with
+-- the settings.
 -- It never opens Options: Blizzard opens that window inside the caller's code, so the
--- window manager would run tainted and later break Edit Mode.
+-- window manager would run tainted and later break Edit Mode. Our own windows are fine.
 
 local ADDON_NAME, ns = ...
 
@@ -34,11 +34,9 @@ local function Tooltip(tooltip)
     local gr, gg, gb = GRAY_FONT_COLOR:GetRGB()
     tooltip:AddDoubleLine("NodeSight", C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "", r, g, b, gr, gg, gb)
     tooltip:AddLine(" ")
-    if ns.OptionsOnly() then -- (no sparkle window with the gamepad UI: they're on a page)
-        Hint(tooltip, "Left Click", "Sparkle Settings")
-    else
-        Hint(tooltip, "Left Click", "Sparkle Settings")
-        Hint(tooltip, "Shift Left Click", "NodeSight Settings")
+    Hint(tooltip, "Left Click", "NodeSight Settings")
+    if not ns.OptionsOnly() then -- (no window with the gamepad UI: the settings are on pages)
+        Hint(tooltip, "Shift Left Click", "Sparkle Settings")
     end
     tooltip:AddLine(" ")
     Hint(tooltip, "Right Click", AllOn() and "Turn Sparkles Off" or "Turn Sparkles On")
@@ -56,7 +54,6 @@ end
 
 -- Where Options has them (Esc > Options > AddOns).
 local SETTINGS_PAGE = "Settings are in Options > AddOns > NodeSight."
-local SPARKLES_PAGE = "Sparkle settings are in Options > AddOns > NodeSight > Sparkles."
 
 local function Say(text)
     DEFAULT_CHAT_FRAME:AddMessage(NORMAL_FONT_COLOR:WrapTextInColorCode("NodeSight") .. ": " .. text)
@@ -78,6 +75,7 @@ local function ToggleSwitch()
     ns.SwitchReset()
     ns.UpdateSwitch()
     Say(ns.db.switchFinders and "Herb/Ore Switch turned on." or "Herb/Ore Switch turned off.")
+    ns.RefreshSettingsWindow()
 end
 
 local function Clicked(frame, button)
@@ -85,13 +83,10 @@ local function Clicked(frame, button)
         if IsShiftKeyDown() then ToggleSwitch() else ToggleAll() end
         return Retooltip(frame)
     end
-    if ns.OptionsOnly() then return Say(SPARKLES_PAGE) end -- the window isn't used (gamepad UI)
-    if IsShiftKeyDown() then return Say(SETTINGS_PAGE) end
-    if ns.SparkleWindowShown() then
-        ns.HideSparkleWindow()
-    else
-        ns.ShowSparkleWindow()
-    end
+    if ns.OptionsOnly() then return Say(SETTINGS_PAGE) end -- the window isn't used (gamepad UI)
+    if ns.SparkleWindowShown() then return ns.HideSparkleWindow() end
+    if IsShiftKeyDown() then return ns.ShowSparkleWindow("sparkles") end
+    ns.ShowSettingsWindow()
 end
 
 local function Icon() return LibStub and LibStub("LibDBIcon-1.0", true) end

@@ -130,7 +130,7 @@ local function RestartRanged(r, now)
     r.dur = r.dur - (r.wuShift or 0)
     r.wuShift, r.qsNote, r.lapAt, r.lapEnd = nil, nil, nil, nil
     r.lapT0, r.lapP0, r.pressDue, r.lapSolo = nil, nil, nil, nil
-    r.lapPace, r.lapUnsure = nil, nil
+    r.lapPace, r.lapUnsure, r.hiddenEnd = nil, nil, nil
     r.blocked, r.lapGuess, r.lapByServer, r.lapByCast, r.pressThroughAt = nil, nil, nil, nil, nil
     if r.dur <= 0 then r.dur = SavedReload() or 0 end
     -- The new reload runs at the haste now, not the last shot's: a buff that
@@ -165,7 +165,7 @@ function swing.OnPlayerSwing(dur, swingType)
     st.start, st.dur, st.active = now, dur, true
     st.waited, st.lapAt, st.lapEnd, st.wuShift, st.qsNote, st.onAt = nil, nil, nil, nil, nil, nil
     st.lapT0, st.lapP0, st.pressDue, st.lapSolo, st.pressThroughAt = nil, nil, nil, nil, nil
-    st.lapPace = nil
+    st.lapPace, st.hiddenEnd = nil, nil
     -- The lap's marks go with it, or they stick until the next lap starts.
     st.blocked, st.lapGuess, st.lapByServer, st.lapByCast, st.lapUnsure = nil, nil, nil, nil, nil
     -- The shot is reported about half a ping after it fired, so a move in

@@ -6,16 +6,17 @@ local RESTARTS = { mh = { "mh", "oh" }, oh = { "mh", "oh" }, ranged = { "ranged"
 local OFF_HAND_WEAPONS = { INVTYPE_WEAPONOFFHAND = true, INVTYPE_WEAPON = true }
 local RANGED_WEAPONS = { INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true, INVTYPE_THROWN = true }
 local OVERDUE_HOLD = 5
+local CASTER_MELEE_LINGER = 4
 local CLASS_SWINGS = {
     HUNTER = { offHand = true, ranged = true },
-    WARRIOR = { offHand = true, ranged = true },
-    ROGUE = { offHand = true, ranged = true },
+    WARRIOR = { offHand = true, ranged = false },
+    ROGUE = { offHand = true, ranged = false },
     SHAMAN = { offHand = true, ranged = false },
     PALADIN = { offHand = false, ranged = false },
     DRUID = { offHand = false, ranged = false },
-    PRIEST = { offHand = false, ranged = true },
-    MAGE = { offHand = false, ranged = true },
-    WARLOCK = { offHand = false, ranged = true },
+    PRIEST = { offHand = false, ranged = true, melee = false },
+    MAGE = { offHand = false, ranged = true, melee = false },
+    WARLOCK = { offHand = false, ranged = true, melee = false },
 }
 local AUTO_SHOT = 75
 local FEIGN_DEATH = 5384
@@ -28,8 +29,6 @@ local PING_FALLBACK, PING_REFRESH, PING_MAX_MS, PING_SAVED_MAX = 0.12, 1, 2000, 
 local LATENCY_FACTOR, LATENCY_FLAT = 1.1, 0.11
 local SPEED_MIN, SPEED_MAX, SPEED_TRIES, SPEED_RETRY = 0.5, 10, 10, 0.5
 
-local issecretvalue = CullBarStyle.IsSecret
-
 local state = {}
 for _, slot in ipairs(SLOTS) do state[slot] = { start = 0, dur = 0, active = false } end
 
@@ -38,7 +37,7 @@ local pingAt, ping = -1, nil
 local speedKey, speedTries, speedRetryAt, weaponSpeed = nil, 0, 0, nil
 
 local function SlotForType(swingType)
-    if issecretvalue(swingType) then return nil end
+    if IsSecret(swingType) then return nil end
     local E = Enum and Enum.PlayerSwingType
     if E then
         if swingType == E.MainHand then return "mh" end
@@ -62,7 +61,7 @@ local function InMeleeReach()
     local E = Enum and Enum.PlayerSwingType
     if not (E and C_SwingTimer and C_SwingTimer.IsTargetWithinSwingRange) then return nil end
     local ok, reach = pcall(C_SwingTimer.IsTargetWithinSwingRange, E.MainHand)
-    if not ok or issecretvalue(reach) then return nil end
+    if not ok or IsSecret(reach) then return nil end
     if reach == true or reach == false then return reach end
     return nil
 end
@@ -73,7 +72,7 @@ local function Ping()
         pingAt = now
         if GetNetStats then
             local ok, _, _, _, world = pcall(GetNetStats)
-            if ok and type(world) == "number" and not issecretvalue(world) and world > 0 and world < PING_MAX_MS then
+            if ok and type(world) == "number" and not IsSecret(world) and world > 0 and world < PING_MAX_MS then
                 ping = world / 1000
                 CullSwingDB = CullSwingDB or {}
                 CullSwingDB.lastPing = ping
@@ -151,7 +150,7 @@ local function SavedReload()
 end
 
 local function ParseSpeed(text, bare)
-    if type(text) ~= "string" or issecretvalue(text) then return nil end
+    if type(text) ~= "string" or IsSecret(text) then return nil end
     text = text:gsub(",", ".")
     local number
     if bare then
@@ -208,7 +207,7 @@ end
 
 local function ClassSwings()
     local _, class = UnitClass(UNIT)
-    if not class or issecretvalue(class) then return nil end
+    if not class or IsSecret(class) then return nil end
     return CLASS_SWINGS[class]
 end
 
@@ -248,7 +247,7 @@ local swingLog = {}
 local LOG_MAX = 40
 
 local function OnSwing(duration, swingType)
-    local secret = issecretvalue(duration) or issecretvalue(swingType)
+    local secret = IsSecret(duration) or IsSecret(swingType)
     swingLog[#swingLog + 1] = secret and { t = GetTime(), secret = true } or { t = GetTime(), type = swingType, dur = duration }
     if #swingLog > LOG_MAX then table.remove(swingLog, 1) end
     if secret or type(duration) ~= "number" or duration <= 0 then return end
@@ -270,8 +269,23 @@ local function HasOffHandWeapon()
     return OFF_HAND_WEAPONS[EquipLoc(OFF_HAND_INV)] == true
 end
 
-local function Wanted()
-    local wanted = { "mh" }
+local function MeleeActive()
+    local st = state.mh
+    return st.active or (st.endedAt ~= nil and GetTime() - st.endedAt < CASTER_MELEE_LINGER)
+end
+
+local function MeleeGated()
+    local swings = ClassSwings()
+    return swings ~= nil and swings.melee == false
+end
+
+local function MeleeWanted(preview)
+    return preview or not MeleeGated() or MeleeActive()
+end
+
+local function Wanted(preview)
+    local wanted = {}
+    if MeleeWanted(preview) then wanted[1] = "mh" end
     if HasOffHandWeapon() then wanted[#wanted + 1] = "oh" end
     if HasRangedWeapon() then wanted[#wanted + 1] = "ranged" end
     return wanted
@@ -291,7 +305,7 @@ if hooksecurefunc and C_SwingTimer and C_SwingTimer.EnableRangeCheck then
 end
 
 local function OnSpellSucceeded(unit, _, spellID)
-    if unit ~= UNIT or issecretvalue(spellID) then return end
+    if unit ~= UNIT or IsSecret(spellID) then return end
     local now = GetTime()
     if SameSpell(spellID, FEIGN_DEATH) then
         feigning = true
@@ -347,6 +361,8 @@ if hooksecurefunc and JumpOrAscendStart then hooksecurefunc("JumpOrAscendStart",
 CullSwing = {
     Progress = Progress,
     Wanted = Wanted,
+    MeleeActive = MeleeActive,
+    MeleeGated = MeleeGated,
     State = function(slot) return state[slot] end,
     Log = function() return swingLog end,
     Windup = Windup,
