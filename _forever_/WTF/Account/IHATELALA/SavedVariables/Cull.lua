@@ -5,6 +5,8 @@ CullCheatsheetDB = nil
 CullResourceBarsDB = nil
 CullSwingDB = {
 ["lastPing"] = 0.1,
+["swings"] = {
+},
 ["snapshot"] = {
 ["state"] = {
 ["ranged"] = {
@@ -72,8 +74,6 @@ CullSwingDB = {
 ["left"] = 898.9166870117188,
 ["bottom"] = 410.2000427246094,
 },
-},
-["swings"] = {
 },
 ["mp5"] = {
 },

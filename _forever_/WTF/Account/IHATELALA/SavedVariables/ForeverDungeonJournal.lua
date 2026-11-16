@@ -1,9 +1,125 @@
 
 ForeverDungeonJournalDB = {
 ["lastView"] = "dungeon",
+["spotFixes"] = {
+[11833] = {
+-1069.599975585938,
+-221.1000061035156,
+1,
+["y"] = 0.3155660629272461,
+["x"] = 0.706882119178772,
+["name"] = "Rahauro",
+["map"] = 1456,
+},
+},
 ["portraitCacheVersion"] = 2,
-["lastBoss"] = 1,
-["learnedQuestIDs"] = {
+["learnedItemIDs"] = {
+["veilpiercer girdle"] = {
+["id"] = 280070,
+["name"] = "Veilpiercer Girdle",
+},
+["satyr's touch"] = {
+["id"] = 287036,
+["name"] = "Satyr's Touch",
+},
+["impish chain hood"] = {
+["id"] = 280058,
+["name"] = "Impish Chain Hood",
+},
+["burnished pridescales"] = {
+["id"] = 280073,
+["name"] = "Burnished Pridescales",
+},
+["flameslash crescent"] = {
+["id"] = 280056,
+["name"] = "Flameslash Crescent",
+},
+["tidesong wand"] = {
+["id"] = 276735,
+["name"] = "Tidesong Wand",
+},
+["reward voucher"] = {
+["id"] = 8070,
+["name"] = "Reward Voucher",
+},
+["behemoth bones"] = {
+["id"] = 280065,
+["name"] = "Behemoth Bones",
+},
+["scalding flamehoof"] = {
+["id"] = 280074,
+["name"] = "Scalding Flamehoof",
+},
+["lunarlight robe"] = {
+["id"] = 280079,
+["name"] = "Lunarlight Robe",
+},
+["withering grips"] = {
+["id"] = 280064,
+["name"] = "Withering Grips",
+},
+["bleak eye shoulderplates"] = {
+["id"] = 280075,
+["name"] = "Bleak Eye Shoulderplates",
+},
+["cutthroat chestguard"] = {
+["id"] = 276739,
+["name"] = "Cutthroat Chestguard",
+},
+["claymore of two moons"] = {
+["id"] = 280080,
+["name"] = "Claymore of Two Moons",
+},
+["lucky shovelnose tuft"] = {
+["id"] = 280060,
+["name"] = "Lucky Shovelnose Tuft",
+},
+["trousers of the ebon giant"] = {
+["id"] = 280066,
+["name"] = "Trousers of the Ebon Giant",
+},
+["shaper's robe"] = {
+["id"] = 287037,
+["name"] = "Shaper's Robe",
+},
+["grips of control"] = {
+["id"] = 276733,
+["name"] = "Grips of Control",
+},
+["shamanic wristguards"] = {
+["id"] = 280069,
+["name"] = "Shamanic Wristguards",
+},
+},
+["bossEvents"] = {
+[2734] = {
+["map"] = 389,
+["last"] = 1794824976,
+["name"] = "Jergosh the Invoker",
+["dungeon"] = "Ragefire Chasm",
+["n"] = 1,
+},
+[2733] = {
+["map"] = 389,
+["last"] = 1794824534,
+["name"] = "Taragaman the Hungerer",
+["dungeon"] = "Ragefire Chasm",
+["n"] = 1,
+},
+[2732] = {
+["map"] = 389,
+["last"] = 1794823398,
+["name"] = "Oggleflint",
+["dungeon"] = "Ragefire Chasm",
+["n"] = 1,
+},
+[2735] = {
+["map"] = 389,
+["last"] = 1794825301,
+["name"] = "Bazzalan",
+["dungeon"] = "Ragefire Chasm",
+["n"] = 1,
+},
 },
 ["lastQuest"] = 1,
 ["displayIDs"] = {
@@ -17,20 +133,20 @@ ForeverDungeonJournalDB = {
 [260799] = 1959,
 [260803] = 1088,
 [246888] = 130208,
-[262297] = 143122,
-[16059] = 15981,
+[274715] = 807,
+[260796] = 1035,
 [246993] = 130220,
+[260804] = 545,
 [247001] = 130223,
-[261974] = 143035,
 [260800] = 1337,
 [255069] = 200,
-[7023] = 5285,
+[246600] = 14272,
 [255068] = 9786,
 [246990] = 130218,
-[246600] = 14272,
-[260804] = 545,
-[260796] = 1035,
-[274715] = 807,
+[7023] = 5285,
+[261974] = 143035,
+[16059] = 15981,
+[262297] = 143122,
 },
 ["runLogNames"] = {
 },
@@ -1124,17 +1240,17 @@ ForeverDungeonJournalDB = {
 ["o"] = "Bring 8 Murloc Fins to Dockmaster Baren in Lakeshire.",
 ["d"] = "Murlocs are becoming a problem.  Larger groups of the fishmen are dropping anchor along the shores of Lake Everstill and fishing up a storm!  We need them gone before they eat all the fish in the lake!\n\nHunt murlocs!  Bring me eight of their fins and I might have something for you...",
 },
-[98246] = {
-["o"] = "Gather 12 Perfect Razormaw Eggs for Howin Kindfeather.",
-["d"] = "I'll need some eggs if my plan is going tae work. Bassbeak needs a nice an' full belly--I ain't in the business of hoppin' on the back of a surly gryphon.\r\n\r\nThey need to be perfect--no cracks or anything.\r\n\r\nTake some from the Razormaw raptors--they're known for having yolks the size of a gnome's noggin. You can find 'em in Raptor Ridge to the northeast and Saltspray Glen to the northwest.\r\n\r\nLet's make it a nice even dozen, just to be safe.",
+[5729] = {
+["o"] = "Speak to Neeru Fireblade in Orgrimmar.",
+["d"] = "I think our next step should be to have you placed close to Neeru. If he is as agitated as reports suggest, then we may accomplish two things. One, you may be able to gain some greater knowledge about the Council or at least the Burning Blade, and two, he may just begin to trust you enough that he asks you to start to aid him. He may very well look at you as someone who can fill the void now that some of the leadership is in turmoil.\n\nReturn to the Cleft and speak to him again, but do not be too overt.",
 },
 [246] = {
 ["o"] = "Kill 10 Redridge Mongrels and 6 Redridge Poachers, then report back to Deputy Feldon in Lakeshire.",
 ["d"] = "We don't have men to spare, but something must be done about those gnolls you reported to me.\n\nScout southern Redridge for gnolls.  Harry them, kill those you can and report back to me with a count of their numbers and an assessment of the threat they present.  You may find those gnolls camped all along the southern road of Redridge.\n\nDo this for the Stormwind Army, N, and you will be rewarded.",
 },
-[98313] = {
-["o"] = "Bring the Whelgar Relic Package to Historian Karnik in Ironforge.",
-["d"] = "Whatever this is all about, N, it's epic stuff alright.\r\n\r\nI'll bundle everything up nice for you. Take it to Historian Karnik in the Hall of Explorers in Ironforge. You'll usually find him in the back, nose-deep in some tome or another in the library.\r\n\r\nIt'll take a downright army to crack the case on this one, but if what we've seen so far is any indication it will well be worth it!",
+[97003] = {
+["o"] = "Bring the head of Chol'aruk to Gur'ak in the Barrens.",
+["d"] = "You there, warrior. I need your aid. There are rumors of a beast that makes its lair deep in a cave at Thorn Hill, northeast of here. The Razormane call it Chol'aruk or \"The Ravener\". It's supposedly five times the size of a normal quilboar with a thirst for blood that can never be sated.\r\n\r\nMost don't believe the tales. But I do--because I've fought its like before.\r\n\r\nSeek out its lair and slay Chol'aruk. Bring me its head. I warn you though--prepare well and do not go alone.\r\n\r\nBlood and thunder, warrior.",
 },
 [364] = {
 ["o"] = "Shadow Priest Sarvis wants you to kill 8 Mindless Zombies and 8 Wretched Zombies.",
@@ -1156,53 +1272,49 @@ ForeverDungeonJournalDB = {
 ["o"] = "Escort Kernobee to the Clockwerk Run exit and then report to Scooty in Booty Bay.",
 ["d"] = "<Kernobee groans.> Wha.. What happened?\n\nThe last thing I remember is being captured by a group of dark iron dwarves, beaten to within an inch of my life and then thrown in here with these filthy troggs.\n\nGet me out of here, N!\n\nHere's the plan: Lead me to the exit; if we make it out alive, you go to Booty Bay and let Scooty know that I went to Ratchet to warn Tinkerwiz of the dark iron's involvement in the making of that super rig.\n\nLet's get going!",
 },
-[540] = {
-["o"] = "Bring 5 Recovered Tomes and the Worn Leather Book containing The Arm of Gri'lek to Loremaster Dibbs in Southshore.",
-["d"] = "Those beastly ogres now reside within Alterac's ruins, and I shudder to think what they're doing with the precious books still there.  You must recover what you can!\n\nEnter the Ruins of Alterac and search for tomes looted by the ogres.  Get whatever you can find and bring them to me, but also seek out one book in particular: The Arm of Gri'lek.  It contains ancient troll lore that I must learn, and the Ruins of Alterac was the last known location of an intact copy of this book.",
+[902] = {
+["o"] = "Return the Samophlange to Sputtervalve in Ratchet.",
+["d"] = "Pulling open the face of the control console reveals a dense jumble of wires, tubing and other strange mechanical objects--most of which seem to serve no practical purpose. Pushing them aside and digging deeper into the console, you find the samophlange. A tug removes it from its housing.",
 },
-[605] = {
-["o"] = "Bring 10 Singing Crystal Shards to Crank Fizzlebub.",
-["d"] = "The Singing Crystals are unique to Stranglethorn, and are very valuable to certain parties.  I can move those crystals, but the cursed Venture Company makes it hard for an honest entrepreneur like myself to gather any!\n\nI'd like to hire you.\n\nThe basilisks in Stranglethorn eat the crystal.  This gives them their hardened skin, and sometimes decent quality crystal can be harvested from it.\n\nYou can get it from any basilisk, but the less nasty ones are along the shores south of Zul'Kunda, to the north.",
+[12] = {
+["o"] = "Gryan Stoutmantle wants you to kill 15 Defias Trappers and 15 Defias Smugglers then return to him on Sentinel Hill.",
+["d"] = "The People's Militia has but one goal:  To defend the lands of Westfall and return peace to our surroundings.  Unfortunately, the price of peace is often blood. \n\nOne of my scouts has brought word of a band of Defias Trappers wreaking havoc nearby.  I have reports of Defias Trapper sightings near the Jangolode Mine to the Northwest as well as at the Molsen Farm and Furlbrow's Pumpkin Farm. If you seek to join our ranks, slay 15 Defias Trappers and 15 Defias Smugglers then return to me.",
 },
 [601] = {
 ["o"] = "Acquire 6 Water Elemental Bracers for Baron Revilgaz in Booty Bay.",
 ["d"] = "The water elementals were no doubt summoned by Gazban, the goblin wizard rumored to have discovered the Stone of the Tides. As you may know, the Stone of the Tides curses its bearer, causing him to fade in and out of existence...\n\nPerhaps we can find a way to counteract the curse. We can have a mage of Dalaran analyze the magical residue of one of the water elemental's bracers. I need you to go back to the island and retrieve a few specimens.",
 },
-[192] = {
-["o"] = "Sir S. J. Erlgadin of Nesingwary's Expedition wants you to kill 10 Shadowmaw Panthers.",
-["d"] = "Now the hard part.  A true panther hunter can show skill by dropping Shadowmaw Panthers, the deadliest in Stranglethorn.  Prove to us that you can slay 10 of these beasts.\n\nIf you think they are hard to track, wait until you attempt to slay one....",
+[97253] = {
+["o"] = "Collect 5 Handfuls of Complicated Parts from the upper pirate camp south of Ratchet, then return to Wrenix the Wretched in Ratchet.",
+["d"] = "Hey, got a sec?\r\n\r\nSo, apparently, nobody I've sent to deal with the recent pirate problem has come back alive. After five or six attempts I thought, \"what if I sent a machine instead?\" Turns out, scimitars double as screwdrivers in a pinch, and before I could redirect it home, it was already in pieces and scattered across their camp!\r\n\r\nI need those parts back, and since this is a quick little retrieval mission, I'd wager your odds for survival are MUCH higher than the others. Whaddya say?",
 },
 [2398] = {
 ["o"] = "Find Baelog in Uldaman.",
 ["d"] = "The dig site at Uldaman wasn't always overrun.  We Ironforge dwarves used to control the area, but... that was before the troggs came.  They came so fast and in such numbers that not even dwarven might could stop them!\n\nIn fact, their attack was so sudden that I fear some of our people may be trapped behind enemy lines.\n\nMy friend Baelog led a small band of dwarves deep within the site just before the troggs showed up.  If he and his company live, then I want you to find them.",
 },
-[95795] = {
-["o"] = "Return to Dorin Songblade.",
-["d"] = "<You cover the dwarf's body with his cloak.>\r\n\r\nTravel to Lakeshire and personally inform Dorin Songblade what became of his brother within the Excavation Sites.",
+[95772] = {
+["o"] = "Look for Dorin Songblade's brother, Daewyn, in Whelgar's Excavation Site.",
+["d"] = "Me brother tried draggin' me off tae the Wetlands with some diggin' crew out o' Loch Modan. Said they were headin' into hills no dwarf's ever set boot in for some sort o' excavation.\r\n\r\nAye, I'd 'ave gone, if I wasn't already behind on this pile o' girdles I've got to refit.\r\n\r\nDaewyn normally writes after he sends off, though. Haven't heard a thing, gives me a strange feelin' this time.\r\n\r\nIf yer marchin' that way, mind checking in on me brother?",
 },
 [151] = {
 ["o"] = "Verna Furlbrow in Westfall wants you to bring her 8 Handfuls of Oats.",
 ["d"] = "Poor Old Blanchy!  Such a tired beast after all the work we put her through. I fed her before we left the farm, but we weren't expecting the wagon to break on us. If you could bring her a few handfuls of oats from the fields, I'd be grateful.\n\nI bet you could find some around all of the farms in Westfall, if you can steer clear of those horrific machines that have taken over. There are several farms southwest of here.",
 },
-[1061] = {
-["o"] = "Speak with Seereth Stonebreak in the Stonetalon Mountains.",
-["d"] = "The spirits of the Stonetalon Mountains are angered, for goblins and their servants are plundering and burning the land.  So the land has cried out, and those who listen for such things... have heard.\n\nSeereth Stonebreak, a promising shaman of the Horde, was sent to Stonetalon.  She reports massive deforestation at the hands of the goblins, and requests aid.\n\nMeet Seereth in Stonetalon.  To reach her, follow the road west of the Barrens' Crossroads.  She is camped near the Greatwood Vale.",
+[96139] = {
+["o"] = "Search Raven Hill for anything of interest and return to Sirra Von'Indi in Darkshire.",
+["d"] = "In dark times like these, it's important we remember our heroes as much as our foes. Darkshire would not still be standing if it weren't for the bravery of folk like the good Lady Althea or those who lost their lives at Raven Hill.\r\n\r\nHave you read much on Raven Hill? No, of course not. Its history was wiped out along with its people. My library, impressive as it is, has little on the subject.\r\n\r\nIf you happen to find anything, I'd appreciate it if you brought it here. Those folk deserve to be remembered.",
 },
 [98197] = {
 ["o"] = "Recover 6 Khaz Modan Timber and 30 Khaz Modan Iron from Menethil Harbor for Valstag Ironjaw.",
 ["d"] = "This harbor was first built by the Old Horde as a staging ground for their naval invasion of Hillsbrad. Completely circumvented Lordaeron's defenses!\r\n\r\nSo many lives lost...\r\n\r\nWhat's worse is that fleet was built with the very resources they stole from Khaz Modan!\r\n\r\nPlenty of it remains in the harbor after Admiral Proudmoore routed the brutes and built this place for the Alliance. We'll need it to bolster the town's defenses with the Dragonmaw on the move.",
 },
-[96139] = {
-["o"] = "Search Raven Hill for anything of interest and return to Sirra Von'Indi in Darkshire.",
-["d"] = "In dark times like these, it's important we remember our heroes as much as our foes. Darkshire would not still be standing if it weren't for the bravery of folk like the good Lady Althea or those who lost their lives at Raven Hill.\r\n\r\nHave you read much on Raven Hill? No, of course not. Its history was wiped out along with its people. My library, impressive as it is, has little on the subject.\r\n\r\nIf you happen to find anything, I'd appreciate it if you brought it here. Those folk deserve to be remembered.",
+[5761] = {
+["o"] = "Enter Ragefire Chasm and slay Taragaman the Hungerer, then bring his heart back to Neeru Fireblade in Orgrimmar.",
+["d"] = "The primary task set upon me by our great Warchief is to root out the creatures responsible for infesting our lord's great city with demonic influence. The Burning Blade is one threat, but there are others; the Searing Blade for instance, who make their home in Ragefire Chasm, secretly attempting to subvert innocent members of the Horde.\n\nIf they are to be stopped, then their leader must be slain--a Felguard named Taragaman the Hungerer.\n\nKill him, and his heart will appease Thrall, of this I'm sure.",
 },
 [302] = {
 ["o"] = "Speak with Jern Hornhelm in Thelsamar.",
 ["d"] = "If Ironband still needs blastpowder, then by Magni he'll have it!  I sent the approval on ahead with a messenger to Jern Hornhelm in Thelsamar.  He'll prepare the powder and other supplies to take to Ironband.\n\nAnd one more thing: I want you to personally see that the shipment of powder reaches its destination.  The last one didn't, so keep your mind sharp and your eyes open.",
-},
-[5722] = {
-["o"] = "Search Ragefire Chasm for Maur Grimtotem's corpse and search it for any items of interest.",
-["d"] = "The troggs are not the only thing that interested Magatha in Ragefire Chasm. She has heard word that one of her servants, a Maur Grimtotem, found something peculiar while in the Chasm, but he never made it out to show her what. She'd like Maur's body found--if it still exists--and any signs of what he found while attempting to speak to the troggs.\n\nReturn to Magatha any items of interest, and I'm sure she would be very generous in her reward.\n\nAgain, seek the Chasm in the darkest areas of Orgrimmar.",
 },
 [5723] = {
 ["o"] = "Search Orgrimmar for Ragefire Chasm, then kill 8 Ragefire Troggs and 8 Ragefire Shaman before returning to Rahauro in Thunder Bluff.",
@@ -1212,33 +1324,37 @@ ForeverDungeonJournalDB = {
 ["o"] = "Retrieve Stalvan's Undelivered Letter from the chest and deliver it to the Canal District in Stormwind.",
 ["d"] = "The name Stalvan rings a bell.  I remember now.\n\nMany years back, on a stormy night, a messenger came in, seeking refuge for the night.  Near the stroke of midnight, the man ran down the stairs screaming, his face pale with fear.  Still wearing his bedclothes, he disappeared into the downpour.\n\nIn his haste he forgot his letters in the chest upstairs.  He never returned for them. One remains from that Stalvan fellow, intended for the Canal District in Stormwind.  Help yourself to it.",
 },
+[681] = {
+["o"] = "Kill 10 Syndicate Highwaymen and 6 Syndicate Mercenaries.\n\nReturn to Captain Nials at Refuge Pointe.",
+["d"] = "We are fighting a war for Stromgarde, and we are losing.  The ogres, the Syndicate and we have divided our once great city, and each faction battles the other into a bloody stalemate.\n\nBut our forces dwindle while our enemy grows.\n\nWe need help from the town of Southshore, but supplies are difficult to receive while the Syndicate holds territory between us.\n\nGo to the Syndicate base in Northfold Manor and slay them.  Then, perhaps, pressure on our supply trains will lessen and more will get through.",
+},
 [38] = {
 ["o"] = "Salma Saldean wants 3 Stringy Vulture Meat, 3 Goretusk Snouts, 3 Murloc Eyes, 3 Okra.",
 ["d"] = "Help me make some Westfall Stew!  Come back with the following ingredients: \n \n 3 Stringy Vulture Meat \n 3 Goretusk Snouts \n 3 Murloc Eyes \n 3 Okra",
-},
-[96773] = {
-["o"] = "Recover The Coldbringer's Eye from Razorfen Downs.",
-["d"] = "There is a servant of the Lich King that makes his home deep in the quilboar lair known as Razorfen Downs. It is known to us that he makes use of a scrying orb known as \"The Coldbringer's Eye\" to direct the movements of his lesser minions elsewhere.\r\n\r\nGo into Razorfen Downs and retrieve the Coldbringer's Eye on our behalf, paladin. The Kirin Tor would pay handsomely to obtain this artifact so that we may study it and understand its inner workings.",
 },
 [86757] = {
 ["o"] = "Bring 6 Jagged Orc Swords and 4 Curved Orc Daggers to Shandrina.",
 ["d"] = "Orcs have taken over the eastern forest, and their scouts and grunts now lurk throughout the woods! It's not safe for our kind to move about Ashenvale any more.\r\n\r\nWe need to push back the orcs and secure the forest. We've been able to pick off some of the grunts and scouts by carefully sneaking around the edges of their camp.\r\n\r\nFight the orcs and bring me the jagged swords and curved knives that they use. I'll make sure their weapons are salvaged and repurposed, so nothing goes to waste.",
 },
+[2923] = {
+["o"] = "Speak with Tinkmaster Overspark in Ironforge.",
+["d"] = "Tinkmaster Overspark is very upset with the fate of his mechanical creation, Techbot.  I remember Techbot as a kind and helpful tool for the gnomes, but Overspark tells me it's malfunctioned.\n\nVery sad.  But with luck perhaps he can be fixed!\n\nSpeak with Tinkmaster Overspark, in Tinker Town in Ironforge.  He would welcome your help.",
+},
 [2922] = {
 ["o"] = "Bring Techbot's Memory Core to Tinkmaster Overspark in Ironforge.",
 ["d"] = "When our beloved city Gnomeregan fell, a rogue spark must have jolted my poor creation, Techbot.  It once aided me and my associates with its countless gizmos and limitless store of information, but its positronic brain has polarized.  Now it's negatronic... and Techbot's behaviors are reversed.  It roams Gnomeregan in a frenzy!\n\nBut perhaps it can be salvaged.  Perhaps, if you can retrieve Techbot's memory core and bring it to me, I can discover the cause of the polarization and fix my poor Techbot.\n\n",
 },
-[2923] = {
-["o"] = "Speak with Tinkmaster Overspark in Ironforge.",
-["d"] = "Tinkmaster Overspark is very upset with the fate of his mechanical creation, Techbot.  I remember Techbot as a kind and helpful tool for the gnomes, but Overspark tells me it's malfunctioned.\n\nVery sad.  But with luck perhaps he can be fixed!\n\nSpeak with Tinkmaster Overspark, in Tinker Town in Ironforge.  He would welcome your help.",
+[605] = {
+["o"] = "Bring 10 Singing Crystal Shards to Crank Fizzlebub.",
+["d"] = "The Singing Crystals are unique to Stranglethorn, and are very valuable to certain parties.  I can move those crystals, but the cursed Venture Company makes it hard for an honest entrepreneur like myself to gather any!\n\nI'd like to hire you.\n\nThe basilisks in Stranglethorn eat the crystal.  This gives them their hardened skin, and sometimes decent quality crystal can be harvested from it.\n\nYou can get it from any basilisk, but the less nasty ones are along the shores south of Zul'Kunda, to the north.",
 },
 [2924] = {
 ["o"] = "Bring 12 Essential Artificials to Klockmort Spannerspan in Ironforge.",
 ["d"] = "A nigh-universal mechanical component--the essential artificial--was of great use to the tinkers and smiths of Gnomeregan.  But during the frantic exodus from our city, no one remembered to take any of these devices with them!  And I need a large supply of them for work I will soon undertake.\n\nPlease, go into Gnomeregan and get me some essential artificials.  You'll find them in the deeper areas of our city, held in containers called artificial extrapolators.\n\nThank you, N, and please hurry!",
 },
-[1250] = {
-["o"] = "Speak to Mikhail in the Wetlands.",
-["d"] = "The Defias didn't pay me well enough to die for their cause. They took the king. Yeah, the king of Stormwind, not some lowly diplomat. He was on his way to Theramore to meet with Jaina Proudmoore--it was a big deal apparently, and a big secret. But it's not just the Defias that are involved. They're working with someone. I think they knew this was bigger than them.\r\n\r\nMy part was just to get their man on board the king's ship while it was moored. The guy's name was Hendel. That's all I know. I swear!",
+[157] = {
+["o"] = "Bring the Ghost Hair Thread to Abercrombie, in his shack north of the Raven Hill Cemetery.",
+["d"] = "Here is your thread, N.  It has a thousand uses, from binding evil spirits to sewing life into inanimate objects.",
 },
 [2926] = {
 ["o"] = "Use the Empty Leaden Collection Phial on Irradiated Invaders or Irradiated Pillagers to collect radioactive fallout. Once it is full, take it back to Ozzie Togglevolt in Kharanos.",
@@ -1264,9 +1380,9 @@ ForeverDungeonJournalDB = {
 ["o"] = "Kill Balgaras the Foul and bring his ear to Longbraid the Grim outside of Dun Modr.",
 ["d"] = "Many of my soldiers died in the battle of Dun Modr.  My own brother perished when the West Bridge over the Thandol Span was destroyed.  Aye, the Dark Iron dwarves are a devilish breed.  From what Roggo was able to gather, the leader of this band of thugs in the Wetlands is a warlock named Balgaras the Foul.  He is quite a coward however.  He sends his soldiers to do his bidding but stays elusive, avoiding danger.\n\nIf you can find the spineless scum, slay him and bring me his ear.  I will reward you, paladin.",
 },
-[98] = {
-["o"] = "Kill Stalvan Mistmantle and show Madame Eva his family ring.",
-["d"] = "Stalvan Mistmantle led a life of depravity.  Innocent victims died by his hand.  Undoubtedly he is guilty of countless crimes.  Now the lunatic threatens Darkshire.  The Light only knows what sordid acts he is plotting.  Travel to his cottage just north of town, Paladin, and execute Stalvan, once and for all.\n\nWhen the deed is done, travel to Madame Eva's and show her his family ring.  After all, it was her premonition that led to this gruesome discovery.  But Darkshire is safer because of her.",
+[1264] = {
+["o"] = "Find Commander Samaul in Dustwallow Marsh.",
+["d"] = "The beginning of every month the Kul Tiras Marines all get paid and usually leave Theramore for somewhere else. A lot of them come here to womanize, carouse, and just have a good time. One of those groups I'd consider regulars here at the tavern, and I believe this Hendel is among them.\n\nCommander Samaul in Theramore would be able to help you find him if Hendel's still stationed there. He's completely loyal to Proudmoore, but if you drop Elling's name, he should help you out... discretely.",
 },
 [116] = {
 ["o"] = "Barkeep Daniels of Lakeshire needs a keg of Thunderbrew Lager, a cask of Merlot, a bottle of Moonshine and a skin of Sweet Rum.",
@@ -1280,9 +1396,9 @@ ForeverDungeonJournalDB = {
 ["o"] = "Bring pages 18, 20, 21and 24 of Nesingwary's The Green Hills of Stranglethorn to Barnil Stonepot in order to complete Chapter III.",
 ["d"] = "Chapter III was my favorite.  It tells of Sir Erlgadin and Lady Rouack's first kill with a dwarven rifle.  And the end of Chapter III, why, such a cliffhanger!  \n\nLooks to me as though we still need pages 18, 20, 21 and 24 to finish the chapter.  Those pages are out there somewhere. . .",
 },
-[3741] = {
-["o"] = "Find Hilary's Necklace, and return it to Hilary in Lakeshire.",
-["d"] = "My friend Hilary lost her necklace, and we can't find it.  We've been fishing all day right here, and we looked around here already.  The only thing I can think of is that it fell into the lake.  Our parents don't want us to swim in the lake... my mom says there's some mean things underwater, but you look like you aren't scared of mean things.\n\nCould you find it for her, please?",
+[168] = {
+["o"] = "Retrieve 4 Miners' Union Cards and return them to Wilder Thistlenettle in Stormwind.",
+["d"] = "Many of my friends perished that horrible day when the mine tunnel caved in.  If your adventures happen to bring you into that wing of the mine in Moonbrook, please keep an eye out for any sign which might identify them.  If you come across any of their Miners' Union Cards, bring them back to me and I'll make sure their families get some resolution from this horrible accident.",
 },
 [5] = {
 ["o"] = "Speak with Chef Grual.",
@@ -1296,9 +1412,9 @@ ForeverDungeonJournalDB = {
 ["o"] = "Tarrel Rockweaver wants you to travel to the Excavation Site and contact Merrin Rockweaver.",
 ["d"] = "You cannot imagine how worried I have been.\n\nMy wife, Merrin, has been sending me letters each week for the past month. She is part of the Whelgar Excavation team. But it has been nearly two weeks since her last correspondence. Surely something is wrong!\n\nLongbraid said that he would send a scout to check up on things if we did not hear from the team soon. I assume that scout is you, N. Find Merrin at the excavation site to the east!",
 },
-[1246] = {
-["o"] = "Speak to Dashel Stonefist in Stormwind.",
-["d"] = "Yeah, now that I think about it... Dashel... Dashel something... What was his name? FIST! Dashel Stonefist. They call him Fist in some circles--probably on account that he likes to get in brawls.\n\nYou can find him in Old Town usually--right smack dab in the center of it. Go talk to him. If you have to, use a sword or something heavy and blunt to persuade him to open up some. And don't hesitate. If he's in this as deep as these papers suggest, then he's not going to give you any information willingly.",
+[91751] = {
+["o"] = "Skin wolves around Elwynn Forest to obtain 7 Rough Wolf Pelts, then deliver them to Helene Peltskinner near Goldshire.",
+["d"] = "Are you looking for an opportunity to practice skinning? My husband usually helps with hunting wolves, but he's busy up by the abbey. I could use a hand collecting more pelts to finish the orders I'm working on.",
 },
 [8551] = {
 ["o"] = "Bring Smotts' Chest to Hecklebury Smotts in Booty Bay.",
@@ -1312,17 +1428,17 @@ ForeverDungeonJournalDB = {
 ["o"] = "Bring 15 Red Leather Bandanas to Scout Galiaan at Sentinel Hill.",
 ["d"] = "The Defias Front is constantly shifting.  I've been following their movements for quite some time now.  On a side note, I've ascertained that many members of the gang can be tracked by the Red Leather Bandanas they wear.\n\nBring me 15 of these Bandanas and I'll see to it you are rewarded.",
 },
-[392] = {
-["o"] = "Bring the Sealed Description of Thredd's Visitor to Baros Alexston in Stormwind.",
-["d"] = "During the first years of Thredd's imprisonment, he never had any visitors. I figured that he was no longer of use to the Brotherhood, so they abandoned him.\n\nAnyway, a few months ago, that all changed; he started to get regular visits... once, maybe twice a week. It was a strange man--the quiet type. I had my suspicions, but all his papers checked out.\n\nHis documents claimed his name was Maelik; here's his description. I don't think he'll be coming to visit Thredd anymore.",
+[2947] = {
+["o"] = "You may either keep the ring, or you may find the person responsible for the imprint and engravings on the inside of the band.",
+["d"] = "Opening the box produced by the Sparklematic 5200 reveals what you had suspected - a shiny ring!  Wearing the ring, you feel magic power surge through you body.\n\nInside the band is a small but nonetheless discernable imprint of the seal of Ironforge.  Next to that, three small initials are engraved: \"TdK\".  This may signify either the initials of the previous owner, or perhaps the initials of the ring's crafter.  Keep the ring... or return it to this person.  Decisions, decisions...",
 },
 [2945] = {
 ["o"] = "Figure out a way to remove the grime from the Grime-Encrusted Ring.",
 ["d"] = "You have uncovered what appears to be a ring from the corpse of one of the Dark Iron dwarves.  It is difficult to tell what kind of ring it is, however; dirt and hardened residue cake the item completely, making wearing it impossible.  You think you can make out the slight luster of precious metal and maybe even the glint of a gem under the residue.\n\nIf you are going to make use of this ring, you are going to need to find something to get the hardened residue off of it.",
 },
-[434] = {
-["o"] = "Remain in the garden until Lord Gregor Lescovar and Marzon the Silent Blade have had their conversation. Afterwards, kill them both before returning to Elling Trias in Stormwind.",
-["d"] = "After I put on Spybot's disguise, he'll head in to talk to Lescovar. The guards should let him pass no problem.\n\nWhile you were getting materials for me, I took care of informing Marzon that it was time for him and Lescovar to meet again. I even dropped some false information.\n\nLescovar will dismiss his guards and wait for Marzon out here in the garden. After you catch wind of talk about the Defias, make your move. You need to kill them both before the guards return! When you're done, speak to Trias.",
+[867] = {
+["o"] = "Collect 8 Witchwing talons.\n\nReturn them to Darsok Swiftdagger at the Crossroads.",
+["d"] = "The blasted harpies have been ravaging our caravan supplies for too long. It's time we slit a few of their throats and diminished their numbers.\n\nI've been snooping around their nests and figured out who leads who. The most devastating attack will destroy a good section of their lower chain of command and then we can work our way to the top.\n\nI'll start you off slow, take out Witchwing Harpies and Witchwing Roguefeathers in the Northwest and bring me 8 Witchwing talons. That should be a good start...",
 },
 [306] = {
 ["o"] = "Return to Tarrel Rockweaver with Merrin's note.",
@@ -1332,33 +1448,33 @@ ForeverDungeonJournalDB = {
 ["o"] = "Bring the Brilliant Gold Ring, a Silver Bar, a Moss Agate, and 30 silver coins to Talvash del Kissel in Ironforge.",
 ["d"] = "Listen N, that ring is yours, sure... but I can make you a better one!  That design, like I said, is really simple.  I am a lot more skilled now, and for the mere fee of thirty silver coins I'll spruce it up for you!  Well, a little more than thirty, actually...\n\nI'm in a tight spot right now; all my material stock is all dried up.  If you bring me a bar of silver and a moss agate, I'll add a silver and agate lattice to the ring that will give it a little more pizzazz!\n\nTrust me!",
 },
-[867] = {
-["o"] = "Collect 8 Witchwing talons.\n\nReturn them to Darsok Swiftdagger at the Crossroads.",
-["d"] = "The blasted harpies have been ravaging our caravan supplies for too long. It's time we slit a few of their throats and diminished their numbers.\n\nI've been snooping around their nests and figured out who leads who. The most devastating attack will destroy a good section of their lower chain of command and then we can work our way to the top.\n\nI'll start you off slow, take out Witchwing Harpies and Witchwing Roguefeathers in the Northwest and bring me 8 Witchwing talons. That should be a good start...",
+[434] = {
+["o"] = "Remain in the garden until Lord Gregor Lescovar and Marzon the Silent Blade have had their conversation. Afterwards, kill them both before returning to Elling Trias in Stormwind.",
+["d"] = "After I put on Spybot's disguise, he'll head in to talk to Lescovar. The guards should let him pass no problem.\n\nWhile you were getting materials for me, I took care of informing Marzon that it was time for him and Lescovar to meet again. I even dropped some false information.\n\nLescovar will dismiss his guards and wait for Marzon out here in the garden. After you catch wind of talk about the Defias, make your move. You need to kill them both before the guards return! When you're done, speak to Trias.",
 },
-[344] = {
-["o"] = "Speak with Brother Paxton in the Northshire Abbey.",
-["d"] = "The Stresses of Iron?  Yes, I know the book.  Quite a good one, written by the Dwarven miner Margulf Blaggon a few decades ago.  He spent most his time deep in the mountains of Khaz Modan, digging ore.  Smart fellow!\n\nBut where was I?  Oh yes, the Stresses of Iron!  I'm afraid the book was moved to the Northshire Abbey.  The caretaker of the Abbey's library, Brother Paxton, wanted to make a copy of the book for his own shelves.\n\nBut that was months ago.  I wonder why it's taking him so long...",
+[1447] = {
+["o"] = "Defeat Dashel Stonefist in Stormwind.",
+["d"] = " Yeah, you're obviously not the smartest paladin to come into Stormwind, but you're about to be one of the dumbest to never leave.\n\nHave you met me friends?",
 },
 [2951] = {
 ["o"] = "Insert a Grime-Encrusted Item into the Sparklematic 5200, and be sure to have three silver coins to start the machine.",
 ["d"] = "This contraption stands out amongst the gnomes holding out against the madness outside the room.  A small plaque on the device reads \"The Sparklematic 5200\", followed by some text:\n\n\"Grime and residue ruining your sparklies?  The Sparklematic 5200 puts the shine back in shine-tastic!  Insert the item you wish to clean and deposit three silver coins in the coin slot.  Give the Sparklematic 5200 a moment for operation, and voila!  Your valuables will emerge clean and shiny!\"",
 },
-[1243] = {
-["o"] = "Give the Sealed Note to Watcher Backus in Duskwood.",
-["d"] = "Jorgen, you ol' sonuva.... So, that's how it's going to be, huh?\n\nAll right, I can deal with that. I hope he finds the Twisting Nether that much sooner!\n\nHere's what's gonna happen, N. I'll start using my contacts here, but you're doing most of the footwork so I save some coin.\n\nHead to Darkshire in Duskwood and find Watcher Backus--he usually patrols the north road right outside of town. Just tell him you're looking into any Defias activity for me and he'll help you out with any information he can.",
+[95647] = {
+["o"] = "Find Ardin Grassman in the Excavation Sites.",
+["d"] = "My husband, Ardin, has a rare gift for sensing nature. He'll scale any peak to gather the herbs and flowers I need for my alchemy, keeping our shelves and pantry stocked.\r\n\r\nBut I fear he's wandered into trouble. An excavation crew passed through seeking supplies. They spoke, among other things, of towering grasses unlike anything they'd ever seen. Those were what he told me he had to go see for himself. He's been gone too long!\r\n\r\nIf you learn anything of him, I'd be grateful.",
 },
-[98230] = {
-["o"] = "Find Howin Kindfeather east of Menethil Harbor, along the road.",
-["d"] = "After the War of the Three Hammers that tore dwarven life as we knew it apart, the Wildhammers settled here, founding the mountain fortress of Grim Batol.\r\n\r\nIt was a wondrous place. Gryphons soared everywhere you looked, diving down through the wetlands to grab a fish.\r\n\r\nIt didn't last long, sadly.\r\n\r\nHowin Kindfeather is one of the first Wildhammers to return in ages. Keeps to himself, far outside of town. Follow the road east--you'll find him eventually. He could surely use a hand.",
+[92489] = {
+["o"] = "Slay the Mana Elemental in the City of Dalaran for High Sorcerer Andromath in Stormwind City.",
+["d"] = "The Kirin Tor have long been allies of the Alliance. With the destruction of their city at the hands of the arch demon Archimonde, the once proud city of mages has now become reclusive and distrusting of outsiders.\r\n\r\nIn recent years they have begun reconstruction efforts to bring the city of Dalaran back to its former glory. However, reports show they are struggling to contain an outbreak of wayward arcane energies.\r\n\r\nWe must help them disperse these attacks lest we lose one of our most powerful allies.",
 },
-[1242] = {
-["o"] = "Delivery Jorgen's Sealed Note to Elling Trias in Stormwind City.",
-["d"] = "Take this here note to Elling Trias. Don't say nothin' else to him. Just be polite and wait for him to respond. And don't worry, he will.\n\nI'm gonna only impress this on ya once more, N: treat this matter seriously, and keep your yapper shut.\n\nYa can find Trias at his cheese shop, Trias' Cheese, in the Trade District. Good luck.",
+[156] = {
+["o"] = "Gather 8 Rot Blossoms and bring them to Tavernkeep Smitts in Darkshire.",
+["d"] = "If you bring me some rot blossoms then I can brew you up a batch of zombie juice.\n\nRot blossoms grow in strange places.  In particular, I hear you can find them inside the skulls of Skeletal Horrors and Skeletal Fiends... not that I've gotten close enough to look!\n\nThe Raven Hill Cemetery and the Tranquil Gardens are both lousy with those skeletons.  You may as well get rid of them while you're looking for rot blossoms.  The town of Darkshire would be grateful.",
 },
-[303] = {
-["o"] = "Motley Garmason at Dun Modr wants you to kill 15 Dark Iron Dwarves, 5 Dark Iron Tunnelers, 5 Dark Iron Saboteurs and 5 Dark Iron Demolitionists.",
-["d"] = "War rages both home and abroad. While mighty Dwarven soldiers give their lives in far off territories in the name of the Alliance, our own lands fall prey to the evil deeds of the Dark Iron Dwarves.  They laid waste to the Thandol Span. Dun Modr fell soon after.\n\nWe need you to gather force and push the front back.  If you can kill 15 Dark Iron Dwarves, 5 Tunnelers, 5 Saboteurs and 5 Demolitionists, the reserve might arrive in time to finish the drive.\n\nNow make haste!",
+[96390] = {
+["o"] = "Slay 10 Dark Iron Spies in Dun Morogh.",
+["d"] = "Dark Iron spies have infiltrated Dun Morogh. To what end I canna' be sure, but this is a problem we need to nip in the bud before it is allowed to grow.\r\n\r\nHead eastward to Ironband's Compound and kill the Dark Iron spies that you find there.",
 },
 [93] = {
 ["o"] = "Gather 6 Gooey Spider Legs and bring them to Chef Grual in Darkshire.",
@@ -1388,13 +1504,13 @@ ForeverDungeonJournalDB = {
 ["o"] = "Travel to Gnomeregan and bring back High Potency Radioactive Fallout. Be warned, the fallout is unstable and will collapse rather quickly.\n\nOzzie will also require your Heavy Leaden Collection Phial when the task is complete.\r\n",
 ["d"] = "Not only was your sample insufficient in quantity, it was also impure.\n\nWhat we require is more green glow. The troggs are obviously not irradiated sufficiently to fulfill our needs. You will have to go into Gnomeregan and bring back some radioactive fallout, straight from the tap. I am speaking of the irradiated slimes, lurkers and horrors. Be warned, the containment of this type of fallout is difficult. You may need to make several attempts with the phial until a suitable sampling is recovered.",
 },
-[621] = {
-["o"] = "Bring 12 samples of Zanzil's Mixture to Crank Fizzlebub in Booty Bay.",
-["d"] = "Zanzil the Outcast dwells with his followers in the Jubuwai and Aboraz Ruins, northeast of Booty Bay.  He is exiled from his tribe.  Why? Well...\n\nZanzil has methods of bending the minds of others, and his leaders fear him.  He uses a mixture of jungle plants on his followers to suppress their will and strengthen their bodies.\n\nHis mixture would be worth much to those who wish to control others.\n\nBring me samples of his mixture, and I will find a use for them.",
+[78] = {
+["o"] = "Take the Faded Journal Page to Tavernkeep Smitts.",
+["d"] = "I know of someone who might be able to assist you.  Back when I was leading the Stormwind Guard, we used to get drinks at the Scarlet Raven Tavern in Darkshire.  The Innkeeper there, Smitts, was quite an expert on the local lore.  Show him this page and see what he has to say about it.",
 },
-[1029] = {
-["o"] = "Return to Raene Wolfrunner in Astranaar.",
-["d"] = "I suggest you find Raene and let her know the rod is finished. I'm sure she'll know what your next course should be.\n\nGood luck, N.",
+[92] = {
+["o"] = "Chef Breanna of Lakeshire wants five pieces of Tough Condor Meat, five Great Goretusk Snouts and five helpings of Crisp Spider Meat.",
+["d"] = "Nothing would please me more than to make you some Redridge Goulash. But there's a slight problem. During the recent orc uprising I fed the entire brigade of Stormwind troops. My cupboard is now bare. But if you can provide me with the ingredients, I'd be happy to oblige.\n\nJust bring me five pieces of Tough Condor Meat, five Great Goretusk Snouts and five helpings of Crisp Spider Meat.",
 },
 [223] = {
 ["o"] = "Bring Calor's note to Jonathan Carevin.",
@@ -1408,85 +1524,85 @@ ForeverDungeonJournalDB = {
 ["o"] = "Speak with Baron Revilgaz in Booty Bay.",
 ["d"] = "Baron Revilgaz has had me keep an ear out for rumors of the strange and out-of-place in Booty Bay and Stranglethorn. I don't usually put much stock in ghost stories, but I heard some sailors in the tavern talking about a haunted island off the coast. Water elementals and a raving goblin ghost, they say.\n\nIf you're going to go talk to Revilgaz, could you relay that story to him?",
 },
-[91723] = {
-["o"] = "Kill 8 Kobold Geomancers in Jasperlode Mine, then return to Hamish Bergwort in the Tower of Azora.",
-["d"] = "Blast it! Every time I try to calibrate these sensitive arcane instruments, they get thrown off again by a surge of energy.\r\nThe surges seem to be coming from the north, where those primitive Kobolds have been practicing their crude magic. Could you clear some of them out, so I can continue my work?",
+[288] = {
+["o"] = "Buy First Mate Fitzsimmons a Flagon of Mead.",
+["d"] = "I was once First Mate on the Wave Mistress, ship-of-the-line in the Kul Tiras Third Fleet. The Doomed Fleet. Doomed, for on its last voyage the fleet was attacked by Red Dragons. Dragons controlled by Orcs!\n\nWe didn't stand a chance against that dragonfire...and our fleet was burned and sunk off this here coast. I'm the sole survivor of those poor vessels...\n\n...Oh, my head hammers and pounds! I'll need a fresh drink if I'm to get a handle on this hangover and continue my tale.",
 },
 [872] = {
 ["o"] = "Kill 8 Razormane Geomancers, 8 Razormane Defenders, and Kreenig Snarlsnout.\n\nThen bring Kreenig Snarlsnout's Tusk to Thork at the Crossroads.",
 ["d"] = "One of my scouts witnessed an attack on a caravan from Durotar, N. The culprits are indeed the Razormane tribe of quilboars. One of the quilboars in particular is leading the raids: Kreenig Snarlsnout. He was seen northeast of here, just south of the road from Durotar. If the threat is to be ended, then Kreenig must die.\n\nTo be sure the attacks cease, though, I say we add insult to their injury. Kill Kreenig along with more of their tribe, and return to me when you have his tusk.",
 },
-[173] = {
-["o"] = "Kill 6 Nightbane Shadow Weaver worgen for Calor in Darkshire.",
-["d"] = "Darkness seems drawn inexorably to Duskwood. Master Carevin's quest is the expulsion of evil and heresy. Through our efforts are the people of Darkshire kept safe.\n\nYou believe yourself worthy to join us?\n\nI once thought as you. Disillusioned by the complacency of the Watch, I joined Master Carevin. If you wish to prove yourself, it will not be through words.\n\nTest your skills against the Nightbane Shadow Weaver worgen in Brightwood Grove--bright, hah!--and the Rotting Orchard.",
-},
-[20] = {
-["o"] = "Bring 10 Battleworn Axes to Marshal Marris in Lakeshire.",
-["d"] = "The Blackrock orcs have travelled from the Burning Steppes and claimed Stonewatch Keep to the north.  From there they maraud the areas north of Lakeshire and keep its citizens in town, penned like cattle.\n\nHelp rid Lakeshire of this menace.  Kill these Blackrock orcs and bring me ten of their Battleworn Axes as proof.\n\nAnd although Blackrocks threaten us from the north, we've received reports of more in the southeastern pocket of Redridge.  If you find any there, then they too should be hunted.",
-},
-[75] = {
-["o"] = "Marshal Haggard wants you to check the chest upstairs for the Faded Journal Page.",
-["d"] = "There was a bundle of parchments in the chest upstairs when I moved into this place.  I looked at them once when I first arrived but I gave up once the fog hazed over my peepers. \n\nDo an old, nearly-blind man a favor and check the chest upstairs for anything that might help you in your quest to discover more about this Stalvan character.  I'm pretty sure there's a faded journal page that might be of interest to you.  Bring it to me and I'll help in anyway I can.",
-},
-[92456] = {
-["o"] = "Collect a Fel Infused Blossom from the City of Dalaran for Shylamiir in Stormwind City.",
-["d"] = "If I have to teach you herbalism you can at least make yourself useful. I have an errand I need run.\r\n\r\nFor a city of mages, Dalaran has a surprising interest in botany. The Kirin Tor keep to themselves, but I would love a sample of their mana-infused vegetation.\r\n\r\nYou're clearly someone who is comfortable being where people don't want you, maybe you could find a way into the city. If you do, bring me back whatever is growing in their central garden.",
-},
-[99127] = {
-["o"] = "Check the fishing traps in Crystal Lake.",
-["d"] = "The fish just ain't biting today, and there's something wrong going on with them. It's not just empty hooks. I haven't seen a single minnow up in the water at all.\r\n\r\nLee here set up some traps overnight. Go check to see if we've at least got some stock there. If you find anything weird, make sure to show me.",
-},
-[57] = {
-["o"] = "Commander Althea Ebonlocke of Darkshire wants you to kill 15 Skeletal Fiends and 15 Skeletal Horrors.",
-["d"] = "N, I'm getting reports of an undead infestation in the forest!  If you're up to the job, journey to the Raven Hill graveyard and slay 15 of those vile Skeletal Fiends and 15 Skeletal Horrors.  There are also reports of skeletons just south of Darkshire, in and around Tranquil Gardens Cemetery.  The undead must be driven from Duskwood!",
-},
-[187] = {
-["o"] = "Ajeck Rouack of Nesingwary's Expedition wants you to kill 10 Elder Stranglethorn Tigers.",
-["d"] = "Now I'm going to up the stakes on you and truly test your skill.  Prove to me you can kill 10 Elder Stranglethorn Tigers.  If you can do that, you will be ready for your final challenge before I declare you a master tiger hunter in Master Nesingwary's presence.\n\nElder Stranglethorn Tigers are not only the most difficult to find, they are also the fiercest to defeat.",
-},
-[91] = {
-["o"] = "Bring 10 Shadowhide Pendants to Bailiff Conacher in the Lakeshire Town Hall.",
-["d"] = "An enemy of Stormwind has taken up residence in the eastern foothills of Redridge. This wicked villain uses the Arcane to spread terror and misery upon our town and our people. Under the name, Morganth, he conducts his evil business.\n\nMorganth now controls the Shadowhide Gnoll Clan to perform his biddings. As stated by the Law of Lakeshire, aiding a criminal of the Kingdom is punishable by death.\n\nThese vile gnolls must be killed!\n\nTurn in 10 Shadowhide Pendants to me, and you shall be rewarded.",
-},
-[227] = {
-["o"] = "Speak with Commander Althea Ebonlocke in Darkshire.",
-["d"] = "<He searches through the shelves and comes up with a leatherbound book.>\n\nIf you would like to know more, you might ask Althea, she's been the one to handle the... trouble... with him of late.",
-},
-[270] = {
-["o"] = "Go to Menethil Harbor in the Wetlands, and speak with Glorin Steelbrow.",
-["d"] = "Years ago, the Third Fleet of Kul'Tiras sunk along the coasts of The Wetlands, an expanse of marsh north of the Dwarven kingdom of Ironforge.  Aboard one ship was a load of Lightforge Iron.\n\nThis metal is precious to us, for items crafted from it strike with holy truth.  If you are to face Morbent Fel, then you will need such a weapon.\n\nGo to Menethil Harbor and speak with my dwarven colleague Glorin Steelbrow.  If that lost metal can be found, he'll know where to look.",
-},
-[98208] = {
-["o"] = "Recover Nord'el for Sylessa Duskwhisper in Menethil Harbor.",
-["d"] = "I came to Menethil Harbor from Auberdine, from the great tree Teldrassil, to recover a bloom of great import to my people.\r\n\r\nMy people's ship the Flying Osprey crashed here many moons ago, joined with the Kul Tiran Third Fleet. Among its cargo was the flower known as Nord'el--Bloom of the Heavens in your tongue--bloomed under a full moon at the peak of Mount Hyjal, our former home.\r\n\r\nPlease help me retrieve it! The wreckage is just south of the city, but it is inhabited by fierce murloc raiders!",
-},
-[631] = {
-["o"] = "Rhag Garmason wants you to locate Ol' Rustlocke.",
-["d"] = "A tremendous explosion roared through the hills. 'Twas horrible, I tell you!\n\nGood soldiers died defending the Thandol Span. Longbraid says we'll take revenge on the Dark Irons before all is said and done.\n\nWe're in a world of hurt though and I don't see any reinforcements in sight. Longbraid sent Ol' Rustlocke to scout the eastern bridge to see if we could secure it.\n\nThat was days ago. We haven't the manpower to search for him with Dun Modr under siege.\n\nPerhaps you can find him...",
+[472] = {
+["o"] = "Search for Longbraid near the town of Dun Modr.",
+["d"] = "Dun Modr has fallen to the Dark Iron Dwarves!\n\nMy wounds are grave, paladin.  Most of the regiment was killed!  The Dark Iron thugs attacked us before we could regroup from the Thandol Span ambush.\n\nOur leader, Longbraid, sounded the retreat horn.  As we left the town I was hit by a stray axe in the back.  All went black.\n\nI awoke here in Menethil but I fear for my fellow soldiers.  Hope still burns within me.  Perhaps Longbraid is still alive!  See if you can find him near Dun Modr, dwarf!",
 },
 [388] = {
 ["o"] = "Nikova Raskol of Stormwind wants you to collect 10 Red Wool Bandanas.",
 ["d"] = "Bitterness flows through my veins like a cold river.  My grandson, Mac, was such a good boy.  A mere 14 years old.  When the army was sent off to the front, Mac took up arms to defend the city.  He was a guard in The Stockade, where the Defias gang is locked up.  Mac reprimanded some of the prisoners for tearing their wool blankets to make scarves, a symbol of their gang.  For that Mac was stabbed in the back.\n\nI want revenge.  Bring me 10 of their precious Wool Bandanas.  They are the color of blood.",
 },
-[472] = {
-["o"] = "Search for Longbraid near the town of Dun Modr.",
-["d"] = "Dun Modr has fallen to the Dark Iron Dwarves!\n\nMy wounds are grave, paladin.  Most of the regiment was killed!  The Dark Iron thugs attacked us before we could regroup from the Thandol Span ambush.\n\nOur leader, Longbraid, sounded the retreat horn.  As we left the town I was hit by a stray axe in the back.  All went black.\n\nI awoke here in Menethil but I fear for my fellow soldiers.  Hope still burns within me.  Perhaps Longbraid is still alive!  See if you can find him near Dun Modr, dwarf!",
+[631] = {
+["o"] = "Rhag Garmason wants you to locate Ol' Rustlocke.",
+["d"] = "A tremendous explosion roared through the hills. 'Twas horrible, I tell you!\n\nGood soldiers died defending the Thandol Span. Longbraid says we'll take revenge on the Dark Irons before all is said and done.\n\nWe're in a world of hurt though and I don't see any reinforcements in sight. Longbraid sent Ol' Rustlocke to scout the eastern bridge to see if we could secure it.\n\nThat was days ago. We haven't the manpower to search for him with Dun Modr under siege.\n\nPerhaps you can find him...",
 },
-[288] = {
-["o"] = "Buy First Mate Fitzsimmons a Flagon of Mead.",
-["d"] = "I was once First Mate on the Wave Mistress, ship-of-the-line in the Kul Tiras Third Fleet. The Doomed Fleet. Doomed, for on its last voyage the fleet was attacked by Red Dragons. Dragons controlled by Orcs!\n\nWe didn't stand a chance against that dragonfire...and our fleet was burned and sunk off this here coast. I'm the sole survivor of those poor vessels...\n\n...Oh, my head hammers and pounds! I'll need a fresh drink if I'm to get a handle on this hangover and continue my tale.",
+[98208] = {
+["o"] = "Recover Nord'el for Sylessa Duskwhisper in Menethil Harbor.",
+["d"] = "I came to Menethil Harbor from Auberdine, from the great tree Teldrassil, to recover a bloom of great import to my people.\r\n\r\nMy people's ship the Flying Osprey crashed here many moons ago, joined with the Kul Tiran Third Fleet. Among its cargo was the flower known as Nord'el--Bloom of the Heavens in your tongue--bloomed under a full moon at the peak of Mount Hyjal, our former home.\r\n\r\nPlease help me retrieve it! The wreckage is just south of the city, but it is inhabited by fierce murloc raiders!",
+},
+[99127] = {
+["o"] = "Check the fishing traps in Crystal Lake.",
+["d"] = "The fish just ain't biting today, and there's something wrong going on with them. It's not just empty hooks. I haven't seen a single minnow up in the water at all.\r\n\r\nLee here set up some traps overnight. Go check to see if we've at least got some stock there. If you find anything weird, make sure to show me.",
+},
+[270] = {
+["o"] = "Go to Menethil Harbor in the Wetlands, and speak with Glorin Steelbrow.",
+["d"] = "Years ago, the Third Fleet of Kul'Tiras sunk along the coasts of The Wetlands, an expanse of marsh north of the Dwarven kingdom of Ironforge.  Aboard one ship was a load of Lightforge Iron.\n\nThis metal is precious to us, for items crafted from it strike with holy truth.  If you are to face Morbent Fel, then you will need such a weapon.\n\nGo to Menethil Harbor and speak with my dwarven colleague Glorin Steelbrow.  If that lost metal can be found, he'll know where to look.",
+},
+[187] = {
+["o"] = "Ajeck Rouack of Nesingwary's Expedition wants you to kill 10 Elder Stranglethorn Tigers.",
+["d"] = "Now I'm going to up the stakes on you and truly test your skill.  Prove to me you can kill 10 Elder Stranglethorn Tigers.  If you can do that, you will be ready for your final challenge before I declare you a master tiger hunter in Master Nesingwary's presence.\n\nElder Stranglethorn Tigers are not only the most difficult to find, they are also the fiercest to defeat.",
+},
+[227] = {
+["o"] = "Speak with Commander Althea Ebonlocke in Darkshire.",
+["d"] = "<He searches through the shelves and comes up with a leatherbound book.>\n\nIf you would like to know more, you might ask Althea, she's been the one to handle the... trouble... with him of late.",
+},
+[91] = {
+["o"] = "Bring 10 Shadowhide Pendants to Bailiff Conacher in the Lakeshire Town Hall.",
+["d"] = "An enemy of Stormwind has taken up residence in the eastern foothills of Redridge. This wicked villain uses the Arcane to spread terror and misery upon our town and our people. Under the name, Morganth, he conducts his evil business.\n\nMorganth now controls the Shadowhide Gnoll Clan to perform his biddings. As stated by the Law of Lakeshire, aiding a criminal of the Kingdom is punishable by death.\n\nThese vile gnolls must be killed!\n\nTurn in 10 Shadowhide Pendants to me, and you shall be rewarded.",
+},
+[57] = {
+["o"] = "Commander Althea Ebonlocke of Darkshire wants you to kill 15 Skeletal Fiends and 15 Skeletal Horrors.",
+["d"] = "N, I'm getting reports of an undead infestation in the forest!  If you're up to the job, journey to the Raven Hill graveyard and slay 15 of those vile Skeletal Fiends and 15 Skeletal Horrors.  There are also reports of skeletons just south of Darkshire, in and around Tranquil Gardens Cemetery.  The undead must be driven from Duskwood!",
+},
+[92456] = {
+["o"] = "Collect a Fel Infused Blossom from the City of Dalaran for Shylamiir in Stormwind City.",
+["d"] = "If I have to teach you herbalism you can at least make yourself useful. I have an errand I need run.\r\n\r\nFor a city of mages, Dalaran has a surprising interest in botany. The Kirin Tor keep to themselves, but I would love a sample of their mana-infused vegetation.\r\n\r\nYou're clearly someone who is comfortable being where people don't want you, maybe you could find a way into the city. If you do, bring me back whatever is growing in their central garden.",
+},
+[75] = {
+["o"] = "Marshal Haggard wants you to check the chest upstairs for the Faded Journal Page.",
+["d"] = "There was a bundle of parchments in the chest upstairs when I moved into this place.  I looked at them once when I first arrived but I gave up once the fog hazed over my peepers. \n\nDo an old, nearly-blind man a favor and check the chest upstairs for anything that might help you in your quest to discover more about this Stalvan character.  I'm pretty sure there's a faded journal page that might be of interest to you.  Bring it to me and I'll help in anyway I can.",
+},
+[20] = {
+["o"] = "Bring 10 Battleworn Axes to Marshal Marris in Lakeshire.",
+["d"] = "The Blackrock orcs have travelled from the Burning Steppes and claimed Stonewatch Keep to the north.  From there they maraud the areas north of Lakeshire and keep its citizens in town, penned like cattle.\n\nHelp rid Lakeshire of this menace.  Kill these Blackrock orcs and bring me ten of their Battleworn Axes as proof.\n\nAnd although Blackrocks threaten us from the north, we've received reports of more in the southeastern pocket of Redridge.  If you find any there, then they too should be hunted.",
+},
+[173] = {
+["o"] = "Kill 6 Nightbane Shadow Weaver worgen for Calor in Darkshire.",
+["d"] = "Darkness seems drawn inexorably to Duskwood. Master Carevin's quest is the expulsion of evil and heresy. Through our efforts are the people of Darkshire kept safe.\n\nYou believe yourself worthy to join us?\n\nI once thought as you. Disillusioned by the complacency of the Watch, I joined Master Carevin. If you wish to prove yourself, it will not be through words.\n\nTest your skills against the Nightbane Shadow Weaver worgen in Brightwood Grove--bright, hah!--and the Rotting Orchard.",
+},
+[91723] = {
+["o"] = "Kill 8 Kobold Geomancers in Jasperlode Mine, then return to Hamish Bergwort in the Tower of Azora.",
+["d"] = "Blast it! Every time I try to calibrate these sensitive arcane instruments, they get thrown off again by a surge of energy.\r\nThe surges seem to be coming from the north, where those primitive Kobolds have been practicing their crude magic. Could you clear some of them out, so I can continue my work?",
 },
 [55] = {
 ["o"] = "Use Morbent's Bane on Morbent Fel, kill Morbent Fel, then return Morbent's Bane to Sven at his camp.",
 ["d"] = "Morbent Fel hides in his lair, the house perched atop the hill to the east overlooking the Raven Hill cemetery.  His time in this land is drawing to an end...\n\nUse Morbent's Bane against him.  It will render his protective magics powerless.\n\nSlay him.  Slay him, and save us from his wickedness.  Be the instrument of my revenge, and a hero of Duskwood!",
 },
-[92] = {
-["o"] = "Chef Breanna of Lakeshire wants five pieces of Tough Condor Meat, five Great Goretusk Snouts and five helpings of Crisp Spider Meat.",
-["d"] = "Nothing would please me more than to make you some Redridge Goulash. But there's a slight problem. During the recent orc uprising I fed the entire brigade of Stormwind troops. My cupboard is now bare. But if you can provide me with the ingredients, I'd be happy to oblige.\n\nJust bring me five pieces of Tough Condor Meat, five Great Goretusk Snouts and five helpings of Crisp Spider Meat.",
+[1029] = {
+["o"] = "Return to Raene Wolfrunner in Astranaar.",
+["d"] = "I suggest you find Raene and let her know the rod is finished. I'm sure she'll know what your next course should be.\n\nGood luck, N.",
 },
-[78] = {
-["o"] = "Take the Faded Journal Page to Tavernkeep Smitts.",
-["d"] = "I know of someone who might be able to assist you.  Back when I was leading the Stormwind Guard, we used to get drinks at the Scarlet Raven Tavern in Darkshire.  The Innkeeper there, Smitts, was quite an expert on the local lore.  Show him this page and see what he has to say about it.",
+[621] = {
+["o"] = "Bring 12 samples of Zanzil's Mixture to Crank Fizzlebub in Booty Bay.",
+["d"] = "Zanzil the Outcast dwells with his followers in the Jubuwai and Aboraz Ruins, northeast of Booty Bay.  He is exiled from his tribe.  Why? Well...\n\nZanzil has methods of bending the minds of others, and his leaders fear him.  He uses a mixture of jungle plants on his followers to suppress their will and strengthen their bodies.\n\nHis mixture would be worth much to those who wish to control others.\n\nBring me samples of his mixture, and I will find a use for them.",
 },
 [93443] = {
 ["o"] = "Deliver the Lost Shipping Crate to Friz Frazzlespark at Powderfuse Port in the Riverglades.",
@@ -1496,33 +1612,33 @@ ForeverDungeonJournalDB = {
 ["o"] = "Return to Tonga at The Crossroads, after investigating the Stagnant Oasis.",
 ["d"] = "Like the one you found at the Forgotten Pools, there may be fissures at the other oases in the Barrens.  If so, then perhaps the fissures are the oases' source of life.\n\nWe must test this.\n\nHere, take these seeds.  They are dead and infertile, but take them to the Stagnant Oasis to the southeast.  If there is a fissure there, then place the seeds within it...and observe.",
 },
-[96390] = {
-["o"] = "Slay 10 Dark Iron Spies in Dun Morogh.",
-["d"] = "Dark Iron spies have infiltrated Dun Morogh. To what end I canna' be sure, but this is a problem we need to nip in the bud before it is allowed to grow.\r\n\r\nHead eastward to Ironband's Compound and kill the Dark Iron spies that you find there.",
+[303] = {
+["o"] = "Motley Garmason at Dun Modr wants you to kill 15 Dark Iron Dwarves, 5 Dark Iron Tunnelers, 5 Dark Iron Saboteurs and 5 Dark Iron Demolitionists.",
+["d"] = "War rages both home and abroad. While mighty Dwarven soldiers give their lives in far off territories in the name of the Alliance, our own lands fall prey to the evil deeds of the Dark Iron Dwarves.  They laid waste to the Thandol Span. Dun Modr fell soon after.\n\nWe need you to gather force and push the front back.  If you can kill 15 Dark Iron Dwarves, 5 Tunnelers, 5 Saboteurs and 5 Demolitionists, the reserve might arrive in time to finish the drive.\n\nNow make haste!",
 },
-[156] = {
-["o"] = "Gather 8 Rot Blossoms and bring them to Tavernkeep Smitts in Darkshire.",
-["d"] = "If you bring me some rot blossoms then I can brew you up a batch of zombie juice.\n\nRot blossoms grow in strange places.  In particular, I hear you can find them inside the skulls of Skeletal Horrors and Skeletal Fiends... not that I've gotten close enough to look!\n\nThe Raven Hill Cemetery and the Tranquil Gardens are both lousy with those skeletons.  You may as well get rid of them while you're looking for rot blossoms.  The town of Darkshire would be grateful.",
+[1242] = {
+["o"] = "Delivery Jorgen's Sealed Note to Elling Trias in Stormwind City.",
+["d"] = "Take this here note to Elling Trias. Don't say nothin' else to him. Just be polite and wait for him to respond. And don't worry, he will.\n\nI'm gonna only impress this on ya once more, N: treat this matter seriously, and keep your yapper shut.\n\nYa can find Trias at his cheese shop, Trias' Cheese, in the Trade District. Good luck.",
 },
-[92489] = {
-["o"] = "Slay the Mana Elemental in the City of Dalaran for High Sorcerer Andromath in Stormwind City.",
-["d"] = "The Kirin Tor have long been allies of the Alliance. With the destruction of their city at the hands of the arch demon Archimonde, the once proud city of mages has now become reclusive and distrusting of outsiders.\r\n\r\nIn recent years they have begun reconstruction efforts to bring the city of Dalaran back to its former glory. However, reports show they are struggling to contain an outbreak of wayward arcane energies.\r\n\r\nWe must help them disperse these attacks lest we lose one of our most powerful allies.",
+[98230] = {
+["o"] = "Find Howin Kindfeather east of Menethil Harbor, along the road.",
+["d"] = "After the War of the Three Hammers that tore dwarven life as we knew it apart, the Wildhammers settled here, founding the mountain fortress of Grim Batol.\r\n\r\nIt was a wondrous place. Gryphons soared everywhere you looked, diving down through the wetlands to grab a fish.\r\n\r\nIt didn't last long, sadly.\r\n\r\nHowin Kindfeather is one of the first Wildhammers to return in ages. Keeps to himself, far outside of town. Follow the road east--you'll find him eventually. He could surely use a hand.",
 },
-[95647] = {
-["o"] = "Find Ardin Grassman in the Excavation Sites.",
-["d"] = "My husband, Ardin, has a rare gift for sensing nature. He'll scale any peak to gather the herbs and flowers I need for my alchemy, keeping our shelves and pantry stocked.\r\n\r\nBut I fear he's wandered into trouble. An excavation crew passed through seeking supplies. They spoke, among other things, of towering grasses unlike anything they'd ever seen. Those were what he told me he had to go see for himself. He's been gone too long!\r\n\r\nIf you learn anything of him, I'd be grateful.",
+[1243] = {
+["o"] = "Give the Sealed Note to Watcher Backus in Duskwood.",
+["d"] = "Jorgen, you ol' sonuva.... So, that's how it's going to be, huh?\n\nAll right, I can deal with that. I hope he finds the Twisting Nether that much sooner!\n\nHere's what's gonna happen, N. I'll start using my contacts here, but you're doing most of the footwork so I save some coin.\n\nHead to Darkshire in Duskwood and find Watcher Backus--he usually patrols the north road right outside of town. Just tell him you're looking into any Defias activity for me and he'll help you out with any information he can.",
 },
-[1447] = {
-["o"] = "Defeat Dashel Stonefist in Stormwind.",
-["d"] = " Yeah, you're obviously not the smartest paladin to come into Stormwind, but you're about to be one of the dumbest to never leave.\n\nHave you met me friends?",
+[344] = {
+["o"] = "Speak with Brother Paxton in the Northshire Abbey.",
+["d"] = "The Stresses of Iron?  Yes, I know the book.  Quite a good one, written by the Dwarven miner Margulf Blaggon a few decades ago.  He spent most his time deep in the mountains of Khaz Modan, digging ore.  Smart fellow!\n\nBut where was I?  Oh yes, the Stresses of Iron!  I'm afraid the book was moved to the Northshire Abbey.  The caretaker of the Abbey's library, Brother Paxton, wanted to make a copy of the book for his own shelves.\n\nBut that was months ago.  I wonder why it's taking him so long...",
 },
 [1244] = {
 ["o"] = "Find the Defias Docket and return it to Watcher Backus in Duskwood.",
 ["d"] = "Defias activity? Well, there's always some activity; even if they keep to themselves we consider them a threat.\n\nBut now that I think about it, there was a recent sighting that seemed odd. It must have been a couple weeks ago, but some of their agents had gathered around Addle's Stead. From the report, I'd guessed something big went down.\n\nWhy don't you check there first and bring me back anything you find?\n\nThe farmstead is south of the road from Westfall just as you enter Duskwood.",
 },
-[2947] = {
-["o"] = "You may either keep the ring, or you may find the person responsible for the imprint and engravings on the inside of the band.",
-["d"] = "Opening the box produced by the Sparklematic 5200 reveals what you had suspected - a shiny ring!  Wearing the ring, you feel magic power surge through you body.\n\nInside the band is a small but nonetheless discernable imprint of the seal of Ironforge.  Next to that, three small initials are engraved: \"TdK\".  This may signify either the initials of the previous owner, or perhaps the initials of the ring's crafter.  Keep the ring... or return it to this person.  Decisions, decisions...",
+[392] = {
+["o"] = "Bring the Sealed Description of Thredd's Visitor to Baros Alexston in Stormwind.",
+["d"] = "During the first years of Thredd's imprisonment, he never had any visitors. I figured that he was no longer of use to the Brotherhood, so they abandoned him.\n\nAnyway, a few months ago, that all changed; he started to get regular visits... once, maybe twice a week. It was a strange man--the quiet type. I had my suspicions, but all his papers checked out.\n\nHis documents claimed his name was Maelik; here's his description. I don't think he'll be coming to visit Thredd anymore.",
 },
 [1245] = {
 ["o"] = "Bring the Defias Docket to Elling Trias in Stormwind.",
@@ -1532,9 +1648,9 @@ ForeverDungeonJournalDB = {
 ["o"] = "Slay 15 Crushridge Warmongers, then return to Marshal Redpath in Southshore.",
 ["d"] = "Now that you've had a taste of the Crushridge ogres, I want you to really bloody their noses...\n\nGo into the Ruins of Alterac and seek out the Crushridge Warmongers.  I want you to cut down a good number of them - that's the only way those brutes will learn to keep their distance from Alliance territory.",
 },
-[91751] = {
-["o"] = "Skin wolves around Elwynn Forest to obtain 7 Rough Wolf Pelts, then deliver them to Helene Peltskinner near Goldshire.",
-["d"] = "Are you looking for an opportunity to practice skinning? My husband usually helps with hunting wolves, but he's busy up by the abbey. I could use a hand collecting more pelts to finish the orders I'm working on.",
+[1246] = {
+["o"] = "Speak to Dashel Stonefist in Stormwind.",
+["d"] = "Yeah, now that I think about it... Dashel... Dashel something... What was his name? FIST! Dashel Stonefist. They call him Fist in some circles--probably on account that he likes to get in brawls.\n\nYou can find him in Old Town usually--right smack dab in the center of it. Go talk to him. If you have to, use a sword or something heavy and blunt to persuade him to open up some. And don't hesitate. If he's in this as deep as these papers suggest, then he's not going to give you any information willingly.",
 },
 [79008] = {
 ["o"] = "Charred remains of the note serve as your only guide.",
@@ -1544,9 +1660,9 @@ ForeverDungeonJournalDB = {
 ["o"] = "Speak to Elling Trias in Stormwind.",
 ["d"] = "So yeah... um... I might know something 'bout that meeting at Addle's Stead. Happened a few weeks back I think. I really didn't have any part in it. Me part was done when plan A failed... damn adventurers.\n\nThe guy we got on the inside for plan B came out of Menethil; guy called Slim. That's all I know regarding their backup plan.",
 },
-[168] = {
-["o"] = "Retrieve 4 Miners' Union Cards and return them to Wilder Thistlenettle in Stormwind.",
-["d"] = "Many of my friends perished that horrible day when the mine tunnel caved in.  If your adventures happen to bring you into that wing of the mine in Moonbrook, please keep an eye out for any sign which might identify them.  If you come across any of their Miners' Union Cards, bring them back to me and I'll make sure their families get some resolution from this horrible accident.",
+[3741] = {
+["o"] = "Find Hilary's Necklace, and return it to Hilary in Lakeshire.",
+["d"] = "My friend Hilary lost her necklace, and we can't find it.  We've been fishing all day right here, and we looked around here already.  The only thing I can think of is that it fell into the lake.  Our parents don't want us to swim in the lake... my mom says there's some mean things underwater, but you look like you aren't scared of mean things.\n\nCould you find it for her, please?",
 },
 [1248] = {
 ["o"] = "Speak to Mikhail in the Wetlands.",
@@ -1560,13 +1676,13 @@ ForeverDungeonJournalDB = {
 ["o"] = "Subdue Tapoke Jahn before he escapes, and then return to Mikhail in Menethil.",
 ["d"] = "You say Elling sent you here? Well then, the hospitality I expressed is now tenfold. Anything you need, just ask. I will do my best to aid you.\n\nHmm, Slim, you say? Not sure the name sounds familiar, but I'll keep my eyes out for him.\n\nDon't look now, N, but the gentleman over by the exit is looking over here. He's listening to our conversation a little too intently if you catch my meaning? If I were you, I'd do what you can to subdue him before he makes a break for the door.",
 },
-[1264] = {
-["o"] = "Find Commander Samaul in Dustwallow Marsh.",
-["d"] = "The beginning of every month the Kul Tiras Marines all get paid and usually leave Theramore for somewhere else. A lot of them come here to womanize, carouse, and just have a good time. One of those groups I'd consider regulars here at the tavern, and I believe this Hendel is among them.\n\nCommander Samaul in Theramore would be able to help you find him if Hendel's still stationed there. He's completely loyal to Proudmoore, but if you drop Elling's name, he should help you out... discretely.",
+[98] = {
+["o"] = "Kill Stalvan Mistmantle and show Madame Eva his family ring.",
+["d"] = "Stalvan Mistmantle led a life of depravity.  Innocent victims died by his hand.  Undoubtedly he is guilty of countless crimes.  Now the lunatic threatens Darkshire.  The Light only knows what sordid acts he is plotting.  Travel to his cottage just north of town, Paladin, and execute Stalvan, once and for all.\n\nWhen the deed is done, travel to Madame Eva's and show her his family ring.  After all, it was her premonition that led to this gruesome discovery.  But Darkshire is safer because of her.",
 },
-[157] = {
-["o"] = "Bring the Ghost Hair Thread to Abercrombie, in his shack north of the Raven Hill Cemetery.",
-["d"] = "Here is your thread, N.  It has a thousand uses, from binding evil spirits to sewing life into inanimate objects.",
+[1250] = {
+["o"] = "Speak to Mikhail in the Wetlands.",
+["d"] = "The Defias didn't pay me well enough to die for their cause. They took the king. Yeah, the king of Stormwind, not some lowly diplomat. He was on his way to Theramore to meet with Jaina Proudmoore--it was a big deal apparently, and a big secret. But it's not just the Defias that are involved. They're working with someone. I think they knew this was bigger than them.\r\n\r\nMy part was just to get their man on board the king's ship while it was moored. The guy's name was Hendel. That's all I know. I swear!",
 },
 [189] = {
 ["o"] = "Acquire 15 Bloodscalp Ears and return them to Kebok in Booty Bay.",
@@ -1576,9 +1692,9 @@ ForeverDungeonJournalDB = {
 ["o"] = "Kill 12 Nightbane Dark Runner worgen for Calor in Darkshire.",
 ["d"] = "You might have noticed some larger worgen wandering around with the Shadow Weavers in the woods? From what we can tell, these Dark Runners make up the bulk of the worgen numbers.\n\nOn my rangings, I've also noticed that they have overrun the Rotting Orchard southwest of town. These worgen are a bit tougher than the last you faced.\n\nBe on your guard.",
 },
-[681] = {
-["o"] = "Kill 10 Syndicate Highwaymen and 6 Syndicate Mercenaries.\n\nReturn to Captain Nials at Refuge Pointe.",
-["d"] = "We are fighting a war for Stromgarde, and we are losing.  The ogres, the Syndicate and we have divided our once great city, and each faction battles the other into a bloody stalemate.\n\nBut our forces dwindle while our enemy grows.\n\nWe need help from the town of Southshore, but supplies are difficult to receive while the Syndicate holds territory between us.\n\nGo to the Syndicate base in Northfold Manor and slay them.  Then, perhaps, pressure on our supply trains will lessen and more will get through.",
+[96773] = {
+["o"] = "Recover The Coldbringer's Eye from Razorfen Downs.",
+["d"] = "There is a servant of the Lich King that makes his home deep in the quilboar lair known as Razorfen Downs. It is known to us that he makes use of a scrying orb known as \"The Coldbringer's Eye\" to direct the movements of his lesser minions elsewhere.\r\n\r\nGo into Razorfen Downs and retrieve the Coldbringer's Eye on our behalf, paladin. The Kirin Tor would pay handsomely to obtain this artifact so that we may study it and understand its inner workings.",
 },
 [627] = {
 ["o"] = "Bring 4 loads of Lesser Bloodstone Ore to Krazek in Booty Bay.",
@@ -1588,29 +1704,29 @@ ForeverDungeonJournalDB = {
 ["o"] = "Motley Garmason wants Kam Deepfury's head brought to him at Dun Modr.",
 ["d"] = "You have proven your loyalty to King Magni, paladin.  And your hatred for the Dark Iron scum is as great as my own.\n\nThere is a task I wish to complete myself but I am bound by honor to stay with Longbraid.  But Roggo has gathered intelligence that proves Kam Deepfury was a conspirator in the attack on the Thandol Span.  It was by Deepfury's planning that Longbraid lost his kin.\n\nDeepfury is being held for political reasons in the Stormwind Stockade.  I want him dead, N.  For Longbraid!  Bring me his head!",
 },
-[5761] = {
-["o"] = "Enter Ragefire Chasm and slay Taragaman the Hungerer, then bring his heart back to Neeru Fireblade in Orgrimmar.",
-["d"] = "The primary task set upon me by our great Warchief is to root out the creatures responsible for infesting our lord's great city with demonic influence. The Burning Blade is one threat, but there are others; the Searing Blade for instance, who make their home in Ragefire Chasm, secretly attempting to subvert innocent members of the Horde.\n\nIf they are to be stopped, then their leader must be slain--a Felguard named Taragaman the Hungerer.\n\nKill him, and his heart will appease Thrall, of this I'm sure.",
+[5722] = {
+["o"] = "Search Ragefire Chasm for Maur Grimtotem's corpse and search it for any items of interest.",
+["d"] = "The troggs are not the only thing that interested Magatha in Ragefire Chasm. She has heard word that one of her servants, a Maur Grimtotem, found something peculiar while in the Chasm, but he never made it out to show her what. She'd like Maur's body found--if it still exists--and any signs of what he found while attempting to speak to the troggs.\n\nReturn to Magatha any items of interest, and I'm sure she would be very generous in her reward.\n\nAgain, seek the Chasm in the darkest areas of Orgrimmar.",
 },
 [92742] = {
 ["o"] = "Use the Well Water Sample Kit to collect samples from the wells at the Jansen Stead and the Molsen Farm.",
 ["d"] = "We must determine the source and nature of the poison corrupting this land. Let us begin with the groundwater under the farms in the area.\r\n\r\nGo to the Jansen Stead in the north and the Molsen Farm northwest of here, and collect samples from the wells there.",
 },
-[95772] = {
-["o"] = "Look for Dorin Songblade's brother, Daewyn, in Whelgar's Excavation Site.",
-["d"] = "Me brother tried draggin' me off tae the Wetlands with some diggin' crew out o' Loch Modan. Said they were headin' into hills no dwarf's ever set boot in for some sort o' excavation.\r\n\r\nAye, I'd 'ave gone, if I wasn't already behind on this pile o' girdles I've got to refit.\r\n\r\nDaewyn normally writes after he sends off, though. Haven't heard a thing, gives me a strange feelin' this time.\r\n\r\nIf yer marchin' that way, mind checking in on me brother?",
+[1061] = {
+["o"] = "Speak with Seereth Stonebreak in the Stonetalon Mountains.",
+["d"] = "The spirits of the Stonetalon Mountains are angered, for goblins and their servants are plundering and burning the land.  So the land has cried out, and those who listen for such things... have heard.\n\nSeereth Stonebreak, a promising shaman of the Horde, was sent to Stonetalon.  She reports massive deforestation at the hands of the goblins, and requests aid.\n\nMeet Seereth in Stonetalon.  To reach her, follow the road west of the Barrens' Crossroads.  She is camped near the Greatwood Vale.",
 },
-[97253] = {
-["o"] = "Collect 5 Handfuls of Complicated Parts from the upper pirate camp south of Ratchet, then return to Wrenix the Wretched in Ratchet.",
-["d"] = "Hey, got a sec?\r\n\r\nSo, apparently, nobody I've sent to deal with the recent pirate problem has come back alive. After five or six attempts I thought, \"what if I sent a machine instead?\" Turns out, scimitars double as screwdrivers in a pinch, and before I could redirect it home, it was already in pieces and scattered across their camp!\r\n\r\nI need those parts back, and since this is a quick little retrieval mission, I'd wager your odds for survival are MUCH higher than the others. Whaddya say?",
+[95795] = {
+["o"] = "Return to Dorin Songblade.",
+["d"] = "<You cover the dwarf's body with his cloak.>\r\n\r\nTravel to Lakeshire and personally inform Dorin Songblade what became of his brother within the Excavation Sites.",
 },
-[12] = {
-["o"] = "Gryan Stoutmantle wants you to kill 15 Defias Trappers and 15 Defias Smugglers then return to him on Sentinel Hill.",
-["d"] = "The People's Militia has but one goal:  To defend the lands of Westfall and return peace to our surroundings.  Unfortunately, the price of peace is often blood. \n\nOne of my scouts has brought word of a band of Defias Trappers wreaking havoc nearby.  I have reports of Defias Trapper sightings near the Jangolode Mine to the Northwest as well as at the Molsen Farm and Furlbrow's Pumpkin Farm. If you seek to join our ranks, slay 15 Defias Trappers and 15 Defias Smugglers then return to me.",
+[192] = {
+["o"] = "Sir S. J. Erlgadin of Nesingwary's Expedition wants you to kill 10 Shadowmaw Panthers.",
+["d"] = "Now the hard part.  A true panther hunter can show skill by dropping Shadowmaw Panthers, the deadliest in Stranglethorn.  Prove to us that you can slay 10 of these beasts.\n\nIf you think they are hard to track, wait until you attempt to slay one....",
 },
-[902] = {
-["o"] = "Return the Samophlange to Sputtervalve in Ratchet.",
-["d"] = "Pulling open the face of the control console reveals a dense jumble of wires, tubing and other strange mechanical objects--most of which seem to serve no practical purpose. Pushing them aside and digging deeper into the console, you find the samophlange. A tug removes it from its housing.",
+[540] = {
+["o"] = "Bring 5 Recovered Tomes and the Worn Leather Book containing The Arm of Gri'lek to Loremaster Dibbs in Southshore.",
+["d"] = "Those beastly ogres now reside within Alterac's ruins, and I shudder to think what they're doing with the precious books still there.  You must recover what you can!\n\nEnter the Ruins of Alterac and search for tomes looted by the ogres.  Get whatever you can find and bring them to me, but also seek out one book in particular: The Arm of Gri'lek.  It contains ancient troll lore that I must learn, and the Ruins of Alterac was the last known location of an intact copy of this book.",
 },
 [79] = {
 ["o"] = "Take the muddy page to Commander Ebonlocke.",
@@ -1620,117 +1736,46 @@ ForeverDungeonJournalDB = {
 ["o"] = "Go to Sven's Farm and find what was buried behind the old stump.",
 ["d"] = "I used to work one of the farms to the southeast...until Dark Riders from Deadwind Pass descended upon my farm and slaughtered my family when I was away!\n\nWhen I returned I saw a shadowy figure skulking near my barn, burying something.  He fled before I could catch him, and I couldn't linger for I was hot on the heels of the Dark Riders.  So I never discovered what was hidden.\n\nIf you can find what that shadowy figure buried, I would be grateful.  The hiding spot is behind the old stump near my barn.",
 },
-[97003] = {
-["o"] = "Bring the head of Chol'aruk to Gur'ak in the Barrens.",
-["d"] = "You there, warrior. I need your aid. There are rumors of a beast that makes its lair deep in a cave at Thorn Hill, northeast of here. The Razormane call it Chol'aruk or \"The Ravener\". It's supposedly five times the size of a normal quilboar with a thirst for blood that can never be sated.\r\n\r\nMost don't believe the tales. But I do--because I've fought its like before.\r\n\r\nSeek out its lair and slay Chol'aruk. Bring me its head. I warn you though--prepare well and do not go alone.\r\n\r\nBlood and thunder, warrior.",
+[98313] = {
+["o"] = "Bring the Whelgar Relic Package to Historian Karnik in Ironforge.",
+["d"] = "Whatever this is all about, N, it's epic stuff alright.\r\n\r\nI'll bundle everything up nice for you. Take it to Historian Karnik in the Hall of Explorers in Ironforge. You'll usually find him in the back, nose-deep in some tome or another in the library.\r\n\r\nIt'll take a downright army to crack the case on this one, but if what we've seen so far is any indication it will well be worth it!",
 },
-[5729] = {
-["o"] = "Speak to Neeru Fireblade in Orgrimmar.",
-["d"] = "I think our next step should be to have you placed close to Neeru. If he is as agitated as reports suggest, then we may accomplish two things. One, you may be able to gain some greater knowledge about the Council or at least the Burning Blade, and two, he may just begin to trust you enough that he asks you to start to aid him. He may very well look at you as someone who can fill the void now that some of the leadership is in turmoil.\n\nReturn to the Cleft and speak to him again, but do not be too overt.",
+[98246] = {
+["o"] = "Gather 12 Perfect Razormaw Eggs for Howin Kindfeather.",
+["d"] = "I'll need some eggs if my plan is going tae work. Bassbeak needs a nice an' full belly--I ain't in the business of hoppin' on the back of a surly gryphon.\r\n\r\nThey need to be perfect--no cracks or anything.\r\n\r\nTake some from the Razormaw raptors--they're known for having yolks the size of a gnome's noggin. You can find 'em in Raptor Ridge to the northeast and Saltspray Glen to the northwest.\r\n\r\nLet's make it a nice even dozen, just to be safe.",
 },
 },
 },
 ["runLogTrashTotal"] = {
 ["Ragefire Chasm"] = 98,
 },
-["minimap"] = {
-["minimapPos"] = 150.2609272678218,
-["hide"] = false,
+["lootFilter"] = {
+["armorTypes"] = {
 },
-["newestSeenVersion"] = "2.0.8",
+["stats"] = {
+},
+["weaponTypes"] = {
+},
+["schools"] = {
+},
+["matchAll"] = true,
+["resists"] = {
+},
+["enabled"] = false,
+["classOnly"] = false,
+["recipes"] = false,
+},
 ["compactLootPages"] = {
 },
-["newestSeenAt"] = 1794823863,
 ["questFaction"] = "Horde",
-["lastDungeon"] = "Ragefire Chasm",
+["trackerHintShown"] = true,
 ["trackerOptions"] = {
 ["hide"] = true,
 },
 ["lastMode"] = "bosses",
-["mapFloors"] = {
-["Gnomeregan"] = 4,
-["Excavation Site: Wetlands"] = 1,
-["The Stockade"] = 1,
-["Ragefire Chasm"] = 1,
+["runLogBossAliases"] = {
 },
 ["rpgAccount"] = {
-["rpgMaps"] = {
-["Excavation Site: Wetlands"] = true,
-},
-["rpgBosses"] = {
-["The Deadmines"] = {
-["edwin vancleef"] = true,
-[639] = true,
-[642] = true,
-["sneed's shredder"] = true,
-},
-["Excavation Site: Wetlands"] = {
-[260325] = true,
-[260326] = true,
-["saltspine"] = true,
-["relic guardian"] = true,
-[260322] = true,
-["shadetooth"] = true,
-},
-["The Stockade"] = {
-[1666] = true,
-[1663] = true,
-[1716] = true,
-["hamhock"] = true,
-["dextren ward"] = true,
-[1717] = true,
-["targorr the dread"] = true,
-["kam deepfury"] = true,
-[1696] = true,
-["bazil thredd"] = true,
-},
-["Gnomeregan"] = {
-["electrocutioner 6000"] = true,
-["crowd pummeler 9-60"] = true,
-[6228] = true,
-[6229] = true,
-["grubbis"] = true,
-["dark iron ambassador"] = true,
-[6235] = true,
-[7361] = true,
-["mekgineer thermaplugg"] = true,
-[7079] = true,
-[7800] = true,
-["viscous fallout"] = true,
-},
-["Ragefire Chasm"] = {
-[11517] = true,
-["oggleflint"] = true,
-[11518] = true,
-["jergosh the invoker"] = true,
-[11519] = true,
-["bazzalan"] = true,
-[11520] = true,
-["taragaman the hungerer"] = true,
-},
-["Ruins of Lordaeron"] = {
-[250660] = true,
-["the baron"] = true,
-},
-["Blackfathom Deeps"] = {
-[4832] = true,
-["twilight lord kelris"] = true,
-},
-["Hall of Thanes"] = {
-[261319] = true,
-["durgen dirgehammer"] = true,
-[261306] = true,
-["faldrim anvilmar"] = true,
-},
-},
-["rpgKills"] = {
-["Hall of Thanes"] = true,
-["Excavation Site: Wetlands"] = true,
-["The Stockade"] = true,
-["Ragefire Chasm"] = true,
-["The Deadmines"] = true,
-["Gnomeregan"] = true,
-},
 ["rpgQuests"] = {
 [2904] = true,
 [373] = true,
@@ -1772,36 +1817,117 @@ ForeverDungeonJournalDB = {
 [962] = true,
 [2928] = true,
 [5761] = true,
+[5724] = true,
 [2929] = true,
-[92819] = true,
 [1806] = true,
 [98423] = true,
 [92457] = true,
 [95772] = true,
 [2962] = true,
-[95791] = true,
+[914] = true,
 [96395] = true,
-[2930] = true,
+[387] = true,
 [971] = true,
 [388] = true,
-[1050] = true,
-[96394] = true,
+[95809] = true,
+[96393] = true,
 [92415] = true,
 [95250] = true,
 [97130] = true,
-[96393] = true,
-[95809] = true,
+[96394] = true,
+[1050] = true,
 [96773] = true,
-[387] = true,
+[2930] = true,
 [95646] = true,
-[914] = true,
+[95791] = true,
 [95789] = true,
-[5724] = true,
+[92819] = true,
+},
+["rpgBosses"] = {
+["The Deadmines"] = {
+["edwin vancleef"] = true,
+[642] = true,
+[639] = true,
+["sneed's shredder"] = true,
+},
+["Excavation Site: Wetlands"] = {
+[260325] = true,
+[260326] = true,
+["saltspine"] = true,
+["relic guardian"] = true,
+[260322] = true,
+["shadetooth"] = true,
+},
+["The Stockade"] = {
+[1666] = true,
+[1663] = true,
+[1716] = true,
+["hamhock"] = true,
+["dextren ward"] = true,
+[1717] = true,
+["bazil thredd"] = true,
+[1696] = true,
+["kam deepfury"] = true,
+["targorr the dread"] = true,
+},
+["Hall of Thanes"] = {
+[261319] = true,
+["durgen dirgehammer"] = true,
+["faldrim anvilmar"] = true,
+[261306] = true,
+},
+["Ragefire Chasm"] = {
+[11517] = true,
+["oggleflint"] = true,
+[11518] = true,
+["jergosh the invoker"] = true,
+[11519] = true,
+["bazzalan"] = true,
+[11520] = true,
+["taragaman the hungerer"] = true,
+},
+["Blackfathom Deeps"] = {
+[4832] = true,
+["twilight lord kelris"] = true,
+},
+["Ruins of Lordaeron"] = {
+[250660] = true,
+["the baron"] = true,
+},
+["Gnomeregan"] = {
+["electrocutioner 6000"] = true,
+["crowd pummeler 9-60"] = true,
+[6228] = true,
+[6229] = true,
+["grubbis"] = true,
+["dark iron ambassador"] = true,
+[6235] = true,
+[7361] = true,
+["mekgineer thermaplugg"] = true,
+[7079] = true,
+[7800] = true,
+["viscous fallout"] = true,
 },
 },
-["runLogBossAliases"] = {
+["rpgKills"] = {
+["Hall of Thanes"] = true,
+["Excavation Site: Wetlands"] = true,
+["The Stockade"] = true,
+["Ragefire Chasm"] = true,
+["Gnomeregan"] = true,
+["The Deadmines"] = true,
 },
-["trackerHintShown"] = true,
+["rpgMaps"] = {
+["Excavation Site: Wetlands"] = true,
+},
+},
+["mapFloors"] = {
+["Gnomeregan"] = 4,
+["Excavation Site: Wetlands"] = 1,
+["The Stockade"] = 1,
+["Ragefire Chasm"] = 1,
+},
+["lastDungeon"] = "Ragefire Chasm",
 ["trackerClosedNoticeShown"] = true,
 ["flightTimes"] = {
 ["Menethil Harbor, Wetlands>Ironforge, Dun Morogh"] = 89,
@@ -1817,139 +1943,22 @@ ForeverDungeonJournalDB = {
 ["Stormwind, Elwynn>Ironforge, Dun Morogh"] = 259,
 ["Theramore, Dustwallow Marsh>Ratchet, The Barrens"] = 115,
 ["Stormwind, Elwynn>Menethil Harbor, Wetlands"] = 343,
-["Darkshire, Duskwood>Lakeshire, Redridge"] = 60,
-["Lakeshire, Redridge>Stormwind, Elwynn"] = 113,
-["Auberdine, Darkshore>Astranaar, Ashenvale"] = 175,
-["Darkshire, Duskwood>Stormwind, Elwynn"] = 88,
 ["Stormwind, Elwynn>Sentinel Hill, Westfall"] = 78,
+["Auberdine, Darkshore>Astranaar, Ashenvale"] = 175,
+["Lakeshire, Redridge>Stormwind, Elwynn"] = 113,
+["Darkshire, Duskwood>Stormwind, Elwynn"] = 88,
+["Darkshire, Duskwood>Lakeshire, Redridge"] = 60,
 ["Stormwind, Elwynn>Darkshire, Duskwood"] = 116,
 ["Lakeshire, Redridge>Darkshire, Duskwood"] = 61,
 ["Ironforge, Dun Morogh>Stormwind, Elwynn"] = 210,
 },
-["lootFilter"] = {
-["armorTypes"] = {
-},
-["stats"] = {
-},
-["weaponTypes"] = {
-},
-["schools"] = {
-},
-["matchAll"] = true,
-["resists"] = {
-},
-["recipes"] = false,
-["classOnly"] = false,
-["enabled"] = false,
+["minimap"] = {
+["minimapPos"] = 150.2609272678218,
+["hide"] = false,
 },
 ["portraitTexturesByNpcID"] = {
 },
-["bossEvents"] = {
-[2734] = {
-["map"] = 389,
-["last"] = 1794824976,
-["name"] = "Jergosh the Invoker",
-["dungeon"] = "Ragefire Chasm",
-["n"] = 1,
+["learnedQuestIDs"] = {
 },
-[2733] = {
-["map"] = 389,
-["last"] = 1794824534,
-["name"] = "Taragaman the Hungerer",
-["dungeon"] = "Ragefire Chasm",
-["n"] = 1,
-},
-[2732] = {
-["map"] = 389,
-["last"] = 1794823398,
-["name"] = "Oggleflint",
-["dungeon"] = "Ragefire Chasm",
-["n"] = 1,
-},
-[2735] = {
-["map"] = 389,
-["last"] = 1794825301,
-["name"] = "Bazzalan",
-["dungeon"] = "Ragefire Chasm",
-["n"] = 1,
-},
-},
-["learnedItemIDs"] = {
-["veilpiercer girdle"] = {
-["id"] = 280070,
-["name"] = "Veilpiercer Girdle",
-},
-["satyr's touch"] = {
-["id"] = 287036,
-["name"] = "Satyr's Touch",
-},
-["impish chain hood"] = {
-["id"] = 280058,
-["name"] = "Impish Chain Hood",
-},
-["burnished pridescales"] = {
-["id"] = 280073,
-["name"] = "Burnished Pridescales",
-},
-["flameslash crescent"] = {
-["id"] = 280056,
-["name"] = "Flameslash Crescent",
-},
-["tidesong wand"] = {
-["id"] = 276735,
-["name"] = "Tidesong Wand",
-},
-["reward voucher"] = {
-["id"] = 8070,
-["name"] = "Reward Voucher",
-},
-["shamanic wristguards"] = {
-["id"] = 280069,
-["name"] = "Shamanic Wristguards",
-},
-["grips of control"] = {
-["id"] = 276733,
-["name"] = "Grips of Control",
-},
-["lunarlight robe"] = {
-["id"] = 280079,
-["name"] = "Lunarlight Robe",
-},
-["cutthroat chestguard"] = {
-["id"] = 276739,
-["name"] = "Cutthroat Chestguard",
-},
-["bleak eye shoulderplates"] = {
-["id"] = 280075,
-["name"] = "Bleak Eye Shoulderplates",
-},
-["withering grips"] = {
-["id"] = 280064,
-["name"] = "Withering Grips",
-},
-["claymore of two moons"] = {
-["id"] = 280080,
-["name"] = "Claymore of Two Moons",
-},
-["lucky shovelnose tuft"] = {
-["id"] = 280060,
-["name"] = "Lucky Shovelnose Tuft",
-},
-["trousers of the ebon giant"] = {
-["id"] = 280066,
-["name"] = "Trousers of the Ebon Giant",
-},
-["shaper's robe"] = {
-["id"] = 287037,
-["name"] = "Shaper's Robe",
-},
-["scalding flamehoof"] = {
-["id"] = 280074,
-["name"] = "Scalding Flamehoof",
-},
-["behemoth bones"] = {
-["id"] = 280065,
-["name"] = "Behemoth Bones",
-},
-},
+["lastBoss"] = 1,
 }

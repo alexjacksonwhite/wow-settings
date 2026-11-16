@@ -1,12 +1,12 @@
 
 BugGrabberDB = {
+["session"] = 120,
 ["lastSanitation"] = 3,
-["session"] = 119,
 ["errors"] = {
 {
 ["message"] = "LUA_WARNING: Unable to create frame type: Minimap",
-["session"] = 25,
 ["time"] = 1794362588,
+["session"] = 25,
 ["counter"] = 4,
 },
 {
@@ -35,8 +35,8 @@ BugGrabberDB = {
 },
 {
 ["message"] = "LUA_WARNING: GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'Questie'\nLua Taint: Questie\n|cffffd200Stack:|r\n[C]: in function 'secureexecuterange'\n[Interface/AddOns/Blizzard_EditMode/Shared/EditModeManager.lua]:1054: in function <.../AddOns/Blizzard_EditMode/Shared/EditModeManager.lua:1050>\n[C]: in function 'pcall'\n[Interface/AddOns/Blizzard_EditMode/Shared/EditModeManager.lua]:1050: in function 'InvokeOnAnyEditModeSystemAnchorChanged'\n[Interface/AddOns/Blizzard_EditMode/Shared/EditModeManager.lua]:1036: in function 'UpdateLayoutInfo'\n[Interface/AddOns/Blizzard_EditMode/Shared/EditModeManager.lua]:206: in function <.../AddOns/Blizzard_EditMode/Shared/EditModeManager.lua:192>\n",
-["session"] = 57,
 ["time"] = 1794609848,
+["session"] = 57,
 ["counter"] = 2,
 },
 {
