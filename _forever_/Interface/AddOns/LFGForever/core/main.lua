@@ -247,7 +247,7 @@ end
 --- DEFENSIVE, like LFGF.SavedFilters: an entry that is not a table, has no
 --- usable name, or has no filters table is skipped, and each filter is cleaned
 --- by CleanFilters. Names are unique by construction; should a hand edit repeat
---- one, only the first counts, so what the menu lists, what "taken" means and
+--- one, only the first counts, so what the menu lists, what "saved" means and
 --- what a click applies all agree.
 function LFGF.MyFilters()
 	local saved = LFGF.SavedValue("myFilters")
@@ -269,13 +269,29 @@ function LFGF.MyFilters()
 	return list
 end
 
---- What is wrong with saving a new filter under `name`, or nil if nothing is:
+--- Whether a filter is saved under `name`, trimmed and matched exactly (case
+--- counts, as everywhere in My filters). Saving under such a name overwrites it.
+function LFGF.IsMyFilterSaved(name)
+	name = LFGF.CleanMyFilterName(name)
+	if name == "" then
+		return false
+	end
+	for _, filter in ipairs(LFGF.MyFilters()) do
+		if filter.name == name then
+			return true
+		end
+	end
+	return false
+end
+
+--- What is wrong with saving a filter under `name`, or nil if nothing is:
 ---   "empty" -- nothing left once trimmed
 ---   "long"  -- more than 20 letters; strlenutf8 counts letters, not bytes
----   "taken" -- a saved filter already has this name, exactly
----   "full"  -- 20 are saved
---- One answer, the first that applies, so the popup can say why its Okay is
---- off and AddMyFilter can refuse with the same word.
+---   "full"  -- 20 are saved and the name is new
+--- A name already saved is fine: saving overwrites it, which adds none, so it
+--- is never "full" (the author's decision). One answer, the first that
+--- applies, so the popup can say why its Okay is off and SaveMyFilter can
+--- refuse with the same word.
 function LFGF.MyFilterNameProblem(name)
 	name = LFGF.CleanMyFilterName(name)
 	if name == "" then
@@ -284,13 +300,7 @@ function LFGF.MyFilterNameProblem(name)
 	if strlenutf8(name) > LFGF.MY_FILTER_NAME_MAX_LETTERS then
 		return "long"
 	end
-	local filters = LFGF.MyFilters()
-	for _, filter in ipairs(filters) do
-		if filter.name == name then
-			return "taken"
-		end
-	end
-	if #filters >= LFGF.MY_FILTERS_MAX then
+	if not LFGF.IsMyFilterSaved(name) and #LFGF.MyFilters() >= LFGF.MY_FILTERS_MAX then
 		return "full"
 	end
 	return nil
@@ -302,21 +312,33 @@ local function WriteMyFilters(list)
 	LFGF.SaveValue("myFilters", list)
 end
 
---- Add a filter at the end of My filters, under the trimmed name. Returns true,
---- or false and the problem (see MyFilterNameProblem), saving nothing.
+--- Save a filter at the end of My filters, under the trimmed name. A filter
+--- already saved under that name is deleted first, so an overwrite moves the
+--- name to the end, as a new save would (the author's decision). Returns true
+--- and whether it overwrote one, or false and the problem (see
+--- MyFilterNameProblem), saving nothing.
 ---
 --- The snapshot is stored as given (a deep copy, CopyTable, TableUtil.lua:218-
 --- 228), levels included: a min above the max is saved as typed, by the
 --- author's decision, and put right by FixLevelRange when it is applied.
-function LFGF.AddMyFilter(name, snapshot)
+function LFGF.SaveMyFilter(name, snapshot)
 	local problem = LFGF.MyFilterNameProblem(name)
 	if problem then
 		return false, problem
 	end
+	name = LFGF.CleanMyFilterName(name)
 	local list = LFGF.MyFilters()
-	table.insert(list, { name = LFGF.CleanMyFilterName(name), filters = CopyTable(snapshot) })
+	local overwritten = false
+	for index, filter in ipairs(list) do
+		if filter.name == name then
+			table.remove(list, index)
+			overwritten = true
+			break
+		end
+	end
+	table.insert(list, { name = name, filters = CopyTable(snapshot) })
 	WriteMyFilters(list)
-	return true
+	return true, overwritten
 end
 
 --- Delete the filter with exactly this name. Returns true if one was deleted.
@@ -768,13 +790,14 @@ function LFGF.AskToJoinMessage()
 	return message
 end
 
--- THE INVITE WHISPER, since 0.12.0-dev.1 (.claude/rules/invite-whisper.md).
--- The players list's invite button invites a solo player and then whispers
--- them this, with %dungeon% filled in from the player's OWN listing -- or,
--- since 0.15.0-dev.1, with no listing, from the activities ticked in the
--- filter panel's activity dropdown (all of them, as for a listing). Saved per
--- character as inviteMessage, the checkbox account-wide as inviteAutoWhisper;
--- the default is with the key in core/db.lua.
+-- THE INVITE WHISPER (.claude/rules/invite-whisper.md). The players list's
+-- invite button invites a solo player and then whispers them this, with
+-- %dungeon% filled in from the player's OWN listing -- or, with no listing,
+-- from the activities ticked in the filter panel's activity dropdown (all of
+-- them, as for a listing). %dungeon_en% is the same with English dungeon and
+-- raid names (.claude/rules/dungeon-en-placeholder.md). Saved per character as
+-- inviteMessage, the checkbox account-wide as inviteAutoWhisper; the default
+-- is with the key in core/db.lua.
 
 -- Where the activity dropdown's selection comes from: a function answering
 -- the ticked activity IDs, or nil. core/window.lua hands it over when it
@@ -814,21 +837,38 @@ local function LeadsOwnListing()
 	return canaccessvalue(leader) and leader == true
 end
 
---- The names of these activities, in Blizzard's order, or nil. Shared by the
---- listing and the activity dropdown, so the two name a dungeon the same way
---- and in the same order.
+--- Is the game in English? GetLocale names the client's language, one string
+--- that is never nil or secret (LocaleDocumentation.lua). Blizzard's own
+--- localization tables list "enGB" beside "enUS" (Blizzard_SharedXMLGame/
+--- Shared/Localization.lua), so both count.
+local function ClientIsEnglish()
+	local locale = GetLocale()
+	return locale == "enUS" or locale == "enGB"
+end
+
+--- The names of these activities, in Blizzard's order, or nil; and second,
+--- the same names for %dungeon_en%, one for one. Shared by the listing and the
+--- activity dropdown, so the two name a dungeon the same way and in the same
+--- order.
 ---
 --- THE ORDER IS BLIZZARD'S, the one its Listing tab draws a listing in
 --- (Blizzard_LFGVanilla_Listing.lua:1219-1222): groups by their orderIndex,
 --- then name; activities within a group the same way
---- (Blizzard_LFGVanilla_ParentFrame.lua:187-256). Those helpers live in the
+--- (Blizzard_LFGVanilla_ParentFrame.lua:175-244). Those helpers live in the
 --- LoadOnDemand Group Finder; a players-list row cannot exist without it, so
 --- their absence is a belt, answered with nil.
 ---
 --- THE NAME IS THE ONE THE LIST SHOWS: LFGUtil_GetActivityInfoName, the short
---- name when there is one (:282-285), as core/listpanel.lua's rows do. An
---- activity the client has no info for is left out (GetActivityInfoTable
---- MayReturnNothing, :184-198; Blizzard's organiser skips it too, :243).
+--- name when there is one (:270-273), as core/listpanel.lua's rows do. An
+--- activity the client has no info for is left out of both lists
+--- (GetActivityInfoTable MayReturnNothing, LFGListInfoDocumentation.lua:184-198;
+--- Blizzard's organiser skips it too, ParentFrame.lua:231).
+---
+--- THE ENGLISH NAME, by the author's rules: on an English client, the client's
+--- own name, so a dungeon Blizzard renames is sent as it is now; on any other,
+--- the name LFGF.ENGLISH_ACTIVITY_NAMES (core/activitynames.lua) holds for that
+--- activity, and the client's name for one it has none for. The ORDER stays the
+--- client's: both lists name the same activities in the same order.
 local function ActivityNames(activityIDs)
 	if type(LFGUtil_OrganizeActivitiesByActivityGroup) ~= "function"
 		or type(LFGUtil_SortActivityGroupIDs) ~= "function" then
@@ -842,20 +882,26 @@ local function ActivityNames(activityIDs)
 	end
 	LFGUtil_SortActivityGroupIDs(groupIDs)
 
-	local names = {}
+	local english = not ClientIsEnglish() and LFGF.ENGLISH_ACTIVITY_NAMES or {}
+	local names, englishNames = {}, {}
 	for _, groupID in ipairs(groupIDs) do
 		for _, activityID in ipairs(organized[groupID]) do
 			local activityInfo = C_LFGList.GetActivityInfoTable(activityID)
 			local name = activityInfo and LFGUtil_GetActivityInfoName(activityInfo)
 			if type(name) == "string" and name ~= "" then
 				table.insert(names, name)
+				table.insert(englishNames, english[activityID] or name)
 			end
 		end
 	end
-	return #names > 0 and names or nil
+	if #names == 0 then
+		return nil
+	end
+	return names, englishNames
 end
 
---- The names of the listing's activities, or nil.
+--- The names of the listing's activities, or nil; and their English names
+--- (ActivityNames).
 ---
 --- GetActiveEntryInfo is SecretInChatMessagingLockdown and MayReturnNothing
 --- (LFGListInfoDocumentation.lua:139-148), but its activityIDs field is
@@ -870,7 +916,8 @@ local function ListingActivityNames(entry)
 end
 
 --- The names of the activities ticked in the activity dropdown, or nil when
---- none is ticked or none of them has a name.
+--- none is ticked or none of them has a name; and their English names
+--- (ActivityNames).
 ---
 --- EVERY TICKED ACTIVITY IS NAMED, the same as a listing's: no limit of its
 --- own (0.15.0-dev.1 ignored more than 3; removed in 0.15.0-dev.2 by the
@@ -908,8 +955,12 @@ end
 ---     (DropdownActivityNames); nil when nothing is ticked;
 ---   * nil, whatever the message says, %dungeon% or not, when neither names
 ---     a dungeon;
----   * %dungeon% becomes the names, all of them, joined; it is the only
----     placeholder. Replaced as plain text, like AskToJoinMessage's;
+---   * %dungeon% becomes the names, all of them, joined, and %dungeon_en% the
+---     same names in English (ActivityNames; the author's rules, 2026-11-16).
+---     The only two placeholders. Replaced as plain text, like
+---     AskToJoinMessage's: %dungeon% first, then %dungeon_en% in what is left,
+---     so a %dungeon% is filled in exactly as before %dungeon_en% existed;
+---     activity names hold no "%dungeon_en%" for the second pass to find;
 ---   * NO LENGTH CAP, by the author's decision (2026-10-12), like Ask to Join.
 ---     Until 0.21.0-dev.6 a result over 255 bytes (Blizzard's chat box,
 ---     visibleBytes="255", Blizzard_ChatFrameBase/Mainline/ChatFrameEditBox
@@ -933,18 +984,20 @@ function LFGF.InviteWhisperMessage()
 		return nil
 	end
 	local entry = C_LFGList.GetActiveEntryInfo()
-	local names
+	local names, englishNames
 	if entry then
-		names = ListingActivityNames(entry)
+		names, englishNames = ListingActivityNames(entry)
 	else
-		names = DropdownActivityNames()
+		names, englishNames = DropdownActivityNames()
 	end
 	if names == nil then
 		return nil
 	end
 
 	local dungeon = JoinNames(names)
+	local dungeonEnglish = JoinNames(englishNames)
 	local message = template:gsub("%%dungeon%%", function() return dungeon end)
+	message = message:gsub("%%dungeon_en%%", function() return dungeonEnglish end)
 	return message
 end
 

@@ -592,6 +592,32 @@ function RSConfigDB.DeleteNpcFiltered(npcID)
 	end
 end
 
+function RSConfigDB.IsNpcFavourite(npcID)
+	return npcID ~= nil and private.db.rareFilters.favouriteNpcs ~= nil and private.db.rareFilters.favouriteNpcs[npcID] ~= nil
+end
+
+function RSConfigDB.SetNpcFavourite(npcID)
+	if (not npcID) then
+		return
+	end
+
+	if (not private.db.rareFilters.favouriteNpcs) then
+		private.db.rareFilters.favouriteNpcs = {}
+	end
+
+	private.db.rareFilters.favouriteNpcs[npcID] = true
+end
+
+function RSConfigDB.DeleteNpcFavourite(npcID)
+	if (npcID and private.db.rareFilters.favouriteNpcs) then
+		private.db.rareFilters.favouriteNpcs[npcID] = nil
+
+		if (RSUtils.GetTableLength(private.db.rareFilters.favouriteNpcs) == 0) then
+			private.db.rareFilters.favouriteNpcs = nil
+		end
+	end
+end
+
 function RSConfigDB.SetDefaultNpcFilter(filterType)
 	if (filterType) then
 		private.db.rareFilters.defaultNpcFilterType = filterType
@@ -1711,6 +1737,22 @@ end
 
 function RSConfigDB.IsShowDead()
 	return private.db.collections.showDead
+end
+
+function RSConfigDB.SetShowFavourites(value)
+	private.db.collections.showFavourites = value
+end
+
+function RSConfigDB.IsShowFavourites()
+	return private.db.collections.showFavourites
+end
+
+function RSConfigDB.SetShowNotFavourites(value)
+	private.db.collections.showNotFavourites = value
+end
+
+function RSConfigDB.IsShowNotFavourites()
+	return private.db.collections.showNotFavourites
 end
 
 -- Explorer loot list filters. Only the hidden values are saved

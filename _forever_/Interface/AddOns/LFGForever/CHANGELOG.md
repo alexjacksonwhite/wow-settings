@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.0
+
+- New: Quests & Zones listings in the LFG list show the group's details on a line of their own, after a note icon.
+- New: `%dungeon_en%` in the Invite message names the dungeon or raid in English, whatever your game's language. The default message now uses it, so if you never changed your message, Invite whispers dungeon names in English. `%dungeon%` still uses your game's language.
+
+## 2.1.0
+
+- New: a Search key. Bind it under LFG Forever in Options > Keybindings; if LFG Forever is closed, it opens first.
+- Changed: saving a filter under a name you already use now overwrites it, after a red warning, instead of greying out Okay.
+- Changed: sharper Player ratings stars, and more room around the Player ratings tab's name.
+- Changed: the Languages filter can always be opened, and locked languages say Blizzard locks them.
+- Fixed: a dungeon ticked in the activity filter stayed in your searches after you outlevelled it. It is now unticked, with a line in chat.
+
 ## 1.5.0
 
 - New: Player ratings, a new tab that lists the players you recently played with. Rate each one 1 to 3 stars.

@@ -4,7 +4,7 @@
 ## Category: Group Finder
 ## IconAtlas: friends-icon-tab-quickJoin
 ## Author: Artefius
-## Version: 1.5.0
+## Version: 2.2.0
 ## X-License: GPLv3
 ## X-Category: Chat/Communication
 ## X-Curse-Project-ID: 1707849
@@ -53,8 +53,8 @@
 #   * core/db.lua comes SECOND: settings.lua reads its LFGF.SAVED_KEYS and
 #     minimap.lua its LFGF.MINIMAP_DEFAULT_ANGLE at file scope.
 #     .claude/rules/saved-variables-db.md
-#   * core/main.lua comes THIRD. Five files read what it defines at file
-#     scope: listpanel.lua (Readable, ClassIconAtlas, CreateRowActionButton,
+#   * core/main.lua comes after those two. Five files read what it defines at
+#     file scope: listpanel.lua (Readable, ClassIconAtlas, CreateRowActionButton,
 #     ApplyActionLockTo, INVITE_ICON_ATLAS), filterpanel.lua (MY_FILTERS_MAX,
 #     MY_FILTER_NAME_MAX_LETTERS), window.lua and blizzardtab.lua (TITLE) and
 #     slash.lua (SLASH_COMMAND, TITLE).
@@ -63,6 +63,10 @@
 #   * core/filterpanel_shared.lua comes before core/filterpanel_miscellaneous.lua
 #     and core/filterpanel.lua: both read its LFGF.FilterShared (the section
 #     builders) at file scope. .claude/rules/filter-miscellaneous-section.md
+# core/activitynames.lua (data only: the English names of dungeons and raids,
+# for the Invite whisper's %dungeon_en%) sits between core/db.lua and
+# core/main.lua, which reads it only at call time.
+# .claude/rules/dungeon-en-placeholder.md
 # core/playerrow.lua (the one-line player row) comes before core/whisperlog.lua
 # and core/playerratings.lua (the Player ratings tab), which read its
 # LFGF.PlayerRow at file scope. .claude/rules/player-ratings.md
@@ -78,6 +82,7 @@
 # .claude/rules/rate-leavers.md
 core\locale.lua
 core\db.lua
+core\activitynames.lua
 core\main.lua
 core\relations.lua
 core\talents.lua

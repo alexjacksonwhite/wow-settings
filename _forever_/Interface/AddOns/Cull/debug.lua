@@ -196,7 +196,7 @@ end
 local function DebugSet(words)
     local path, method = words[3], words[4]
     local node = path and Resolve(path)
-    if not (IsObject(node) and method and type(node[method]) == "function") then
+    if node == nil or not IsObject(node) or not method or type(node[method]) ~= "function" then
         return Fail("usage: set <path> <Method> [args]")
     end
     if InCombatLockdown() then return Fail("leave combat first.") end
@@ -370,7 +370,7 @@ local function TraceInstall()
         if IsObject(node) then TraceHook(node, "bar" .. entry[1], entry[2]) end
     end
     local bar = Resolve(TRACE_PLAYER_BAR .. ".HealthBar")
-    local fill = IsObject(bar) and bar:GetStatusBarTexture()
+    local fill = bar and IsObject(bar) and bar:GetStatusBarTexture()
     if IsObject(fill) then TraceHook(fill, "fill", TRACE_TEXTURE_METHODS) end
 end
 
@@ -407,6 +407,8 @@ local COMMANDS = {
 }
 
 CullCommands = CullCommands or {}
+CullCommandUsage = CullCommandUsage or {}
+CullCommandUsage["debug"] = "tree <path> [depth], set <path> <Method> [args], eval <expression>, mouse, watch <path> [depth], unwatch <path>, trace on|off|dump"
 CullCommands["debug"] = function(_, words, msg)
     if not (words and words[2]) then return DebugAll() end
     local handler = COMMANDS[words[2]:lower()]

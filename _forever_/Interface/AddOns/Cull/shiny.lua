@@ -43,7 +43,7 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("PLAYER_REGEN_ENABLED")
-pcall(f.RegisterEvent, f, "CVAR_UPDATE")
+CullRegisterEvent(f, "CVAR_UPDATE")
 f:SetScript("OnEvent", function(_, event, name)
     if event == "PLAYER_LOGIN" then
         Apply()
@@ -59,6 +59,8 @@ f:SetScript("OnEvent", function(_, event, name)
 end)
 
 CullCommands = CullCommands or {}
+CullCommandUsage = CullCommandUsage or {}
+CullCommandUsage["shiny"] = "on or off"
 CullCommands["shiny"] = function(_, words)
     local action = words[2] and words[2]:lower()
     if action ~= "on" and action ~= "off" then

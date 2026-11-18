@@ -27,21 +27,6 @@ end
 -- ============
 -- Text stripping (shared)
 -- ============
-local function StripFormatting(text)
-    if not text or IsSecret(text) then return "" end
-    -- Remove textures and atlas refs first (they don't nest)
-    text = text:gsub("|T.-|t", "")
-    text = text:gsub("|A.-|a", "")
-    -- Replace hyperlinks with their display text (use .- to handle nested color codes)
-    text = text:gsub("|H.-|h(.-)|h", "%1")
-    -- Remove color codes
-    text = text:gsub("|c%x%x%x%x%x%x%x%x", "")
-    text = text:gsub("|r", "")
-    -- Remaining escapes
-    text = text:gsub("|n", "\n")
-    return text
-end
-
 local function StripNonColorFormatting(text)
     if not text or IsSecret(text) then return "" end
     text = text:gsub("|T.-|t", "")
@@ -274,7 +259,7 @@ local function ShowChatCopy(chatFrame)
         if text and not IsSecret(text) and not IsSecret(r) then
             text = StripNonColorFormatting(text)
             if r and g and b then
-                local color = string.format("|cff%02x%02x%02x", r * 255, g * 255, b * 255)
+                local color = ColorCode({ r, g, b })
                 text = color .. text .. "|r"
             end
             table.insert(lines, text)

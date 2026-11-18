@@ -276,6 +276,8 @@ do
     end
 
     CullCommands = CullCommands or {}
+    CullCommandUsage = CullCommandUsage or {}
+    CullCommandUsage["paging"] = "enable, disable, status, probe"
     CullCommands["paging"] = function(_, words)
       local action = words[2] and words[2]:lower()
       if action == "enable" or action == "disable" then
@@ -288,7 +290,7 @@ do
       elseif action == "probe" then
         ProbePaging()
       else
-        CullPrint("Usage: /cull paging enable, disable, status, probe")
+        CullPrint("Usage: /cull paging " .. CullCommandUsage["paging"])
       end
     end
   end

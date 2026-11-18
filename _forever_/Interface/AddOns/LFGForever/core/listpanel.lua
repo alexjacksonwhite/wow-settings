@@ -47,6 +47,12 @@ local DIVIDER_TEMPLATE = "LFGBrowseSearchEntryGroupingTemplate"
 -- Browse.lua:210-213 -- the two buckets results are split into.
 local DIVIDER_SOLO, DIVIDER_GROUP = "solo", "group"
 
+-- A row with an inline note is Blizzard's three-line row: 72 against the
+-- template's 52 (Mainline/Blizzard_LFGVanilla_Browse.xml:140, :241). The
+-- buttons and roles stay centred on the whole row: their RIGHT anchor
+-- follows its height.
+local NOTE_LINE_EXTENT = 20
+
 -------------------------------------------------------
 ---------- Reading a result safely
 -------------------------------------------------------
@@ -492,6 +498,58 @@ local function UpdatePlaystyle(row, info)
 	label:Show()
 end
 
+-- Quests & Zones: a local of Blizzard's (Mainline/LFGVanilla_Constants.lua:12),
+-- so copied.
+local QUEST_CATEGORY_ID = 116
+
+--- The INLINE NOTE: a Quests & Zones listing's details text (its comment,
+--- LFGListInfoDocumentation.lua:986), which Blizzard's Create Listing makes
+--- mandatory for that category, the only one with no activity to pick
+--- (Blizzard_LFGVanilla_Listing.lua:886-903). Nil for any other listing, for
+--- blank text, and when the comment cannot be read: it is secret in
+--- chat-messaging lockdown (:397). The text comes back on one line, trimmed,
+--- every run of spaces and line breaks one space.
+--- .claude/rules/inline-note.md.
+local function InlineNote(info)
+	local comment = Readable(info.comment, nil)
+	if comment == nil or not comment:find("%S") then
+		return nil
+	end
+	local activityIDs = Readable(info.activityIDs, nil)
+	local activity = activityIDs and activityIDs[1] and C_LFGList.GetActivityInfoTable(activityIDs[1])
+	if not activity or activity.categoryID ~= QUEST_CATEGORY_ID then
+		return nil
+	end
+	return (comment:match("^%s*(.-)%s*$"):gsub("%s+", " "))
+end
+
+--- Show the note under the activity line, after Blizzard's friends-list note
+--- icon (Camelot/FriendsFrame.xml:863-868), or nothing. `note` is the one the
+--- tree was built with (ListingNode), so the line and the row's height (the
+--- extent calculator in LFGF.CreateListPanel) always agree.
+---
+--- Two corner anchors give the text its width, so the client cuts a long note
+--- with "..." at the row's end; LEFT / RIGHT would pin the vertical centre
+--- too (patterns-ui.md). Built once per pooled row, set on every update.
+local function UpdateNote(row, note)
+	if not row.LFGFNote then
+		local icon = row:CreateTexture(nil, "ARTWORK")
+		icon:SetTexture("Interface\\FriendsFrame\\UI-FriendsFrame-Note")
+		icon:SetSize(14, 12)
+		icon:SetPoint("TOPLEFT", row.ActivityName, "BOTTOMLEFT", 0, -3)
+		row.LFGFNoteIcon = icon
+
+		local text = row:CreateFontString(nil, "ARTWORK", "GameFontDisableLeft")
+		text:SetPoint("TOPLEFT", row.ActivityName, "BOTTOMLEFT", 16, -2)
+		text:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -8, 10)
+		text:SetWordWrap(false)
+		row.LFGFNote = text
+	end
+	row.LFGFNote:SetText(note or "")
+	row.LFGFNote:SetShown(note ~= nil)
+	row.LFGFNoteIcon:SetShown(note ~= nil)
+end
+
 --- Colour the row, and grey it when the listing has been withdrawn.
 ---
 --- A listing can be delisted while it is on screen. Blizzard greys the row in
@@ -545,6 +603,8 @@ local function ColourRow(row, info, leaderInfo, isDelisted)
 	row.ActivityName:SetTextColor(activityColor.r, activityColor.g, activityColor.b)
 	row.LFGFZone:SetTextColor(activityColor.r, activityColor.g, activityColor.b)
 	row.LFGFPlaystyle:SetTextColor(activityColor.r, activityColor.g, activityColor.b)
+	row.LFGFNote:SetTextColor(activityColor.r, activityColor.g, activityColor.b)
+	row.LFGFNoteIcon:SetVertexColor(activityColor.r, activityColor.g, activityColor.b)
 
 	-- Set on EVERY update, not only when delisted: rows are recycled, so a
 	-- one-way rule would leave a row grey for good once any withdrawn listing
@@ -603,7 +663,7 @@ local function UpdateRatingStrip(row, resultID, info)
 	LFGF.PaintRatingStrip(row.LFGFRatingStrip, rating)
 end
 
-local function UpdateRow(row, resultID, relation)
+local function UpdateRow(row, resultID, relation, note)
 	local info = C_LFGList.GetSearchResultInfo(resultID)
 	if not info then
 		row:Hide()
@@ -634,6 +694,7 @@ local function UpdateRow(row, resultID, relation)
 	-- The zone first: the playstyle hangs off it when it is shown.
 	UpdateZone(row, isSolo, memberInfo)
 	UpdatePlaystyle(row, info)
+	UpdateNote(row, note)
 	-- Before ColourRow too, whose name clamp makes room for it.
 	row.NewPlayerFriendlyIcon:SetShown(Readable(info.newPlayerFriendly, false) == true)
 	ColourRow(row, info, C_LFGList.GetSearchResultLeaderInfo(resultID), isDelisted)
@@ -1344,6 +1405,8 @@ local function ListingNode(resultID, info, index, relation)
 	return {
 		resultID = resultID,
 		relation = relation,
+		-- Read once a search, so a row's line and its height never disagree.
+		note = InlineNote(info),
 		age = Readable(info.age, nil),
 		guid = type(guid) == "string" and guid or "",
 		index = index,
@@ -1723,9 +1786,20 @@ function LFGF.CreateListPanel(parent)
 		else
 			factory(ROW_TEMPLATE, function(frame)
 				DetachBlizzardScripts(frame)
-				UpdateRow(frame, data.resultID, data.relation)
+				UpdateRow(frame, data.resultID, data.relation, data.note)
 			end)
 		end
+	end)
+
+	-- Each element's height, from its template, plus the note's line. The view
+	-- sizes a row before its initializer runs (ScrollBoxListView.lua:383,
+	-- ScrollBoxLinearView.lua:93-96, :153-162), so no row sets its own.
+	view:SetElementExtentCalculator(function(_, elementData)
+		local data = elementData.data
+		if data.dividerType then
+			return view:GetTemplateExtent(DIVIDER_TEMPLATE)
+		end
+		return view:GetTemplateExtent(ROW_TEMPLATE) + (data.note and NOTE_LINE_EXTENT or 0)
 	end)
 
 	ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
@@ -1838,7 +1912,7 @@ function LFGF.CreateListPanel(parent)
 		self.ScrollBox:ForEachFrame(function(frame, elementData)
 			local data = elementData and elementData.data
 			if data and data.resultID == resultID then
-				UpdateRow(frame, resultID, data.relation)
+				UpdateRow(frame, resultID, data.relation, data.note)
 				return true
 			end
 		end)

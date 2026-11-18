@@ -150,7 +150,7 @@ local ev = CreateFrame("Frame")
 for _, event in ipairs({
     "UNIT_SPELLCAST_SUCCEEDED", "UNIT_POWER_UPDATE", "PLAYER_DEAD", "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT",
 }) do
-    pcall(ev.RegisterEvent, ev, event)
+    CullRegisterEvent(ev, event)
 end
 ev:SetScript("OnEvent", function(_, event, unit, _, spellID)
     if event == "PLAYER_LOGOUT" then
@@ -179,12 +179,14 @@ local function HandleMP5(_, words)
     elseif action == "status" then
         CullPrint("five-second rule marker " .. (IsEnabled() and "enabled" or "disabled"))
     else
-        CullPrint("Usage: /cull mp5 enable, disable, status")
+        CullPrint("Usage: /cull mp5 " .. CullCommandUsage["mp5"])
     end
 end
 
 CullCommands = CullCommands or {}
 CullCommands["mp5"] = HandleMP5
+CullCommandUsage = CullCommandUsage or {}
+CullCommandUsage["mp5"] = "enable, disable, status"
 
 CullMP5 = {
     Remaining = Remaining,

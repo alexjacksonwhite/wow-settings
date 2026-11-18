@@ -154,6 +154,13 @@ local TAB_STRIP_INSET_X = 18
 -- adjust after seeing it in the client.
 local TAB_STRIP_GAP = 0
 
+-- The least tab a label gets on each side, by the author's request (a
+-- screenshot of the English Player ratings tab, its label all but touching
+-- both edges). About what Blizzard's Transmog top tabs give theirs: textPadding
+-- 17 plus the template's 10, halved (Blizzard_TransmogTemplates.xml:612,
+-- TabSystemTemplates.lua:233-235). See GiveTabLabelsRoom.
+local TAB_LABEL_MARGIN = 13
+
 -- WowStyle1DropdownTemplate's own height -- <Size x="120" y="25"/> at
 -- Blizzard_Menu/Mainline/MenuTemplates.xml:4, the file camelot loads
 -- ([Family]\MenuTemplates.xml, Blizzard_Menu.toc:21). The dropdowns never set
@@ -391,6 +398,71 @@ end
 local function ActivityReset(panel)
 	panel.selectedActivityIDs = {}
 	panel:UpdateActivityHeader()
+end
+
+-- How many dropped activities the chat line names before it counts the rest:
+-- "A, B, C and 2 more".
+local NAMED_DROPPED_ACTIVITIES = 3
+
+--- Two or more names for the chat line: "A and B", "A, B and C", then
+--- "A, B, C and 2 more". Every word from core/locale.lua.
+local function JoinDroppedNames(names)
+	local shown = {}
+	for index = 1, math.min(#names, NAMED_DROPPED_ACTIVITIES) do
+		shown[index] = names[index]
+	end
+	if #names > NAMED_DROPPED_ACTIVITIES then
+		table.insert(shown, L.ACTIVITY_LIST_MORE_FORMAT:format(#names - NAMED_DROPPED_ACTIVITIES))
+	end
+	return table.concat(shown, L.ACTIVITY_LIST_SEPARATOR, 1, #shown - 1)
+		.. L.ACTIVITY_LIST_LAST_SEPARATOR .. shown[#shown]
+end
+
+--- Untick every activity that `offered` does not hold, and say so in ONE
+--- chat line. Returns whether anything was unticked. It never searches.
+---
+--- WHY. The ticks are kept apart from the list they were picked from, and
+--- that list changes under them: LFGF.Activities leaves out an activity the
+--- player's level has left, or one offered only while it was in the player's
+--- own listing, and the server can stop offering one. A tick the menu no
+--- longer shows cannot be unticked, and Search would keep sending it.
+--- Blizzard's Browse tab has the same gap: its selectedValues are never
+--- checked again (LFGBrowseActivityDropdownMixin, Blizzard_LFGVanilla_Browse.lua).
+---
+--- `offered` is LFGF.Activities for the category, so "Show all level
+--- activities" counts as it does everywhere: while it is on, nothing drops
+--- for level, only what the server stopped offering.
+---
+--- The names are the menu's (LFGUtil_GetActivityInfoName), in the order they
+--- were ticked. An activity the client no longer describes is unticked with no
+--- name (GetActivityInfoTable is MayReturnNothing,
+--- LFGListInfoDocumentation.lua:186). See .claude/rules/level-range-filter.md.
+local function DropUnofferedActivities(panel, offered)
+	local kept, names, dropped = {}, {}, false
+	for _, activityID in ipairs(panel.selectedActivityIDs) do
+		if tContains(offered, activityID) then
+			table.insert(kept, activityID)
+		else
+			dropped = true
+			local activityInfo = C_LFGList.GetActivityInfoTable(activityID)
+			if activityInfo then
+				table.insert(names, LFGUtil_GetActivityInfoName(activityInfo))
+			end
+		end
+	end
+	if not dropped then
+		return false
+	end
+
+	panel.selectedActivityIDs = kept
+	panel:UpdateActivityHeader()
+	local setting = L.SETTINGS_SHOW_ALL_LEVELS_LABEL
+	if #names == 1 then
+		LFGF.Print(L.ACTIVITY_NO_LONGER_OFFERED_FORMAT:format(names[1], names[1], setting))
+	elseif #names > 1 then
+		LFGF.Print(L.ACTIVITIES_NO_LONGER_OFFERED_FORMAT:format(JoinDroppedNames(names), setting))
+	end
+	return true
 end
 
 -------------------------------------------------------
@@ -723,6 +795,9 @@ function LFGF.SetupActivityMenu(panel)
 		dropdown:SetEnabled(true)
 
 		local activities = LFGF.Activities(panel.selectedCategoryID)
+		-- A tick this menu would not show could never be unticked, so it goes
+		-- first. The menu is built on every open (DropdownButton.lua:117-118).
+		DropUnofferedActivities(panel, activities)
 		if #activities == 0 then
 			return
 		end
@@ -1101,14 +1176,19 @@ end
 ---
 --- Results are NOT handed to the list panel directly. Both panels listen to the
 --- same game events, so neither knows the other exists -- see core/listpanel.lua.
+---
+--- Answers true when the search went out, and false when it could not: a
+--- search still running, or no category. Those are the two reasons the Search
+--- button is greyed (UpdateSearchState), which is what keeps the Search key
+--- (LFGF.SearchFromKey, core/window.lua) as silent as a click on that button.
 local function RequestSearch(panel)
 	if panel.searching then
-		return
+		return false
 	end
 
 	local categoryID = panel.selectedCategoryID
 	if categoryID <= 0 then
-		return
+		return false
 	end
 
 	-- NO RESTRICTION PRE-CHECK, and that is deliberate. This used to refuse the
@@ -1177,6 +1257,7 @@ local function RequestSearch(panel)
 	panel.searchTimer = C_Timer.NewTimer(SEARCH_TIMEOUT_SECONDS, function()
 		SearchTimedOut(panel)
 	end)
+	return true
 end
 
 -------------------------------------------------------
@@ -1250,6 +1331,8 @@ end
 --     open;
 --   * "Save new filter" adds to My filters only, with the level range as
 --     typed; the current filters are not saved;
+--   * a name already saved is OVERWRITTEN: the popup warns in red and Okay
+--     stays on, and saving deletes the old filter and saves the new one last;
 --   * 20 filters, 20 letters, names trimmed and case-sensitive.
 
 -- The whisper log's gap around its separators (core/whisperlog.lua,
@@ -1261,13 +1344,12 @@ local HEADER_LINK_GAP = 4
 local MY_FILTER_PROMPT = L.MY_FILTER_PROMPT
 local MY_FILTERS_FULL = L.MY_FILTERS_FULL_FORMAT:format(LFGF.MY_FILTERS_MAX)
 
--- Each reason answers LFGF.MyFilterNameProblem, given the name as SHOWN. A
--- function each, so only the words that hold a %d or %s are ever formatted:
--- a % in the others reaches no string.format.
+-- Each reason answers LFGF.MyFilterNameProblem. A function each, so only the
+-- words that hold a %d are ever formatted: a % in the others reaches no
+-- string.format.
 local MY_FILTER_PROBLEMS = {
 	empty = function() return L.MY_FILTER_EMPTY end,
 	long = function() return L.MY_FILTER_TOO_LONG_FORMAT:format(LFGF.MY_FILTER_NAME_MAX_LETTERS) end,
-	taken = function(name) return L.MY_FILTER_TAKEN_FORMAT:format(name) end,
 	full = function() return MY_FILTERS_FULL end,
 }
 
@@ -1288,7 +1370,7 @@ local function MyFilterReason(text)
 	if problem == nil then
 		return nil
 	end
-	return MY_FILTER_PROBLEMS[problem](ShownName(LFGF.CleanMyFilterName(text)))
+	return MY_FILTER_PROBLEMS[problem]()
 end
 
 --- Okay follows the name: on only when nothing is wrong with it. Blizzard's
@@ -1298,18 +1380,125 @@ local function UpdateMyFilterOkay(dialog)
 	dialog:GetButton1():SetEnabled(MyFilterReason(dialog:GetEditBox():GetText()) == nil)
 end
 
---- Save what the popup was opened for under the typed name. Checked again
---- here, because a filter may have been saved since the box was last typed in.
---- Returns true to keep the dialog open (StaticPopup_OnClick hides it
---- otherwise, StaticPopup.lua:728-752), so a refused name stays on screen with
---- Okay off and its reason one hover away.
+-- THE OVERWRITE WARNING. A name already saved turns Okay off no more: the
+-- popup says, in red, that saving will overwrite that filter (the author's
+-- decisions, 2026-11-16, .claude/rules/my-filters.md). It goes on Blizzard's
+-- own second line, the popup's SubText, small text ABOVE the box
+-- (GameDialog.xml, parentKey="SubText"). Blizzard shows and lays out that line
+-- only for a dialog that defines `subText` (GameDialogMixin:SetupText and
+-- SetupElementAnchoring, GameDialog.lua), so the dialog below sets one, a
+-- blank, and its text is ours from then on.
+--
+-- THE SPACE IS ALWAYS KEPT, so the popup never changes size while the player
+-- types: as many lines as the longest warning any saved name can make,
+-- counted when the popup opens, with every state padded to that many lines
+-- ("\n " per line). Counting needs the line's real width, which Blizzard's
+-- Resize gives it (SubText:SetDesiredWidth, GameDialog.lua), hence a Resize
+-- before counting. After a change, Resize again, as Blizzard does after
+-- changing a shown dialog's second line (StaticPopup_OnUpdate, StaticPopup.lua).
+--
+-- TAINT: nothing new. StaticPopup_Show runs from our click, so Blizzard's Init
+-- and Resize already run in our call for this popup; Blizzard's SetupText puts
+-- the line right for the next dialog in the frame (its own text, or hidden).
+-- Nothing is written onto Blizzard's frame: what we remember about it is kept
+-- in weak tables of ours.
+local warningLines = setmetatable({}, { __mode = "k" })   -- dialog -> lines kept
+local shownWarning = setmetatable({}, { __mode = "k" })   -- dialog -> the text last shown
+
+-- The popup from its OnShow to its OnHide, so a delete from the menu (or
+-- Blizzard's Defaults) can bring its Okay and its warning up to date. Cleared
+-- on hide: the frame is one of Blizzard's four, and the next dialog shown in
+-- it is not ours.
+local openMyFilterPopup
+
+--- Red, Blizzard's error colour, generated at load from the client's colour
+--- table; plain text if it is ever missing.
+local function Red(text)
+	if RED_FONT_COLOR then
+		return RED_FONT_COLOR:WrapTextInColorCode(text)
+	end
+	return text
+end
+
+--- The warning for overwriting the filter saved as `name` (trimmed already).
+local function WarningFor(name)
+	return Red(L.MY_FILTER_OVERWRITE_WARNING_FORMAT:format(ShownName(name)))
+end
+
+--- The warning for what the box holds, or nil when no filter has that name.
+local function OverwriteWarning(text)
+	if not LFGF.IsMyFilterSaved(text) then
+		return nil
+	end
+	return WarningFor(LFGF.CleanMyFilterName(text))
+end
+
+--- How many lines `text` takes on `line`. GetNumLines is
+--- SecretWhenAnchoringSecret (SimpleFontStringAPIDocumentation.lua); our own
+--- text never is, but an unreadable answer counts as one line.
+local function LinesOf(line, text)
+	line:SetText(text)
+	local lines = LFGF.ReadableNumbers(line:GetNumLines())
+	return math.max(lines or 1, 1)
+end
+
+--- Count the lines to keep: the longest warning any saved name can make.
+local function ReserveWarningLines(dialog)
+	local most = 1
+	for _, filter in ipairs(LFGF.MyFilters()) do
+		most = math.max(most, LinesOf(dialog.SubText, WarningFor(filter.name)))
+	end
+	warningLines[dialog] = most
+end
+
+--- The warning for what the box holds, or the kept space blank, padded to the
+--- kept lines. Resize only when the line changed.
+local function UpdateOverwriteWarning(dialog)
+	local line = dialog.SubText
+	local warning = OverwriteWarning(dialog:GetEditBox():GetText())
+	local text, used = " ", 1
+	if warning then
+		text, used = warning, LinesOf(line, warning)
+	end
+	text = text .. string.rep("\n ", (warningLines[dialog] or 1) - used)
+	line:SetText(text)
+	if shownWarning[dialog] ~= text then
+		shownWarning[dialog] = text
+		dialog:Resize()
+	end
+end
+
+--- Okay and the warning, both following what the box holds.
+local function UpdateMyFilterPopup(dialog)
+	UpdateMyFilterOkay(dialog)
+	UpdateOverwriteWarning(dialog)
+end
+
+--- After My filters changed under an open popup (a delete from the menu,
+--- Blizzard's Defaults): Okay and the warning again.
+local function RefreshMyFilterPopup()
+	if openMyFilterPopup then
+		UpdateMyFilterPopup(openMyFilterPopup)
+	end
+end
+
+--- Save what the popup was opened for under the typed name, overwriting a
+--- filter of that name. Checked again here, because My filters may have
+--- changed since the box was last typed in. Returns true to keep the dialog
+--- open (StaticPopup_OnClick hides it otherwise, StaticPopup.lua:728-752), so
+--- a refused name stays on screen with Okay off and its reason one hover away.
 local function SaveMyFilterFromPopup(dialog, data)
 	local name = dialog:GetEditBox():GetText()
-	if not LFGF.AddMyFilter(name, data.filters) then
-		UpdateMyFilterOkay(dialog)
+	local saved, overwritten = LFGF.SaveMyFilter(name, data.filters)
+	if not saved then
+		UpdateMyFilterPopup(dialog)
 		return true
 	end
-	PrintAboutFilter(LFGF.CleanMyFilterName(name), L.MY_FILTER_SAVED_FORMAT)
+	if overwritten then
+		PrintAboutFilter(LFGF.CleanMyFilterName(name), L.MY_FILTER_OVERWRITTEN_FORMAT)
+	else
+		PrintAboutFilter(LFGF.CleanMyFilterName(name), L.MY_FILTER_SAVED_FORMAT)
+	end
 	data.panel:UpdateMyFilterControls()
 	return false
 end
@@ -1333,20 +1522,33 @@ end
 -- second check would be the same question twice.
 StaticPopupDialogs[LFGF.MY_FILTER_POPUP] = {
 	text = MY_FILTER_PROMPT,
+	-- A blank: Blizzard then shows and lays out its second line, which holds
+	-- the overwrite warning (above).
+	subText = " ",
 	button1 = L.OKAY,
 	button2 = L.CANCEL,
 	hasEditBox = 1,
 	maxLetters = LFGF.MY_FILTER_NAME_MAX_LETTERS,
 	OnShow = function(dialog)
+		openMyFilterPopup = dialog
 		LFGF.HookPopupOkayTooltip(dialog, LFGF.SAVE_NEW_FILTER_LABEL, MyFilterReason)
+		dialog:Resize()   -- gives the second line its width before counting
+		ReserveWarningLines(dialog)
+		shownWarning[dialog] = nil
 		dialog:GetEditBox():SetText("")
 		dialog:GetEditBox():SetFocus()
-		UpdateMyFilterOkay(dialog)
+		UpdateMyFilterPopup(dialog)
 	end,
-	OnHide = LFGF.RestorePopupOkay,
+	OnHide = function(dialog)
+		LFGF.RestorePopupOkay(dialog)
+		warningLines[dialog], shownWarning[dialog] = nil, nil
+		if openMyFilterPopup == dialog then
+			openMyFilterPopup = nil
+		end
+	end,
 	OnAccept = SaveMyFilterFromPopup,
 	EditBoxOnTextChanged = function(editBox)
-		UpdateMyFilterOkay(editBox:GetParent())
+		UpdateMyFilterPopup(editBox:GetParent())
 	end,
 	EditBoxOnEnterPressed = function(editBox, data)
 		local dialog = editBox:GetParent()
@@ -1387,6 +1589,7 @@ local function DeleteMyFilter(panel, name)
 		return
 	end
 	PrintAboutFilter(name, L.MY_FILTER_DELETED_FORMAT)
+	RefreshMyFilterPopup()
 	local dropdown = panel.MyFiltersDropdown
 	if #LFGF.MyFilters() == 0 then
 		dropdown:CloseMenu()
@@ -1465,18 +1668,9 @@ local function BuildMyFilterControls(panel)
 		StaticPopup_Show(LFGF.MY_FILTER_POPUP, nil, nil,
 			{ panel = panel, filters = FilterSnapshot(panel) })
 	end)
-	-- The reason it is off, at 20 filters -- the Role Check button's shape: the
-	-- tooltip only when that is why, and motion scripts while disabled.
-	save:SetMotionScriptsWhileDisabled(true)
-	save:SetScript("OnEnter", function(self)
-		if self:IsEnabled() then
-			return
-		end
-		LFGF.ShowTooltip(self, LFGF.SAVE_NEW_FILTER_LABEL, MY_FILTERS_FULL)
-	end)
-	save:SetScript("OnLeave", function()
-		GameTooltip:Hide()
-	end)
+	-- Never off, not even at 20: a name already saved overwrites, which adds
+	-- none (the author's decision). A new name at 20 is refused by the
+	-- popup's Okay, which says why.
 	RaiseOverHeader(section, save)
 	panel.SaveNewFilterLink = save
 
@@ -1526,13 +1720,11 @@ local function BuildMyFilterControls(panel)
 
 	panel.MyFiltersSeparators = { leftSeparator, rightSeparator }
 
-	--- Show the dropdown and its separator only when something is saved, and
-	--- turn Save new filter off at 20.
+	--- Show the dropdown and its separator only when something is saved.
 	function panel:UpdateMyFilterControls()
 		local count = #LFGF.MyFilters()
 		self.MyFiltersDropdown:SetShown(count > 0)
 		leftSeparator:SetShown(count > 0)
-		self.SaveNewFilterLink:SetEnabled(count < LFGF.MY_FILTERS_MAX)
 	end
 
 	SetupMyFiltersMenu(panel)
@@ -1543,6 +1735,7 @@ local function BuildMyFilterControls(panel)
 	EventRegistry:RegisterCallback(LFGF.EVENT_MY_FILTERS_FORGOTTEN, function()
 		dropdown:CloseMenu()
 		panel:UpdateMyFilterControls()
+		RefreshMyFilterPopup()
 	end, panel)
 end
 
@@ -1618,6 +1811,30 @@ local function ShowRatingsTab(panel, shown)
 		panel:SetTab(panel.filtersTabID)
 	end
 	panel.TabSystem:SetTabShown(panel.ratingsTabID, shown)
+end
+
+--- Widen any tab whose label has less than TAB_LABEL_MARGIN of tab on a side.
+---
+--- Blizzard sizes a tab once, when it is added: the two side pieces plus 20
+--- (92), or a label wider than that plus 10, which leaves it 5 px a side
+--- (UpdateTabWidth, TabSystemTemplates.lua:225-254). Its own knob,
+--- textPadding, is no way to promise a margin: it counts only once label and
+--- padding pass 92, so a label near that width (the English "Player ratings")
+--- gains nothing from it. So the width is set here, with the art mixin's own
+--- setter (:78-80), and only ever raised: a short label keeps Blizzard's 92.
+---
+--- The label stays centred: Text is anchored to the tab's CENTER (:70) and
+--- keeps the width Blizzard gave it. No relayout is asked for: adding a tab
+--- has already marked the strip dirty, and it lays out on the next frame
+--- (LayoutFrame.lua:78-100), with these widths.
+local function GiveTabLabelsRoom(panel)
+	for _, tabID in ipairs({ panel.filtersTabID, panel.whispersTabID, panel.ratingsTabID }) do
+		local button = panel:GetTabButton(tabID)
+		local needed = button.Text:GetStringWidth() + 2 * TAB_LABEL_MARGIN
+		if button:GetWidth() < needed then
+			button:SetTabWidth(needed)
+		end
+	end
 end
 
 --- Build the strip and hand the three tabs their contents.
@@ -1705,6 +1922,7 @@ local function BuildTabs(panel)
 	panel.whispersTabID = panel:AddNamedTab(LFGF.WHISPERS_TAB_TITLE,
 		whispersSection, whispers)
 	panel.ratingsTabID = panel:AddNamedTab(L.PLAYER_RATINGS, ratingsSection, ratings)
+	GiveTabLabelsRoom(panel)
 
 	-- One link per section header, in the same place on both tabs. Each is a
 	-- child of its section, so the tabs show and hide it with no callback.
@@ -2074,6 +2292,17 @@ function LFGF.CreateFilterPanel(parent)
 	panel:SetScript("OnEvent", function(self, event)
 		if event == "LFG_LIST_AVAILABILITY_UPDATE" then
 			SelectFirstCategory(self)
+			-- The activity list may have changed: Blizzard's finder asks the
+			-- server for a new one on every level-up
+			-- (Blizzard_LFGVanilla_ParentFrame.lua:54-55). An open menu is
+			-- rebuilt, or a click on a row it still shows would tick that
+			-- activity again; GenerateMenu on an open dropdown rebuilds it in
+			-- place (DropdownButton.lua:195-200).
+			if self.selectedCategoryID > 0
+				and DropUnofferedActivities(self, LFGF.Activities(self.selectedCategoryID))
+				and self.ActivityDropdown:IsMenuOpen() then
+				self.ActivityDropdown:GenerateMenu()
+			end
 			return
 		end
 		self.searching = false
@@ -2129,7 +2358,7 @@ function LFGF.CreateFilterPanel(parent)
 		self.SearchButton:SetEnabled(self.selectedCategoryID > 0 and not self.searching)
 	end
 
-	function panel:RequestSearch() RequestSearch(self) end
+	function panel:RequestSearch() return RequestSearch(self) end
 
 	--- What the Filters tab says right now, as a fresh snapshot: what Search
 	--- would send. core/window.lua hands it to the list when both are built,

@@ -649,6 +649,8 @@ end
 -- ============
 CullCommands = CullCommands or {}
 CullCommands["bulldoze"] = HandleBulldoze
+CullCommandUsage = CullCommandUsage or {}
+CullCommandUsage["bulldoze"] = "--dry to preview, --force to apply a curated set of CVar defaults"
 
 SLASH_CULL1 = "/cull"
 SlashCmdList["CULL"] = function(msg)
@@ -660,12 +662,12 @@ SlashCmdList["CULL"] = function(msg)
     local handler = words[1] and CullCommands[words[1]:lower()]
     if not handler then
         Print("Usage: /cull <command> [options]")
-        Print("  bulldoze --dry|--force - preview or apply a curated set of CVar defaults")
-        Print("  bars unlock, lock, idle, reset - move or hide-when-idle the resource bars")
-        if CullCommands["swing"] then
-            Print("  swing hide or show mh, oh or ranged, melee, status - the swing bars")
+        local names = {}
+        for name in pairs(CullCommandUsage) do names[#names + 1] = name end
+        table.sort(names)
+        for _, name in ipairs(names) do
+            Print("  " .. name .. " " .. CullCommandUsage[name])
         end
-        Print("  debug tree|set|eval - save live frame state to SavedVariables for diagnosis")
         return
     end
 

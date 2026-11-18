@@ -10,6 +10,7 @@
 -- addon; personal dungeons are registered at the bottom of this file.
 
 local FRAME_WIDTH = 420
+local WHITE_R, WHITE_G, WHITE_B = unpack(CullColors.white)
 local FRAME_HEIGHT = 540
 local CONTENT_WIDTH = FRAME_WIDTH - 66
 -- Fills only, never frame:SetAlpha, which would take the text and icons with it.
@@ -393,7 +394,7 @@ local function EnsureFrame()
     GameTooltip:SetText(clickThrough and "Click-through: on" or "Click-through: off")
     GameTooltip:AddLine(clickThrough
       and "Clicks pass through the list to the world. Click to take it back."
-      or "Click to let clicks pass through the list to the world.", 1, 1, 1, true)
+      or "Click to let clicks pass through the list to the world.", WHITE_R, WHITE_G, WHITE_B, true)
     GameTooltip:Show()
   end)
   toggle:SetScript("OnLeave", GameTooltip_Hide)
@@ -666,10 +667,10 @@ local function SourceRowOnEnter(self)
   -- The real in-game tooltip when the client knows the spell. SetSpellByID returns a
   -- boolean, so a PTR-era ID falls back to the URL rather than an empty tooltip.
   if not (self.spellID and GameTooltip:SetSpellByID(self.spellID)) then
-    GameTooltip:SetText(self.url, 1, 1, 1, 1, true)
+    GameTooltip:SetText(self.url, WHITE_R, WHITE_G, WHITE_B, 1, true)
   end
   GameTooltip:AddLine(self.spellID and "Click to copy, shift-click to link in chat"
-    or "Click to copy", 0.6, 0.6, 0.6)
+    or "Click to copy", unpack(CullColors.gray))
   GameTooltip:Show()
 end
 

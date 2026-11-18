@@ -5,6 +5,8 @@ local GRADIENT_DARK = 0.6
 local TEXT_FONT = "GameFontHighlightSmall"
 local TEXT_SIZE = 14
 local LEVEL_ABOVE_POWER = 3
+local END_FADE = 0.2
+local PREVIEW_LOOP = 2
 
 local function Readable(value)
     if IsSecret(value) then return false end
@@ -75,6 +77,8 @@ end
 CullBarStyle = {
     FLAT_TEXTURE = FLAT_TEXTURE,
     LEVEL_ABOVE_POWER = LEVEL_ABOVE_POWER,
+    END_FADE = END_FADE,
+    PREVIEW_LOOP = PREVIEW_LOOP,
     Readable = Readable,
     AddBorder = AddBorder,
     AddTrack = AddTrack,

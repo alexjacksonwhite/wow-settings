@@ -337,7 +337,7 @@ for _, event in ipairs({
     "PLAYER_SWING", "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_START", "PLAYER_STARTED_MOVING",
     "PLAYER_EQUIPMENT_CHANGED", "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER_DEAD",
 }) do
-    pcall(ev.RegisterEvent, ev, event)
+    CullRegisterEvent(ev, event)
 end
 ev:SetScript("OnEvent", function(_, event, ...)
     if event == "PLAYER_SWING" then
@@ -359,6 +359,7 @@ end)
 if hooksecurefunc and JumpOrAscendStart then hooksecurefunc("JumpOrAscendStart", GetUp) end
 
 CullSwing = {
+    WINDUP_LIMIT = WINDUP_LIMIT,
     Progress = Progress,
     Wanted = Wanted,
     MeleeActive = MeleeActive,

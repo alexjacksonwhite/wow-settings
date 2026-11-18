@@ -8,6 +8,7 @@
 
 colors.lua
 main.lua
+playerframe.lua
 screen.lua
 icons.lua
 notices.lua
@@ -22,6 +23,7 @@ questlog.lua
 bagspace.lua
 barstyle.lua
 resourcebars.lua
+unitframegap.lua
 swing.lua
 swingbars.lua
 castbars.lua

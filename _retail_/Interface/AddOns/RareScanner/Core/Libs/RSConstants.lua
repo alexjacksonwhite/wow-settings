@@ -408,6 +408,8 @@ RSConstants.PROFILE_DEFAULTS = {
 			searchingMissingAchievementCriteria = true,
 			showFiltered = true,
 			showDead = true,
+			showFavourites = true,
+			showNotFavourites = true,
 			showWithoutCollectibles = false,
 			ignoreMissingCollectibles = false,
 			showNpcs = true,
@@ -1383,6 +1385,8 @@ RSConstants.EXPLORER_FILTER_WITHOUT_COLLECTIBLES = 8
 RSConstants.EXPLORER_FILTER_IGNORE_COLLECTIBLES = 14
 RSConstants.EXPLORER_FILTER_TYPE_NPC = 12
 RSConstants.EXPLORER_FILTER_TYPE_CONTAINER = 13
+RSConstants.EXPLORER_FILTER_FAVOURITES = 15
+RSConstants.EXPLORER_FILTER_NOT_FAVOURITES = 16
 
 ---============================================================================
 -- Others

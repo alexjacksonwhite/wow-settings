@@ -544,15 +544,15 @@ PLATYNATOR_CONFIG = {
 ["texts"] = {
 ["countdown"] = {
 ["visible"] = true,
-["scale"] = 1.17,
-["showFractions"] = false,
 ["anchor"] = {
 },
+["showFractions"] = false,
 ["color"] = {
 ["b"] = 1,
 ["g"] = 1,
 ["r"] = 1,
 },
+["scale"] = 1.17,
 },
 ["stacks"] = {
 ["color"] = {
@@ -582,10 +582,10 @@ PLATYNATOR_CONFIG = {
 ["enrage"] = false,
 ["dispellable"] = true,
 ["showLongDurations"] = true,
-["defensive"] = false,
-["important"] = true,
-["friendlyFromYou"] = true,
 ["magic"] = false,
+["important"] = true,
+["defensive"] = false,
+["friendlyFromYou"] = true,
 },
 ["direction"] = "LEFT",
 ["showType"] = true,
@@ -612,15 +612,15 @@ PLATYNATOR_CONFIG = {
 ["texts"] = {
 ["countdown"] = {
 ["visible"] = true,
-["scale"] = 1.17,
-["showFractions"] = false,
 ["anchor"] = {
 },
+["showFractions"] = false,
 ["color"] = {
 ["b"] = 1,
 ["g"] = 1,
 ["r"] = 1,
 },
+["scale"] = 1.17,
 },
 ["stacks"] = {
 ["color"] = {
@@ -650,15 +650,15 @@ PLATYNATOR_CONFIG = {
 ["texts"] = {
 ["countdown"] = {
 ["visible"] = true,
-["scale"] = 1.17,
-["showFractions"] = false,
 ["anchor"] = {
 },
+["showFractions"] = false,
 ["color"] = {
 ["b"] = 1,
 ["g"] = 1,
 ["r"] = 1,
 },
+["scale"] = 1.17,
 },
 ["stacks"] = {
 ["color"] = {
@@ -730,7 +730,7 @@ PLATYNATOR_CONFIG = {
 ["asset"] = "Roboto Condensed Bold",
 ["slug"] = true,
 },
-["version"] = 32,
+["version"] = 34,
 ["bars"] = {
 {
 ["absorb"] = {
@@ -1034,16 +1034,16 @@ PLATYNATOR_CONFIG = {
 },
 ["markers"] = {
 {
+["color"] = {
+["r"] = 0.3921568627450981,
+["g"] = 0.4823529411764706,
+["b"] = 0.4980392156862745,
+},
 ["scale"] = 0.5,
 ["anchor"] = {
 "TOPLEFT",
 -60,
 -11.5,
-},
-["color"] = {
-["r"] = 0.3921568627450981,
-["g"] = 0.4823529411764706,
-["b"] = 0.4980392156862745,
 },
 ["layer"] = 3,
 ["asset"] = "normal/shield-soft",
@@ -1067,16 +1067,16 @@ PLATYNATOR_CONFIG = {
 },
 },
 {
+["color"] = {
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
+},
 ["scale"] = 1,
 ["anchor"] = {
 "BOTTOM",
 0,
 20,
-},
-["color"] = {
-["r"] = 1,
-["g"] = 1,
-["b"] = 1,
 },
 ["layer"] = 3,
 ["asset"] = "normal/blizzard-raid",
@@ -1120,11 +1120,16 @@ PLATYNATOR_CONFIG = {
 ["texts"] = {
 {
 ["showWhenWowDoes"] = false,
-["truncate"] = false,
+["showFirstNameOnly"] = false,
 ["align"] = "CENTER",
 ["layer"] = 2,
 ["maxWidth"] = 0.99,
 ["autoColors"] = {
+},
+["color"] = {
+["r"] = 1,
+["g"] = 1,
+["b"] = 1,
 },
 ["anchor"] = {
 "BOTTOM",
@@ -1132,12 +1137,8 @@ PLATYNATOR_CONFIG = {
 8,
 },
 ["kind"] = "creatureName",
-["color"] = {
-["r"] = 1,
-["g"] = 1,
-["b"] = 1,
-},
 ["scale"] = 1.1,
+["truncate"] = false,
 },
 {
 ["abbreviate"] = true,

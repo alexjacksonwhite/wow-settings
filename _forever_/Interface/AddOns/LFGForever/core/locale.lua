@@ -79,15 +79,17 @@ local L = {
 	SETTINGS_PLACEHOLDER_LEVEL = "your level",
 	SETTINGS_PLACEHOLDER_TALENTS = "your main talent tree: the one with the most points",
 	SETTINGS_PLACEHOLDER_ROLE = "the roles you selected in Blizzard's Group Finder",
-	SETTINGS_PLACEHOLDER_DUNGEON = "the dungeons of your listing, or with no listing, "
-		.. "the activities ticked in the activity filter",
+	SETTINGS_PLACEHOLDER_DUNGEON = "the dungeons of your listing in your game's client language, "
+		.. "or with no listing, the activities ticked in the activity filter",
+	SETTINGS_PLACEHOLDER_DUNGEON_EN = "the same, with dungeon and raid names in English",
 	SETTINGS_INVITE_AUTO_WHISPER_LABEL = "Auto-whisper on Invite",
 	SETTINGS_INVITE_AUTO_WHISPER_TOOLTIP = "When on, inviting a player from the players list also "
 		.. "whispers them your message. When off, it only invites.",
 	SETTINGS_INVITE_MESSAGE_LABEL = "Message",
-	SETTINGS_INVITE_MESSAGE_TOOLTIP = "%dungeon% becomes the dungeon of your listing, or all of them "
-		.. "if it has several (\"Deadmines, Wailing Caverns or Shadowfang Keep\"). "
+	SETTINGS_INVITE_MESSAGE_TOOLTIP = "%dungeon% becomes the dungeon of your listing in your game's "
+		.. "client language, or all of them if it has several (\"Deadmines, Wailing Caverns or Shadowfang Keep\"). "
 		.. "With no listing, it becomes the activities ticked in the activity filter. "
+		.. "%dungeon_en% does the same, with dungeon and raid names in English. "
 		.. "Up to 200 characters. Saved for this character.",
 	SETTINGS_SEARCH_HEADER = "Search",
 	SETTINGS_SHOW_ALL_LEVELS_LABEL = "Show all level activities",
@@ -268,8 +270,10 @@ local L = {
 	LANGUAGES_ROW_LABEL = Blizzard("LANGUAGES_LABEL", "Languages"),
 	LANGUAGES_ALL = Blizzard("ALL", "All"),
 	LANGUAGES_SELECTED_FORMAT = "%d selected",
-	LANGUAGE_LOCKED_TOOLTIP = "Your game's language is always included in the search.",
-	LANGUAGES_UNAVAILABLE_TOOLTIP = "Only your game's language can be searched here.",
+	-- On a locked row of the menu, under the language's name.
+	LANGUAGE_LOCKED_BY_BLIZZARD_TOOLTIP = "Default languages are locked by Blizzard. They are always searched and can't be unselected.",
+	-- A greyed-out row, alone after the bulk rows, when the game offers none.
+	LANGUAGES_NONE_AVAILABLE = "No languages available.",
 	-- Read by code, L["LANGUAGE_NAME_" .. string.upper(code)]: one per locale
 	-- the WowLocale structure holds (LFGListInfoDocumentation.lua:1045-1060).
 	-- Blizzard's retail language names (LFG_LIST_LANGUAGE_*), except for the
@@ -348,9 +352,11 @@ local L = {
 	MY_FILTERS_FULL_FORMAT = "My filters holds up to %d filters. Delete one to save a new filter.",
 	MY_FILTER_EMPTY = "Type a name for your new filter.",
 	MY_FILTER_TOO_LONG_FORMAT = "Use at most %d letters.",
-	MY_FILTER_TAKEN_FORMAT = 'You already have a filter named "%s".',
+	-- Red, above the popup's box, while the name typed is already saved.
+	MY_FILTER_OVERWRITE_WARNING_FORMAT = 'You already have a filter named "%s". It will be overwritten.',
 	-- Chat lines, each printed after "LFG Forever: ".
 	MY_FILTER_SAVED_FORMAT = 'filter "%s" saved.',
+	MY_FILTER_OVERWRITTEN_FORMAT = 'filter "%s" overwritten.',
 	MY_FILTER_APPLIED_FORMAT = 'filter "%s" applied. Click Search to use it.',
 	MY_FILTER_DELETED_FORMAT = 'filter "%s" deleted.',
 	OKAY = Blizzard("OKAY", "Okay"),
@@ -363,6 +369,19 @@ local L = {
 	SETTINGS = Blizzard("SETTINGS", "Settings"),
 	ACTIVITY_HEADER_DEFAULT = Blizzard("LFGBROWSE_ACTIVITY_HEADER_DEFAULT", "Filter by activity"),
 	ACTIVITY_HEADER_FORMAT = Blizzard("LFGBROWSE_ACTIVITY_HEADER", "%d |4activity:activities; selected"),
+	-- A ticked activity the activity menu no longer offers (a level-up, a
+	-- listing that ended) is unticked, and ONE line, printed after
+	-- "LFG Forever: ", names what was. The last %s is
+	-- SETTINGS_SHOW_ALL_LEVELS_LABEL, the setting as its row names it.
+	ACTIVITY_NO_LONGER_OFFERED_FORMAT = '%s is no longer offered at your level and was unselected.'
+		.. ' If you still want to join %s, turn on "%s" in the settings.',
+	ACTIVITIES_NO_LONGER_OFFERED_FORMAT = '%s are no longer offered at your level and were unselected.'
+		.. ' If you still want to join them, turn on "%s" in the settings.',
+	-- Two or more names: "A and B", "A, B and C", at most three and then a
+	-- count, "A, B, C and 2 more".
+	ACTIVITY_LIST_SEPARATOR = ", ",
+	ACTIVITY_LIST_LAST_SEPARATOR = " and ",
+	ACTIVITY_LIST_MORE_FORMAT = "%d more",
 	CATEGORY = Blizzard("CATEGORY", "Category"),
 
 	-- core/window.lua. COMBAT_WINDOW is printed after "LFG Forever: ".

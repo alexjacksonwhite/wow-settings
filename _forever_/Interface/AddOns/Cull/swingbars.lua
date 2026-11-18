@@ -17,11 +17,11 @@ local Style = CullBarStyle
 local FLAT_TEXTURE = Style.FLAT_TEXTURE
 local SLOT_TRACK = CullColors.swingSlotTrack
 local STRIP_TRACK = CullColors.shadow
-local PREVIEW_LOOP = 2
-local END_FADE = 0.2
+local PREVIEW_LOOP = Style.PREVIEW_LOOP
+local END_FADE = Style.END_FADE
 local LINE_COLOR = CullColors.barLine
 local LINE_WIDTH = 1
-local WINDUP_LIMIT = 2
+local WINDUP_LIMIT = CullSwing.WINDUP_LIMIT
 local LAG_MAX_MS = 100
 
 local container = CullResourceBars.Container()
@@ -226,7 +226,7 @@ end
 
 local ev = CreateFrame("Frame")
 for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_EQUIPMENT_CHANGED", "SPELLS_CHANGED", "PLAYER_LOGOUT" }) do
-    pcall(ev.RegisterEvent, ev, event)
+    CullRegisterEvent(ev, event)
 end
 ev:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGOUT" then return Snapshot() end
@@ -273,12 +273,14 @@ local function HandleSwing(args, words)
         if value and value >= 0 and value <= LAG_MAX_MS then CullSwingDB.lagMs = value end
         CullPrint(string.format("extra latency allowance %d ms (0 to %d)", CullSwingDB.lagMs or 0, LAG_MAX_MS))
     else
-        CullPrint("Usage: /cull swing enable, disable, hide or show mh, oh or ranged, melee, windup, lag, status")
+        CullPrint("Usage: /cull swing " .. CullCommandUsage["swing"])
     end
 end
 
 CullCommands = CullCommands or {}
 CullCommands["swing"] = HandleSwing
+CullCommandUsage = CullCommandUsage or {}
+CullCommandUsage["swing"] = "enable, disable, hide or show mh, oh or ranged, melee, windup, lag, status"
 
 CullSwingBars = {
     Layout = Layout,

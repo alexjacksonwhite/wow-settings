@@ -223,13 +223,13 @@ end
 -- the name in the 1-star strip's red, the stars' own gold art after "1 star";
 -- on every real join, with no sound, parties only (this file's join).
 
--- The rating stars' art (core/playerratings.lua; AtlasInfo.lua, 20 x 19) at
--- the size of Blizzard's own small chat icons, 12 x 12
--- (TimerunningUtil.AddSmallIcon, Blizzard_TimerunningUtil.lua:7-9). Atlas
+-- The rating stars' gold art (core/playerratings.lua; AtlasInfo.lua, 40 x 36)
+-- at the height of Blizzard's own small chat icons, 12 (TimerunningUtil.AddSmallIcon,
+-- Blizzard_TimerunningUtil.lua:7-9), and 13 wide to keep its 10:9 shape. Atlas
 -- markup in a chat line is Blizzard's own practice too: a Recent Allies icon
 -- after a player link (Mainline/ChatFrameOverrides.lua:621).
-local STAR_ATLAS = "tradeskills-star"
-local STAR_MARKUP_SIZE = 12
+local STAR_ATLAS = "auctionhouse-icon-favorite"
+local STAR_MARKUP_WIDTH, STAR_MARKUP_HEIGHT = 13, 12
 
 --- Say so in chat when `member` is a player you rated 1 star.
 ---
@@ -246,7 +246,7 @@ local function WarnIfOneStar(member)
 		name = RED_FONT_COLOR:WrapTextInColorCode(name)
 	end
 	LFGF.Print(L.PARTY_ONE_STAR_JOINED_FORMAT:format(name,
-		CreateAtlasMarkup(STAR_ATLAS, STAR_MARKUP_SIZE, STAR_MARKUP_SIZE)))
+		CreateAtlasMarkup(STAR_ATLAS, STAR_MARKUP_WIDTH, STAR_MARKUP_HEIGHT)))
 end
 
 --- Look at the party, add whoever is new, and warn about each of them you

@@ -65,8 +65,12 @@ LFGF.SAVED_KEYS = {
 	-- The Invite whisper, per character from the start, %dungeon% filled in from
 	-- the player's own listing or the ticked activities (LFGF.InviteWhisperMessage,
 	-- core/main.lua; .claude/rules/invite-whisper.md). The wording is the author's.
+	-- The default names them in English (%dungeon_en%), by the author's decision:
+	-- Forever is mostly English-speaking. core/settings.lua moves a character
+	-- still holding the older "%dungeon%" default to this one
+	-- (.claude/rules/dungeon-en-placeholder.md).
 	{ key = "inviteMessage", scope = CHARACTER, variable = "LFGFOREVER_INVITE_MESSAGE",
-		type = "string", default = "Hey! Want to join %dungeon%?" },
+		type = "string", default = "Hey! Want to join %dungeon_en%?" },
 
 	-- SHOW ALL LEVEL ACTIVITIES: when on, the filter panel offers and searches
 	-- every activity, not only those whose suggested level range holds the

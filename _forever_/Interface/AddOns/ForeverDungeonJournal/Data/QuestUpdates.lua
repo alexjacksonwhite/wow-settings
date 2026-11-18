@@ -8,6 +8,9 @@ FDJ.FOREVER_QUEST_XP_FALLBACK[378] = 5750
 FDJ.QUEST_PREREQ_CHAINS[98823] = {{
     id = 95664,
     name = "Elder Knowledge",
+    -- excavhorde (2.0.7): started by the Titan Relic from inside the dungeon,
+    -- so the route hands it in (and takes Earthen Echo) after the run.
+    startsInDungeon = true,
 }}
 FDJ.QUEST_PREREQ_CHAINS[98824] = {{
     id = 95810,
@@ -535,7 +538,7 @@ FDJ.QUEST_PREREQ_DETAILS[450] = {
     map = { mapID = 1458, x = 0.488, y = 0.693, label = "Master Apothecary Faranell — Undercity", targetName = "Master Apothecary Faranell" },
     turninMap = { mapID = 1421, x = 0.428, y = 0.409, label = "Apothecary Renferrel — The Sepulcher", targetName = "Apothecary Renferrel" },
     requiredItems = {
-        {3255, "Berard's Journal", 1, "Found on Berard's Bookshelf in the Pyrewood Village inn (Silverpine Forest 43, 73)", map = { markerType = "location", mapID = 1421, x = 0.430, y = 0.732, label = "Berard's Bookshelf — Pyrewood Village", detail = "Found on Berard's Bookshelf in the Pyrewood Village inn (Silverpine Forest 43, 73)" }},
+        {3255, "Berard's Journal", 1, "Found on Berard's Bookshelf in the Pyrewood Village inn (Silverpine Forest 43, 73)", map = { markerType = "location", mapID = 1421, x = 0.430, y = 0.732, label = "Berard's Bookshelf — Pyrewood Village", detail = "Found on Berard's Bookshelf in the Pyrewood Village inn (Silverpine Forest 43, 73)", pickUp = true }},
     },
 }
 FDJ.QUEST_PREREQ_DETAILS[451] = {
@@ -625,7 +628,7 @@ do
         pickup = GROMGOL, turnin = GROMGOL,
         map = KINWEELAY,
         requiredItems = {
-            {4094, "Tablet Shard", 1, "From the tablet Gri'lek the Wanderer, at the bottom of the Vile Reef (around 25, 23)", map = { mapID = 1434, x = 0.248, y = 0.230, label = "Gri'lek the Wanderer — the Vile Reef", detail = "The tablet at the bottom of the Vile Reef (around 25, 23)" }},
+            {4094, "Tablet Shard", 1, "From the tablet Gri'lek the Wanderer, at the bottom of the Vile Reef (around 25, 23)", map = { mapID = 1434, x = 0.248, y = 0.230, label = "Gri'lek the Wanderer — the Vile Reef", detail = "The tablet at the bottom of the Vile Reef (around 25, 23)", pickUp = true, underwater = true }},
         },
     }
     FDJ.QUEST_PREREQ_DETAILS[95748] = {
@@ -634,7 +637,7 @@ do
         pickup = GROMGOL, turnin = GROMGOL,
         map = KINWEELAY,
         requiredItems = {
-            {2007, "The Third Troll Legend", 1, "Rubbing of the tablet Fall of Gurubashi, in the troll ruins on the coast north of the Vile Reef (around 23, 12)", map = { mapID = 1434, x = 0.230, y = 0.120, label = "Fall of Gurubashi — troll ruins north of the Vile Reef", detail = "The tablet in the troll ruins on the coast (around 23, 12)" }},
+            {2007, "The Third Troll Legend", 1, "Rubbing of the tablet Fall of Gurubashi, in the troll ruins on the coast north of the Vile Reef (around 23, 12)", map = { mapID = 1434, x = 0.230, y = 0.120, label = "Fall of Gurubashi — troll ruins north of the Vile Reef", detail = "The tablet in the troll ruins on the coast (around 23, 12)", pickUp = true }},
         },
     }
     FDJ.QUEST_PREREQ_DETAILS[95770] = {
@@ -742,7 +745,10 @@ do
 
     -- Objects, not NPCs: nothing to target from the map.
     local function Tablet(name, x, y, where)
-        return { markerType = "location", mapID = 1434, x = x, y = y, label = name .. " — Stranglethorn Vale", detail = where }
+        -- pickUp: a thing to pick up (the arrow stays there and says so);
+        -- underwater: on the bottom of the Vile Reef ("Swim underwater")
+        return { markerType = "location", mapID = 1434, x = x, y = y, label = name .. " — Stranglethorn Vale", detail = where, pickUp = true,
+            underwater = (name == "Gri'lek the Wanderer") or nil }
     end
 
     local LEAD_IN = {
@@ -853,6 +859,36 @@ do
         if quest.id == 97130 then
             quest.turninMap = FDJ.QUEST_START_MAPS[97130]
             break
+        end
+    end
+
+    -- drownedally (2.0.9, M: "the tracking guide, the one with the arrow, for
+    -- Alliance Drowned City quests"): what the Route needs to know.
+    --  - Sergeant Yohwa's two quests are taken together (the second does not
+    --    wait for the first to be handed in).
+    --  - Where each lead-in is done: the Kurzen men of both of Yohwa's quests
+    --    stand at Kurzen's Compound (Jungle Fighters and Medicine Men, 28
+    --    spawns around 44.7, 10.4); the Skullsplitter Mystics south of it (24
+    --    spawns around 45.9, 36.4; the Witch Doctors a little further south).
+    --    Forever client tables via Polestar forever-db (spawns of 937, 940,
+    --    780, 670). Kurzen's Mystery: its four tablets have their places
+    --    already (requiredItems' maps).
+    --  - Dibbs' two quests are done inside the dungeon: handed in after the
+    --    run. His two follow-ups are deliveries: no run of their own.
+    do
+        local KURZEN = { markerType = "location", mapID = 1434, x = 0.447, y = 0.104, label = "Kurzen's Compound — Stranglethorn Vale", detail = "Kurzen Jungle Fighters and Medicine Men, in and around Kurzen's Compound" } -- (no town named here: the arrow would say "Get to" it)
+        local SKULLSPLITTERS = { markerType = "location", mapID = 1434, x = 0.459, y = 0.364, label = "Skullsplitter trolls — Stranglethorn Vale", detail = "Skullsplitter Mystics and Witch Doctors in the troll ruins south of Kurzen's Compound" }
+        FDJ.QUEST_PREREQ_DETAILS[203].objectiveMap = KURZEN
+        FDJ.QUEST_PREREQ_DETAILS[204].objectiveMap = KURZEN
+        FDJ.QUEST_PREREQ_DETAILS[205].objectiveMap = SKULLSPLITTERS
+        for _, id in ipairs({ 95799, 95798 }) do
+            for _, step in ipairs(FDJ.QUEST_PREREQ_CHAINS[id]) do
+                if step.id == 204 then step.together = true end
+                if step.id == 95787 or step.id == 95788 then step.needsDungeon = true end
+            end
+        end
+        for _, quest in ipairs((FDJ.DB["The Drowned City"] and FDJ.DB["The Drowned City"].quests) or {}) do
+            if quest.id == 95799 or quest.id == 95798 then quest.routeNoRun = true end
         end
     end
 
@@ -971,6 +1007,14 @@ do
         if boss.name == "Gahz'rilla" then
             boss.summonItem = MALLET
             boss.summonChain = { page = PAGE, quest = MAIN }
+        end
+    end
+    -- summonhelp (2.0.9, M 16 Nov 2026): the quest Gahz'rilla (2770) says he
+    -- has to be summoned, above its Objective, with "How to summon
+    -- Gahz'rilla" opening this chain (Core/Journal.lua, FDJ.PlaceSummonHelp).
+    for _, quest in ipairs((zf and zf.quests) or {}) do
+        if quest.id == 2770 then
+            quest.summonHelp = { boss = "Gahz'rilla", item = MALLET, itemName = "Mallet of Zul'Farrak", page = PAGE, quest = MAIN }
         end
     end
 end
@@ -1943,7 +1987,12 @@ do
     local EITRIGG = { mapID = 1454, x = 0.344, y = 0.386, label = "Eitrigg — Grommash Hold, Orgrimmar", targetName = "Eitrigg" }
     local NAZEER = { mapID = 1445, x = 0.360, y = 0.310, label = "Nazeer Bloodspike — Brackenwall Village, Dustwallow Marsh", targetName = "Nazeer Bloodspike" }
     local ULKA = { mapID = 1445, x = 0.702, y = 0.188, label = "Sergeant Ulka — Alcaz Island, Dustwallow Marsh", targetName = "Sergeant Ulka" }
-    local SHAW = { mapID = 1453, x = 0.758, y = 0.598, label = "Master Mathias Shaw — SI:7, Old Town, Stormwind", targetName = "Mathias Shaw" }
+    -- shawspot (2.0.9, Pekins on Discord, 15 Nov 2026: "more towards the
+    -- south of Old Town at 79, 71"): 75.8, 59.8 was his place on the old
+    -- Stormwind map; on Forever's map he stands at 78.3, 70.7 (Forever
+    -- client tables via Polestar forever-db, spawn of NPC 332; the same
+    -- spot the journal already uses for Shaw's Report).
+    local SHAW = { mapID = 1453, x = 0.783, y = 0.707, label = "Master Mathias Shaw — SI:7, Old Town, Stormwind", targetName = "Master Mathias Shaw" }
     local SULLY = { mapID = 1445, x = 0.662, y = 0.452, label = "Sully McCleary — inn, Theramore", targetName = "Sully McCleary" }
     local SULLY_OUT = { mapID = 1445, x = 0.634, y = 0.424, label = "Sully McCleary — outside Theramore, across the bridge", targetName = "Sully McCleary" }
     local LANDALOCK = { mapID = 1416, x = 0.154, y = 0.738, label = "Archmage Lan'dalock — Violet Hold entrance, Dalaran", targetName = "Archmage Lan'dalock" }
@@ -2005,7 +2054,7 @@ do
     D[95194] = {
         level = 53, requires = 48,
         objective = "Seek out the SI:7 agent stationed on Theramore Isle.",
-        pickup = "Master Mathias Shaw, SI:7, Old Town, Stormwind City (75.8, 59.8)", turnin = AT_SULLY,
+        pickup = "Master Mathias Shaw, SI:7, Old Town, Stormwind City (78.3, 70.7)", turnin = AT_SULLY,
         map = SHAW, turninMap = SULLY,
     }
     D[95196] = {
@@ -2299,7 +2348,11 @@ do
             -- rfdstep (2.0.31): the chain's Rot and Regret step is done in Maraudon.
             if q.id == 93604 and not q.warning then q.warning = "WARNING: This chain has a step in Maraudon" end
             if q.id == 3341 or q.id == 3636 then
-                q.rewardItems = { {10824, "Amberglow Talisman", 3}, {270081, "Purified Ring", 3}, {10823, "Vanquisher's Sword", 3} }
+                -- rfdsword (2.0.10): a choice of the Talisman or the Ring; the
+                -- Vanquisher's Sword comes on top (Wowhead Forever)
+                q.rewardChoice = true
+                q.rewardItems = { {10824, "Amberglow Talisman", 3}, {270081, "Purified Ring", 3} }
+                q.additionalRewardItems = { {10823, "Vanquisher's Sword", 3} }
                 q.rewardSummary = (q.id == 3341) and "Undercity +150" or "Stormwind +150"
             end
             if q.id == 6521 then
@@ -2341,6 +2394,9 @@ do
     local JARKAL = { mapID = 1418, x = 0.026, y = 0.460, label = "Jarkal Mossmeld — Kargath, Badlands", targetName = "Jarkal Mossmeld" }
     local MAGELLAS = { mapID = 1455, x = 0.696, y = 0.186, label = "High Explorer Magellas — Hall of Explorers, Ironforge", targetName = "High Explorer Magellas" }
     local DINITA = { mapID = 1455, x = 0.338, y = 0.602, label = "Dinita Stonemantle — The Vault, Ironforge", targetName = "Dinita Stonemantle" }
+    -- discshorde (2.0.10): Wowhead Forever NPC spots, Thunder Bluff
+    local TRUTHSEEKER = { mapID = 1456, x = 0.344, y = 0.472, label = "Sage Truthseeker — Thunder Bluff", targetName = "Sage Truthseeker" }
+    local BENA = { mapID = 1456, x = 0.468, y = 0.334, label = "Bena Winterhoof — Thunder Bluff", targetName = "Bena Winterhoof" }
 
     -- A journal entry that becomes a chain step keeps its page as a step.
     local function AsStep(q)
@@ -2410,6 +2466,9 @@ do
         rewardSummary = "Darkspear Trolls +100",
         rewards = "Jarkal's Enhancing Necklace\n5,600 XP • Darkspear Trolls +100",
         rewardItems = { { 7888, "Jarkal's Enhancing Necklace", 3 } },
+        -- undeadok (2.0.11, M 18 Nov 2026): Undead CAN do this chain. The
+        -- "not available to your race" came from the Shattered Necklace
+        -- itself (it starts the Alliance quest), so no Undead warning here.
     }, {
         { id = 2283, name = "Necklace Recovery" },
         { id = 2284, name = "Necklace Recovery, Take 2" },
@@ -2418,16 +2477,51 @@ do
         { id = 2339, name = "Find the Gems and Power Source" },
         { id = 2340, name = "Deliver the Gems" },
     })
+    -- necklacenote (2.0.11, M 18 Nov 2026): on the chain's first step, at
+    -- the top: the necklace only starts the quest for the Alliance.
+    if D[2283] then
+        D[2283].warning = "As Horde you can't start the quest from the necklace, you need to have the quest first."
+        D[2283].warningTop = true
+    end
+    local NECKLACE_NOTE = {
+        deDE = "Als Horde könnt Ihr die Quest nicht über die Halskette starten, Ihr müsst die Quest zuerst haben.",
+        frFR = "Côté Horde, vous ne pouvez pas commencer la quête avec le collier : vous devez d'abord avoir la quête.",
+        esES = "Como Horda no puedes empezar la misión desde el collar; primero necesitas tener la misión.",
+        itIT = "Come Orda non puoi iniziare la missione dalla collana: devi prima avere la missione.",
+        ptBR = "Como Horda, você não pode iniciar a missão pelo colar; precisa ter a missão primeiro.",
+        ruRU = "За Орду нельзя начать задание с ожерелья: сначала нужно взять задание.",
+        koKR = "호드는 목걸이로 퀘스트를 시작할 수 없습니다. 먼저 퀘스트를 받아야 합니다.",
+        zhCN = "部落无法通过项链开始任务，你需要先接到任务。",
+        zhTW = "部落無法透過項鍊開始任務，你需要先接到任務。",
+    }
+    for lang, text in pairs(NECKLACE_NOTE) do
+        local c = FDJ.ContentLocales and FDJ.ContentLocales[lang]
+        if c then
+            c.quests = c.quests or {}
+            c.quests[2283] = c.quests[2283] or {}
+            c.quests[2283].warning = text
+        end
+    end
 
     -- Alliance Platinum Discs: the reward comes one step later.
-    local discRewards
+    -- discshorde (2.0.10, M 17 Nov 2026: "fix this reward choice for both
+    -- factions"): the same for the Horde (2280, then 2440 at Bena
+    -- Winterhoof); the reward (Wowhead Forever 2439 / 2440): 5 Superior
+    -- Healing Potions or 5 Greater Mana Potions, and the Thawpelt Sack on top.
+    local DISC_CHOICE = { { 3928, "Superior Healing Potion", 1, 5 }, { 6149, "Greater Mana Potion", 1, 5 } }
+    local DISC_ALSO = { { 9587, "Thawpelt Sack", 1 } }
     for _, q in ipairs((FDJ.DB and FDJ.DB["Uldaman"] and FDJ.DB["Uldaman"].quests) or {}) do
         if q.id == 2279 then
-            discRewards = q.rewardItems
             q.rewardItems = {}
             q.rewardChoice = nil
             q.rewardSummary = "Ironforge +150"
             q.turninMap = q.turninMap or MAGELLAS
+        elseif q.id == 2280 then
+            q.rewardItems = {}
+            q.rewardChoice = nil
+            q.additionalRewardItems = nil
+            q.rewardSummary = "Thunder Bluff +150"
+            q.turninMap = q.turninMap or TRUTHSEEKER
         end
     end
     Insert("Uldaman", 2279, {
@@ -2440,10 +2534,27 @@ do
         liveXPFallback = 420,
         rewardSummary = "",
         rewardChoice = true,
-        rewardItems = discRewards or { { 3928, "Superior Healing Potion", 1 }, { 6149, "Greater Mana Potion", 1 }, { 9587, "Thawpelt Sack", 2 } },
+        rewardItems = DISC_CHOICE,
+        additionalRewardItems = DISC_ALSO,
     }, {
         { id = 2278, name = "The Platinum Discs" },
         { id = 2279, name = "The Platinum Discs" },
+    })
+    Insert("Uldaman", 2280, {
+        id = 2440, name = "The Platinum Discs", faction = "Horde", level = 47, requires = 40,
+        pickup = "Sage Truthseeker, Thunder Bluff (34.4, 47.2)",
+        objective = "Take the reward voucher to Bena Winterhoof in Thunder Bluff.",
+        turnin = "Bena Winterhoof, Thunder Bluff (46.8, 33.4)",
+        startMap = TRUTHSEEKER, turninMap = BENA,
+        providedItem = { 8070, "Reward Voucher", 1, "Given by Sage Truthseeker when you accept the quest" },
+        liveXPFallback = 420,
+        rewardSummary = "Thunder Bluff +10",
+        rewardChoice = true,
+        rewardItems = DISC_CHOICE,
+        additionalRewardItems = DISC_ALSO,
+    }, {
+        { id = 2278, name = "The Platinum Discs" },
+        { id = 2280, name = "The Platinum Discs" },
     })
 
     -- WoW Forever quest XP (forever-tool / Wowhead Forever, Nov 2026).
@@ -2454,7 +2565,7 @@ do
         [1139] = 10250, [2200] = 4450, [2201] = 6300, [2204] = 1650, [2283] = 4800, [2284] = 4800,
         [2339] = 7300, [2278] = 8200, [2279] = 5250, [2280] = 5250, [1956] = 7800,
         [2198] = 5800, [2199] = 2450, [2318] = 6750, [2338] = 350, [2340] = 1850,
-        [2341] = 5600, [2361] = 5600, [2439] = 420,
+        [2341] = 5600, [2361] = 5600, [2439] = 420, [2440] = 420,
         -- Zul'Farrak
         [2769] = 405, [2770] = 14200, [2861] = 410, [2846] = 12100, [2768] = 12600, [2864] = 390,
         [2865] = 7800, [3042] = 7800, [3527] = 10500, [2991] = 10500, [2936] = 9700,
@@ -2626,7 +2737,11 @@ do
                 note = "The Fragment of the Firelands drops from Magmus, the guardian at the door to the Imperial Seat in Blackrock Depths. Seen picked up at level 49.",
             })
         end
-        if not have[9015] then
+        -- challengeoff (2.0.11, M 18 Nov 2026: "remove this quest from brd for
+        -- now, its a long tier 0.5 chain that people wont look for when going
+        -- in the dungeon"): left out of the quest list. To bring it back,
+        -- drop the "false and".
+        if false and not have[9015] then
             table.insert(db.quests, {
                 id = 9015,
                 name = "The Challenge",
@@ -2942,10 +3057,10 @@ end
 do
     local D, C, XP = FDJ.QUEST_PREREQ_DETAILS, FDJ.QUEST_PREREQ_CHAINS, FDJ.FOREVER_QUEST_XP_FALLBACK
     local rfk = FDJ.DB and FDJ.DB["Razorfen Kraul"]
-    local FUREN = "Furen Longbeard, Dwarven District, Stormwind (58.0, 16.8)"
-    local FUREN_MAP = { mapID = 1453, x = 0.580, y = 0.168, label = "Furen Longbeard — Stormwind", targetName = "Furen Longbeard" }
+    local FUREN = "Furen Longbeard, Dwarven District, Stormwind (64.6, 37.2)"
+    local FUREN_MAP = { mapID = 1453, x = 0.646, y = 0.372, label = "Furen Longbeard — Stormwind", targetName = "Furen Longbeard" }
     local YORUS = "Yorus Barleybrew, Lakeshire, Redridge Mountains"
-    -- Where he stands (the Lakeshire inn).
+    -- rfkroute (2.0.28): where he stands (the Lakeshire inn), for the route.
     local YORUS_MAP = { mapID = 1433, x = 0.215, y = 0.447, label = "Yorus Barleybrew — Lakeshire", targetName = "Yorus Barleybrew" }
     local THUNGRIM = "Thun'grim Firegaze, hills east of the Crossroads, The Barrens (57, 30)"
     local THUNGRIM_MAP = { mapID = 1413, x = 0.570, y = 0.300, label = "Thun'grim Firegaze — east of the Crossroads", targetName = "Thun'grim Firegaze", detail = "On the hilltop east of the Crossroads, just south of Thorn Hill" }
@@ -2991,7 +3106,7 @@ do
     C[1782] = {
         { id = 1699, name = "The Rethban Gauntlet" },
         { id = 1702, name = "The Shieldsmith" },
-        { id = 1701, name = "Fire Hardened Mail" },
+        { id = 1701, name = "Fire Hardened Mail", needsDungeon = true }, -- rfkroute: handed in after the run
     }
     C[1848] = {
         { id = 1824, name = "Trial at the Field of Giants" },
@@ -4215,3 +4330,251 @@ end
 -- END onyxiaattunement
 
 
+
+-- BEGIN knightofmourning
+-- knightofmourning (2.0.10, M 17 Nov 2026): the Forsaken paladin chain into
+-- Blackmaw Hold (Wowhead Forever, quests 93030 and 99187): The Knight of
+-- Mourning (listen to his tale), then The Reliquary of Tyr (the journal
+-- entry), which awards the Sword of Mourning. The Reliquary of Tyr drops
+-- from Elder Shaman Bloodmane (Wowhead Forever item 286415). The Knight of
+-- Mourning stands in Tirisfal Glades (17.6, 67.4); players pick up both
+-- quests from him.
+do
+    local D, C, XP = FDJ.QUEST_PREREQ_DETAILS, FDJ.QUEST_PREREQ_CHAINS, FDJ.FOREVER_QUEST_XP_FALLBACK
+    local bh = FDJ.DB and FDJ.DB["Blackmaw Hold"]
+    local KNIGHT = "Knight of Mourning, Tirisfal Glades (17.6, 67.4)"
+    local KNIGHT_MAP = { mapID = 1420, x = 0.176, y = 0.674, label = "Knight of Mourning — Tirisfal Glades", targetName = "Knight of Mourning" }
+    C[99187] = {
+        { id = 93030, name = "The Knight of Mourning" },
+    }
+    D[93030] = {
+        level = 58, requires = 50,
+        objective = "Speak with the Knight of Mourning to learn more about his unfinished quest.",
+        pickup = KNIGHT,
+        turnin = KNIGHT,
+        map = KNIGHT_MAP,
+    }
+    XP[93030] = 620
+    XP[99187] = 13550
+    if bh then
+        bh.quests = bh.quests or {}
+        local have = false
+        for _, q in ipairs(bh.quests) do if q.id == 99187 then have = true end end
+        if not have then
+            table.insert(bh.quests, {
+                id = 99187, name = "The Reliquary of Tyr",
+                classOnly = "PALADIN", faction = "Horde",
+                level = 58, requires = 50,
+                pickup = KNIGHT, turnin = KNIGHT,
+                startMap = KNIGHT_MAP, turninMap = KNIGHT_MAP,
+                objective = "Travel to Blackmaw Hold in Kalimdor, and recover the Reliquary of Tyr.",
+                liveXPFallback = 13550,
+                rewardSummary = "",
+                rewardItems = { {286408, "Sword of Mourning", 3} },
+                requiredItem = { 286415, "Reliquary of Tyr", 4, 1, "Dropped by: Elder Shaman Bloodmane, Blackmaw Hold" },
+                note = "Forsaken paladin class quest. The Reliquary of Tyr drops from Elder Shaman Bloodmane.",
+            })
+        end
+    end
+end
+-- END knightofmourning
+
+-- BEGIN tasteofflame
+-- tasteofflame (2.0.10, M 17 Nov 2026: "This quest is actually a chain, and
+-- we do not show the start"; then: "It starts from Squire, then you get Set
+-- Them Ablaze, and then you unlock Trinkets, which gives you as a reward the
+-- molt, which then you can bring to the guy"): A Taste of Flame in Blackrock
+-- Depths (4024) after Squire Maltrake (3462), Set Them Ablaze! (3463),
+-- Trinkets... (3481: the Hoard of the Black Dragonflight, with the Black
+-- Dragonflight Molt inside) and A Taste of Flame (4022: show the molt to
+-- Cyrus Therepentous). Levels, givers, spots, XP, money and rewards: Wowhead
+-- Forever (quests 3462, 3463, 3481, 4022; Velarok Windblade, Squire
+-- Maltrake and the hoard at 39, 39 in Searing Gorge; Cyrus at 94.8, 31.6 in
+-- Burning Steppes). Cyrus's other A Taste of Flame (4023, elite: the drake
+-- he summons drops a molt) also opens 4024: it counts for step 4.
+do
+    local VELAROK = { mapID = 1427, x = 0.390, y = 0.390, label = "Velarok Windblade — Searing Gorge", targetName = "Velarok Windblade" }
+    local MALTRAKE = { mapID = 1427, x = 0.390, y = 0.390, label = "Squire Maltrake — Searing Gorge", targetName = "Squire Maltrake" }
+    local HOARD = { mapID = 1427, x = 0.390, y = 0.389, label = "Hoard of the Black Dragonflight — Searing Gorge" }
+    local CYRUS = { mapID = 1428, x = 0.948, y = 0.316, label = "Cyrus Therepentous — Burning Steppes", targetName = "Cyrus Therepentous" }
+    local VELAROK_TEXT = "Velarok Windblade, Searing Gorge (39.0, 39.0)"
+    local MALTRAKE_TEXT = "Squire Maltrake, Searing Gorge (39.0, 39.0)"
+    local HOARD_TEXT = "Hoard of the Black Dragonflight, Searing Gorge (39.0, 38.9)"
+    local CYRUS_TEXT = "Cyrus Therepentous, Burning Steppes (94.8, 31.6)"
+    FDJ.QUEST_PREREQ_CHAINS[4024] = {
+        { id = 3462, name = "Squire Maltrake" },
+        { id = 3463, name = "Set Them Ablaze!" },
+        { id = 3481, name = "Trinkets..." },
+        { id = 4022, name = "A Taste of Flame" },
+    }
+    FDJ.QUEST_PREREQ_DETAILS[3462] = {
+        level = 50, requires = 40,
+        objective = "Speak with Squire Maltrake.",
+        pickup = VELAROK_TEXT, turnin = MALTRAKE_TEXT,
+        map = VELAROK, turninMap = MALTRAKE,
+    }
+    FDJ.QUEST_PREREQ_DETAILS[3463] = {
+        level = 52, requires = 40,
+        objective = "Set the North, South, East, and West Sentry Towers on fire by using the Torch of Retribution inside each of the buildings.",
+        pickup = MALTRAKE_TEXT, turnin = MALTRAKE_TEXT,
+        map = MALTRAKE, turninMap = MALTRAKE,
+        providedItem = {10515, "Torch of Retribution", 1, "Given by Squire Maltrake when you accept the quest: use it on the Sentry Brazier inside each tower"},
+        note = "Elite quest.",
+    }
+    FDJ.QUEST_PREREQ_DETAILS[3481] = {
+        level = 50, requires = 40,
+        objective = "Open the chest.",
+        pickup = HOARD_TEXT, turnin = HOARD_TEXT,
+        startObject = {"Hoard of the Black Dragonflight", "Interface\\Icons\\INV_Box_02", "Beside Squire Maltrake, Searing Gorge (39.0, 38.9)"},
+        map = HOARD, turninMap = HOARD,
+    }
+    FDJ.QUEST_PREREQ_DETAILS[4022] = {
+        level = 54, requires = 52,
+        objective = "Show Cyrus Therepentous the Black Dragonflight Molt you received from Velarok Windblade.",
+        pickup = CYRUS_TEXT, turnin = CYRUS_TEXT,
+        map = CYRUS, turninMap = CYRUS,
+        requiredItems = { {10575, "Black Dragonflight Molt", 1, "Inside the Hoard of the Black Dragonflight (Trinkets...)"} },
+        note = "No molt? Cyrus has another A Taste of Flame (elite): after accepting it, ask him how to prove your worth and kill the Frenzied Black Drake he summons for its molt. It opens the Blackrock Depths quest too.",
+    }
+    -- rewards and money (Wowhead Forever)
+    FDJ.PREREQ_REWARD_ITEMS_FALLBACK[3463] = { items = { {10742, "Dragonflight Leggings", 2}, {10743, "Drakefire Headguard", 2}, {10744, "Axe of the Ebon Drake", 2}, {270114, "Dragonscale Pants", 2} }, choice = true }
+    FDJ.PREREQ_REWARD_MONEY_FALLBACK[3463] = 23000
+    FDJ.PREREQ_REWARD_ITEMS_FALLBACK[3481] = { items = { {10569, "Hoard of the Black Dragonflight", 1} }, choice = false }
+    FDJ.QUEST_DONE_BY = FDJ.QUEST_DONE_BY or {}
+    FDJ.QUEST_DONE_BY[4022] = { 4023 }
+    local XP = FDJ.FOREVER_QUEST_XP_FALLBACK
+    XP[3462] = 470; XP[3463] = 7600; XP[3481] = 470; XP[4022] = 5450
+end
+-- END tasteofflame
+
+-- BEGIN onyxiaxp
+-- onyxiaxp (2.0.10, M 17 Nov 2026, with his Onyxia Attunement XP audit):
+-- every quest of both attunement chains with its WoW Forever XP. Wowhead
+-- Forever gives each quest a base XP and Forever's multiplier; the game
+-- grants base x multiplier rounded to 50 (checked against the game's own
+-- reward window: Wild Ancients 6,600 x 2.675 = 17,650). 23 of the 31 steps
+-- had no XP of their own, and the two finals showed the bare base (8,300 /
+-- 9,950). The same quest IDs on the Blackrock Spire pages get it too.
+do
+    local XP = FDJ.FOREVER_QUEST_XP_FALLBACK
+    -- Alliance: Dragonkin Menace ... Drakefire Amulet
+    XP[4182] = 5450; XP[4183] = 4100; XP[4184] = 4100; XP[4185] = 540
+    XP[4186] = 5450; XP[4223] = 540; XP[4224] = 540
+    XP[4241] = 11450 -- 5,450 x 2.1
+    XP[4242] = 9800 -- 5,450 x 1.8
+    XP[4264] = 11150; XP[4282] = 11150 -- 6,200 x 1.8
+    XP[4322] = 13950 -- 7,750 x 1.8
+    XP[6402] = 660; XP[6403] = 9950; XP[99435] = 9950 -- (99435: Forever's other The Great Masquerade)
+    XP[6501] = 6600
+    XP[6502] = 22200 -- 8,300 x 2.675
+    -- Horde: Blood and Thunder ... Blood of the Black Dragon Champion
+    XP[98325] = 660
+    XP[4903] = 15350 -- 8,300 x 1.85
+    XP[4941] = 6600
+    XP[4974] = 26600 -- 9,950 x 2.675
+    XP[6566] = 660; XP[6567] = 3300; XP[6568] = 4950; XP[6569] = 6600; XP[6570] = 4950
+    XP[6582] = 6600; XP[6583] = 6600; XP[6584] = 6600; XP[6585] = 6600
+    XP[6601] = 4950
+    XP[6602] = 26600 -- 9,950 x 2.675
+end
+-- END onyxiaxp
+
+-- BEGIN rfkhorde
+-- rfkhorde (2.0.10): Show on Map spots for two Horde Razorfen Kraul quests
+-- (Wowhead Forever): An Unholy Alliance is handed in to Varimathras
+-- (Undercity 56.2, 92.6); Trial at the Field of Giants is done at the
+-- silithid mounds south of Camp Taurajo (44.5, 70.5).
+do
+    local rfk = FDJ.DB and FDJ.DB["Razorfen Kraul"]
+    for _, quest in ipairs((rfk and rfk.quests) or {}) do
+        if quest.id == 6522 then
+            quest.turninMap = { mapID = 1458, x = 0.562, y = 0.926, label = "Varimathras — Royal Quarter, Undercity", targetName = "Varimathras" }
+        end
+    end
+    local D = FDJ.QUEST_PREREQ_DETAILS
+    if type(D[1824]) == "table" then
+        D[1824].objectiveMap = { markerType = "location", mapID = 1413, x = 0.445, y = 0.705, label = "Field of Giants — The Barrens", detail = "Silithid Creepers, Swarmers and Grubs at the mounds south of Camp Taurajo drop Twitching Antennae" }
+    end
+end
+-- END rfkhorde
+
+-- BEGIN shamanvoodoo
+-- 2.0.11 (M 18 Nov 2026: "add this shaman sunken temple quest for alliance
+-- shamans ... alliance starts with Mastering the Elements, then goes on to
+-- the other 2 quests"). Da Voodoo (8413) is for both factions (Wowhead
+-- Forever: Side Both). Its chain's first step is the faction's own:
+-- Mastering the Elements (8411, Bath'rah the Windwatcher) for the Alliance,
+-- Elemental Mastery (8410, Beram Skychaser) for the Horde; then Spirit
+-- Totem (8412). Both first steps list the four elementals they need
+-- (Wowhead Forever quests 8410 / 8411, forever-tool 8411: 3,800 XP).
+do
+    local D, C, XP = FDJ.QUEST_PREREQ_DETAILS, FDJ.QUEST_PREREQ_CHAINS, FDJ.FOREVER_QUEST_XP_FALLBACK
+    local AIR, EARTH, FIRE, WATER = { 7069, "Elemental Air", 1 }, { 7067, "Elemental Earth", 1 },
+        { 7068, "Elemental Fire", 1 }, { 7070, "Elemental Water", 1 }
+    local BATHRAH = { mapID = 1416, x = 0.804, y = 0.668, label = "Bath'rah the Windwatcher — Alterac Mountains", targetName = "Bath'rah the Windwatcher" }
+    if D[8410] then
+        D[8410].requiredItems = { AIR, FIRE, EARTH, WATER }
+        D[8410].showRequiredIcons = true
+    end
+    D[8411] = {
+        level = 52, requires = 50,
+        objective = "Bring the elements earth, air, fire and water to Bath'rah the Windwatcher.",
+        pickup = "Bath'rah the Windwatcher, Alterac Mountains",
+        turnin = "Bath'rah the Windwatcher, Alterac Mountains",
+        map = BATHRAH, turninMap = BATHRAH,
+        requiredItems = { AIR, EARTH, FIRE, WATER },
+        showRequiredIcons = true,
+    }
+    XP[8411] = 3800
+    for _, q in ipairs((FDJ.DB and FDJ.DB["Sunken Temple"] and FDJ.DB["Sunken Temple"].quests) or {}) do
+        if q.id == 8413 then q.faction = "Both" end
+    end
+    local FIRST = { id = 8410, name = "Elemental Mastery" }
+    C[8413] = { FIRST, { id = 8412, name = "Spirit Totem" } }
+    -- voodooview (M 18 Nov 2026, on the Alliance tab of a Horde character:
+    -- "the first step of the alliance shows a pick up in thunder bluff"):
+    -- the first step follows the faction tab being looked at
+    -- (FDJ.ApplyViewFaction, called by the quest pages); with no tab told,
+    -- the character's own faction.
+    local function Apply(view)
+        local faction = view
+        if faction ~= "Alliance" and faction ~= "Horde" then
+            if type(UnitFactionGroup) ~= "function" then return end
+            local ok, own = pcall(UnitFactionGroup, "player")
+            if not ok or (type(issecretvalue) == "function" and issecretvalue(own)) then return end
+            faction = own
+        end
+        if faction == "Alliance" then
+            FIRST.id, FIRST.name = 8411, "Mastering the Elements"
+        elseif faction == "Horde" then
+            FIRST.id, FIRST.name = 8410, "Elemental Mastery"
+        end
+    end
+    Apply()
+    if CreateFrame then
+        local f = CreateFrame("Frame")
+        f:RegisterEvent("PLAYER_LOGIN")
+        f:SetScript("OnEvent", function() Apply() end)
+    end
+    function FDJ.ApplyViewFaction(faction) Apply(faction) end
+    -- The game's own names and objectives where forever-tool has them
+    -- (official Battle.net data); the rest stay English.
+    local LOC = {
+        deDE = { name = "Die Beherrschung der Elemente", objective = "Bringt Bath'rah dem Windbehüter die Elemente Erde, Luft, Feuer und Wasser." },
+        frFR = { name = "Maîtriser les éléments" },
+        esES = { name = "Dominar los elementos" },
+        ptBR = { name = "Dominando os elementos" },
+        ruRU = { name = "Покорение Стихий" },
+        koKR = { name = "원소에 대한 깨달음", objective = "바람의감시자 바스라에게 바람, 불, 대지, 물의 원소를 가져가야 합니다." },
+        zhTW = { name = "控制元素", objective = "將土元素、風元素、火元素和水元素交給『觀風者』巴斯拉。" },
+    }
+    for lang, fields in pairs(LOC) do
+        local c = FDJ.ContentLocales and FDJ.ContentLocales[lang]
+        if c then
+            c.quests = c.quests or {}
+            c.quests[8411] = c.quests[8411] or {}
+            for field, text in pairs(fields) do c.quests[8411][field] = text end
+        end
+    end
+end
+-- END shamanvoodoo

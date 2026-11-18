@@ -515,6 +515,7 @@ end
 local MobileDB = {}
 MobileDB.Creature = {
 -- editorconfig-checker-disable
+	   [620] = true,	-- Chicken
 	   [715] = true,	-- Hemet Nesingwary Jr.
 	   [718] = true,	-- Sir S. J. Erlgadin
 	   [951] = true,	-- Brother Paxton
@@ -1022,6 +1023,7 @@ MobileDB.GameObject = {
 	[153464] = true,	-- Large Solid Chest
 	[154357] = true,	-- Glinting Mud (q:26508)
 	[161460] = true,	-- The Shadowforge Lock
+	[161513] = true,	-- Farm Chicken Egg
 	[164658] = true,	-- Blue Power Crystal
 	[164659] = true,	-- Green Power Crystal
 	[164660] = true,	-- Red Power Crystal
@@ -3221,6 +3223,7 @@ MobileDB.GameObject = {
 	[523286] = true,	-- Wild Refulgent Copper
 	[523287] = true,	-- Voidbound Refulgent Copper
 	[523288] = true,	-- Umbral Tin
+	[523289] = true,	-- Rich Umbral Tin
 	[523290] = true,	-- Umbral Tin Seam
 	[523291] = true,	-- Primal Umbral Tin
 	[523293] = true,	-- Voidbound Umbral Tin

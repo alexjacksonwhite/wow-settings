@@ -8,21 +8,23 @@ BAGANATOR_CONFIG = {
 ["Brenda Whitehorse-PvE"] = 0,
 },
 ["currencies_tracked"] = {
+["Bankk Whitehorse-PvP"] = {
+},
+["Danedrad Whitehorse-PvP"] = {
+},
 ["Flexican Whitehorse-PvE"] = {
-},
-["Bank Whitehorse-PvE"] = {
-},
-["Anakin Whitehorse-PvP"] = {
 },
 ["Vince Whitehorse-PvP"] = {
 },
 ["Brenda Whitehorse-PvE"] = {
 },
-["Bankk Whitehorse-PvP"] = {
+["Bank Whitehorse-PvE"] = {
+},
+["Bankk Whitehorse-RPPvP"] = {
 },
 ["Vince Whitehorse-RPPvP"] = {
 },
-["Danedrad Whitehorse-PvP"] = {
+["Anakin Whitehorse-PvP"] = {
 },
 },
 ["currencies_tracked_imported"] = {
@@ -32,7 +34,7 @@ BAGANATOR_CONFIG = {
 ["Profiles"] = {
 ["DEFAULT"] = {
 ["guild_view_width"] = 14,
-["junk_plugin"] = "oneforall_junk",
+["junk_plugin"] = "poor_quality",
 ["reduce_spacing"] = false,
 ["upgrade_plugin"] = "none",
 ["automatic_categories_added"] = {
@@ -57,7 +59,7 @@ BAGANATOR_CONFIG = {
 },
 ["show_search_box"] = true,
 ["debug_categories_search"] = false,
-["bank_view_show_bag_slots"] = true,
+["bank_view_show_bag_slots"] = false,
 ["bank_view_width"] = 18,
 ["sort_method"] = "type",
 ["reverse_groups_sort_order"] = false,
@@ -82,10 +84,16 @@ BAGANATOR_CONFIG = {
 },
 ["migrated_sort_method"] = true,
 ["category_hidden"] = {
+["1"] = false,
+["default_key"] = false,
+["default_questitem"] = false,
+["default_consumable"] = false,
 ["default_tradegoods"] = false,
 ["default_hearthstone"] = false,
-["default_consumable"] = false,
+["default_other"] = false,
 ["default_auto_equipment_sets"] = false,
+["default_container"] = false,
+["default_quiver"] = false,
 },
 ["icon_mark_unusable"] = false,
 ["icon_flash_similar_alt"] = false,
@@ -102,25 +110,26 @@ BAGANATOR_CONFIG = {
 ["category_display_order"] = {
 "default_auto_recents",
 "----",
-"default_hearthstone",
+"1",
 "default_consumable",
-"default_questitem",
 "_1",
-"default_auto_equipment_sets",
 "default_weapon",
 "default_armor",
+"default_auto_equipment_sets",
 "__end",
+"default_questitem",
 "_2",
 "default_reagent",
 "default_tradegoods",
 "default_recipe",
 "__end",
+"default_hearthstone",
 "default_projectile",
 "default_container",
 "default_quiver",
-"default_key",
 "default_miscellaneous",
 "default_other",
+"default_key",
 "----",
 "default_junk",
 "default_special_empty",
@@ -171,21 +180,20 @@ BAGANATOR_CONFIG = {
 },
 ["currencies_tracked"] = {
 },
+["lock_frames"] = false,
 ["saved_searches"] = {
 },
-["lock_frames"] = false,
+["character_bank_view_width"] = 14,
 ["category_modifications"] = {
-["default_hearthstone"] = {
+["1"] = {
+["showGroupPrefix"] = true,
+["priority"] = 0,
+},
+["default_key"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = -1,
 },
-["default_other"] = {
-["addedItems"] = {
-["i:6256"] = true,
-["i:7005"] = true,
-},
-},
-["default_auto_equipment_sets"] = {
+["default_questitem"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = -1,
 },
@@ -201,6 +209,31 @@ BAGANATOR_CONFIG = {
 ["i:2901"] = true,
 },
 },
+["default_hearthstone"] = {
+["showGroupPrefix"] = true,
+["priority"] = -1,
+},
+["default_other"] = {
+["showGroupPrefix"] = true,
+["priority"] = -1,
+["addedItems"] = {
+["i:4470"] = true,
+["i:6256"] = true,
+["i:7005"] = true,
+},
+},
+["default_auto_equipment_sets"] = {
+["showGroupPrefix"] = true,
+["priority"] = -1,
+},
+["default_container"] = {
+["showGroupPrefix"] = true,
+["priority"] = -1,
+},
+["default_quiver"] = {
+["showGroupPrefix"] = true,
+["priority"] = -1,
+},
 },
 ["warband_bank_view_width"] = 14,
 ["sort_ignore_slots_at_end"] = false,
@@ -208,14 +241,13 @@ BAGANATOR_CONFIG = {
 ["view_type"] = "unset",
 ["bank_current_tab"] = 1,
 ["icon_text_quality_colors"] = false,
-["character_bank_view_width"] = 14,
-["icon_text_font_size"] = 14,
 ["bag_view_type"] = "category",
+["icon_text_font_size"] = 14,
+["sort_ignore_slots_count_2"] = 0,
 ["setting_anchors"] = false,
 ["disabled_skins"] = {
 },
-["sort_ignore_slots_count_2"] = 0,
-["sort_ignore_bank_slots_count"] = 0,
+["bag_view_width"] = 12,
 ["category_section_toggled"] = {
 },
 ["character_select_position"] = {
@@ -225,8 +257,20 @@ BAGANATOR_CONFIG = {
 0,
 0,
 },
-["debug_keywords"] = false,
 ["new_items_flashing"] = true,
+["debug_keywords"] = false,
+["buttons"] = {
+["allCharacters"] = "default",
+["guild"] = "hide",
+["lockItems"] = "hide",
+["toggleGrouping"] = "hide",
+["transfer"] = "default",
+["sort"] = "default",
+["customise"] = "default",
+["swap"] = "hide",
+["bagSlots"] = "default",
+["bank"] = "default",
+},
 ["auto_sort_on_open"] = false,
 ["category_migration"] = 5,
 ["show_buttons_on_alt"] = false,
@@ -238,11 +282,6 @@ BAGANATOR_CONFIG = {
 "TOP",
 0,
 0,
-},
-["bag_view_position"] = {
-"BOTTOMRIGHT",
--123.333251953125,
-107.4999237060547,
 },
 ["skins"] = {
 ["blizzard"] = {
@@ -263,10 +302,15 @@ BAGANATOR_CONFIG = {
 ["empty_slot_background"] = false,
 },
 },
+["bag_view_position"] = {
+"BOTTOMRIGHT",
+-123.333251953125,
+107.4999237060547,
+},
 ["upgrade_plugin_ignored"] = {
 },
 ["show_sort_button_2"] = true,
-["bag_view_width"] = 12,
+["sort_ignore_bank_slots_count"] = 0,
 ["bag_icon_size"] = 37,
 ["currency_panel_position"] = {
 "RIGHT",
@@ -279,6 +323,10 @@ BAGANATOR_CONFIG = {
 ["guild_current_tab"] = 1,
 ["category_group_empty_slots"] = true,
 ["custom_categories"] = {
+["1"] = {
+["name"] = "Potions+Bandages",
+["search"] = "#potions|#bandages",
+},
 },
 ["icon_bottom_left_corner_array"] = {
 "bag_type",

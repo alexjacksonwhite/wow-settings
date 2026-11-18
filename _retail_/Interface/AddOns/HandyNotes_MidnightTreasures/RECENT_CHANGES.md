@@ -1,7 +1,6 @@
-## Changed in v73
+## Changed in v74
 
-* Dust 'Em Off: minor coordinate tweaks in the third set
-* Requirement text for "any of these" groups now reads as alternatives, rather than as if all of them were needed
-* The map does less repeated work when it refreshes, which should help in zones with a lot of points
-* Fix route lines sometimes not drawing again after an error elsewhere on the map
+* More Than Just Their Roots: tweak Fuunid's location
+* Avoid a secret error when checking for vehicle status
+* Don't duplicate some tooltip lines when showing certain types of related point
 

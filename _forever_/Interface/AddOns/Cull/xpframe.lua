@@ -391,7 +391,7 @@ local OPTIONAL_EVENTS = { "ENABLE_XP_GAIN", "DISABLE_XP_GAIN", "EDIT_MODE_LAYOUT
 
 local frame = CreateFrame("Frame")
 for _, event in ipairs(EVENTS) do frame:RegisterEvent(event) end
-for _, event in ipairs(OPTIONAL_EVENTS) do pcall(frame.RegisterEvent, frame, event) end
+for _, event in ipairs(OPTIONAL_EVENTS) do CullRegisterEvent(frame, event) end
 
 local requestedPlayed = false
 frame:SetScript("OnEvent", function(_, event, _, levelSeconds)

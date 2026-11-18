@@ -19,12 +19,12 @@ local SHIELD_SUBLEVEL = 1
 local TEXT_INSET = 4
 local TIME_RESERVE = 34
 local GROUP_ALPHA = CullResourceBars and CullResourceBars.Alpha or 1
-local END_FADE = 0.2
+local END_FADE = Style.END_FADE
 local FAIL_HOLD = 0.6
 local LATE_INTERRUPT = 0.1
 local TEST_SECONDS = 3
 local TEST_NAME = "Cull cast bar test"
-local PREVIEW_LOOP = 2
+local PREVIEW_LOOP = Style.PREVIEW_LOOP
 local PREVIEW_TEXT = "Cast bar"
 
 local Readable = Style.Readable
@@ -379,7 +379,7 @@ local ev = CreateFrame("Frame")
 local EVENTS = { "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED" }
 for event in pairs(UNIT_HANDLERS) do EVENTS[#EVENTS + 1] = event end
 for _, event in ipairs(EVENTS) do
-    pcall(ev.RegisterEvent, ev, event)
+    CullRegisterEvent(ev, event)
 end
 ev:SetScript("OnEvent", function(_, event, unit, castID)
     if event == "PLAYER_ENTERING_WORLD" then
@@ -417,12 +417,14 @@ local function HandleCast(args, words)
         end
         CullPrint(table.concat(parts, ", "))
     else
-        CullPrint("Usage: /cull cast enable or disable player, target or focus, stack always or casting, test, status")
+        CullPrint("Usage: /cull cast " .. CullCommandUsage["cast"])
     end
 end
 
 CullCommands = CullCommands or {}
 CullCommands["cast"] = HandleCast
+CullCommandUsage = CullCommandUsage or {}
+CullCommandUsage["cast"] = "enable or disable player, target or focus, stack always or casting, test, status"
 
 CullCastBars = {
     Draw = Draw,

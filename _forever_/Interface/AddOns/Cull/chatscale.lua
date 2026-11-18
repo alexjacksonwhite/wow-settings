@@ -83,7 +83,7 @@ end
 local f = CreateFrame("Frame")
 for _, event in ipairs(EVENTS) do
     -- Not every client knows every event; one it lacks must not stop the others registering.
-    pcall(f.RegisterEvent, f, event)
+    CullRegisterEvent(f, event)
 end
 f:SetScript("OnEvent", function(_, event)
     Apply()

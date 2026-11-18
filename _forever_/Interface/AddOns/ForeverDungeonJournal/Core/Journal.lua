@@ -238,12 +238,26 @@ FDJ.DUNGEON_MAPS = {
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DrownedCityAtalByzalMap", texBottom = 683 / 1024, label = "Atal'Byzal" },
         },
         entrance = { floor = 1, x = 0.846, y = 0.521, angle = 0 }, -- the swirl in Sunken Hollow
+        -- drownedpins (2.0.9, M 16 Nov 2026, his marked map): where to swim
+        -- down to Atal'Byzal (his green dot).
+        transitions = {
+            { floor = 1, to = 2, x = 0.575, y = 0.599, tipKey = "MAP_SWIM_HERE" }, -- (M: the text on hover only)
+            { floor = 1, to = 2, x = 0.590, y = 0.837, tipKey = "MAP_SWIM_HERE" }, -- the other way down, by Umbra (M's black dot): a swim too
+            -- drownedexits (2.0.9, M 16 Nov 2026, his marked Atal'Byzal map): the two ways
+            -- back up, at the corridor's ends
+            { floor = 2, to = 1, x = 0.679, y = 0.113, labelKey = "MAP_SHARK_EXIT", color = { 1.00, 0.25, 0.20 } }, -- red: danger (M)
+            { floor = 2, to = 1, x = 0.262, y = 0.792, labelKey = "MAP_SAFE_EXIT" },
+        },
         bosses = {
             { name = "Zul'Alai",            floor = 1, x = 0.697, y = 0.572 },
             -- In the round flooded room east of Var'Taka (OMGmacros's update, same
             -- thread): reached by swimming, from the pool to the south or from
             -- the big basin; the 2nd boss for most groups.
-            { name = "Primeval Elemental",  floor = 1, x = 0.618, y = 0.672 },
+            -- drownedpins (2.0.9, M 16 Nov 2026): on the Atal'Byzal page, in
+            -- its round chamber (M said the second page; the spot on it is ours)
+            { name = "Primeval Elemental",  floor = 2, x = 0.667, y = 0.550 },
+            { name = "Umbra",               floor = 1, x = 0.545, y = 0.829 }, -- drownedpins: M's black dot
+            { name = "\"Pyromancer\" Braxton", floor = 1, x = 0.495, y = 0.368 }, -- drownedpins: M's orange dot
             { name = "Var'Taka",            floor = 1, x = 0.514, y = 0.689 },
             { name = "Captain Dreadrise",   floor = 1, x = 0.546, y = 0.344 }, -- he paths around there
             { name = "Deathless Marrow",    floor = 1, x = 0.349, y = 0.536 },
@@ -279,15 +293,30 @@ FDJ.DUNGEON_MAPS = {
             { name = "Overlord Mugg",              floor = 1, x = 0.688, y = 0.242 },
         },
     },
-    -- No boss positions known yet.
     ["Alcaz Prison"] = {
         -- Level 1: Main Unit (the entrance); Level 2: Maximum Security Unit.
         floors = {
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\AlcazPrisonMap", texBottom = 683 / 1024 },
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\AlcazPrisonMap2", texBottom = 683 / 1024 },
         },
-        entrance = { floor = 1, x = 0.353, y = 0.160, angle = 180 }, -- the swirl at the top of the stairs (label on the left, clear of "Main Unit")
-        bosses = {},
+        -- the swirl at the top of the stairs; its label above it (alcazpins:
+        -- The Questioner's room is on its left, "Main Unit" on its right)
+        entrance = { floor = 1, x = 0.353, y = 0.160, angle = 180, labelPos = "top" },
+        -- alcazstairs (2.0.9, M 16 Nov 2026): the stairs down to level 2, south
+        -- of the crossroads, opened with Wrex's Keyring (his marked screenshot)
+        transitions = {
+            { floor = 1, to = 2, x = 0.330, y = 0.552, tipKey = "MAP_WREX_KEYRING" },
+        },
+        -- alcazpins (2.0.9): where the bosses are, from a player's marked map
+        -- screenshots on Discord (falling/Ekiroth, 15 Nov 2026, "Bosses are
+        -- there as shown; order like in game"), each on its room's centre.
+        bosses = {
+            { name = "Overseer Wrex",          floor = 1, x = 0.642, y = 0.338 }, -- the crescent room by Matarius Cell
+            { name = "The Questioner",         floor = 1, x = 0.247, y = 0.173 }, -- the green room left of the entrance
+            { name = "Tidemistress Ca'zass",   floor = 1, x = 0.355, y = 0.714 }, -- the purple crescent room, south
+            { name = "Katerina the Cleaner",   floor = 2, x = 0.390, y = 0.715 }, -- the crescent room, south-west
+            { name = "Blazeroar",              floor = 2, x = 0.661, y = 0.714 }, -- the great room, south-east
+        },
     },
     ["Shaper's Terrace"] = {
         floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ShapersTerraceMap", texBottom = 683 / 1024 } },
@@ -576,12 +605,19 @@ FDJ.DUNGEON_MAPS = {
         floors = { { uiMapID = 225, tiles = "Interface\\WorldMap\\TheStockade\\TheStockade1_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheStockade1_s1", x0 = 0.7685, y0 = 0.4311, x1 = 0.8024, y1 = 0.4820 } } } },
         entrance = { floor = 1, x = 0.500, y = 0.815, angle = 0 },
         bosses = {
+            -- stockpins (2.0.10, M 16 Nov 2026): the rooms of his marked map,
+            -- lined up with ours on the two round rooms; Targorr kept where he
+            -- was (he walks several spots).
             { name = "Targorr the Dread",   x = 0.440, y = 0.445 },
-            { name = "Kam Deepfury",        x = 0.320, y = 0.380 },
-            { name = "Hamhock",             x = 0.780, y = 0.455 },
-            { name = "Bazil Thredd",        x = 0.215, y = 0.255 },
-            { name = "Dextren Ward",        x = 0.735, y = 0.575 },
-            { name = "Bruegal Ironknuckle", x = 0.500, y = 0.190 },
+            -- altspawn: the other spots he can stand in (his marked map)
+            { name = "Targorr the Dread",   x = 0.499, y = 0.205, alt = true },
+            { name = "Targorr the Dread",   x = 0.310, y = 0.413, alt = true },
+            { name = "Targorr the Dread",   x = 0.569, y = 0.544, alt = true },
+            { name = "Kam Deepfury",        x = 0.692, y = 0.288 },
+            { name = "Hamhock",             x = 0.780, y = 0.457 },
+            { name = "Bazil Thredd",        x = 0.864, y = 0.527 },
+            { name = "Dextren Ward",        x = 0.215, y = 0.261 },
+            { name = "Bruegal Ironknuckle", x = 0.291, y = 0.444 },
         },
     },
     ["Blackfathom Deeps"] = {
@@ -748,6 +784,41 @@ FDJ.DUNGEON_MAPS = {
             { name = "Darkmaster Gandling",      floor = 4, x = 0.682, y = 0.302 },
         },
     },
+    ["Upper Blackrock Spire"] = {
+        -- ubrsmap (2.0.11, M 18 Nov 2026: "can we add this map without all the
+        -- helper text but just with the right boss pins"): the Blackrock Spire
+        -- parchment M sent, a guide's copy with its labels, arrows and route
+        -- lines painted out (the halls' own names kept). Laid out as M asked:
+        -- on the left the Hall of Binding and the Rookery above Dragonspire
+        -- Hall (with the entrance); on the right the main spire (Hall of
+        -- Blackhand to Spire Throne). Pins where that guide had them; Gyth
+        -- just above Rend in the stadium, where Rend rides him in.
+        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\UpperBlackrockSpireMap", texBottom = 683 / 1024 } },
+        entrance = { floor = 1, x = 0.186, y = 0.855, angle = 0 }, -- the swirl at the foot of Dragonspire Hall
+        -- maplinks (2.0.11, M's marked maps): two pairs of arrows; clicking
+        -- one flashes the other. Pointing the way M drew them (angle: 0 =
+        -- right, 90 = up). Green: up out of Dragonspire Hall (its top left
+        -- room), right into the Hall of Binding (at the top). Blue: down out
+        -- of the Rookery (its bottom left), up-right into the main spire (its
+        -- west side).
+        links = {
+            { x = 0.104, y = 0.605, to = 2, angle = 90 },
+            { x = 0.125, y = 0.160, to = 1, angle = 0 },
+            { x = 0.128, y = 0.506, to = 4, angle = 270, color = { 0.30, 0.60, 1.00 } },
+            { x = 0.345, y = 0.585, to = 3, angle = 45, color = { 0.30, 0.60, 1.00 } },
+        },
+        bosses = {
+            { name = "Pyroguard Emberseer",     x = 0.131, y = 0.289 },
+            { name = "Solakar Flamewreath",     x = 0.226, y = 0.416 },
+            { name = "Jed Runewatcher",         x = 0.479, y = 0.438 },
+            { name = "Goraluk Anvilcrack",      x = 0.430, y = 0.438 },
+            { name = "Gyth",                    x = 0.615, y = 0.394 },
+            { name = "Warchief Rend Blackhand", x = 0.615, y = 0.433 },
+            { name = "The Beast",               x = 0.794, y = 0.506 },
+            { name = "Lord Valthalak",          x = 0.807, y = 0.564 },
+            { name = "General Drakkisath",      x = 0.459, y = 0.730 },
+        },
+    },
     ["Sunken Temple"] = {
         -- stmap (2.0.49): one map, the game's own Temple of Atal'Hakkar map
         -- (M's copy, 13 Nov 2026), in place of the five floors of 2.0.40. The
@@ -788,6 +859,89 @@ FDJ.DUNGEON_MAPS = {
         },
     },
 }
+
+-- maplinks (2.0.11, M 18 Nov 2026, Upper Blackrock Spire: "add arrows that
+-- point to the other location, 1 connects to 2, and 2 to the last one, they
+-- don't have to switch page, just when clicking on arrow 1 it highlights
+-- arrow 2"): data.links = { { x, y, to = n, color }, ... }, n the arrow it
+-- leads to. Each arrow (green, like the level arrows, or its own color)
+-- points at its angle, else at the one it leads to; clicking it makes that
+-- one light up three times.
+FDJ.RenderMapLinks = function(holder, data, floorIndex, artW, artH, baseH)
+    if not frame then return end
+    frame.dungeonMapLinks = frame.dungeonMapLinks or {}
+    local arrows, links, shown, byIndex = frame.dungeonMapLinks, (data and data.links) or {}, 0, {}
+    local ART = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapLinkArrow"
+    for i, lk in ipairs(links) do
+        if (lk.floor or 1) == floorIndex then
+            shown = shown + 1
+            local a = arrows[shown]
+            if not a then
+                a = CreateFrame("Button", nil, holder)
+                a.icon = a:CreateTexture(nil, "ARTWORK")
+                a.icon:SetTexture(ART)
+                a.icon:SetAllPoints()
+                -- The flash: the arrow itself lit up, its own size (M: "only
+                -- the arrow itself highlight, not an extra outside glow").
+                a.glow = a:CreateTexture(nil, "OVERLAY")
+                a.glow:SetTexture(ART)
+                a.glow:SetAllPoints()
+                a.glow:SetBlendMode("ADD")
+                a.glow:SetVertexColor(1.00, 0.90, 0.45)
+                a.icon:SetVertexColor(0.35, 1.00, 0.35)
+                a.hl = a:CreateTexture(nil, "HIGHLIGHT")
+                a.hl:SetTexture(ART)
+                a.hl:SetAllPoints()
+                a.hl:SetBlendMode("ADD")
+                a.hl:SetAlpha(0.45)
+                a:SetScript("OnClick", function(self)
+                    local target = self.target and frame.dungeonMapLinkByIndex and frame.dungeonMapLinkByIndex[self.target]
+                    if target and FDJ.PulseMapLink then FDJ.PulseMapLink(target) end
+                end)
+                arrows[shown] = a
+            end
+            if a:GetParent() ~= holder then a:SetParent(holder) end
+            local size = math.max(20, math.floor(baseH * 0.07))
+            a:SetSize(size, size)
+            local c = type(lk.color) == "table" and lk.color or nil -- green unless the link says
+            a.icon:SetVertexColor(c and c[1] or 0.35, c and c[2] or 1.00, c and c[3] or 0.35)
+            a:SetFrameLevel(holder:GetFrameLevel() + 16)
+            a:ClearAllPoints()
+            a:SetPoint("CENTER", holder, "TOPLEFT", lk.x * artW, -(lk.y * artH))
+            -- The art points up; turn it to the link's angle (0 = right,
+            -- 90 = up), else towards the arrow it leads to.
+            local to, rot = links[lk.to], 0
+            if lk.angle then
+                rot = math.rad(lk.angle) - math.pi / 2
+            elseif to then
+                rot = math.atan2(-(to.y - lk.y) * artH, (to.x - lk.x) * artW) - math.pi / 2
+            end
+            for _, t in ipairs({ a.icon, a.glow, a.hl }) do
+                if t.SetRotation then t:SetRotation(rot) end
+            end
+            a.target = lk.to
+            a:SetScript("OnUpdate", nil)
+            a.glow:SetAlpha(0)
+            byIndex[i] = a
+            a:Show()
+        end
+    end
+    frame.dungeonMapLinkByIndex = byIndex
+    for i = shown + 1, #arrows do arrows[i]:Hide() end
+end
+-- Three gold flashes over about two and a half seconds.
+FDJ.PulseMapLink = function(a)
+    a.pulse = 0
+    a:SetScript("OnUpdate", function(self, elapsed)
+        self.pulse = (self.pulse or 0) + elapsed
+        if self.pulse >= 2.4 then
+            self.glow:SetAlpha(0)
+            self:SetScript("OnUpdate", nil)
+            return
+        end
+        self.glow:SetAlpha(0.5 - 0.5 * math.cos(self.pulse * 7.854))
+    end)
+end
 
 local function LanguageDisplayName(locale)
     for _, info in ipairs(LANGUAGE_CHOICES) do
@@ -1884,6 +2038,11 @@ local function QuestMatchesFaction(quest, faction)
         and not FDJ.PlayerHasProfession(quest.profession) then
         return false
     end
+    -- hideunavailable (2.0.11): "Hide unavailable quests" (Options, Quests)
+    if ForeverDungeonJournalDB.hideUnavailableQuests and FDJ.IsQuestUnavailable
+        and FDJ.IsQuestUnavailable(quest) then
+        return false
+    end
     return true
 end
 
@@ -1970,18 +2129,11 @@ local function GetLiveQuestXP(quest)
     if type(GetQuestLogRewardXP) == "function" then
         local ok, xp = pcall(GetQuestLogRewardXP, quest.id)
         if ok and not IsSecret(xp) and type(xp) == "number" then
-            -- Forever 1.60.1 currently exposes stale/base quest-log XP for a few
-            -- BFD quests while the server/turn-in frame awards the values below.
-            -- Only replace the exact stale amount; any level-scaled value is left alone.
-            local correctedBFDXP = {
-                [6565] = { stale = 6300, current = 6489 }, -- Allegiance to the Old Gods
-                [6921] = { stale = 6550, current = 6746 }, -- Amongst the Ruins
-                [6922] = { stale = 7250, current = 7468 }, -- Baron Aquanis
-            }
-            local correction = correctedBFDXP[quest.id]
-            if correction and xp == correction.stale then
-                return correction.current
-            end
+            -- xpfix (2.0.10, M 17 Nov 2026: "we have some wrong experience
+            -- values"): the quest log's XP for Allegiance to the Old Gods,
+            -- Amongst the Ruins and Baron Aquanis (6,300 / 6,550 / 7,250) is
+            -- what Wowhead Forever lists too; it is no longer swapped for the
+            -- 3% higher amounts (6,489 / 6,746 / 7,468).
             if xp > 0 then return xp end
             local request = questDataRequests[quest.id]
             if xp == 0 and request and request.state == "loaded" then return 0 end
@@ -2331,6 +2483,54 @@ FDJ.ShareQuestByID = function(questID)
         pcall(QuestLogPushQuest)
     elseif QuestFramePushQuestButton and type(QuestFramePushQuestButton.Click) == "function" then
         pcall(QuestFramePushQuestButton.Click, QuestFramePushQuestButton)
+    end
+end
+
+-- questrowmenu (2.0.11): abandon through the game's own "Abandon <quest>?"
+-- confirmation, as the quest log does.
+FDJ.AbandonQuestByID = function(questID, name)
+    if type(questID) ~= "number" or not IsQuestInLog(questID) then return end
+    if C_QuestLog and type(C_QuestLog.SetSelectedQuest) == "function" and type(C_QuestLog.SetAbandonQuest) == "function" then
+        pcall(C_QuestLog.SetSelectedQuest, questID)
+        pcall(C_QuestLog.SetAbandonQuest)
+    elseif type(SelectQuestLogEntry) == "function" and type(SetAbandonQuest) == "function" then
+        local index
+        if type(GetQuestLogIndexByID) == "function" then
+            local ok, i = pcall(GetQuestLogIndexByID, questID)
+            if ok and type(i) == "number" and i > 0 then index = i end
+        end
+        if not index then return end
+        pcall(SelectQuestLogEntry, index)
+        pcall(SetAbandonQuest)
+    else
+        return
+    end
+    local title = name
+    if type(GetAbandonQuestName) == "function" then
+        local ok, own = pcall(GetAbandonQuestName)
+        if ok and type(own) == "string" and own ~= "" then title = own end
+    end
+    if type(StaticPopup_Show) == "function" then StaticPopup_Show("ABANDON_QUEST", title or "") end
+end
+
+FDJ.ShowQuestRowMenu = function(owner, questID, name)
+    if type(questID) ~= "number" or not IsQuestInLog(questID) then return end
+    local share, abandon = SHARE_QUEST or "Share Quest", ABANDON_QUEST or "Abandon Quest"
+    local canShare = FDJ.IsQuestShareableNow(questID) and (type(IsInGroup) ~= "function" or IsInGroup())
+    if MenuUtil and type(MenuUtil.CreateContextMenu) == "function" then
+        MenuUtil.CreateContextMenu(owner, function(_, root)
+            local b = root:CreateButton(share, function() FDJ.ShareQuestByID(questID) end)
+            if b and b.SetEnabled then b:SetEnabled(canShare and true or false) end
+            root:CreateButton(abandon, function() FDJ.AbandonQuestByID(questID, name) end)
+        end)
+        return
+    end
+    if type(EasyMenu) == "function" and CreateFrame then
+        FDJ.questRowMenuFrame = FDJ.questRowMenuFrame or CreateFrame("Frame", "ForeverDungeonJournalQuestRowMenu", UIParent, "UIDropDownMenuTemplate")
+        EasyMenu({
+            { text = share, notCheckable = true, disabled = not canShare, func = function() FDJ.ShareQuestByID(questID) end },
+            { text = abandon, notCheckable = true, func = function() FDJ.AbandonQuestByID(questID, name) end },
+        }, FDJ.questRowMenuFrame, "cursor", 0, 0, "MENU")
     end
 end
 
@@ -2857,6 +3057,67 @@ FDJ.PlaceGuideButton = function(quest, cursorY)
     button:Show()
     return cursorY + 33
 end
+-- summonhelp (2.0.9, M 16 Nov 2026, Gahz'rilla): a quest for a boss that has
+-- to be summoned (summonHelp on the quest: { boss, item, page, quest }): a
+-- red line saying so above Objective, then "How to summon <boss>", which
+-- opens the item's quest chain (the Mallet of Zul'Farrak) at the step not
+-- done yet. Returns the new cursorY.
+FDJ.PlaceSummonHelp = function(quest, cursorY)
+    local help = type(quest) == "table" and type(quest.summonHelp) == "table" and quest.summonHelp or nil
+    local note, button = frame and frame.questSummonNote, frame and frame.questSummonButton
+    if not help then
+        if note then note:Hide() end
+        if button then button.help = nil; button:Hide() end
+        return cursorY
+    end
+    if not note then
+        note = frame.questDetailContent:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontNormal")
+        note:SetJustifyH("LEFT")
+        frame.questSummonNote = note
+    end
+    if not button then
+        button = CreateFrame("Button", nil, frame.questDetailContent, "UIPanelButtonTemplate")
+        FDJ.OwnFonts(button) -- ownfonts (2.0.8)
+        frame.questSummonButton = button
+        button:SetHeight(24)
+        button:RegisterForClicks("LeftButtonUp")
+        button:SetScript("OnClick", function(self)
+            local h = self.help
+            if not (h and FDJ.OpenQuestChain) then return end
+            local stepID
+            for _, step in ipairs(QUEST_PREREQ_CHAINS[h.quest] or {}) do
+                if type(step) == "table" and step.id and not FDJ.QuestTurnedIn(step.id) then
+                    stepID = step.id
+                    break
+                end
+            end
+            GameTooltip:Hide()
+            FDJ.OpenQuestChain(h.page, h.quest, stepID)
+        end)
+    end
+    local bossName = BossName(help.boss)
+    local itemName = help.itemName
+    if help.item and FDJ.CanUseClientLocalizedText and FDJ.CanUseClientLocalizedText() then
+        local getInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+        local ok, name = pcall(getInfo, help.item)
+        if ok and type(name) == "string" and name ~= "" then itemName = name end
+    end
+    note:ClearAllPoints()
+    note:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
+    note:SetWidth(math.max(120, (frame.questDetailContent:GetWidth() or 360) - 8))
+    note:SetText(L("SUMMON_QUEST_NOTE", bossName, itemName or ""))
+    note:SetTextColor(0.62, 0.10, 0.05)
+    note:Show()
+    cursorY = cursorY + (note:GetStringHeight() or 28) + 8
+    button.help = help
+    button:SetText(L("HOW_TO_SUMMON", bossName))
+    local fs = button:GetFontString()
+    button:SetWidth(math.max(112, math.min(240, math.ceil(((fs and fs:GetStringWidth()) or 90) + 24))))
+    button:ClearAllPoints()
+    button:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
+    button:Show()
+    return cursorY + 33
+end
 -- A step page's label under its title: "Guide: step 2 of 5" for a guide
 -- quest's steps, "Required prerequisite" otherwise.
 FDJ.StepMetaLabel = function(step)
@@ -3107,13 +3368,15 @@ local function StartNextPortraitResolve()
     local npcID = table.remove(portraitResolveQueue, 1)
     if not npcID then return end
 
-    local model = portraitModels[npcID]
+    -- rtvcap (2.0.9): one hidden model for every look-up (one at a time),
+    -- not one per creature kept for the session.
+    local model = portraitModels[1]
     if not model then
         model = CreateFrame("PlayerModel", nil, UIParent)
         model:SetSize(1, 1)
         model:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
         model:SetAlpha(0)
-        portraitModels[npcID] = model
+        portraitModels[1] = model
     end
 
     portraitResolveSerial = portraitResolveSerial + 1
@@ -3254,6 +3517,45 @@ local function TrySetDisplayPortrait(texture, displayID)
     if not FDJ.AcquirePortrait then return false end
     local ok, shown = pcall(FDJ.AcquirePortrait, texture, displayID)
     return ok and shown == true
+end
+
+-- pairportrait (2.0.9, M 16 Nov 2026: Jarien and Sothos, "they are
+-- together, so if you could put the portraits together in the boss entry";
+-- then "get rid of the silver portrait. Have those portraits be the same
+-- size ... close to each other"): a boss entry for two (boss.pairNpcID)
+-- has both portraits side by side, the same size (paired), the second
+-- just right of the first, overlapping it a little, and no rare frame.
+-- normal: the first portrait's size otherwise. Returns the second portrait
+-- (the name goes right of it), or nil. holder.fdjPair is made on the
+-- first such entry; it stays shown while it waits for its picture (the
+-- portrait pool gives one only to a texture on screen). (An FDJ field:
+-- this chunk is at Lua's limit of locals.)
+FDJ.SetPairPortrait = function(holder, main, boss, normal, paired)
+    local pair = boss and type(boss.pairNpcID) == "number" and boss.pairNpcID or nil
+    local t = holder.fdjPair
+    if not pair then
+        main:SetSize(normal, normal)
+        if t then
+            if FDJ.ReleasePortrait then pcall(FDJ.ReleasePortrait, t) end
+            t:SetTexture(nil)
+            t:Hide()
+        end
+        return nil
+    end
+    if not t then
+        t = holder:CreateTexture(nil, "ARTWORK", nil, 3)
+        holder.fdjPair = t
+    end
+    main:SetSize(paired, paired)
+    t:SetSize(paired, paired)
+    t:ClearAllPoints()
+    t:SetPoint("LEFT", main, "RIGHT", -math.floor(paired * 0.18 + 0.5), 0)
+    t:SetTexCoord(main:GetTexCoord())
+    t:Show()
+    if FDJ.ReleasePortrait then pcall(FDJ.ReleasePortrait, t) end
+    t:SetTexture(nil)
+    TrySetDisplayPortrait(t, STATIC_DISPLAY_IDS[pair])
+    return t
 end
 
 local function SetBossPortrait(texture, dungeonName, boss)
@@ -3424,23 +3726,16 @@ FDJ.PrewarmBossPortraits = function()
         prewarmTexture:Hide()
     end
     local work = {}
-    for _, dungeonName in ipairs(FDJ.ORDER or {}) do
-        local dungeon = DB[dungeonName]
-        for _, boss in ipairs((dungeon and dungeon.bosses) or {}) do
-            if not boss.trash then work[#work + 1] = { dungeonName, boss } end
-        end
-    end
-    -- The mobs drawn on Trash Drops rows.
-    for _, displayID in pairs(FDJ.TRASH_MOB_DISPLAY_IDS or {}) do
-        work[#work + 1] = { nil, nil, displayID }
-    end
-    -- trashnpc: the trash mobs known by NPC ID are looked up all together
-    -- (mobfast, 2.0.31; Systems/LootFilter.lua), not one by one here.
-    -- noinstance (2.0.7): the trash mobs known by NPC ID are no longer all
-    -- looked up here; each is looked up when a page shows it.
-    for mobName, mobNpcID in pairs(FDJ.TRASH_MOB_NPC_IDS or {}) do -- trashnpc: a saved look warmed
-        local saved = FDJ.MobDisplay and FDJ.MobDisplay(mobNpcID)
-        if saved then work[#work + 1] = { nil, nil, saved } end
+    -- rtvcap (2.0.9, a player's report: graphics device lost over and over
+    -- in Ragefire Chasm, the game's render target slots used up): every
+    -- portrait the game draws is a render target, so the warm-up no longer
+    -- draws every boss of every dungeon (some 125) and every Trash Drops mob:
+    -- only the bosses of the dungeon the journal opens on. The others are
+    -- drawn when their page is opened (Systems/PortraitPool.lua keeps at most
+    -- PORTRAIT_LIVE_MAX).
+    local dungeon = selectedDungeon and DB[selectedDungeon]
+    for _, boss in ipairs((dungeon and dungeon.bosses) or {}) do
+        if not boss.trash then work[#work + 1] = { selectedDungeon, boss } end
     end
     local index = 0
     -- loginlag (2.0.8, DeadLeaves on Discord, 15 Nov 2026: a few seconds of
@@ -3989,6 +4284,12 @@ local function ShowItemTooltip(row)
     if type(row.item.dropNote) == "string" then
         if not (row.fdjSourceText and row.fdjSourceText ~= "") then itemTooltip:AddLine(" ") end
         itemTooltip:AddLine(L(row.item.dropNote), 1.00, 0.50, 0.25, true)
+    end
+    -- droprates (2.0.11): how often the boss of this page drops it
+    local chance = FDJ.DropChanceText and FDJ.DropChanceText(row.fdjDungeonName, row.fdjBossName, row.item[1])
+    if chance then
+        if not (row.fdjSourceText and row.fdjSourceText ~= "") and type(row.item.dropNote) ~= "string" then itemTooltip:AddLine(" ") end
+        itemTooltip:AddLine(chance, 1.00, 0.82, 0.10, true)
     end
     if row.fdjMapLocation then
         itemTooltip:AddLine(L("ITEM_CLICK_MAP"), 0.35, 1.00, 0.35, true)
@@ -5207,7 +5508,16 @@ local function MakeQuestButton(parent)
     end)
     button.chainRows = {}
 
-    button:SetScript("OnClick", function(self)
+    -- questrowmenu (2.0.11, M 18 Nov 2026: "if i right click on a quest i
+    -- have, i want to have this little blizzard panel that appears, but we
+    -- should only have share and abandon"): right-click on a quest that is in
+    -- the quest log: the game's own context menu, Share Quest / Abandon Quest.
+    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    button:SetScript("OnClick", function(self, mouseButton)
+        if mouseButton == "RightButton" then
+            if not self.fdjRPGHidden and FDJ.ShowQuestRowMenu then FDJ.ShowQuestRowMenu(self, self.questID, self.fdjQuestName) end
+            return
+        end
         -- Shift-click with a chat box open links the quest instead of selecting it.
         if not self.fdjRPGHidden and FDJ.TryLinkQuest and FDJ.TryLinkQuest(self.questID, self.fdjQuestName, self.fdjQuestLevel) then return end
         SelectQuest(self.questIndex)
@@ -5582,6 +5892,7 @@ FDJ.UpdateQuestFactionButtons = UpdateFactionButtons
 local function BuildVisibleQuestIndexes()
     wipe(visibleQuestIndexes)
     if FDJ.FactionLocked(selectedDungeon) then selectedQuestFaction = FDJ.PlayerFaction() end -- questrowtrial
+    if FDJ.ApplyViewFaction then FDJ.ApplyViewFaction(selectedQuestFaction) end -- voodooview
 
     local dungeon = DB[selectedDungeon]
     local quests = dungeon.quests or {}
@@ -5753,9 +6064,13 @@ RefreshQuestList = function()
             button.fdjQuestLevel = quest.level
             local rawChain = (not rpgHidden) and GetQuestPrereqChain(quest) or nil
             -- turninclean: ready to hand in, the row shows only the big ?
-            -- and "Turn in": no chain, In Dungeon, class or faction icons.
+            -- and "Turn in": no In Dungeon, class or faction icons.
             -- They all come back with the tick once it is handed in.
-            local chain = (not ready) and rawChain or nil
+            -- turninchain (2.0.9, M 16 Nov 2026: "I think we should still
+            -- have the possibility to show the list in case somebody wants
+            -- to help a friend that's stuck behind"): the chain icon stays,
+            -- and the chain list opens from it or from Show Quest Chain.
+            local chain = rawChain
 
             local chainExpanded = chain and expandedQuestChains[quest.id] == true
             -- questguide: a guide quest's steps open from a red Guide
@@ -7198,6 +7513,7 @@ local function RefreshPrerequisiteQuestDetail(step)
         frame.questChainButton:Hide()
     end
     FDJ.PlaceGuideButton(nil, 0) -- questguide
+    FDJ.PlaceSummonHelp(nil, 0) -- summonhelp
     if frame.questStartLinkButton then
         frame.questStartLinkButton.questID = nil
         frame.questStartLinkButton:Hide()
@@ -7313,7 +7629,9 @@ local function RefreshPrerequisiteQuestDetail(step)
     if stepRequired and #stepRequired > 0 and frame.questRequiredItemsHeader then
         local usefulRequired = {}
         for _, requiredItem in ipairs(stepRequired) do
-            if type(requiredItem[4]) == "string" and requiredItem[4] ~= "" then
+            -- requiredicons (2.0.11): details.showRequiredIcons shows the
+            -- items without a source line too (the four elementals).
+            if details.showRequiredIcons or (type(requiredItem[4]) == "string" and requiredItem[4] ~= "") then
                 usefulRequired[#usefulRequired + 1] = requiredItem
             end
         end
@@ -7547,7 +7865,7 @@ local function RefreshPrerequisiteQuestDetail(step)
 
                 local itemName, itemLink, quality = ItemInfo(item[1])
                 local r, g, b = GetAuthoritativeItemQuality(item[1], itemLink, quality, item[3] or 1)
-                button.name:SetText(itemName or item[2])
+                button.name:SetText((itemName or item[2]) .. ((type(item[4]) == "number" and item[4] > 1) and (" \195\151" .. item[4]) or "")) -- discscount (2.0.10): "×5"
                 button.name:SetTextColor(r, g, b)
                 local theme = THEMES[selectedDungeon] or THEMES["Hall of Thanes"]
                 button:SetBackdropColor(unpack(theme.lootRow))
@@ -7622,6 +7940,7 @@ end
 
 RefreshQuestDetail = function()
     if FDJ.FactionLocked(selectedDungeon) then selectedQuestFaction = FDJ.PlayerFaction() end -- questrowtrial
+    if FDJ.ApplyViewFaction then FDJ.ApplyViewFaction(selectedQuestFaction) end -- voodooview
     for _, button in ipairs(questRewardButtons) do HideSearchItemHighlight(button) end
     for _, button in ipairs(questNoteRewardButtons) do HideSearchItemHighlight(button) end
     if frame and frame.questNoteItemButton then HideSearchItemHighlight(frame.questNoteItemButton) end
@@ -7681,6 +8000,7 @@ RefreshQuestDetail = function()
         FDJ.PlaceStepHaveItRow(false) -- chainturnin
         FDJ.PlaceObjectiveMapButton(nil, 0) -- glowingshard
         FDJ.PlaceGuideButton(nil, 0) -- questguide
+        FDJ.PlaceSummonHelp(nil, 0) -- summonhelp
         FDJ.SetHeaderDungeonIcon("questObjectiveDungeonIcon") -- insidequest
         FDJ.SetHeaderDungeonIcon("questTurninDungeonIcon")
         if frame.questTurninText then frame.questTurninText:SetText("") end
@@ -7845,6 +8165,7 @@ RefreshQuestDetail = function()
         frame.questWarningText:Hide()
     end
     cursorY = FDJ.PlaceGuideButton(quest, cursorY) -- questguide: How to complete
+    cursorY = FDJ.PlaceSummonHelp(quest, cursorY) -- summonhelp: How to summon
 
     cursorY = PlaceHeader(frame.questObjectiveHeader, cursorY)
     -- insidequest: done and handed in inside the dungeon.
@@ -8318,7 +8639,7 @@ RefreshQuestDetail = function()
             else
                 r, g, b = QualityColor(item[3] or 3)
             end
-            button.name:SetText(itemName or item[2])
+            button.name:SetText((itemName or item[2]) .. ((type(item[4]) == "number" and item[4] > 1) and (" \195\151" .. item[4]) or "")) -- discscount (2.0.10): "×5"
             button.name:SetTextColor(r, g, b)
             button:SetBackdropColor(unpack(theme.lootRow))
             button:SetBackdropBorderColor(unpack(theme.border))
@@ -8374,35 +8695,12 @@ RefreshQuestDetail = function()
     end
 
     local showXP = xp and (xp > 0 or (xp == 0 and quest.showZeroXP))
-    if frame.questXPReward and showXP then
-        frame.questXPReward:ClearAllPoints()
-        frame.questXPReward:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -summaryY)
-        frame.questXPReward.text:SetText(FormatNumber(xp) .. " XP")
-        frame.questXPReward:Show()
-        hasRewardBar = true
-    elseif frame.questXPReward then
-        frame.questXPReward:Hide()
-    end
-
-    if frame.questMoneyReward and money and money > 0 then
-        frame.questMoneyReward:ClearAllPoints()
-        if showXP and frame.questXPReward then
-            frame.questMoneyReward:SetPoint("LEFT", frame.questXPReward, "RIGHT", 8, 0)
-        else
-            frame.questMoneyReward:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -summaryY)
-        end
-        frame.questMoneyReward.text:SetText(FormatQuestMoney(money))
-        local moneyWidth = math.ceil((frame.questMoneyReward.text:GetStringWidth() or 0) + 16)
-        frame.questMoneyReward:SetWidth(math.max(40, math.min(120, moneyWidth)))
-        frame.questMoneyReward:Show()
-        hasRewardBar = true
-    elseif frame.questMoneyReward then
-        frame.questMoneyReward:Hide()
-    end
-
-    if hasRewardBar then
-        summaryY = summaryY + 34
-    end
+    -- itemsfirst (2.0.10, M 17 Nov 2026: "I wanted the item not to be below
+    -- the other usual stuff like XP and reputation"): under "You will also
+    -- receive" the items everyone gets come first, then the XP (with the
+    -- money beside it), then the reputation, as on every other quest.
+    if frame.questXPReward then frame.questXPReward:Hide() end
+    if frame.questMoneyReward then frame.questMoneyReward:Hide() end
 
     if quest.additionalRewardItems and #quest.additionalRewardItems > 0 then
         frame.questAdditionalRewardButtons = frame.questAdditionalRewardButtons or {}
@@ -8437,6 +8735,31 @@ RefreshQuestDetail = function()
             frame.questAdditionalRewardButtons[i]:Show()
         end
         summaryY = summaryY + (math.floor((#quest.additionalRewardItems - 1) / 2) + 1) * 54 + 4
+    end
+
+    -- itemsfirst: the XP (and money) line, under those items
+    if frame.questXPReward and showXP then
+        frame.questXPReward:ClearAllPoints()
+        frame.questXPReward:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -summaryY)
+        frame.questXPReward.text:SetText(FormatNumber(xp) .. " XP")
+        frame.questXPReward:Show()
+        hasRewardBar = true
+    end
+    if frame.questMoneyReward and money and money > 0 then
+        frame.questMoneyReward:ClearAllPoints()
+        if showXP and frame.questXPReward then
+            frame.questMoneyReward:SetPoint("LEFT", frame.questXPReward, "RIGHT", 8, 0)
+        else
+            frame.questMoneyReward:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -summaryY)
+        end
+        frame.questMoneyReward.text:SetText(FormatQuestMoney(money))
+        local moneyWidth = math.ceil((frame.questMoneyReward.text:GetStringWidth() or 0) + 16)
+        frame.questMoneyReward:SetWidth(math.max(40, math.min(120, moneyWidth)))
+        frame.questMoneyReward:Show()
+        hasRewardBar = true
+    end
+    if hasRewardBar then
+        summaryY = summaryY + 34
     end
 
     frame.questRewardSummary:ClearAllPoints()
@@ -8480,6 +8803,53 @@ RefreshQuestDetail = function()
     frame.questDetailContent:SetHeight(math.max(1, totalHeight))
     FDJ.ApplyQuestDetailScroll("quest:" .. tostring(selectedDungeon) .. ":" .. tostring(selectedQuestFaction) .. ":" .. tostring(quest.id or quest.name), totalHeight)
     UpdateScrollBarVisibility(frame.questDetailScroll, totalHeight)
+end
+
+-- resultquest (2.0.10, M 17 Nov 2026: a quest shown on the Loot Filter page
+-- (Show quest rewards too) "should show the whole quest as normal in the
+-- right panel"): with such an entry selected there, the quest page on the
+-- right is that quest's, drawn as on its own dungeon's Quests tab.
+FDJ.PlainQuestDetail = RefreshQuestDetail
+RefreshQuestDetail = function(...)
+    local page = DB[selectedDungeon]
+    local entry = page and page.lootFilterPage and page.bosses and page.bosses[selectedBoss]
+    local quest = type(entry) == "table" and rawget(entry, "fdjQuest") or nil
+    local realName = quest and rawget(entry, "fdjDungeon")
+    local real = realName and DB[realName]
+    local index
+    for i, q in ipairs((real and real.quests) or {}) do
+        if q == quest then index = i break end
+    end
+    if not index then return FDJ.PlainQuestDetail(...) end
+    local pageName, pageQuest = selectedDungeon, selectedQuest
+    selectedDungeon, selectedQuest = realName, index
+    selectedQuestFaction = FDJ.PlayerFaction() or selectedQuestFaction
+    local ok, err = pcall(FDJ.PlainQuestDetail, ...)
+    selectedDungeon, selectedQuest = pageName, pageQuest
+    if not ok and geterrorhandler then geterrorhandler()(err) end
+end
+-- The page's right side: the quest for a quest entry, the loot for a boss.
+FDJ.ShowResultQuest = function(entry)
+    if not frame then return false end
+    local page = DB[selectedDungeon]
+    local quest = type(entry) == "table" and rawget(entry, "fdjQuest") or nil
+    if not (quest and page and page.lootFilterPage and selectedMode == "bosses") then
+        if frame.fdjResultQuest then
+            frame.fdjResultQuest = nil
+            if selectedMode == "bosses" and frame.questRightPanel:IsShown() then
+                frame.questRightPanel:Hide()
+                frame.rightPanel:Show()
+            end
+        end
+        return false
+    end
+    if frame.fdjResultQuest ~= quest then selectedPrereqStep = nil end
+    frame.fdjResultQuest = quest
+    frame.rightPanel:Hide()
+    frame.questRightPanel:Show()
+    if quest.id then RequestQuestRewardData(quest.id) end
+    RefreshQuestDetail()
+    return true
 end
 
 SetQuestFaction = function(faction)
@@ -8667,6 +9037,7 @@ local function ClearDungeonMapArt()
     for _, tex in ipairs(frame.dungeonMapArtTiles or {}) do tex:Hide() end
     for _, marker in ipairs(frame.dungeonMapBossMarkers or {}) do marker:Hide() end
     for _, m in ipairs(frame.dungeonMapNumbers or {}) do m:Hide() end -- ststatues (2.0.6)
+    for _, a in ipairs(frame.dungeonMapLinks or {}) do a:Hide() end -- maplinks (2.0.11)
 end
 
 local function RenderRagefireMap()
@@ -9094,6 +9465,7 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
                 marker:SetScript("OnEnter", function(self)
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                     GameTooltip:SetText(self.bossName or "")
+                    if self.altSpawn then GameTooltip:AddLine(L("MAP_ALT_SPAWN"), 0.85, 0.85, 0.85) end -- altspawn
                     if self.questTitle then -- questmob
                         GameTooltip:AddLine(self.questTitle, 1, 0.82, 0)
                         GameTooltip:AddLine(L("MAP_QUEST_TARGET"), 0.92, 0.92, 0.92)
@@ -9172,6 +9544,12 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
             end)
             marker:ClearAllPoints()
             marker:SetPoint("CENTER", holder, "TOPLEFT", mapBoss.x * artW, -(mapBoss.y * artH))
+            -- altspawn (2.0.10, M 16 Nov 2026: "an opaque Targorr pin on the other
+            -- spots just to show it could spawn there too"): alt = true, faded,
+            -- under the boss's own pin, "Can also spawn here" on hover.
+            marker.altSpawn = mapBoss.alt and true or nil
+            marker:SetAlpha(mapBoss.alt and 0.45 or 1)
+            if mapBoss.alt then marker:SetFrameLevel(holder:GetFrameLevel() + 8) end
             marker:SetShown(size > 0) -- boss icon size 0% hides them
         end
     end
@@ -9263,7 +9641,7 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
                 end)
                 t:SetScript("OnEnter", function(self)
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    GameTooltip:SetText(self.toFloor and L("MAP_FLOOR", self.toFloor) or self.noteText or "", 0.35, 1, 0.35)
+                    GameTooltip:SetText(self.tipText or (self.toFloor and L("MAP_FLOOR", self.toFloor)) or self.noteText or "", 0.35, 1, 0.35)
                     GameTooltip:Show()
                 end)
                 t:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -9278,13 +9656,21 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
             t:SetPoint("CENTER", holder, "TOPLEFT", tr.x * artW, -(tr.y * artH))
             -- Notes (no level change) only show their text on hover.
             t.noteText = tr.note and L(tr.labelKey) or nil
-            t.label:SetText(tr.note and "" or L(tr.labelKey or "MAP_FLOOR", tr.to))
+            -- tipKey (2.0.9, M 16 Nov 2026 at The Drowned City's swim down): the
+            -- ladder alone, its text only on hover
+            t.tipText = tr.tipKey and L(tr.tipKey, tr.to) or nil
+            t.label:SetText((tr.note or tr.tipKey) and "" or L(tr.labelKey or "MAP_FLOOR", tr.to))
+            -- (a transition's own colour: The Drowned City's red Shark exit)
+            local c = type(tr.color) == "table" and tr.color or nil
+            t.label:SetTextColor(c and c[1] or 0.35, c and c[2] or 1.00, c and c[3] or 0.35)
             t:Show()
         end
     end
     for i = used + 1, #frame.dungeonMapTransitions do
         frame.dungeonMapTransitions[i]:Hide()
     end
+    -- maplinks (2.0.11): arrows between the parts of one map page.
+    if FDJ.RenderMapLinks then FDJ.RenderMapLinks(holder, data, floorIndex, artW, artH, baseH) end
 
     -- Yellow "?" where a quest objective is picked up or clicked on the spot.
     frame.dungeonMapObjectives = frame.dungeonMapObjectives or {}
@@ -9796,7 +10182,15 @@ local function MakeHomeDungeonCard(parent, dungeonName)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText(DungeonName(activeDungeonName))
         if homeEditMode then
-            if FDJ.HiddenDungeons()[activeDungeonName] then
+            -- keepshown (2.0.10): hidden by an auto-hide option: says which,
+            -- and that a click shows it anyway
+            local reason = not FDJ.HiddenDungeons()[activeDungeonName]
+                and not (FDJ.ShownDungeons and FDJ.ShownDungeons()[activeDungeonName])
+                and FDJ.DungeonAutoHideReason and FDJ.DungeonAutoHideReason(activeDungeonName) or nil
+            if reason then
+                GameTooltip:AddLine(L("AUTO_HIDDEN_BY", L(reason)), 1, 0.82, 0.27, true)
+                GameTooltip:AddLine(L("CLICK_SHOW_ANYWAY"), 1, 1, 1, true)
+            elseif FDJ.HiddenDungeons()[activeDungeonName] then
                 GameTooltip:AddLine(L("CLICK_RESTORE_DUNGEON"), 1, 1, 1)
             else
                 GameTooltip:AddLine(L("CLICK_HIDE_DUNGEON"), 1, 1, 1)
@@ -9820,9 +10214,28 @@ local function MakeHomeDungeonCard(parent, dungeonName)
         local activeDungeonName = self.dungeonName
         if not activeDungeonName then return end
         if homeEditMode then
-            FDJ.HiddenDungeons()[activeDungeonName] = not FDJ.HiddenDungeons()[activeDungeonName] or nil
+            -- keepshown (2.0.10): a hidden card is shown again, also when an
+            -- auto-hide option hides it (it is then kept shown anyway); a shown
+            -- card is hidden by hand.
+            local hidden = FDJ.HiddenDungeons()
+            local shown = FDJ.ShownDungeons and FDJ.ShownDungeons() or {}
+            local autoHidden = FDJ.IsDungeonAutoHidden and FDJ.IsDungeonAutoHidden(activeDungeonName) or false
+            if hidden[activeDungeonName] or autoHidden then
+                hidden[activeDungeonName] = nil
+                if FDJ.IsDungeonAutoHidden and FDJ.IsDungeonAutoHidden(activeDungeonName, nil, true) then
+                    shown[activeDungeonName] = true
+                end
+            else
+                hidden[activeDungeonName] = true
+                shown[activeDungeonName] = nil
+            end
             PlayJournalOptionSound()
             RefreshHomeDungeonCards()
+            -- the tooltip says what the next click does
+            if GameTooltip:IsOwned(self) then
+                local onEnter = self:GetScript("OnEnter")
+                if onEnter then pcall(onEnter, self) end
+            end
             return
         end
         -- rpgdone (2.0.8): a locked page opens a small box (the locked text
@@ -9871,7 +10284,11 @@ RefreshHomeDungeonCards = function()
         end
     end
 
-    local rows = math.max(1, math.ceil(#shownDungeons / 2))
+    -- resizeframe (2.0.10 test): a wider window fits more columns of cards,
+    -- each at least as wide as in the normal window (2 columns at least).
+    local gap = 12
+    local cols = math.max(2, math.floor(((frame.homePanel:GetWidth() or 814) - 51 + gap) / (383 + gap)))
+    local rows = math.max(1, math.ceil(#shownDungeons / cols))
     local rowStep = 138
     local contentHeight = (#shownDungeons == 0) and 126 or (rows * rowStep - 12)
     local viewportHeight = frame.homeScroll:GetHeight() or 0
@@ -9883,8 +10300,7 @@ RefreshHomeDungeonCards = function()
     frame.homeScroll:SetPoint("BOTTOMRIGHT", frame.homePanel, "BOTTOMRIGHT", needsScroll and -31 or -15, 15)
 
     local contentWidth = math.max(700, (frame.homeScroll:GetWidth() or 760) - 2)
-    local gap = 12
-    local cardWidth = math.floor((contentWidth - gap) / 2)
+    local cardWidth = math.floor((contentWidth - gap * (cols - 1)) / cols)
     frame.homeCardsContent:SetWidth(contentWidth)
 
     for i, dungeonName in ipairs(shownDungeons) do
@@ -9896,8 +10312,8 @@ RefreshHomeDungeonCards = function()
             homeDungeonCards[i] = card
         end
 
-        local col = (i - 1) % 2
-        local row = math.floor((i - 1) / 2)
+        local col = (i - 1) % cols
+        local row = math.floor((i - 1) / cols)
         card.dungeonName = dungeonName
 
         -- Every dungeon tile keeps exactly the same dimensions. If the final
@@ -10017,8 +10433,36 @@ RefreshHomeDungeonCards = function()
     end
 
     if frame.homeEmptyText then
-        frame.homeEmptyText:SetText(L("ALL_DUNGEONS_HIDDEN"))
-        frame.homeEmptyText:SetShown(#shownDungeons == 0 and not homeEditMode)
+        local empty = #shownDungeons == 0 and not homeEditMode
+        -- levelempty (2.0.9, M 16 Nov 2026): empty only because of "Show only
+        -- my level range": say so (too low for any dungeon: the level the
+        -- first ones start at), with "Show all dungeons anyway" under it.
+        local levelEmpty, lowest = false, nil
+        if empty and ForeverDungeonJournalDB.onlyMyLevelRange then
+            for _, dungeonName in ipairs(ORDER) do
+                if not (FDJ.HomeFilterHides and FDJ.HomeFilterHides(dungeonName))
+                    and not FDJ.HiddenDungeons()[dungeonName]
+                    and not (FDJ.IsDungeonAutoHidden and FDJ.IsDungeonAutoHidden(dungeonName, true)) then
+                    levelEmpty = true
+                    local low = FDJ.DungeonLevelRange and FDJ.DungeonLevelRange(DB[dungeonName])
+                    if low and (not lowest or low < lowest) then lowest = low end
+                end
+            end
+        end
+        local listLevel = FDJ.ListLevel and FDJ.ListLevel()
+        if levelEmpty and listLevel and lowest and listLevel < lowest then
+            frame.homeEmptyText:SetText(L("LEVEL_TOO_LOW_DUNGEONS", lowest))
+        elseif levelEmpty then
+            frame.homeEmptyText:SetText(L("NO_DUNGEONS_MY_LEVEL"))
+        else
+            frame.homeEmptyText:SetText(L("ALL_DUNGEONS_HIDDEN"))
+        end
+        frame.homeEmptyText:SetShown(empty)
+        if frame.homeShowAllButton then
+            frame.homeShowAllButton.text:SetText(L("SHOW_ALL_DUNGEONS_ANYWAY"))
+            frame.homeShowAllButton:SetWidth(math.max(160, math.ceil((frame.homeShowAllButton.text:GetStringWidth() or 140) + 32)))
+            frame.homeShowAllButton:SetShown(levelEmpty)
+        end
     end
 
     frame.homeCardsContent:SetHeight(contentHeight)
@@ -10034,6 +10478,144 @@ RefreshBossList = function()
     local shownBoss = dungeon.bosses[selectedBoss]
     if type(shownBoss) == "table" and shownBoss.childOf and not FDJ.BossGroupOpen(selectedDungeon, shownBoss.childOf) then
         FDJ.SetBossGroupOpen(selectedDungeon, shownBoss.childOf, true)
+    end
+
+    -- bosscompact (2.0.10, M 17 Nov 2026: "add the compact views to bosses
+    -- that have many lines and have to scroll to see all"): a boss list that
+    -- needs scrolling gets a Compact view / Detailed view button at the top
+    -- right of the list, like the loot list's. Compact rows are smaller (small
+    -- portrait, level medallion and name), so many more bosses fit. One choice
+    -- for every list, kept between sessions (like the loot's compactall); a
+    -- list that fits anyway stays detailed and shows no button.
+    local bossMany = false
+    local stretch = 1 -- fillrows: detailed rows grown to fill the list
+    do
+        local h, rows, count = 0, 0, 0
+        for _, b in ipairs(dungeon.bosses) do
+            local child = type(b) == "table" and b.childOf ~= nil
+            local hidden = (child and not FDJ.BossGroupOpen(selectedDungeon, b.childOf))
+                or (type(b) == "table" and b.listHidden)
+            if not hidden then
+                h = h + (child and FDJ.BOSS_CHILD_HEIGHT or 55) + 6
+                rows = rows + (child and FDJ.BOSS_CHILD_HEIGHT or 55)
+                count = count + 1
+            end
+        end
+        local vp = frame.bossListScroll and frame.bossListScroll:GetHeight() or 0
+        bossMany = vp > 0 and h > vp + 4
+        -- fillrows (M 17 Nov 2026: "can we avoid the dead space even in
+        -- detailed view, show them all in one page but make them bigger so
+        -- they fit"): a detailed list shorter than the list's height has its
+        -- rows (portraits, level medallions) grown to fill it, up to 1.45x.
+        if not bossMany and vp > 0 and rows > 0 then
+            stretch = math.max(1, math.min(1.45, (vp - (count - 1) * 6) / rows))
+        end
+    end
+    -- nocompactbosses (2.0.10, M 17 Nov 2026: "No compact view for bosses as
+    -- of now. I'll think about it later"): the boss list is always detailed
+    -- and has no Compact view button; the compact code stays here, unused.
+    local compact = false
+    FDJ.bossListCompact = compact
+    -- textbosses (2.0.10, M 17 Nov 2026: "in the compact view I would like
+    -- the bosses to just be without their portrait and in alphabetical order.
+    -- Trash and recipes should always stay at the bottom ... just in a text
+    -- line"): a dungeon's compact list is names only, A to Z. (The Loot
+    -- Filter's and a recipe search's lists keep their portraits and order.)
+    local textList = compact and not (dungeon.lootFilterPage or dungeon.recipeSearch)
+    local gap = compact and 4 or 6
+    -- bosscolumns (M 17 Nov 2026: "in the boss compact view can we avoid
+    -- scrolling completely and possibly add another column"): compact rows
+    -- in two columns, read down the left one, then the right one, each row as
+    -- tall as lets the whole list fit without scrolling (32 down to 20 px;
+    -- only a list too long even then still scrolls). The RARE and faction
+    -- labels give way to the name (the silver frame and the crest stay).
+    local colRows, rowH, colW, visIndex = 0, 32, 315, 0
+    if compact then
+        local visible = 0
+        for _, b in ipairs(dungeon.bosses) do
+            local child = type(b) == "table" and b.childOf ~= nil
+            local hidden = (child and not FDJ.BossGroupOpen(selectedDungeon, b.childOf))
+                or (type(b) == "table" and b.listHidden)
+            if not hidden then visible = visible + 1 end
+        end
+        colRows = math.max(1, math.ceil(visible / 2))
+        if colRows > 12 then gap = 2 end
+        local vp = frame.bossListScroll and frame.bossListScroll:GetHeight() or 0
+        if vp > 0 then
+            -- fillrows: up to 64 px, so a short list fills the page too
+            -- (textbosses: text rows up to 30 px)
+            rowH = math.max(20, math.min(textList and 30 or 64, math.floor((vp - (colRows - 1) * gap) / colRows)))
+        end
+        colW = math.floor((315 - 6) / 2)
+    end
+    -- textbosses: the rows' order: the bosses A to Z (a group's bosses A to Z
+    -- under it), then Trash Drops, Recipes & Patterns and the chests as they
+    -- come in the list.
+    local textPos
+    if textList then
+        textPos = {}
+        local tops, kids, bottom = {}, {}, {}
+        for i, b in ipairs(dungeon.bosses) do
+            if type(b) == "table" then
+                local child = b.childOf ~= nil
+                local folded = (child and not FDJ.BossGroupOpen(selectedDungeon, b.childOf)) or b.listHidden
+                if not folded then
+                    local view = FDJ.RPGBossView and FDJ.RPGBossView(selectedDungeon, b) or b
+                    local key = string.lower(tostring(BossName(view.name) or ""))
+                    if b.trash or b.recipeTab or b.lootChest then
+                        bottom[#bottom + 1] = i
+                    elseif child then
+                        kids[b.childOf] = kids[b.childOf] or {}
+                        table.insert(kids[b.childOf], { i = i, key = key })
+                    else
+                        tops[#tops + 1] = { i = i, key = key, name = b.name }
+                    end
+                end
+            end
+        end
+        local function AZ(a, c)
+            if a.key == c.key then return a.i < c.i end
+            return a.key < c.key
+        end
+        table.sort(tops, AZ)
+        local n = 0
+        for _, t in ipairs(tops) do
+            textPos[t.i] = n
+            n = n + 1
+            local list = kids[t.name]
+            kids[t.name] = nil
+            if list then
+                table.sort(list, AZ)
+                for _, k in ipairs(list) do textPos[k.i] = n n = n + 1 end
+            end
+        end
+        for _, list in pairs(kids) do -- (a group not shown: its bosses anyway)
+            for _, k in ipairs(list) do textPos[k.i] = n n = n + 1 end
+        end
+        for _, i in ipairs(bottom) do textPos[i] = n n = n + 1 end
+    end
+    if false and bossMany and not frame.bossCompactButton and frame.leftPanel then -- nocompactbosses
+        local cb = CreateFrame("Button", nil, frame.leftPanel, "BackdropTemplate")
+        frame.bossCompactButton = cb
+        cb:SetSize(104, 20)
+        SetBackdrop(cb, "Interface\\Buttons\\WHITE8X8", "Interface\\Tooltips\\UI-Tooltip-Border", 9, 2)
+        cb:SetBackdropColor(0.12, 0.10, 0.08, 0.95)
+        cb:SetBackdropBorderColor(0.52, 0.33, 0.11, 1)
+        cb.text = cb:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontNormalSmall")
+        cb.text:SetPoint("CENTER")
+        cb:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        cb:SetPoint("TOPRIGHT", frame.leftPanel, "TOPRIGHT", -14, -11)
+        cb:SetScript("OnClick", function()
+            if type(ForeverDungeonJournalDB) == "table" then
+                ForeverDungeonJournalDB.compactBosses = not (ForeverDungeonJournalDB.compactBosses == true) or nil
+            end
+            PlayJournalOptionSound()
+            RefreshBossList()
+        end)
+    end
+    if frame.bossCompactButton then
+        frame.bossCompactButton:SetShown(false) -- nocompactbosses
+        frame.bossCompactButton.text:SetText(L(compact and "LOOT_DETAILED" or "LOOT_COMPACT"))
     end
 
     for i = 1, math.max(#bossButtons, #dungeon.bosses) do
@@ -10058,13 +10640,33 @@ RefreshBossList = function()
             if type(dungeon.bosses[i]) == "table" and dungeon.bosses[i].listHidden then folded = true end
             local rowHeight = isChild and FDJ.BOSS_CHILD_HEIGHT or 55
             button:ClearAllPoints()
-            button:SetPoint("TOPLEFT", frame.bossContent, "TOPLEFT", isChild and FDJ.BOSS_CHILD_INDENT or 0, -listY)
-            button:SetSize(isChild and (315 - FDJ.BOSS_CHILD_INDENT) or 315, rowHeight)
-            if not folded then listY = listY + rowHeight + 6 end
-            local face = isChild and 34 or 44
+            if compact then
+                -- bosscolumns: down the left column, then the right one
+                rowHeight = rowH
+                local pos = (textPos and textPos[i]) or visIndex -- textbosses: A to Z
+                local col = pos < colRows and 0 or 1
+                local rowInCol = col == 0 and pos or (pos - colRows)
+                local indent = isChild and 8 or 0
+                button:SetPoint("TOPLEFT", frame.bossContent, "TOPLEFT", col * (colW + 6) + indent, -rowInCol * (rowH + gap))
+                button:SetSize(colW - indent, rowH)
+                if not folded then visIndex = visIndex + 1 end
+            else
+                button:SetPoint("TOPLEFT", frame.bossContent, "TOPLEFT", isChild and FDJ.BOSS_CHILD_INDENT or 0, -listY)
+                rowHeight = math.floor(rowHeight * stretch) -- fillrows
+                button:SetSize(isChild and (315 - FDJ.BOSS_CHILD_INDENT) or 315, rowHeight)
+                if not folded then listY = listY + rowHeight + gap end
+            end
+            local face = compact and math.max(16, math.min(44, rowH - 6)) or math.floor((isChild and 34 or 44) * stretch + 0.5) -- fillrows
             button.portrait:SetSize(face, face)
             button.rareBorder:SetSize(face * 64 / 44, face * 64 / 44)
-            button.levelBadge:SetSize(isChild and 24 or 28, isChild and 24 or 28)
+            local badge = compact and math.max(14, math.min(20, face - 6)) or math.floor((isChild and 24 or 28) * math.min(stretch, 1.25) + 0.5) -- fillrows
+            button.levelBadge:SetSize(badge, badge)
+            button.levelBadge:ClearAllPoints()
+            button.levelBadge:SetPoint("CENTER", button.portrait, "BOTTOMLEFT", compact and 4 or 8, 2)
+            button.name:SetFontObject((compact and rowH < 44) and "ForeverDJ_GameFontNormalSmall" or "ForeverDJ_GameFontNormal") -- fillrows: tall compact rows, the usual size
+            -- bosscolumns: two lines of name where the row has room, else one
+            if button.name.SetMaxLines then button.name:SetMaxLines(compact and (rowH >= 28 and 2 or 1) or 0) end
+            button.question:SetFontObject(compact and "ForeverDJ_GameFontNormalLarge" or "ForeverDJ_GameFontNormalHuge")
             if isChild and not button.childLine then
                 button.childLine = button:CreateTexture(nil, "BACKGROUND")
                 button.childLine:SetColorTexture(0.52, 0.33, 0.11, 0.9)
@@ -10079,7 +10681,7 @@ RefreshBossList = function()
                     local last = not (type(nextBoss) == "table" and nextBoss.childOf ~= nil)
                     button.childLine:ClearAllPoints()
                     button.childLine:SetWidth(2)
-                    button.childLine:SetPoint("TOP", button, "TOPLEFT", -FDJ.BOSS_CHILD_INDENT / 2, 6)
+                    button.childLine:SetPoint("TOP", button, "TOPLEFT", -FDJ.BOSS_CHILD_INDENT / 2, gap)
                     if last then
                         button.childLine:SetPoint("BOTTOM", button, "LEFT", -FDJ.BOSS_CHILD_INDENT / 2, 0)
                     else
@@ -10090,8 +10692,8 @@ RefreshBossList = function()
                     button.childTick:SetPoint("LEFT", button, "LEFT", -FDJ.BOSS_CHILD_INDENT / 2, 0)
                     button.childTick:SetPoint("RIGHT", button, "LEFT", 0, 0)
                 end
-                button.childLine:SetShown(isChild)
-                button.childTick:SetShown(isChild)
+                button.childLine:SetShown(isChild and not compact) -- bosscolumns: no guide lines across columns
+                button.childTick:SetShown(isChild and not compact)
             end
 
             -- rpgpartial: RPG Mode, a boss not killed yet is a ? ("???").
@@ -10113,23 +10715,64 @@ RefreshBossList = function()
             -- already include the dragon frame in the art, so do not overlay a second one.
             button.rareBorder:SetShown(isRare)
             button.name:ClearAllPoints()
-            button.name:SetPoint("LEFT", button.portrait, "RIGHT", 11, 1)
-            if isRare then
+            if textList then
+                button.name:SetPoint("LEFT", button, "LEFT", 10, 0) -- textbosses
+            else
+                button.name:SetPoint("LEFT", button.portrait, "RIGHT", compact and 8 or 11, 1)
+            end
+            if compact then
+                button.rare:Hide() -- bosscolumns: the name takes the room
+                button.name:SetPoint("RIGHT", -4, 0)
+            elseif isRare then
                 button.name:SetPoint("RIGHT", button.rare, "LEFT", -8, 0)
             else
                 button.name:SetPoint("RIGHT", -10, 0)
             end
             if FDJ.ApplyBossFactionTag then FDJ.ApplyBossFactionTag(button, boss, isRare) end
+            if compact and button.fdjFactionTag and button.fdjFactionTag:IsShown() then
+                -- bosscolumns: the crest alone at the row's end
+                button.fdjFactionTag:Hide()
+                button.fdjFactionIcon:ClearAllPoints()
+                button.fdjFactionIcon:SetPoint("RIGHT", button, "RIGHT", -4, 0)
+                button.name:SetPoint("RIGHT", button.fdjFactionIcon, "LEFT", -4, 0)
+            end
+            if FDJ.ApplyResultQuestMark then FDJ.ApplyResultQuestMark(button, boss) end -- resultquest
 
+            if textList then
+                -- textbosses: no portrait (nor its pair, frame or ?)
+                if FDJ.ReleasePortrait then pcall(FDJ.ReleasePortrait, button.portrait) end
+                button.portrait:SetTexture(nil)
+                button.portrait:Hide()
+                button.rareBorder:Hide()
+                button.question:Hide()
+                local pair = button.fdjPair
+                if pair then
+                    if FDJ.ReleasePortrait then pcall(FDJ.ReleasePortrait, pair) end
+                    pair:SetTexture(nil)
+                    pair:Hide()
+                end
+            else
+            button.portrait:Show()
             local hasPortrait = SetBossPortrait(
                 button.portrait,
                 selectedDungeon,
                 boss
             )
             button.question:SetShown(not hasPortrait)
+            do -- pairportrait (2.0.9): two portraits side by side, no rare frame
+                local second = FDJ.SetPairPortrait(button, button.portrait, boss, face,
+                    compact and math.max(14, face - 2) or math.floor((isChild and 30 or 38) * stretch + 0.5)) -- bosscolumns, fillrows
+                if second then
+                    button.rareBorder:Hide()
+                    button.name:SetPoint("LEFT", second, "RIGHT", 9, 1)
+                end
+            end
+            end
 
             local bossLevel = BossLevelText(selectedDungeon, boss)
-            if bossLevel then
+            -- nolevel (M 17 Nov 2026: "get rid of the level in compact view"):
+            -- compact rows show no level medallion (the boss page still does)
+            if bossLevel and not compact then
                 button.levelText:SetText(bossLevel)
                 FitBossLevelText(button.levelText, bossLevel)
                 button.levelBadge:Show()
@@ -10190,8 +10833,14 @@ RefreshBossList = function()
                     -- row's far end it was easy to miss): the name only as wide
                     -- as its text, the + just past it.
                     button.name:ClearAllPoints()
-                    button.name:SetPoint("LEFT", button.portrait, "RIGHT", 11, 1)
-                    local room = (button:GetWidth() or 315) - 7 - (button.portrait:GetWidth() or 44) - 11 - 6 - 20 - 10
+                    local room
+                    if textList then -- textbosses
+                        button.name:SetPoint("LEFT", button, "LEFT", 10, 0)
+                        room = (button:GetWidth() or 150) - 10 - 6 - 20 - 6
+                    else
+                        button.name:SetPoint("LEFT", button.portrait, "RIGHT", 11, 1)
+                        room = (button:GetWidth() or 315) - 7 - (button.portrait:GetWidth() or 44) - 11 - 6 - 20 - 10
+                    end
                     local textWidth = tonumber(button.name:GetStringWidth()) or 0
                     if textWidth < 10 then textWidth = room end -- width not known yet: as far as it can go
                     button.name:SetWidth(math.max(20, math.min(math.ceil(textWidth) + 2, room)))
@@ -10206,9 +10855,16 @@ RefreshBossList = function()
         end
     end
 
+    if compact then listY = colRows * (rowH + gap) - gap end -- bosscolumns
     local contentHeight = math.max(1, listY) -- altarbosses (2.0.24): was #bosses * 61
     frame.bossContent:SetHeight(contentHeight)
     UpdateScrollBarVisibility(frame.bossListScroll, contentHeight)
+    do -- bosscompact: a compact list is shorter, so keep the scroll inside it
+        local maxScroll = math.max(0, contentHeight - (frame.bossListScroll:GetHeight() or 0))
+        if (frame.bossListScroll:GetVerticalScroll() or 0) > maxScroll then
+            frame.bossListScroll:SetVerticalScroll(maxScroll)
+        end
+    end
 end
 
 -- malletchain: on the boss page of a boss with chainButton = { page, quest,
@@ -10415,8 +11071,7 @@ FDJ.UpdateQuestsTBD = function()
     label:SetShown((d and d.fullQuestsTBD and selectedMode == "quests") and true or false)
 end
 
--- Compact view: every loot page opens in the detailed view; Compact View
--- applies to the page it was pressed on (remembered for that page only).
+-- Compact view: see compactall below (one choice for every page since 2.0.9).
 function FDJ.LootCompactKey()
     local d = selectedDungeon and DB[selectedDungeon]
     local b = d and d.bosses and d.bosses[selectedBoss]
@@ -10428,8 +11083,38 @@ function FDJ.LootCompactPages()
     end
     return ForeverDungeonJournalDB.compactLootPages
 end
+-- compactall (2.0.9, M 16 Nov 2026: "once somebody switches, it switches
+-- for every single page"): the view chosen is one setting for every loot
+-- page (detailed until Compact View is pressed), kept between sessions.
+-- (compactLootPages, the old per-page choice, is no longer read.)
 function FDJ.IsLootCompactPage()
-    return ForeverDungeonJournalDB and FDJ.LootCompactPages()[FDJ.LootCompactKey()] == true or false
+    return type(ForeverDungeonJournalDB) == "table" and ForeverDungeonJournalDB.compactLoot == true or false
+end
+
+-- resizeframe (2.0.10 test; at file level: the function that builds the
+-- window is at Lua 5.1's limit of 60 upvalues): after the window is resized with its corner
+-- grip (Systems/Resize.lua), the page shown is laid out for the new size:
+-- the dungeon cards (more columns when wide), the boss list (Compact view
+-- only when it still needs scrolling), the loot columns, the quest page,
+-- the map (fitted to the page again, zoom and floor kept).
+FDJ.RelayoutForSize = function()
+    if not frame or not frame:IsShown() then return end
+    if frame.homePanel and frame.homePanel:IsShown() then
+        if RefreshHomeDungeonCards then pcall(RefreshHomeDungeonCards) end
+        return
+    end
+    if not (selectedDungeon and DB[selectedDungeon]) then return end
+    if frame.dungeonMapPanel and frame.dungeonMapPanel:IsShown() and FDJ.DUNGEON_MAPS[selectedDungeon] then
+        pcall(FDJ.RenderCustomDungeonMap, FDJ.DUNGEON_MAPS[selectedDungeon], frame.dungeonMapFloor)
+        return
+    end
+    if RefreshBossList then pcall(RefreshBossList) end
+    if frame.lootScroll then frame.lootScroll.fdjLastWidth = math.floor(frame.lootScroll:GetWidth() or 0) end
+    if RefreshLoot then pcall(RefreshLoot) end
+    if frame.questLeftPanel and frame.questLeftPanel:IsShown() then
+        if RefreshQuestList then pcall(RefreshQuestList) end
+        if RefreshQuestDetail then pcall(RefreshQuestDetail) end
+    end
 end
 
 RefreshLoot = function()
@@ -10437,6 +11122,7 @@ RefreshLoot = function()
     for _, row in ipairs(frame.lootChildRows or {}) do HideSearchItemHighlight(row) end -- lootchildren
     local dungeon = DB[selectedDungeon]
     local boss = dungeon.bosses[selectedBoss]
+    if FDJ.ShowResultQuest and FDJ.ShowResultQuest(boss) then return end -- resultquest
     if FDJ.FilterBossLoot then
         boss = FDJ.FilterBossLootForPage(boss)
         FDJ.UpdateLootFilterNote(frame)
@@ -10511,6 +11197,13 @@ RefreshLoot = function()
         boss
     )
     frame.selectedBossQuestion:SetShown(not hasPortrait)
+    do -- pairportrait (2.0.9): two portraits side by side, no rare frame
+        local second = FDJ.SetPairPortrait(frame.selectedBossPortrait:GetParent(), frame.selectedBossPortrait, boss, 68, 56)
+        frame.selectedBossName:ClearAllPoints()
+        frame.selectedBossName:SetPoint("LEFT", second or frame.selectedBossPortrait, "RIGHT", second and 12 or 16, 7)
+        frame.selectedBossName:SetPoint("RIGHT", -14, 0)
+        if second and frame.selectedBossRareBorder then frame.selectedBossRareBorder:Hide() end
+    end
 
     local bossLevel = BossLevelText(selectedDungeon, boss)
     if frame.selectedBossLevelBadge and frame.selectedBossLevelText then
@@ -10625,17 +11318,29 @@ RefreshLoot = function()
     local mobPortraits = HasMobPortraits()
     -- moborder (2.0.25): the page's mob order (2.0.24: a column per mob).
     if FDJ.PlanMobSlots then FDJ.PlanMobSlots((boss.trash and mobPortraits) and loot or nil) end
+    -- wideloot (2.0.10 test, M 17 Nov 2026: "the boss loot page looks kinda
+    -- bad resized, way too much dead space"; then "very scuffed, but it works
+    -- perfect on Drakkisath"): in a window made bigger than normal (corner
+    -- grip), the loot is a grid that always fills the page's width: as many
+    -- columns as fit at 360 or more each (like Drakkisath's two), the rows
+    -- stretched to share the whole width, filled left to right, even when the
+    -- items would fit in one column. The normal-size window is as before.
+    local wideLoot = (frame:GetWidth() or 850) > 870
+    local wideCols = 1
+    if wideLoot then
+        wideCols = math.max(1, math.floor((math.floor(frame.lootScroll:GetWidth() or SINGLE_WIDTH) + COL_GAP) / (360 + COL_GAP)))
+    end
     do
         local vp = frame.lootScroll:GetHeight() or 0
         local many = false
         if layoutLoot then
             local n = #layoutLoot
-            many = vp > 0 and n > 1 and (mobPortraits and n or math.ceil(n / 2)) * ROW_STEP > vp + 4
+            many = vp > 0 and n > 1 and ((wideLoot and math.ceil(n / wideCols)) or (mobPortraits and n) or math.ceil(n / 2)) * ROW_STEP > vp + 4
         elseif vp > 0 and #loot > 1 then
             local h = (#sections - 1) * LINE_STEP
             for _, sec in ipairs(sections) do
                 local n = math.max(0, sec.last - sec.first + 1)
-                h = h + (mobPortraits and n or math.ceil(n / 2)) * ROW_STEP
+                h = h + ((wideLoot and math.ceil(n / wideCols)) or (mobPortraits and n) or math.ceil(n / 2)) * ROW_STEP
             end
             for _, it in ipairs(loot) do -- lootchildren: their rows too
                 if type(it) == "table" and type(it.makes) == "table" then h = h + 44 end
@@ -10664,6 +11369,12 @@ RefreshLoot = function()
     local rowWidth = twoColumns and math.floor((availableWidth - COL_GAP) / 2) or SINGLE_WIDTH
     frame.lootContent:SetWidth(twoColumns and availableWidth or SINGLE_WIDTH)
     FDJ.lootTwoColumns = twoColumns
+    if wideLoot then -- wideloot: the grid below
+        twoColumns = false
+        rowWidth = math.floor((availableWidth - COL_GAP * (wideCols - 1)) / wideCols)
+        frame.lootContent:SetWidth(availableWidth)
+        FDJ.lootTwoColumns = true
+    end
 
     local rowPos, lineY = {}, {}
     local cursorY = 0
@@ -10675,7 +11386,22 @@ RefreshLoot = function()
         local count = math.max(0, section.last - section.first + 1)
         -- (a pair of rows is as tall as the taller of the two, child rows
         -- included: lootchildren)
-        if twoColumns then
+        if wideLoot then
+            -- wideloot: a row of the grid is as tall as its tallest item
+            local k = 0
+            while k <= count - 1 do
+                local h = 0
+                for c = 0, wideCols - 1 do
+                    if k + c <= count - 1 then
+                        local index = section.first + k + c
+                        rowPos[index] = { c * (rowWidth + COL_GAP), cursorY }
+                        h = math.max(h, ROW_STEP + ChildExtra(index))
+                    end
+                end
+                cursorY = cursorY + h
+                k = k + wideCols
+            end
+        elseif twoColumns then
             local k = 0
             while k <= count - 1 do
                 local left, right = section.first + k, section.first + k + 1
@@ -10745,7 +11471,7 @@ RefreshLoot = function()
 
             local item = loot[i]
             row.item = item
-            row.fdjDungeonName = selectedDungeon
+            row.fdjDungeonName = boss.fdjDungeon or selectedDungeon -- (Matching loot: the boss's own dungeon, for the drop chance)
             row.fdjBossName = boss.name
             row.icon:SetTexture(ItemIcon(item[1]))
             if FDJ.UpdateFavouriteIndicator then FDJ.UpdateFavouriteIndicator(row, item[1]) end
@@ -10805,6 +11531,8 @@ RefreshLoot = function()
             if rowFaces and crowdedRecipes and not (FDJ.RecipeRowKeepsPortrait and FDJ.RecipeRowKeepsPortrait(item)) then
                 rowFaces = false -- crowdedrecipes (2.0.7): the sources stay as text
             end
+            -- sourcetip (2.0.9): a family's row says the family on its portraits too
+            row.fdjMobTip = (type(item) == "table" and type(item.sourceTip) == "string" and item.sourceTip ~= "") and (FDJ.LocalizeSourceTip or FreeText)(item.sourceTip) or nil -- sourcetipl10n (2.0.9)
             if FDJ.SetRowMobs and FDJ.SetRowMobs(row, rowFaces and trashSource or nil) then
                 row.slot:SetText(ItemSlot(item[3]))
             end
@@ -10817,6 +11545,11 @@ RefreshLoot = function()
                 local everyMob = boss.trash and type(item) == "table" and item.allTrash and true or false
                 if everyMob then row.fdjSourceText = L("DROPS_FROM", L("ALL_TRASH")) end
                 if row.fdjAllTrash then row.fdjAllTrash:Hide() end
+                -- sourcetip (2.0.9, M 16 Nov 2026): a whole family drops it (Dire
+                -- Maul's satyrs): one of them on the row, the family in the tooltip
+                if type(item) == "table" and type(item.sourceTip) == "string" and item.sourceTip ~= "" then
+                    row.fdjSourceText = L("DROPS_FROM", (FDJ.LocalizeSourceTip or FreeText)(item.sourceTip)) -- sourcetipl10n (2.0.9)
+                end
             end
 
             -- Keep the name and type clear of the trash mob portraits.
@@ -11017,8 +11750,9 @@ RefreshLoot = function()
         b.text:SetPoint("CENTER")
         b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
         b:SetScript("OnClick", function()
-            local pages, key = FDJ.LootCompactPages(), FDJ.LootCompactKey()
-            pages[key] = not pages[key] or nil
+            if type(ForeverDungeonJournalDB) == "table" then -- compactall (2.0.9)
+                ForeverDungeonJournalDB.compactLoot = not FDJ.IsLootCompactPage() or nil
+            end
             PlayJournalOptionSound()
             RefreshLoot()
         end)
@@ -12322,10 +13056,10 @@ local function CreateGlobalSearchUI()
             if result.mode == "recipe" and result.subText == nil then
                 result.subText = FDJ.GetRecipeSearchRequirement(result.itemID, result.recipeSlot) or ""
             end
-            if row.fdjPortrait then
-                row.fdjPortrait = nil
-                if FDJ.ReleasePortrait then pcall(FDJ.ReleasePortrait, row.icon) end
-            end
+            -- (always handed back, not only when it had one: softhost, 2.0.9:
+            -- a row that found no room for its portrait is given it later)
+            row.fdjPortrait = nil
+            if FDJ.ReleasePortrait then pcall(FDJ.ReleasePortrait, row.icon) end
             row.icon:SetTexture(result.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
             if result.kind == "boss" then
                 -- the boss's portrait when the journal has its look, else a skull
@@ -12810,6 +13544,25 @@ local function CreateMainFrame()
     homeEmptyText:SetJustifyH("CENTER")
     homeEmptyText:SetTextColor(0.75, 0.72, 0.66)
     homeEmptyText:Hide()
+    -- levelempty (2.0.9, M 16 Nov 2026: "I don't want anybody to have trouble
+    -- finding dungeons"): under the message when only "Show only my level
+    -- range" empties the list: opens Options on that option, its row pulsing,
+    -- for the player to untick it.
+    frame.homeShowAllButton = CreateFrame("Button", nil, home, "BackdropTemplate")
+    frame.homeShowAllButton:SetHeight(28)
+    frame.homeShowAllButton:SetPoint("TOP", homeEmptyText, "BOTTOM", 0, -18)
+    SetBackdrop(frame.homeShowAllButton, "Interface\\Buttons\\WHITE8X8", "Interface\\Tooltips\\UI-Tooltip-Border", 12, 4)
+    frame.homeShowAllButton:SetBackdropColor(0.12, 0.115, 0.105, 0.98)
+    frame.homeShowAllButton:SetBackdropBorderColor(0.48, 0.40, 0.27, 1)
+    frame.homeShowAllButton:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    frame.homeShowAllButton.text = frame.homeShowAllButton:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlight")
+    frame.homeShowAllButton.text:SetPoint("CENTER", 0, 0)
+    frame.homeShowAllButton.text:SetTextColor(1.00, 0.82, 0.27)
+    frame.homeShowAllButton:SetScript("OnClick", function()
+        PlayJournalOptionSound()
+        if FDJ.OpenSettingsAt then FDJ.OpenSettingsAt("OPT_MY_LEVEL_RANGE") end
+    end)
+    frame.homeShowAllButton:Hide()
 
     local homeLine = home:CreateTexture(nil, "ARTWORK")
     frame.homeLine = homeLine
@@ -13175,6 +13928,7 @@ local function CreateMainFrame()
     lootScroll:HookScript("OnSizeChanged", function(self, width)
         width = math.floor(width or 0)
         if width == self.fdjLastWidth then return end
+        if FDJ.journalSizing then return end -- resizeframe: laid out on release
         self.fdjLastWidth = width
         if frame:IsShown() and FDJ.RefreshLootNow then FDJ.RefreshLootNow() end
     end)
@@ -14093,6 +14847,14 @@ local function CreateMainFrame()
     frame:SetScript("OnHide", function()
         -- sunonce (2.0.8): the next time the journal opens, the beam plays again
         if FDJ.ResetChainSheen then FDJ.ResetChainSheen() end
+        -- rtvcap (2.0.9): closed: its pages' portraits are let go (their
+        -- render targets freed; the page draws them again when the journal
+        -- opens), keeping only a few, a moment later (not if opened again).
+        if FDJ.ReleaseHiddenPortraits and C_Timer and C_Timer.After then
+            C_Timer.After(0.5, function()
+                if frame and not frame:IsShown() then pcall(FDJ.ReleaseHiddenPortraits, frame, 8) end
+            end)
+        end
         -- The Favourites window is parented to UIParent so it can stay open
         -- while navigating inside the journal. When the journal itself closes,
         -- explicitly close the popup as well (including during combat).
@@ -14443,15 +15205,6 @@ SlashCmdList.FOREVERDUNGEONJOURNAL = function(msg)
         return
     end
 
-    if msg:match("^wing") then
-        local wing = FDJ.ScarletWingFromWord and FDJ.ScarletWingFromWord(msg:match("^wing%s+(%S+)") or "")
-        if wing and FDJ.SetScarletWing and FDJ.SetScarletWing(wing) then
-            print("|cffffd100Dungeon Journal|r " .. wing)
-        else
-            print("|cffffd100Dungeon Journal|r /dj wing graveyard  |  /dj wing library")
-        end
-        return
-    end
     if msg == "options" or msg == "settings" or msg == "config" then
         if FDJ.ToggleSettingsPanel then FDJ.ToggleSettingsPanel() end
         return
@@ -14462,12 +15215,6 @@ SlashCmdList.FOREVERDUNGEONJOURNAL = function(msg)
             local inDungeon = FDJ.RunLog and FDJ.RunLog.IsInside and FDJ.RunLog.IsInside()
             if inDungeon then
                 print("|cffd8a83cDungeonJournal|r The tracker starts with the first kill in this dungeon.")
-                -- 2.0.4: what the game reported, so a "no tracker" report can be checked.
-                local sig = FDJ.RunLogSignals
-                if sig then
-                    print(string.format("|cffd8a83cDungeonJournal|r Kills seen this session: %d (hidden %d), XP lines %d, bosses %d.",
-                        sig.hidden + sig.plain, sig.hidden, sig.xp, sig.boss))
-                end
             else
                 print("|cffd8a83cDungeonJournal|r No active dungeon run to show.")
             end
@@ -14477,39 +15224,6 @@ SlashCmdList.FOREVERDUNGEONJOURNAL = function(msg)
     if msg == "reset" then -- 2.0.4: the dungeon was reset, end the run (the tracker's reset button)
         if not (FDJ.ResetTrackedRun and FDJ.ResetTrackedRun()) then
             print("|cffd8a83cDungeonJournal|r No active dungeon run to end.")
-        end
-        return
-    end
-    if msg == "bossids" or msg:match("^bossids%s") then
-        -- 2.0.4: the boss events the game has sent (noted by the Dungeon
-        -- Tracker, Systems/RunLog.lua), to check which bosses have one in
-        -- Forever. /dj bossids <word> shows only those whose dungeon or boss
-        -- name has that word. "new": an ID the tracker's list doesn't have.
-        local function Say(text) print("|cffd8a83cDungeonJournal|r " .. text) end
-        local want = msg:match("^bossids%s+(.+)$")
-        local events = ForeverDungeonJournalDB and ForeverDungeonJournalDB.bossEvents
-        local list = {}
-        for id, e in pairs(type(events) == "table" and events or {}) do
-            if type(e) == "table" then
-                local text = (tostring(e.dungeon or "?") .. " " .. tostring(e.name or "?")):lower()
-                if not want or text:find(want, 1, true) then list[#list + 1] = { id = id, e = e } end
-            end
-        end
-        table.sort(list, function(a, b)
-            local da, db = tostring(a.e.dungeon or ""), tostring(b.e.dungeon or "")
-            if da ~= db then return da < db end
-            return a.id < b.id
-        end)
-        if #list == 0 then
-            Say(want and ("No boss events noted yet for: " .. want)
-                or "No boss events noted yet. They are noted from now on in every dungeon: kill some bosses, then type /dj bossids again.")
-            return
-        end
-        local known = FDJ.RUNLOG_ENCOUNTERS or {}
-        for _, x in ipairs(list) do
-            local mapped = known[x.id]
-            local note = mapped and ("= " .. tostring(mapped[2])) or "|cff00ff00new|r"
-            Say(string.format("%s - %s: %d  %s  (x%d)", tostring(x.e.dungeon or "?"), tostring(x.e.name or "?"), x.id, note, x.e.n or 1))
         end
         return
     end
@@ -14532,10 +15246,11 @@ SlashCmdList.FOREVERDUNGEONJOURNAL = function(msg)
         return
     end
 
-    if msg:match("^scale") then
-        local value = tonumber(msg:match("^scale%s+([%d%.]+)"))
+    -- /dj resize (M, 16 Nov 2026: "keep it DJ resize"), was /dj scale; /dj wing removed
+    if msg:match("^resize") then
+        local value = tonumber(msg:match("^resize%s+([%d%.]+)"))
         local scale = FDJ.SetJournalScale and FDJ.SetJournalScale(value or 1)
-        print("|cffd8a83cDungeonJournal|r scale: " .. tostring(scale))
+        print("|cffd8a83cDungeonJournal|r resize: " .. tostring(scale))
         return
     end
 
@@ -14719,7 +15434,7 @@ FDJ.events:SetScript("OnEvent", function(_, event, arg1, arg2)
         elseif GetAddOnMetadata then
             addonVersion = GetAddOnMetadata("ForeverDungeonJournal", "Version")
         end
-        addonVersion = (addonVersion and tostring(addonVersion)) or "2.0.8"
+        addonVersion = (addonVersion and tostring(addonVersion)) or "2.0.9"
         print("|cffd8a83cDungeon Journal by Exehn|r |cffffffffv" .. addonVersion .. "|r")
         return
     end

@@ -710,6 +710,20 @@ function LFGF.OpenWindow()
 	Prepare():Show()
 end
 
+--- Search from the Search key (core/slash.lua's key-bound button): open the
+--- window, building it if needed, then run the Search button's own search.
+--- Shown first, so the list hears the search start while it is on screen.
+--- When Search cannot run (a search still running, no category yet) nothing
+--- more happens, as with a click on the greyed button; the click sound plays
+--- only when the search goes out.
+function LFGF.SearchFromKey()
+	local frame = Prepare()
+	frame:Show()
+	if frame.Content.FilterPanel:RequestSearch() then
+		LFGF.PlayClick()
+	end
+end
+
 --- Open the window on the Player ratings tab, building it if needed. Used by
 --- the "rate players who left" chat link (core/rateleavers.lua). Shown first,
 --- so the tab's list is shown once, when the tab switch reaches it.

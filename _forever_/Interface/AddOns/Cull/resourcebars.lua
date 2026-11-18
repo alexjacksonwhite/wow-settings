@@ -593,7 +593,7 @@ local UNIT_EVENTS = { UNIT_DISPLAYPOWER = true, UNIT_MAXPOWER = true }
 
 local ev = CreateFrame("Frame")
 for _, event in ipairs(REFRESH_EVENTS) do
-    pcall(ev.RegisterEvent, ev, event)
+    CullRegisterEvent(ev, event)
 end
 ev:SetScript("OnEvent", function(_, event, unit)
     if UNIT_EVENTS[event] and unit ~= UNIT then return end
@@ -656,8 +656,12 @@ end
 
 CullCommands = CullCommands or {}
 CullCommands["bars"] = HandleBars
+CullCommandUsage = CullCommandUsage or {}
+CullCommandUsage["bars"] = "unlock, lock, idle, reset, order cast power swing, order reset"
 
 CullResourceBars = {
+    VIEWER_FRAME = VIEWER_FRAME,
+    MIN_SYNC_WIDTH = MIN_SYNC_WIDTH,
     Resolve = Resolve,
     Refresh = Refresh,
     Tick = Tick,

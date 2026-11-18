@@ -1432,7 +1432,24 @@ addonTable.CustomiseDialog.WidgetsConfig = {
           }
         }
       },
-    }
+    },
+    ["faction"] = {
+      {
+        label = addonTable.Locales.GENERAL,
+        entries = {
+          {
+            label = addonTable.Locales.SHOW_ONLY_FOR_PVP_FLAGGED,
+            kind = "checkbox",
+            setter = function(details, value)
+              details.showForPvPFlagged = value
+            end,
+            getter = function(details)
+              return details.showForPvPFlagged
+            end,
+          }
+        }
+      },
+    },
   },
   ["auras"] = {
     ["*"] = {
@@ -2141,7 +2158,7 @@ addonTable.CustomiseDialog.WidgetsConfig = {
               details.absorb.applyColor = value.enabled
             end,
             getter = function(details)
-              return {color = details.absorb.color, enabled = details.absorb.color.enabled}
+              return {color = details.absorb.color, enabled = details.absorb.applyColor}
             end,
           },
           { kind = "spacer" },

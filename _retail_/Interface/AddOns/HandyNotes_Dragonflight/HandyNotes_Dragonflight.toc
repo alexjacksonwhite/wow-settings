@@ -1,6 +1,6 @@
 ## Interface: 120105
 ## Title: HandyNotes: Dragonflight
-## Version: 171
+## Version: 173
 ## Notes: Dragonflight Notes
 ## OptionalDeps: Ace3
 ## RequiredDeps: HandyNotes

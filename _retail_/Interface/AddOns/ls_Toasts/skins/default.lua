@@ -57,17 +57,17 @@ E:RegisterSkin("default", {
 	},
 	icon_text_1 = {
 		color = {1, 1, 1},
-		flags = "THINOUTLINE",
+		flags = "OUTLINE",
 		shadow = false,
 	},
 	icon_text_2 = {
 		color = {1, 1, 1},
-		flags = "THINOUTLINE",
+		flags = "OUTLINE",
 		shadow = false,
 	},
 	icon_text_3 = {
 		color = {1, 1, 1},
-		flags = "THINOUTLINE",
+		flags = "OUTLINE",
 		shadow = false,
 	},
 	skull = {

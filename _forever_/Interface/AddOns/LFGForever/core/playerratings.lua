@@ -385,26 +385,29 @@ end
 -------------------------------------------------------
 ---------- The rating stars
 -------------------------------------------------------
--- BLIZZARD'S RECIPE STARS, by the author's decision: three of
--- ProfessionsRecipeFormStarTemplate's look (Blizzard_ProfessionsRecipeSchematicForm.xml
--- :4-14), a dim empty star at .28 alpha with the gold star over it, shown
--- `index <= rank` (Blizzard_ProfessionsRecipeSchematicForm.lua:700-716). Copied,
--- not inherited: the template is in Blizzard_ProfessionsTemplates, which is
--- LoadOnDemand (its .toc:3).
+-- BLIZZARD'S FAVOURITE STARS, by the author's decision: the empty star
+-- (auctionhouse-icon-favorite-off) at full opacity with the gold star
+-- (auctionhouse-icon-favorite) over it, shown `index <= rating`. Blizzard's
+-- own on/off pair for a favourite (its stable, Blizzard_StableUI.lua:439-440,
+-- shows the -off art at full opacity, Blizzard_StableUI.xml:335). The art is
+-- 40 x 36 (AtlasInfo.lua), drawn at exactly half, so it shrinks instead of
+-- stretching: the recipe stars it replaced were 20 x 19 art drawn at their own
+-- size, and looked pixelated at any UI scale above 1. The rules file has the
+-- history (.claude/rules/player-ratings.md).
 --
--- The author's layout: the art's own size (AtlasInfo.lua, 20 x 19), 4 apart,
--- centred at the row's right end, the second line ending 8 before them.
+-- The author's layout: 20 x 18, 4 apart, centred at the row's right end, the
+-- second line ending 8 before them.
 -- Hovering star N lights stars 1 to N in gold, a preview of the rating; the
 -- saved rating shows again when the mouse leaves. The stars only change a
 -- rating; Clear player rating clears one, by name (below).
-local STAR_WIDTH, STAR_HEIGHT = 20, 19
+local STAR_WIDTH, STAR_HEIGHT = 20, 18
 local STAR_GAP = 4
 local STAR_COUNT = 3
 local STARS_WIDTH = STAR_COUNT * STAR_WIDTH + (STAR_COUNT - 1) * STAR_GAP
 -- The second line's own inset from the row's right edge (core/playerrow.lua).
 local STARS_INSET_RIGHT = 8
 local STARS_TO_TEXT_GAP = 8
-local UNEARNED_ALPHA = 0.28
+local STAR_ATLAS, EMPTY_STAR_ATLAS = "auctionhouse-icon-favorite", "auctionhouse-icon-favorite-off"
 
 local function LightStars(stars, count)
 	for index, star in ipairs(stars.Buttons) do
@@ -544,13 +547,12 @@ local function BuildStars(row)
 		star:SetHitRectInsets(-STAR_GAP / 2, -STAR_GAP / 2, 0, 0)
 
 		local unearned = star:CreateTexture(nil, "BACKGROUND")
-		unearned:SetAtlas("tradeskills-star-off")
-		unearned:SetAlpha(UNEARNED_ALPHA)
+		unearned:SetAtlas(EMPTY_STAR_ATLAS)
 		unearned:SetAllPoints()
 		star.Unearned = unearned
 
 		local earned = star:CreateTexture(nil, "OVERLAY")
-		earned:SetAtlas("tradeskills-star")
+		earned:SetAtlas(STAR_ATLAS)
 		earned:SetAllPoints()
 		earned:Hide()
 		star.Earned = earned

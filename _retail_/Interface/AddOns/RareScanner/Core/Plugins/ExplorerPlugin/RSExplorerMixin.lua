@@ -201,7 +201,16 @@ local function AddEntityContinentDropDownValue(entityID, entityInfo, continentDr
 	end
 end
 
-local function PopulateContinentDropDown(mainFrame, continentDropDown, callback)    
+-- Containers can't be favourites, so they are treated as not favourites
+local function IsHiddenByFavourite(favourite)
+    if (favourite) then
+        return not filters[RSConstants.EXPLORER_FILTER_FAVOURITES]
+    end
+
+    return not filters[RSConstants.EXPLORER_FILTER_NOT_FAVOURITES]
+end
+
+local function PopulateContinentDropDown(mainFrame, continentDropDown, callback)
     currentContinentDropDownValues = {}
     local continentDropDownValuesNotSorted = {}
     
@@ -242,7 +251,12 @@ local function PopulateContinentDropDown(mainFrame, continentDropDown, callback)
             if (not filtered and not filters[RSConstants.EXPLORER_FILTER_FILTERED] and RSConfigDB.GetNpcFiltered(npcID) ~= nil) then
                 filtered = true
             end
-            
+
+            -- Ignore if favourite or not favourite
+            if (not filtered and IsHiddenByFavourite(RSConfigDB.IsNpcFavourite(npcID))) then
+                filtered = true
+            end
+
             -- Add if matches collections
             if (not filtered) then
                 AddEntityContinentDropDownValue(npcID, npcInfo, continentDropDownValuesNotSorted, RSConstants.ITEM_SOURCE.NPC)
@@ -272,7 +286,12 @@ local function PopulateContinentDropDown(mainFrame, continentDropDown, callback)
             if (not filtered and not filters[RSConstants.EXPLORER_FILTER_FILTERED] and RSConfigDB.GetContainerFiltered(containerID) ~= nil) then
                 filtered = true
             end
-            
+
+            -- Ignore if not favourites are hidden
+            if (not filtered and IsHiddenByFavourite(false)) then
+                filtered = true
+            end
+
             -- Add if matches collections
             if (not filtered) then
                 AddEntityContinentDropDownValue(containerID, containerInfo, continentDropDownValuesNotSorted, RSConstants.ITEM_SOURCE.CONTAINER)
@@ -664,10 +683,45 @@ local function FilterDropDownMenu_SetupMenu(dropDown, rootDescription)
 			RSConfigDB.SetShowFiltered(true)
 			filters[filterKey] = true
 		end
-			
+
 		return MenuResponse.Refresh;
 	end)
-	
+
+	local favouritesFilter = stateSubmenu:CreateRadio("|A:auctionhouse-icon-favorite:16:16|a "..AL["EXPLORER_FILTER_FAVOURITES"],
+		function(filterKey) return filters[filterKey] end,
+		function(filterKey)
+			-- Overriden by SetResponder
+		end,
+		RSConstants.EXPLORER_FILTER_FAVOURITES)
+	favouritesFilter:SetResponder(function(filterKey)
+		if (filters[filterKey]) then
+			RSConfigDB.SetShowFavourites(false)
+			filters[filterKey] = nil
+		else
+			RSConfigDB.SetShowFavourites(true)
+			filters[filterKey] = true
+		end
+
+		return MenuResponse.Refresh;
+	end)
+
+	local notFavouritesFilter = stateSubmenu:CreateRadio("|A:auctionhouse-icon-favorite-off:16:16|a "..AL["EXPLORER_FILTER_NOT_FAVOURITES"],
+		function(filterKey) return filters[filterKey] end,
+		function(filterKey)
+			-- Overriden by SetResponder
+		end,
+		RSConstants.EXPLORER_FILTER_NOT_FAVOURITES)
+	notFavouritesFilter:SetResponder(function(filterKey)
+		if (filters[filterKey]) then
+			RSConfigDB.SetShowNotFavourites(false)
+			filters[filterKey] = nil
+		else
+			RSConfigDB.SetShowNotFavourites(true)
+			filters[filterKey] = true
+		end
+
+		return MenuResponse.Refresh;
+	end)
 end
 
 -- Every map is nested inside the maps that contain it (cave > zone)
@@ -942,6 +996,31 @@ local function ToggleEntityState(element, elementData)
 	end
 end
 
+local function SetFavouriteTexture(button, favourite)
+	button.Star:SetAtlas(favourite and "auctionhouse-icon-favorite" or "auctionhouse-icon-favorite-off")
+end
+
+function RSExplorerRareList:OnFavouriteEnter(button, elementData)
+	local tooltip = self:GetParent().Tooltip
+	tooltip:SetOwner(button, "ANCHOR_NONE")
+	tooltip:SetPoint("BOTTOMRIGHT", button, "TOPLEFT")
+	tooltip:AddLine(elementData.favourite and AL["EXPLORER_FAVOURITE_REMOVE_DESC"] or AL["EXPLORER_FAVOURITE_ADD_DESC"], 1, 1, 1, true)
+	tooltip:Show()
+end
+
+function RSExplorerRareList:OnFavouriteClick(element, elementData)
+	if (elementData.favourite) then
+		RSConfigDB.DeleteNpcFavourite(elementData.entityID)
+		elementData.favourite = false
+	else
+		RSConfigDB.SetNpcFavourite(elementData.entityID)
+		elementData.favourite = true
+	end
+
+	SetFavouriteTexture(element.FavouriteButton, elementData.favourite)
+	self:OnFavouriteEnter(element.FavouriteButton, elementData)
+end
+
 function RSExplorerRareList:OnElementInitialize(element, elementData)
 	local activeTextures = 0
 	activeTextures = ToggleButtonTexture(activeTextures, element.MountTexture, elementData.hasMissingMount)
@@ -982,7 +1061,14 @@ function RSExplorerRareList:OnElementInitialize(element, elementData)
 	end
 	
 	ToggleEntityState(element, elementData)
-	
+
+	-- Favourite star (only NPCs)
+	element.FavouriteButton:SetShown(elementData.isNpc)
+	SetFavouriteTexture(element.FavouriteButton, elementData.favourite)
+	element.FavouriteButton:SetScript("OnClick", function() self:OnFavouriteClick(element, elementData) end)
+	element.FavouriteButton:SetScript("OnEnter", function(button) self:OnFavouriteEnter(button, elementData) end)
+	element.FavouriteButton:SetScript("OnLeave", function() self:GetParent().Tooltip:Hide() end)
+
 	element:RegisterForClicks("LeftButtonUp", "RightButtonDown");
 	element:SetScript("OnClick", function(element, button) self:OnElementClick(element, elementData, button) end);
 	element:SetScript("OnEnter", function(element) self:OnElementEnter(element, elementData) end);
@@ -1300,6 +1386,7 @@ function RSExplorerRareList:AddToDataProvider(entityID, entityInfo, entityName, 
 		elementData.dead = RSNpcDB.IsNpcKilled(entityID)
 		elementData.custom = entityInfo.custom
 		elementData.isNpc = true
+		elementData.favourite = RSConfigDB.IsNpcFavourite(entityID)
 	else
 		elementData.filtered = RSConfigDB.GetContainerFiltered(entityID) ~= nil
 		elementData.dead = RSContainerDB.IsContainerOpened(entityID)
@@ -1392,7 +1479,12 @@ function RSExplorerRareList:RefreshDataProvider()
 				if (not filtered and not filters[RSConstants.EXPLORER_FILTER_FILTERED] and RSConfigDB.GetNpcFiltered(npcID) ~= nil) then
 					filtered = true
 				end
-			
+
+				-- Ignore if favourite or not favourite
+				if (not filtered and IsHiddenByFavourite(RSConfigDB.IsNpcFavourite(npcID))) then
+					filtered = true
+				end
+
 				if (not filtered) then
 					self:AddEntityToDataProvider(npcID, npcInfo, npcName, RSConstants.ITEM_SOURCE.NPC)
 				end
@@ -1418,7 +1510,12 @@ function RSExplorerRareList:RefreshDataProvider()
 				if (not filtered and not filters[RSConstants.EXPLORER_FILTER_FILTERED] and RSConfigDB.GetContainerFiltered(containerID) ~= nil) then
 					filtered = true
 				end
-			
+
+				-- Ignore if not favourites are hidden
+				if (not filtered and IsHiddenByFavourite(false)) then
+					filtered = true
+				end
+
 				if (not filtered) then
 					self:AddEntityToDataProvider(containerID, containerInfo, RSContainerDB.GetContainerName(containerID), RSConstants.ITEM_SOURCE.CONTAINER)
 				end
@@ -2689,6 +2786,25 @@ function RSExplorerMixin:ShowContentPanels()
 	self.Control:Show()
 end
 
+-- Restores the loot panel state (without animation), only once
+function RSExplorerMixin:RestoreLootPanelState()
+	if (self.lootStateRestored) then
+		return
+	end
+	self.lootStateRestored = true
+
+	self.lootCollapsed = RSConfigDB.IsExplorerLootCollapsed()
+	if (self.lootCollapsed) then
+		local startWidth = self:GetWidth()
+		local point, relativeTo, relativePoint, x, y = self:GetPoint()
+		self.lootProgress = 0
+		self:SetWidth(self.collapsedWidth)
+		self:SetPoint(point, relativeTo, relativePoint, x + (self.collapsedWidth - startWidth) / 2, y)
+		self.RareLoot:SetAlpha(0)
+		self.RareLoot:Hide()
+	end
+end
+
 function RSExplorerMixin:Initialize()
 	filters[RSConstants.EXPLORER_FILTER_DROP_MOUNTS] = RSConfigDB.IsSearchingMounts()
 	filters[RSConstants.EXPLORER_FILTER_DROP_PETS] = RSConfigDB.IsSearchingPets()
@@ -2702,6 +2818,8 @@ function RSExplorerMixin:Initialize()
 	filters[RSConstants.EXPLORER_FILTER_TYPE_NPC] = RSConfigDB.IsShowNpcs()
 	filters[RSConstants.EXPLORER_FILTER_TYPE_CONTAINER] = RSConfigDB.IsShowContainers()
 	filters[RSConstants.EXPLORER_FILTER_FILTERED] = RSConfigDB.IsShowFiltered()
+	filters[RSConstants.EXPLORER_FILTER_FAVOURITES] = RSConfigDB.IsShowFavourites()
+	filters[RSConstants.EXPLORER_FILTER_NOT_FAVOURITES] = RSConfigDB.IsShowNotFavourites()
 	filters[RSConstants.EXPLORER_FILTER_WITHOUT_COLLECTIBLES] = RSConfigDB.IsShowWithoutCollectibles()
 	filters[RSConstants.EXPLORER_FILTER_IGNORE_COLLECTIBLES] = RSConfigDB.IsIgnoreMissingCollectibles()
 	
@@ -2709,17 +2827,7 @@ function RSExplorerMixin:Initialize()
 		filters[string.format(RSConstants.EXPLORER_FILTER_DROP_CUSTOM, groupKey)] = RSConfigDB.IsSearchingCustom(groupKey)
 	end
 	
-	-- Restores the loot panel state (without animation)
-	self.lootCollapsed = RSConfigDB.IsExplorerLootCollapsed()
-	if (self.lootCollapsed) then
-		local startWidth = self:GetWidth()
-		local point, relativeTo, relativePoint, x, y = self:GetPoint()
-		self.lootProgress = 0
-		self:SetWidth(self.collapsedWidth)
-		self:SetPoint(point, relativeTo, relativePoint, x + (self.collapsedWidth - startWidth) / 2, y)
-		self.RareLoot:SetAlpha(0)
-		self.RareLoot:Hide()
-	end
+	self:RestoreLootPanelState()
 
 	self.RareNPCList:Initialize(self);
 	self.RareLoot:Initialize(self);
@@ -2731,6 +2839,8 @@ function RSExplorerMixin:Initialize()
 end
 
 function RSExplorerMixin:OnShow()
+	self:RestoreLootPanelState()
+
     -- check if there is a new database and it requires a new scan
     if (not RSCollectionsDB.IsCollectionsScanDoneWithCurrentVersion()) then
     	self.ScanRequired.ScanRequiredText:SetText(AL["EXPLORER_SCAN_REQUIRED"])

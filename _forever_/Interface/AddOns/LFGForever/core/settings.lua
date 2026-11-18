@@ -99,6 +99,18 @@ local INVITE_MESSAGE_LABEL = L.SETTINGS_INVITE_MESSAGE_LABEL
 local INVITE_MESSAGE_TOOLTIP = L.SETTINGS_INVITE_MESSAGE_TOOLTIP
 local INVITE_MESSAGE_PLACEHOLDERS = {
 	{ "%dungeon%", L.SETTINGS_PLACEHOLDER_DUNGEON },
+	{ "%dungeon_en%", L.SETTINGS_PLACEHOLDER_DUNGEON_EN },
+}
+
+-- EVERY OLDER DEFAULT OF THE INVITE MESSAGE, exactly as RegisterAddOnSetting
+-- wrote it into each character on its first load (Blizzard_Setting.lua:398-402).
+-- A character holding one of these never edited it, so it moves to the
+-- current default; anything else the player typed is theirs. Kept for as long
+-- as a character not played since 2.1.0 may still hold one
+-- (.claude/rules/addon-settings.md, item 4;
+-- .claude/rules/dungeon-en-placeholder.md).
+local INVITE_OLD_DEFAULT_MESSAGES = {
+	"Hey! Want to join %dungeon%?",   -- 0.12.0 to 2.1.0
 }
 
 -- THE MESSAGE FIELD IS OUR OWN ROW: Blizzard ships no text-input settings row
@@ -540,6 +552,15 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	local inviteAutoWhisper = RegisterSetting(category, "inviteAutoWhisper",
 		INVITE_AUTO_WHISPER_LABEL)
 	Settings.CreateCheckbox(category, inviteAutoWhisper, INVITE_AUTO_WHISPER_TOOLTIP)
+
+	-- An older default is cleared first, so the next line writes the current
+	-- one. Exact matches only: a message the player changed is never touched.
+	local savedInvite = LFGF.SavedValue("inviteMessage")
+	for _, old in ipairs(INVITE_OLD_DEFAULT_MESSAGES) do
+		if savedInvite == old then
+			LFGF.SaveValue("inviteMessage", nil)
+		end
+	end
 
 	-- Writes the default into this character's table when the key is nil --
 	-- `== nil`, so an emptied message is kept (Blizzard_Setting.lua:398-402).

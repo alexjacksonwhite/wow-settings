@@ -1,8 +1,10 @@
 # Platynator
 
-## [545](https://github.com/TheMouseNest/Platynator/tree/545) (2026-11-11)
-[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/544...545) 
+## [547](https://github.com/TheMouseNest/Platynator/tree/547) (2026-11-17)
+[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/546...547) 
 
-- Fix typo  
-- Style Select: Custom: Add "Grouped" criteria  
-- Bugfix when altering a style in combat with auras attached  
+- Fix aura colours for highlights  
+- Add "Show for PvP flagged" option to faction markers  
+- Add "PvP Flagged" automatic colour option  
+- Fix health fill text (bug was text gaining alpha > 0 for some reason)  
+- Fix aura colour priorities  
