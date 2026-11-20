@@ -172,7 +172,10 @@ end
 local primary = CreateBar(container, BAR_WIDTH, PRIMARY_HEIGHT)
 Style.AddBorder(primary)
 primary:Hide()
-local primaryText = Style.CreateText(primary, "CENTER")
+local primaryOverlay = CreateFrame("Frame", nil, primary)
+primaryOverlay:SetAllPoints()
+primaryOverlay:SetFrameLevel(primary:GetFrameLevel() + Style.LEVEL_ABOVE_POWER + 1)
+local primaryText = Style.CreateText(primaryOverlay, "CENTER")
 
 local secondaryFrame = CreateFrame("Frame", nil, container)
 secondaryFrame:SetSize(BAR_WIDTH, SECONDARY_HEIGHT)

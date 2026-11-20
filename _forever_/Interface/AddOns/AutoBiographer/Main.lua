@@ -78,6 +78,7 @@ local channelMessageTypes = {
   [42] = messageTypes.TradeServices,
 }
 local damageMeterSessionRetentionCount = 5
+local saveReminderInterval = 60 * 60
 
 -- Slash Commands
 
@@ -278,6 +279,7 @@ function EM.EventHandlers.ADDON_LOADED(self, addonName, ...)
         ShowFriendlyPlayerToolTips = true,
         ShowKillCountOnUnitToolTips = true,
         ShowMinimapButton = true,
+        ShowSaveReminders = true,
         ShowWorldMapEventButton = true,
         ShowTimePlayedOnLevelUp = true,
         TakeScreenshotOnAchievementEarned = false,
@@ -403,7 +405,7 @@ function EM.EventHandlers.ADDON_LOADED(self, addonName, ...)
   end
 
   C_Timer.After(1, function()
-    EM:RequestTimePlayedInterval()
+    EM:RunPeriodicChecks()
   end)
 end
 
@@ -1086,6 +1088,11 @@ end
 
 function EM.EventHandlers.PLAYER_ENTERING_WORLD(self, isLogin, isReload)
   self.PlayerEnteringWorldHasFired = true
+  self.PlayerIsInWorld = true
+  if (isLogin or isReload or not self.NextSaveReminderAt) then
+    self.NextSaveReminderAt = GetTime() + saveReminderInterval
+  end
+  self:CheckSaveReminder()
   AutoBiographer_CampfireSharing:OnEnteringWorld()
   if (isLogin and not Api.IsWoWForever()) then
     local showAnnouncement = not self.PersistentPlayerInfo.ForeverBetaAnnouncementShownLastLogin
@@ -1168,6 +1175,7 @@ function EM.EventHandlers.PLAYER_REGEN_DISABLED(self)
 end
 
 function EM.EventHandlers.PLAYER_REGEN_ENABLED(self)
+  self:CheckSaveReminder()
   AutoBiographer_Milestones:ResumeSharing()
   AutoBiographer_CampfireSharing:Resume()
   self:ScheduleDamageMeterCombatFinalization(self.CurrentDamageMeterSessionId)
@@ -1188,6 +1196,8 @@ function EM.EventHandlers.PLAYER_INTERACTION_MANAGER_FRAME_HIDE(self, type)
 end
 
 function EM.EventHandlers.PLAYER_LEAVING_WORLD(self)
+  self.PlayerIsInWorld = false
+  AutoBiographer_BuffTracking:Reset()
   AutoBiographer_UiActivity:Stop()
   AutoBiographer_FeatureActivity:Stop()
   AutoBiographer_LossOfControl:Stop()
@@ -1216,6 +1226,7 @@ function EM.EventHandlers.PLAYER_LEVEL_UP(self, newLevel)
   AutoBiographer_LossOfControl:SetLevel(newLevel)
   self:UpdateTimestamps(self.PersistentPlayerInfo.CurrentZone, self.PersistentPlayerInfo.CurrentSubZone)
   self.NewLevelToAddToHistory = newLevel
+  if (Todo.OnLevelUp(Controller:GetTodos(), newLevel)) then AutoBiographer_TodoPanel:QueueRefresh() end
   
   local delay = 0.25
   C_Timer.After(delay, function()
@@ -1645,22 +1656,26 @@ function EM.EventHandlers.UNIT_SPELLCAST_CHANNEL_UPDATE(self, unitId)
 end
 
 function EM.EventHandlers.UNIT_SPELLCAST_FAILED(self, unitId, arg2, arg3, arg4, arg5)
-  if (unitId ~= "player") then return end
+  if (self:IsSecretValue(unitId) or unitId ~= "player") then return end
+  AutoBiographer_BuffTracking:CancelCast(arg2)
   --print("UNIT_SPELLCAST_FAILED. " .. unitId .. ", " .. tostring(arg2) .. ", " .. tostring(arg3) .. ", " .. tostring(arg4) .. ", " .. tostring(arg5))
 end
 
 function EM.EventHandlers.UNIT_SPELLCAST_FAILED_QUIET(self, unitId, arg2, arg3, arg4, arg5)
-  if (unitId ~= "player") then return end
+  if (self:IsSecretValue(unitId) or unitId ~= "player") then return end
+  AutoBiographer_BuffTracking:CancelCast(arg2)
   --print("UNIT_SPELLCAST_FAILED_QUIET. " .. unitId .. ", " .. tostring(arg2) .. ", " .. tostring(arg3) .. ", " .. tostring(arg4) .. ", " .. tostring(arg5))
 end
 
 function EM.EventHandlers.UNIT_SPELLCAST_INTERRUPTED(self, unitId, arg2, arg3, arg4, arg5)
-  if (unitId ~= "player") then return end
+  if (self:IsSecretValue(unitId) or unitId ~= "player") then return end
+  AutoBiographer_BuffTracking:CancelCast(arg2)
   --print("UNIT_SPELLCAST_INTERRUPTED. " .. unitId .. ", " .. tostring(arg2) .. ", " .. tostring(arg3) .. ", " .. tostring(arg4) .. ", " .. tostring(arg5))
 end
 
 function EM.EventHandlers.UNIT_SPELLCAST_SENT(self, unitTarget, target, castGUID, spellID)
-  --print("UNIT_SPELLCAST_SENT. " .. unitTarget .. ", " .. tostring(target) .. ", " .. tostring(castGUID) .. ", " .. tostring(spellID))
+  if (self:IsSecretValue(unitTarget) or unitTarget ~= "player") then return end
+  AutoBiographer_BuffTracking:OnCastSent(target, castGUID, spellID)
 end
 
 function EM.EventHandlers.UNIT_SPELLCAST_START(self, unitId, castId, spellId)
@@ -1680,6 +1695,7 @@ function EM.EventHandlers.UNIT_SPELLCAST_SUCCEEDED(self, unitId, castId, spellId
   if (self:IsSecretValue(unitId) or unitId ~= "player") then return end
   self:UpdateClassActivity()
   if (self:IsSecretValue(spellId)) then return end
+  AutoBiographer_BuffTracking:OnCastSucceeded(castId, spellId)
   --print("UNIT_SPELLCAST_SUCCEEDED. " .. unitId .. ", " .. tostring(arg2) .. ", " .. tostring(arg3) .. ", " .. tostring(arg4) .. ", " .. tostring(arg5))
   
   local name, rank, icon, castTime, minRange, maxRange, id = Api.GetSpellInfo(spellId)
@@ -1829,7 +1845,7 @@ Api.RegisterTooltipHandler("OnTooltipSetUnit", "Unit", function(self)
     local buffsGivenNotGrouped = OtherPlayerStatistics.GetSum(otherPlayerStatistics, { AutoBiographerEnum.OtherPlayerTrackingType.BuffsGivenToPlayerNotGrouped })
     local buffsGivenWhileGrouped = OtherPlayerStatistics.GetSum(otherPlayerStatistics, { AutoBiographerEnum.OtherPlayerTrackingType.BuffsGivenToPlayerWhileGrouped })
     if (buffsGivenNotGrouped > 0 or buffsGivenWhileGrouped > 0) then
-      tooltipString = tooltipString .. "Buffs Given (Outside/In Group): " .. tostring(buffsGivenNotGrouped) .. "/" .. tostring(buffsGivenWhileGrouped) .. ". "
+      tooltipString = tooltipString .. "Buffs Given: " .. tostring(buffsGivenNotGrouped + buffsGivenWhileGrouped) .. ". "
     end
 
     local timeGrouped = OtherPlayerStatistics.GetSum(otherPlayerStatistics, { AutoBiographerEnum.OtherPlayerTrackingType.TimeSpentGroupedWithPlayer })
@@ -1997,13 +2013,28 @@ function EM:RequestTimePlayed(showMessage)
   RequestTimePlayed()
 end
 
-function EM:RequestTimePlayedInterval()
+function EM:CheckSaveReminder()
+  if (not self.PlayerIsInWorld or not self.NextSaveReminderAt or AutoBiographer_Settings.Options.ShowSaveReminders == false) then return end
+
+  local now = GetTime()
+  if (now < self.NextSaveReminderAt or InCombatLockdown()) then return end
+
+  self.NextSaveReminderAt = now + saveReminderInterval
+  local action = "Run /reload when convenient to save your progress."
+  if (AutoBiographer_Settings.Options.ShowMinimapButton ~= false) then
+    action = "Ctrl+right-click the AutoBiographer minimap icon to save and reload, or type /reload."
+  end
+  print("|cffffd700[AutoBiographer]|r Your recent progress could be lost if WoW crashes. " .. action)
+end
+
+function EM:RunPeriodicChecks()
+  self:CheckSaveReminder()
   if (not self.TimePlayedMessageLastTimestamp or GetTime() - self.TimePlayedMessageLastTimestamp >= 30) then
     EM:RequestTimePlayed(false)
   end
 
   C_Timer.After(60, function()
-    EM:RequestTimePlayedInterval()
+    EM:RunPeriodicChecks()
   end)
 end
 
@@ -2170,6 +2201,7 @@ function EM:SnapshotOtherPlayerAuras(unitId)
   local unitGuid = UnitGUID(unitId)
   if (self:IsSecretValue(unitGuid) or not unitGuid) then return end
 
+  AutoBiographer_BuffTracking:ObserveUnit(unitId)
   local auraState = { ByAuraInstanceId = {}, BySpellId = {} }
   for index = 1, 255 do
     local auraData = Api.GetAuraDataByIndex(unitId, index, "HELPFUL")
@@ -2240,6 +2272,7 @@ function EM:TrackOtherPlayerBuff(unitId)
   end
 
   Controller:OnBuffedOtherPlayer(catalogUnitId, UnitName(unitId), isGroupedWithPlayer)
+  return true
 end
 
 -- These are the aura spells, not the spells used to place a totem. Matching
@@ -2294,7 +2327,8 @@ function EM:TryTrackOtherPlayerBuff(unitId, auraData, previousAura, isRefresh)
       auraData.expirationTime <= previousAura.ExpirationTime)) then return end
   if (not self:ShouldTrackOtherPlayerBuff(previousAura)) then return end
 
-  self:TrackOtherPlayerBuff(unitId)
+  if (AutoBiographer_BuffTracking:WasCastCounted(unitId, auraData)) then return end
+  if (self:TrackOtherPlayerBuff(unitId)) then AutoBiographer_BuffTracking:OnAuraCounted(unitId, auraData) end
 end
 
 function EM:OnUnitAura(unitId, updateInfo)
@@ -2303,6 +2337,7 @@ function EM:OnUnitAura(unitId, updateInfo)
   local unitGuid = UnitGUID(unitId)
   if (self:IsSecretValue(unitGuid) or not unitGuid) then return end
 
+  AutoBiographer_BuffTracking:ObserveUnit(unitId)
   local auraState = self.OtherPlayerAuraStates[unitGuid]
   -- Check secrecy before testing the boolean or iterating any update lists.
   -- Invalidate the baseline because we cannot observe these aura changes.
@@ -2326,7 +2361,7 @@ function EM:OnUnitAura(unitId, updateInfo)
       return
     end
     if (auraData.isHelpful) then
-      local previousAura = not self:IsSecretValue(auraData.spellId) and auraState.BySpellId[auraData.spellId] or nil
+      local previousAura = not self:IsSecretValue(auraData.spellId) and AutoBiographer_BuffTracking:GetPreviousAura(auraState, auraData.spellId) or nil
       if (not self:StoreOtherPlayerAura(auraState, auraData)) then
         self.OtherPlayerAuraStates[unitGuid] = nil
         return
@@ -3094,6 +3129,8 @@ function EM:ClearCharacterData(doNotRequireConfirmation, doNotReloadUI)
     AutoBiographer_FeatureActivity:Stop()
     AutoBiographer_FeatureActivity.States = {}
     AutoBiographer_FeatureActivity.PendingStatistics = {}
+    AutoBiographer_BuffTracking:Reset()
+    self.OtherPlayerAuraStates = {}
     AutoBiographer_LossOfControl:Stop()
     AutoBiographer_LossOfControl.PendingStatistics = {}
     _G["AUTOBIOGRAPHER_CATALOGS_CHAR"] = nil

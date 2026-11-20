@@ -80,8 +80,25 @@ local MESSAGE_PLACEHOLDERS = {
 	{ "%level%", L.SETTINGS_PLACEHOLDER_LEVEL },
 	{ "%talents%", L.SETTINGS_PLACEHOLDER_TALENTS },
 	{ "%role%", L.SETTINGS_PLACEHOLDER_ROLE },
+	{ "%dungeon%", L.SETTINGS_PLACEHOLDER_GROUP_DUNGEON },
+	{ "%dungeon_en%", L.SETTINGS_PLACEHOLDER_GROUP_DUNGEON_EN },
 }
 local MESSAGE_MAX_LETTERS = 200
+
+-- EVERY OLDER DEFAULT OF THE ASK TO JOIN MESSAGE that a saved file can still
+-- hold untouched: the load below wrote it into each character with none. A
+-- character holding one exactly never edited it, so it moves to the current
+-- default; anything else the player typed is theirs. Not the defaults before
+-- these: the swap that moved them was removed once none could be left
+-- (.claude/rules/per-character-ask-to-join-message.md), so a copy now is one
+-- the player typed. The second was never released; the author's test
+-- characters hold it. Kept for as long as a character not played since 2.2.0
+-- may still hold one (.claude/rules/addon-settings.md, item 4;
+-- .claude/rules/ask-to-join-dungeon.md).
+local ASK_TO_JOIN_OLD_DEFAULT_MESSAGES = {
+	"Hi! I am a %talents% %class%, %level%. Inv please",   -- 0.9.0 to 2.2.0
+	"Hi! I am a %talents% %class%, %level%. Inv please for %dungeon_en%",   -- 2.3.0-dev.2
+}
 
 -------------------------------------------------------
 ---------- Auto-whisper on Invite
@@ -524,9 +541,9 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	-- LFGF.AskToJoinMessage (core/main.lua) reads LFGForeverCharDB and nothing
 	-- else, with no default of its own. A character with none yet (nil) gets
 	-- the default; a message the character emptied is kept, because it is not
-	-- nil. Nothing else is ever rewritten: until 0.20.0 an exact old default
-	-- was swapped for the current one, removed once no saved file could still
-	-- hold one (.claude/rules/addon-settings.md, item 4).
+	-- nil. The only other rewrite is an exact older default
+	-- (ASK_TO_JOIN_OLD_DEFAULT_MESSAGES, above), cleared first so it gets the
+	-- current one (.claude/rules/addon-settings.md, item 4).
 	--
 	-- From 0.11.0 to 0.13.0 a character with none got a copy of the
 	-- account-wide LFGForeverDB.askToJoinMessage instead. The copy was removed
@@ -535,6 +552,12 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	-- every load; that clean-up was removed in 0.21.0-dev.5, by the author's
 	-- decision, so a file last saved by 0.13.0 or older keeps the old text,
 	-- unread. .claude/rules/per-character-ask-to-join-message.md
+	local savedMessage = LFGF.SavedValue("askToJoinMessage")
+	for _, old in ipairs(ASK_TO_JOIN_OLD_DEFAULT_MESSAGES) do
+		if savedMessage == old then
+			LFGF.SaveValue("askToJoinMessage", nil)
+		end
+	end
 	if LFGF.SavedValue("askToJoinMessage") == nil then
 		LFGF.SaveValue("askToJoinMessage", LFGF.ASK_TO_JOIN_DEFAULT_MESSAGE)
 	end

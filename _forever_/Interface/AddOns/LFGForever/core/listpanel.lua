@@ -111,8 +111,9 @@ local askedParties = {}
 
 -- THE WHISPER IS A SETTING NOW: "Auto-whisper on Ask to Join" and its message,
 -- under Options -> AddOns -> LFG Forever (core/settings.lua). The text, with
--- its placeholders (%class%, %level%, %talents%, %role%) filled in, comes from
--- LFGF.AskToJoinMessage in core/main.lua at CLICK time.
+-- its placeholders (%class%, %level%, %talents%, %role%, and the group's
+-- %dungeon% and %dungeon_en%) filled in, comes from LFGF.AskToJoinMessage in
+-- core/main.lua at CLICK time.
 
 -- THE BUTTON SHAPE AND THE ACTION COOLDOWN NOW LIVE IN core/main.lua, because
 -- core/whisperlog.lua puts the same plus on an incoming whisper. Sharing the
@@ -243,7 +244,12 @@ end
 ---
 --- WHAT THE CLICK DOES follows the setting, read when the button is CLICKED so
 --- a change in the settings takes effect on rows already drawn:
----   * LFGF.AskToJoinMessage() returns text -> whisper it to the leader;
+---   * LFGF.AskToJoinMessage(activityIDs) returns text -> whisper it to the
+---     leader. activityIDs are the group's, read with its leader's name when
+---     the row was drawn (a result update redraws the row), so %dungeon%
+---     names what the row shows; through Readable, because the field carries
+---     no NeverSecret (LFGListInfoDocumentation.lua:983) -- an unreadable list
+---     is nil, which main.lua fills in as "";
 ---   * it returns nil (checkbox off, or an empty message) -> open a whisper to
 ---     the leader for the player to type in, ChatFrameUtil.SendTell
 ---     (ChatFrameUtil.lua:383-386), the call Blizzard's own "Send Message"
@@ -281,6 +287,7 @@ local function UpdateAskToJoinButton(row, info, isDelisted, isSolo)
 	ShowAsked(button, partyGUID ~= nil and askedParties[partyGUID] == true)
 
 	local leaderName = info.leaderName
+	local activityIDs = Readable(info.activityIDs, nil)
 	button.action = function()
 		if not canaccessvalue(leaderName) then
 			return
@@ -292,7 +299,7 @@ local function UpdateAskToJoinButton(row, info, isDelisted, isSolo)
 				button:GetScript("OnEnter")(button)
 			end
 		end
-		local message = LFGF.AskToJoinMessage()
+		local message = LFGF.AskToJoinMessage(activityIDs)
 		if message == nil then
 			ChatFrameUtil.SendTell(leaderName)
 			-- Nothing was sent, so no cooldown (see RunAction, core/main.lua).
@@ -498,10 +505,6 @@ local function UpdatePlaystyle(row, info)
 	label:Show()
 end
 
--- Quests & Zones: a local of Blizzard's (Mainline/LFGVanilla_Constants.lua:12),
--- so copied.
-local QUEST_CATEGORY_ID = 116
-
 --- The INLINE NOTE: a Quests & Zones listing's details text (its comment,
 --- LFGListInfoDocumentation.lua:986), which Blizzard's Create Listing makes
 --- mandatory for that category, the only one with no activity to pick
@@ -517,7 +520,7 @@ local function InlineNote(info)
 	end
 	local activityIDs = Readable(info.activityIDs, nil)
 	local activity = activityIDs and activityIDs[1] and C_LFGList.GetActivityInfoTable(activityIDs[1])
-	if not activity or activity.categoryID ~= QUEST_CATEGORY_ID then
+	if not activity or activity.categoryID ~= LFGF.QUESTS_CATEGORY_ID then
 		return nil
 	end
 	return (comment:match("^%s*(.-)%s*$"):gsub("%s+", " "))

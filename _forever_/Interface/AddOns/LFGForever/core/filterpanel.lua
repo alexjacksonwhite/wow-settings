@@ -2368,9 +2368,10 @@ function LFGF.CreateFilterPanel(parent)
 	--- The activities ticked in the activity dropdown RIGHT NOW, in the order
 	--- they were ticked, as a fresh copy: nothing outside can change the
 	--- selection through it. Not a search snapshot -- a tick counts before
-	--- Search is clicked. core/window.lua hands this to the invite whisper
-	--- (LFGF.SetInviteActivitySource, core/main.lua), which names them when the
-	--- player has no listing. Deliberately NOT part of FilterSnapshot: that
+	--- Search is clicked. core/window.lua hands this to both whispers
+	--- (LFGF.SetActivityFilterSource, core/main.lua): the invite whisper names
+	--- them when the player has no listing, and Ask to Join names the group's
+	--- ticked ones. Deliberately NOT part of FilterSnapshot: that
 	--- shape is what is saved and what My filters keep, and activities are
 	--- neither (.claude/rules/saved-filters.md).
 	function panel:SelectedActivityIDs() return CopyTable(self.selectedActivityIDs) end

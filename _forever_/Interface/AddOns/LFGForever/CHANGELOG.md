@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0
+
+- New: `%dungeon%` and `%dungeon_en%` in the Ask to Join message name the group's dungeon: the ones you ticked in the activity filter, or all of the group's, at most 3. The default message now ends "Inv please to %dungeon_en%", so if you never changed your message, Ask to Join names the dungeon in English.
+- Fixed: listed in Quests & Zones, Invite no longer whispers a list of every zone. It only invites.
+
 ## 2.2.0
 
 - New: Quests & Zones listings in the LFG list show the group's details on a line of their own, after a note icon.

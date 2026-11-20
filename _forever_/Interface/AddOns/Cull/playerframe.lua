@@ -232,6 +232,11 @@ local function FitMainlineHealthBar(hbc, hb, manaBar)
 end
 
 local function SetHealthTextOffset(hbc, y)
+  local texts = { hbc.HealthBarText, hbc.LeftText, hbc.RightText }
+  if not CullFlags.HealthText then
+    for _, text in pairs(texts) do ForceAlpha0(text) end
+    return
+  end
   if hbc.HealthBarText then hbc.HealthBarText:SetPoint("CENTER", hbc, "CENTER", 0, y) end
   if hbc.LeftText then hbc.LeftText:SetPoint("LEFT", hbc, "LEFT", HEALTH_TEXT_SIDE_INSET, y) end
   if hbc.RightText then hbc.RightText:SetPoint("RIGHT", hbc, "RIGHT", -HEALTH_TEXT_SIDE_INSET, y) end
@@ -273,6 +278,10 @@ local function RaisePlayerName()
   local main = GetPlayerFrameContentMain()
   local name = main and (main.Name or main.PlayerName) or _G.PlayerName
   if not name then return end
+  if not CullFlags.PlayerName then
+    ForceAlpha0(name)
+    return
+  end
   local _, relativeTo, relativePoint, x = name:GetPoint(1)
   name:ClearAllPoints()
   name:SetPoint("CENTER", relativeTo, relativePoint, x, CullFlags.XPOnName and PLAYER_NAME_IN_BOX_Y or PLAYER_NAME_Y)

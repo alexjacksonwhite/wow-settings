@@ -70,7 +70,10 @@ local L = {
 	SETTINGS_ASK_TO_JOIN_AUTO_WHISPER_TOOLTIP = "When on, Ask to Join whispers the group leader your message. "
 		.. "When off, it opens a whisper so you can type your own.",
 	SETTINGS_ASK_TO_JOIN_MESSAGE_LABEL = "Message",
-	SETTINGS_ASK_TO_JOIN_MESSAGE_TOOLTIP = "%class% and %level% become your class and level. %talents% becomes your active talent tree: the one you have spent the most points in. %role% becomes the roles you selected in Blizzard's Group Finder. Up to 200 characters. Saved for this character.",
+	SETTINGS_ASK_TO_JOIN_MESSAGE_TOOLTIP = "%class% and %level% become your class and level. %talents% becomes your active talent tree: the one you have spent the most points in. %role% becomes the roles you selected in Blizzard's Group Finder. "
+		.. "%dungeon% becomes the dungeon you are trying to join, in your game's client language. "
+		.. "%dungeon_en% becomes the dungeon you are trying to join, in English. "
+		.. "Up to 200 characters. Saved for this character.",
 	-- The "?" beside each message box: a title, then one bulleted line per
 	-- keyword, "<keyword> - <description>". Only the description is here: the
 	-- keyword, its colour and the bullet are added by core/settings.lua.
@@ -79,17 +82,23 @@ local L = {
 	SETTINGS_PLACEHOLDER_LEVEL = "your level",
 	SETTINGS_PLACEHOLDER_TALENTS = "your main talent tree: the one with the most points",
 	SETTINGS_PLACEHOLDER_ROLE = "the roles you selected in Blizzard's Group Finder",
+	-- Ask to Join's %dungeon% and %dungeon_en%: the GROUP's activities, not the
+	-- player's own listing (the two SETTINGS_PLACEHOLDER_DUNGEON keys are Invite's).
+	SETTINGS_PLACEHOLDER_GROUP_DUNGEON = "the dungeon you are trying to join, in your game's client language",
+	SETTINGS_PLACEHOLDER_GROUP_DUNGEON_EN = "the dungeon you are trying to join, in English",
 	SETTINGS_PLACEHOLDER_DUNGEON = "the dungeons of your listing in your game's client language, "
-		.. "or with no listing, the activities ticked in the activity filter",
-	SETTINGS_PLACEHOLDER_DUNGEON_EN = "the same, with dungeon and raid names in English",
+		.. "or with no listing, the activities selected in the activity filter",
+	SETTINGS_PLACEHOLDER_DUNGEON_EN = "the dungeons of your listing in English, "
+		.. "or with no listing, the activities selected in the activity filter",
 	SETTINGS_INVITE_AUTO_WHISPER_LABEL = "Auto-whisper on Invite",
 	SETTINGS_INVITE_AUTO_WHISPER_TOOLTIP = "When on, inviting a player from the players list also "
 		.. "whispers them your message. When off, it only invites.",
 	SETTINGS_INVITE_MESSAGE_LABEL = "Message",
 	SETTINGS_INVITE_MESSAGE_TOOLTIP = "%dungeon% becomes the dungeon of your listing in your game's "
 		.. "client language, or all of them if it has several (\"Deadmines, Wailing Caverns or Shadowfang Keep\"). "
-		.. "With no listing, it becomes the activities ticked in the activity filter. "
-		.. "%dungeon_en% does the same, with dungeon and raid names in English. "
+		.. "With no listing, it becomes the activities selected in the activity filter. "
+		.. "%dungeon_en% becomes the dungeons of your listing in English, "
+		.. "or with no listing, the activities selected in the activity filter. "
 		.. "Up to 200 characters. Saved for this character.",
 	SETTINGS_SEARCH_HEADER = "Search",
 	SETTINGS_SHOW_ALL_LEVELS_LABEL = "Show all level activities",

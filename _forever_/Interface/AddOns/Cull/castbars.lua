@@ -25,6 +25,28 @@ local LATE_INTERRUPT = 0.1
 local TEST_SECONDS = 3
 local TEST_NAME = "Cull cast bar test"
 local PREVIEW_LOOP = Style.PREVIEW_LOOP
+local MARKER_COLOR = CullColors.white
+local MARKER_WIDTH = 1
+local LAG_MAX_MS = 200
+local CASTBAR_DEFAULT_MARGIN_MS = 15
+local LOG_MAX = 30
+local LOG_SHOW = 8
+local LOG_STALE = 5
+local MS = 1000
+local CASTBAR_SHOW_TIME = false
+local CASTBAR_FLASH_COLOR = CullColors.castFlash
+local CASTBAR_FLASH_STYLE = "hold"
+local CASTBAR_FLASH_TARGET = "bar"
+local CASTBAR_FLASH_BAR_ALPHA = 0.8
+local FLASH_LEVEL_OFFSET = 2
+local CASTBAR_FLASH_FULLSCREEN = false
+local CASTBAR_FLASH_FULLSCREEN_ALPHA = 0.25
+local CASTBAR_FLASH_PULSES = 3
+local CASTBAR_FLASH_BLIZZARD_IN = 0.05
+local CASTBAR_FLASH_BLIZZARD_OUT = 0.15
+local CASTBAR_FLASH_SIZE = 40
+local CASTBAR_FLASH_SECONDS = 0.4
+local CASTBAR_REACTION_SECONDS = 0.01
 local PREVIEW_TEXT = "Cast bar"
 
 local Readable = Style.Readable
@@ -86,6 +108,15 @@ local function CreateBar(unit, anchor)
     bar.time:SetPoint("RIGHT", -TEXT_INSET, 0)
     bar.time:SetJustifyH("RIGHT")
     Fit(bar)
+    if unit == "player" then
+        bar.marker = bar:CreateTexture(nil, "OVERLAY")
+        bar.marker:SetTexture(FLAT_TEXTURE)
+        bar.marker:SetVertexColor(unpack(MARKER_COLOR))
+        bar.marker:SetWidth(MARKER_WIDTH)
+        bar.marker:SetPoint("TOPLEFT", bar, "TOPLEFT")
+        bar.marker:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT")
+        bar.marker:Hide()
+    end
     bar:Hide()
     return bar
 end
@@ -186,6 +217,139 @@ local function Clear(unit)
     end
 end
 
+local sentAt, changedAt, startDelta, entry
+
+local function LagSeconds()
+    local lag = startDelta or (CullSwing and CullSwing.Ping and CullSwing.Ping())
+    if not lag then return nil end
+    local extra = CullCastDB and tonumber(CullCastDB.lagMs) or CASTBAR_DEFAULT_MARGIN_MS
+    return math.max(0, lag - extra / MS)
+end
+
+local function HideMarker(bar)
+    if bar.marker then bar.marker:Hide() end
+end
+
+local function ShowMarker(bar, state)
+    HideMarker(bar)
+    local _, _, _, first, last = UnitCastingInfo("player")
+    local lag = LagSeconds()
+    if not (lag and type(first) == "number" and type(last) == "number") or IsSecret(first) or IsSecret(last) then return end
+    local length = (last - first) / MS
+    if length <= 0 then return end
+    state.endAt = last / MS
+    state.lag = lag
+    state.share = math.max(0, math.min(1, 1 - (lag + CASTBAR_REACTION_SECONDS) / length))
+    if entry then entry.lag, entry.length = lag, length end
+    bar.marker:Show()
+end
+
+local flashFrame
+
+local function FlashFrame()
+    if flashFrame then return flashFrame end
+    local bar = CASTBAR_FLASH_TARGET == "bar" and bars.player
+    local frame = CreateFrame("Frame", nil, bar or UIParent)
+    local alpha = 1
+    if bar then
+        frame:SetAllPoints(bar)
+        frame:SetFrameLevel(bar:GetFrameLevel() + FLASH_LEVEL_OFFSET)
+        alpha = CASTBAR_FLASH_BAR_ALPHA
+    else
+        frame:SetFrameStrata("FULLSCREEN_DIALOG")
+        if CASTBAR_FLASH_FULLSCREEN then
+            frame:SetAllPoints(UIParent)
+            alpha = CASTBAR_FLASH_FULLSCREEN_ALPHA
+        else
+            frame:SetSize(CASTBAR_FLASH_SIZE, CASTBAR_FLASH_SIZE)
+            frame:SetPoint("CENTER", UIParent, "CENTER")
+        end
+    end
+    local texture = frame:CreateTexture(nil, "OVERLAY")
+    texture:SetAllPoints(frame)
+    texture:SetTexture(FLAT_TEXTURE)
+    texture:SetVertexColor(unpack(CASTBAR_FLASH_COLOR))
+    texture:SetAlpha(alpha)
+    frame:Hide()
+    flashFrame = frame
+    return frame
+end
+
+local CASTBAR_FLASH_ALPHA = {
+    solid = function() return 1 end,
+    fade = function(age) return 1 - age / CASTBAR_FLASH_SECONDS end,
+    pulse = function(age) return math.abs(math.sin(age / CASTBAR_FLASH_SECONDS * CASTBAR_FLASH_PULSES * math.pi)) end,
+}
+
+local function HideFlash()
+    if not flashFrame or not (flashFrame.started or flashFrame:IsShown()) then return end
+    if UIFrameFlashStop then UIFrameFlashStop(flashFrame) end
+    flashFrame.started = false
+    flashFrame:Hide()
+end
+
+local function ShowFlash(age)
+    if not CullFlags.CastFlash then return end
+    if not age or age >= CASTBAR_FLASH_SECONDS then return HideFlash() end
+    local frame = FlashFrame()
+    if CASTBAR_FLASH_STYLE == "blizzard" then
+        if UIFrameFlash and not frame.started then
+            frame.started = true
+            UIFrameFlash(frame, CASTBAR_FLASH_BLIZZARD_IN, CASTBAR_FLASH_BLIZZARD_OUT, CASTBAR_FLASH_SECONDS, false, 0, 0)
+        end
+        return
+    end
+    frame:SetAlpha((CASTBAR_FLASH_ALPHA[CASTBAR_FLASH_STYLE] or CASTBAR_FLASH_ALPHA.solid)(age))
+    frame:Show()
+end
+
+local function PlaceMarker(bar, state)
+    if not (bar.marker and state.share) then return end
+    local x = state.share * bar:GetWidth()
+    bar.marker:ClearAllPoints()
+    bar.marker:SetPoint("TOPLEFT", bar, "TOPLEFT", x, 0)
+    bar.marker:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", x, 0)
+    local now = GetTime()
+    if not state.flashAt and now >= state.endAt - state.lag - CASTBAR_REACTION_SECONDS then state.flashAt = now end
+    if CASTBAR_FLASH_STYLE == "hold" then
+        if state.flashAt and not state.held then
+            state.held = true
+            Style.ColorBar(bar, unpack(CASTBAR_FLASH_COLOR))
+        end
+        return
+    end
+    ShowFlash(state.flashAt and now - state.flashAt)
+end
+
+local function NoteStart()
+    local now = GetTime()
+    startDelta = sentAt and now - sentAt <= LOG_STALE and now - sentAt or nil
+    sentAt = nil
+    local ping = CullSwing and CullSwing.Ping and CullSwing.Ping()
+    entry = { spell = (UnitCastingInfo("player")), delta = startDelta, ping = ping }
+end
+
+local function NoteMove()
+    local state = states.player
+    if entry and state.kind == "cast" and state.endAt and not entry.move then
+        entry.move = GetTime() - state.endAt
+    end
+end
+
+local function NoteOutcome(outcome)
+    if not entry then return end
+    if entry.outcome then
+        entry.late = outcome
+        return
+    end
+    entry.outcome = outcome
+    CullCastDB = CullCastDB or {}
+    local log = CullCastDB.log or {}
+    CullCastDB.log = log
+    log[#log + 1] = entry
+    if #log > LOG_MAX then table.remove(log, 1) end
+end
+
 local function Begin(unit, stale)
     local bar = bars[unit]
     if not bar or unlocked or not IsEnabled(unit) then return false end
@@ -199,7 +363,7 @@ local function Begin(unit, stale)
     end
     if not (name and duration) then return false end
     if stale and Readable(castID) and castID == stale then return false end
-    local state = { kind = channel and "channel" or "cast", duration = duration }
+    local state = { kind = channel and "channel" or "cast", duration = duration, name = text or name }
     if Readable(castID) then state.castID = castID end
     if not IsSecret(notInterruptible) then state.notInterruptible = notInterruptible end
     states[unit] = state
@@ -212,7 +376,10 @@ local function Begin(unit, stale)
     Fit(bar)
     bar:SetAlpha(GROUP_ALPHA)
     bar:Show()
-    if unit == "player" then DockGroup() end
+    if unit == "player" then
+        DockGroup()
+        if channel then HideMarker(bar) else ShowMarker(bar, state) end
+    end
     return true
 end
 
@@ -279,6 +446,14 @@ local function OnFailure(text, interrupt)
     end
 end
 
+local function Rescue(unit, castID)
+    local state, bar = states[unit], bars[unit]
+    if state.kind ~= "failed" or GetTime() - state.at > FAIL_HOLD or SameCast(state, castID) == false then return end
+    Style.ColorBar(bar, unpack(CAST_COLOR))
+    bar.label:SetText(state.name or "")
+    End(unit)
+end
+
 local UNIT_HANDLERS = {
     UNIT_SPELLCAST_START = Refresh,
     UNIT_SPELLCAST_CHANNEL_START = Refresh,
@@ -322,7 +497,7 @@ local function StartTest()
 end
 
 local function SetTime(bar, remaining)
-    if remaining == nil or IsSecret(remaining) then
+    if remaining == nil or IsSecret(remaining) or not CASTBAR_SHOW_TIME then
         bar.time:SetText("")
     else
         bar.time:SetFormattedText("%.1f", remaining)
@@ -334,10 +509,15 @@ local function Draw()
     for unit, bar in pairs(bars) do
         local state = states[unit]
         local kind = state.kind
+        if unit == "player" and not RUNNING[kind] then
+            HideMarker(bar)
+            HideFlash()
+        end
         if RUNNING[kind] and not StillCasting(unit) then
             Conclude(unit)
         elseif RUNNING[kind] then
             SetTime(bar, state.duration:GetRemainingDuration())
+            if unit == "player" then PlaceMarker(bar, state) end
         elseif kind == "test" then
             local share = (now - state.at) / TEST_SECONDS
             if share >= 1 then
@@ -376,18 +556,40 @@ if CullResourceBars and CullResourceBars.Subscribe then
 end
 
 local ev = CreateFrame("Frame")
-local EVENTS = { "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED" }
+local EVENTS = {
+    "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER_FOCUS_CHANGED",
+    "CURRENT_SPELL_CAST_CHANGED", "UNIT_SPELLCAST_SENT", "UNIT_SPELLCAST_SUCCEEDED", "PLAYER_STARTED_MOVING",
+}
 for event in pairs(UNIT_HANDLERS) do EVENTS[#EVENTS + 1] = event end
 for _, event in ipairs(EVENTS) do
     CullRegisterEvent(ev, event)
 end
+local OUTCOMES = {
+    UNIT_SPELLCAST_SUCCEEDED = "succeeded", UNIT_SPELLCAST_FAILED = "failed", UNIT_SPELLCAST_INTERRUPTED = "interrupted",
+}
 ev:SetScript("OnEvent", function(_, event, unit, castID)
     if event == "PLAYER_ENTERING_WORLD" then
         SetBlizzardFrames()
         RefreshAll()
     elseif UNIT_CHANGES[event] then
         if bars[UNIT_CHANGES[event]] then Refresh(UNIT_CHANGES[event]) end
+    elseif event == "CURRENT_SPELL_CAST_CHANGED" then
+        changedAt = GetTime()
+    elseif event == "PLAYER_STARTED_MOVING" then
+        NoteMove()
+    elseif event == "UNIT_SPELLCAST_SENT" then
+        if unit == "player" then sentAt, changedAt = changedAt or GetTime(), nil end
+    elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
+        if unit == "player" then
+            sentAt = nil
+            NoteOutcome(OUTCOMES[event])
+            Rescue(unit, castID)
+        end
     elseif bars[unit] then
+        if unit == "player" then
+            if event == "UNIT_SPELLCAST_START" then NoteStart() end
+            if OUTCOMES[event] then NoteOutcome(OUTCOMES[event]) end
+        end
         UNIT_HANDLERS[event](unit, castID)
     end
 end)
@@ -406,6 +608,20 @@ local function HandleCast(args, words)
         CullCastDB.onDemand = unit == "casting"
         DockGroup()
         CullPrint(unit == "casting" and "player cast bar takes room in the stack only while casting" or "player cast bar always takes room in the stack")
+    elseif action == "lag" then
+        local value = tonumber(unit)
+        if value and value >= 0 and value <= LAG_MAX_MS then CullCastDB.lagMs = value end
+        CullPrint(string.format("move marker safety margin %d ms (0 to %d), taken off the send to start delay (or ping when there is none) so the marker lands later", CullCastDB.lagMs or CASTBAR_DEFAULT_MARGIN_MS, LAG_MAX_MS))
+    elseif action == "log" then
+        local log = CullCastDB.log or {}
+        for index = math.max(1, #log - LOG_SHOW + 1), #log do
+            local row = log[index]
+            CullPrint(string.format("%s len %.2f delta %s ping %s lag %s move %s -> %s%s", tostring(row.spell), row.length or 0,
+                row.delta and string.format("%.0fms", row.delta * MS) or "?", row.ping and string.format("%.0fms", row.ping * MS) or "?",
+                row.lag and string.format("%.0fms", row.lag * MS) or "?", row.move and string.format("%+.0fms", row.move * MS) or "none",
+                tostring(row.outcome), row.late and (" then " .. row.late) or ""))
+        end
+        if #log == 0 then CullPrint("no casts logged yet") end
     elseif args["test"] then
         CullPrint(StartTest() and "test cast on every cast bar for " .. TEST_SECONDS .. " seconds"
             or "close Edit Mode and /cull bars lock first")
@@ -424,7 +640,7 @@ end
 CullCommands = CullCommands or {}
 CullCommands["cast"] = HandleCast
 CullCommandUsage = CullCommandUsage or {}
-CullCommandUsage["cast"] = "enable or disable player, target or focus, stack always or casting, test, status"
+CullCommandUsage["cast"] = "enable or disable player, target or focus, stack always or casting, lag <ms>, log, test, status"
 
 CullCastBars = {
     Draw = Draw,
@@ -435,6 +651,6 @@ CullCastBars = {
 table.insert(CullFeatures, {
     module = "Cast Bars",
     label = "Player, target and focus cast bars",
-    description = "Flat cast bars in the resource bars' width, the player's docked under them and dragged with them as one group. Only the player bar is on by default. The game's bar returns when one is disabled. /cull cast enable or disable player, target or focus, /cull cast test",
+    description = "Flat cast bars in the resource bars' width, the player's docked under them and dragged with them as one group. Only the player bar is on by default. The game's bar returns when one is disabled. /cull cast enable or disable player, target or focus, /cull cast test. The player bar marks when to start moving so a cast still goes off (/cull cast lag, /cull cast log)",
 })
 -- GENERATED, edit src/modules/castbars.lua

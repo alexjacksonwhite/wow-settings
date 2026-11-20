@@ -30,6 +30,7 @@ castbars.lua
 xpframe.lua
 minimap.lua
 mp5.lua
+manacost.lua
 durability.lua
 itemlevel.lua
 naked.lua

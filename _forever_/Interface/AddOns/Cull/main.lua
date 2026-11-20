@@ -2,19 +2,18 @@
 local ADDON_NAME = ...
 CullAddonPath = "Interface\\AddOns\\" .. ADDON_NAME .. "\\"
 
--- Feature flags, flipped by editing the defaults. XPBar is the old bar under the portrait, being sunset.
+-- Feature flags, flipped by editing this table. XPBar is the old bar under the portrait, being sunset.
 -- XPOnName and XPOnPortrait are alternatives: at most one is on, and if both are set the portrait ring wins.
--- A table already in CullFlags (the tests and scripts/fakewow.py set one) overrides the defaults.
-local FLAG_DEFAULTS = {
+-- A table already in CullFlags (the tests and scripts/fakewow.py set one) replaces this one whole.
+CullFlags = CullFlags or {
   XPBar = false,
   XPOnName = false,
   XPOnPortrait = true,
   HealthClassColor = true,
+  PlayerName = false,
+  HealthText = false,
+  CastFlash = true,
 }
-CullFlags = CullFlags or {}
-for flag, default in pairs(FLAG_DEFAULTS) do
-  if CullFlags[flag] == nil then CullFlags[flag] = default end
-end
 if CullFlags.XPOnName and CullFlags.XPOnPortrait then CullFlags.XPOnName = false end
 
 -- Every chat line Cull prints goes through here so they all start with "[Cull]".

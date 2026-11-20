@@ -165,12 +165,13 @@ local function BuildContentPanels(content)
 	-- Not a search: no spinner, no query. See .claude/rules/saved-filters.md.
 	list:UseFilters(filter:CurrentFilters())
 
-	-- The invite whisper names the activities ticked in the filter panel when
-	-- the player has no listing (core/main.lua, InviteWhisperMessage). The
-	-- list panel's invite button asks main.lua, and main.lua asks the filter
-	-- panel through this, so the two panels still never learn of each other.
-	-- Read at click time, so a tick counts before any Search.
-	LFGF.SetInviteActivitySource(function() return filter:SelectedActivityIDs() end)
+	-- Both whispers read the activities ticked in the filter panel
+	-- (core/main.lua): the invite whisper names them when the player has no
+	-- listing, and Ask to Join names the group's ticked ones. The list panel's
+	-- buttons ask main.lua, and main.lua asks the filter panel through this,
+	-- so the two panels still never learn of each other. Read at click time,
+	-- so a tick counts before any Search.
+	LFGF.SetActivityFilterSource(function() return filter:SelectedActivityIDs() end)
 end
 
 -- The side tab strip, mirroring Blizzard's own so a player can move between all

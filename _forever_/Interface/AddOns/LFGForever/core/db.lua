@@ -49,15 +49,19 @@ LFGF.SAVED_KEYS = {
 	-- Ask to Join: whisper the leader with the message, or open a whisper box.
 	{ key = "askToJoinAutoWhisper", scope = ACCOUNT, variable = "LFGFOREVER_ASK_TO_JOIN_AUTO_WHISPER",
 		type = "boolean", default = true },
-	-- The Ask to Join whisper, PER CHARACTER since 0.11.0. Four placeholders are
+	-- The Ask to Join whisper, PER CHARACTER since 0.11.0. Six placeholders are
 	-- filled in when the button is clicked (LFGF.AskToJoinMessage, core/main.lua):
-	-- %class%, %level%, %talents% and %role%, rather than string.format's %s and
-	-- %d, because the player edits this text and a stray % must not be read as a
-	-- format directive. No addon tag: the leader reads a greeting from a player,
-	-- not an advert. %role% (0.20.0-dev.2) is not in the default, by the author's
-	-- decision: players add it themselves (.claude/rules/role-placeholder.md).
+	-- %class%, %level%, %talents%, %role%, and the group's %dungeon% and
+	-- %dungeon_en%, rather than string.format's %s and %d, because the player
+	-- edits this text and a stray % must not be read as a format directive. No
+	-- addon tag: the leader reads a greeting from a player, not an advert. %role%
+	-- is not in the default, by the author's decision: players add it themselves
+	-- (.claude/rules/role-placeholder.md). %dungeon_en% is, at the end, by the
+	-- author's decision: a group with nothing to name (Quests & Zones) then
+	-- reads "...Inv please to ". core/settings.lua moves a character still
+	-- holding an older default to this one (.claude/rules/ask-to-join-dungeon.md).
 	{ key = "askToJoinMessage", scope = CHARACTER, variable = "LFGFOREVER_ASK_TO_JOIN_MESSAGE",
-		type = "string", default = "Hi! I am a %talents% %class%, %level%. Inv please" },
+		type = "string", default = "Hi! I am a %talents% %class%, %level%. Inv please to %dungeon_en%" },
 
 	-- Invite: whisper the invited player with the message (0.12.0-dev.1).
 	{ key = "inviteAutoWhisper", scope = ACCOUNT, variable = "LFGFOREVER_INVITE_AUTO_WHISPER",

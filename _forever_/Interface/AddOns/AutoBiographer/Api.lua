@@ -268,12 +268,15 @@ function Api.GetPlayerLootRolls()
   local history = C_LootHistory
   if (not history) then return results end
   local types = AutoBiographerEnum.LootRollType
-  local function Add(key, link, roll, rollType)
+  local function Add(key, link, roll, rollType, won, otherRollers)
     if (not IsReadable(link, "string") or not IsReadable(roll, "number") or roll < 0 or roll > 100
         or roll ~= math.floor(roll) or rollType == nil) then return end
     local itemId = tonumber(link:match("item:(%d+)"))
     if (not itemId or itemId <= 0) then return end
-    results[#results + 1] = { Key = key, ItemId = itemId, ItemLink = link, Roll = roll, RollType = rollType }
+    local result = { Key = key, ItemId = itemId, ItemLink = link, Roll = roll, RollType = rollType }
+    if (IsReadable(won, "boolean")) then result.Won = won end
+    if (otherRollers ~= nil) then result.OtherRollers = otherRollers end
+    results[#results + 1] = result
   end
 
   if (history.GetAllEncounterInfos and history.GetSortedDropsForEncounter) then
@@ -285,6 +288,16 @@ function Api.GetPlayerLootRolls()
         if (ok and IsReadable(drops, "table")) then
           for _, drop in ipairs(drops) do
             if (IsReadable(drop, "table") and IsReadable(drop.lootListKey, "number") and IsReadable(drop.rollInfos, "table")) then
+              local rollerCount = 0
+              local allChoicesKnown = true
+              for _, participant in ipairs(drop.rollInfos) do
+                if (not IsReadable(participant, "table") or not IsReadable(participant.state, "number") or
+                    participant.state < 0 or participant.state > 5 or participant.state == 4) then
+                  allChoicesKnown = false
+                elseif (participant.state < 4) then
+                  rollerCount = rollerCount + 1
+                end
+              end
               for _, info in ipairs(drop.rollInfos) do
                 if (IsReadable(info, "table") and IsReadable(info.isSelf, "boolean") and info.isSelf and IsReadable(info.state, "number")) then
                   local rollType
@@ -292,8 +305,15 @@ function Api.GetPlayerLootRolls()
                   -- Transmog=2, Greed=3, NoRoll=4, Pass=5.
                   if (info.state == 0 or info.state == 1) then rollType = types.Need
                   elseif (info.state == 3) then rollType = types.Greed end
+                  local won
+                  -- A current leader is provisional. Only a winner or an
+                  -- all-passed result establishes a loss.
+                  if (IsReadable(drop.winner, "table") and IsReadable(drop.winner.isSelf, "boolean")) then won = drop.winner.isSelf
+                  elseif (IsReadable(info.isWinner, "boolean") and info.isWinner) then won = true
+                  elseif (IsReadable(drop.allPassed, "boolean") and drop.allPassed) then won = false end
+                  local otherRollers = won ~= nil and allChoicesKnown and math.max(0, rollerCount - 1) or nil
                   Add("encounter:" .. encounter.encounterID .. ":" .. encounter.startTime .. ":" .. drop.lootListKey,
-                    drop.itemHyperlink, info.roll, rollType)
+                    drop.itemHyperlink, info.roll, rollType, won, otherRollers)
                 end
               end
             end
@@ -305,16 +325,30 @@ function Api.GetPlayerLootRolls()
     local success, count = pcall(history.GetNumItems)
     if (not success or not IsReadable(count, "number")) then return results end
     for index = 1, count do
-      local ok, rollId, link, players = pcall(history.GetItem, index)
+      local ok, rollId, link, players, isDone = pcall(history.GetItem, index)
       if (ok and IsReadable(rollId, "number") and IsReadable(players, "number")) then
+        local playerRoll, rollerCount = nil, 0
+        local allChoicesKnown = true
         for playerIndex = 1, players do
           local found, name, class, choice, roll, isWinner, isSelf = pcall(history.GetPlayerInfo, index, playerIndex)
-          if (found and IsReadable(isSelf, "boolean") and isSelf and IsReadable(choice, "number")) then
-            local rollType
-            if (choice == 1) then rollType = types.Need
-            elseif (choice == 2) then rollType = types.Greed end
-            Add("roll:" .. rollId, link, roll, rollType)
+          if (not found or not IsReadable(choice, "number") or choice < 0 or choice > 3) then
+            allChoicesKnown = false
+          else
+            if (choice > 0) then rollerCount = rollerCount + 1 end
+            if (IsReadable(isSelf, "boolean") and isSelf) then
+              playerRoll = { Choice = choice, Roll = roll, IsWinner = isWinner }
+            end
           end
+        end
+        if (playerRoll) then
+          local rollType
+          if (playerRoll.Choice == 1) then rollType = types.Need
+          elseif (playerRoll.Choice == 2) then rollType = types.Greed end
+          local won
+          local finished = IsReadable(isDone, "boolean") and isDone
+          if (finished and IsReadable(playerRoll.IsWinner, "boolean")) then won = playerRoll.IsWinner end
+          local otherRollers = finished and allChoicesKnown and math.max(0, rollerCount - 1) or nil
+          Add("roll:" .. rollId, link, playerRoll.Roll, rollType, won, otherRollers)
         end
       end
     end
