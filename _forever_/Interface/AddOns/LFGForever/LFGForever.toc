@@ -4,7 +4,7 @@
 ## Category: Group Finder
 ## IconAtlas: friends-icon-tab-quickJoin
 ## Author: Artefius
-## Version: 2.3.0
+## Version: 2.4.0
 ## X-License: GPLv3
 ## X-Category: Chat/Communication
 ## X-Curse-Project-ID: 1707849
@@ -75,6 +75,10 @@
 # core/filterpanel_groupclasses.lua (the Groups section's class filter) sits
 # beside the Miscellaneous section's file, before core/filterpanel.lua, which
 # builds with it. .claude/rules/group-class-filter.md
+# core/filterpanel_search.lua (the search row: the category and activity
+# dropdowns and the Search button) comes just before core/filterpanel.lua,
+# which reads its LFGF.SEARCH_* sizes at file scope and builds with it.
+# .claude/rules/filterpanel-search-row.md
 # The panel factories come before core/window.lua, which builds with them, and
 # core/blizzardtab.lua after it, since the tab opens that window.
 # core/rateleavers.lua (the "rate players who left" chat line) comes after them
@@ -96,6 +100,7 @@ core\playerratings.lua
 core\filterpanel_shared.lua
 core\filterpanel_miscellaneous.lua
 core\filterpanel_groupclasses.lua
+core\filterpanel_search.lua
 core\filterpanel.lua
 core\window.lua
 core\blizzardtab.lua

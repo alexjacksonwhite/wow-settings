@@ -23,6 +23,8 @@ local FEIGN_DEATH = 5384
 local SLICE_AND_DICE = 5171
 local SLICE_AND_DICE_HASTE = 1.2
 local SWING_JUST_STARTED = 0.05
+local PARRY_HASTE, PARRY_FLOOR, PARRY_BACKDATE, PARRY_BACKDATE_MAX = 0.4, 0.2, 0.65, 2
+local COMBAT_PRINTED = { PARRY = true, DODGE = true, MISS = true, BLOCK = true, RESIST = true }
 local UNIT = "player"
 local WINDUP_BASE, WINDUP_LIMIT, WINDUP_MAX_SHARE = 0.5, 2, 0.9
 local PING_FALLBACK, PING_REFRESH, PING_MAX_MS, PING_SAVED_MAX = 0.12, 1, 2000, 2
@@ -120,14 +122,20 @@ local function Progress(slot, now)
     return p
 end
 
+local function SetEnd(slot, now, newEnd)
+    local st = state[slot]
+    local p = Progress(slot, now)
+    if p and p > 0 and p < 1 then st.rescaleStart, st.rescaleAt, st.rescaleFrom = st.start, now, p end
+    st.dur = newEnd - st.start
+end
+
 local function Rescale(slot, now)
     local st = state[slot]
     if not st.active or st.dur <= 0 then return end
     local left = st.start + st.dur - now
     if left <= 0 or now - st.start <= SWING_JUST_STARTED then return end
-    local p = Progress(slot, now)
-    if p and p > 0 and p < 1 then st.rescaleStart, st.rescaleAt, st.rescaleFrom = st.start, now, p end
-    st.dur = st.dur - left + left / SLICE_AND_DICE_HASTE
+    SetEnd(slot, now, now + left / SLICE_AND_DICE_HASTE)
+    st.speed = st.speed and st.speed / SLICE_AND_DICE_HASTE
 end
 
 local function BowKey()
@@ -244,7 +252,7 @@ local function MeleeResetsRanged()
 end
 
 local swingLog = {}
-local LOG_MAX = 40
+local LOG_MAX = 120
 
 local function OnSwing(duration, swingType)
     local secret = IsSecret(duration) or IsSecret(swingType)
@@ -255,7 +263,7 @@ local function OnSwing(duration, swingType)
     if not slot then return end
     local now = GetTime()
     local st = state[slot]
-    st.start, st.dur, st.active = now, duration, true
+    st.start, st.dur, st.speed, st.active = now, duration, duration, true
     st.rescaleStart, st.rescaleAt, st.rescaleFrom = nil, nil, nil
     if slot == "ranged" then
         st.ping = Ping()
@@ -332,9 +340,49 @@ local function OnEquipmentChanged(inventorySlot)
     if slot == "ranged" then state.ranged.dur, state.ranged.ping = 0, nil end
 end
 
+local function ParryBackdate()
+    local value = CullSwingDB and tonumber(CullSwingDB.parryLag)
+    return value and value >= 0 and value < PARRY_BACKDATE_MAX and value or PARRY_BACKDATE
+end
+
+local function ApplyParry(now, entry)
+    local st = state.mh
+    if not st.active or st.dur <= 0 or not st.speed then return "no main hand swing running" end
+    local parriedAt = now - ParryBackdate()
+    local left = st.start + st.dur - parriedAt
+    local floor = PARRY_FLOOR * st.speed
+    local detail = string.format("speed %.2f, %.2f left at the parry", st.speed, left)
+    if parriedAt <= st.start then return "ignored, parry before this swing started (" .. detail .. ")" end
+    if left <= floor then return "ignored, inside the 20% floor (" .. detail .. ")" end
+    local newEnd = math.max(parriedAt + math.max(left - PARRY_HASTE * st.speed, floor), now)
+    local oldEnd = st.start + st.dur
+    if newEnd >= oldEnd then return "ignored, swing already due (" .. detail .. ")" end
+    SetEnd("mh", now, newEnd)
+    entry.pred = newEnd
+    return string.format("%s, swing ends %.2f from now instead of %.2f", detail, newEnd - now, oldEnd - now)
+end
+
+local combatPrint = false
+
+local function OnCombat(unit, event)
+    if unit ~= UNIT or IsSecret(event) or not COMBAT_PRINTED[event] then return end
+    local now = GetTime()
+    local outcome
+    if event == "PARRY" then
+        state.mh.parriedAt = now
+        local entry = { t = now, parry = true, since = state.mh.active and now - state.mh.start or nil }
+        swingLog[#swingLog + 1] = entry
+        if #swingLog > LOG_MAX then table.remove(swingLog, 1) end
+        outcome = ApplyParry(now, entry)
+    end
+    if combatPrint then
+        CullPrint(string.format("%s at %.3f%s", event, now, outcome and ": " .. outcome or ""), CullColors.warn)
+    end
+end
+
 local ev = CreateFrame("Frame")
 for _, event in ipairs({
-    "PLAYER_SWING", "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_START", "PLAYER_STARTED_MOVING",
+    "PLAYER_SWING", "UNIT_COMBAT", "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_START", "PLAYER_STARTED_MOVING",
     "PLAYER_EQUIPMENT_CHANGED", "PLAYER_ENTERING_WORLD", "PLAYER_TARGET_CHANGED", "PLAYER_DEAD",
 }) do
     CullRegisterEvent(ev, event)
@@ -342,6 +390,8 @@ end
 ev:SetScript("OnEvent", function(_, event, ...)
     if event == "PLAYER_SWING" then
         OnSwing(...)
+    elseif event == "UNIT_COMBAT" then
+        OnCombat(...)
     elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
         OnSpellSucceeded(...)
     elseif event == "UNIT_SPELLCAST_START" then
@@ -378,6 +428,10 @@ CullSwing = {
         CullSwingDB = CullSwingDB or {}
         CullSwingDB.meleeReset = not MeleeResetsRanged()
         return MeleeResetsRanged()
+    end,
+    ToggleCombatPrint = function()
+        combatPrint = not combatPrint
+        return combatPrint
     end,
 }
 -- GENERATED, edit src/modules/swing.lua

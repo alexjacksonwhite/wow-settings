@@ -378,6 +378,12 @@ local L = {
 	SETTINGS = Blizzard("SETTINGS", "Settings"),
 	ACTIVITY_HEADER_DEFAULT = Blizzard("LFGBROWSE_ACTIVITY_HEADER_DEFAULT", "Filter by activity"),
 	ACTIVITY_HEADER_FORMAT = Blizzard("LFGBROWSE_ACTIVITY_HEADER", "%d |4activity:activities; selected"),
+	-- The favorite star's tooltip on an activity row: the words of the
+	-- Auction House's own favorite menu.
+	SET_FAVORITE = Blizzard("AUCTION_HOUSE_DROPDOWN_SET_FAVORITE", "Set Favorite"),
+	REMOVE_FAVORITE = Blizzard("AUCTION_HOUSE_DROPDOWN_REMOVE_FAVORITE", "Remove Favorite"),
+	-- The gold line under the star's tooltip title, on both stars.
+	FAVORITES_LISTED_AT_TOP = "Favorites are listed at the top of this list.",
 	-- A ticked activity the activity menu no longer offers (a level-up, a
 	-- listing that ended) is unticked, and ONE line, printed after
 	-- "LFG Forever: ", names what was. The last %s is

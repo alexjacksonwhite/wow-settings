@@ -157,7 +157,9 @@ local HEALTH_MASK_ATLAS = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health-Mask"
 local HEALTH_CONTAINER_HEIGHT = 30
 local HEALTH_FILL_HEIGHT = 35
 local HEALTH_FILL_TOP_Y = 9.5
-local HEALTH_FILL_LEFT_X = 2.5
+local HEALTH_CONTAINER_X = 89.5
+local HEALTH_CONTAINER_Y = -46
+local HEALTH_FILL_LEFT_X = 0
 local HEALTH_FILL_WIDTH = 119
 local HEALTH_FILL_TEXTURE = CullAddonPath .. "textures\\health_fill.tga"
 local HEALTH_GREEN_TINT = CullColors.green
@@ -290,7 +292,8 @@ end
 -- Forever's atlas fills have 15% transparent rows top and bottom (65% solid), so stretched over the bar they fall short of a
 -- full-height fill. Cull's fill and the segment fills use unpadded textures, with the masks released.
 local HEALTH_SEGMENT_FILL_TEXTURE = "Interface\\Buttons\\WHITE8X8"
-local HEALTH_MASKED_BARS = { "PlayerFrameHealthBarAnimatedLoss", "PlayerFrameTempMaxHealthLoss" }
+local HEALTH_LOSS_BAR = "PlayerFrameHealthBarAnimatedLoss"
+local HEALTH_MASKED_BARS = { HEALTH_LOSS_BAR, "PlayerFrameTempMaxHealthLoss" }
 local HEALTH_MASKED_BAR_TEXTURES = { "Background", "OverAbsorbGlow", "OverHealAbsorbGlow" }
 local HEALTH_MASKED_SEGMENTS = { "MyHealPredictionBar", "OtherHealPredictionBar", "TotalAbsorbBar", "HealAbsorbBar" }
 local HEALTH_MASKED_SEGMENT_TEXTURES = { "Fill", "TiledFillOverlay", "LeftShadow", "RightShadow" }
@@ -312,6 +315,12 @@ local function UseCullHealthFill(hbc, hb)
     if texture and texture.RemoveMaskTexture then texture:RemoveMaskTexture(mask) end
   end
   release(hb:GetStatusBarTexture())
+  local loss = hbc[HEALTH_LOSS_BAR]
+  if loss then
+    local r, g, b, a = loss:GetStatusBarColor()
+    loss:SetStatusBarTexture(HEALTH_FILL_TEXTURE)
+    loss:SetStatusBarColor(r, g, b, a)
+  end
   for _, key in ipairs(HEALTH_MASKED_BARS) do
     local sibling = hbc[key]
     release(sibling and sibling:GetStatusBarTexture())
@@ -326,9 +335,32 @@ local function UseCullHealthFill(hbc, hb)
   end
 end
 
+local TEMP_LOSS_BAR = "PlayerFrameTempMaxHealthLoss"
+local TEMP_LOSS_DIVIDER = "TempMaxHealthLossDivider"
+local TEMP_LOSS_DIVIDER_OVERSHOOT = 2
+
+-- Blizzard sizes the fill as container width * (1 - loss), so the container is the fill's width and the trails sit on it.
+local function PinToContainer(frame, hbc, top, height)
+  frame:ClearAllPoints()
+  frame:SetPoint("TOPLEFT", hbc, "TOPLEFT", 0, top)
+  frame:SetPoint("TOPRIGHT", hbc, "TOPRIGHT", 0, top)
+  frame:SetHeight(height)
+end
+
+local function FitTempMaxHealthLoss(hbc)
+  local loss = hbc[TEMP_LOSS_BAR]
+  if loss then PinToContainer(loss, hbc, HEALTH_FILL_TOP_Y, HEALTH_FILL_HEIGHT) end
+  local divider = hbc[TEMP_LOSS_DIVIDER]
+  if divider then
+    PinToContainer(divider, hbc, HEALTH_FILL_TOP_Y + TEMP_LOSS_DIVIDER_OVERSHOOT, HEALTH_FILL_HEIGHT + 2 * TEMP_LOSS_DIVIDER_OVERSHOOT)
+  end
+end
+
 -- Forever gets the generated chrome (one big bar box), so the slot is exactly the fill.
 local function FitForeverHealthBar(hbc, hb)
+  hbc:SetWidth(HEALTH_FILL_WIDTH)
   hbc:SetHeight(HEALTH_CONTAINER_HEIGHT)
+  hbc:SetPoint("TOPLEFT", HEALTH_CONTAINER_X, HEALTH_CONTAINER_Y)
   hb:SetHeight(HEALTH_CONTAINER_HEIGHT)
   hb:ClearAllPoints()
   hb:SetPoint("TOPLEFT", hbc, "TOPLEFT", HEALTH_FILL_LEFT_X, HEALTH_FILL_TOP_Y)
@@ -337,6 +369,7 @@ local function FitForeverHealthBar(hbc, hb)
   ApplyPlayerFrameArt()
   HideStockPlayerGlows()
   UseCullHealthFill(hbc, hb)
+  FitTempMaxHealthLoss(hbc)
   SetHealthTextOffset(hbc, HEALTH_TEXT_Y)
   RaisePlayerName()
 end

@@ -93,7 +93,8 @@ end
 -------------------------------------------------------
 ---------- The saved Filters tab
 -------------------------------------------------------
--- LFGForeverDB.filters: the Filters tab as last searched or reset, account-wide,
+-- LFGForeverCharDB.filters: the Filters tab as last searched, reset or applied
+-- from My filters, per character (core/db.lua),
 -- in the shape core/filterpanel.lua's FilterSnapshot hands the list --
 --   { groupFilters = { field = bool }, playerRoles = { ... },
 --     playerClasses = { CLASSFILE = bool }, playerLevels = { min = n, max = n },
@@ -367,8 +368,8 @@ end
 -------------------------------------------------------
 ---------- Collapsed filter sections
 -------------------------------------------------------
--- WHICH FILTERS-TAB SECTIONS THE PLAYER COLLAPSED, account-wide, as a set of
--- section keys ({ classes = true }): LFGForeverDB.collapsedFilterSections.
+-- WHICH FILTERS-TAB SECTIONS THE PLAYER COLLAPSED, per character, as a set of
+-- section keys ({ classes = true }): LFGForeverCharDB.collapsedFilterSections.
 -- The keys are the sections' collapseKey (core/filterpanel.lua,
 -- core/filterpanel_miscellaneous.lua). A view choice, kept apart from the
 -- filters themselves: a collapsed section's boxes still apply, and Reset
@@ -1813,8 +1814,8 @@ function LFGF.CreateRowActionLink(parent, label)
 end
 
 -- REMOVED 2026-09-22: the restriction guard (LFGF.ProtectedActionsAllowed /
--- ProtectedActionBlocker). Why, at the one call it guarded: RequestSearch in
--- core/filterpanel.lua; history in .claude/rules/groupfinder-window.md.
+-- ProtectedActionBlocker). Why, at the one call it guarded: RequestSearch, now in
+-- core/filterpanel_search.lua; history in .claude/rules/groupfinder-window.md.
 
 -------------------------------------------------------
 ---------- The load greeting

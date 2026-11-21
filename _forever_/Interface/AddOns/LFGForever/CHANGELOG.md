@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0
+
+- New: favorite dungeons and raids. Hover a row in the activity dropdown and click the star at its end. Your favorites are listed first the next time you open it, even when they are outside your level, and each character keeps its own.
+- Changed: at level 60 the activity dropdown lists activities by name, like Blizzard's Group Finder. Below 60 it still lists the highest level first, and your favorites still come first.
+- Changed: the sentence about language packs is now the last line of the settings page.
+- Changed: your filters are now saved per character. Each character keeps its own filter boxes, level range and collapsed sections. The first time a character logs in after this update, it starts with the filters you had before. My filters is still shared by all your characters.
+
 ## 2.3.0
 
 - New: `%dungeon%` and `%dungeon_en%` in the Ask to Join message name the group's dungeon: the ones you ticked in the activity filter, or all of the group's, at most 3. The default message now ends "Inv please to %dungeon_en%", so if you never changed your message, Ask to Join names the dungeon in English.

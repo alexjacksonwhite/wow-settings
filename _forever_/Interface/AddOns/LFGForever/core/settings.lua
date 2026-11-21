@@ -326,7 +326,7 @@ local SHOW_ALL_LEVEL_RANGES_LABEL = L.SETTINGS_SHOW_ALL_LEVELS_LABEL
 local SHOW_ALL_LEVEL_RANGES_TOOLTIP = L.SETTINGS_SHOW_ALL_LEVELS_TOOLTIP
 
 -- The section's second checkbox: each activity's suggested level range after
--- its name in the activity menu (LFGF.ActivityMenuText, core/filterpanel.lua).
+-- its name in the activity menu (LFGF.ActivityMenuText, core/filterpanel_search.lua).
 -- Read when the menu is built, and the menu is rebuilt on every open, so a
 -- change needs no announcement. The label is our own, in the author's wording
 -- (0.9.0-dev.9), and kept under the ~28 characters a row label fits on one
@@ -483,9 +483,10 @@ local function ResetWindowPosition()
 end
 
 --- What Blizzard's Defaults button resets beyond the registered settings: the
---- window position, the saved Filters tab (LFGF.ForgetSavedFilters,
---- core/main.lua), every filter in My filters (LFGF.ForgetMyFilters) and which
---- Filters-tab sections are collapsed (LFGF.ForgetCollapsedFilterSections, which
+--- window position, this character's saved Filters tab (LFGF.ForgetSavedFilters,
+--- core/main.lua; no other character's table is loaded), every filter in My
+--- filters, for the whole account (LFGF.ForgetMyFilters), and which of this
+--- character's Filters-tab sections are collapsed (LFGF.ForgetCollapsedFilterSections, which
 --- expands an already-built panel's sections), all by the author's decisions -- on All Settings too, from whatever page it was
 --- pressed. Forgetting the filters also puts an already-built filter panel's
 --- boxes back and hides its My filters dropdown; the list is left to the next
@@ -495,6 +496,9 @@ local function ResetOnDefaults()
 	LFGF.ForgetSavedFilters()
 	LFGF.ForgetMyFilters()
 	LFGF.ForgetCollapsedFilterSections()
+	-- This character's favorite activities (core/filterpanel_search.lua). The
+	-- activity menu reads them each time it opens, so nothing else follows.
+	LFGF.SaveValue("favoriteActivities", nil)
 end
 
 EventUtil.ContinueOnAddOnLoaded(addonName, function()
@@ -503,6 +507,9 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	-- which is what makes the client save it on logout.
 	LFGF.SavedTable("account")
 	LFGF.SavedTable("character")
+	-- Before anything reads them: this character's filters and collapsed
+	-- sections, copied once from the old account-wide record (core/db.lua).
+	LFGF.CopyAccountFiltersToCharacter()
 
 	-- The layout is kept for rows no Settings.Create* helper builds -- the
 	-- headers and button rows below (Blizzard_ImplementationReadme.lua:13).
@@ -659,13 +666,6 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 		EventRegistry:TriggerEvent(LFGF.EVENT_MINIMAP_BUTTON_CHANGED, value)
 	end)
 
-	-- The language packs sentence: an element row (Blizzard_Settings.lua:342),
-	-- whose data table is ours. Nothing of ours is written onto Blizzard's
-	-- initializer, and it carries no search tags, so the Options search does
-	-- not find it.
-	layout:AddInitializer(Settings.CreateElementInitializer("LFGForeverSettingsTextRowTemplate",
-		{ text = L.SETTINGS_LANGUAGE_PACKS_FORMAT:format(LANGUAGE_PACK_EXAMPLE) }))
-
 	-- Report a bug, then Reset window position: Blizzard's own button rows
 	-- (Blizzard_SettingControls.lua:1014), added the way BugSack adds its Wipe
 	-- button on this client. The fifth argument must not be nil (:1019).
@@ -679,6 +679,14 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 		REPORT_BUG_BUTTON, ShowReportBug, REPORT_BUG_TOOLTIP, false))
 	layout:AddInitializer(CreateSettingsButtonInitializer(RESET_WINDOW_LABEL,
 		L.RESET, ResetWindowPosition, RESET_WINDOW_TOOLTIP, false))
+
+	-- The language packs sentence, the page's last row (the author's place,
+	-- .claude/rules/language-packs-row.md): an element row
+	-- (Blizzard_Settings.lua:342), whose data table is ours. Nothing of ours is
+	-- written onto Blizzard's initializer, and it carries no search tags, so
+	-- the Options search does not find it.
+	layout:AddInitializer(Settings.CreateElementInitializer("LFGForeverSettingsTextRowTemplate",
+		{ text = L.SETTINGS_LANGUAGE_PACKS_FORMAT:format(LANGUAGE_PACK_EXAMPLE) }))
 
 	-- BLIZZARD'S DEFAULTS BUTTON RESETS THE WINDOW POSITION AND FORGETS THE
 	-- SAVED FILTERS AND MY FILTERS TOO, by the author's decisions

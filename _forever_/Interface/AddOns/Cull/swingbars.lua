@@ -23,6 +23,7 @@ local LINE_COLOR = CullColors.barLine
 local LINE_WIDTH = 1
 local WINDUP_LIMIT = CullSwing.WINDUP_LIMIT
 local LAG_MAX_MS = 100
+local PARRY_FLASH, PARRY_FLASH_ALPHA, PARRY_FLASH_SUBLEVEL = 0.35, 0.9, 7
 
 local container = CullResourceBars.Container()
 
@@ -78,6 +79,13 @@ local function CreateRow(key)
         bar.line:SetTexture(FLAT_TEXTURE)
         bar.line:SetVertexColor(unpack(LINE_COLOR))
         bar.line:SetWidth(LINE_WIDTH)
+    end
+    if key == "mh" then
+        bar.flash = bar:CreateTexture(nil, "OVERLAY", nil, PARRY_FLASH_SUBLEVEL)
+        bar.flash:SetAllPoints(bar)
+        bar.flash:SetTexture(FLAT_TEXTURE)
+        bar.flash:SetVertexColor(unpack(CullColors.white))
+        bar.flash:SetAlpha(0)
     end
     return bar
 end
@@ -154,6 +162,15 @@ local function FadeProgress(key, now)
     return 1, 1 - (now - ended) / END_FADE
 end
 
+local function DrawFlash(bar, now)
+    local parried = CullSwing.State(bar.key).parriedAt
+    local age = parried and now - parried or PARRY_FLASH
+    local alpha = age < PARRY_FLASH and PARRY_FLASH_ALPHA * (1 - age / PARRY_FLASH) or 0
+    if bar.flash.alpha == alpha then return end
+    bar.flash.alpha = alpha
+    bar.flash:SetAlpha(alpha)
+end
+
 local function Draw()
     if not container:IsShown() then return end
     if gated and (CullSwing.MeleeActive() or unlocked) ~= (meleeShown or unlocked) then Relayout() end
@@ -174,6 +191,7 @@ local function Draw()
         SetFillAlpha(bar, alpha)
         bar:Show()
         if bar.line then PlaceLine(bar, laidOut.mode == "slot" and CullSwing.WindupShare() or nil) end
+        if bar.flash then DrawFlash(bar, now) end
     end
 end
 
@@ -253,6 +271,9 @@ local function HandleSwing(args, words)
     elseif args["melee"] then
         local on = CullSwing.ToggleMeleeReset()
         CullPrint(on and "a melee swing restarts the Auto Shot reload" or "melee swings leave the Auto Shot reload alone")
+    elseif args["combat"] then
+        local on = CullSwing.ToggleCombatPrint()
+        CullPrint(on and "parry, dodge, miss, block and resist against you print to chat" or "combat chat print off")
     elseif args["status"] then
         local names = {}
         for _, row in ipairs(laidOut.rows) do names[#names + 1] = row.key .. " " .. row.height end
@@ -280,7 +301,7 @@ end
 CullCommands = CullCommands or {}
 CullCommands["swing"] = HandleSwing
 CullCommandUsage = CullCommandUsage or {}
-CullCommandUsage["swing"] = "enable, disable, hide or show mh, oh or ranged, melee, windup, lag, status"
+CullCommandUsage["swing"] = "enable, disable, hide or show mh, oh or ranged, melee, combat, windup, lag, status"
 
 CullSwingBars = {
     Layout = Layout,

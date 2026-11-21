@@ -116,6 +116,7 @@ FDJ.Locales.enUS = {
     LF_ENABLE = "Enable",
     LF_DISABLE = "Disable",
     LF_MIN_LEVEL = "Minimum required level",
+    LF_LEVEL_RANGE = "Level range", -- levelrange (2.1.2)
     OPT_UI = "General",
     OPT_DISCORD_TEXT = "Join the Dungeon Journal Discord to report bugs, share new discoveries and get the latest news.",
     OPT_DUNGEON_LIST = "Dungeon list",
@@ -453,6 +454,7 @@ FDJ.Locales.deDE = {
     LF_ENABLE = "Aktivieren",
     LF_DISABLE = "Deaktivieren",
     LF_MIN_LEVEL = "Mindeststufe (benötigt)",
+    LF_LEVEL_RANGE = "Stufenbereich",
     OPT_UI = "Allgemein",
     OPT_DISCORD_TEXT = "Tritt dem Dungeon Journal Discord bei, um Fehler zu melden, neue Entdeckungen zu teilen und die neuesten News zu erhalten.",
     OPT_DUNGEON_LIST = "Dungeonliste",
@@ -1077,5 +1079,7 @@ function FDJ.LocalizeMapLocation(loc)
         y = loc.y,
         label = FDJ.LocalizeFreeText(loc.label),
         detail = FDJ.LocalizeFreeText(loc.detail),
+        noteKey = loc.noteKey, noteArg = loc.noteArg, -- (loreaspects: the arrow's note line, translated by its key)
+        pickUp = loc.pickUp, exact = loc.exact, -- (bookexact: a thing to pick up at one place, in every language)
     }
 end

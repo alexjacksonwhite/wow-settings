@@ -1057,7 +1057,7 @@ end
 --
 -- NO ROLE CHECKED MEANS NO CONSTRAINT, matching the activity dropdown in the
 -- filter panel, where an empty selection means "all activities"
--- (core/filterpanel.lua RequestSearch). An empty filter never hides anything.
+-- (core/filterpanel_search.lua RequestSearch). An empty filter never hides anything.
 --
 -- IT FAILS OPEN: a listing whose roles cannot be read is SHOWN. lfgRoles
 -- carries no NeverSecret, so it is unreadable in a dungeon or raid, and hiding
