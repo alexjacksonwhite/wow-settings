@@ -1,8 +1,9 @@
 
-local mod, L, cap
+local mod, L, cap, isRetail
 do
 	local _, core = ...
 	mod, L, cap = core:NewMod()
+	isRetail = core.isRetail
 end
 
 do
@@ -43,6 +44,7 @@ do
 		[29175] = true, -- Tell me about towers. [Frostwolf Herald (11998) - Horde]
 
 		[30482] = true, -- Have you made contact with Ivus, Archdruid? [Archdruid Renferal (13442) - Alliance]
+		[97515] = true, -- Have you made contact with Ivus, Archdruid? [Archdruid Renferal (13442) - Alliance] (WoW Forever)
 	}
 	local knownGoodGossipIDs = {
 		-- Open Quest to Smith or Murgot
@@ -225,7 +227,7 @@ local NewTicker = C_Timer.NewTicker
 local hereFromTheStart, hasData = true, true
 local stopTimer = nil
 --local function allow() hereFromTheStart = false end
-local function stop() hereFromTheStart = true hasData = true stopTimer = nil end
+local function stop() hereFromTheStart = true stopTimer = nil end
 --local GetScoreInfo = C_PvP.GetScoreInfo
 local SendAddonMessage = C_ChatInfo.SendAddonMessage
 --local function AVSyncRequest()
@@ -254,7 +256,7 @@ do
 			for bar in next, CappingFrame.bars do
 				local poiId = bar:Get("capping:poiid")
 				if poiId then
-					str = string.format("%s%d-%d~", str, poiId, math.floor(bar.remaining))
+					str = string.format("%s%d-%d~", str, poiId, math.floor(bar:GetRemainingTime()))
 				end
 			end
 
@@ -272,14 +274,14 @@ do
 				local id, remaining = strsplit("-", arg)
 				if id and remaining then
 					local widget, barTime = tonumber(id), tonumber(remaining)
-					if widget and barTime and barTime > 5 and barTime < 245 then
+					if widget and barTime and barTime > 5 and barTime < (isRetail and 245 or 303) then
 						inProgressDataTbl[widget] = barTime
 					end
 				end
 			end
 
 			if next(inProgressDataTbl) then
-				self:RestoreFlagCaptures(inProgressDataTbl, 242)
+				self:RestoreFlagCaptures(inProgressDataTbl, isRetail and 242 or 300)
 			end
 		end
 
@@ -310,7 +312,7 @@ do
 		if id == 2197 then
 			self:StartFlagCaptures(241) -- Korrak's Revenge (WoW 15th)
 		else
-			self:StartFlagCaptures(242)
+			self:StartFlagCaptures(isRetail and 242 or 300) -- 300 on Forever
 		end
 		--self:SetupHealthCheck("11946", L.hordeBoss, "Horde Boss", 236452, "colorAlliance") -- Interface/Icons/Achievement_Character_Orc_Male
 		--self:SetupHealthCheck("11948", L.allianceBoss, "Alliance Boss", 236444, "colorHorde") -- Interface/Icons/Achievement_Character_Dwarf_Male

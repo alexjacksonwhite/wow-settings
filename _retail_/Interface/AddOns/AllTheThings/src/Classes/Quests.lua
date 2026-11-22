@@ -309,12 +309,23 @@ end
 local GetQuestLinkForObject
 do
 local GetQuestLink = GetQuestLink;
+if app.IsClassic or app.IsForever then
+-- Classic servers reject hand-built quest links (the sent text comes out garbled and unlinked),
+-- so quests outside the quest log are inserted as plain text instead
+local PlainQuestLinkFormat = "[%s] [quest:%d]"
+GetQuestLinkForObject = function(t)
+	local questID = t.questID;
+	if questID then return GetQuestLink(questID)
+		or PlainQuestLinkFormat:format(t.name or t.hash,questID) end
+end
+else
 local CustomQuestLinkFormat = "|cffffff00|Hquest:%d:%d|h[%s]|h|r [quest:%d]"
 GetQuestLinkForObject = function(t)
 	local questID = t.questID;
 	if questID then return GetQuestLink(questID)
 		-- technically the second number value is some other value to make the link actually usable
 		or CustomQuestLinkFormat:format(questID,app.Level,t.name or t.hash,questID) end
+end
 end
 end
 
@@ -1278,18 +1289,51 @@ local function PrintBreadcrumbWarning(accepted, bc)
 	app.Audio:PlayRemoveSound()
 end
 
+-- Will print a notice and play the report sound when the given QuestID was just accepted and another quest is only
+-- offered while it is in progress (offeredDuring), e.g. a quest an escort NPC offers partway through the escort
+local function PrintOfferedDuringNotice(accepted, offered)
+	local acceptText, offeredText = accepted.text, offered.text
+	if IsRetrieving(acceptText) or IsRetrieving(offeredText) then
+		Runner.Run(PrintOfferedDuringNotice, accepted, offered)
+		return
+	end
+
+	local acceptQuestID, offeredQuestID = accepted.questID, offered.questID
+	local format = L.QUEST_OFFERED_DURING_FORMAT or "Quest '%s' %s is only offered during '%s' %s. Accept it when it is offered."
+	app.print(format:format(
+		offeredText,
+		app:Linkify(offeredQuestID, app.Colors.ChatLink, "search:questID:"..offeredQuestID),
+		acceptText,
+		app:Linkify(acceptQuestID, app.Colors.ChatLink, "search:questID:"..acceptQuestID)))
+	app.Audio:PlayReportSound()
+end
+
 local function CheckFollowupQuests(questID)
 	if questID then
 		local nextQuests = SearchForField("nextQuests", questID);
-		if #nextQuests > 0 then
+		local offeredQuests = SearchForField("offeredDuring", questID);
+		if #nextQuests > 0 or #offeredQuests > 0 then
 			local filters = app.Modules.Filter.Filters
 			---@type function,function,function
 			local RecursiveCharacterRequirementsFilter, RecursiveUnobtainableFilter
 				= filters.RecursiveCharacterRequirementsFilter, filters.RecursiveUnobtainableFilter
+			local function IsStillAvailable(o)
+				return o.collectible and not o.collected and not o.locked
+					and RecursiveCharacterRequirementsFilter(o) and RecursiveUnobtainableFilter(o)
+			end
 			-- should never use CreateQuest since it would mean we have sourceQuests linked to a QuestID which isn't cached
 			local accepted = Search("questID", questID) or app.CreateQuest(questID)
+			-- Quests offered only while the accepted quest is in progress get a notice instead of a breadcrumb warning
+			local noticed = {}
+			for _,offered in pairs(offeredQuests) do
+				local offeredQuestID = offered.questID
+				if offeredQuestID and not noticed[offeredQuestID] and IsStillAvailable(offered) then
+					noticed[offeredQuestID] = true
+					Runner.Run(PrintOfferedDuringNotice, accepted, offered)
+				end
+			end
 			for _,bc in pairs(nextQuests) do
-				if bc.collectible and not bc.collected and not bc.locked and RecursiveCharacterRequirementsFilter(bc) and RecursiveUnobtainableFilter(bc) then
+				if bc.offeredDuring ~= questID and IsStillAvailable(bc) then
 					Runner.Run(PrintBreadcrumbWarning, accepted, bc)
 				end
 			end
@@ -1892,6 +1936,22 @@ local createQuest = app.CreateClass("Quest", "questID", {
 );
 
 app.CreateQuest = createQuest;
+-- Icon for creature objectives: Questie's slay icon when Questie is loaded, otherwise a sword (INV_Sword_04)
+local function GetCreatureObjectiveIcon()
+	local questie = _G.Questie
+	local icons = questie and questie.icons
+	return (icons and icons.slay) or 135274
+end
+-- Whether an objective is tied to a creature (an NPC provider or a cr/crs list)
+local function ObjectiveHasCreature(t)
+	if t.crs or t.cr then return true end
+	local providers = t.providers
+	if providers then
+		for i=1,#providers do
+			if providers[i][1] == "n" then return true end
+		end
+	end
+end
 app.CreateQuestObjective = app.CreateClass("Objective", "objectiveID", {
 	name = function(t)
 		local questID = t.questID;
@@ -1910,7 +1970,8 @@ app.CreateQuestObjective = app.CreateClass("Objective", "objectiveID", {
 	icon = function(t)
 		return app.GetIconFromProviders(t)
 			or (t.spellID and GetSpellIcon(t.spellID))
-			or t.parent.icon or 311226;
+			or (ObjectiveHasCreature(t) and GetCreatureObjectiveIcon())
+			or (t.parent and t.parent.icon) or 311226;
 	end,
 	model = function(t)
 		if t.providers then
@@ -1957,7 +2018,8 @@ app.CreateQuestObjective = app.CreateClass("Objective", "objectiveID", {
 	end,
 	collected = function(t)
 		-- If the parent is collected, return immediately.
-		local collected = t.parent.collected;
+		local parent = t.parent;
+		local collected = parent and parent.collected;
 		if collected then return collected; end
 
 		-- Check to see if the objective was completed.
@@ -1976,7 +2038,8 @@ app.CreateQuestObjective = app.CreateClass("Objective", "objectiveID", {
 	end,
 	saved = function(t)
 		-- If the parent is saved, return immediately.
-		local saved = t.parent.saved;
+		local parent = t.parent;
+		local saved = parent and parent.saved;
 		if saved then return saved; end
 
 		-- Check to see if the objective was completed.

@@ -145,6 +145,17 @@ L.AUCTIONATOR_GROUPS = "Group-based searches are only supported using Auctionato
 L.AUCTIONS = "Auctions"
 L.AUCTIONS_APPEARANCES_DESC = "All items that could be learned for transmog are listed here."
 L.AUCTIONS_BATTLE_PETS_DESC = "All battle pets that you have not collected yet are displayed here."
+L.AUCTIONS_BUY_ALL = "Buy All"
+L.AUCTIONS_BUY_ALL_CONFIRM = "Buy %s\nfor %s?\n(%d of %d)"
+L.AUCTIONS_BUY_ALL_DESC = "Searches the Auction House for each uncollected appearance listed below (up to your Maximum Price) and offers the cheapest buyout for each one. Every purchase asks for confirmation first. Bid-only auctions and your own auctions are skipped."
+L.AUCTIONS_BUY_ALL_DONE = "Buy All finished: bought %d of %d items."
+L.AUCTIONS_BUY_ALL_NO_BUYOUT = "No buyout within your Maximum Price found for %s, skipping."
+L.AUCTIONS_BUY_ALL_NOTHING = "There are no uncollected appearances within your Maximum Price to buy."
+L.AUCTIONS_BUY_ALL_OPEN_AH = "Open the Auction House to use Buy All."
+L.AUCTIONS_BUY_ALL_RUNNING = "Buy All is already running."
+L.AUCTIONS_BUY_ALL_SKIP = "Skip"
+L.AUCTIONS_BUY_ALL_STOP = "Stop"
+L.AUCTIONS_BUY_ALL_TOO_EXPENSIVE = "Not enough money to buy %s for %s, skipping."
 L.AUCTIONS_CLEAR_CACHE_DESC = "Click this button to clear all of the cached auction data."
 L.AUCTIONS_CLEAR_DATA = "Clear Auction Data"
 L.AUCTIONS_CONTAINER_DESC = "Container for '%s' object types."
@@ -821,6 +832,7 @@ L.QUEST_LOOP = "Likely just broke out of an infinite source quest loop."
 L.QUEST_MAY_BE_REMOVED = "Failed to acquire information. This quest may have been removed from the game. "
 L.QUEST_MOBS = "Quest Mobs"
 L.QUEST_OBJECTIVE_INVALID = "Invalid Quest Objective"
+L.QUEST_OFFERED_DURING_FORMAT = "Quest '%s' %s is only offered during '%s' %s. Accept it when it is offered."
 L.QUEST_ONCE_PER_ACCOUNT = "Once-Per-Account Quest"
 L.QUEST_PREVENTS_BREADCRUMB_COLLECTION_FORMAT = "Quest '%s' %s will prevent collection of '%s' %s"
 L.QUEST_ROW_INSTRUCTIONS = "Right Click to see any Quest Chain Requirements"
@@ -1016,6 +1028,8 @@ L.SHOW_REMAINING_CHECKBOX = "Show Remaining Things"
 L.SHOW_REMAINING_CHECKBOX_TOOLTIP = "Enable this option if you want to see the number of items remaining instead of the progress over total."
 L.SHOW_SKYRIDING_CHECKBOX = "Dragonriding"
 L.SHOW_SKYRIDING_CHECKBOX_TOOLTIP = "Enable this setting if you want to show content which requires Skyriding within the game."
+L.SIMPLE_ZONE_DROPS_CHECKBOX = "Simplify Zone Drops"
+L.SIMPLE_ZONE_DROPS_CHECKBOX_TOOLTIP = "Enable this option to list a creature's Zone Drops directly in its tooltip instead of under a 'Zone Drop' header."
 L.SKIP_AUTO_REFRESH = "Skip Settings-Toggle Data Refreshes!"
 L.SKIP_AUTO_REFRESH_TOOLTIP = "By default (unchecked), any Settings change which may affect visible data will cause an automatic refresh.\n\nBy enabling this option, Settings changes won't take effect until the User performs a Full Refresh by " .. SHIFT_KEY_TEXT .. " clicking on an ATT window."
 L.SKIP_CUTSCENES_CHECKBOX = "Automatically Skip Cutscenes"
@@ -1601,6 +1615,7 @@ localize(L.HEADER_NAMES, {
 	[-782] = "CN Promotions (Classic)",
 	[-784] = "20th Anniversary Bundle Classic",
 	[-800] = "Alliance Outrunners",
+	[-823] = "Moonwell",
 })
 localize(L.HEADER_DESCRIPTIONS, {
 	[-36] = "A specific holiday may need to be active for you to complete the referenced Things within this section.",
@@ -1656,6 +1671,7 @@ localize(L.HEADER_DESCRIPTIONS, {
 	[-782] = "These promotions are limited to the Classic & Titanforged Chinese Realms.",
 	[-784] = "The 2025 bundle was available from 16 July to 15 October 2025",
 	[-800] = "The outrunners patrol all over the Barrens as a group terrorizing Horde players that get too close.",
+	[-823] = "Tailors make Mooncloth while standing at a Moonwell. Coordinates are for select Moonwells around the world.",
 })
 localize(L.HEADER_LORE, {
 	[-74] = "One of these dragons will spawn randomly at the associated coordinates across Azeroth.",
@@ -1877,6 +1893,7 @@ localize(L.HEADER_ICONS, {
 	[-782] = _.asset("expansion_wotlk"),
 	[-784] = 133783,
 	[-800] = 236449,
+	[-823] = 134754,
 })
 localize(L.HEADER_EVENTS, {
 	[-37] = 1,
@@ -3678,6 +3695,7 @@ local ObjectNames = {
 	[177464] = "Large Termite Mound",
 	[177490] = "Northridge Lumber Mill Crate",
 	[177491] = "Termite Barrel",
+	[177525] = "Moonkin Stone",
 	[177544] = "Joseph's Chest",
 	[177624] = "Xabraxxis' Demon Bag",
 	[177667] = "Torn Scroll",
@@ -3921,7 +3939,7 @@ local ObjectNames = {
 	[181893] = "Ruinous Polyspore",
 	[181894] = "Fel Cone Fungus",
 	[181897] = "Ysera's Tear",
-	[181916] = "Tainted Wood",
+	[181916] = "Satyrnaar Fel Wood",
 	[181963] = "Charred Bone Fragment",
 	[181964] = "Statue of Queen Azshara",
 	[181981] = "Dragon Bone",
@@ -4549,7 +4567,7 @@ local ObjectNames = {
 	[195642] = "Naga Power Stone",
 	[195665] = "Argent Crusade Tribute Chest",
 	[195674] = "Aloe Thistle",
-	[195676] = "Secret Lab Squakbox",
+	[195676] = "Secret Lab Squawkbox",
 	[195686] = "Kawphi Plant",
 	[195692] = "Cenarion Supply Crate",
 	[196393] = "Broken Relic",
@@ -10061,6 +10079,7 @@ localize(ObjectNames, {
 	[177464] = "Großer Termitenhügel",
 	[177490] = "Kiste vom Sägewerk des Nordkamms",
 	[177491] = "Termitenfass",
+	[177525] = "Moonkinstein",
 	[177544] = "Josephs Truhe",
 	[177624] = "Xabraxxis Dämonentasche",
 	[177667] = "Zerrissene Rolle",
@@ -12645,6 +12664,7 @@ localize(ObjectNames, {
 	[177464] = "Grande termitière",
 	[177490] = "Caisse de la scierie de la Crête du nord",
 	[177491] = "Tonneau de termites",
+	[177525] = "Pierre des séléniens",
 	[177544] = "Coffre de Joseph",
 	[177624] = "Sac des démons de Xabraxxis",
 	[177667] = "Parchemin déchiré",
@@ -16828,6 +16848,7 @@ localize(ObjectNames, {
 	[177289] = "Caldeirão do Flagelo",
 	[177464] = "Cupinzeiro Grande",
 	[177491] = "Barril de Cupins",
+	[177525] = "Pedra Luniscante",
 	[177544] = "Baú do Josefo",
 	[177667] = "Pergaminho Rasgado",
 	[177750] = "Broto Fúngico Lunar",
@@ -19758,6 +19779,7 @@ localize(ObjectNames, {
 	[177464] = "Большой термитник",
 	[177490] = "Ящик с лесопилки Северного Кряжа",
 	[177491] = "Термитная бочка",
+	[177525] = "Камень лунного совуха",
 	[177544] = "Сундук Джозефа",
 	[177624] = "Демонова сума Забраксиса",
 	[177667] = "Разорванный свиток",
@@ -22039,6 +22061,7 @@ localize(ObjectNames, {
 	[177289] = "스컬지 가마솥",
 	[177464] = "큰 흰개미집",
 	[177491] = "흰개미 통",
+	[177525] = "달빛야수 비석",
 	[177544] = "조셉의 상자",
 	[177667] = "찢어진 두루마리",
 	[177750] = "달버섯",
@@ -25128,6 +25151,7 @@ localize(ObjectNames, {
 	[177464] = "Montículo grande de termitas",
 	[177490] = "Cajón de la Serrería de Crestanorte",
 	[177491] = "Barrica de termitas",
+	[177525] = "Piedra de lechúcico lunar",
 	[177544] = "Cofre de Joseph",
 	[177624] = "Bolsa demoníaca de Xabraxxis",
 	[177667] = "Pergamino roto",
@@ -27883,6 +27907,7 @@ L.QUEST_ID = "任务 ID"
 L.QUEST_ITEMS = "任务物品"
 L.QUEST_LOOP = "可能刚刚从无限源任务循环中爆发出来。"
 L.QUEST_MAY_BE_REMOVED = "获取信息失败。这个任务可能已从游戏中移除。"
+L.QUEST_MOBS = "任务怪"
 L.QUEST_OBJECTIVE_INVALID = "无效的任务目标"
 L.QUEST_ONCE_PER_ACCOUNT = "帐号一次性任务"
 L.QUEST_PREVENTS_BREADCRUMB_COLLECTION_FORMAT = "任务「%s」%s 将阻止收藏任务「%s」%s"
@@ -28068,6 +28093,8 @@ L.SHOW_REMAINING_CHECKBOX = "显示剩余事物"
 L.SHOW_REMAINING_CHECKBOX_TOOLTIP = "如果你想查看剩余事物数量而不是总进度，请启用此选项。"
 L.SHOW_SKYRIDING_CHECKBOX = "驭空术"
 L.SHOW_SKYRIDING_CHECKBOX_TOOLTIP = "如果想在游戏中显示需要驭空术的内容，请启用此设置。"
+L.SIMPLE_ZONE_DROPS_CHECKBOX = "简化地区掉落"
+L.SIMPLE_ZONE_DROPS_CHECKBOX_TOOLTIP = "启用此选项后，生物的地区掉落会直接显示在鼠标提示中，而不是收纳在“地区掉落”标题下。"
 L.SKIP_AUTO_REFRESH = "不自动刷新！"
 L.SKIP_AUTO_REFRESH_TOOLTIP = "默认情况下(未勾选)，任何可能影响可见数据的设置变化都会导致自动刷新。\n\n通过启用该选项设置的变化将不会生效，直到玩家 " .. SHIFT_KEY_TEXT .. "点击 ATT 窗口执行全部刷新。"
 L.SKIP_CUTSCENES_CHECKBOX = "自动跳过场景动画"
@@ -29082,6 +29109,7 @@ localize(ObjectNames, {
 	[177289] = "瘟疫之锅",
 	[177464] = "大白蚁丘",
 	[177491] = "白蚁桶",
+	[177525] = "月夜枭兽之石",
 	[177544] = "约瑟夫的箱子",
 	[177667] = "破损的卷轴",
 	[177750] = "月光蘑菇花",
@@ -32311,6 +32339,7 @@ localize(ObjectNames, {
 	[177289] = "瘟疫之鍋",
 	[177464] = "大白蟻丘",
 	[177491] = "白蟻桶",
+	[177525] = "月夜梟獸之石",
 	[177544] = "約瑟夫的箱子",
 	[177667] = "破損的卷軸",
 	[177784] = "巨型軟殼蚌",

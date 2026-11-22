@@ -1,10 +1,8 @@
 # Platynator
 
-## [547](https://github.com/TheMouseNest/Platynator/tree/547) (2026-11-17)
-[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/546...547) 
+## [550](https://github.com/TheMouseNest/Platynator/tree/550) (2026-11-21)
+[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/549...550) 
 
-- Fix aura colours for highlights  
-- Add "Show for PvP flagged" option to faction markers  
-- Add "PvP Flagged" automatic colour option  
-- Fix health fill text (bug was text gaining alpha > 0 for some reason)  
-- Fix aura colour priorities  
+- Fix "Recent Player" colour option not displaying  
+- Fix pet checks for combat status being secret  
+- Midnight/Forever Next: Update for new absorb calculator setting  

@@ -1,11 +1,13 @@
 # BigWigs
 
-## [v427.9](https://github.com/BigWigsMods/BigWigs/tree/v427.9) (2026-11-08)
-[Full Changelog](https://github.com/BigWigsMods/BigWigs/compare/v427.8...v427.9) [Previous Releases](https://github.com/BigWigsMods/BigWigs/releases)
+## [v428.2](https://github.com/BigWigsMods/BigWigs/tree/v428.2) (2026-11-22)
+[Full Changelog](https://github.com/BigWigsMods/BigWigs/compare/v428.1...v428.2) [Previous Releases](https://github.com/BigWigsMods/BigWigs/releases)
 
-- Bump version  
-- Tools/Keystones: Trim realm name in score display  
-- UnitName fixes for WoW Forever, closes #2829  
-- TheVenomousAbyss/CoiledAltar: Update Spiritcackle rename  
-- Plugins/Bars: Allow additional bar callbacks on Forever  
-- TheVenomousAbyss/Sszorak: Extend the capture time on Croswinds message capturing  
+- Cleanup luacheck file  
+- Remove transmitting player name from DBM comms (cleanup)  
+- Tools/AutoInvite: Rewrite to compensate for latest WoW Forever changes (no more realm name)  
+- Update ruRU  
+- Tools/LFGTimer: Cleanup  
+- Update zhCN (#2837)  
+- Options: Fix menu categories  
+- Update deDE (#2836)  

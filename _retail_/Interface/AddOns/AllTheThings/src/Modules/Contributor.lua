@@ -368,7 +368,6 @@ api.AddReportData = AddReportData
 -- 5) Then add 0.1 to that number and insert it into this table for the mapID
 -- Effectively, this number should represent 2x the Interaction Coord Distance for a given map
 local MapPrecisionOverrides = {
--- editorconfig-checker-disable
 	  [24] = 2,	-- Light's Hope Chapel
 	  [46] = 3,	-- Karazhan Catacombs
 	 [555] = 2,	-- Cavern of Lost Spirits
@@ -402,7 +401,6 @@ local MapPrecisionOverrides = {
 	 [887] = 7,	-- The Vindicaar, Antoran Wastes Lower
 	 [940] = 7,	-- The Vindicaar
 	 [942] = 0.30,	-- Stormsong Valley
--- editorconfig-checker-enable
 	[1021] = 1,	-- Chamber of Heart
 	[1164] = 6,	-- Dazar'alor Hall of Chroniclers
 	[1176] = 3,	-- Breath Of Pa'ku
@@ -458,6 +456,17 @@ local function Check_coords(objRef, maxCoordDistance)
 	if not coords then return end
 
 	local relCoords = not objRef.coords
+	-- app.RealMapID only refreshes after zone events, so right after a map change it can still hold the previous map
+	-- check the live map as well, in addition to the real map
+	local liveMapID = C_Map.GetBestMapForUnit("player")
+	if not coords[mapID] and liveMapID and liveMapID ~= mapID and coords[liveMapID] then
+		local pos = C_Map.GetPlayerMapPosition(liveMapID, "player")
+		if pos then
+			px, py = pos:GetXY()
+			px, py = px * 100, py * 100
+			mapID = liveMapID
+		end
+	end
 	local dist, sameMap
 	local closest = 9999
 	maxCoordDistance = maxCoordDistance or MapPrecisionOverrides[mapID] or 1
@@ -484,6 +493,9 @@ local function Check_coords(objRef, maxCoordDistance)
 	else
 		local reportData = BuildGenericReportData(objRef, id)
 		reportData.MissingMap = "No Coordinates on current Map!"
+		if liveMapID ~= mapID then
+			reportData.MissingMap = ("No Coordinates on current Map! (RealMapID: %s, Live mapID: %s)"):format(tostring(mapID), tostring(liveMapID))
+		end
 		AddReportData(objRef.__type,id,reportData)
 		return 1
 	end
@@ -514,7 +526,6 @@ end
 -- either by following the player or having player-based decisions that cause them to have any coordinates
 local MobileDB = {}
 MobileDB.Creature = {
--- editorconfig-checker-disable
 	   [620] = true,	-- Chicken
 	   [715] = true,	-- Hemet Nesingwary Jr.
 	   [718] = true,	-- Sir S. J. Erlgadin
@@ -743,7 +754,6 @@ MobileDB.Creature = {
 	 [98519] = true,	-- Initiate Da-Nel
 	 [98648] = true,	-- Allari the Souleater
 	 [99343] = true,	-- Kor'vas Bloodthorn
--- editorconfig-checker-enable
 	[100786] = true,	-- Snowfeather
 	[101061] = true,	-- Archdruid Hamuul Runetotem
 	[101344] = true,	-- Hooded Priestess (Horde)
@@ -869,6 +879,7 @@ MobileDB.Creature = {
 	[197631] = true,	-- Rowie
 	[197915] = true,	-- Lindormi
 	[199261] = true,	-- Holiday Enthusiast
+	[201361] = true,	-- Durak
 	-- #if BEFORE 10.2.7
 	[205127] = true,	-- Newsy
 	-- #endif
@@ -930,7 +941,6 @@ MobileDB.Creature = {
 -- but also quests objects that are not sourced elsewhere..
 -- Legend: q - Quest, dq - Daily Quest, wq - World Quest, [A] - Alliance, [H] - Horde
 MobileDB.GameObject = {
--- editorconfig-checker-disable
 		[57] = true,	-- Bloodscalp Lore Tablet (q:26744)
 	   [119] = true,	-- Abercrombie's Crate (q:26680)
 	   [276] = true,	-- Shimmerweed Basket (q:315)
@@ -996,7 +1006,6 @@ MobileDB.GameObject = {
 	 [75299] = true,	-- Large Solid Chest
 	 [75300] = true,	-- Large Solid Chest
 	 [97701] = true,	-- Torch
--- editorconfig-checker-enable
 	[101854] = true,	-- Herod's Door
 	[104591] = true,	-- Chapel Door
 	[106318] = true,	-- Battered Chest
@@ -1307,6 +1316,7 @@ MobileDB.GameObject = {
 	[203384] = true,	-- Seldarria's Egg (q:25931)
 	[203385] = true,	-- Frozen Artifact (q:25937)
 	[203443] = true,	-- Spare Part (q:26045)
+	[203751] = true,	-- Stormwind Pumpkin (q:26153)
 	[203762] = true,	-- Juicy Apple (q:26183)
 	[203964] = true,	-- Spare Part (q:26222)
 	[203965] = true,	-- Spare Part (q:26222)
@@ -2363,6 +2373,8 @@ MobileDB.GameObject = {
 	[316399] = true,	-- Azerite Chest (q:54644)
 	[316434] = true,	-- Azerite Chest (q:54664)
 	[316440] = true,	-- Azerite Chest (q:54681)
+	[316707] = true,	-- Expedition Strongbox [Grong]
+	[316871] = true,	-- Treasure of the Zandalari [King Rastakhan]
 	[322020] = true,	-- Pile of Coins (Armored Vaultbot)
 	[322065] = true,	-- Reinforced Cage (q:54959)
 	[322358] = true,	-- Waterlogged Alliance Crate (q:57331)
@@ -3095,6 +3107,7 @@ MobileDB.GameObject = {
 	[483713] = true,	-- Watering Jug  (wq:85460)
 	[487825] = true,	-- Ruffled Pages (q:85589)
 	[494499] = true,	-- Seafarer's Cache
+	[494648] = true,	-- Chest of the Seven [The Seven]
 	[495091] = true,	-- Improvised Explosive
 	[495148] = true,	-- Glyph of Jab
 	[495583] = true,	-- Missing Shipment (wq:85812)
