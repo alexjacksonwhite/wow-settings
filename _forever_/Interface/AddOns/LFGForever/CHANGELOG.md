@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.0
+
+- New: when you click List Self, List Group or Update on Blizzard's Create Listing tab, LFG Forever opens on your listing and shows the groups and players for it, and Blizzard's window closes. In combat Blizzard's window cannot be closed by an addon, so both stay open.
+- Fixed: the red x on your own listing in LFG Forever's list could show an "action blocked" error after you listed in combat. The x now only delists, with no error, and your listing then leaves the list.
+
 ## 2.4.0
 
 - New: favorite dungeons and raids. Hover a row in the activity dropdown and click the star at its end. Your favorites are listed first the next time you open it, even when they are outside your level, and each character keeps its own.

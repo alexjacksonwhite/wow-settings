@@ -149,8 +149,8 @@ BAGANATOR_CONFIG = {
 },
 ["bank_view_position"] = {
 "BOTTOMLEFT",
-221.6666870117188,
-579.1668701171875,
+229.1666870117188,
+462.5002136230469,
 },
 ["recent_include_owned"] = false,
 ["guild_view_position_2"] = {
@@ -171,7 +171,7 @@ BAGANATOR_CONFIG = {
 },
 ["bag_empty_space_at_top"] = false,
 ["category_horizontal_spacing_2"] = 0.3,
-["category_default_import"] = 2,
+["category_default_import"] = 3,
 ["debug_categories"] = false,
 ["character_bank_current_tab"] = 1,
 ["icon_bottom_left_corner_array"] = {
@@ -195,14 +195,16 @@ BAGANATOR_CONFIG = {
 ["showGroupPrefix"] = true,
 ["priority"] = 0,
 },
+["default_keyring"] = {
+["showGroupPrefix"] = true,
+["priority"] = -1,
+["hideIn"] = {
+},
+},
 ["default_miscellaneous"] = {
-["addedItems"] = {
-["i:4470"] = true,
-},
-},
-["default_questitem"] = {
-["addedItems"] = {
-["i:211272"] = true,
+["showGroupPrefix"] = true,
+["priority"] = -1,
+["hideIn"] = {
 },
 },
 },
@@ -219,7 +221,7 @@ BAGANATOR_CONFIG = {
 ["bag_view_width"] = 12,
 ["disabled_skins"] = {
 },
-["sort_ignore_slots_count_2"] = 0,
+["setting_anchors"] = false,
 ["upgrade_plugin_ignored"] = {
 },
 ["bag_view_position"] = {
@@ -227,6 +229,7 @@ BAGANATOR_CONFIG = {
 -123.333251953125,
 107.4999237060547,
 },
+["debug_keywords"] = false,
 ["skins"] = {
 ["blizzard"] = {
 ["no_frame_borders"] = false,
@@ -246,7 +249,6 @@ BAGANATOR_CONFIG = {
 ["empty_slot_background"] = false,
 },
 },
-["debug_keywords"] = false,
 ["guild_view_dialog_position"] = {
 "BOTTOM",
 "Baganator_GuildViewFrame",
@@ -282,7 +284,7 @@ BAGANATOR_CONFIG = {
 ["category_section_toggled"] = {
 },
 ["show_sort_button_2"] = true,
-["setting_anchors"] = false,
+["sort_ignore_slots_count_2"] = 0,
 ["bag_view_type"] = "category",
 ["currency_panel_position"] = {
 "RIGHT",

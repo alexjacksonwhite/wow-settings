@@ -786,6 +786,51 @@ local function SearchTimedOut(panel)
 	EventRegistry:TriggerEvent(LFGF.EVENT_SEARCH_TIMED_OUT)
 end
 
+--- The Filters tab as a search should use it.
+---
+--- A MIN ABOVE THE MAX is lowered to the max first. Blizzard's level control
+--- does that only when it is HIDDEN (LevelRangeFrameMixin:OnHide,
+--- InputBoxTemplates.lua:395-397), so without this a player who typed 30 and
+--- 20 would search with a range nothing can be in. Running Blizzard's own
+--- FixLevelRange keeps the boxes showing exactly what was searched. The
+--- Filters tab is the panel's (core/filterpanel.lua), so it is asked for its
+--- snapshot.
+local function SearchSnapshot(panel)
+	panel.LevelRange:FixLevelRange()
+	return panel:CurrentFilters()
+end
+
+--- Wait for the answer to a search that has gone out: the Search button's own
+--- (RequestSearch), or Blizzard's search for the player's new listing
+--- (FollowListing). One function, so the two waits cannot drift apart.
+---
+--- No game event fires when a search STARTS, only when it ends, so the list
+--- panel would have nothing to hang a loading state on. Announced over
+--- EventRegistry rather than by calling the list directly, so the two panels
+--- stay as unaware of each other as the result events already leave them.
+--- The role selection rides along as this event's PAYLOAD rather than
+--- through a seam of its own. Sent only from a search, which is what makes
+--- "the filter applies on Search" structural: the list panel has no other
+--- way to learn a checkbox changed.
+---
+--- SAVED HERE, and only once a search is really going out -- after
+--- RequestSearch's two early returns -- so what is saved is exactly what the
+--- list is about to be filtered by. The next session restores it
+--- (ApplyFilters).
+local function AwaitResults(panel, filters)
+	LFGF.SaveFilters(filters)
+	EventRegistry:TriggerEvent(LFGF.EVENT_SEARCH_STARTED, filters)
+
+	panel.searching = true
+	panel:UpdateSearchState()
+	-- A new wait can only start once `searching` is false: after an answer,
+	-- which cancels the timer, or after the timer itself has fired. So there is
+	-- never an older timer to stop here.
+	panel.searchTimer = C_Timer.NewTimer(SEARCH_TIMEOUT_SECONDS, function()
+		SearchTimedOut(panel)
+	end)
+end
+
 --- Run the search.
 ---
 --- The call and its constants are Blizzard's (Browse.lua:331-352): filter 0,
@@ -863,44 +908,68 @@ local function RequestSearch(panel)
 		activityIDs = LFGF.Activities(categoryID)
 	end
 
-	-- A MIN ABOVE THE MAX is lowered to the max first. Blizzard's level control
-	-- does that only when it is HIDDEN (LevelRangeFrameMixin:OnHide,
-	-- InputBoxTemplates.lua:395-397), so without this a player who typed 30 and
-	-- 20 would search with a range nothing can be in. Running Blizzard's own
-	-- FixLevelRange keeps the boxes showing exactly what was searched.
-	panel.LevelRange:FixLevelRange()
 	-- THE SNAPSHOT COMES FIRST, so the languages the server is sent are the
-	-- ones saved and handed to the list. The Filters tab is the panel's
-	-- (core/filterpanel.lua), so it is asked for its snapshot.
-	local filters = panel:CurrentFilters()
+	-- ones saved and handed to the list.
+	local filters = SearchSnapshot(panel)
 
 	C_LFGList.Search(categoryID, 0, 0, LFGF.LanguageSearchFilter(filters.languages), false, nil,
 		activityIDs)
 
-	-- No game event fires when a search STARTS, only when it ends, so the list
-	-- panel would have nothing to hang a loading state on. Announced over
-	-- EventRegistry rather than by calling the list directly, so the two panels
-	-- stay as unaware of each other as the result events already leave them.
-	-- The role selection rides along as this event's PAYLOAD rather than
-	-- through a seam of its own. Sent only from HERE, which is what makes
-	-- "the filter applies on Search" structural: the list panel has no other
-	-- way to learn a checkbox changed.
-	--
-	-- SAVED HERE, and only once the search is really going out -- after the two
-	-- early returns above -- so what is saved is exactly what the list is about
-	-- to be filtered by. The next session restores it (ApplyFilters).
-	LFGF.SaveFilters(filters)
-	EventRegistry:TriggerEvent(LFGF.EVENT_SEARCH_STARTED, filters)
-
-	panel.searching = true
-	panel:UpdateSearchState()
-	-- A new search can only start once `searching` is false: after an answer,
-	-- which cancels the timer, or after the timer itself has fired. So there is
-	-- never an older timer to stop here.
-	panel.searchTimer = C_Timer.NewTimer(SEARCH_TIMEOUT_SECONDS, function()
-		SearchTimedOut(panel)
-	end)
+	AwaitResults(panel, filters)
 	return true
+end
+
+--- After the player's own listing on Blizzard's Create Listing tab is
+--- answered (core/blizzardlisting.lua, through LFGF.OpenForListing): set the
+--- dropdowns to the listing and wait for the search Blizzard sends for it.
+---
+--- The dropdowns follow Blizzard's own rule for its Browse dropdowns
+--- (LFGBrowseMixin:SetSelectedSearchActivities, Browse.lua:257-285): the first
+--- listed activity the client describes picks the category, and that
+--- category's listed activities are ticked, in the listing's order. A listing
+--- holds one category's activities, so in practice that is all of them. When
+--- no listed activity is described, the dropdowns are left as they were.
+--- The menu offers every listed activity whatever the player's level
+--- (LFGF.Activities keeps the player's own listing's).
+---
+--- IT SENDS NOTHING. Blizzard's own answer handler searches the listing
+--- (Listing.lua:102-119 -> ParentFrame.lua:167-170 -> Browse.lua:233-245), and
+--- a search of ours from here would be refused: this runs from an event, not
+--- a click. So it waits for that search as for one of its own: the spinner,
+--- Search greyed, the timeout, the boxes saved and handed to the list. Unless
+--- a search is already being waited for: that one's answer, or Blizzard's,
+--- ends it.
+---
+--- `activityIDs` is LfgEntryData.activityIDs, NeverSecret
+--- (LFGListInfoDocumentation.lua:938), or nil.
+local function FollowListing(panel, activityIDs)
+	local categoryID, listed = 0, {}
+	for _, activityID in ipairs(activityIDs or {}) do
+		local activityInfo = C_LFGList.GetActivityInfoTable(activityID)
+		if activityInfo then
+			if categoryID == 0 then
+				categoryID = activityInfo.categoryID
+			end
+			if activityInfo.categoryID == categoryID then
+				table.insert(listed, activityID)
+			end
+		end
+	end
+
+	if categoryID > 0 then
+		-- SelectCategory clears the ticks and rebuilds both menus, as a pick
+		-- from the category menu does.
+		SelectCategory(panel, categoryID)
+		for _, activityID in ipairs(listed) do
+			if not ActivityIsSelected(panel, activityID) then
+				ActivityToggle(panel, activityID)
+			end
+		end
+	end
+
+	if not panel.searching then
+		AwaitResults(panel, SearchSnapshot(panel))
+	end
 end
 
 -------------------------------------------------------
@@ -996,6 +1065,10 @@ function LFGF.BuildSearchRow(panel)
 	end
 
 	function panel:RequestSearch() return RequestSearch(self) end
+
+	--- The player's own listing was answered: show it and wait for Blizzard's
+	--- search for it. See FollowListing.
+	function panel:FollowListing(activityIDs) FollowListing(self, activityIDs) end
 
 	--- The activities ticked in the activity dropdown RIGHT NOW, in the order
 	--- they were ticked, as a fresh copy: nothing outside can change the

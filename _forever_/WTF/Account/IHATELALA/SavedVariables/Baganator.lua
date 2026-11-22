@@ -149,8 +149,8 @@ BAGANATOR_CONFIG = {
 },
 ["bank_view_position"] = {
 "BOTTOMLEFT",
-221.6666870117188,
-579.1668701171875,
+229.1666870117188,
+462.5002136230469,
 },
 ["recent_include_owned"] = false,
 ["guild_view_position_2"] = {
@@ -171,7 +171,7 @@ BAGANATOR_CONFIG = {
 },
 ["bag_empty_space_at_top"] = false,
 ["category_horizontal_spacing_2"] = 0.3,
-["category_default_import"] = 2,
+["category_default_import"] = 3,
 ["debug_categories"] = false,
 ["character_bank_current_tab"] = 1,
 ["currencies_tracked_imported"] = 0,
@@ -191,14 +191,16 @@ BAGANATOR_CONFIG = {
 ["showGroupPrefix"] = true,
 ["priority"] = 0,
 },
+["default_keyring"] = {
+["showGroupPrefix"] = true,
+["priority"] = -1,
+["hideIn"] = {
+},
+},
 ["default_miscellaneous"] = {
-["addedItems"] = {
-["i:4470"] = true,
-},
-},
-["default_questitem"] = {
-["addedItems"] = {
-["i:211272"] = true,
+["showGroupPrefix"] = true,
+["priority"] = -1,
+["hideIn"] = {
 },
 },
 },
@@ -210,8 +212,8 @@ BAGANATOR_CONFIG = {
 ["icon_text_quality_colors"] = false,
 ["bag_view_type"] = "category",
 ["icon_text_font_size"] = 14,
-["setting_anchors"] = false,
 ["sort_ignore_slots_count_2"] = 0,
+["setting_anchors"] = false,
 ["disabled_skins"] = {
 },
 ["bag_view_width"] = 12,
@@ -225,25 +227,7 @@ BAGANATOR_CONFIG = {
 0,
 },
 ["new_items_flashing"] = true,
-["skins"] = {
-["blizzard"] = {
-["no_frame_borders"] = false,
-["view_transparency"] = 0,
-["empty_slot_background"] = false,
-},
-["elvui"] = {
-["use_bag_font"] = false,
-},
-["blizzard_black"] = {
-["empty_slot_background"] = false,
-},
-["dark"] = {
-["no_frame_borders"] = false,
-["square_icons"] = false,
-["view_transparency"] = 0.3,
-["empty_slot_background"] = false,
-},
-},
+["debug_keywords"] = false,
 ["buttons"] = {
 ["allCharacters"] = "default",
 ["guild"] = "hide",
@@ -268,7 +252,25 @@ BAGANATOR_CONFIG = {
 0,
 0,
 },
-["debug_keywords"] = false,
+["skins"] = {
+["blizzard"] = {
+["no_frame_borders"] = false,
+["view_transparency"] = 0,
+["empty_slot_background"] = false,
+},
+["elvui"] = {
+["use_bag_font"] = false,
+},
+["blizzard_black"] = {
+["empty_slot_background"] = false,
+},
+["dark"] = {
+["no_frame_borders"] = false,
+["square_icons"] = false,
+["view_transparency"] = 0.3,
+["empty_slot_background"] = false,
+},
+},
 ["bag_view_position"] = {
 "BOTTOMRIGHT",
 -123.333251953125,

@@ -4,7 +4,7 @@
 ## Category: Group Finder
 ## IconAtlas: friends-icon-tab-quickJoin
 ## Author: Artefius
-## Version: 2.4.0
+## Version: 2.5.0
 ## X-License: GPLv3
 ## X-Category: Chat/Communication
 ## X-Curse-Project-ID: 1707849
@@ -81,6 +81,10 @@
 # .claude/rules/filterpanel-search-row.md
 # The panel factories come before core/window.lua, which builds with them, and
 # core/blizzardtab.lua after it, since the tab opens that window.
+# core/blizzardlisting.lua (LFG Forever opens after the player's own listing on
+# Blizzard's Create Listing tab) comes after core/blizzardtab.lua: it calls that
+# file's LFGF.CloseBlizzardGroupFinder and window.lua's LFGF.OpenForListing,
+# both at event time. .claude/rules/open-after-listing.md
 # core/rateleavers.lua (the "rate players who left" chat line) comes after them
 # too: its link opens that window, on the Player ratings tab.
 # .claude/rules/rate-leavers.md
@@ -104,6 +108,7 @@ core\filterpanel_search.lua
 core\filterpanel.lua
 core\window.lua
 core\blizzardtab.lua
+core\blizzardlisting.lua
 core\rateleavers.lua
 core\minimap.lua
 core\slash.lua

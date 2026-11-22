@@ -165,6 +165,8 @@ local L = {
 	-- The same button's tooltip once the group was asked this session.
 	ASK_TO_JOIN_AGAIN = "Ask to join again",
 	GROUP_INVITE = Blizzard("GROUP_INVITE", "Group Invite"),
+	-- The tooltip of the x on your own listing's row, Blizzard's own word.
+	DELIST = Blizzard("LFG_LIST_UNLIST", "Delist"),
 	LEVEL_ABBR = Blizzard("LEVEL_ABBR", "Lvl"),
 	ACTIVITY_COUNT_FORMAT = Blizzard("LFGBROWSE_ACTIVITY_COUNT", "%d |4activity:activities;"),
 	SEARCHING = Blizzard("SEARCHING", "Searching..."),

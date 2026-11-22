@@ -725,6 +725,18 @@ function LFGF.SearchFromKey()
 	end
 end
 
+--- Open the window on the player's own listing, building it if needed. Used
+--- once the player's click on Blizzard's Create Listing post button is
+--- answered with a listing (core/blizzardlisting.lua). Shown first, so the
+--- list hears the wait for Blizzard's search start while it is on screen, as
+--- with the Search key. Whichever tab was up stays up: the search row and the
+--- players list are on every tab.
+function LFGF.OpenForListing(activityIDs)
+	local frame = Prepare()
+	frame:Show()
+	frame.Content.FilterPanel:FollowListing(activityIDs)
+end
+
 --- Open the window on the Player ratings tab, building it if needed. Used by
 --- the "rate players who left" chat link (core/rateleavers.lua). Shown first,
 --- so the tab's list is shown once, when the tab switch reaches it.

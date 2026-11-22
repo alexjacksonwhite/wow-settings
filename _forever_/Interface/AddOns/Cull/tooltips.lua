@@ -769,8 +769,8 @@ local function InitDB()
     end
 end
 
-local function RegisterOptions()
-    local layoutCategory, layout = Settings.RegisterVerticalLayoutCategory("Cull IDs")
+local function RegisterOptions(parent)
+    local layoutCategory, layout = Settings.RegisterVerticalLayoutSubcategory(parent, "IDs")
 
     local function AddCheckbox(key, label, default, tooltip)
         local setting = Settings.RegisterAddOnSetting(layoutCategory, "CullIdTip_" .. key, key, CullIdTipDB,
@@ -790,15 +790,17 @@ local function RegisterOptions()
         end
     end
 
-    Settings.RegisterAddOnCategory(layoutCategory)
     return layoutCategory
 end
 
-EventUtil.ContinueOnAddOnLoaded("Cull", function()
+EventUtil.ContinueOnAddOnLoaded("Cull", InitDB)
+
+CullSettingsSubpages = CullSettingsSubpages or {}
+table.insert(CullSettingsSubpages, function(parent)
     InitDB()
-    if Settings and Settings.RegisterVerticalLayoutCategory and Settings.RegisterAddOnSetting
-        and Settings.CreateCheckbox and Settings.RegisterAddOnCategory then
-        category = RegisterOptions()
+    if Settings and Settings.RegisterVerticalLayoutSubcategory and Settings.RegisterAddOnSetting
+        and Settings.CreateCheckbox then
+        category = RegisterOptions(parent)
     end
 end)
 

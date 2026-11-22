@@ -1,6 +1,19 @@
 
 BigWigs3DB = {
 ["namespaces"] = {
+["BigWigs_Plugins_BossBlock"] = {
+["global"] = {
+["tableNeedsCopied"] = false,
+},
+},
+["BigWigs_Plugins_Bars"] = {
+["profiles"] = {
+["Default"] = {
+["fontName"] = "Roboto Condensed Bold",
+["barStyleMigrated"] = true,
+},
+},
+},
 ["BigWigs_Plugins_Auras"] = {
 ["global"] = {
 ["showHelpTip"] = false,
@@ -9,14 +22,26 @@ BigWigs3DB = {
 ["Default"] = {
 ["player"] = {
 ["anchorXOffset"] = -176,
+["cooldownTextFontName"] = "Roboto Condensed Bold",
+["countTextFontName"] = "Roboto Condensed Bold",
 ["anchorYOffset"] = -3,
 },
 },
 },
 },
-["BigWigs_Plugins_BossBlock"] = {
-["global"] = {
-["tableNeedsCopied"] = false,
+["BigWigs_Plugins_Messages"] = {
+["profiles"] = {
+["Default"] = {
+["fontName"] = "Roboto Condensed Bold",
+["emphFontName"] = "Roboto Condensed Bold",
+},
+},
+},
+["BigWigs_Plugins_Countdown"] = {
+["profiles"] = {
+["Default"] = {
+["fontName"] = "Roboto Condensed Bold",
+},
 },
 },
 },
@@ -26,11 +51,11 @@ BigWigs3DB = {
 ["Danedrad Whitehorse"] = "Default",
 ["Neovim Bytheway"] = "Default",
 ["Flexican Whitehorse"] = "Default",
-["Brenda Whitehorse"] = "Default",
-["Bankk Whitehorse"] = "Default",
-["Dane Whitehorse"] = "Default",
-["Anakin Whitehorse"] = "Default",
 ["Vince Whitehorse"] = "Default",
+["Bankk Whitehorse"] = "Default",
+["Anakin Whitehorse"] = "Default",
+["Dane Whitehorse"] = "Default",
+["Brenda Whitehorse"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {

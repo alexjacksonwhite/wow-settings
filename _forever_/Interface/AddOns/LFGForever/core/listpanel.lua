@@ -124,12 +124,21 @@ local CreateRowButton = LFGF.CreateRowActionButton
 local ApplyLockTo = LFGF.ApplyActionLockTo
 local INVITE_ICON_ATLAS = LFGF.INVITE_ICON_ATLAS
 
---- Build the row's two buttons, once per row frame.
+-- YOUR OWN LISTING'S DELIST X: Blizzard's red x, drawn at its atlas size,
+-- 12x12 (AtlasInfo.lua), on the shared row button, as Blizzard's own x sits in
+-- this row (Browse.xml:114-126). It takes that x's place, which stays hidden on
+-- our rows (UpdateRow): built by our code, its click ran Blizzard's
+-- RemoveListing and then Blizzard's search as LFG Forever, and the client
+-- refused the search. .claude/rules/delist-own-listing.md
+local DELIST_ICON_ATLAS = "groupfinder-icon-redx"
+local DELIST_ICON_SIZE = 12
+
+--- Build the row's three buttons, once per row frame.
 ---
 --- THE DATA DISPLAY IS RE-ANCHORED to make room. The template hangs it off the
 --- row's own RIGHT (Browse.xml:192), so without this a button would sit on top
---- of the role icons. It is anchored to the invite button because both buttons
---- share that rect; the space is reserved whether or not either is showing.
+--- of the role icons. It is anchored to the invite button because all three
+--- buttons share that rect; the space is reserved whether or not any is showing.
 local function EnsureRowButtons(row)
 	if row.LFGFInvite then
 		return
@@ -137,6 +146,10 @@ local function EnsureRowButtons(row)
 
 	row.LFGFInvite = CreateRowButton(row, INVITE_ICON_ATLAS, L.GROUP_INVITE)
 	row.LFGFAskToJoin = CreateRowButton(row, ASK_TO_JOIN_ICON_ATLAS, ASK_TO_JOIN_LABEL)
+	-- The same slot again: Invite and Ask to Join never show on your own row
+	-- (CanActOnRow), and the Delist x shows only there.
+	row.LFGFDelist = CreateRowButton(row, DELIST_ICON_ATLAS, L.DELIST)
+	row.LFGFDelist.Icon:SetSize(DELIST_ICON_SIZE, DELIST_ICON_SIZE)
 	row.DataDisplay:SetPoint("RIGHT", row.LFGFInvite, "LEFT", -2, -1)
 
 	-- Anchored to the bubble, so the template's press nudge, which moves only
@@ -666,6 +679,38 @@ local function UpdateRatingStrip(row, resultID, info)
 	LFGF.PaintRatingStrip(row.LFGFRatingStrip, rating)
 end
 
+--- The Delist x's click: remove the player's listing, and nothing else. No
+--- search after it and no tab switch, unlike Blizzard's own x
+--- (Browse.lua:1295-1301): that search, made from this click, is the call the
+--- client refused. RemoveListing has no documentation entry (it is in the
+--- client dump, GlobalAPI.lua:2752); a client probe from /run, a tainted path
+--- like addon code, delisted in and out of combat and left Blizzard's Create
+--- Listing state clean (2026-11-21). Answers false, so the shared lock is not
+--- taken, when no listing is left to remove (HasActiveEntryInfo carries no
+--- secret or restriction, LFGListInfoDocumentation.lua:456-463).
+local function DelistOwnListing()
+	if not C_LFGList.HasActiveEntryInfo() then
+		return false
+	end
+	C_LFGList.RemoveListing()
+end
+
+--- Show the Delist x on the player's own listing, by Blizzard's rule: solo,
+--- or leading the group (Browse.lua:916, LFGF.LeadsOwnListing). Set both ways
+--- on every update, because rows are pooled. No check for a withdrawn listing:
+--- a withdrawn listing of yours is never drawn (BuildDataProvider).
+local function UpdateDelistButton(row)
+	local button = row.LFGFDelist
+	ApplyLockTo(button)
+	if row.hasSelf and LFGF.LeadsOwnListing() then
+		button.action = DelistOwnListing
+		button:Show()
+	else
+		button.action = nil
+		button:Hide()
+	end
+end
+
 local function UpdateRow(row, resultID, relation, note)
 	local info = C_LFGList.GetSearchResultInfo(resultID)
 	if not info then
@@ -717,16 +762,22 @@ local function UpdateRow(row, resultID, relation, note)
 	EnsureRowButtons(row)
 	UpdateInviteButton(row, info, isDelisted)
 	UpdateAskToJoinButton(row, info, isDelisted, isSolo)
+	UpdateDelistButton(row)
 
 	-- Blizzard's own display updater. It is argument-driven and touches only
-	-- the frame it is handed (Browse.lua:874), so reusing it couples nothing.
-	-- The comment goes in as-is: it ends at a SetText (:916).
+	-- the frame it is handed (Browse.lua:880), so reusing it couples nothing.
+	-- The comment goes in as-is: it ends at a SetText (:921-922).
+	--
+	-- hasSelf GOES IN AS false. The updater uses it for one thing, showing
+	-- Blizzard's Delist x (:916-917), and that x on our row runs Blizzard's
+	-- click as LFG Forever: its search was refused. UpdateDelistButton's x
+	-- takes its place.
 	local displayType, maxNumPlayers = LFGBrowseUtil_GetBestDisplayTypeForActivityIDs(activityIDs)
 	LFGBrowseGroupDataDisplay_Update(row.DataDisplay, displayType, maxNumPlayers,
 		C_LFGList.GetSearchResultMemberCounts(resultID),
 		isDelisted, isSolo,
 		memberInfo and Readable(memberInfo.lfgRoles, nil) or nil,
-		info.comment, Readable(info.hasSelf, false))
+		info.comment, false)
 end
 
 -------------------------------------------------------
@@ -1599,7 +1650,14 @@ end
 --- friend list changing, by decision -- the next search sees the change. The
 --- rating is read here too, once per search: a rating saved or cleared later
 --- changes the strip at once (RemarkRows) and the place on the next search.
-local function BuildDataProvider(results, filters, collapsedByDivider)
+---
+--- YOUR OWN LISTING, ONCE WITHDRAWN, IS LEFT OUT, by the author's decision: a
+--- delist (our x, Blizzard's own, your leader's) takes your row out of the list
+--- rather than leaving it grey. ownResults, the panel's, remembers the result
+--- IDs seen as yours this search, so a rebuild still knows the row after the
+--- delist: whether hasSelf stays set on a withdrawn listing is not in the
+--- sources. It is only added to here; the panel empties it per search.
+local function BuildDataProvider(results, filters, collapsedByDivider, ownResults)
 	-- Per bucket, one list per part (PARTS).
 	local groups = NewBucket()
 	local solos = NewBucket()
@@ -1636,7 +1694,10 @@ local function BuildDataProvider(results, filters, collapsedByDivider)
 
 	for index, resultID in ipairs(results) do
 		local info = C_LFGList.GetSearchResultInfo(resultID)
-		if info then
+		if info and Readable(info.hasSelf, false) then
+			ownResults[resultID] = true
+		end
+		if info and not (ownResults[resultID] and Readable(info.isDelisted, false) == true) then
 			local numMembers = Readable(info.numMembers, nil)
 			local hasSelf = Readable(info.hasSelf, false)
 
@@ -1831,7 +1892,7 @@ function LFGF.CreateListPanel(parent)
 
 		local provider = (totalResults == 0 or self.searchFailed)
 			and CreateTreeDataProvider()
-			or BuildDataProvider(results, self.filters, self.collapsedByDivider)
+			or BuildDataProvider(results, self.filters, self.collapsedByDivider, self.ownResults)
 
 		-- EMPTY IS EMPTY, whoever emptied it -- the question asked here is
 		-- "did anything survive to be rendered", not "did the server send
@@ -1868,6 +1929,7 @@ function LFGF.CreateListPanel(parent)
 	--- The rows are emptied on purpose: leaving the PREVIOUS results under a
 	--- spinner reads as though the search has already answered.
 	function panel:SetSearching()
+		self.ownResults = {}
 		self.SearchingSpinner:Show()
 		self.NoResultsFound:Hide()
 		self.ScrollBox:SetDataProvider(CreateTreeDataProvider())
@@ -1881,6 +1943,12 @@ function LFGF.CreateListPanel(parent)
 	-- so it also survives a search in which that category had no listings at
 	-- all and no divider was built.
 	panel.collapsedByDivider = { [DIVIDER_GROUP] = false, [DIVIDER_SOLO] = false }
+
+	-- THE RESULT IDs SEEN AS THE PLAYER'S OWN LISTING this search
+	-- (BuildDataProvider). Emptied when a search starts and when one ends: a
+	-- searchResultID is a place in one search, and nothing documents it
+	-- surviving the next.
+	panel.ownResults = {}
 
 	--- Redraw the one row showing resultID, if any row is.
 	---
@@ -1908,7 +1976,24 @@ function LFGF.CreateListPanel(parent)
 	--- most of the redrawing this does. The OnShow below redraws them instead.
 	--- IsVisible, not IsShown: closing the window hides an ANCESTOR of this
 	--- panel, and the panel's own IsShown stays true.
+	---
+	--- YOUR OWN LISTING WITHDRAWN leaves the list (BuildDataProvider), which
+	--- takes a rebuild; while closed, on opening, as a search outcome does.
+	--- Checked before the visibility test, and only for a result known as yours,
+	--- so a closed window reads one result at most. The probe (2026-11-21) saw
+	--- this event grey the row after a delist, so it is the server's word.
 	function panel:UpdateResult(resultID)
+		if self.ownResults[resultID] then
+			local info = C_LFGList.GetSearchResultInfo(resultID)
+			if info and Readable(info.isDelisted, false) == true then
+				if self:IsVisible() then
+					self:Refresh()
+				else
+					self.refreshPending = true
+				end
+				return
+			end
+		end
 		if not self:IsVisible() then
 			return
 		end
@@ -1987,6 +2072,7 @@ function LFGF.CreateListPanel(parent)
 	--- it as failed. One path, so the two endings cannot drift apart.
 	function panel:FinishSearch(failed)
 		self.searchFailed = failed
+		self.ownResults = {}
 		self.SearchingSpinner:Hide()
 		-- A SEARCH OUTCOME WHILE CLOSED IS RECORDED, NOT DRAWN. Not every search
 		-- is ours: Blizzard's Browse tab searches from its own controls, and by

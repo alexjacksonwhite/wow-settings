@@ -993,6 +993,11 @@ end
 --- a secret boolean from addon code errors. Role Check fails the other way
 --- (core/filterpanel.lua, CanStartRoleCheck), because there the worst case is
 --- the server's own refusal; here it is a whisper to a stranger.
+---
+--- PUBLISHED for the players list's Delist x (core/listpanel.lua), which
+--- Blizzard shows by the same rule (Browse.lua:916). Failing closed costs that
+--- x little: a leader the client will not answer about delists on Blizzard's
+--- own tab.
 local function LeadsOwnListing()
 	local inGroup = IsInGroup()
 	if not canaccessvalue(inGroup) then
@@ -1004,6 +1009,7 @@ local function LeadsOwnListing()
 	local leader = UnitIsGroupLeader("player")
 	return canaccessvalue(leader) and leader == true
 end
+LFGF.LeadsOwnListing = LeadsOwnListing
 
 --- The names of the listing's activities, or nil; and their English names
 --- (ActivityNames).
