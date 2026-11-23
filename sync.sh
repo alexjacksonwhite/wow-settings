@@ -36,6 +36,7 @@
 # push mac refuses to run while WoW is open unless --force is given.
 # After a push, the destination is compared with the source and the script exits 6 if anything differs.
 # Files that exist only on the destination (e.g. Blizzard_*.lua the game writes into SavedVariables) are not counted.
+# *.bak files (the copy WoW makes of the previous SavedVariables on logout) are never synced in any direction.
 #
 # Needs rsync. Files are compared by size and mtime (within 1s), not content, and only what differs is copied.
 # Addon folders sync in parallel and flavors run concurrently. Under WSL, drives under /mnt are listed through
@@ -124,6 +125,7 @@ BLIZZARD_ADDON_GLOB="Blizzard_*"
 TAB="$(printf '\t')"
 MTIME_WINDOW=1
 GITKEEP=".gitkeep"
+BAK_PATTERN="*.bak"
 # shellcheck disable=SC2016
 PS_MANIFEST='Get-ChildItem -LiteralPath $r -Recurse -File -Force | ForEach-Object { "{0}|{1}|{2}" -f $_.FullName.Substring($r.Length+1).Replace("\","/"), $_.Length, ([DateTimeOffset]$_.LastWriteTimeUtc).ToUnixTimeSeconds() }'
 
@@ -141,7 +143,7 @@ rsync_items() {
   ri_src="$1"
   ri_dst="$2"
   shift 2
-  ri_out="$(rsync -rni -t --modify-window="$MTIME_WINDOW" --exclude="$GITKEEP" "$@" "$ri_src"/ "$ri_dst"/)" || return 1
+  ri_out="$(rsync -rni -t --modify-window="$MTIME_WINDOW" --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "$@" "$ri_src"/ "$ri_dst"/)" || return 1
   [ -n "$ri_out" ] || return 0
   printf '%s\n' "$ri_out" | while IFS= read -r ri_line; do
     ri_path="${ri_line#????????????}"
@@ -209,7 +211,7 @@ sync_dir() {
     return 0
   fi
   echo changed >>"$CHANGE_MARK"
-  rsync -rt --modify-window="$MTIME_WINDOW" --exclude="$GITKEEP" "$@" "$sd_src"/ "$sd_dst"/
+  rsync -rt --modify-window="$MTIME_WINDOW" --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "$@" "$sd_src"/ "$sd_dst"/
 }
 
 # copy_dir_contents SRC DST: merges SRC into DST, keeping files that exist only on DST.

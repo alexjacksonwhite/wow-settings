@@ -20,3 +20,4 @@ $RECYCLE.BIN/
 !.scratch/.gitkeep
 .env*
 !.env.template
+*.bak
