@@ -19,7 +19,7 @@ local addonName, NS = ...
 
 
 
-local MAJOR, MINOR = "DandersUI-1.0", 37
+local MAJOR, MINOR = "DandersUI-1.0", 46
 local UI = LibStub:NewLibrary(MAJOR, MINOR)
 if not UI then return end
 

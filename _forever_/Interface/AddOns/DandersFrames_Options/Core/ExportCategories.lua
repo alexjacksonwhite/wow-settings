@@ -54,6 +54,7 @@ DF.ExportCategories = {
         "frameWidth",
         "growDirection",
         "growthAnchor",
+        "healthInsideFrameBorder",
         "hideDefaultPlayerFrame",
         "hideDefaultPlayerFrameRaidOnly",
         "hidePlayerFrame",
@@ -101,6 +102,7 @@ DF.ExportCategories = {
         "absorbBarAnchor",
         "absorbBarAttachedClampMode",
         "absorbBarBackgroundColor",
+        "absorbBarBreakout",
         "absorbBarBlendMode",
         "absorbBarColor",
         "absorbBarFrameLevel",
@@ -142,6 +144,7 @@ DF.ExportCategories = {
         "healPredictionAnchor",
         "healPredictionBackgroundColor",
         "healPredictionBlendMode",
+        "healPredictionBreakout",
         "healPredictionEnabled",
         "healPredictionFrameLevel",
         "healPredictionHeight",
@@ -227,6 +230,7 @@ DF.ExportCategories = {
         "resourceBarMatchWidth",
         "resourceBarMatchAdjustFrameBorder",
         "resourceBarOrientation",
+        "resourceBarPlacement",
         "resourceBarReverseFill",
         "resourceBarShowBorder",
         "resourceBarShowDPS",
@@ -234,6 +238,9 @@ DF.ExportCategories = {
         "resourceBarShowInSoloMode",
         "resourceBarShowTank",
         "resourceBarSmooth",
+        "resourceBarStripFrameLevel",
+        "resourceBarStripX",
+        "resourceBarStripY",
         "resourceBarTexture",
         "resourceBarWidth",
         "resourceBarX",
@@ -524,11 +531,18 @@ DF.ExportCategories = {
     },
 
     missingBuffs = {
+        "missingBuffBlessingDPS",
+        "missingBuffBlessingHealer",
+        "missingBuffBlessingTank",
         "missingBuffCheckAttackPower",
+        "missingBuffCheckBlessing",
         "missingBuffCheckBronze",
         "missingBuffCheckIntellect",
+        "missingBuffCheckSalvation",
         "missingBuffCheckSkyfury",
+        "missingBuffCheckSpirit",
         "missingBuffCheckStamina",
+        "missingBuffCheckThorns",
         "missingBuffCheckVersatility",
         "missingBuffClassDetection",
         "missingBuffHideFromBar",
@@ -571,6 +585,7 @@ DF.ExportCategories = {
         "missingBuffIconSize",
         "missingBuffIconX",
         "missingBuffIconY",
+        "missingBuffThornsTankOnly",
     },
 
     defensives = {
@@ -1134,6 +1149,18 @@ DF.ExportCategories = {
         "petBorderSize",
         "petBorderStyle",
         "petBorderTexture",
+        "petBuffAnchor",
+        "petBuffGrowth",
+        "petBuffMax",
+        "petBuffOffsetX",
+        "petBuffOffsetY",
+        "petBuffSize",
+        "petDebuffAnchor",
+        "petDebuffGrowth",
+        "petDebuffMax",
+        "petDebuffOffsetX",
+        "petDebuffOffsetY",
+        "petDebuffSize",
         "petEnabled",
         "petFrameHeight",
         "petFrameWidth",
@@ -1171,6 +1198,8 @@ DF.ExportCategories = {
         "petPowerColor",
         "petPowerColorMode",
         "petShowBorder",
+        "petShowBuffs",
+        "petShowDebuffs",
         "petShowHealthText",
         "petShowPowerBar",
         "petTexture",
@@ -1385,8 +1414,49 @@ DF.ExportCategoryInfo = {
         name = "Colors",
         description = "Class, power, role and dispel colours",
         order = 19,
+        modeless = true,
+    },
+
+
+
+    unitframes = {
+        name = "Unit Frames",
+        description = "Player, target, focus, pet and boss frames",
+        order = 20,
+        modeless = true,
+        rootTable = "unitframes",
     },
 }
+
+
+
+
+
+
+
+
+
+
+
+function DF:IsExportCategoryAvailable(cat)
+    local info = self.ExportCategoryInfo and self.ExportCategoryInfo[cat]
+    if not info then return false end
+    if info.rootTable then
+        return self.ProfileRootTables ~= nil and self.ProfileRootTables[info.rootTable] ~= nil
+    end
+    return true
+end
+
+
+function DF:ExportCategoriesAreModeless(categories)
+    local any = false
+    for _, cat in ipairs(categories or {}) do
+        local info = self.ExportCategoryInfo and self.ExportCategoryInfo[cat]
+        if not (info and info.modeless) then return false end
+        any = true
+    end
+    return any
+end
 
 
 

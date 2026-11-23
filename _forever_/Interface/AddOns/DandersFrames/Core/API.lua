@@ -873,6 +873,22 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local CallbackHandler = LibStub and LibStub("CallbackHandler-1.0", true)
 if CallbackHandler then
     DF.APICallbacks = CallbackHandler:New(DF)

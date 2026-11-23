@@ -110,6 +110,14 @@ function Engine:ForceRefreshAllFrames()
 
 
 
+
+    for f in pairs(DF.StandaloneFrames or {}) do
+        if not f.dfPreview and (f.dfADFactory or DF:IsAuraDesignerEnabled(f)) then TryUpdate(f) end
+    end
+
+
+
+
     if DF.InvalidateAuraLayout then
         DF:InvalidateAuraLayout()
     end

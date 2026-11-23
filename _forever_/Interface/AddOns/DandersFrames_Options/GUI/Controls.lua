@@ -4188,6 +4188,10 @@ function DF:ToggleGUI()
         if not DF.GUIFrame then
             DF:CreateGUI()
         end
+
+
+
+        local lastModule = GUI.LastModuleOnOpen and GUI:LastModuleOnOpen()
         
 
 
@@ -4221,7 +4225,22 @@ function DF:ToggleGUI()
             AutoProfilesUI:RefreshTabOverrideStars()
         end
         
+
+
+
+
+
+        local updated = false
+        if DandersFramesDB_v2 and DandersFramesDB_v2.lastSeenVersion ~= DF.VERSION then
+            DandersFramesDB_v2.lastSeenVersion = DF.VERSION
+            updated = true
+        end
+        if GUI.ModuleToOpen then lastModule = GUI:ModuleToOpen(lastModule, updated) end
+
         DF.GUIFrame:Show()
+
+
+        if GUI.RestoreModuleOnOpen then GUI:RestoreModuleOnOpen(lastModule) end
 
 
 
@@ -4233,10 +4252,8 @@ function DF:ToggleGUI()
         end
 
 
-        if DandersFramesDB_v2 and DandersFramesDB_v2.lastSeenVersion ~= DF.VERSION then
-            DandersFramesDB_v2.lastSeenVersion = DF.VERSION
-            if GUI.ShowChangelog then GUI:ShowChangelog() end
-        end
+
+        if updated and lastModule ~= "home" and GUI.ShowChangelog then GUI:ShowChangelog() end
     end
 end
 
@@ -4882,7 +4899,24 @@ function GUI:CreatePopoutPageTools(page)
 
 
 
-    local function RowDB() return DF.db and DF.db[GUI.SelectedMode] end
+
+
+    local function RowDB()
+        local own = GUI.PageBuildDb and GUI.PageBuildDb(page)
+        if own then return own end
+        return DF.db and DF.db[GUI.SelectedMode]
+    end
+
+
+
+
+
+
+
+    local function CardFilteredOut(key)
+        return page.sectionFilter ~= nil and page.sectionFilter(key) == false
+    end
+    local function Never() return true end
 
 
 
@@ -5096,6 +5130,11 @@ function GUI:CreatePopoutPageTools(page)
 
 
     local function OpenSection(Add, label, key, col, summaryFn, dimFn, hideFn, builder, toggle, extra)
+        local filtered = CardFilteredOut(key)
+        if filtered then
+            hideFn = Never
+            builder = nil
+        end
         local pin
         if builder then
 
@@ -5140,6 +5179,9 @@ function GUI:CreatePopoutPageTools(page)
         section.hideOn = hideFn
 
 
+        if filtered then section.dfFilteredOut = true end
+
+
 
 
         section.layoutColFill = true
@@ -5150,10 +5192,19 @@ function GUI:CreatePopoutPageTools(page)
         local band = GUI:CreateSettingsGroup(page.child, BandWidth(col), { chromeless = true })
         band.layoutColFill = true
         band.hideOn = hideFn
+        if filtered then band.dfFilteredOut = true end
         band.dfSectionCol = col
         section:RegisterChild(band)
         if extra and extra.twoTrack then WireTwoTrack(band) end
         if extra and extra.quietLabels then band.dfQuietLabels = true end
+        if filtered then
+
+            local Search = DF.Search
+            if Search then
+                band.dfHeldSuppress = { held = Search.SuppressRegistration }
+                Search.SuppressRegistration = true
+            end
+        end
         return band
     end
 
@@ -5165,6 +5216,11 @@ function GUI:CreatePopoutPageTools(page)
     local function CloseSection(Add, band)
         if band.dfTwoTrack then StampFullRows(band) end
         if band.dfQuietLabels then QuietLabels(band) end
+        local held = rawget(band, "dfHeldSuppress")
+        if held then
+            band.dfHeldSuppress = nil
+            if DF.Search then DF.Search.SuppressRegistration = held.held end
+        end
         Add(band, nil, band.dfSectionCol)
     end
 
@@ -5186,6 +5242,14 @@ function GUI:CreatePopoutPageTools(page)
         for _, grp in ipairs(groups) do
             local header = GUI:CreateHeader(page.child, grp.label)
             if grp.hideOn then header.hideOn = grp.hideOn end
+
+            if page.sectionFilter then
+                local any = false
+                for _, key in ipairs(grp.keys) do
+                    if not CardFilteredOut(key) then any = true break end
+                end
+                if not any then header.hideOn = Never end
+            end
             Add(header, 40, grp.col)
             for _, key in ipairs(grp.keys) do
                 local mount = deferredMounts[key]

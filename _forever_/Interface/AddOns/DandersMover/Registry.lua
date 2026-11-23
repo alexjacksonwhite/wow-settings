@@ -51,7 +51,8 @@ end
 
 function R:RegisterAddon(name, info)
     info = info or {}
-    self.addons[name] = { name = name, title = info.title or name, icon = info.icon }
+
+    self.addons[name] = { name = name, title = info.title or name, icon = info.icon, watch = info.watch }
 end
 
 local function insertTarget(self, addon, key, def, element)
@@ -61,6 +62,7 @@ local function insertTarget(self, addon, key, def, element)
         frame = def.frame, getFrame = def.getFrame, getSize = def.getSize,
         getRect = def.getRect, group = def.group, element = element,
         isRelevant = def.isRelevant,
+        watch = def.watch,
 
         snappable = def.snappable ~= false,
 
@@ -78,9 +80,11 @@ local function insertElement(self, addon, key, def)
         addon = addon, key = key, id = id, title = def.title or key,
         frame = def.frame, getFrame = def.getFrame,
         getPos = def.getPos, onChanged = def.onChanged, default = def.default,
-        secure = def.secure and true or false, getSize = def.getSize,
+
+        secure = def.secure, getSize = def.getSize,
         getRect = def.getRect, anchorable = def.anchorable ~= false, group = def.group,
         isRelevant = def.isRelevant,
+        watch = def.watch,
 
 
         visibleOffset = def.visibleOffset,
@@ -348,16 +352,37 @@ function R:IsTargetAvailable(entry)
     if not entry then return false end
 
 
+    if entry.watchFailed then return false end
+
+
 
     if not self:IsRelevant(entry) then return false end
     if entry.getRect then return entry.getRect() ~= nil end
     return R.IsFrameVisible(self:GetFrame(entry))
 end
 
+
+
+
+
+
+
+
 function R:GetPos(el)
-    local pos = el.getPos()
-    if type(pos) ~= "table" then error("DandersMover: getPos for " .. el.id .. " must return a table") end
-    return pos
+    local ok, pos = pcall(el.getPos)
+    if ok and type(pos) == "table" then
+        el.recordBroken = nil
+        return pos
+    end
+    if not el.recordBroken then
+        el.recordBroken = true
+        geterrorhandler()(ok and ("DandersMover: getPos for " .. el.id .. " must return a table") or pos)
+    end
+    if not el.standInPos then
+        local d = el.default or {}
+        el.standInPos = { point = d.point or "CENTER", x = d.x or 0, y = d.y or 0 }
+    end
+    return el.standInPos
 end
 
 
@@ -386,6 +411,15 @@ function R:EndCanonMemo()
     if depth == 0 then self._canonMemo = nil end
 end
 
+
+
+
+local function aliasFrame(entry)
+    if not entry.getFrame then return entry.frame end
+    local ok, f = pcall(entry.getFrame)
+    return ok and f or nil
+end
+
 function R:CanonicalId(targetId)
     local m = self._canonMemo; if m and m[targetId] ~= nil then return m[targetId] end
     local target = self.targets[targetId]
@@ -395,10 +429,10 @@ function R:CanonicalId(targetId)
         if m then m[targetId] = id end
         return id
     end
-    local f = self:GetFrame(target)
+    local f = aliasFrame(target)
     if not f then if m then m[targetId] = targetId end return targetId end
     for id, el in pairs(self.elements) do
-        if self:GetFrame(el) == f then
+        if aliasFrame(el) == f then
             if m then m[targetId] = id end
             return id
         end
@@ -539,7 +573,14 @@ function R:IsRelevant(entry)
     if NS.forcedRelevant[entry.id] then return true end
     if entry.isRelevant == nil then return true end
     local ok, res = pcall(entry.isRelevant)
-    if not ok then geterrorhandler()(res); return true end
+    if not ok then
+
+        if not entry.relevantErrorReported then
+            entry.relevantErrorReported = true
+            geterrorhandler()(res)
+        end
+        return true
+    end
     return res and true or false
 end
 
@@ -569,6 +610,8 @@ end
 
 function R:IsInSession(filter, el)
     if not self:IsEnabled(el.addon, el.key) then return false end
+    self:GetPos(el)
+    if el.recordBroken then return false end
     if filter and filter.addon == el.addon and filter.keySet then
         return filter.keySet[el.key] == true
     end
@@ -584,6 +627,28 @@ function R:WantsProxy(filter, el)
         return (NS.db and NS.db.showOtherAddons) and true or false
     end
     return true
+end
+
+
+
+
+
+
+
+function R:IsSecure(el)
+    if el.secure ~= nil then return el.secure and true or false end
+    local ok, f = pcall(self.GetFrame, self, el)
+    if not ok or not f or not f.IsProtected then return false end
+    local okP, protected = pcall(f.IsProtected, f)
+    return okP and protected and true or false
+end
+
+
+
+function R:IsWatched(obj)
+    if obj.watch ~= nil then return obj.watch and true or false end
+    local addon = self.addons[obj.addon]
+    return not addon or addon.watch ~= false
 end
 
 

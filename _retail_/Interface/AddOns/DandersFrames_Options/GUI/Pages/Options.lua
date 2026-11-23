@@ -130,6 +130,9 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
         btn.refreshContent = UpdateAppearance
         btn.UpdateModeText = UpdateAppearance
         btn.rightAlign = true
+
+
+        btn.dfCopyRow = { prefixes = prefixes, sectionName = sectionName, pageId = pageId }
         
 
         btn:HookScript("OnEnter", function(self)
@@ -348,7 +351,8 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
     GUI.CreateResetOnlyButton = CreateResetOnlyButton
 
 
-    GUI.CategoryOrder = {"general", "clickcast", "display", "bars", "text", "auras", "indicators", "profiles", "debug"}
+
+    GUI.CategoryOrder = {"general", "display", "bars", "text", "auras", "indicators", "profiles", "debug"}
     
 
 
@@ -1135,7 +1139,14 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
 
 
-        local function HideOOROptions(d)
+
+
+
+
+
+        local ufRangeFade = rawget(self, "dfRangeFade")
+        local RangeFadeOff = ufRangeFade and ufRangeFade.gate or nil
+        local HideOOROptions = ufRangeFade and ufRangeFade.elementGate or function(d)
             return not d.oorEnabled
         end
 
@@ -1339,6 +1350,7 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
             local frameLevelAlpha = group:AddWidget(GUI:CreateSlider(parent, L["Frame Alpha (Out of Range)"], 0.1, 1.0, 0.05, db, "rangeFadeAlpha", nil, function() DF:RefreshAllVisibleFrames() end, true), 55)
             frameLevelAlpha.hideOn = HideFrameLevelAlpha
+            frameLevelAlpha.disableOn = RangeFadeOff
         end
 
 
@@ -1390,6 +1402,10 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
             local oorPower = group:AddWidget(GUI:CreateSlider(parent, L["Power Bar Alpha"], 0.0, 1.0, 0.05, db, "oorPowerBarAlpha", nil, function() DF:RefreshAllVisibleFrames() end, true), 55)
             oorPower.disableOn = HideOOROptions
 
+
+            local ufOOR = rawget(self, "dfOORExtras")
+            if type(ufOOR) == "function" then ufOOR(group, parent, db, HideOOROptions) end
+
             local oorMissingBuff = group:AddWidget(GUI:CreateSlider(parent, L["Missing Buff Alpha"], 0.0, 1.0, 0.05, db, "oorMissingBuffAlpha", nil, function() DF:RefreshAllVisibleFrames() end, true), 55)
             oorMissingBuff.disableOn = HideOOROptions
 
@@ -1438,7 +1454,8 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
 
         Add(GUI:CreateHeader(self.child, L["Range"]), 40, 1)
-        local rangeBand = OpenSection(L["Out of Range"], "fading_range", 1, OutOfRangeSummary)
+        if ufRangeFade then ufRangeFade.build(self, db, Add) end
+        local rangeBand = OpenSection(L["Out of Range"], "fading_range", 1, OutOfRangeSummary, RangeFadeOff)
         BuildRangeCheckGroup({
             group = rangeBand, parent = self.child,
             refreshStates = function() self:RefreshStates() end,
@@ -1451,7 +1468,7 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
 
 
-        local elementBand = OpenSection(L["Element-Specific Alpha"], "fading_elements", 1, ElementAlphaSummary, nil, nil,
+        local elementBand = OpenSection(L["Element-Specific Alpha"], "fading_elements", 1, ElementAlphaSummary, RangeFadeOff, nil,
             BuildElementAlphaGroup, {
                 db = db, key = "oorEnabled", label = L["Enable Element-Specific Alpha"],
                 onChanged = function()
@@ -2233,6 +2250,103 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
 
 
+
+
+
+
+
+
+
+
+
+        if DF.FactoryOwnsBuffRow and DF:FactoryOwnsBuffRow(db) then
+            Add(GUI:CreateHeader(self.child, L["Auras"]), 40, 2)
+
+
+
+
+            local function ApplyPetAuras()
+                if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
+            end
+
+
+            local PET_AURA_ROWS = {
+                { title = L["Buffs"], key = "pets_buffs", show = "petShowBuffs", showLabel = L["Show Buffs"],
+                  maxLabel = L["Max Buffs"], prefix = "petBuff" },
+                { title = L["Debuffs"], key = "pets_debuffs", show = "petShowDebuffs", showLabel = L["Show Debuffs"],
+                  maxLabel = L["Max Debuffs"], prefix = "petDebuff" },
+            }
+
+            for _, row in ipairs(PET_AURA_ROWS) do
+                local function RowOff(d) return not d[row.show] end
+
+
+
+                local function BuildPetAuraRowGroup(tools2)
+                    local group, parent = tools2.group, tools2.parent
+
+                    group.disableChildrenOn = function(d) return not d.petEnabled end
+
+                    if not tools2.hoistToggle then
+                        group:AddWidget(GUI:CreateCheckbox(parent, row.showLabel, db, row.show, function()
+                            ApplyPetAuras()
+                            GateRefresh(tools2)
+                        end), 30)
+                    end
+
+                    local maxSlider = group:AddWidget(GUI:CreateSlider(parent, row.maxLabel, 0, 6, 1, db, row.prefix .. "Max",
+                        ApplyPetAuras, ApplyPetAuras, true), 55)
+                    maxSlider.disableOn = RowOff
+
+                    local sizeSlider = group:AddWidget(GUI:CreateSlider(parent, L["Icon Size"], 8, 24, 1, db, row.prefix .. "Size",
+                        ApplyPetAuras, ApplyPetAuras, true), 55)
+                    sizeSlider.disableOn = RowOff
+
+                    local anchor = group:AddWidget(GUI:CreateDropdown(parent, L["Anchor"], textAnchorValues, db, row.prefix .. "Anchor",
+                        ApplyPetAuras), 55)
+                    anchor.disableOn = RowOff
+
+                    local growth = group:AddWidget(GUI:CreateGrowthControl(parent, db, row.prefix .. "Growth", ApplyPetAuras), 155)
+                    growth.disableOn = RowOff
+
+                    local offX = group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -50, 50, 1, db, row.prefix .. "OffsetX",
+                        ApplyPetAuras, ApplyPetAuras, true), 55)
+                    offX.disableOn = RowOff
+
+                    local offY = group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -50, 50, 1, db, row.prefix .. "OffsetY",
+                        ApplyPetAuras, ApplyPetAuras, true), 55)
+                    offY.disableOn = RowOff
+                end
+
+
+                local function PetAuraRowSummary(d)
+                    if not d then return "" end
+                    return format("%s %d", row.maxLabel, tonumber(d[row.prefix .. "Max"]) or 0)
+                end
+
+
+                local rowBand = OpenSection(row.title, row.key, 2, PetAuraRowSummary, PetsOffRow, nil,
+                    BuildPetAuraRowGroup, {
+                        db = db, key = row.show, label = row.showLabel,
+                        disableOn = PetsOffRow,
+                        onChanged = function()
+                            ApplyPetAuras()
+                            self:RefreshStates()
+                            tools.ReflowMounted()
+                        end,
+                    })
+                rowBand.disableChildrenOn = function(d) return not d.petEnabled end
+                BuildPetAuraRowGroup({
+                    group = rowBand, parent = self.child,
+                    refreshStates = function() self:RefreshStates() end,
+                    hoistToggle = true,
+                })
+                CloseSection(rowBand)
+            end
+        end
+
+
+
         local function BuildPetNameTextGroup(tools2)
             local group, parent = tools2.group, tools2.parent
 
@@ -2444,6 +2558,9 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
 
         local function PromptReloadAfterModeToggle(mode)
+
+
+            if GUI.GroupFrames and GUI.GroupFrames.Settle then GUI.GroupFrames.Settle() end
             if not DF:EnableFlagsDifferFromLoaded() then return end
             if not DF.ShowPopupAlert then return end
 
@@ -2579,6 +2696,15 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
             group:AddWidget(GUI:CreateLabel(parent,
                 L["Completely enable or disable the Party or Raid frame system. Disabled modes are never created, consuming zero performance in the background. Requires a UI reload to apply."],
                 260), 80)
+
+
+
+            local modulesLink = format("|cffffffff|HdfModules|h%s|h|r", L["Modules page"])
+            local note = GUI:CreateLink(parent, format(L["Turn modules on or off on the %s."], modulesLink), {
+                width = GUI:GroupInnerWidth(group),
+                onLinkClick = function() GUI:SelectModule("modules") end,
+            })
+            group:AddWidget(note, (note.layoutHeight or 16) + 2)
         end
 
 
@@ -2654,6 +2780,16 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
             ), 30)
             disablePlayerCheck.tooltip = L["Hides the default Blizzard player portrait and health bar."]
 
+
+
+
+            local function PlayerOwnerNote()
+                local fn = GUI.PlayerFrameOwnerNote
+                local note = type(fn) == "function" and fn() or nil
+                return type(note) == "string" and note or nil
+            end
+            disablePlayerCheck.hideOn = function() return PlayerOwnerNote() ~= nil end
+
             local playerRaidOnlyCheck = group:AddWidget(GUI:CreateCheckbox(
                 parent, L["Only in a Raid Group"],
                 nil, nil,
@@ -2667,6 +2803,13 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
                 return not (p and p.hideDefaultPlayerFrame)
             end
             playerRaidOnlyCheck.tooltip = L["Hides the Blizzard player frame only while you are in a raid group. In a party or solo it shows as normal."]
+            playerRaidOnlyCheck.hideOn = function() return PlayerOwnerNote() ~= nil end
+            local ownerNote = group:AddWidget(GUI:CreateLabel(parent, PlayerOwnerNote() or "", 250), 30)
+            ownerNote.hideOn = function() return PlayerOwnerNote() == nil end
+            ownerNote.refreshContent = function()
+                local t = PlayerOwnerNote()
+                if t then ownerNote:SetText(t) end
+            end
 
 
 
@@ -3373,6 +3516,18 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
                 sizeMin = 1, sizeMax = 16, sizeStep = 1,
                 noShowToggle = tools2.hoistToggles or nil,
             })
+
+
+
+
+
+            local inside = tools2.group:AddWidget(GUI:CreateCheckbox(tools2.parent, L["Keep Health Bar Inside Border"], db, "healthInsideFrameBorder", function()
+                UpdateFrames()
+                DF:LightweightUpdateBorder()
+            end), 30)
+            inside.tooltip = L["Stops the health bar at the inner edge of the frame border instead of running under it, so the border sits over the frame background rather than over health. The resource bar keeps inside the border too."]
+            inside.disableOn = function(d) return d.frameShowBorder == false end
+            inside.disableReason = L["Turn on Show Border to use this"]
         end
         local function BuildBorderShadowGroup(tools2)
             GUI:CreateBorderShadowControls(tools2.group, db, "frame", {

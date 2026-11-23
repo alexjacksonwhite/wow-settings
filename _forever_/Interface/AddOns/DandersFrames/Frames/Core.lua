@@ -103,12 +103,7 @@ local function SetHealthBarValue(bar, unit, frame)
     bar:SetMinMaxValues(0, 100)
 
 
-    local db
-    if frame and frame.isRaidFrame then
-        db = DF.GetRaidDB and DF:GetRaidDB()
-    else
-        db = DF.GetDB and DF:GetDB()
-    end
+    local db = DF.GetFrameDB and DF:GetFrameDB(frame)
     SetBarValueSmoothed(bar, pct, db and db.smoothBars)
 
 
@@ -494,9 +489,78 @@ function DF:RegisterRaidFrame(frame)
 end
 
 
+
+
+
+function DF:SetRaidFrameFlag(frame, isRaid)
+    if not frame then return end
+    isRaid = isRaid and true or false
+    frame.isRaidFrame = isRaid
+    self.raidFrameRegistry[frame] = isRaid or nil
+end
+
+
 function DF:IsRaidFrame(frame)
     if not frame then return false end
     return frame.isRaidFrame or self.raidFrameRegistry[frame] or false
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function DF:FrameInTestScope(frame, scope)
+    if frame and frame.dfStandalone then
+        return frame.dfPreview and true or false
+    end
+    if scope == "any" then
+        return (DF.testMode or DF.raidTestMode) and true or false
+    end
+    local isRaid
+    if scope == "raid" then
+        isRaid = true
+    elseif scope == "party" then
+        isRaid = false
+    else
+        isRaid = DF:IsRaidFrame(frame)
+    end
+    if isRaid then return DF.raidTestMode and true or false end
+    return DF.testMode and true or false
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function DF:GetTestDataForFrame(frame, ...)
+    if frame and frame.dfTestData then return frame.dfTestData end
+    if not DF.GetTestUnitData then return nil end
+    if select("#", ...) > 0 then return DF:GetTestUnitData(...) end
+    if not frame then return nil end
+    return DF:GetTestUnitData(frame.index, frame.isRaidFrame, frame.isPinnedBossFrame)
 end
 
 
@@ -504,7 +568,11 @@ function DF:GetFrameDB(frame)
 
 
 
-    if frame and frame.dfPinnedEffDB then return frame.dfPinnedEffDB end
+
+
+
+
+    if frame and frame.dfDB then return frame.dfDB end
     if frame and DF:IsRaidFrame(frame) then
         return DF:GetRaidDB()
     else
@@ -815,6 +883,8 @@ local LEGACY_STATUS_ICON_ATLAS = {
     ["Interface\\Vehicles\\UI-Vehicles-Raid-Icon"]     = "RaidFrame-Icon-Vehicle",
     ["Interface\\GroupFrame\\UI-Group-MainTankIcon"]   = "RaidFrame-Icon-MainTank",
     ["Interface\\GroupFrame\\UI-Group-MainAssistIcon"] = "RaidFrame-Icon-MainAssist",
+    ["Interface\\GroupFrame\\UI-Group-LeaderIcon"]     = "UI-HUD-UnitFrame-Player-Group-LeaderIcon",
+
 }
 
 
@@ -825,10 +895,27 @@ function DF:SetUpgradedStatusIcon(region, legacyTexture)
     if not region or not legacyTexture then return end
     local atlas = LEGACY_STATUS_ICON_ATLAS[legacyTexture]
     if atlas and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(atlas) then
+
+        region:SetTexCoord(0, 1, 0, 1)
         region:SetAtlas(atlas)
     else
         region:SetTexture(legacyTexture)
         region:SetTexCoord(0, 1, 0, 1)
+    end
+end
+
+
+
+
+local COMBAT_ICON_ATLAS = "UI-HUD-UnitFrame-Player-CombatIcon"
+function DF:SetCombatStatusIcon(region)
+    if not region then return end
+    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(COMBAT_ICON_ATLAS) then
+        region:SetTexCoord(0, 1, 0, 1)
+        region:SetAtlas(COMBAT_ICON_ATLAS)
+    else
+        region:SetTexture("Interface\\CharacterFrame\\UI-StateIcon")
+        region:SetTexCoord(0.5, 1.0, 0, 0.49)
     end
 end
 

@@ -174,7 +174,7 @@ function DF:ShowBindingTooltip(anchorFrame)
     local unit = anchorFrame.unit
     local isDead = false
     if anchorFrame.dfIsTestFrame then
-        local testData = DF.GetTestUnitData and DF:GetTestUnitData(anchorFrame.index, anchorFrame.isRaidFrame)
+        local testData = DF:GetTestDataForFrame(anchorFrame, anchorFrame.index, anchorFrame.isRaidFrame)
         isDead = testData and testData.status == "Dead"
     elseif unit and UnitExists(unit) then
         isDead = UnitIsDeadOrGhost(unit)
@@ -656,6 +656,782 @@ local RegisterUnitWatch = RegisterUnitWatch
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+local RESTED_Z = {
+    sizes    = {8, 11, 14},
+    offsetsX = {0, 5, 12},
+    offsetsY = {0, 3, 7},
+    width = 24, height = 18,
+    cycle = 2.0,
+}
+
+
+
+
+local RESTED_GLOW = {
+    FILL  = { mid = 0.3,  amp = 0.15, outset = 4 },
+    OUTER = { mid = 0.75, amp = 0.25, outset = 0 },
+}
+
+
+
+local OUTER_GLOW_FILE = "Interface\\AddOns\\DandersFrames\\Media\\DF_OuterGlow"
+local OUTER_GLOW_SPREAD = 10
+local OG_LO, OG_HI = 24 / 64, 40 / 64
+
+
+local OUTER_GLOW_PIECES = {
+    { 0, OG_LO, 0, OG_LO,         { "BOTTOMRIGHT", "TOPLEFT" }, nil, "wh" },
+    { OG_LO, OG_HI, 0, OG_LO,     { "BOTTOMLEFT", "TOPLEFT" }, { "BOTTOMRIGHT", "TOPRIGHT" }, "h" },
+    { OG_HI, 1, 0, OG_LO,         { "BOTTOMLEFT", "TOPRIGHT" }, nil, "wh" },
+    { 0, OG_LO, OG_LO, OG_HI,     { "TOPRIGHT", "TOPLEFT" }, { "BOTTOMRIGHT", "BOTTOMLEFT" }, "w" },
+    { OG_HI, 1, OG_LO, OG_HI,     { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, "w" },
+    { 0, OG_LO, OG_HI, 1,         { "TOPRIGHT", "BOTTOMLEFT" }, nil, "wh" },
+    { OG_LO, OG_HI, OG_HI, 1,     { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" }, "h" },
+    { OG_HI, 1, OG_HI, 1,         { "TOPLEFT", "BOTTOMRIGHT" }, nil, "wh" },
+}
+
+
+
+local function CreateOuterGlow(host, spread)
+    local glow = CreateFrame("Frame", nil, host)
+    glow:SetFrameLevel(host:GetFrameLevel())
+    glow.spread = spread
+    glow.pieces = {}
+    for i, p in ipairs(OUTER_GLOW_PIECES) do
+        local t = glow:CreateTexture(nil, "ARTWORK")
+        t:SetTexture(OUTER_GLOW_FILE)
+        t:SetTexCoord(p[1], p[2], p[3], p[4])
+        t:SetVertexColor(1, 0.82, 0, 1)
+        t:SetBlendMode("ADD")
+        t:SetPoint(p[5][1], glow, p[5][2], 0, 0)
+        if p[6] then t:SetPoint(p[6][1], glow, p[6][2], 0, 0) end
+        if p[7] == "wh" then
+            t:SetSize(spread, spread)
+        elseif p[7] == "w" then
+            t:SetWidth(spread)
+        else
+            t:SetHeight(spread)
+        end
+        glow.pieces[i] = t
+    end
+    glow:Hide()
+    return glow
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local OUTER_GLOW_INNER_FILE = "Interface\\AddOns\\DandersFrames\\Media\\DF_OuterGlowInner"
+local GLOW_SNAP = 3
+local floor, sort = math.floor, table.sort
+
+
+
+local GLOW_COORDS = {
+    TOP    = { OG_LO, OG_HI, 0, OG_LO },
+    BOTTOM = { OG_LO, OG_HI, OG_HI, 1 },
+    LEFT   = { 0, OG_LO, OG_LO, OG_HI },
+    RIGHT  = { OG_HI, 1, OG_LO, OG_HI },
+    OUT_TL = { 0, OG_LO, 0, OG_LO },
+    OUT_TR = { OG_HI, 1, 0, OG_LO },
+    OUT_BL = { 0, OG_LO, OG_HI, 1 },
+    OUT_BR = { OG_HI, 1, OG_HI, 1 },
+    IN_TL  = { 0, 1, 0, 1 },
+    IN_TR  = { 1, 0, 0, 1 },
+    IN_BL  = { 0, 1, 1, 0 },
+    IN_BR  = { 1, 0, 1, 0 },
+}
+
+local function Round(v) return floor(v + 0.5) end
+
+
+
+
+
+local function SnapEdges(rects, field, low)
+    local vals = {}
+    for _, r in ipairs(rects) do vals[#vals + 1] = r[field] end
+    sort(vals)
+    local to = {}
+    local i = 1
+    while i <= #vals do
+        local j = i
+        while j < #vals and vals[j + 1] - vals[i] <= GLOW_SNAP do j = j + 1 end
+        for k = i, j do to[vals[k]] = low and vals[i] or vals[j] end
+        i = j + 1
+    end
+    for _, r in ipairs(rects) do r[field] = to[r[field]] end
+end
+
+local function UniqueSorted(rects, a, b)
+    local seen, out = {}, {}
+    for _, r in ipairs(rects) do
+        for _, v in ipairs({ r[a], r[b] }) do
+            if not seen[v] then seen[v] = true; out[#out + 1] = v end
+        end
+    end
+    sort(out)
+    return out
+end
+
+
+
+local function Bridge(cells, nx, ny, xs, ys, maxLen, along)
+    local changed = false
+    local outer, inner = (along == "x") and ny or nx, (along == "x") and nx or ny
+    local coords = (along == "x") and xs or ys
+    for o = 1, outer do
+        local function get(n) if along == "x" then return cells[n][o] end return cells[o][n] end
+        local function set(n) if along == "x" then cells[n][o] = true else cells[o][n] = true end end
+        local n = 1
+        while n <= inner do
+            if not get(n) then
+                local s = n
+                while n <= inner and not get(n) do n = n + 1 end
+
+                if s > 1 and n <= inner and coords[n] - coords[s] <= maxLen then
+                    for k = s, n - 1 do set(k) end
+                    changed = true
+                end
+            else
+                n = n + 1
+            end
+        end
+    end
+    return changed
+end
+
+
+
+
+
+
+
+local function OutlineGrid(rects, maxGap, exact)
+    local work = {}
+    for _, r in ipairs(rects or {}) do
+        local l, t, rr, b = r[1], r[2], r[3], r[4]
+        if not exact then l, t, rr, b = Round(l), Round(t), Round(rr), Round(b) end
+        if rr > l and b > t then work[#work + 1] = { l, t, rr, b } end
+    end
+    if #work == 0 then return nil end
+    if not exact then
+        SnapEdges(work, 1, true); SnapEdges(work, 3, false)
+        SnapEdges(work, 2, true); SnapEdges(work, 4, false)
+    end
+
+    local xs, ys = UniqueSorted(work, 1, 3), UniqueSorted(work, 2, 4)
+    local nx, ny = #xs - 1, #ys - 1
+    local xi, yi = {}, {}
+    for i, v in ipairs(xs) do xi[v] = i end
+    for j, v in ipairs(ys) do yi[v] = j end
+    local cells = {}
+    for i = 1, nx do cells[i] = {} end
+    for _, r in ipairs(work) do
+        for i = xi[r[1]], xi[r[3]] - 1 do
+            for j = yi[r[2]], yi[r[4]] - 1 do cells[i][j] = true end
+        end
+    end
+    if maxGap and maxGap > 0 then
+        for _ = 1, 4 do
+            local a = Bridge(cells, nx, ny, xs, ys, maxGap, "x")
+            local b = Bridge(cells, nx, ny, xs, ys, maxGap, "y")
+            if not (a or b) then break end
+        end
+    end
+    return cells, xs, ys, nx, ny
+end
+DF.OutlineGrid = OutlineGrid
+
+
+
+
+
+
+
+
+
+local function OutlineLoops(cells, xs, ys, nx, ny)
+    local function C(i, j) return i >= 1 and i <= nx and j >= 1 and j <= ny and cells[i][j] == true end
+    local stride = ny + 2
+    local out, segs = {}, {}
+    local function Add(i1, j1, i2, j2)
+        local id = i1 * stride + j1
+        local list = out[id]
+        if not list then list = {}; out[id] = list end
+        local s = { i1, j1, i2, j2, i2 - i1, j2 - j1 }
+        list[#list + 1] = s
+        segs[#segs + 1] = s
+    end
+    for j = 1, ny + 1 do
+        for i = 1, nx do
+            local above, below = C(i, j - 1), C(i, j)
+            if below and not above then Add(i, j, i + 1, j)
+            elseif above and not below then Add(i + 1, j, i, j) end
+        end
+    end
+    for i = 1, nx + 1 do
+        for j = 1, ny do
+            local left, right = C(i - 1, j), C(i, j)
+            if left and not right then Add(i, j, i, j + 1)
+            elseif right and not left then Add(i, j + 1, i, j) end
+        end
+    end
+
+    local used, loops = {}, {}
+
+
+    local function Next(seg, first)
+        local best, bestRank
+        for _, c in ipairs(out[seg[3] * stride + seg[4]] or {}) do
+            if not used[c] or c == first then
+                local cross = seg[5] * c[6] - seg[6] * c[5]
+                local rank = (cross > 0 and 1) or (cross == 0 and 2) or 3
+                if not bestRank or rank < bestRank then best, bestRank = c, rank end
+            end
+        end
+        return best
+    end
+    for _, first in ipairs(segs) do
+        if not used[first] then
+            local chain, seg = {}, first
+            repeat
+                used[seg] = true
+                chain[#chain + 1] = seg
+                seg = Next(seg, first)
+            until not seg or seg == first
+
+
+            local lp = { n = 0, x = {}, y = {}, dx = {}, dy = {}, convex = {} }
+            local m = #chain
+            for k = 1, m do
+                local prev, s = chain[(k == 1) and m or k - 1], chain[k]
+                if prev[5] ~= s[5] or prev[6] ~= s[6] then
+                    local n = lp.n + 1
+                    lp.n = n
+                    lp.x[n], lp.y[n] = xs[s[1]], ys[s[2]]
+                    lp.dx[n], lp.dy[n] = s[5], s[6]
+                    lp.convex[n] = (prev[5] * s[6] - prev[6] * s[5]) > 0
+                end
+            end
+            if lp.n >= 4 then loops[#loops + 1] = lp end
+        end
+    end
+    return loops
+end
+DF.OutlineLoops = OutlineLoops
+
+
+
+
+
+
+local function GlowOutlinePieces(rects, spread)
+    local cells, xs, ys, nx, ny = OutlineGrid(rects, spread * 2)
+    if not cells then return {} end
+
+    local function C(i, j) return i >= 1 and i <= nx and j >= 1 and j <= ny and cells[i][j] == true end
+
+    local s = spread
+
+
+
+
+    local function EdgeRun(i, j, right, down, horizontal)
+        local len = 0
+        if horizontal then
+            local jq, jo = down and j or j - 1, down and j - 1 or j
+            local c, step = right and i or i - 1, right and 1 or -1
+            while len < s and C(c, jo) and not C(c, jq) do
+                len = len + xs[c + 1] - xs[c]; c = c + step
+            end
+        else
+            local iq, io = right and i or i - 1, right and i - 1 or i
+            local r, step = down and j or j - 1, down and 1 or -1
+            while len < s and C(io, r) and not C(iq, r) do
+                len = len + ys[r + 1] - ys[r]; r = r + step
+            end
+        end
+        return (len < s) and len or s
+    end
+
+
+
+
+
+    local pieces, inner = {}, {}
+    for i = 1, nx + 1 do
+        for j = 1, ny + 1 do
+            local TL, TR, BL, BR = C(i - 1, j - 1), C(i, j - 1), C(i - 1, j), C(i, j)
+            local vx, vy = xs[i], ys[j]
+
+            local quads = {
+                { "TL", TL, TR, BL, BR, false, false },
+                { "TR", TR, TL, BR, BL, true,  false },
+                { "BL", BL, BR, TL, TR, false, true },
+                { "BR", BR, BL, TR, TL, true,  true },
+            }
+            for _, q in ipairs(quads) do
+                if not q[2] then
+                    local right, down = q[6], q[7]
+                    if q[3] and q[4] then
+                        local w = EdgeRun(i, j, right, down, true)
+                        local h = EdgeRun(i, j, right, down, false)
+                        if w > 0 and h > 0 then
+
+                            local u0, v0 = 1 - w / s, 1 - h / s
+                            local l, r = u0, 1
+                            if right then l, r = 1, u0 end
+                            local t, b = v0, 1
+                            if down then t, b = 1, v0 end
+                            pieces[#pieces + 1] = { "IN_" .. q[1], right and vx or vx - w, down and vy or vy - h, w, h, { l, r, t, b } }
+                            inner[vx .. "," .. vy .. q[1]] = { w, h }
+
+
+
+                            if h < s then
+                                local c = GLOW_COORDS[down and "BOTTOM" or "TOP"]
+                                local f = h / s
+                                local bt, bb
+                                if down then bt, bb = c[3] + (c[4] - c[3]) * f, c[4]
+                                else bt, bb = c[3], c[4] - (c[4] - c[3]) * f end
+                                pieces[#pieces + 1] = { down and "BOTTOM" or "TOP", right and vx or vx - w,
+                                    down and (vy + h) or (vy - s), w, s - h, { c[1], c[2], bt, bb }, true }
+                            end
+                            if w < s then
+                                local c = GLOW_COORDS[right and "RIGHT" or "LEFT"]
+                                local f = w / s
+                                local bl, br
+                                if right then bl, br = c[1] + (c[2] - c[1]) * f, c[2]
+                                else bl, br = c[1], c[2] - (c[2] - c[1]) * f end
+                                pieces[#pieces + 1] = { right and "RIGHT" or "LEFT", right and (vx + w) or (vx - s),
+                                    down and vy or vy - h, s - w, h, { bl, br, c[3], c[4] }, true }
+                            end
+                        end
+                    elseif not q[3] and not q[4] and q[5] then
+                        pieces[#pieces + 1] = { "OUT_" .. q[1], right and vx or vx - s, down and vy or vy - s, s, s }
+                    end
+                end
+            end
+        end
+    end
+
+    local function Trim(x, y, quad, horizontal)
+        local c = inner[x .. "," .. y .. quad]
+        if not c then return 0 end
+        return horizontal and c[1] or c[2]
+    end
+
+
+    for j = 1, ny + 1 do
+        local i = 1
+        while i <= nx do
+            local above, below = C(i, j - 1), C(i, j)
+            if above ~= below then
+                local side = below and "TOP" or "BOTTOM"
+                local s0 = i
+                while i + 1 <= nx and C(i + 1, j - 1) == above and C(i + 1, j) == below do i = i + 1 end
+                local x1, x2, y = xs[s0], xs[i + 1], ys[j]
+                local qa, qb = "TR", "TL"
+                if side == "BOTTOM" then qa, qb = "BR", "BL" end
+                x1, x2 = x1 + Trim(x1, y, qa, true), x2 - Trim(x2, y, qb, true)
+                if x2 > x1 then
+                    pieces[#pieces + 1] = { side, x1, (side == "TOP") and (y - s) or y, x2 - x1, s }
+                end
+            end
+            i = i + 1
+        end
+    end
+
+    for i = 1, nx + 1 do
+        local j = 1
+        while j <= ny do
+            local left, right = C(i - 1, j), C(i, j)
+            if left ~= right then
+                local side = right and "LEFT" or "RIGHT"
+                local s0 = j
+                while j + 1 <= ny and C(i - 1, j + 1) == left and C(i, j + 1) == right do j = j + 1 end
+                local y1, y2, x = ys[s0], ys[j + 1], xs[i]
+                local qa, qb = "BL", "TL"
+                if side == "RIGHT" then qa, qb = "BR", "TR" end
+                y1, y2 = y1 + Trim(x, y1, qa, false), y2 - Trim(x, y2, qb, false)
+                if y2 > y1 then
+                    pieces[#pieces + 1] = { side, (side == "LEFT") and (x - s) or x, y1, s, y2 - y1 }
+                end
+            end
+            j = j + 1
+        end
+    end
+    return pieces
+end
+DF.GlowOutlinePieces = GlowOutlinePieces
+
+
+
+local function ApplyOutlinePieces(glow, host, pieces)
+    glow:ClearAllPoints()
+    glow:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
+    glow:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", 0, 0)
+    for _, t in ipairs(glow.pieces) do t:Hide() end
+    local pool = glow.outlinePool
+    if not pool then pool = {}; glow.outlinePool = pool end
+    for n, p in ipairs(pieces) do
+        local t = pool[n]
+        if not t then
+            t = glow:CreateTexture(nil, "ARTWORK")
+            t:SetVertexColor(1, 0.82, 0, 1)
+            t:SetBlendMode("ADD")
+            pool[n] = t
+        end
+        local kind = p[1]
+        t:SetTexture(kind:sub(1, 3) == "IN_" and OUTER_GLOW_INNER_FILE or OUTER_GLOW_FILE)
+        local c = p[6] or GLOW_COORDS[kind]
+        t:SetTexCoord(c[1], c[2], c[3], c[4])
+        t:ClearAllPoints()
+        t:SetPoint("TOPLEFT", glow, "TOPLEFT", p[2], -p[3])
+        t:SetSize(p[4], p[5])
+        t:Show()
+    end
+    for n = #pieces + 1, #pool do pool[n]:Hide() end
+    glow.outlineCount = #pieces
+end
+
+local function RestedIndicator_OnUpdate(self, elapsed)
+    self.animTime = self.animTime + elapsed
+    local cycle = self.animTime % self.cycleDuration
+    local progress = cycle / self.cycleDuration
+
+
+    for i, z in ipairs(self.zTexts) do
+        local zDelay = (i - 1) * 0.15
+        local zProgress = (progress - zDelay) % 1
+
+        local alpha, scale
+        if zProgress < 0.4 then
+            local t = zProgress / 0.4
+            alpha = t
+            scale = 0.5 + (t * 0.5)
+        elseif zProgress < 0.7 then
+            alpha = 1
+            scale = 1
+        else
+            local t = (zProgress - 0.7) / 0.3
+            alpha = 1 - t
+            scale = 1
+        end
+
+        z:SetAlpha(alpha)
+        DF:SafeSetFont(z, nil, z.baseSize * scale, "OUTLINE")
+    end
+
+    local glow = self.glow
+    if glow and glow:IsShown() then
+        local g = self.glowStyle
+        glow:SetAlpha(g.mid + math.sin(self.animTime * 3) * g.amp)
+    end
+end
+
+local function RestedIndicator_ApplyStatic(self)
+    for _, z in ipairs(self.zTexts) do
+        z:SetAlpha(1)
+        DF:SafeSetFont(z, nil, z.baseSize, "OUTLINE")
+    end
+    if self.glow then self.glow:SetAlpha(self.glowStyle.mid) end
+end
+
+local function RestedIndicator_OnShow(self)
+    self.animTime = 0
+    for _, z in ipairs(self.zTexts) do
+        z:Show()
+    end
+end
+
+local function RestedIndicator_OnHide(self)
+    for _, z in ipairs(self.zTexts) do
+        z:Hide()
+    end
+end
+
+
+local function RestedIndicator_SetAnimated(self, animated)
+    animated = animated ~= false
+    self.animated = animated
+    if animated then
+        self:SetScript("OnUpdate", RestedIndicator_OnUpdate)
+    else
+        self:SetScript("OnUpdate", nil)
+        RestedIndicator_ApplyStatic(self)
+    end
+end
+
+
+
+local function RestedIndicator_SetZScale(self, scale)
+    scale = scale or 1
+    self.zScale = scale
+    for i, z in ipairs(self.zTexts) do
+        z.baseSize = RESTED_Z.sizes[i] * scale
+        z:ClearAllPoints()
+        z:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", RESTED_Z.offsetsX[i] * scale, RESTED_Z.offsetsY[i] * scale)
+        DF:SafeSetFont(z, nil, z.baseSize, "OUTLINE")
+    end
+    self:SetSize(RESTED_Z.width * scale, RESTED_Z.height * scale)
+    if not self.animated then RestedIndicator_ApplyStatic(self) end
+end
+
+
+
+local function RestedIndicator_SetGlowExtents(self, left, right, top, bottom)
+    local glow, host = self.glow, self.glowHost
+    if not (glow and host) then return end
+    local o = self.glowStyle.outset
+    glow:ClearAllPoints()
+    glow:SetPoint("TOPLEFT", host, "TOPLEFT", -(o + (left or 0)), o + (top or 0))
+    glow:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", o + (right or 0), -(o + (bottom or 0)))
+    if glow.circlePool then DF:HideCircleBands(glow.circlePool) end
+
+    if glow.outlinePool then
+        for _, t in ipairs(glow.outlinePool) do t:Hide() end
+        for _, t in ipairs(glow.pieces) do t:Show() end
+        glow.outlineCount = nil
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local CIRCLE_DISC = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local CIRCLE_FILL = "Interface\\Buttons\\WHITE8X8"
+
+function DF:PaintCircleBands(owner, pool, cx, cy, bands, hole, opts)
+    local layer = (opts and opts.layer) or "OVERLAY"
+    local n = 0
+    for _, bnd in ipairs(bands or {}) do
+        local outer, inner = bnd[1], bnd[2]
+        if outer and outer > 0 then
+            n = n + 1
+            local e = pool[n]
+            if not e then
+                e = { tex = owner:CreateTexture(nil, layer, nil, opts and opts.sublevel or nil) }
+                e.tex:SetTexture(CIRCLE_FILL)
+                e.outer = owner:CreateMaskTexture()
+                e.outer:SetTexture(CIRCLE_DISC, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+                e.tex:AddMaskTexture(e.outer)
+                e.inner = owner:CreateMaskTexture()
+                pool[n] = e
+            end
+            local t = e.tex
+            t:ClearAllPoints()
+            t:SetPoint("CENTER", owner, "TOPLEFT", cx, -cy)
+            t:SetSize(outer, outer)
+            e.outer:ClearAllPoints()
+            e.outer:SetPoint("CENTER", t, "CENTER", 0, 0)
+            e.outer:SetSize(outer, outer)
+            local cut = hole and inner and inner > 0
+            if cut then
+                if e.holePath ~= hole then
+                    e.inner:SetTexture(hole, "CLAMPTOWHITE", "CLAMPTOWHITE")
+                    e.holePath = hole
+                end
+                if not e.holeOn then
+                    t:AddMaskTexture(e.inner)
+                    e.holeOn = true
+                end
+                e.inner:ClearAllPoints()
+                e.inner:SetPoint("CENTER", t, "CENTER", 0, 0)
+                e.inner:SetSize(inner, inner)
+            elseif e.holeOn then
+                t:RemoveMaskTexture(e.inner)
+                e.holeOn = false
+            end
+            t:SetVertexColor(bnd[3] or 1, bnd[4] or 1, bnd[5] or 1, bnd[6] or 1)
+            if opts and opts.blend then t:SetBlendMode(opts.blend) end
+            t:Show()
+        end
+    end
+    for i = n + 1, #pool do pool[i].tex:Hide() end
+    return n
+end
+
+function DF:HideCircleBands(pool)
+    if not pool then return end
+    for i = 1, #pool do pool[i].tex:Hide() end
+end
+
+
+
+
+local GLOW_CIRCLE_STEPS = 5
+local function ApplyGlowCircle(self, spec)
+    local glow, host = self.glow, self.glowHost
+    local c = spec.circle
+    local o = self.glowStyle.outset
+    if self.glowStyleName ~= "OUTER" then
+
+        local d = c.d + 2 * o
+        glow:ClearAllPoints()
+        glow:SetPoint("CENTER", host, "TOPLEFT", c.x, -c.y)
+        glow:SetSize(d, d)
+        return
+    end
+    glow:ClearAllPoints()
+    glow:SetPoint("TOPLEFT", host, "TOPLEFT", 0, 0)
+    glow:SetPoint("BOTTOMRIGHT", host, "BOTTOMRIGHT", 0, 0)
+    for _, t in ipairs(glow.pieces) do t:Hide() end
+    if glow.outlinePool then
+        for _, t in ipairs(glow.outlinePool) do t:Hide() end
+    end
+    glow.outlineCount = nil
+    local spread = glow.spread or OUTER_GLOW_SPREAD
+    local base = c.d + 2 * o
+    local step = spread / GLOW_CIRCLE_STEPS
+    local bands = {}
+    for j = 1, GLOW_CIRCLE_STEPS do
+        local inner = base + 2 * step * (j - 1)
+        bands[j] = { inner + 2 * step, inner, 1, 0.82, 0, 1 - (j - 0.5) / GLOW_CIRCLE_STEPS }
+    end
+    glow.circlePool = glow.circlePool or {}
+    DF:PaintCircleBands(glow, glow.circlePool, c.x, c.y, bands, spec.hole, { layer = "ARTWORK", blend = "ADD" })
+end
+
+
+
+
+
+
+local function RestedIndicator_SetGlowRects(self, rects)
+    local glow, host = self.glow, self.glowHost
+    if not (glow and host) then return end
+
+    if type(rects) == "table" and type(rects.circle) == "table" then
+        return ApplyGlowCircle(self, rects)
+    end
+    if glow.circlePool then DF:HideCircleBands(glow.circlePool) end
+    if not rects or #rects == 0 then return self:SetGlowExtents(0, 0, 0, 0) end
+    local o = self.glowStyle.outset
+    if self.glowStyleName ~= "OUTER" then
+        local l, t, r, b
+        for _, rc in ipairs(rects) do
+            l = (l and l < rc[1]) and l or rc[1]
+            t = (t and t < rc[2]) and t or rc[2]
+            r = (r and r > rc[3]) and r or rc[3]
+            b = (b and b > rc[4]) and b or rc[4]
+        end
+        glow:ClearAllPoints()
+        glow:SetPoint("TOPLEFT", host, "TOPLEFT", l - o, -(t - o))
+        glow:SetSize(r - l + 2 * o, b - t + 2 * o)
+        return
+    end
+    local grown = {}
+    for n, rc in ipairs(rects) do grown[n] = { rc[1] - o, rc[2] - o, rc[3] + o, rc[4] + o } end
+    ApplyOutlinePieces(glow, host, GlowOutlinePieces(grown, glow.spread))
+end
+
+
+
+DF._RestedSetGlowRects = RestedIndicator_SetGlowRects
+
+
+
+
+
+
+function DF:CreateRestedIndicator(parent, glowHost, opts)
+    local ind = CreateFrame("Frame", nil, parent)
+    ind:SetSize(RESTED_Z.width, RESTED_Z.height)
+    ind:SetFrameLevel(parent:GetFrameLevel() + 5)
+    ind:Hide()
+
+    ind.zTexts = {}
+    for i = 1, 3 do
+        local z = ind:CreateFontString(nil, "OVERLAY")
+        DF:SafeSetFont(z, nil, RESTED_Z.sizes[i], "OUTLINE")
+        z:SetText("Z")
+        z:SetTextColor(1, 0.82, 0, 1)
+        z:SetPoint("BOTTOMLEFT", ind, "BOTTOMLEFT", RESTED_Z.offsetsX[i], RESTED_Z.offsetsY[i])
+        z:SetAlpha(0)
+        z.baseSize = RESTED_Z.sizes[i]
+        ind.zTexts[i] = z
+    end
+
+    local styleName = (opts and opts.glowStyle == "OUTER") and "OUTER" or "FILL"
+    ind.glowStyleName = styleName
+    ind.glowStyle = RESTED_GLOW[styleName]
+    ind.SetGlowExtents = RestedIndicator_SetGlowExtents
+    ind.SetGlowRects = RestedIndicator_SetGlowRects
+    if glowHost then
+        local glow
+        if styleName == "OUTER" then
+            glow = CreateOuterGlow(glowHost, (opts and opts.glowSpread) or OUTER_GLOW_SPREAD)
+        else
+            glow = glowHost:CreateTexture(nil, "BACKGROUND", nil, -8)
+            glow:SetTexture("Interface\\Buttons\\WHITE8x8")
+            glow:SetVertexColor(1, 0.82, 0, 0.3)
+            glow:SetBlendMode("ADD")
+            glow:Hide()
+        end
+        ind.glow = glow
+        ind.glowHost = glowHost
+        ind:SetGlowExtents(0, 0, 0, 0)
+    end
+
+    ind.animTime = 0
+    ind.cycleDuration = RESTED_Z.cycle
+    ind.zScale = 1
+    ind.SetAnimated = RestedIndicator_SetAnimated
+    ind.SetZScale = RestedIndicator_SetZScale
+    ind:SetScript("OnShow", RestedIndicator_OnShow)
+    ind:SetScript("OnHide", RestedIndicator_OnHide)
+    ind:SetAnimated(true)
+    return ind
+end
+
+
+
+
+
+
 DF.pendingUnitWatchFrames = DF.pendingUnitWatchFrames or {}
 
 DF.pendingUnitUnwatchFrames = DF.pendingUnitUnwatchFrames or {}
@@ -890,9 +1666,7 @@ function DF:CreateFrameElements(frame, isRaid)
 
 
     frame.missingHealthBar = CreateFrame("StatusBar", nil, frame)
-    local padding = db.framePadding or 0
-    frame.missingHealthBar:SetPoint("TOPLEFT", padding, -padding)
-    frame.missingHealthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
+
     DF:SafeSetStatusBarTexture(frame.missingHealthBar, db.healthTexture or DF.STOCK_BAR_TEXTURE)
     frame.missingHealthBar:SetMinMaxValues(0, 1)
     frame.missingHealthBar:SetValue(0)
@@ -907,8 +1681,8 @@ function DF:CreateFrameElements(frame, isRaid)
 
 
     frame.healthBar = CreateFrame("StatusBar", nil, frame)
-    frame.healthBar:SetPoint("TOPLEFT", padding, -padding)
-    frame.healthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
+
+    DF:AnchorHealthBarsToPadding(frame, db)
     DF:SafeSetStatusBarTexture(frame.healthBar, db.healthTexture or DF.STOCK_BAR_TEXTURE)
     frame.healthBar:SetMinMaxValues(0, 1)
     frame.healthBar:SetValue(1)
@@ -1012,7 +1786,7 @@ function DF:CreateFrameElementsExtended(frame, db)
     
     frame.leaderIcon.texture = frame.leaderIcon:CreateTexture(nil, "OVERLAY")
     frame.leaderIcon.texture:SetAllPoints()
-    frame.leaderIcon.texture:SetTexture("Interface\\GroupFrame\\UI-Group-LeaderIcon")
+    DF:SetUpgradedStatusIcon(frame.leaderIcon.texture, "Interface\\GroupFrame\\UI-Group-LeaderIcon")
     frame.leaderIcon.texture:SetDrawLayer("OVERLAY", 7)
     
 
@@ -1055,89 +1829,11 @@ function DF:CreateFrameElementsExtended(frame, db)
 
 
 
-    frame.restedIndicator = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.restedIndicator:SetSize(24, 18)
+
+
+    frame.restedIndicator = DF:CreateRestedIndicator(frame.contentOverlay, frame, { glowStyle = "OUTER" })
     frame.restedIndicator:SetPoint("BOTTOMLEFT", frame, "TOPRIGHT", -18, -14)
-    frame.restedIndicator:SetFrameLevel(frame.contentOverlay:GetFrameLevel() + 5)
-    frame.restedIndicator:Hide()
-    
-
-    local zSizes = {8, 11, 14}
-    local zOffsets = {0, 5, 12}
-    local zYOffsets = {0, 3, 7}
-    
-    frame.restedIndicator.zTexts = {}
-    for i = 1, 3 do
-        local z = frame.restedIndicator:CreateFontString(nil, "OVERLAY")
-        DF:SafeSetFont(z, nil, zSizes[i], "OUTLINE")
-        z:SetText("Z")
-        z:SetTextColor(1, 0.82, 0, 1)
-        z:SetPoint("BOTTOMLEFT", frame.restedIndicator, "BOTTOMLEFT", zOffsets[i], zYOffsets[i])
-        z:SetAlpha(0)
-        z.baseSize = zSizes[i]
-        frame.restedIndicator.zTexts[i] = z
-    end
-
-
-    frame.restedGlow = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
-    frame.restedGlow:SetPoint("TOPLEFT", frame, "TOPLEFT", -4, 4)
-    frame.restedGlow:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 4, -4)
-    frame.restedGlow:SetTexture("Interface\\Buttons\\WHITE8x8")
-    frame.restedGlow:SetVertexColor(1, 0.82, 0, 0.3)
-    frame.restedGlow:SetBlendMode("ADD")
-    frame.restedGlow:Hide()
-    
-
-    frame.restedIndicator.animTime = 0
-    frame.restedIndicator.cycleDuration = 2.0
-    
-
-    frame.restedIndicator:SetScript("OnUpdate", function(self, elapsed)
-        self.animTime = self.animTime + elapsed
-        local cycle = self.animTime % self.cycleDuration
-        local progress = cycle / self.cycleDuration
-        
-        for i, z in ipairs(self.zTexts) do
-            local zDelay = (i - 1) * 0.15
-            local zProgress = (progress - zDelay) % 1
-            
-            local alpha, scale
-            if zProgress < 0.4 then
-                local t = zProgress / 0.4
-                alpha = t
-                scale = 0.5 + (t * 0.5)
-            elseif zProgress < 0.7 then
-                alpha = 1
-                scale = 1
-            else
-                local t = (zProgress - 0.7) / 0.3
-                alpha = 1 - t
-                scale = 1
-            end
-            
-            z:SetAlpha(alpha)
-            local baseSize = z.baseSize
-            DF:SafeSetFont(z, nil, baseSize * scale, "OUTLINE")
-        end
-        
-        local glowAlpha = 0.2 + (math.sin(self.animTime * 3) * 0.15 + 0.1)
-        if frame.restedGlow and frame.restedGlow:IsShown() then
-            frame.restedGlow:SetAlpha(glowAlpha)
-        end
-    end)
-    
-    frame.restedIndicator:SetScript("OnShow", function(self)
-        self.animTime = 0
-        for _, z in ipairs(self.zTexts) do
-            z:Show()
-        end
-    end)
-    
-    frame.restedIndicator:SetScript("OnHide", function(self)
-        for _, z in ipairs(self.zTexts) do
-            z:Hide()
-        end
-    end)
+    frame.restedGlow = frame.restedIndicator.glow
     
     
 
@@ -1160,7 +1856,7 @@ function DF:CreateFrameElementsExtended(frame, db)
 
     local powerDB = DF.GetFrameDB and DF:GetFrameDB(frame)
     frame.dfPowerBar:SetFrameLevel(frame:GetFrameLevel()
-        + ((powerDB and powerDB.resourceBarFrameLevel) or 20))
+        + DF:ResolveResourceBarLevelOffset(frame, powerDB))
     frame.dfPowerBar:Hide()
     
     local powerBg = frame.dfPowerBar:CreateTexture(nil, "BACKGROUND")
@@ -1291,9 +1987,7 @@ function DF:CreateUnitFrame(unit, index, isRaid)
 
 
     frame.missingHealthBar = CreateFrame("StatusBar", nil, frame)
-    local padding = db.framePadding or 0
-    frame.missingHealthBar:SetPoint("TOPLEFT", padding, -padding)
-    frame.missingHealthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
+
     DF:SafeSetStatusBarTexture(frame.missingHealthBar, db.healthTexture or DF.STOCK_BAR_TEXTURE)
     frame.missingHealthBar:SetMinMaxValues(0, 1)
     frame.missingHealthBar:SetValue(0)
@@ -1309,8 +2003,8 @@ function DF:CreateUnitFrame(unit, index, isRaid)
 
 
     frame.healthBar = CreateFrame("StatusBar", nil, frame)
-    frame.healthBar:SetPoint("TOPLEFT", padding, -padding)
-    frame.healthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
+
+    DF:AnchorHealthBarsToPadding(frame, db)
     DF:SafeSetStatusBarTexture(frame.healthBar, db.healthTexture or DF.STOCK_BAR_TEXTURE)
     frame.healthBar:SetMinMaxValues(0, 1)
     frame.healthBar:SetValue(1)
@@ -1400,7 +2094,7 @@ function DF:CreateUnitFrame(unit, index, isRaid)
     
     frame.leaderIcon.texture = frame.leaderIcon:CreateTexture(nil, "OVERLAY")
     frame.leaderIcon.texture:SetAllPoints()
-    frame.leaderIcon.texture:SetTexture("Interface\\GroupFrame\\UI-Group-LeaderIcon")
+    DF:SetUpgradedStatusIcon(frame.leaderIcon.texture, "Interface\\GroupFrame\\UI-Group-LeaderIcon")
     frame.leaderIcon.texture:SetDrawLayer("OVERLAY", 7)
     
 
@@ -1443,100 +2137,11 @@ function DF:CreateUnitFrame(unit, index, isRaid)
 
 
 
-    frame.restedIndicator = CreateFrame("Frame", nil, frame.contentOverlay)
-    frame.restedIndicator:SetSize(24, 18)
+
+
+    frame.restedIndicator = DF:CreateRestedIndicator(frame.contentOverlay, frame, { glowStyle = "OUTER" })
     frame.restedIndicator:SetPoint("BOTTOMLEFT", frame, "TOPRIGHT", -18, -14)
-    frame.restedIndicator:SetFrameLevel(frame.contentOverlay:GetFrameLevel() + 5)
-    frame.restedIndicator:Hide()
-    
-
-
-    local zSizes = {8, 11, 14}
-    local zOffsets = {0, 5, 12}
-    local zYOffsets = {0, 3, 7}
-    
-    frame.restedIndicator.zTexts = {}
-    for i = 1, 3 do
-        local z = frame.restedIndicator:CreateFontString(nil, "OVERLAY")
-        DF:SafeSetFont(z, nil, zSizes[i], "OUTLINE")
-        z:SetText("Z")
-        z:SetTextColor(1, 0.82, 0, 1)
-        z:SetPoint("BOTTOMLEFT", frame.restedIndicator, "BOTTOMLEFT", zOffsets[i], zYOffsets[i])
-        z:SetAlpha(0)
-        z.baseSize = zSizes[i]
-        frame.restedIndicator.zTexts[i] = z
-    end
-    
-
-    frame.restedGlow = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
-    frame.restedGlow:SetPoint("TOPLEFT", frame, "TOPLEFT", -4, 4)
-    frame.restedGlow:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 4, -4)
-    frame.restedGlow:SetTexture("Interface\\Buttons\\WHITE8x8")
-    frame.restedGlow:SetVertexColor(1, 0.82, 0, 0.3)
-    frame.restedGlow:SetBlendMode("ADD")
-    frame.restedGlow:Hide()
-    
-
-    frame.restedIndicator.animTime = 0
-    frame.restedIndicator.cycleDuration = 2.0
-    
-
-    frame.restedIndicator:SetScript("OnUpdate", function(self, elapsed)
-        self.animTime = self.animTime + elapsed
-        local cycle = self.animTime % self.cycleDuration
-        local progress = cycle / self.cycleDuration
-        
-
-        for i, z in ipairs(self.zTexts) do
-
-            local zDelay = (i - 1) * 0.15
-            local zProgress = (progress - zDelay) % 1
-            
-
-            local alpha, scale
-            if zProgress < 0.4 then
-
-                local t = zProgress / 0.4
-                alpha = t
-                scale = 0.5 + (t * 0.5)
-            elseif zProgress < 0.7 then
-
-                alpha = 1
-                scale = 1
-            else
-
-                local t = (zProgress - 0.7) / 0.3
-                alpha = 1 - t
-                scale = 1
-            end
-            
-            z:SetAlpha(alpha)
-
-
-            local baseSize = z.baseSize
-            DF:SafeSetFont(z, nil, baseSize * scale, "OUTLINE")
-        end
-        
-
-        local glowAlpha = 0.2 + (math.sin(self.animTime * 3) * 0.15 + 0.1)
-        if frame.restedGlow and frame.restedGlow:IsShown() then
-            frame.restedGlow:SetAlpha(glowAlpha)
-        end
-    end)
-    
-
-    frame.restedIndicator:SetScript("OnShow", function(self)
-        self.animTime = 0
-        for _, z in ipairs(self.zTexts) do
-            z:Show()
-        end
-    end)
-    
-    frame.restedIndicator:SetScript("OnHide", function(self)
-        for _, z in ipairs(self.zTexts) do
-            z:Hide()
-        end
-    end)
+    frame.restedGlow = frame.restedIndicator.glow
     
     
 
@@ -1559,7 +2164,7 @@ function DF:CreateUnitFrame(unit, index, isRaid)
 
     local powerDB = DF.GetFrameDB and DF:GetFrameDB(frame)
     frame.dfPowerBar:SetFrameLevel(frame:GetFrameLevel()
-        + ((powerDB and powerDB.resourceBarFrameLevel) or 20))
+        + DF:ResolveResourceBarLevelOffset(frame, powerDB))
     frame.dfPowerBar:Hide()
     
     local powerBg = frame.dfPowerBar:CreateTexture(nil, "BACKGROUND")
@@ -1708,17 +2313,17 @@ function DF:CreateUnitFrame(unit, index, isRaid)
             end
         elseif event == "UNIT_ABSORB_AMOUNT_CHANGED" then
 
-            if not DF.testMode and not DF.raidTestMode then
+            if not DF:FrameInTestScope(self, "any") then
                 DF:UpdateAbsorb(self)
             end
         elseif event == "UNIT_HEAL_ABSORB_AMOUNT_CHANGED" then
 
-            if not DF.testMode and not DF.raidTestMode then
+            if not DF:FrameInTestScope(self, "any") then
                 DF:UpdateHealAbsorb(self)
             end
         elseif event == "UNIT_HEAL_PREDICTION" then
 
-            if not DF.testMode and not DF.raidTestMode then
+            if not DF:FrameInTestScope(self, "any") then
                 DF:UpdateHealPrediction(self)
             end
         elseif event == "UNIT_CONNECTION" then
@@ -1864,6 +2469,8 @@ function DF:CreateUnitFrame(unit, index, isRaid)
 
         if DF.RefreshFrameFadeForHover then DF:RefreshFrameFadeForHover(self) end
 
+        if DF.OnFrameHoverChanged then DF:OnFrameHoverChanged(self, self.dfIsHovered) end
+
 
         local focus = GetMouseFocus and GetMouseFocus() or GetMouseFoci and GetMouseFoci()[1]
         if focus and focus ~= self then
@@ -1890,10 +2497,10 @@ function DF:CreateUnitFrame(unit, index, isRaid)
         end
 
 
-        local inTestMode = (self.isRaidFrame and DF.raidTestMode) or (not self.isRaidFrame and DF.testMode)
+        local inTestMode = DF:FrameInTestScope(self, self.isRaidFrame and "raid" or "party")
 
         if inTestMode then
-            local testData = DF:GetTestUnitData(self.unit == "player" and 0 or tonumber(self.unit:match("%d+")))
+            local testData = DF:GetTestDataForFrame(self, self.unit == "player" and 0 or tonumber(self.unit:match("%d+")))
             if testData then
                 PositionFrameTooltip(self)
                 GameTooltip:AddLine(testData.name, 1, 1, 1)
@@ -1927,6 +2534,8 @@ function DF:CreateUnitFrame(unit, index, isRaid)
             DF:UpdateHighlights(self)
         end
         if DF.RefreshFrameFadeForHover then DF:RefreshFrameFadeForHover(self) end
+
+        if DF.OnFrameHoverChanged then DF:OnFrameHoverChanged(self, self.dfIsHovered) end
 
 
         local focus = GetMouseFocus and GetMouseFocus() or GetMouseFoci and GetMouseFoci()[1]

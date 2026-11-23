@@ -145,8 +145,12 @@ local function ResolvePreset(frame, lib, presetKey)
         and "dfAuraPresetOverride" or "dfTextPresetOverride"]
     if override and lib[override] then return lib[override] end
 
+
+
+
+
     local mode = FrameMode(frame)
-    local modeDB = DF:GetDB(mode)
+    local modeDB = (frame and frame.dfStandalone and DF:GetFrameDB(frame)) or DF:GetDB(mode)
     local name = (modeDB and modeDB[presetKey]) or DefaultPresetNameForMode(mode)
     return lib[name] or lib[DF.DEFAULT_PRESET]
 end
@@ -223,6 +227,18 @@ end
 
 
 
+function DF:IsAuraDesignerEnabledForDB(d)
+    local db = DF.db
+    if type(d) == "table" and db and d ~= db.party and d ~= db.raid and d ~= DF._realRaidDB then
+        return d.auraDesignerEnabled == true
+    end
+    return DF:IsAuraDesignerEnabledForMode((db and d == db.raid) and "raid" or "party")
+end
+
+
+
+
+
 
 function DF:SetAuraDesignerEnabledForMode(mode, on)
     if not DF.db then return end
@@ -283,6 +299,47 @@ local function UniquePresetName(lib, base)
     local i = 2
     while lib[base .. " " .. i] do i = i + 1 end
     return base .. " " .. i
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+DF.DesignerRefCarriers = DF.DesignerRefCarriers or {}
+
+function DF:RegisterDesignerRefCarrier(walker)
+    if type(walker) ~= "function" then return end
+    for _, w in ipairs(DF.DesignerRefCarriers) do
+        if w == walker then return end
+    end
+    DF.DesignerRefCarriers[#DF.DesignerRefCarriers + 1] = walker
+end
+
+
+
+local function ForEachExtraCarrier(profile, fn)
+    if type(profile) ~= "table" then return end
+    for _, walker in ipairs(DF.DesignerRefCarriers) do
+        local ok, err = pcall(walker, profile, fn)
+        if not ok and DF.DebugError then DF:DebugError("Designer", "ref carrier: %s", tostring(err)) end
+    end
 end
 
 
@@ -450,6 +507,9 @@ local function PresetReferenced(profile, refKey, name)
     local found = false
     ForEachRaidLayoutOverride(profile, function(layout)
         if layout.overrides[refKey] == name then found = true end
+    end)
+    ForEachExtraCarrier(profile, function(t)
+        if t[refKey] == name then found = true end
     end)
     return found
 end
@@ -712,6 +772,7 @@ function DF:UniquifyImportedDesignerPresets(importData, categories)
                 ForEachRaidLayoutOverride(importData, function(layout)
                     repoint(layout.overrides)
                 end)
+                ForEachExtraCarrier(importData, repoint)
                 renamedAny = renamedAny or {}
                 renamedAny[kind] = renames
             end
@@ -753,6 +814,9 @@ local function ForEachDesignerRef(fn)
 
     local apu = DF.AutoProfilesUI
     if apu and apu.globalSnapshot then fn(apu.globalSnapshot, "snapshot") end
+
+
+    ForEachExtraCarrier(prof, function(t, holder) fn(t, holder or "extra") end)
 end
 
 
@@ -948,6 +1012,10 @@ function DF:ListDesignerPresetUsers(kind, name, excludeMode)
             users[#users + 1] = layout.name and Kinded(layout.name, L["Auto Layout"])
                 or L["Auto Layouts"]
         end
+    end)
+    ForEachExtraCarrier(prof, function(t, _, label, uses)
+        local used = (type(uses) == "function" and uses(refKey)) or t[refKey]
+        if used == name and label then users[#users + 1] = label end
     end)
     return users
 end

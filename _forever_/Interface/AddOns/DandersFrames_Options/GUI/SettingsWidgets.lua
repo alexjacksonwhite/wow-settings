@@ -157,6 +157,17 @@ function GUI:IsTabDisabledForCurrentMode(tabName)
     if GUI.AlwaysAccessiblePages[tabName] then return false end
 
     if GUI.IsGlobalPage and GUI.IsGlobalPage(tabName) then return false end
+
+    if GUI.ModulePageOwner and GUI.ModulePageOwner[tabName] then return false end
+
+
+
+    if GUI.IsProfilesPage and GUI.IsProfilesPage(tabName) then
+        if tabName == "profiles_auto" then
+            return DF.db ~= nil and DF.db.raidEnabled == false
+        end
+        return false
+    end
     if GUI.SelectedMode == "party" and DF.db and DF.db.partyEnabled == false then return true end
     if GUI.SelectedMode == "raid"  and DF.db and DF.db.raidEnabled  == false then return true end
     return false
@@ -381,6 +392,14 @@ do
 
 
         dead       = ICONS .. "skull.png",
+
+        profile    = ICONS .. "account_circle.png",
+        character  = ICONS .. "person.png",
+        clickcast  = ICONS .. "mouse.png",
+        import     = ICONS .. "download.png",
+        export     = ICONS .. "upload.png",
+        copy       = ICONS .. "content_copy.png",
+        changed    = ICONS .. "edit_square.png",
     }
 end
 
@@ -1619,11 +1638,30 @@ function GUI:CreateButtonRow(parent, buttons, opts)
     return row
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function GUI:CreateDesignerPresetBar(parent, opts)
     opts = opts or {}
     local kind = opts.kind or "aura"
     local getMode = opts.getMode or function() return "party" end
     local onChange = opts.onChange or function() end
+    local getRef, setRef = opts.getRef, opts.setRef
+    if not (getRef and setRef) then getRef, setRef = nil, nil end
 
     local bar = CreateFrame("Frame", nil, parent)
     bar:SetHeight(24)
@@ -1634,7 +1672,14 @@ function GUI:CreateDesignerPresetBar(parent, opts)
     label:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
 
     local function CurrentName()
+        if getRef then return getRef() or DF.DEFAULT_PRESET end
         return DF:GetModeDesignerPresetName(kind, getMode())
+    end
+
+
+    local function SetCurrent(name)
+        if setRef then return setRef(name) end
+        DF:SetModeDesignerPreset(kind, getMode(), name)
     end
 
 
@@ -1644,6 +1689,7 @@ function GUI:CreateDesignerPresetBar(parent, opts)
 
 
     local function IsEditingLayout()
+        if getRef then return false end
         return getMode() == "raid"
             and DF.AutoProfilesUI and DF.AutoProfilesUI.IsEditing and DF.AutoProfilesUI:IsEditing()
     end
@@ -1653,6 +1699,10 @@ function GUI:CreateDesignerPresetBar(parent, opts)
     local function CurrentLabel()
         if IsEditingLayout() and DF.IsLayoutDesignerInheriting and DF:IsLayoutDesignerInheriting(kind) then
             return L["Inherit (Global)"]
+        end
+        if opts.getLabel then
+            local text = opts.getLabel()
+            if text then return text end
         end
         return CurrentName()
     end
@@ -1731,9 +1781,11 @@ function GUI:CreateDesignerPresetBar(parent, opts)
                 if DF.InheritLayoutDesignerPreset then DF:InheritLayoutDesignerPreset(kind) end
             end)
         end
+        for _, item in ipairs(opts.leadItems or {}) do AddItem(item.label, item.onClick) end
         for _, name in ipairs(DF:ListDesignerPresets(kind)) do
-            AddItem(name, function() DF:SetModeDesignerPreset(kind, getMode(), name) end)
+            AddItem(name, function() SetCurrent(name) end)
         end
+        for _, item in ipairs(opts.tailItems or {}) do AddItem(item.label, item.onClick) end
         menu:SetHeight(-y + 4)
     end
     ddBtn:SetScript("OnClick", function()
@@ -1770,6 +1822,7 @@ function GUI:CreateDesignerPresetBar(parent, opts)
         if IsEditingLayout() and DF.IsLayoutDesignerInheriting and DF:IsLayoutDesignerInheriting(kind) then
             return {}
         end
+        if opts.listUsers then return opts.listUsers(CurrentName()) or {} end
         return (DF.ListDesignerPresetUsers and DF:ListDesignerPresetUsers(kind, CurrentName(), getMode())) or {}
     end
 
@@ -1841,7 +1894,7 @@ function GUI:CreateDesignerPresetBar(parent, opts)
         PromptPresetName(L["Name the new template:"], EditingLayoutName() or "", L["Create"], function(text)
             local n = DF:CreateDesignerPreset(kind, text)
             if n then
-                DF:SetModeDesignerPreset(kind, getMode(), n)
+                SetCurrent(n)
                 bar:Refresh(); onChange()
             end
         end)
@@ -1854,7 +1907,7 @@ function GUI:CreateDesignerPresetBar(parent, opts)
         PromptPresetName(L["Name the duplicated template:"], cur .. " copy", L["Duplicate"], function(text)
             local n = DF:DuplicateDesignerPreset(kind, cur, text)
             if n then
-                DF:SetModeDesignerPreset(kind, getMode(), n)
+                SetCurrent(n)
                 bar:Refresh(); onChange()
             end
         end)
@@ -2052,7 +2105,7 @@ function GUI:CreateDesignerPresetBar(parent, opts)
 
 
     GUI._designerPresetBars = GUI._designerPresetBars or {}
-    GUI._designerPresetBars[kind] = bar
+    GUI._designerPresetBars[opts.registryKey or kind] = bar
     return bar
 end
 
@@ -2195,6 +2248,9 @@ function GUI:CreateSeeAlso(parent, links)
 
 
     container.isPageFooter = true
+
+
+    container.dfLinks = links
     CreateElementBackdrop(container, {
         bgColor     = { 0.1, 0.1, 0.1, 0.5 },
         borderColor = { 0.3, 0.3, 0.3, 0.8 },
@@ -2604,8 +2660,10 @@ function GUI:CreateCheckbox(parent, label, dbTable, dbKey, callback, customGet, 
 
     local function OnCheckClick(self)
         local val = self:GetChecked()
-        DF:Debug("GUI", "checkbox OnClick: dbKey=%s overrideKey=%s value=%s",
-            tostring(dbKey), tostring(overrideKey), tostring(val))
+        if DF:DebugActive("GUI") then
+            DF:Debug("GUI", "checkbox OnClick: dbKey=%s overrideKey=%s value=%s",
+                tostring(dbKey), tostring(overrideKey), tostring(val))
+        end
 
 
 
@@ -2724,11 +2782,28 @@ function GUI:CreateSegmentToggle(parent, segments, dbTable, dbKey, callback, opt
     opts = opts or {}
     local segW = opts.segmentWidth or 26
     local h = opts.height or 18
-    local pad = 1
+
+
+
+
+
+    local rounded = opts.rounded and true or false
+    local pad = rounded and 2 or 1
+    local segGap = rounded and 2 or 0
 
     local container = CreateFrame("Frame", nil, parent, "BackdropTemplate")
-    container:SetSize(segW * #segments + pad * 2, h + pad * 2)
-    CreateElementBackdrop(container)
+    container:SetSize(segW * #segments + segGap * math.max(#segments - 1, 0) + pad * 2, h + pad * 2)
+    if rounded then
+        local ground, edge = GUI.Colors.background, C_BORDER
+        GUI:CreateRoundedSurface(container, {
+            radius = 6, borderWidth = 1,
+            fill   = { ground.r, ground.g, ground.b, 1 },
+            border = { edge.r, edge.g, edge.b, 1 },
+        })
+    else
+        CreateElementBackdrop(container)
+    end
+    container.dfSegmentRounded = rounded
 
 
 
@@ -2743,16 +2818,35 @@ function GUI:CreateSegmentToggle(parent, segments, dbTable, dbKey, callback, opt
         return false
     end
 
+
+
+
+
+
+
+    local function TooltipSpec(seg)
+        local t = seg.tooltip
+        if type(t) == "function" then t = t() end
+        if type(t) == "table" then return t.title and t or nil end
+        if type(t) == "string" then return { title = t, lines = opts.tooltipLines } end
+        return nil
+    end
+
     local buttons = {}
     for i, seg in ipairs(segments) do
         local btn = CreateFrame("Button", nil, container, "BackdropTemplate")
-        GUI:StyleButton(btn, { width = segW, height = h, text = seg.label })
-        GUI:SetSettingsFont(btn.Text, 9, "")
-        btn:SetPoint("TOPLEFT", container, "TOPLEFT", pad + (i - 1) * segW, -pad)
+
+
+        local look = { width = segW, height = h, text = seg.label, accent = seg.accent }
+        if rounded then look.segment, look.rounded, look.fitText = true, 4, false end
+        GUI:StyleButton(btn, look)
+        GUI:SetSettingsFont(btn.Text, opts.fontSize or 9, "")
+        btn:SetPoint("TOPLEFT", container, "TOPLEFT", pad + (i - 1) * (segW + segGap), -pad)
         btn.value = seg.value
         if seg.tooltip then
             btn:HookScript("OnEnter", function(self)
-                GUI:ShowTooltip(self, { title = seg.tooltip, lines = opts.tooltipLines })
+                local spec = TooltipSpec(seg)
+                if spec then GUI:ShowTooltip(self, spec) end
             end)
             btn:HookScript("OnLeave", function() GUI:HideTooltip() end)
         end

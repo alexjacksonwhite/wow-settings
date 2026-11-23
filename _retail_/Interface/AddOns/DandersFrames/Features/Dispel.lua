@@ -264,6 +264,7 @@ local function BuildDispelOverlayWidget(host, gradientHost, iconHost)
 
 
 
+
     overlay:SetFrameLevel(host:GetFrameLevel() + 16)
     
 
@@ -476,7 +477,7 @@ local function SafeRectSize(region)
     return h, w
 end
 
-local function LayoutStateChanged(overlay, db)
+local function LayoutStateChanged(overlay, db, frame)
 
 
     local gradientParent = overlay.dfGradientAnchorProxy or overlay.gradientAnchorTarget
@@ -486,6 +487,10 @@ local function LayoutStateChanged(overlay, db)
     parentW = parentW or 80
     return overlay.dfL_borderSize              ~= db.dispelBorderSize
         or overlay.dfL_framePadding            ~= db.framePadding
+
+
+        or (frame and (overlay.dfL_rectL ~= frame.dfHealthRectL or overlay.dfL_rectR ~= frame.dfHealthRectR
+            or overlay.dfL_rectT ~= frame.dfHealthRectT or overlay.dfL_rectB ~= frame.dfHealthRectB))
         or overlay.dfL_borderInset             ~= db.dispelBorderInset
         or overlay.dfL_pixelPerfect            ~= db.pixelPerfect
         or overlay.dfL_iconSize                ~= db.dispelIconSize
@@ -506,10 +511,14 @@ local function LayoutStateChanged(overlay, db)
         or overlay.dfL_parentW                 ~= parentW
 end
 
-local function CacheLayoutState(overlay, db)
+local function CacheLayoutState(overlay, db, frame)
     local gradientParent = overlay.dfGradientAnchorProxy or overlay.gradientAnchorTarget
         or (overlay.gradient and overlay.gradient:GetParent())
     overlay.dfL_framePadding            = db.framePadding
+    if frame then
+        overlay.dfL_rectL, overlay.dfL_rectR = frame.dfHealthRectL, frame.dfHealthRectR
+        overlay.dfL_rectT, overlay.dfL_rectB = frame.dfHealthRectT, frame.dfHealthRectB
+    end
     overlay.dfL_borderSize              = db.dispelBorderSize
     overlay.dfL_borderInset             = db.dispelBorderInset
     overlay.dfL_pixelPerfect            = db.pixelPerfect
@@ -572,7 +581,7 @@ local function ApplyOverlayLayout(overlay, db, frame)
 
 
 
-    if not LayoutStateChanged(overlay, db) then return end
+    if not LayoutStateChanged(overlay, db, frame) then return end
 
     ApplyDispelRingGeometry(overlay.borderRing, overlay, db,
         (frame and frame:GetWidth()) or overlay:GetWidth(),
@@ -613,6 +622,7 @@ local function ApplyOverlayLayout(overlay, db, frame)
 
 
 
+
     local gradientStyle = db.dispelGradientStyle or "FULL"
     local gradientSize = db.dispelGradientSize or 0.3
     local gradientParent
@@ -622,7 +632,7 @@ local function ApplyOverlayLayout(overlay, db, frame)
             gradientParent = CreateFrame("Frame", nil, overlay)
             overlay.dfGradientAnchorProxy = gradientParent
         end
-        local pad = db.framePadding or 0
+        local l, r, t, b = DF:GetHealthBarInsets(frame, db)
         gradientParent:ClearAllPoints()
 
 
@@ -634,8 +644,8 @@ local function ApplyOverlayLayout(overlay, db, frame)
 
 
 
-        gradientParent:SetPoint("TOPLEFT", overlay, "TOPLEFT", pad, -pad)
-        gradientParent:SetPoint("BOTTOMRIGHT", overlay, "BOTTOMRIGHT", -pad, pad)
+        gradientParent:SetPoint("TOPLEFT", overlay, "TOPLEFT", l, -t)
+        gradientParent:SetPoint("BOTTOMRIGHT", overlay, "BOTTOMRIGHT", -r, b)
     else
         gradientParent = overlay.gradientAnchorTarget or overlay.gradient:GetParent()
     end
@@ -860,7 +870,7 @@ local function ApplyOverlayLayout(overlay, db, frame)
     end
 
 
-    CacheLayoutState(overlay, db)
+    CacheLayoutState(overlay, db, frame)
 end
 
 
@@ -888,12 +898,7 @@ function DF:UpdateDispelGradientHealth(frame)
     if not unit or not UnitExists(unit) then return end
 
 
-    local db
-    if frame.isRaidFrame then
-        db = DF.GetRaidDB and DF:GetRaidDB()
-    else
-        db = DF.GetDB and DF:GetDB()
-    end
+    local db = DF.GetFrameDB and DF:GetFrameDB(frame)
     local smoothEnabled = db and db.smoothBars
 
 
@@ -1690,8 +1695,7 @@ local function EnsureSlotWidget(btn, frame)
 
 
 
-        local dispelDB = (frame.isRaidFrame and DF.GetRaidDB and DF:GetRaidDB())
-            or (DF.GetDB and DF:GetDB())
+        local dispelDB = DF:GetFrameDB(frame)
         w:SetFrameLevel(DF:ResolveDispelOverlayLevel(base, dispelDB))
 
 
@@ -1862,7 +1866,7 @@ local function BindDispelCarriers(btn, carriers, db, key)
         DarkenAllDims(btn)
         if not warnedTintBind then
             warnedTintBind = true
-            if DF.DebugWarn then DF:DebugWarn("DISPEL", "dispel bind %s failed: %s", tostring(key), tostring(err)) end
+            if DF.DebugActive and DF:DebugActive("DISPEL") then DF:DebugWarn("DISPEL", "dispel bind %s failed: %s", tostring(key), tostring(err)) end
         end
     end
 end
@@ -1904,8 +1908,7 @@ local function DispelSlotSecureInit(btn, slotInfo, db, frame)
 
 
 
-    local edgeLvl = DF:ResolveDispelGradientLevel(frame:GetFrameLevel(),
-        (frame.isRaidFrame and DF.GetRaidDB and DF:GetRaidDB()) or (DF.GetDB and DF:GetDB()))
+    local edgeLvl = DF:ResolveDispelGradientLevel(frame:GetFrameLevel(), DF:GetFrameDB(frame))
     local w = EnsureSlotWidget(btn, frame)
     local carriers = {}
 
@@ -2245,16 +2248,17 @@ end
 
 
 
+
 local function StyleGameEdgeSlot(btn, frame, db, edge)
 
 
     local tex = btn.dfDispelEdgeTex and btn.dfDispelEdgeTex[edge]
     if not tex then return end
     tex:SetTexture(EDGE_GRADIENT_TEXTURES[edge])
-    local pad = db.framePadding or 0
+    local l, r, t, b = DF:GetHealthBarInsets(frame, db)
     local gradientSize = db.dispelGradientSize or 0.3
-    local innerW = math.max((frame:GetWidth() or 80) - 2 * pad, 1)
-    local innerH = math.max((frame:GetHeight() or 40) - 2 * pad, 1)
+    local innerW = math.max((frame:GetWidth() or 80) - l - r, 1)
+    local innerH = math.max((frame:GetHeight() or 40) - t - b, 1)
     local dH = innerH * gradientSize
     local dW = innerW * gradientSize
 
@@ -2265,17 +2269,17 @@ local function StyleGameEdgeSlot(btn, frame, db, edge)
 
     tex:ClearAllPoints()
     if edge == "TOP" then
-        tex:SetPoint("TOPLEFT", btn, "TOPLEFT", pad, -pad)
-        tex:SetPoint("BOTTOMRIGHT", btn, "TOPRIGHT", -pad, -(pad + dH))
+        tex:SetPoint("TOPLEFT", btn, "TOPLEFT", l, -t)
+        tex:SetPoint("BOTTOMRIGHT", btn, "TOPRIGHT", -r, -(t + dH))
     elseif edge == "BOTTOM" then
-        tex:SetPoint("TOPLEFT", btn, "BOTTOMLEFT", pad, pad + dH)
-        tex:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -pad, pad)
+        tex:SetPoint("TOPLEFT", btn, "BOTTOMLEFT", l, b + dH)
+        tex:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -r, b)
     elseif edge == "LEFT" then
-        tex:SetPoint("TOPLEFT", btn, "TOPLEFT", pad, -pad)
-        tex:SetPoint("BOTTOMRIGHT", btn, "BOTTOMLEFT", pad + dW, pad)
+        tex:SetPoint("TOPLEFT", btn, "TOPLEFT", l, -t)
+        tex:SetPoint("BOTTOMRIGHT", btn, "BOTTOMLEFT", l + dW, b)
     else
-        tex:SetPoint("TOPLEFT", btn, "TOPRIGHT", -(pad + dW), -pad)
-        tex:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -pad, pad)
+        tex:SetPoint("TOPLEFT", btn, "TOPRIGHT", -(r + dW), -t)
+        tex:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -r, b)
     end
     tex:SetBlendMode(db.dispelGradientBlendMode or "ADD")
 
@@ -2438,11 +2442,13 @@ local function StyleDispelSlots(frame, db, h, slots)
 
 
 
-                    DF:DebugWarn("AURACONTAINER",
-                        "StyleDispelSlots: slot %s still %s after a rebuild, "
-                        .. "skipping the dispel overlay on %s", tostring(info.key),
-                        unreachable and "forbidden" or "missing its carriers",
-                        tostring(frame.unit))
+                    if DF:DebugActive("AURACONTAINER") then
+                        DF:DebugWarn("AURACONTAINER",
+                            "StyleDispelSlots: slot %s still %s after a rebuild, "
+                            .. "skipping the dispel overlay on %s", tostring(info.key),
+                            unreachable and "forbidden" or "missing its carriers",
+                            tostring(frame.unit))
+                    end
                 end
             else
 
@@ -2450,9 +2456,11 @@ local function StyleDispelSlots(frame, db, h, slots)
 
 
 
-                DF:Debug("DISPEL", "slot %s on %s found %s - rebuilding",
-                    tostring(info.key), tostring(frame.unit),
-                    unreachable and "forbidden" or "without carriers")
+                if DF:DebugActive("DISPEL") then
+                    DF:Debug("DISPEL", "slot %s on %s found %s - rebuilding",
+                        tostring(info.key), tostring(frame.unit),
+                        unreachable and "forbidden" or "without carriers")
+                end
                 btn._dfDispelArtStale = true
                 ResetSlotArt(btn)
 
@@ -2468,8 +2476,10 @@ local function StyleDispelSlots(frame, db, h, slots)
                     if not okInit and not warnedSlotReinit then
                         warnedSlotReinit = true
                         if DF.DebugWarn then
-                            DF:DebugWarn("DISPEL", "slot re-init %s failed: %s",
-                                tostring(info.key), tostring(errInit))
+                            if DF:DebugActive("DISPEL") then
+                                DF:DebugWarn("DISPEL", "slot re-init %s failed: %s",
+                                    tostring(info.key), tostring(errInit))
+                            end
                         end
                     end
                 end
@@ -2498,8 +2508,10 @@ local function StyleDispelSlots(frame, db, h, slots)
                 if not warnedSlotStyle then
                     warnedSlotStyle = true
                     if DF.DebugWarn then
-                        DF:DebugWarn("DISPEL", "slot style %s failed: %s",
-                            tostring(info.key), tostring(err))
+                        if DF:DebugActive("DISPEL") then
+                            DF:DebugWarn("DISPEL", "slot style %s failed: %s",
+                                tostring(info.key), tostring(err))
+                        end
                     end
                 end
             else
@@ -2524,7 +2536,7 @@ end
 
 function DF:UseFactoryForDispelOverlay(frame, db)
     return DF.AuraContainer and DF.AuraContainer.IsSupported()
-        and not (DF.testMode or DF.raidTestMode)
+        and not DF:FrameInTestScope(frame, "any")
 
 
 
@@ -2570,10 +2582,12 @@ local function dispelFilterRecords(slots, db, frame)
                             if not warnedSlotInit then
                                 warnedSlotInit = true
                                 if DF.DebugWarn then
-                                    DF:DebugWarn("DISPEL",
-                                        "slot init %s refused at birth - carriers missing "
-                                        .. "until the next out-of-combat rebuild: %s",
-                                        tostring(si.key), tostring(errI))
+                                    if DF:DebugActive("DISPEL") then
+                                        DF:DebugWarn("DISPEL",
+                                            "slot init %s refused at birth - carriers missing "
+                                            .. "until the next out-of-combat rebuild: %s",
+                                            tostring(si.key), tostring(errI))
+                                    end
                                 end
                             end
                         elseif btn then
@@ -2642,8 +2656,10 @@ local function dispelIconRowRecords(slots, db)
                         if not okI and not warnedIconRowInit then
                             warnedIconRowInit = true
                             if DF.DebugWarn then
-                                DF:DebugWarn("DISPEL", "icon row init refused at birth: %s",
-                                    tostring(errI))
+                                if DF:DebugActive("DISPEL") then
+                                    DF:DebugWarn("DISPEL", "icon row init refused at birth: %s",
+                                        tostring(errI))
+                                end
                             end
                         end
                     end }
@@ -2701,8 +2717,10 @@ local function DriveDispelIconRow(frame, db, slots, tuneSig, ver)
     local lvlOff = dispelIconRowLevelOffset(frame)
 
     if h and frame.dispelIconRowSig ~= sig then
-        DF:Debug("DISPEL", "icon row: REBUILD unit=%s  %s -> %s",
-            tostring(frame.unit), tostring(frame.dispelIconRowSig), sig)
+        if DF:DebugActive("DISPEL") then
+            DF:Debug("DISPEL", "icon row: REBUILD unit=%s  %s -> %s",
+                tostring(frame.unit), tostring(frame.dispelIconRowSig), sig)
+        end
         h:Destroy()
         h = nil
     end
@@ -2729,8 +2747,10 @@ local function DriveDispelIconRow(frame, db, slots, tuneSig, ver)
         if not h then return end
     else
         if frame.dispelIconRowTuneSig ~= tune then
-            DF:Debug("DISPEL", "icon row: TUNE unit=%s  %s -> %s",
-                tostring(frame.unit), tostring(frame.dispelIconRowTuneSig), tune)
+            if DF:DebugActive("DISPEL") then
+                DF:Debug("DISPEL", "icon row: TUNE unit=%s  %s -> %s",
+                    tostring(frame.unit), tostring(frame.dispelIconRowTuneSig), tune)
+            end
             frame.dispelIconRowTuneSig = tune
             h:ApplyTuning({ filter = dispelIconRowRecords(slots, db), max = max })
         end
@@ -2857,9 +2877,11 @@ function DF:DriveDispelOverlayFactory(frame, db)
 
 
 
-        DF:Debug("DISPEL", "overlay: TUNE unit=%s racialSelf=%s  %s -> %s",
-            tostring(frame.unit), tostring(isSelf),
-            tostring(frame.dispelFactoryTuneSig), tostring(tuneSig))
+        if DF:DebugActive("DISPEL") then
+            DF:Debug("DISPEL", "overlay: TUNE unit=%s racialSelf=%s  %s -> %s",
+                tostring(frame.unit), tostring(isSelf),
+                tostring(frame.dispelFactoryTuneSig), tostring(tuneSig))
+        end
         frame.dispelFactoryTuneSig = tuneSig
         h:ApplyTuning({ filter = dispelFilterRecords(slots, db, frame) })
 
@@ -2870,9 +2892,11 @@ function DF:DriveDispelOverlayFactory(frame, db)
 
 
 
-        DF:Debug("DISPEL", "overlay: %s unit=%s racialSelf=%s  %s -> %s",
-            h and "REBUILD" or "BUILD", tostring(frame.unit), tostring(isSelf),
-            tostring(frame.dispelFactorySig), tostring(sig))
+        if DF:DebugActive("DISPEL") then
+            DF:Debug("DISPEL", "overlay: %s unit=%s racialSelf=%s  %s -> %s",
+                h and "REBUILD" or "BUILD", tostring(frame.unit), tostring(isSelf),
+                tostring(frame.dispelFactorySig), tostring(sig))
+        end
         if h then h:Destroy() end
         local filterRecords = dispelFilterRecords(slots, db, frame)
         h = DF.AuraContainer:Create(frame, {
@@ -2938,7 +2962,7 @@ function DF:UpdateDispelOverlay(frame)
     local db = DF:GetFrameDB(frame)
 
     local isRaidFrame = frame.isRaidFrame
-    local inRelevantTestMode = (isRaidFrame and DF.raidTestMode) or (not isRaidFrame and DF.testMode)
+    local inRelevantTestMode = DF:FrameInTestScope(frame, isRaidFrame and "raid" or "party")
 
 
 
@@ -2988,7 +3012,7 @@ function DF:UpdateDispelOverlay(frame)
             end
         end
 
-        local testData = DF.GetTestUnitData and DF:GetTestUnitData(testIndex, frame.isRaidFrame)
+        local testData = DF:GetTestDataForFrame(frame, testIndex, frame.isRaidFrame)
 
         if testData and testData.dispelType then
             local overlay = CreateDispelOverlay(frame)
@@ -3027,7 +3051,7 @@ function DF:UpdateDispelOverlay(frame)
     end
 
 
-    if (DF.raidTestMode and not isRaidFrame) or (DF.testMode and isRaidFrame) then
+    if not frame.dfStandalone and ((DF.raidTestMode and not isRaidFrame) or (DF.testMode and isRaidFrame)) then
         HideDispelAndInvalidate(frame)
         return
     end

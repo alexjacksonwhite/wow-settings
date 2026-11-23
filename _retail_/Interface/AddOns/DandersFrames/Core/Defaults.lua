@@ -104,6 +104,57 @@ local Defaults = DF.Defaults
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+local registered = setmetatable({}, { __mode = "k" })
+
+function Defaults:RegisterAdapter(tbl, spec)
+    if type(tbl) ~= "table" then return false end
+    if spec == nil then
+        registered[tbl] = nil
+        return true
+    end
+    if type(spec) ~= "table" or type(spec.getDefault) ~= "function" then return false end
+    registered[tbl] = spec
+    return true
+end
+
+
+function Defaults:GetAdapter(tbl)
+    if type(tbl) ~= "table" then return nil end
+    return registered[tbl]
+end
+
+
+function Defaults:ResetOverride(tbl, key)
+    local spec = self:GetAdapter(tbl)
+    if not (spec and spec.resetOverride and key ~= nil) then return false end
+    spec.resetOverride(key)
+    return true
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 local function ValuesEqual(a, b)
     if a == b then return true end
 
@@ -148,6 +199,11 @@ end
 local function Resolve(db)
     if type(db) ~= "table" then return nil end
 
+
+
+    local reg = registered[db]
+    if reg then return db, nil, reg end
+
     local adapter = rawget(db, "__dfDefaultsAdapter")
     if type(adapter) == "table" then return nil, nil, adapter end
 
@@ -173,6 +229,17 @@ end
 
 
 local function KeyValues(stored, defaults, adapter, key)
+    if adapter and adapter.getDefault then
+
+        local def = adapter.getDefault(key)
+        local cur
+        if adapter.getStored then
+            cur = adapter.getStored(key)
+        elseif stored ~= nil and (not adapter.isOverride or adapter.isOverride(key)) then
+            cur = stored[key]
+        end
+        return cur, def
+    end
     if adapter then
         local getStored, getDefault = adapter.GetStored, adapter.GetDefault
         local cur = getStored and getStored(key)

@@ -123,6 +123,14 @@ local function CreateTestFrame(index, isRaid)
     end)
 
 
+
+
+    frame:SetScript("OnClick", function(self, button)
+        local TL = DF.TestLabels
+        if TL and TL.HandleClick then TL:HandleClick(self, button) end
+    end)
+
+
     frame:Hide()
 
     return frame

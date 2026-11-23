@@ -337,7 +337,6 @@ end
 
 
 
-
 local function openOptionsPage(mode, pageId)
     local tTotal = perfStart()
     if not (DF.EnsureOptionsLoaded and DF:EnsureOptionsLoaded()) then return end
@@ -354,15 +353,14 @@ local function openOptionsPage(mode, pageId)
 
 
     if mode and GUI.SelectedMode ~= mode then
-        local btn = (mode == "raid") and GUI.RaidButton or GUI.PartyButton
-        if btn and btn.Click then
+        if GUI.SelectModule then
             local t = perfStart()
 
             GUI._moverOwnedClick = true
-            local okClick, err = pcall(btn.Click, btn)
+            local okClick, err = pcall(GUI.SelectModule, GUI, "group", (mode == "raid") and "raid" or "party")
             GUI._moverOwnedClick = nil
             if not okClick then geterrorhandler()(err) end
-            perfLog(t, "openOptionsPage: mode button Click (page rebuild)")
+            perfLog(t, "openOptionsPage: mode switch (page rebuild)")
         end
     end
     if GUI.SelectTab then
@@ -380,6 +378,7 @@ local function registerElements()
     Mover:RegisterAddon(ADDON_KEY, {
         title = "DandersFrames",
         icon  = "Interface\\AddOns\\DandersFrames\\Media\\DF_Icon",
+        watch = false,
     })
 
     Mover:Register(ADDON_KEY, "party", {

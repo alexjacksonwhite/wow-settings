@@ -125,19 +125,78 @@ RefreshLocaleStrings()
 DF:RegisterLocaleRefresh(RefreshLocaleStrings)
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function P.ResolveEditTarget(target, mode)
+    if target then
+        return { name = target.getName and target.getName() or nil, db = target.db or {}, target = target }
+    end
+    mode = mode or "party"
+    return {
+        mode = mode,
+        name = DF.GetModeDesignerPresetName and DF:GetModeDesignerPresetName("aura", mode) or nil,
+        db = (DF.GetDB and DF:GetDB(mode)) or DF.PartyDefaults or {},
+    }
+end
+
+function P.EditTarget()
+    return P.ResolveEditTarget(S.editTarget, (GUI and GUI.SelectedMode) or "party")
+end
+
+
+
+function P.EditTargetEnabled(t)
+    t = t or P.EditTarget()
+    if t.mode then
+        return (DF.IsAuraDesignerEnabledForMode and DF:IsAuraDesignerEnabledForMode(t.mode)) and true or false
+    end
+    return (DF.IsAuraDesignerEnabledForDB and DF:IsAuraDesignerEnabledForDB(t.db)) and true or false
+end
+
+function P.SetEditTargetEnabled(t, on)
+    t = t or P.EditTarget()
+    if t.mode then
+        if DF.SetAuraDesignerEnabledForMode then DF:SetAuraDesignerEnabledForMode(t.mode, on) end
+    elseif t.db then
+        t.db.auraDesignerEnabled = on and true or false
+    end
+    if t.target and t.target.onChange then t.target.onChange() end
+end
+
 local function GetAuraDesignerDB()
 
 
 
 
 
+
     local adDB
-    if DF.GetModeBaseAuraDesigner then
-        local mode = (GUI and GUI.SelectedMode) or "party"
-        adDB = DF:GetModeBaseAuraDesigner(mode)
+    if S.editTarget then
+        local lib = DF.GetAuraDesignerPresets and DF:GetAuraDesignerPresets()
+        local name = S.editTarget.getName and S.editTarget.getName()
+        adDB = lib and ((name and lib[name]) or lib[DF.DEFAULT_PRESET]) or nil
+    elseif DF.GetModeBaseAuraDesigner then
+        adDB = DF:GetModeBaseAuraDesigner(P.EditTarget().mode)
     end
 
-    adDB = adDB or (S.db and S.db.auraDesigner)
+    if not S.editTarget then adDB = adDB or (S.db and S.db.auraDesigner) end
 
 
 
@@ -448,7 +507,9 @@ local function GetSpecAuras(spec)
             for _, k in ipairs(toRemove) do
                 specAuras[k] = nil
             end
-            DF:DebugWarn("AD", "Cleaned %d corrupted entries from spec auras table", #toRemove)
+            if DF:DebugActive("AD") then
+                DF:DebugWarn("AD", "Cleaned %d corrupted entries from spec auras table", #toRemove)
+            end
         end
         sanitizedSpecAuras[specAuras] = true
     end
@@ -485,7 +546,9 @@ local function GetOtherAuras()
             for _, k in ipairs(toRemove) do
                 otherAuras[k] = nil
             end
-            DF:DebugWarn("AD", "Cleaned %d corrupted entries from other auras table", #toRemove)
+            if DF:DebugActive("AD") then
+                DF:DebugWarn("AD", "Cleaned %d corrupted entries from other auras table", #toRemove)
+            end
         end
         sanitizedSpecAuras[otherAuras] = true
     end

@@ -87,7 +87,7 @@ function DF:ApplyHealthFadeAlpha(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return false end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return false end
 
 
 
@@ -125,9 +125,15 @@ function DF:ApplyHealthFadeAlpha(frame)
 
 
 
+
+
+
     local alpha
     if frame.dfHealthPct then
-        alpha = (frame.dfHealthPct > (threshold / 100)) and aboveAlpha or belowAlpha
+        local pos = threshold / 100
+        local above
+        if pos >= 0.999 then above = frame.dfHealthPct >= 1 else above = frame.dfHealthPct > pos end
+        alpha = above and aboveAlpha or belowAlpha
     else
 
         local curve = BuildHealthFadeCurve(threshold, belowAlpha, aboveAlpha)
@@ -177,7 +183,7 @@ function DF:UpdateHealthFade(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local db = DF:GetFrameDB(frame)
     if not db or not db.healthFadeEnabled then

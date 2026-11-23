@@ -160,6 +160,15 @@ end
 
 
 function Search:Register(entry)
+
+
+
+
+    local filter = self.EntryFilter
+    if filter and entry and filter(entry) == false then
+        entry.dfFilteredOut = true
+        return entry
+    end
     local capture = self._captureEntries
     if self.RegistryBuilt and not capture then
         return entry
@@ -304,6 +313,35 @@ end
 function Search:RegistryIsStale()
     local currentMode = DF.GUI and DF.GUI.SelectedMode or "party"
     return (not self.RegistryBuilt) or #self.Registry == 0 or self.BuiltForMode ~= currentMode
+        or (self.BuiltWithDeferred or false) ~= (self.deferredIndexOn or false)
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function Search:IsPageIndexed(page)
+    if not page or page.skipSearchIndex then return false end
+    if page.deferIndex and not self.deferredIndexOn then return false end
+    return true
+end
+
+function Search:IncludeDeferredPages()
+    if self.deferredIndexOn then return false end
+    self.deferredIndexOn = true
+    return true
 end
 
 function Search:EnsureRegistry()
@@ -330,7 +368,7 @@ function Search:TryReuseRegistry()
 
     local lists = {}
     for _, page in pairs(GUI.Pages) do
-        if not page.skipSearchIndex then
+        if self:IsPageIndexed(page) then
             local entries = page.GetIndexEntries and page:GetIndexEntries()
             if not entries then return false end
             lists[#lists + 1] = entries
@@ -340,6 +378,7 @@ function Search:TryReuseRegistry()
     self.Registry = {}
     registrationId = 0
     self.BuiltForMode = GUI.SelectedMode
+    self.BuiltWithDeferred = self.deferredIndexOn or false
     self._buildToken = (self._buildToken or 0) + 1
     for _, entries in ipairs(lists) do AppendIndexEntries(self, entries) end
     self.RegistryBuilt = true
@@ -395,12 +434,18 @@ function Search:_BeginRegistryBuild()
     self.Registry = {}
     registrationId = 0
 
+
+
+    self.RegistryBuilt = false
+
     if not DF.GUI or not DF.GUI.Pages then
         return nil
     end
 
 
     self.BuiltForMode = DF.GUI.SelectedMode
+
+    self.BuiltWithDeferred = self.deferredIndexOn or false
 
 
 
@@ -418,7 +463,8 @@ function Search:_BeginRegistryBuild()
 
 
 
-      if not page.skipSearchIndex then
+
+      if self:IsPageIndexed(page) then
         ctx.steps[#ctx.steps + 1] = function()
 
 
@@ -430,7 +476,7 @@ function Search:_BeginRegistryBuild()
                 return
             end
 
-            self:SetCurrentTab(tabName, page.tabLabel or tabName)
+            self:SetCurrentTab(tabName, page.searchTabLabel or page.tabLabel or tabName)
             self.CurrentSection = nil
 
             local wasShown = page:IsShown()
@@ -475,17 +521,23 @@ function Search:_FinishRegistryBuild()
 
 
     local currentTab = DF.GUI and DF.GUI.CurrentPageName
-    if currentTab and DF.GUI.Pages[currentTab] then
+
+
+
+    local ok, err = pcall(function()
+        if currentTab and DF.GUI.Pages[currentTab] then
 
 
 
 
-        if DF.GUI.AdoptPage then DF.GUI:AdoptPage(DF.GUI.Pages[currentTab]) end
-        DF.GUI.Pages[currentTab]:Show()
-        if DF.GUI.Pages[currentTab].RefreshStates then
-            DF.GUI.Pages[currentTab]:RefreshStates()
+            if DF.GUI.AdoptPage then DF.GUI:AdoptPage(DF.GUI.Pages[currentTab]) end
+            DF.GUI.Pages[currentTab]:Show()
+            if DF.GUI.Pages[currentTab].RefreshStates then
+                DF.GUI.Pages[currentTab]:RefreshStates()
+            end
         end
-    end
+    end)
+    if not ok and err then geterrorhandler()(err) end
 
     self.RegistryBuilt = true
     self.RegistryBuilding = false
@@ -576,6 +628,23 @@ end
 
 
 
+
+
+
+function Search:ShowResultsAfterCombat()
+    local f = self._afterCombatFrame
+    if not f then
+        f = CreateFrame("Frame")
+        f:SetScript("OnEvent", function(frame)
+            frame:UnregisterEvent("PLAYER_REGEN_ENABLED")
+            if not (self.ResultsPanel and self.ResultsPanel:IsShown()) then return end
+            local live = self.SearchBar and self.SearchBar.editbox:GetText()
+            if live and live ~= "" then self:ShowResults(live) end
+        end)
+        self._afterCombatFrame = f
+    end
+    f:RegisterEvent("PLAYER_REGEN_ENABLED")
+end
 
 function Search:EnsureRegistryAsync(onReady)
 
@@ -738,6 +807,8 @@ end
 function Search:Find(query)
     if not query or query == "" then return {} end
     
+
+    self:IncludeDeferredPages()
     self:EnsureRegistry()
     
     query = query:lower():gsub("^%s+", ""):gsub("%s+$", "")
@@ -901,6 +972,16 @@ end
 
 
 
+
+
+
+local function EntryDB(entry)
+    local GUI = DF.GUI
+    local page = entry and entry.tab and GUI.Pages and GUI.Pages[entry.tab]
+    local own = page and GUI.PageBuildDb and GUI.PageBuildDb(page)
+    return own or DF.db[GUI.SelectedMode]
+end
+
 function Search:CreateInlineCheckbox(parent, entry)
 
 
@@ -929,7 +1010,7 @@ function Search:CreateInlineCheckbox(parent, entry)
 
 
 
-    local db = DF.db[DF.GUI.SelectedMode]
+    local db = EntryDB(entry)
     return DF.GUI:CreateCheckbox(parent, entry.label, db, entry.dbKey, entry.callback)
 end
 
@@ -942,7 +1023,7 @@ function Search:CreateInlineSlider(parent, entry)
 
 
 
-    local db = DF.db[DF.GUI.SelectedMode]
+    local db = EntryDB(entry)
     local minVal = entry.minVal or 0
     local maxVal = entry.maxVal or 100
     local step = entry.step or 1
@@ -959,7 +1040,7 @@ function Search:CreateInlineColorPicker(parent, entry)
 
 
 
-    local db = DF.db[DF.GUI.SelectedMode]
+    local db = EntryDB(entry)
     return DF.GUI:CreateColorPicker(parent, entry.label, db, entry.dbKey,
         entry.hasAlpha, entry.callback)
 end
@@ -971,7 +1052,7 @@ function Search:CreateInlineDropdown(parent, entry)
 
 
 
-    local db = DF.db[DF.GUI.SelectedMode]
+    local db = EntryDB(entry)
     local values = entry.values or {}
 
 
@@ -1271,8 +1352,10 @@ function Search:ScrollToSection(tabName, sectionName)
 
 
     if not flashTarget then
-        DF:DebugWarn("SEARCH", "ScrollToSection: %q not found on tab %q - jump did nothing",
-            tostring(sectionName), tostring(tabName))
+        if DF:DebugActive("SEARCH") then
+            DF:DebugWarn("SEARCH", "ScrollToSection: %q not found on tab %q - jump did nothing",
+                tostring(sectionName), tostring(tabName))
+        end
         return
     end
 
@@ -1312,10 +1395,18 @@ end
 
 
 
-function Search:CreateSearchBar(parent)
+
+
+
+
+
+
+
+function Search:CreateSearchBar(parent, opts)
+    opts = opts or {}
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(150, 28)
-    
+
 
 
 
@@ -1325,22 +1416,39 @@ function Search:CreateSearchBar(parent)
 
     DF.GUI:StyleEditBox(frame, { skipFont = true })
 
+
+
+
+    local surface
+    local IC = DF.GUI.InputColors
+    if opts.radius and IC and DF.GUI.ApplyRoundedChrome then
+        surface = DF.GUI:ApplyRoundedChrome(frame, { radius = opts.radius, fill = IC.fill, border = IC.edge })
+    end
+
+    local iconSize = opts.iconSize or 15
+    local iconX = opts.iconX or 6
+    local textX = iconX + iconSize + (opts.radius and 12 or 5)
     local icon = frame:CreateTexture(nil, "OVERLAY")
-    icon:SetPoint("LEFT", 6, 0)
-    icon:SetSize(15, 15)
+    icon:SetPoint("LEFT", iconX, 0)
+    icon:SetSize(iconSize, iconSize)
     icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\search.png")
     icon:SetVertexColor(0.72, 0.72, 0.72)
 
     local editbox = CreateFrame("EditBox", nil, frame)
-    editbox:SetPoint("LEFT", 26, 0)
+    editbox:SetPoint("LEFT", textX, 0)
     editbox:SetPoint("RIGHT", -24, 0)
-    editbox:SetHeight(20)
-    editbox:SetFontObject(DFFontHighlightSmall)
+    editbox:SetHeight(opts.fontSize and (opts.fontSize + 8) or 20)
+    if opts.fontSize then
+        DF.GUI:SetSettingsFont(editbox, opts.fontSize)
+    else
+        editbox:SetFontObject(DFFontHighlightSmall)
+    end
     editbox:SetAutoFocus(false)
     editbox:SetTextInsets(2, 2, 0, 0)
-    
+
     local placeholder = frame:CreateFontString(nil, "OVERLAY", "DFFontDisableSmall")
-    placeholder:SetPoint("LEFT", 26, 0)
+    placeholder:SetPoint("LEFT", textX + 2, 0)
+    if opts.fontSize then DF.GUI:SetSettingsFont(placeholder, opts.fontSize) end
     placeholder:SetText(L["Search..."])
 
     local cDim = DF.GUI.Colors.textDim
@@ -1364,7 +1472,11 @@ function Search:CreateSearchBar(parent)
     
     editbox:SetScript("OnEditFocusGained", function()
         local c = GetThemeColor()
-        frame:SetBackdropBorderColor(c.r, c.g, c.b, 1)
+        if surface then
+            surface:SetBorderColor(c.r, c.g, c.b, 1)
+        else
+            frame:SetBackdropBorderColor(c.r, c.g, c.b, 1)
+        end
         placeholder:Hide()
     end)
 
@@ -1374,7 +1486,12 @@ function Search:CreateSearchBar(parent)
 
 
 
-        DF.GUI:StyleEditBox(frame, { skipFont = true })
+        if surface then
+            local e = IC.edge
+            surface:SetBorderColor(e[1], e[2], e[3], e[4])
+        else
+            DF.GUI:StyleEditBox(frame, { skipFont = true })
+        end
         if editbox:GetText() == "" then
             placeholder:Show()
         end
@@ -1646,12 +1763,17 @@ function Search:ShowResults(query)
 
 
 
+
+    if query and query ~= "" then self:IncludeDeferredPages() end
     self:TryReuseRegistry()
     if self:RegistryIsStale() or self.RegistryBuilding then
         self:ShowBuildingMessage()
         self:EnsureRegistryAsync(function(ok)
             if not (ok and self.ResultsPanel and self.ResultsPanel:IsShown()) then return end
-            if InCombatLockdown() then return end
+            if InCombatLockdown() then
+                self:ShowResultsAfterCombat()
+                return
+            end
             local live = self.SearchBar and self.SearchBar.editbox:GetText()
             if live and live ~= "" then self:ShowResults(live) end
         end)

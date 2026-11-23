@@ -36,6 +36,61 @@ end
 
 
 
+
+function CC:RequestEnabled(wantEnabled, checkbox, onDone)
+    if wantEnabled then
+
+        local conflicts = {}
+        if C_AddOns and C_AddOns.IsAddOnLoaded then
+            if C_AddOns.IsAddOnLoaded("Clique") then
+                table.insert(conflicts, "Clique")
+            end
+            if C_AddOns.IsAddOnLoaded("Clicked") then
+                table.insert(conflicts, "Clicked")
+            end
+        elseif IsAddOnLoaded then
+            if IsAddOnLoaded("Clique") then
+                table.insert(conflicts, "Clique")
+            end
+            if IsAddOnLoaded("Clicked") then
+                table.insert(conflicts, "Clicked")
+            end
+        end
+
+        if #conflicts > 0 then
+
+
+            CC:ShowClickCastConflictPopup(conflicts, checkbox, onDone)
+            return
+        end
+
+
+        CC:ShowBlizzardClickCastWarning(checkbox, function()
+
+            CC.db.enabled = true
+            CC:SetEnabled(true)
+            if onDone then onDone() end
+        end)
+
+        return
+    end
+
+
+    CC.db.enabled = false
+    CC:SetEnabled(false)
+    if onDone then onDone() end
+end
+
+
+
+
+
+
+
+
+
+
+
 CC.spellCells = CC.spellCells or {}
 CC.bindingRows = CC.bindingRows or {}
 local spellCells = CC.spellCells
@@ -161,48 +216,11 @@ function CC:CreateClickCastUI(parent)
         nativeCheck = true,
         labelGap    = 3,
         get         = function() return CC.db and CC.db.enabled end,
-        onClick     = function(wantEnabled)
-        if wantEnabled then
-
-            local conflicts = {}
-            if C_AddOns and C_AddOns.IsAddOnLoaded then
-                if C_AddOns.IsAddOnLoaded("Clique") then
-                    table.insert(conflicts, "Clique")
-                end
-                if C_AddOns.IsAddOnLoaded("Clicked") then
-                    table.insert(conflicts, "Clicked")
-                end
-            elseif IsAddOnLoaded then
-                if IsAddOnLoaded("Clique") then
-                    table.insert(conflicts, "Clique")
-                end
-                if IsAddOnLoaded("Clicked") then
-                    table.insert(conflicts, "Clicked")
-                end
-            end
-            
-            if #conflicts > 0 then
-
-                CC:ShowClickCastConflictPopup(conflicts, enableCb)
-                return
-            end
-
-
-            CC:ShowBlizzardClickCastWarning(enableCb, function()
-
-                CC.db.enabled = true
-                CC:SetEnabled(true)
-            end)
-
-            return
-        end
-
-
-        CC.db.enabled = false
-        CC:SetEnabled(false)
-        end,
+        onClick     = function(wantEnabled) CC:RequestEnabled(wantEnabled, enableCb) end,
     })
     enableCb:SetPoint("LEFT", title, "RIGHT", 15, 0)
+
+    CC.headerEnableCb = enableCb
 
 
     local profileCogwheel = CreateFrame("Button", nil, row1, "BackdropTemplate")
@@ -218,7 +236,7 @@ function CC:CreateClickCastUI(parent)
         self.Icon:SetVertexColor(themeColor.r, themeColor.g, themeColor.b)
         DF.GUI:ShowTooltip(self, {
             title = L["Profile Settings"],
-            lines = { L["Open the Profiles tab to manage profiles"] },
+            lines = { L["Click-cast profiles are managed on the Profiles page."] },
         })
     end)
     profileCogwheel:HookScript("OnLeave", function(self)
@@ -892,11 +910,19 @@ function CC:CreateClickCastUI(parent)
     
 
     local function SetActiveTab(tabName)
+
+
+
+
+        if tabName == "profiles" then
+            if DF.GUI and DF.GUI.SelectTab then DF.GUI.SelectTab("profiles_clickcast") end
+            return
+        end
         CC.activeTab = tabName
         spellsTab:SetActive(tabName == "spells")
         macrosTab:SetActive(tabName == "macros")
         itemsTab:SetActive(tabName == "items")
-        profilesTab:SetActive(tabName == "profiles")
+        profilesTab:SetActive(false)
         
 
         local showSpellControls = (tabName == "spells")
@@ -918,25 +944,19 @@ function CC:CreateClickCastUI(parent)
         itemsHint:SetShown(showItemsControls)
         
 
-        local showProfiles = (tabName == "profiles")
-        if CC.profilesPanel then
-            CC.profilesPanel:SetShown(showProfiles)
-        end
-        if CC.spellGrid then
-            CC.spellGrid:SetShown(not showProfiles)
-        end
-        
-        if not showProfiles then
-            CC:RefreshSpellGrid()
-        else
-            CC:RefreshProfilesPanel()
-        end
+
+        if CC.spellGrid then CC.spellGrid:Show() end
+        CC:RefreshSpellGrid()
     end
     
     spellsTab:SetScript("OnClick", function() SetActiveTab("spells") end)
     macrosTab:SetScript("OnClick", function() SetActiveTab("macros") end)
     itemsTab:SetScript("OnClick", function() SetActiveTab("items") end)
     profilesTab:SetScript("OnClick", function() SetActiveTab("profiles") end)
+    profilesTab:HookScript("OnEnter", function(self)
+        DF.GUI:ShowTooltip(self, { title = L["Profiles"], lines = { L["Click-cast profiles are managed on the Profiles page."] } })
+    end)
+    profilesTab:HookScript("OnLeave", function() DF.GUI:HideTooltip() end)
     
 
     CC.SetActiveTab = SetActiveTab
@@ -1342,7 +1362,7 @@ function CC:RefreshClickCastingUI()
     end
     
 
-    if self.activeTab == "profiles" and self.profilesPanel then
+    if self.profilesPanel and self.profilesPanel:IsVisible() then
         self:RefreshProfilesPanel()
     end
     

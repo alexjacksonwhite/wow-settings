@@ -29,6 +29,7 @@ swingbars.lua
 castbars.lua
 xpframe.lua
 minimap.lua
+sparkles.lua
 mp5.lua
 manacost.lua
 durability.lua

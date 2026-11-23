@@ -34,7 +34,7 @@ RSConstants.LOOT_ITEM_ID = nil
 ---============================================================================
 
 RSConstants.CURRENT_DB_VERSION = 233
-RSConstants.CURRENT_LOOT_DB_VERSION = 200
+RSConstants.CURRENT_LOOT_DB_VERSION = 201
 
 ---============================================================================
 -- Current maps (newer)
@@ -1442,7 +1442,7 @@ RSConstants.TELEMETRY_MAX_FILTER_FACTOR = 1.5 -- the maximums above the median m
 RSConstants.TELEMETRY_MIN_FILTER_DIVISOR = 3 -- the minimums below the median divided by this are ignored
 RSConstants.TELEMETRY_IGNORED_CONTINENTS = { 9997, 9996, 9994, 9993 } -- Dungeons, raids, expedition islands and delves: their rares don't have a respawn time
 RSConstants.TELEMETRY_OBFUSCATED_GUID_BUILD = 120107 -- from this build of the game the spawn ID and the zone ID of the GUIDs are obfuscated and only last during a session of the game
-RSConstants.TELEMETRY_OBFUSCATED_GUID_TIME = 1796688000 -- 2026-12-08 00:00 UTC, before the launch of 12.1.7 in every region: the samples with a death after it and without the live mark come from an old version of the addon and their spawn time is garbage
+RSConstants.TELEMETRY_OBFUSCATED_GUID_TIME = 1796083200 -- 2026-12-01 00:00 UTC, before the launch of 12.1.7 in every region: the samples with a death after it and without the live mark come from an old version of the addon and their spawn time is garbage
 RSConstants.TELEMETRY_SESSION_BREAK_SECONDS = 15 -- the time offline that ends a session of the game (a reload is shorter, a restart is longer)
 RSConstants.TELEMETRY_MAX_SEEN_GUIDS = 300 -- creatures remembered in a session to know which ones are new
 RSConstants.TELEMETRY_OFFLINE_MIN_SECONDS = 60 -- the offline time shorter than this is not saved (quick reconnections)

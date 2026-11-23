@@ -1947,17 +1947,10 @@ function CC:RefreshSpellGrid(skipScrollReset)
     end
     
 
-    if self.activeTab == "profiles" then
-        if self.spellGrid then self.spellGrid:Hide() end
-        if self.profilesPanel then 
-            self.profilesPanel:Show() 
-            self:RefreshProfilesPanel()
-        end
-        return
-    else
-        if self.spellGrid then self.spellGrid:Show() end
-        if self.profilesPanel then self.profilesPanel:Hide() end
-    end
+
+
+
+    if self.spellGrid then self.spellGrid:Show() end
     
 
     if self.showDropdown and self.showDropdown.SetValue then

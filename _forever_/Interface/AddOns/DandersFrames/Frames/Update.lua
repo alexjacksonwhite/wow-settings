@@ -60,32 +60,6 @@ local issecretvalue = issecretvalue
 
 
 
-
-
-
-function DF:AnchorHealthBarsToPadding(frame, db)
-    if not (frame and frame.healthBar) then return end
-    db = db or DF:GetFrameDB(frame)
-    local padding = (db and db.framePadding) or 0
-    frame.healthBar:ClearAllPoints()
-    frame.healthBar:SetPoint("TOPLEFT", frame, "TOPLEFT", padding, -padding)
-    frame.healthBar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padding, padding)
-
-
-
-
-
-    frame.dfReducedMaxHealthClipping = nil
-    frame.dfRMClipOrient, frame.dfRMClipPad, frame.dfRMClipTex = nil, nil, nil
-
-
-    if frame.missingHealthBar then
-        frame.missingHealthBar:ClearAllPoints()
-        frame.missingHealthBar:SetPoint("TOPLEFT", frame, "TOPLEFT", padding, -padding)
-        frame.missingHealthBar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -padding, padding)
-    end
-end
-
 function DF:ApplyFrameLayout(frame)
     if not frame then return end
 
@@ -138,9 +112,9 @@ function DF:ApplyFrameLayout(frame)
 
         local newFill = healthBar:GetStatusBarTexture()
         if newFill ~= prevFill then
-            local isTest = (DF.testMode or DF.raidTestMode) and frame.dfIsTestFrame
+            local isTest = DF:FrameInTestScope(frame, "any") and frame.dfIsTestFrame
             local ti = nil
-            if isTest and DF.GetTestUnitData and frame.index ~= nil then
+            if isTest and (frame.dfTestData or frame.index ~= nil) then
 
 
 
@@ -152,9 +126,9 @@ function DF:ApplyFrameLayout(frame)
 
                 if frame.isPinnedFrame then
                     local pIdx = frame.dfTestIndex or frame.index
-                    ti = DF:GetTestUnitData(pIdx, false, frame.isPinnedBossFrame)
+                    ti = DF:GetTestDataForFrame(frame, pIdx, false, frame.isPinnedBossFrame)
                 else
-                    ti = DF:GetTestUnitData(frame.index, frame.isRaidFrame)
+                    ti = DF:GetTestDataForFrame(frame, frame.index, frame.isRaidFrame)
                 end
             end
             if not isTest or ti then
@@ -536,9 +510,7 @@ function DF:UpdateUnitFrame(frame, source)
     if not frame or not frame.unit then return end
     
 
-    local isRaid = DF:IsRaidFrame(frame)
-    if isRaid and DF.raidTestMode then return end
-    if not isRaid and DF.testMode then return end
+    if DF:FrameInTestScope(frame) then return end
     
     local unit = frame.unit
     if not UnitExists(unit) then return end
@@ -835,6 +807,7 @@ function DF:UpdateUnitFrame(frame, source)
     local showPower = DF:ShouldShowResourceBar(unit, db, nil, nil, nil, frame)
 
 
+    DF:NoteResourceBarWanted(frame, showPower)
     DF:AnchorHealthBarsToPadding(frame, db)
 
     if frame.dfPowerBar then
@@ -937,9 +910,7 @@ function DF:UpdateHealthFast(frame)
     if frame.dfIsTestFrame then return end
 
 
-    local isRaidHF = DF:IsRaidFrame(frame)
-    if isRaidHF and DF.raidTestMode then return end
-    if not isRaidHF and DF.testMode then return end
+    if DF:FrameInTestScope(frame) then return end
 
     local unit = frame.unit
     if not UnitExists(unit) then return end
@@ -1201,6 +1172,11 @@ function DF:UpdatePower(frame)
 
 
     local showPower = DF:ShouldShowResourceBar(unit, db, nil, nil, nil, frame)
+
+    if frame.dfResourceBarWanted ~= (showPower and true or false) then
+        DF:NoteResourceBarWanted(frame, showPower)
+        DF:SyncHealthBarRect(frame, db)
+    end
 
     if not showPower then
         frame.dfPowerBar:Hide()

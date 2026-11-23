@@ -291,11 +291,162 @@ end
 
 
 
+
+
+
+
+
+
+local function screenHalves() return UIParent:GetWidth() / 2, UIParent:GetHeight() / 2 end
+
+
+
+
+local function activeMirror(el)
+    local a = Registry:GetPos(el).anchor
+    if not a or not (a.mirrorX or a.mirrorY) then return nil end
+    if Registry:ActiveAnchor(el) ~= a then return nil end
+    return a
+end
+
+
+
+local function mirroredKids(el)
+    local out
+    for _, kid in ipairs(Registry:Children(el.id)) do
+        local a = activeMirror(kid)
+        if a and Registry:CanonicalId(a.target) == el.id then
+            local w, h = Registry:GetSize(kid)
+            if w then
+                out = out or {}
+                out[#out + 1] = { x = a.mirrorX, y = a.mirrorY, lineX = a.mirrorPosX or 0,
+                                  lineY = a.mirrorPosY or 0, hw = w / 2, hh = h / 2 }
+            end
+        end
+    end
+    return out
+end
+
+
+
+
+
+local function clampForKids(kids, cx, cy, w, h)
+    if not kids then return cx, cy end
+    local sx, sy = screenHalves()
+    for _, k in ipairs(kids) do
+        if k.x then cx = Solver.MirrorClampAxis(cx, w / 2, k.hw, k.lineX, sx) end
+        if k.y then cy = Solver.MirrorClampAxis(cy, h / 2, k.hh, k.lineY, sy) end
+    end
+    return cx, cy
+end
+
+
+
+
+
+
+
+
+
+
+
+function Sess:MirrorPartner(el)
+    local a = activeMirror(el)
+    if not a then return nil end
+    local target = Registry:GetTarget(a.target)
+    local rect = target and Registry:GetRect(target)
+    if not rect then return nil end
+    local partner = Registry:Get(Registry:CanonicalId(a.target))
+    if not partner or partner == el then return nil end
+    local ppos = Registry:GetPos(partner)
+    if ppos.anchor or not Registry:IsInSession(self.filter, partner) then return nil end
+    return {
+        partner = partner, freeX = a.mirrorX and true or false, freeY = a.mirrorY and true or false,
+        lineX = a.mirrorPosX or 0, lineY = a.mirrorPosY or 0,
+        before = NS.CopyPos(ppos), startTx = rect.x, startTy = rect.y, tw = rect.w, th = rect.h,
+    }
+end
+
+
+
+local function mirrorPlace(m, cx, cy, w, h)
+    local sx, sy = screenHalves()
+    local tx, ty = m.startTx, m.startTy
+    if m.freeX then
+        cx = Solver.MirrorClampAxis(cx, w / 2, m.tw / 2, m.lineX, sx)
+        tx = Solver.Reflect(cx, m.lineX)
+    end
+    if m.freeY then
+        cy = Solver.MirrorClampAxis(cy, h / 2, m.th / 2, m.lineY, sy)
+        ty = Solver.Reflect(cy, m.lineY)
+    end
+    return cx, cy, tx, ty
+end
+
+
+
+local function placePartner(m, tx, ty, reason)
+    local ppos = Registry:GetPos(m.partner)
+    local nx, ny = (m.before.x or 0) + (tx - m.startTx), (m.before.y or 0) + (ty - m.startTy)
+    if ppos.x == nx and ppos.y == ny then return end
+    ppos.x, ppos.y = nx, ny
+    NS:Notify(m.partner, reason)
+    NS:ReapplyDescendants(m.partner.id, "parent")
+end
+
+local function partnerMoved(m)
+    local ppos = Registry:GetPos(m.partner)
+    return ppos.x ~= m.before.x or ppos.y ~= m.before.y
+end
+
+
+
+
 local function clampFree(el, pos)
     local rect = Registry:GetRect(el)
     if not rect then return end
     local cx, cy = Solver.ClampToScreen(rect.x, rect.y, rect.w, rect.h, UIParent:GetWidth(), UIParent:GetHeight())
+    cx, cy = clampForKids(mirroredKids(el), cx, cy, rect.w, rect.h)
     pos.x, pos.y = (pos.x or 0) + (cx - rect.x), (pos.y or 0) + (cy - rect.y)
+end
+
+
+
+local function commitPair(el, before, m, label)
+    local after = NS.CopyPos(Registry:GetPos(el))
+    local partner, pBefore = m.partner, m.before
+    local pAfter = NS.CopyPos(Registry:GetPos(partner))
+    Sess.dirty = true
+    Sess.undo:Push({
+        label = format(label, el.title),
+        undo = function() restore(partner, pBefore, "undo"); restore(el, before, "undo") end,
+        redo = function() restore(partner, pAfter, "redo"); restore(el, after, "redo") end,
+    })
+end
+
+
+
+
+local function nudgeMirrored(el, pos, before, dx, dy)
+    local a = pos.anchor
+    local changed = false
+    if not a.mirrorX and dx ~= 0 then a.offsetX = (a.offsetX or 0) + dx; changed = true end
+    if not a.mirrorY and dy ~= 0 then a.offsetY = (a.offsetY or 0) + dy; changed = true end
+    local m = Sess:MirrorPartner(el)
+    if m and ((m.freeX and dx ~= 0) or (m.freeY and dy ~= 0)) then
+        local w, h = sizeOf(el)
+        local cx = Solver.Reflect(m.startTx, m.lineX) + (m.freeX and dx or 0)
+        local cy = Solver.Reflect(m.startTy, m.lineY) + (m.freeY and dy or 0)
+        local _, _, tx, ty = mirrorPlace(m, cx, cy, w, h)
+        placePartner(m, tx, ty, "nudge")
+    end
+    local pair = m and partnerMoved(m)
+    if not (changed or pair) then return end
+    NS:ResolveElement(el)
+    if pair then apply(m.partner, "nudge") end
+    apply(el, "nudge")
+    if pair then commitPair(el, before, m, L["Nudge %s"]) else commit(el, before, L["Nudge %s"]) end
 end
 
 function Sess:Nudge(el, dx, dy)
@@ -303,6 +454,7 @@ function Sess:Nudge(el, dx, dy)
 
     local pos = Registry:GetPos(el)
     local before = NS.CopyPos(pos)
+    if activeMirror(el) then return nudgeMirrored(el, pos, before, dx, dy) end
     if pos.anchor then
         pos.anchor.offsetX = (pos.anchor.offsetX or 0) + dx
         pos.anchor.offsetY = (pos.anchor.offsetY or 0) + dy
@@ -316,11 +468,25 @@ function Sess:Nudge(el, dx, dy)
 end
 
 
+
+
+
 function Sess:SetXY(el, x, y)
     local pos = Registry:GetPos(el)
     local before = NS.CopyPos(pos)
     if pos.anchor then
-        pos.anchor.offsetX, pos.anchor.offsetY = x, y
+        local a = pos.anchor
+        local rx, ry = Solver.Readout(pos)
+        if a.mirrorX then
+            if x ~= rx then a.mirrorPosX = x end
+        else
+            a.offsetX = x
+        end
+        if a.mirrorY then
+            if y ~= ry then a.mirrorPosY = y end
+        else
+            a.offsetY = y
+        end
         NS:ResolveElement(el)
     else
         pos.x, pos.y = x, y
@@ -381,7 +547,7 @@ function Sess:Anchor(el, targetId, edge, align)
     local before = NS.CopyPos(pos)
     pos.anchor = { target = targetId, edge = edge, align = align, offsetX = 0, offsetY = 0 }
     carryFallback(pos, before, targetId)
-    pos.point = "CENTER"
+    NS.RecenterRecord(el, pos)
     NS:ResolveElement(el)
     apply(el, "anchor")
     commit(el, before, L["Anchor %s"])
@@ -421,7 +587,7 @@ function Sess:AnchorInPlace(el, targetId)
                        offsetX = spec.offsetX, offsetY = spec.offsetY }
     end
     carryFallback(pos, before, targetId)
-    pos.point = "CENTER"
+    NS.RecenterRecord(el, pos)
     NS:ResolveElement(el)
     apply(el, "anchor")
     commit(el, before, L["Anchor %s"])
@@ -450,6 +616,45 @@ function Sess:SetAnchorSpec(el, changes)
     NS:ResolveElement(el)
     apply(el, "anchor")
     commit(el, before, L["Anchor %s"])
+end
+
+
+
+
+
+
+
+
+
+
+function Sess:SetMirror(el, axis, on)
+    local pos = Registry:GetPos(el)
+    local a = pos.anchor
+    if not a or (axis ~= "X" and axis ~= "Y") then return end
+    local flag, lineKey, offKey = "mirror" .. axis, "mirrorPos" .. axis, "offset" .. axis
+    on = on and true or nil
+    if (a[flag] and true or nil) == on then return end
+    local before = NS.CopyPos(pos)
+    local target = Registry:GetTarget(a.target)
+    local rect = Registry:ActiveAnchor(el) == a and target and Registry:GetRect(target) or nil
+    local cx, cy = visualCenter(el, pos)
+    if on then
+        local line = 0
+        if rect then
+            line = axis == "X" and Solver.MirrorLine(cx, rect.x) or Solver.MirrorLine(cy, rect.y)
+        end
+        a[flag], a[lineKey] = true, line
+    else
+        if rect then
+            local w, h = sizeOf(el)
+            local ox, oy = Solver.OffsetsFor(a, w, h, rect, Solver.SPACING, cx, cy)
+            a[offKey] = axis == "X" and ox or oy
+        end
+        a[flag], a[lineKey] = nil, nil
+    end
+    NS:ResolveElement(el)
+    apply(el, "anchor")
+    commit(el, before, L["Mirror %s"])
 end
 
 
@@ -492,6 +697,19 @@ function Sess:CancelLink()
     if not self.linking then return end
     self.linking = nil
     Proxy:EndLinkVisual()
+end
+
+
+
+function Sess:SetAnchor(el, anchor)
+    local pos = Registry:GetPos(el)
+    local before = NS.CopyPos(pos)
+    pos.anchor = anchor
+    NS.RecenterRecord(el, pos)
+    NS:ResolveElement(el)
+    apply(el, "anchor")
+    commit(el, before, L["Anchor %s"])
+    return true
 end
 
 function Sess:Detach(el)
@@ -608,16 +826,26 @@ function Sess:BeginDrag(el)
 
 
 
+
+
+
+
+    self.mirror = pos.anchor and self:MirrorPartner(el) or nil
+    local m = self.mirror
     if pos.anchor then
         local a = pos.anchor
         self.tether = { target = a.target,
                         spec = { mode = a.mode, edge = a.edge, align = a.align,
                                  point = a.point, relPoint = a.relPoint },
                         homeX = self.dragStartCx, homeY = self.dragStartCy,
+                        freeX = m and m.freeX or false, freeY = m and m.freeY or false,
                         state = "held", strain = 0, snapped = false }
     else
         self.tether = nil
     end
+
+
+    self.mirrorKids = mirroredKids(el)
 end
 
 function Sess:DragTo(el, cx, cy)
@@ -656,6 +884,12 @@ function Sess:DragTo(el, cx, cy)
         cx, cy = NS.KeepOnScreen(cx, cy, w, h)
     else
         cx, cy = Solver.ClampToScreen(cx, cy, w, h, UIParent:GetWidth(), UIParent:GetHeight())
+
+        cx, cy = clampForKids(self.mirrorKids, cx, cy, w, h)
+        local m = self.mirror
+        if m and not (self.tether and self.tether.snapped) then
+            cx, cy = mirrorPlace(m, cx, cy, w, h)
+        end
     end
     Grid:ShowMeasure(cx, cy, w, h)
 
@@ -664,7 +898,9 @@ function Sess:DragTo(el, cx, cy)
 
     local t = self.tether
     if t and not t.snapped then
-        local dist = sqrt((cx - t.homeX) ^ 2 + (cy - t.homeY) ^ 2)
+        local ddx = t.freeX and 0 or (cx - t.homeX)
+        local ddy = t.freeY and 0 or (cy - t.homeY)
+        local dist = sqrt(ddx ^ 2 + ddy ^ 2)
         local snapR = db.snapDistance or SNAP_DISTANCE
         t.state = Solver.TetherState(dist, snapR)
         t.strain = Solver.TetherStrain(dist, snapR)
@@ -676,6 +912,19 @@ function Sess:DragTo(el, cx, cy)
     local pos = Registry:GetPos(el)
     pos.anchor = nil
     pos.x, pos.y = Solver.DragDelta(self.dragStartPos, self.dragStartCx, self.dragStartCy, cx, cy)
+
+
+
+
+    local m = self.mirror
+    if m then
+        if zone or (t and t.snapped) then
+            placePartner(m, m.startTx, m.startTy, "drag")
+        else
+            placePartner(m, m.freeX and Solver.Reflect(cx, m.lineX) or m.startTx,
+                            m.freeY and Solver.Reflect(cy, m.lineY) or m.startTy, "drag")
+        end
+    end
     NS:Notify(el, "drag")
     NS:ReapplyDescendants(el.id, "parent")
     Proxy:RefreshAll()
@@ -685,8 +934,9 @@ end
 function Sess:EndDrag(el, cx, cy, zone)
     local before = self.dragBefore or NS.CopyPos(Registry:GetPos(el))
     local tether = self.tether
+    local m = self.mirror
     self.dragBefore, self.dragStartPos, self.dragStartCx, self.dragStartCy = nil, nil, nil, nil
-    self.tether = nil
+    self.tether, self.mirror, self.mirrorKids = nil, nil, nil
     local pos = Registry:GetPos(el)
     if zone and Registry:WouldCreateCycle(el.id, zone.target) then zone = nil end
 
@@ -696,6 +946,13 @@ function Sess:EndDrag(el, cx, cy, zone)
 
 
     if zone and not Registry:IsTargetAvailable(Registry:GetTarget(zone.target)) then zone = nil end
+
+
+    local keepPartner = m and not zone and before.anchor and not (tether and tether.snapped)
+    if m and not keepPartner and partnerMoved(m) then
+        NS.CopyPos(m.before, Registry:GetPos(m.partner))
+        apply(m.partner, "reapply")
+    end
     if zone then
         pos.anchor = { target = zone.target, edge = zone.edge, align = zone.align, offsetX = 0, offsetY = 0 }
         carryFallback(pos, before, zone.target)
@@ -708,6 +965,15 @@ function Sess:EndDrag(el, cx, cy, zone)
 
         NS.CopyPos(before, pos)
         NS:ResolveElement(el)
+
+
+        if keepPartner and partnerMoved(m) then
+            apply(m.partner, "drag")
+            apply(el, "drag")
+            commitPair(el, before, m, L["Move %s"])
+            self:Select(el.id)
+            return
+        end
         apply(el, "reapply")
         self:Select(el.id)
         return

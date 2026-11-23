@@ -19,10 +19,6 @@ local C_BACKGROUND = GUI.Colors.background
 
 
 
-
-local C_CLICKS = { r = 0.2, g = 0.8, b = 0.4 }
-
-local C_GLOBAL = GUI.GlobalAccent
 local ResolveRowHeight = GUI.ResolveRowHeight
 local GetThemeColor = GUI.GetThemeColor
 local SnapLen = GUI.SnapLen
@@ -106,6 +102,34 @@ end
 
 function GUI.PageUsableWidth(childWidth)
     return (childWidth or 0) - 2 * SettingsBox.colMargin
+end
+
+
+
+
+
+
+
+GUI.PageMinWidths = GUI.PageMinWidths or {}
+function GUI:PageMinWidth(name)
+    local v = name and GUI.PageMinWidths[name]
+    if type(v) == "function" then
+        local ok, r = pcall(v)
+        v = ok and r or nil
+    end
+    return type(v) == "number" and v or nil
+end
+
+
+
+
+
+function GUI.PageChromeWidth()
+    local frame, content = DF.GUIFrame, GUI.contentFrame
+    if not (frame and content and frame.GetWidth and content.GetWidth) then return nil end
+    local fw, cw = frame:GetWidth() or 0, content:GetWidth() or 0
+    if fw <= 0 or cw <= 0 then return nil end
+    return fw - GUI.PageUsableWidth(GUI.PageChildWidth(cw))
 end
 
 
@@ -273,9 +297,11 @@ end
 
 
 
-local function PageRefreshStates(self)
+local function PageRefreshStatesBody(self)
     if not self.children then return end
-    local db = DF.db[GUI.SelectedMode]
+
+
+    local db = (GUI.PageBuildDb and GUI.PageBuildDb(self)) or DF.db[GUI.SelectedMode]
     if not db then return end
 
 
@@ -351,6 +377,9 @@ local function PageRefreshStates(self)
                 local shouldDisable = widget.disableOn(db)
                 if widget.SetEnabled then
                     widget:SetEnabled(not shouldDisable)
+
+
+                    rawset(widget, "dfGreyed", shouldDisable and true or nil)
                 end
             end
             
@@ -421,6 +450,12 @@ local function PageRefreshStates(self)
 
     local x1, maxY = SettingsBox.colMargin, 0
     local col2X = usesTwoColumns and GUI.Column2X(contentWidth) or x1
+
+
+
+
+    local FILL_PAD = 10
+    local fillBottom
 
 
 
@@ -506,6 +541,11 @@ local function PageRefreshStates(self)
 
             if widget.layoutCol == "both" then
                 local startY = math.min(y1, y2)
+                if widget.layoutFill then
+                    h = math.max(h, math.floor((self:GetHeight() or 0) + startY - FILL_PAD))
+                    widget:SetHeight(SnapLen(widget, h))
+                    fillBottom = -startY + h
+                end
                 widget:SetPoint("TOPLEFT", snapX, SnapLen(widget, startY))
                 y1 = startY - h
                 y2 = startY - h
@@ -526,6 +566,18 @@ local function PageRefreshStates(self)
         end
     end
     local contentH = maxY + 40 + bannerOffset
+    if fillBottom and fillBottom >= maxY then contentH = fillBottom + FILL_PAD end
+
+
+    if fillBottom and not self._fillHooked then
+        self._fillHooked = true
+        self:HookScript("OnSizeChanged", function(page, _, h)
+            if page._fillLastH ~= h and page.RefreshStates then
+                page._fillLastH = h
+                page:RefreshStates()
+            end
+        end)
+    end
 
 
 
@@ -570,6 +622,20 @@ local function PageRefreshStates(self)
     if self.child and GUI.contentFrame then
         self.child:SetWidth(GUI.PageChildWidth(GUI.contentFrame:GetWidth()))
     end
+end
+
+
+
+
+
+
+
+local function PageRefreshStates(self)
+    local held = GUI.StatesPage
+    GUI.StatesPage = self
+    local ok, err = pcall(PageRefreshStatesBody, self)
+    GUI.StatesPage = held
+    if not ok then error(err, 0) end
 end
 GUI.PageRefreshStates = PageRefreshStates
 
@@ -663,9 +729,12 @@ function DF:CreateGUI()
 
 
 
+
+
     local defaultWidth  = GUI.WindowDefaults.width
     local defaultHeight = GUI.WindowDefaults.height
-    local minWidth, minHeight = 520, 400
+
+    local minWidth, minHeight = GUI.WindowDefaults.minWidth, GUI.WindowDefaults.minHeight
     local maxWidth, maxHeight = 1200, 900
     
 
@@ -1058,8 +1127,9 @@ function DF:CreateGUI()
     versionTag:SetWordWrap(false)
 
 
+
     local changelogOverlay = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-    changelogOverlay:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -30)
+    changelogOverlay:SetPoint("TOPLEFT", frame, "TOPLEFT", GUI.RailWidth, -30)
     changelogOverlay:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
     changelogOverlay:SetFrameStrata("FULLSCREEN_DIALOG")
     changelogOverlay:SetFrameLevel(300)
@@ -1140,6 +1210,8 @@ function DF:CreateGUI()
         return versions
     end
 
+    GUI.ParseChangelog = ParseChangelog
+
 
 
 
@@ -1173,7 +1245,10 @@ function DF:CreateGUI()
         textdesigner = "text_designer", text = "text_designer",
         range = "display_fading", fading = "display_fading", classcolors = "display_classcolors",
         tooltips = "display_tooltips", visibility = "display_visibility",
+
         profiles = "profiles_manage", importexport = "profiles_importexport",
+        autolayouts = "profiles_auto", autoprofiles = "profiles_auto",
+        changedsettings = "profiles_changed",
         debug = "debug_console", wizards = "wizards",
         clickcasting = "clicks",
     }
@@ -1185,12 +1260,15 @@ function DF:CreateGUI()
         if not target then return end
         changelogOverlay:Hide()
         if target == "clicks" then
-            if GUI.ClicksButton then GUI.ClicksButton:Click() end
+            GUI:SelectModule("clicks")
             return
         end
 
 
-        if GUI.SelectedMode == "clicks" and GUI.PartyButton then GUI.PartyButton:Click() end
+
+        if GUI.SelectedMode == "clicks" and not (GUI.IsProfilesPage and GUI.IsProfilesPage(target)) then
+            GUI:SelectModule("group", "party")
+        end
         C_Timer.After(0, function()
             if GUI.LinkToSetting then GUI:LinkToSetting({ page = target, flash = false }) end
         end)
@@ -1671,8 +1749,16 @@ function DF:CreateGUI()
 
 
 
+
+
+
+
+
+
+
+
     local deck2 = CreateFrame("Frame", nil, frame)
-    deck2:SetPoint("TOPLEFT", 0, -30)
+    deck2:SetPoint("TOPLEFT", GUI.RailWidth, -30)
     deck2:SetPoint("TOPRIGHT", 0, -30)
     deck2:SetHeight(30)
     deck2:EnableMouse(true)
@@ -1683,40 +1769,9 @@ function DF:CreateGUI()
     GUI.HeaderDeck2 = deck2
 
 
-    local btnGlobal = CreateFrame("Button", nil, deck2, "BackdropTemplate")
 
 
-
-    btnGlobal:SetPoint("LEFT", deck2, "LEFT", SnapLen(btnGlobal, 12), 1)
-
-
-
-
-    GUI:StyleButton(btnGlobal, { tab = true, tabStripe = false, text = L["GLOBAL"], accent = C_GLOBAL, width = 70, height = 24, font = "DFFontHighlight" })
-    GUI.GlobalButton = btnGlobal
-
-    local btnParty = CreateFrame("Button", nil, deck2, "BackdropTemplate")
-    btnParty:SetPoint("LEFT", btnGlobal, "RIGHT", SnapLen(btnParty, 4), 0)
-    GUI:StyleButton(btnParty, { tab = true, tabStripe = false, text = L["PARTY"], accent = C_ACCENT, width = 70, height = 24, font = "DFFontHighlight" })
-    GUI.PartyButton = btnParty
-
-    local btnRaid = CreateFrame("Button", nil, deck2, "BackdropTemplate")
-    btnRaid:SetPoint("LEFT", btnParty, "RIGHT", SnapLen(btnRaid, 4), 0)
-    GUI:StyleButton(btnRaid, { tab = true, tabStripe = false, text = L["RAID"], accent = C_RAID, width = 70, height = 24, font = "DFFontHighlight" })
-    GUI.RaidButton = btnRaid
-
-
-    local btnClicks = CreateFrame("Button", nil, deck2, "BackdropTemplate")
-    btnClicks:SetPoint("LEFT", btnRaid, "RIGHT", SnapLen(btnClicks, 4), 0)
-    GUI:StyleButton(btnClicks, { tab = true, tabStripe = false, text = L["BINDS"], accent = C_CLICKS, width = 70, height = 24, font = "DFFontHighlight" })
-    GUI.ClicksButton = btnClicks
-
-
-
-
-
-    local modeUnderline = GUI:CreateSelectionMarker(deck2, { axis = "x", thickness = 3 })
-    GUI.ModeUnderline = modeUnderline
+    GUI:BuildModuleShell(frame, deck2, SaveWindowPos)
 
 
 
@@ -1964,12 +2019,16 @@ function DF:CreateGUI()
             if GUI.SelectedMode == "raid" then isLocked = db.raidLocked else isLocked = db.locked end
         end
 
+        local unitOptions = GUI.UnitFrameOptions
+        local unitsOwn = unitOptions and unitOptions.MoverButtonOwned and unitOptions.MoverButtonOwned()
+        if unitsOwn then isLocked = not unitOptions.MoverSessionActive() end
 
 
 
 
 
-        local layoutActive = (GUI.SelectedMode == "raid") and DF.AutoProfilesUI
+
+        local layoutActive = (not unitsOwn) and (GUI.SelectedMode == "raid") and DF.AutoProfilesUI
             and DF.AutoProfilesUI.IsLayoutActive and DF.AutoProfilesUI:IsLayoutActive()
         if layoutActive and isLocked then
             btnLock.dfDisabled = true
@@ -2019,6 +2078,14 @@ function DF:CreateGUI()
     btnLock:HookScript("OnLeave", function() GUI:HideTooltip() end)
 
     btnLock:SetScript("OnClick", function()
+        local unitOptions = GUI.UnitFrameOptions
+        if unitOptions and unitOptions.MoverButtonOwned and unitOptions.MoverButtonOwned() then
+            unitOptions.ToggleMoverSession()
+            UpdateLockButtonState()
+            UpdateTestButtonState()
+            PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+            return
+        end
         if btnLock.dfDisabled then
             local name = DF.AutoProfilesUI and DF.AutoProfilesUI.GetActiveLayoutName
                 and DF.AutoProfilesUI:GetActiveLayoutName()
@@ -2215,34 +2282,21 @@ function DF:CreateGUI()
 
     local function UpdateThemeColors()
 
-
-
-
-        local globalView = GUI.GlobalView and true or false
-        btnGlobal:SetActive(globalView)
-        btnParty:SetActive(not globalView and GUI.SelectedMode == "party")
-        btnRaid:SetActive(not globalView and GUI.SelectedMode == "raid")
-        btnClicks:SetActive(not globalView and GUI.SelectedMode == "clicks")
-
         if GUI.SelectedMode == "party" or GUI.SelectedMode == "raid" then
             GUI._lastFrameMode = GUI.SelectedMode
         end
 
 
+        GUI:SyncSelectedModule()
 
 
 
 
 
-        local activeMode = (globalView and btnGlobal)
-            or (GUI.SelectedMode == "raid" and btnRaid)
-            or (GUI.SelectedMode == "clicks" and btnClicks)
-            or btnParty
-        local activeModeAccent = (activeMode == btnGlobal and C_GLOBAL)
-            or (activeMode == btnRaid and C_RAID)
-            or (activeMode == btnClicks and C_CLICKS)
-            or C_ACCENT
-        modeUnderline:SetTo(activeMode, activeModeAccent, not frame:IsShown())
+
+
+
+        GUI:RefreshModuleShell(not frame:IsShown())
         SwitchMark("t:modes")
 
 
@@ -2362,6 +2416,18 @@ function DF:CreateGUI()
     frame:HookScript("OnShow", function() UpdateThemeColors() end)
 
 
+
+
+    GUI.ModuleTestMode = function()
+        local def = GUI.GetModule and GUI:GetModule()
+        local id = def and def.testModeId
+        if type(id) == "function" then id = id() end
+        local mode = type(id) == "string" and DF.GetTestMode and DF:GetTestMode(id) or nil
+        if mode and mode.isPreviewOn and mode.togglePreview then return mode end
+        return nil
+    end
+
+
     UpdateTestButtonState = function()
 
 
@@ -2370,10 +2436,19 @@ function DF:CreateGUI()
 
 
 
+
+
+
         local panelOpen = DF.TestPanel and DF.TestPanel:IsShown()
-        local scope = (GUI.SelectedMode == "raid") and "raid" or "party"
-        local userWants = DF.IsTestModeOwnedBy and DF:IsTestModeOwnedBy(scope, "user")
-        btnTest:SetActive(panelOpen)
+        local userWants
+        local mode = GUI.ModuleTestMode()
+        if mode then
+            userWants = mode.isPreviewOn()
+        else
+            local scope = (GUI.SelectedMode == "raid") and "raid" or "party"
+            userWants = DF.IsTestModeOwnedBy and DF:IsTestModeOwnedBy(scope, "user")
+        end
+        btnTest:SetActive(panelOpen and true or false)
         btnTest.Icon:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\"
             .. (userWants and "preview" or "preview_off") .. ".png")
 
@@ -2385,6 +2460,17 @@ function DF:CreateGUI()
 
     btnTest:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     btnTest:SetScript("OnClick", function(self, button)
+
+
+
+
+
+        local mode = GUI.ModuleTestMode()
+        if mode and button == "RightButton" then
+            mode.togglePreview()
+            UpdateTestButtonState()
+            return
+        end
         if button == "RightButton" then
 
             DF:ToggleTestMode()
@@ -2402,218 +2488,10 @@ function DF:CreateGUI()
 
 
 
-    btnGlobal:SetScript("OnClick", function()
-        if GUI.GlobalView then return end
-        GUI:EnterView(true)
-        GUI.SelectTab(GUI:LastTabInView())
-    end)
 
 
 
 
-
-
-
-
-
-
-
-
-
-    local function DeferForMoverSession(btn, mode)
-        if GUI._moverOwnedClick then return false end
-        if mode and GUI.SelectedMode == mode and not GUI.GlobalView then return false end
-        local B = DF.MoverBridge
-        if not (B and B.IsSessionActive and B:IsSessionActive()) then return false end
-        B:EndSessionThen(function() btn:Click() end)
-        return true
-    end
-    local function LeaveGlobalTo(mode)
-        if not (GUI.GlobalView and GUI.SelectedMode == mode) then return false end
-        GUI:EnterView(false)
-        GUI.SelectTab(GUI:LastTabInView())
-        return true
-    end
-
-    btnParty:SetScript("OnClick", function()
-        if DeferForMoverSession(btnParty, "party") then return end
-        if LeaveGlobalTo("party") then return end
-
-
-        GUI.GlobalView = false
-
-
-        DF:SyncLinkedSections()
-
-
-        local carryTest = false
-
-        if GUI.SelectedMode == "raid" then
-
-
-
-
-
-
-
-
-            local raidDb = DF:GetRaidDB()
-            if not raidDb.raidLocked then
-                if DF.LockRaidFrames then DF:LockRaidFrames() end
-            end
-
-            if DF.raidTestMode then
-                carryTest = true
-
-
-
-                DF._testModeHandover = true
-                DF:HideRaidTestFrames(true)
-
-
-                if DF.ClearTestModeOwners then DF:ClearTestModeOwners("raid") end
-            end
-        end
-
-        GUI.SelectedMode = "party"
-        GUI:SetAccent(GUI.GetThemeColorFor(false))
-        if DF.Search then
-            DF.Search:InvalidateRegistry()
-            DF.Search:RefreshIfActive()
-        end
-
-
-        GUI._holdPageRepaint = true
-        UpdateThemeColors()
-        GUI._holdPageRepaint = nil
-        GUI:ShowNormalContent()
-        GUI:UpdateTabAvailability()
-
-
-        GUI:RefreshCurrentPageForModeSwitch()
-
-
-
-
-        if carryTest and DF.SetTestModeOwner then
-            DF:SetTestModeOwner("party", "user", true, true)
-
-
-
-            if DF.TestPanel and DF.TestPanel:IsShown() then
-                DF.TestPanel:UpdateStateNoCallback()
-            end
-        end
-        if carryTest then
-
-
-
-
-            DF._testModeHandover = nil
-            if DF.TeardownTestModeEngines then DF:TeardownTestModeEngines() end
-        end
-    end)
-    btnRaid:SetScript("OnClick", function()
-        if DeferForMoverSession(btnRaid, "raid") then return end
-        if LeaveGlobalTo("raid") then return end
-
-        GUI.GlobalView = false
-
-
-        DF:SyncLinkedSections()
-
-
-        local carryTest = false
-
-        if GUI.SelectedMode == "party" then
-
-            local partyDb = DF:GetDB()
-            if not partyDb.locked then
-                partyDb.locked = true
-                if DF.partyContainer then
-                    DF.partyContainer:EnableMouse(false)
-                    DF.partyContainer:SetMovable(false)
-                end
-                if DF.LockFrames then DF:LockFrames() end
-            end
-
-            if DF.testMode then
-                carryTest = true
-
-                DF._testModeHandover = true
-                DF:HideTestFrames(true)
-
-
-                if DF.ClearTestModeOwners then DF:ClearTestModeOwners("party") end
-            end
-        end
-
-        GUI.SelectedMode = "raid"
-        GUI:SetAccent(GUI.GetThemeColorFor(true))
-        if DF.Search then
-            DF.Search:InvalidateRegistry()
-            DF.Search:RefreshIfActive()
-        end
-
-        GUI._holdPageRepaint = true
-        UpdateThemeColors()
-        GUI._holdPageRepaint = nil
-        GUI:ShowNormalContent()
-        GUI:UpdateTabAvailability()
-
-
-        GUI:RefreshCurrentPageForModeSwitch()
-
-
-
-
-        if carryTest and DF.SetTestModeOwner then
-            DF:SetTestModeOwner("raid", "user", true, true)
-        elseif carryTest and DF.ShowRaidTestFrames then
-            DF:ShowRaidTestFrames()
-        end
-        if carryTest then
-
-            DF._testModeHandover = nil
-            if DF.TeardownTestModeEngines then DF:TeardownTestModeEngines() end
-        end
-    end)
-    
-
-    btnClicks:SetScript("OnClick", function()
-        if DeferForMoverSession(btnClicks) then return end
-        GUI.GlobalView = false
-
-        if GUI.SelectedMode == "party" then
-            local partyDb = DF:GetDB()
-            if partyDb and not partyDb.locked then
-                partyDb.locked = true
-                if DF.LockFrames then DF:LockFrames() end
-            end
-            if DF.testMode then DF:HideTestFrames(true) end
-
-
-            if DF.ClearTestModeOwners then DF:ClearTestModeOwners("party") end
-        elseif GUI.SelectedMode == "raid" then
-            local raidDb = DF:GetRaidDB()
-            if raidDb and not raidDb.raidLocked then
-                raidDb.raidLocked = true
-                if DF.LockRaidFrames then DF:LockRaidFrames() end
-            end
-            if DF.raidTestMode then DF:HideRaidTestFrames(true) end
-
-            if DF.ClearTestModeOwners then DF:ClearTestModeOwners("raid") end
-        end
-
-        GUI.SelectedMode = "clicks"
-        GUI:SetAccent(GUI.GetThemeColorFor(false))
-        if DF.Search then 
-            DF.Search:HideResults()
-        end
-        UpdateThemeColors()
-        GUI:ShowClickCastingContent()
-    end)
-    
 
 
 
@@ -2626,8 +2504,9 @@ function DF:CreateGUI()
 
 
     local tabFrame = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-    tabFrame:SetPoint("TOPLEFT", SnapLen(frame, PageBox.windowPad), SnapLen(frame, -64))
-    tabFrame:SetPoint("BOTTOMLEFT", SnapLen(frame, PageBox.windowPad), SnapLen(frame, 36))
+
+    tabFrame:SetPoint("TOPLEFT", SnapLen(frame, GUI.RailWidth + PageBox.windowPad), SnapLen(frame, -64))
+    tabFrame:SetPoint("BOTTOMLEFT", SnapLen(frame, GUI.RailWidth + PageBox.windowPad), SnapLen(frame, 36))
     tabFrame:SetWidth(SnapLen(frame, 155))
     CreateElementBackdrop(tabFrame)
     tabFrame:SetBackdropColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 0.5)
@@ -2894,7 +2773,7 @@ function DF:CreateGUI()
 
 
     local clickCastPanel = CreateFrame("Frame", nil, frame)
-    clickCastPanel:SetPoint("TOPLEFT", 12, -64)
+    clickCastPanel:SetPoint("TOPLEFT", GUI.RailWidth + 12, -64)
     clickCastPanel:SetPoint("BOTTOMRIGHT", -12, 36)
     CreateElementBackdrop(clickCastPanel)
     clickCastPanel:SetBackdropColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 0.3)
@@ -3042,7 +2921,9 @@ function DF:CreateGUI()
     local normalMinWidth = minWidth
 
 
-    local wideMinWidth = 850
+
+
+    local wideMinWidth = 850 + GUI.RailWidth
 
 
 
@@ -3063,6 +2944,15 @@ function DF:CreateGUI()
 
     local function ApplyPageWidthBounds(name)
         local wanted = WIDE_PAGES[name] and wideMinWidth or normalMinWidth
+
+
+
+        local view = GUI.ModuleView and GUI.GetModule and GUI:GetModule(GUI.ModuleView)
+        local deckMin = view and GUI.ModuleDeckMinWidth and GUI:ModuleDeckMinWidth(view)
+        if deckMin and deckMin > wanted then wanted = deckMin end
+
+        local own = GUI:PageMinWidth(name)
+        if own and own > wanted then wanted = own end
         frame:SetResizeBounds(wanted, minHeight, maxWidth, maxHeight)
         local widened = false
         if frame:GetWidth() < wanted then
@@ -3073,8 +2963,13 @@ function DF:CreateGUI()
     end
 
 
+    GUI.ApplyPageWidthBounds = ApplyPageWidthBounds
+
+
     function GUI:ShowNormalContent()
         if clickCastPanel then clickCastPanel:Hide() end
+        if GUI.PlaceholderPanel then GUI.PlaceholderPanel:Hide() end
+        if GUI.HideModuleViews then GUI:HideModuleViews() end
         if tabFrame then tabFrame:Show() end
         if content then content:Show() end
 
@@ -3088,9 +2983,22 @@ function DF:CreateGUI()
     end
     
 
+
+    function GUI:ShowPlaceholderContent(def)
+        if tabFrame then tabFrame:Hide() end
+        if content then content:Hide() end
+        if clickCastPanel then clickCastPanel:Hide() end
+
+        frame:SetResizeBounds(normalMinWidth, minHeight, maxWidth, maxHeight)
+        GUI:PaintPlaceholderPanel(def)
+    end
+
+
     function GUI:ShowClickCastingContent()
         if tabFrame then tabFrame:Hide() end
         if content then content:Hide() end
+        if GUI.PlaceholderPanel then GUI.PlaceholderPanel:Hide() end
+        if GUI.HideModuleViews then GUI:HideModuleViews() end
         
 
         frame:SetResizeBounds(wideMinWidth, minHeight, maxWidth, maxHeight)
@@ -3116,6 +3024,19 @@ function DF:CreateGUI()
 
 
     function GUI:IsTabInView(btn)
+
+
+        local isProfiles = GUI.IsProfilesPage and GUI.IsProfilesPage(btn.tabName) or false
+        if GUI.ProfilesView then return isProfiles end
+        if isProfiles then return false end
+
+
+        local owner = GUI.ModulePageOwner and GUI.ModulePageOwner[btn.tabName]
+        if GUI.ModuleView then
+
+            return owner == GUI.ModuleView and GUI:ModulePageInView(btn.tabName)
+        end
+        if owner then return false end
         if btn.partyOnly and GUI.SelectedMode == "raid" then return false end
         return GUI.IsGlobalPage(btn.tabName) == (GUI.GlobalView == true)
     end
@@ -3148,7 +3069,11 @@ function DF:CreateGUI()
 
 
     function GUI:LastTabInView()
-        local last = GUI.GlobalView and GUI._lastGlobalPage or GUI._lastModePage
+        local last = (GUI.ProfilesView and GUI._lastProfilesPage)
+            or (GUI.ModuleView and GUI._lastModuleViewPage and GUI._lastModuleViewPage[GUI.ModuleView])
+            or (not GUI.ProfilesView and GUI.GlobalView and GUI._lastGlobalPage)
+            or (not GUI.ProfilesView and not GUI.GlobalView and GUI._lastModePage)
+            or nil
         local btn = last and GUI.Tabs[last]
         if btn and GUI:IsTabInView(btn) then return last end
         return GUI:FirstTabInView()
@@ -3167,6 +3092,7 @@ function DF:CreateGUI()
             switchMarks = { last = t0, t0 = t0 }
         end
         GUI.GlobalView = global and true or false
+        GUI:SyncSelectedModule()
         GUI:SetAccent(GUI.CurrentAccent())
         SwitchMark("accent")
         local held = GUI._redirectingTab
@@ -3206,11 +3132,21 @@ function DF:CreateGUI()
 
 
 
-        if GUI.Tabs[name] and (GUI.IsGlobalPage(name) ~= (GUI.GlobalView == true)
-                               or GUI.SelectedMode == "clicks") then
-            GUI:EnterView(GUI.IsGlobalPage(name))
+
+
+
+
+
+        if GUI.Tabs[name] and (GUI:ModuleForPage(name) ~= GUI.CurrentModuleId()
+                               or GUI:PageWantsOtherTab(name)) then
+            GUI:SelectModule(GUI:ModuleForPage(name), nil, { forPage = name })
             SwitchMark("view")
         end
+
+
+
+
+        if GUI.ProfilesView and GUI.CurrentAccent then GUI:SetAccent(GUI.CurrentAccent(name)) end
 
 
 
@@ -3409,18 +3345,27 @@ function DF:CreateGUI()
         GUI.CurrentPageName = name
 
         if GUI.Tabs[name] then
-            if GUI.IsGlobalPage(name) then GUI._lastGlobalPage = name else GUI._lastModePage = name end
+            if GUI.IsProfilesPage and GUI.IsProfilesPage(name) then GUI._lastProfilesPage = name
+            elseif GUI.ModulePageOwner and GUI.ModulePageOwner[name] then
+                GUI._lastModuleViewPage = GUI._lastModuleViewPage or {}
+                GUI._lastModuleViewPage[GUI.ModulePageOwner[name]] = name
+            elseif GUI.IsGlobalPage(name) then GUI._lastGlobalPage = name
+            else GUI._lastModePage = name end
         end
         SwitchMark("nav")
         UpdateThemeColors()
         if ownsTrace and switchMarks then
             SwitchMark(GUI._lastRepaintNodes and format("theme(walked %d)", GUI._lastRepaintNodes) or "theme")
             local t0 = switchMarks.t0
-            DF:Debug("GUI", "switch to %s: %s | total %.1fms", name,
-                table.concat(switchMarks, " | "), debugprofilestop() - t0)
+            if DF:DebugActive("GUI") then
+                DF:Debug("GUI", "switch to %s: %s | total %.1fms", name,
+                    table.concat(switchMarks, " | "), debugprofilestop() - t0)
+            end
             switchMarks = nil
             C_Timer.After(0, function()
-                DF:Debug("GUI", "switch to %s: next frame began at +%.1fms", name, debugprofilestop() - t0)
+                if DF:DebugActive("GUI") then
+                    DF:Debug("GUI", "switch to %s: next frame began at +%.1fms", name, debugprofilestop() - t0)
+                end
             end)
         end
     end
@@ -3949,6 +3894,10 @@ function DF:CreateGUI()
 
         local totalHeight = math.abs(y) + 20
         GUI.tabContainer:SetHeight(totalHeight)
+
+
+
+        if GUI.RefreshPageMarks then GUI:RefreshPageMarks() end
     end
 
 
@@ -4055,6 +4004,8 @@ function DF:CreateGUI()
 
 
 
+
+
     local SINGLE_MODE_TABS = {
         profiles_auto = true,
         profiles_importexport = true,
@@ -4063,6 +4014,32 @@ function DF:CreateGUI()
 
     local function BuildPage(page, builderFunc)
         if page and SINGLE_MODE_TABS[page.tabName] then page.singleModeBuild = true end
+
+
+
+        if page then page.dfBuilder = builderFunc end
+
+
+
+
+
+        if page and GUI.IsProfilesPage and GUI.IsProfilesPage(page.tabName) then page.modeNeutral = true end
+
+
+
+
+        local function PageMode(self)
+            if self.modeNeutral then return "_neutral" end
+            local key = GUI.PageBuildKey and GUI.PageBuildKey(self)
+            if key ~= nil then return key end
+            return GUI.SelectedMode
+        end
+        local function PageDb(self)
+            if self.modeNeutral then return DF.db and DF.db.party end
+            local db = GUI.PageBuildDb and GUI.PageBuildDb(self)
+            if db ~= nil then return db end
+            return DF.db[GUI.SelectedMode]
+        end
 
 
         local function StashActiveBuild(self)
@@ -4139,13 +4116,13 @@ function DF:CreateGUI()
 
 
         local function DoBuild(self)
-            local db = DF.db[GUI.SelectedMode]
+            local db = PageDb(self)
             if not db then return end
 
 
 
             if not self.singleModeBuild then
-                SwapToMode(self, GUI.SelectedMode)
+                SwapToMode(self, PageMode(self))
                 self._pendingShown = nil
             end
 
@@ -4158,7 +4135,7 @@ function DF:CreateGUI()
 
 
 
-                self.builtForMode = GUI.SelectedMode
+                self.builtForMode = PageMode(self)
                 self.cacheValid = false
             end
             self.child.ThemeListeners = {}
@@ -4214,12 +4191,12 @@ function DF:CreateGUI()
 
             if GUI:IsTabDisabledForCurrentMode(self.tabName) then
                 local banner = GUI:CreateInfoBanner(parent, { dismissKey = "mode_disabled", notice = true, tone = "info" })
-                banner:SetText(GUI.SelectedMode == "raid"
+                banner:SetText((self.modeNeutral or GUI.SelectedMode == "raid")
                     and (L["Raid frames are currently disabled. Changes here will apply after re-enabling Raid in the General tab and reloading."])
                     or  (L["Party frames are currently disabled. Changes here will apply after re-enabling Party in the General tab and reloading."]))
                 table.insert(self.children, banner)
                 banner.layoutCol = "both"
-                self.builtForMode = GUI.SelectedMode
+                self.builtForMode = PageMode(self)
                 self.builtForDisabled = true
                 self.cacheValid = true
                 self._builtDb = db
@@ -4235,6 +4212,7 @@ function DF:CreateGUI()
                 spacer:SetSize(1, h)
                 spacer.layoutHeight = h
                 spacer.layoutCol = col or "both"
+                spacer.isSpacer = true
                 table.insert(self.children, spacer)
                 return spacer
             end
@@ -4267,7 +4245,9 @@ function DF:CreateGUI()
                     Search.CurrentTab, Search.CurrentTabLabel, Search.CurrentSection
                 Search._captureEntries = capture
                 Search.CurrentTab = self.tabName
-                Search.CurrentTabLabel = self.tabLabel or self.tabName
+
+
+                Search.CurrentTabLabel = self.searchTabLabel or self.tabLabel or self.tabName
                 Search.CurrentSection = nil
             end
             builderFunc(self, db, Add, AddSpace, AddSyncPoint)
@@ -4277,7 +4257,7 @@ function DF:CreateGUI()
                     prevTab, prevTabLabel, prevSection
             end
             self._searchEntries = capture
-            self.builtForMode = GUI.SelectedMode
+            self.builtForMode = PageMode(self)
             self.builtForDisabled = false
             self.cacheValid = true
             self._builtDb = db
@@ -4316,20 +4296,20 @@ function DF:CreateGUI()
 
 
         page.RefreshCached = function(self)
-            local db = DF.db[GUI.SelectedMode]
+            local db = PageDb(self)
 
             if not db then return end
 
 
 
-            if not self.singleModeBuild then SwapToMode(self, GUI.SelectedMode) end
+            if not self.singleModeBuild then SwapToMode(self, PageMode(self)) end
 
             local isDisabled = GUI:IsTabDisabledForCurrentMode(self.tabName)
 
 
             local keyFn = GUI.PageCacheKeys and GUI.PageCacheKeys[self.tabName]
             if self.cacheValid
-               and self.builtForMode == GUI.SelectedMode
+               and self.builtForMode == PageMode(self)
                and self.builtForDisabled == isDisabled
                and (self.singleModeBuild or BuildDbMatches(self, db))
                and (not keyFn or keyFn() == self.builtCacheKey) then
@@ -4344,7 +4324,7 @@ function DF:CreateGUI()
 
 
             GUI._lastBuildReason = (not self.cacheValid and "invalid")
-                or (self.builtForMode ~= GUI.SelectedMode and "mode")
+                or (self.builtForMode ~= PageMode(self) and "mode")
                 or (self.builtForDisabled ~= isDisabled and "disabled")
                 or (not self.singleModeBuild and not BuildDbMatches(self, db) and "db")
                 or "key"
@@ -4359,7 +4339,7 @@ function DF:CreateGUI()
 
 
         page.Refresh = function(self)
-            local db = DF.db[GUI.SelectedMode]
+            local db = PageDb(self)
 
             if not db then return end
             DoBuild(self)
@@ -4372,7 +4352,7 @@ function DF:CreateGUI()
 
 
         page.RefreshForIndex = function(self)
-            local db = DF.db[GUI.SelectedMode]
+            local db = PageDb(self)
             if not db then return end
             DoBuild(self)
         end
@@ -4386,8 +4366,8 @@ function DF:CreateGUI()
 
 
         page.GetIndexEntries = function(self)
-            local mode = GUI.SelectedMode
-            local db = DF.db[mode]
+            local mode = PageMode(self)
+            local db = PageDb(self)
             if not db then return nil end
             if GUI.PageCacheKeys and GUI.PageCacheKeys[self.tabName] then return nil end
             local build
@@ -4440,6 +4420,11 @@ function DF:CreateGUI()
     if DF.SetupGUIPages then
         DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
     end
+
+
+
+
+    if GUI.RunPageProviders then GUI:RunPageProviders(CreateCategory, CreateSubTab, BuildPage) end
     
 
     if DF.AutoProfilesUI and DF.AutoProfilesUI.SetupEditingBanner then

@@ -35,17 +35,9 @@ function AutoProfilesUI:BuildPage(GUI, pageFrame, db, Add, AddSpace)
     local autoDb = DF.db.raidAutoProfiles
     
 
-    if GUI.SelectedMode ~= "raid" then
 
 
 
-        if pageFrame.autoDisabledOverlay then pageFrame.autoDisabledOverlay:Hide() end
-        Add(GUI:CreateHeader(pageFrame.child, L["Raid Auto Layouts"]), 40, "both")
-        Add(GUI:CreateLabel(pageFrame.child,
-            L["Auto Layouts is a Raid-only feature. Switch to Raid mode to configure automatic layout switching based on content type and group size."],
-            500, {r = 0.6, g = 0.6, b = 0.6}), 60, "both")
-        return
-    end
 
 
 
@@ -1763,23 +1755,19 @@ function AutoProfilesUI:RefreshEditingUI()
     
 
 
-    local buttonsToDisable = {GUI.GlobalButton, GUI.PartyButton, GUI.ClicksButton}
-    for _, btn in ipairs(buttonsToDisable) do
-        if btn then
-            if self:IsEditing() then
-                btn.disabled = true
-                btn:EnableMouse(false)
-                btn.Text:SetTextColor(0.2, 0.2, 0.2)
-                btn.Text:SetAlpha(0.8)
-                btn:SetBackdropColor(0.1, 0.1, 0.1, 0.5)
-                btn:SetBackdropBorderColor(0.2, 0.2, 0.2, 0.5)
-            else
-                btn.disabled = false
-                btn:EnableMouse(true)
-                btn.Text:SetAlpha(1)
 
-            end
-        end
+
+    if GUI.SetModuleLocked then
+        local editing = self:IsEditing() and true or false
+        GUI:SetModuleLocked("global", editing)
+        GUI:SetModuleLocked("group", editing, "party")
+        GUI:SetModuleLocked("clicks", editing)
+
+
+
+
+
+        GUI:SetModuleLocked("profiles", editing)
     end
     
 

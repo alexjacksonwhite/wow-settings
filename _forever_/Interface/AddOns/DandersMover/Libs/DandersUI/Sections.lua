@@ -973,6 +973,10 @@ function UI:CreateSettingsGroup(parent, width, opts)
                     shouldDisable = true
                 end
                 widget:SetEnabled(not shouldDisable)
+
+
+
+                rawset(widget, "dfGreyed", shouldDisable and true or nil)
             end
             if widget.refreshContent and widget:IsShown() then
                 widget:refreshContent(db)

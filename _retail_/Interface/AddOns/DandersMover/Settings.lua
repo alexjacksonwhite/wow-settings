@@ -17,6 +17,11 @@ if not NS.Lib then return end
 
 
 
+
+
+
+
+
 local St = {}
 NS.Settings = St
 
@@ -24,19 +29,32 @@ local Registry, Sess, Proxy, Grid, UI, L = NS.Registry, NS.Session, NS.Proxy, NS
 local CreateFrame, UIParent, C_Timer = CreateFrame, UIParent, C_Timer
 local ipairs, pairs, tinsert, wipe, tsort, max = ipairs, pairs, table.insert, wipe, table.sort, math.max
 
-local W = 420
 local PAD, GAP, TIGHT = UI.Space.section, UI.RowGap, UI.RowGapTight
-local INNER = W - PAD * 2
-local CONTENT = INNER - PAD * 2
+local CONTENT = 280
+local RAIL_W = 60
+local PANE_X = RAIL_W + 1 + PAD
+local W = PANE_X + CONTENT + PAD
 local TITLE_ICON, TITLE_H = 20, 24
-local LIST_H = 200
+local HEADING_H = 18
 local SCROLLBAR_W = 16
 local LIST_ROW = 26
 local LIST_HEADING = 16
 local CHECK_CONTENT_TOP, CHECK_CONTENT_H = 3, 18
 local SEG_GAP = 2
-local COL_GAP = PAD
-local W2 = INNER * 2 + PAD * 2 + COL_GAP
+
+
+
+
+local MOVER_MEDIA = "Interface\\AddOns\\DandersMover\\Media\\"
+local SECTIONS = {
+    { id = "general",  kit = "settings", label = "General" },
+    { id = "snapping", mover = "link",   label = "Snapping" },
+    { id = "grid",     mover = "grip",   label = "Grid" },
+    { id = "editor",   kit = "pin",      label = "Editor" },
+    { id = "addons",   kit = "check",    label = "Addons", heading = "Registered addons" },
+}
+St.SECTIONS = SECTIONS
+local DEFAULT_SECTION = "general"
 
 local function rebuildProxies()
     Sess:RebuildProxies()
@@ -53,6 +71,10 @@ local function addonDB(name)
     return NS.db.addons[name]
 end
 
+local function knownSection(id)
+    for _, s in ipairs(SECTIONS) do if s.id == id then return true end end
+    return false
+end
 
 
 
@@ -60,25 +82,23 @@ end
 
 
 
-local function stack(box, widgets)
+
+local function stack(page, widgets)
     local y = 0
     for i, w in ipairs(widgets) do
         local h = w.preferredHeight or UI.RowHeight.checkbox
         if widgets[i + 1] then
-
-
-
             h = h - (GAP - TIGHT)
         else
             h = h - GAP
         end
-        w:SetParent(box.content)
+        w:SetParent(page)
         w:ClearAllPoints()
-        w:SetPoint("TOPLEFT", box.content, "TOPLEFT", 0, -y)
+        w:SetPoint("TOPLEFT", page, "TOPLEFT", 0, -y)
         w:SetWidth(CONTENT)
         y = y + h
     end
-    box:SetContentHeight(y)
+    page:SetHeight(y)
     return y
 end
 
@@ -132,60 +152,17 @@ end
 
 
 
-
-
-
-
-
-
-
-
-local function wantsTwoColumns()
-    local sw = UIParent:GetWidth()
-    if type(sw) ~= "number" then return false end
-    return sw / chromeScale() >= W2 + PAD * 2
-end
-
-local function layout(f)
-    local two = wantsTwoColumns()
-    f.twoColumns = two
-    local width = two and W2 or W
-    f:SetWidth(width)
-    local y = f.columnsTop
-    f.scaleSlider:ClearAllPoints()
-    f.scaleSlider:SetPoint("TOPLEFT", f, "TOPLEFT", PAD * 2, f.scaleTop)
-    f.scaleSlider:SetWidth(width - PAD * 4)
-
-    for _, box in ipairs(f.leftBoxes) do
-        box:ClearAllPoints()
-        box:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, y)
-        y = y - box:GetHeight() - UI.Space.section
+function St:SelectSection(id)
+    local f = self.frame
+    if not (f and rawget(f, "pages")) then return end
+    if not knownSection(id) then id = DEFAULT_SECTION end
+    for sid, page in pairs(f.pages) do page:SetShown(sid == id) end
+    f.section = id
+    for _, s in ipairs(SECTIONS) do
+        if s.id == id then f.heading:SetText(L[s.heading or s.label]) end
     end
-    local leftBottom = y + UI.Space.section
-    local addons = f.addonsBox
-
-    addons:SetContentHeight(LIST_H)
-    local chrome = addons:GetHeight() - LIST_H
-    local listH = LIST_H
-    addons:ClearAllPoints()
-    if two then
-        listH = max(LIST_H, (f.columnsTop - leftBottom) - chrome)
-        addons:SetPoint("TOPLEFT", f, "TOPLEFT", PAD + INNER + COL_GAP, f.columnsTop)
-    else
-        addons:SetPoint("TOPLEFT", f, "TOPLEFT", PAD, y)
-    end
-    f.scroll:SetSize(CONTENT - SCROLLBAR_W, listH)
-    addons:SetContentHeight(listH)
-    local bottom = two and (f.columnsTop - addons:GetHeight()) or (y - addons:GetHeight())
-    if two and leftBottom < bottom then bottom = leftBottom end
-    f:SetHeight(-bottom + PAD)
-end
-
-
-
-
-local function relayout(f)
-    if rawget(f, "addonsBox") then layout(f) end
+    f.rail:Select(id, true)
+    NS.db.settingsSection = id
 end
 
 
@@ -194,8 +171,6 @@ end
 local function build()
     local f = CreateFrame("Frame", "DandersMoverSettings", UIParent, "BackdropTemplate")
     f:SetWidth(W)
-
-
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     f:SetFrameStrata("DIALOG")
     f:SetScale(chromeScale())
@@ -210,7 +185,7 @@ local function build()
     f.icon = f:CreateTexture(nil, "OVERLAY")
     f.icon:SetSize(TITLE_ICON, TITLE_ICON)
     f.icon:SetPoint("LEFT", f, "TOPLEFT", PAD, -PAD - TITLE_H / 2)
-    f.icon:SetTexture(UI.MEDIA .. "DF_Icon")
+    f.icon:SetTexture(MOVER_MEDIA .. "DF_Icon")
     f.close = UI:CreateCloseButton(f, { size = TITLE_ICON, onClick = function() f:Hide() end, tooltip = L["Close"] })
     f.close:SetPoint("RIGHT", f, "TOPRIGHT", -PAD, -PAD - TITLE_H / 2)
     f.title = UI:CreateLabel(f, { text = L["DandersMover"] .. " — " .. L["Settings"], font = "DFFontNormalLarge" })
@@ -218,16 +193,81 @@ local function build()
     f.title:SetPoint("RIGHT", f.close, "LEFT", -TIGHT, 0)
     f.title:SetWordWrap(false)
 
-    local y = -(PAD + TITLE_H + GAP)
 
-    f.leftBoxes = {}
-    local function place(box) tinsert(f.leftBoxes, box) end
-
+    local bodyTop = -(PAD + TITLE_H + TIGHT)
+    local pageTop = bodyTop - TIGHT - HEADING_H - TIGHT
 
 
 
+    local rail = UI:CreateIconRail(f, {
+        width = RAIL_W, itemHeight = 40, iconSize = 16, iconTop = 6,
+        labelGap = 3, labelInset = 1, spacing = 1, paddingTop = 6, paddingBottom = 6,
+        onSelect = function(id) St:SelectSection(id) end,
+    })
+    rail:SetPoint("TOPLEFT", f, "TOPLEFT", 1, bodyTop)
+    rail:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 1, 1)
+    local C_PANEL, C_BORDER = UI.Colors.panel, UI.Colors.border
+    if C_PANEL then
+        local bg = rail:CreateTexture(nil, "BACKGROUND", nil, -1)
+        bg:SetTexture("Interface\\Buttons\\WHITE8x8")
+        bg:SetAllPoints(rail)
+        bg:SetVertexColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 0.35)
+    end
+    if C_BORDER then
+        local edge = rail:CreateTexture(nil, "BORDER")
+        edge:SetTexture("Interface\\Buttons\\WHITE8x8")
+        edge:SetPoint("TOPRIGHT", rail, "TOPRIGHT", 0, 0)
+        edge:SetPoint("BOTTOMRIGHT", rail, "BOTTOMRIGHT", 0, 0)
+        edge:SetWidth(1)
+        edge:SetVertexColor(C_BORDER.r, C_BORDER.g, C_BORDER.b, 0.6)
+    end
 
-    f.scaleSlider = UI:CreateSlider(f, {
+    rail:EnableMouse(true)
+    rail:RegisterForDrag("LeftButton")
+    rail:SetScript("OnDragStart", function() f:StartMoving() end)
+    rail:SetScript("OnDragStop", function() f:StopMovingOrSizing() end)
+    local items = {}
+    for i, s in ipairs(SECTIONS) do
+        items[i] = {
+            id = s.id, label = L[s.label], tooltip = L[s.heading or s.label],
+            icon = s.mover and (MOVER_MEDIA .. s.mover) or (UI.MEDIA .. "Icons\\" .. s.kit .. ".png"),
+        }
+    end
+    rail:SetItems(items)
+    f.rail = rail
+
+
+    f.heading = UI:CreateLabel(f, { text = "", font = "DFFontNormal" })
+    f.heading:SetPoint("TOPLEFT", f, "TOPLEFT", PANE_X, bodyTop - TIGHT)
+    f.heading:SetWidth(CONTENT)
+    f.heading:SetWordWrap(false)
+    f.pages = {}
+    for _, s in ipairs(SECTIONS) do
+        local page = CreateFrame("Frame", nil, f)
+        page:SetWidth(CONTENT)
+        page:SetPoint("TOPLEFT", f, "TOPLEFT", PANE_X, pageTop)
+        page:Hide()
+        f.pages[s.id] = page
+    end
+    local pages = f.pages
+
+    f.cb = {}
+    local function toggle(parent, label, key, after, tooltip)
+        local cb = UI:CreateCheckbox(parent, {
+            label = label, tooltip = tooltip,
+            get = function() return NS.db[key] end,
+            set = function(v) NS.db[key] = v; if after then after() end end,
+        })
+        cb.dbKey = key
+        tinsert(f.cb, cb)
+        return cb
+    end
+
+
+
+
+
+    f.scaleSlider = UI:CreateSlider(pages.general, {
         label = L["Scale"], min = 0.5, max = 1.5, step = 0.05,
         tooltip = { title = L["Scale"],
                     lines = { L["Size of the top strip, the element panel, this window and the text on the movers. Movers themselves always match their frames."] } },
@@ -258,25 +298,27 @@ local function build()
             if Proxy and Proxy.ApplyChromeScale then Proxy:ApplyChromeScale() end
         end,
     })
-    f.scaleTop = y
-    f.columnsTop = y - (f.scaleSlider.preferredHeight or UI.RowHeight.slider or 50) - TIGHT
-
-    f.cb = {}
-    local function toggle(parent, label, key, after, tooltip)
-        local cb = UI:CreateCheckbox(parent, {
-            label = label, tooltip = tooltip,
-            get = function() return NS.db[key] end,
-            set = function(v) NS.db[key] = v; if after then after() end end,
-        })
-        tinsert(f.cb, cb)
-        return cb
-    end
+    f.sideRow = segmentedRow(pages.general, L["Panel side"],
+        { { value = "auto", text = L["Auto"] }, { value = "left", text = L["Left"] }, { value = "right", text = L["Right"] } },
+        function() return NS.db.panelSide end,
+        function(v) NS.db.panelSide = v; if NS.Panel then NS.Panel:Refresh() end end)
 
 
-    local snap = UI:CreateGroupBox(f, { title = L["Snapping"], width = INNER })
+    f.opacitySlider = UI:CreateSlider(pages.general, {
+        label = L["Mover Opacity"], min = 0.1, max = 1, step = 0.05,
+        tooltip = { title = L["Mover Opacity"],
+                    lines = { L["How solid the movers are. Lower it to see the frames underneath; outlines, colours and names stay at full strength."] } },
+        get = function() return NS.db.moverOpacity end,
+        set = function(v) NS.db.moverOpacity = v end,
+        onChanged = function() if Proxy and Proxy.ApplyOpacity then Proxy:ApplyOpacity() end end,
+    })
+    local tallest = stack(pages.general, { f.scaleSlider, f.sideRow, f.opacitySlider })
 
 
-    f.snapDistSlider = UI:CreateSlider(snap.content, {
+
+
+    local sp = pages.snapping
+    f.snapDistSlider = UI:CreateSlider(sp, {
         label = L["Snap distance"], min = 0, max = 400, step = 10,
         get = function() return NS.db.snapDistance end,
         set = function(v) NS.db.snapDistance = v end,
@@ -284,47 +326,46 @@ local function build()
 
 
 
-    f.zoneShowSlider = UI:CreateSlider(snap.content, {
+    f.zoneShowSlider = UI:CreateSlider(sp, {
         label = L["Show snap zones within"], min = 0, max = 600, step = 10,
         get = function() return NS.db.zoneShowDistance end,
         set = function(v) NS.db.zoneShowDistance = v end,
     })
-    stack(snap, {
-        pairRow(snap.content,
-            toggle(snap.content, L["Snap to grid"], "snapToGrid"),
-            toggle(snap.content, L["Snap to frames"], "snapToFrames")),
-        pairRow(snap.content,
-            toggle(snap.content, L["Snap to screen"], "snapToScreen"),
-            toggle(snap.content, L["Show grid"], "showGrid", function() Grid:Refresh() end)),
+    tallest = max(tallest, stack(sp, {
+        pairRow(sp,
+            toggle(sp, L["Snap to grid"], "snapToGrid"),
+            toggle(sp, L["Snap to frames"], "snapToFrames")),
+        pairRow(sp,
+            toggle(sp, L["Snap to screen"], "snapToScreen"),
+            toggle(sp, L["Show grid"], "showGrid", function() Grid:Refresh() end)),
 
 
 
 
 
-        toggle(snap.content, L["Show distance measures"], "showMeasures", function() Grid:HideMeasure() end),
-        toggle(snap.content, L["Show grid snap lines"], "showSnapPreview", function() Grid:HidePreview() end),
+        toggle(sp, L["Show distance measures"], "showMeasures", function() Grid:HideMeasure() end),
+        toggle(sp, L["Show grid snap lines"], "showSnapPreview", function() Grid:HidePreview() end),
         f.snapDistSlider,
         f.zoneShowSlider,
-    })
-    place(snap)
+    }))
 
 
 
-    local gridBox = UI:CreateGroupBox(f, { title = L["Grid"], width = INNER })
-    f.gridSlider = UI:CreateSlider(gridBox.content, {
+    local gp = pages.grid
+    f.gridSlider = UI:CreateSlider(gp, {
         label = L["Grid Size"], min = 10, max = 100, step = 5,
         get = function() return NS.db.gridSize end,
         set = function(v) NS.db.gridSize = v end,
         onChanged = function() Grid:Refresh() end,
     })
 
-    f.thickSlider = UI:CreateSlider(gridBox.content, {
+    f.thickSlider = UI:CreateSlider(gp, {
         label = L["Grid line thickness"], min = 1, max = 5, step = 1,
         get = function() return NS.db.gridThickness end,
         set = function(v) NS.db.gridThickness = v end,
         onChanged = function() Grid:Refresh() end,
     })
-    f.dimSlider = UI:CreateSlider(gridBox.content, {
+    f.dimSlider = UI:CreateSlider(gp, {
         label = L["Dim amount"], min = 0.1, max = 0.9, step = 0.05,
         get = function() return NS.db.dimAlpha end,
         set = function(v) NS.db.dimAlpha = v end,
@@ -333,63 +374,53 @@ local function build()
 
     local function gateDim() f.dimSlider:SetEnabled(NS.db.dimBackground and true or false) end
     f.gateDim = gateDim
-    stack(gridBox, {
+    tallest = max(tallest, stack(gp, {
         f.gridSlider,
         f.thickSlider,
-        toggle(gridBox.content, L["Dim background"], "dimBackground", function() Grid:Refresh(); gateDim() end,
+        toggle(gp, L["Dim background"], "dimBackground", function() Grid:Refresh(); gateDim() end,
             { title = L["Dim background"], lines = { L["Darkens the game world behind the grid while the movers are open, so the grid and your frames stand out."] } }),
         f.dimSlider,
-    })
+    }))
     gateDim()
-    place(gridBox)
 
 
-    local editor = UI:CreateGroupBox(f, { title = L["Editor"], width = INNER })
-    f.sideRow = segmentedRow(editor.content, L["Panel side"],
-        { { value = "auto", text = L["Auto"] }, { value = "left", text = L["Left"] }, { value = "right", text = L["Right"] } },
-        function() return NS.db.panelSide end,
-        function(v) NS.db.panelSide = v; if NS.Panel then NS.Panel:Refresh() end end)
-
-
-    f.opacitySlider = UI:CreateSlider(editor.content, {
-        label = L["Mover Opacity"], min = 0.1, max = 1, step = 0.05,
-        tooltip = { title = L["Mover Opacity"],
-                    lines = { L["How solid the movers are. Lower it to see the frames underneath; outlines, colours and names stay at full strength."] } },
-        get = function() return NS.db.moverOpacity end,
-        set = function(v) NS.db.moverOpacity = v end,
-        onChanged = function() if Proxy and Proxy.ApplyOpacity then Proxy:ApplyOpacity() end end,
-    })
-    stack(editor, {
-        toggle(editor.content, L["Keyboard nudge"], "keyboardNudge", nil,
+    local ep = pages.editor
+    tallest = max(tallest, stack(ep, {
+        toggle(ep, L["Keyboard nudge"], "keyboardNudge", nil,
             { title = L["Keyboard nudge"], lines = { L["Arrow keys move the selected element. Shift ×10, Ctrl ×100."] } }),
-        toggle(editor.content, L["Auto-pin panels when editing"], "autoPinPanels", nil,
+        toggle(ep, L["Auto-pin panels when editing"], "autoPinPanels", nil,
             { title = L["Auto-pin panels when editing"], lines = { L["Typing in or clicking a mover's panel pins it in place. Off: only the pin button pins."] } }),
-        toggle(editor.content, L["Show movers for hidden frames"], "showHiddenMovers", rebuildProxies),
+        toggle(ep, L["Show movers for hidden frames"], "showHiddenMovers", rebuildProxies),
 
 
-        toggle(editor.content, L["Show other addons' movers"], "showOtherAddons", rebuildProxies),
-        f.sideRow,
-        f.opacitySlider,
-    })
-    place(editor)
+        toggle(ep, L["Show other addons' movers"], "showOtherAddons", rebuildProxies),
+    }))
 
 
-    local addons = UI:CreateGroupBox(f, { title = L["Registered addons"], width = INNER })
-    local scroll = CreateFrame("ScrollFrame", nil, addons.content, "ScrollFrameTemplate")
-    scroll:SetPoint("TOPLEFT", 0, 0)
-    scroll:SetSize(CONTENT - SCROLLBAR_W, LIST_H)
+
+
+    local railNeed = rail:GetContentHeight() - (bodyTop - pageTop) - PAD + 1
+    local paneH = max(tallest, railNeed)
+    f.paneHeight = paneH
+    f:SetHeight(-pageTop + paneH + PAD)
+
+
+    local ap = pages.addons
+    ap:SetHeight(paneH)
+    local scroll = CreateFrame("ScrollFrame", nil, ap, "ScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", ap, "TOPLEFT", 0, 0)
+    scroll:SetSize(CONTENT - SCROLLBAR_W, paneH)
     UI.StyleScrollBar(scroll)
     local content = CreateFrame("Frame", nil, scroll)
     content:SetSize(CONTENT - SCROLLBAR_W, 10)
     scroll:SetScrollChild(content)
-    f.addonsBox, f.scroll = addons, scroll
+    f.scroll = scroll
     f.content = content
     f.listWidth = CONTENT - SCROLLBAR_W
     f.rows = {}
     f.rowCache = {}
     f.expanded = {}
 
-    layout(f)
 
     f.sliders = { f.snapDistSlider, f.zoneShowSlider, f.gridSlider, f.thickSlider, f.dimSlider,
                   f.opacitySlider, f.scaleSlider }
@@ -572,7 +603,11 @@ NS.Lib.RegisterCallback(St, "Locked", function()
 end)
 
 function St:Show()
-    if not self.frame then self.frame = build() else relayout(self.frame) end
+    if not self.frame then
+        self.frame = build()
+
+        self:SelectSection(NS.db.settingsSection)
+    end
     self.sessionOwned = (Sess and Sess.IsActive and Sess:IsActive()) and true or false
     self.frame:Show()
     self:Refresh()
@@ -589,6 +624,4 @@ function St:Toggle() if self.frame and self.frame:IsShown() then self:Hide() els
 function St:ApplyChromeScale()
     if not self.frame then return end
     self.frame:SetScale(chromeScale())
-
-    relayout(self.frame)
 end

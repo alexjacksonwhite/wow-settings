@@ -77,7 +77,57 @@ ChangedSettings.PAGE_ID = "profiles_changed"
 
 
 
-ChangedSettings.GLOBAL_PAGE_ID = "profiles_changed_global"
+
+
+
+
+
+ChangedSettings.scope = nil
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ChangedSettings.scopes = {}
+ChangedSettings.scopeOrder = {}
+
+function ChangedSettings:RegisterScope(id, spec)
+    if type(id) ~= "string" or id == "global" or id == "party" or id == "raid" then return false end
+    if type(spec) ~= "table" or type(spec.owns) ~= "function" or type(spec.dbFor) ~= "function" then
+        return false
+    end
+    if not self.scopes[id] then self.scopeOrder[#self.scopeOrder + 1] = id end
+    self.scopes[id] = spec
+    return true
+end
+
+
+function ChangedSettings:ModuleScope(scope)
+    local spec = scope and self.scopes[scope]
+    if not spec then return nil end
+    if spec.available and not spec.available() then return nil end
+    return spec
+end
 
 
 
@@ -132,10 +182,17 @@ end
 local function ScopeRegistry(registry, GUI, global)
     local isGlobalPage = GUI and GUI.IsGlobalPage
     if not isGlobalPage then return global and {} or registry end
+
+
+
+    local owned = GUI.ModulePageOwner
     local out = {}
     for i = 1, #registry do
         local e = registry[i]
-        if (isGlobalPage(e.tab) and true or false) == global then out[#out + 1] = e end
+        if not (owned and e.tab and owned[e.tab])
+           and (isGlobalPage(e.tab) and true or false) == global then
+            out[#out + 1] = e
+        end
     end
     return out
 end
@@ -314,7 +371,12 @@ end
 
 
 
-function ChangedSettings.Collect(registry, pageOrder, diffMap)
+
+
+
+function ChangedSettings.Collect(registry, pageOrder, diffMap, opts)
+    local diffFor = opts and opts.diffFor
+    local rowKey = opts and opts.rowKey
     local rank = {}
     for i = 1, #(pageOrder or {}) do
         local tab = pageOrder[i]
@@ -329,13 +391,18 @@ function ChangedSettings.Collect(registry, pageOrder, diffMap)
     for i = 1, #(registry or {}) do
         local e = registry[i]
         local key = e and e.dbKey
-        local diff = (type(key) == "string" and diffMap) and diffMap[key] or nil
+        local diff
+        if type(key) == "string" then
+            if diffFor then diff = diffFor(e)
+            elseif diffMap then diff = diffMap[key] end
+        end
         if diff then
             local tab = e.tab or "?"
             local r = rank[tab] or (1e6 + i)
-            local prev = hits[key]
+            local id = rowKey and rowKey(e) or key
+            local prev = hits[id]
             if not prev or r < prev.rank then
-                hits[key] = {
+                hits[id] = {
                     key     = key,
                     rank    = r,
                     seq     = i,
@@ -482,10 +549,38 @@ end
 
 
 
+
+
+function ChangedSettings:BuildModuleReport(GUI, spec, registry)
+    local entries, byTab = {}, {}
+    for i = 1, #registry do
+        local e = registry[i]
+        if e.tab and spec.owns(e.tab) then
+            entries[#entries + 1] = e
+            local list = byTab[e.tab]
+            if not list then list = {}; byTab[e.tab] = list end
+            list[#list + 1] = e
+        end
+    end
+    local diffs = {}
+    for tab, list in pairs(byTab) do
+        local db = spec.dbFor(tab)
+        diffs[tab] = db and DF.Defaults:DiffKeys(db, ChangedSettings.BoundKeys(list)) or {}
+    end
+    local order = (spec.pageOrder and spec.pageOrder()) or self:PageOrder(GUI)
+    return ChangedSettings.Collect(entries, order, nil, {
+        diffFor = function(e) local d = diffs[e.tab]; return d and d[e.dbKey] end,
+        rowKey = spec.rowKey or function(e) return tostring(e.tab) .. "|" .. e.dbKey end,
+    })
+end
+
 function ChangedSettings:BuildReport(GUI, scope)
     local Search = DF.Search
-    local pageId = (scope == "global") and ChangedSettings.GLOBAL_PAGE_ID or ChangedSettings.PAGE_ID
+    local pageId = ChangedSettings.PAGE_ID
     if not Search then return nil, "unbuilt" end
+
+    local module = self:ModuleScope(scope)
+    if module and module.prepare then module.prepare() end
 
 
 
@@ -536,6 +631,11 @@ function ChangedSettings:BuildReport(GUI, scope)
 
     local registry = Search.Registry
     if not registry or #registry == 0 then return nil, "unbuilt" end
+
+
+    local module = self:ModuleScope(scope)
+    if module then return self:BuildModuleReport(GUI, module, registry) end
+
     registry = ScopeRegistry(registry, GUI, scope == "global")
 
     local db
@@ -620,10 +720,10 @@ end
 
 if DF.GUI then
     DF.GUI.PageCacheKeys = DF.GUI.PageCacheKeys or {}
+
+
     DF.GUI.PageCacheKeys[ChangedSettings.PAGE_ID] = function()
-        return ChangedSettings:CacheKey(DF.GUI)
-    end
-    DF.GUI.PageCacheKeys[ChangedSettings.GLOBAL_PAGE_ID] = function()
-        return ChangedSettings:CacheKey(DF.GUI, "global")
+        local scope = ChangedSettings.scope
+        return tostring(scope or DF.GUI.SelectedMode) .. "|" .. ChangedSettings:CacheKey(DF.GUI, scope)
     end
 end

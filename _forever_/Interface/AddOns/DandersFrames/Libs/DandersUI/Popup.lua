@@ -10,7 +10,7 @@ if not UI then return end
 
 
 
-local ipairs, tinsert, tremove, wipe = ipairs, table.insert, table.remove, table.wipe
+local ipairs, pairs, tinsert, tremove, wipe = ipairs, pairs, table.insert, table.remove, table.wipe
 local max, min = math.max, math.min
 local CreateFrame, UIParent = CreateFrame, UIParent
 local PlaySound, SOUNDKIT = PlaySound, SOUNDKIT
@@ -23,9 +23,13 @@ local C = UI.DialogColors
 
 
 
-local function CreatePopupButton(host, parent, text, width, height)
+
+
+
+
+local function CreatePopupButton(host, parent, text, width, height, tone)
     local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
-    host:StyleButton(btn, { width = width or 120, height = height or 28 })
+    host:StyleButton(btn, { width = width or 120, height = height or 28, tone = tone })
 
     btn.Text = btn:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
 
@@ -36,7 +40,12 @@ local function CreatePopupButton(host, parent, text, width, height)
     btn.Text:SetJustifyV("MIDDLE")
     btn.Text:SetWordWrap(true)
     btn.Text:SetText(text)
-    btn.Text:SetTextColor(C.text.r, C.text.g, C.text.b)
+    local tl = tone and UI.ButtonToneLabel and UI.ButtonToneLabel[tone]
+    if tl then
+        btn.Text:SetTextColor(tl[1], tl[2], tl[3])
+    else
+        btn.Text:SetTextColor(C.text.r, C.text.g, C.text.b)
+    end
 
     btn:SetScript("OnClick", function(self)
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
@@ -279,15 +288,22 @@ local function ConfigureForAlert(host, config)
     f.ButtonBar:SetHeight(desiredBarHeight)
 
 
-    for _, btn in ipairs(f.alertButtonFrames) do
+
+    for _, btn in pairs(f.alertButtonFrames) do
         btn:Hide()
     end
 
+
+
+
+
     for i, btnConfig in ipairs(buttons) do
-        local btn = f.alertButtonFrames[i]
+        local tone = btnConfig.tone
+        local key = tone and (tone .. ":" .. i) or i
+        local btn = f.alertButtonFrames[key]
         if not btn then
-            btn = CreatePopupButton(host, f.ButtonBar, "", btnWidth, btnHeight)
-            f.alertButtonFrames[i] = btn
+            btn = CreatePopupButton(host, f.ButtonBar, "", btnWidth, btnHeight, tone)
+            f.alertButtonFrames[key] = btn
         end
 
         btn.Text:SetText(btnConfig.label or L["OK"])

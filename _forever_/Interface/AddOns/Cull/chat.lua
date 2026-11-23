@@ -308,6 +308,62 @@ local function AttachCopyButtons()
 end
 
 -- ============
+-- Split tabs (Loot, Whispers)
+-- ============
+local SPLIT_TABS = {
+    { name = "Loot", groups = { "LOOT", "MONEY" } },
+    { name = "Whispers", groups = { "WHISPER", "BN_WHISPER" } },
+}
+local TAB_INTERACTIVE = true
+
+local function FindChatWindow(name)
+    if not GetChatWindowInfo then return end
+    for i = 1, (NUM_CHAT_WINDOWS or 0) do
+        if GetChatWindowInfo(i) == name then return _G["ChatFrame" .. i] end
+    end
+end
+
+local function GroupExists(group)
+    return not ChatTypeGroup or ChatTypeGroup[group] ~= nil
+end
+
+-- Every setting a split tab has is stated here: interactive, and font size and background copied from General.
+local function ConfigureTab(tab)
+    if FCF_SetUninteractable then FCF_SetUninteractable(tab, not TAB_INTERACTIVE) end
+    local _, fontSize, r, g, b, alpha = GetChatWindowInfo(1)
+    if fontSize and FCF_SetChatWindowFontSize then FCF_SetChatWindowFontSize(nil, tab, fontSize) end
+    if r and FCF_SetWindowColor then FCF_SetWindowColor(tab, r, g, b) end
+    if alpha and FCF_SetWindowAlpha then FCF_SetWindowAlpha(tab, alpha) end
+end
+
+local function EnsureSplitTab(tabInfo)
+    local tab = FindChatWindow(tabInfo.name)
+    if not tab then
+        FCF_OpenNewWindow(tabInfo.name)
+        tab = FindChatWindow(tabInfo.name)
+        if not tab then return end
+        ChatFrame_RemoveAllMessageGroups(tab)
+        for _, group in ipairs(tabInfo.groups) do
+            if GroupExists(group) then ChatFrame_AddMessageGroup(tab, group) end
+        end
+    end
+    ConfigureTab(tab)
+    if ChatFrame1 then
+        for _, group in ipairs(tabInfo.groups) do
+            if GroupExists(group) then ChatFrame_RemoveMessageGroup(ChatFrame1, group) end
+        end
+    end
+end
+
+-- Opens each tab once, keeps its lines out of the main window, and leaves General focused.
+local function EnsureSplitTabs()
+    local api = FCF_OpenNewWindow and ChatFrame_RemoveAllMessageGroups and ChatFrame_AddMessageGroup
+    if not api or not ChatFrame_RemoveMessageGroup then return end
+    for _, tabInfo in ipairs(SPLIT_TABS) do EnsureSplitTab(tabInfo) end
+    if ChatFrame1 and FCF_SelectDockFrame then FCF_SelectDockFrame(ChatFrame1) end
+end
+
+-- ============
 -- Init
 -- ============
 local f = CreateFrame("Frame")
@@ -336,6 +392,8 @@ f:SetScript("OnEvent", function(self)
     WrapAllChatFrames()
     hooksecurefunc("FCF_OpenTemporaryWindow", WrapAllChatFrames)
     hooksecurefunc("FCF_OpenNewWindow", WrapAllChatFrames)
+
+    EnsureSplitTabs()
 end)
 
 -- Slash command
@@ -348,4 +406,5 @@ SlashCmdList["CHATCOPY"] = ShowChatCopy
 table.insert(CullFeatures, { module = "Chat", label = "Clickable URLs", description = "Wraps URLs in chat as clickable links; click to copy" })
 table.insert(CullFeatures, { module = "Chat", label = "Copy Chat", description = "Copy button on chat frames + /chatcopy slash command" })
 table.insert(CullFeatures, { module = "Chat", label = "Short Channel Names", description = "Shows numbered chat channels as [1] instead of [1. General - Zone]" })
+table.insert(CullFeatures, { module = "Chat", label = "Loot and Whispers Tabs", description = "Opens Loot (loot, money) and Whispers chat tabs and removes those lines from General" })
 -- GENERATED, edit src/modules/chat.lua

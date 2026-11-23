@@ -119,6 +119,57 @@ end
 
 
 
+local function ResolveDisableReason(host, widget)
+    if not rawget(widget, "dfGreyed") then return nil end
+    local reason = widget.disableReason
+    if type(reason) == "function" then
+        local ok, r = pcall(reason, host:Call("getSettingsDB"))
+        reason = ok and r or nil
+    end
+    if type(reason) ~= "string" or reason == "" then return nil end
+    return reason
+end
+
+
+
+
+local function HoverSpec(host, widget, label)
+    local spec = ResolveTooltipSpec(widget, label)
+    local reason = ResolveDisableReason(host, widget)
+    if not reason then return spec end
+    local out = { title = (spec and spec.title) or label, tone = spec and spec.tone,
+                  icons = spec and spec.icons, iconSize = spec and spec.iconSize }
+    if not out.title then return spec end
+    local lines = { { text = reason, accent = true } }
+    if spec and type(spec.lines) == "table" then
+        for _, line in ipairs(spec.lines) do lines[#lines + 1] = line end
+    end
+    out.lines = lines
+    return out
+end
+UI.ResolveDisableReason = ResolveDisableReason
+UI.HoverSpec = HoverSpec
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -167,7 +218,7 @@ function UI:AttachTooltip(widget, label, labelRegion, opts)
             })
             return
         end
-        local spec = ResolveTooltipSpec(widget, label)
+        local spec = HoverSpec(host, widget, label)
         if spec then host:ShowTooltip(hit, spec) end
     end)
     hit:SetScript("OnLeave", function() host:HideTooltip() end)
@@ -175,6 +226,14 @@ function UI:AttachTooltip(widget, label, labelRegion, opts)
     widget.dfTooltipHit = hit
     return hit
 end
+
+
+
+
+UI.ButtonToneLabel = UI.ButtonToneLabel or {
+    danger  = { 0.9, 0.45, 0.45 },
+    success = { 0.4, 0.85, 0.5 },
+}
 
 function UI:StyleButton(btn, opts)
     local host = self
@@ -201,6 +260,24 @@ function UI:StyleButton(btn, opts)
 
 
 
+    if opts.rounded and not rawget(btn, "RoundedSurface") then
+        local radius = (type(opts.rounded) == "number") and opts.rounded or 6
+        local surf = host:CreateRoundedSurface(btn, { radius = radius, borderWidth = 1 })
+        if surf then
+            local setColor, setBorder = btn.SetBackdropColor, btn.SetBackdropBorderColor
+            if setColor then setColor(btn, 0, 0, 0, 0) end
+            if setBorder then setBorder(btn, 0, 0, 0, 0) end
+            btn.SetBackdropColor = function(_, r, g, b, a) surf:SetFillColor(r, g, b, a) end
+            btn.SetBackdropBorderColor = function(_, r, g, b, a) surf:SetBorderColor(r, g, b, a) end
+            btn.RoundedSurface = surf
+        end
+    end
+
+
+
+
+
+
 
 
 
@@ -214,8 +291,7 @@ function UI:StyleButton(btn, opts)
 
 
 
-    local toneLabel = (opts.tone == "danger" and { 0.9, 0.45, 0.45 })
-        or (opts.tone == "success" and { 0.4, 0.85, 0.5 }) or nil
+    local toneLabel = opts.tone and UI.ButtonToneLabel[opts.tone] or nil
 
     if opts.text ~= nil then
         if not btn.Text then
@@ -393,6 +469,13 @@ function UI:StyleButton(btn, opts)
 
 
     local restBorder = opts.restBorderColor
+
+
+
+
+
+
+    local segment = opts.segment
     local hl = btn:GetHighlightTexture() or btn:CreateTexture(nil, "HIGHLIGHT")
     hl:SetTexture("Interface\\Buttons\\WHITE8x8")
     hl:SetAllPoints(btn)
@@ -421,6 +504,20 @@ function UI:StyleButton(btn, opts)
 
     local function restBackdrop(self, a)
         restColor.r, restColor.g, restColor.b = a.r, a.g, a.b
+        if segment then
+            if self.dfActive then
+                self:SetBackdropColor(a.r, a.g, a.b, 0.22)
+                self:SetBackdropBorderColor(a.r, a.g, a.b, 0.55)
+            else
+                self:SetBackdropColor(0, 0, 0, 0)
+                self:SetBackdropBorderColor(0, 0, 0, 0)
+            end
+            if self.Text then
+                local c = self.dfActive and C_TEXT or C_TEXT_DIM
+                self.Text:SetTextColor(c.r, c.g, c.b)
+            end
+            return
+        end
         if isTabStyle then
 
 
@@ -488,7 +585,9 @@ function UI:StyleButton(btn, opts)
 
 
     local function applyWash(c)
-        if neutralHover then
+        if segment then
+            hl:SetVertexColor(c.r, c.g, c.b, 0)
+        elseif neutralHover then
             hl:SetVertexColor(C_HOVER.r, C_HOVER.g, C_HOVER.b, 0.55)
         else
             hl:SetVertexColor(c.r, c.g, c.b, (isTabStyle or ghost) and 0.15 or 0.30)
@@ -515,6 +614,8 @@ function UI:StyleButton(btn, opts)
             restBackdrop(btn, c)
             if btn.Text then btn.Text:SetTextColor(c.r, c.g, c.b) end
             if btn.Icon then btn.Icon:SetVertexColor(c.r, c.g, c.b) end
+        elseif segment then
+            restBackdrop(btn, c)
         elseif primary or btn.dfActive then
             restBackdrop(btn, c)
         end
@@ -638,6 +739,17 @@ function UI:StyleButton(btn, opts)
 
 
     local function applyHoverState(self, hovered, rest)
+        if segment then
+            if self.dfDisabled or not self:IsEnabled() then return end
+            if hovered and not self.dfActive then
+                self:SetBackdropColor(C_HOVER.r, C_HOVER.g, C_HOVER.b, 1)
+                self:SetBackdropBorderColor(0, 0, 0, 0)
+                if self.Text then self.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b) end
+            else
+                restBackdrop(self, rest or accent or host:GetAccent())
+            end
+            return
+        end
         if not hovered then
             if isTabStyle or ghost then return end
             if self:IsEnabled() and not self.dfDisabled then
@@ -839,6 +951,86 @@ end
 UI.CreateSelectionMarkerNative = UI.CreateSelectionMarker
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function UI:SetLabelMark(btn, spec)
+    if not btn then return nil end
+    local text = rawget(btn, "Text")
+    local mark = rawget(btn, "dfLabelMark")
+    if not spec then
+        if mark then
+            mark:Hide()
+
+            local rest = rawget(btn, "dfLabelMarkRest")
+            if text and rest and rest[1] == "CENTER" then
+                text:ClearAllPoints()
+                text:SetPoint(rest[1], rest[2], rest[3], rest[4], rest[5])
+            end
+        end
+        return nil
+    end
+    if not text then return nil end
+    local size = spec.size or 12
+    local gap = spec.gap or 3
+    if not mark then
+        mark = btn:CreateTexture(nil, "OVERLAY")
+        btn.dfLabelMark = mark
+    end
+    mark:SetTexture(spec.texture)
+    mark:SetSize(size, size)
+    local c = spec.color or C_TEXT_DIM
+    mark:SetVertexColor(c.r or c[1] or 1, c.g or c[2] or 1, c.b or c[3] or 1)
+    mark:ClearAllPoints()
+    mark:SetPoint("LEFT", text, "RIGHT", gap, 0)
+    mark:Show()
+
+
+    local rest = rawget(btn, "dfLabelMarkRest")
+    if not rest then
+        local p, rel, relP, x, y = text:GetPoint(1)
+        if p then
+            rest = { p, rel or btn, relP or p, x or 0, y or 0 }
+            btn.dfLabelMarkRest = rest
+        end
+    end
+    if rest and rest[1] == "CENTER" then
+        text:ClearAllPoints()
+        text:SetPoint("CENTER", rest[2], rest[3], rest[4] - (size + gap) / 2, rest[5])
+    end
+    if spec.grow then
+        local tw = text:GetStringWidth() or 0
+        if tw > 0 then
+            local need = math.ceil(tw) + size + gap + 10
+            if need > (btn:GetWidth() or 0) then btn:SetWidth(need) end
+        end
+    end
+    return mark
+end
+
+
 function UI:CreateCloseButton(parent, opts)
     local host = self
     opts = opts or {}
@@ -881,6 +1073,7 @@ function UI:CreateCloseButton(parent, opts)
     end
     return btn
 end
+
 
 
 
@@ -972,6 +1165,9 @@ function UI:CreateGlyphButton(parent, opts)
 
     local function GlyphTooltipSpec()
         local t = opts.tooltip
+
+
+        if type(t) == "function" then t = t() end
         if type(t) == "table" then return t end
         if type(t) == "string" and t ~= "" then return { title = t } end
         return nil
@@ -1827,6 +2023,10 @@ end
 
 local INPUT_FILL = { 0, 0, 0, 0.5 }
 local INPUT_EDGE = { 0.3, 0.3, 0.3, 1 }
+
+
+
+UI.InputColors = { fill = INPUT_FILL, edge = INPUT_EDGE }
 
 
 
@@ -3695,6 +3895,10 @@ function UI:CreateDropdown(parent, opts)
 
 
     container.opener = btn
+
+
+
+    container.menuFrame = menuFrame
 
     btn:SetScript("OnEnter", function(self)
         self:SetBackdropColor(C_HOVER.r, C_HOVER.g, C_HOVER.b, 1)

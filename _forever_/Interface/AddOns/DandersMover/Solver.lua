@@ -39,9 +39,16 @@ end
 
 
 
+
+
+
 function S.Readout(pos)
     local a = pos.anchor
-    if a then return floor((a.offsetX or 0) + 0.5), floor((a.offsetY or 0) + 0.5) end
+    if a then
+        local x = a.mirrorX and (a.mirrorPosX or 0) or (a.offsetX or 0)
+        local y = a.mirrorY and (a.mirrorPosY or 0) or (a.offsetY or 0)
+        return floor(x + 0.5), floor(y + 0.5)
+    end
     return floor((pos.x or 0) + 0.5), floor((pos.y or 0) + 0.5)
 end
 
@@ -188,15 +195,15 @@ end
 
 
 
-function S.Resolve(anchor, childW, childH, parent, spacing)
-    if not parent or not parent.w or not parent.h or parent.w <= 0 or parent.h <= 0 then return nil end
+
+
+local function seat(anchor, childW, childH, parent, spacing)
 
     if anchor.mode == "point" then
         local pt, rel = anchor.point or "CENTER", anchor.relPoint or "CENTER"
         local tx = parent.x + (H[rel] or 0) * parent.w / 2
         local ty = parent.y + (V[rel] or 0) * parent.h / 2
-        return tx - (H[pt] or 0) * childW / 2 + (anchor.offsetX or 0),
-               ty - (V[pt] or 0) * childH / 2 + (anchor.offsetY or 0)
+        return tx - (H[pt] or 0) * childW / 2, ty - (V[pt] or 0) * childH / 2
     end
     spacing = spacing or S.SPACING
     local hpw, hph = parent.w / 2, parent.h / 2
@@ -214,7 +221,70 @@ function S.Resolve(anchor, childW, childH, parent, spacing)
         if align == "start" then x = parent.x - hpw + hcw
         elseif align == "end" then x = parent.x + hpw - hcw end
     end
-    return x + (anchor.offsetX or 0), y + (anchor.offsetY or 0)
+    return x, y
+end
+
+local function validParent(parent)
+    return parent and parent.w and parent.h and parent.w > 0 and parent.h > 0
+end
+
+
+
+
+function S.Resolve(anchor, childW, childH, parent, spacing)
+    if not validParent(parent) then return nil end
+    local x, y = seat(anchor, childW, childH, parent, spacing)
+    x, y = x + (anchor.offsetX or 0), y + (anchor.offsetY or 0)
+    if anchor.mirrorX then x = S.Reflect(parent.x, anchor.mirrorPosX or 0) end
+    if anchor.mirrorY then y = S.Reflect(parent.y, anchor.mirrorPosY or 0) end
+    return x, y
+end
+
+
+
+
+function S.OffsetsFor(anchor, childW, childH, parent, spacing, cx, cy)
+    if not validParent(parent) then return nil end
+    local x, y = seat(anchor, childW, childH, parent, spacing)
+    return cx - x, cy - y
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function S.Reflect(c, line) return 2 * line - c end
+
+
+
+function S.MirrorLine(c1, c2) return (c1 + c2) / 2 end
+
+
+
+
+
+
+
+function S.MirrorClampAxis(c, half, partnerHalf, line, screenHalf)
+    local lo = max(-screenHalf + half, 2 * line - screenHalf + partnerHalf)
+    local hi = min(screenHalf - half, 2 * line + screenHalf - partnerHalf)
+    if lo > hi then return c end
+    if c < lo then return lo end
+    if c > hi then return hi end
+    return c
 end
 
 

@@ -1860,7 +1860,9 @@ function P.PIH_SetEnabled(on)
     if s.enabled and not P.PIH_Exists() then
         local ok, why = pihCreateSignal("burst")
         if not ok then
-            DF:DebugWarn("AURADESIGNER", "PIH: could not seed the helper -- %s", tostring(why))
+            if DF:DebugActive("AURADESIGNER") then
+                DF:DebugWarn("AURADESIGNER", "PIH: could not seed the helper -- %s", tostring(why))
+            end
         end
     end
     P.PIH_Apply()
@@ -2191,7 +2193,7 @@ local function BuildGlobalView(parent)
     local contentWidth = parentW - 16
     local totalHeight = 8
     local widgets = {}
-    local function RPL() if S.RefreshPreviewLightweight then S.RefreshPreviewLightweight() end end
+    local function RPL() if S.RefreshPreviewLightweight then S.RefreshPreviewLightweight() end RefreshLiveFramesThrottled() end
 
     local function AddWidget(widget, height)
         widget:SetPoint("TOPLEFT", parent, "TOPLEFT", 5, -totalHeight)
@@ -2356,8 +2358,8 @@ local function BuildGlobalView(parent)
         local importBtn = CreateFrame("Button", nil, parent, "BackdropTemplate")
         DF.GUI:StyleButton(importBtn, { height = 26, text = L["Import Buffs Tab Defaults"] })
         importBtn:SetScript("OnClick", function()
-            local mode = (GUI and GUI.SelectedMode) or "party"
-            local buffsDB = DF:GetDB(mode)
+
+            local buffsDB = P.EditTarget().db
             if buffsDB and defaults then
                 if buffsDB.buffSize then defaults.iconSize = buffsDB.buffSize end
                 if buffsDB.buffScale then defaults.iconScale = buffsDB.buffScale end
@@ -2409,41 +2411,47 @@ local function BuildGlobalView(parent)
 
     AddGroup(L["Actions"], function(g)
 
-        local currentMode = (GUI and GUI.SelectedMode) or "party"
+
+        local currentMode = P.EditTarget().mode
         local targetMode = (currentMode == "party") and "raid" or "party"
         local targetLabel = (targetMode == "raid") and L["Raid"] or L["Party"]
 
-        local copyBtn = CreateFrame("Button", nil, parent, "BackdropTemplate")
-        DF.GUI:StyleButton(copyBtn, { height = 26, text = format(L["Copy Settings to %s"], targetLabel) })
-        copyBtn:SetScript("OnClick", function()
-            local srcMode = (GUI and GUI.SelectedMode) or "party"
-            local dstMode = (srcMode == "party") and "raid" or "party"
+        local copyBtn = currentMode and CreateFrame("Button", nil, parent, "BackdropTemplate")
+        if copyBtn then
+            DF.GUI:StyleButton(copyBtn, { height = 26, text = format(L["Copy Settings to %s"], targetLabel) })
+            copyBtn:SetScript("OnClick", function()
+                local srcMode = P.EditTarget().mode
+                if not srcMode then return end
+                local dstMode = (srcMode == "party") and "raid" or "party"
 
 
 
 
 
 
-            local source = (DF.GetModeBaseAuraDesigner and DF:GetModeBaseAuraDesigner(srcMode))
-                or (DF.GetModeAuraDesigner and DF:GetModeAuraDesigner(srcMode))
-                or (DF:GetDB(srcMode) and DF:GetDB(srcMode).auraDesigner)
-            local dest = (DF.GetModeBaseAuraDesigner and DF:GetModeBaseAuraDesigner(dstMode))
-                or (DF.GetModeAuraDesigner and DF:GetModeAuraDesigner(dstMode))
-                or (DF:GetDB(dstMode) and DF:GetDB(dstMode).auraDesigner)
-            if source and dest and source ~= dest then
-                local function DeepCopy(src)
-                    if type(src) ~= "table" then return src end
-                    local copy = {}
-                    for k, v in pairs(src) do copy[k] = DeepCopy(v) end
-                    return copy
+                local source = (DF.GetModeBaseAuraDesigner and DF:GetModeBaseAuraDesigner(srcMode))
+                    or (DF.GetModeAuraDesigner and DF:GetModeAuraDesigner(srcMode))
+                    or (DF:GetDB(srcMode) and DF:GetDB(srcMode).auraDesigner)
+                local dest = (DF.GetModeBaseAuraDesigner and DF:GetModeBaseAuraDesigner(dstMode))
+                    or (DF.GetModeAuraDesigner and DF:GetModeAuraDesigner(dstMode))
+                    or (DF:GetDB(dstMode) and DF:GetDB(dstMode).auraDesigner)
+                if source and dest and source ~= dest then
+                    local function DeepCopy(src)
+                        if type(src) ~= "table" then return src end
+                        local copy = {}
+                        for k, v in pairs(src) do copy[k] = DeepCopy(v) end
+                        return copy
+                    end
+
+                    for k in pairs(dest) do dest[k] = nil end
+                    for k, v in pairs(source) do dest[k] = DeepCopy(v) end
                 end
-
-                for k in pairs(dest) do dest[k] = nil end
-                for k, v in pairs(source) do dest[k] = DeepCopy(v) end
-            end
-            DF:Debug("AD", "Copied %s settings to %s", tostring(srcMode), tostring(dstMode))
-        end)
-        g:AddWidget(copyBtn, 32)
+                if DF:DebugActive("AD") then
+                    DF:Debug("AD", "Copied %s settings to %s", tostring(srcMode), tostring(dstMode))
+                end
+            end)
+            g:AddWidget(copyBtn, 32)
+        end
 
 
         local resetBtn = CreateFrame("Button", nil, parent, "BackdropTemplate")
@@ -2513,7 +2521,7 @@ local function CreateEnableBanner(parent)
 
 
     local adDB = GetAuraDesignerDB()
-    cb:SetChecked(DF.IsAuraDesignerEnabledForMode and DF:IsAuraDesignerEnabledForMode(((GUI and GUI.SelectedMode) or "party")))
+    cb:SetChecked(P.EditTargetEnabled())
 
     cb:SetScript("OnClick", function(self)
         local checked = self:GetChecked()
@@ -2530,7 +2538,7 @@ local function CreateEnableBanner(parent)
 
 
 
-            if DF:IsAuraDesignerEnabledForMode(((GUI and GUI.SelectedMode) or "party")) then
+            if P.EditTargetEnabled() then
                 self:SetChecked(true)
                 return
             end
@@ -2542,12 +2550,12 @@ local function CreateEnableBanner(parent)
 
 
             local targetDB = S.db
-            local targetMode = (GUI and GUI.SelectedMode) or "party"
+            local targetEdit = P.EditTarget()
 
             ShowBuffCoexistPopup(function(keepBuffs)
 
 
-                DF:SetAuraDesignerEnabledForMode(targetMode, true)
+                P.SetEditTargetEnabled(targetEdit, true)
 
 
 
@@ -2557,6 +2565,9 @@ local function CreateEnableBanner(parent)
                     buffsChanged = true
                     DF:Say(keepBuffs and L["Buffs kept alongside Aura Designer."]
                         or L["Buffs turned off — Aura Designer is replacing them."])
+
+                    local tgt = targetEdit.target
+                    if tgt and tgt.onChange then tgt.onChange() end
                 end
                 DF:AuraDesigner_RefreshPage()
                 DF:InvalidateAuraLayout()
@@ -2584,11 +2595,11 @@ local function CreateEnableBanner(parent)
         else
 
 
-            if not DF:IsAuraDesignerEnabledForMode(((GUI and GUI.SelectedMode) or "party")) then
+            if not P.EditTargetEnabled() then
                 self:SetChecked(false)
                 return
             end
-            DF:SetAuraDesignerEnabledForMode(((GUI and GUI.SelectedMode) or "party"), false)
+            P.SetEditTargetEnabled(nil, false)
             DF:AuraDesigner_RefreshPage()
             DF:InvalidateAuraLayout()
             DF:UpdateAllFrames()
@@ -2868,8 +2879,8 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef, opts)
     local unitText  = not (opts and opts.unitText == false)
     local thumb     = opts and opts.thumb or nil
 
-    local mode = (GUI and GUI.SelectedMode) or "party"
-    local frameDB = DF:GetDB(mode) or DF.PartyDefaults
+
+    local frameDB = P.EditTarget().db or DF.PartyDefaults
     local FRAME_W = frameDB.frameWidth or 125
     local FRAME_H = frameDB.frameHeight or 64
     local POWER_H = frameDB.powerBarHeight or 4
@@ -2955,7 +2966,7 @@ local function CreateFramePreview(parent, yOffset, rightPanelRef, opts)
 
 
     container.RefreshGeometry = function()
-        local fdb = DF:GetDB((GUI and GUI.SelectedMode) or "party") or DF.PartyDefaults
+        local fdb = P.EditTarget().db or DF.PartyDefaults
         local w = fdb.frameWidth or 125
         local h = fdb.frameHeight or 64
         mockFrame:SetSize(w, h)
@@ -3418,7 +3429,7 @@ end
 
 function P.CanvasWantedHeight(compact, scaleDB)
     if not compact then return 132 end
-    local fdb  = (DF.GetDB and DF:GetDB((GUI and GUI.SelectedMode) or "party")) or DF.PartyDefaults or {}
+    local fdb  = P.EditTarget().db or DF.PartyDefaults or {}
     local fh   = fdb.frameHeight or 64
 
 
@@ -4751,6 +4762,7 @@ end
 
 
 
+
 S.EffectOthersOnlyChanged = function(redraw)
     if type(redraw) == "function" then redraw() else DF:AuraDesigner_RefreshPage() end
     DF:InvalidateAuraLayout()
@@ -4896,6 +4908,10 @@ S.CreateEffectCard = function(parent, yPos, effect)
 
     if ShowsOthersOnly() and effect.config and effect.config.othersOnly then
         addFact(L["Others Only"])
+    end
+
+    if not P.IsPIHelperTab() and effect.config and effect.config.onlyMyFrame then
+        addFact(L["Only on My Frame"])
     end
     chrome.title:SetText(effect.displayName)
 
@@ -5087,6 +5103,22 @@ S.CreateEffectCard = function(parent, yPos, effect)
             ooCb:SetPoint("TOPLEFT", body, "TOPLEFT", 8, -(triggersH + 12))
             ooCb:SetWidth(bodyWidth - 16)
             ooCb.tooltip = L["Only show this effect for other players' casts of the buff."]
+            triggersH = triggersH + 34
+        end
+
+
+
+
+
+
+
+
+        if not P.IsPIHelperTab() then
+            local meCb = GUI:CreateCheckbox(body, L["Only on My Frame"], proxy, "onlyMyFrame",
+                                            S.EffectOthersOnlyChanged)
+            meCb:SetPoint("TOPLEFT", body, "TOPLEFT", 8, -(triggersH + 12))
+            meCb:SetWidth(bodyWidth - 16)
+            meCb.tooltip = L["Only show this effect on your own frame. Use it for self-buffs such as Inner Fire."]
             triggersH = triggersH + 34
         end
 
@@ -6952,9 +6984,11 @@ local function pihSweep()
             end
             if f.disabled and not next(f.disabled) then f.disabled = nil end
             if n > 0 then
-                DF:Debug("AURADESIGNER",
-                    "PIH sweep: removed %d amplifier spell(s) copied into the cooldown list; "
-                    .. "they are referenced now", n)
+                if DF:DebugActive("AURADESIGNER") then
+                    DF:Debug("AURADESIGNER",
+                        "PIH sweep: removed %d amplifier spell(s) copied into the cooldown list; "
+                        .. "they are referenced now", n)
+                end
             end
         end
     end
@@ -7914,7 +7948,7 @@ local function pihBuildAddTiles(parent, yPos, Refresh)
     if pihAddPick == "icon" then
         local function add(showsAura)
             local ok, why = P.PIH_AddSurface("burst", "icon", showsAura)
-            if not ok then DF:DebugWarn("AURADESIGNER",
+            if not ok and DF:DebugActive("AURADESIGNER") then DF:DebugWarn("AURADESIGNER",
                 "PIH: could not add the icon -- %s", tostring(why)) end
             pihAddPick = nil
             if Refresh then Refresh() end
@@ -7955,7 +7989,7 @@ local function pihBuildAddTiles(parent, yPos, Refresh)
               Paint = function(pv) PaintIconRowOnThumb(pv, egIDs, 3) end,
               onClick = function()
                   local ok, why = P.PIH_AddIconGroup()
-                  if not ok then DF:DebugWarn("AURADESIGNER",
+                  if not ok and DF:DebugActive("AURADESIGNER") then DF:DebugWarn("AURADESIGNER",
                       "PIH: could not add the cooldown icons -- %s", tostring(why)) end
                   pihAddPick = nil
                   if Refresh then Refresh() end
@@ -8001,7 +8035,7 @@ local function pihBuildAddTiles(parent, yPos, Refresh)
                         return
                     end
                     local ok, why = P.PIH_AddSurface("burst", capturedType)
-                    if not ok then DF:DebugWarn("AURADESIGNER",
+                    if not ok and DF:DebugActive("AURADESIGNER") then DF:DebugWarn("AURADESIGNER",
                         "PIH: could not add %s -- %s", tostring(capturedType), tostring(why)) end
                     if Refresh then Refresh() end
                 end,
@@ -8173,14 +8207,14 @@ end
 
 S.AddContext = function()
     local shared = IsOtherTab() or IsDebuffTab()
-    return tostring((GUI and GUI.SelectedMode) or "party") .. "|" .. tostring(S.activeBuffTab)
+    local edit = P.EditTarget()
+    return tostring(edit.mode or ("@" .. tostring(edit.name))) .. "|" .. tostring(S.activeBuffTab)
         .. "|" .. (shared and "-" or tostring(ResolveSpec()))
 end
 
 
 S.AddEnabled = function()
-    return (DF.IsAuraDesignerEnabledForMode
-        and DF:IsAuraDesignerEnabledForMode((GUI and GUI.SelectedMode) or "party")) and true or false
+    return P.EditTargetEnabled()
 end
 
 

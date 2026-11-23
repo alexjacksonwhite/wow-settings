@@ -19,13 +19,11 @@ local DEFAULT_BAR_COLOR = { r = 0.2, g = 0.2, b = 0.2, a = 0.85 }
 function DF:CreateReducedMaxHealthBar(frame, db)
     if not frame or not frame.healthBar or frame.dfReducedMaxHealthBar then return end
 
-    local padding = (db and db.framePadding) or 0
-
     local bar = CreateFrame("StatusBar", nil, frame)
     bar:SetMinMaxValues(0, 1)
     bar:SetValue(0)
-    bar:SetPoint("TOPLEFT", padding, -padding)
-    bar:SetPoint("BOTTOMRIGHT", -padding, padding)
+
+    DF:AnchorToHealthRect(bar, frame, DF:GetHealthBarInsets(frame, db))
     bar:SetReverseFill(true)
     bar:SetFrameLevel(frame.healthBar:GetFrameLevel() + 6)
     bar:Hide()
@@ -39,12 +37,9 @@ function DF:RestoreHealthBarFromReducedMax(frame)
         frame.dfReducedMaxHealthClipping = nil
         return
     end
-    local db = DF:GetFrameDB(frame)
-    local padding = (db and db.framePadding) or 0
-    frame.healthBar:ClearAllPoints()
-    frame.healthBar:SetPoint("TOPLEFT", padding, -padding)
-    frame.healthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
-    frame.dfReducedMaxHealthClipping = nil
+
+
+    DF:AnchorHealthBarsToPadding(frame, DF:GetFrameDB(frame))
 
 
 
@@ -130,10 +125,13 @@ function DF:UpdateReducedMaxHealth(frame)
 
 
 
-    local padding = db.framePadding or 0
-    bar:ClearAllPoints()
-    bar:SetPoint("TOPLEFT", padding, -padding)
-    bar:SetPoint("BOTTOMRIGHT", -padding, padding)
+
+
+
+
+
+    local l, r, t, b = DF:GetHealthBarInsets(frame, db)
+    DF:AnchorToHealthRect(bar, frame, l, r, t, b)
 
     bar:SetMinMaxValues(0, 1)
     bar:SetValue(pct)
@@ -167,29 +165,30 @@ function DF:UpdateReducedMaxHealth(frame)
 
         local needClip = not (frame.dfReducedMaxHealthClipping
             and frame.dfRMClipOrient == orientation
-            and frame.dfRMClipPad == padding
+            and frame.dfRMClipL == l and frame.dfRMClipR == r
+            and frame.dfRMClipT == t and frame.dfRMClipB == b
             and frame.dfRMClipTex == tex)
         if needClip then
             local clipped = pcall(function()
                 frame.healthBar:ClearAllPoints()
                 if orientation == "HORIZONTAL_INV" then
-                    frame.healthBar:SetPoint("TOPRIGHT", -padding, -padding)
-                    frame.healthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
+                    frame.healthBar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -r, -t)
+                    frame.healthBar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -r, b)
                     frame.healthBar:SetPoint("TOPLEFT", tex, "TOPRIGHT")
                     frame.healthBar:SetPoint("BOTTOMLEFT", tex, "BOTTOMRIGHT")
                 elseif orientation == "VERTICAL" then
-                    frame.healthBar:SetPoint("BOTTOMLEFT", padding, padding)
-                    frame.healthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
+                    frame.healthBar:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", l, b)
+                    frame.healthBar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -r, b)
                     frame.healthBar:SetPoint("TOPLEFT", tex, "BOTTOMLEFT")
                     frame.healthBar:SetPoint("TOPRIGHT", tex, "BOTTOMRIGHT")
                 elseif orientation == "VERTICAL_INV" then
-                    frame.healthBar:SetPoint("TOPLEFT", padding, -padding)
-                    frame.healthBar:SetPoint("TOPRIGHT", -padding, -padding)
+                    frame.healthBar:SetPoint("TOPLEFT", frame, "TOPLEFT", l, -t)
+                    frame.healthBar:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -r, -t)
                     frame.healthBar:SetPoint("BOTTOMLEFT", tex, "TOPLEFT")
                     frame.healthBar:SetPoint("BOTTOMRIGHT", tex, "TOPRIGHT")
                 else
-                    frame.healthBar:SetPoint("TOPLEFT", padding, -padding)
-                    frame.healthBar:SetPoint("BOTTOMLEFT", padding, padding)
+                    frame.healthBar:SetPoint("TOPLEFT", frame, "TOPLEFT", l, -t)
+                    frame.healthBar:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", l, b)
                     frame.healthBar:SetPoint("TOPRIGHT", tex, "TOPLEFT")
                     frame.healthBar:SetPoint("BOTTOMRIGHT", tex, "BOTTOMLEFT")
                 end
@@ -198,13 +197,11 @@ function DF:UpdateReducedMaxHealth(frame)
 
 
 
-                DF:DebugWarn("HEALTH", "ReducedMaxHealth: health-bar clip refused on unit=%s; "
-                    .. "falling back to the unclipped rect", tostring(unit or "(test)"))
-                frame.healthBar:ClearAllPoints()
-                frame.healthBar:SetPoint("TOPLEFT", padding, -padding)
-                frame.healthBar:SetPoint("BOTTOMRIGHT", -padding, padding)
-                frame.dfReducedMaxHealthClipping = nil
-                frame.dfRMClipOrient, frame.dfRMClipPad, frame.dfRMClipTex = nil, nil, nil
+                if DF:DebugActive("HEALTH") then
+                    DF:DebugWarn("HEALTH", "ReducedMaxHealth: health-bar clip refused on unit=%s; "
+                        .. "falling back to the unclipped rect", tostring(unit or "(test)"))
+                end
+                DF:AnchorHealthBarsToPadding(frame, db)
                 frame.dfAbsorbState = nil
                 return
             end
@@ -224,7 +221,8 @@ function DF:UpdateReducedMaxHealth(frame)
 
 
             frame.dfAbsorbState = nil
-            frame.dfRMClipOrient, frame.dfRMClipPad, frame.dfRMClipTex = orientation, padding, tex
+            frame.dfRMClipOrient, frame.dfRMClipTex = orientation, tex
+            frame.dfRMClipL, frame.dfRMClipR, frame.dfRMClipT, frame.dfRMClipB = l, r, t, b
         end
     else
         DF:RestoreHealthBarFromReducedMax(frame)
@@ -232,8 +230,10 @@ function DF:UpdateReducedMaxHealth(frame)
 
     if DF.Debug then
 
-        DF:Debug("HEALTH", "ReducedMaxHealth updated: unit=%s pct=%s",
-            tostring(unit or "(test)"), tostring(pctIsSecret and "<secret>" or pct))
+        if DF:DebugActive("HEALTH") then
+            DF:Debug("HEALTH", "ReducedMaxHealth updated: unit=%s pct=%s",
+                tostring(unit or "(test)"), tostring(pctIsSecret and "<secret>" or pct))
+        end
     end
 end
 

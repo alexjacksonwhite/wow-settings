@@ -447,6 +447,8 @@ local function recoverIfHidden(frame)
     if frame.dfPetHidden and UnitExists(frame.unit)
         and not UnitIsDeadOrGhost(frame.ownerUnit) then
         RefreshPetFrame(frame)
+
+        DF:RefreshPetAuraRows(frame)
         return true
     end
     return false
@@ -473,6 +475,10 @@ function DF:OnPetFrameEvent(frame, event, unit, ...)
                 DF:SetPetFrameVisible(frame, true)
                 DF:UpdatePetHealth(frame)
                 DF:UpdatePetName(frame)
+
+
+                DF:UpdatePetAuras(frame)
+                DF:RefreshPetAuraRows(frame)
             else
                 DF:SetPetFrameVisible(frame, false)
             end
@@ -604,8 +610,10 @@ function DF:SetPetFrameVisible(frame, visible)
                 local okL = pcall(frame.SetFrameLevel, frame, owner:GetFrameLevel() + 15)
                 if not (okS and okL) and not frame._dfPetLayerWarned then
                     frame._dfPetLayerWarned = true
-                    DF:DebugWarn("PET", "SetPetFrameVisible: %s layering refused (strata=%s level=%s) - pet may render under a neighbour",
-                        frame.unit or "?", tostring(okS), tostring(okL))
+                    if DF:DebugActive("PET") then
+                        DF:DebugWarn("PET", "SetPetFrameVisible: %s layering refused (strata=%s level=%s) - pet may render under a neighbour",
+                            frame.unit or "?", tostring(okS), tostring(okL))
+                    end
                 end
             end
             frame:Show()
@@ -1038,7 +1046,7 @@ function DF:UpdatePetFrame(frame)
     if ownerUnit == "" then ownerUnit = "player" end
 
 
-    local isInTestMode = (frame.isRaidFrame and DF.raidTestMode) or (not frame.isRaidFrame and DF.testMode)
+    local isInTestMode = DF:FrameInTestScope(frame, frame.isRaidFrame and "raid" or "party")
 
     if isInTestMode then
 
@@ -1051,6 +1059,7 @@ function DF:UpdatePetFrame(frame)
         DF:ApplyPetFrameStyle(frame)
         DF:UpdatePetFrameTestMode(frame)
         DF:SetPetFrameVisible(frame, true)
+        DF:UpdatePetAuras(frame)
         return
     end
 
@@ -1066,6 +1075,7 @@ function DF:UpdatePetFrame(frame)
         DF:UpdatePetName(frame)
         DF:UpdatePetPower(frame)
         DF:SetPetFrameVisible(frame, true)
+        DF:UpdatePetAuras(frame)
     else
         DF:SetPetFrameVisible(frame, false)
     end
@@ -1073,9 +1083,11 @@ function DF:UpdatePetFrame(frame)
 
     if frame.dfLastPetVisible ~= shouldShow then
         frame.dfLastPetVisible = shouldShow
-        DF:Debug("PET", "UpdatePetFrame: %s %s (unitExists=%s ownerDead=%s)",
-            tostring(frame.unit), shouldShow and "VISIBLE" or "HIDDEN",
-            tostring(unitExists), tostring(ownerDead))
+        if DF:DebugActive("PET") then
+            DF:Debug("PET", "UpdatePetFrame: %s %s (unitExists=%s ownerDead=%s)",
+                tostring(frame.unit), shouldShow and "VISIBLE" or "HIDDEN",
+                tostring(unitExists), tostring(ownerDead))
+        end
     end
 end
 
@@ -1103,9 +1115,7 @@ function DF:UpdatePetFrameTestMode(frame)
 
 
 
-    local ownerTest = frame.ownerFrame and DF.GetTestUnitData
-        and DF:GetTestUnitData(frame.ownerFrame.index, frame.ownerFrame.isRaidFrame,
-            frame.ownerFrame.isPinnedBossFrame)
+    local ownerTest = frame.ownerFrame and DF:GetTestDataForFrame(frame.ownerFrame)
     DF:ApplyPetHealthColor(frame, DF:GetFrameDB(frame), frame.ownerUnit, frame.unit,
         { pct = healthPercent, class = ownerTest and ownerTest.class })
 
@@ -1766,7 +1776,9 @@ end
 function DF:InitializePetFrames()
     local db = DF:GetDB()
 
-    DF:Debug("PET", "InitializePetFrames called. petEnabled=%s petFramesInitialized=%s", tostring(db.petEnabled), tostring(DF.petFramesInitialized))
+    if DF:DebugActive("PET") then
+        DF:Debug("PET", "InitializePetFrames called. petEnabled=%s petFramesInitialized=%s", tostring(db.petEnabled), tostring(DF.petFramesInitialized))
+    end
 
 
     if not db.petEnabled then
@@ -1790,7 +1802,9 @@ function DF:InitializePetFrames()
         DF.petFrames.player = DF:CreatePetFrame("pet", playerFrame, false, PET_TRACK_PARTY)
         DF:Debug("PET", "InitializePetFrames: created player pet frame")
     end
-    DF:Debug("PET", "InitializePetFrames: playerFrame=%s petFrames.player=%s", tostring(playerFrame ~= nil), tostring(DF.petFrames.player ~= nil))
+    if DF:DebugActive("PET") then
+        DF:Debug("PET", "InitializePetFrames: playerFrame=%s petFrames.player=%s", tostring(playerFrame ~= nil), tostring(DF.petFrames.player ~= nil))
+    end
 
 
     local partyCount = 0
@@ -1829,8 +1843,10 @@ function DF:UpdateAllPetFrames(force)
 
     local db = DF:GetDB()
 
-    DF:Debug("PET", "UpdateAllPetFrames called. testMode=%s raidTestMode=%s petEnabled=%s testShowPets=%s",
-        tostring(DF.testMode), tostring(DF.raidTestMode), tostring(db.petEnabled), tostring(db.testShowPets))
+    if DF:DebugActive("PET") then
+        DF:Debug("PET", "UpdateAllPetFrames called. testMode=%s raidTestMode=%s petEnabled=%s testShowPets=%s",
+            tostring(DF.testMode), tostring(DF.raidTestMode), tostring(db.petEnabled), tostring(db.testShowPets))
+    end
 
 
     if DF.raidTestMode then
@@ -1878,7 +1894,9 @@ function DF:UpdateAllPetFrames(force)
         shouldShowPets = db.petEnabled
     end
 
-    DF:Debug("PET", "UpdateAllPetFrames: shouldShowPets=%s", tostring(shouldShowPets))
+    if DF:DebugActive("PET") then
+        DF:Debug("PET", "UpdateAllPetFrames: shouldShowPets=%s", tostring(shouldShowPets))
+    end
 
     if not shouldShowPets then
 
@@ -1925,9 +1943,11 @@ function DF:UpdateAllPetFrames(force)
     DF:Debug("PET", "UpdateAllPetFrames: LIVE MODE - calling InitializePetFrames")
     DF:InitializePetFrames()
 
-    DF:Debug("PET", "UpdateAllPetFrames: LIVE MODE - playerPet=%s partyPets=%d",
-        tostring(DF.petFrames.player ~= nil),
-        (DF.partyPetFrames[1] and 1 or 0) + (DF.partyPetFrames[2] and 1 or 0) + (DF.partyPetFrames[3] and 1 or 0) + (DF.partyPetFrames[4] and 1 or 0))
+    if DF:DebugActive("PET") then
+        DF:Debug("PET", "UpdateAllPetFrames: LIVE MODE - playerPet=%s partyPets=%d",
+            tostring(DF.petFrames.player ~= nil),
+            (DF.partyPetFrames[1] and 1 or 0) + (DF.partyPetFrames[2] and 1 or 0) + (DF.partyPetFrames[3] and 1 or 0) + (DF.partyPetFrames[4] and 1 or 0))
+    end
 
 
     if DF.petFrames.player then
@@ -2268,7 +2288,9 @@ end
 function DF:HandleUnitPetEvent(unit)
     local db = DF:GetDB()
 
-    DF:Debug("PET", "HandleUnitPetEvent: unit=%s petEnabled=%s petFramesInitialized=%s", tostring(unit), tostring(db.petEnabled), tostring(DF.petFramesInitialized))
+    if DF:DebugActive("PET") then
+        DF:Debug("PET", "HandleUnitPetEvent: unit=%s petEnabled=%s petFramesInitialized=%s", tostring(unit), tostring(db.petEnabled), tostring(DF.petFramesInitialized))
+    end
 
 
 
@@ -2284,12 +2306,187 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local PET_AURA_MAP = {
+    showBuffs = "petShowBuffs", buffMax = "petBuffMax", buffWrap = "petBuffMax",
+    buffSize = "petBuffSize", buffAnchor = "petBuffAnchor", buffGrowth = "petBuffGrowth",
+    buffOffsetX = "petBuffOffsetX", buffOffsetY = "petBuffOffsetY",
+    showDebuffs = "petShowDebuffs", debuffMax = "petDebuffMax", debuffWrap = "petDebuffMax",
+    debuffSize = "petDebuffSize", debuffAnchor = "petDebuffAnchor", debuffGrowth = "petDebuffGrowth",
+    debuffOffsetX = "petDebuffOffsetX", debuffOffsetY = "petDebuffOffsetY",
+}
+
+
+
+
+
+
+
+
+
+local PET_AURA_FORCED = {
+    buffScale = 1, debuffScale = 1,
+    buffCasterName = false, debuffCasterName = false,
+    defensiveIconEnabled = false, missingBuffIconEnabled = false,
+    buffDeduplicateDefensives = false,
+    debuffImportantHighlight = false,
+}
+
+
+
+
+function DF:GetPetAuraDB(frame)
+    local src = frame and DF:GetFrameDB(frame)
+    if not src then return nil end
+    if frame.dfPetAuraSrc == src and frame.dfPetAuraDB then return frame.dfPetAuraDB end
+    local view = setmetatable({}, {
+        __index = function(_, key)
+            local forced = PET_AURA_FORCED[key]
+            if forced ~= nil then return forced end
+            local petKey = PET_AURA_MAP[key]
+            if petKey then return src[petKey] end
+            return src[key]
+        end,
+        __newindex = function(_, key, value)
+            src[PET_AURA_MAP[key] or key] = value
+        end,
+    })
+    frame.dfPetAuraSrc, frame.dfPetAuraDB = src, view
+    return view
+end
+
+
+
+local function HidePetAuraRow(frame, isDebuff)
+    if isDebuff then
+        if frame.debuffFactory then
+            frame.debuffFactory:SetIntentShown(false)
+            frame.dfDebuffFactoryShown = false
+        end
+    elseif frame.buffFactory then
+        frame.buffFactory:SetIntentShown(false)
+        frame.dfBuffFactoryShown = false
+    end
+end
+
+
+
+function DF:UpdatePetAuras(frame)
+    if not (frame and frame.unit) then return end
+    local AC = DF.AuraContainer
+    if not (AC and AC.IsSupported and AC.IsSupported()) then return end
+    local db = DF:GetPetAuraDB(frame)
+    if not db then return end
+
+    if frame.dfIsTestFrame then
+
+
+
+        local showAuras = db.testShowAuras ~= false
+        local buffCount = math.min(db.testBuffCount or 2, db.buffMax or 2)
+        local debuffCount = math.min(db.testDebuffCount or 2, db.debuffMax or 2)
+        if db.showBuffs and showAuras and buffCount > 0 then
+            DF:DriveBuffFactory(frame, db)
+            if frame.buffFactory and frame.buffFactory.SetTestMax then
+                frame.buffFactory:SetTestMax(buffCount)
+            end
+        else
+            HidePetAuraRow(frame, false)
+        end
+        if db.showDebuffs and showAuras and debuffCount > 0 then
+            DF:DriveDebuffFactory(frame, db)
+            if frame.debuffFactory and frame.debuffFactory.SetTestMax then
+                frame.debuffFactory:SetTestMax(debuffCount)
+            end
+        else
+            HidePetAuraRow(frame, true)
+        end
+        return
+    end
+
+
+
+    if db.showBuffs and DF:UseFactoryForBuffs(frame, db) then
+        DF:DriveBuffFactory(frame, db)
+    else
+        HidePetAuraRow(frame, false)
+    end
+    if db.showDebuffs and DF:UseFactoryForDebuffs(frame, db) then
+        DF:DriveDebuffFactory(frame, db)
+    else
+        HidePetAuraRow(frame, true)
+    end
+end
+
+
+
+
+
+function DF:RefreshPetAuraRows(frame)
+    if not frame then return end
+    local b, d = frame.buffFactory, frame.debuffFactory
+    if b and b.Refresh then pcall(b.Refresh, b) end
+    if d and d.Refresh then pcall(d.Refresh, d) end
+end
+
+
+
+
+
+local function DrivePetAurasIn(frames, first, last)
+    for i = first, last do
+        local f = frames[i]
+        if f and f:IsShown() then DF:UpdatePetAuras(f) end
+    end
+end
+
+
+
+function DF:RefreshPetAuras()
+    if DF.testMode then DrivePetAurasIn(DF.testPetFrames, 0, 4) end
+    if DF.raidTestMode then DrivePetAurasIn(DF.testRaidPetFrames, 1, 40) end
+    if DF.testMode or DF.raidTestMode then return end
+    local track = DF:ActivePetTrack()
+    if track == PET_TRACK_PARTY then
+        local p = DF.petFrames.player
+        if p and p:IsShown() then DF:UpdatePetAuras(p) end
+        DrivePetAurasIn(DF.partyPetFrames, 1, 4)
+    elseif track == PET_TRACK_RAID then
+        DrivePetAurasIn(DF.raidPetFrames, 1, 40)
+    elseif track == PET_TRACK_ARENA then
+        DrivePetAurasIn(DF.arenaPetFrames, 1, 5)
+    end
+end
+
+
+
+
+
 function DF:ApplyPetSettings()
     local db = DF:GetDB()
     local raidDb = DF:GetRaidDB()
 
-    DF:Debug("PET", "ApplyPetSettings called. testMode=%s raidTestMode=%s petEnabled=%s raidPetEnabled=%s",
-        tostring(DF.testMode), tostring(DF.raidTestMode), tostring(db.petEnabled), tostring(raidDb.petEnabled))
+    if DF:DebugActive("PET") then
+        DF:Debug("PET", "ApplyPetSettings called. testMode=%s raidTestMode=%s petEnabled=%s raidPetEnabled=%s",
+            tostring(DF.testMode), tostring(DF.raidTestMode), tostring(db.petEnabled), tostring(raidDb.petEnabled))
+    end
 
 
     local partyPetsEnabled = DF.testMode and (db.petEnabled and db.testShowPets ~= false) or (not DF.testMode and db.petEnabled)

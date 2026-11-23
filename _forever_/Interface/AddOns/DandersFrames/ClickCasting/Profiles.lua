@@ -354,6 +354,48 @@ function CC:SetActiveProfile(profileName)
 end
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function CC:ResetActiveProfile()
+    if InCombatLockdown() then
+        DF:Err(L["Cannot use this action in combat."])
+        return false
+    end
+    if not self.db then return false end
+    local profile, profileName = self:GetActiveProfile()
+    if type(profile) ~= "table" then return false end
+    local enabled = type(profile.options) == "table" and profile.options.enabled
+
+    local fresh = self:CreateEmptyProfile()
+    for k in pairs(profile) do profile[k] = nil end
+    for k, v in pairs(fresh) do profile[k] = v end
+    profile.options.enabled = enabled and true or false
+
+    self.profile = profile
+    self.db.bindings = profile.bindings
+    self.db.customMacros = profile.customMacros
+    self.db.options = profile.options
+    self.db.enabled = profile.options.enabled
+
+    self:ApplyBindings()
+    if self.RefreshUIIfLoaded then self:RefreshUIIfLoaded() end
+    DF:Say(format(L["%s reset to defaults in profile %s."], L["Click-Casting"], profileName))
+    return true
+end
+
+
 function CC:CreateProfile(profileName, copyFrom)
     local classData = self:GetClassData()
     

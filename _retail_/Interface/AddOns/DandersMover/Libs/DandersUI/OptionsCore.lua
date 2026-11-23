@@ -28,7 +28,7 @@ local addonName, NS = ...
 
 
 
-local EXPECTED_MINOR = 37
+local EXPECTED_MINOR = 46
 
 
 

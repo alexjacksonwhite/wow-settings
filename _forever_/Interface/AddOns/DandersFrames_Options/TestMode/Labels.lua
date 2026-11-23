@@ -29,6 +29,12 @@
 
 
 
+
+
+
+
+
+
 local DF = DandersFrames
 local L = DF.L
 local TL = {}
@@ -37,13 +43,152 @@ DF.TestLabels = TL
 
 
 
+
+
+
+
+local C_BARS   = { 0.45, 0.80, 0.74 }
+local C_ICONS  = { 0.93, 0.85, 0.45 }
+local C_TEXT   = { 0.86, 0.86, 0.92 }
+local C_DISPEL = { 0.98, 0.62, 0.80 }
+local C_FRAME  = { 0.60, 0.60, 0.66 }
+
+
+
+
+local function sbFill(bar)
+    if type(bar) ~= "table" then return nil end
+    if bar.GetStatusBarTexture then
+        local ok, tex = pcall(bar.GetStatusBarTexture, bar)
+        if ok and tex then return tex end
+    end
+    return bar
+end
+
+
+
+local function crumb(cat, page) return function() return L[cat] .. " > " .. L[page] end end
+local function text(key) return function() return L[key] end end
+
+
+
+local function iconTarget(key, field, title)
+    return {
+        key = key, color = C_ICONS, page = "indicators_icons",
+        label = text(title), section = text(title), crumb = crumb("Indicators", "Icons"),
+        find = function(frame, add) add(frame[field]) end,
+    }
+end
+
+
+
+
+
+
+
+
 local TARGETS = {
-    { key = "buff",      color = { 0.37, 0.76, 0.48 } },
-    { key = "debuff",    color = { 0.88, 0.37, 0.42 } },
-    { key = "defensive", color = { 0.34, 0.65, 0.85 } },
-    { key = "missing",   color = { 0.77, 0.44, 0.79 } },
-    { key = "ad",        color = { 0.88, 0.66, 0.29 } },
+    { key = "buff",      color = { 0.37, 0.76, 0.48 }, page = "auras_buffs" },
+    { key = "debuff",    color = { 0.88, 0.37, 0.42 }, page = "auras_debuffs" },
+    { key = "defensive", color = { 0.34, 0.65, 0.85 }, page = "auras_defensiveicon" },
+    { key = "missing",   color = { 0.77, 0.44, 0.79 }, page = "auras_missingbuffs" },
+    { key = "ad",        color = { 0.88, 0.66, 0.29 }, page = "auras_auradesigner" },
+
+    iconTarget("role",         "roleIcon",         "Role Icon"),
+    iconTarget("leader",       "leaderIcon",       "Leader Icon"),
+    iconTarget("raidTarget",   "raidTargetIcon",   "Target Marker Icon"),
+    iconTarget("readyCheck",   "readyCheckIcon",   "Ready Check Icon"),
+    iconTarget("ping",         "pingIcon",         "Ping Icon"),
+    iconTarget("summon",       "summonIcon",       "Summon Icon"),
+    iconTarget("resurrection", "resurrectionIcon", "Resurrection Icon"),
+    iconTarget("phased",       "phasedIcon",       "Phased Icon"),
+    iconTarget("afk",          "afkIcon",          "AFK Icon"),
+    iconTarget("vehicle",      "vehicleIcon",      "Vehicle Icon"),
+    iconTarget("raidRole",     "raidRoleIcon",     "Raid Role Icon (MT/MA)"),
+    iconTarget("bgCarrier",    "bgCarrierIcon",    "BG Carrier Icon"),
+    iconTarget("combat",       "combatIcon",       "Combat Icon"),
+    {
+
+        key = "rested", color = C_ICONS, page = "display_visibility",
+        label = text("Rested Indicator"), section = text("Solo Mode"),
+        crumb = crumb("Display", "Visibility"),
+        find = function(frame, add) add(frame.restedIndicator) end,
+    },
+    {
+
+
+        key = "text", color = C_TEXT, page = "text_designer",
+        label = text("Text Designer"), crumb = crumb("Text", "Text Designer"),
+        find = function(frame, add)
+            add(frame.nameText); add(frame.healthText); add(frame.statusText)
+            local td = frame._tdFontStrings
+            if type(td) == "table" then for _, fs in pairs(td) do add(fs) end end
+        end,
+    },
+    {
+        key = "absorb", color = C_BARS, page = "bars_absorb",
+        label = text("Absorb Shield"), section = text("Absorb Shield"), crumb = crumb("Bars", "Absorbs"),
+        find = function(frame, add)
+            add(sbFill(frame.dfAbsorbBar)); add(sbFill(frame.absorbOverflowBar))
+            add(frame.absorbOvershieldGlow)
+        end,
+    },
+    {
+        key = "healabsorb", color = C_BARS, page = "bars_absorb",
+        label = text("Heal Absorb"), section = text("Heal Absorb"), crumb = crumb("Bars", "Absorbs"),
+        find = function(frame, add) add(sbFill(frame.dfHealAbsorbBar)) end,
+    },
+    {
+        key = "healpred", color = C_BARS, page = "bars_healpred",
+        label = text("Heal Prediction"), crumb = crumb("Bars", "Heal Prediction"),
+        find = function(frame, add)
+            add(sbFill(frame.dfHealPredictionBar)); add(sbFill(frame.dfHealPredictionBar2))
+        end,
+    },
+    {
+        key = "missinghealth", color = C_BARS, page = "bars_health",
+        label = text("Missing Health"), section = text("Missing Health"), crumb = crumb("Bars", "Health Bar"),
+        find = function(frame, add) add(sbFill(frame.missingHealthBar)) end,
+    },
+    {
+        key = "power", color = C_BARS, page = "bars_resource",
+        label = text("Resource Bar"), crumb = crumb("Bars", "Resource Bar"),
+        find = function(frame, add) add(frame.dfPowerBar) end,
+    },
+    {
+
+
+        key = "health", color = C_BARS, page = "bars_health",
+        label = text("Health Bar"), crumb = crumb("Bars", "Health Bar"),
+        find = function(frame, add) add(frame.healthBar) end,
+    },
+    {
+        key = "dispel", color = C_DISPEL, page = "auras_dispel",
+        label = text("Dispel Overlay"), crumb = crumb("Auras", "Dispel Overlay"),
+        find = function(frame, add)
+            local o = frame.dfDispelOverlay
+            if type(o) ~= "table" then return end
+            add(o)
+            if type(o.icons) == "table" then
+                for _, ic in pairs(o.icons) do add(ic, L["Dispel Symbol"]) end
+            end
+        end,
+    },
+    {
+
+
+        key = "frame", color = C_FRAME, page = "general_frame",
+        label = text("Frame"), crumb = crumb("General", "Frame"),
+        find = function(frame, add) add(frame) end,
+    },
 }
+local targetByKey = {}
+for _, t in ipairs(TARGETS) do targetByKey[t.key] = t end
+
+local function resolve(v)
+    if type(v) == "function" then return v() end
+    return v
+end
 
 
 
@@ -51,7 +196,10 @@ local TARGETS = {
 
 
 
-local function labelFor(key)
+
+
+local frameSource
+local function baseLabel(key)
 
 
 
@@ -61,7 +209,74 @@ local function labelFor(key)
     if key == "defensive" then return L["Defensive Icon"], auras .. L["Defensive Icon"] end
     if key == "missing"   then return L["Missing Buffs"],  auras .. L["Missing Buffs"] end
     if key == "ad"        then return L["Aura Designer"],  auras .. L["Aura Designer"] end
+    local t = targetByKey[key]
+    if t and t.label then return resolve(t.label) or key, resolve(t.crumb) or "" end
     return key, ""
+end
+
+
+
+
+local function labelFor(key, frame)
+    local name, page = baseLabel(key)
+    local src = frame and frameSource and frameSource[frame]
+    if src and src.crumb then
+        local ok, c = pcall(src.crumb, frame, targetByKey[key] or { key = key })
+        if ok and type(c) == "string" then page = c end
+    end
+    return name, page
+end
+
+
+
+
+
+
+
+
+
+local function poolWants(isRaid)
+    if isRaid then
+        if not (DF.raidTestMode and DF.testRaidFrames) then return false end
+        local db = DF.GetRaidDB and DF:GetRaidDB()
+        return (db and db.testShowLabels) and true or false
+    end
+    if not (DF.testMode and DF.testPartyFrames) then return false end
+    local db = DF.GetDB and DF:GetDB()
+    return (db and db.testShowLabels) and true or false
+end
+
+local SOURCES = {
+    {
+        id = "party", mode = "party",
+        wants = function() return poolWants(false) end,
+        each = function(fn)
+            for i = 0, 4 do
+                local f = DF.testPartyFrames and DF.testPartyFrames[i]
+                if f then fn(f) end
+            end
+        end,
+    },
+    {
+        id = "raid", mode = "raid",
+        wants = function() return poolWants(true) end,
+        each = function(fn)
+            for i = 1, 40 do
+                local f = DF.testRaidFrames and DF.testRaidFrames[i]
+                if f then fn(f) end
+            end
+        end,
+    },
+}
+
+
+frameSource = setmetatable({}, { __mode = "k" })
+
+local function anySourceWants()
+    for _, src in ipairs(SOURCES) do
+        if src.wants() then return true end
+    end
+    return false
 end
 
 
@@ -476,6 +691,7 @@ end
 
 
 local regionOf = setmetatable({}, { __mode = "k" })
+local regionFrameOf = setmetatable({}, { __mode = "k" })
 
 
 
@@ -485,7 +701,7 @@ local function regionForOwner(owner)
     local node, depth = owner, 0
     while node and depth < 10 do
         local key = regionOf[node]
-        if key then return key end
+        if key then return key, regionFrameOf[node] end
         local ok, parent = pcall(node.GetParent, node)
         if not ok then return nil end
         node = parent
@@ -496,17 +712,16 @@ end
 
 
 
+
 local function labelsWanted()
-    if not (DF.testMode or DF.raidTestMode) then return false end
-    if DF.testMode then
-        local db = DF.GetDB and DF:GetDB()
-        if db and db.testShowLabels then return true end
-    end
-    if DF.raidTestMode then
-        local db = DF.GetRaidDB and DF:GetRaidDB()
-        if db and db.testShowLabels then return true end
-    end
-    return false
+    return anySourceWants()
+end
+
+
+
+local function addClickHint(tt)
+    if InCombatLockdown and InCombatLockdown() then return end
+    tt:AddLine(L["Click to open settings"], 0.45, 0.80, 0.45)
 end
 
 local hooked = false
@@ -517,14 +732,15 @@ local function ensureTooltipHook()
         if not labelsWanted() then return end
         local ok, owner = pcall(tt.GetOwner, tt)
         if not ok or not owner then return end
-        local key = regionForOwner(owner)
+        local key, testFrame = regionForOwner(owner)
         if not key then return end
-        local name, page = labelFor(key)
+        local name, page = labelFor(key, testFrame)
 
 
         tt:AddLine(" ")
         tt:AddLine(name, 0.58, 0.51, 0.79)
         if page ~= "" then tt:AddLine(page, 0.62, 0.6, 0.66) end
+        if targetByKey[key] and targetByKey[key].page then addClickHint(tt) end
         tt:Show()
     end)
 end
@@ -710,46 +926,147 @@ local hoverRegions = {}
 
 local function addRegion(frame, target, reg)
     for _, hf in ipairs(reg.hosts or {}) do
-        if hf ~= frame then regionOf[hf] = target.key end
+        if hf ~= frame then regionOf[hf] = target.key; regionFrameOf[hf] = frame end
     end
     local okScale, scale = pcall(reg.host.GetEffectiveScale, reg.host)
     hoverRegions[#hoverRegions + 1] = {
         frame = frame, key = target.key, color = target.color,
         l = reg.l, r = reg.r, t = reg.t, b = reg.b, host = reg.host,
         scale = (okScale and scale) or 1,
+
+
+
+        obj = reg.obj, section = reg.section,
     }
 end
 
 
 
-local function scanFrame(frame)
+
+
+
+local function objVisible(obj)
+    if type(obj) ~= "table" or not obj.IsVisible then return false end
+    local ok, v = pcall(obj.IsVisible, obj)
+    if not ok then return true end
+    if issecretvalue and issecretvalue(v) then return true end
+    return v and true or false
+end
+
+
+local function scaleOf(obj)
+    local probe = obj
+    if not probe.GetEffectiveScale and probe.GetParent then
+        local ok, p = pcall(probe.GetParent, probe)
+        probe = ok and p or nil
+    end
+    if not (probe and probe.GetEffectiveScale) then return nil end
+    local ok, s = pcall(probe.GetEffectiveScale, probe)
+    if ok and type(s) == "number" and s > 0 then return s end
+    return nil
+end
+
+
+
+
+
+
+
+
+
+local function objRect(obj, frameScale)
+    local ok, l, r, t, b = pcall(function()
+        return obj:GetLeft(), obj:GetRight(), obj:GetTop(), obj:GetBottom()
+    end)
+    if not ok then return nil, "unmeasured" end
+    if not (l and r and t and b) then return nil, "unmeasured" end
+    if issecretvalue and (issecretvalue(l) or issecretvalue(r) or issecretvalue(t) or issecretvalue(b)) then
+        return nil
+    end
+    local s = scaleOf(obj)
+    local k = (s and frameScale and frameScale > 0) and (s / frameScale) or 1
+    l, r, t, b = l * k, r * k, t * k, b * k
+    if (r - l) < 1 or (t - b) < 1 then return nil end
+    return l, r, t, b
+end
+
+
+
+
+
+local function findRegions(frame, target)
+    local regs, pending = {}, false
+    local okFs, fs = pcall(frame.GetEffectiveScale, frame)
+    fs = (okFs and fs) or 1
+    local seen = {}
+    local function add(obj, section)
+        if type(obj) ~= "table" or seen[obj] then return end
+        seen[obj] = true
+        if not objVisible(obj) then return end
+        local l, r, t, b = objRect(obj, fs)
+        if not l then
+            if r == "unmeasured" then pending = true end
+            return
+        end
+        regs[#regs + 1] = { l = l, r = r, t = t, b = b, host = frame, hosts = {},
+                            obj = obj, section = section }
+    end
+    local ok, err = pcall(target.find, frame, add)
+    if not ok and DF.DebugWarn then
+        DF:DebugWarn("TEST", "Indicator Info: target %s failed: %s", tostring(target.key), tostring(err))
+    end
+    return regs, pending
+end
+
+
+
+local function regionAlive(reg)
+    if reg.obj then return objVisible(reg.obj) end
+    return elementShown(reg.frame, reg.key)
+end
+
+
+
+
+local function scanFrame(frame, src)
     if not frame or not frame.GetLeft or not frame:GetLeft() or not frame:IsShown() then
         return false
     end
     local pending = false
     for _, target in ipairs(TARGETS) do
-        local before = #hoverRegions
-        if target.key == "ad" then
-
-
-
-            if elementShown(frame, target.key) then
-                local regs = {}
-                adRegions(frame, regs)
-                for _, reg in ipairs(regs) do addRegion(frame, target, reg) end
-            end
-        else
-            local l, r, t, b, host, hosts = targetOf(frame, target.key)
-            if l and host then
-                addRegion(frame, target, { l = l, r = r, t = t, b = b, host = host, hosts = hosts })
-            end
+        local wanted = true
+        if src and src.accepts then
+            local ok, yes = pcall(src.accepts, frame, target)
+            wanted = (ok and yes) and true or false
         end
+        if wanted then
+            local before = #hoverRegions
+            if target.find then
+                local regs, unmeasured = findRegions(frame, target)
+                for _, reg in ipairs(regs) do addRegion(frame, target, reg) end
+                if unmeasured then pending = true end
+            elseif target.key == "ad" then
+
+
+
+                if elementShown(frame, target.key) then
+                    local regs = {}
+                    adRegions(frame, regs)
+                    for _, reg in ipairs(regs) do addRegion(frame, target, reg) end
+                end
+            else
+                local l, r, t, b, host, hosts = targetOf(frame, target.key)
+                if l and host then
+                    addRegion(frame, target, { l = l, r = r, t = t, b = b, host = host, hosts = hosts })
+                end
+            end
 
 
 
 
-        if #hoverRegions == before and elementShown(frame, target.key) then
-            pending = true
+            if not target.find and #hoverRegions == before and elementShown(frame, target.key) then
+                pending = true
+            end
         end
     end
     return pending
@@ -767,7 +1084,7 @@ local function regionUnderCursor()
 
 
 
-        if s and s > 0 and elementShown(reg.frame, reg.key) then
+        if s and s > 0 and regionAlive(reg) then
             local x, y = cx / s, cy / s
             if x >= reg.l and x <= reg.r and y >= reg.b and y <= reg.t then
                 local area = (reg.r - reg.l) * (reg.t - reg.b)
@@ -803,11 +1120,12 @@ local function showOwnTip(reg)
         local ok, owner = pcall(GameTooltip.GetOwner, GameTooltip)
         if ok and owner and regionForOwner(owner) then tt:Hide(); return end
     end
-    local name, page = labelFor(reg.key)
+    local name, page = labelFor(reg.key, reg.frame)
     tt:SetOwner(reg.host, "ANCHOR_RIGHT")
     tt:ClearLines()
     tt:AddLine(name, 1, 1, 1)
     if page ~= "" then tt:AddLine(page, 0.58, 0.51, 0.79) end
+    if targetByKey[reg.key] and targetByKey[reg.key].page then addClickHint(tt) end
     tt:Show()
 end
 
@@ -1015,28 +1333,10 @@ local function ensureHoverDriver()
     return hoverDriver
 end
 
+
+
 local function eachTestFrame(fn)
-    for i = 0, 4 do
-        local f = DF.testPartyFrames and DF.testPartyFrames[i]
-        if f then fn(f) end
-    end
-    for i = 1, 40 do
-        local f = DF.testRaidFrames and DF.testRaidFrames[i]
-        if f then fn(f) end
-    end
-end
-
-
-
-local function poolWants(isRaid)
-    if isRaid then
-        if not (DF.raidTestMode and DF.testRaidFrames) then return false end
-        local db = DF.GetRaidDB and DF:GetRaidDB()
-        return (db and db.testShowLabels) and true or false
-    end
-    if not (DF.testMode and DF.testPartyFrames) then return false end
-    local db = DF.GetDB and DF:GetDB()
-    return (db and db.testShowLabels) and true or false
+    for _, src in ipairs(SOURCES) do src.each(fn) end
 end
 
 
@@ -1058,12 +1358,79 @@ end
 local SETTLE_GAP, SETTLE_TRIES = 0.15, 10
 local settleGen, settleLeft = 0, 0
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local grownFrames = {}
+
+local function canGrow(frame)
+    if not (frame and frame.dfIsTestFrame and frame.SetHitRectInsets and frame.GetHitRectInsets) then
+        return false
+    end
+    if frame.IsProtected then
+        local ok, prot = pcall(frame.IsProtected, frame)
+        if not ok or prot then return false end
+    end
+    return true
+end
+
+local function restoreClickArea(frame)
+    local was = grownFrames[frame]
+    if not was then return end
+    grownFrames[frame] = nil
+    pcall(frame.SetHitRectInsets, frame, was[1], was[2], was[3], was[4])
+end
+
+local function restoreAllClickAreas()
+    for frame in pairs(grownFrames) do restoreClickArea(frame) end
+end
+
+
+local function growClickArea(frame)
+    if not canGrow(frame) or moverSessionOpen() then return end
+    local fl, fr, ft, fb = frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom()
+    if not (fl and fr and ft and fb) then return end
+    local l, r, t, b = 0, 0, 0, 0
+    for _, reg in ipairs(hoverRegions) do
+        if reg.frame == frame and reg.obj and reg.host == frame then
+            if fl - reg.l > l then l = fl - reg.l end
+            if reg.r - fr > r then r = reg.r - fr end
+            if reg.t - ft > t then t = reg.t - ft end
+            if fb - reg.b > b then b = fb - reg.b end
+        end
+    end
+    if l == 0 and r == 0 and t == 0 and b == 0 then return end
+    if not grownFrames[frame] then
+        local ok, il, ir, it, ib = pcall(frame.GetHitRectInsets, frame)
+        if not ok then return end
+        grownFrames[frame] = { il or 0, ir or 0, it or 0, ib or 0 }
+    end
+    local was = grownFrames[frame]
+
+    pcall(frame.SetHitRectInsets, frame, math.min(was[1], -l), math.min(was[2], -r),
+          math.min(was[3], -t), math.min(was[4], -b))
+end
+
 local function scheduleSettle()
     local gen = settleGen
     C_Timer.After(SETTLE_GAP, function()
 
         if gen ~= settleGen then return end
-        if not (poolWants(false) or poolWants(true)) then return end
+        if not anySourceWants() then return end
         TL:Update(true)
     end)
 end
@@ -1084,14 +1451,24 @@ function TL:Update(settling)
     stopHover()
     for i = #hoverRegions, 1, -1 do hoverRegions[i] = nil end
     for k in pairs(regionOf) do regionOf[k] = nil end
+    for k in pairs(regionFrameOf) do regionFrameOf[k] = nil end
+
+    for k in pairs(frameSource) do frameSource[k] = nil end
 
     local pending = false
-    if poolWants(false) then
-        for i = 0, 4 do if scanFrame(DF.testPartyFrames[i]) then pending = true end end
+    for _, src in ipairs(SOURCES) do
+        if src.wants() then
+            src.each(function(f)
+                frameSource[f] = src
+                if scanFrame(f, src) then pending = true end
+            end)
+        end
     end
-    if poolWants(true) then
-        for i = 1, 40 do if scanFrame(DF.testRaidFrames[i]) then pending = true end end
-    end
+
+
+
+    restoreAllClickAreas()
+    for f in pairs(frameSource) do growClickArea(f) end
 
 
 
@@ -1111,7 +1488,7 @@ function TL:Update(settling)
 
 
     if (pending or #hoverRegions == 0)
-        and settleLeft > 0 and (poolWants(false) or poolWants(true)) then
+        and settleLeft > 0 and anySourceWants() then
         settleLeft = settleLeft - 1
         scheduleSettle()
     else
@@ -1131,7 +1508,10 @@ function TL:Clear()
     stopHover()
     for i = #hoverRegions, 1, -1 do hoverRegions[i] = nil end
     eachTestFrame(hideWidgets)
+    restoreAllClickAreas()
     for k in pairs(regionOf) do regionOf[k] = nil end
+    for k in pairs(regionFrameOf) do regionFrameOf[k] = nil end
+    for k in pairs(frameSource) do frameSource[k] = nil end
 end
 
 
@@ -1167,6 +1547,142 @@ function TL:Invalidate()
 
         if labelsWanted() then TL:Update() end
     end)
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function openGroupPage(mode, pageId, section)
+    local GUI = DF.GUI
+    if not GUI then return end
+    if not (DF.GUIFrame and DF.GUIFrame:IsShown()) then
+        if DF.ToggleGUI then DF:ToggleGUI() end
+    end
+    if not (DF.GUIFrame and DF.GUIFrame:IsShown()) then return end
+
+
+
+    if mode and GUI.SelectedMode ~= mode and GUI.SelectModule then
+        GUI:SelectModule("group", (mode == "raid") and "raid" or "party")
+    end
+    if GUI.LinkToSetting then
+        GUI:LinkToSetting({
+            page = pageId,
+            section = section,
+
+            flash = section and { fill = false, border = true } or false,
+        })
+    elseif GUI.SelectTab then
+        GUI.SelectTab(pageId)
+    end
+end
+
+
+function TL:HandleClick(frame, button)
+    if button and button ~= "LeftButton" then return false end
+    if InCombatLockdown and InCombatLockdown() then return false end
+    if moverSessionOpen() then return false end
+    local src = frameSource[frame]
+    if not (src and src.wants()) then return false end
+    local reg = regionUnderCursor()
+    if not reg then return false end
+    local target = targetByKey[reg.key]
+    if not (target and target.page) then return false end
+    local section = reg.section or resolve(target.section)
+
+
+    local owner = frameSource[reg.frame] or src
+    if owner.open then
+        owner.open(reg.frame, target, section)
+    else
+        openGroupPage(owner.mode, target.page, section)
+    end
+    if ownTip then ownTip:Hide() end
+    return true
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function TL:RegisterTarget(def)
+    if type(def) ~= "table" or type(def.key) ~= "string" or targetByKey[def.key]
+        or type(def.find) ~= "function" or type(def.page) ~= "string" then
+        return false
+    end
+    def.color = def.color or C_FRAME
+
+    table.insert(TARGETS, #TARGETS, def)
+    targetByKey[def.key] = def
+    return true
+end
+
+function TL:RegisterFrameSource(def)
+    if type(def) ~= "table" or type(def.id) ~= "string"
+        or type(def.each) ~= "function" or type(def.wants) ~= "function" then
+        return false
+    end
+    for _, src in ipairs(SOURCES) do
+        if src.id == def.id then return false end
+    end
+    SOURCES[#SOURCES + 1] = def
+    return true
+end
+
+
+
+function TL:DescribeTargets()
+    local out = {}
+    for _, t in ipairs(TARGETS) do
+        local label, crumbText = labelFor(t.key)
+        out[#out + 1] = { key = t.key, page = t.page, section = resolve(t.section),
+                          label = label, crumb = crumbText }
+    end
+    return out
 end
 
 function DF:UpdateTestLabels() TL:Update() end

@@ -388,7 +388,9 @@ function R:ImportCustomFilters(imported)
 
 
         if type(def) ~= "table" then
-            DF:DebugWarn("FILTER", "ImportCustomFilters: skipping non-table entry '%s'", tostring(cfId))
+            if DF:DebugActive("FILTER") then
+                DF:DebugWarn("FILTER", "ImportCustomFilters: skipping non-table entry '%s'", tostring(cfId))
+            end
         else
 
 

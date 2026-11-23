@@ -537,8 +537,10 @@ local function KnowsPoisonCleansingTotem()
     if not warnedNoSpellProbe then
         warnedNoSpellProbe = true
         if DF.DebugError then
-            DF:DebugError("DISPEL", "no spellbook API available - cannot test for "
-                .. "Poison Cleansing Totem; the Shaman dispel-flag repair is inactive")
+            if DF:DebugActive("DISPEL") then
+                DF:DebugError("DISPEL", "no spellbook API available - cannot test for "
+                    .. "Poison Cleansing Totem; the Shaman dispel-flag repair is inactive")
+            end
         end
     end
     return nil
@@ -706,8 +708,10 @@ do
             if now == lastKnown then return end
             local before = lastKnown
             lastKnown = now
-            DF:Debug("DISPEL", "dispel exclusion changed: [%s] -> [%s] (re-planning)",
-                tostring(before), now)
+            if DF:DebugActive("DISPEL") then
+                DF:Debug("DISPEL", "dispel exclusion changed: [%s] -> [%s] (re-planning)",
+                    tostring(before), now)
+            end
             if DF.InvalidateAuraLayout then DF:InvalidateAuraLayout() end
         end)
     end
@@ -1828,6 +1832,9 @@ end
 
 
 
+
+
+
 local GROUP_COUNT_CLAIMS = { false, { dispellable = true } }
 function DF:GetDebuffRowGroupCount(dbLike)
     if not dbLike then return 1 end
@@ -1837,9 +1844,21 @@ function DF:GetDebuffRowGroupCount(dbLike)
         local function pick(f)
             if f and f.unit then frame = f return true end
         end
-        local isRaid = DF.GetRaidDB and dbLike == DF:GetRaidDB()
-        local iterate = isRaid and DF.IterateRaidFrames or DF.IteratePartyFrames
-        if iterate then iterate(DF, pick) end
+
+        local standaloneDB = false
+
+
+        for f in pairs(DF.StandaloneFrames or {}) do
+            if f.dfDB == dbLike then
+                standaloneDB = true
+                if f.unit and not f.dfPreview then frame = f break end
+            end
+        end
+        if not standaloneDB then
+            local isRaid = DF.GetRaidDB and dbLike == DF:GetRaidDB()
+            local iterate = isRaid and DF.IterateRaidFrames or DF.IteratePartyFrames
+            if iterate then iterate(DF, pick) end
+        end
         if frame then
             local okC, claimed = pcall(DF.GetClaimedDebuffCategories, DF, frame, dbLike)
             if okC then claimSets = { claimed or false } end
@@ -1916,7 +1935,7 @@ end)
 
 function DF:UseFactoryForBuffs(frame, db)
     return DF.AuraContainer and DF.AuraContainer.IsSupported()
-        and not (DF.testMode or DF.raidTestMode)
+        and not DF:FrameInTestScope(frame, "any")
         and not DF:MemTestDisabled("enableAuras")
 end
 
@@ -3214,6 +3233,65 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local PURGE_DEAD_CF = { maxDuration = 0 }
+local function SplitBuffRowForPurge(filter, hostile, db)
+    if type(filter) == "string" then filter = { filter } end
+    if type(filter) ~= "table" or #filter == 0 then return filter end
+    local token = AuraFilters.RaidPlayerDispellable or "RAID_PLAYER_DISPELLABLE"
+    local recs = {}
+    for i, e in ipairs(filter) do
+        if type(e) == "string" then
+            recs[i] = { f = e, key = "row" .. i }
+        elseif type(e) == "table" and type(e.filter) == "string" then
+            recs[i] = { f = e.filter, key = tostring(e.key or i), cf = e.candidateFilters, noVisLatch = e.noVisLatch }
+        else
+            return filter
+        end
+    end
+
+
+    local style = { highlight = { db = db, prefix = "buffPurgeable" } }
+    local out = {}
+    for _, r in ipairs(recs) do
+
+
+        local cf = PURGE_DEAD_CF
+        if hostile then cf = r.cf end
+        out[#out + 1] = { filter = r.f .. "|" .. token, key = r.key .. "_purge",
+                          candidateFilters = cf, noVisLatch = r.noVisLatch, style = style }
+    end
+    for _, r in ipairs(recs) do
+        out[#out + 1] = { filter = hostile and (r.f .. "|!" .. token) or r.f, key = r.key .. "_rest",
+                          candidateFilters = r.cf, noVisLatch = r.noVisLatch }
+    end
+    return out
+end
+DF.SplitBuffRowForPurge = SplitBuffRowForPurge
+
+
+
+
+
+
 function DF:BuildAuraRowConfig(db, prefix, opts)
     opts = opts or {}
     prefix = prefix or "buff"
@@ -3222,6 +3300,9 @@ function DF:BuildAuraRowConfig(db, prefix, opts)
     if filter == nil then filter = (prefix == "debuff") and "HARMFUL" or "HELPFUL" end
 
     local iconSize = g("Size") or 20
+
+    local rowScale = tonumber(g("Scale")) or 1
+    if rowScale <= 0 then rowScale = 1 end
     local dur
     if g("ShowDuration") ~= false then
         local durFormat = g("DurationFormat") or "NUMBER"
@@ -3301,11 +3382,16 @@ function DF:BuildAuraRowConfig(db, prefix, opts)
             local map = candidateFilters.excludeSpellIDs or {}
             candidateFilters.excludeSpellIDs = map
             for i = 1, #DF.RaidBuffs do
-                local ids = DF.RaidBuffs[i][1]
-                if type(ids) == "table" then
-                    for j = 1, #ids do map[ids[j]] = true end
-                else
-                    map[ids] = true
+                local info = DF.RaidBuffs[i]
+
+
+                if not info.opt or db[info[2]] then
+                    local ids = info[1]
+                    if type(ids) == "table" then
+                        for j = 1, #ids do map[ids[j]] = true end
+                    else
+                        map[ids] = true
+                    end
                 end
             end
         end
@@ -3384,6 +3470,11 @@ function DF:BuildAuraRowConfig(db, prefix, opts)
 
         if adMineOnly then
             filter, candidateFilters = SplitBuffRowForOwnCasts(filter, candidateFilters, adMineOnly)
+        end
+
+
+        if opts.purge ~= nil then
+            filter = SplitBuffRowForPurge(filter, opts.purge, db)
         end
     end
 
@@ -3476,6 +3567,9 @@ function DF:BuildAuraRowConfig(db, prefix, opts)
         testMax  = (prefix == "buff" and (db.testBuffCount or 2))
                 or (prefix == "debuff" and (db.testDebuffCount or 2))
                 or nil,
+
+
+        testSeed = opts.testSeed,
         enabled  = true,
         candidateFilters = candidateFilters,
 
@@ -3491,8 +3585,12 @@ function DF:BuildAuraRowConfig(db, prefix, opts)
             anchor   = g("Anchor") or "BOTTOMRIGHT",
             growth   = g("Growth") or "LEFT_UP",
             wrap     = g("Wrap") or 3,
-            offsetX  = g("OffsetX") or 0,
-            offsetY  = g("OffsetY") or 0,
+
+
+            offsetX  = (g("OffsetX") or 0) + (tonumber(opts.extraOffsetX) or 0) / rowScale,
+            offsetY  = (g("OffsetY") or 0) + (tonumber(opts.extraOffsetY) or 0) / rowScale,
+
+            rowPoint = opts.rowPoint,
         },
         style = {
             icon   = { show = true, zoom = true, inset = 0 },
@@ -3598,7 +3696,8 @@ end
 local function recStyleSig(s)
     if type(s) ~= "table" then return "" end
     local b = s.badge
-    return "@" .. tostring(s.scale) .. "/" .. (b and (tostring(b.size) .. ","
+    return "@" .. tostring(s.scale) .. (s.highlight and ("/hl=" .. tostring(s.highlight.prefix)) or "")
+        .. "/" .. (b and (tostring(b.size) .. ","
         .. tostring(b.point) .. "," .. tostring(b.offsetX) .. "," .. tostring(b.offsetY) .. ","
         .. tostring(b.color and b.color.r) .. "," .. tostring(b.color and b.color.g) .. ","
         .. tostring(b.color and b.color.b) .. ","
@@ -3810,21 +3909,122 @@ local function confirmRetarget(h, label, unit)
     if c and c.GetUnit then
         local okU, bound = pcall(c.GetUnit, c)
         if okU and type(bound) == "string" and unit and bound ~= unit then
-            DF:DebugWarn("AURAROW", "%s: retarget MISMATCH - asked for %s, container is"
-                .. " bound to %s; this row is showing %s's auras",
-                label, tostring(unit), tostring(bound), tostring(bound))
+            if DF:DebugActive("AURAROW") then
+                DF:DebugWarn("AURAROW", "%s: retarget MISMATCH - asked for %s, container is"
+                    .. " bound to %s; this row is showing %s's auras",
+                    label, tostring(unit), tostring(bound), tostring(bound))
+            end
         end
     end
     local reparsed = h:Refresh()
     if reparsed then
-        DF:Debug("AURAROW", "%s: retarget re-parsed on %s", label, tostring(unit))
+        if DF:DebugActive("AURAROW") then
+            DF:Debug("AURAROW", "%s: retarget re-parsed on %s", label, tostring(unit))
+        end
     elseif h.backend then
-        DF:DebugWarn("AURAROW", "%s: retarget re-parse did NOT happen on %s - the row may "
-            .. "still be showing the previous occupant", label, tostring(unit))
+        if DF:DebugActive("AURAROW") then
+            DF:DebugWarn("AURAROW", "%s: retarget re-parse did NOT happen on %s - the row may "
+                .. "still be showing the previous occupant", label, tostring(unit))
+        end
     else
-        DF:Debug("AURAROW", "%s: retarget re-parse deferred on %s (backend not attached yet)",
-            label, tostring(unit))
+        if DF:DebugActive("AURAROW") then
+            DF:Debug("AURAROW", "%s: retarget re-parse deferred on %s (backend not attached yet)",
+                label, tostring(unit))
+        end
     end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+local function rowPlacement(frame, db, prefix)
+    local fn = frame and frame.dfAuraRowPlacement
+    if type(fn) ~= "function" then return 0, 0, nil end
+    local ok, dx, dy, point = pcall(fn, frame, db, prefix,
+        db[prefix .. "Anchor"] or "BOTTOMRIGHT", db[prefix .. "Growth"] or "LEFT_UP")
+    if not ok then return 0, 0, nil end
+    return tonumber(dx) or 0, tonumber(dy) or 0, (type(point) == "string") and point or nil
+end
+
+
+
+
+
+
+
+local function rowPurge(frame, db)
+    local fn = frame and frame.dfBuffPurgeable
+    if type(fn) ~= "function" then return nil end
+    local ok, v = pcall(fn, frame, db)
+    if not ok or v == nil then return nil end
+    return v and true or false
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function countRet(ok, _token, ...)
+    if not ok then return nil end
+    return select("#", ...)
+end
+
+function DF:CountAuraSlots(unit, filter, cap)
+    local api = C_UnitAuras and C_UnitAuras.GetAuraSlots
+    if type(api) ~= "function" or not unit or type(filter) ~= "string" then return nil end
+    local n = countRet(pcall(api, unit, filter, cap))
+    if type(n) ~= "number" then return nil end
+    if cap and n > cap then n = cap end
+    return n
+end
+
+local warnedPurgeCount = false
+function DF:BuffPurgeCaps(records, unit, max, countFn)
+    countFn = countFn or function(u, f, c) return DF:CountAuraSlots(u, f, c) end
+    max = tonumber(max)
+    if type(records) ~= "table" or #records == 0 or not max then return nil end
+    local remaining, caps = max, {}
+    for i, r in ipairs(records) do
+        if type(r) ~= "table" or r.key == nil or type(r.filter) ~= "string" then return nil end
+        caps[r.key] = remaining
+        if i < #records and remaining > 0 then
+            local n = countFn(unit, r.filter, remaining)
+            if type(n) ~= "number" then
+                if not warnedPurgeCount then
+                    warnedPurgeCount = true
+                    DF:DebugWarn("AURAROW", "purgeable split: no aura count for %s (%s); the row is uncapped",
+                        tostring(unit), tostring(r.filter))
+                end
+                return nil
+            end
+            if n > remaining then n = remaining end
+            if n < 0 then n = 0 end
+            remaining = remaining - n
+        end
+    end
+    return caps
 end
 
 
@@ -3832,14 +4032,21 @@ end
 
 function DF:DriveBuffFactory(frame, db)
     local h = frame.buffFactory
+    local extraX, extraY, rowPoint = rowPlacement(frame, db, "buff")
+    local purge = rowPurge(frame, db)
     if not h then
         h = DF.AuraContainer:Create(frame, DF:BuildAuraRowConfig(db, "buff", {
             unit = frame.unit,
             frame = frame,
             filterList = BuildDirectBuffFilters(db),
+            testSeed = frame.dfTestAuraSeed,
+            extraOffsetX = extraX, extraOffsetY = extraY, rowPoint = rowPoint,
+            purge = purge,
         }))
         frame.buffFactory = h
         frame.dfBuffFactoryVersion = DF.auraLayoutVersion or 0
+        frame.dfBuffRowExtraX, frame.dfBuffRowExtraY, frame.dfBuffRowPoint = extraX, extraY, rowPoint
+        frame.dfBuffRowPurge = purge
         if h then
             frame.buffFactoryStructSig = rowStructSig(h.config)
             frame.buffFactoryTuningSig = rowTuningSig(h.config)
@@ -3861,9 +4068,11 @@ function DF:DriveBuffFactory(frame, db)
 
 
     if h:GetUnit() ~= frame.unit then
-        DF:Debug("AURAROW", "buff: retarget %s -> %s%s",
-            tostring(h:GetUnit()), tostring(frame.unit),
-            InCombatLockdown() and " (in combat)" or "")
+        if DF:DebugActive("AURAROW") then
+            DF:Debug("AURAROW", "buff: retarget %s -> %s%s",
+                tostring(h:GetUnit()), tostring(frame.unit),
+                InCombatLockdown() and " (in combat)" or "")
+        end
         h:SetUnit(frame.unit)
         confirmRetarget(h, "buff", frame.unit)
     end
@@ -3878,12 +4087,23 @@ function DF:DriveBuffFactory(frame, db)
 
 
     local ver = DF.auraLayoutVersion or 0
-    if frame.dfBuffFactoryVersion ~= ver then
+
+    local extraMoved = frame.dfAuraRowPlacement ~= nil
+        and (frame.dfBuffRowExtraX ~= extraX or frame.dfBuffRowExtraY ~= extraY
+             or frame.dfBuffRowPoint ~= rowPoint)
+
+    local purgeMoved = frame.dfBuffPurgeable ~= nil and frame.dfBuffRowPurge ~= purge
+    if frame.dfBuffFactoryVersion ~= ver or extraMoved or purgeMoved then
         frame.dfBuffFactoryVersion = ver
+        frame.dfBuffRowExtraX, frame.dfBuffRowExtraY, frame.dfBuffRowPoint = extraX, extraY, rowPoint
+        frame.dfBuffRowPurge = purge
         local cfg = DF:BuildAuraRowConfig(db, "buff", {
             unit = frame.unit,
             frame = frame,
             filterList = BuildDirectBuffFilters(db),
+            testSeed = frame.dfTestAuraSeed,
+            extraOffsetX = extraX, extraOffsetY = extraY, rowPoint = rowPoint,
+            purge = purge,
         })
 
 
@@ -3893,8 +4113,10 @@ function DF:DriveBuffFactory(frame, db)
 
 
 
-            DF:Debug("AURAROW", "buff: REBUILD - struct sig %s -> %s",
-                tostring(frame.buffFactoryStructSig), tostring(structSig))
+            if DF:DebugActive("AURAROW") then
+                DF:Debug("AURAROW", "buff: REBUILD - struct sig %s -> %s",
+                    tostring(frame.buffFactoryStructSig), tostring(structSig))
+            end
             local prevStruct, prevTuning = frame.buffFactoryStructSig, frame.buffFactoryTuningSig
             frame.buffFactoryStructSig = structSig
             frame.buffFactoryTuningSig = tuningSig
@@ -3909,12 +4131,16 @@ function DF:DriveBuffFactory(frame, db)
             local okRB, errRB = pcall(h.Rebuild, h, cfg, structSig)
             if not okRB then
                 frame.buffFactoryStructSig, frame.buffFactoryTuningSig = prevStruct, prevTuning
-                DF:DebugWarn("AURAROW", "buff: rebuild failed (sig restored for retry): %s", tostring(errRB))
+                if DF:DebugActive("AURAROW") then
+                    DF:DebugWarn("AURAROW", "buff: rebuild failed (sig restored for retry): %s", tostring(errRB))
+                end
             end
         else
             if frame.buffFactoryTuningSig ~= tuningSig then
-                DF:Debug("AURAROW", "buff: TUNING - tuning sig %s -> %s (struct unchanged)",
-                    tostring(frame.buffFactoryTuningSig), tostring(tuningSig))
+                if DF:DebugActive("AURAROW") then
+                    DF:Debug("AURAROW", "buff: TUNING - tuning sig %s -> %s (struct unchanged)",
+                        tostring(frame.buffFactoryTuningSig), tostring(tuningSig))
+                end
                 frame.buffFactoryTuningSig = tuningSig
 
 
@@ -3926,6 +4152,17 @@ function DF:DriveBuffFactory(frame, db)
             end
             h:ApplyStyle(cfg.style, cfg.layout)
         end
+    end
+
+
+
+
+    if frame.dfBuffPurgeable ~= nil and h.SetGroupMaxOverrides then
+        local caps
+        if purge == true and not DF:FrameInTestScope(frame, "any") then
+            caps = DF:BuffPurgeCaps(h.config and h.config.filter, frame.unit, h.config and h.config.max)
+        end
+        h:SetGroupMaxOverrides(caps)
     end
 end
 
@@ -3941,7 +4178,7 @@ end
 
 function DF:UseFactoryForDebuffs(frame, db)
     return DF.AuraContainer and DF.AuraContainer.IsSupported()
-        and not (DF.testMode or DF.raidTestMode)
+        and not DF:FrameInTestScope(frame, "any")
         and not DF:MemTestDisabled("enableAuras")
 end
 
@@ -4028,6 +4265,7 @@ function DF:DriveDebuffFactory(frame, db)
     end
 
     local h = frame.debuffFactory
+    local extraX, extraY, rowPoint = rowPlacement(frame, db, "debuff")
     if not h then
         local filterList = BuildDirectDebuffFilters(db,
             DF.GetClaimedDebuffCategories and DF:GetClaimedDebuffCategories(frame, db), racialSelf)
@@ -4040,7 +4278,10 @@ function DF:DriveDebuffFactory(frame, db)
         h = DF.AuraContainer:Create(frame, DF:BuildAuraRowConfig(db, "debuff", {
             unit = frame.unit,
             filterList = filterList,
+            testSeed = frame.dfTestAuraSeed,
+            extraOffsetX = extraX, extraOffsetY = extraY, rowPoint = rowPoint,
         }))
+        frame.dfDebuffRowExtraX, frame.dfDebuffRowExtraY, frame.dfDebuffRowPoint = extraX, extraY, rowPoint
         frame.debuffFactory = h
         frame.dfDebuffFactoryVersion = ver
         if h then
@@ -4058,9 +4299,11 @@ function DF:DriveDebuffFactory(frame, db)
     end
 
     if h:GetUnit() ~= frame.unit then
-        DF:Debug("AURAROW", "debuff: retarget %s -> %s%s",
-            tostring(h:GetUnit()), tostring(frame.unit),
-            InCombatLockdown() and " (in combat)" or "")
+        if DF:DebugActive("AURAROW") then
+            DF:Debug("AURAROW", "debuff: retarget %s -> %s%s",
+                tostring(h:GetUnit()), tostring(frame.unit),
+                InCombatLockdown() and " (in combat)" or "")
+        end
         h:SetUnit(frame.unit)
         confirmRetarget(h, "debuff", frame.unit)
     end
@@ -4069,8 +4312,13 @@ function DF:DriveDebuffFactory(frame, db)
         h:SetIntentShown(true)
     end
 
-    if frame.dfDebuffFactoryVersion ~= ver or selfMoved then
+
+    local extraMoved = frame.dfAuraRowPlacement ~= nil
+        and (frame.dfDebuffRowExtraX ~= extraX or frame.dfDebuffRowExtraY ~= extraY
+             or frame.dfDebuffRowPoint ~= rowPoint)
+    if frame.dfDebuffFactoryVersion ~= ver or selfMoved or extraMoved then
         frame.dfDebuffFactoryVersion = ver
+        frame.dfDebuffRowExtraX, frame.dfDebuffRowExtraY, frame.dfDebuffRowPoint = extraX, extraY, rowPoint
         local filterList = BuildDirectDebuffFilters(db,
             DF.GetClaimedDebuffCategories and DF:GetClaimedDebuffCategories(frame, db), racialSelf)
         filterList = applyDebuffBlacklist(filterList, db)
@@ -4086,6 +4334,8 @@ function DF:DriveDebuffFactory(frame, db)
         local cfg = DF:BuildAuraRowConfig(db, "debuff", {
             unit = frame.unit,
             filterList = filterList,
+            testSeed = frame.dfTestAuraSeed,
+            extraOffsetX = extraX, extraOffsetY = extraY, rowPoint = rowPoint,
         })
 
 
@@ -4095,8 +4345,10 @@ function DF:DriveDebuffFactory(frame, db)
 
 
 
-            DF:Debug("AURAROW", "debuff: REBUILD - struct sig %s -> %s",
-                tostring(frame.debuffFactoryStructSig), tostring(structSig))
+            if DF:DebugActive("AURAROW") then
+                DF:Debug("AURAROW", "debuff: REBUILD - struct sig %s -> %s",
+                    tostring(frame.debuffFactoryStructSig), tostring(structSig))
+            end
             local prevStruct, prevTuning = frame.debuffFactoryStructSig, frame.debuffFactoryTuningSig
             frame.debuffFactoryStructSig = structSig
             frame.debuffFactoryTuningSig = tuningSig
@@ -4104,12 +4356,16 @@ function DF:DriveDebuffFactory(frame, db)
             local okRB, errRB = pcall(h.Rebuild, h, cfg, structSig)
             if not okRB then
                 frame.debuffFactoryStructSig, frame.debuffFactoryTuningSig = prevStruct, prevTuning
-                DF:DebugWarn("AURAROW", "debuff: rebuild failed (sig restored for retry): %s", tostring(errRB))
+                if DF:DebugActive("AURAROW") then
+                    DF:DebugWarn("AURAROW", "debuff: rebuild failed (sig restored for retry): %s", tostring(errRB))
+                end
             end
         else
             if frame.debuffFactoryTuningSig ~= tuningSig then
-                DF:Debug("AURAROW", "debuff: TUNING - tuning sig %s -> %s (struct unchanged)",
-                    tostring(frame.debuffFactoryTuningSig), tostring(tuningSig))
+                if DF:DebugActive("AURAROW") then
+                    DF:Debug("AURAROW", "debuff: TUNING - tuning sig %s -> %s (struct unchanged)",
+                        tostring(frame.debuffFactoryTuningSig), tostring(tuningSig))
+                end
                 frame.debuffFactoryTuningSig = tuningSig
 
 
@@ -4139,7 +4395,9 @@ function DF:SetPlayerDeadState(dead)
     dead = dead and true or false
     if DF.playerIsDead == dead then return end
     DF.playerIsDead = dead
-    DF:Debug("AURAROW", "player dead state -> %s", tostring(dead))
+    if DF:DebugActive("AURAROW") then
+        DF:Debug("AURAROW", "player dead state -> %s", tostring(dead))
+    end
 end
 
 
@@ -4158,7 +4416,7 @@ end
 function DF:UseFactoryForDefensive(frame, db)
     return DF.AuraContainer and DF.AuraContainer.IsSupported()
         and BuildDirectDefensiveFilters() ~= nil
-        and not (DF.testMode or DF.raidTestMode)
+        and not DF:FrameInTestScope(frame, "any")
         and not DF:MemTestDisabled("enableDefensive")
 end
 
@@ -4363,9 +4621,11 @@ function DF:DriveDefensiveFactory(frame, db)
 
 
     if h:GetUnit() ~= frame.unit then
-        DF:Debug("AURAROW", "defensive: retarget %s -> %s%s",
-            tostring(h:GetUnit()), tostring(frame.unit),
-            InCombatLockdown() and " (in combat)" or "")
+        if DF:DebugActive("AURAROW") then
+            DF:Debug("AURAROW", "defensive: retarget %s -> %s%s",
+                tostring(h:GetUnit()), tostring(frame.unit),
+                InCombatLockdown() and " (in combat)" or "")
+        end
         h:SetUnit(frame.unit)
         confirmRetarget(h, "defensive", frame.unit)
     end
@@ -4388,8 +4648,10 @@ function DF:DriveDefensiveFactory(frame, db)
 
 
 
-            DF:Debug("AURAROW", "defensive: REBUILD - struct sig %s -> %s",
-                tostring(frame.defensiveFactoryStructSig), tostring(structSig))
+            if DF:DebugActive("AURAROW") then
+                DF:Debug("AURAROW", "defensive: REBUILD - struct sig %s -> %s",
+                    tostring(frame.defensiveFactoryStructSig), tostring(structSig))
+            end
             local prevStruct, prevTuning = frame.defensiveFactoryStructSig, frame.defensiveFactoryTuningSig
             frame.defensiveFactoryStructSig = structSig
             frame.defensiveFactoryTuningSig = tuningSig
@@ -4397,12 +4659,16 @@ function DF:DriveDefensiveFactory(frame, db)
             local okRB, errRB = pcall(h.Rebuild, h, cfg, structSig)
             if not okRB then
                 frame.defensiveFactoryStructSig, frame.defensiveFactoryTuningSig = prevStruct, prevTuning
-                DF:DebugWarn("AURAROW", "defensive: rebuild failed (sig restored for retry): %s", tostring(errRB))
+                if DF:DebugActive("AURAROW") then
+                    DF:DebugWarn("AURAROW", "defensive: rebuild failed (sig restored for retry): %s", tostring(errRB))
+                end
             end
         else
             if frame.defensiveFactoryTuningSig ~= tuningSig then
-                DF:Debug("AURAROW", "defensive: TUNING - tuning sig %s -> %s (struct unchanged)",
-                    tostring(frame.defensiveFactoryTuningSig), tostring(tuningSig))
+                if DF:DebugActive("AURAROW") then
+                    DF:Debug("AURAROW", "defensive: TUNING - tuning sig %s -> %s (struct unchanged)",
+                        tostring(frame.defensiveFactoryTuningSig), tostring(tuningSig))
+                end
                 frame.defensiveFactoryTuningSig = tuningSig
                 h.config.filter = cfg.filter
                 h:ApplyTuning(cfg)
@@ -4430,9 +4696,10 @@ local MISSING_BADGE_GAP  = 2
 
 
 
+
 function DF:UseFactoryForMissingBuff(frame, db)
     return DF.AuraContainer and DF.AuraContainer.IsSupported()
-        and not (DF.testMode or DF.raidTestMode)
+        and not DF:FrameInTestScope(frame, "any")
         and not DF:MemTestDisabled("enableMissingBuff")
 end
 
@@ -4444,26 +4711,146 @@ end
 
 
 
-local function missingTrackedBuffs(db)
+
+
+
+
+
+
+
+
+local MISSING_NO_MANA = { WARRIOR = true, ROGUE = true }
+local BLESSING_ROLE_KEY = {
+    TANK = "missingBuffBlessingTank", HEALER = "missingBuffBlessingHealer", DAMAGER = "missingBuffBlessingDPS",
+}
+local BLESSING_ROLE_DEFAULT = { TANK = "might", HEALER = "wisdom", DAMAGER = "might" }
+
+
+
+local missingKnownCache = {}
+local function playerKnowsAny(ids)
+    local known = missingKnownCache[ids]
+    if known == nil then
+        known = false
+        local isKnown = IsPlayerSpell or IsSpellKnown
+        if isKnown then
+            for i = 1, #ids do
+                if isKnown(ids[i]) then known = true; break end
+            end
+        end
+        missingKnownCache[ids] = known
+    end
+    return known
+end
+
+local function missingUnitRole(unit)
+    local role = DF.GetUnitRole and DF:GetUnitRole(unit)
+    if role == "TANK" or role == "HEALER" then return role end
+    return "DAMAGER"
+end
+
+local function missingUnitPasses(info, unit, db)
+    if not (info.manaOnly or info.notTank or info.tankOption) or not unit then return true end
+    if info.manaOnly then
+        local _, cls = UnitClass(unit)
+        if cls and MISSING_NO_MANA[cls] then return false end
+    end
+    if info.notTank and missingUnitRole(unit) == "TANK" then return false end
+    if info.tankOption and db[info.tankOption] then
+
+        if missingUnitRole(unit) ~= "TANK" and IsInGroup and IsInGroup() then return false end
+    end
+    return true
+end
+
+
+
+
+
+
+local missingBlessingCells = {}
+local function missingBlessingCell(info, unit, db)
+    local role = missingUnitRole(unit)
+    local pick = db[BLESSING_ROLE_KEY[role]]
+    if not info.blessings[pick] then pick = BLESSING_ROLE_DEFAULT[role] end
+    local isPaladin = select(2, UnitClass("player")) == "PALADIN"
+    if isPaladin and not playerKnowsAny(info.blessings[pick]) then
+        if not playerKnowsAny(info.blessings.kings) then return nil end
+        pick = "kings"
+    end
+    local sig = info[2] .. ":" .. pick .. (isPaladin and ":own" or "")
+    local cell = missingBlessingCells[sig]
+    if not cell then
+        cell = { info[1], info[2], info[3], info[4],
+            icon = info.blessings[pick][1],
+            filter = isPaladin and "HELPFUL|PLAYER" or "HELPFUL",
+            sig = sig }
+        missingBlessingCells[sig] = cell
+    end
+    return cell
+end
+
+
+
+
+
+local function missingTrackedBuffs(db, unit)
     local list = {}
-    local playerKey
+    local classKeys
     if db.missingBuffClassDetection then
-        playerKey = DF.ClassToRaidBuff and DF.ClassToRaidBuff[select(2, UnitClass("player"))]
-        if not playerKey then return list end
+        local v = DF.ClassToRaidBuff and DF.ClassToRaidBuff[select(2, UnitClass("player"))]
+        if not v then return list end
+        classKeys = {}
+        if type(v) == "table" then
+            for i = 1, #v do classKeys[v[i]] = true end
+        else
+            classKeys[v] = true
+        end
     end
     for i = 1, #DF.RaidBuffs do
         local info = DF.RaidBuffs[i]
-        if (playerKey and info[2] == playerKey) or (not playerKey and db[info[2]]) then
-            list[#list + 1] = info
+        local want
+        if classKeys then
+            want = classKeys[info[2]]
+                and (not info.opt or (db[info[2]] and playerKnowsAny(info[1])))
+        else
+            want = db[info[2]]
+        end
+        if want and missingUnitPasses(info, unit, db) then
+            if info.blessings then info = missingBlessingCell(info, unit, db) end
+            if info then list[#list + 1] = info end
         end
     end
     return list
+end
+DF._missingTrackedBuffs = missingTrackedBuffs
+
+
+
+
+if DF.IS_FOREVER then
+    local missingRuleEvents = CreateFrame("Frame")
+    missingRuleEvents:RegisterEvent("PLAYER_ROLES_ASSIGNED")
+    missingRuleEvents:RegisterEvent("SPELLS_CHANGED")
+    local pending = false
+    missingRuleEvents:SetScript("OnEvent", function(_, event)
+        if event == "SPELLS_CHANGED" then wipe(missingKnownCache) end
+        if pending then return end
+        pending = true
+        C_Timer.After(0.2, function()
+            pending = false
+
+
+            DF.lastMissingBuffUpdate = nil
+            if DF.UpdateAllMissingBuffIcons then DF:UpdateAllMissingBuffIcons() end
+        end)
+    end)
 end
 
 
 local function missingFactorySig(tracked)
     local keys = {}
-    for i = 1, #tracked do keys[i] = tracked[i][2] end
+    for i = 1, #tracked do keys[i] = tracked[i].sig or tracked[i][2] end
     return table.concat(keys, ",")
 end
 
@@ -4477,7 +4864,7 @@ local function buildMissingCellConfig(info, unit, size)
     return {
         unit = unit,
         mode = "missing",
-        filter = "HELPFUL",
+        filter = info.filter or "HELPFUL",
         candidateFilters = { includeSpellIDs = map },
         badge = { w = size, h = size },
 
@@ -4545,7 +4932,7 @@ end
 local function styleMissingBadge(h, db, frame, info)
     local badge = h.GetBadgeFrame and h:GetBadgeFrame()
     if not badge then return end
-    local firstID = type(info[1]) == "table" and info[1][1] or info[1]
+    local firstID = info.icon or (type(info[1]) == "table" and info[1][1] or info[1])
     if not badge.dfIcon then
         badge.dfIcon = badge:CreateTexture(nil, "ARTWORK")
         badge.dfIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
@@ -4728,7 +5115,7 @@ function DF:DriveMissingBuffFactory(frame, db)
 
 
 
-    local tracked = missingTrackedBuffs(db)
+    local tracked = missingTrackedBuffs(db, frame.unit)
     if #tracked == 0 then
 
 
@@ -4756,9 +5143,11 @@ function DF:DriveMissingBuffFactory(frame, db)
     if not cells or frame.missingFactorySig ~= sig then
 
 
-        DF:Debug("AURAROW", "missing buff: REBUILD cells - sig %s -> %s (%s)",
-            tostring(frame.missingFactorySig), tostring(sig),
-            cells and "replacing existing" or "first build")
+        if DF:DebugActive("AURAROW") then
+            DF:Debug("AURAROW", "missing buff: REBUILD cells - sig %s -> %s (%s)",
+                tostring(frame.missingFactorySig), tostring(sig),
+                cells and "replacing existing" or "first build")
+        end
         if cells then
             for _, h in pairs(cells) do h:Destroy() end
         end
@@ -4866,13 +5255,21 @@ local function driveFactoryRowsNow(frame)
 
 
 
+
+
+
+
+    local ADF = DF.AuraDesigner and DF.AuraDesigner.Factory
     if DF.IsAuraDesignerEnabled and DF:IsAuraDesignerEnabled(frame)
-        and DF.AuraDesigner and DF.AuraDesigner.Factory
+        and ADF
         and DF.UseFactoryForAD and DF:UseFactoryForAD(frame, db)
-        and not (frame.dfADSyncVer == DF.auraLayoutVersion and frame.dfADSyncUnit == frame.unit) then
+        and not (frame.dfADSyncVer == DF.auraLayoutVersion and frame.dfADSyncUnit == frame.unit
+            and (not ADF.ADGate or frame.dfADSyncMe == ADF.ADGate.frameIsMe(frame))) then
         DF.AuraDesigner.Factory:SyncFrame(frame)
     end
 end
+
+DF.DriveFactoryRowsNow = driveFactoryRowsNow
 
 
 
@@ -4899,6 +5296,10 @@ function DF:RefreshFactoryRows()
         if DF.PinnedFrames and DF.PinnedFrames.ForEachActiveFrame then
             DF.PinnedFrames:ForEachActiveFrame(driveFactoryRowsNow)
         end
+
+
+
+        if DF.RefreshPetAuras then DF:RefreshPetAuras() end
     end)
 end
 
@@ -5095,6 +5496,19 @@ local function RestoreParent(frame)
         reparentedFrames[frame] = nil
     end
 end
+
+
+
+
+
+
+
+
+
+DF.BlizzardHide = DF.BlizzardHide or {}
+DF.BlizzardHide.StripEvents = StripUnitFrameEvents
+DF.BlizzardHide.Reparent = ReparentToHidden
+DF.BlizzardHide.Restore = RestoreParent
 
 
 local function RestoreUnitFrameEvents(frame)
@@ -5826,14 +6240,16 @@ local function checkFrameOverflow(frame)
                             if not okA or (issecretvalue and issecretvalue(canAssist)) then canAssist = "?" end
                             local inRange = frame.dfInRange
                             if issecretvalue and issecretvalue(inRange) then inRange = "secret" end
-                            DF:DebugWarn("AURAROW",
-                                "POOL GREW %s %s row group %s: %d -> %d — more than %d auras sat in"
-                                .. " this one group at once (latched even if since healed)"
-                                .. " | playerDead=%s combat=%s | unitDead=%s canAssist=%s inRange=%s",
-                                tostring(frame.unit), label, tostring(key), prev, n, prev,
-                                tostring(DF.playerIsDead), tostring(DF.playerInCombat),
-                                tostring(UnitIsDeadOrGhost(frame.unit)), tostring(canAssist),
-                                tostring(inRange))
+                            if DF:DebugActive("AURAROW") then
+                                DF:DebugWarn("AURAROW",
+                                    "POOL GREW %s %s row group %s: %d -> %d — more than %d auras sat in"
+                                    .. " this one group at once (latched even if since healed)"
+                                    .. " | playerDead=%s combat=%s | unitDead=%s canAssist=%s inRange=%s",
+                                    tostring(frame.unit), label, tostring(key), prev, n, prev,
+                                    tostring(DF.playerIsDead), tostring(DF.playerInCombat),
+                                    tostring(UnitIsDeadOrGhost(frame.unit)), tostring(canAssist),
+                                    tostring(inRange))
+                            end
                         end
                     end
                 end

@@ -342,6 +342,19 @@ end
 
 function DF:IsAuraDesignerEnabled(frame)
     if not frame then return false end
+
+
+
+
+
+    if frame.isPetFrame then return false end
+
+
+
+
+    if frame.dfStandalone and type(frame.dfDB) == "table" then
+        return frame.dfDB.auraDesignerEnabled == true
+    end
     if frame.dfAuraPresetOverride then
         local adDB = DF.ResolveAuraDesigner and DF:ResolveAuraDesigner(frame)
         return (adDB and adDB.enabled) and true or false

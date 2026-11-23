@@ -131,7 +131,15 @@ function P:GetUnlockFrame()
 
 
 
-    f:SetScript("OnEvent", function(_, _, key, down)
+    f:SetScript("OnEvent", function(_, event, key, down)
+
+
+
+        if event == "GLOBAL_MOUSE_DOWN" then
+            P.altDown = {}
+            P:SetPeek(false)
+            return
+        end
         if key ~= "LALT" and key ~= "RALT" then return end
         P.altDown[key] = (down == 1 or down == true) or nil
         P:SetPeek(next(P.altDown) ~= nil)
@@ -630,7 +638,10 @@ function P:Build(filter, animate)
         self.peeking = false
         self.altDown = {}
         self:WatchPeek(false)
-        if f.RegisterEvent then f:RegisterEvent("MODIFIER_STATE_CHANGED") end
+        if f.RegisterEvent then
+            f:RegisterEvent("MODIFIER_STATE_CHANGED")
+            f:RegisterEvent("GLOBAL_MOUSE_DOWN")
+        end
         if animate then NS.Fx.FadeIn(f, FADE_IN) else f:Show() end
     end
     local n = 0
@@ -808,7 +819,10 @@ function P:DestroyAll()
     self.overlayUp = false
     self:WatchPeek(false)
     if self.unlockFrame then
-        if self.unlockFrame.UnregisterEvent then self.unlockFrame:UnregisterEvent("MODIFIER_STATE_CHANGED") end
+        if self.unlockFrame.UnregisterEvent then
+            self.unlockFrame:UnregisterEvent("MODIFIER_STATE_CHANGED")
+            self.unlockFrame:UnregisterEvent("GLOBAL_MOUSE_DOWN")
+        end
         self.peeking = false
         self.altDown = {}
         self.unlockFrame:SetAlpha(1)
@@ -1513,6 +1527,14 @@ function P:ShowZones(el)
     if not w then return end
     local descendants = {}
     for _, d in ipairs(Registry:Descendants(el.id)) do descendants[d.id] = true end
+
+
+
+    local m = NS.Session and NS.Session.mirror
+    if m then
+        descendants[m.partner.id] = true
+        for _, d in ipairs(Registry:Descendants(m.partner.id)) do descendants[d.id] = true end
+    end
     local n = 0
     for _, target in ipairs(Registry:SortedTargets()) do
         local canon = Registry:CanonicalId(target.id)

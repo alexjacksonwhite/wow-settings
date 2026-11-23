@@ -153,6 +153,21 @@ function DF:ReconcileTestMode(scope, silent)
 
 
     if DF.GUI and DF.GUI.UpdateTestButtonState then DF.GUI.UpdateTestButtonState() end
+    DF:NotifyTestModeChanged(scope)
+end
+
+
+
+
+
+
+DF._testAnnounced = DF._testAnnounced or { party = false, raid = false }
+function DF:NotifyTestModeChanged(scope)
+    scope = testScope(scope)
+    local active = DF:IsTestModeActive(scope)
+    if DF._testAnnounced[scope] == active then return end
+    DF._testAnnounced[scope] = active
+    if DF.FireAPICallback then DF:FireAPICallback("OnTestModeChanged", scope, active) end
 end
 
 

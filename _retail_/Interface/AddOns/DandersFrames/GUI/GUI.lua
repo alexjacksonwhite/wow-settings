@@ -67,7 +67,9 @@ GUI = LibStub("DandersUI-1.0"):NewHost("DandersFrames", {
     L = L,
 
     print = function(msg) DF:Say(tostring(msg)) end,
-    error = function(msg) DF:DebugError("GUI", "%s", tostring(msg)) end,
+    error = function(msg)
+        if DF:DebugActive("GUI") then DF:DebugError("GUI", "%s", tostring(msg)) end
+    end,
 
 
     getFontSetting = function()
@@ -116,6 +118,12 @@ GUI = LibStub("DandersUI-1.0"):NewHost("DandersFrames", {
 
     getOverrideState = function(db, key)
         if not key or type(key) ~= "string" then return "none" end
+
+
+
+
+        local D = DF.Defaults
+        if db and D and D.GetAdapter and D:GetAdapter(db) then return "none" end
         if GUI.SelectedMode ~= "raid" then return "none" end
         local AP = DF.AutoProfilesUI
         if not AP then return "none" end
@@ -168,6 +176,11 @@ GUI = LibStub("DandersUI-1.0"):NewHost("DandersFrames", {
 
 
     resetOverride = function(db, key)
+
+        local D = DF.Defaults
+        if db and key and D and D.ResetOverride and D:ResetOverride(db, key) then
+            return db[key]
+        end
         local AP = DF.AutoProfilesUI
         if not AP or not key then return nil end
         AP:ResetProfileSetting(key)
@@ -190,6 +203,13 @@ GUI = LibStub("DandersUI-1.0"):NewHost("DandersFrames", {
         local SU = DF.SettingsUndo
         if SU then SU:OnInterceptWrite(db, key, value) end
         if GUI.SelectedMode ~= "raid" then return false end
+
+
+
+
+
+
+        if not db or not (DF.db and (db == DF.db.raid or db == DF._realRaidDB)) then return false end
         local AP = DF.AutoProfilesUI
         if not AP then return false end
         return AP:HandleRuntimeWrite(key, value) and true or false
@@ -300,7 +320,21 @@ GUI = LibStub("DandersUI-1.0"):NewHost("DandersFrames", {
 
 
 
-    getSettingsDB = function() return DF.db and DF.db[GUI.SelectedMode] end,
+
+
+
+    getSettingsDB = function()
+
+
+        local page = GUI.StatesPage
+        if not page then
+            local name = GUI.CurrentPageName
+            page = name and GUI.Pages and GUI.Pages[name]
+        end
+        local own = page and GUI.PageBuildDb and GUI.PageBuildDb(page)
+        if own then return own end
+        return DF.db and DF.db[GUI.SelectedMode]
+    end,
 
 
 
@@ -478,7 +512,11 @@ end
 
 
 
-GUI.WindowDefaults = { width = 640, height = 600 }
+
+
+
+
+GUI.WindowDefaults = { width = 700, height = 600, minWidth = 580, minHeight = 440 }
 
 
 
@@ -537,9 +575,6 @@ GUI.GlobalPages = {
     general_nicknames     = true,
     display_classcolors   = true,
     auras_filterdesigner  = true,
-    profiles_manage       = true,
-    profiles_importexport = true,
-    profiles_changed_global = true,
     debug_console         = true,
 }
 GUI.GlobalView = false
@@ -549,7 +584,57 @@ function GUI.IsGlobalPage(name)
 end
 
 
-function GUI.CurrentAccent()
+
+
+
+
+
+
+
+
+
+GUI.ProfilesPages = {
+    profiles_manage       = true,
+    profiles_spec         = true,
+    profiles_auto         = true,
+    profiles_clickcast    = true,
+    profiles_importexport = true,
+    profiles_changed      = true,
+}
+GUI.ProfilesView = false
+
+function GUI.IsProfilesPage(name)
+    return name ~= nil and GUI.ProfilesPages[name] == true
+end
+
+
+
+
+
+
+
+GUI.ProfilesPageAccents = {
+    profiles_auto      = function() return GetThemeColorFor(true) end,
+    profiles_clickcast = function() return GUI.ClicksAccent or GUI.GlobalAccent end,
+}
+
+function GUI.ProfilesAccentFor(page)
+    local f = page and GUI.ProfilesPageAccents[page]
+    return f and f() or GUI.GlobalAccent
+end
+
+
+
+
+function GUI.CurrentAccent(page)
+    if GUI.ProfilesView then return GUI.ProfilesAccentFor(page or GUI.CurrentPageName) end
+
+    if GUI.ModuleView and GUI.GetModule then
+        local def = GUI:GetModule(GUI.ModuleView)
+        local acc = def and def.accent
+        if type(acc) == "function" then acc = acc() end
+        if acc then return acc end
+    end
     if GUI.GlobalView then return GUI.GlobalAccent end
     return GetThemeColorFor(GUI.SelectedMode == "raid")
 end
@@ -574,6 +659,26 @@ GUI.NewSections = {
 
 
 GUI.pendingSectionBadges = {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+DF.GUIPageProviders = DF.GUIPageProviders or {}
+GUI.ModulePageOwner = GUI.ModulePageOwner or {}
+GUI.ModuleView = nil
 
 
 

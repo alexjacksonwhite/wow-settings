@@ -504,7 +504,9 @@ function MT:RefreshUnitTargets(scope)
 
 
     Mover:RefreshAnchorTargets(ADDON_KEY, self:SubTargetKeys(scope))
-    DF:Debug("LAYOUT", "MoverTargets: rebuilt %s targets (%d registered)", scope, #tracked)
+    if DF:DebugActive("LAYOUT") then
+        DF:Debug("LAYOUT", "MoverTargets: rebuilt %s targets (%d registered)", scope, #tracked)
+    end
 end
 
 

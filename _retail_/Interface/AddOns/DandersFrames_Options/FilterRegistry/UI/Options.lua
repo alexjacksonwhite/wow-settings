@@ -127,11 +127,25 @@ end
 
 local SelectFilter
 
-local function ImportNamed(def)
+
+
+
+
+local function ShowImported(id, outside)
+    if SelectFilter then
+        SelectFilter("custom", id)
+        if not outside then return end
+    end
     local R = DF.FilterRegistry
-    if not R or not SelectFilter then return end
+    local f = R and id and R:GetCustomFilter(id)
+    DF:Say(format(L["Filter imported: %s. Find it in the Filter Designer."], (f and f.name) or tostring(id)))
+end
+
+local function ImportNamed(def, outside)
+    local R = DF.FilterRegistry
+    if not R then return end
     if not R:IsCustomFilterNameTaken(def.name) then
-        SelectFilter("custom", R:ImportFilterPayload(def))
+        ShowImported(R:ImportFilterPayload(def), outside)
         return
     end
     ChainPopup(function()
@@ -143,7 +157,7 @@ local function ImportNamed(def)
                 text = Trim(text or "")
                 if text == "" then return end
                 def.name = text
-                SelectFilter("custom", R:ImportFilterPayload(def))
+                ShowImported(R:ImportFilterPayload(def), outside)
             end)
     end)
 end
@@ -167,6 +181,57 @@ end
 
 
 
+function DF.ImportFilterString(text, outside)
+    local R = DF.FilterRegistry
+    if not R or not text or Trim(text) == "" then return false end
+    local def, err = R:DecodeFilterString(text)
+    if not def then
+        ShowFilterStringError(L["Import Filter"], err)
+        return false
+    end
+
+
+
+    local match = R:FindContentMatch(def)
+    if not match then
+
+
+
+        ImportNamed(def, outside)
+        return true
+    end
+
+
+
+    local existing = R:GetCustomFilter(match)
+    local message = format(
+        L["You already have a filter with these spells: \"%s\". Import a separate copy anyway?"],
+        (existing and existing.name) or match)
+    ChainPopup(function()
+        DF:ShowPopupAlert({
+            title   = L["Import Filter"],
+            message = message,
+            buttons = {
+                { label = L["Import as Copy"], onClick = function()
+                    ImportNamed(def, outside)
+                end },
+                { label = L["Use Existing"], onClick = function()
+                    if SelectFilter then SelectFilter("custom", match) end
+                end },
+                { label = L["Cancel"] },
+            },
+        })
+    end)
+    return true
+end
+
+
+
+
+
+
+
+
 local function ScrubDeletedFilter(cfId)
     local sv = DandersFramesDB_v2
     local profiles = sv and sv.profiles
@@ -179,7 +244,9 @@ local function ScrubDeletedFilter(cfId)
 
     local ParseRef = DF.ParseADFilterRef
     if not ParseRef then
-        DF:DebugWarn("FILTER", "ScrubDeletedFilter: DF:ParseADFilterRef unavailable -- @custom: references in AD effect keys, triggers and conditions were NOT scrubbed for '%s'", tostring(cfId))
+        if DF:DebugActive("FILTER") then
+            DF:DebugWarn("FILTER", "ScrubDeletedFilter: DF:ParseADFilterRef unavailable -- @custom: references in AD effect keys, triggers and conditions were NOT scrubbed for '%s'", tostring(cfId))
+        end
     end
 
 
@@ -671,7 +738,9 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef, Add, AddSpace)
 
 
         if not (GUI.Pages and GUI.Pages[pageId]) then
-            DF:DebugWarn("GUI", "Filter Designer banner link points at unregistered page '%s'", tostring(pageId))
+            if DF:DebugActive("GUI") then
+                DF:DebugWarn("GUI", "Filter Designer banner link points at unregistered page '%s'", tostring(pageId))
+            end
             return
         end
         local section = BANNER_LINK_SECTION[pageId]
@@ -1695,48 +1764,8 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef, Add, AddSpace)
             message     = L["Paste a filter string to import:"],
             multiline   = true,
             acceptLabel = L["Import"],
-            onAccept    = function(text)
-                if not text or Trim(text) == "" then return end
-                local def, err = R:DecodeFilterString(text)
-                if not def then
-                    ShowFilterStringError(L["Import Filter"], err)
-                    return
-                end
 
-
-
-
-                local match = R:FindContentMatch(def)
-                if not match then
-
-
-
-                    ImportNamed(def)
-                    return
-                end
-
-
-
-                local existing = R:GetCustomFilter(match)
-                local message = format(
-                    L["You already have a filter with these spells: \"%s\". Import a separate copy anyway?"],
-                    (existing and existing.name) or match)
-                ChainPopup(function()
-                    DF:ShowPopupAlert({
-                        title   = L["Import Filter"],
-                        message = message,
-                        buttons = {
-                            { label = L["Import as Copy"], onClick = function()
-                                ImportNamed(def)
-                            end },
-                            { label = L["Use Existing"], onClick = function()
-                                SelectFilter("custom", match)
-                            end },
-                            { label = L["Cancel"] },
-                        },
-                    })
-                end)
-            end,
+            onAccept    = function(text) DF.ImportFilterString(text) end,
         })
     end)
 
@@ -2147,7 +2176,9 @@ function DF.BuildFilterDesignerPage(guiRef, pageRef, dbRef, Add, AddSpace)
 
 
 
-        DF:DebugWarn("GUI", "Filter Designer: no row for %s filter '%s'", tostring(kind), tostring(key))
+        if DF:DebugActive("GUI") then
+            DF:DebugWarn("GUI", "Filter Designer: no row for %s filter '%s'", tostring(kind), tostring(key))
+        end
     end
 
 

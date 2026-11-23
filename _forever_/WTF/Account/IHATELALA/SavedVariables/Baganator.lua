@@ -89,12 +89,17 @@ BAGANATOR_CONFIG = {
 ["1"] = false,
 ["default_key"] = false,
 ["default_questitem"] = false,
+["2"] = false,
+["5"] = false,
+["4"] = false,
 ["default_consumable"] = false,
 ["default_tradegoods"] = false,
 ["default_hearthstone"] = false,
 ["default_other"] = false,
 ["default_auto_equipment_sets"] = false,
 ["default_container"] = false,
+["6"] = false,
+["3"] = false,
 ["default_quiver"] = false,
 },
 ["icon_mark_unusable"] = false,
@@ -112,14 +117,20 @@ BAGANATOR_CONFIG = {
 ["category_display_order"] = {
 "default_auto_recents",
 "----",
+"_3",
+"5",
 "1",
-"default_consumable",
+"3",
+"4",
+"6",
+"__end",
 "_1",
 "default_weapon",
 "default_armor",
 "default_auto_equipment_sets",
 "__end",
 "default_questitem",
+"2",
 "_2",
 "default_reagent",
 "default_tradegoods",
@@ -162,6 +173,9 @@ BAGANATOR_CONFIG = {
 ["1"] = {
 ["name"] = "EQUIPMENT",
 },
+["3"] = {
+["name"] = "Consumables",
+},
 ["2"] = {
 ["name"] = "CRAFTING",
 },
@@ -191,6 +205,40 @@ BAGANATOR_CONFIG = {
 ["showGroupPrefix"] = true,
 ["priority"] = 0,
 },
+["3"] = {
+["showGroupPrefix"] = true,
+["priority"] = 0,
+},
+["2"] = {
+["showGroupPrefix"] = true,
+["priority"] = 0,
+["addedItems"] = {
+["i:9259"] = true,
+},
+},
+["5"] = {
+["showGroupPrefix"] = true,
+["priority"] = 0,
+},
+["default_junk"] = {
+["addedItems"] = {
+["i:17058"] = true,
+},
+},
+["default_consumable"] = {
+["showGroupPrefix"] = true,
+["priority"] = -1,
+["addedItems"] = {
+["i:20746"] = true,
+},
+},
+["6"] = {
+["showGroupPrefix"] = true,
+["priority"] = 0,
+["addedItems"] = {
+["i:20746"] = true,
+},
+},
 ["default_keyring"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = -1,
@@ -202,6 +250,14 @@ BAGANATOR_CONFIG = {
 ["priority"] = -1,
 ["hideIn"] = {
 },
+["addedItems"] = {
+["i:4470"] = true,
+["i:4471"] = true,
+},
+},
+["4"] = {
+["showGroupPrefix"] = true,
+["priority"] = 0,
 },
 },
 ["warband_bank_view_width"] = 14,
@@ -212,12 +268,14 @@ BAGANATOR_CONFIG = {
 ["icon_text_quality_colors"] = false,
 ["bag_view_type"] = "category",
 ["icon_text_font_size"] = 14,
-["sort_ignore_slots_count_2"] = 0,
 ["setting_anchors"] = false,
+["sort_ignore_slots_count_2"] = 0,
 ["disabled_skins"] = {
 },
 ["bag_view_width"] = 12,
 ["category_section_toggled"] = {
+["3"] = false,
+["2"] = false,
 },
 ["character_select_position"] = {
 "RIGHT",
@@ -227,7 +285,25 @@ BAGANATOR_CONFIG = {
 0,
 },
 ["new_items_flashing"] = true,
-["debug_keywords"] = false,
+["skins"] = {
+["blizzard"] = {
+["no_frame_borders"] = false,
+["view_transparency"] = 0,
+["empty_slot_background"] = false,
+},
+["elvui"] = {
+["use_bag_font"] = false,
+},
+["blizzard_black"] = {
+["empty_slot_background"] = false,
+},
+["dark"] = {
+["no_frame_borders"] = false,
+["square_icons"] = false,
+["view_transparency"] = 0.3,
+["empty_slot_background"] = false,
+},
+},
 ["buttons"] = {
 ["allCharacters"] = "default",
 ["guild"] = "hide",
@@ -252,25 +328,7 @@ BAGANATOR_CONFIG = {
 0,
 0,
 },
-["skins"] = {
-["blizzard"] = {
-["no_frame_borders"] = false,
-["view_transparency"] = 0,
-["empty_slot_background"] = false,
-},
-["elvui"] = {
-["use_bag_font"] = false,
-},
-["blizzard_black"] = {
-["empty_slot_background"] = false,
-},
-["dark"] = {
-["no_frame_borders"] = false,
-["square_icons"] = false,
-["view_transparency"] = 0.3,
-["empty_slot_background"] = false,
-},
-},
+["debug_keywords"] = false,
 ["bag_view_position"] = {
 "BOTTOMRIGHT",
 -123.333251953125,
@@ -293,8 +351,28 @@ BAGANATOR_CONFIG = {
 ["category_group_empty_slots"] = true,
 ["custom_categories"] = {
 ["1"] = {
-["name"] = "Potions+Bandages",
+["name"] = "Potions Bandages",
 ["search"] = "#potions|#bandages",
+},
+["3"] = {
+["name"] = "Food",
+["search"] = "#consumable&#food drink",
+},
+["2"] = {
+["name"] = "Turn Ins",
+["search"] = "",
+},
+["5"] = {
+["name"] = "Explosives",
+["search"] = "#consumable&#explosives",
+},
+["4"] = {
+["name"] = "Flasks Elixirs",
+["search"] = "#consumable&(#flasks|#elixirs)",
+},
+["6"] = {
+["name"] = "Other",
+["search"] = "#consumable&#other",
 },
 },
 ["icon_bottom_left_corner_array"] = {

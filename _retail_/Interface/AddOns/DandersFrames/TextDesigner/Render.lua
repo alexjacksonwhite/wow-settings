@@ -34,6 +34,9 @@ local CONTENT_HINTS = {
     name              = "name",
     class             = "name",
     level             = "name",
+    level_difficulty  = "name",
+    classification    = "name",
+    target_name       = "name",
     race              = "name",
     faction           = "name",
     race_level_faction= "name",
@@ -46,6 +49,7 @@ local CONTENT_HINTS = {
     hp_deficit        = "health",
     hp_max_reduction  = "health",
     status_text       = "health",
+    status_afk        = "health",
 
     power_current     = "power",
     power_percent     = "power",
@@ -62,6 +66,8 @@ local CONTENT_HINTS = {
     range_text        = "range",
 
     group             = "all",
+
+    backdrop          = "name",
 }
 
 
@@ -144,13 +150,62 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+local SPOT_FALLBACK = { RING_ABOVE = "TOP", RING_BELOW = "BOTTOM", RING_CENTER = "CENTER",
+                        RING_GAP_LEFT = "LEFT", RING_GAP_RIGHT = "RIGHT" }
+Render.SPOTS = SPOT_FALLBACK
+local SPOT_MIRROR = { RING_GAP_LEFT = "RING_GAP_RIGHT", RING_GAP_RIGHT = "RING_GAP_LEFT" }
+
+local function spotRegion(frame, key)
+    if frame.dfMirrorText == true and SPOT_MIRROR[key] then key = SPOT_MIRROR[key] end
+    local spots = frame._tdSpots
+    if not spots then
+        spots = {}
+        frame._tdSpots = spots
+    end
+    local spot = spots[key]
+    if not spot then
+        spot = CreateFrame("Frame", nil, frame)
+        spot:SetSize(1, 1)
+        spots[key] = spot
+    end
+    local fn = rawget(frame, "dfTDAnchorSpot")
+    local x, y
+    if fn then x, y = fn(frame, key) end
+    local rel
+    if x then rel = "CENTER" else rel, x, y = SPOT_FALLBACK[key], 0, 0 end
+
+    if spot._tdRel ~= rel or spot._tdX ~= x or spot._tdY ~= y then
+        spot:ClearAllPoints()
+        spot:SetPoint("CENTER", frame, rel, x, y)
+        spot._tdRel, spot._tdX, spot._tdY = rel, x, y
+    end
+    return spot
+end
+Render.SpotRegion = spotRegion
+
 local function resolveAnchorTarget(elem, frame, fontStringsById, enabledById)
     local target = elem.anchorTo or "FRAME"
     if target == "FRAME" then return frame end
+    if SPOT_FALLBACK[target] then return spotRegion(frame, target) end
     local targetId = tonumber(target)
-    if targetId and fontStringsById and fontStringsById[targetId]
-        and (not enabledById or enabledById[targetId]) then
-        return fontStringsById[targetId]
+    if targetId and (not enabledById or enabledById[targetId]) then
+        if fontStringsById and fontStringsById[targetId] then return fontStringsById[targetId] end
+
+        local bd = frame._tdBackdrops and frame._tdBackdrops[targetId]
+        if bd then return bd end
     end
     return frame
 end
@@ -223,9 +278,46 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+local function mirrorPoint(point)
+    if type(point) ~= "string" then return point end
+    if point:find("LEFT", 1, true) then return (point:gsub("LEFT", "RIGHT")) end
+    if point:find("RIGHT", 1, true) then return (point:gsub("RIGHT", "LEFT")) end
+    return point
+end
+
+
+
+local function placement(frame, elem)
+    local point, x, y = elem.anchor or "CENTER", elem.offsetX or 0, elem.offsetY or 0
+
+
+    local slide = elem.showOnHover and tonumber(elem.hoverSlide)
+    if slide and slide ~= 0 and frame then
+        x = x + slide * (1 - (frame._tdHoverT or 0))
+    end
+    if frame and frame.dfMirrorText == true then
+        point = mirrorPoint(point)
+        if x ~= 0 then x = -x end
+    end
+    return point, x, y
+end
+Render.Placement = placement
+Render.MirrorPoint = mirrorPoint
+
+
+
 local function applyPosition(fs, frame, elem, fontStringsById, enabledById)
     local target = resolveAnchorTarget(elem, frame, fontStringsById, enabledById)
-    local point, x, y = elem.anchor or "CENTER", elem.offsetX or 0, elem.offsetY or 0
+    local point, x, y = placement(frame, elem)
 
 
 
@@ -361,8 +453,10 @@ local function suspendMirrors(frame, reg, why)
         Render._mirrorSuspendWarned = true
         DF:DebugWarn("TD", "mirror write denied — AD text colour covers frozen until combat ends")
     end
-    DF:Debug("TD", "mirror write denied (%s) — '%s' covers suspended until combat ends (unit=%s)",
-        tostring(why), tostring(reg.category), tostring(frame.unit))
+    if DF:DebugActive("TD") then
+        DF:Debug("TD", "mirror write denied (%s) — '%s' covers suspended until combat ends (unit=%s)",
+            tostring(why), tostring(reg.category), tostring(frame.unit))
+    end
 end
 
 
@@ -484,6 +578,198 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+local function ensureUnderlay(frame)
+    local u = frame._tdUnderlay
+    if u then return u end
+    u = CreateFrame("Frame", nil, frame)
+    u:SetAllPoints(frame)
+    u:SetFrameLevel(frame:GetFrameLevel() + 1)
+    frame._tdUnderlay = u
+    return u
+end
+
+local BACKDROP_SLOTS = 14
+local function acquireBackdrop(frame, elem)
+    frame._tdBackdrops = frame._tdBackdrops or {}
+    local bd = frame._tdBackdrops[elem.id]
+    if bd then return bd end
+    bd = CreateFrame("Frame", nil, ensureTdOverlay(frame))
+    frame._tdBackdropSlot = (frame._tdBackdropSlot or 0) + 1
+    bd._tdSlot = -8 + ((frame._tdBackdropSlot - 1) % BACKDROP_SLOTS)
+    frame._tdBackdrops[elem.id] = bd
+    return bd
+end
+
+local function backdropTextures(bd)
+    local s = bd._tdSurface
+    if s then return s.textures or {} end
+    return bd._tdPlain and { bd._tdPlain } or {}
+end
+
+local function hideBackdrop(bd)
+    if bd._tdSurface and bd._tdSurface.Hide then bd._tdSurface:Hide() end
+    if bd._tdPlain then bd._tdPlain:Hide() end
+    bd:Hide()
+end
+
+local function paintBackdrop(frame, elem, bd, fontStringsById, enabledById)
+    local w = tonumber(elem.width) or 60
+    local h = tonumber(elem.height) or 18
+    bd:SetSize(w > 1 and w or 1, h > 1 and h or 1)
+    applyPosition(bd, frame, elem, fontStringsById, enabledById)
+    local host = (elem.layer == "BEHIND") and ensureUnderlay(frame) or ensureTdOverlay(frame)
+
+    if bd._tdHost ~= host then
+        if bd._tdSurface and bd._tdSurface.Hide then bd._tdSurface:Hide() end
+        if bd._tdPlain then bd._tdPlain:Hide() end
+        bd._tdSurface, bd._tdPlain, bd._tdHost = nil, nil, host
+    end
+    local c = elem.color or {}
+    local r, g, b, a = c.r or 0, c.g or 0, c.b or 0, c.a or 0.6
+    local border = type(elem.borderColor) == "table" and elem.borderColor or false
+    local radius = (elem.shape == "PILL") and 8 or 4
+    local UI = DF.GUI
+    if UI and UI.CreateRoundedSurface then
+        bd._tdSurface = UI:CreateRoundedSurface(host, {
+            radius = radius, fill = { r, g, b, a }, border = border, borderWidth = 1,
+            sublevel = bd._tdSlot, anchorTo = bd,
+        })
+        if bd._tdSurface and bd._tdSurface.Show then bd._tdSurface:Show() end
+    else
+
+        local t = bd._tdPlain
+        if not t then
+            t = host:CreateTexture(nil, "BACKGROUND", nil, bd._tdSlot)
+            bd._tdPlain = t
+        end
+        t:SetAllPoints(bd)
+        t:SetColorTexture(r, g, b, a)
+        t:Show()
+    end
+    bd:Show()
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Render.HOVER_FADE = 0.15
+
+local function hoverRegion(frame, id)
+    return (frame._tdFontStrings and frame._tdFontStrings[id]) or (frame._tdBackdrops and frame._tdBackdrops[id])
+end
+
+local function setRegionAlpha(region, a)
+    if not region then return end
+    if region._tdSlot then
+        for _, t in ipairs(backdropTextures(region)) do t:SetAlpha(a) end
+    else
+        region:SetAlpha(a)
+    end
+end
+
+
+
+local function applyHover(frame, elem, region)
+    local els = frame._tdHoverEls
+    if elem.showOnHover then
+        if not els then
+            els = {}
+            frame._tdHoverEls = els
+        end
+        els[elem.id] = elem
+        setRegionAlpha(region, frame._tdHoverT or 0)
+    else
+        if els and els[elem.id] then els[elem.id] = nil end
+        if region._tdHoverA ~= 1 then
+            setRegionAlpha(region, 1)
+        end
+    end
+    region._tdHoverA = elem.showOnHover and (frame._tdHoverT or 0) or 1
+end
+
+local function hoverStep(frame)
+    local t = frame._tdHoverT or 0
+    local els = frame._tdHoverEls
+    if not els then return end
+    for id, elem in pairs(els) do
+        local region = hoverRegion(frame, id)
+        if region then
+            setRegionAlpha(region, t)
+            region._tdHoverA = t
+            if elem.hoverSlide and elem.hoverSlide ~= 0 then
+                applyPosition(region, frame, elem, frame._tdFontStrings, nil)
+            end
+        end
+    end
+end
+
+
+
+function Render:SetHover(frame, on)
+    if not frame then return end
+    on = (on or frame._tdForceHover) and true or false
+    frame._tdHoverOn = on
+    local goal = on and 1 or 0
+    local els = frame._tdHoverEls
+    if not (els and next(els)) or not frame._tdOverlay then
+        frame._tdHoverT = goal
+        return
+    end
+    if (frame._tdHoverT or 0) == goal then
+        hoverStep(frame)
+        return
+    end
+    local ov = frame._tdOverlay
+    ov:SetScript("OnUpdate", function(self, elapsed)
+        local t = frame._tdHoverT or 0
+        local step = (elapsed or 0) / Render.HOVER_FADE
+        if frame._tdHoverOn then t = t + step else t = t - step end
+        if t >= 1 then t = 1 elseif t <= 0 then t = 0 end
+        frame._tdHoverT = t
+        hoverStep(frame)
+        if t == (frame._tdHoverOn and 1 or 0) then self:SetScript("OnUpdate", nil) end
+    end)
+end
+
+
+
+
+
+function DF:OnFrameHoverChanged(frame, on)
+    if not frame then return end
+    Render:SetHover(frame, on)
+    local hook = rawget(frame, "dfHoverHook")
+    if hook then hook(frame, on and true or false) end
+end
+
+
+
+
+
+
+
 local function updateOne(frame, elem, source, globalDefaults, enabledById)
 
 
@@ -501,6 +787,15 @@ local function updateOne(frame, elem, source, globalDefaults, enabledById)
     if not elem.enabled then
         local existing = frame._tdFontStrings and frame._tdFontStrings[elem.id]
         if existing then existing:Hide() end
+        local bd = frame._tdBackdrops and frame._tdBackdrops[elem.id]
+        if bd then hideBackdrop(bd) end
+        if frame._tdHoverEls then frame._tdHoverEls[elem.id] = nil end
+        return
+    end
+    if elem.contentType == "backdrop" then
+        local bd = acquireBackdrop(frame, elem)
+        paintBackdrop(frame, elem, bd, frame._tdFontStrings, enabledById)
+        applyHover(frame, elem, bd)
         return
     end
     local fs = acquireFontString(frame, elem)
@@ -531,6 +826,7 @@ local function updateOne(frame, elem, source, globalDefaults, enabledById)
     local safeText = getMS().SafeText(text)
     fs:SetText(safeText)
     fs:Show()
+    applyHover(frame, elem, fs)
 
     if frame._tdMirrors then
         mirrorElement(frame, elem, fs, app, safeText)
@@ -550,7 +846,9 @@ end
 
 function Render:UpdateFrame(frame, tdDB, source, hint, isPreview)
     if not frame or not tdDB then
-        DF:Debug("TD", "Render:UpdateFrame: nil frame or tdDB (isPreview=%s)", tostring(isPreview))
+        if DF:DebugActive("TD") then
+            DF:Debug("TD", "Render:UpdateFrame: nil frame or tdDB (isPreview=%s)", tostring(isPreview))
+        end
         return
     end
 
@@ -568,6 +866,7 @@ function Render:UpdateFrame(frame, tdDB, source, hint, isPreview)
         if frame._tdFontStrings then
             for _, fs in pairs(frame._tdFontStrings) do fs:Hide() end
         end
+        for _, bd in pairs(frame._tdBackdrops or {}) do hideBackdrop(bd) end
         syncMirrors(frame)
         return
     end
@@ -581,7 +880,11 @@ function Render:UpdateFrame(frame, tdDB, source, hint, isPreview)
     for _, elem in ipairs(tdDB.elements or {}) do
         if elem.enabled then
             enabledScratch[elem.id] = true
-            acquireFontString(frame, elem)
+            if elem.contentType == "backdrop" then
+                acquireBackdrop(frame, elem)
+            else
+                acquireFontString(frame, elem)
+            end
         end
     end
 
@@ -608,6 +911,14 @@ function Render:UpdateFrame(frame, tdDB, source, hint, isPreview)
         for id, fs in pairs(frame._tdFontStrings) do
             if not liveIdScratch[id] then
                 fs:Hide()
+            end
+        end
+        for id, bd in pairs(frame._tdBackdrops or {}) do
+            if not liveIdScratch[id] then hideBackdrop(bd) end
+        end
+        if frame._tdHoverEls then
+            for id in pairs(frame._tdHoverEls) do
+                if not liveIdScratch[id] then frame._tdHoverEls[id] = nil end
             end
         end
     end
@@ -711,7 +1022,16 @@ function Render:Teardown(frame)
         end
         frame._tdMirrors = nil
     end
+    if frame._tdBackdrops then
+        for _, bd in pairs(frame._tdBackdrops) do
+            hideBackdrop(bd)
+            bd:ClearAllPoints()
+        end
+        frame._tdBackdrops = nil
+    end
+    frame._tdHoverEls = nil
     if frame._tdOverlay then
+        frame._tdOverlay:SetScript("OnUpdate", nil)
         frame._tdOverlay:Hide()
         frame._tdOverlay:ClearAllPoints()
         frame._tdOverlay = nil
@@ -738,7 +1058,9 @@ function DF:RenderTextDesignerNow(frame, hint)
 
 
     if frame.isPetFrame then
-        DF:Debug("TD", "UpdateTextDesigner: skipping pet frame %s", tostring(frame.unit))
+        if DF:DebugActive("TD") then
+            DF:Debug("TD", "UpdateTextDesigner: skipping pet frame %s", tostring(frame.unit))
+        end
         return
     end
 
@@ -757,12 +1079,16 @@ function DF:RenderTextDesignerNow(frame, hint)
     frame.dfTDMemTestCleared = nil
     local db = DF:GetFrameDB(frame)
     if not db then
-        DF:Debug("TD", "UpdateTextDesigner: no db for frame.unit=%s", tostring(frame.unit))
+        if DF:DebugActive("TD") then
+            DF:Debug("TD", "UpdateTextDesigner: no db for frame.unit=%s", tostring(frame.unit))
+        end
         return
     end
     local tdDB = DF:ResolveTextDesigner(frame)
     if not tdDB then
-        DF:Debug("TD", "UpdateTextDesigner: no resolved textDesigner preset for unit=%s", tostring(frame.unit))
+        if DF:DebugActive("TD") then
+            DF:Debug("TD", "UpdateTextDesigner: no resolved textDesigner preset for unit=%s", tostring(frame.unit))
+        end
         return
     end
 

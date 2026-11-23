@@ -278,6 +278,7 @@ local SHIPPED_MEDIA_FILES = {
     "DF_Layer_Shade_Tube_Vert.png",
     "DF_Matte.tga",
     "DF_Minimalist.tga",
+    "DF_OuterGlow.tga",
     "DF_Pattern_Biohazard_V1.png",
     "DF_Pattern_Heart_V1.png",
     "DF_Pattern_Heart_V2.png",
@@ -1304,6 +1305,7 @@ DF.PartyDefaults = {
     absorbBarAnchor = "TOPRIGHT",
     absorbBarAttachedClampMode = 1,
     absorbBarBackgroundColor = {r = 0, g = 0, b = 0, a = 1},
+    absorbBarBreakout = 0,
     absorbBarBlendMode = "BLEND",
     absorbBarColor = {r = 0, g = 0.83529418706894, b = 1, a = 0.80208319425583},
     absorbBarFrameLevel = 11,
@@ -1992,6 +1994,9 @@ DF.PartyDefaults = {
 
     frameHeight = 64,
     framePadding = 0,
+
+
+    healthInsideFrameBorder = false,
     frameSpacing = 1,
     frameScale = 1.0,
     frameWidth = 125,
@@ -2059,6 +2064,7 @@ DF.PartyDefaults = {
     healPredictionEnabled = true,
 
 
+    healPredictionBreakout = 0,
     healPredictionFrameLevel = 10,
     healPredictionHeight = 6,
     healPredictionMode = "OVERLAY",
@@ -2171,11 +2177,22 @@ DF.PartyDefaults = {
     showMinimapButton = true,
 
 
+    missingBuffBlessingDPS = "might",
+    missingBuffBlessingHealer = "wisdom",
+    missingBuffBlessingTank = "might",
     missingBuffCheckAttackPower = true,
+    missingBuffCheckBlessing = true,
     missingBuffCheckBronze = true,
     missingBuffCheckIntellect = true,
+
+
+
+
+    missingBuffCheckSalvation = false,
     missingBuffCheckSkyfury = true,
+    missingBuffCheckSpirit = true,
     missingBuffCheckStamina = true,
+    missingBuffCheckThorns = true,
     missingBuffCheckVersatility = true,
     missingBuffClassDetection = true,
     missingBuffHideFromBar = true,
@@ -2225,6 +2242,7 @@ DF.PartyDefaults = {
     missingBuffIconSize = 24,
     missingBuffIconX = 0,
     missingBuffIconY = 0,
+    missingBuffThornsTankOnly = true,
 
 
     nameColorClass = false,
@@ -2371,6 +2389,23 @@ DF.PartyDefaults = {
     petBorderSize = 1,
     petBorderStyle = "SOLID",
     petBorderTexture = "SOLID",
+
+
+
+
+
+    petBuffAnchor = "RIGHT",
+    petBuffGrowth = "LEFT_DOWN",
+    petBuffMax = 2,
+    petBuffOffsetX = -30,
+    petBuffOffsetY = 0,
+    petBuffSize = 16,
+    petDebuffAnchor = "LEFT",
+    petDebuffGrowth = "RIGHT_DOWN",
+    petDebuffMax = 2,
+    petDebuffOffsetX = 2,
+    petDebuffOffsetY = 0,
+    petDebuffSize = 16,
     petEnabled = false,
     petFrameHeight = 22,
     petFrameWidth = 130,
@@ -2408,6 +2443,8 @@ DF.PartyDefaults = {
     petPowerColor = {r = 0.2, g = 0.4, b = 0.9},
     petPowerColorMode = "POWER",
     petShowBorder = true,
+    petShowBuffs = false,
+    petShowDebuffs = true,
     petShowHealthText = true,
     petShowPowerBar = false,
     petTexture = "Interface\\AddOns\\DandersFrames\\Media\\DF_Minimalist",
@@ -2595,6 +2632,16 @@ DF.PartyDefaults = {
 
 
     resourceBarMatchAdjustFrameBorder = true,
+
+
+
+    resourceBarPlacement = "OVER",
+
+    resourceBarStripX = 0,
+    resourceBarStripY = 0,
+
+
+    resourceBarStripFrameLevel = 12,
     resourceBarOrientation = "HORIZONTAL",
     resourceBarReverseFill = false,
     resourceBarShowDPS = false,

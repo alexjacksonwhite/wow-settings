@@ -144,19 +144,22 @@ local specSpells = {
     },
     
 
+
+
+
     [253] = {
         friendly = nil,
-        hostile = { 193455, 75 },
+        hostile = { 193455, 75, 195645 },
         range = "40yd"
     },
     [254] = {
         friendly = nil,
-        hostile = { 19434, 75 },
+        hostile = { 19434, 75, 195645 },
         range = "40yd"
     },
     [255] = {
         friendly = nil,
-        hostile = { 259491, 75 },
+        hostile = { 259491, 75, 186270, 259387, 195645 },
         range = "40yd"
     },
     
@@ -303,7 +306,7 @@ local classFallbacks = {
     DEMONHUNTER = { friendly = nil, hostile = 185123 },
     DRUID       = { friendly = { 8936, 774, 88423, 2782 }, hostile = 8921 },
     EVOKER      = { friendly = { 361469, 431442, 355913 }, hostile = { 361469, 431442, 362969 } },
-    HUNTER      = { friendly = nil, hostile = 75 },
+    HUNTER      = { friendly = nil, hostile = { 75, 195645, 186270 } },
     MAGE        = { friendly = { 1459, 475 }, hostile = 116 },
     MONK        = { friendly = { 116670, 115450, 218164 }, hostile = 115546 },
     PALADIN     = { friendly = { 19750, 85673, 4987, 213644 }, hostile = 62124 },
@@ -321,7 +324,7 @@ local classFallbacks = {
 if DF.IS_FOREVER then
     classFallbacks = {
         DRUID   = { friendly = { 5185, 774, 8936 }, hostile = { 5176, 8921 } },
-        HUNTER  = { friendly = nil, hostile = { 75 } },
+        HUNTER  = { friendly = nil, hostile = { 75, 2973 } },
         MAGE    = { friendly = { 1459 }, hostile = { 133, 116 } },
         PALADIN = { friendly = { 635, 19750 }, hostile = { 879 } },
         PRIEST  = { friendly = { 2050, 2061 }, hostile = { 585 } },
@@ -388,6 +391,9 @@ local friendlySpells = {}
 local hostileSpells = {}
 local currentFriendlySpell = nil
 local currentHostileSpell = nil
+
+
+local hostileUserFirst = false
 local currentSpecID = nil
 
 
@@ -413,6 +419,7 @@ local function UpdateRangeSpell()
     currentSpecID = specID
     wipe(friendlySpells)
     wipe(hostileSpells)
+    hostileUserFirst = false
 
 
     local userSpellID = nil
@@ -434,6 +441,7 @@ local function UpdateRangeSpell()
         if IsPlayerSpell(userSpellID) then
             AddKnownSpells(friendlySpells, userSpellID)
             AddKnownSpells(hostileSpells, userSpellID)
+            hostileUserFirst = true
             source = "user override"
         else
 
@@ -463,8 +471,10 @@ local function UpdateRangeSpell()
     currentRezSpell = rezSpells[1]
 
     if currentFriendlySpell or currentHostileSpell then
-        DF:Debug("RANGE", "range spells (%s, spec %s): friendly=%s hostile=%s", source,
-            tostring(specID), DescribeSpells(friendlySpells), DescribeSpells(hostileSpells))
+        if DF:DebugActive("RANGE") then
+            DF:Debug("RANGE", "range spells (%s, spec %s): friendly=%s hostile=%s", source,
+                tostring(specID), DescribeSpells(friendlySpells), DescribeSpells(hostileSpells))
+        end
         return
     end
 
@@ -472,8 +482,10 @@ local function UpdateRangeSpell()
 
 
 
-    DF:DebugWarn("RANGE", "no range spell for class %s (spec %s) - falling back to interact distance",
-        tostring(playerClass), tostring(specID))
+    if DF:DebugActive("RANGE") then
+        DF:DebugWarn("RANGE", "no range spell for class %s (spec %s) - falling back to interact distance",
+            tostring(playerClass), tostring(specID))
+    end
 end
 
 
@@ -568,14 +580,29 @@ local function CheckUnitRange(unit)
 
     if UnitCanAttack("player", unit) then
 
-        for i = 1, #hostileSpells do
-            local inRange = SpellRangeAnswer(hostileSpells[i], unit)
+
+
+
+
+        local first = 1
+        if hostileUserFirst and hostileSpells[1] then
+            local inRange = SpellRangeAnswer(hostileSpells[1], unit)
             if inRange ~= nil then
                 return inRange
             end
+            first = 2
+        end
+        local sawFalse = false
+        for i = first, #hostileSpells do
+            local inRange = SpellRangeAnswer(hostileSpells[i], unit)
+            if inRange == true then
+                return true
+            elseif inRange == false then
+                sawFalse = true
+            end
         end
 
-        return true
+        return not sawFalse
     end
 
 
@@ -658,9 +685,27 @@ function DF:UpdateRange(frame)
     if not frame or not frame.unit then return end
     
     if DF:MemTestDisabled("enableRange") then return end
-    if DF.testMode or DF.raidTestMode then return end
+    if DF:FrameInTestScope(frame, "any") then return end
     
     local unit = frame.unit
+
+
+
+
+
+
+
+    local sdb = frame.dfStandalone and frame.dfDB
+    if sdb and sdb.rangeFadeEnabled == false then
+        local dfSecret = issecretvalue and issecretvalue(frame.dfInRange)
+        if dfSecret or frame.dfInRange ~= true then
+            frame.dfInRange = true
+            if DF.UpdateRangeAppearance then
+                DF:UpdateRangeAppearance(frame)
+            end
+        end
+        return
+    end
 
 
 
@@ -677,7 +722,9 @@ function DF:UpdateRange(frame)
         return
     end
 
-    if not IsInGroup() and not IsInRaid() then
+
+
+    if not frame.dfStandalone and not IsInGroup() and not IsInRaid() then
         local dfSecret = issecretvalue and issecretvalue(frame.dfInRange)
         if dfSecret or frame.dfInRange ~= true then
             frame.dfInRange = true
@@ -720,7 +767,9 @@ function DF:UpdateRange(frame)
 
     debugStats.cacheMisses = debugStats.cacheMisses + 1
     rangeCache[unit] = inRange
-    DebugPrint("UPDATE", unit, "was:", tostring(cached), "now:", tostring(inRange))
+    if DF:DebugActive("RANGE") then
+        DebugPrint("UPDATE", unit, "was:", tostring(cached), "now:", tostring(inRange))
+    end
 
 
 
@@ -876,8 +925,30 @@ local function RangeCheckFrame(frame)
     end
 end
 
+
+
+
+
+
+
+
+local registeredRangeFrames = setmetatable({}, { __mode = "k" })
+
+function DF:RegisterRangeFrame(frame)
+    if not frame then return end
+    registeredRangeFrames[frame] = true
+end
+
+function DF:UnregisterRangeFrame(frame)
+    if not frame then return end
+    registeredRangeFrames[frame] = nil
+end
+
 rangeAnimGroup:SetScript("OnLoop", function()
     if DF:MemTestDisabled("enableRange") then return end
+    for frame in pairs(registeredRangeFrames) do
+        RangeCheckFrame(frame)
+    end
 
     if not (DF.GroupHeadersReady and DF:GroupHeadersReady()) then return end
 

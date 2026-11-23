@@ -48,6 +48,17 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+
+local RAIL_OLD_DEFAULT_W, RAIL_NEW_DEFAULT_W, RAIL_MIN_W, RAIL_MIN_H = 640, 700, 580, 440
 function DF:GetWindowState()
     if not DandersFramesDB_v2 then DandersFramesDB_v2 = {} end
     local ws = DandersFramesDB_v2.windowState
@@ -55,7 +66,136 @@ function DF:GetWindowState()
         ws = {}
         DandersFramesDB_v2.windowState = ws
     end
+    if not ws._railWidth700 then
+        if ws.width == RAIL_OLD_DEFAULT_W then ws.width = RAIL_NEW_DEFAULT_W end
+        ws._railWidth700 = true
+    end
+    if type(ws.width) == "number" and ws.width < RAIL_MIN_W then ws.width = RAIL_MIN_W end
+    if type(ws.height) == "number" and ws.height < RAIL_MIN_H then ws.height = RAIL_MIN_H end
     return ws
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+DF.ProfileRootTables = DF.ProfileRootTables or {}
+DF.ProfileRootTableOrder = DF.ProfileRootTableOrder or {}
+
+
+local RESERVED_ROOT_KEYS = {
+    party = true, raid = true, raidAutoProfiles = true, linkedSections = true,
+    classColors = true, powerColors = true, roleColors = true, dispelColors = true,
+    auraBlacklist = true, filterPresetOverrides = true, filterMutedSpellIDs = true,
+    customAuraFilters = true, auraDesignerPresets = true, textDesignerPresets = true,
+    partyEnabled = true, raidEnabled = true, settingsFont = true, settingsFontOutline = true,
+    fontSlug = true, version = true, profileName = true, sourceFlavor = true, categories = true,
+}
+
+local function RootTableError(fmt, ...)
+    if DF.DebugError then DF:DebugError("PROFILE", fmt, ...) end
+end
+
+
+function DF:ApplyProfileRootTable(profile, key)
+    local spec = DF.ProfileRootTables[key]
+    if not spec or type(profile) ~= "table" then return end
+    local t = profile[key]
+    if type(t) == "table" and spec.migrate then
+        local ok, err = pcall(spec.migrate, t, profile)
+        if not ok then RootTableError("profile-root table %s: migrate failed: %s", key, tostring(err)) end
+    end
+    t = profile[key]
+    if type(t) ~= "table" then
+        profile[key] = DF:DeepCopy(spec.defaults or {})
+    elseif spec.defaults then
+        for k, v in pairs(spec.defaults) do
+            if t[k] == nil then t[k] = DF:DeepCopy(v) end
+        end
+    end
+end
+
+
+function DF:ApplyProfileRootDefaults(profile)
+    for _, key in ipairs(DF.ProfileRootTableOrder) do
+        DF:ApplyProfileRootTable(profile, key)
+    end
+end
+
+function DF:RegisterProfileRootTable(key, spec)
+    if type(key) ~= "string" or key == "" or key:sub(1, 1) == "_" or RESERVED_ROOT_KEYS[key] then
+        RootTableError("RegisterProfileRootTable: '%s' cannot be registered", tostring(key))
+        return false
+    end
+    if spec ~= nil and type(spec) ~= "table" then
+        RootTableError("RegisterProfileRootTable: '%s' needs a spec table", key)
+        return false
+    end
+    spec = spec or {}
+    if spec.defaults ~= nil and type(spec.defaults) ~= "table" then
+        RootTableError("RegisterProfileRootTable: '%s' defaults must be a table", key)
+        return false
+    end
+    if spec.migrate ~= nil and type(spec.migrate) ~= "function" then
+        RootTableError("RegisterProfileRootTable: '%s' migrate must be a function", key)
+        return false
+    end
+    if not DF.ProfileRootTables[key] then
+        table.insert(DF.ProfileRootTableOrder, key)
+    end
+    DF.ProfileRootTables[key] = {
+        defaults = spec.defaults,
+        migrate = spec.migrate,
+        exportable = spec.exportable ~= false,
+        exportCategory = spec.exportCategory,
+    }
+    if DF.db and DandersFramesDB_v2 and type(DandersFramesDB_v2.profiles) == "table" then
+        for _, profile in pairs(DandersFramesDB_v2.profiles) do
+            DF:ApplyProfileRootTable(profile, key)
+        end
+    end
+    return true
+end
+
+
+local function HasProfileRootTable(data)
+    for _, key in ipairs(DF.ProfileRootTableOrder) do
+        if type(data[key]) == "table" then return true end
+    end
+    return false
+end
+
+
+local function RootTableTravels(spec, categorySet)
+    if not spec.exportable then return false end
+    if categorySet == nil then return true end
+    return spec.exportCategory ~= nil and categorySet[spec.exportCategory] == true
 end
 
 
@@ -104,6 +244,103 @@ function DF:ResetFullProfile()
     if DF.TextDesigner and DF.TextDesigner.Preview and DF.TextDesigner.Preview.RefreshAll then
         DF.TextDesigner.Preview:RefreshAll()
     end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local GROUP_FRAMES_ROOT_KEYS = { "party", "raid", "raidAutoProfiles", "linkedSections" }
+local GROUP_FRAMES_KEEP_MODE_KEYS = {
+
+    "hideBlizzardPartyFrames", "hideBlizzardRaidFrames", "hideDefaultPlayerFrame",
+    "hideDefaultPlayerFrameRaidOnly", "showBlizzardSideMenu", "pixelPerfect", "showMinimapButton",
+
+    "fontShadowOffsetX", "fontShadowOffsetY", "fontShadowColor",
+
+    "minimapIcon", "useSecureHeaders",
+}
+DF.GroupFramesResetKeepKeys = GROUP_FRAMES_KEEP_MODE_KEYS
+
+function DF:ResetGroupFrames()
+    local L = DF.L
+    if InCombatLockdown() then
+        DF:Err(L["Cannot use this action in combat."])
+        return false
+    end
+
+
+    local APU = DF.AutoProfilesUI
+    if APU and APU.IsEditing and APU:IsEditing() then
+        DF:Err(L["Finish editing the auto layout first."])
+        return false
+    end
+    if not (DandersFramesDB_v2 and DandersFramesDB_v2.profiles) then return false end
+    local name = DF:GetCurrentProfile()
+
+    local p = DandersFramesDB_v2.profiles[name]
+    if type(p) ~= "table" then return false end
+    local fresh = DF:NewProfileTable()
+
+    for _, mode in ipairs({ "party", "raid" }) do
+        local old, new = p[mode], fresh[mode]
+        if type(old) == "table" and type(new) == "table" then
+            for _, key in ipairs(GROUP_FRAMES_KEEP_MODE_KEYS) do
+                local v = rawget(old, key)
+                if v ~= nil then new[key] = DF:DeepCopy(v) end
+            end
+        end
+    end
+    for _, key in ipairs(GROUP_FRAMES_ROOT_KEYS) do
+        p[key] = fresh[key]
+    end
+
+
+
+
+    local partyName = DF.DefaultPresetNameForMode and DF.DefaultPresetNameForMode("party") or "Party"
+    local raidName = DF.DefaultPresetNameForMode and DF.DefaultPresetNameForMode("raid") or "Raid"
+    for _, libKey in ipairs({ "auraDesignerPresets", "textDesignerPresets" }) do
+        local lib = p[libKey]
+        if type(lib) == "table" then
+            lib[partyName], lib[raidName] = nil, nil
+        end
+    end
+    p._designerPresetsMigratedV1 = nil
+
+
+
+    DF:StampFreshProfileMigrations(p)
+
+    DF:ActivateProfile(name, format(L["%s reset to defaults in profile %s."], L["Group Frames"], name))
+
+    if DF.TextDesigner and DF.TextDesigner.Preview and DF.TextDesigner.Preview.RefreshAll then
+        DF.TextDesigner.Preview:RefreshAll()
+    end
+    return true
 end
 
 
@@ -336,6 +573,8 @@ function DF:NewProfileTable()
         settingsFontOutline = "NONE",
     }
 
+    DF:ApplyProfileRootDefaults(profile)
+
 
 
     DF:StampFreshProfileMigrations(profile)
@@ -385,7 +624,9 @@ function DF:ActivateProfile(name, message)
 
 
     DF.GlobalFontTemp = nil
-    DF:Debug("PROFILE", "ActivateProfile: cleared runtime state before switching to " .. name)
+    if DF:DebugActive("PROFILE") then
+        DF:Debug("PROFILE", "ActivateProfile: cleared runtime state before switching to " .. name)
+    end
 
 
     local p = DandersFramesDB_v2.profiles[name]
@@ -393,6 +634,8 @@ function DF:ActivateProfile(name, message)
     if p.raidEnabled         == nil then p.raidEnabled         = true end
     if p.settingsFont        == nil then p.settingsFont        = "DF Roboto SemiBold" end
     if p.settingsFontOutline == nil or p.settingsFontOutline == "" then p.settingsFontOutline = "NONE" end
+
+    DF:ApplyProfileRootDefaults(p)
 
 
     DandersFramesDB_v2.currentProfile = name
@@ -479,7 +722,9 @@ function DF:ActivateProfile(name, message)
 
 
 
-    DF:Debug("PROFILE", "ActivateProfile: switch to %s complete", tostring(name))
+    if DF:DebugActive("PROFILE") then
+        DF:Debug("PROFILE", "ActivateProfile: switch to %s complete", tostring(name))
+    end
 
     DF:Say(message)
 
@@ -496,6 +741,10 @@ function DF:ActivateProfile(name, message)
             DF.AutoProfilesUI:EvaluateAndApply()
         end
     end)
+
+
+
+    if DF.FireAPICallback then DF:FireAPICallback("OnProfileChanged", name) end
 end
 
 
@@ -550,6 +799,70 @@ function DF:DuplicateProfile(newName)
     DF:FullProfileRefresh()
     
     DF:Say(format(L["Duplicated profile '%s' to '%s'."], currentName, newName))
+    return true
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function DF:RenameProfile(oldName, newName)
+    local L = DF.L
+    if type(newName) == "string" then newName = newName:match("^%s*(.-)%s*$") end
+    if type(newName) ~= "string" or newName == "" then
+        DF:Err(L["Please enter a profile name."])
+        return false, "empty"
+    end
+    if oldName == "Default" then
+        DF:Err(L["The Default profile can't be renamed."])
+        return false, "default"
+    end
+    local sv = DandersFramesDB_v2
+    local profiles = sv and sv.profiles
+    if type(oldName) ~= "string" or type(profiles) ~= "table" or profiles[oldName] == nil then
+        return false, "missing"
+    end
+    if newName == oldName then return true end
+
+    if newName == "Default" or profiles[newName] ~= nil then
+        DF:Err(format(L["Profile '%s' already exists."], newName))
+        return false, "exists"
+    end
+
+    profiles[newName] = profiles[oldName]
+    profiles[oldName] = nil
+
+    if sv.currentProfile == oldName then sv.currentProfile = newName end
+    local char = DandersFramesCharDB
+    if type(char) == "table" then
+        if char.currentProfile == oldName then char.currentProfile = newName end
+        if type(char.specProfiles) == "table" then
+            for spec, name in pairs(char.specProfiles) do
+                if name == oldName then char.specProfiles[spec] = newName end
+            end
+        end
+    end
+
+
+    local AP = DF.AutoProfilesUI
+    if AP and AP.globalSnapshotOwner == oldName then AP.globalSnapshotOwner = newName end
+
+
+    local GUI = DF.GUI
+    if GUI and GUI.UpdateProfileChip then GUI.UpdateProfileChip() end
+
+    DF:Say(format(L["Renamed profile '%s' to '%s'."], oldName, newName))
     return true
 end
 
@@ -828,6 +1141,32 @@ local function ApplyProfileRootScalars(importData)
     end
 end
 
+
+
+local function ExportProfileRootTables(exportData, categorySet)
+    if not DF.db then return end
+    for _, key in ipairs(DF.ProfileRootTableOrder) do
+        local spec = DF.ProfileRootTables[key]
+        local t = DF.db[key]
+        if spec and RootTableTravels(spec, categorySet) and type(t) == "table" and next(t) then
+            exportData[key] = DF:DeepCopy(t)
+        end
+    end
+end
+
+
+
+
+local function ImportProfileRootTables(importData, categorySet)
+    if not DF.db then return end
+    for _, key in ipairs(DF.ProfileRootTableOrder) do
+        local spec = DF.ProfileRootTables[key]
+        if spec and RootTableTravels(spec, categorySet) and type(importData[key]) == "table" then
+            DF.db[key] = importData[key]
+        end
+    end
+end
+
 function DF:ExportProfile(categories, frameTypes, profileName)
     local L = DF.L
 
@@ -930,10 +1269,19 @@ function DF:ExportProfile(categories, frameTypes, profileName)
             exportData.linkedSections = DF:DeepCopy(DF.db.linkedSections)
         end
         CopyProfileRootScalars(exportData)
+
+        ExportProfileRootTables(exportData, nil)
         exportData.categories = nil
     else
 
         exportData.categories = categories
+
+
+
+        local namesModeKeys = false
+        for _, cat in ipairs(categories) do
+            if DF.ExportCategories and DF.ExportCategories[cat] then namesModeKeys = true break end
+        end
         if frameTypes.party and DF.db.party then
             exportData.party = self:ExtractCategorySettings(DF.db.party, categories)
         end
@@ -986,15 +1334,23 @@ function DF:ExportProfile(categories, frameTypes, profileName)
 
 
 
+
+        ExportProfileRootTables(exportData, categorySet)
         if categorySet.colors then
             if DF.db.classColors  and next(DF.db.classColors)  then exportData.classColors  = DF:DeepCopy(DF.db.classColors)  end
             if DF.db.powerColors  and next(DF.db.powerColors)  then exportData.powerColors  = DF:DeepCopy(DF.db.powerColors)  end
             if DF.db.roleColors   and next(DF.db.roleColors)   then exportData.roleColors   = DF:DeepCopy(DF.db.roleColors)   end
             if DF.db.dispelColors and next(DF.db.dispelColors) then exportData.dispelColors = DF:DeepCopy(DF.db.dispelColors) end
         end
+
+
+        if not namesModeKeys and HasProfileRootTable(exportData) then
+            if exportData.party and next(exportData.party) == nil then exportData.party = nil end
+            if exportData.raid and next(exportData.raid) == nil then exportData.raid = nil end
+        end
     end
 
-    if not exportData.party and not exportData.raid then
+    if not exportData.party and not exportData.raid and not HasProfileRootTable(exportData) then
         DF:Err(L["No data to export"])
         return nil
     end
@@ -1047,7 +1403,17 @@ local function ValidatePayloadShape(data)
             return nil, "Corrupt data"
         end
     end
-    if type(data.party) ~= "table" and type(data.raid) ~= "table" then
+
+
+
+    for _, key in ipairs(DF.ProfileRootTableOrder) do
+        local v = data[key]
+        if v ~= nil and type(v) ~= "table" then
+            return nil, "Corrupt data"
+        end
+    end
+
+    if type(data.party) ~= "table" and type(data.raid) ~= "table" and not HasProfileRootTable(data) then
         return nil, "No profile data found"
     end
 
@@ -1211,8 +1577,10 @@ local ValidateImportStringInner = DF.ValidateImportString
 function DF:ValidateImportString(str)
     local data, err = ValidateImportStringInner(self, str)
     if not data then
-        DF:DebugWarn("PROFILE", "import rejected: %s (length=%s)",
-            tostring(err), type(str) == "string" and #str or "not a string")
+        if DF:DebugActive("PROFILE") then
+            DF:DebugWarn("PROFILE", "import rejected: %s (length=%s)",
+                tostring(err), type(str) == "string" and #str or "not a string")
+        end
     end
     return data, err
 end
@@ -1252,8 +1620,21 @@ function DF:GetImportInfo(importData)
 
 
         info.detectedCategories = {}
+        local seen = {}
         for cat in pairs(DF.ExportCategories) do
             table.insert(info.detectedCategories, cat)
+            seen[cat] = true
+        end
+
+
+
+        for _, key in ipairs(DF.ProfileRootTableOrder) do
+            local spec = DF.ProfileRootTables[key]
+            local cat = spec and spec.exportable and spec.exportCategory
+            if cat and not seen[cat] and type(importData[key]) == "table" then
+                table.insert(info.detectedCategories, cat)
+                seen[cat] = true
+            end
         end
         table.sort(info.detectedCategories, function(a, b)
             local ia = DF.ExportCategoryInfo[a] and DF.ExportCategoryInfo[a].order or 99
@@ -1436,6 +1817,11 @@ function DF:ApplyImportedProfile(importData, selectedCategories, selectedFrameTy
 
         newProfile._parkedAD = nil
         newProfile._flavor = nil
+
+        for _, key in ipairs(DF.ProfileRootTableOrder) do
+            local cur = DF.db[key]
+            if type(cur) == "table" then newProfile[key] = DF:DeepCopy(cur) end
+        end
 
 
         DandersFramesDB_v2.currentProfile = profileName
@@ -1736,6 +2122,7 @@ function DF:ApplyImportedProfile(importData, selectedCategories, selectedFrameTy
             DF.db.linkedSections = importData.linkedSections
         end
         ApplyProfileRootScalars(importData)
+        ImportProfileRootTables(importData, nil)
     else
 
         local categoriesToImport = selectedCategories or importInfo.detectedCategories
@@ -1762,6 +2149,8 @@ function DF:ApplyImportedProfile(importData, selectedCategories, selectedFrameTy
         end
 
         if importCategorySet.other then ApplyProfileRootScalars(importData) end
+
+        ImportProfileRootTables(importData, importCategorySet)
 
 
 
@@ -1967,6 +2356,8 @@ function DF:ApplyImportedProfile(importData, selectedCategories, selectedFrameTy
     backfillDefaults(DF.db and DF.db.party, DF.PartyDefaults)
     backfillDefaults(DF.db and DF.db.raid, DF.RaidDefaults)
 
+    if DF.db then DF:ApplyProfileRootDefaults(DF._realProfile or DF.db) end
+
 
 
 
@@ -2031,6 +2422,12 @@ function DF:ApplyImportedProfile(importData, selectedCategories, selectedFrameTy
 
     if DF.PromptReloadIfEnableFlagsChanged then
         DF:PromptReloadIfEnableFlagsChanged()
+    end
+
+
+
+    if DF.FireAPICallback then
+        DF:FireAPICallback("OnProfileChanged", DandersFramesDB_v2 and DandersFramesDB_v2.currentProfile)
     end
 
     return true

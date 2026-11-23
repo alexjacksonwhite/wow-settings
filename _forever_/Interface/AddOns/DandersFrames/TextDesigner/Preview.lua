@@ -31,6 +31,13 @@ end
 
 
 
+function Preview:Bind(mockFrame, tdDB)
+    if activeMockFrame == mockFrame and activeTdDB == tdDB then return end
+    self:Init(mockFrame, tdDB)
+end
+
+
+
 
 
 
@@ -42,6 +49,10 @@ function Preview:RefreshPreview()
     local Render = DF.TextDesigner.Render
     local DataSource = DF.TextDesigner.DataSource
     if not Render or not DataSource then return end
+
+
+
+    if not activeMockFrame.dfTDHoverToggle then activeMockFrame._tdHoverT = 1 end
     Render:UpdateFrame(activeMockFrame, activeTdDB, DataSource.Mock(), "all", true)
 end
 
@@ -77,11 +88,20 @@ function Preview:RefreshLiveFrames()
     if DF.PinnedFrames and DF.PinnedFrames.RefreshTextDesigner then
         DF.PinnedFrames:RefreshTextDesigner()
     end
+
+
+    if DF.UpdateTextDesigner and DF.StandaloneFrames then
+        for f in pairs(DF.StandaloneFrames) do
+            if f.IsVisible and f:IsVisible() then DF:UpdateTextDesigner(f, "all") end
+        end
+    end
 end
 
 function Preview:RefreshAll()
-    DF:Debug("TD", "Preview:RefreshAll called, mockFrame=%s tdDB=%s",
-        tostring(activeMockFrame), tostring(activeTdDB))
+    if DF:DebugActive("TD") then
+        DF:Debug("TD", "Preview:RefreshAll called, mockFrame=%s tdDB=%s",
+            tostring(activeMockFrame), tostring(activeTdDB))
+    end
     self:RefreshPreview()
     self:RefreshLiveFrames()
 end

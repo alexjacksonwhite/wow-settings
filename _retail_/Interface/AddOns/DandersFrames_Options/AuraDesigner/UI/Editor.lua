@@ -56,6 +56,7 @@ local BADGE_COLORS = P.BADGE_COLORS
 local placedIndicators = P.placedIndicators
 local ClearPlacedIndicators = P.ClearPlacedIndicators
 local RefreshPlacedIndicators = P.RefreshPlacedIndicators
+local RefreshLiveFramesThrottled = P.RefreshLiveFramesThrottled
 local RefreshPreviewEffects = P.RefreshPreviewEffects
 local CreateEnableBanner = P.CreateEnableBanner
 local CreateSpecDropdown = P.CreateSpecDropdown
@@ -604,12 +605,23 @@ end
 
 
 
+
+local function GroupDrag(kind)
+    return function()
+        RefreshPlacedIndicators()
+        if kind == "debuff" then DF:InvalidateAuraLayout() end
+        RefreshLiveFramesThrottled()
+    end
+end
+
+
+
 local function BuildGroupPlacement(env, group, kind)
     local place, host = env.place, env.host
     local apply = GroupApply(kind)
     place(GUI:CreateDropdown(host, L["Anchor"], OPTS.ANCHOR_OPTIONS, group, "anchor", apply), 54)
-    place(GUI:CreateSlider(host, L["Offset X"], -150, 150, 1, group, "offsetX", apply, RefreshPlacedIndicators), 54)
-    place(GUI:CreateSlider(host, L["Offset Y"], -150, 150, 1, group, "offsetY", apply, RefreshPlacedIndicators), 54)
+    place(GUI:CreateSlider(host, L["Offset X"], -150, 150, 1, group, "offsetX", apply, GroupDrag(kind)), 54)
+    place(GUI:CreateSlider(host, L["Offset Y"], -150, 150, 1, group, "offsetY", apply, GroupDrag(kind)), 54)
 end
 
 
@@ -628,16 +640,16 @@ local function BuildGroupGrowth(env, group, kind)
     end
 
     place(GUI:CreateGrowthControl(host, group, "growDirection", apply), 158)
-    place(GUI:CreateSlider(host, L["Icons Per Row"], 1, 20, 1, group, "iconsPerRow", apply, RefreshPlacedIndicators), 54)
-    place(GUI:CreateSlider(host, L["Spacing"], -5, 20, 1, group, "spacing", apply, RefreshPlacedIndicators), 54)
+    place(GUI:CreateSlider(host, L["Icons Per Row"], 1, 20, 1, group, "iconsPerRow", apply, GroupDrag(kind)), 54)
+    place(GUI:CreateSlider(host, L["Spacing"], -5, 20, 1, group, "spacing", apply, GroupDrag(kind)), 54)
     if kind == "members" then return end
 
 
 
-    place(GUI:CreateSlider(host, L["Icon Size"], 8, 64, 1, group, "iconSize", apply, RefreshPlacedIndicators), 54)
+    place(GUI:CreateSlider(host, L["Icon Size"], 8, 64, 1, group, "iconSize", apply, GroupDrag(kind)), 54)
 
 
-    place(GUI:CreateSlider(host, L["Max Icons"], 1, 20, 1, group, "maxIcons", apply, RefreshPlacedIndicators), 54)
+    place(GUI:CreateSlider(host, L["Max Icons"], 1, 20, 1, group, "maxIcons", apply, GroupDrag(kind)), 54)
 
 
 
@@ -1938,8 +1950,7 @@ end
 
 local function ApplyEnabledState()
     if not S.mainFrame then return end
-    local adEnabled = DF.IsAuraDesignerEnabledForMode
-        and DF:IsAuraDesignerEnabledForMode((GUI and GUI.SelectedMode) or "party")
+    local adEnabled = P.EditTargetEnabled()
     if S.enableBanner then
         S.enableBanner.checkbox:SetChecked(adEnabled)
     end
@@ -1968,10 +1979,18 @@ end
 
 
 
-local function BuildAuraDesignerIsland(guiRef, pageRef, dbRef)
+local function BuildAuraDesignerIsland(guiRef, pageRef, dbRef, opts)
     local prevDB = S.db
+    local prevTarget = S.editTarget
     S.page = pageRef
     S.db = dbRef
+
+
+
+    S.editTarget = opts and opts.target or nil
+    S.buildOpts = opts
+    pageRef.dfADArgs = { db = dbRef, opts = opts }
+    local edit = P.EditTarget()
 
     local parent = S.page.child
 
@@ -1982,20 +2001,21 @@ local function BuildAuraDesignerIsland(guiRef, pageRef, dbRef)
 
 
 
-    local _adFDB = (DF.GetDB and DF:GetDB((GUI and GUI.SelectedMode) or "party")) or {}
+    local _adFDB = edit.db or {}
     local _adW, _adH = _adFDB.frameWidth or 125, _adFDB.frameHeight or 64
 
 
 
-    local _adLayout = (DF.AutoProfilesUI and (DF.AutoProfilesUI.editingProfile or DF.AutoProfilesUI.activeRuntimeProfile)) or nil
+    local _adLayout = edit.mode and (DF.AutoProfilesUI and (DF.AutoProfilesUI.editingProfile or DF.AutoProfilesUI.activeRuntimeProfile)) or nil
 
 
-    local _adPreset = DF.GetModeDesignerPresetName
-        and DF:GetModeDesignerPresetName("aura", (GUI and GUI.SelectedMode) or "party")
+    local _adPreset = edit.name
 
 
 
-    local _adEditing = (DF.AutoProfilesUI and DF.AutoProfilesUI.IsEditing and DF.AutoProfilesUI:IsEditing()) or false
+
+
+    local _adEditing = edit.mode and (DF.AutoProfilesUI and DF.AutoProfilesUI.IsEditing and DF.AutoProfilesUI:IsEditing()) or false
 
 
 
@@ -2007,7 +2027,7 @@ local function BuildAuraDesignerIsland(guiRef, pageRef, dbRef)
 
 
     local sameOwner = (S.mainFrameOwner == pageRef)
-    if S.mainFrame and sameOwner and prevDB == dbRef
+    if S.mainFrame and sameOwner and prevDB == dbRef and prevTarget == S.editTarget
        and S.mainFrame.dfBuiltFrameW == _adW and S.mainFrame.dfBuiltFrameH == _adH
        and S.mainFrame.dfBuiltLayout == _adLayout
        and S.mainFrame.dfBuiltPreset == _adPreset
@@ -2033,8 +2053,10 @@ local function BuildAuraDesignerIsland(guiRef, pageRef, dbRef)
 
 
     if S.mainFrame then
+        S.rebuilding = true
         S.mainFrame:Hide()
         S.mainFrame:SetParent(nil)
+        S.rebuilding = nil
     end
     wipe(placedIndicators)
     wipe(expandedCards)
@@ -2098,6 +2120,15 @@ local function BuildAuraDesignerIsland(guiRef, pageRef, dbRef)
 
 
 
+    S.mainFrame:HookScript("OnHide", function()
+        if not S.rebuilding then S.editTarget = nil end
+    end)
+
+
+
+
+
+
 
 
 
@@ -2115,6 +2146,24 @@ local function BuildAuraDesignerIsland(guiRef, pageRef, dbRef)
     S.page.RefreshStates = function(self)
         local pageH = self:GetHeight()
         self.child:SetHeight(pageH)
+
+
+
+
+
+        local args = self.dfADArgs
+        if S.mainFrameOwner ~= self then
+            BuildAuraDesignerIsland(GUI, self, args and args.db, args and args.opts)
+            return
+        end
+
+
+
+        local want = args and args.opts and args.opts.target or nil
+        if S.editTarget ~= want then
+            S.editTarget, S.buildOpts = want, args and args.opts
+            self._lastRefreshStatesH = nil
+        end
 
 
 
@@ -2152,7 +2201,7 @@ local function BuildAuraDesignerIsland(guiRef, pageRef, dbRef)
 
 
 
-    if DF.AutoProfilesUI and DF.AutoProfilesUI.IsEditing and DF.AutoProfilesUI:IsEditing() then
+    if _adEditing then
         yPos = -56
     end
 
@@ -2175,18 +2224,20 @@ local function BuildAuraDesignerIsland(guiRef, pageRef, dbRef)
 
 
     if GUI.CreateDesignerPresetBar then
-        local presetBar = GUI:CreateDesignerPresetBar(S.enableBanner, {
+        local barOpts = {
             kind = "aura",
             iconButtons = true,
-            getMode = function() return (GUI and GUI.SelectedMode) or "party" end,
+            getMode = function() return P.EditTarget().mode or "party" end,
             onChange = function()
+                local tgt = S.editTarget
+                if tgt and tgt.onChange then tgt.onChange() end
 
 
 
 
                 if C_Timer and C_Timer.After then
                     C_Timer.After(0, function()
-                        if DF.BuildAuraDesignerPage then DF.BuildAuraDesignerPage(GUI, S.page, S.db) end
+                        if DF.BuildAuraDesignerPage then DF.BuildAuraDesignerPage(GUI, S.page, S.db, nil, nil, S.buildOpts) end
                         DF:InvalidateAuraLayout()
                         DF:UpdateAllFrames()
                         local E = DF.AuraDesigner and DF.AuraDesigner.Engine
@@ -2194,7 +2245,10 @@ local function BuildAuraDesignerIsland(guiRef, pageRef, dbRef)
                     end)
                 end
             end,
-        })
+        }
+
+        for k, v in pairs(S.editTarget and S.editTarget.bar or {}) do barOpts[k] = v end
+        local presetBar = GUI:CreateDesignerPresetBar(S.enableBanner, barOpts)
 
 
         presetBar:SetPoint("LEFT", S.enableBanner, "LEFT", 10, -18)
@@ -2456,8 +2510,10 @@ end
 
 
 
-function DF.BuildAuraDesignerPage(guiRef, pageRef, dbRef, Add, AddSpace)
-    return BuildAuraDesignerIsland(guiRef, pageRef, dbRef)
+
+
+function DF.BuildAuraDesignerPage(guiRef, pageRef, dbRef, Add, AddSpace, opts)
+    return BuildAuraDesignerIsland(guiRef, pageRef, dbRef, opts)
 end
 
 
@@ -2483,7 +2539,7 @@ function DF:AuraDesigner_RefreshPage()
 
 
     local editingOffset = 0
-    if DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() then
+    if not S.editTarget and DF.AutoProfilesUI and DF.AutoProfilesUI:IsEditing() then
         editingOffset = 50
     end
     S.mainFrame:ClearAllPoints()

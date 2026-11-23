@@ -642,13 +642,17 @@ end
 
 
 
-function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
+
+
+
+function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox, onDone)
 
     if self.db and self.db.ignoreConflictWarning then
 
         CC:ShowBlizzardClickCastWarning(enableCheckbox, function()
             CC.db.enabled = true
             CC:SetEnabled(true)
+            if onDone then onDone() end
         end)
         return
     end
@@ -839,6 +843,7 @@ function CC:ShowClickCastConflictPopup(conflicts, enableCheckbox)
             CC:ShowBlizzardClickCastWarning(enableCheckbox, function()
                 CC.db.enabled = true
                 CC:SetEnabled(true)
+                if onDone then onDone() end
             end)
         end
     end)

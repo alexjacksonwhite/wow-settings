@@ -170,6 +170,11 @@ local function SweepFrameFade()
             if child and child.dfIsDandersFrame then DF:UpdateFrameAppearance(child) end
         end)
     end
+
+
+    for f in pairs(DF.StandaloneFrames or {}) do
+        if not f.dfPreview and f.dfIsDandersFrame then DF:UpdateFrameAppearance(f) end
+    end
 end
 
 
@@ -349,7 +354,7 @@ end
 
 function DF:UpdateStatusIconsAppearance(frame)
     if not IsDandersFrame(frame) then return end
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local db = GetDB(frame)
     if not db then return end
@@ -410,7 +415,7 @@ function DF:UpdateHealthBarAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local unit = frame.unit
     local deadOrOffline = IsDeadOrOffline(frame)
@@ -502,6 +507,10 @@ function DF:UpdateHealthBarAppearance(frame)
         elseif colorMode == "CUSTOM" then
             local c = db.healthColor or DEFAULT_COLOR_HEALTH
             tex:SetVertexColor(c.r, c.g, c.b)
+        elseif colorMode == "REACTION" or colorMode == "CLASS_REACTION" then
+
+
+            tex:SetVertexColor(DF:GetReactionHealthColor(unit, colorMode, frame))
         else
 
             tex:SetVertexColor(0, 0.8, 0)
@@ -551,7 +560,7 @@ function DF:UpdateMissingHealthBarAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local unit = frame.unit
     if not unit then return end
@@ -584,7 +593,7 @@ function DF:UpdateBackgroundAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
     
 
     if DF.isAdjustingBackgroundColor then return end
@@ -768,7 +777,7 @@ function DF:UpdateHealthTextAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local deadOrOffline = IsDeadOrOffline(frame)
     local inRange = GetInRange(frame)
@@ -826,7 +835,7 @@ function DF:UpdateStatusTextAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local deadOrOffline = IsDeadOrOffline(frame)
 
@@ -858,7 +867,7 @@ function DF:UpdatePowerBarAppearance(frame)
     
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
     
     local deadOrOffline = IsDeadOrOffline(frame)
     local inRange = GetInRange(frame)
@@ -896,7 +905,7 @@ function DF:UpdateBorderAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local inRange = GetInRange(frame)
     local alpha = 1.0
@@ -945,7 +954,7 @@ function DF:UpdateBuffIconsAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local deadOrOffline = IsDeadOrOffline(frame)
     local inRange = GetInRange(frame)
@@ -985,7 +994,7 @@ function DF:UpdateDebuffIconsAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local deadOrOffline = IsDeadOrOffline(frame)
     local inRange = GetInRange(frame)
@@ -1046,7 +1055,7 @@ function DF:UpdateLeaderIconAppearance(frame)
     if not db then return end
     
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
     
     local deadOrOffline = IsDeadOrOffline(frame)
     local inRange = GetInRange(frame)
@@ -1072,7 +1081,7 @@ function DF:UpdateRaidTargetIconAppearance(frame)
     if not db then return end
     
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
     
     local deadOrOffline = IsDeadOrOffline(frame)
     local inRange = GetInRange(frame)
@@ -1098,7 +1107,7 @@ function DF:UpdateReadyCheckIconAppearance(frame)
     if not db then return end
     
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
     
     local deadOrOffline = IsDeadOrOffline(frame)
     local inRange = GetInRange(frame)
@@ -1127,7 +1136,7 @@ function DF:UpdateDispelOverlayAppearance(frame)
     if not db then return end
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
 
 
@@ -1241,7 +1250,7 @@ function DF:UpdateMissingBuffAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local deadOrOffline = IsDeadOrOffline(frame)
     local inRange = GetInRange(frame)
@@ -1281,7 +1290,7 @@ function DF:UpdateAbsorbBarAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
     if not db.oorEnabled then return end
 
     local inRange = GetInRange(frame)
@@ -1328,7 +1337,7 @@ function DF:UpdateHealAbsorbBarAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
     
     local inRange = GetInRange(frame)
     
@@ -1355,7 +1364,7 @@ function DF:UpdateHealPredictionBarAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
     
     local inRange = GetInRange(frame)
     
@@ -1388,7 +1397,7 @@ function DF:UpdateDefensiveIconAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local inRange = GetInRange(frame)
 
@@ -1532,11 +1541,13 @@ function DF:ForEachAuraDesignerAlphaHost(frame, fn, retryDenied)
 
 
                             local okName, name = pcall(f.GetDebugName, f)
-                            DF:DebugWarn("AURACONTAINER",
-                                "AD alpha host refused a tainted write. plainSetAlphaOK=%s readableName=%s host=%s err=%s",
-                                tostring(okPlain), tostring(okName),
-                                okName and tostring(name) or "<refused>",
-                                tostring(err))
+                            if DF:DebugActive("AURACONTAINER") then
+                                DF:DebugWarn("AURACONTAINER",
+                                    "AD alpha host refused a tainted write. plainSetAlphaOK=%s readableName=%s host=%s err=%s",
+                                    tostring(okPlain), tostring(okName),
+                                    okName and tostring(name) or "<refused>",
+                                    tostring(err))
+                            end
                         end
                     end
                 end
@@ -1560,7 +1571,7 @@ function DF:UpdateAuraDesignerAppearance(frame, forceRetryDenied)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
 
     local inRange = GetInRange(frame)
     local oorOn = db.oorEnabled
@@ -1916,7 +1927,7 @@ function DF:UpdateFrameAppearance(frame)
 
 
 
-    if (DF.testMode or DF.raidTestMode) and not frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and not frame.dfIsTestFrame then return end
     
 
 
@@ -2064,7 +2075,14 @@ local ELEMENT_APPEARANCE_STEPS = {
 
 
     "UpdateStatusIconsAppearance",
+
+    "UpdateFrameOwnedAppearance",
 }
+
+function DF:UpdateFrameOwnedAppearance(frame)
+    local fn = rawget(frame, "dfOnElementAppearance")
+    if type(fn) == "function" then fn(frame) end
+end
 
 function DF:UpdateAllElementAppearances(frame)
     if not IsDandersFrame(frame) then return end
@@ -2080,8 +2098,10 @@ function DF:UpdateAllElementAppearances(frame)
                 if not DF._warnedElementAppearance then
                     DF._warnedElementAppearance = true
                     if DF.DebugWarn then
-                        DF:DebugWarn("RANGE", "%s threw during the appearance pass on %s: %s",
-                            name, tostring(frame.unit), tostring(err))
+                        if DF:DebugActive("RANGE") then
+                            DF:DebugWarn("RANGE", "%s threw during the appearance pass on %s: %s",
+                                name, tostring(frame.unit), tostring(err))
+                        end
                     end
                 end
             end
@@ -2115,6 +2135,18 @@ function DF:UpdateAllFrameAppearances()
 
     if DF.IteratePinnedFrames then
         DF.IteratePinnedFrames(updateFrame)
+    end
+
+
+
+    for f in pairs(DF.StandaloneFrames or {}) do
+        if not f.dfPreview and f.dfIsDandersFrame then
+            if f.unit and f:IsVisible() then
+                updateFrame(f)
+            else
+                DF:UpdateFrameAppearance(f)
+            end
+        end
     end
 end
 

@@ -3,16 +3,15 @@ CappingSettings = {
 ["profileKeys"] = {
 ["Anakin Whitehorse"] = "Default",
 ["Neovim Whitehorse"] = "Default",
-["Brenda Whitehorse"] = "Default",
+["Vince Whitehorse"] = "Default",
 ["Danedrad Whitehorse"] = "Default",
 ["Bankk Whitehorse"] = "Default",
-["Bank Whitehorse"] = "Default",
 ["Dane Whitehorse"] = "Default",
-["Vince Whitehorse"] = "Default",
+["Bank Whitehorse"] = "Default",
+["Brenda Whitehorse"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {
-["lock"] = true,
 ["font"] = "Roboto Condensed Bold",
 ["position"] = {
 "TOP",
@@ -20,6 +19,7 @@ CappingSettings = {
 -8.332374572753906,
 -77.50028991699219,
 },
+["lock"] = true,
 },
 },
 }

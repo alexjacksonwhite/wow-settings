@@ -39,7 +39,7 @@ DF.TestData = {
 
 
 
-        {name = "Tankerino", class = "WARRIOR", role = "TANK", specID = 73, health = 1.0, maxHealth = 100000, absorb = 0.20, healAbsorb = 0, healPrediction = 0.15, status = nil, outOfRange = false, isLeader = true, raidTarget = 8, dispelType = nil, centerStatus = nil, isMainTank = true, isAFK = true, isPhased = false, inVehicle = false, isBGCarrier = false, isInCombat = true, reducedMaxPct = 0.20, showDefensive = false, showMissingBuff = false, showReadyCheck = false, showImportantDebuff = false},
+        {name = "Tankerino", class = "WARRIOR", role = "TANK", specID = 73, health = 1.0, maxHealth = 100000, absorb = 0.20, healAbsorb = 0, healPrediction = 0.15, status = nil, outOfRange = false, isLeader = true, raidTarget = 8, dispelType = nil, centerStatus = nil, isMainTank = true, power = 1.0, isAFK = true, isPhased = false, inVehicle = false, isBGCarrier = false, isInCombat = true, reducedMaxPct = 0.20, showDefensive = false, showMissingBuff = false, showReadyCheck = false, showImportantDebuff = false},
 
 
 
@@ -451,6 +451,9 @@ function DF:GetTestUnitData(index, isRaid, isBoss)
             isAFK = false,
             isPhased = false,
             inVehicle = false,
+
+            level = -1,
+            classification = "worldboss",
         }
 
 
@@ -523,6 +526,9 @@ function DF:GetTestUnitData(index, isRaid, isBoss)
             isInCombat = inRaidSet("COMBAT", i),
 
 
+            targetName = (not isDead) and ((testRoles[i] == "HEALER") and testNames[1] or bossNames[1]) or nil,
+
+
 
 
 
@@ -569,7 +575,9 @@ function DF:GetTestUnitData(index, isRaid, isBoss)
         healthPercent = data.health,
         maxHealth = data.maxHealth,
         currentHealth = math.floor(data.health * data.maxHealth),
-        powerPercent = 0.8,
+
+
+        powerPercent = data.power or 0.8,
         absorbPercent = data.absorb,
         reducedMaxPct = data.reducedMaxPct or 0,
         healAbsorbPercent = data.healAbsorb,
@@ -594,6 +602,9 @@ function DF:GetTestUnitData(index, isRaid, isBoss)
         inVehicle = data.inVehicle,
         isBGCarrier = data.isBGCarrier,
         isInCombat = data.isInCombat,
+
+
+        targetName = (not data.status) and ((data.role == "HEALER") and units[1].name or bossNames[1]) or nil,
 
 
 
@@ -695,7 +706,9 @@ function DF:UpdateTestFrameHealthOnly(frame, index)
 
     local isRaid = frame.isRaidFrame
     local isBoss = frame.isPinnedBossFrame
-    local testData = DF:GetTestUnitData(index, isRaid, isBoss)
+
+
+    local testData = DF:GetTestDataForFrame(frame, index, isRaid, isBoss)
     if not testData then return end
     
     local db = DF:GetFrameDB(frame)
@@ -821,7 +834,9 @@ function DF:UpdateTestFrame(frame, index, applyLayout)
 
     local isRaid = frame.isRaidFrame
     local isBoss = frame.isPinnedBossFrame
-    local testData = DF:GetTestUnitData(index, isRaid, isBoss)
+
+
+    local testData = DF:GetTestDataForFrame(frame, index, isRaid, isBoss)
     if not testData then return end
 
 
@@ -862,6 +877,10 @@ function DF:UpdateTestFrame(frame, index, applyLayout)
     frame.dfClassToken = testData.class
 
 
+    frame.dfTestReaction = testData.reaction
+    frame.dfTestTapped = testData.isTapped or nil
+
+
 
     frame.dfHealthPct = testData.healthPercent or 1
 
@@ -882,6 +901,7 @@ function DF:UpdateTestFrame(frame, index, applyLayout)
 
 
 
+    DF:NoteResourceBarWanted(frame, DF:TestResourceBarWanted(frame, db, testData))
     DF:AnchorHealthBarsToPadding(frame, db)
 
     if db.testShowReducedMaxHealth ~= false then
@@ -1184,10 +1204,9 @@ function DF:UpdateTestIcons(frame, testData)
         if not db.leaderIconEnabled then
             frame.leaderIcon:Hide()
         elseif testData.isLeader or testData.isAssist then
-            frame.leaderIcon.texture:SetTexture(testData.isLeader
+            DF:SetUpgradedStatusIcon(frame.leaderIcon.texture, testData.isLeader
                 and "Interface\\GroupFrame\\UI-Group-LeaderIcon"
                 or "Interface\\GroupFrame\\UI-Group-AssistantIcon")
-            frame.leaderIcon.texture:SetTexCoord(0, 1, 0, 1)
 
             if DF.ApplyStatusIconSettings then
                 DF:ApplyStatusIconSettings(frame.leaderIcon, db, "leaderIcon")
@@ -1385,8 +1404,7 @@ function DF:UpdateTestStatusIcons(frame, testData)
         if not db.combatIconEnabled or db.testShowStatusIcons == false then
             frame.combatIcon:Hide()
         elseif testData.isInCombat then
-            frame.combatIcon.texture:SetTexture("Interface\\CharacterFrame\\UI-StateIcon")
-            frame.combatIcon.texture:SetTexCoord(0.5, 1.0, 0, 0.49)
+            DF:SetCombatStatusIcon(frame.combatIcon.texture)
 
 
 
@@ -1661,17 +1679,9 @@ local function TestPowerTokenFor(class, role)
 end
 
 
-function DF:UpdateTestPowerBar(frame, testData)
-    if not frame then return end
-    
-    local db = DF:GetFrameDB(frame)
-    
 
-    if not db.resourceBarEnabled then
-        if frame.dfPowerBar then frame.dfPowerBar:Hide() end
-        return
-    end
-    
+function DF:TestResourceBarWanted(frame, db, testData)
+    if not (db.resourceBarEnabled and testData) then return false end
 
 
 
@@ -1690,7 +1700,22 @@ function DF:UpdateTestPowerBar(frame, testData)
 
     local selfIndex = frame.isRaidFrame and 1 or 0
     local soloScoped = (frame.isPinnedFrame and true) or (testData.index == selfIndex)
-    local showBar = DF:ShouldShowResourceBar(nil, db, testData.role, testData.class, soloScoped)
+    return DF:ShouldShowResourceBar(nil, db, testData.role, testData.class, soloScoped)
+end
+
+
+function DF:UpdateTestPowerBar(frame, testData)
+    if not frame then return end
+
+    local db = DF:GetFrameDB(frame)
+
+
+    if not db.resourceBarEnabled then
+        if frame.dfPowerBar then frame.dfPowerBar:Hide() end
+        return
+    end
+
+    local showBar = DF:TestResourceBarWanted(frame, db, testData)
 
     if not showBar then
         if frame.dfPowerBar then frame.dfPowerBar:Hide() end
@@ -1862,6 +1887,7 @@ function DF:ShowTestFrames(silent)
     if DF.PinnedFrames and DF.PinnedFrames.EnterTestMode then
         DF.PinnedFrames:EnterTestMode()
     end
+    if DF.NotifyTestModeChanged then DF:NotifyTestModeChanged("party") end
 end
 
 
@@ -2164,6 +2190,7 @@ function DF:HideTestFrames(silent)
         and not DF.raidTestMode then
         DF.PinnedFrames:ExitTestMode()
     end
+    if DF.NotifyTestModeChanged then DF:NotifyTestModeChanged("party") end
 end
 
 
@@ -2306,6 +2333,7 @@ function DF:ShowRaidTestFrames(silent)
     if not silent then
         DF:Say(L["Test mode enabled."])
     end
+    if DF.NotifyTestModeChanged then DF:NotifyTestModeChanged("raid") end
 end
 
 
@@ -2396,6 +2424,7 @@ function DF:HideRaidTestFrames(silent)
     if not silent then
         DF:Say(L["Test mode disabled."])
     end
+    if DF.NotifyTestModeChanged then DF:NotifyTestModeChanged("raid") end
 end
 
 
@@ -3536,8 +3565,6 @@ end
 
 
 
-function DF:CreateTestPanel()
-    if DF.TestPanel then return DF.TestPanel end
 
 
 
@@ -3545,137 +3572,33 @@ function DF:CreateTestPanel()
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function DF:CreateTestPanelKit(opts)
+    local kit = { sections = {} }
     local GUIColors  = DF.GUI.Colors
-    local C_PARTY    = GUIColors.accent
-    local C_RAID     = GUIColors.raid
-    local C_BG       = GUIColors.background
     local C_PANEL    = GUIColors.panel
     local C_ELEMENT  = GUIColors.element
     local C_BORDER   = GUIColors.border
     local C_HOVER    = GUIColors.hover
     local C_TEXT     = GUIColors.text
     local C_TEXT_DIM = GUIColors.textDim
-
-    local PANEL_WIDTH   = 320
-    local CONTENT_WIDTH = PANEL_WIDTH - 24
-    local HEADER_TOP    = 108
-
-    local function GetThemeColor()
-        local isRaidMode = DF.GUI and DF.GUI.SelectedMode == "raid"
-        return isRaidMode and C_RAID or C_PARTY
-    end
-
-    local function IsTestActive()
-        local isRaidMode = DF.GUI and DF.GUI.SelectedMode == "raid"
-        return isRaidMode and DF.raidTestMode or DF.testMode
-    end
-
-
-
-
-    local panel = CreateFrame("Frame", "DandersFramesTestPanel", UIParent, "BackdropTemplate")
-    panel:SetSize(PANEL_WIDTH, 420)
-    panel:SetPoint("CENTER", UIParent, "CENTER", 300, 0)
-    panel:SetFrameStrata("FULLSCREEN_DIALOG")
-    panel:SetFrameLevel(100)
-    panel:SetMovable(true)
-    panel:EnableMouse(true)
-    panel:RegisterForDrag("LeftButton")
-    panel:SetScript("OnDragStart", panel.StartMoving)
-    panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
-    DF.GUI:CreatePanelBackdrop(panel, { bgAlpha = C_BG.a, borderColor = { r = 0, g = 0, b = 0, a = 1 } })
-    panel:Hide()
-
-    local function ApplyScale(self)
-        self:SetScale(DF:GetWindowState().scale or 1.0)
-    end
-
-    panel:SetScript("OnHide", function()
-
-
-
-        DF:SetTestModeOwner("party", "user", false)
-        DF:SetTestModeOwner("raid", "user", false)
-        if DF.GUI and DF.GUI.UpdateTestButtonState then
-            DF.GUI.UpdateTestButtonState()
-        end
-    end)
-
-    tinsert(UISpecialFrames, "DandersFramesTestPanel")
-
-
-
-
-
-    local title = panel:CreateFontString(nil, "OVERLAY", "DFFontNormal")
-    title:SetPoint("TOPLEFT", 12, -10)
-    title:SetText(L["Test Mode"])
-    panel.title = title
-
-
-    local badge = CreateFrame("Frame", nil, panel, "BackdropTemplate")
-    badge:SetSize(40, 18)
-    badge:SetPoint("LEFT", title, "RIGHT", 8, 0)
-
-    DF.GUI:CreateElementBackdrop(badge)
-    badge.text = badge:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    badge.text:SetPoint("CENTER", 0, 0)
-    badge.text:SetText(L["Party"])
-    panel.badge = badge
-
-
-    local closeBtn = DF.GUI:CreateCloseButton(panel, {
-        size = 22,
-        onClick = function() panel:Hide() end,
-    })
-    closeBtn:SetPoint("TOPRIGHT", -8, -6)
-
-
-    local headerSep = panel:CreateTexture(nil, "ARTWORK")
-    headerSep:SetPoint("TOPLEFT", 0, -32)
-    headerSep:SetPoint("TOPRIGHT", 0, -32)
-    headerSep:SetHeight(1)
-    headerSep:SetColorTexture(1, 1, 1, 0.06)
-
-
-
-
-    local toggleBtn = CreateFrame("Button", nil, panel, "BackdropTemplate")
-    toggleBtn:SetPoint("TOPLEFT", 12, -38)
-
-
-
-    DF.GUI:StyleButton(toggleBtn, {
-        width = CONTENT_WIDTH,
-        height = 30,
-        font = "DFFontHighlight",
-        text = L["Enable Test Mode"],
-    })
-    toggleBtn:SetScript("OnClick", function()
-        DF:ToggleTestMode()
-
-
-
-
-
-
-        local scope = (DF.GUI and DF.GUI.SelectedMode == "raid") and "raid" or "party"
-        if not DF:IsTestModeOwnedBy(scope, "user") then
-            panel:Hide()
-        else
-            panel:UpdateState()
-        end
-    end)
-    panel.toggleBtn = toggleBtn
-
-
-    local desc = panel:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    desc:SetPoint("TOPLEFT", 12, -74)
-    desc:SetPoint("TOPRIGHT", -12, -74)
-    desc:SetJustifyH("LEFT")
-    desc:SetSpacing(2)
-    desc:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b, 0.8)
-    desc:SetText(L["Expand sections to toggle features. Click label text to jump to its settings page."])
+    local CONTENT_WIDTH = opts.contentWidth
+    local GetThemeColor = opts.themeColor
 
 
 
@@ -3832,52 +3755,18 @@ function DF:CreateTestPanel()
         box:SetScript("OnClick", function()
             if container.dfDisabled then return end
             container:SetChecked(not container.checked)
-            local isRaidMode = DF.GUI and DF.GUI.SelectedMode == "raid"
-            local db = isRaidMode and DF:GetRaidDB() or DF:GetDB()
+            local db = opts.getDB()
             if setValue then
                 setValue(db, container.checked)
-            else
+            elseif db then
                 db[dbKey] = container.checked
             end
-            if callback then callback(container.checked, isRaidMode) end
-            if isRaidMode and DF.raidTestMode then
-                DF:UpdateRaidTestFrames()
-
-
-
-
-
-
-
-
-                C_Timer.After(0, function()
-                    if DF.raidTestMode and DF.UpdateRaidTestFrames then
-                        DF:UpdateRaidTestFrames()
-                    end
-                end)
-            elseif not isRaidMode and DF.testMode then
-
-
-
-                DF:UpdateAllFrames_Now()
-                if DF.RefreshTestFrames then DF:RefreshTestFrames() end
-
-                C_Timer.After(0, function()
-                    if DF.testMode and DF.RefreshTestFrames then
-                        DF:RefreshTestFrames()
-                    end
-                end)
-            end
+            if callback then callback(container.checked, opts.callbackArg and opts.callbackArg()) end
+            if opts.afterToggle then opts.afterToggle(container) end
 
             if container.section and container.section.UpdateBadge then
                 container.section:UpdateBadge()
             end
-
-
-
-
-
-            if panel.RefreshPresetHighlight then panel:RefreshPresetHighlight() end
         end)
 
 
@@ -4010,7 +3899,7 @@ function DF:CreateTestPanel()
 
 
 
-    local allSections = {}
+    local allSections = kit.sections
 
     local function CreateSection(parentFrame, sectionTitle, sectionKey)
         local section = CreateFrame("Frame", nil, parentFrame)
@@ -4144,11 +4033,8 @@ function DF:CreateTestPanel()
         section.Toggle = function(self)
             self:SetExpanded(not self.expanded)
 
-            if self.sectionKey and DF.db then
-                if not DF.db.testPanelSections then DF.db.testPanelSections = {} end
-                DF.db.testPanelSections[self.sectionKey] = self.expanded
-            end
-            panel:RecalculateLayout()
+            if self.sectionKey and opts.saveSection then opts.saveSection(self.sectionKey, self.expanded) end
+            if opts.relayout then opts.relayout() end
         end
 
 
@@ -4170,695 +4056,536 @@ function DF:CreateTestPanel()
         return section
     end
 
+    kit.Checkbox = CreateThemedCheckbox
+    kit.Slider = CreateThemedSlider
+    kit.Section = CreateSection
+    return kit
+end
 
 
 
 
 
-    local secGeneral = CreateSection(panel, L["General"], "general")
 
-    panel.showPetsCheck = secGeneral:AddCheckbox(L["Show Pets"], "testShowPets", function(enabled, isRaidMode)
-        if isRaidMode then
-            if DF.raidTestMode then
-                if enabled then
-                    if DF.InitializeTestRaidPetFrames then DF:InitializeTestRaidPetFrames() end
-                    if DF.UpdateAllRaidPetFrames then DF:UpdateAllRaidPetFrames(true) end
-                else
-                    if DF.HideAllTestRaidPetFrames then DF:HideAllTestRaidPetFrames() end
-                end
-            end
-        else
-            if DF.testMode then
-                if enabled then
-                    if DF.InitializeTestPetFrames then DF:InitializeTestPetFrames() end
-                    if DF.UpdateAllPetFrames then DF:UpdateAllPetFrames(true) end
-                else
-                    if DF.HideAllTestPetFrames then DF:HideAllTestPetFrames() end
-                end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local POPUP_WIDTH  = 272
+local RAIL_WIDTH   = 52
+local PANE_PAD     = 8
+local HEADER_H     = 30
+local CHIP_H       = 18
+local CHIP_GAP     = 4
+local MIN_HEIGHT   = 200
+local TEST_ICONS   = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\"
+
+
+
+local function SafeCall(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, a, b, c = pcall(fn, ...)
+    if not ok then
+        if geterrorhandler then geterrorhandler()(a) end
+        return nil
+    end
+    return a, b, c
+end
+
+local function ResolveValue(v)
+    if type(v) == "function" then return (SafeCall(v)) end
+    return v
+end
+
+
+
+
+local function PopupMemory()
+    local ws = DF.GetWindowState and DF:GetWindowState()
+    if type(ws) ~= "table" then
+        DF._testPopupMemory = DF._testPopupMemory or {}
+        ws = { testPopup = DF._testPopupMemory }
+    end
+    if type(ws.testPopup) ~= "table" then ws.testPopup = {} end
+    if type(ws.testPopup.sections) ~= "table" then ws.testPopup.sections = {} end
+    return ws.testPopup
+end
+
+
+
+function DF:TestModeSettingsLink(pageId)
+    local function open()
+        local GUI = DF.GUI
+        if not (GUI and GUI.SelectTab) then return end
+        if not DF.GUIFrame then
+            if DF.ToggleGUI then DF:ToggleGUI() end
+        elseif not DF.GUIFrame:IsShown() then
+            DF.GUIFrame:Show()
+        end
+        GUI.SelectTab(pageId)
+    end
+    return open, L["Click to open settings"]
+end
+
+function DF:CreateTestPanel()
+    if DF.TestPanel then return DF.TestPanel end
+
+    local GUI = DF.GUI
+    local C_BG, C_PANEL, C_BORDER = GUI.Colors.background, GUI.Colors.panel, GUI.Colors.border
+    local C_TEXT, C_TEXT_DIM = GUI.Colors.text, GUI.Colors.textDim
+
+
+
+
+    local panel = CreateFrame("Frame", "DandersFramesTestPanel", UIParent, "BackdropTemplate")
+    panel:SetSize(POPUP_WIDTH, 320)
+    panel:SetPoint("CENTER", UIParent, "CENTER", 300, 0)
+    panel:SetFrameStrata("FULLSCREEN_DIALOG")
+    panel:SetFrameLevel(100)
+    panel:SetMovable(true)
+    panel:EnableMouse(true)
+    panel:RegisterForDrag("LeftButton")
+    panel:SetScript("OnDragStart", panel.StartMoving)
+    panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
+    GUI:CreatePanelBackdrop(panel, { bgAlpha = C_BG.a, borderColor = { r = 0, g = 0, b = 0, a = 1 } })
+    panel:Hide()
+    tinsert(UISpecialFrames, "DandersFramesTestPanel")
+
+
+
+
+
+
+    local state = { modeId = nil, sectionId = nil, builtFor = nil, entered = false, switching = false }
+    panel.state = state
+
+    local function CurrentMode() return state.modeId and DF:GetTestMode(state.modeId) or nil end
+
+    local function ModeAccent(def)
+        local c = def and ResolveValue(def.accent)
+        if type(c) ~= "table" then c = GUI:GetAccent() end
+        return c
+    end
+
+
+
+
+    local rail = GUI:CreateIconRail(panel, {
+        width = RAIL_WIDTH, itemHeight = 40, iconSize = 16, iconTop = 6,
+        labelGap = 3, labelInset = 1, spacing = 1, paddingTop = 6, paddingBottom = 6,
+        onSelect = function(id) panel:OnRailPick(id) end,
+    })
+    rail:SetPoint("TOPLEFT", panel, "TOPLEFT", 1, -1)
+    rail:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", 1, 1)
+    local railBg = rail:CreateTexture(nil, "BACKGROUND", nil, -1)
+    railBg:SetTexture("Interface\\Buttons\\WHITE8x8")
+    railBg:SetAllPoints(rail)
+    railBg:SetVertexColor(C_PANEL.r, C_PANEL.g, C_PANEL.b, 0.35)
+    local railEdge = rail:CreateTexture(nil, "BORDER")
+    railEdge:SetTexture("Interface\\Buttons\\WHITE8x8")
+    railEdge:SetPoint("TOPRIGHT", rail, "TOPRIGHT", 0, 0)
+    railEdge:SetPoint("BOTTOMRIGHT", rail, "BOTTOMRIGHT", 0, 0)
+    railEdge:SetWidth(1)
+    railEdge:SetVertexColor(C_BORDER.r, C_BORDER.g, C_BORDER.b, 0.6)
+
+    rail:EnableMouse(true)
+    rail:RegisterForDrag("LeftButton")
+    rail:SetScript("OnDragStart", function() panel:StartMoving() end)
+    rail:SetScript("OnDragStop", function() panel:StopMovingOrSizing() end)
+    panel.rail = rail
+
+    local paneX = RAIL_WIDTH + 1 + PANE_PAD
+    local contentW = POPUP_WIDTH - paneX - PANE_PAD - 1
+
+
+
+
+    local closeBtn = GUI:CreateCloseButton(panel, {
+        size = 18,
+        onClick = function() panel:Hide() end,
+    })
+    closeBtn:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -6, -6)
+    panel.closeBtn = closeBtn
+
+    local previewBtn = GUI:CreateGlyphButton(panel, {
+        size = 18, iconSize = 14,
+        texture = TEST_ICONS .. "preview.png",
+        tooltip = function()
+            local def = CurrentMode()
+            local on = def and def.isPreviewOn and SafeCall(def.isPreviewOn)
+            return { title = on and L["Disable Test Mode"] or L["Enable Test Mode"] }
+        end,
+        onClick = function() panel:TogglePreview() end,
+    })
+    previewBtn:SetPoint("RIGHT", closeBtn, "LEFT", -4, 0)
+    panel.previewBtn = previewBtn
+
+    local title = panel:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
+    title:SetPoint("TOPLEFT", panel, "TOPLEFT", paneX, -10)
+    title:SetPoint("RIGHT", previewBtn, "LEFT", -6, 0)
+    title:SetJustifyH("LEFT")
+    title:SetWordWrap(false)
+    panel.title = title
+
+
+
+
+    local chips = CreateFrame("Frame", nil, panel)
+    chips:SetPoint("TOPLEFT", panel, "TOPLEFT", paneX, -HEADER_H)
+    chips:SetSize(contentW, 1)
+    local chipPool, chipCount, chipsHeight = {}, 0, 0
+    panel.chips = chipPool
+
+
+
+
+    local list = GUI:CreateRowList(panel, {
+        width = contentW,
+        store = function()
+            local def = CurrentMode()
+            return def and ResolveValue(def.store) or nil
+        end,
+        accent = function() return ModeAccent(CurrentMode()) end,
+        onWrite = function(spec, value)
+            local def = CurrentMode()
+            if def and def.onChanged then SafeCall(def.onChanged, spec.key, value, spec) end
+
+            panel:RefreshPresetHighlight()
+        end,
+    })
+    panel.list = list
+
+
+
+
+
+
+    local function ReportsCurrent(def)
+        if not def.isCurrent then return true end
+        return SafeCall(def.isCurrent) and true or false
+    end
+
+
+
+
+
+
+
+    function panel:ResolveMode()
+        local cur = CurrentMode()
+        if cur and ReportsCurrent(cur) and (cur.isCurrent or DF:IsTestModeAvailable(cur.id)) then
+            return cur.id
+        end
+        local modes = DF:GetTestModeList()
+        if not cur then
+            local remembered = DF:GetTestMode(PopupMemory().mode or "")
+            if remembered and DF:IsTestModeAvailable(remembered.id) and ReportsCurrent(remembered) then
+                return remembered.id
             end
         end
-    end, "display_pets")
+        for _, def in ipairs(modes) do
+            if def.isCurrent and ReportsCurrent(def) then return def.id end
+        end
+        for _, def in ipairs(modes) do
+            if DF:IsTestModeAvailable(def.id) then return def.id end
+        end
+        if cur then return cur.id end
+        return modes[1] and modes[1].id or nil
+    end
 
-    panel.animHealthCheck = secGeneral:AddCheckbox(L["Animate Health"], "testAnimateHealth", function(enabled, isRaidMode)
-        if isRaidMode then
-            if DF.raidTestMode then
-                if enabled then DF:StartTestAnimation()
-                else
-                    local partyDb = DF:GetDB()
-                    if not (DF.testMode and partyDb.testAnimateHealth) then DF:StopTestAnimation() end
-                end
-            end
-        else
-            if DF.testMode then
-                if enabled then DF:StartTestAnimation()
-                else
-                    local raidDb = DF:GetRaidDB()
-                    if not (DF.raidTestMode and raidDb.testAnimateHealth) then DF:StopTestAnimation() end
-                end
+
+
+    local function ResolveSection(modeId)
+        local secs = DF:GetTestModeSections(modeId)
+        local want = state.sectionId or PopupMemory().sections[modeId]
+        for _, sec in ipairs(secs) do
+            if sec.id == want then return sec end
+        end
+        return secs[1]
+    end
+    panel.ResolveSection = function(_, modeId) return ResolveSection(modeId) end
+
+
+
+
+    local function RailItems()
+        local items = {}
+        local modes = DF:GetTestModeList()
+        for i, def in ipairs(modes) do
+            items[#items + 1] = {
+                id = "mode:" .. def.id, icon = def.icon, label = def.label, slot = "top",
+                accent = function() return ModeAccent(def) end,
+                tooltip = function()
+                    local name = ResolveValue(def.title) or ResolveValue(def.label)
+                    local ok, why, lines = DF:IsTestModeAvailable(def.id)
+                    if ok then return { title = name } end
+                    local body = {}
+                    if why then body[#body + 1] = why end
+                    for _, line in ipairs(type(lines) == "table" and lines or {}) do body[#body + 1] = line end
+                    return { title = name, lines = body }
+                end,
+                dividerAfter = (i == #modes),
+            }
+        end
+        local cur = CurrentMode()
+        if cur then
+            for _, sec in ipairs(DF:GetTestModeSections(cur.id)) do
+                items[#items + 1] = {
+                    id = "sec:" .. sec.id, icon = sec.icon, label = sec.label, slot = "top",
+                    tooltip = sec.title or sec.label,
+                    accent = function() return ModeAccent(CurrentMode()) end,
+                }
             end
         end
-    end)
+        return items
+    end
+
+    local function PaintRailModes()
+        for _, def in ipairs(DF:GetTestModeList()) do
+            local id = "mode:" .. def.id
+            local isCur = def.id == state.modeId
+            rail:SetFilled(id, isCur)
 
 
+            rail:SetDisabled(id, (not isCur) and not DF:IsTestModeAvailable(def.id))
+        end
+    end
 
 
+    function panel:LayoutChips()
+        local x, y = 0, 0
+        for i = 1, chipCount do
+            local btn = chipPool[i]
+            local w = math.max(28, math.ceil((btn.Text:GetStringWidth() or 0) + 12))
+            btn:SetWidth(w)
+            if x > 0 and x + w > contentW then
+                x = 0
+                y = y + CHIP_H + CHIP_GAP
+            end
+            btn:ClearAllPoints()
+            btn:SetPoint("TOPLEFT", chips, "TOPLEFT", x, -y)
+            x = x + w + CHIP_GAP
+        end
+        chipsHeight = chipCount > 0 and (y + CHIP_H) or 0
+        chips:SetHeight(math.max(chipsHeight, 1))
+    end
+
+    function panel:BuildChips()
+        local def = CurrentMode()
+        local presets = def and ResolveValue(def.presets)
+        chipCount = 0
+        for i, preset in ipairs(type(presets) == "table" and presets or {}) do
+            local btn = chipPool[i]
+            if not btn then
+                btn = CreateFrame("Button", nil, chips, "BackdropTemplate")
+
+                GUI:StyleButton(btn, { height = CHIP_H, text = "", font = "DFFontHighlightSmall", fitText = false })
+                btn:SetScript("OnClick", function(self) panel:ApplyPreset(self.presetId) end)
+                chipPool[i] = btn
+            end
+            btn.presetId = preset.id
+            btn.Text:SetText(ResolveValue(preset.label) or tostring(preset.id))
+            btn:Show()
+            chipCount = i
+        end
+        for i = chipCount + 1, #chipPool do chipPool[i]:Hide() end
+        self:LayoutChips()
+    end
 
 
+    function panel:Relayout()
+        local h = math.max(math.ceil(rail:GetContentHeight()) + 2, MIN_HEIGHT)
+        local top = HEADER_H + chipsHeight + (chipsHeight > 0 and 8 or 0)
+        list:ClearAllPoints()
+        list:SetPoint("TOPLEFT", panel, "TOPLEFT", paneX, -top)
+        list:SetMaxHeight(math.max(h - top - PANE_PAD, 40))
+        self:SetHeight(h)
+    end
 
-    panel.showLabelsCheck = secGeneral:AddCheckbox(L["Indicator Info"], "testShowLabels", function()
-        if DF.UpdateTestLabels then DF:UpdateTestLabels() end
-    end)
+    function panel:RefreshPresetHighlight()
+        local def = CurrentMode()
+        local active = def and def.activePreset and SafeCall(def.activePreset)
+        local c = ModeAccent(def)
+        for i = 1, chipCount do
+            local btn = chipPool[i]
+            local isActive = active ~= nil and btn.presetId == active
 
 
-    local fcRow = CreateFrame("Frame", nil, secGeneral.content)
-    fcRow:SetHeight(28)
-    local fcLabel = fcRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    fcLabel:SetPoint("LEFT", 0, 0)
-    fcLabel:SetText(L["Frame Count"])
-    fcLabel:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-    local fcValue = fcRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    fcValue:SetPoint("LEFT", fcLabel, "RIGHT", 6, 0)
-    panel.frameCountValue = fcValue
+            if btn.ApplyThemeColor then btn.ApplyThemeColor(c) end
+            btn:SetActive(isActive)
+            if isActive then
+                btn.Text:SetTextColor(c.r, c.g, c.b)
+            else
+                btn.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+            end
+        end
+    end
 
-    local frameCountSlider = CreateThemedSlider(fcRow, 140, 1, 5, 1)
-    frameCountSlider:SetPoint("LEFT", fcValue, "RIGHT", 8, 0)
+    function panel:RefreshHeader(sec)
+        local def = CurrentMode()
+        sec = sec or (def and ResolveSection(def.id))
+        title:SetText(sec and (ResolveValue(sec.title) or ResolveValue(sec.label)) or L["Test Mode"])
+        local c = ModeAccent(def)
+        title:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+        if def and def.isPreviewOn then
+            local on = SafeCall(def.isPreviewOn) and true or false
+            previewBtn:SetGlyph(TEST_ICONS .. (on and "preview.png" or "preview_off.png"),
+                on and c or C_TEXT_DIM)
+            previewBtn:Show()
+        else
+            previewBtn:Hide()
+        end
+    end
 
-    local frameCountDragging = false
-    frameCountSlider:SetScript("OnMouseDown", function(self, button)
-        if button == "LeftButton" then
-            frameCountDragging = true
-            DF:OnSliderDragStart(function()
-                if DF.LightweightUpdateTestFrameCount then DF:LightweightUpdateTestFrameCount() end
+
+    function panel:Rebuild()
+        local def = CurrentMode()
+        rail:SetItems(RailItems())
+        PaintRailModes()
+        local sec = def and ResolveSection(def.id) or nil
+        state.sectionId = sec and sec.id or nil
+        rail:Select(sec and ("sec:" .. sec.id) or nil, true)
+        self:BuildChips()
+        list:Clear()
+        if sec then SafeCall(sec.build, list, def) end
+        self:Relayout()
+        list:Refresh()
+        self:RefreshHeader(sec)
+        self:RefreshPresetHighlight()
+        state.builtFor = (state.modeId or "") .. "|" .. (state.sectionId or "")
+
+
+        if C_Timer and C_Timer.After then
+            C_Timer.After(0, function()
+                if panel:IsShown() then panel:LayoutChips(); panel:Relayout() end
             end)
         end
-    end)
-    frameCountSlider:SetScript("OnMouseUp", function(self, button)
-        if button == "LeftButton" and frameCountDragging then
-            frameCountDragging = false
-            DF:OnSliderDragStop()
-        end
-    end)
-    frameCountSlider:HookScript("OnValueChanged", function(self, value)
-        local isRaidMode = DF.GUI and DF.GUI.SelectedMode == "raid"
-        local db = isRaidMode and DF:GetRaidDB() or DF:GetDB()
-        local dbKey = isRaidMode and "raidTestFrameCount" or "testFrameCount"
-        db[dbKey] = math.floor(value)
-        fcValue:SetText(tostring(db[dbKey]))
-        if isRaidMode and DF.raidTestMode then
-            DF:ThrottledUpdateRaidTestFrames()
-            if not DF.sliderDragging and DF.UpdateAllRaidPetFrames then DF:UpdateAllRaidPetFrames(true) end
-        elseif not isRaidMode and DF.testMode then
-            DF:ThrottledUpdateAll()
-            if not DF.sliderDragging and DF.UpdateAllPetFrames then DF:UpdateAllPetFrames(true) end
-        end
-
-        C_Timer.After(0.1, function()
-            DF:UpdatePermanentMoverAnchor(isRaidMode and "raid" or "party")
-        end)
-    end)
-    panel.frameCountSlider = frameCountSlider
-    secGeneral:AddWidget(fcRow, 28)
-
-
-    local secBars = CreateSection(panel, L["Bars & Overlays"], "bars")
-    panel.showAbsorbsCheck = secBars:AddCheckbox(L["Absorbs"], "testShowAbsorbs", nil, "bars_absorb")
-    panel.showHealPredictCheck = secBars:AddCheckbox(L["Heal Prediction"], "testShowHealPrediction", nil, "bars_healpred")
-    panel.showOutOfRangeCheck = secBars:AddCheckbox(L["Out of Range"], "testShowOutOfRange", nil, "display_fading")
-    panel.showReducedMaxCheck = secBars:AddCheckbox(L["Reduced Max Health"], "testShowReducedMaxHealth", nil, "bars_health")
-
-    if DF.UpdateTextDesigner then
-
-
-        local pdb, rdb = DF:GetDB(), DF:GetRaidDB()
-        if pdb and pdb.testShowTextDesigner == nil then pdb.testShowTextDesigner = true end
-        if rdb and rdb.testShowTextDesigner == nil then rdb.testShowTextDesigner = true end
-        panel.showTextDesignerCheck = secBars:AddCheckbox(L["Text Designer"], "testShowTextDesigner", function()
-            if DF.UpdateTextDesigner then
-                for i = 0, 4 do
-                    local f = DF.testPartyFrames and DF.testPartyFrames[i]
-                    if f then DF:UpdateTextDesigner(f, "all") end
-                end
-                for i = 1, 40 do
-                    local f = DF.testRaidFrames and DF.testRaidFrames[i]
-                    if f then DF:UpdateTextDesigner(f, "all") end
-                end
-            end
-        end, "text_designer")
     end
 
 
-    local secAuras = CreateSection(panel, L["Auras"], "auras")
-    panel.showAurasCheck = secAuras:AddCheckbox(L["Show Auras"], "testShowAuras", function(enabled, isRaidMode)
-
-
-
-        if not isRaidMode and DF.testMode then
-            if enabled then
-                DF:RefreshTestFramesWithLayout()
-            elseif DF.testPartyFrames then
-                for i = 0, 4 do
-                    local f = DF.testPartyFrames[i]
-                    if f and f:IsShown() then DF:UpdateTestAuras(f) end
-                end
-            end
-        elseif isRaidMode and DF.raidTestMode and DF.testRaidFrames then
-            for i = 1, 40 do
-                local f = DF.testRaidFrames[i]
-                if f and f:IsShown() then DF:UpdateTestAuras(f) end
-            end
-        end
-
-
-        if panel.RefreshDependentEnabled then panel.RefreshDependentEnabled() end
-    end, "auras_buffs")
-    panel.showDispelGlowCheck = secAuras:AddCheckbox(L["Dispel Overlay"], "testShowDispelGlow", function()
-        if DF.testMode or DF.raidTestMode then DF:UpdateAllTestDispelGlow() end
-    end, "auras_dispel")
-    panel.showMissingBuffCheck = secAuras:AddCheckbox(L["Missing Buff"], "testShowMissingBuff", function()
-        if DF.testMode or DF.raidTestMode then DF:UpdateAllTestMissingBuff() end
-    end, "auras_missingbuffs")
-    panel.showADCheck = secAuras:AddCheckbox(L["Aura Designer"], "testShowAuraDesigner", function(enabled)
-        if DF.testMode or DF.raidTestMode then DF:UpdateAllTestAuraDesigner() end
-    end, "auras_auradesigner")
-
-
-    local auraSliderRow = CreateFrame("Frame", nil, secAuras.content)
-    auraSliderRow:SetHeight(18)
-
-    local buffLabel = auraSliderRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    buffLabel:SetPoint("LEFT", 0, 0)
-    buffLabel:SetText(L["Buffs:"])
-    buffLabel:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-
-    local buffSlider = CreateThemedSlider(auraSliderRow, 55, 0, 5, 1)
-    buffSlider:SetPoint("LEFT", buffLabel, "RIGHT", 5, 0)
-    local buffValue = auraSliderRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    buffValue:SetPoint("LEFT", buffSlider, "RIGHT", 4, 0)
-    buffValue:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-    panel.buffValueText = buffValue
-
-    local debuffLabel = auraSliderRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    debuffLabel:SetPoint("LEFT", buffValue, "RIGHT", 12, 0)
-    debuffLabel:SetText(L["Debuffs:"])
-    debuffLabel:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-
-    local debuffSlider = CreateThemedSlider(auraSliderRow, 55, 0, 5, 1)
-    debuffSlider:SetPoint("LEFT", debuffLabel, "RIGHT", 5, 0)
-    local debuffValue = auraSliderRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    debuffValue:SetPoint("LEFT", debuffSlider, "RIGHT", 4, 0)
-    debuffValue:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-    panel.debuffValueText = debuffValue
-
-
-    local buffSliderDragging = false
-    buffSlider:SetScript("OnMouseDown", function(self, button)
-        if button == "LeftButton" then
-            buffSliderDragging = true
-            DF:OnSliderDragStart(function() if DF.RefreshTestFrames then DF:RefreshTestFrames() end end)
-        end
-    end)
-    buffSlider:SetScript("OnMouseUp", function(self, button)
-        if button == "LeftButton" and buffSliderDragging then
-            buffSliderDragging = false
-            DF:OnSliderDragStop()
-        end
-    end)
-    buffSlider:HookScript("OnValueChanged", function(self, value)
-        value = math.floor(value + 0.5)
-
-
-
-
-
-        local isRaidMode = DF.GUI and DF.GUI.SelectedMode == "raid"
-        local db = isRaidMode and DF:GetRaidDB() or DF:GetDB()
-        db.testBuffCount = value
-        buffValue:SetText(value)
-        if DF.raidTestMode then DF:ThrottledUpdateRaidTestFrames()
-        elseif DF.testMode then DF:ThrottledUpdateAll() end
-    end)
-    panel.buffSlider = buffSlider
-
-
-    local debuffSliderDragging = false
-    debuffSlider:SetScript("OnMouseDown", function(self, button)
-        if button == "LeftButton" then
-            debuffSliderDragging = true
-            DF:OnSliderDragStart(function() if DF.RefreshTestFrames then DF:RefreshTestFrames() end end)
-        end
-    end)
-    debuffSlider:SetScript("OnMouseUp", function(self, button)
-        if button == "LeftButton" and debuffSliderDragging then
-            debuffSliderDragging = false
-            DF:OnSliderDragStop()
-        end
-    end)
-    debuffSlider:HookScript("OnValueChanged", function(self, value)
-        value = math.floor(value + 0.5)
-
-        local isRaidMode = DF.GUI and DF.GUI.SelectedMode == "raid"
-        local db = isRaidMode and DF:GetRaidDB() or DF:GetDB()
-        db.testDebuffCount = value
-        debuffValue:SetText(value)
-        if DF.raidTestMode then DF:ThrottledUpdateRaidTestFrames()
-        elseif DF.testMode then DF:ThrottledUpdateAll() end
-    end)
-    panel.debuffSlider = debuffSlider
-
-
-    panel.buffSliderLabel = buffLabel
-    panel.debuffSliderLabel = debuffLabel
-
-
-
-
-
-    panel.RefreshDependentEnabled = function()
-        local isRaidMode = DF.GUI and DF.GUI.SelectedMode == "raid"
-        local adb = isRaidMode and DF:GetRaidDB() or DF:GetDB()
-        local aurasOn = adb and adb.testShowAuras and true or false
-        if panel.buffSlider and panel.buffSlider.SetEnabled then
-            panel.buffSlider:SetEnabled(aurasOn)
-        end
-        if panel.debuffSlider and panel.debuffSlider.SetEnabled then
-            panel.debuffSlider:SetEnabled(aurasOn)
-        end
-        local lr, lg, lb = C_TEXT.r, C_TEXT.g, C_TEXT.b
-        if not aurasOn then lr, lg, lb = C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b end
-        if panel.buffSliderLabel then panel.buffSliderLabel:SetTextColor(lr, lg, lb) end
-        if panel.debuffSliderLabel then panel.debuffSliderLabel:SetTextColor(lr, lg, lb) end
-        if panel.buffValueText then panel.buffValueText:SetTextColor(lr, lg, lb) end
-        if panel.debuffValueText then panel.debuffValueText:SetTextColor(lr, lg, lb) end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        local groupTargetingAvailable = not isRaidMode
-        if panel.showTargetedListCheck  then panel.showTargetedListCheck:SetEnabled(groupTargetingAvailable) end
-        if panel.animTargetedListCheck  then panel.animTargetedListCheck:SetEnabled(groupTargetingAvailable) end
-    end
-
-    secAuras:AddWidget(auraSliderRow, 22)
-
-
-    local secIndicators = CreateSection(panel, L["Indicators & Icons"], "indicators")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    local defSliderRow = CreateFrame("Frame", nil, secIndicators.content)
-    defSliderRow:SetHeight(18)
-
-    local defLabel = defSliderRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    defLabel:SetPoint("LEFT", 0, 0)
-    defLabel:SetText(L["Defensives:"])
-    defLabel:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-
-    local defSlider = CreateThemedSlider(defSliderRow, 55, 0, 5, 1)
-    defSlider:SetPoint("LEFT", defLabel, "RIGHT", 5, 0)
-    local defValue = defSliderRow:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    defValue:SetPoint("LEFT", defSlider, "RIGHT", 4, 0)
-    defValue:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-    panel.defValueText = defValue
-
-    local defSliderDragging = false
-    defSlider:SetScript("OnMouseDown", function(self, button)
-        if button == "LeftButton" then
-            defSliderDragging = true
-            DF:OnSliderDragStart(function() if DF.RefreshTestFrames then DF:RefreshTestFrames() end end)
-        end
-    end)
-    defSlider:SetScript("OnMouseUp", function(self, button)
-        if button == "LeftButton" and defSliderDragging then
-            defSliderDragging = false
-            DF:OnSliderDragStop()
-        end
-    end)
-    defSlider:HookScript("OnValueChanged", function(self, value)
-        value = math.floor(value + 0.5)
-
-        local isRaidMode = DF.GUI and DF.GUI.SelectedMode == "raid"
-        local db = isRaidMode and DF:GetRaidDB() or DF:GetDB()
-        db.testDefensiveCount = value
-        defValue:SetText(value)
-
-
-
-        if panel.showDefensivesCheck then
-            panel.showDefensivesCheck:SetChecked(value > 0)
-        end
-        if DF.raidTestMode then DF:ThrottledUpdateRaidTestFrames()
-        elseif DF.testMode then DF:ThrottledUpdateAll() end
-    end)
-    panel.defSlider = defSlider
-    panel.defSliderLabel = defLabel
-    panel.showTargetedListCheck = secIndicators:AddCheckbox(L["Targeted List"], "testShowTargetedList", function()
-        if DF.testMode or DF.raidTestMode then DF:UpdateAllTestTargetedList() end
-    end, "indicators_targetedlist")
-    panel.animTargetedListCheck = secIndicators:AddCheckbox(L["Animate Targeted List"], "testAnimateTargetedList", function()
-        if DF.testMode or DF.raidTestMode then DF:UpdateAllTestTargetedList() end
-    end)
-    panel.showPersonalTargetedCheck = secIndicators:AddCheckbox(L["Personal Targeted"], "testShowPersonalTargeted", function()
-        if DF.testMode or DF.raidTestMode then DF:UpdateAllTestTargetedSpell() end
-    end, "indicators_personal_targeted")
-
-
-
-
-    do
-        local tipLines = { L["The Targeted List is a party-only feature, so it does nothing in raid mode."] }
-        if panel.showTargetedListCheck  then panel.showTargetedListCheck:SetDisabledTooltip(L["Party-only feature"], tipLines) end
-        if panel.animTargetedListCheck  then panel.animTargetedListCheck:SetDisabledTooltip(L["Party-only feature"], tipLines) end
-    end
-
-
-
-    panel.showStatusIconsCheck = secIndicators:AddCheckbox(L["Icons"], "testShowStatusIcons", function()
-        if DF.testMode or DF.raidTestMode then DF:RefreshTestFrames() end
-    end, "indicators_icons")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    local lastDefCount = {}
-    panel.showDefensivesCheck = secIndicators:AddCheckbox(L["Defensives"], "testDefensiveCount",
-        function(checked)
-
-
-
-
-            local isRaidMode = DF.GUI and DF.GUI.SelectedMode == "raid"
-            local db = isRaidMode and DF:GetRaidDB() or DF:GetDB()
-            local n = db.testDefensiveCount or 0
-            if panel.defSlider then panel.defSlider:SetValue(n) end
-            if panel.defValueText then panel.defValueText:SetText(n) end
-            if DF.raidTestMode then DF:ThrottledUpdateRaidTestFrames()
-            elseif DF.testMode then DF:ThrottledUpdateAll() end
-        end,
-        "auras_defensiveicon",
-        function(db, checked)
-            local modeKey = (DF.GUI and DF.GUI.SelectedMode == "raid") and "raid" or "party"
-            if checked then
-                local restore = lastDefCount[modeKey]
-                if not restore or restore <= 0 then restore = 1 end
-                db.testDefensiveCount = restore
-            else
-
-
-                local cur = db.testDefensiveCount or 0
-                if cur > 0 then lastDefCount[modeKey] = cur end
-                db.testDefensiveCount = 0
-            end
-        end)
-
-
-
-
-    secIndicators:AddWidget(defSliderRow, 22)
-
-
-    local secHighlights = CreateSection(panel, L["Highlights"], "highlights")
-    panel.showSelectionCheck = secHighlights:AddCheckbox(L["Selection"], "testShowSelection", function()
-        if DF.UpdateAllTestHighlights then DF:UpdateAllTestHighlights() end
-    end, "indicators_highlights")
-    panel.showAggroCheck = secHighlights:AddCheckbox(L["Aggro"], "testShowAggro", function()
-        if DF.UpdateAllTestHighlights then DF:UpdateAllTestHighlights() end
-    end, "indicators_highlights")
-
-
-
-
-    local presetsFooter = CreateFrame("Frame", nil, panel)
-    presetsFooter:SetPoint("BOTTOMLEFT", 0, 0)
-    presetsFooter:SetPoint("BOTTOMRIGHT", 0, 0)
-    presetsFooter:SetHeight(58)
-
-    local presetSep = presetsFooter:CreateTexture(nil, "ARTWORK")
-    presetSep:SetPoint("TOPLEFT", 0, 0)
-    presetSep:SetPoint("TOPRIGHT", 0, 0)
-    presetSep:SetHeight(1)
-    presetSep:SetColorTexture(1, 1, 1, 0.06)
-
-    local presetLabel = presetsFooter:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    presetLabel:SetPoint("TOPLEFT", 12, -8)
-    presetLabel:SetText(L["QUICK PRESETS"])
-    presetLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b, 0.7)
-    panel.presetLabel = presetLabel
-
-
-
-    local presets = {"DEFAULT", "AURAS", "COMBAT", "HEALER", "FULL"}
-    local presetNames = {DEFAULT = L["Default"], AURAS = L["Auras"], COMBAT = L["Combat"],
-        HEALER = L["Healer"], FULL = L["Full"]}
-    local btnSpacing = 4
-    local btnCount = #presets
-    local btnWidth = math.floor((CONTENT_WIDTH - (btnSpacing * (btnCount - 1))) / btnCount)
-    panel.presetBtns = {}
-
-    for i, preset in ipairs(presets) do
-        local btn = CreateFrame("Button", nil, presetsFooter, "BackdropTemplate")
-        btn:SetPoint("TOPLEFT", 12 + (i - 1) * (btnWidth + btnSpacing), -26)
-
-
-
-
-        DF.GUI:StyleButton(btn, { width = btnWidth, height = 24, text = presetNames[preset] })
-        btn.preset = preset
-        btn:SetScript("OnClick", function(self)
-            DF:ApplyTestPreset(self.preset)
-            panel:UpdateState()
-        end)
-        panel.presetBtns[i] = btn
+    function panel:RefreshView()
+        PaintRailModes()
+        rail:Refresh(true)
+        list:Refresh()
+        self:RefreshHeader()
+        self:RefreshPresetHighlight()
     end
 
 
 
 
-    function panel:RecalculateLayout()
-        local y = -HEADER_TOP
-        for _, sec in ipairs(allSections) do
-            sec:ClearAllPoints()
-            sec:SetPoint("TOPLEFT", panel, "TOPLEFT", 12, y)
-            sec.content:SetHeight(sec:GetContentHeight())
-            sec:SetHeight(sec:GetTotalHeight())
-            y = y - sec:GetTotalHeight()
-        end
 
-        local totalHeight = HEADER_TOP + math.abs(y - (-HEADER_TOP)) + 62
-        self:SetHeight(math.max(totalHeight, 200))
+
+
+    local function RunSwitch(fromDef, fromId, toId)
+        state.switching = true
+        if fromDef then SafeCall(fromDef.onExit, toId) end
+        local toDef = toId and DF:GetTestMode(toId)
+        if toDef then SafeCall(toDef.onEnter, fromId) end
+        state.switching = false
+    end
+
+    function panel:SelectMode(id)
+        if id == state.modeId or not DF:GetTestMode(id) then return end
+        if not DF:IsTestModeAvailable(id) then return end
+        local fromId, fromDef = state.modeId, CurrentMode()
+        state.modeId, state.sectionId = id, nil
+        PopupMemory().mode = id
+        if state.entered then RunSwitch(fromDef, fromId, id) end
+        self:UpdateState()
+    end
+
+    function panel:SelectSection(id)
+        if id == state.sectionId then return end
+        state.sectionId = id
+        if state.modeId then PopupMemory().sections[state.modeId] = id end
+        self:UpdateState()
+    end
+
+    function panel:OnRailPick(id)
+        local kind, key = tostring(id):match("^(%a+):(.+)$")
+        if kind == "mode" then
+            self:SelectMode(key)
+        elseif kind == "sec" then
+            self:SelectSection(key)
+        end
+    end
+
+    function panel:ApplyPreset(presetId)
+        local def = CurrentMode()
+        if not (def and def.applyPreset) then return end
+        SafeCall(def.applyPreset, presetId)
+        self:UpdateState()
+    end
+
+
+
+
+    function panel:TogglePreview()
+        local def = CurrentMode()
+        if not (def and def.togglePreview) then return end
+        SafeCall(def.togglePreview)
+        if def.isPreviewOn and not SafeCall(def.isPreviewOn) then
+            self:Hide()
+        else
+            self:UpdateState()
+        end
+    end
+
+
+    function panel:EnterCurrentMode()
+        if state.entered then return end
+        state.entered = true
+        local def = CurrentMode()
+        if def then
+            state.switching = true
+            SafeCall(def.onEnter, nil)
+            state.switching = false
+        end
     end
 
 
 
 
     local function UpdateStateInternal(self, callbackEnabled)
-        local isRaidMode = DF.GUI and DF.GUI.SelectedMode == "raid"
-        local db = isRaidMode and DF:GetRaidDB() or DF:GetDB()
-        local themeColor = GetThemeColor()
+        if not state.switching then
+            local want = self:ResolveMode()
+            if want ~= state.modeId then
 
 
-
-
-        local scope = isRaidMode and "raid" or "party"
-        local testActive = DF.IsTestModeOwnedBy and DF:IsTestModeOwnedBy(scope, "user")
-            or (not DF.IsTestModeOwnedBy and IsTestActive())
-
-
-        self.title:SetText(L["Test Mode"])
-        self.title:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
-
-
-        local badgeLabel = isRaidMode and L["Raid"] or L["Party"]
-        self.badge.text:SetText(badgeLabel)
-        self.badge:SetSize(self.badge.text:GetStringWidth() + 14, 18)
-        self.badge:SetBackdropColor(themeColor.r * 0.15, themeColor.g * 0.15, themeColor.b * 0.15, 1)
-        self.badge:SetBackdropBorderColor(themeColor.r, themeColor.g, themeColor.b, 0.3)
-        self.badge.text:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
-
-
-
-
-
-
-
-        if self.toggleBtn.ApplyThemeColor then self.toggleBtn.ApplyThemeColor(themeColor) end
-        self.toggleBtn:SetActive(testActive)
-        if testActive then
-            self.toggleBtn.Text:SetText(L["Disable Test Mode"])
-            self.toggleBtn.Text:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
+                local fromId, fromDef = state.modeId, CurrentMode()
+                state.modeId, state.sectionId = want, nil
+                if want then PopupMemory().mode = want end
+                if state.entered then RunSwitch(fromDef, fromId, want) end
+            end
+        end
+        local def = CurrentMode()
+        local sec = def and ResolveSection(def.id)
+        local key = (state.modeId or "") .. "|" .. (sec and sec.id or "")
+        if key ~= state.builtFor then
+            self:Rebuild()
         else
-            self.toggleBtn.Text:SetText(L["Enable Test Mode"])
-            self.toggleBtn.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
+            self:RefreshView()
         end
-
-
-        local maxFrames = isRaidMode and 40 or 5
-        local fcKey = isRaidMode and "raidTestFrameCount" or "testFrameCount"
-        local currentCount = db[fcKey] or (isRaidMode and 10 or 5)
-        self.frameCountSlider:SetMinMaxValues(1, maxFrames)
-        self.frameCountSlider:SetValue(currentCount)
-        if self.frameCountSlider.UpdateTheme then self.frameCountSlider:UpdateTheme() end
-        self.frameCountValue:SetText(tostring(currentCount))
-        self.frameCountValue:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
-
-
-        self.animHealthCheck:SetChecked(db.testAnimateHealth)
-        self.showPetsCheck:SetChecked(db.testShowPets ~= false)
-        self.showAbsorbsCheck:SetChecked(db.testShowAbsorbs)
-        self.showHealPredictCheck:SetChecked(db.testShowHealPrediction ~= false)
-        self.showOutOfRangeCheck:SetChecked(db.testShowOutOfRange)
-        self.showReducedMaxCheck:SetChecked(db.testShowReducedMaxHealth ~= false)
-        if self.showTextDesignerCheck then
-            self.showTextDesignerCheck:SetChecked(db.testShowTextDesigner ~= false)
-        end
-
-
-
-
-        if self.showLabelsCheck then
-            self.showLabelsCheck:SetChecked(db.testShowLabels)
-        end
-        self.showAurasCheck:SetChecked(db.testShowAuras)
-        self.showDispelGlowCheck:SetChecked(db.testShowDispelGlow)
-        self.showMissingBuffCheck:SetChecked(db.testShowMissingBuff)
-        self.showADCheck:SetChecked(db.testShowAuraDesigner)
-
-
-
-
-        self.showTargetedListCheck:SetChecked(not isRaidMode and db.testShowTargetedList)
-        self.animTargetedListCheck:SetChecked(not isRaidMode and db.testAnimateTargetedList)
-        self.showPersonalTargetedCheck:SetChecked(db.testShowPersonalTargeted ~= false)
-        self.showStatusIconsCheck:SetChecked(db.testShowStatusIcons ~= false)
-        self.showSelectionCheck:SetChecked(db.testShowSelection)
-        self.showAggroCheck:SetChecked(db.testShowAggro)
-
-
-        local buffCount = db.testBuffCount or 3
-        self.buffSlider:SetValue(buffCount)
-        self.buffValueText:SetText(buffCount)
-        if self.buffSlider.UpdateTheme then self.buffSlider:UpdateTheme() end
-        local debuffCount = db.testDebuffCount or 3
-        self.debuffSlider:SetValue(debuffCount)
-        self.debuffValueText:SetText(debuffCount)
-        if self.debuffSlider.UpdateTheme then self.debuffSlider:UpdateTheme() end
-
-
-
-        if self.defSlider then
-            local defCount = db.testDefensiveCount or 0
-            self.defSlider:SetValue(defCount)
-            self.defValueText:SetText(defCount)
-            if self.defSlider.UpdateTheme then self.defSlider:UpdateTheme() end
-        end
-
-
-
-        if self.showDefensivesCheck then
-            self.showDefensivesCheck:SetChecked((db.testDefensiveCount or 0) > 0)
-        end
-
-
-
-
-        if self.RefreshDependentEnabled then self.RefreshDependentEnabled() end
-
-
-        local savedSections = DF.db and DF.db.testPanelSections
-        for _, sec in ipairs(allSections) do
-            if savedSections and sec.sectionKey and savedSections[sec.sectionKey] ~= nil then
-                sec:SetExpanded(savedSections[sec.sectionKey])
-            end
-            sec:UpdateBadge()
-        end
-
-        self:RefreshPresetHighlight()
-
-
-        self:RecalculateLayout()
-
-        if callbackEnabled and DF.GUI and DF.GUI.UpdateTestButtonState then
-            DF.GUI.UpdateTestButtonState()
-        end
-    end
-
-
-
-
-
-
-
-
-
-
-    function panel:RefreshPresetHighlight()
-        if not self.presetBtns then return end
-        local themeColor = GetThemeColor()
-        local activePreset = DF.GetActiveTestPreset and DF:GetActiveTestPreset() or nil
-        for _, btn in ipairs(self.presetBtns) do
-            local isActive = btn.preset == activePreset
-            btn:SetActive(isActive)
-            if isActive then
-                btn.Text:SetTextColor(themeColor.r, themeColor.g, themeColor.b)
-            else
-                btn.Text:SetTextColor(C_TEXT.r, C_TEXT.g, C_TEXT.b)
-            end
+        if callbackEnabled and GUI.UpdateTestButtonState then
+            GUI.UpdateTestButtonState()
         end
     end
 
@@ -4872,10 +4599,35 @@ function DF:CreateTestPanel()
 
 
 
+    DF:OnTestModesChanged(function()
+        state.builtFor = nil
+        if panel:IsShown() then panel:UpdateStateNoCallback() end
+    end)
+
+
+
 
     panel:SetScript("OnShow", function(self)
-        ApplyScale(self)
+        self:SetScale(DF:GetWindowState().scale or 1.0)
         self:UpdateState()
+    end)
+
+    panel:SetScript("OnHide", function()
+
+
+
+
+        local def = CurrentMode()
+        if state.entered and def then
+            state.switching = true
+            SafeCall(def.onExit, nil)
+            state.switching = false
+        end
+        state.entered = false
+        state.modeId, state.sectionId, state.builtFor = nil, nil, nil
+        DF:SetTestModeOwner("party", "user", false)
+        DF:SetTestModeOwner("raid", "user", false)
+        if GUI.UpdateTestButtonState then GUI.UpdateTestButtonState() end
     end)
 
     DF.TestPanel = panel
@@ -4886,15 +4638,427 @@ function DF:ToggleTestPanel()
     local panel = DF:CreateTestPanel()
     if panel:IsShown() then
         panel:Hide()
-    else
-        panel:UpdateState()
-        panel:Show()
+        return
+    end
+    panel:UpdateState()
+    panel:Show()
 
 
 
 
-        local scope = (DF.GUI and DF.GUI.SelectedMode == "raid") and "raid" or "party"
-        DF:SetTestModeOwner(scope, "user", true)
-        panel:UpdateState()
+    panel:EnterCurrentMode()
+    panel:UpdateState()
+end
+
+
+
+
+
+
+
+
+local GROUP_SCOPES = { party = true, raid = true }
+
+local function GroupDB(scope)
+    return scope == "raid" and DF:GetRaidDB() or DF:GetDB()
+end
+
+local function GroupIsRaidView()
+    return DF.GUI and DF.GUI.SelectedMode == "raid" or false
+end
+
+
+
+
+local function ModuleOwnsTestMode()
+    local GUI = DF.GUI
+    local def = GUI and GUI.GetModule and GUI:GetModule()
+    local id = def and def.testModeId
+    if type(id) == "function" then id = id() end
+    return type(id) == "string" and DF:GetTestMode(id) ~= nil
+end
+
+
+
+
+
+
+
+local function SwitchGroupScope(scope)
+    local GUI = DF.GUI
+    if not GUI then return end
+    local cur = GroupIsRaidView() and "raid" or "party"
+    if cur == scope and not ModuleOwnsTestMode() then return end
+    if not DF.GUIFrame and DF.CreateGUI then DF:CreateGUI() end
+    if GUI.SelectModule then GUI:SelectModule("group", scope) end
+end
+
+
+local function RepaintGroupPreview(scope)
+    if scope == "raid" then
+        if DF.raidTestMode then
+            DF:UpdateRaidTestFrames()
+
+
+
+
+
+
+
+
+            C_Timer.After(0, function()
+                if DF.raidTestMode and DF.UpdateRaidTestFrames then
+                    DF:UpdateRaidTestFrames()
+                end
+            end)
+        end
+    elseif DF.testMode then
+
+
+
+        DF:UpdateAllFrames_Now()
+        if DF.RefreshTestFrames then DF:RefreshTestFrames() end
+        C_Timer.After(0, function()
+            if DF.testMode and DF.RefreshTestFrames then DF:RefreshTestFrames() end
+        end)
     end
 end
+
+
+local function ThrottledGroupRepaint()
+    if DF.raidTestMode then DF:ThrottledUpdateRaidTestFrames()
+    elseif DF.testMode then DF:ThrottledUpdateAll() end
+end
+
+local function CountDragStart()
+    DF:OnSliderDragStart(function() if DF.RefreshTestFrames then DF:RefreshTestFrames() end end)
+end
+local function CountDragStop() DF:OnSliderDragStop() end
+
+
+
+
+
+local function GroupSwitch(rows, scope, label, key, pageId, after, extra)
+    local spec = {
+        label = label, key = key,
+        default = TEST_TOGGLE_DEFAULT_ON[key] == true,
+        onChanged = function(value)
+            if after then after(value) end
+            RepaintGroupPreview(scope)
+        end,
+    }
+    if pageId then spec.link, spec.linkHint = DF:TestModeSettingsLink(pageId) end
+    if extra then for k, v in pairs(extra) do spec[k] = v end end
+    return rows:AddSwitch(spec)
+end
+
+
+
+
+
+
+
+
+
+local lastDefensiveCount = {}
+
+local function BuildGeneral(rows, scope)
+    GroupSwitch(rows, scope, L["Show Pets"], "testShowPets", "display_pets", function(on)
+        if scope == "raid" then
+            if not DF.raidTestMode then return end
+            if on then
+                if DF.InitializeTestRaidPetFrames then DF:InitializeTestRaidPetFrames() end
+                if DF.UpdateAllRaidPetFrames then DF:UpdateAllRaidPetFrames(true) end
+            elseif DF.HideAllTestRaidPetFrames then
+                DF:HideAllTestRaidPetFrames()
+            end
+        else
+            if not DF.testMode then return end
+            if on then
+                if DF.InitializeTestPetFrames then DF:InitializeTestPetFrames() end
+                if DF.UpdateAllPetFrames then DF:UpdateAllPetFrames(true) end
+            elseif DF.HideAllTestPetFrames then
+                DF:HideAllTestPetFrames()
+            end
+        end
+    end)
+    GroupSwitch(rows, scope, L["Animate Health"], "testAnimateHealth", nil, function(on)
+        local running = (scope == "raid") and DF.raidTestMode or DF.testMode
+        if not running then return end
+        if on then
+            DF:StartTestAnimation()
+        else
+
+
+            local otherOn
+            if scope == "raid" then
+                otherOn = DF.testMode and DF:GetDB().testAnimateHealth
+            else
+                otherOn = DF.raidTestMode and DF:GetRaidDB().testAnimateHealth
+            end
+            if not otherOn then DF:StopTestAnimation() end
+        end
+    end)
+
+
+
+    GroupSwitch(rows, scope, L["Indicator Info"], "testShowLabels", nil, function()
+        if DF.UpdateTestLabels then DF:UpdateTestLabels() end
+    end)
+
+    local isRaid = scope == "raid"
+    local fcKey = isRaid and "raidTestFrameCount" or "testFrameCount"
+    rows:AddSlider({
+        label = L["Frame Count"], key = fcKey,
+        min = 1, max = isRaid and 40 or 5, step = 1,
+        default = isRaid and 10 or 5,
+        set = function(v) GroupDB(scope)[fcKey] = math.floor(v) end,
+        onDragStart = function()
+            DF:OnSliderDragStart(function()
+                if DF.LightweightUpdateTestFrameCount then DF:LightweightUpdateTestFrameCount() end
+            end)
+        end,
+        onDragStop = CountDragStop,
+        onChanged = function()
+            if isRaid and DF.raidTestMode then
+                DF:ThrottledUpdateRaidTestFrames()
+                if not DF.sliderDragging and DF.UpdateAllRaidPetFrames then DF:UpdateAllRaidPetFrames(true) end
+            elseif not isRaid and DF.testMode then
+                DF:ThrottledUpdateAll()
+                if not DF.sliderDragging and DF.UpdateAllPetFrames then DF:UpdateAllPetFrames(true) end
+            end
+
+            C_Timer.After(0.1, function() DF:UpdatePermanentMoverAnchor(scope) end)
+        end,
+    })
+end
+
+local function BuildBars(rows, scope)
+    GroupSwitch(rows, scope, L["Absorbs"], "testShowAbsorbs", "bars_absorb")
+    GroupSwitch(rows, scope, L["Heal Prediction"], "testShowHealPrediction", "bars_healpred")
+    GroupSwitch(rows, scope, L["Out of Range"], "testShowOutOfRange", "display_fading")
+    GroupSwitch(rows, scope, L["Reduced Max Health"], "testShowReducedMaxHealth", "bars_health")
+
+    if DF.UpdateTextDesigner then
+        GroupSwitch(rows, scope, L["Text Designer"], "testShowTextDesigner", "text_designer", function()
+            if not DF.UpdateTextDesigner then return end
+            for i = 0, 4 do
+                local f = DF.testPartyFrames and DF.testPartyFrames[i]
+                if f then DF:UpdateTextDesigner(f, "all") end
+            end
+            for i = 1, 40 do
+                local f = DF.testRaidFrames and DF.testRaidFrames[i]
+                if f then DF:UpdateTextDesigner(f, "all") end
+            end
+        end)
+    end
+end
+
+local function BuildAuras(rows, scope)
+    GroupSwitch(rows, scope, L["Show Auras"], "testShowAuras", "auras_buffs", function(on)
+
+
+        if scope == "party" and DF.testMode then
+            if on then
+                DF:RefreshTestFramesWithLayout()
+            elseif DF.testPartyFrames then
+                for i = 0, 4 do
+                    local f = DF.testPartyFrames[i]
+                    if f and f:IsShown() then DF:UpdateTestAuras(f) end
+                end
+            end
+        elseif scope == "raid" and DF.raidTestMode and DF.testRaidFrames then
+            for i = 1, 40 do
+                local f = DF.testRaidFrames[i]
+                if f and f:IsShown() then DF:UpdateTestAuras(f) end
+            end
+        end
+    end)
+
+
+
+    local function aurasOff() return not GroupDB(scope).testShowAuras end
+    rows:AddSlider({
+        label = L["Buffs"], key = "testBuffCount", min = 0, max = 5, step = 1, default = 3,
+        disabled = aurasOff,
+        onDragStart = CountDragStart, onDragStop = CountDragStop,
+        onChanged = ThrottledGroupRepaint,
+    })
+    rows:AddSlider({
+        label = L["Debuffs"], key = "testDebuffCount", min = 0, max = 5, step = 1, default = 3,
+        disabled = aurasOff,
+        onDragStart = CountDragStart, onDragStop = CountDragStop,
+        onChanged = ThrottledGroupRepaint,
+    })
+    GroupSwitch(rows, scope, L["Dispel Overlay"], "testShowDispelGlow", "auras_dispel", function()
+        if DF.testMode or DF.raidTestMode then DF:UpdateAllTestDispelGlow() end
+    end)
+    GroupSwitch(rows, scope, L["Missing Buff"], "testShowMissingBuff", "auras_missingbuffs", function()
+        if DF.testMode or DF.raidTestMode then DF:UpdateAllTestMissingBuff() end
+    end)
+    GroupSwitch(rows, scope, L["Aura Designer"], "testShowAuraDesigner", "auras_auradesigner", function()
+        if DF.testMode or DF.raidTestMode then DF:UpdateAllTestAuraDesigner() end
+    end)
+end
+
+local function BuildIcons(rows, scope)
+
+
+
+
+
+    rows:AddHeading(L["Defensive Icon"])
+    local link, hint = DF:TestModeSettingsLink("auras_defensiveicon")
+    rows:AddSwitch({
+        label = L["Defensives"], key = "testDefensiveCount", link = link, linkHint = hint,
+        get = function() return (GroupDB(scope).testDefensiveCount or 0) > 0 end,
+        set = function(on)
+            local db = GroupDB(scope)
+            if on then
+                local restore = lastDefensiveCount[scope]
+                if not restore or restore <= 0 then restore = 1 end
+                db.testDefensiveCount = restore
+            else
+
+
+                local cur = db.testDefensiveCount or 0
+                if cur > 0 then lastDefensiveCount[scope] = cur end
+                db.testDefensiveCount = 0
+            end
+        end,
+        onChanged = ThrottledGroupRepaint,
+    })
+
+
+    rows:AddSlider({
+        label = L["Max Icons"], key = "testDefensiveCount", min = 0, max = 5, step = 1, default = 0,
+        onDragStart = CountDragStart, onDragStop = CountDragStop,
+        onChanged = ThrottledGroupRepaint,
+    })
+
+    rows:AddHeading(L["Targeted Spells"])
+
+
+    if scope == "party" then
+        GroupSwitch(rows, scope, L["Targeted List"], "testShowTargetedList", "indicators_targetedlist", function()
+            if DF.testMode or DF.raidTestMode then DF:UpdateAllTestTargetedList() end
+        end)
+        GroupSwitch(rows, scope, L["Animate Targeted List"], "testAnimateTargetedList", nil, function()
+            if DF.testMode or DF.raidTestMode then DF:UpdateAllTestTargetedList() end
+        end)
+    end
+
+    GroupSwitch(rows, scope, L["Personal Targeted"], "testShowPersonalTargeted", "indicators_personal_targeted", function()
+        if DF.testMode or DF.raidTestMode then DF:UpdateAllTestTargetedSpell() end
+    end)
+
+    rows:AddHeading(L["Status Icons"])
+
+
+    GroupSwitch(rows, scope, L["Icons"], "testShowStatusIcons", "indicators_icons", function()
+        if DF.testMode or DF.raidTestMode then DF:RefreshTestFrames() end
+    end)
+end
+
+local function BuildHighlights(rows, scope)
+    local function repaint() if DF.UpdateAllTestHighlights then DF:UpdateAllTestHighlights() end end
+    GroupSwitch(rows, scope, L["Selection"], "testShowSelection", "indicators_highlights", repaint)
+    GroupSwitch(rows, scope, L["Aggro"], "testShowAggro", "indicators_highlights", repaint)
+end
+
+local function GroupSections(scope)
+    return {
+        { id = "general", label = function() return L["General"] end,
+          icon = TEST_ICONS .. "tune.png",
+          build = function(rows) BuildGeneral(rows, scope) end },
+        { id = "bars", label = function() return L["Bars"] end,
+          title = function() return L["Bars & Overlays"] end,
+          icon = TEST_ICONS .. "favorite.png",
+          build = function(rows) BuildBars(rows, scope) end },
+        { id = "auras", label = function() return L["Auras"] end,
+          icon = TEST_ICONS .. "auto_awesome.png",
+          build = function(rows) BuildAuras(rows, scope) end },
+        { id = "icons", label = function() return L["Icons"] end,
+          title = function() return L["Indicators & Icons"] end,
+          icon = TEST_ICONS .. "widget_small.png",
+          build = function(rows) BuildIcons(rows, scope) end },
+        { id = "highlights", label = function() return L["Highlights"] end,
+          icon = TEST_ICONS .. "border_style.png",
+          build = function(rows) BuildHighlights(rows, scope) end },
+    }
+end
+
+local GROUP_PRESETS = {
+    { id = "DEFAULT", label = function() return L["Default"] end },
+    { id = "AURAS",   label = function() return L["Auras"] end },
+    { id = "COMBAT",  label = function() return L["Combat"] end },
+    { id = "HEALER",  label = function() return L["Healer"] end },
+    { id = "FULL",    label = function() return L["Full"] end },
+}
+
+
+
+
+local function SeedGroupDefaults()
+    if not DF.UpdateTextDesigner then return end
+    local pdb, rdb = DF:GetDB(), DF:GetRaidDB()
+    if pdb and pdb.testShowTextDesigner == nil then pdb.testShowTextDesigner = true end
+    if rdb and rdb.testShowTextDesigner == nil then rdb.testShowTextDesigner = true end
+end
+
+local function RegisterGroupTestMode(scope, order)
+    local isRaid = scope == "raid"
+    DF:RegisterTestMode(scope, {
+        label = function() return isRaid and L["Raid"] or L["Party"] end,
+        icon = TEST_ICONS .. (isRaid and "grid_view.png" or "groups.png"),
+        order = order,
+        accent = function()
+            local GUI = DF.GUI
+            if GUI and GUI.GetThemeColorFor then return GUI.GetThemeColorFor(isRaid) end
+            return nil
+        end,
+        isAvailable = function()
+            local db = DF.db
+            if isRaid and db and db.raidEnabled == false then
+                return false, L["Raid frames are disabled. Enable them in General settings to use raid test mode."]
+            elseif not isRaid and db and db.partyEnabled == false then
+                return false, L["Party frames are disabled. Enable them in General settings to use party test mode."]
+            end
+            local GUI = DF.GUI
+            if GUI and GUI.IsModulePickLocked and GUI:IsModulePickLocked("group", scope) then return false end
+            return true
+        end,
+
+
+        isCurrent = function() return GroupIsRaidView() == isRaid and not ModuleOwnsTestMode() end,
+        onEnter = function(fromId)
+            SeedGroupDefaults()
+            SwitchGroupScope(scope)
+
+
+
+            if not GROUP_SCOPES[fromId or ""] then
+                DF:SetTestModeOwner(scope, "user", true)
+            end
+        end,
+        onExit = function(toId)
+
+
+            if toId ~= nil and not GROUP_SCOPES[toId] then
+                DF:SetTestModeOwner("party", "user", false)
+                DF:SetTestModeOwner("raid", "user", false)
+            end
+        end,
+        store = function() return GroupDB(scope) end,
+        presets = GROUP_PRESETS,
+        applyPreset = function(id) DF:ApplyTestPreset(id) end,
+        activePreset = function() return DF:GetActiveTestPreset() end,
+        isPreviewOn = function() return DF:IsTestModeOwnedBy(scope, "user") end,
+        togglePreview = function() DF:ToggleTestMode() end,
+        sections = GroupSections(scope),
+    })
+end
+
+RegisterGroupTestMode("party", 10)
+RegisterGroupTestMode("raid", 20)

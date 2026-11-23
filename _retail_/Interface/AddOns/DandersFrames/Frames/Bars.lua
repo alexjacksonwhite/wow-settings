@@ -64,10 +64,13 @@ function DF:ShouldShowResourceBar(unit, db, roleOverride, classOverride, selfOve
     end
 
 
+
     local roleAllowed = false
     local hasAnyRoleFilter = db.resourceBarShowHealer or db.resourceBarShowTank or db.resourceBarShowDPS
 
-    if hasAnyRoleFilter then
+    if frame and frame.dfStandalone then
+        roleAllowed = true
+    elseif hasAnyRoleFilter then
 
 
 
@@ -132,6 +135,43 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+DF.DETACHED_BAR_POINT = {
+    TOP = "BOTTOM", BOTTOM = "TOP", LEFT = "RIGHT", RIGHT = "LEFT", CENTER = "CENTER",
+    TOPLEFT = "BOTTOMLEFT", TOPRIGHT = "BOTTOMRIGHT",
+    BOTTOMLEFT = "TOPLEFT", BOTTOMRIGHT = "TOPRIGHT",
+}
+
+function DF:IsResourceBarDetached(frame, db)
+    return (frame and frame.dfStandalone and db and db.resourceBarDetached) and true or false
+end
+
+
+
+
+
+
+
+
+
+
+DF.RESOURCE_BAR_ROOM_LEVEL = 12
+function DF:ResolveResourceBarLevelOffset(frame, db)
+    if DF:GetResourceBarRoomEdge(db, frame) then
+        return tonumber(db.resourceBarStripFrameLevel) or DF.RESOURCE_BAR_ROOM_LEVEL
+    end
+    return (db and db.resourceBarFrameLevel) or 20
+end
 
 function DF:LayoutResourceBar(frame, db)
     local bar = frame and frame.dfPowerBar
@@ -226,12 +266,65 @@ function DF:LayoutResourceBar(frame, db)
 
 
 
+
+
     local edgeInset = padding
-    if db.resourceBarMatchAdjustFrameBorder and db.frameShowBorder ~= false then
+    if (db.resourceBarMatchAdjustFrameBorder or DF:BarsInsideFrameBorder(db)) and db.frameShowBorder ~= false then
         edgeInset = math.max(padding, bInset)
     end
 
-    if isVertical then
+    local roomEdge = DF:GetResourceBarRoomEdge(db, frame)
+
+    if DF:IsResourceBarDetached(frame, db) then
+
+
+
+        local w = db.resourceBarDetachedMatchWidth ~= false and frameWidth
+            or (tonumber(db.resourceBarDetachedWidth) or frameWidth)
+        local h = tonumber(db.resourceBarDetachedHeight) or 8
+        if db.pixelPerfect then w, h = DF:PixelPerfect(w), DF:PixelPerfect(h) end
+        if w < 1 then w = 1 end
+        if h < 1 then h = 1 end
+        bar:SetSize(w, h)
+        local point = db.resourceBarDetachedAnchor or "BOTTOM"
+        if not DF.DETACHED_BAR_POINT[point] then point = "BOTTOM" end
+        bar:SetPoint(DF.DETACHED_BAR_POINT[point], frame, point,
+            tonumber(db.resourceBarDetachedX) or 0, tonumber(db.resourceBarDetachedY) or 0)
+    elseif roomEdge then
+
+
+
+
+
+
+
+
+
+
+        local p = DF:GetResourceBarStripInset(db)
+        local sx = tonumber(db.resourceBarStripX) or 0
+        local sy = tonumber(db.resourceBarStripY) or 0
+        local across = roomEdge == "BOTTOM" or roomEdge == "TOP"
+        local function seat(point)
+            local x = point:find("LEFT") and p or (point:find("RIGHT") and -p or 0)
+            local y = point:find("BOTTOM") and p or (point:find("TOP") and -p or 0)
+            bar:SetPoint(point, frame, point, x + sx, y + sy)
+        end
+        if across then bar:SetHeight(ppThickness) else bar:SetWidth(ppThickness) end
+        if db.resourceBarMatchWidth then
+            if across then
+                seat(roomEdge .. "LEFT"); seat(roomEdge .. "RIGHT")
+            else
+                seat("TOP" .. roomEdge); seat("BOTTOM" .. roomEdge)
+            end
+        elseif across then
+            bar:SetWidth(ppLength)
+            seat(roomEdge .. (anchor:find("LEFT") and "LEFT" or (anchor:find("RIGHT") and "RIGHT" or "")))
+        else
+            bar:SetHeight(ppLength)
+            seat((anchor:find("TOP") and "TOP" or (anchor:find("BOTTOM") and "BOTTOM" or "")) .. roomEdge)
+        end
+    elseif isVertical then
 
         bar:SetWidth(ppThickness)
         if db.resourceBarMatchWidth and healthBarHeight > 1 then
@@ -260,10 +353,7 @@ function DF:LayoutResourceBar(frame, db)
         end
     end
 
-
-
-    local frameLevelOffset = db.resourceBarFrameLevel or 20
-    bar:SetFrameLevel(frame:GetFrameLevel() + frameLevelOffset)
+    bar:SetFrameLevel(frame:GetFrameLevel() + DF:ResolveResourceBarLevelOffset(frame, db))
     if bar.border then
         bar.border:SetFrameLevel(bar:GetFrameLevel() + 1)
     end
@@ -288,6 +378,13 @@ function DF:LayoutResourceBar(frame, db)
             frame = frame,
         }))
     end
+
+
+
+
+    if DF.SyncHealthBarRect then
+        DF:SyncHealthBarRect(frame, db)
+    end
 end
 
 function DF:ApplyResourceBarLayout(frame)
@@ -301,10 +398,18 @@ function DF:ApplyResourceBarLayout(frame)
     local bar = frame.dfPowerBar
 
 
-    if not db.resourceBarEnabled then bar:Hide() return end
+
+    if not db.resourceBarEnabled then
+        DF:NoteResourceBarWanted(frame, false)
+        DF:SyncHealthBarRect(frame, db)
+        bar:Hide() return
+    end
     if not frame.unit then bar:Hide() return end
 
-    if not DF:ShouldShowResourceBar(frame.unit, db, nil, nil, nil, frame) then bar:Hide() return end
+    local wanted = DF:ShouldShowResourceBar(frame.unit, db, nil, nil, nil, frame)
+    DF:NoteResourceBarWanted(frame, wanted)
+    DF:SyncHealthBarRect(frame, db)
+    if not wanted then bar:Hide() return end
 
 
     DF:LayoutResourceBar(frame, db)
@@ -333,7 +438,12 @@ function DF:UpdateResourceBar(frame)
     local unit = frame.unit
     
 
-    if unit ~= "player" and not unit:match("^party%d$") and not unit:match("^raid%d+$") then
+
+
+
+
+    if not frame.dfStandalone and unit ~= "player"
+        and not unit:match("^party%d$") and not unit:match("^raid%d+$") then
         bar:Hide()
         return
     end
@@ -448,6 +558,7 @@ local function AbsorbLayoutStateChanged(frame, db)
     if s.frameShowBorder ~= (db.frameShowBorder ~= false)                 then return true end
     if s.frameBorderSize ~= (db.frameBorderSize or 1)                     then return true end
     if s.frameBorderAlpha ~= ((db.frameBorderColor and (db.frameBorderColor.a or db.frameBorderColor[4])) or 1) then return true end
+    if s.barsInsideBorder ~= DF:BarsInsideFrameBorder(db)                 then return true end
 
 
     if s.orientation     ~= (db.absorbBarOrientation or "HORIZONTAL")     then return true end
@@ -483,6 +594,12 @@ local function AbsorbLayoutStateChanged(frame, db)
 
     if DF:BarTextureLayersChanged(s.textureLayers, db, "absorbBar") then return true end
 
+
+
+    local breakout = db.absorbBarBreakout or 0
+    if s.breakout        ~= breakout                                      then return true end
+    if breakout > 0 and s.breakoutAnchor ~= DF.ResolveAbsorbBreakoutAnchor(frame, db) then return true end
+
     return false
 end
 
@@ -515,6 +632,7 @@ local function CacheAbsorbLayoutState(frame, db)
     s.frameShowBorder = db.frameShowBorder ~= false
     s.frameBorderSize = db.frameBorderSize or 1
     s.frameBorderAlpha = (db.frameBorderColor and (db.frameBorderColor.a or db.frameBorderColor[4])) or 1
+    s.barsInsideBorder = DF:BarsInsideFrameBorder(db)
     s.orientation     = db.absorbBarOrientation or "HORIZONTAL"
     s.width           = db.absorbBarWidth or 50
     s.height          = db.absorbBarHeight or 6
@@ -538,6 +656,8 @@ local function CacheAbsorbLayoutState(frame, db)
     s.overshieldReverse = db.absorbBarOvershieldReverse
     local osc = db.absorbBarOvershieldColor or db.absorbBarColor or DEFAULT_ABSORB_COLOR
     s.overshieldR, s.overshieldG, s.overshieldB = osc.r, osc.g, osc.b
+    s.breakout        = db.absorbBarBreakout or 0
+    s.breakoutAnchor  = s.breakout > 0 and DF.ResolveAbsorbBreakoutAnchor(frame, db) or nil
 end
 
 
@@ -555,7 +675,18 @@ function DF:GetAbsorbEdgeInset(frame, db)
     local bc = db.frameBorderColor
     local alpha = (bc and (bc.a or bc[4])) or 1
     if alpha >= 1 then return 0 end
-    local inset = (frame and frame.dfReducedMaxHealthClipping) and 0 or (db.frameBorderSize or 1)
+    return DF:GetHealthBarBorderOverlap(frame, db)
+end
+
+
+
+
+
+
+function DF:GetHealthBarBorderOverlap(frame, db)
+    if not db or db.frameShowBorder == false then return 0 end
+    if (frame and frame.dfReducedMaxHealthClipping) or DF:BarsInsideFrameBorder(db) then return 0 end
+    local inset = db.frameBorderSize or 1
     if db.pixelPerfect and DF.PixelPerfect then inset = DF:PixelPerfect(inset) end
     return inset
 end
@@ -682,7 +813,7 @@ end
 
 
 local function testFrameNeedsData(frame, testIndex)
-    return (DF.testMode or DF.raidTestMode) and testIndex == nil
+    return DF:FrameInTestScope(frame, "any") and testIndex == nil
         and frame and frame.dfIsTestFrame
 end
 
@@ -790,13 +921,243 @@ local function HoldFillUntilPlaced(bar)
     fillHoldWatcher:Show()
 end
 
+
+
+
+local function AnchorHealPredSegment(seg, prevTex, orient, w, h, cross)
+    cross = cross or 0
+    seg:ClearAllPoints()
+    if orient == "HORIZONTAL_INV" then
+        seg:SetOrientation("HORIZONTAL"); seg:SetReverseFill(true); seg:SetWidth(w)
+        seg:SetPoint("TOPRIGHT", prevTex, "TOPLEFT", 0, -cross)
+        seg:SetPoint("BOTTOMRIGHT", prevTex, "BOTTOMLEFT", 0, cross)
+    elseif orient == "VERTICAL" then
+        seg:SetOrientation("VERTICAL"); seg:SetReverseFill(false); seg:SetHeight(h)
+        seg:SetPoint("BOTTOMLEFT", prevTex, "TOPLEFT", cross, 0)
+        seg:SetPoint("BOTTOMRIGHT", prevTex, "TOPRIGHT", -cross, 0)
+    elseif orient == "VERTICAL_INV" then
+        seg:SetOrientation("VERTICAL"); seg:SetReverseFill(true); seg:SetHeight(h)
+        seg:SetPoint("TOPLEFT", prevTex, "BOTTOMLEFT", cross, 0)
+        seg:SetPoint("TOPRIGHT", prevTex, "BOTTOMRIGHT", -cross, 0)
+    else
+        seg:SetOrientation("HORIZONTAL"); seg:SetReverseFill(false); seg:SetWidth(w)
+        seg:SetPoint("TOPLEFT", prevTex, "TOPRIGHT", 0, -cross)
+        seg:SetPoint("BOTTOMLEFT", prevTex, "BOTTOMRIGHT", 0, cross)
+    end
+end
+
+local SHIELD_OVERLAY_TEX = "Interface\\RaidFrame\\Shield-Overlay"
+
+
+
+local function ApplyAbsorbFillTexture(bar, tex)
+    if bar.currentTexture == tex then return end
+    bar.currentTexture = tex
+    if tex == SHIELD_OVERLAY_TEX then
+        bar:SetStatusBarTexture(tex)
+        local barTex = bar:GetStatusBarTexture()
+        if barTex then
+
+
+
+
+            barTex:SetTexture(tex, "REPEAT", "REPEAT")
+            barTex:SetHorizTile(true)
+            barTex:SetVertTile(true)
+            barTex:SetTexCoord(0, 2, 0, 1)
+            barTex:SetDesaturated(true)
+            barTex:SetDrawLayer("ARTWORK", 2)
+        end
+    else
+
+
+
+        local applied = DF:SafeSetStatusBarTexture(bar, tex)
+        DF:ApplyBarTextureTiling(bar, applied == false and DF.STOCK_BAR_TEXTURE or tex)
+        local barTex = bar:GetStatusBarTexture()
+        if barTex then
+            barTex:SetDesaturated(false)
+            barTex:SetDrawLayer("ARTWORK", 1)
+        end
+    end
+    HoldFillUntilPlaced(bar)
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local BREAKOUT_SIDE = { HORIZONTAL = "RIGHT", HORIZONTAL_INV = "LEFT", VERTICAL = "TOP", VERTICAL_INV = "BOTTOM" }
+
+
+local BREAKOUT_NONE = 0.001
+
+
+
+
+
+
+
+local function MaskBarToBreakoutStrip(frame, bar, orient, pct, db)
+    local hb = frame.healthBar
+    local mask = bar.dfHealthMaskTex
+    if not mask then
+        mask = bar:CreateMaskTexture()
+        mask:SetTexture("Interface\\Buttons\\WHITE8X8", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "NEAREST")
+        bar.dfHealthMaskTex = mask
+    end
+    local w, h = hb:GetWidth(), hb:GetHeight()
+    local skip = DF:GetResourceStripReachPast(frame, db, BREAKOUT_SIDE[orient] or "RIGHT")
+    if mask.dfAnchor ~= hb or mask.dfOrient ~= orient or mask.dfPct ~= pct
+        or mask.dfW ~= w or mask.dfH ~= h or mask.dfSkip ~= skip then
+        mask.dfAnchor, mask.dfOrient, mask.dfPct, mask.dfW, mask.dfH, mask.dfSkip = hb, orient, pct, w, h, skip
+        mask:ClearAllPoints()
+        if orient == "HORIZONTAL_INV" then
+            mask:SetPoint("TOPRIGHT", hb, "TOPLEFT", -skip, 0)
+            mask:SetPoint("BOTTOMRIGHT", hb, "BOTTOMLEFT", -skip, 0)
+            mask:SetWidth(math.max(w * pct / 100 - skip, BREAKOUT_NONE))
+        elseif orient == "VERTICAL" then
+            mask:SetPoint("BOTTOMLEFT", hb, "TOPLEFT", 0, skip)
+            mask:SetPoint("BOTTOMRIGHT", hb, "TOPRIGHT", 0, skip)
+            mask:SetHeight(math.max(h * pct / 100 - skip, BREAKOUT_NONE))
+        elseif orient == "VERTICAL_INV" then
+            mask:SetPoint("TOPLEFT", hb, "BOTTOMLEFT", 0, -skip)
+            mask:SetPoint("TOPRIGHT", hb, "BOTTOMRIGHT", 0, -skip)
+            mask:SetHeight(math.max(h * pct / 100 - skip, BREAKOUT_NONE))
+        else
+            mask:SetPoint("TOPLEFT", hb, "TOPRIGHT", skip, 0)
+            mask:SetPoint("BOTTOMLEFT", hb, "BOTTOMRIGHT", skip, 0)
+            mask:SetWidth(math.max(w * pct / 100 - skip, BREAKOUT_NONE))
+        end
+    end
+
+    bar.dfHealthMask = mask
+    local fill = bar:GetStatusBarTexture()
+    if fill then SetTextureMask(fill, mask) end
+    local layers = bar.dfTextureLayers
+    if layers then
+        for _, tex in pairs(layers.textures) do SetTextureMask(tex, mask) end
+        layers.canvas:SetAlpha(bar.dfFillHeld and 0 or 1)
+    end
+end
+
+
+
+local function PopulateAbsorbBreakoutCalc(frame, unit)
+    local calc = frame.dfAbsorbBreakoutCalc
+    if not calc then
+        calc = CreateUnitHealPredictionCalculator()
+        if calc.SetDamageAbsorbClampMode then calc:SetDamageAbsorbClampMode(2) end
+        if calc.SetHealAbsorbMode then calc:SetHealAbsorbMode(0) end
+        frame.dfAbsorbBreakoutCalc = calc
+    end
+    UnitGetDetailedHealPrediction(unit, nil, calc)
+    return calc
+end
+
+
+
+local function ResolveAbsorbBreakoutAnchor(frame, db)
+    local hbo, pred = frame.dfHealBreakout, frame.dfHealPredictionBar
+    if hbo and hbo:IsShown() and pred and pred:IsShown() then
+        local t = hbo:GetStatusBarTexture()
+        if t then return t end
+    end
+    return DF:ResolveAbsorbChainAnchor(frame, db)
+end
+DF.ResolveAbsorbBreakoutAnchor = ResolveAbsorbBreakoutAnchor
+
+local function HideBreakout(bar)
+    if bar then bar:Hide() end
+end
+
+
+
+local function UpdateAbsorbBreakout(frame, db, unit, isTestRender, absorbs, maxHealth, layout)
+    local pct = db.absorbBarBreakout or 0
+    local bo = frame.dfAbsorbBreakout
+    local main = frame.dfAbsorbBar
+    if pct <= 0 or not main then return HideBreakout(bo) end
+    if not isTestRender and not (unit and CreateUnitHealPredictionCalculator) then return HideBreakout(bo) end
+    if not bo then
+        bo = CreateFrame("StatusBar", nil, main)
+        bo:SetMinMaxValues(0, 1)
+        bo:EnableMouse(false)
+        frame.dfAbsorbBreakout = bo
+        layout = true
+    end
+    if layout then
+        if bo:GetParent() ~= main then bo:SetParent(main) end
+        bo:SetFrameLevel(main:GetFrameLevel())
+        local tex = main.currentTexture or DF.STOCK_BAR_TEXTURE
+        ApplyAbsorbFillTexture(bo, tex)
+        DF:ApplyBarTextureTiling(bo, tex)
+        local blendMode = db.absorbBarBlendMode or "BLEND"
+        local fill = bo:GetStatusBarTexture()
+        if fill then fill:SetBlendMode(blendMode) end
+        SetFillColor(bo, main.dfFillR or 1, main.dfFillG or 1, main.dfFillB or 1, main.dfFillA or 1)
+        if DF:BarTextureLayersWanted(bo, db, "absorbBar") then
+            DF:ApplyBarTextureLayers(bo, "absorbBar", db, DF:BarLayerOpts(frame.healthBar, main.dfIsVerticalFill,
+                { r = main.dfFillR or 1, g = main.dfFillG or 1, b = main.dfFillB or 1, a = main.dfFillA or 1 },
+                blendMode, tex == SHIELD_OVERLAY_TEX))
+        end
+        local orient = db.healthOrientation or "HORIZONTAL"
+        local edgeInset = DF:GetAbsorbEdgeInset(frame, db)
+        local inset = DF:GetHealthBarBorderOverlap(frame, db)
+        local anchorTex = ResolveAbsorbBreakoutAnchor(frame, db)
+        if not anchorTex then return HideBreakout(bo) end
+        AnchorHealPredSegment(bo, anchorTex, orient,
+            frame.healthBar:GetWidth() - inset * 2, frame.healthBar:GetHeight() - inset * 2, edgeInset)
+        MaskBarToBreakoutStrip(frame, bo, orient, pct, db)
+    end
+    if isTestRender then
+        bo:SetMinMaxValues(0, maxHealth)
+        DF.SetBarValue(bo, math.min(absorbs, maxHealth), frame)
+    else
+        local calc = PopulateAbsorbBreakoutCalc(frame, unit)
+
+        if calc.GetMaximumHealth then
+            bo:SetMinMaxValues(0, calc:GetMaximumHealth())
+        else
+            bo:SetMinMaxValues(0, UnitHealthMax(unit))
+        end
+        local amount = calc:GetDamageAbsorbs()
+        DF.SetBarValue(bo, amount, frame)
+    end
+    bo:Show()
+end
+
 function DF:UpdateAbsorb(frame, testIndex)
     if not frame then return end
     if not frame.healthBar then return end
     if testFrameNeedsData(frame, testIndex) then return end
 
 
-    if DF:MemTestDisabled("enableAbsorbs") and not DF.testMode and not DF.raidTestMode then
+    if frame.dfNoShieldBar then
+        if frame.dfAbsorbBar then frame.dfAbsorbBar:Hide() end
+        if frame.absorbOvershieldGlow then frame.absorbOvershieldGlow:Hide() end
+        if frame.absorbOverflowBar then frame.absorbOverflowBar:Hide() end
+        return
+    end
+
+
+    if DF:MemTestDisabled("enableAbsorbs") and not DF:FrameInTestScope(frame, "any") then
         if frame.absorbBar then frame.absorbBar:Hide() end
         if frame.absorbOvershieldGlow then frame.absorbOvershieldGlow:Hide() end
         if frame.absorbOverflowBar then frame.absorbOverflowBar:Hide() end
@@ -817,7 +1178,10 @@ function DF:UpdateAbsorb(frame, testIndex)
     local isTestRender, testHealthPercent, testIncomingPercent, testReducedPct, testHealAbsorbPct =
         false, nil, nil, nil, nil
 
-    if DF.testMode and testIndex ~= nil then
+
+
+    local testScope = testIndex ~= nil and DF:FrameInTestScope(frame, "any")
+    if testScope and (DF.testMode or not DF.raidTestMode) then
 
 
         local testData = type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex)
@@ -833,7 +1197,7 @@ function DF:UpdateAbsorb(frame, testIndex)
             maxHealth = 100000
             absorbs = 0
         end
-    elseif DF.raidTestMode and testIndex ~= nil then
+    elseif testScope then
         local testData = type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex, true)
         if testData then
             maxHealth = testData.maxHealth
@@ -849,7 +1213,8 @@ function DF:UpdateAbsorb(frame, testIndex)
         end
     else
 
-        if not unit or (unit ~= "player" and not unit:match("^party%d$") and not unit:match("^raid%d+$")) then
+
+        if not unit or (not frame.dfStandalone and unit ~= "player" and not unit:match("^party%d$") and not unit:match("^raid%d+$")) then
             return
         end
 
@@ -947,9 +1312,12 @@ function DF:UpdateAbsorb(frame, testIndex)
                     frame.absorbOverflowBar.visibilityHelper:SetAlphaFromBoolean(isClamped, visAlpha, 0)
                     frame.absorbOverflowBar:SetAlpha(frame.absorbOverflowBar.visibilityHelper:GetAlpha())
                 end
-            elseif mode == "ATTACHED" and frame.absorbOvershieldGlow and db.absorbBarShowOvershield then
+            elseif mode == "ATTACHED" then
 
-                frame.absorbOvershieldGlow:SetAlphaFromBoolean(isClamped, db.absorbBarOvershieldAlpha or 0.8, 0)
+                if frame.absorbOvershieldGlow and db.absorbBarShowOvershield then
+                    frame.absorbOvershieldGlow:SetAlphaFromBoolean(isClamped, db.absorbBarOvershieldAlpha or 0.8, 0)
+                end
+                UpdateAbsorbBreakout(frame, db, unit, isTestRender, absorbs, maxHealth, false)
             end
         else
 
@@ -986,6 +1354,8 @@ function DF:UpdateAbsorb(frame, testIndex)
     if frame.absorbOverflowBar then
         frame.absorbOverflowBar:Hide()
     end
+
+    HideBreakout(frame.dfAbsorbBreakout)
 
 
     if not frame.dfAbsorbBar then
@@ -1025,38 +1395,9 @@ function DF:UpdateAbsorb(frame, testIndex)
     local blendMode = db.absorbBarBlendMode or "BLEND"
     
 
-    if customBar.currentTexture ~= tex then
-        customBar.currentTexture = tex
-        if tex == "Interface\\RaidFrame\\Shield-Overlay" then
-            customBar:SetStatusBarTexture(tex)
-            local barTex = customBar:GetStatusBarTexture()
-            if barTex then
+    ApplyAbsorbFillTexture(customBar, tex)
+    customBar.dfIsVerticalFill = isVerticalFill
 
-
-
-
-                barTex:SetTexture(tex, "REPEAT", "REPEAT")
-                barTex:SetHorizTile(true)
-                barTex:SetVertTile(true)
-                barTex:SetTexCoord(0, 2, 0, 1)
-                barTex:SetDesaturated(true)
-                barTex:SetDrawLayer("ARTWORK", 2)
-            end
-        else
-
-
-
-            local applied = DF:SafeSetStatusBarTexture(customBar, tex)
-            DF:ApplyBarTextureTiling(customBar, applied == false and DF.STOCK_BAR_TEXTURE or tex)
-            local barTex = customBar:GetStatusBarTexture()
-            if barTex then
-                barTex:SetDesaturated(false)
-                barTex:SetDrawLayer("ARTWORK", 1)
-            end
-        end
-        HoldFillUntilPlaced(customBar)
-    end
-    
 
     local barTex = customBar:GetStatusBarTexture()
     if barTex then
@@ -1423,11 +1764,7 @@ function DF:UpdateAbsorb(frame, testIndex)
         end
         
         local healthOrient = db.healthOrientation or "HORIZONTAL"
-        local inset = 0
-        if db.frameShowBorder ~= false then
-            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)
-        end
-        if db.pixelPerfect and DF.PixelPerfect then inset = DF:PixelPerfect(inset) end
+        local inset = DF:GetHealthBarBorderOverlap(frame, db)
         
         local barWidth = frame.healthBar:GetWidth() - (inset * 2)
         local barHeight = frame.healthBar:GetHeight() - (inset * 2)
@@ -1471,7 +1808,8 @@ function DF:UpdateAbsorb(frame, testIndex)
 
         customBar:SetMinMaxValues(0, maxHealth)
         DF.SetBarValue(customBar, attachedAbsorbs, frame)
-        
+        UpdateAbsorbBreakout(frame, db, unit, isTestRender, absorbs, maxHealth, true)
+
         if customBar.border then customBar.border:Hide() end
         customBar:SetScript("OnUpdate", nil)
 
@@ -1585,11 +1923,7 @@ function DF:UpdateAbsorb(frame, testIndex)
         end
 
         local healthOrient = db.healthOrientation or "HORIZONTAL"
-        local inset = 0
-        if db.frameShowBorder ~= false then
-            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)
-        end
-        if db.pixelPerfect and DF.PixelPerfect then inset = DF:PixelPerfect(inset) end
+        local inset = DF:GetHealthBarBorderOverlap(frame, db)
         
         local barWidth = frame.healthBar:GetWidth() - (inset * 2)
         local barHeight = frame.healthBar:GetHeight() - (inset * 2)
@@ -1835,14 +2169,9 @@ end
 function DF:RefreshAbsorbBarVisibility(frame)
     if not frame or not frame.dfAbsorbBar or not frame.absorbOverflowBar then return end
     if not frame.dfAbsorbBar:IsShown() then return end
-    if DF.testMode or DF.raidTestMode then return end
+    if DF:FrameInTestScope(frame, "any") then return end
 
-    local db
-    if frame.isRaidFrame and DF.GetRaidDB then
-        db = DF:GetRaidDB()
-    elseif DF.GetDB then
-        db = DF:GetDB()
-    end
+    local db = DF:GetFrameDB(frame)
     if not db then return end
     if (db.absorbBarMode or "OVERLAY") ~= "ATTACHED_OVERFLOW" then return end
 
@@ -1901,7 +2230,14 @@ function DF:UpdateHealAbsorb(frame, testIndex)
     if not frame then return end
     if not frame.healthBar then return end
 
-    if (DF.testMode or DF.raidTestMode) and testIndex == nil and frame.dfIsTestFrame then return end
+
+    if frame.dfNoHealAbsorbBar then
+        if frame.dfHealAbsorbBar then frame.dfHealAbsorbBar:Hide() end
+        return
+    end
+
+
+    if DF:FrameInTestScope(frame, "any") and testIndex == nil and frame.dfIsTestFrame then return end
     
     local unit = frame.unit
     local db = DF:GetFrameDB(frame)
@@ -1911,7 +2247,10 @@ function DF:UpdateHealAbsorb(frame, testIndex)
     local maxHealth, healAbsorb
     local isTestRender = false
     
-    if DF.testMode and testIndex ~= nil then
+
+
+    local testScope = testIndex ~= nil and DF:FrameInTestScope(frame, "any")
+    if testScope and (DF.testMode or not DF.raidTestMode) then
 
 
         local testData = type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex)
@@ -1927,7 +2266,7 @@ function DF:UpdateHealAbsorb(frame, testIndex)
             maxHealth = 100000
             healAbsorb = 0
         end
-    elseif DF.raidTestMode and testIndex ~= nil then
+    elseif testScope then
         local testData = type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex, true)
         if testData then
             maxHealth = testData.maxHealth
@@ -1943,7 +2282,8 @@ function DF:UpdateHealAbsorb(frame, testIndex)
         end
     else
 
-        if not unit or (unit ~= "player" and not unit:match("^party%d$") and not unit:match("^raid%d+$")) then
+
+        if not unit or (not frame.dfStandalone and unit ~= "player" and not unit:match("^party%d$") and not unit:match("^raid%d+$")) then
             return
         end
         
@@ -2133,11 +2473,7 @@ function DF:UpdateHealAbsorb(frame, testIndex)
         end
         
         local healthOrient = db.healthOrientation or "HORIZONTAL"
-        local inset = 0
-        if db.frameShowBorder ~= false then
-            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)
-        end
-        if db.pixelPerfect and DF.PixelPerfect then inset = DF:PixelPerfect(inset) end
+        local inset = DF:GetHealthBarBorderOverlap(frame, db)
         
         local barWidth = frame.healthBar:GetWidth() - (inset * 2)
         local barHeight = frame.healthBar:GetHeight() - (inset * 2)
@@ -2252,29 +2588,6 @@ end
 
 
 
-
-local function AnchorHealPredSegment(seg, prevTex, orient, w, h)
-    seg:ClearAllPoints()
-    if orient == "HORIZONTAL_INV" then
-        seg:SetOrientation("HORIZONTAL"); seg:SetReverseFill(true); seg:SetWidth(w)
-        seg:SetPoint("TOPRIGHT", prevTex, "TOPLEFT", 0, 0)
-        seg:SetPoint("BOTTOMRIGHT", prevTex, "BOTTOMLEFT", 0, 0)
-    elseif orient == "VERTICAL" then
-        seg:SetOrientation("VERTICAL"); seg:SetReverseFill(false); seg:SetHeight(h)
-        seg:SetPoint("BOTTOMLEFT", prevTex, "TOPLEFT", 0, 0)
-        seg:SetPoint("BOTTOMRIGHT", prevTex, "TOPRIGHT", 0, 0)
-    elseif orient == "VERTICAL_INV" then
-        seg:SetOrientation("VERTICAL"); seg:SetReverseFill(true); seg:SetHeight(h)
-        seg:SetPoint("TOPLEFT", prevTex, "BOTTOMLEFT", 0, 0)
-        seg:SetPoint("TOPRIGHT", prevTex, "BOTTOMRIGHT", 0, 0)
-    else
-        seg:SetOrientation("HORIZONTAL"); seg:SetReverseFill(false); seg:SetWidth(w)
-        seg:SetPoint("TOPLEFT", prevTex, "TOPRIGHT", 0, 0)
-        seg:SetPoint("BOTTOMLEFT", prevTex, "BOTTOMRIGHT", 0, 0)
-    end
-end
-
-
 local function GetOrCreateHealPredSegment2(frame)
     if not frame.dfHealPredictionBar2 then
         local seg = CreateFrame("StatusBar", nil, frame)
@@ -2366,6 +2679,59 @@ end
 
 
 
+
+
+local function UpdateHealBreakout(frame, db, unit, showMode, testAmount, maxHealth, style)
+    local pct = db.healPredictionBreakout or 0
+    local bo = frame.dfHealBreakout
+    local main = frame.dfHealPredictionBar
+    if pct <= 0 or not main then return HideBreakout(bo) end
+    if testAmount == nil and not (unit and CreateUnitHealPredictionCalculator) then return HideBreakout(bo) end
+    if not bo then
+        bo = CreateFrame("StatusBar", nil, main)
+        bo:SetMinMaxValues(0, 1)
+        bo:EnableMouse(false)
+        frame.dfHealBreakout = bo
+    end
+    if bo:GetParent() ~= main then bo:SetParent(main) end
+    bo:SetFrameLevel(style.level)
+    StyleHealPredSegment(bo, style.tex, style.blendMode, style.color, db, style.layerOpts)
+    local orient = db.healthOrientation or "HORIZONTAL"
+    AnchorHealPredSegment(bo, style.anchorTex, orient, style.w, style.h)
+    MaskBarToBreakoutStrip(frame, bo, orient, pct, db)
+    if testAmount ~= nil then
+        bo:SetMinMaxValues(0, maxHealth)
+        DF.SetBarValue(bo, testAmount, frame)
+    else
+        local calc = frame.dfHealBreakoutCalc
+        if not calc then
+            calc = CreateUnitHealPredictionCalculator()
+            calc:SetIncomingHealClampMode(0)
+            if calc.SetHealAbsorbMode then calc:SetHealAbsorbMode(0) end
+            frame.dfHealBreakoutCalc = calc
+        end
+        calc:SetIncomingHealOverflowPercent(1 + pct / 100)
+        local healerUnit = (showMode == "MINE" or showMode == "OTHERS" or showMode == "SPLIT") and "player" or nil
+        UnitGetDetailedHealPrediction(unit, healerUnit, calc)
+        if calc.GetMaximumHealth then
+            bo:SetMinMaxValues(0, calc:GetMaximumHealth())
+        else
+            bo:SetMinMaxValues(0, UnitHealthMax(unit))
+        end
+        local amount, fromHealer, fromOthers = calc:GetIncomingHeals()
+        if showMode == "MINE" then
+            DF.SetBarValue(bo, fromHealer, frame)
+        elseif showMode == "OTHERS" then
+            DF.SetBarValue(bo, fromOthers, frame)
+        else
+            DF.SetBarValue(bo, amount, frame)
+        end
+    end
+    bo:Show()
+end
+
+
+
 local function testHealValues(frame, db, showMode, testData)
     local maxHealth = (testData and testData.maxHealth) or 100000
     local healthPct = (testData and testData.healthPercent) or 0.75
@@ -2385,6 +2751,8 @@ local function testHealValues(frame, db, showMode, testData)
 
     local missing = math.max(0, maxHealth - healthPct * maxHealth)
     local overhealing = total > missing
+
+    local breakoutTotal = math.min(total, missing + (db.healPredictionBreakout or 0) / 100 * maxHealth)
     total = math.min(total, missing)
 
 
@@ -2398,18 +2766,20 @@ local function testHealValues(frame, db, showMode, testData)
     else
         incomingHeals = total
     end
-    return maxHealth, incomingHeals, myHeals, othersHeals, overhealing
+
+    if showMode == "MINE" or showMode == "OTHERS" then breakoutTotal = breakoutTotal * 0.5 end
+    return maxHealth, incomingHeals, myHeals, othersHeals, overhealing, breakoutTotal
 end
 
 function DF:UpdateHealPrediction(frame, testIndex)
     if not frame or not frame.healthBar then return end
 
-    if (DF.testMode or DF.raidTestMode) and testIndex == nil and frame.dfIsTestFrame then return end
+    if DF:FrameInTestScope(frame, "any") and testIndex == nil and frame.dfIsTestFrame then return end
 
     if frame.dfOverhealSpark then frame.dfOverhealSpark:Hide() end
     
 
-    if DF:MemTestDisabled("enableHealPrediction") and not DF.testMode and not DF.raidTestMode then
+    if DF:MemTestDisabled("enableHealPrediction") and not DF:FrameInTestScope(frame, "any") then
         if frame.dfHealPredictionBar then frame.dfHealPredictionBar:Hide() end
         return
     end
@@ -2439,6 +2809,7 @@ function DF:UpdateHealPrediction(frame, testIndex)
     local myHeals, othersHeals
     local overhealing
     local haveOverheal = false
+    local testBreakout
 
 
 
@@ -2452,19 +2823,23 @@ function DF:UpdateHealPrediction(frame, testIndex)
 
 
 
-    if DF.testMode and testIndex ~= nil then
 
 
-        maxHealth, incomingHeals, myHeals, othersHeals, overhealing = testHealValues(frame, db, showMode,
+    local testScope = testIndex ~= nil and DF:FrameInTestScope(frame, "any")
+    if testScope and (DF.testMode or not DF.raidTestMode) then
+
+
+        maxHealth, incomingHeals, myHeals, othersHeals, overhealing, testBreakout = testHealValues(frame, db, showMode,
             type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex))
         haveOverheal = true
-    elseif DF.raidTestMode and testIndex ~= nil then
-        maxHealth, incomingHeals, myHeals, othersHeals, overhealing = testHealValues(frame, db, showMode,
+    elseif testScope then
+        maxHealth, incomingHeals, myHeals, othersHeals, overhealing, testBreakout = testHealValues(frame, db, showMode,
             type(testIndex) == "table" and testIndex or DF:GetTestUnitData(testIndex, true))
         haveOverheal = true
     else
 
-        if not unit or (unit ~= "player" and not unit:match("^party%d$") and not unit:match("^raid%d+$")) then
+
+        if not unit or (not frame.dfStandalone and unit ~= "player" and not unit:match("^party%d$") and not unit:match("^raid%d+$")) then
             return
         end
         
@@ -2659,6 +3034,7 @@ function DF:UpdateHealPrediction(frame, testIndex)
 
 
     if mode == "FLOATING" then
+        HideBreakout(frame.dfHealBreakout)
         bar:SetParent(frame)
         
         bar:SetFrameStrata(frame:GetFrameStrata())
@@ -2751,11 +3127,7 @@ function DF:UpdateHealPrediction(frame, testIndex)
         end
         
         local healthOrient = db.healthOrientation or "HORIZONTAL"
-        local inset = 0
-        if db.frameShowBorder ~= false then
-            inset = frame.dfReducedMaxHealthClipping and 0 or (db.frameBorderSize or 1)
-        end
-        if db.pixelPerfect and DF.PixelPerfect then inset = DF:PixelPerfect(inset) end
+        local inset = DF:GetHealthBarBorderOverlap(frame, db)
         
 
 
@@ -2803,6 +3175,22 @@ function DF:UpdateHealPrediction(frame, testIndex)
         UpdateOverhealSpark(frame, db, color, overhealing, haveOverheal)
 
 
+        if (db.healPredictionBreakout or 0) > 0 then
+            local style = bar.dfBreakoutStyle
+            if not style then
+                style = {}
+                bar.dfBreakoutStyle = style
+            end
+            style.level, style.tex, style.blendMode = predictionLevel, tex, blendMode
+            style.color = isSplit and othersColor or color
+            style.layerOpts, style.anchorTex = healPredLayerOpts, healthFillTexture
+            style.w, style.h = barWidth, barHeight
+            UpdateHealBreakout(frame, db, unit, showMode, testBreakout, maxHealth, style)
+        else
+            HideBreakout(frame.dfHealBreakout)
+        end
+
+
 
 
 
@@ -2841,8 +3229,12 @@ function DF:UpdateHealPrediction(frame, testIndex)
 
 
     local chainEnd = DF.ChainEndKey and DF.ChainEndKey(frame, db) or "fill"
-    if frame.dfHealPredChainEnd ~= chainEnd then
+
+    local hbo = frame.dfHealBreakout
+    local breakoutOn = (hbo and hbo:IsShown()) and true or false
+    if frame.dfHealPredChainEnd ~= chainEnd or frame.dfHealPredBreakoutOn ~= breakoutOn then
         frame.dfHealPredChainEnd = chainEnd
+        frame.dfHealPredBreakoutOn = breakoutOn
         if DF.UpdateAbsorb then DF:UpdateAbsorb(frame, testIndex) end
     end
 end
@@ -2998,8 +3390,10 @@ function DF:UpdateRoleIcon(frame, source, roleOverride)
 
 
         if frame.dfLastRoleShown ~= false or frame.dfLastRole ~= role then
-            DF:Debug("ROLE", "%s: role=%s show=false (no role assigned)",
-                tostring(frame.unit), tostring(role))
+            if DF:DebugActive("ROLE") then
+                DF:Debug("ROLE", "%s: role=%s show=false (no role assigned)",
+                    tostring(frame.unit), tostring(role))
+            end
             frame.dfLastRoleShown = false
             frame.dfLastRole = role
         end
@@ -3027,9 +3421,11 @@ function DF:UpdateRoleIcon(frame, source, roleOverride)
 
 
     if frame.dfLastRoleShown ~= shouldShow or frame.dfLastRole ~= role then
-        DF:Debug("ROLE", "%s: role=%s show=%s (hideInCombat=%s inCombat=%s)",
-            tostring(frame.unit), tostring(role), tostring(shouldShow),
-            tostring(db.roleIconHideInCombat), tostring(inCombat))
+        if DF:DebugActive("ROLE") then
+            DF:Debug("ROLE", "%s: role=%s show=%s (hideInCombat=%s inCombat=%s)",
+                tostring(frame.unit), tostring(role), tostring(shouldShow),
+                tostring(db.roleIconHideInCombat), tostring(inCombat))
+        end
         frame.dfLastRoleShown = shouldShow
         frame.dfLastRole = role
     end
@@ -3065,7 +3461,9 @@ function DF:UpdateAllRoleIcons()
 
     local inCombat = DF.playerInCombat or false
     
-    DF:Debug("ROLE", "UpdateAllRoleIcons: inCombat=%s", tostring(inCombat))
+    if DF:DebugActive("ROLE") then
+        DF:Debug("ROLE", "UpdateAllRoleIcons: inCombat=%s", tostring(inCombat))
+    end
     
     local function updateFrame(frame)
         if frame and frame:IsShown() then
@@ -3126,12 +3524,10 @@ function DF:UpdateLeaderIcon(frame)
     local isAssist = UnitIsGroupAssistant(unit) and not isLeader
     
     if isLeader then
-        frame.leaderIcon.texture:SetTexture("Interface\\GroupFrame\\UI-Group-LeaderIcon")
-        frame.leaderIcon.texture:SetTexCoord(0, 1, 0, 1)
+        DF:SetUpgradedStatusIcon(frame.leaderIcon.texture, "Interface\\GroupFrame\\UI-Group-LeaderIcon")
         frame.leaderIcon:Show()
     elseif isAssist then
-        frame.leaderIcon.texture:SetTexture("Interface\\GroupFrame\\UI-Group-AssistantIcon")
-        frame.leaderIcon.texture:SetTexCoord(0, 1, 0, 1)
+        DF:SetUpgradedStatusIcon(frame.leaderIcon.texture, "Interface\\GroupFrame\\UI-Group-AssistantIcon")
         frame.leaderIcon:Show()
     else
         frame.leaderIcon:Hide()

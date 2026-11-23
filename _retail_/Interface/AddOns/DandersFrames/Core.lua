@@ -41,12 +41,16 @@ function DF:RunLocaleRefreshers()
         if not ok then
             failed = failed + 1
             if DF.DebugError then
-                DF:DebugError("SCRIPT", "LocaleRefresh failed: %s", tostring(err))
+                if DF:DebugActive("SCRIPT") then
+                    DF:DebugError("SCRIPT", "LocaleRefresh failed: %s", tostring(err))
+                end
             end
         end
     end
-    DF:Debug("SCRIPT", "RunLocaleRefreshers: %d refresher(s), %d failed",
-        #DF._localeRefreshers, failed)
+    if DF:DebugActive("SCRIPT") then
+        DF:Debug("SCRIPT", "RunLocaleRefreshers: %d refresher(s), %d failed",
+            #DF._localeRefreshers, failed)
+    end
 end
 
 
@@ -98,13 +102,15 @@ end
 
 
 
-function DF:PromptReloadIfEnableFlagsChanged()
+
+
+function DF:PromptReloadIfEnableFlagsChanged(message)
     if not DF:EnableFlagsDifferFromLoaded() then return end
     if not DF.ShowPopupAlert then return end
     local L = DF.L
     DF:ShowPopupAlert({
         title = L["Reload Required"],
-        message = L["The new profile changes which frame modes are enabled. A UI reload is required to apply this.\n\nReload now?"],
+        message = message or L["The new profile changes which frame modes are enabled. A UI reload is required to apply this.\n\nReload now?"],
         buttons = {
             { label = L["Reload Now"], onClick = function() ReloadUI() end },
             { label = L["Later"] },
@@ -656,11 +662,13 @@ function DF:OnSliderDragStart(lightweightFunc, funcName, usePreviewMode)
     DF.sliderLightweightName = funcName or "unknown"
     DF.sliderUpdateCallCount = 0
 
-    DF:Debug("GUI", "Slider drag START (%d held) - %s%s",
-        DF.sliderDragCount,
-        lightweightFunc and ("lightweight: " .. tostring(DF.sliderLightweightName))
-            or "no lightweight function (will skip until release)",
-        usePreviewMode and " (PREVIEW MODE)" or "")
+    if DF:DebugActive("GUI") then
+        DF:Debug("GUI", "Slider drag START (%d held) - %s%s",
+            DF.sliderDragCount,
+            lightweightFunc and ("lightweight: " .. tostring(DF.sliderLightweightName))
+                or "no lightweight function (will skip until release)",
+            usePreviewMode and " (PREVIEW MODE)" or "")
+    end
 end
 
 
@@ -676,8 +684,10 @@ function DF:OnSliderDragStop()
     DF.sliderDragCount = count
     DF.sliderDragging = count > 0
 
-    DF:Debug("GUI", "Slider drag STOP (%d still held) - %s lightweight calls",
-        count, tostring(DF.sliderUpdateCallCount))
+    if DF:DebugActive("GUI") then
+        DF:Debug("GUI", "Slider drag STOP (%d still held) - %s lightweight calls",
+            count, tostring(DF.sliderUpdateCallCount))
+    end
 
 
 
@@ -968,6 +978,18 @@ end
 DF.STOCK_BAR_TEXTURE = "Interface\\AddOns\\DandersFrames\\Media\\DF_Minimalist"
 local _df_warnedMissingTexture = {}
 
+
+
+local _df_missingTextures = {}
+
+
+function DF:GetMissingTextures()
+    local out = {}
+    for path in pairs(_df_missingTextures) do out[#out + 1] = path end
+    table.sort(out)
+    return out
+end
+
 DF.OUR_MEDIA_PREFIX = "interface\\addons\\dandersframes\\media\\"
 
 
@@ -1036,11 +1058,12 @@ DF.IsTexturePresent = textureKnown
 local function warnMissingTexture(path)
     if not path or _df_warnedMissingTexture[path] then return end
     _df_warnedMissingTexture[path] = true
+    _df_missingTextures[path] = true
 
 
 
 
-    if DF.DebugWarn then DF:DebugWarn("TEXTURE", "Missing texture '%s' — using stock fallback", tostring(path)) end
+    if DF.DebugActive and DF:DebugActive("TEXTURE") then DF:DebugWarn("TEXTURE", "Missing texture '%s' — using stock fallback", tostring(path)) end
 
     local shown = tostring(path)
 
@@ -1564,9 +1587,16 @@ function DF:LightweightUpdateBorder()
     local db = DF.db[mode]
     if not db or not DF.ApplyFrameBorder then return end
 
+
+
+
     local function UpdateBorder(frame)
         if not frame or not frame.border then return end
         DF:ApplyFrameBorder(frame, db)
+        if frame.dfPowerBar and frame.dfPowerBar:IsShown() and DF.LayoutResourceBar then
+            DF:LayoutResourceBar(frame, db)
+        end
+        if DF.SyncHealthBarRect then DF:SyncHealthBarRect(frame, db) end
     end
 
     IterateFramesInMode(mode, UpdateBorder)
@@ -1802,6 +1832,15 @@ function DF:LightweightUpdateHighlight(highlightType)
 
 
             if DF.InvalidateHighlightStyle then DF:InvalidateHighlightStyle(highlight) end
+
+
+
+
+
+            if frame.dfHighlightShape then
+                if DF.UpdateHighlights then DF:UpdateHighlights(frame) end
+                return
+            end
             highlight:SetAlpha(alpha)
 
 
@@ -2158,7 +2197,7 @@ function DF:GetFrameBorderColor(frame, db)
     if source == "CLASS" then
         local class
         if frame.dfIsTestFrame then
-            local testData = DF.GetTestUnitData and DF:GetTestUnitData(frame.index, frame.isRaidFrame, frame.isPinnedBossFrame)
+            local testData = DF:GetTestDataForFrame(frame)
             class = testData and testData.class
         elseif frame.unit and UnitExists(frame.unit) then
 
@@ -2178,7 +2217,7 @@ function DF:GetFrameBorderColor(frame, db)
         local rc = DF.db and DF.db.roleColors
         local role
         if frame.dfIsTestFrame then
-            local testData = DF.GetTestUnitData and DF:GetTestUnitData(frame.index, frame.isRaidFrame, frame.isPinnedBossFrame)
+            local testData = DF:GetTestDataForFrame(frame)
             role = testData and testData.role
         else
 
@@ -2732,6 +2771,10 @@ function DF:LightweightUpdateAbsorbBarColor()
         if frame.dfAbsorbBar and db.absorbBarColor then
             local c = db.absorbBarColor
             frame.dfAbsorbBar:SetStatusBarColor(c.r, c.g, c.b, c.a or 1)
+
+            if frame.dfAbsorbBreakout then
+                frame.dfAbsorbBreakout:SetStatusBarColor(c.r, c.g, c.b, c.a or 1)
+            end
         end
         if frame.dfAbsorbBar and frame.dfAbsorbBar.bg and db.absorbBarBackgroundColor then
             local c = db.absorbBarBackgroundColor
@@ -2878,14 +2921,12 @@ function DF:LightweightUpdateResourceBarFrameLevel()
     local mode = DF.GUI and DF.GUI.SelectedMode or "party"
     local db = DF.db[mode]
     if not db then return end
-    
-    local frameLevelOffset = db.resourceBarFrameLevel or 20
-    
+
     local function UpdateFrame(frame)
         if not frame or not frame.dfPowerBar then return end
         local bar = frame.dfPowerBar
         local baseLevel = frame:GetFrameLevel()
-        bar:SetFrameLevel(baseLevel + frameLevelOffset)
+        bar:SetFrameLevel(baseLevel + DF:ResolveResourceBarLevelOffset(frame, db))
 
         if bar.border then
             bar.border:SetFrameLevel(bar:GetFrameLevel() + 1)
@@ -5238,6 +5279,9 @@ DF._MainEventDispatcher = function(self, event, arg1)
         DF.loadedRaidEnabled  = DF.db.raidEnabled  ~= false
 
 
+        if DF.Attention and DF.Attention.SnapshotLoaded then DF.Attention:SnapshotLoaded() end
+
+
 
         DF:SyncSettingsFont()
 
@@ -5274,6 +5318,9 @@ DF._MainEventDispatcher = function(self, event, arg1)
                         end
                     end
                 end
+
+
+                DF:ApplyProfileRootDefaults(profile)
 
 
 
@@ -6684,7 +6731,7 @@ DF._MainEventDispatcher = function(self, event, arg1)
                     { "overshieldHost", frame.dfOvershieldHost,      13 },
                     { "frame.border",    frame.border,               14 },
                     { "dfPowerBar",      frame.dfPowerBar,
-                        (bdb and bdb.resourceBarFrameLevel) or 20 },
+                        DF:ResolveResourceBarLevelOffset(frame, bdb) },
                     { "contentOverlay",  frame.contentOverlay,       25 },
                 }) do
                     local nm, w, want = e[1], e[2], e[3]
@@ -7113,7 +7160,7 @@ DF._MainEventDispatcher = function(self, event, arg1)
 
 
 
-                local wd = (DF.GUI and DF.GUI.WindowDefaults) or { width = 640, height = 600 }
+                local wd = (DF.GUI and DF.GUI.WindowDefaults) or { width = 700, height = 600 }
                 local ws = DF:GetWindowState()
                 ws.scale = 1.0
                 ws.width = wd.width
@@ -7203,6 +7250,7 @@ DF._MainEventDispatcher = function(self, event, arg1)
                 cmd("/df lock|r / " .. C .. "unlock", L["lock/unlock party frames"])
                 cmd("/df raidlock|r / " .. C .. "raidunlock", L["lock/unlock raid frames"])
                 cmd("/df test", L["toggle the test mode panel"])
+                if DF.UnitFrames then cmd("/df test units", L["toggle the unit frames test mode panel"]) end
                 cmd("/df hide", L["hide test frames"])
                 cmd("/df users", L["show DandersFrames users in your group"])
                 cmd("/df clearoverride <key|all>", L["clear stuck auto-layout overrides"])
@@ -7220,6 +7268,16 @@ DF._MainEventDispatcher = function(self, event, arg1)
 
                 if DF.EnsureOptionsLoaded and not DF:EnsureOptionsLoaded() then return end
                 if DF.ToggleTestPanel then DF:ToggleTestPanel() end
+            elseif msg == "test units" then
+
+
+                if not DF.UnitFrames then
+                    DF:Say(L["Unit Frames is not loaded."])
+                    return
+                end
+                if DF.EnsureOptionsLoaded and not DF:EnsureOptionsLoaded() then return end
+                local UFO = DF.GUI and DF.GUI.UnitFrameOptions
+                if UFO and UFO.ToggleTestPopup then UFO.ToggleTestPopup() end
             elseif msg == "hide" then
                 if DF.HideTestFrames then DF:HideTestFrames() end
             elseif msg == "debug" then
@@ -8674,9 +8732,11 @@ function DF:FullProfileRefresh()
 
     if DF.raidContainer then
         local scale = raidDB.frameScale or 1.0
-        DF:Debug("RAIDPOS", "FullProfileRefresh: applying raid container pos (%.1f,%.1f) scale=%.3f autoActive=%s",
-            raidDB.raidAnchorX or 0, raidDB.raidAnchorY or 0, scale,
-            tostring(DF.AutoProfilesUI and DF.AutoProfilesUI.activeRuntimeProfile and DF.AutoProfilesUI.activeRuntimeProfile.name or "none"))
+        if DF:DebugActive("RAIDPOS") then
+            DF:Debug("RAIDPOS", "FullProfileRefresh: applying raid container pos (%.1f,%.1f) scale=%.3f autoActive=%s",
+                raidDB.raidAnchorX or 0, raidDB.raidAnchorY or 0, scale,
+                tostring(DF.AutoProfilesUI and DF.AutoProfilesUI.activeRuntimeProfile and DF.AutoProfilesUI.activeRuntimeProfile.name or "none"))
+        end
         if DF.UpdateRaidContainerPosition and not InCombatLockdown() then
             DF:UpdateRaidContainerPosition()
         else
@@ -9054,8 +9114,41 @@ function DF:ShouldHideDefaultPlayerFrame()
     return true
 end
 
+
+
+
+
+local blizzardFrameClaims = {}
+
+function DF:ClaimBlizzardFrame(frameName, owner)
+    if type(frameName) ~= "string" or frameName == "" then return false end
+    blizzardFrameClaims[frameName] = owner or true
+    DF:Debug("BLIZZARD", "%s claimed by %s", frameName, tostring(owner))
+    return true
+end
+
+
+function DF:ReleaseBlizzardFrame(frameName, owner)
+    local cur = blizzardFrameClaims[frameName]
+    if cur == nil or (owner ~= nil and cur ~= owner) then return false end
+    blizzardFrameClaims[frameName] = nil
+    return true
+end
+
+
+function DF:IsBlizzardFrameClaimed(frameName)
+    local cur = frameName and blizzardFrameClaims[frameName]
+    if cur == nil then return false end
+    return true, cur
+end
+
 function DF:UpdateDefaultPlayerFrame()
     if not DF:GetDB() then return end
+
+    if DF:IsBlizzardFrameClaimed("PlayerFrame") then
+        DF.pendingPlayerFrameUpdate = nil
+        return
+    end
 
 
     if InCombatLockdown() then
@@ -9073,7 +9166,7 @@ function DF:UpdateDefaultPlayerFrame()
 
             if not DF.playerFrameHooked then
                 hooksecurefunc(PlayerFrame, "Show", function(self)
-                    if DF:ShouldHideDefaultPlayerFrame() then
+                    if DF:ShouldHideDefaultPlayerFrame() and not DF:IsBlizzardFrameClaimed("PlayerFrame") then
                         if not InCombatLockdown() then
                             self:Hide()
                         end
