@@ -4,9 +4,37 @@ ForeverDungeonJournalCharacterDB = {
 },
 ["favouriteItems"] = {
 },
+["hearthSpot"] = {
+["y"] = 0.6584933996200562,
+["mapID"] = 1429,
+["name"] = "Goldshire",
+["x"] = 0.4371017813682556,
+["v"] = 2,
+},
+["rpgIntroSeen"] = true,
 ["trackedDungeons"] = {
 },
 ["trackerSlots"] = {
+},
+["rpgQuests"] = {
+},
+["arrowDone"] = {
+},
+["rpgBosses"] = {
+},
+["runTracker"] = {
+},
+["rpgKills"] = {
+},
+["arrowChains"] = {
+},
+["hiddenDungeons"] = {
+},
+["journalMode"] = "gamer",
+["runLog"] = {
+["nextID"] = 1,
+["runs"] = {
+},
 },
 ["lootFilter"] = {
 ["armorTypes"] = {
@@ -19,29 +47,9 @@ ForeverDungeonJournalCharacterDB = {
 ["matchAll"] = true,
 ["resists"] = {
 },
-["classOnly"] = false,
-["enabled"] = false,
 ["weaponTypes"] = {
 },
-},
-["arrowDone"] = {
-},
-["rpgBosses"] = {
-},
-["rpgKills"] = {
-},
-["runTracker"] = {
-},
-["arrowChains"] = {
-},
-["hiddenDungeons"] = {
-},
-["journalMode"] = "rpg",
-["runLog"] = {
-["nextID"] = 1,
-["runs"] = {
-},
-},
-["rpgQuests"] = {
+["enabled"] = false,
+["classOnly"] = false,
 },
 }

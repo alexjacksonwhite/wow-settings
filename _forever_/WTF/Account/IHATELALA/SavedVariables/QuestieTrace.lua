@@ -2985,7 +2985,7 @@ QuestieTraceDumps = {
 1417,
 1424,
 },
-["capturedAt"] = "2026-11-27_10-08-28",
+["capturedAt"] = "2026-11-27_10-13-58",
 ["schemaVersion"] = 1,
 ["topUiMapIDs"] = {
 947,

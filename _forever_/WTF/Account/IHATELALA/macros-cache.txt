@@ -47,6 +47,7 @@ VER 3 0000000000000015 ".g.range" "132324"
 /cast throw
 /cast shoot gun
 /cast shoot bow
+/cast shoot crossbow
 END
 VER 3 0000000000000001 ".g.tmp" "135614"
 /target nightsaber stalker
@@ -101,10 +102,21 @@ VER 3 0000000000000013 "pl.tu" "135983"
 #showtooltip Turn Undead
 /cast [@mouseover,harm,nodead][] Turn Undead
 END
+VER 3 0000000000000025 "r.bs" "132090"
+#showtooltip backstab
+/startattack [nostealth]
+/cast backstab
+END
 VER 3 0000000000000023 "r.ss" "136189"
 #showtooltip sinister strike
 /startattack [nostealth]
 /cast sinister strike
+END
+VER 3 0000000000000024 "r.stealth" "132320"
+#showtooltip stealth
+/dismount
+/cast [nomod]stealth
+/cast [nomod]stealth
 END
 VER 3 000000000000001D "w.bash" "132357"
 #showtooltip shield bash

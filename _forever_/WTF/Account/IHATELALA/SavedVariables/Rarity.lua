@@ -6,11 +6,11 @@ RarityDB = {
 ["Danedrad Whitehorse"] = "Default",
 ["Neovim Bytheway"] = "Default",
 ["Flexican Whitehorse"] = "Default",
-["Brenda Whitehorse"] = "Default",
-["Bankk Whitehorse"] = "Default",
-["Dane Whitehorse"] = "Default",
-["Anakin Whitehorse"] = "Default",
 ["Vince Whitehorse"] = "Default",
+["Bankk Whitehorse"] = "Default",
+["Anakin Whitehorse"] = "Default",
+["Dane Whitehorse"] = "Default",
+["Brenda Whitehorse"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {
@@ -82,7 +82,7 @@ RarityDB = {
 [1453] = "Stormwind City",
 [1457] = "Darnassus",
 [1461] = "Arathi Basin",
-[947] = "Azeroth",
+[2665] = "Zephras Isle",
 [1414] = "Kalimdor",
 [1418] = "Badlands",
 [1422] = "Western Plaguelands",
@@ -106,7 +106,7 @@ RarityDB = {
 [1431] = "Duskwood",
 [1435] = "Swamp of Sorrows",
 [1439] = "Darkshore",
-[2665] = "Zephras Isle",
+[947] = "Azeroth",
 },
 ["lastRevision"] = 752,
 ["accountWideStatistics"] = {
@@ -152,12 +152,12 @@ RarityDB = {
 },
 ["server"] = "",
 },
-["Player-6794-01C2C247"] = {
-["playerName"] = "Neovim",
+["Player-6794-00A7C5BE"] = {
+["playerName"] = "Bank",
 ["statistics"] = {
 [1097] = 0,
 },
-["server"] = "CAMWOW US1 Realm 1 PvE",
+["server"] = "",
 },
 ["Player-6927-0011A74F"] = {
 ["playerName"] = "Danedrad",
@@ -173,12 +173,12 @@ RarityDB = {
 },
 ["server"] = "",
 },
-["Player-6794-00A7C5BE"] = {
-["playerName"] = "Bank",
+["Player-6794-01C2C247"] = {
+["playerName"] = "Neovim",
 ["statistics"] = {
 [1097] = 0,
 },
-["server"] = "",
+["server"] = "CAMWOW US1 Realm 1 PvE",
 },
 },
 ["minimap"] = {

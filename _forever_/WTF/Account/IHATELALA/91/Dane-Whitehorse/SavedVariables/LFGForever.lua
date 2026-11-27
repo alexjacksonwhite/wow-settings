@@ -5,10 +5,10 @@ LFGForeverCharDB = {
 ["copiedAccountFilters"] = true,
 ["filters"] = {
 ["playstyles"] = {
-["FunRelaxed"] = true,
-["Expert"] = true,
-["FunSerious"] = true,
 ["Learning"] = true,
+["FunRelaxed"] = true,
+["FunSerious"] = true,
+["Expert"] = true,
 },
 ["playerRoles"] = {
 ["tank"] = false,
@@ -23,8 +23,8 @@ LFGForeverCharDB = {
 ["PRIEST"] = true,
 ["WARLOCK"] = true,
 ["DRUID"] = true,
-["SHAMAN"] = true,
 ["ROGUE"] = true,
+["SHAMAN"] = true,
 },
 ["playerClasses"] = {
 ["HUNTER"] = true,
@@ -34,8 +34,8 @@ LFGForeverCharDB = {
 ["PRIEST"] = true,
 ["WARLOCK"] = true,
 ["DRUID"] = true,
-["SHAMAN"] = true,
 ["ROGUE"] = true,
+["SHAMAN"] = true,
 },
 ["groupFilters"] = {
 ["tankAvailable"] = false,
