@@ -47,7 +47,10 @@
 # *.bak files (the copy WoW makes of the previous SavedVariables on logout) are never synced in any direction.
 # macros-*.old files are not pulled; *.old files inside SavedVariables are.
 #
-# Needs rsync. Files are compared by size and mtime (within 1s), not content, and only what differs is copied.
+# Needs rsync. Files are compared by size and mtime (within 1s), and only what differs is copied. A SavedVariables .lua file
+# that differs that way is then compared by data: WoW writes table keys in a different order on every save, so a file whose
+# data is unchanged, ignoring key order inside a table and line endings, counts as unchanged and is not copied. List items
+# keep their position, so a reordered list is a change. Anything the comparison cannot parse is compared line by line.
 # Addon folders sync in parallel and flavors run concurrently. Under WSL, drives under /mnt are listed through
 # powershell.exe to pick the addon folders that changed (stat over 9p is the bottleneck). Elsewhere find lists them
 # with GNU -printf or BSD stat -f (macOS); with no fast lister, every addon folder is compared with rsync instead.
@@ -138,6 +141,18 @@ BAK_PATTERN="*.bak"
 MACROS_PATTERN="macros-*.txt"
 # shellcheck disable=SC2016
 PS_MANIFEST='Get-ChildItem -LiteralPath $r -Recurse -File -Force | ForEach-Object { "{0}|{1}|{2}" -f $_.FullName.Substring($r.Length+1).Replace("\","/"), $_.Length, ([DateTimeOffset]$_.LastWriteTimeUtc).ToUnixTimeSeconds() }'
+# shellcheck disable=SC2016
+SV_CANON_AWK='
+function emit(path, text) { printf "%s\t%s\n", path, text }
+{ sub(/\r$/, "") }
+/^[{]$/ { n = ++cnt[depth]; depth++; P[depth] = P[depth - 1] "/#" n; cnt[depth] = 0; emit(P[depth], $0); next }
+/ = [{]$/ && /^([[]|[A-Za-z_])/ { depth++; P[depth] = P[depth - 1] "/" substr($0, 1, length($0) - 4); cnt[depth] = 0; emit(P[depth], $0); next }
+/^[}],?$/ { emit(P[depth], $0); depth--; if (depth < 0) { bad = 1; depth = 0 } next }
+/^([[].+[]]|[A-Za-z_][A-Za-z0-9_]*) = / { emit(P[depth], $0); next }
+{ emit(P[depth] "/@" ++pos[P[depth]], $0) }
+END { if (depth != 0 || bad) print "UNBALANCED" }
+'
+RI_EQUIV=""
 
 EXIT_NO_INSTALL=3
 EXIT_NOTHING_SYNCED=4
@@ -145,6 +160,19 @@ EXIT_VERIFY_FAILED=6
 
 BACKUP_ROOT="$LOCAL_ROOT/.scratch/backups"
 BACKUP_DIR="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)-$PLATFORM-$$"
+
+# sv_equivalent A B: succeeds when two SavedVariables files hold the same data, ignoring the order of keys inside a table.
+# Each line is tagged with the path of its enclosing table, then the lines are sorted; list items keep their position.
+sv_equivalent() {
+  se_a="$(mktemp)"
+  se_b="$(mktemp)"
+  LC_ALL=C awk "$SV_CANON_AWK" "$1" | LC_ALL=C sort >"$se_a"
+  LC_ALL=C awk "$SV_CANON_AWK" "$2" | LC_ALL=C sort >"$se_b"
+  se_rc=0
+  cmp -s "$se_a" "$se_b" || se_rc=1
+  rm -f "$se_a" "$se_b"
+  return "$se_rc"
+}
 
 # rsync_items SRC DST [rsync opts]: dry-run compare by size and mtime; prints "new|differ|gone<TAB>relative path" per file.
 rsync_items() {
@@ -157,7 +185,17 @@ rsync_items() {
     ri_path="${ri_line#????????????}"
     case "$ri_line" in
       '>f+++++++++'*) printf 'new\t%s\n' "$ri_path" ;;
-      '>f'*) printf 'differ\t%s\n' "$ri_path" ;;
+      '>f'*)
+        case "$ri_dst/$ri_path" in
+          */"$SV_DIRNAME"/*.lua)
+            if sv_equivalent "$ri_src/$ri_path" "$ri_dst/$ri_path"; then
+              [ -z "$RI_EQUIV" ] || printf '/%s\n' "$ri_path" | sed 's/[][*?\\]/\\&/g' >>"$RI_EQUIV"
+              continue
+            fi
+            ;;
+        esac
+        printf 'differ\t%s\n' "$ri_path"
+        ;;
       '*deleting'*) printf 'gone\t%s\n' "$ri_path" ;;
     esac
   done
@@ -202,15 +240,29 @@ sync_dir() {
     fi
     mkdir -p "$sd_dst" || return 1
   fi
-  sd_items="$(rsync_items "$sd_src" "$sd_dst" "$@")" || return 1
-  [ -n "$sd_items" ] || return 0
+  sd_eq="$(mktemp)"
+  RI_EQUIV="$sd_eq"
+  sd_items="$(rsync_items "$sd_src" "$sd_dst" "$@")" || {
+    RI_EQUIV=""
+    rm -f "$sd_eq"
+    return 1
+  }
+  RI_EQUIV=""
+  if [ -z "$sd_items" ]; then
+    rm -f "$sd_eq"
+    return 0
+  fi
   [ "$sd_warn" = 0 ] || warn_newer "$sd_src" "$sd_dst" "$sd_items" "$@"
   if [ "$DRY" = 1 ]; then
     report_items "$sd_src" "$sd_dst" "$sd_items"
+    rm -f "$sd_eq"
     return 0
   fi
   echo changed >>"$CHANGE_MARK"
-  rsync -rt --modify-window="$MTIME_WINDOW" --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "$@" "$sd_src"/ "$sd_dst"/
+  sd_rc=0
+  rsync -rt --modify-window="$MTIME_WINDOW" --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "--exclude-from=$sd_eq" "$@" "$sd_src"/ "$sd_dst"/ || sd_rc=$?
+  rm -f "$sd_eq"
+  return "$sd_rc"
 }
 
 # manifest DIR: prints "relative path|size|epoch seconds" per file; fails when no fast lister exists here.
