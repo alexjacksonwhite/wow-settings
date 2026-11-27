@@ -29,32 +29,18 @@ between source and destination without copying anything. On a box set up by the 
 `make setup`, new shells export `WIN_ROOT` from its `machines.yaml` (the `/mnt` path under WSL). Elsewhere, set it by hand:
 `WIN_ROOT=/mnt/f/games/"World of Warcraft" ./sync.sh pull win --dry`.
 
-`--sv-only` and `--addons-only` limit either command to one half. Nothing checks whether WoW is running; quit it on the
-target before a push, because it rewrites SavedVariables on logout. `push win`
+`--sv-only` and `--addons-only` limit either command to one half. `push win`
 copies `SavedVariables` only unless you pass `--addons-only`, which replaces each
 non-Blizzard addon folder on Windows whole; `push deck` copies both. Windows
 addons are otherwise owned outside this repo, the Deck's come from here. `mac` copies both and skips `Blizzard_*` addon folders, which the Mac install
 lacks, replacing each addon folder whole. `WIN_ROOT` can be overridden from the environment; `DECK_ROOT` and `MAC_ROOT`
 are hardcoded at the top of `sync.sh`. Edit them if an install moves.
 
-## What syncs, and what does not
-
-`pull` brings the account-wide `SavedVariables`, every per-character `SavedVariables` folder, and the `macros-*.txt` files
-(account-wide and per character) into this repo. `push` sends both kinds of `SavedVariables` but never macros, which the
-server keeps. On a fresh install, `push` creates the account, realm and character folders it needs (never a flavor folder,
-so install the flavor first). Account-level `config-cache.wtf` and `bindings-cache.wtf`, and the other per-character files
-(`AddOns.txt`, `layout-local.txt`, `config-cache.wtf`, keybinding and chat caches) are not synced.
+## What does not sync
 
 SavedVariables copies never delete files, so a file removed on one machine stays
 until removed by hand. Addon folders are the exception on `push win --addons-only`,
 `push deck`, and `push mac`: each is replaced whole.
-
-Before a `pull` or `push` replaces a SavedVariables or macro file, the old copy is saved to
-`.scratch/backups/<time>-<platform>-<pid>/` (gitignored); restore by copying it back. A failed backup aborts the copy.
-`push` never overwrites a SavedVariables file that is newer on the target: it lists it as `[NEWER]` and keeps it. After a
-push, the script compares the target to the source and exits 6 if anything still differs, apart from those kept files.
-A `push` from a stale checkout has fresh mtimes, so always `pull` from the machine
-you last played on before pushing anywhere.
 
 ## From Windows to Steam Deck
 

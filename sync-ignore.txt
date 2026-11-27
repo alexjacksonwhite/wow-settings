@@ -1,0 +1,6 @@
+!BugGrabber.lua	^/BugGrabberDB\t\["session"\] = 
+Plumber.lua	^/PlumberDB\t\["lastLogoutTime"\] = 
+Details.lua	\t\["(logons|main_help_button|combat_id_global|combat_counter|combat_id|last_day|last_instance_id|last_instance_time|mythic_dungeon_id|lastUpdateWarning|last_changelog_size|last_10days_cache_cleanup|latest_[a-z_]+_access)"\] = 
+Details.lua	^/_detalhes_global/\["(tutorial|class_time_played|boss_mods_timers|item_level_pool|exit_log)"\]
+Details.lua	^/_detalhes_database
+Cull.lua	.

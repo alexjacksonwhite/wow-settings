@@ -5,3 +5,12 @@
 - Replace-whole vs. merge is set per direction. Check every direction before changing one.
 - Stay POSIX `sh`: it must run under dash, busybox, and bash.
 - Path defaults (`WIN_ROOT`, `DECK_ROOT`, `MAC_ROOT`) are used by every mode. Check all callers before changing one.
+- Pull brings `macros-*.txt` (account-wide and per character) and every per-character `SavedVariables` folder, for every flavor. Push sends both kinds of `SavedVariables` but never macros, which the server keeps.
+- Not synced: `AddOns.txt`, `layout-local.txt`, `config-cache.wtf`, `bindings-cache.wtf`, and the keybinding and chat caches.
+- SavedVariables and macros are never deleted in either direction. Every file a pull or push replaces is first saved to `.scratch/backups/<time>-<platform>-<pid>/` (gitignored), same layout as the game; restore by copying it back. A failed backup aborts that copy.
+- Push never overwrites a SavedVariables file that is newer on the target. It lists it as `[NEWER]` and keeps it, so pull from the machine you last played on before pushing. A fresh checkout gives every file a fresh mtime.
+- After a push the target is compared with local and the script exits 6 if anything differs, apart from the `[NEWER]` files it kept on purpose.
+- Nothing checks whether WoW is running. WoW rewrites SavedVariables on logout, so the user quits it on the target before a push.
+- SavedVariables `.lua` files that differ by size or mtime are compared by data: key order inside a table and line endings do not count, list items keep their position.
+- `sync-ignore.txt` lists noise values (counters, timestamps). Each line is a SavedVariables file name, a TAB, and an extended regex matched against `<table path><TAB><line>`. A file whose only changes match counts as unchanged, so those values move only when something else in the file changes. Never list real data.
+- Every file a pull or push copies or removes is listed with its absolute path as `[PULLED]`, `[PUSHED]` or `[REMOVED]`.

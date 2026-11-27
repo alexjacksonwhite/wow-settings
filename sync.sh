@@ -12,6 +12,7 @@
 # Syncs every client flavor folder (_retail_, _classic_beta_, ...) and, inside each,
 # Interface/AddOns plus WTF/Account/<ACCOUNT>/SavedVariables for every account found.
 # The local side is the directory containing this script; it runs from any cwd.
+# Every file copied or removed is listed with its absolute path as [PULLED], [PUSHED] or [REMOVED].
 #
 # Behavior:
 # - pull win:   pulls SavedVariables + AddOns from Windows -> local
@@ -51,6 +52,9 @@
 # that differs that way is then compared by data: WoW writes table keys in a different order on every save, so a file whose
 # data is unchanged, ignoring key order inside a table and line endings, counts as unchanged and is not copied. List items
 # keep their position, so a reordered list is a change. Anything the comparison cannot parse is compared line by line.
+# sync-ignore.txt lists lines to leave out of that comparison: TAB, then a file name and an extended regex matched against
+# "<table path><TAB><line>". A file whose only changes match a rule counts as unchanged, so those values move only when
+# something else in the file changes.
 # Addon folders sync in parallel and flavors run concurrently. Under WSL, drives under /mnt are listed through
 # powershell.exe to pick the addon folders that changed (stat over 9p is the bottleneck). Elsewhere find lists them
 # with GNU -printf or BSD stat -f (macOS); with no fast lister, every addon folder is compared with rsync instead.
@@ -143,7 +147,8 @@ MACROS_PATTERN="macros-*.txt"
 PS_MANIFEST='Get-ChildItem -LiteralPath $r -Recurse -File -Force | ForEach-Object { "{0}|{1}|{2}" -f $_.FullName.Substring($r.Length+1).Replace("\","/"), $_.Length, ([DateTimeOffset]$_.LastWriteTimeUtc).ToUnixTimeSeconds() }'
 # shellcheck disable=SC2016
 SV_CANON_AWK='
-function emit(path, text) { printf "%s\t%s\n", path, text }
+BEGIN { ign = ENVIRON["SV_IGNORE"] }
+function emit(path, text) { if (ign != "" && (path "\t" text) ~ ign) return; printf "%s\t%s\n", path, text }
 { sub(/\r$/, "") }
 /^[{]$/ { n = ++cnt[depth]; depth++; P[depth] = P[depth - 1] "/#" n; cnt[depth] = 0; emit(P[depth], $0); next }
 / = [{]$/ && /^([[]|[A-Za-z_])/ { depth++; P[depth] = P[depth - 1] "/" substr($0, 1, length($0) - 4); cnt[depth] = 0; emit(P[depth], $0); next }
@@ -153,6 +158,7 @@ function emit(path, text) { printf "%s\t%s\n", path, text }
 END { if (depth != 0 || bad) print "UNBALANCED" }
 '
 RI_EQUIV=""
+IGNORE_FILE="$LOCAL_ROOT/sync-ignore.txt"
 
 EXIT_NO_INSTALL=3
 EXIT_NOTHING_SYNCED=4
@@ -161,11 +167,20 @@ EXIT_VERIFY_FAILED=6
 BACKUP_ROOT="$LOCAL_ROOT/.scratch/backups"
 BACKUP_DIR="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)-$PLATFORM-$$"
 
-# sv_equivalent A B: succeeds when two SavedVariables files hold the same data, ignoring the order of keys inside a table.
-# Each line is tagged with the path of its enclosing table, then the lines are sorted; list items keep their position.
+# sv_ignore_rules NAME: prints one extended regex joining the sync-ignore.txt rules for the SavedVariables file NAME.
+sv_ignore_rules() {
+  [ -f "$IGNORE_FILE" ] || return 0
+  awk -F "$TAB" -v name="$1" '$1 == name && $2 != "" { printf "%s(%s)", sep, $2; sep = "|" }' "$IGNORE_FILE"
+}
+
+# sv_equivalent A B: succeeds when two SavedVariables files hold the same data, ignoring the order of keys inside a table
+# and any line matching a sync-ignore.txt rule. Each line is tagged with the path of its enclosing table, then the lines are
+# sorted; list items keep their position.
 sv_equivalent() {
   se_a="$(mktemp)"
   se_b="$(mktemp)"
+  SV_IGNORE="$(sv_ignore_rules "${1##*/}")"
+  export SV_IGNORE
   LC_ALL=C awk "$SV_CANON_AWK" "$1" | LC_ALL=C sort >"$se_a"
   LC_ALL=C awk "$SV_CANON_AWK" "$2" | LC_ALL=C sort >"$se_b"
   se_rc=0
@@ -260,8 +275,15 @@ sync_dir() {
   fi
   echo changed >>"$CHANGE_MARK"
   sd_rc=0
-  rsync -rt --modify-window="$MTIME_WINDOW" --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "--exclude-from=$sd_eq" "$@" "$sd_src"/ "$sd_dst"/ || sd_rc=$?
+  sd_out="$(rsync -rti --modify-window="$MTIME_WINDOW" --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "--exclude-from=$sd_eq" "$@" "$sd_src"/ "$sd_dst"/)" || sd_rc=$?
   rm -f "$sd_eq"
+  if [ "$MODE" = pull ]; then sd_label=PULLED; else sd_label=PUSHED; fi
+  printf '%s\n' "$sd_out" | while IFS= read -r sd_line; do
+    case "$sd_line" in
+      '>f'*) echo "  [$sd_label] $sd_dst/${sd_line#????????????}" ;;
+      '*deleting'*) echo "  [REMOVED] $sd_dst/${sd_line#????????????}" ;;
+    esac
+  done
   return "$sd_rc"
 }
 
