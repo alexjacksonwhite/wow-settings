@@ -27,7 +27,7 @@ g_auctionHouseSortsBySearchContext = {
 },
 {
 ["reverseSort"] = false,
-["sortOrder"] = 0,
+["sortOrder"] = 1,
 },
 },
 {
@@ -43,51 +43,51 @@ g_auctionHouseSortsBySearchContext = {
 {
 {
 ["reverseSort"] = true,
-["sortOrder"] = 0,
+["sortOrder"] = 2,
 },
 {
 ["reverseSort"] = true,
+["sortOrder"] = 0,
+},
+},
+{
+{
+["reverseSort"] = false,
+["sortOrder"] = 0,
+},
+{
+["reverseSort"] = false,
+["sortOrder"] = 1,
+},
+},
+{
+{
+["reverseSort"] = false,
+["sortOrder"] = 0,
+},
+{
+["reverseSort"] = false,
+["sortOrder"] = 1,
+},
+},
+{
+{
+["reverseSort"] = false,
+["sortOrder"] = 0,
+},
+{
+["reverseSort"] = false,
+["sortOrder"] = 1,
+},
+},
+{
+{
+["reverseSort"] = false,
 ["sortOrder"] = 2,
 },
-},
-{
 {
 ["reverseSort"] = false,
 ["sortOrder"] = 0,
-},
-{
-["reverseSort"] = false,
-["sortOrder"] = 1,
-},
-},
-{
-{
-["reverseSort"] = false,
-["sortOrder"] = 0,
-},
-{
-["reverseSort"] = false,
-["sortOrder"] = 1,
-},
-},
-{
-{
-["reverseSort"] = false,
-["sortOrder"] = 0,
-},
-{
-["reverseSort"] = false,
-["sortOrder"] = 1,
-},
-},
-{
-{
-["reverseSort"] = false,
-["sortOrder"] = 0,
-},
-{
-["reverseSort"] = false,
-["sortOrder"] = 1,
 },
 },
 {

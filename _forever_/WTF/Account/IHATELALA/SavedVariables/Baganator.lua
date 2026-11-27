@@ -1,13 +1,15 @@
 
 BAGANATOR_CONFIG = {
+["Version"] = 1,
 ["CharacterSpecific"] = {
 ["sort_ignore_bank_slots_count"] = {
 ["Brenda Whitehorse-PvE"] = 0,
 },
-["sort_ignore_slots_count_2"] = {
-["Brenda Whitehorse-PvE"] = 0,
+["currencies_tracked_imported"] = {
 },
 ["currencies_tracked"] = {
+["Dane Whitehorse-PvE"] = {
+},
 ["Bankk Whitehorse-PvP"] = {
 },
 ["Danedrad Whitehorse-PvP"] = {
@@ -18,7 +20,7 @@ BAGANATOR_CONFIG = {
 },
 ["Vince Whitehorse-PvP"] = {
 },
-["Brenda Whitehorse-PvE"] = {
+["Anakin Whitehorse-PvP"] = {
 },
 ["Bank Whitehorse-PvE"] = {
 },
@@ -26,13 +28,13 @@ BAGANATOR_CONFIG = {
 },
 ["Vince Whitehorse-RPPvP"] = {
 },
-["Anakin Whitehorse-PvP"] = {
+["Brenda Whitehorse-PvE"] = {
 },
 },
-["currencies_tracked_imported"] = {
+["sort_ignore_slots_count_2"] = {
+["Brenda Whitehorse-PvE"] = 0,
 },
 },
-["Version"] = 1,
 ["Profiles"] = {
 ["DEFAULT"] = {
 ["guild_view_width"] = 14,
@@ -52,12 +54,12 @@ BAGANATOR_CONFIG = {
 ["default_special_empty"] = true,
 ["default_consumable"] = true,
 ["default_tradegoods"] = true,
-["default_recipe"] = true,
+["default_questitem"] = true,
 ["default_auto_equipment_sets"] = true,
 ["default_container"] = true,
-["default_hearthstone"] = true,
 ["default_key"] = true,
-["default_questitem"] = true,
+["default_hearthstone"] = true,
+["default_recipe"] = true,
 },
 ["show_search_box"] = true,
 ["debug_categories_search"] = false,
@@ -70,37 +72,39 @@ BAGANATOR_CONFIG = {
 ["item_upgrade"] = true,
 ["guild_bank"] = false,
 ["auction_house"] = false,
-["forge_of_bonds"] = false,
+["trade_partner"] = false,
 ["tradeskill"] = false,
 ["character_panel"] = false,
 ["scrapping_machine"] = true,
 ["item_interaction"] = true,
 ["mail"] = false,
 ["sockets"] = false,
-["trade_partner"] = false,
+["forge_of_bonds"] = false,
 ["bank"] = true,
 },
 ["icon_corners_auto_insert_applied"] = {
-["bag_type"] = true,
 ["oneforall_upgrade"] = true,
+["bag_type"] = true,
 },
 ["migrated_sort_method"] = true,
 ["category_hidden"] = {
+["default_questitem"] = false,
+["default_projectile"] = true,
+["default_hearthstone"] = false,
+["default_other"] = false,
+["default_quiver"] = false,
 ["1"] = false,
 ["default_key"] = false,
-["default_questitem"] = false,
+["3"] = false,
 ["2"] = false,
 ["5"] = false,
 ["4"] = false,
-["default_consumable"] = false,
-["default_tradegoods"] = false,
-["default_hearthstone"] = false,
-["default_other"] = false,
+["7"] = false,
+["6"] = false,
 ["default_auto_equipment_sets"] = false,
 ["default_container"] = false,
-["6"] = false,
-["3"] = false,
-["default_quiver"] = false,
+["default_tradegoods"] = false,
+["default_consumable"] = false,
 },
 ["icon_mark_unusable"] = false,
 ["icon_flash_similar_alt"] = false,
@@ -122,6 +126,7 @@ BAGANATOR_CONFIG = {
 "1",
 "3",
 "4",
+"7",
 "6",
 "__end",
 "_1",
@@ -136,8 +141,8 @@ BAGANATOR_CONFIG = {
 "default_tradegoods",
 "default_recipe",
 "__end",
-"default_hearthstone",
 "default_projectile",
+"default_hearthstone",
 "default_container",
 "default_quiver",
 "default_miscellaneous",
@@ -188,18 +193,46 @@ BAGANATOR_CONFIG = {
 ["category_default_import"] = 3,
 ["debug_categories"] = false,
 ["character_bank_current_tab"] = 1,
-["currencies_tracked_imported"] = 0,
-["currency_headers_collapsed"] = {
+["icon_bottom_left_corner_array"] = {
+"bag_type",
+"equipment_set",
 },
-["junk_plugin_ignored"] = {
-["none"] = true,
+["custom_categories"] = {
+["1"] = {
+["name"] = "Potions Bandages",
+["search"] = "#potions|#bandages",
 },
-["character_bank_view_width"] = 14,
-["lock_frames"] = false,
+["3"] = {
+["name"] = "Food",
+["search"] = "#consumable&#food drink",
+},
+["2"] = {
+["name"] = "Turn Ins",
+["search"] = "",
+},
+["5"] = {
+["name"] = "Explosives",
+["search"] = "#consumable&#explosives",
+},
+["4"] = {
+["name"] = "Flasks*",
+["search"] = "#consumable&(#flasks|#elixirs)",
+},
+["7"] = {
+["name"] = "Flavor",
+["search"] = "",
+},
+["6"] = {
+["name"] = "Other",
+["search"] = "#consumable&#other",
+},
+},
+["category_group_empty_slots"] = true,
+["guild_current_tab"] = 1,
+["icon_equipment_set_border"] = true,
 ["saved_searches"] = {
 },
-["currencies_tracked"] = {
-},
+["icon_text_quality_colors"] = false,
 ["category_modifications"] = {
 ["1"] = {
 ["showGroupPrefix"] = true,
@@ -213,7 +246,12 @@ BAGANATOR_CONFIG = {
 ["showGroupPrefix"] = true,
 ["priority"] = 0,
 ["addedItems"] = {
+["i:8483"] = true,
+["i:5165"] = true,
+["i:10450"] = true,
+["i:5134"] = true,
 ["i:9259"] = true,
+["i:2799"] = true,
 },
 },
 ["5"] = {
@@ -245,19 +283,41 @@ BAGANATOR_CONFIG = {
 ["hideIn"] = {
 },
 },
+["7"] = {
+["showGroupPrefix"] = true,
+["priority"] = 0,
+["addedItems"] = {
+["i:6657"] = true,
+},
+},
+["default_questitem"] = {
+["addedItems"] = {
+["i:11948"] = true,
+["i:11914"] = true,
+["i:275730"] = true,
+},
+},
 ["default_miscellaneous"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = -1,
 ["hideIn"] = {
 },
 ["addedItems"] = {
-["i:4470"] = true,
+["i:2901"] = true,
 ["i:4471"] = true,
+["i:7005"] = true,
+["i:5956"] = true,
+["i:4470"] = true,
+["i:6256"] = true,
 },
 },
 ["4"] = {
 ["showGroupPrefix"] = true,
 ["priority"] = 0,
+},
+["default_projectile"] = {
+["showGroupPrefix"] = true,
+["priority"] = -1,
 },
 },
 ["warband_bank_view_width"] = 14,
@@ -265,26 +325,23 @@ BAGANATOR_CONFIG = {
 ["add_to_category_buttons_2"] = "drag",
 ["view_type"] = "unset",
 ["bank_current_tab"] = 1,
-["icon_text_quality_colors"] = false,
-["bag_view_type"] = "category",
+["currencies_tracked"] = {
+},
+["bag_icon_size"] = 37,
 ["icon_text_font_size"] = 14,
-["setting_anchors"] = false,
-["sort_ignore_slots_count_2"] = 0,
+["sort_ignore_bank_slots_count"] = 0,
+["bag_view_width"] = 12,
 ["disabled_skins"] = {
 },
-["bag_view_width"] = 12,
-["category_section_toggled"] = {
-["3"] = false,
-["2"] = false,
+["setting_anchors"] = false,
+["upgrade_plugin_ignored"] = {
 },
-["character_select_position"] = {
-"RIGHT",
-"Baganator_CategoryViewBackpackViewFrameblizzard",
-"LEFT",
-0,
-0,
+["bag_view_position"] = {
+"BOTTOMRIGHT",
+-123.333251953125,
+107.4999237060547,
 },
-["new_items_flashing"] = true,
+["debug_keywords"] = false,
 ["skins"] = {
 ["blizzard"] = {
 ["no_frame_borders"] = false,
@@ -304,6 +361,18 @@ BAGANATOR_CONFIG = {
 ["empty_slot_background"] = false,
 },
 },
+["guild_view_dialog_position"] = {
+"BOTTOM",
+"Baganator_GuildViewFrame",
+"TOP",
+0,
+0,
+},
+["auto_sort_on_open"] = false,
+["debug_timers"] = false,
+["bag_view_show_bag_slots"] = false,
+["show_buttons_on_alt"] = false,
+["category_migration"] = 5,
 ["buttons"] = {
 ["allCharacters"] = "default",
 ["guild"] = "hide",
@@ -316,29 +385,21 @@ BAGANATOR_CONFIG = {
 ["bagSlots"] = "default",
 ["bank"] = "default",
 },
-["auto_sort_on_open"] = false,
-["category_migration"] = 5,
-["show_buttons_on_alt"] = false,
-["bag_view_show_bag_slots"] = false,
-["debug_timers"] = false,
-["guild_view_dialog_position"] = {
-"BOTTOM",
-"Baganator_GuildViewFrame",
-"TOP",
+["new_items_flashing"] = true,
+["character_select_position"] = {
+"RIGHT",
+"Baganator_CategoryViewBackpackViewFrameblizzard",
+"LEFT",
 0,
 0,
 },
-["debug_keywords"] = false,
-["bag_view_position"] = {
-"BOTTOMRIGHT",
--123.333251953125,
-107.4999237060547,
-},
-["upgrade_plugin_ignored"] = {
+["category_section_toggled"] = {
+["3"] = false,
+["2"] = false,
 },
 ["show_sort_button_2"] = true,
-["sort_ignore_bank_slots_count"] = 0,
-["bag_icon_size"] = 37,
+["sort_ignore_slots_count_2"] = 0,
+["bag_view_type"] = "category",
 ["currency_panel_position"] = {
 "RIGHT",
 "Baganator_CategoryViewBackpackViewFrameblizzard",
@@ -346,39 +407,14 @@ BAGANATOR_CONFIG = {
 0,
 0,
 },
-["icon_equipment_set_border"] = true,
-["guild_current_tab"] = 1,
-["category_group_empty_slots"] = true,
-["custom_categories"] = {
-["1"] = {
-["name"] = "Potions Bandages",
-["search"] = "#potions|#bandages",
+["lock_frames"] = false,
+["character_bank_view_width"] = 14,
+["junk_plugin_ignored"] = {
+["none"] = true,
 },
-["3"] = {
-["name"] = "Food",
-["search"] = "#consumable&#food drink",
+["currency_headers_collapsed"] = {
 },
-["2"] = {
-["name"] = "Turn Ins",
-["search"] = "",
-},
-["5"] = {
-["name"] = "Explosives",
-["search"] = "#consumable&#explosives",
-},
-["4"] = {
-["name"] = "Flasks Elixirs",
-["search"] = "#consumable&(#flasks|#elixirs)",
-},
-["6"] = {
-["name"] = "Other",
-["search"] = "#consumable&#other",
-},
-},
-["icon_bottom_left_corner_array"] = {
-"bag_type",
-"equipment_set",
-},
+["currencies_tracked_imported"] = 0,
 },
 },
 }

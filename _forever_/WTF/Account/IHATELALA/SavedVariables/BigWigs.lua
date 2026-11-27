@@ -21,9 +21,9 @@ BigWigs3DB = {
 ["profiles"] = {
 ["Default"] = {
 ["player"] = {
-["anchorXOffset"] = -176,
-["cooldownTextFontName"] = "Roboto Condensed Bold",
 ["countTextFontName"] = "Roboto Condensed Bold",
+["cooldownTextFontName"] = "Roboto Condensed Bold",
+["anchorXOffset"] = -176,
 ["anchorYOffset"] = -3,
 },
 },
@@ -51,11 +51,11 @@ BigWigs3DB = {
 ["Danedrad Whitehorse"] = "Default",
 ["Neovim Bytheway"] = "Default",
 ["Flexican Whitehorse"] = "Default",
-["Vince Whitehorse"] = "Default",
-["Bankk Whitehorse"] = "Default",
-["Anakin Whitehorse"] = "Default",
-["Dane Whitehorse"] = "Default",
 ["Brenda Whitehorse"] = "Default",
+["Bankk Whitehorse"] = "Default",
+["Dane Whitehorse"] = "Default",
+["Anakin Whitehorse"] = "Default",
+["Vince Whitehorse"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {

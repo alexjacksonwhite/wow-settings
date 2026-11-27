@@ -147,7 +147,7 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
-[1491] = {
+[1484] = {
 ["debuffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -193,7 +193,7 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
-[1484] = {
+[1491] = {
 ["debuffs"] = {
 ["showIndividualColors"] = true,
 ["showAll"] = {
@@ -544,14 +544,14 @@ PLATYNATOR_CONFIG = {
 ["texts"] = {
 ["countdown"] = {
 ["visible"] = true,
+["scale"] = 1.17,
+["showFractions"] = false,
+["anchor"] = {
+},
 ["color"] = {
 ["b"] = 1,
 ["g"] = 1,
 ["r"] = 1,
-},
-["showFractions"] = false,
-["scale"] = 1.17,
-["anchor"] = {
 },
 },
 ["stacks"] = {
@@ -582,10 +582,10 @@ PLATYNATOR_CONFIG = {
 ["enrage"] = false,
 ["dispellable"] = true,
 ["showLongDurations"] = true,
-["friendlyFromYou"] = true,
-["important"] = true,
-["magic"] = false,
 ["defensive"] = false,
+["important"] = true,
+["friendlyFromYou"] = true,
+["magic"] = false,
 },
 ["direction"] = "LEFT",
 ["showType"] = true,
@@ -612,14 +612,14 @@ PLATYNATOR_CONFIG = {
 ["texts"] = {
 ["countdown"] = {
 ["visible"] = true,
+["scale"] = 1.17,
+["showFractions"] = false,
+["anchor"] = {
+},
 ["color"] = {
 ["b"] = 1,
 ["g"] = 1,
 ["r"] = 1,
-},
-["showFractions"] = false,
-["scale"] = 1.17,
-["anchor"] = {
 },
 },
 ["stacks"] = {
@@ -650,14 +650,14 @@ PLATYNATOR_CONFIG = {
 ["texts"] = {
 ["countdown"] = {
 ["visible"] = true,
+["scale"] = 1.17,
+["showFractions"] = false,
+["anchor"] = {
+},
 ["color"] = {
 ["b"] = 1,
 ["g"] = 1,
 ["r"] = 1,
-},
-["showFractions"] = false,
-["scale"] = 1.17,
-["anchor"] = {
 },
 },
 ["stacks"] = {
@@ -1034,6 +1034,7 @@ PLATYNATOR_CONFIG = {
 },
 ["markers"] = {
 {
+["scale"] = 0.5,
 ["anchor"] = {
 "TOPLEFT",
 -60,
@@ -1044,7 +1045,6 @@ PLATYNATOR_CONFIG = {
 ["g"] = 0.4823529411764706,
 ["b"] = 0.4980392156862745,
 },
-["scale"] = 0.5,
 ["layer"] = 3,
 ["asset"] = "normal/shield-soft",
 ["kind"] = "cannotInterrupt",
@@ -1067,6 +1067,7 @@ PLATYNATOR_CONFIG = {
 },
 },
 {
+["scale"] = 1,
 ["anchor"] = {
 "BOTTOM",
 0,
@@ -1077,7 +1078,6 @@ PLATYNATOR_CONFIG = {
 ["g"] = 1,
 ["b"] = 1,
 },
-["scale"] = 1,
 ["layer"] = 3,
 ["asset"] = "normal/blizzard-raid",
 ["kind"] = "raid",

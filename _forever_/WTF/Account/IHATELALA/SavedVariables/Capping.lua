@@ -12,14 +12,14 @@ CappingSettings = {
 },
 ["profiles"] = {
 ["Default"] = {
+["lock"] = true,
 ["font"] = "Roboto Condensed Bold",
 ["position"] = {
 "TOP",
 "TOP",
--8.332374572753906,
--77.50028991699219,
+-8,
+-78,
 },
-["lock"] = true,
 },
 },
 }

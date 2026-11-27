@@ -1,22 +1,23 @@
 
 LFGForeverDB = {
 ["showAllLevelRanges"] = true,
-["showPlayerRatings"] = true,
+["showPlayerRatings"] = false,
 ["showActivityLevelRanges"] = true,
 ["askToJoinAutoWhisper"] = true,
+["showListingNotes"] = true,
 ["markGuildmates"] = true,
 ["minimapAngle"] = 130.5357203453949,
-["markFriends"] = true,
+["showMinimapButton"] = false,
 ["whisperLogSize"] = 200,
 ["playerSortOrder"] = "newest",
-["showMinimapButton"] = false,
 ["inviteAutoWhisper"] = true,
+["markFriends"] = true,
 ["filters"] = {
 ["playstyles"] = {
-["FunRelaxed"] = true,
 ["Expert"] = true,
-["FunSerious"] = true,
 ["Learning"] = true,
+["FunSerious"] = true,
+["FunRelaxed"] = true,
 },
 ["playerRoles"] = {
 ["tank"] = false,
@@ -31,8 +32,8 @@ LFGForeverDB = {
 ["PRIEST"] = true,
 ["WARLOCK"] = true,
 ["DRUID"] = true,
-["SHAMAN"] = true,
 ["PALADIN"] = true,
+["SHAMAN"] = true,
 },
 ["playerClasses"] = {
 ["HUNTER"] = true,
@@ -42,8 +43,8 @@ LFGForeverDB = {
 ["PRIEST"] = true,
 ["WARLOCK"] = true,
 ["DRUID"] = true,
-["SHAMAN"] = true,
 ["PALADIN"] = true,
+["SHAMAN"] = true,
 },
 ["groupFilters"] = {
 ["tankAvailable"] = false,
