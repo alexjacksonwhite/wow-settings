@@ -56,6 +56,9 @@
 # sync-ignore.txt lists lines to leave out of that comparison: TAB, then a file name and an extended regex matched against
 # "<table path><TAB><line>". A file whose only changes match a rule counts as unchanged, so those values move only when
 # something else in the file changes.
+# pull then rewrites each SavedVariables .lua file it copied with the keys of every table in a fixed order (numbers first,
+# then text, list items stay put), so git diffs show only changed data. The mtime is kept, and a file is rewritten only when
+# its data is identical before and after; an unparseable file is left as the game wrote it. Push sends the sorted file.
 # Addon folders sync in parallel and flavors run concurrently. Under WSL, drives under /mnt are listed through
 # powershell.exe to pick the addon folders that changed (stat over 9p is the bottleneck). Elsewhere find lists them
 # with GNU -printf or BSD stat -f (macOS); with no fast lister, every addon folder is compared with rsync instead.
@@ -165,6 +168,33 @@ function emit(path, text) { if (ign != "" && (path "\t" text) ~ ign) return; pri
 { emit(P[depth] "/@" ++pos[P[depth]], $0) }
 END { if (depth != 0 || bad) print "UNBALANCED" }
 '
+# shellcheck disable=SC2016
+SV_SORT_AWK='
+BEGIN { depth = 0 }
+function keytok(t,    i, n, c, k) {
+  if (substr(t, 1, 2) == "[\"") {
+    i = 3; n = length(t)
+    while (i <= n) { c = substr(t, i, 1); if (c == "\\") { i += 2; continue } if (c == "\"") break; i++ }
+    return "1S" substr(t, 3, i - 3)
+  }
+  if (substr(t, 1, 1) == "[") {
+    k = substr(t, 2, index(t, "]") - 2)
+    if (k ~ /^-?[0-9]+([.][0-9]+)?$/) return "1N" sprintf("%032.10f", k + 1e15)
+    return "1B" k
+  }
+  match(t, /^[A-Za-z_][A-Za-z0-9_]*/)
+  return "1S" substr(t, 1, RLENGTH)
+}
+function pos() { return "0" sprintf("%09d", ++pc[depth]) }
+function out(key) { printf "%s\001%s\n", key, $0 }
+{ t = $0; sub(/\r$/, "", t) }
+t ~ /^[{]$/ { k = K[depth] "\002" pos(); depth++; K[depth] = k; pc[depth] = 0; out(k); next }
+t ~ / = [{]$/ && t ~ /^([[]|[A-Za-z_])/ { k = K[depth] "\002" (depth == 0 ? pos() : keytok(t)); depth++; K[depth] = k; pc[depth] = 0; out(k); next }
+t ~ /^[}],?$/ { out(K[depth] "\003"); depth--; next }
+t ~ /^([[].+[]]|[A-Za-z_][A-Za-z0-9_]*) = / { out(K[depth] "\002" (depth == 0 ? pos() : keytok(t))); next }
+{ out(K[depth] "\002" pos()) }
+'
+SV_SORT_STRIP='{ print substr($0, index($0, "\001") + 1) }'
 RI_EQUIV=""
 VERBOSE_LINES=20
 VERBOSE_WIDTH=160
@@ -183,10 +213,10 @@ sv_ignore_rules() {
   awk -F "$TAB" -v name="$1" '$1 == name && $2 != "" { printf "%s(%s)", sep, $2; sep = "|" }' "$IGNORE_FILE"
 }
 
-# sv_canon FILE: prints the canonical form of a SavedVariables file: each line tagged with the path of its enclosing table,
-# sorted, minus lines matching a sync-ignore.txt rule. List items keep their position.
+# sv_canon FILE [strict]: prints the canonical form of a SavedVariables file: each line tagged with the path of its enclosing
+# table, sorted, minus lines matching a sync-ignore.txt rule (all lines kept when strict). List items keep their position.
 sv_canon() {
-  SV_IGNORE="$(sv_ignore_rules "${1##*/}")"
+  if [ "${2:-}" = strict ]; then SV_IGNORE=""; else SV_IGNORE="$(sv_ignore_rules "${1##*/}")"; fi
   export SV_IGNORE
   LC_ALL=C awk "$SV_CANON_AWK" "$1" | LC_ALL=C sort
 }
@@ -202,6 +232,22 @@ sv_equivalent() {
   cmp -s "$se_a" "$se_b" || se_rc=1
   rm -f "$se_a" "$se_b"
   return "$se_rc"
+}
+
+# sv_sort_file FILE: rewrites a pulled SavedVariables file with the keys of every table in a fixed order, so git diffs show
+# only changed data. List items keep their position and the mtime is kept. The file is left alone unless its canonical
+# form is identical before and after.
+sv_sort_file() {
+  ss_new="$(mktemp)"
+  ss_old_canon="$(mktemp)"
+  ss_new_canon="$(mktemp)"
+  LC_ALL=C awk "$SV_SORT_AWK" "$1" | LC_ALL=C sort | LC_ALL=C awk "$SV_SORT_STRIP" >"$ss_new"
+  sv_canon "$1" strict >"$ss_old_canon"
+  sv_canon "$ss_new" strict >"$ss_new_canon"
+  if ! grep -qx UNBALANCED "$ss_old_canon" && cmp -s "$ss_old_canon" "$ss_new_canon" && ! cmp -s "$1" "$ss_new"; then
+    touch -r "$1" "$ss_new" && cat "$ss_new" >"$1" && touch -r "$ss_new" "$1"
+  fi
+  rm -f "$ss_new" "$ss_old_canon" "$ss_new_canon"
 }
 
 # sv_show_diff SRC DST: for a SavedVariables .lua file, prints the canonical lines only in SRC (+) and only in DST (-).
@@ -318,7 +364,14 @@ sync_dir() {
   if [ "$MODE" = pull ]; then sd_label=PULLED; else sd_label=PUSHED; fi
   printf '%s\n' "$sd_out" | while IFS= read -r sd_line; do
     case "$sd_line" in
-      '>f'*) echo "  [$sd_label] $sd_dst/${sd_line#????????????}" ;;
+      '>f'*)
+        echo "  [$sd_label] $sd_dst/${sd_line#????????????}"
+        if [ "$MODE" = pull ]; then
+          case "$sd_dst/${sd_line#????????????}" in
+            */"$SV_DIRNAME"/*.lua) sv_sort_file "$sd_dst/${sd_line#????????????}" ;;
+          esac
+        fi
+        ;;
       '*deleting'*) echo "  [REMOVED] $sd_dst/${sd_line#????????????}" ;;
     esac
   done

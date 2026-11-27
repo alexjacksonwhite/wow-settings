@@ -4,3 +4,5 @@ Details.lua	\t\["(logons|main_help_button|combat_id_global|combat_counter|combat
 Details.lua	^/_detalhes_global/\["(tutorial|class_time_played|boss_mods_timers|item_level_pool|exit_log)"\]
 Details.lua	^/_detalhes_database
 Cull.lua	.
+Questie.lua	^/QuestieConfig/\["global"\]/\["lastKnownDailyReset"\]\t
+QuestieTrace.lua	\["capturedAt"\] = 

@@ -13,4 +13,5 @@
 - Nothing checks whether WoW is running. WoW rewrites SavedVariables on logout, so the user quits it on the target before a push.
 - SavedVariables `.lua` files that differ by size or mtime are compared by data: key order inside a table and line endings do not count, list items keep their position.
 - `sync-ignore.txt` lists noise values (counters, timestamps). Each line is a SavedVariables file name, a TAB, and an extended regex matched against `<table path><TAB><line>`. A file whose only changes match counts as unchanged, so those values move only when something else in the file changes. Never list real data.
+- After a pull, every SavedVariables `.lua` file it copied is rewritten with sorted table keys (list items keep their position, mtime kept) so git diffs stay small. The rewrite is skipped unless the data is identical before and after. The first pull of a file committed unsorted gives one large diff.
 - Every file a pull or push copies or removes is listed with its absolute path as `[PULLED]`, `[PUSHED]` or `[REMOVED]`.
