@@ -1,0 +1,4 @@
+
+ForeverMinimapTargetCharDB = {
+["Target"] = true,
+}

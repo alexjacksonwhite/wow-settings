@@ -1,0 +1,23 @@
+
+TidyPlatesOptions = {
+	["SecondSpecProfile"] = "Damage",
+	["EnemyAutomation"] = "No Automation",
+	["DisableSoftTransitions"] = false,
+	["WelcomeShown"] = true,
+	["PrimaryProfile"] = "Damage",
+	["FirstSpecProfile"] = "Damage",
+	["CompatibilityMode"] = false,
+	["FriendlyAutomation"] = "No Automation",
+	["DisableCastBars"] = false,
+	["SecondaryTheme"] = "Neon",
+	["FourthSpecProfile"] = "Damage",
+	["PrimaryTheme"] = "Neon",
+	["ThirdSpecProfile"] = "Damage",
+	["SecondaryProfile"] = "Damage",
+	["ActiveProfile"] = "Damage",
+	["_EnableMiniButton"] = false,
+	["primary"] = "Neon/|cFFFF4400Damage",
+	["ActiveTheme"] = "Neon",
+	["ForceBlizzardFont"] = false,
+	["secondary"] = "Neon/|cFF3782D1Tank",
+}

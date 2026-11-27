@@ -1,0 +1,4 @@
+
+CullMinimapDB = {
+["Target"] = true,
+}

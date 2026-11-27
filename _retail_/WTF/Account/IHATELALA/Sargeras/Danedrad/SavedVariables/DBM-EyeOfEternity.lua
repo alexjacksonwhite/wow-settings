@@ -1,0 +1,28 @@
+
+DBMEyeOfEternity_SavedStats = {
+	["Malygos"] = {
+		["normal25LastTime"] = 88.6829999999609,
+		["normalPulls"] = 1,
+		["challengeKills"] = 0,
+		["normal25BestTime"] = 88.6829999999609,
+		["normal25Kills"] = 2,
+		["flexKills"] = 0,
+		["lfr25Kills"] = 0,
+		["heroic25Pulls"] = 0,
+		["timewalkerPulls"] = 0,
+		["heroicPulls"] = 0,
+		["lfr25Pulls"] = 0,
+		["normal25Pulls"] = 3,
+		["challengeBestRank"] = 0,
+		["normalKills"] = 1,
+		["mythicPulls"] = 0,
+		["heroic25Kills"] = 0,
+		["normalLastTime"] = 179.342999999994,
+		["heroicKills"] = 0,
+		["flexPulls"] = 0,
+		["normalBestTime"] = 179.342999999994,
+		["timewalkerKills"] = 0,
+		["mythicKills"] = 0,
+		["challengePulls"] = 0,
+	},
+}

@@ -1,0 +1,2 @@
+
+CursorRingDB = nil

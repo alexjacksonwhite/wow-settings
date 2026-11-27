@@ -1,6 +1,6 @@
 - `sync.sh` is the only sync entry point. Its header is the usage reference; update it whenever behavior changes.
 - Run `./sync.sh <mode> <platform> --dry` before any push. Pushes overwrite files on the target.
-- Pushes never create flavor or account folders on the target. Keep it that way.
+- Pushes never create a flavor folder (the flavor must already be installed on the target). They create the account, realm and character folders under it.
 - `Blizzard_*` folders are never copied to mac and never pushed to win. Preserve this.
 - Replace-whole vs. merge is set per direction. Check every direction before changing one.
 - Stay POSIX `sh`: it must run under dash, busybox, and bash.

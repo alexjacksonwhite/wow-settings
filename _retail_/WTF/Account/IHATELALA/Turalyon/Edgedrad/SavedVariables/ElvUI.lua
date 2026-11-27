@@ -1,0 +1,35 @@
+
+ElvCharacterDB = {
+["ConvertKeybindings"] = true,
+["ChatEditHistory"] = {
+"/alto show",
+"/opie",
+"/elvui",
+"/m",
+"/msbt",
+},
+["ChatHistoryLog"] = {
+{
+"aw man, not cowraun? it was right there",
+"Aleresh-Area52",
+"",
+"",
+"Aleresh-Area52",
+"",
+0,
+0,
+"",
+1,
+288,
+"Player-3676-0DDFB012",
+0,
+false,
+false,
+false,
+false,
+[52] = "|cfff48cbaAleresh-Area52|r",
+[51] = 1734856740,
+[50] = "CHAT_MSG_SAY",
+},
+},
+}

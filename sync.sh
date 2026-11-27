@@ -7,7 +7,6 @@
 #   ./sync.sh {pull|push} {win|deck|mac} --dry    # list what differs, copy nothing
 #   ./sync.sh pull win --sv-only                  # SavedVariables only
 #   ./sync.sh push win --addons-only              # AddOns only, replacing each folder whole
-#   ./sync.sh push mac --force                    # push even while WoW is running
 #   WIN_ROOT=/mnt/f/games/"World of Warcraft" ./sync.sh pull win --dry    # under WSL
 #
 # Syncs every client flavor folder (_retail_, _classic_beta_, ...) and, inside each,
@@ -21,9 +20,9 @@
 # - push deck:  pushes SavedVariables + AddOns from local -> Steam Deck
 # - pull mac:   pulls SavedVariables + AddOns from the MacBook -> local
 # - push mac:   pushes SavedVariables + AddOns from local -> MacBook
-# - pull (any platform) also pulls macros-*.txt (macros-cache.txt, macros-local.txt) for every flavor: account-wide
-#   (WTF/Account/<ACCOUNT>/) and per character (WTF/Account/<ACCOUNT>/<realm>/<character>/). Push never sends macros;
-#   --addons-only skips them.
+# - pull (any platform) also pulls, for every flavor, macros-*.txt (account-wide and per character) and every per-character
+#   SavedVariables folder (WTF/Account/<ACCOUNT>/<realm>/<character>/SavedVariables). --addons-only skips them.
+# - push also pushes every per-character SavedVariables folder that has files, but never macros (the server keeps them).
 #
 # Addon folders deleted on the source are removed from the destination: pull win deletes them locally (so git sees
 # the deletion) and every push deletes them on the target. Blizzard_* folders are never removed, and nothing is
@@ -32,22 +31,28 @@
 # Blizzard_* addon folders are never copied to mac and never pushed to win, and in those directions each
 # addon folder is replaced whole, so files an addon update removed do not linger.
 #
-# push only writes into flavor and account folders that already exist on the target.
-# Before a push overwrites SavedVariables, the destination copy goes to .scratch/backups/<time>-<platform>/
-# (AddOns are not backed up; they live in git). To restore, copy a backup over its folder on the target.
-# Any file that differs and is newer on the destination is listed as [NEWER] before a copy overwrites it.
-# push mac refuses to run while WoW is open unless --force is given.
-# After a push, the destination is compared with the source and the script exits 6 if anything differs.
-# Files that exist only on the destination (e.g. Blizzard_*.lua the game writes into SavedVariables) are not counted.
+# push never creates a flavor folder (the flavor must be installed). Under an installed flavor it creates the account, realm
+# and character folders it needs, reusing an existing folder whose name differs only in case. It refuses to run when two
+# local folders differing only in case would land in one destination folder.
+#
+# Nothing is deleted from SavedVariables or macros, in either direction. Every file a pull or push replaces is first moved to
+# .scratch/backups/<time>-<platform>-<pid>/<flavor>/WTF/Account/..., same layout as the game; restore by copying it back.
+# A failed backup aborts that folder's copy. AddOns are not backed up; they live in git.
+# push never overwrites a SavedVariables file that is newer on the destination: it is listed as [NEWER] and kept, so pull
+# from that machine first. A file with the same mtime but different content is replaced (after backup).
+# pull lists a local file newer than its source as [NEWER], then replaces it after backing it up.
+# Nothing checks whether WoW is running. WoW rewrites SavedVariables on logout and would undo a push, so quit it on the target.
+# After a push, the destination is compared with the source and the script exits 6 if anything differs, except the [NEWER]
+# files it kept on purpose. Files that exist only on the destination (e.g. Blizzard_*.lua the game writes) are not counted.
 # *.bak files (the copy WoW makes of the previous SavedVariables on logout) are never synced in any direction.
-# Macro files are merged into local without deleting; *.old files are never pulled.
+# macros-*.old files are not pulled; *.old files inside SavedVariables are.
 #
 # Needs rsync. Files are compared by size and mtime (within 1s), not content, and only what differs is copied.
 # Addon folders sync in parallel and flavors run concurrently. Under WSL, drives under /mnt are listed through
 # powershell.exe to pick the addon folders that changed (stat over 9p is the bottleneck). Elsewhere find lists them
 # with GNU -printf or BSD stat -f (macOS); with no fast lister, every addon folder is compared with rsync instead.
 # git does not keep mtimes, so the first pull or push after a fresh checkout copies everything that git rewrote.
-# After a push, the verify pass is skipped when nothing was copied.
+# After a push, the verify pass is skipped when nothing was copied and says so.
 # POSIX sh: runs under dash, busybox, and bash.
 
 set -eu
@@ -55,7 +60,7 @@ START_TIME="$(date +%s)"
 
 MODE="${1:-}"
 PLATFORM="${2:-}"
-USAGE="Usage: $0 {pull|push} {win|deck|mac} [--dry] [--force] [--sv-only|--addons-only] [--flavor=_name_]"
+USAGE="Usage: $0 {pull|push} {win|deck|mac} [--dry] [--sv-only|--addons-only] [--flavor=_name_]"
 
 case "$MODE/$PLATFORM" in
   pull/win | pull/deck | pull/mac | push/win | push/deck | push/mac) ;;
@@ -68,14 +73,12 @@ esac
 if [ "$#" -ge 2 ]; then shift 2; else set --; fi
 
 DRY=0
-FORCE=0
 SCOPE=""
 FLAVOR=""
 for arg in "$@"; do
   case "$arg" in
     --dry) DRY=1 ;;
     --flavor=_*_) FLAVOR="${arg#--flavor=}" ;;
-    --force) FORCE=1 ;;
     --sv-only | --addons-only)
       if [ -n "$SCOPE" ] && [ "$SCOPE" != "$arg" ]; then
         echo "$USAGE"
@@ -127,6 +130,8 @@ DECK_ROOT="/home/deck/Games/World of Warcraft"
 MAC_ROOT="/Applications/World of Warcraft"
 BLIZZARD_ADDON_GLOB="Blizzard_*"
 TAB="$(printf '\t')"
+NL="$(printf '\n.')"
+NL="${NL%.}"
 MTIME_WINDOW=1
 GITKEEP=".gitkeep"
 BAK_PATTERN="*.bak"
@@ -136,12 +141,10 @@ PS_MANIFEST='Get-ChildItem -LiteralPath $r -Recurse -File -Force | ForEach-Objec
 
 EXIT_NO_INSTALL=3
 EXIT_NOTHING_SYNCED=4
-EXIT_GAME_RUNNING=5
 EXIT_VERIFY_FAILED=6
 
-WOW_PROCESS_PATTERN="World of Warcraft.app/Contents/MacOS/World of Warcraft"
 BACKUP_ROOT="$LOCAL_ROOT/.scratch/backups"
-BACKUP_DIR="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)-$PLATFORM"
+BACKUP_DIR="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)-$PLATFORM-$$"
 
 # rsync_items SRC DST [rsync opts]: dry-run compare by size and mtime; prints "new|differ|gone<TAB>relative path" per file.
 rsync_items() {
@@ -185,15 +188,6 @@ warn_newer() {
   rm -f "$wn_kept"
 }
 
-# backup_sv SRC REL: saves the destination SavedVariables folder SRC under BACKUP_DIR/REL before a push overwrites it.
-backup_sv() {
-  [ -d "$1" ] || return 0
-  mkdir -p "$BACKUP_DIR/$2"
-  cp -Rp "$1"/. "$BACKUP_DIR/$2"/
-  BACKED_UP=$((BACKED_UP + 1))
-  echo "[BACKUP] $2 -> $BACKUP_DIR/$2"
-}
-
 # sync_dir SRC DST WARN [rsync opts]: one compare pass, then copies only if something differs; never a .gitkeep.
 # Extra opts such as --delete go to rsync.
 sync_dir() {
@@ -217,11 +211,6 @@ sync_dir() {
   fi
   echo changed >>"$CHANGE_MARK"
   rsync -rt --modify-window="$MTIME_WINDOW" --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "$@" "$sd_src"/ "$sd_dst"/
-}
-
-# copy_dir_contents SRC DST: merges SRC into DST, keeping files that exist only on DST.
-copy_dir_contents() {
-  sync_dir "$1" "$2" 1
 }
 
 # manifest DIR: prints "relative path|size|epoch seconds" per file; fails when no fast lister exists here.
@@ -354,8 +343,81 @@ copy_addons() {
   [ "$PRUNE_ADDONS" = 0 ] || prune_addons "$1" "$2"
 }
 
+# push_keep_newer SRC DST [rsync opts]: like sync_dir, but a destination file newer than the source is never overwritten;
+# it is listed as [NEWER] and kept. Pull it first, then push. A file with the same mtime is treated as stale and replaced.
+push_keep_newer() {
+  pk_src="$1"
+  pk_dst="$2"
+  shift 2
+  pk_skip="$(mktemp)"
+  if [ -d "$pk_dst" ]; then
+    pk_items="$(rsync_items "$pk_src" "$pk_dst" "$@")" || {
+      rm -f "$pk_skip"
+      return 1
+    }
+    printf '%s\n' "$pk_items" | while IFS="$TAB" read -r pk_tag pk_path; do
+      if [ "$pk_tag" = differ ] && [ "$pk_dst/$pk_path" -nt "$pk_src/$pk_path" ]; then
+        echo "  [NEWER] $pk_dst/$pk_path (kept)"
+        printf '/%s\n' "$pk_path" | sed 's/[][*?\\]/\\&/g' >>"$pk_skip"
+      fi
+    done
+  fi
+  pk_rc=0
+  sync_dir "$pk_src" "$pk_dst" 0 "--exclude-from=$pk_skip" "$@" || pk_rc=$?
+  rm -f "$pk_skip"
+  return "$pk_rc"
+}
+
+# match_dir PARENT NAME: prints the child of PARENT named NAME, or the one differing only in case, else NAME.
+match_dir() {
+  if [ -d "$1/$2" ]; then
+    printf '%s\n' "$2"
+    return 0
+  fi
+  md_want="$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')"
+  for md_dir in "$1"/*/; do
+    [ -d "$md_dir" ] || continue
+    md_name="$(basename "$md_dir")"
+    if [ "$(printf '%s' "$md_name" | tr '[:upper:]' '[:lower:]')" = "$md_want" ]; then
+      printf '%s\n' "$md_name"
+      return 0
+    fi
+  done
+  printf '%s\n' "$2"
+}
+
+# push_character_sv SRC_ACCOUNT_DIR DST_ACCOUNT_DIR REL: pushes the SavedVariables of every local character folder that has
+# any, creating the realm and character folders on the destination when missing. Refuses to run when two local folders that
+# differ only in case would land in one destination folder.
+push_character_sv() {
+  pa_src="$1"
+  pa_dst="$2"
+  pa_seen="$NL"
+  for pa_realm in "$pa_src"/*/; do
+    [ -d "$pa_realm" ] || continue
+    pa_realm_name="$(basename "$pa_realm")"
+    pa_realm_dst="$(match_dir "$pa_dst" "$pa_realm_name")"
+    for pa_char in "$pa_realm"*/; do
+      [ -d "$pa_char$SV_DIRNAME" ] || continue
+      pa_char_name="$(basename "$pa_char")"
+      pa_char_dst="$(match_dir "$pa_dst/$pa_realm_dst" "$pa_char_name")"
+      pa_rel="$pa_realm_dst/$pa_char_dst"
+      pa_key="$NL$(printf '%s' "$pa_rel" | tr '[:upper:]' '[:lower:]')$NL"
+      case "$pa_seen" in
+        *"$pa_key"*)
+          echo "[ERROR] $3/$pa_rel: two local folders differ only in case and map to one destination folder"
+          return 1
+          ;;
+      esac
+      pa_seen="$pa_seen${pa_key#"$NL"}"
+      push_keep_newer "$pa_char" "$pa_dst/$pa_rel" --prune-empty-dirs --backup "--backup-dir=$BACKUP_DIR/$3/$pa_rel" \
+        --include="$SV_DIRNAME/" --include="$SV_DIRNAME/**" --exclude='*' || return 1
+    done
+  done
+}
+
 # sync_flavor SRC_ROOT DST_ROOT FLAVOR WITH_ADDONS REQUIRE_DST
-# REQUIRE_DST=1 skips (with a warning) anything missing on the destination instead of creating it.
+# REQUIRE_DST=1 skips (with a warning) a flavor that is not installed on the destination; accounts and characters are created.
 sync_flavor() {
   sf_src="$1/$3"
   sf_dst="$2/$3"
@@ -374,23 +436,31 @@ sync_flavor() {
   [ "$WITH_SV" = 1 ] || return 0
 
   for sf_account_dir in "$sf_src/$ACCOUNTS_SUBPATH"/*/; do
-    [ -d "$sf_account_dir$SV_DIRNAME" ] || continue
-    sf_account="$(basename "$sf_account_dir")"
-    if [ "$5" = 1 ] && [ ! -d "$sf_dst/$ACCOUNTS_SUBPATH/$sf_account" ]; then
-      echo "[SKIP] $3/$ACCOUNTS_SUBPATH/$sf_account: account not found at $2"
-      continue
+    [ -d "$sf_account_dir" ] || continue
+    sf_name="$(basename "$sf_account_dir")"
+    [ "$sf_name" != "$SV_DIRNAME" ] || continue
+    sf_account="$(match_dir "$sf_dst/$ACCOUNTS_SUBPATH" "$sf_name")"
+    sf_acct_dst="$sf_dst/$ACCOUNTS_SUBPATH/$sf_account"
+    sf_acct_rel="$3/$ACCOUNTS_SUBPATH/$sf_account"
+    if [ -d "$sf_account_dir$SV_DIRNAME" ]; then
+      echo "[$TAG] $sf_acct_rel/$SV_DIRNAME"
+      if [ "$MODE" = push ]; then
+        push_keep_newer "$sf_account_dir$SV_DIRNAME" "$sf_acct_dst/$SV_DIRNAME" \
+          --backup "--backup-dir=$BACKUP_DIR/$sf_acct_rel/$SV_DIRNAME" || return 1
+      else
+        sync_dir "$sf_account_dir$SV_DIRNAME" "$sf_acct_dst/$SV_DIRNAME" 1 \
+          --backup "--backup-dir=$BACKUP_DIR/$sf_acct_rel/$SV_DIRNAME" || return 1
+      fi
     fi
-    echo "[$TAG] $3/$ACCOUNTS_SUBPATH/$sf_account/$SV_DIRNAME"
-    if [ "$MODE" = push ] && [ "$DRY" = 0 ]; then
-      backup_sv "$sf_dst/$ACCOUNTS_SUBPATH/$sf_account/$SV_DIRNAME" "$3/$ACCOUNTS_SUBPATH/$sf_account/$SV_DIRNAME"
-    fi
-    copy_dir_contents "$sf_account_dir$SV_DIRNAME" "$sf_dst/$ACCOUNTS_SUBPATH/$sf_account/$SV_DIRNAME"
-    FLAVOR_COPIED=$((FLAVOR_COPIED + 1))
     if [ "$MODE" = pull ]; then
-      echo "[$TAG] $3/$ACCOUNTS_SUBPATH/$sf_account (macros)"
-      sync_dir "$sf_account_dir" "$sf_dst/$ACCOUNTS_SUBPATH/$sf_account" 1 \
-        --prune-empty-dirs --exclude="$SV_DIRNAME/" --include='*/' --include="$MACROS_PATTERN" --exclude='*'
+      echo "[$TAG] $sf_acct_rel (macros + character $SV_DIRNAME)"
+      sync_dir "$sf_account_dir" "$sf_acct_dst" 1 --prune-empty-dirs --backup "--backup-dir=$BACKUP_DIR/$sf_acct_rel" \
+        --exclude="/$SV_DIRNAME/" --include='*/' --include="$MACROS_PATTERN" --include="*/*/$SV_DIRNAME/**" --exclude='*' || return 1
+    else
+      echo "[$TAG] $sf_acct_rel (character $SV_DIRNAME)"
+      push_character_sv "$sf_account_dir" "$sf_acct_dst" "$sf_acct_rel" || return 1
     fi
+    FLAVOR_COPIED=$((FLAVOR_COPIED + 1))
   done
 }
 
@@ -439,15 +509,9 @@ if [ ! -d "$REMOTE_ROOT" ]; then
   exit "$EXIT_NO_INSTALL"
 fi
 
-if [ "$MODE/$PLATFORM" = push/mac ] && [ "$DRY" = 0 ] && [ "$FORCE" = 0 ] && pgrep -f "$WOW_PROCESS_PATTERN" >/dev/null; then
-  echo "[ERROR] WoW is running. Quit it first, or pass --force."
-  exit "$EXIT_GAME_RUNNING"
-fi
-
 COPIED=0
 CHANGE_MARK="$(mktemp)"
 trap 'rm -f "$CHANGE_MARK"' EXIT
-BACKED_UP=0
 if [ "$DRY" = 1 ]; then
   TAG="DRY"
 else
@@ -494,7 +558,11 @@ if [ "$MODE" = push ] && [ "$DRY" = 0 ]; then
     echo "[ERROR] $verify_diffs difference(s) remain after push"
     exit "$EXIT_VERIFY_FAILED"
   fi
-  echo "[VERIFY] $PLATFORM matches local"
+  if [ -s "$CHANGE_MARK" ]; then
+    echo "[VERIFY] $PLATFORM matches local"
+  else
+    echo "[VERIFY] nothing needed copying"
+  fi
 fi
 
 ELAPSED=$(($(date +%s) - START_TIME))

@@ -1,0 +1,83 @@
+
+LFGForeverCharDB = {
+["inviteMessage"] = "Hey! Want to join %dungeon_en%?",
+["recentPartyMembers"] = {
+{
+["name"] = "Dalibor Liljakos",
+["guid"] = "Player-6933-03CE0927",
+["time"] = 1795090760,
+["class"] = "ROGUE",
+["zone"] = "Teldrassil",
+["level"] = 8,
+},
+{
+["name"] = "Diaphanous Cinche",
+["guid"] = "Player-6925-044197FC",
+["time"] = 1795090378,
+["class"] = "ROGUE",
+["zone"] = "Teldrassil",
+["level"] = 7,
+},
+{
+["name"] = "Morelia Treeborn",
+["guid"] = "Player-6931-03CA11AF",
+["time"] = 1795090378,
+["class"] = "PRIEST",
+["zone"] = "Teldrassil",
+["level"] = 8,
+},
+},
+["askToJoinMessage"] = "Hi! I am a %talents% %class%, %level%. Inv please to %dungeon_en%",
+["copiedAccountFilters"] = true,
+["filters"] = {
+["playstyles"] = {
+["Expert"] = true,
+["Learning"] = true,
+["FunSerious"] = true,
+["FunRelaxed"] = true,
+},
+["playerRoles"] = {
+["tank"] = false,
+["dps"] = true,
+["healer"] = true,
+},
+["groupExcludedClasses"] = {
+["HUNTER"] = true,
+["WARRIOR"] = true,
+["PALADIN"] = true,
+["MAGE"] = true,
+["PRIEST"] = true,
+["WARLOCK"] = true,
+["DRUID"] = true,
+["ROGUE"] = true,
+["SHAMAN"] = true,
+},
+["playerClasses"] = {
+["HUNTER"] = true,
+["WARRIOR"] = true,
+["PALADIN"] = true,
+["MAGE"] = true,
+["PRIEST"] = true,
+["WARLOCK"] = true,
+["DRUID"] = true,
+["ROGUE"] = true,
+["SHAMAN"] = true,
+},
+["groupFilters"] = {
+["tankAvailable"] = false,
+["hasTank"] = false,
+["healerAvailable"] = false,
+["hasHealer"] = false,
+["damageAvailable"] = true,
+},
+["languages"] = {
+["enUS"] = true,
+["ptBR"] = true,
+["esMX"] = true,
+},
+["playerLevels"] = {
+["min"] = 38,
+["max"] = 60,
+},
+},
+}
