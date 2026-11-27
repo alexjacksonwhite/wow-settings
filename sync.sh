@@ -5,6 +5,7 @@
 #   ./sync.sh push {win|deck|mac}
 #   ./sync.sh push win --addons-only --flavor=_forever_   # one flavor folder only
 #   ./sync.sh {pull|push} {win|deck|mac} --dry    # list what differs, copy nothing
+#   ./sync.sh pull win --dry --verbose            # also show what changed inside each differing SavedVariables file
 #   ./sync.sh pull win --sv-only                  # SavedVariables only
 #   ./sync.sh push win --addons-only              # AddOns only, replacing each folder whole
 #   WIN_ROOT=/mnt/f/games/"World of Warcraft" ./sync.sh pull win --dry    # under WSL
@@ -67,7 +68,7 @@ START_TIME="$(date +%s)"
 
 MODE="${1:-}"
 PLATFORM="${2:-}"
-USAGE="Usage: $0 {pull|push} {win|deck|mac} [--dry] [--sv-only|--addons-only] [--flavor=_name_]"
+USAGE="Usage: $0 {pull|push} {win|deck|mac} [--dry [--verbose]] [--sv-only|--addons-only] [--flavor=_name_]"
 
 case "$MODE/$PLATFORM" in
   pull/win | pull/deck | pull/mac | push/win | push/deck | push/mac) ;;
@@ -80,11 +81,13 @@ esac
 if [ "$#" -ge 2 ]; then shift 2; else set --; fi
 
 DRY=0
+VERBOSE=0
 SCOPE=""
 FLAVOR=""
 for arg in "$@"; do
   case "$arg" in
     --dry) DRY=1 ;;
+    --verbose) VERBOSE=1 ;;
     --flavor=_*_) FLAVOR="${arg#--flavor=}" ;;
     --sv-only | --addons-only)
       if [ -n "$SCOPE" ] && [ "$SCOPE" != "$arg" ]; then
@@ -99,6 +102,11 @@ for arg in "$@"; do
       ;;
   esac
 done
+
+if [ "$VERBOSE" = 1 ] && [ "$DRY" = 0 ]; then
+  echo "$USAGE"
+  exit 2
+fi
 
 WITH_SV=1
 [ "$SCOPE" = "--addons-only" ] && WITH_SV=0
@@ -158,6 +166,8 @@ function emit(path, text) { if (ign != "" && (path "\t" text) ~ ign) return; pri
 END { if (depth != 0 || bad) print "UNBALANCED" }
 '
 RI_EQUIV=""
+VERBOSE_LINES=20
+VERBOSE_WIDTH=160
 IGNORE_FILE="$LOCAL_ROOT/sync-ignore.txt"
 
 EXIT_NO_INSTALL=3
@@ -173,20 +183,45 @@ sv_ignore_rules() {
   awk -F "$TAB" -v name="$1" '$1 == name && $2 != "" { printf "%s(%s)", sep, $2; sep = "|" }' "$IGNORE_FILE"
 }
 
+# sv_canon FILE: prints the canonical form of a SavedVariables file: each line tagged with the path of its enclosing table,
+# sorted, minus lines matching a sync-ignore.txt rule. List items keep their position.
+sv_canon() {
+  SV_IGNORE="$(sv_ignore_rules "${1##*/}")"
+  export SV_IGNORE
+  LC_ALL=C awk "$SV_CANON_AWK" "$1" | LC_ALL=C sort
+}
+
 # sv_equivalent A B: succeeds when two SavedVariables files hold the same data, ignoring the order of keys inside a table
-# and any line matching a sync-ignore.txt rule. Each line is tagged with the path of its enclosing table, then the lines are
-# sorted; list items keep their position.
+# and any line matching a sync-ignore.txt rule.
 sv_equivalent() {
   se_a="$(mktemp)"
   se_b="$(mktemp)"
-  SV_IGNORE="$(sv_ignore_rules "${1##*/}")"
-  export SV_IGNORE
-  LC_ALL=C awk "$SV_CANON_AWK" "$1" | LC_ALL=C sort >"$se_a"
-  LC_ALL=C awk "$SV_CANON_AWK" "$2" | LC_ALL=C sort >"$se_b"
+  sv_canon "$1" >"$se_a"
+  sv_canon "$2" >"$se_b"
   se_rc=0
   cmp -s "$se_a" "$se_b" || se_rc=1
   rm -f "$se_a" "$se_b"
   return "$se_rc"
+}
+
+# sv_show_diff SRC DST: for a SavedVariables .lua file, prints the canonical lines only in SRC (+) and only in DST (-).
+sv_show_diff() {
+  case "$2" in */"$SV_DIRNAME"/*.lua) ;; *) return 0 ;; esac
+  vd_src="$(mktemp)"
+  vd_dst="$(mktemp)"
+  sv_canon "$1" >"$vd_src"
+  sv_canon "$2" >"$vd_dst"
+  vd_add="$(LC_ALL=C comm -23 "$vd_src" "$vd_dst")"
+  vd_del="$(LC_ALL=C comm -13 "$vd_src" "$vd_dst")"
+  rm -f "$vd_src" "$vd_dst"
+  vd_nadd=0
+  vd_ndel=0
+  [ -z "$vd_add" ] || vd_nadd="$(printf '%s\n' "$vd_add" | wc -l)"
+  [ -z "$vd_del" ] || vd_ndel="$(printf '%s\n' "$vd_del" | wc -l)"
+  echo "    +$((vd_nadd)) only in source, -$((vd_ndel)) only in destination"
+  [ -z "$vd_add" ] || printf '%s\n' "$vd_add" | head -n "$VERBOSE_LINES" | cut -c1-"$VERBOSE_WIDTH" | sed 's/^/    + /'
+  [ -z "$vd_del" ] || printf '%s\n' "$vd_del" | head -n "$VERBOSE_LINES" | cut -c1-"$VERBOSE_WIDTH" | sed 's/^/    - /'
+  [ "$vd_nadd" -le "$VERBOSE_LINES" ] && [ "$vd_ndel" -le "$VERBOSE_LINES" ] || echo "    (first $VERBOSE_LINES per side shown)"
 }
 
 # rsync_items SRC DST [rsync opts]: dry-run compare by size and mtime; prints "new|differ|gone<TAB>relative path" per file.
@@ -221,7 +256,10 @@ report_items() {
   printf '%s\n' "$3" | while IFS="$TAB" read -r ri_tag ri_path; do
     case "$ri_tag" in
       new) echo "  Only in $1: $ri_path" ;;
-      differ) echo "  Files differ: $2/$ri_path" ;;
+      differ)
+        echo "  Files differ: $2/$ri_path"
+        [ "$VERBOSE" = 0 ] || sv_show_diff "$1/$ri_path" "$2/$ri_path"
+        ;;
       gone) echo "  Only in $2: $ri_path" ;;
     esac
   done
