@@ -2,9 +2,9 @@
 ConsolePortRings = {
 {
 {
-["type"] = "action",
 ["action"] = 217,
 ["autoassigned"] = true,
+["type"] = "action",
 },
 {
 ["binding"] = "CLICK ConsolePortUnit:LeftButton",

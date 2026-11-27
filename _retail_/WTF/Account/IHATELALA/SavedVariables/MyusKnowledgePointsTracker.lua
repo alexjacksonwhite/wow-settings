@@ -1,39 +1,39 @@
 
 MKPT_Config = {
 ["char"] = {
-["Forkebomb - Sargeras"] = {
+["Daneyellsun - Illidan"] = {
 ["state"] = {
 ["show"] = false,
 },
 },
-["Daneyellsun - Illidan"] = {
+["Forkebomb - Sargeras"] = {
 ["state"] = {
 ["show"] = false,
 },
 },
 },
 ["global"] = {
+["minimap"] = {
+["hide"] = true,
+["minimapPos"] = 200.778188465608,
+},
 ["position"] = {
-["y"] = -21.6666259765625,
 ["x"] = 23.33331489562988,
+["y"] = -21.6666259765625,
 },
 ["state"] = {
 ["firstTimeLoaded"] = false,
 },
-["minimap"] = {
-["minimapPos"] = 200.778188465608,
-["hide"] = true,
-},
 },
 ["profileKeys"] = {
+["Anakin - Sargeras"] = "Anakin - Sargeras",
+["Automaton - Sargeras"] = "Automaton - Sargeras",
 ["Danedrad - Sargeras"] = "Danedrad - Sargeras",
-["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
 ["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
 ["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
-["Helkeira - Sargeras"] = "Helkeira - Sargeras",
 ["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
 ["Flexxican - Sargeras"] = "Flexxican - Sargeras",
-["Automaton - Sargeras"] = "Automaton - Sargeras",
-["Anakin - Sargeras"] = "Anakin - Sargeras",
+["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
+["Helkeira - Sargeras"] = "Helkeira - Sargeras",
 },
 }

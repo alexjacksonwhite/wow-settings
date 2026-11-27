@@ -1,13 +1,13 @@
 
 DataStore_Quests_Characters = {
 {
-["QuestHeaders"] = {
+["Emissaries"] = {
 },
-["Rewards"] = {
+["QuestHeaders"] = {
 },
 ["Quests"] = {
 },
-["Emissaries"] = {
+["Rewards"] = {
 },
 },
 }
@@ -28,9 +28,9 @@ DataStore_Quests_Dailies = {
 DataStore_Quests_Weeklies = {
 }
 DataStore_Quests_Colors = {
+["Count"] = 0,
 ["List"] = {
 },
-["Count"] = 0,
 ["Set"] = {
 },
 }

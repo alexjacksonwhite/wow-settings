@@ -1,11 +1,11 @@
 
 BugSackDB = {
-["fontSize"] = "GameFontHighlight",
-["auto"] = false,
-["useMaster"] = false,
-["mute"] = false,
 ["altwipe"] = false,
+["auto"] = false,
 ["chatframe"] = false,
+["fontSize"] = "GameFontHighlight",
+["mute"] = false,
 ["soundMedia"] = "BugSack: Fatality",
+["useMaster"] = false,
 }
 BugSackLDBIconDB = nil

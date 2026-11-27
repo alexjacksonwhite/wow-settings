@@ -1,16 +1,16 @@
 
 WaypointDB_Local = {
 ["mapPinSessionData"] = {
+["pinSequence"] = 0,
 ["userNavigation"] = {
-["y"] = 0.6970083713531494,
+["flags"] = "GuidePin",
+["fromWUI"] = true,
 ["mapID"] = 1454,
 ["name"] = "Orgrimmar Inn",
-["fromWUI"] = true,
-["flags"] = "GuidePin",
 ["superTracked"] = true,
 ["x"] = 0.5363169312477112,
+["y"] = 0.6970083713531494,
 },
-["pinSequence"] = 0,
 },
 }
 WaypointDB_Local_Persistent = {

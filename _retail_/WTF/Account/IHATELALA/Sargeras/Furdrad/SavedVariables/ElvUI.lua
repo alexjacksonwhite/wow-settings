@@ -1,6 +1,5 @@
 
 ElvCharacterDB = {
-["ConvertKeybindings"] = true,
 ["ChatEditHistory"] = {
 "/i ;)",
 "/cw Marvh-Sargeras ye",
@@ -25,4 +24,5 @@ ElvCharacterDB = {
 },
 ["ChatHistoryLog"] = {
 },
+["ConvertKeybindings"] = true,
 }

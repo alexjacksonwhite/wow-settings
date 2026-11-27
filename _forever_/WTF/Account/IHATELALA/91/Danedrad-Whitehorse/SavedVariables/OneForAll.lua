@@ -1,28 +1,28 @@
 
 OneForAllCharDB = {
+["bankItems"] = {
+},
+["confirmedDone"] = {
+},
 ["initialized"] = true,
+["manualDone"] = {
+},
 ["professions"] = {
-["First Aid"] = {
-["known"] = {
-},
-["maxSkill"] = 75,
-["skill"] = 1,
-},
 ["Cooking"] = {
 ["known"] = {
 },
 ["maxSkill"] = 75,
 ["skill"] = 1,
 },
+["First Aid"] = {
+["known"] = {
 },
-["bankItems"] = {
+["maxSkill"] = 75,
+["skill"] = 1,
 },
-["confirmedDone"] = {
 },
 ["profile"] = "Default",
 ["wishlist"] = {
-},
-["manualDone"] = {
 },
 }
 ForeverCompanionCharDB = nil

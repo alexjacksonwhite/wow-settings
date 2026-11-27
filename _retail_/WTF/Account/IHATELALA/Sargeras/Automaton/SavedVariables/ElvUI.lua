@@ -1,7 +1,5 @@
 
 ElvCharacterDB = {
-["ChatHistoryLog"] = {
-},
 ["ChatEditHistory"] = {
 "/run x={}for n,i in next,Enum.ItemRedundancySlot do w=C_ItemUpgrade.GetHighWatermarkForSlot(i)x[i]={w>703,w,n}end for i,v in next,x do if i<12 and not v[1]or i>11 and not(x[12][1]or x[13][1]and x[16][1]or x[14][1]and x[15][1])then print(v[2],v[3])end end",
 "/s p",
@@ -23,6 +21,8 @@ ElvCharacterDB = {
 "/run HousingDashboardFrame.HouseInfoContent.ContentFrame.HouseUpgradeFrame.TeleportToHouseButton:Click()",
 "/i ty for sharing",
 "/i gg",
+},
+["ChatHistoryLog"] = {
 },
 ["ConvertKeybindings"] = true,
 }

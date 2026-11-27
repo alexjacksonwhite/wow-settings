@@ -1,7 +1,7 @@
 
 QuestieTraceCharacter = {
-["sessions"] = {
-},
 ["reminder"] = {
+},
+["sessions"] = {
 },
 }

@@ -1,251 +1,216 @@
 
 VMRT = {
-["Note"] = {
-["BlackNames"] = {
+["Addon"] = {
+["PreVersion"] = 0,
+["Timer"] = 0.1,
+["Version"] = 5160,
 },
+["Attendance"] = {
+["alts"] = {
+},
+["data"] = {
+},
+},
+["BattleRes"] = {
 ["Strata"] = "HIGH",
-["PersonalHeight"] = 200,
-["AutoLoad"] = {
 },
-["FontSize"] = 12,
-["CustomRoster"] = {
+["BossWatcher"] = {
+["fightsNum"] = 2,
+["optionsDamageGraph"] = true,
+["optionsHealingGraph"] = true,
+["optionsPositionsDist"] = true,
+["trackingDamageSpells"] = {
 },
-["Profiles"] = {
-["Now"] = "default",
-["List"] = {
-},
-},
-["BlackLastUpdateName"] = {
-},
-["PersonalWidth"] = 300.0000610351563,
-["Black"] = {
-"",
-"",
-"",
-},
-["OnlyPromoted"] = true,
-["Height"] = 200,
-["BlackLastUpdateTime"] = {
-},
-["Width"] = 300.0000610351563,
-["OptionsFormatting"] = true,
-},
-["ProfileKeys"] = {
-["Danedrad-Fyrakk"] = "default",
 },
 ["Encounter"] = {
-["names"] = {
-},
 ["list"] = {
 ["Danedrad"] = {
 },
 },
-},
-["MarksSimple"] = {
-["buffMax"] = 100,
-["autoMarkState"] = {
-},
-["autoMarkNames"] = {
-},
-["buffMarksState"] = {
-},
-["markMax"] = 100,
-["buffMarks"] = {
-},
 ["names"] = {
 },
 },
-["Marks"] = {
-["list"] = {
-},
-},
 ["ExCD2"] = {
-["upd4525"] = true,
-["gnGUIDs"] = {
+["CDE"] = {
 },
-["NoRaid"] = true,
 ["CDECol"] = {
 },
-["upd4380"] = true,
-["Save"] = {
-},
-["Profiles"] = {
-["Now"] = "default",
-["List"] = {
-},
-},
-["userDB"] = {
-},
-["colSet"] = {
-{
-["enabled"] = true,
-["frameGeneral"] = true,
-["iconGray"] = true,
-["textGeneral"] = true,
-["methodsGeneral"] = true,
-["blacklistGeneral"] = true,
-["textureGeneral"] = true,
-["iconGeneral"] = true,
-["fontOutline"] = true,
-["visibilityGeneral"] = true,
-["fontGeneral"] = true,
-["textureAnimation"] = true,
-["fontShadow"] = false,
-},
-{
-["enabled"] = true,
-["frameGeneral"] = true,
-["iconGray"] = true,
-["textGeneral"] = true,
-["methodsGeneral"] = true,
-["blacklistGeneral"] = true,
-["textureGeneral"] = true,
-["iconGeneral"] = true,
-["fontOutline"] = true,
-["visibilityGeneral"] = true,
-["fontGeneral"] = true,
-["textureAnimation"] = true,
-["fontShadow"] = false,
-},
-{
-["enabled"] = true,
-["frameGeneral"] = true,
-["iconGray"] = true,
-["textGeneral"] = true,
-["methodsGeneral"] = true,
-["blacklistGeneral"] = true,
-["textureGeneral"] = true,
-["iconGeneral"] = true,
-["fontOutline"] = true,
-["visibilityGeneral"] = true,
-["fontGeneral"] = true,
-["textureAnimation"] = true,
-["fontShadow"] = false,
-},
-{
-["frameGeneral"] = true,
-["iconGray"] = true,
-["textGeneral"] = true,
-["methodsGeneral"] = true,
-["blacklistGeneral"] = true,
-["textureGeneral"] = true,
-["iconGeneral"] = true,
-["fontOutline"] = true,
-["visibilityGeneral"] = true,
-["fontGeneral"] = true,
-["textureAnimation"] = true,
-["fontShadow"] = false,
-},
-{
-["frameGeneral"] = true,
-["iconGray"] = true,
-["textGeneral"] = true,
-["methodsGeneral"] = true,
-["blacklistGeneral"] = true,
-["textureGeneral"] = true,
-["iconGeneral"] = true,
-["fontOutline"] = true,
-["visibilityGeneral"] = true,
-["fontGeneral"] = true,
-["textureAnimation"] = true,
-["fontShadow"] = false,
-},
-{
-["frameGeneral"] = true,
-["iconGray"] = true,
-["textGeneral"] = true,
-["methodsGeneral"] = true,
-["blacklistGeneral"] = true,
-["textureGeneral"] = true,
-["iconGeneral"] = true,
-["fontOutline"] = true,
-["visibilityGeneral"] = true,
-["fontGeneral"] = true,
-["textureAnimation"] = true,
-["fontShadow"] = false,
-},
-{
-["frameGeneral"] = true,
-["iconGray"] = true,
-["textGeneral"] = true,
-["methodsGeneral"] = true,
-["blacklistGeneral"] = true,
-["textureGeneral"] = true,
-["iconGeneral"] = true,
-["fontOutline"] = true,
-["visibilityGeneral"] = true,
-["fontGeneral"] = true,
-["textureAnimation"] = true,
-["fontShadow"] = false,
-},
-{
-["frameGeneral"] = true,
-["iconGray"] = true,
-["textGeneral"] = true,
-["methodsGeneral"] = true,
-["blacklistGeneral"] = true,
-["textureGeneral"] = true,
-["iconGeneral"] = true,
-["fontOutline"] = true,
-["visibilityGeneral"] = true,
-["fontGeneral"] = true,
-["textureAnimation"] = true,
-["fontShadow"] = false,
-},
-{
-["frameGeneral"] = true,
-["iconGray"] = true,
-["textGeneral"] = true,
-["methodsGeneral"] = true,
-["blacklistGeneral"] = true,
-["textureGeneral"] = true,
-["iconGeneral"] = true,
-["fontOutline"] = true,
-["visibilityGeneral"] = true,
-["fontGeneral"] = true,
-["textureAnimation"] = true,
-["fontShadow"] = false,
-},
-{
-["frameGeneral"] = true,
-["iconGray"] = true,
-["textGeneral"] = true,
-["methodsGeneral"] = true,
-["blacklistGeneral"] = true,
-["textureGeneral"] = true,
-["iconGeneral"] = true,
-["fontOutline"] = true,
-["visibilityGeneral"] = true,
-["fontGeneral"] = true,
-["textureAnimation"] = true,
-["fontShadow"] = false,
-},
-{
-["frameGeneral"] = true,
-["iconGray"] = true,
-["textGeneral"] = true,
-["methodsGeneral"] = true,
-["blacklistGeneral"] = true,
-["textureGeneral"] = true,
-["iconGeneral"] = true,
-["fontOutline"] = true,
-["visibilityGeneral"] = true,
-["fontGeneral"] = true,
-["textureAnimation"] = true,
-["fontShadow"] = false,
-},
+["NoRaid"] = true,
+["OptFav"] = {
 },
 ["Priority"] = {
 },
-["CDE"] = {
+["Profiles"] = {
+["List"] = {
 },
-["OptFav"] = {
+["Now"] = "default",
+},
+["Save"] = {
+},
+["colSet"] = {
+{
+["blacklistGeneral"] = true,
+["enabled"] = true,
+["fontGeneral"] = true,
+["fontOutline"] = true,
+["fontShadow"] = false,
+["frameGeneral"] = true,
+["iconGeneral"] = true,
+["iconGray"] = true,
+["methodsGeneral"] = true,
+["textGeneral"] = true,
+["textureAnimation"] = true,
+["textureGeneral"] = true,
+["visibilityGeneral"] = true,
+},
+{
+["blacklistGeneral"] = true,
+["enabled"] = true,
+["fontGeneral"] = true,
+["fontOutline"] = true,
+["fontShadow"] = false,
+["frameGeneral"] = true,
+["iconGeneral"] = true,
+["iconGray"] = true,
+["methodsGeneral"] = true,
+["textGeneral"] = true,
+["textureAnimation"] = true,
+["textureGeneral"] = true,
+["visibilityGeneral"] = true,
+},
+{
+["blacklistGeneral"] = true,
+["enabled"] = true,
+["fontGeneral"] = true,
+["fontOutline"] = true,
+["fontShadow"] = false,
+["frameGeneral"] = true,
+["iconGeneral"] = true,
+["iconGray"] = true,
+["methodsGeneral"] = true,
+["textGeneral"] = true,
+["textureAnimation"] = true,
+["textureGeneral"] = true,
+["visibilityGeneral"] = true,
+},
+{
+["blacklistGeneral"] = true,
+["fontGeneral"] = true,
+["fontOutline"] = true,
+["fontShadow"] = false,
+["frameGeneral"] = true,
+["iconGeneral"] = true,
+["iconGray"] = true,
+["methodsGeneral"] = true,
+["textGeneral"] = true,
+["textureAnimation"] = true,
+["textureGeneral"] = true,
+["visibilityGeneral"] = true,
+},
+{
+["blacklistGeneral"] = true,
+["fontGeneral"] = true,
+["fontOutline"] = true,
+["fontShadow"] = false,
+["frameGeneral"] = true,
+["iconGeneral"] = true,
+["iconGray"] = true,
+["methodsGeneral"] = true,
+["textGeneral"] = true,
+["textureAnimation"] = true,
+["textureGeneral"] = true,
+["visibilityGeneral"] = true,
+},
+{
+["blacklistGeneral"] = true,
+["fontGeneral"] = true,
+["fontOutline"] = true,
+["fontShadow"] = false,
+["frameGeneral"] = true,
+["iconGeneral"] = true,
+["iconGray"] = true,
+["methodsGeneral"] = true,
+["textGeneral"] = true,
+["textureAnimation"] = true,
+["textureGeneral"] = true,
+["visibilityGeneral"] = true,
+},
+{
+["blacklistGeneral"] = true,
+["fontGeneral"] = true,
+["fontOutline"] = true,
+["fontShadow"] = false,
+["frameGeneral"] = true,
+["iconGeneral"] = true,
+["iconGray"] = true,
+["methodsGeneral"] = true,
+["textGeneral"] = true,
+["textureAnimation"] = true,
+["textureGeneral"] = true,
+["visibilityGeneral"] = true,
+},
+{
+["blacklistGeneral"] = true,
+["fontGeneral"] = true,
+["fontOutline"] = true,
+["fontShadow"] = false,
+["frameGeneral"] = true,
+["iconGeneral"] = true,
+["iconGray"] = true,
+["methodsGeneral"] = true,
+["textGeneral"] = true,
+["textureAnimation"] = true,
+["textureGeneral"] = true,
+["visibilityGeneral"] = true,
+},
+{
+["blacklistGeneral"] = true,
+["fontGeneral"] = true,
+["fontOutline"] = true,
+["fontShadow"] = false,
+["frameGeneral"] = true,
+["iconGeneral"] = true,
+["iconGray"] = true,
+["methodsGeneral"] = true,
+["textGeneral"] = true,
+["textureAnimation"] = true,
+["textureGeneral"] = true,
+["visibilityGeneral"] = true,
+},
+{
+["blacklistGeneral"] = true,
+["fontGeneral"] = true,
+["fontOutline"] = true,
+["fontShadow"] = false,
+["frameGeneral"] = true,
+["iconGeneral"] = true,
+["iconGray"] = true,
+["methodsGeneral"] = true,
+["textGeneral"] = true,
+["textureAnimation"] = true,
+["textureGeneral"] = true,
+["visibilityGeneral"] = true,
+},
+{
+["blacklistGeneral"] = true,
+["fontGeneral"] = true,
+["fontOutline"] = true,
+["fontShadow"] = false,
+["frameGeneral"] = true,
+["iconGeneral"] = true,
+["iconGray"] = true,
+["methodsGeneral"] = true,
+["textGeneral"] = true,
+["textureAnimation"] = true,
+["textureGeneral"] = true,
+["visibilityGeneral"] = true,
 },
 },
-["Attendance"] = {
-["data"] = {
+["gnGUIDs"] = {
 },
-["alts"] = {
+["upd4380"] = true,
+["upd4525"] = true,
+["userDB"] = {
 },
 },
 ["Inspect"] = {
@@ -253,26 +218,213 @@ VMRT = {
 },
 },
 ["InspectViewer"] = {
+["ColorizeLowIlvl"] = true,
 ["ColorizeLowIlvl685"] = false,
 ["ColorizeNoEnch"] = true,
 ["ColorizeNoGems"] = true,
 ["ColorizeNoTopEnchGems"] = false,
-["ColorizeLowIlvl"] = true,
 ["ColorizeNoValorUpgrade"] = false,
 },
+["Interrupts"] = {
+["Data"] = {
+{
+},
+{
+},
+{
+},
+[0] = {
+},
+},
+["Disabled"] = {
+},
+["Profile"] = 1,
+},
+["InviteTool"] = {
+["InvByChat"] = true,
+["LootMethod"] = "group",
+["LootThreshold"] = 2,
+["MasterLooters"] = "",
+["OnlyGuild"] = true,
+["PromoteNames"] = "",
+["PromoteRank"] = 2,
+["RaidDiff"] = 16,
+["Rank"] = 1,
+["Ranks"] = {
+true,
+},
+["Words"] = "инв inv byd штм 123",
+},
+["Logging"] = {
+},
+["LootHistory"] = {
+["bossNames"] = {
+},
+["instanceNames"] = {
+},
+["list"] = {
+},
+},
+["LootLink"] = {
+},
+["Marks"] = {
+["list"] = {
+},
+},
+["MarksBar"] = {
+["Show"] = {
+true,
+true,
+true,
+true,
+true,
+},
+["Strata"] = "HIGH",
+["pulltimer"] = 10,
+["pulltimer_right"] = 10,
+},
+["MarksSimple"] = {
+["autoMarkNames"] = {
+},
+["autoMarkState"] = {
+},
+["buffMarks"] = {
+},
+["buffMarksState"] = {
+},
+["buffMax"] = 100,
+["markMax"] = 100,
+["names"] = {
+},
+},
+["Note"] = {
+["AutoLoad"] = {
+},
+["Black"] = {
+"",
+"",
+"",
+},
+["BlackLastUpdateName"] = {
+},
+["BlackLastUpdateTime"] = {
+},
+["BlackNames"] = {
+},
+["CustomRoster"] = {
+},
+["FontSize"] = 12,
+["Height"] = 200,
+["OnlyPromoted"] = true,
+["OptionsFormatting"] = true,
+["PersonalHeight"] = 200,
+["PersonalWidth"] = 300.0000610351563,
+["Profiles"] = {
+["List"] = {
+},
+["Now"] = "default",
+},
+["Strata"] = "HIGH",
+["Width"] = 300.0000610351563,
+},
+["Profile"] = "default",
+["ProfileKeys"] = {
+["Danedrad-Fyrakk"] = "default",
+},
+["Profiles"] = {
+},
+["RaidCheck"] = {
+["BuffsCheck"] = true,
+["FlaskExp"] = 1,
+["ReadyCheckFrame"] = true,
+["ReadyCheckFrameOnlyRL"] = true,
+["ReadyCheckFrameTimerFade"] = 4,
+["WeaponEnch"] = {
+},
+},
+["RaidGroups"] = {
+["KeepPosInGroup"] = true,
+["SplitGroups"] = {
+true,
+true,
+true,
+true,
+},
+["SplitParts"] = 2,
+["profiles"] = {
+},
+["upd4550"] = true,
+},
+["Reminder2"] = {
+["FontOutline"] = true,
+["FontSize"] = 50,
+["HistoryEnabled"] = true,
+["HistoryFrameShown"] = true,
+["Profile"] = 1,
+["SyncPlayers"] = {
+},
+["data"] = {
+{
+},
+{
+},
+{
+},
+{
+},
+{
+},
+{
+},
+{
+},
+{
+},
+{
+},
+[0] = {
+},
+},
+["generalSound1"] = "Interface\\AddOns\\MRT\\media\\Sounds\\CatMeow2.ogg",
+["generalSound2"] = "Interface\\AddOns\\MRT\\media\\Sounds\\KittenMeow.ogg",
+["generalSound3"] = "Interface\\Addons\\MRT\\media\\Sounds\\swordecho.ogg",
+["generalSound4"] = "Interface\\AddOns\\MRT\\media\\Sounds\\Applause.ogg",
+["generalSound5"] = "Interface\\AddOns\\MRT\\media\\Sounds\\BikeHorn.ogg",
+["generalSound6"] = "Interface\\Addons\\MRT\\media\\Sounds\\bam.ogg",
+["options"] = {
+},
+["profilesinfo"] = {
+},
+["v21"] = true,
+["v38"] = true,
+["v55"] = true,
+["zoneNames"] = {
+},
+},
 ["Timers"] = {
+["Strata"] = "HIGH",
+["Type"] = 2,
 ["specTimes"] = {
 [62] = 10,
-[1467] = 10,
 [63] = 10,
+[64] = 10,
+[65] = 10,
+[66] = 10,
+[70] = 10,
+[71] = 10,
+[72] = 10,
+[73] = 10,
+[102] = 10,
+[103] = 10,
+[104] = 10,
+[105] = 10,
 [250] = 10,
 [251] = 10,
-[64] = 10,
-[1468] = 10,
+[252] = 10,
 [253] = 10,
-[65] = 10,
+[254] = 10,
 [255] = 10,
-[66] = 10,
+[256] = 10,
 [257] = 10,
 [258] = 10,
 [259] = 10,
@@ -287,158 +439,13 @@ VMRT = {
 [268] = 10,
 [269] = 10,
 [270] = 10,
-[70] = 10,
-[102] = 10,
-[71] = 10,
-[103] = 10,
-[72] = 10,
-[104] = 10,
-[252] = 10,
-[73] = 10,
-[254] = 10,
-[105] = 10,
-[256] = 10,
 [577] = 10,
 [581] = 10,
+[1467] = 10,
+[1468] = 10,
 [1473] = 10,
 },
-["Type"] = 2,
 ["timeToKillAnalyze"] = 15,
-["Strata"] = "HIGH",
-},
-["Profiles"] = {
-},
-["BattleRes"] = {
-["Strata"] = "HIGH",
-},
-["InviteTool"] = {
-["Words"] = "инв inv byd штм 123",
-["InvByChat"] = true,
-["RaidDiff"] = 16,
-["PromoteRank"] = 2,
-["Ranks"] = {
-true,
-},
-["LootThreshold"] = 2,
-["MasterLooters"] = "",
-["LootMethod"] = "group",
-["PromoteNames"] = "",
-["OnlyGuild"] = true,
-["Rank"] = 1,
-},
-["Reminder2"] = {
-["HistoryFrameShown"] = true,
-["FontSize"] = 50,
-["data"] = {
-{
-},
-{
-},
-{
-},
-{
-},
-{
-},
-{
-},
-{
-},
-{
-},
-{
-},
-[0] = {
-},
-},
-["SyncPlayers"] = {
-},
-["generalSound4"] = "Interface\\AddOns\\MRT\\media\\Sounds\\Applause.ogg",
-["FontOutline"] = true,
-["generalSound5"] = "Interface\\AddOns\\MRT\\media\\Sounds\\BikeHorn.ogg",
-["zoneNames"] = {
-},
-["HistoryEnabled"] = true,
-["options"] = {
-},
-["generalSound6"] = "Interface\\Addons\\MRT\\media\\Sounds\\bam.ogg",
-["v55"] = true,
-["Profile"] = 1,
-["generalSound2"] = "Interface\\AddOns\\MRT\\media\\Sounds\\KittenMeow.ogg",
-["profilesinfo"] = {
-},
-["v38"] = true,
-["generalSound3"] = "Interface\\Addons\\MRT\\media\\Sounds\\swordecho.ogg",
-["v21"] = true,
-["generalSound1"] = "Interface\\AddOns\\MRT\\media\\Sounds\\CatMeow2.ogg",
-},
-["Addon"] = {
-["Timer"] = 0.1,
-["Version"] = 5160,
-["PreVersion"] = 0,
-},
-["WhoPulled"] = {
-},
-["LootHistory"] = {
-["instanceNames"] = {
-},
-["bossNames"] = {
-},
-["list"] = {
-},
-},
-["BossWatcher"] = {
-["optionsDamageGraph"] = true,
-["fightsNum"] = 2,
-["optionsPositionsDist"] = true,
-["optionsHealingGraph"] = true,
-["trackingDamageSpells"] = {
-},
-},
-["Profile"] = "default",
-["LootLink"] = {
-},
-["RaidGroups"] = {
-["SplitParts"] = 2,
-["upd4550"] = true,
-["KeepPosInGroup"] = true,
-["SplitGroups"] = {
-true,
-true,
-true,
-true,
-},
-["profiles"] = {
-},
-},
-["Interrupts"] = {
-["Profile"] = 1,
-["Disabled"] = {
-},
-["Data"] = {
-{
-},
-{
-},
-{
-},
-[0] = {
-},
-},
-},
-["Logging"] = {
-},
-["MarksBar"] = {
-["pulltimer"] = 10,
-["pulltimer_right"] = 10,
-["Strata"] = "HIGH",
-["Show"] = {
-true,
-true,
-true,
-true,
-true,
-},
 },
 ["VisNote"] = {
 ["data"] = {
@@ -446,13 +453,6 @@ true,
 ["sync_data"] = {
 },
 },
-["RaidCheck"] = {
-["FlaskExp"] = 1,
-["BuffsCheck"] = true,
-["ReadyCheckFrame"] = true,
-["ReadyCheckFrameTimerFade"] = 4,
-["WeaponEnch"] = {
-},
-["ReadyCheckFrameOnlyRL"] = true,
+["WhoPulled"] = {
 },
 }

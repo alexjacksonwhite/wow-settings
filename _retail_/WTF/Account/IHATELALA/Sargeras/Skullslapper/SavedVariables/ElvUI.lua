@@ -1,6 +1,5 @@
 
 ElvCharacterDB = {
-["ConvertKeybindings"] = true,
 ["ChatEditHistory"] = {
 "/elvui",
 "/macro",
@@ -26,9 +25,10 @@ false,
 false,
 false,
 true,
-[52] = "",
-[51] = 1724129716,
 [50] = "CHAT_MSG_CHANNEL",
+[51] = 1724129716,
+[52] = "",
 },
 },
+["ConvertKeybindings"] = true,
 }

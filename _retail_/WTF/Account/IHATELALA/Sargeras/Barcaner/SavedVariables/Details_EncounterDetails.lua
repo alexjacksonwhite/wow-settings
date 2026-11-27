@@ -4,8 +4,8 @@ EncounterDetailsDB = {
 [8] = {
 },
 },
-["encounter_spells"] = {
-},
 ["emotes"] = {
+},
+["encounter_spells"] = {
 },
 }

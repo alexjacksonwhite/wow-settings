@@ -1,9 +1,9 @@
 
 DataStore_Crafts_Characters = {
 {
-["Professions"] = {
-},
 ["Indices"] = {
+},
+["Professions"] = {
 },
 ["Ranks"] = {
 },

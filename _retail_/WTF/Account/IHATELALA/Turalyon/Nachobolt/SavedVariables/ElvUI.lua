@@ -1,6 +1,5 @@
 
 ElvCharacterDB = {
-["ConvertKeybindings"] = true,
 ["ChatEditHistory"] = {
 "/msbt",
 "/m",
@@ -21,4 +20,5 @@ ElvCharacterDB = {
 },
 ["ChatHistoryLog"] = {
 },
+["ConvertKeybindings"] = true,
 }

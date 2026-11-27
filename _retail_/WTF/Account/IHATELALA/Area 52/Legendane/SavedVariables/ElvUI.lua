@@ -1,6 +1,5 @@
 
 ElvCharacterDB = {
-["ConvertKeybindings"] = true,
 ["ChatEditHistory"] = {
 ":(",
 "wrud",
@@ -8,4 +7,5 @@ ElvCharacterDB = {
 },
 ["ChatHistoryLog"] = {
 },
+["ConvertKeybindings"] = true,
 }

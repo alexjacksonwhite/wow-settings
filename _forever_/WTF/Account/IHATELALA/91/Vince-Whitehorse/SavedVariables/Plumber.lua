@@ -2,9 +2,9 @@
 PlumberDB_PC = {
 ["TransmogRestoreLastOutfit"] = 2,
 ["TransmogRestorePending"] = {
+["pendingSlots"] = "4",
 ["shoulderSecondary"] = false,
 ["snapshot"] = "v1 77344,157337,157337,77345,310897,305044,83203,317505,157085,157009,157959,158275,162337,-1,0,162373,0,0",
-["pendingSlots"] = "4",
 ["weaponOptions"] = {
 {
 3,

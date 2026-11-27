@@ -1,53 +1,148 @@
 
 ForeverDungeonJournalCharacterDB = {
-["trackedDungeons"] = {
+["arrowChains"] = {
 },
+["arrowDone"] = {
+},
+["favouriteItems"] = {
+},
+["flightPoints"] = {
+["camp taurajo, the barrens"] = true,
+["crossroads, the barrens"] = true,
+["orgrimmar, durotar"] = true,
+["ratchet, the barrens"] = true,
+["splintertree post, ashenvale"] = true,
+["thunder bluff, mulgore"] = true,
+},
+["flightPointsVersion"] = 2,
 ["hearthSpot"] = {
-["y"] = 0.4552427530288696,
 ["mapID"] = 1414,
 ["name"] = "Orgrimmar",
-["x"] = 0.5843683481216431,
 ["v"] = 2,
+["x"] = 0.5843683481216431,
+["y"] = 0.4552427530288696,
 },
-["rpgMaps"] = {
+["hiddenDungeons"] = {
+},
+["journalMode"] = "gamer",
+["lootFilter"] = {
+["armorTypes"] = {
+},
+["classOnly"] = false,
+["enabled"] = false,
+["matchAll"] = true,
+["recipes"] = false,
+["resists"] = {
+},
+["schools"] = {
+},
+["stats"] = {
+},
+["weaponTypes"] = {
+},
+},
+["rpgBosses"] = {
+["Ragefire Chasm"] = {
+[11517] = true,
+[11518] = true,
+[11519] = true,
+[11520] = true,
+["bazzalan"] = true,
+["jergosh the invoker"] = true,
+["oggleflint"] = true,
+["taragaman the hungerer"] = true,
+},
 },
 ["rpgKills"] = {
 ["Ragefire Chasm"] = true,
+},
+["rpgMaps"] = {
+},
+["rpgQuests"] = {
+[914] = true,
+[959] = true,
+[962] = true,
+[1491] = true,
+[5722] = true,
+[5723] = true,
+[5724] = true,
+[5728] = true,
+[5761] = true,
+},
+["rpgTrash"] = {
+["Ragefire Chasm"] = {
+["n"] = 14,
+["seen"] = {
+["Creature-0-7066-389-19-11318-78D641C847"] = true,
+["Creature-0-7066-389-19-11318-DD2C2995C5"] = true,
+["Creature-0-7066-389-19-11319-9B33FA31BB"] = true,
+["Creature-0-7066-389-19-11319-A35C086328"] = true,
+["Creature-0-7066-389-19-11320-2D47F99E64"] = true,
+["Creature-0-7066-389-19-11321-9737713486"] = true,
+["Creature-0-7066-389-19-11322-4FF309EF01"] = true,
+["Creature-0-7066-389-19-11322-64BA2C7D35"] = true,
+["Creature-0-7066-389-19-11322-A0B6C78BF3"] = true,
+["Creature-0-7066-389-19-11323-32294FA4E8"] = true,
+["Creature-0-7066-389-19-11323-9ED7590F3D"] = true,
+["Creature-0-7066-389-19-11323-AB248063C9"] = true,
+["Creature-0-7066-389-19-11324-35482AAF56"] = true,
+["Creature-0-7066-389-19-11324-A0B6C78BF3"] = true,
+},
+},
 },
 ["runLog"] = {
 ["nextID"] = 2,
 ["runs"] = {
 {
+["closed"] = true,
+["completed"] = true,
+["created"] = 1794822627,
 ["deathTimes"] = {
 1794822876,
 1794823830,
 },
-["lastSeen"] = 1794825513,
-["finalKill"] = 1794825301,
+["deaths"] = 2,
 ["dungeon"] = "Ragefire Chasm",
+["exits"] = {
+{
+["back"] = 1794823022,
+["t"] = 1794822888,
+["why"] = "released",
+},
+{
+["back"] = 1794823990,
+["t"] = 1794823868,
+["why"] = "released",
+},
+},
+["finalKill"] = 1794825301,
+["firstKill"] = 1794822627,
+["firstTrash"] = 1794822627,
+["id"] = 1,
+["instanceName"] = "Ragefire Chasm",
 ["kills"] = {
 {
 ["a"] = 1,
+["m"] = "Earthborer",
 ["t"] = 1794822627,
-["m"] = "Earthborer",
 ["x"] = 62,
 },
 {
 ["a"] = 1,
-["t"] = 1794822639,
 ["m"] = "Molten Elemental",
+["t"] = 1794822639,
 ["x"] = 62,
 },
 {
 ["a"] = 1,
-["t"] = 1794822646,
 ["m"] = "Earthborer",
+["t"] = 1794822646,
 ["x"] = 51,
 },
 {
 ["a"] = 1,
-["t"] = 1794822678,
 ["m"] = "Earthborer",
+["t"] = 1794822678,
 ["x"] = 38,
 },
 {
@@ -57,20 +152,20 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
+["m"] = "Earthborer",
 ["t"] = 1794822704,
-["m"] = "Earthborer",
 ["x"] = 38,
 },
 {
 ["a"] = 1,
+["m"] = "Earthborer",
 ["t"] = 1794822712,
-["m"] = "Earthborer",
 ["x"] = 38,
 },
 {
 ["a"] = 1,
-["t"] = 1794822735,
 ["m"] = "Ragefire Shaman",
+["t"] = 1794822735,
 ["x"] = 45,
 },
 {
@@ -85,14 +180,14 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794822780,
 ["m"] = "Ragefire Shaman",
+["t"] = 1794822780,
 ["x"] = 31,
 },
 {
 ["a"] = 1,
-["t"] = 1794822798,
 ["m"] = "Ragefire Shaman",
+["t"] = 1794822798,
 ["x"] = 38,
 },
 {
@@ -107,26 +202,26 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794822826,
 ["m"] = "Ragefire Trogg",
+["t"] = 1794822826,
 ["x"] = 38,
 },
 {
 ["a"] = 1,
+["m"] = "Ragefire Trogg",
 ["t"] = 1794822853,
-["m"] = "Ragefire Trogg",
 ["x"] = 31,
 },
 {
 ["a"] = 1,
+["m"] = "Ragefire Trogg",
 ["t"] = 1794822858,
-["m"] = "Ragefire Trogg",
 ["x"] = 31,
 },
 {
 ["a"] = 1,
-["t"] = 1794823129,
 ["m"] = "Ragefire Shaman",
+["t"] = 1794823129,
 ["x"] = 31,
 },
 {
@@ -136,8 +231,8 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794823190,
 ["m"] = "Ragefire Trogg",
+["t"] = 1794823190,
 ["x"] = 36,
 },
 {
@@ -147,8 +242,8 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794823254,
 ["m"] = "Ragefire Trogg",
+["t"] = 1794823254,
 ["x"] = 45,
 },
 {
@@ -158,32 +253,32 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794823286,
 ["m"] = "Ragefire Trogg",
+["t"] = 1794823286,
 ["x"] = 31,
 },
 {
 ["a"] = 1,
-["t"] = 1794823294,
 ["m"] = "Ragefire Trogg",
+["t"] = 1794823294,
 ["x"] = 45,
 },
 {
 ["a"] = 1,
+["m"] = "Ragefire Trogg",
 ["t"] = 1794823315,
-["m"] = "Ragefire Trogg",
 ["x"] = 31,
 },
 {
 ["a"] = 1,
+["m"] = "Ragefire Trogg",
 ["t"] = 1794823324,
-["m"] = "Ragefire Trogg",
 ["x"] = 31,
 },
 {
 ["a"] = 1,
-["t"] = 1794823353,
 ["m"] = "Ragefire Trogg",
+["t"] = 1794823353,
 ["x"] = 45,
 },
 {
@@ -193,40 +288,40 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794823380,
 ["m"] = "Ragefire Shaman",
+["t"] = 1794823380,
 ["x"] = 38,
 },
 {
 ["a"] = 1,
-["x"] = 54,
+["b"] = "Oggleflint",
 ["loot"] = {
 {
 ["id"] = 272998,
-["w"] = "Volrok Darkmarrow",
 ["link"] = "|cnIQ3:|Hitem:272998::::::::16:1491::1::1:28:5244:::::|h[Bone Knuckles]|h|r",
+["w"] = "Volrok Darkmarrow",
 },
 },
-["b"] = "Oggleflint",
 ["m"] = "Oggleflint",
 ["t"] = 1794823398,
+["x"] = 54,
 },
 {
 ["a"] = 1,
-["t"] = 1794823405,
 ["m"] = "Ragefire Trogg",
+["t"] = 1794823405,
 ["x"] = 45,
 },
 {
 ["a"] = 1,
-["t"] = 1794823479,
 ["m"] = "Earthborer",
+["t"] = 1794823479,
 ["x"] = 31,
 },
 {
 ["a"] = 1,
-["t"] = 1794823502,
 ["m"] = "Earthborer",
+["t"] = 1794823502,
 ["x"] = 38,
 },
 {
@@ -241,8 +336,8 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794823569,
 ["m"] = "Molten Elemental",
+["t"] = 1794823569,
 ["x"] = 45,
 },
 {
@@ -252,8 +347,8 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794823604,
 ["m"] = "Molten Elemental",
+["t"] = 1794823604,
 ["x"] = 45,
 },
 {
@@ -263,26 +358,26 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794823647,
 ["m"] = "Molten Elemental",
+["t"] = 1794823647,
 ["x"] = 38,
 },
 {
 ["a"] = 1,
-["t"] = 1794823657,
 ["m"] = "Earthborer",
+["t"] = 1794823657,
 ["x"] = 31,
 },
 {
 ["a"] = 1,
-["t"] = 1794823677,
 ["m"] = "Molten Elemental",
+["t"] = 1794823677,
 ["x"] = 45,
 },
 {
 ["a"] = 1,
-["t"] = 1794823701,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794823701,
 ["x"] = 45,
 },
 {
@@ -292,20 +387,20 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794823759,
 ["m"] = "Searing Blade Enforcer",
+["t"] = 1794823759,
 ["x"] = 31,
 },
 {
 ["a"] = 1,
-["t"] = 1794823764,
 ["m"] = "Searing Blade Enforcer",
+["t"] = 1794823764,
 ["x"] = 38,
 },
 {
 ["a"] = 1,
-["t"] = 1794823824,
 ["m"] = "Voidwalker Minion",
+["t"] = 1794823824,
 ["x"] = 16,
 },
 {
@@ -318,26 +413,26 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794824239,
 ["m"] = "Searing Blade Enforcer",
+["t"] = 1794824239,
 ["x"] = 39,
 },
 {
 ["a"] = 1,
+["m"] = "Searing Blade Enforcer",
 ["t"] = 1794824433,
-["m"] = "Searing Blade Enforcer",
 ["x"] = 45,
 },
 {
 ["a"] = 1,
+["m"] = "Searing Blade Enforcer",
 ["t"] = 1794824446,
-["m"] = "Searing Blade Enforcer",
 ["x"] = 45,
 },
 {
 ["a"] = 1,
-["t"] = 1794824477,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794824477,
 ["x"] = 38,
 },
 {
@@ -352,28 +447,28 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794824503,
 ["m"] = "Searing Blade Enforcer",
+["t"] = 1794824503,
 ["x"] = 31,
 },
 {
 ["a"] = 1,
-["x"] = 106,
+["b"] = "Taragaman the Hungerer",
 ["loot"] = {
 {
 ["id"] = 14148,
-["w"] = "Ghaabaa Ghoul",
 ["link"] = "|cnIQ3:|Hitem:14148::::::::16:1491::1::1:28:5244:::::|h[Crystalline Cuffs]|h|r",
+["w"] = "Ghaabaa Ghoul",
 },
 },
-["b"] = "Taragaman the Hungerer",
 ["m"] = "Taragaman the Hungerer",
 ["t"] = 1794824534,
+["x"] = 106,
 },
 {
 ["a"] = 1,
-["t"] = 1794824569,
 ["m"] = "Searing Blade Enforcer",
+["t"] = 1794824569,
 ["x"] = 31,
 },
 {
@@ -383,8 +478,8 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794824619,
 ["m"] = "Searing Blade Enforcer",
+["t"] = 1794824619,
 ["x"] = 31,
 },
 {
@@ -394,14 +489,14 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794824656,
 ["m"] = "Voidwalker Minion",
+["t"] = 1794824656,
 ["x"] = 16,
 },
 {
 ["a"] = 1,
-["t"] = 1794824658,
 ["m"] = "Searing Blade Warlock",
+["t"] = 1794824658,
 ["x"] = 31,
 },
 {
@@ -411,44 +506,44 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794824697,
 ["m"] = "Voidwalker Minion",
+["t"] = 1794824697,
 ["x"] = 16,
 },
 {
 ["a"] = 1,
+["m"] = "Searing Blade Cultist",
 ["t"] = 1794824701,
-["m"] = "Searing Blade Cultist",
 ["x"] = 45,
 },
 {
 ["a"] = 1,
-["t"] = 1794824712,
 ["m"] = "Searing Blade Warlock",
+["t"] = 1794824712,
 ["x"] = 45,
 },
 {
 ["a"] = 1,
-["t"] = 1794824724,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794824724,
 ["x"] = 38,
 },
 {
 ["a"] = 1,
-["t"] = 1794824771,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794824771,
 ["x"] = 31,
 },
 {
 ["a"] = 1,
-["t"] = 1794824777,
 ["m"] = "Searing Blade Warlock",
+["t"] = 1794824777,
 ["x"] = 45,
 },
 {
 ["a"] = 1,
-["t"] = 1794824779,
 ["m"] = "Voidwalker Minion",
+["t"] = 1794824779,
 ["x"] = 16,
 },
 {
@@ -458,44 +553,44 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794824813,
 ["m"] = "Searing Blade Warlock",
+["t"] = 1794824813,
 ["x"] = 38,
 },
 {
 ["a"] = 1,
-["t"] = 1794824819,
 ["m"] = "Voidwalker Minion",
+["t"] = 1794824819,
 ["x"] = 16,
 },
 {
 ["a"] = 1,
+["m"] = "Searing Blade Cultist",
 ["t"] = 1794824828,
-["m"] = "Searing Blade Cultist",
 ["x"] = 45,
 },
 {
 ["a"] = 1,
+["m"] = "Searing Blade Enforcer",
 ["t"] = 1794824858,
-["m"] = "Searing Blade Enforcer",
 ["x"] = 45,
 },
 {
 ["a"] = 1,
+["m"] = "Searing Blade Enforcer",
 ["t"] = 1794824865,
-["m"] = "Searing Blade Enforcer",
 ["x"] = 38,
 },
 {
 ["a"] = 1,
+["m"] = "Searing Blade Enforcer",
 ["t"] = 1794824890,
-["m"] = "Searing Blade Enforcer",
 ["x"] = 38,
 },
 {
 ["a"] = 1,
-["t"] = 1794824908,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794824908,
 ["x"] = 38,
 },
 {
@@ -505,34 +600,34 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["x"] = 52,
+["b"] = "Jergosh the Invoker",
 ["loot"] = {
 {
 ["id"] = 14147,
+["link"] = "|cnIQ3:|Hitem:14147::::::::16:1491::1:::::::|h[Cavedweller Bracers]|h|r",
 ["r"] = "need",
 ["w"] = "Vince",
-["link"] = "|cnIQ3:|Hitem:14147::::::::16:1491::1:::::::|h[Cavedweller Bracers]|h|r",
 },
 {
 ["id"] = 253910,
-["w"] = "Ghaabaa Ghoul",
 ["link"] = "|cnIQ3:|Hitem:253910::::::::16:1491::1:::::::|h[Pattern: Filigreed Pearly Gown]|h|r",
+["w"] = "Ghaabaa Ghoul",
 },
 },
-["b"] = "Jergosh the Invoker",
 ["m"] = "Jergosh the Invoker",
 ["t"] = 1794824976,
+["x"] = 52,
 },
 {
 ["a"] = 1,
-["t"] = 1794824990,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794824990,
 ["x"] = 38,
 },
 {
 ["a"] = 1,
-["t"] = 1794824995,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794824995,
 ["x"] = 31,
 },
 {
@@ -542,38 +637,38 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794825082,
 ["m"] = "Searing Blade Enforcer",
+["t"] = 1794825082,
 ["x"] = 45,
 },
 {
 ["a"] = 1,
+["m"] = "Searing Blade Cultist",
 ["t"] = 1794825086,
-["m"] = "Searing Blade Cultist",
 ["x"] = 45,
 },
 {
 ["a"] = 1,
-["t"] = 1794825116,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794825116,
 ["x"] = 31,
 },
 {
 ["a"] = 1,
-["t"] = 1794825133,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794825133,
 ["x"] = 45,
 },
 {
 ["a"] = 1,
-["t"] = 1794825137,
 ["m"] = "Voidwalker Minion",
+["t"] = 1794825137,
 ["x"] = 16,
 },
 {
 ["a"] = 1,
-["t"] = 1794825141,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794825141,
 ["x"] = 38,
 },
 {
@@ -588,8 +683,8 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794825195,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794825195,
 ["x"] = 31,
 },
 {
@@ -599,20 +694,20 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794825206,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794825206,
 ["x"] = 31,
 },
 {
 ["a"] = 1,
-["t"] = 1794825235,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794825235,
 ["x"] = 38,
 },
 {
 ["a"] = 1,
-["t"] = 1794825254,
 ["m"] = "Searing Blade Enforcer",
+["t"] = 1794825254,
 ["x"] = 45,
 },
 {
@@ -622,177 +717,82 @@ ForeverDungeonJournalCharacterDB = {
 },
 {
 ["a"] = 1,
-["t"] = 1794825287,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794825287,
 ["x"] = 38,
 },
 {
 ["a"] = 1,
-["x"] = 52,
+["b"] = "Bazzalan",
+["f"] = 1,
 ["loot"] = {
 {
 ["id"] = 273003,
-["w"] = "Ghaabaa Ghoul",
 ["link"] = "|cnIQ3:|Hitem:273003::::::::16:1491::1::1:28:5244:::::|h[Searing Dagger]|h|r",
+["w"] = "Ghaabaa Ghoul",
 },
 },
-["b"] = "Bazzalan",
 ["m"] = "Bazzalan",
 ["t"] = 1794825301,
-["f"] = 1,
+["x"] = 52,
 },
 {
 ["a"] = 1,
-["t"] = 1794825317,
 ["m"] = "Searing Blade Cultist",
+["t"] = 1794825317,
 ["x"] = 45,
 },
 },
-["created"] = 1794822627,
-["deaths"] = 2,
-["firstTrash"] = 1794822627,
+["lastBoss"] = 1794825301,
+["lastSeen"] = 1794825513,
 ["map"] = 389,
 ["money"] = 797,
-["firstKill"] = 1794822627,
 ["needs"] = {
 {
 ["at"] = 1794823514,
-["roll"] = 7,
-["link"] = "|cnIQ2:|Hitem:3654::::::::16:1491::1::1:28:5244:::::|h[Brackwater Shield]|h|r",
-["id"] = 3654,
-["res"] = "won",
 ["before"] = 0,
+["id"] = 3654,
+["link"] = "|cnIQ2:|Hitem:3654::::::::16:1491::1::1:28:5244:::::|h[Brackwater Shield]|h|r",
+["res"] = "won",
+["roll"] = 7,
 },
 {
 ["at"] = 1794823769,
-["roll"] = 8,
-["link"] = "|cnIQ2:|Hitem:3283::::::::16:1491::1::1:28:5244:::::|h[Battle Chain Tunic]|h|r",
-["id"] = 3283,
-["res"] = "won",
 ["before"] = 0,
+["id"] = 3283,
+["link"] = "|cnIQ2:|Hitem:3283::::::::16:1491::1::1:28:5244:::::|h[Battle Chain Tunic]|h|r",
+["res"] = "won",
+["roll"] = 8,
 },
 {
 ["at"] = 1794825009,
-["roll"] = 16,
-["link"] = "|cnIQ3:|Hitem:14147::::::::16:1491::1:::::::|h[Cavedweller Bracers]|h|r",
-["id"] = 14147,
-["res"] = "won",
 ["before"] = 0,
+["id"] = 14147,
+["link"] = "|cnIQ3:|Hitem:14147::::::::16:1491::1:::::::|h[Cavedweller Bracers]|h|r",
+["res"] = "won",
+["roll"] = 16,
 },
 },
-["closed"] = true,
-["completed"] = true,
 ["otherXP"] = 0,
-["instanceName"] = "Ragefire Chasm",
 ["party"] = {
-["Ghaabaa-Ghoul"] = "PRIEST",
 ["Cremorna-Gartside"] = "MAGE",
-["Volrok-Darkmarrow"] = "HUNTER",
+["Ghaabaa-Ghoul"] = "PRIEST",
 ["Professions-Alt"] = "HUNTER",
 ["Vince-Whitehorse"] = "WARRIOR",
+["Volrok-Darkmarrow"] = "HUNTER",
 },
-["exits"] = {
-{
-["why"] = "released",
-["t"] = 1794822888,
-["back"] = 1794823022,
-},
-{
-["why"] = "released",
-["t"] = 1794823868,
-["back"] = 1794823990,
-},
-},
-["id"] = 1,
 ["seenN"] = 98,
-["lastBoss"] = 1794825301,
 },
 },
 },
-["arrowChains"] = {
+["runTracker"] = {
+["dismissedRun"] = 1,
+["hideRun"] = 1,
 },
 ["shownDungeons"] = {
 },
-["rpgBosses"] = {
-["Ragefire Chasm"] = {
-[11517] = true,
-["oggleflint"] = true,
-[11518] = true,
-["jergosh the invoker"] = true,
-[11519] = true,
-["bazzalan"] = true,
-[11520] = true,
-["taragaman the hungerer"] = true,
-},
+["trackedDungeons"] = {
 },
 ["trackerSlots"] = {
-},
-["rpgQuests"] = {
-[5761] = true,
-[914] = true,
-[5722] = true,
-[5723] = true,
-[5724] = true,
-[962] = true,
-[1491] = true,
-[5728] = true,
-[959] = true,
-},
-["arrowDone"] = {
-},
-["rpgTrash"] = {
-["Ragefire Chasm"] = {
-["seen"] = {
-["Creature-0-7066-389-19-11319-9B33FA31BB"] = true,
-["Creature-0-7066-389-19-11319-A35C086328"] = true,
-["Creature-0-7066-389-19-11324-A0B6C78BF3"] = true,
-["Creature-0-7066-389-19-11320-2D47F99E64"] = true,
-["Creature-0-7066-389-19-11324-35482AAF56"] = true,
-["Creature-0-7066-389-19-11322-A0B6C78BF3"] = true,
-["Creature-0-7066-389-19-11321-9737713486"] = true,
-["Creature-0-7066-389-19-11323-9ED7590F3D"] = true,
-["Creature-0-7066-389-19-11323-AB248063C9"] = true,
-["Creature-0-7066-389-19-11318-DD2C2995C5"] = true,
-["Creature-0-7066-389-19-11323-32294FA4E8"] = true,
-["Creature-0-7066-389-19-11318-78D641C847"] = true,
-["Creature-0-7066-389-19-11322-4FF309EF01"] = true,
-["Creature-0-7066-389-19-11322-64BA2C7D35"] = true,
-},
-["n"] = 14,
-},
-},
-["flightPoints"] = {
-["crossroads, the barrens"] = true,
-["camp taurajo, the barrens"] = true,
-["thunder bluff, mulgore"] = true,
-["splintertree post, ashenvale"] = true,
-["orgrimmar, durotar"] = true,
-["ratchet, the barrens"] = true,
-},
-["runTracker"] = {
-["hideRun"] = 1,
-["dismissedRun"] = 1,
-},
-["flightPointsVersion"] = 2,
-["hiddenDungeons"] = {
-},
-["journalMode"] = "gamer",
-["favouriteItems"] = {
-},
-["lootFilter"] = {
-["armorTypes"] = {
-},
-["classOnly"] = false,
-["recipes"] = false,
-["schools"] = {
-},
-["matchAll"] = true,
-["resists"] = {
-},
-["weaponTypes"] = {
-},
-["stats"] = {
-},
-["enabled"] = false,
 },
 }

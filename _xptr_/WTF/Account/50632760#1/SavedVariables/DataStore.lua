@@ -1,18 +1,18 @@
 
 DataStore_GuildIDs = {
+["Count"] = 0,
 ["List"] = {
 },
-["Count"] = 0,
 ["Set"] = {
 },
 }
 DataStore_GuildFactions = {
 }
 DataStore_CharacterIDs = {
+["Count"] = 1,
 ["List"] = {
 "Default.Fyrakk.Danedrad",
 },
-["Count"] = 1,
 ["Set"] = {
 ["Default.Fyrakk.Danedrad"] = 1,
 },

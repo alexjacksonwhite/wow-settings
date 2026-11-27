@@ -1,155 +1,155 @@
 
 TrufiGCDChSave = {
-	["TooltipEnable"] = true,
-	["TooltipStopMove"] = true,
-	["TrGCDQueueFr"] = {
-		{
-			["point"] = "RIGHT",
-			["enable"] = true,
-			["text"] = "Player",
-			["fade"] = "Left",
-			["y"] = -144.1663513183594,
-			["x"] = -43.33351135253906,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [1]
-		{
-			["point"] = "CENTER",
-			["enable"] = false,
-			["text"] = "Party 1",
-			["fade"] = "Left",
-			["y"] = 0,
-			["x"] = 0,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [2]
-		{
-			["point"] = "CENTER",
-			["enable"] = false,
-			["text"] = "Party 2",
-			["fade"] = "Left",
-			["y"] = 0,
-			["x"] = 0,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [3]
-		{
-			["point"] = "CENTER",
-			["enable"] = false,
-			["text"] = "Party 3",
-			["fade"] = "Left",
-			["y"] = 0,
-			["x"] = 0,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [4]
-		{
-			["point"] = "CENTER",
-			["enable"] = false,
-			["text"] = "Party 4",
-			["fade"] = "Left",
-			["y"] = 0,
-			["x"] = 0,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [5]
-		{
-			["point"] = "CENTER",
-			["enable"] = false,
-			["text"] = "Arena 1",
-			["fade"] = "Left",
-			["y"] = 0,
-			["x"] = 0,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [6]
-		{
-			["point"] = "CENTER",
-			["enable"] = false,
-			["text"] = "Arena 2",
-			["fade"] = "Left",
-			["y"] = 0,
-			["x"] = 0,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [7]
-		{
-			["point"] = "CENTER",
-			["enable"] = false,
-			["text"] = "Arena 3",
-			["fade"] = "Left",
-			["y"] = 0,
-			["x"] = 0,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [8]
-		{
-			["point"] = "CENTER",
-			["enable"] = false,
-			["text"] = "Arena 4",
-			["fade"] = "Left",
-			["y"] = 0,
-			["x"] = 0,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [9]
-		{
-			["point"] = "CENTER",
-			["enable"] = false,
-			["text"] = "Arena 5",
-			["fade"] = "Left",
-			["y"] = 0,
-			["x"] = 0,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [10]
-		{
-			["point"] = "CENTER",
-			["enable"] = false,
-			["text"] = "Target",
-			["fade"] = "Left",
-			["y"] = 0,
-			["x"] = 0,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [11]
-		{
-			["point"] = "CENTER",
-			["enable"] = false,
-			["text"] = "Focus",
-			["fade"] = "Left",
-			["y"] = 0,
-			["x"] = 0,
-			["speed"] = 18.75,
-			["width"] = 3,
-			["size"] = 30,
-		}, -- [12]
-	},
-	["TooltipSpellID"] = false,
 	["EnableIn"] = {
-		["Combat only"] = false,
-		["World"] = true,
-		["Raid"] = true,
-		["Enable"] = true,
 		["Arena"] = true,
 		["Bg"] = true,
+		["Combat only"] = false,
+		["Enable"] = true,
 		["PvE"] = true,
+		["Raid"] = true,
+		["World"] = true,
 	},
+	["ModScroll"] = true,
+	["TooltipEnable"] = true,
+	["TooltipSpellID"] = false,
+	["TooltipStopMove"] = true,
 	["TrGCDBL"] = {
 		6603, -- [1]
 		75, -- [2]
 		7384, -- [3]
 	},
-	["ModScroll"] = true,
+	["TrGCDQueueFr"] = {
+		{
+			["enable"] = true,
+			["fade"] = "Left",
+			["point"] = "RIGHT",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Player",
+			["width"] = 3,
+			["x"] = -43.33351135253906,
+			["y"] = -144.1663513183594,
+		}, -- [1]
+		{
+			["enable"] = false,
+			["fade"] = "Left",
+			["point"] = "CENTER",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Party 1",
+			["width"] = 3,
+			["x"] = 0,
+			["y"] = 0,
+		}, -- [2]
+		{
+			["enable"] = false,
+			["fade"] = "Left",
+			["point"] = "CENTER",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Party 2",
+			["width"] = 3,
+			["x"] = 0,
+			["y"] = 0,
+		}, -- [3]
+		{
+			["enable"] = false,
+			["fade"] = "Left",
+			["point"] = "CENTER",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Party 3",
+			["width"] = 3,
+			["x"] = 0,
+			["y"] = 0,
+		}, -- [4]
+		{
+			["enable"] = false,
+			["fade"] = "Left",
+			["point"] = "CENTER",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Party 4",
+			["width"] = 3,
+			["x"] = 0,
+			["y"] = 0,
+		}, -- [5]
+		{
+			["enable"] = false,
+			["fade"] = "Left",
+			["point"] = "CENTER",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Arena 1",
+			["width"] = 3,
+			["x"] = 0,
+			["y"] = 0,
+		}, -- [6]
+		{
+			["enable"] = false,
+			["fade"] = "Left",
+			["point"] = "CENTER",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Arena 2",
+			["width"] = 3,
+			["x"] = 0,
+			["y"] = 0,
+		}, -- [7]
+		{
+			["enable"] = false,
+			["fade"] = "Left",
+			["point"] = "CENTER",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Arena 3",
+			["width"] = 3,
+			["x"] = 0,
+			["y"] = 0,
+		}, -- [8]
+		{
+			["enable"] = false,
+			["fade"] = "Left",
+			["point"] = "CENTER",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Arena 4",
+			["width"] = 3,
+			["x"] = 0,
+			["y"] = 0,
+		}, -- [9]
+		{
+			["enable"] = false,
+			["fade"] = "Left",
+			["point"] = "CENTER",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Arena 5",
+			["width"] = 3,
+			["x"] = 0,
+			["y"] = 0,
+		}, -- [10]
+		{
+			["enable"] = false,
+			["fade"] = "Left",
+			["point"] = "CENTER",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Target",
+			["width"] = 3,
+			["x"] = 0,
+			["y"] = 0,
+		}, -- [11]
+		{
+			["enable"] = false,
+			["fade"] = "Left",
+			["point"] = "CENTER",
+			["size"] = 30,
+			["speed"] = 18.75,
+			["text"] = "Focus",
+			["width"] = 3,
+			["x"] = 0,
+			["y"] = 0,
+		}, -- [12]
+	},
 }

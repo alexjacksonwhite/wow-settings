@@ -1,55 +1,55 @@
 
 ForeverDungeonJournalCharacterDB = {
-["shownDungeons"] = {
+["arrowChains"] = {
+},
+["arrowDone"] = {
 },
 ["favouriteItems"] = {
 },
 ["hearthSpot"] = {
-["y"] = 0.6584933996200562,
 ["mapID"] = 1429,
 ["name"] = "Goldshire",
-["x"] = 0.4371017813682556,
 ["v"] = 2,
-},
-["rpgIntroSeen"] = true,
-["trackedDungeons"] = {
-},
-["trackerSlots"] = {
-},
-["rpgQuests"] = {
-},
-["arrowDone"] = {
-},
-["rpgBosses"] = {
-},
-["runTracker"] = {
-},
-["rpgKills"] = {
-},
-["arrowChains"] = {
+["x"] = 0.4372129440307617,
+["y"] = 0.6585056781768799,
 },
 ["hiddenDungeons"] = {
 },
 ["journalMode"] = "gamer",
+["lootFilter"] = {
+["armorTypes"] = {
+},
+["classOnly"] = false,
+["enabled"] = false,
+["matchAll"] = true,
+["recipes"] = false,
+["resists"] = {
+},
+["schools"] = {
+},
+["stats"] = {
+},
+["weaponTypes"] = {
+},
+},
+["rpgBosses"] = {
+},
+["rpgIntroSeen"] = true,
+["rpgKills"] = {
+},
+["rpgQuests"] = {
+},
 ["runLog"] = {
 ["nextID"] = 1,
 ["runs"] = {
 },
 },
-["lootFilter"] = {
-["armorTypes"] = {
+["runTracker"] = {
 },
-["stats"] = {
+["shownDungeons"] = {
 },
-["recipes"] = false,
-["schools"] = {
+["trackedDungeons"] = {
 },
-["matchAll"] = true,
-["resists"] = {
-},
-["weaponTypes"] = {
-},
-["enabled"] = false,
-["classOnly"] = false,
+["trackerSlots"] = {
 },
 }

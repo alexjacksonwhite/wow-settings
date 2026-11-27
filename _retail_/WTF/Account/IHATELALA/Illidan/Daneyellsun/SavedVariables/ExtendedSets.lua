@@ -1,7 +1,7 @@
 
 ExS_Favorites = {
-[4567] = true,
 [3864] = true,
+[4567] = true,
 }
 ExS_Weapon_Favorites = {
 }

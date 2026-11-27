@@ -1,15 +1,15 @@
 
 BtWLoadoutsCollapsed = {
-	["equipment"] = {
-	},
-	["talents"] = {
-	},
-	["pvptalents"] = {
-	},
 	["actionbars"] = {
+	},
+	["equipment"] = {
 	},
 	["essences"] = {
 	},
 	["profiles"] = {
+	},
+	["pvptalents"] = {
+	},
+	["talents"] = {
 	},
 }

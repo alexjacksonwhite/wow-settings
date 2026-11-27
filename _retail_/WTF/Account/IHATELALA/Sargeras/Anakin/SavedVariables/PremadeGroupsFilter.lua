@@ -1,158 +1,158 @@
 
 PremadeGroupsFilterState = {
-["c1f4"] = {
+["c121f165"] = {
 ["role"] = {
-["heals"] = {
-},
-["tanks"] = {
-},
 ["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
 },
 ["members"] = {
 },
-["expression"] = "",
+["tanks"] = {
 },
+},
+},
+["c121f4"] = {
+["enabled"] = true,
+},
+["c1f4"] = {
+["role"] = {
+["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
+},
+["members"] = {
+},
+["tanks"] = {
+},
+},
+},
+["c2f4"] = {
+["dungeon"] = {
+["difficulty"] = {
+},
+["dps"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["expression"] = "mythicplus\n--and not oce\nand mprating>=1000 and mpmapmaxkey>=6\nand agesecs<=30\nand paladins==0 and melees<3 and blfit and brfit and partyfit\nand appstatus~=\"timedout\" and appstatus~=\"declined\" and appstatus~=\"declined_full\" \nand not softdeclined and not declined and not harddeclined and not canceled",
+["heals"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["members"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["mprating"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["tanks"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+},
+["enabled"] = true,
 },
 ["c3f5"] = {
 ["enabled"] = true,
 ["raid"] = {
+["defeated"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
 ["difficulty"] = {
 },
-["heals"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["tanks"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["members"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
 ["dps"] = {
+["act"] = false,
 ["max"] = "",
 ["min"] = "",
-["act"] = false,
-},
-["defeated"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
 },
 ["expression"] = "",
-},
-},
-["c6f8"] = {
-["role"] = {
 ["heals"] = {
-},
-["tanks"] = {
-},
-["dps"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
 },
 ["members"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
 },
-["expression"] = "",
+["tanks"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
 },
 },
 ["c3f6"] = {
 ["enabled"] = false,
 ["raid"] = {
+["defeated"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
 ["difficulty"] = {
 },
-["heals"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["tanks"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["defeated"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
 ["dps"] = {
+["act"] = false,
 ["max"] = "",
 ["min"] = "",
-["act"] = false,
-},
-["members"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
 },
 ["expression"] = "",
+["heals"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["members"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["tanks"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
 },
 },
-["version"] = 8,
-["c121f4"] = {
-["enabled"] = true,
 },
 ["c6f4"] = {
 ["role"] = {
-["heals"] = {
-},
-["tanks"] = {
-},
 ["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
 },
 ["members"] = {
 },
-["expression"] = "",
+["tanks"] = {
 },
 },
-["c121f165"] = {
+},
+["c6f8"] = {
 ["role"] = {
-["heals"] = {
-},
-["tanks"] = {
-},
 ["dps"] = {
-},
-["members"] = {
 },
 ["expression"] = "",
-},
-},
-["c2f4"] = {
-["enabled"] = true,
-["dungeon"] = {
-["difficulty"] = {
-},
-["tanks"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["mprating"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
 ["heals"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["dps"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
 },
 ["members"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
 },
-["expression"] = "mythicplus\n--and not oce\nand mprating>=1000 and mpmapmaxkey>=6\nand agesecs<=30\nand paladins==0 and melees<3 and blfit and brfit and partyfit\nand appstatus~=\"timedout\" and appstatus~=\"declined\" and appstatus~=\"declined_full\" \nand not softdeclined and not declined and not harddeclined and not canceled",
+["tanks"] = {
 },
 },
+},
+["version"] = 8,
 }

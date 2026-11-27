@@ -4,21 +4,21 @@ Prat3CharDB = {
 		["cmdhistory"] = {
 			["ChatFrame10EditBox"] = {
 			},
-			["ChatFrame7EditBox"] = {
-			},
-			["ChatFrame5EditBox"] = {
-			},
-			["ChatFrame8EditBox"] = {
-			},
-			["ChatFrame4EditBox"] = {
-			},
-			["ChatFrame6EditBox"] = {
-			},
-			["ChatFrame3EditBox"] = {
-			},
 			["ChatFrame1EditBox"] = {
 			},
 			["ChatFrame2EditBox"] = {
+			},
+			["ChatFrame3EditBox"] = {
+			},
+			["ChatFrame4EditBox"] = {
+			},
+			["ChatFrame5EditBox"] = {
+			},
+			["ChatFrame6EditBox"] = {
+			},
+			["ChatFrame7EditBox"] = {
+			},
+			["ChatFrame8EditBox"] = {
 			},
 			["ChatFrame9EditBox"] = {
 			},
@@ -26,7 +26,6 @@ Prat3CharDB = {
 	},
 }
 Prat3HighCPUPerCharDB = {
-	["time"] = 1570241321,
 	["scrollback"] = {
 		["ChatFrame1"] = {
 			{
@@ -531,4 +530,5 @@ Prat3HighCPUPerCharDB = {
 			}, -- [50]
 		},
 	},
+	["time"] = 1570241321,
 }

@@ -1,7 +1,5 @@
 
 ElvCharacterDB = {
-["ChatHistoryLog"] = {
-},
 ["ChatEditHistory"] = {
 "OK I JUST SPILLED MY COFFEE",
 "OK WE STABLE NOW",
@@ -23,6 +21,8 @@ ElvCharacterDB = {
 "/i Don't stand in that!",
 "/i gg",
 "/cheer",
+},
+["ChatHistoryLog"] = {
 },
 ["ConvertKeybindings"] = true,
 }

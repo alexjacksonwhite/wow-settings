@@ -2,14 +2,6 @@
 OPie_SavedData = {
 ["CharProfiles"] = {
 },
-["_OPieVersion"] = "8.10.2 (4.145)",
-["_StoreVersion"] = 122,
-["_GameVersion"] = "1.60.1",
-["_StoreVersion2"] = 122,
-["ProfileStorage"] = {
-["default"] = {
-},
-},
 ["PersistentStorage"] = {
 ["RingKeeper"] = {
 ["OPieFlagStore"] = {
@@ -17,5 +9,13 @@ OPie_SavedData = {
 },
 },
 },
+["ProfileStorage"] = {
+["default"] = {
+},
+},
 ["_GameLocale"] = "enUS",
+["_GameVersion"] = "1.60.1",
+["_OPieVersion"] = "8.10.2 (4.145)",
+["_StoreVersion"] = 122,
+["_StoreVersion2"] = 122,
 }

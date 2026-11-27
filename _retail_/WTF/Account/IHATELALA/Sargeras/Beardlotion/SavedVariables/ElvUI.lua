@@ -1,7 +1,5 @@
 
 ElvCharacterDB = {
-["ChatHistoryLog"] = {
-},
 ["ChatEditHistory"] = {
 "/i PORTAL PLS",
 "/i ILU",
@@ -23,6 +21,8 @@ ElvCharacterDB = {
 "/i missing like 4 dps",
 "/i lol",
 "/i gg",
+},
+["ChatHistoryLog"] = {
 },
 ["ConvertKeybindings"] = true,
 }

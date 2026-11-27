@@ -2,9 +2,9 @@
 DamageMeterPerCharacterSettings = {
 ["windowDataList"] = {
 {
-["shown"] = true,
-["sessionType"] = 0,
 ["damageMeterType"] = 0,
+["sessionType"] = 0,
+["shown"] = true,
 },
 },
 }

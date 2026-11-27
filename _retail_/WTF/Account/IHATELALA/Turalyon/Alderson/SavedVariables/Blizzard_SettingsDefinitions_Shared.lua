@@ -1,5 +1,5 @@
 
 NewSettingsSeen = {
-["panelItemQualityColorOverrides"] = true,
 ["cooldownViewerEnabled"] = true,
+["panelItemQualityColorOverrides"] = true,
 }

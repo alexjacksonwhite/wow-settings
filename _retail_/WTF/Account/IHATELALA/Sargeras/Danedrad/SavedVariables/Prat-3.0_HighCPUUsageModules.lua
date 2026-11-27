@@ -1,6 +1,5 @@
 
 Prat3HighCPUPerCharDB = {
-	["time"] = 1447977331,
 	["scrollback"] = {
 		["ChatFrame1"] = {
 			{
@@ -68,4 +67,5 @@ Prat3HighCPUPerCharDB = {
 			}, -- [9]
 		},
 	},
+	["time"] = 1447977331,
 }

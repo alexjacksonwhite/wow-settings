@@ -1,55 +1,18 @@
 
 DejaCharacterStatsDB = {
 ["gdbdefaults"] = {
-["dejacharacterstatsHideAtZeroChecked"] = {
-["SetChecked"] = true,
-},
-["dejacharacterstatsShowItemRepairChecked"] = {
-["ShowItemRepairSetChecked"] = true,
-},
-["dejacharacterstatsShowDecimalsChecked"] = {
-["SetChecked"] = true,
+["DCS_CenterItemTooltips"] = {
+["DCS_CenterItemTooltipScale"] = 1,
+["centerItemTooltips"] = true,
 },
 ["DCS_SetItemTooltipScaleSliderValue"] = {
 ["DCS_ItemTooltipScaleSliderValue"] = 1,
 },
-["dejacharacterstatsDCSZeroChecked"] = {
-["SetChecked"] = false,
-},
-["dejacharacterstatsExpandButtonChecked"] = {
-["ExpandButtonSetChecked"] = true,
-},
-["dejacharacterstatsShowAverageRepairChecked"] = {
-["ShowAverageRepairSetChecked"] = true,
-},
-["dejacharacterstatsShowDuraChecked"] = {
-["ShowDuraSetChecked"] = true,
-},
-["DCS_CenterItemTooltips"] = {
-["centerItemTooltips"] = true,
-["DCS_CenterItemTooltipScale"] = 1,
-},
-["dejacharacterstatsHideMasteryChecked"] = {
-["SetChecked"] = true,
-},
 ["DCS_SettingsShowCharacterChecked"] = {
 ["settingsShowCharacterChecked"] = true,
 },
-["dejacharacterstatsItemLevelChecked"] = {
-["ItemLevelTwoDecimalsSetChecked"] = true,
-["ItemLevelEQ_AV_SetChecked"] = true,
-["ItemLevelDecimalsSetChecked"] = false,
-["ItemLevelClassColorSetChecked"] = true,
-},
-["dejacharacterstatsSimpleItemColorChecked"] = {
-["SimpleItemColorChecked"] = false,
-["DarkerItemColorChecked"] = false,
-},
-["dejacharacterstatsShowDuraTextureChecked"] = {
-["ShowDuraTextureSetChecked"] = true,
-},
-["dejacharacterstatsShowItemLevelChecked"] = {
-["ShowItemLevelSetChecked"] = true,
+["dejacharacterstatsAlternateInfoPlacement"] = {
+["AlternateInfoPlacementChecked"] = false,
 },
 ["dejacharacterstatsClassBackgroundChecked"] = {
 ["ClassBackgroundChecked"] = true,
@@ -57,14 +20,51 @@ DejaCharacterStatsDB = {
 ["dejacharacterstatsConfigButtonChecked"] = {
 ["ConfigButtonSetChecked"] = true,
 },
+["dejacharacterstatsDCSZeroChecked"] = {
+["SetChecked"] = false,
+},
+["dejacharacterstatsExpandButtonChecked"] = {
+["ExpandButtonSetChecked"] = true,
+},
 ["dejacharacterstatsExpandChecked"] = {
 ["ExpandSetChecked"] = true,
 },
-["dejacharacterstatsAlternateInfoPlacement"] = {
-["AlternateInfoPlacementChecked"] = false,
+["dejacharacterstatsHideAtZeroChecked"] = {
+["SetChecked"] = true,
+},
+["dejacharacterstatsHideMasteryChecked"] = {
+["SetChecked"] = true,
+},
+["dejacharacterstatsItemLevelChecked"] = {
+["ItemLevelClassColorSetChecked"] = true,
+["ItemLevelDecimalsSetChecked"] = false,
+["ItemLevelEQ_AV_SetChecked"] = true,
+["ItemLevelTwoDecimalsSetChecked"] = true,
 },
 ["dejacharacterstatsScrollbarChecked"] = {
 ["ScrollbarSetChecked"] = false,
+},
+["dejacharacterstatsShowAverageRepairChecked"] = {
+["ShowAverageRepairSetChecked"] = true,
+},
+["dejacharacterstatsShowDecimalsChecked"] = {
+["SetChecked"] = true,
+},
+["dejacharacterstatsShowDuraChecked"] = {
+["ShowDuraSetChecked"] = true,
+},
+["dejacharacterstatsShowDuraTextureChecked"] = {
+["ShowDuraTextureSetChecked"] = true,
+},
+["dejacharacterstatsShowItemLevelChecked"] = {
+["ShowItemLevelSetChecked"] = true,
+},
+["dejacharacterstatsShowItemRepairChecked"] = {
+["ShowItemRepairSetChecked"] = true,
+},
+["dejacharacterstatsSimpleItemColorChecked"] = {
+["DarkerItemColorChecked"] = false,
+["SimpleItemColorChecked"] = false,
 },
 },
 }

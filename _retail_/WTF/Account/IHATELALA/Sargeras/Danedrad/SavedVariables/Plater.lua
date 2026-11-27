@@ -1,30 +1,30 @@
 
 PlaterDBChr = {
-["resources_on_target"] = false,
-["debuffsBanned"] = {
-},
-["minimap"] = {
-["minimapPos"] = 212.8847459598092,
-["hide"] = true,
-},
-["spellRangeCheckRangeFriendly"] = {
-[260] = 10,
-[261] = 10,
-[259] = 10,
-},
 ["buffsBanned"] = {
+},
+["debuffsBanned"] = {
 },
 ["first_run3"] = {
 ["Player-76-0A2FBD1C"] = true,
 },
+["minimap"] = {
+["hide"] = true,
+["minimapPos"] = 212.8847459598092,
+},
+["resources_on_target"] = false,
 ["spellRangeCheck"] = {
+[259] = "Poisoned Knife",
 [260] = "Pistol Shot",
 [261] = "Shuriken Toss",
-[259] = "Poisoned Knife",
 },
 ["spellRangeCheckRangeEnemy"] = {
+[259] = 30,
 [260] = 20,
 [261] = 30,
-[259] = 30,
+},
+["spellRangeCheckRangeFriendly"] = {
+[259] = 10,
+[260] = 10,
+[261] = 10,
 },
 }

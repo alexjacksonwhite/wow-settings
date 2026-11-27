@@ -1,10 +1,10 @@
 
 ForeverDungeonJournalCharacterDB = {
-["hiddenDungeons"] = {
-},
 ["favouriteItems"] = {
 },
-["rpgKills"] = {
+["hiddenDungeons"] = {
 },
 ["journalMode"] = "rpg",
+["rpgKills"] = {
+},
 }

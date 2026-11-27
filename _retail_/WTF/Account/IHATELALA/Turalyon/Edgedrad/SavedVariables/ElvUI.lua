@@ -1,6 +1,5 @@
 
 ElvCharacterDB = {
-["ConvertKeybindings"] = true,
 ["ChatEditHistory"] = {
 "/alto show",
 "/opie",
@@ -27,9 +26,10 @@ false,
 false,
 false,
 false,
-[52] = "|cfff48cbaAleresh-Area52|r",
-[51] = 1734856740,
 [50] = "CHAT_MSG_SAY",
+[51] = 1734856740,
+[52] = "|cfff48cbaAleresh-Area52|r",
 },
 },
+["ConvertKeybindings"] = true,
 }

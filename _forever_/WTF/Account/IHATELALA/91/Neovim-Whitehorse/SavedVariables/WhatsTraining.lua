@@ -7,13 +7,6 @@ WT_IgnoredSpells = {
 WT_PriceFaction = "auto"
 WT_HideWeaponSkillSwitcher = false
 WT_Crafting = {
-["settings"] = {
-["showMerchantsFavorRecipes"] = false,
-["showOtherFactionRecipes"] = false,
-["showReputationRecipes"] = false,
-},
-["selectedProfessions"] = {
-},
 ["expandedProfessions"] = {
 {
 },
@@ -26,12 +19,19 @@ WT_Crafting = {
 {
 },
 },
+["selectedProfessions"] = {
+},
 ["selectedSources"] = {
-["world_object"] = false,
-["trainer"] = true,
+["crafted"] = false,
 ["drop"] = false,
 ["quest"] = true,
-["crafted"] = false,
+["trainer"] = true,
 ["vendor"] = true,
+["world_object"] = false,
+},
+["settings"] = {
+["showMerchantsFavorRecipes"] = false,
+["showOtherFactionRecipes"] = false,
+["showReputationRecipes"] = false,
 },
 }

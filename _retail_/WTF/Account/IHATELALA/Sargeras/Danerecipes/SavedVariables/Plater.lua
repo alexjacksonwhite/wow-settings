@@ -1,11 +1,8 @@
 
 PlaterDBChr = {
-["spellRangeCheckRangeFriendly"] = {
-[260] = 10,
-[261] = 10,
-[259] = 10,
-},
 ["buffsBanned"] = {
+},
+["debuffsBanned"] = {
 },
 ["first_run3"] = {
 ["Player-76-0C025661"] = true,
@@ -14,11 +11,14 @@ PlaterDBChr = {
 ["hide"] = true,
 },
 ["resources_on_target"] = false,
-["debuffsBanned"] = {
-},
 ["spellRangeCheckRangeEnemy"] = {
+[259] = 30,
 [260] = 20,
 [261] = 30,
-[259] = 30,
+},
+["spellRangeCheckRangeFriendly"] = {
+[259] = 10,
+[260] = 10,
+[261] = 10,
 },
 }

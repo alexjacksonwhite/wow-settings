@@ -1,10 +1,10 @@
 
 MogItDB = {
-["profileKeys"] = {
-["Danedrad - Fyrakk"] = "Default",
-},
 ["global"] = {
 ["version"] = "v4.0.0",
+},
+["profileKeys"] = {
+["Danedrad - Fyrakk"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {

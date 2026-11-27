@@ -6,9 +6,9 @@ DataStore_Currencies_Characters = {
 },
 }
 DataStore_Currencies_Catalog = {
+["Count"] = 0,
 ["List"] = {
 },
-["Count"] = 0,
 ["Set"] = {
 },
 }
@@ -17,9 +17,9 @@ DataStore_Currencies_Info = {
 DataStore_Currencies_Max = {
 }
 DataStore_Currencies_Headers = {
+["Count"] = 0,
 ["List"] = {
 },
-["Count"] = 0,
 ["Set"] = {
 },
 }

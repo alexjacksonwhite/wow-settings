@@ -1,54 +1,54 @@
 
 BtWLoadoutsCollapsed = {
-	["equipment"] = {
-	},
-	["talents"] = {
-	},
-	["pvptalents"] = {
-	},
-	["profiles"] = {
+	["actionbars"] = {
 	},
 	["conditions"] = {
+	},
+	["equipment"] = {
 	},
 	["essences"] = {
 	},
-	["actionbars"] = {
+	["profiles"] = {
+	},
+	["pvptalents"] = {
+	},
+	["talents"] = {
 	},
 }
 BtWLoadoutsCategories = {
-	["equipment"] = {
-		"character", -- [1]
-	},
-	["talents"] = {
-		"spec", -- [1]
-	},
-	["pvptalents"] = {
-		"spec", -- [1]
-	},
-	["profiles"] = {
-		"spec", -- [1]
+	["actionbars"] = {
 	},
 	["conditions"] = {
+	},
+	["equipment"] = {
+		"character", -- [1]
 	},
 	["essences"] = {
 		"role", -- [1]
 	},
-	["actionbars"] = {
+	["profiles"] = {
+		"spec", -- [1]
+	},
+	["pvptalents"] = {
+		"spec", -- [1]
+	},
+	["talents"] = {
+		"spec", -- [1]
 	},
 }
 BtWLoadoutsFilters = {
-	["equipment"] = {
-	},
-	["talents"] = {
-	},
-	["pvptalents"] = {
-	},
-	["profiles"] = {
+	["actionbars"] = {
 	},
 	["conditions"] = {
 	},
+	["equipment"] = {
+	},
 	["essences"] = {
 	},
-	["actionbars"] = {
+	["profiles"] = {
+	},
+	["pvptalents"] = {
+	},
+	["talents"] = {
 	},
 }

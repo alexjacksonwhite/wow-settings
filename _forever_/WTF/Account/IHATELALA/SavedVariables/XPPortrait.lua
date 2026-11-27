@@ -1,31 +1,31 @@
 
 XPPortraitDB = {
-["nameplate"] = {
-["y"] = 0,
-["x"] = 0,
+["animate"] = false,
+["fillLook"] = "animated",
+["hideNative"] = false,
+["hideTracker"] = false,
+["level"] = {
 ["size"] = 0,
+["x"] = 0,
+["y"] = 0,
 },
 ["levelRing"] = "around",
-["portrait"] = {
-["y"] = 0,
-["x"] = 0,
-["size"] = 0,
-},
-["hideTracker"] = false,
-["repAtMax"] = true,
-["level"] = {
-["y"] = 0,
-["x"] = 0,
-["size"] = 0,
-},
-["fillLook"] = "animated",
-["v"] = 7,
 ["levelText"] = "level",
-["ringTexture"] = "textured",
-["style"] = "portrait",
-["hideNative"] = false,
-["animate"] = false,
-["showRested"] = true,
+["nameplate"] = {
+["size"] = 0,
+["x"] = 0,
+["y"] = 0,
+},
 ["petStyle"] = "portrait",
+["portrait"] = {
+["size"] = 0,
+["x"] = 0,
+["y"] = 0,
+},
+["repAtMax"] = true,
+["ringTexture"] = "textured",
 ["showQuest"] = false,
+["showRested"] = true,
+["style"] = "portrait",
+["v"] = 7,
 }

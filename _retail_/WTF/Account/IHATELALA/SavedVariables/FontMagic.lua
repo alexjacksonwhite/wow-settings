@@ -1,20 +1,20 @@
 
 FontMagicDB = {
-["minimapAngle"] = 225,
-["minimapHide"] = false,
+["__fmDebugCombatText"] = false,
+["__fmPopularFolderMigrationDone"] = true,
 ["combatOverrides"] = {
 },
-["floatingTextFadeDuration"] = 1,
+["combatTextOutlineMode"] = "NONE",
+["combatTextOutlineTouched"] = false,
 ["extraCombatOverrides"] = {
 },
-["__fmPopularFolderMigrationDone"] = true,
-["combatTextOutlineMode"] = "NONE",
-["showExtraCombatToggles"] = false,
-["incomingOverrides"] = {
-},
-["__fmDebugCombatText"] = false,
 ["favorites"] = {
 },
+["floatingTextFadeDuration"] = 1,
 ["floatingTextGravity"] = 0.5,
-["combatTextOutlineTouched"] = false,
+["incomingOverrides"] = {
+},
+["minimapAngle"] = 225,
+["minimapHide"] = false,
+["showExtraCombatToggles"] = false,
 }

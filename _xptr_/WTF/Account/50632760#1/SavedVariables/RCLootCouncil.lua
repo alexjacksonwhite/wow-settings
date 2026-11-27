@@ -1,8 +1,5 @@
 
 RCLootCouncilDB = {
-["profileKeys"] = {
-["Danedrad - Fyrakk"] = "Default",
-},
 ["global"] = {
 ["log"] = {
 "06/30/25",
@@ -11,6 +8,9 @@ RCLootCouncilDB = {
 "<13:28:58> <INFO>		RCLootCouncil	TradeUI enabled",
 "<13:30:39> <DEBUG>		Supressed events count:",
 },
+},
+["profileKeys"] = {
+["Danedrad - Fyrakk"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {

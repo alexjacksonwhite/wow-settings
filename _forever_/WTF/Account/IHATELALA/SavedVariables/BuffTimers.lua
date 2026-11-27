@@ -1,12 +1,12 @@
 
 BuffTimersDB = {
 ["profileKeys"] = {
+["Anakin Whitehorse"] = "Default",
 ["Bank Whitehorse"] = "Default",
-["Neovim Whitehorse"] = "Default",
+["Brenda Whitehorse"] = "Default",
 ["Dane Whitehorse"] = "Default",
 ["Danedrad Whitehorse"] = "Default",
-["Anakin Whitehorse"] = "Default",
-["Brenda Whitehorse"] = "Default",
+["Neovim Whitehorse"] = "Default",
 },
 ["profiles"] = {
 ["Default"] = {

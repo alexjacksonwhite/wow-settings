@@ -1,777 +1,277 @@
 
 DeathGraphsDBDeaths = {
-	["237214"] = {
-		["hash"] = "237214",
-		["type"] = "deaths",
-		["name"] = "The Hivemind",
-		["id"] = 2372,
-		["diff"] = 14,
-		["boss_table"] = {
-			["diff_string"] = "Normal",
-			["index"] = 5,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "The Hivemind",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "The Hivemind",
-			["diff"] = 14,
-			["id"] = 2333,
-			["ej_instance_id"] = 1180,
-			["killed"] = true,
-		},
-		["player_db"] = {
-		},
-	},
-	["236815"] = {
-		["hash"] = "236815",
-		["type"] = "deaths",
-		["name"] = "Wrathion",
-		["id"] = 2368,
-		["player_db"] = {
-		},
-		["boss_table"] = {
-			["diff_string"] = "Heroic",
-			["index"] = 1,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "Wrathion",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Wrathion",
-			["diff"] = 15,
-			["ej_instance_id"] = 1180,
-			["id"] = 2329,
-			["killed"] = true,
-		},
-		["diff"] = 15,
-	},
-	["237714"] = {
-		["hash"] = "237714",
-		["type"] = "deaths",
-		["name"] = "Dark Inquisitor Xanesh",
-		["id"] = 2377,
-		["diff"] = 14,
-		["boss_table"] = {
-			["diff_string"] = "Normal",
-			["index"] = 4,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "Dark Inquisitor Xanesh",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Dark Inquisitor Xanesh",
-			["diff"] = 14,
-			["id"] = 2328,
-			["ej_instance_id"] = 1180,
-			["killed"] = true,
-		},
-		["player_db"] = {
-		},
-	},
-	["236914"] = {
-		["hash"] = "236914",
-		["type"] = "deaths",
-		["name"] = "Prophet Skitra",
-		["id"] = 2369,
-		["diff"] = 14,
-		["boss_table"] = {
-			["diff_string"] = "Normal",
-			["index"] = 3,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "Prophet Skitra",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Prophet Skitra",
-			["diff"] = 14,
-			["id"] = 2334,
-			["ej_instance_id"] = 1180,
-			["killed"] = true,
-		},
-		["player_db"] = {
-			["Dragai-Draenor"] = {
-				["deaths"] = {
-				},
-				["overall"] = {
-				},
-				["name"] = "Dragai-Draenor",
-			},
-		},
-	},
 	["236414"] = {
-		["hash"] = "236414",
-		["type"] = "deaths",
-		["name"] = "Ra-den the Despoiled",
-		["id"] = 2364,
-		["diff"] = 14,
 		["boss_table"] = {
-			["diff_string"] = "Normal",
-			["index"] = 10,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "Ra-den the Despoiled",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Ra-den the Despoiled",
 			["diff"] = 14,
-			["id"] = 2331,
+			["diff_string"] = "Normal",
 			["ej_instance_id"] = 1180,
+			["encounter"] = "Ra-den the Despoiled",
+			["id"] = 2331,
+			["index"] = 10,
 			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "Ra-den the Despoiled",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
 		},
+		["diff"] = 14,
+		["hash"] = "236414",
+		["id"] = 2364,
+		["name"] = "Ra-den the Despoiled",
 		["player_db"] = {
-			["Hoju-Kel'Thuzad"] = {
-				["name"] = "Hoju-Kel'Thuzad",
-				["class"] = "MAGE",
-				["overall"] = {
-				},
-				["deaths"] = {
-				},
-			},
 			["Heldíene-Quel'Thalas"] = {
-				["name"] = "Heldíene-Quel'Thalas",
 				["class"] = "HUNTER",
-				["overall"] = {
-				},
 				["deaths"] = {
+				},
+				["name"] = "Heldíene-Quel'Thalas",
+				["overall"] = {
 				},
 			},
-			["Worgenus-Ravenholdt"] = {
-				["name"] = "Worgenus-Ravenholdt",
-				["class"] = "DRUID",
-				["overall"] = {
-				},
+			["Hoju-Kel'Thuzad"] = {
+				["class"] = "MAGE",
 				["deaths"] = {
+				},
+				["name"] = "Hoju-Kel'Thuzad",
+				["overall"] = {
 				},
 			},
 			["Korvix"] = {
-				["name"] = "Korvix",
 				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["name"] = "Korvix",
 				["overall"] = {
 				},
+			},
+			["Worgenus-Ravenholdt"] = {
+				["class"] = "DRUID",
 				["deaths"] = {
+				},
+				["name"] = "Worgenus-Ravenholdt",
+				["overall"] = {
 				},
 			},
 		},
-	},
-	["237014"] = {
-		["hash"] = "237014",
 		["type"] = "deaths",
-		["name"] = "Vexiona",
-		["id"] = 2370,
-		["diff"] = 14,
-		["boss_table"] = {
-			["diff_string"] = "Normal",
-			["index"] = 9,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "Vexiona",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Vexiona",
-			["diff"] = 14,
-			["id"] = 2336,
-			["ej_instance_id"] = 1180,
-			["killed"] = true,
-		},
-		["player_db"] = {
-		},
 	},
 	["236515"] = {
+		["boss_table"] = {
+			["diff"] = 15,
+			["diff_string"] = "Heroic",
+			["ej_instance_id"] = 1180,
+			["encounter"] = "Maut",
+			["id"] = 2327,
+			["index"] = 2,
+			["mapid"] = 2217,
+			["name"] = "Maut",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
+		},
+		["diff"] = 15,
 		["hash"] = "236515",
-		["type"] = "deaths",
-		["name"] = "Maut",
 		["id"] = 2365,
+		["name"] = "Maut",
 		["player_db"] = {
 			["Nyleran-Stormrage"] = {
+				["class"] = "DEMONHUNTER",
 				["deaths"] = {
 				},
-				["class"] = "DEMONHUNTER",
 				["name"] = "Nyleran-Stormrage",
 				["overall"] = {
 				},
 			},
 		},
+		["type"] = "deaths",
+	},
+	["236815"] = {
 		["boss_table"] = {
-			["diff_string"] = "Heroic",
-			["index"] = 2,
-			["zone"] = "Ny'alotha, the Waking City",
-			["id"] = 2327,
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Maut",
 			["diff"] = 15,
+			["diff_string"] = "Heroic",
 			["ej_instance_id"] = 1180,
-			["encounter"] = "Maut",
+			["encounter"] = "Wrathion",
+			["id"] = 2329,
+			["index"] = 1,
+			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "Wrathion",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
 		},
 		["diff"] = 15,
+		["hash"] = "236815",
+		["id"] = 2368,
+		["name"] = "Wrathion",
+		["player_db"] = {
+		},
+		["type"] = "deaths",
+	},
+	["236914"] = {
+		["boss_table"] = {
+			["diff"] = 14,
+			["diff_string"] = "Normal",
+			["ej_instance_id"] = 1180,
+			["encounter"] = "Prophet Skitra",
+			["id"] = 2334,
+			["index"] = 3,
+			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "Prophet Skitra",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
+		},
+		["diff"] = 14,
+		["hash"] = "236914",
+		["id"] = 2369,
+		["name"] = "Prophet Skitra",
+		["player_db"] = {
+			["Dragai-Draenor"] = {
+				["deaths"] = {
+				},
+				["name"] = "Dragai-Draenor",
+				["overall"] = {
+				},
+			},
+		},
+		["type"] = "deaths",
+	},
+	["237014"] = {
+		["boss_table"] = {
+			["diff"] = 14,
+			["diff_string"] = "Normal",
+			["ej_instance_id"] = 1180,
+			["encounter"] = "Vexiona",
+			["id"] = 2336,
+			["index"] = 9,
+			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "Vexiona",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
+		},
+		["diff"] = 14,
+		["hash"] = "237014",
+		["id"] = 2370,
+		["name"] = "Vexiona",
+		["player_db"] = {
+		},
+		["type"] = "deaths",
+	},
+	["237214"] = {
+		["boss_table"] = {
+			["diff"] = 14,
+			["diff_string"] = "Normal",
+			["ej_instance_id"] = 1180,
+			["encounter"] = "The Hivemind",
+			["id"] = 2333,
+			["index"] = 5,
+			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "The Hivemind",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
+		},
+		["diff"] = 14,
+		["hash"] = "237214",
+		["id"] = 2372,
+		["name"] = "The Hivemind",
+		["player_db"] = {
+		},
+		["type"] = "deaths",
+	},
+	["237714"] = {
+		["boss_table"] = {
+			["diff"] = 14,
+			["diff_string"] = "Normal",
+			["ej_instance_id"] = 1180,
+			["encounter"] = "Dark Inquisitor Xanesh",
+			["id"] = 2328,
+			["index"] = 4,
+			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "Dark Inquisitor Xanesh",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
+		},
+		["diff"] = 14,
+		["hash"] = "237714",
+		["id"] = 2377,
+		["name"] = "Dark Inquisitor Xanesh",
+		["player_db"] = {
+		},
+		["type"] = "deaths",
 	},
 }
 DeathGraphsDBEndurance = {
-	["237214"] = {
-		["hash"] = "237214",
-		["type"] = "endurance",
-		["name"] = "The Hivemind",
-		["id"] = 2372,
-		["diff"] = 14,
-		["boss_table"] = {
-			["diff_string"] = "Normal",
-			["index"] = 5,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "The Hivemind",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "The Hivemind",
-			["diff"] = 14,
-			["id"] = 2333,
-			["ej_instance_id"] = 1180,
-			["killed"] = true,
-		},
-		["player_db"] = {
-			["Malkner-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Cainbaiç-Proudmoore"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Zerinoiv-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DEMONHUNTER",
-			},
-			["Heldíene-Quel'Thalas"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "HUNTER",
-			},
-			["Derine"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Worgenus-Ravenholdt"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DRUID",
-			},
-			["Bînk-Eldre'Thalas"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PALADIN",
-			},
-			["Hoju-Kel'Thuzad"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "MAGE",
-			},
-			["Forkebomb"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DRUID",
-			},
-			["Korvix"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PALADIN",
-			},
-			["Lanqdk"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DEATHKNIGHT",
-			},
-			["Bendt-Drakkari"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "MAGE",
-			},
-			["Gynsei"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PRIEST",
-			},
-			["Boofajunior-Khaz'goroth"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "WARRIOR",
-			},
-		},
-	},
-	["236815"] = {
-		["hash"] = "236815",
-		["type"] = "endurance",
-		["name"] = "Wrathion",
-		["id"] = 2368,
-		["player_db"] = {
-			["Prestõ-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "WARLOCK",
-				["deaths"] = {
-				},
-			},
-			["Aravvae-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "DEMONHUNTER",
-				["deaths"] = {
-				},
-			},
-			["Wuloc-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "ROGUE",
-				["deaths"] = {
-				},
-			},
-			["Sakndk"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "DEATHKNIGHT",
-				["deaths"] = {
-				},
-			},
-			["Clarew-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "WARRIOR",
-				["deaths"] = {
-				},
-			},
-			["Nyleran-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "DEMONHUNTER",
-				["deaths"] = {
-				},
-			},
-			["Forkebomb"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "DRUID",
-				["deaths"] = {
-				},
-			},
-			["Unhölÿ-Aman'Thul"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "PRIEST",
-				["deaths"] = {
-				},
-			},
-			["Kaílo"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "DEMONHUNTER",
-				["deaths"] = {
-				},
-			},
-			["Vo-Dragonblight"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "SHAMAN",
-				["deaths"] = {
-				},
-			},
-			["Naeture-Azgalor"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "DRUID",
-				["deaths"] = {
-				},
-			},
-			["Ráyzor"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "WARRIOR",
-				["deaths"] = {
-				},
-			},
-			["Krafts-Frostmourne"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "PALADIN",
-				["deaths"] = {
-				},
-			},
-			["Hoofa-Greymane"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "SHAMAN",
-				["deaths"] = {
-				},
-			},
-			["Declined-Frostmourne"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "PALADIN",
-				["deaths"] = {
-				},
-			},
-			["Magnumðong-WyrmrestAccord"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "MONK",
-				["deaths"] = {
-				},
-			},
-		},
-		["boss_table"] = {
-			["diff_string"] = "Heroic",
-			["index"] = 1,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "Wrathion",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Wrathion",
-			["diff"] = 15,
-			["ej_instance_id"] = 1180,
-			["id"] = 2329,
-			["killed"] = true,
-		},
-		["diff"] = 15,
-	},
-	["237714"] = {
-		["hash"] = "237714",
-		["type"] = "endurance",
-		["name"] = "Dark Inquisitor Xanesh",
-		["id"] = 2377,
-		["diff"] = 14,
-		["boss_table"] = {
-			["diff_string"] = "Normal",
-			["index"] = 4,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "Dark Inquisitor Xanesh",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Dark Inquisitor Xanesh",
-			["diff"] = 14,
-			["id"] = 2328,
-			["ej_instance_id"] = 1180,
-			["killed"] = true,
-		},
-		["player_db"] = {
-			["Malkner-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Cainbaiç-Proudmoore"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Zerinoiv-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DEMONHUNTER",
-			},
-			["Heldíene-Quel'Thalas"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "HUNTER",
-			},
-			["Boofajunior-Khaz'goroth"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "WARRIOR",
-			},
-			["Worgenus-Ravenholdt"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DRUID",
-			},
-			["Bînk-Eldre'Thalas"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PALADIN",
-			},
-			["Forkebomb"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DRUID",
-			},
-			["Gynsei"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PRIEST",
-			},
-			["Korvix"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PALADIN",
-			},
-			["Hoju-Kel'Thuzad"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "MAGE",
-			},
-			["Bendt-Drakkari"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "MAGE",
-			},
-			["Derine"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Kerrshaw-Elune"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "ROGUE",
-			},
-		},
-	},
-	["236914"] = {
-		["hash"] = "236914",
-		["type"] = "endurance",
-		["name"] = "Prophet Skitra",
-		["id"] = 2369,
-		["diff"] = 14,
-		["boss_table"] = {
-			["diff_string"] = "Normal",
-			["index"] = 3,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "Prophet Skitra",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Prophet Skitra",
-			["diff"] = 14,
-			["id"] = 2334,
-			["ej_instance_id"] = 1180,
-			["killed"] = true,
-		},
-		["player_db"] = {
-			["Derine"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Dragai-Draenor"] = {
-				["encounters"] = 1,
-				["points"] = 90,
-				["deaths"] = {
-					{
-						1, -- [1]
-						23.92900000000373, -- [2]
-						"Psychic Outburst |cFFFF3333530,555|r", -- [3]
-					}, -- [1]
-				},
-			},
-			["Verønica-Ragnaros"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "WARRIOR",
-			},
-			["Ypilsonn-Ragnaros"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "WARRIOR",
-			},
-			["Bînk-Eldre'Thalas"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PALADIN",
-			},
-			["Hoju-Kel'Thuzad"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "MAGE",
-			},
-			["Malkner-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Worgenus-Ravenholdt"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DRUID",
-			},
-			["Heldíene-Quel'Thalas"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "HUNTER",
-			},
-			["Gynsei"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PRIEST",
-			},
-			["Cainbaiç-Proudmoore"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Forkebomb"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DRUID",
-			},
-			["Rasinbrand-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PALADIN",
-			},
-			["Korvix"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PALADIN",
-			},
-			["Zerinoiv-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DEMONHUNTER",
-			},
-			["Bendt-Drakkari"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "MAGE",
-			},
-			["Boofajunior-Khaz'goroth"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "WARRIOR",
-			},
-			["Kerrshaw-Elune"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "ROGUE",
-			},
-		},
-	},
 	["236414"] = {
-		["hash"] = "236414",
-		["type"] = "endurance",
-		["name"] = "Ra-den the Despoiled",
-		["id"] = 2364,
-		["diff"] = 14,
 		["boss_table"] = {
-			["diff_string"] = "Normal",
-			["index"] = 10,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "Ra-den the Despoiled",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Ra-den the Despoiled",
 			["diff"] = 14,
-			["id"] = 2331,
+			["diff_string"] = "Normal",
 			["ej_instance_id"] = 1180,
+			["encounter"] = "Ra-den the Despoiled",
+			["id"] = 2331,
+			["index"] = 10,
 			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "Ra-den the Despoiled",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
 		},
+		["diff"] = 14,
+		["hash"] = "236414",
+		["id"] = 2364,
+		["name"] = "Ra-den the Despoiled",
 		["player_db"] = {
-			["Malkner-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
+			["Bendt-Drakkari"] = {
+				["class"] = "MAGE",
 				["deaths"] = {
 				},
-				["class"] = "SHAMAN",
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Boofajunior-Khaz'goroth"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Bînk-Eldre'Thalas"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
 			},
 			["Cainbaiç-Proudmoore"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
 				["class"] = "SHAMAN",
-			},
-			["Zerinoiv-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
 				["deaths"] = {
 				},
-				["class"] = "DEMONHUNTER",
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Derine"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Forkebomb"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Gynsei"] = {
+				["class"] = "PRIEST",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
 			},
 			["Heldíene-Quel'Thalas"] = {
-				["encounters"] = 1,
-				["points"] = 90,
+				["class"] = "HUNTER",
 				["deaths"] = {
 					{
 						1, -- [1]
@@ -779,72 +279,11 @@ DeathGraphsDBEndurance = {
 						"Unstable Void |cFFFF3333128,076|r", -- [3]
 					}, -- [1]
 				},
-				["class"] = "HUNTER",
-			},
-			["Boofajunior-Khaz'goroth"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "WARRIOR",
-			},
-			["Worgenus-Ravenholdt"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DRUID",
-			},
-			["Bînk-Eldre'Thalas"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PALADIN",
-			},
-			["Gynsei"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PRIEST",
-			},
-			["Forkebomb"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DRUID",
-			},
-			["Korvix"] = {
 				["encounters"] = 1,
 				["points"] = 90,
-				["deaths"] = {
-					{
-						1, -- [1]
-						42.89000000001397, -- [2]
-						"Unstable Void |cFFFF3333516,934|r", -- [3]
-					}, -- [1]
-				},
-				["class"] = "PALADIN",
-			},
-			["Lanqdk"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DEATHKNIGHT",
-			},
-			["Bendt-Drakkari"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "MAGE",
 			},
 			["Hoju-Kel'Thuzad"] = {
-				["encounters"] = 1,
-				["points"] = 90,
+				["class"] = "MAGE",
 				["deaths"] = {
 					{
 						1, -- [1]
@@ -852,251 +291,155 @@ DeathGraphsDBEndurance = {
 						"Void Collapse |cFFFF3333490,477|r", -- [3]
 					}, -- [1]
 				},
-				["class"] = "MAGE",
-			},
-			["Derine"] = {
 				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-		},
-	},
-	["237014"] = {
-		["hash"] = "237014",
-		["type"] = "endurance",
-		["name"] = "Vexiona",
-		["id"] = 2370,
-		["diff"] = 14,
-		["boss_table"] = {
-			["diff_string"] = "Normal",
-			["index"] = 9,
-			["zone"] = "Ny'alotha, the Waking City",
-			["encounter"] = "Vexiona",
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Vexiona",
-			["diff"] = 14,
-			["id"] = 2336,
-			["ej_instance_id"] = 1180,
-			["killed"] = true,
-		},
-		["player_db"] = {
-			["Malkner-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Cainbaiç-Proudmoore"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Derine"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "SHAMAN",
-			},
-			["Zerinoiv-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DEMONHUNTER",
-			},
-			["Heldíene-Quel'Thalas"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "HUNTER",
-			},
-			["Worgenus-Ravenholdt"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DRUID",
-			},
-			["Lanqdk"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DEATHKNIGHT",
-			},
-			["Bînk-Eldre'Thalas"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PALADIN",
-			},
-			["Forkebomb"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "DRUID",
-			},
-			["Gynsei"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "PRIEST",
+				["points"] = 90,
 			},
 			["Korvix"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
 				["class"] = "PALADIN",
-			},
-			["Hoju-Kel'Thuzad"] = {
+				["deaths"] = {
+					{
+						1, -- [1]
+						42.89000000001397, -- [2]
+						"Unstable Void |cFFFF3333516,934|r", -- [3]
+					}, -- [1]
+				},
 				["encounters"] = 1,
-				["points"] = 100,
+				["points"] = 90,
+			},
+			["Lanqdk"] = {
+				["class"] = "DEATHKNIGHT",
 				["deaths"] = {
 				},
-				["class"] = "MAGE",
-			},
-			["Bendt-Drakkari"] = {
 				["encounters"] = 1,
 				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "MAGE",
 			},
-			["Boofajunior-Khaz'goroth"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "WARRIOR",
-			},
-			["Kerrshaw-Elune"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["deaths"] = {
-				},
-				["class"] = "ROGUE",
-			},
-		},
-	},
-	["236515"] = {
-		["hash"] = "236515",
-		["type"] = "endurance",
-		["name"] = "Maut",
-		["id"] = 2365,
-		["player_db"] = {
-			["Derine"] = {
-				["encounters"] = 1,
-				["points"] = 100,
+			["Malkner-Stormrage"] = {
 				["class"] = "SHAMAN",
 				["deaths"] = {
 				},
-			},
-			["Magnumðong-WyrmrestAccord"] = {
 				["encounters"] = 1,
 				["points"] = 100,
+			},
+			["Worgenus-Ravenholdt"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Zerinoiv-Stormrage"] = {
+				["class"] = "DEMONHUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+		},
+		["type"] = "endurance",
+	},
+	["236515"] = {
+		["boss_table"] = {
+			["diff"] = 15,
+			["diff_string"] = "Heroic",
+			["ej_instance_id"] = 1180,
+			["encounter"] = "Maut",
+			["id"] = 2327,
+			["index"] = 2,
+			["mapid"] = 2217,
+			["name"] = "Maut",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
+		},
+		["diff"] = 15,
+		["hash"] = "236515",
+		["id"] = 2365,
+		["name"] = "Maut",
+		["player_db"] = {
+			["Aravvae-Stormrage"] = {
+				["class"] = "DEMONHUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Clarew-Stormrage"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Declined-Frostmourne"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Derine"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Forkebomb"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Hoofa-Greymane"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Kaílo"] = {
+				["class"] = "DEMONHUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Krafts-Frostmourne"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Lanq"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Magnumðong-WyrmrestAccord"] = {
 				["class"] = "MONK",
 				["deaths"] = {
 				},
-			},
-			["Kaílo"] = {
 				["encounters"] = 1,
 				["points"] = 100,
-				["class"] = "DEMONHUNTER",
-				["deaths"] = {
-				},
-			},
-			["Vo-Dragonblight"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "SHAMAN",
-				["deaths"] = {
-				},
-			},
-			["Unhölÿ-Aman'Thul"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "PRIEST",
-				["deaths"] = {
-				},
-			},
-			["Forkebomb"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "DRUID",
-				["deaths"] = {
-				},
-			},
-			["Declined-Frostmourne"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "PALADIN",
-				["deaths"] = {
-				},
-			},
-			["Aravvae-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "DEMONHUNTER",
-				["deaths"] = {
-				},
-			},
-			["Prestõ-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "WARLOCK",
-				["deaths"] = {
-				},
-			},
-			["Sakndk"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "DEATHKNIGHT",
-				["deaths"] = {
-				},
 			},
 			["Mudpie"] = {
-				["encounters"] = 1,
-				["points"] = 100,
 				["class"] = "SHAMAN",
 				["deaths"] = {
 				},
-			},
-			["Wuloc-Stormrage"] = {
 				["encounters"] = 1,
 				["points"] = 100,
-				["class"] = "ROGUE",
-				["deaths"] = {
-				},
-			},
-			["Clarew-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "WARRIOR",
-				["deaths"] = {
-				},
 			},
 			["Naeture-Azgalor"] = {
-				["encounters"] = 1,
-				["points"] = 100,
 				["class"] = "DRUID",
 				["deaths"] = {
 				},
+				["encounters"] = 1,
+				["points"] = 100,
 			},
 			["Nyleran-Stormrage"] = {
-				["encounters"] = 1,
-				["points"] = 90,
 				["class"] = "DEMONHUNTER",
 				["deaths"] = {
 					{
@@ -1105,61 +448,722 @@ DeathGraphsDBEndurance = {
 						"Obsidian Skin |cFFFF3333528,456|r", -- [3]
 					}, -- [1]
 				},
-			},
-			["Krafts-Frostmourne"] = {
 				["encounters"] = 1,
-				["points"] = 100,
-				["class"] = "PALADIN",
+				["points"] = 90,
+			},
+			["Prestõ-Stormrage"] = {
+				["class"] = "WARLOCK",
 				["deaths"] = {
 				},
-			},
-			["Hoofa-Greymane"] = {
 				["encounters"] = 1,
 				["points"] = 100,
+			},
+			["Ráyzor"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Sakndk"] = {
+				["class"] = "DEATHKNIGHT",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Unhölÿ-Aman'Thul"] = {
+				["class"] = "PRIEST",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Vo-Dragonblight"] = {
 				["class"] = "SHAMAN",
 				["deaths"] = {
 				},
-			},
-			["Lanq"] = {
 				["encounters"] = 1,
 				["points"] = 100,
-				["class"] = "WARRIOR",
+			},
+			["Wuloc-Stormrage"] = {
+				["class"] = "ROGUE",
 				["deaths"] = {
 				},
-			},
-			["Ráyzor"] = {
 				["encounters"] = 1,
 				["points"] = 100,
-				["class"] = "WARRIOR",
-				["deaths"] = {
-				},
 			},
 		},
+		["type"] = "endurance",
+	},
+	["236815"] = {
 		["boss_table"] = {
-			["diff_string"] = "Heroic",
-			["index"] = 2,
-			["zone"] = "Ny'alotha, the Waking City",
-			["id"] = 2327,
-			["mapid"] = 2217,
-			["try_number"] = 1,
-			["name"] = "Maut",
 			["diff"] = 15,
+			["diff_string"] = "Heroic",
 			["ej_instance_id"] = 1180,
-			["encounter"] = "Maut",
+			["encounter"] = "Wrathion",
+			["id"] = 2329,
+			["index"] = 1,
+			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "Wrathion",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
 		},
 		["diff"] = 15,
+		["hash"] = "236815",
+		["id"] = 2368,
+		["name"] = "Wrathion",
+		["player_db"] = {
+			["Aravvae-Stormrage"] = {
+				["class"] = "DEMONHUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Clarew-Stormrage"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Declined-Frostmourne"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Forkebomb"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Hoofa-Greymane"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Kaílo"] = {
+				["class"] = "DEMONHUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Krafts-Frostmourne"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Magnumðong-WyrmrestAccord"] = {
+				["class"] = "MONK",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Naeture-Azgalor"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Nyleran-Stormrage"] = {
+				["class"] = "DEMONHUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Prestõ-Stormrage"] = {
+				["class"] = "WARLOCK",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Ráyzor"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Sakndk"] = {
+				["class"] = "DEATHKNIGHT",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Unhölÿ-Aman'Thul"] = {
+				["class"] = "PRIEST",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Vo-Dragonblight"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Wuloc-Stormrage"] = {
+				["class"] = "ROGUE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+		},
+		["type"] = "endurance",
+	},
+	["236914"] = {
+		["boss_table"] = {
+			["diff"] = 14,
+			["diff_string"] = "Normal",
+			["ej_instance_id"] = 1180,
+			["encounter"] = "Prophet Skitra",
+			["id"] = 2334,
+			["index"] = 3,
+			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "Prophet Skitra",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
+		},
+		["diff"] = 14,
+		["hash"] = "236914",
+		["id"] = 2369,
+		["name"] = "Prophet Skitra",
+		["player_db"] = {
+			["Bendt-Drakkari"] = {
+				["class"] = "MAGE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Boofajunior-Khaz'goroth"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Bînk-Eldre'Thalas"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Cainbaiç-Proudmoore"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Derine"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Dragai-Draenor"] = {
+				["deaths"] = {
+					{
+						1, -- [1]
+						23.92900000000373, -- [2]
+						"Psychic Outburst |cFFFF3333530,555|r", -- [3]
+					}, -- [1]
+				},
+				["encounters"] = 1,
+				["points"] = 90,
+			},
+			["Forkebomb"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Gynsei"] = {
+				["class"] = "PRIEST",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Heldíene-Quel'Thalas"] = {
+				["class"] = "HUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Hoju-Kel'Thuzad"] = {
+				["class"] = "MAGE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Kerrshaw-Elune"] = {
+				["class"] = "ROGUE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Korvix"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Malkner-Stormrage"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Rasinbrand-Stormrage"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Verønica-Ragnaros"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Worgenus-Ravenholdt"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Ypilsonn-Ragnaros"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Zerinoiv-Stormrage"] = {
+				["class"] = "DEMONHUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+		},
+		["type"] = "endurance",
+	},
+	["237014"] = {
+		["boss_table"] = {
+			["diff"] = 14,
+			["diff_string"] = "Normal",
+			["ej_instance_id"] = 1180,
+			["encounter"] = "Vexiona",
+			["id"] = 2336,
+			["index"] = 9,
+			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "Vexiona",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
+		},
+		["diff"] = 14,
+		["hash"] = "237014",
+		["id"] = 2370,
+		["name"] = "Vexiona",
+		["player_db"] = {
+			["Bendt-Drakkari"] = {
+				["class"] = "MAGE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Boofajunior-Khaz'goroth"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Bînk-Eldre'Thalas"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Cainbaiç-Proudmoore"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Derine"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Forkebomb"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Gynsei"] = {
+				["class"] = "PRIEST",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Heldíene-Quel'Thalas"] = {
+				["class"] = "HUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Hoju-Kel'Thuzad"] = {
+				["class"] = "MAGE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Kerrshaw-Elune"] = {
+				["class"] = "ROGUE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Korvix"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Lanqdk"] = {
+				["class"] = "DEATHKNIGHT",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Malkner-Stormrage"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Worgenus-Ravenholdt"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Zerinoiv-Stormrage"] = {
+				["class"] = "DEMONHUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+		},
+		["type"] = "endurance",
+	},
+	["237214"] = {
+		["boss_table"] = {
+			["diff"] = 14,
+			["diff_string"] = "Normal",
+			["ej_instance_id"] = 1180,
+			["encounter"] = "The Hivemind",
+			["id"] = 2333,
+			["index"] = 5,
+			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "The Hivemind",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
+		},
+		["diff"] = 14,
+		["hash"] = "237214",
+		["id"] = 2372,
+		["name"] = "The Hivemind",
+		["player_db"] = {
+			["Bendt-Drakkari"] = {
+				["class"] = "MAGE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Boofajunior-Khaz'goroth"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Bînk-Eldre'Thalas"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Cainbaiç-Proudmoore"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Derine"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Forkebomb"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Gynsei"] = {
+				["class"] = "PRIEST",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Heldíene-Quel'Thalas"] = {
+				["class"] = "HUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Hoju-Kel'Thuzad"] = {
+				["class"] = "MAGE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Korvix"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Lanqdk"] = {
+				["class"] = "DEATHKNIGHT",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Malkner-Stormrage"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Worgenus-Ravenholdt"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Zerinoiv-Stormrage"] = {
+				["class"] = "DEMONHUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+		},
+		["type"] = "endurance",
+	},
+	["237714"] = {
+		["boss_table"] = {
+			["diff"] = 14,
+			["diff_string"] = "Normal",
+			["ej_instance_id"] = 1180,
+			["encounter"] = "Dark Inquisitor Xanesh",
+			["id"] = 2328,
+			["index"] = 4,
+			["killed"] = true,
+			["mapid"] = 2217,
+			["name"] = "Dark Inquisitor Xanesh",
+			["try_number"] = 1,
+			["zone"] = "Ny'alotha, the Waking City",
+		},
+		["diff"] = 14,
+		["hash"] = "237714",
+		["id"] = 2377,
+		["name"] = "Dark Inquisitor Xanesh",
+		["player_db"] = {
+			["Bendt-Drakkari"] = {
+				["class"] = "MAGE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Boofajunior-Khaz'goroth"] = {
+				["class"] = "WARRIOR",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Bînk-Eldre'Thalas"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Cainbaiç-Proudmoore"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Derine"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Forkebomb"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Gynsei"] = {
+				["class"] = "PRIEST",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Heldíene-Quel'Thalas"] = {
+				["class"] = "HUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Hoju-Kel'Thuzad"] = {
+				["class"] = "MAGE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Kerrshaw-Elune"] = {
+				["class"] = "ROGUE",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Korvix"] = {
+				["class"] = "PALADIN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Malkner-Stormrage"] = {
+				["class"] = "SHAMAN",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Worgenus-Ravenholdt"] = {
+				["class"] = "DRUID",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+			["Zerinoiv-Stormrage"] = {
+				["class"] = "DEMONHUNTER",
+				["deaths"] = {
+				},
+				["encounters"] = 1,
+				["points"] = 100,
+			},
+		},
+		["type"] = "endurance",
 	},
 }
 DeathGraphsDBCurrent = {
 	{
+		["bossicon"] = {
+			0.25, -- [1]
+			0.5, -- [2]
+			0.5, -- [3]
+			0.75, -- [4]
+			"Interface\\AddOns\\Details\\images\\raid\\NyalothaRaid_BossFaces", -- [5]
+		},
+		["bossname"] = "Ra-den the Despoiled",
+		["date"] = 424290.241,
 		["deaths"] = {
 			{
-				["maxhealth"] = 358080,
-				["timeofdeath"] = 38.9440000000177,
-				["name"] = "Hoju-Kel'Thuzad",
-				["time"] = 1588643424.109,
 				["class"] = "MAGE",
-				["timestring"] = "0m 38s",
 				["events"] = {
 					{
 						false, -- [1]
@@ -1500,14 +1504,14 @@ DeathGraphsDBCurrent = {
 						"Hoju-Kel'Thuzad", -- [6]
 					}, -- [33]
 				},
+				["maxhealth"] = 358080,
+				["name"] = "Hoju-Kel'Thuzad",
+				["time"] = 1588643424.109,
+				["timeofdeath"] = 38.9440000000177,
+				["timestring"] = "0m 38s",
 			}, -- [1]
 			{
-				["maxhealth"] = 362420,
-				["timeofdeath"] = 42.89000000001397,
-				["name"] = "Korvix",
-				["time"] = 1588643428.055,
 				["class"] = "PALADIN",
-				["timestring"] = "0m 42s",
 				["events"] = {
 					{
 						2, -- [1]
@@ -1864,14 +1868,14 @@ DeathGraphsDBCurrent = {
 						"Korvix", -- [6]
 					}, -- [34]
 				},
+				["maxhealth"] = 362420,
+				["name"] = "Korvix",
+				["time"] = 1588643428.055,
+				["timeofdeath"] = 42.89000000001397,
+				["timestring"] = "0m 42s",
 			}, -- [2]
 			{
-				["maxhealth"] = 460820,
-				["timeofdeath"] = 49.88200000004144,
-				["name"] = "Heldíene-Quel'Thalas",
-				["time"] = 1588643435.047,
 				["class"] = "HUNTER",
-				["timestring"] = "0m 49s",
 				["events"] = {
 					{
 						false, -- [1]
@@ -2224,14 +2228,14 @@ DeathGraphsDBCurrent = {
 						"Heldíene-Quel'Thalas", -- [6]
 					}, -- [33]
 				},
+				["maxhealth"] = 460820,
+				["name"] = "Heldíene-Quel'Thalas",
+				["time"] = 1588643435.047,
+				["timeofdeath"] = 49.88200000004144,
+				["timestring"] = "0m 49s",
 			}, -- [3]
 			{
-				["maxhealth"] = 397340,
-				["timeofdeath"] = 205.4210000000312,
-				["name"] = "Worgenus-Ravenholdt",
-				["time"] = 1588643590.586,
 				["class"] = "DRUID",
-				["timestring"] = "3m 25s",
 				["events"] = {
 					{
 						false, -- [1]
@@ -2594,28 +2598,28 @@ DeathGraphsDBCurrent = {
 						"Worgenus-Ravenholdt", -- [6]
 					}, -- [33]
 				},
+				["maxhealth"] = 397340,
+				["name"] = "Worgenus-Ravenholdt",
+				["time"] = 1588643590.586,
+				["timeofdeath"] = 205.4210000000312,
+				["timestring"] = "3m 25s",
 			}, -- [4]
 		},
-		["bossname"] = "Ra-den the Despoiled",
-		["bossicon"] = {
-			0.25, -- [1]
-			0.5, -- [2]
-			0.5, -- [3]
-			0.75, -- [4]
-			"Interface\\AddOns\\Details\\images\\raid\\NyalothaRaid_BossFaces", -- [5]
-		},
-		["date"] = 424290.241,
 		["timeelapsed"] = 350.5329999999958,
 	}, -- [1]
 	{
+		["bossicon"] = {
+			0.5, -- [1]
+			0.75, -- [2]
+			0, -- [3]
+			0.25, -- [4]
+			"Interface\\AddOns\\Details\\images\\raid\\NyalothaRaid_BossFaces", -- [5]
+		},
+		["bossname"] = "Prophet Skitra",
+		["date"] = 420213.48,
 		["deaths"] = {
 			{
-				["maxhealth"] = 477340,
-				["timeofdeath"] = 23.92900000000373,
-				["name"] = "Dragai-Draenor",
-				["time"] = 1588639410.82,
 				["class"] = "WARRIOR",
-				["timestring"] = "0m 23s",
 				["events"] = {
 					{
 						false, -- [1]
@@ -2952,50 +2956,35 @@ DeathGraphsDBCurrent = {
 						"Dragai-Draenor", -- [6]
 					}, -- [33]
 				},
+				["maxhealth"] = 477340,
+				["name"] = "Dragai-Draenor",
+				["time"] = 1588639410.82,
+				["timeofdeath"] = 23.92900000000373,
+				["timestring"] = "0m 23s",
 			}, -- [1]
 		},
-		["bossname"] = "Prophet Skitra",
-		["bossicon"] = {
-			0.5, -- [1]
-			0.75, -- [2]
-			0, -- [3]
-			0.25, -- [4]
-			"Interface\\AddOns\\Details\\images\\raid\\NyalothaRaid_BossFaces", -- [5]
-		},
-		["date"] = 420213.48,
 		["timeelapsed"] = 272.5619999999763,
 	}, -- [2]
 }
 DeathGraphsDBGraph = {
-	["236914"] = {
-		["deaths"] = {
-			[23] = {
-				1588639659, -- [1]
-			},
-		},
-		["spells"] = {
-		},
-		["ids"] = {
-		},
-	},
 	["236414"] = {
 		["deaths"] = {
-			[49] = {
+			[38] = {
 				1588643736, -- [1]
 			},
 			[42] = {
 				1588643736, -- [1]
 			},
-			[38] = {
+			[49] = {
 				1588643736, -- [1]
 			},
 			[205] = {
 				1588643736, -- [1]
 			},
 		},
-		["spells"] = {
-		},
 		["ids"] = {
+		},
+		["spells"] = {
 		},
 	},
 	["236515"] = {
@@ -3004,9 +2993,20 @@ DeathGraphsDBGraph = {
 				1587428410, -- [1]
 			},
 		},
+		["ids"] = {
+		},
 		["spells"] = {
 		},
+	},
+	["236914"] = {
+		["deaths"] = {
+			[23] = {
+				1588639659, -- [1]
+			},
+		},
 		["ids"] = {
+		},
+		["spells"] = {
 		},
 	},
 }

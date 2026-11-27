@@ -19,24 +19,24 @@ WT_Crafting = {
 {
 },
 },
+["selectedProfessions"] = {
+[129] = true,
+[182] = true,
+[185] = true,
+[356] = true,
+[393] = true,
+},
+["selectedSources"] = {
+["crafted"] = false,
+["drop"] = false,
+["quest"] = true,
+["trainer"] = true,
+["vendor"] = true,
+["world_object"] = false,
+},
 ["settings"] = {
 ["showMerchantsFavorRecipes"] = false,
 ["showOtherFactionRecipes"] = false,
 ["showReputationRecipes"] = false,
-},
-["selectedProfessions"] = {
-[182] = true,
-[356] = true,
-[393] = true,
-[129] = true,
-[185] = true,
-},
-["selectedSources"] = {
-["world_object"] = false,
-["trainer"] = true,
-["drop"] = false,
-["crafted"] = false,
-["vendor"] = true,
-["quest"] = true,
 },
 }

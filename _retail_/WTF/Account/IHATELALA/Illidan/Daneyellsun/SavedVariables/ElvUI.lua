@@ -1,6 +1,5 @@
 
 ElvCharacterDB = {
-["ConvertKeybindings"] = true,
 ["ChatEditHistory"] = {
 "/run local _,_,_,a, b = GetAchievementCriteriaInfo(11152,5) local _,_,_,c, d = GetAchievementCriteriaInfo(11152,6) local _,_,_,e, f = GetAchievementCriteriaInfo(11152,7) local _,_,_,g, h = GetAchievementCriteriaInfo(11152,8) print(\"+\"..a+c+e+g)",
 "/run local _,_,_,a, b = GetAchievementCriteriaInfo(11152,9) local _,_,_,c, d = GetAchievementCriteriaInfo(11152,10) local _,_,_,e, f = GetAchievementCriteriaInfo(11152,11) print(\"+\"..a+c+e..\"/100\")",
@@ -25,4 +24,5 @@ ElvCharacterDB = {
 },
 ["ChatHistoryLog"] = {
 },
+["ConvertKeybindings"] = true,
 }

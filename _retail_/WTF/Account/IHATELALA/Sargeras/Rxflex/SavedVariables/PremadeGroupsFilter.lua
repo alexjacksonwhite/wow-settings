@@ -3,171 +3,171 @@ PremadeGroupsFilterState = {
 ["c114f4"] = {
 ["enabled"] = true,
 },
-["c4f8"] = {
+["c114f5"] = {
 ["enabled"] = true,
-},
-["c1f4"] = {
-["role"] = {
-["heals"] = {
-},
-["tanks"] = {
-},
-["dps"] = {
-},
-["members"] = {
-},
-["expression"] = "",
-},
-},
-["c2f4"] = {
-["enabled"] = true,
-["dungeon"] = {
-["difficulty"] = {
-},
-["tanks"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["mprating"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["heals"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["dps"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["members"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["expression"] = "",
-},
-},
-["c9f8"] = {
-["enabled"] = true,
-},
-["c121f4"] = {
-["enabled"] = true,
-["delve"] = {
-["tanks"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["delvetier"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["heals"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["dps"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["members"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["expression"] = "",
-},
-},
-["version"] = 8,
-["c3f6"] = {
-["enabled"] = false,
-["raid"] = {
-["difficulty"] = {
-},
-["heals"] = {
-},
-["tanks"] = {
-},
-["defeated"] = {
-},
-["dps"] = {
-},
-["members"] = {
-},
-["expression"] = "",
-},
 },
 ["c114f6"] = {
 ["enabled"] = true,
 },
-["c114f5"] = {
-["enabled"] = true,
-},
-["c3f5"] = {
-["enabled"] = true,
-["raid"] = {
-["difficulty"] = {
-},
-["heals"] = {
+["c121f4"] = {
+["delve"] = {
+["delvetier"] = {
+["act"] = false,
 ["max"] = "",
 ["min"] = "",
-["act"] = false,
-},
-["tanks"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["defeated"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
 },
 ["dps"] = {
+["act"] = false,
 ["max"] = "",
 ["min"] = "",
-["act"] = false,
-},
-["members"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
 },
 ["expression"] = "",
+["heals"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
 },
+["members"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["tanks"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+},
+["enabled"] = true,
+},
+["c1f4"] = {
+["role"] = {
+["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
+},
+["members"] = {
+},
+["tanks"] = {
+},
+},
+},
+["c2f4"] = {
+["dungeon"] = {
+["difficulty"] = {
+},
+["dps"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["expression"] = "",
+["heals"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["members"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["mprating"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["tanks"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+},
+["enabled"] = true,
 },
 ["c3f1"] = {
 ["enabled"] = true,
 ["role"] = {
-["heals"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["tanks"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
 ["dps"] = {
+["act"] = false,
 ["max"] = "",
 ["min"] = "",
-["act"] = false,
-},
-["members"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
 },
 ["expression"] = "not voice",
+["heals"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["members"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["tanks"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
 },
 },
+},
+["c3f5"] = {
+["enabled"] = true,
+["raid"] = {
+["defeated"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["difficulty"] = {
+},
+["dps"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["expression"] = "",
+["heals"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["members"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+["tanks"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
+},
+},
+["c3f6"] = {
+["enabled"] = false,
+["raid"] = {
+["defeated"] = {
+},
+["difficulty"] = {
+},
+["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
+},
+["members"] = {
+},
+["tanks"] = {
+},
+},
+},
+["c4f8"] = {
+["enabled"] = true,
+},
+["c9f8"] = {
+["enabled"] = true,
+},
+["version"] = 8,
 }

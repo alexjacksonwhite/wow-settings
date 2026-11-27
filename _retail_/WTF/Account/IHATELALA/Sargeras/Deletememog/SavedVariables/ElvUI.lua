@@ -1,9 +1,9 @@
 
 ElvCharacterDB = {
-["ConvertKeybindings"] = true,
 ["ChatEditHistory"] = {
 "/att",
 },
 ["ChatHistoryLog"] = {
 },
+["ConvertKeybindings"] = true,
 }

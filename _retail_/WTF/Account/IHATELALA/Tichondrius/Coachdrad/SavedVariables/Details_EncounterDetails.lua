@@ -1,9 +1,46 @@
 
 EncounterDetailsDB = {
 ["chartData"] = {
+[12] = {
+},
+[80] = {
+},
+[84] = {
+},
+[88] = {
+},
+[92] = {
+},
+[135] = {
+},
 [178] = {
 ["Raid Damage Done"] = {
 ["__time"] = 1753141379,
+},
+},
+[179] = {
+["Raid Damage Done"] = {
+53057,
+["__time"] = 1753141385,
+["max_value"] = 53057,
+},
+},
+[180] = {
+["Raid Damage Done"] = {
+66606,
+46510,
+["__time"] = 1753141400,
+["max_value"] = 66606,
+},
+},
+[181] = {
+["Raid Damage Done"] = {
+32733,
+19640,
+0,
+20324,
+["__time"] = 1753141413,
+["max_value"] = 32733,
 },
 },
 [182] = {
@@ -61,8 +98,28 @@ EncounterDetailsDB = {
 0,
 0,
 0,
-["max_value"] = 39823,
 ["__time"] = 1753141485,
+["max_value"] = 39823,
+},
+},
+[183] = {
+["Raid Damage Done"] = {
+["__time"] = 1753141488,
+},
+},
+[184] = {
+["Raid Damage Done"] = {
+0,
+8129,
+["__time"] = 1753141490,
+["max_value"] = 8129,
+},
+},
+[185] = {
+["Raid Damage Done"] = {
+52291,
+["__time"] = 1753141495,
+["max_value"] = 52291,
 },
 },
 [186] = {
@@ -72,253 +129,28 @@ EncounterDetailsDB = {
 0,
 0,
 0,
-["max_value"] = 39280,
 ["__time"] = 1753141507,
+["max_value"] = 39280,
 },
-},
-[88] = {
-},
-[179] = {
-["Raid Damage Done"] = {
-53057,
-["max_value"] = 53057,
-["__time"] = 1753141385,
-},
-},
-[183] = {
-["Raid Damage Done"] = {
-["__time"] = 1753141488,
-},
-},
-[80] = {
 },
 [187] = {
 ["Raid Damage Done"] = {
 ["__time"] = 1753141526,
 },
 },
-[84] = {
-},
-[12] = {
-},
-[92] = {
-},
-[184] = {
-["Raid Damage Done"] = {
-0,
-8129,
-["max_value"] = 8129,
-["__time"] = 1753141490,
-},
-},
 [188] = {
 ["Raid Damage Done"] = {
 60973,
-["max_value"] = 60973,
 ["__time"] = 1753141539,
-},
-},
-[135] = {
-},
-[180] = {
-["Raid Damage Done"] = {
-66606,
-46510,
-["max_value"] = 66606,
-["__time"] = 1753141400,
-},
-},
-[181] = {
-["Raid Damage Done"] = {
-32733,
-19640,
-0,
-20324,
-["max_value"] = 32733,
-["__time"] = 1753141413,
-},
-},
-[185] = {
-["Raid Damage Done"] = {
-52291,
-["max_value"] = 52291,
-["__time"] = 1753141495,
+["max_value"] = 60973,
 },
 },
 [189] = {
 ["Raid Damage Done"] = {
 40648,
-["max_value"] = 40648,
 ["__time"] = 1753141542,
+["max_value"] = 40648,
 },
-},
-},
-["encounter_spells"] = {
-[18392] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Onyxia",
-},
-[156963] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Teron'gor",
-},
-[61248] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Tenebron",
-},
-[155646] = {
-["school"] = 2,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Vigilant Kaathar",
-},
-[61251] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Vesperon",
-},
-[48639] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Ymirjar Warrior",
-},
-[18431] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Onyxia",
-},
-[154415] = {
-["school"] = 48,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Soulbinder Nyami",
-},
-[61632] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Sartharion",
-},
-[59246] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Ymirjar Witch Doctor",
-},
-[56397] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Scion of Eternity",
-},
-[58105] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Shadron",
-},
-[153234] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Azzakel",
-},
-[58942] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Onyx Brood General",
-},
-[154477] = {
-["school"] = 32,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Soulbinder Nyami",
-},
-[157794] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Sargerei Magus",
-},
-[154526] = {
-["school"] = 2,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Vigilant Kaathar",
-},
-[157168] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Felborne Abyssal",
-},
-[156829] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Teron'gor",
-},
-[152954] = {
-["school"] = 2,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Vigilant Kaathar",
 },
 },
 ["emotes"] = {
@@ -330,6 +162,174 @@ EncounterDetailsDB = {
 },
 {
 ["boss"] = "King Ymiron",
+},
+},
+["encounter_spells"] = {
+[18392] = {
+["school"] = 4,
+["source"] = "Onyxia",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[18431] = {
+["school"] = 1,
+["source"] = "Onyxia",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[48639] = {
+["school"] = 1,
+["source"] = "Ymirjar Warrior",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[56397] = {
+["school"] = 64,
+["source"] = "Scion of Eternity",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[58105] = {
+["school"] = 1,
+["source"] = "Shadron",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[58942] = {
+["school"] = 1,
+["source"] = "Onyx Brood General",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[59246] = {
+["school"] = 32,
+["source"] = "Ymirjar Witch Doctor",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[61248] = {
+["school"] = 1,
+["source"] = "Tenebron",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[61251] = {
+["school"] = 1,
+["source"] = "Vesperon",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[61632] = {
+["school"] = 1,
+["source"] = "Sartharion",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[152954] = {
+["school"] = 2,
+["source"] = "Vigilant Kaathar",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[153234] = {
+["school"] = 1,
+["source"] = "Azzakel",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[154415] = {
+["school"] = 48,
+["source"] = "Soulbinder Nyami",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[154477] = {
+["school"] = 32,
+["source"] = "Soulbinder Nyami",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[154526] = {
+["school"] = 2,
+["source"] = "Vigilant Kaathar",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[155646] = {
+["school"] = 2,
+["source"] = "Vigilant Kaathar",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[156829] = {
+["school"] = 32,
+["source"] = "Teron'gor",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[156963] = {
+["school"] = 4,
+["source"] = "Teron'gor",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[157168] = {
+["school"] = 1,
+["source"] = "Felborne Abyssal",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[157794] = {
+["school"] = 64,
+["source"] = "Sargerei Magus",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
 },
 },
 }

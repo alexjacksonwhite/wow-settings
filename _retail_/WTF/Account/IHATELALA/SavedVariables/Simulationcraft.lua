@@ -1,152 +1,128 @@
 
 SimulationCraftDB = {
 ["profileKeys"] = {
-["Danedrad - Sargeras"] = "Danedrad - Sargeras",
-["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
-["Judygemstne - Sargeras"] = "Judygemstne - Sargeras",
-["Dawnforgeram - Sargeras"] = "Dawnforgeram - Sargeras",
-["Rmdruidtwoda - Sargeras"] = "Rmdruidtwoda - Sargeras",
-["Dotemupdane - Sargeras"] = "Dotemupdane - Sargeras",
-["Lanqaffair - Sargeras"] = "Lanqaffair - Sargeras",
-["Coachdrad - Tichondrius"] = "Coachdrad - Tichondrius",
 ["Alderson - Turalyon"] = "Alderson - Turalyon",
-["Wafflestomp - Sargeras"] = "Wafflestomp - Sargeras",
-["Daneyellsun - Sargeras"] = "Daneyellsun - Sargeras",
-["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
-["Nachobolt - Turalyon"] = "Nachobolt - Turalyon",
-["Pvpracial - Sargeras"] = "Pvpracial - Sargeras",
-["Bursday - Sargeras"] = "Bursday - Sargeras",
-["Wantthemog - Sargeras"] = "Wantthemog - Sargeras",
-["Bowdelete - Illidan"] = "Bowdelete - Illidan",
-["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
-["Jessgemstone - Sargeras"] = "Jessgemstone - Sargeras",
-["Danedrad - Turalyon"] = "Danedrad - Turalyon",
-["Deletememog - Sargeras"] = "Deletememog - Sargeras",
-["Danecage - Sargeras"] = "Danecage - Sargeras",
-["Rmdrudane - Sargeras"] = "Rmdrudane - Sargeras",
-["Scuffdrad - Sargeras"] = "Scuffdrad - Sargeras",
-["Daneirin - Turalyon"] = "Daneirin - Turalyon",
-["Schmidtyy - Turalyon"] = "Schmidtyy - Turalyon",
-["Umknowm - Sargeras"] = "Umknowm - Sargeras",
-["Hagdrad - Sargeras"] = "Hagdrad - Sargeras",
-["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
-["Swogranka - Sargeras"] = "Swogranka - Sargeras",
-["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
-["Testaddon - Sargeras"] = "Testaddon - Sargeras",
-["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
-["Yesdrad - Tichondrius"] = "Yesdrad - Tichondrius",
-["Dotemupdane - Turalyon"] = "Dotemupdane - Turalyon",
-["Automaton - Sargeras"] = "Automaton - Sargeras",
-["Flexican - Turalyon"] = "Flexican - Turalyon",
-["Danedrad - Illidan"] = "Danedrad - Illidan",
-["Skullslapper - Sargeras"] = "Skullslapper - Sargeras",
-["Noodler - Turalyon"] = "Noodler - Turalyon",
-["Furdrad - Sargeras"] = "Furdrad - Sargeras",
-["Dotemupdane - Dalaran"] = "Dotemupdane - Dalaran",
-["Danebankgear - Sargeras"] = "Danebankgear - Sargeras",
-["Rxdanedrad - Sargeras"] = "Rxdanedrad - Sargeras",
-["Rxdotemupdan - Sargeras"] = "Rxdotemupdan - Sargeras",
-["Reppanda - Sargeras"] = "Reppanda - Sargeras",
-["Ratdrad - Sargeras"] = "Ratdrad - Sargeras",
-["Rxforkebomb - Sargeras"] = "Rxforkebomb - Sargeras",
-["Releyna - Turalyon"] = "Releyna - Turalyon",
-["Rxdaneyelsun - Sargeras"] = "Rxdaneyelsun - Sargeras",
-["Flexxican - Sargeras"] = "Flexxican - Sargeras",
-["Toenisdrad - Sargeras"] = "Toenisdrad - Sargeras",
-["Hoofgoofin - Sargeras"] = "Hoofgoofin - Sargeras",
 ["Anakin - Sargeras"] = "Anakin - Sargeras",
-["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
-["Buyrecipe - Caelestrasz"] = "Buyrecipe - Caelestrasz",
-["Dabelas - Turalyon"] = "Dabelas - Turalyon",
-["Euclid - Sargeras"] = "Euclid - Sargeras",
+["Automaton - Sargeras"] = "Automaton - Sargeras",
 ["Barcaner - Sargeras"] = "Barcaner - Sargeras",
-["Legendane - Area 52"] = "Legendane - Area 52",
-["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
-["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
-["Kahunnaa - Sargeras"] = "Kahunnaa - Sargeras",
-["Supadane - Turalyon"] = "Supadane - Turalyon",
-["Daneling - Turalyon"] = "Daneling - Turalyon",
+["Bowdelete - Illidan"] = "Bowdelete - Illidan",
+["Bursday - Sargeras"] = "Bursday - Sargeras",
+["Buyrecipe - Caelestrasz"] = "Buyrecipe - Caelestrasz",
+["Coachdrad - Tichondrius"] = "Coachdrad - Tichondrius",
+["Dabelas - Turalyon"] = "Dabelas - Turalyon",
 ["Danebank - Sargeras"] = "Danebank - Sargeras",
+["Danebankgear - Sargeras"] = "Danebankgear - Sargeras",
+["Danecage - Sargeras"] = "Danecage - Sargeras",
+["Danedrad - Illidan"] = "Danedrad - Illidan",
+["Danedrad - Sargeras"] = "Danedrad - Sargeras",
+["Danedrad - Turalyon"] = "Danedrad - Turalyon",
 ["Danedred - Sargeras"] = "Danedred - Sargeras",
-["Yesitisi - Sargeras"] = "Yesitisi - Sargeras",
-["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
+["Daneirin - Turalyon"] = "Daneirin - Turalyon",
+["Daneling - Turalyon"] = "Daneling - Turalyon",
+["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
 ["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
-["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
+["Daneyellsun - Sargeras"] = "Daneyellsun - Sargeras",
+["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
+["Dawnforgeram - Sargeras"] = "Dawnforgeram - Sargeras",
+["Deletememog - Sargeras"] = "Deletememog - Sargeras",
+["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
+["Dotemupdane - Dalaran"] = "Dotemupdane - Dalaran",
+["Dotemupdane - Sargeras"] = "Dotemupdane - Sargeras",
+["Dotemupdane - Turalyon"] = "Dotemupdane - Turalyon",
+["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
+["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
 ["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
-["Rxdaddyo - Sargeras"] = "Rxdaddyo - Sargeras",
+["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Euclid - Sargeras"] = "Euclid - Sargeras",
+["Flexican - Turalyon"] = "Flexican - Turalyon",
+["Flexxican - Sargeras"] = "Flexxican - Sargeras",
 ["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
-["Rxrelena - Sargeras"] = "Rxrelena - Sargeras",
-["Rxflexican - Turalyon"] = "Rxflexican - Turalyon",
-["Rxkoto - Sargeras"] = "Rxkoto - Sargeras",
+["Furdrad - Sargeras"] = "Furdrad - Sargeras",
+["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
+["Hagdrad - Sargeras"] = "Hagdrad - Sargeras",
+["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
+["Hoofgoofin - Sargeras"] = "Hoofgoofin - Sargeras",
+["Jessgemstone - Sargeras"] = "Jessgemstone - Sargeras",
+["Judygemstne - Sargeras"] = "Judygemstne - Sargeras",
+["Kahunnaa - Sargeras"] = "Kahunnaa - Sargeras",
+["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
+["Lanqaffair - Sargeras"] = "Lanqaffair - Sargeras",
+["Legendane - Area 52"] = "Legendane - Area 52",
 ["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
+["Nachobolt - Turalyon"] = "Nachobolt - Turalyon",
+["Noodler - Turalyon"] = "Noodler - Turalyon",
+["Pvpracial - Sargeras"] = "Pvpracial - Sargeras",
+["Ratdrad - Sargeras"] = "Ratdrad - Sargeras",
+["Releyna - Turalyon"] = "Releyna - Turalyon",
+["Reppanda - Sargeras"] = "Reppanda - Sargeras",
+["Rmdrudane - Sargeras"] = "Rmdrudane - Sargeras",
+["Rmdruidtwoda - Sargeras"] = "Rmdruidtwoda - Sargeras",
+["Rxdaddyo - Sargeras"] = "Rxdaddyo - Sargeras",
+["Rxdanedrad - Sargeras"] = "Rxdanedrad - Sargeras",
+["Rxdaneyelsun - Sargeras"] = "Rxdaneyelsun - Sargeras",
+["Rxdotemupdan - Sargeras"] = "Rxdotemupdan - Sargeras",
+["Rxflexican - Turalyon"] = "Rxflexican - Turalyon",
+["Rxforkebomb - Sargeras"] = "Rxforkebomb - Sargeras",
+["Rxkoto - Sargeras"] = "Rxkoto - Sargeras",
+["Rxrelena - Sargeras"] = "Rxrelena - Sargeras",
+["Schmidtyy - Turalyon"] = "Schmidtyy - Turalyon",
+["Scuffdrad - Sargeras"] = "Scuffdrad - Sargeras",
+["Skullslapper - Sargeras"] = "Skullslapper - Sargeras",
+["Supadane - Turalyon"] = "Supadane - Turalyon",
+["Swogranka - Sargeras"] = "Swogranka - Sargeras",
+["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
+["Testaddon - Sargeras"] = "Testaddon - Sargeras",
+["Toenisdrad - Sargeras"] = "Toenisdrad - Sargeras",
+["Umknowm - Sargeras"] = "Umknowm - Sargeras",
+["Wafflestomp - Sargeras"] = "Wafflestomp - Sargeras",
+["Wantthemog - Sargeras"] = "Wantthemog - Sargeras",
+["Yesdrad - Tichondrius"] = "Yesdrad - Tichondrius",
+["Yesitisi - Sargeras"] = "Yesitisi - Sargeras",
+["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
 },
 ["profiles"] = {
+["Alderson - Turalyon"] = {
+},
+["Anakin - Sargeras"] = {
+},
+["Automaton - Sargeras"] = {
+},
+["Barcaner - Sargeras"] = {
+},
+["Bowdelete - Illidan"] = {
+},
+["Bursday - Sargeras"] = {
+},
+["Buyrecipe - Caelestrasz"] = {
+},
+["Coachdrad - Tichondrius"] = {
+["minimap"] = {
+["hide"] = true,
+["minimapPos"] = 207.5615007059183,
+},
+},
+["Dabelas - Turalyon"] = {
+},
+["Danebank - Sargeras"] = {
+},
+["Danebankgear - Sargeras"] = {
+},
+["Danecage - Sargeras"] = {
+["minimap"] = {
+["hide"] = true,
+["minimapPos"] = 192.6118870269212,
+},
+},
+["Danedrad - Illidan"] = {
+},
 ["Danedrad - Sargeras"] = {
 ["frame"] = {
 ["ofsx"] = -1.666752099990845,
 ["ofsy"] = 1.66667914390564,
 },
 ["minimap"] = {
+["hide"] = true,
 ["minimapPos"] = 195.8085308980566,
-["hide"] = true,
-},
-},
-["Landfall - Mal'Ganis"] = {
-},
-["Judygemstne - Sargeras"] = {
-["minimap"] = {
-["hide"] = true,
-},
-},
-["Dawnforgeram - Sargeras"] = {
-},
-["Rmdruidtwoda - Sargeras"] = {
-},
-["Dotemupdane - Sargeras"] = {
-},
-["Lanqaffair - Sargeras"] = {
-},
-["Coachdrad - Tichondrius"] = {
-["minimap"] = {
-["minimapPos"] = 207.5615007059183,
-["hide"] = true,
-},
-},
-["Alderson - Turalyon"] = {
-},
-["Wafflestomp - Sargeras"] = {
-},
-["Daneyellsun - Sargeras"] = {
-["minimap"] = {
-["minimapPos"] = 152.2203641749619,
-},
-},
-["Dijkstras - Sargeras"] = {
-["minimap"] = {
-["minimapPos"] = 194.0362868421125,
-},
-},
-["Nachobolt - Turalyon"] = {
-["minimap"] = {
-["minimapPos"] = 266.3784218536065,
-},
-},
-["Pvpracial - Sargeras"] = {
-},
-["Bursday - Sargeras"] = {
-},
-["Wantthemog - Sargeras"] = {
-},
-["Bowdelete - Illidan"] = {
-},
-["Earthenussy - Sargeras"] = {
-["minimap"] = {
-["minimapPos"] = 181.3639463051773,
-},
-},
-["Jessgemstone - Sargeras"] = {
-["minimap"] = {
-["hide"] = true,
 },
 },
 ["Danedrad - Turalyon"] = {
@@ -154,131 +130,16 @@ SimulationCraftDB = {
 ["minimapPos"] = 209.9320278010963,
 },
 },
-["Deletememog - Sargeras"] = {
-},
-["Danecage - Sargeras"] = {
-["minimap"] = {
-["minimapPos"] = 192.6118870269212,
-["hide"] = true,
-},
-},
-["Rmdrudane - Sargeras"] = {
-},
-["Scuffdrad - Sargeras"] = {
+["Danedred - Sargeras"] = {
 },
 ["Daneirin - Turalyon"] = {
 },
-["Schmidtyy - Turalyon"] = {
-},
-["Umknowm - Sargeras"] = {
-},
-["Hagdrad - Sargeras"] = {
-["minimap"] = {
-["hide"] = true,
-},
-},
-["Edgemasters - Sargeras"] = {
-["minimap"] = {
-["minimapPos"] = 262.1936527880889,
-},
-},
-["Swogranka - Sargeras"] = {
-},
-["Yojimbosun - Turalyon"] = {
-},
-["Testaddon - Sargeras"] = {
-},
-["Gimmemounta - Sargeras"] = {
-},
-["Yesdrad - Tichondrius"] = {
-},
-["Dotemupdane - Turalyon"] = {
-},
-["Automaton - Sargeras"] = {
-},
-["Flexican - Turalyon"] = {
-},
-["Danedrad - Illidan"] = {
-},
-["Skullslapper - Sargeras"] = {
-},
-["Noodler - Turalyon"] = {
-["minimap"] = {
-["hide"] = true,
-},
-},
-["Furdrad - Sargeras"] = {
-},
-["Dotemupdane - Dalaran"] = {
-},
-["Danebankgear - Sargeras"] = {
-},
-["Rxdanedrad - Sargeras"] = {
-},
-["Rxdotemupdan - Sargeras"] = {
-["minimap"] = {
-["hide"] = true,
-},
-},
-["Reppanda - Sargeras"] = {
-},
-["Ratdrad - Sargeras"] = {
-},
-["Rxforkebomb - Sargeras"] = {
-["minimap"] = {
-["hide"] = true,
-},
-},
-["Releyna - Turalyon"] = {
-},
-["Rxdaneyelsun - Sargeras"] = {
-["minimap"] = {
-["hide"] = true,
-},
-},
-["Flexxican - Sargeras"] = {
-["minimap"] = {
-["minimapPos"] = 182.5791250604534,
-},
-},
-["Toenisdrad - Sargeras"] = {
-},
-["Hoofgoofin - Sargeras"] = {
-},
-["Anakin - Sargeras"] = {
+["Daneling - Turalyon"] = {
 },
 ["Danerecipes - Sargeras"] = {
 ["minimap"] = {
 ["hide"] = true,
 },
-},
-["Buyrecipe - Caelestrasz"] = {
-},
-["Dabelas - Turalyon"] = {
-},
-["Euclid - Sargeras"] = {
-},
-["Barcaner - Sargeras"] = {
-},
-["Legendane - Area 52"] = {
-},
-["Hoofboy - Turalyon"] = {
-},
-["Daneyellsun - Turalyon"] = {
-},
-["Kahunnaa - Sargeras"] = {
-},
-["Supadane - Turalyon"] = {
-},
-["Daneling - Turalyon"] = {
-},
-["Danebank - Sargeras"] = {
-},
-["Danedred - Sargeras"] = {
-},
-["Yesitisi - Sargeras"] = {
-},
-["Dracodrad - Sargeras"] = {
 },
 ["Daneyellsun - Illidan"] = {
 ["frame"] = {
@@ -286,17 +147,53 @@ SimulationCraftDB = {
 ["ofsy"] = 2.499945878982544,
 },
 ["minimap"] = {
-["minimapPos"] = 198.9109950479525,
 ["hide"] = true,
+["minimapPos"] = 198.9109950479525,
 },
 },
-["Tahlro - Mal'Ganis"] = {
+["Daneyellsun - Sargeras"] = {
+["minimap"] = {
+["minimapPos"] = 152.2203641749619,
+},
+},
+["Daneyellsun - Turalyon"] = {
+},
+["Dawnforgeram - Sargeras"] = {
+},
+["Deletememog - Sargeras"] = {
+},
+["Dijkstras - Sargeras"] = {
+["minimap"] = {
+["minimapPos"] = 194.0362868421125,
+},
+},
+["Dotemupdane - Dalaran"] = {
+},
+["Dotemupdane - Sargeras"] = {
+},
+["Dotemupdane - Turalyon"] = {
+},
+["Dracodrad - Sargeras"] = {
+},
+["Earthenussy - Sargeras"] = {
+["minimap"] = {
+["minimapPos"] = 181.3639463051773,
+},
 },
 ["Edgedrad - Turalyon"] = {
 },
-["Rxdaddyo - Sargeras"] = {
+["Edgemasters - Sargeras"] = {
 ["minimap"] = {
-["hide"] = true,
+["minimapPos"] = 262.1936527880889,
+},
+},
+["Euclid - Sargeras"] = {
+},
+["Flexican - Turalyon"] = {
+},
+["Flexxican - Sargeras"] = {
+["minimap"] = {
+["minimapPos"] = 182.5791250604534,
 },
 },
 ["Forkebomb - Sargeras"] = {
@@ -304,7 +201,91 @@ SimulationCraftDB = {
 ["ofsx"] = -7.294639362953603e-05,
 },
 ["minimap"] = {
+["hide"] = true,
 ["minimapPos"] = 126.0936982438652,
+},
+},
+["Furdrad - Sargeras"] = {
+},
+["Gimmemounta - Sargeras"] = {
+},
+["Hagdrad - Sargeras"] = {
+["minimap"] = {
+["hide"] = true,
+},
+},
+["Hoofboy - Turalyon"] = {
+},
+["Hoofgoofin - Sargeras"] = {
+},
+["Jessgemstone - Sargeras"] = {
+["minimap"] = {
+["hide"] = true,
+},
+},
+["Judygemstne - Sargeras"] = {
+["minimap"] = {
+["hide"] = true,
+},
+},
+["Kahunnaa - Sargeras"] = {
+},
+["Landfall - Mal'Ganis"] = {
+},
+["Lanqaffair - Sargeras"] = {
+},
+["Legendane - Area 52"] = {
+},
+["Meatballdrad - Sargeras"] = {
+},
+["Nachobolt - Turalyon"] = {
+["minimap"] = {
+["minimapPos"] = 266.3784218536065,
+},
+},
+["Noodler - Turalyon"] = {
+["minimap"] = {
+["hide"] = true,
+},
+},
+["Pvpracial - Sargeras"] = {
+},
+["Ratdrad - Sargeras"] = {
+},
+["Releyna - Turalyon"] = {
+},
+["Reppanda - Sargeras"] = {
+},
+["Rmdrudane - Sargeras"] = {
+},
+["Rmdruidtwoda - Sargeras"] = {
+},
+["Rxdaddyo - Sargeras"] = {
+["minimap"] = {
+["hide"] = true,
+},
+},
+["Rxdanedrad - Sargeras"] = {
+},
+["Rxdaneyelsun - Sargeras"] = {
+["minimap"] = {
+["hide"] = true,
+},
+},
+["Rxdotemupdan - Sargeras"] = {
+["minimap"] = {
+["hide"] = true,
+},
+},
+["Rxflexican - Turalyon"] = {
+},
+["Rxforkebomb - Sargeras"] = {
+["minimap"] = {
+["hide"] = true,
+},
+},
+["Rxkoto - Sargeras"] = {
+["minimap"] = {
 ["hide"] = true,
 },
 },
@@ -313,14 +294,33 @@ SimulationCraftDB = {
 ["hide"] = true,
 },
 },
-["Rxflexican - Turalyon"] = {
+["Schmidtyy - Turalyon"] = {
 },
-["Rxkoto - Sargeras"] = {
-["minimap"] = {
-["hide"] = true,
+["Scuffdrad - Sargeras"] = {
 },
+["Skullslapper - Sargeras"] = {
 },
-["Meatballdrad - Sargeras"] = {
+["Supadane - Turalyon"] = {
+},
+["Swogranka - Sargeras"] = {
+},
+["Tahlro - Mal'Ganis"] = {
+},
+["Testaddon - Sargeras"] = {
+},
+["Toenisdrad - Sargeras"] = {
+},
+["Umknowm - Sargeras"] = {
+},
+["Wafflestomp - Sargeras"] = {
+},
+["Wantthemog - Sargeras"] = {
+},
+["Yesdrad - Tichondrius"] = {
+},
+["Yesitisi - Sargeras"] = {
+},
+["Yojimbosun - Turalyon"] = {
 },
 },
 }

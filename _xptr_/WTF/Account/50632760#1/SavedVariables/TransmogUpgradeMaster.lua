@@ -1,5 +1,12 @@
 
 TransmogUpgradeMasterDB = {
+["autoConfirmCatalyst"] = "previousSeason",
+["debug"] = false,
+["hideWhenCollected"] = false,
+["showCollectedFromOtherItemModifierKey"] = "always",
+["showCollectedModifierKey"] = "always",
+["showUncollectedModifierKey"] = "always",
+["showWarbandCatalystInfoModifierKey"] = "shift",
 ["warbandCatalystClassList"] = {
 true,
 true,
@@ -15,12 +22,5 @@ true,
 true,
 true,
 },
-["showUncollectedModifierKey"] = "always",
-["hideWhenCollected"] = false,
-["autoConfirmCatalyst"] = "previousSeason",
-["debug"] = false,
-["showCollectedModifierKey"] = "always",
-["showWarbandCatalystInfoModifierKey"] = "shift",
-["showCollectedFromOtherItemModifierKey"] = "always",
 }
 TransmogUpgradeMasterCacheDB = nil

@@ -1,13 +1,5 @@
 
 TradeSkillMaster_AppHelperDB = {
-["blackMarket"] = {
-},
-["region"] = "US",
-["errorReports"] = {
-["data"] = {
-},
-["updateTime"] = 1779029450.068332,
-},
 ["analytics"] = {
 ["data"] = {
 "[\"AC\",\"v4.14.66\",1779021298030,0,1,\"ADDON_INITIALIZE\",0]",
@@ -51,9 +43,17 @@ TradeSkillMaster_AppHelperDB = {
 },
 ["updateTime"] = 1779836173.312574,
 },
+["blackMarket"] = {
+},
+["errorReports"] = {
+["data"] = {
+},
+["updateTime"] = 1779029450.068332,
+},
 ["fullScan"] = {
 ["data"] = {
 },
 ["updateTime"] = 0,
 },
+["region"] = "US",
 }

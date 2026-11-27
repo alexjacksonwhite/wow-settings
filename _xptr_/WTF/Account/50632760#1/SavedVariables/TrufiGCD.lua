@@ -1,111 +1,111 @@
 
 TrufiGCDGlSave = {
 ["lastUsedProfileId"] = "5ed79157-2da7-4040-98c0-8e146fb0d060",
-["version"] = 2,
 ["profiles"] = {
 ["5ed79157-2da7-4040-98c0-8e146fb0d060"] = {
-["TooltipEnable"] = true,
-["TooltipStopMove"] = true,
-["TooltipSpellID"] = false,
 ["EnableIn"] = {
-["Combat only"] = false,
-["Raid"] = true,
-["World"] = true,
-["Enable"] = true,
 ["Arena"] = true,
 ["Bg"] = true,
+["Combat only"] = false,
+["Enable"] = true,
 ["PvE"] = true,
+["Raid"] = true,
+["World"] = true,
 },
 ["ModScroll"] = true,
-["name"] = "Danedrad - Fyrakk",
+["TooltipEnable"] = true,
+["TooltipSpellID"] = false,
+["TooltipStopMove"] = true,
 ["TrGCDBL"] = {
-},
-["units"] = {
-["party3"] = {
-["y"] = 0,
-["x"] = 0,
-["point"] = "CENTER",
-},
-["party2"] = {
-["y"] = 0,
-["x"] = 0,
-["point"] = "CENTER",
-},
-["party1"] = {
-["y"] = 0,
-["x"] = 0,
-["point"] = "CENTER",
-},
-["player"] = {
-["y"] = 0,
-["x"] = 0,
-["point"] = "CENTER",
-},
-["arena2"] = {
-["y"] = 0,
-["x"] = 0,
-["point"] = "CENTER",
-},
-["focus"] = {
-["y"] = 0,
-["x"] = 0,
-["point"] = "CENTER",
-},
-["target"] = {
-["y"] = 0,
-["x"] = 0,
-["point"] = "CENTER",
-},
-["party4"] = {
-["y"] = 0,
-["x"] = 0,
-["point"] = "CENTER",
-},
-["arena3"] = {
-["y"] = 0,
-["x"] = 0,
-["point"] = "CENTER",
-},
-["arena1"] = {
-["y"] = 0,
-["x"] = 0,
-["point"] = "CENTER",
-},
-},
-["layouts"] = {
-["party"] = {
-["enable"] = false,
-["direction"] = "Left",
-["iconsNumber"] = 3,
-["iconSize"] = 30,
-},
-["focus"] = {
-["enable"] = false,
-["direction"] = "Left",
-["iconsNumber"] = 3,
-["iconSize"] = 30,
-},
-["target"] = {
-["enable"] = false,
-["direction"] = "Left",
-["iconsNumber"] = 3,
-["iconSize"] = 30,
-},
-["arena"] = {
-["enable"] = false,
-["direction"] = "Left",
-["iconsNumber"] = 3,
-["iconSize"] = 30,
-},
-["player"] = {
-["enable"] = true,
-["direction"] = "Left",
-["iconsNumber"] = 3,
-["iconSize"] = 30,
-},
 },
 ["iconClickAddsSpellToBlocklist"] = false,
 ["id"] = "5ed79157-2da7-4040-98c0-8e146fb0d060",
+["layouts"] = {
+["arena"] = {
+["direction"] = "Left",
+["enable"] = false,
+["iconSize"] = 30,
+["iconsNumber"] = 3,
+},
+["focus"] = {
+["direction"] = "Left",
+["enable"] = false,
+["iconSize"] = 30,
+["iconsNumber"] = 3,
+},
+["party"] = {
+["direction"] = "Left",
+["enable"] = false,
+["iconSize"] = 30,
+["iconsNumber"] = 3,
+},
+["player"] = {
+["direction"] = "Left",
+["enable"] = true,
+["iconSize"] = 30,
+["iconsNumber"] = 3,
+},
+["target"] = {
+["direction"] = "Left",
+["enable"] = false,
+["iconSize"] = 30,
+["iconsNumber"] = 3,
 },
 },
+["name"] = "Danedrad - Fyrakk",
+["units"] = {
+["arena1"] = {
+["point"] = "CENTER",
+["x"] = 0,
+["y"] = 0,
+},
+["arena2"] = {
+["point"] = "CENTER",
+["x"] = 0,
+["y"] = 0,
+},
+["arena3"] = {
+["point"] = "CENTER",
+["x"] = 0,
+["y"] = 0,
+},
+["focus"] = {
+["point"] = "CENTER",
+["x"] = 0,
+["y"] = 0,
+},
+["party1"] = {
+["point"] = "CENTER",
+["x"] = 0,
+["y"] = 0,
+},
+["party2"] = {
+["point"] = "CENTER",
+["x"] = 0,
+["y"] = 0,
+},
+["party3"] = {
+["point"] = "CENTER",
+["x"] = 0,
+["y"] = 0,
+},
+["party4"] = {
+["point"] = "CENTER",
+["x"] = 0,
+["y"] = 0,
+},
+["player"] = {
+["point"] = "CENTER",
+["x"] = 0,
+["y"] = 0,
+},
+["target"] = {
+["point"] = "CENTER",
+["x"] = 0,
+["y"] = 0,
+},
+},
+},
+},
+["version"] = 2,
 }

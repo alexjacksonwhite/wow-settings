@@ -1,17 +1,17 @@
 
 DetailsDataStorage = {
-["normal"] = {
-},
-["saved_encounters"] = {
-},
-["mythic_plus"] = {
+["Data"] = {
 },
 ["VERSION"] = 7,
 ["heroic"] = {
 },
 ["mythic"] = {
 },
-["Data"] = {
+["mythic_plus"] = {
+},
+["normal"] = {
+},
+["saved_encounters"] = {
 },
 ["totalkills"] = {
 },

@@ -1,8 +1,8 @@
 
 AllTheThingsSettingsPerCharacter = {
-["TransmogFilters"] = {
+["Filters"] = {
 },
 ["HighestLifetimeRank"] = -4,
-["Filters"] = {
+["TransmogFilters"] = {
 },
 }

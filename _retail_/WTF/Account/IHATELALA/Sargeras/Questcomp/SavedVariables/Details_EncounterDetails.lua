@@ -48,8 +48,8 @@ nil,
 0,
 0,
 0,
-["max_value"] = 1041,
 ["__time"] = 1765683700,
+["max_value"] = 1041,
 },
 },
 nil,
@@ -91,8 +91,8 @@ nil,
 265,
 840,
 719,
-["max_value"] = 1402,
 ["__time"] = 1765683911,
+["max_value"] = 1402,
 },
 },
 nil,
@@ -125,8 +125,8 @@ nil,
 441,
 536,
 1067,
-["max_value"] = 1365,
 ["__time"] = 1765684116,
+["max_value"] = 1365,
 },
 },
 nil,
@@ -148,8 +148,8 @@ nil,
 393,
 569,
 532,
-["max_value"] = 1892,
 ["__time"] = 1765684246,
+["max_value"] = 1892,
 },
 },
 nil,
@@ -176,8 +176,8 @@ nil,
 672,
 1322,
 1037,
-["max_value"] = 1999,
 ["__time"] = 1765684290,
+["max_value"] = 1999,
 },
 },
 nil,
@@ -210,8 +210,8 @@ nil,
 511,
 1837,
 1219,
-["max_value"] = 2457,
 ["__time"] = 1765684509,
+["max_value"] = 2457,
 },
 },
 nil,
@@ -245,8 +245,8 @@ nil,
 674,
 497,
 1784,
-["max_value"] = 2048,
 ["__time"] = 1765684589,
+["max_value"] = 2048,
 },
 },
 nil,
@@ -258,15 +258,15 @@ nil,
 0,
 120,
 0,
-["max_value"] = 543,
 ["__time"] = 1765684860,
+["max_value"] = 543,
 },
 },
 {
 ["Raid Damage Done"] = {
 62,
-["max_value"] = 62,
 ["__time"] = 1765684862,
+["max_value"] = 62,
 },
 },
 {
@@ -306,8 +306,8 @@ nil,
 0,
 0,
 153,
-["max_value"] = 509,
 ["__time"] = 1765684904,
+["max_value"] = 509,
 },
 },
 {
@@ -338,8 +338,8 @@ nil,
 0,
 0,
 194,
-["max_value"] = 955,
 ["__time"] = 1765685046,
+["max_value"] = 955,
 },
 },
 {
@@ -353,8 +353,8 @@ nil,
 129,
 74,
 0,
-["max_value"] = 1139,
 ["__time"] = 1765685222,
+["max_value"] = 1139,
 },
 },
 nil,
@@ -384,8 +384,8 @@ nil,
 7041,
 1919,
 19010,
-["max_value"] = 23930,
 ["__time"] = 1765714512,
+["max_value"] = 23930,
 },
 },
 nil,
@@ -414,8 +414,8 @@ nil,
 8585,
 18560,
 16594,
-["max_value"] = 42502,
 ["__time"] = 1765714693,
+["max_value"] = 42502,
 },
 },
 nil,
@@ -463,8 +463,8 @@ nil,
 38266,
 32365,
 2682,
-["max_value"] = 47183,
 ["__time"] = 1765714761,
+["max_value"] = 47183,
 },
 },
 nil,
@@ -494,8 +494,8 @@ nil,
 6783,
 9848,
 5969,
-["max_value"] = 29247,
 ["__time"] = 1765714913,
+["max_value"] = 29247,
 },
 },
 [61] = {
@@ -519,8 +519,8 @@ nil,
 7586,
 3782,
 11503,
-["max_value"] = 155558,
 ["__time"] = 1765715023,
+["max_value"] = 155558,
 },
 },
 [63] = {
@@ -545,575 +545,9 @@ nil,
 0,
 0,
 0,
-["max_value"] = 869,
 ["__time"] = 1765715276,
+["max_value"] = 869,
 },
-},
-},
-["encounter_spells"] = {
-[196666] = {
-["school"] = 16,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Wrath of Azshara",
-},
-[193682] = {
-["school"] = 16,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Lady Hatecoil",
-},
-[193698] = {
-["school"] = 64,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Lady Hatecoil",
-},
-[197556] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Fenryr",
-},
-[197064] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-},
-[193159] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Quake",
-},
-[193826] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "God-King Skovald",
-},
-[202494] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "God-King Skovald",
-},
-[192985] = {
-["school"] = 16,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Wrath of Azshara",
-},
-[191858] = {
-["school"] = 8,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-},
-[193827] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "God-King Skovald",
-},
-[197558] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Fenryr",
-},
-[193018] = {
-["school"] = 16,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "King Deepbeard",
-},
-[192050] = {
-["school"] = 8,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Serpentrix",
-},
-[193717] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Lady Hatecoil",
-},
-[196543] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Fenryr",
-},
-[192003] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Blazing Hydra Spawn",
-},
-[193051] = {
-["school"] = 16,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "King Deepbeard",
-},
-[196496] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Fenryr",
-},
-[199179] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Ebonclaw Worg",
-},
-[192131] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Warlord Parjesh",
-},
-[196497] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Fenryr",
-},
-[192132] = {
-["school"] = 8,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Hyrja",
-},
-[197165] = {
-["school"] = 1,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Wrath of Azshara",
-},
-[191847] = {
-["school"] = 8,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Serpentrix",
-},
-[193260] = {
-["school"] = 8,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-},
-[199182] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Ebonclaw Worg",
-},
-[191848] = {
-["school"] = 8,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Serpentrix",
-},
-[196563] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Warlord Parjesh",
-},
-[192007] = {
-["school"] = 64,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Arcane Hydra Spawn",
-},
-[52042] = {
-["school"] = 8,
-["token"] = {
-["SPELL_PERIODIC_HEAL"] = true,
-},
-["source"] = "Healing Stream Totem",
-},
-[195103] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Wandering Shellback",
-},
-[188404] = {
-["school"] = 8,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Storm Drake",
-},
-[191976] = {
-["school"] = 8,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Hyrja",
-},
-[193659] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "God-King Skovald",
-},
-[198263] = {
-["school"] = 2,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Odyn",
-},
-[193088] = {
-["school"] = 1,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "King Deepbeard",
-},
-[123996] = {
-["school"] = 8,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Xuen",
-},
-[193660] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "God-King Skovald",
-},
-[195105] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Wandering Shellback",
-},
-[193597] = {
-["school"] = 8,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Lady Hatecoil",
-},
-[198058] = {
-["school"] = 2,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Odyn",
-},
-[196296] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Stormwake Hydra",
-},
-[192138] = {
-["school"] = 8,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Hatecoil Crestrider",
-},
-[192619] = {
-["school"] = 16,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Wrath of Azshara",
-},
-[193171] = {
-["school"] = 1,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Quake",
-},
-[202680] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Serpentrix",
-},
-[202315] = {
-["school"] = 8,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Stormwake Hydra",
-},
-[195473] = {
-["school"] = 8,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Shellmaw",
-},
-[193152] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "King Deepbeard",
-},
-[193092] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Hymdall",
-},
-[193235] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Hymdall",
-},
-[191284] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Hymdall",
-},
-[198396] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Odyn",
-},
-[197550] = {
-["school"] = 64,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "King Deepbeard",
-},
-[200901] = {
-["school"] = 8,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Hyrja",
-},
-[192617] = {
-["school"] = 16,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Wrath of Azshara",
-},
-[195561] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Cove Seagull",
-},
-[193093] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "King Deepbeard",
-},
-[192005] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Arcane Hydra Spawn",
-},
-[191855] = {
-["school"] = 8,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Serpentrix",
-},
-[195284] = {
-["school"] = 16,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Restless Tides",
-},
-[200682] = {
-["school"] = 8,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Hyrja",
-},
-[114942] = {
-["school"] = 8,
-["token"] = {
-["SPELL_HEAL"] = true,
-},
-["source"] = "Healing Tide Totem",
-},
-[195094] = {
-["school"] = 1,
-["token"] = {
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Hatecoil Warrior",
-},
-[196111] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Seaspray Crab",
-},
-[199337] = {
-["school"] = 1,
-["token"] = {
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-},
-[193636] = {
-["school"] = 16,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Saltsea Droplet",
 },
 },
 ["emotes"] = {
@@ -1125,6 +559,572 @@ nil,
 },
 {
 ["boss"] = "Serpentrix",
+},
+},
+["encounter_spells"] = {
+[52042] = {
+["school"] = 8,
+["source"] = "Healing Stream Totem",
+["token"] = {
+["SPELL_PERIODIC_HEAL"] = true,
+},
+},
+[114942] = {
+["school"] = 8,
+["source"] = "Healing Tide Totem",
+["token"] = {
+["SPELL_HEAL"] = true,
+},
+},
+[123996] = {
+["school"] = 8,
+["source"] = "Xuen",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[188404] = {
+["school"] = 8,
+["source"] = "Storm Drake",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[191284] = {
+["school"] = 1,
+["source"] = "Hymdall",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[191847] = {
+["school"] = 8,
+["source"] = "Serpentrix",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[191848] = {
+["school"] = 8,
+["source"] = "Serpentrix",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[191855] = {
+["school"] = 8,
+["source"] = "Serpentrix",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[191858] = {
+["school"] = 8,
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[191976] = {
+["school"] = 8,
+["source"] = "Hyrja",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[192003] = {
+["school"] = 4,
+["source"] = "Blazing Hydra Spawn",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[192005] = {
+["school"] = 64,
+["source"] = "Arcane Hydra Spawn",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[192007] = {
+["school"] = 64,
+["source"] = "Arcane Hydra Spawn",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[192050] = {
+["school"] = 8,
+["source"] = "Serpentrix",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[192131] = {
+["school"] = 1,
+["source"] = "Warlord Parjesh",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[192132] = {
+["school"] = 8,
+["source"] = "Hyrja",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[192138] = {
+["school"] = 8,
+["source"] = "Hatecoil Crestrider",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[192617] = {
+["school"] = 16,
+["source"] = "Wrath of Azshara",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[192619] = {
+["school"] = 16,
+["source"] = "Wrath of Azshara",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[192985] = {
+["school"] = 16,
+["source"] = "Wrath of Azshara",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[193018] = {
+["school"] = 16,
+["source"] = "King Deepbeard",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[193051] = {
+["school"] = 16,
+["source"] = "King Deepbeard",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[193088] = {
+["school"] = 1,
+["source"] = "King Deepbeard",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[193092] = {
+["school"] = 1,
+["source"] = "Hymdall",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[193093] = {
+["school"] = 1,
+["source"] = "King Deepbeard",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[193152] = {
+["school"] = 1,
+["source"] = "King Deepbeard",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[193159] = {
+["school"] = 1,
+["source"] = "Quake",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[193171] = {
+["school"] = 1,
+["source"] = "Quake",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[193235] = {
+["school"] = 1,
+["source"] = "Hymdall",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[193260] = {
+["school"] = 8,
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[193597] = {
+["school"] = 8,
+["source"] = "Lady Hatecoil",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[193636] = {
+["school"] = 16,
+["source"] = "Saltsea Droplet",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[193659] = {
+["school"] = 4,
+["source"] = "God-King Skovald",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[193660] = {
+["school"] = 4,
+["source"] = "God-King Skovald",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[193682] = {
+["school"] = 16,
+["source"] = "Lady Hatecoil",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[193698] = {
+["school"] = 64,
+["source"] = "Lady Hatecoil",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[193717] = {
+["school"] = 64,
+["source"] = "Lady Hatecoil",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[193826] = {
+["school"] = 4,
+["source"] = "God-King Skovald",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[193827] = {
+["school"] = 4,
+["source"] = "God-King Skovald",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[195094] = {
+["school"] = 1,
+["source"] = "Hatecoil Warrior",
+["token"] = {
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+},
+[195103] = {
+["school"] = 1,
+["source"] = "Wandering Shellback",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[195105] = {
+["school"] = 1,
+["source"] = "Wandering Shellback",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[195284] = {
+["school"] = 16,
+["source"] = "Restless Tides",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[195473] = {
+["school"] = 8,
+["source"] = "Shellmaw",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[195561] = {
+["school"] = 1,
+["source"] = "Cove Seagull",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[196111] = {
+["school"] = 1,
+["source"] = "Seaspray Crab",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[196296] = {
+["school"] = 1,
+["source"] = "Stormwake Hydra",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[196496] = {
+["school"] = 1,
+["source"] = "Fenryr",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[196497] = {
+["school"] = 1,
+["source"] = "Fenryr",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[196543] = {
+["school"] = 1,
+["source"] = "Fenryr",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[196563] = {
+["school"] = 1,
+["source"] = "Warlord Parjesh",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[196666] = {
+["school"] = 16,
+["source"] = "Wrath of Azshara",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[197064] = {
+["school"] = 1,
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[197165] = {
+["school"] = 1,
+["source"] = "Wrath of Azshara",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[197550] = {
+["school"] = 64,
+["source"] = "King Deepbeard",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[197556] = {
+["school"] = 1,
+["source"] = "Fenryr",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[197558] = {
+["school"] = 1,
+["source"] = "Fenryr",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[198058] = {
+["school"] = 2,
+["source"] = "Odyn",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[198263] = {
+["school"] = 2,
+["source"] = "Odyn",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[198396] = {
+["school"] = 1,
+["source"] = "Odyn",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[199179] = {
+["school"] = 1,
+["source"] = "Ebonclaw Worg",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[199182] = {
+["school"] = 1,
+["source"] = "Ebonclaw Worg",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[199337] = {
+["school"] = 1,
+["token"] = {
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+},
+[200682] = {
+["school"] = 8,
+["source"] = "Hyrja",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[200901] = {
+["school"] = 8,
+["source"] = "Hyrja",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[202315] = {
+["school"] = 8,
+["source"] = "Stormwake Hydra",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[202494] = {
+["school"] = 4,
+["source"] = "God-King Skovald",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[202680] = {
+["school"] = 1,
+["source"] = "Serpentrix",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+["type"] = "BUFF",
 },
 },
 }

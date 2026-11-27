@@ -1,16 +1,16 @@
 
 WaypointDB_Local = {
 ["mapPinSessionData"] = {
+["pinSequence"] = 0,
 ["userNavigation"] = {
-["mapID"] = 1454,
-["superTracked"] = false,
-["y"] = 0.8431086540222168,
-["x"] = 0.3346698880195618,
-["name"] = "Survival of the Fittest",
 ["flags"] = "GuidePin",
 ["fromWUI"] = true,
+["mapID"] = 1454,
+["name"] = "Survival of the Fittest",
+["superTracked"] = false,
+["x"] = 0.3346698880195618,
+["y"] = 0.8431086540222168,
 },
-["pinSequence"] = 0,
 },
 }
 WaypointDB_Local_Persistent = {

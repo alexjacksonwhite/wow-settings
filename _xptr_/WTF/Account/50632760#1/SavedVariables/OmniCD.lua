@@ -1,15 +1,15 @@
 
 OmniCDDB = {
-["profileKeys"] = {
-["Danedrad - Fyrakk"] = "Default",
+["cooldowns"] = {
 },
 ["namespaces"] = {
 },
-["cooldowns"] = {
+["profileKeys"] = {
+["Danedrad - Fyrakk"] = "Default",
 },
-["version"] = 4,
 ["profiles"] = {
 ["Default"] = {
 },
 },
+["version"] = 4,
 }

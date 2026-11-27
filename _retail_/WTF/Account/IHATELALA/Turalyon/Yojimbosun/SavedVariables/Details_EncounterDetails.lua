@@ -1,59 +1,21 @@
 
 EncounterDetailsDB = {
 ["chartData"] = {
-[15] = {
-},
-[18] = {
-},
-[105] = {
-["Raid Damage Done"] = {
-60288,
-["max_value"] = 60288,
-["__time"] = 1753137264,
-},
-},
-[107] = {
-["Raid Damage Done"] = {
-["__time"] = 1753137267,
-},
-},
-[40] = {
-},
-[111] = {
-["Raid Damage Done"] = {
-["__time"] = 1753137402,
-},
-},
-[42] = {
-},
-[115] = {
-["Raid Damage Done"] = {
-60289,
-["max_value"] = 60289,
-["__time"] = 1753137459,
-},
-},
 [6] = {
 },
 [12] = {
 },
+[15] = {
+},
+[18] = {
+},
+[29] = {
+},
+[40] = {
+},
+[42] = {
+},
 [48] = {
-},
-[114] = {
-["Raid Damage Done"] = {
-["__time"] = 1753137452,
-},
-},
-[113] = {
-["Raid Damage Done"] = {
-0,
-["__time"] = 1753137426,
-},
-},
-[112] = {
-["Raid Damage Done"] = {
-["__time"] = 1753137406,
-},
 },
 [102] = {
 ["Raid Damage Done"] = {
@@ -76,30 +38,50 @@ EncounterDetailsDB = {
 0,
 0,
 0,
-["max_value"] = 60973,
 ["__time"] = 1753047787,
+["max_value"] = 60973,
 },
 },
 [104] = {
 ["Raid Damage Done"] = {
 20324,
 19640,
-["max_value"] = 20324,
 ["__time"] = 1753137250,
+["max_value"] = 20324,
+},
+},
+[105] = {
+["Raid Damage Done"] = {
+60288,
+["__time"] = 1753137264,
+["max_value"] = 60288,
 },
 },
 [106] = {
 ["Raid Damage Done"] = {
 19640,
-["max_value"] = 19640,
 ["__time"] = 1753137265,
+["max_value"] = 19640,
+},
+},
+[107] = {
+["Raid Damage Done"] = {
+["__time"] = 1753137267,
 },
 },
 [108] = {
 ["Raid Damage Done"] = {
 46738,
-["max_value"] = 46738,
 ["__time"] = 1753137317,
+["max_value"] = 46738,
+},
+},
+[109] = {
+["Raid Damage Done"] = {
+66378,
+0,
+["__time"] = 1753137323,
+["max_value"] = 66378,
 },
 },
 [110] = {
@@ -151,395 +133,37 @@ EncounterDetailsDB = {
 0,
 0,
 0,
-["max_value"] = 24387,
 ["__time"] = 1753137400,
+["max_value"] = 24387,
 },
 },
-[29] = {
-},
-[109] = {
+[111] = {
 ["Raid Damage Done"] = {
-66378,
+["__time"] = 1753137402,
+},
+},
+[112] = {
+["Raid Damage Done"] = {
+["__time"] = 1753137406,
+},
+},
+[113] = {
+["Raid Damage Done"] = {
 0,
-["max_value"] = 66378,
-["__time"] = 1753137323,
+["__time"] = 1753137426,
 },
 },
+[114] = {
+["Raid Damage Done"] = {
+["__time"] = 1753137452,
 },
-["encounter_spells"] = {
-[207979] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
 },
-["source"] = "Jazshariu",
+[115] = {
+["Raid Damage Done"] = {
+60289,
+["__time"] = 1753137459,
+["max_value"] = 60289,
 },
-[207806] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Patrol Captain Gerdo",
-},
-[59246] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Ymirjar Witch Doctor",
-},
-[209602] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Advisor Melandrus",
-},
-[207815] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Patrol Captain Gerdo",
-},
-[75483] = {
-["school"] = 32,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Halion",
-},
-[63934] = {
-["school"] = 64,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Scion of Eternity",
-},
-[207887] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Talixae Flamewreath",
-},
-[209722] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Talixae Flamewreath",
-},
-[209667] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Advisor Melandrus",
-},
-[48639] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Ymirjar Warrior",
-},
-[209628] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Advisor Melandrus",
-},
-[75476] = {
-["school"] = 32,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Halion",
-},
-[215204] = {
-["school"] = 64,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Vigilant Duskwatch",
-},
-[209676] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Advisor Melandrus",
-},
-[75063] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Halion",
-},
-[57733] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Onyx Brood General",
-},
-[207881] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Talixae Flamewreath",
-},
-[206574] = {
-["school"] = 64,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_DAMAGE"] = true,
-},
-},
-[58105] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Shadron",
-},
-[208165] = {
-["school"] = 32,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Talixae Flamewreath",
-},
-[61632] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Sartharion",
-},
-[209630] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-},
-[61251] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Vesperon",
-},
-[74826] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Halion",
-},
-[57060] = {
-["school"] = 64,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Nexus Lord",
-},
-[397903] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Jazshariu",
-},
-[207906] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Talixae Flamewreath",
-},
-[209741] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Image of Advisor Melandrus",
-},
-[56438] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-},
-[215238] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-},
-[61248] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Tenebron",
-},
-[224333] = {
-["school"] = 8,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-},
-[207261] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Patrol Captain Gerdo",
-},
-[209678] = {
-["school"] = 1,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Advisor Melandrus",
-},
-[207907] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Talixae Flamewreath",
-},
-[209742] = {
-["school"] = 1,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Image of Advisor Melandrus",
-},
-[18392] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Onyxia",
-},
-[211457] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Talixae Flamewreath",
-},
-[397897] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Jazshariu",
-},
-[56397] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Scion of Eternity",
-},
-[224327] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Advisor Melandrus",
-},
-[18431] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Onyxia",
-},
-[207278] = {
-["school"] = 64,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Patrol Captain Gerdo",
-},
-[207850] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Jazshariu",
 },
 },
 ["emotes"] = {
@@ -551,6 +175,382 @@ EncounterDetailsDB = {
 },
 {
 ["boss"] = "King Ymiron",
+},
+},
+["encounter_spells"] = {
+[18392] = {
+["school"] = 4,
+["source"] = "Onyxia",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[18431] = {
+["school"] = 1,
+["source"] = "Onyxia",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[48639] = {
+["school"] = 1,
+["source"] = "Ymirjar Warrior",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[56397] = {
+["school"] = 64,
+["source"] = "Scion of Eternity",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[56438] = {
+["school"] = 1,
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[57060] = {
+["school"] = 64,
+["source"] = "Nexus Lord",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[57733] = {
+["school"] = 1,
+["source"] = "Onyx Brood General",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[58105] = {
+["school"] = 1,
+["source"] = "Shadron",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[59246] = {
+["school"] = 32,
+["source"] = "Ymirjar Witch Doctor",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[61248] = {
+["school"] = 1,
+["source"] = "Tenebron",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[61251] = {
+["school"] = 1,
+["source"] = "Vesperon",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[61632] = {
+["school"] = 1,
+["source"] = "Sartharion",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[63934] = {
+["school"] = 64,
+["source"] = "Scion of Eternity",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[74826] = {
+["school"] = 1,
+["source"] = "Halion",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[75063] = {
+["school"] = 1,
+["source"] = "Halion",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[75476] = {
+["school"] = 32,
+["source"] = "Halion",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[75483] = {
+["school"] = 32,
+["source"] = "Halion",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[206574] = {
+["school"] = 64,
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[207261] = {
+["school"] = 64,
+["source"] = "Patrol Captain Gerdo",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[207278] = {
+["school"] = 64,
+["source"] = "Patrol Captain Gerdo",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[207806] = {
+["school"] = 1,
+["source"] = "Patrol Captain Gerdo",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[207815] = {
+["school"] = 1,
+["source"] = "Patrol Captain Gerdo",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[207850] = {
+["school"] = 4,
+["source"] = "Jazshariu",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[207881] = {
+["school"] = 4,
+["source"] = "Talixae Flamewreath",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[207887] = {
+["school"] = 4,
+["source"] = "Talixae Flamewreath",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[207906] = {
+["school"] = 4,
+["source"] = "Talixae Flamewreath",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[207907] = {
+["school"] = 4,
+["source"] = "Talixae Flamewreath",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[207979] = {
+["school"] = 1,
+["source"] = "Jazshariu",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[208165] = {
+["school"] = 32,
+["source"] = "Talixae Flamewreath",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[209602] = {
+["school"] = 1,
+["source"] = "Advisor Melandrus",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[209628] = {
+["school"] = 1,
+["source"] = "Advisor Melandrus",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[209630] = {
+["school"] = 1,
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[209667] = {
+["school"] = 1,
+["source"] = "Advisor Melandrus",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[209676] = {
+["school"] = 1,
+["source"] = "Advisor Melandrus",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[209678] = {
+["school"] = 1,
+["source"] = "Advisor Melandrus",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[209722] = {
+["school"] = 4,
+["source"] = "Talixae Flamewreath",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[209741] = {
+["school"] = 1,
+["source"] = "Image of Advisor Melandrus",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[209742] = {
+["school"] = 1,
+["source"] = "Image of Advisor Melandrus",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[211457] = {
+["school"] = 4,
+["source"] = "Talixae Flamewreath",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[215204] = {
+["school"] = 64,
+["source"] = "Vigilant Duskwatch",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[215238] = {
+["school"] = 1,
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[224327] = {
+["school"] = 1,
+["source"] = "Advisor Melandrus",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[224333] = {
+["school"] = 8,
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[397897] = {
+["school"] = 1,
+["source"] = "Jazshariu",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[397903] = {
+["school"] = 1,
+["source"] = "Jazshariu",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
 },
 },
 }

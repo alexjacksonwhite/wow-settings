@@ -1,7 +1,5 @@
 
 ElvCharacterDB = {
-["ChatHistoryLog"] = {
-},
 ["ChatEditHistory"] = {
 "/i I CANNOT WAIT TO MAKE EVERYONE A PORTAL AFTER THIS",
 "/i :(",
@@ -23,6 +21,8 @@ ElvCharacterDB = {
 "/way 64.14 74.81",
 "/s |cnIQ2:|Hitem:181509::::::::80:64:::::::::|h[Arcane Prodigy]|h|r",
 "/s |cnIQ2:|Hitem:181498::::::::80:64:::::::::|h[Grounding Surge]|h|r",
+},
+["ChatHistoryLog"] = {
 },
 ["ConvertKeybindings"] = true,
 }

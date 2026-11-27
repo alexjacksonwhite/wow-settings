@@ -1,9 +1,9 @@
 
 WT_LearnedPetAbilities = {
+[2649] = true,
+[4187] = true,
 [4188] = true,
 [14916] = true,
-[4187] = true,
-[2649] = true,
 [24545] = true,
 [24549] = true,
 }
@@ -13,13 +13,6 @@ WT_IgnoredSpells = {
 WT_PriceFaction = "auto"
 WT_HideWeaponSkillSwitcher = false
 WT_Crafting = {
-["selectedProfessions"] = {
-[165] = true,
-[356] = true,
-[393] = true,
-[129] = true,
-[185] = true,
-},
 ["expandedProfessions"] = {
 {
 },
@@ -32,17 +25,24 @@ WT_Crafting = {
 {
 },
 },
-["settings"] = {
-["showOtherFactionRecipes"] = false,
-["showMerchantsFavorRecipes"] = false,
-["showReputationRecipes"] = false,
+["selectedProfessions"] = {
+[129] = true,
+[165] = true,
+[185] = true,
+[356] = true,
+[393] = true,
 },
 ["selectedSources"] = {
-["world_object"] = false,
-["trainer"] = true,
-["drop"] = false,
-["vendor"] = true,
-["quest"] = true,
 ["crafted"] = false,
+["drop"] = false,
+["quest"] = true,
+["trainer"] = true,
+["vendor"] = true,
+["world_object"] = false,
+},
+["settings"] = {
+["showMerchantsFavorRecipes"] = false,
+["showOtherFactionRecipes"] = false,
+["showReputationRecipes"] = false,
 },
 }

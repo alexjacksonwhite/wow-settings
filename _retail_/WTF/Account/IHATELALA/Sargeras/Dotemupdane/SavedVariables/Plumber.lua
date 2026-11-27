@@ -3,33 +3,33 @@ PlumberDB_PC = {
 ["DelvesRecords"] = {
 {
 ["instanceID"] = 2803,
-["uiMapID"] = 2454,
+["tier"] = 11,
 ["time"] = 1763121187,
-["tier"] = 11,
+["uiMapID"] = 2454,
 },
 {
 ["instanceID"] = 2815,
-["uiMapID"] = 2396,
+["tier"] = 11,
 ["time"] = 1762856450,
-["tier"] = 11,
+["uiMapID"] = 2396,
 },
 {
 ["instanceID"] = 2815,
-["uiMapID"] = 2396,
+["tier"] = 11,
 ["time"] = 1762856073,
-["tier"] = 11,
+["uiMapID"] = 2396,
 },
 {
 ["instanceID"] = 2815,
-["uiMapID"] = 2396,
-["time"] = 1762855698,
 ["tier"] = 8,
+["time"] = 1762855698,
+["uiMapID"] = 2396,
 },
 {
 ["instanceID"] = 2689,
+["overrideName"] = "Tak-Rethan Abyss",
 ["tier"] = 11,
 ["time"] = 1762855073,
-["overrideName"] = "Tak-Rethan Abyss",
 },
 },
 }

@@ -1,14 +1,14 @@
 
 BugSackDB = {
-["fontSize"] = "GameFontHighlight",
-["auto"] = false,
-["useMaster"] = false,
-["mute"] = false,
 ["altwipe"] = false,
+["auto"] = false,
 ["chatframe"] = false,
+["fontSize"] = "GameFontHighlight",
+["mute"] = false,
 ["soundMedia"] = "BugSack: Fatality",
+["useMaster"] = false,
 }
 BugSackLDBIconDB = {
-["minimapPos"] = 190.1632860833444,
 ["hide"] = true,
+["minimapPos"] = 190.1632860833444,
 }

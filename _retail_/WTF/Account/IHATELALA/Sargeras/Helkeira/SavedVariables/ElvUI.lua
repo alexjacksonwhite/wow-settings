@@ -1,7 +1,5 @@
 
 ElvCharacterDB = {
-["ChatHistoryLog"] = {
-},
 ["ChatEditHistory"] = {
 "/s stack",
 "/s lust",
@@ -23,6 +21,8 @@ ElvCharacterDB = {
 "/i share plz <33",
 "/i tytry",
 "/run print(C_QuestLog.IsQuestFlaggedCompleted(40168))",
+},
+["ChatHistoryLog"] = {
 },
 ["ConvertKeybindings"] = true,
 }

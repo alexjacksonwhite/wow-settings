@@ -1,5 +1,19 @@
 
 AtlasLootCharDB = {
+	["AtlasLootVersion"] = "70703",
+	["GUI"] = {
+		["classFilter"] = true,
+		["point"] = {
+			[3] = "CENTER",
+			[4] = 20.0002155303955,
+			[5] = -7.99982976913452,
+		},
+		["selected"] = {
+			[2] = "TheArcway",
+			[4] = 1,
+			[5] = 0,
+		},
+	},
 	["MiniMapButton"] = {
 		["point"] = {
 			"CENTER", -- [1]
@@ -16,32 +30,18 @@ AtlasLootCharDB = {
 			[5] = -27.0002346038818,
 		},
 	},
-	["profileKeys"] = {
-		["Danedrad - Hyjal"] = "Danedrad - Hyjal",
-	},
-	["AtlasLootVersion"] = "70703",
-	["__addonrevision"] = 4322,
-	["Tooltip"] = {
-		["useGameTooltip"] = false,
-	},
-	["GUI"] = {
-		["classFilter"] = true,
-		["selected"] = {
-			[5] = 0,
-			[2] = "TheArcway",
-			[4] = 1,
-		},
-		["point"] = {
-			[3] = "CENTER",
-			[4] = 20.0002155303955,
-			[5] = -7.99982976913452,
-		},
-	},
 	["SetViewFrame"] = {
 		["point"] = {
 			[3] = "CENTER",
 			[4] = -133.99870300293,
 			[5] = -102.000267028809,
 		},
+	},
+	["Tooltip"] = {
+		["useGameTooltip"] = false,
+	},
+	["__addonrevision"] = 4322,
+	["profileKeys"] = {
+		["Danedrad - Hyjal"] = "Danedrad - Hyjal",
 	},
 }

@@ -1,36 +1,16 @@
 
 DetailsTimeLineDB = {
-	["max_segments"] = 4,
-	["combat_data"] = {
+	["BossSpellCast"] = {
 		{
-			["date_end"] = "22:07:09",
-			["date_start"] = "22:07:03",
-			["name"] = "The Butcher",
-			["total_time"] = 5.971000000005006,
-		}, -- [1]
-		{
-			["date_end"] = "22:06:29",
-			["date_start"] = "22:06:24",
-			["name"] = "Kargath Bladefist",
-			["total_time"] = 5.430999999996857,
-		}, -- [2]
-		{
-			["date_end"] = "22:02:10",
-			["date_start"] = "22:01:54",
-			["name"] = "The Butcher",
-			["total_time"] = 15.72500000000582,
-		}, -- [3]
-		{
-			["date_end"] = "22:01:19",
-			["date_start"] = "22:01:02",
-			["name"] = "Kargath Bladefist",
-			["total_time"] = 16.21799999999348,
-		}, -- [4]
-	},
-	["hide_on_combat"] = false,
-	["IndividualSpells"] = {
-		{
-			[175673] = {
+			["The Butcher"] = {
+				{
+					4.718999999997322, -- [1]
+					"The Butcher", -- [2]
+					156598, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			["Underbelly Vagrant"] = {
 				{
 					1.862999999997555, -- [1]
 					"Underbelly Vagrant", -- [2]
@@ -44,6 +24,90 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
+		}, -- [1]
+		{
+			["Kargath Bladefist"] = {
+				{
+					3.423999999999069, -- [1]
+					"Kargath Bladefist", -- [2]
+					159250, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+		}, -- [2]
+		{
+			["Night-Twisted Devout"] = {
+				{
+					15.72500000000582, -- [1]
+					"Night-Twisted Devout", -- [2]
+					175601, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Helkeira", -- [5]
+				}, -- [1]
+			},
+			["The Butcher"] = {
+				{
+					7.486999999993714, -- [1]
+					"The Butcher", -- [2]
+					156151, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Helkeira", -- [5]
+				}, -- [1]
+				{
+					11.41799999999057, -- [1]
+					"The Butcher", -- [2]
+					156157, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					12.15599999998813, -- [1]
+					"The Butcher", -- [2]
+					156598, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+			},
+			["Underbelly Vagrant"] = {
+				{
+					0.7659999999887077, -- [1]
+					"Underbelly Vagrant", -- [2]
+					175673, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					15.72500000000582, -- [1]
+					"Underbelly Vagrant", -- [2]
+					175673, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					15.72500000000582, -- [1]
+					"Underbelly Vagrant", -- [2]
+					175673, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+			},
+		}, -- [3]
+		{
+			["Kargath Bladefist"] = {
+				{
+					3.457999999998719, -- [1]
+					"Kargath Bladefist", -- [2]
+					159250, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			["The Butcher"] = {
+				{
+					16.21799999999348, -- [1]
+					"The Butcher", -- [2]
+					156135, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+		}, -- [4]
+	},
+	["IndividualSpells"] = {
+		{
 			[156598] = {
 				{
 					4.718999999997322, -- [1]
@@ -51,6 +115,20 @@ DetailsTimeLineDB = {
 					156598, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
+			},
+			[175673] = {
+				{
+					1.862999999997555, -- [1]
+					"Underbelly Vagrant", -- [2]
+					175673, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					5.971000000005006, -- [1]
+					"Underbelly Vagrant", -- [2]
+					175673, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
 			},
 		}, -- [1]
 		{
@@ -73,6 +151,22 @@ DetailsTimeLineDB = {
 					"Helkeira", -- [5]
 				}, -- [1]
 			},
+			[156157] = {
+				{
+					11.41799999999057, -- [1]
+					"The Butcher", -- [2]
+					156157, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[156598] = {
+				{
+					12.15599999998813, -- [1]
+					"The Butcher", -- [2]
+					156598, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[175601] = {
 				{
 					15.72500000000582, -- [1]
@@ -80,14 +174,6 @@ DetailsTimeLineDB = {
 					175601, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Helkeira", -- [5]
-				}, -- [1]
-			},
-			[156157] = {
-				{
-					11.41799999999057, -- [1]
-					"The Butcher", -- [2]
-					156157, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
 			[175673] = {
@@ -110,24 +196,8 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 			},
-			[156598] = {
-				{
-					12.15599999998813, -- [1]
-					"The Butcher", -- [2]
-					156598, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 		}, -- [3]
 		{
-			[159250] = {
-				{
-					3.457999999998719, -- [1]
-					"Kargath Bladefist", -- [2]
-					159250, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[156135] = {
 				{
 					16.21799999999348, -- [1]
@@ -136,31 +206,121 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-		}, -- [4]
-		{
-			[69912] = {
+			[159250] = {
 				{
-					156.814000000013, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
+					3.457999999998719, -- [1]
+					"Kargath Bladefist", -- [2]
+					159250, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
 				}, -- [1]
 			},
-			[69916] = {
+		}, -- [4]
+		{
+			[66021] = {
 				{
 					156.814000000013, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Vicious Geist", -- [5]
 				}, -- [1]
 				{
 					156.814000000013, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Pustulent Horror", -- [5]
+				}, -- [2]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Vicious Geist", -- [5]
+				}, -- [3]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Vicious Geist", -- [5]
+				}, -- [4]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Vicious Geist", -- [5]
+				}, -- [5]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Vicious Geist", -- [5]
+				}, -- [6]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Vicious Geist", -- [5]
+				}, -- [7]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Vicious Geist", -- [5]
+				}, -- [8]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Vicious Geist", -- [5]
+				}, -- [9]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Vicious Geist", -- [5]
+				}, -- [10]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Vicious Geist", -- [5]
+				}, -- [11]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Vicious Geist", -- [5]
+				}, -- [12]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66021, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Vicious Geist", -- [5]
+				}, -- [13]
+			},
+			[66023] = {
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66023, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					156.814000000013, -- [1]
+					"Knight of the Ebon Blade", -- [2]
+					66023, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
 			[66047] = {
@@ -298,13 +458,54 @@ DetailsTimeLineDB = {
 					"Vicious Geist", -- [5]
 				}, -- [19]
 			},
-			[72350] = {
+			[68981] = {
 				{
-					9.893000000040047, -- [1]
+					6.150000000023283, -- [1]
 					"The Lich King", -- [2]
-					72350, -- [3]
+					68981, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
+			},
+			[69912] = {
+				{
+					156.814000000013, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+			},
+			[69916] = {
+				{
+					156.814000000013, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					156.814000000013, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+			},
+			[69920] = {
+				{
+					156.814000000013, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					156.814000000013, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
 			},
 			[70189] = {
 				{
@@ -380,22 +581,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [12]
 			},
-			[69920] = {
-				{
-					156.814000000013, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					156.814000000013, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-			},
 			[70191] = {
 				{
 					156.814000000013, -- [1]
@@ -426,121 +611,6 @@ DetailsTimeLineDB = {
 					"Kor'kron Reaver", -- [5]
 				}, -- [4]
 			},
-			[66021] = {
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [1]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulent Horror", -- [5]
-				}, -- [2]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [3]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [4]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [5]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [6]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [7]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [8]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [9]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [10]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [11]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [12]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66021, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Vicious Geist", -- [5]
-				}, -- [13]
-			},
-			[66023] = {
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66023, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					156.814000000013, -- [1]
-					"Knight of the Ebon Blade", -- [2]
-					66023, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[71769] = {
-				{
-					79.41099999996368, -- [1]
-					"The Lich King", -- [2]
-					71769, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[70371] = {
 				{
 					156.814000000013, -- [1]
@@ -554,14 +624,6 @@ DetailsTimeLineDB = {
 					70371, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-			},
-			[68981] = {
-				{
-					6.150000000023283, -- [1]
-					"The Lich King", -- [2]
-					68981, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
 			},
 			[70396] = {
 				{
@@ -578,6 +640,22 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Skybreaker Protector", -- [5]
 				}, -- [2]
+			},
+			[71769] = {
+				{
+					79.41099999996368, -- [1]
+					"The Lich King", -- [2]
+					71769, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[72350] = {
+				{
+					9.893000000040047, -- [1]
+					"The Lich King", -- [2]
+					72350, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [5]
 		{
@@ -697,72 +775,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [7]
 		{
-			[71488] = {
-				{
-					6.560999999986962, -- [1]
-					"Crok Scourgebane", -- [2]
-					71488, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Brandon", -- [5]
-				}, -- [1]
-			},
-			[71489] = {
-				{
-					6.560999999986962, -- [1]
-					"Crok Scourgebane", -- [2]
-					71489, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Brandon", -- [5]
-				}, -- [1]
-			},
-			[71550] = {
-				{
-					6.560999999986962, -- [1]
-					"Captain Brandon", -- [2]
-					71550, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[71551] = {
-				{
-					6.560999999986962, -- [1]
-					"Captain Brandon", -- [2]
-					71551, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Crok Scourgebane", -- [5]
-				}, -- [1]
-				{
-					6.560999999986962, -- [1]
-					"Captain Brandon", -- [2]
-					71551, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Arnath", -- [5]
-				}, -- [2]
-				{
-					6.560999999986962, -- [1]
-					"Captain Brandon", -- [2]
-					71551, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Arnath", -- [5]
-				}, -- [3]
-			},
-			[71552] = {
-				{
-					6.560999999986962, -- [1]
-					"Captain Grondel", -- [2]
-					71552, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Rupert", -- [5]
-				}, -- [1]
-			},
-			[70714] = {
-				{
-					6.560999999986962, -- [1]
-					"Crok Scourgebane", -- [2]
-					70714, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[70460] = {
 				{
 					4.393999999971129, -- [1]
@@ -1017,39 +1029,31 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [42]
 			},
-			[71554] = {
+			[70714] = {
 				{
 					6.560999999986962, -- [1]
-					"Captain Grondel", -- [2]
-					71554, -- [3]
+					"Crok Scourgebane", -- [2]
+					70714, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Rupert", -- [5]
 				}, -- [1]
 			},
-			[71548] = {
+			[71488] = {
 				{
 					6.560999999986962, -- [1]
-					"Captain Arnath", -- [2]
-					71548, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Rupert", -- [5]
-				}, -- [1]
-			},
-			[71590] = {
-				{
-					6.560999999986962, -- [1]
-					"Captain Rupert", -- [2]
-					71590, -- [3]
+					"Crok Scourgebane", -- [2]
+					71488, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Captain Brandon", -- [5]
 				}, -- [1]
+			},
+			[71489] = {
 				{
 					6.560999999986962, -- [1]
-					"Captain Rupert", -- [2]
-					71590, -- [3]
+					"Crok Scourgebane", -- [2]
+					71489, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Grondel", -- [5]
-				}, -- [2]
+					"Captain Brandon", -- [5]
+				}, -- [1]
 			},
 			[71546] = {
 				{
@@ -1151,6 +1155,15 @@ DetailsTimeLineDB = {
 					"Captain Grondel", -- [5]
 				}, -- [14]
 			},
+			[71548] = {
+				{
+					6.560999999986962, -- [1]
+					"Captain Arnath", -- [2]
+					71548, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Rupert", -- [5]
+				}, -- [1]
+			},
 			[71549] = {
 				{
 					6.560999999986962, -- [1]
@@ -1160,15 +1173,92 @@ DetailsTimeLineDB = {
 					"Captain Arnath", -- [5]
 				}, -- [1]
 			},
-		}, -- [8]
-		{
-			[71736] = {
+			[71550] = {
 				{
-					2.491000000038184, -- [1]
-					"Darkfallen Blood Knight", -- [2]
-					71736, -- [3]
+					6.560999999986962, -- [1]
+					"Captain Brandon", -- [2]
+					71550, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
+			},
+			[71551] = {
+				{
+					6.560999999986962, -- [1]
+					"Captain Brandon", -- [2]
+					71551, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Crok Scourgebane", -- [5]
+				}, -- [1]
+				{
+					6.560999999986962, -- [1]
+					"Captain Brandon", -- [2]
+					71551, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Arnath", -- [5]
+				}, -- [2]
+				{
+					6.560999999986962, -- [1]
+					"Captain Brandon", -- [2]
+					71551, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Arnath", -- [5]
+				}, -- [3]
+			},
+			[71552] = {
+				{
+					6.560999999986962, -- [1]
+					"Captain Grondel", -- [2]
+					71552, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Rupert", -- [5]
+				}, -- [1]
+			},
+			[71554] = {
+				{
+					6.560999999986962, -- [1]
+					"Captain Grondel", -- [2]
+					71554, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Rupert", -- [5]
+				}, -- [1]
+			},
+			[71590] = {
+				{
+					6.560999999986962, -- [1]
+					"Captain Rupert", -- [2]
+					71590, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Brandon", -- [5]
+				}, -- [1]
+				{
+					6.560999999986962, -- [1]
+					"Captain Rupert", -- [2]
+					71590, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Grondel", -- [5]
+				}, -- [2]
+			},
+		}, -- [8]
+		{
+			[69929] = {
+				{
+					2.491000000038184, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.491000000038184, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.491000000038184, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
 			},
 			[70460] = {
 				{
@@ -1298,6 +1388,14 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [21]
 			},
+			[70602] = {
+				{
+					2.491000000038184, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[71465] = {
 				{
 					2.491000000038184, -- [1]
@@ -1342,43 +1440,35 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [7]
 			},
-			[69929] = {
+			[71736] = {
 				{
 					2.491000000038184, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.491000000038184, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					2.491000000038184, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
-			[70602] = {
-				{
-					2.491000000038184, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					"Darkfallen Blood Knight", -- [2]
+					71736, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
 		}, -- [9]
 		{
-			[71736] = {
+			[69929] = {
 				{
 					2.491000000038184, -- [1]
-					"Darkfallen Blood Knight", -- [2]
-					71736, -- [3]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
+				{
+					2.491000000038184, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.491000000038184, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
 			},
 			[70460] = {
 				{
@@ -1508,6 +1598,14 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [21]
 			},
+			[70602] = {
+				{
+					2.491000000038184, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[71465] = {
 				{
 					2.491000000038184, -- [1]
@@ -1552,44 +1650,16 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [7]
 			},
-			[69929] = {
+			[71736] = {
 				{
 					2.491000000038184, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.491000000038184, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					2.491000000038184, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
-			[70602] = {
-				{
-					2.491000000038184, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					"Darkfallen Blood Knight", -- [2]
+					71736, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
 		}, -- [10]
 		{
-			[71943] = {
-				{
-					0.5200000000186265, -- [1]
-					"Prince Keleseth", -- [2]
-					71943, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[71465] = {
 				{
 					1.220000000088476, -- [1]
@@ -1609,17 +1679,17 @@ DetailsTimeLineDB = {
 					71465, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
+			},
+			[71943] = {
+				{
+					0.5200000000186265, -- [1]
+					"Prince Keleseth", -- [2]
+					71943, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [11]
 		{
-			[71943] = {
-				{
-					0.5200000000186265, -- [1]
-					"Prince Keleseth", -- [2]
-					71943, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[71465] = {
 				{
 					1.220000000088476, -- [1]
@@ -1639,6 +1709,14 @@ DetailsTimeLineDB = {
 					71465, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
+			},
+			[71943] = {
+				{
+					0.5200000000186265, -- [1]
+					"Prince Keleseth", -- [2]
+					71943, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [12]
 		{
@@ -1646,6 +1724,14 @@ DetailsTimeLineDB = {
 		{
 		}, -- [14]
 		{
+			[70460] = {
+				{
+					0.5860000000102445, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[71465] = {
 				{
 					0.5860000000102445, -- [1]
@@ -1659,17 +1745,17 @@ DetailsTimeLineDB = {
 					71465, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-			},
-			[70460] = {
-				{
-					0.5860000000102445, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
 			},
 		}, -- [15]
 		{
+			[70460] = {
+				{
+					0.5860000000102445, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[71465] = {
 				{
 					0.5860000000102445, -- [1]
@@ -1683,31 +1769,9 @@ DetailsTimeLineDB = {
 					71465, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-			},
-			[70460] = {
-				{
-					0.5860000000102445, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
 			},
 		}, -- [16]
 		{
-			[71465] = {
-				{
-					2.952999999979511, -- [1]
-					"Sister Svalna", -- [2]
-					71465, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.952999999979511, -- [1]
-					"Sister Svalna", -- [2]
-					71465, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[70460] = {
 				{
 					2.952999999979511, -- [1]
@@ -1739,23 +1803,23 @@ DetailsTimeLineDB = {
 					70460, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
+			},
+			[71465] = {
+				{
+					2.952999999979511, -- [1]
+					"Sister Svalna", -- [2]
+					71465, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.952999999979511, -- [1]
+					"Sister Svalna", -- [2]
+					71465, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
 			},
 		}, -- [17]
 		{
-			[71465] = {
-				{
-					2.952999999979511, -- [1]
-					"Sister Svalna", -- [2]
-					71465, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.952999999979511, -- [1]
-					"Sister Svalna", -- [2]
-					71465, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[70460] = {
 				{
 					2.952999999979511, -- [1]
@@ -1787,9 +1851,291 @@ DetailsTimeLineDB = {
 					70460, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
+			},
+			[71465] = {
+				{
+					2.952999999979511, -- [1]
+					"Sister Svalna", -- [2]
+					71465, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.952999999979511, -- [1]
+					"Sister Svalna", -- [2]
+					71465, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
 			},
 		}, -- [18]
 		{
+			[69869] = {
+				{
+					2.413999999989756, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+			},
+			[69871] = {
+				{
+					4.859000000054948, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [2]
+			},
+			[69882] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+			},
+			[69898] = {
+				{
+					3.033999999985099, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [2]
+			},
+			[69899] = {
+				{
+					1.912999999942258, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+			},
+			[69901] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[69902] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+			},
+			[69912] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+			},
+			[69916] = {
+				{
+					2.633999999961816, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+			},
+			[69920] = {
+				{
+					2.633999999961816, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+			},
+			[69926] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+			},
+			[69927] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [1]
+			},
+			[69929] = {
+				{
+					4.859000000054948, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+			},
+			[69930] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[69934] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[69958] = {
 				{
 					0.2899999999208376, -- [1]
@@ -1840,193 +2186,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Oracle", -- [5]
 				}, -- [7]
-			},
-			[69899] = {
-				{
-					1.912999999942258, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-			},
-			[69970] = {
-				{
-					2.613999999943189, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					3.414999999920838, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-			},
-			[69974] = {
-				{
-					0.9020000000018626, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-			},
-			[69927] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [1]
-			},
-			[70191] = {
-				{
-					3.324999999953434, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [4]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [5]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [6]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [7]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [8]
-			},
-			[70396] = {
-				{
-					4.859000000054948, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
 			},
 			[69963] = {
 				{
@@ -2102,307 +2261,58 @@ DetailsTimeLineDB = {
 					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 			},
-			[69912] = {
+			[69969] = {
 				{
 					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
 			},
-			[69916] = {
+			[69970] = {
 				{
-					2.633999999961816, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					2.613999999943189, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
-					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					3.414999999920838, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Frenzied Abomination", -- [5]
 				}, -- [2]
 				{
 					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 				{
 					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Frenzied Abomination", -- [5]
 				}, -- [4]
-			},
-			[70361] = {
 				{
 					4.859000000054948, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-			},
-			[69869] = {
-				{
-					2.413999999989756, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [5]
 				{
 					4.859000000054948, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [6]
-			},
-			[70460] = {
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [17]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [18]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [19]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [20]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [21]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [22]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [23]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [24]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [25]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [26]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [27]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [28]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [29]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [30]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [31]
-			},
-			[69901] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
 			},
 			[69972] = {
 				{
@@ -2476,45 +2386,66 @@ DetailsTimeLineDB = {
 					"Spire Frostwyrm", -- [5]
 				}, -- [10]
 			},
-			[70362] = {
+			[69973] = {
 				{
-					3.033999999985099, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					4.859000000054948, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					4.859000000054948, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
 			},
-			[69929] = {
+			[69974] = {
 				{
-					4.859000000054948, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					0.9020000000018626, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					4.859000000054948, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 				{
 					4.859000000054948, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 				{
 					4.859000000054948, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [4]
+			},
+			[70116] = {
+				{
+					4.859000000054948, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 			[70189] = {
 				{
@@ -2746,14 +2677,332 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [38]
 			},
-			[69882] = {
+			[70191] = {
+				{
+					3.324999999953434, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [1]
 				{
 					4.859000000054948, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [4]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [5]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [6]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [7]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [8]
+			},
+			[70361] = {
+				{
+					4.859000000054948, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Oracle", -- [5]
 				}, -- [1]
+			},
+			[70362] = {
+				{
+					3.033999999985099, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[70371] = {
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[70396] = {
+				{
+					4.859000000054948, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [4]
+			},
+			[70460] = {
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [17]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [18]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [19]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [20]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [21]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [22]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [23]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [24]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [25]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [26]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [27]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [28]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [29]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [30]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [31]
+			},
+			[70602] = {
+				{
+					4.859000000054948, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
 			},
 			[71465] = {
 				{
@@ -2793,147 +3042,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [6]
 			},
-			[69898] = {
-				{
-					3.033999999985099, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [2]
-			},
-			[69902] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-			},
-			[69969] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-			},
-			[69973] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-			},
-			[70116] = {
-				{
-					4.859000000054948, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69920] = {
-				{
-					2.633999999961816, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-			},
-			[69926] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [1]
-			},
-			[69930] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69934] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[70602] = {
-				{
-					4.859000000054948, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[72737] = {
 				{
 					1.412999999942258, -- [1]
@@ -2964,39 +3072,277 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Helkeira", -- [5]
 				}, -- [3]
-			},
-			[69871] = {
-				{
-					4.859000000054948, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [2]
-			},
-			[70371] = {
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
 			},
 		}, -- [19]
 		{
+			[69869] = {
+				{
+					2.413999999989756, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+			},
+			[69871] = {
+				{
+					4.859000000054948, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [2]
+			},
+			[69882] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+			},
+			[69898] = {
+				{
+					3.033999999985099, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [2]
+			},
+			[69899] = {
+				{
+					1.912999999942258, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+			},
+			[69901] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[69902] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+			},
+			[69912] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+			},
+			[69916] = {
+				{
+					2.633999999961816, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+			},
+			[69920] = {
+				{
+					2.633999999961816, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+			},
+			[69926] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+			},
+			[69927] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [1]
+			},
+			[69929] = {
+				{
+					4.859000000054948, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+			},
+			[69930] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[69934] = {
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[69958] = {
 				{
 					0.2899999999208376, -- [1]
@@ -3047,193 +3393,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Oracle", -- [5]
 				}, -- [7]
-			},
-			[69899] = {
-				{
-					1.912999999942258, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-			},
-			[69970] = {
-				{
-					2.613999999943189, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					3.414999999920838, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-			},
-			[69974] = {
-				{
-					0.9020000000018626, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-			},
-			[69927] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [1]
-			},
-			[70191] = {
-				{
-					3.324999999953434, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [4]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [5]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [6]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [7]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [8]
-			},
-			[70396] = {
-				{
-					4.859000000054948, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
 			},
 			[69963] = {
 				{
@@ -3309,307 +3468,58 @@ DetailsTimeLineDB = {
 					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 			},
-			[69912] = {
+			[69969] = {
 				{
 					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
 			},
-			[69916] = {
+			[69970] = {
 				{
-					2.633999999961816, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					2.613999999943189, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
-					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					3.414999999920838, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Frenzied Abomination", -- [5]
 				}, -- [2]
 				{
 					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 				{
 					4.859000000054948, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Frenzied Abomination", -- [5]
 				}, -- [4]
-			},
-			[70361] = {
 				{
 					4.859000000054948, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-			},
-			[69869] = {
-				{
-					2.413999999989756, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [5]
 				{
 					4.859000000054948, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [6]
-			},
-			[70460] = {
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [17]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [18]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [19]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [20]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [21]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [22]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [23]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [24]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [25]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [26]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [27]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [28]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [29]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [30]
-				{
-					4.859000000054948, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [31]
-			},
-			[69901] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
 			},
 			[69972] = {
 				{
@@ -3683,45 +3593,66 @@ DetailsTimeLineDB = {
 					"Spire Frostwyrm", -- [5]
 				}, -- [10]
 			},
-			[70362] = {
+			[69973] = {
 				{
-					3.033999999985099, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					4.859000000054948, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					4.859000000054948, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
 			},
-			[69929] = {
+			[69974] = {
 				{
-					4.859000000054948, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					0.9020000000018626, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					4.859000000054948, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 				{
 					4.859000000054948, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 				{
 					4.859000000054948, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [4]
+			},
+			[70116] = {
+				{
+					4.859000000054948, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 			[70189] = {
 				{
@@ -3953,14 +3884,332 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [38]
 			},
-			[69882] = {
+			[70191] = {
+				{
+					3.324999999953434, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [1]
 				{
 					4.859000000054948, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [4]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [5]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [6]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [7]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [8]
+			},
+			[70361] = {
+				{
+					4.859000000054948, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Oracle", -- [5]
 				}, -- [1]
+			},
+			[70362] = {
+				{
+					3.033999999985099, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[70371] = {
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[70396] = {
+				{
+					4.859000000054948, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [4]
+			},
+			[70460] = {
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [17]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [18]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [19]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [20]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [21]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [22]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [23]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [24]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [25]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [26]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [27]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [28]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [29]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [30]
+				{
+					4.859000000054948, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [31]
+			},
+			[70602] = {
+				{
+					4.859000000054948, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					4.859000000054948, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
 			},
 			[71465] = {
 				{
@@ -4000,147 +4249,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [6]
 			},
-			[69898] = {
-				{
-					3.033999999985099, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [2]
-			},
-			[69902] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-			},
-			[69969] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-			},
-			[69973] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-			},
-			[70116] = {
-				{
-					4.859000000054948, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69920] = {
-				{
-					2.633999999961816, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-			},
-			[69926] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [1]
-			},
-			[69930] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69934] = {
-				{
-					4.859000000054948, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[70602] = {
-				{
-					4.859000000054948, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[72737] = {
 				{
 					1.412999999942258, -- [1]
@@ -4172,69 +4280,1581 @@ DetailsTimeLineDB = {
 					"Helkeira", -- [5]
 				}, -- [3]
 			},
-			[69871] = {
-				{
-					4.859000000054948, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [2]
-			},
-			[70371] = {
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					4.859000000054948, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 		}, -- [20]
 		{
-			[70371] = {
+			[69679] = {
 				{
-					3.991999999969266, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					8.202999999979511, -- [1]
+					"Kor'kron Rocketeer", -- [2]
+					69679, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[69705] = {
+				{
+					5.702999999979511, -- [1]
+					"Kor'kron Battle-Mage", -- [2]
+					69705, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[69869] = {
+				{
+					0.559999999939464, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					4.171999999904074, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					7.812999999965541, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.44799999997485, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [12]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [16]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [17]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [18]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [19]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [20]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [21]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [22]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [23]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [24]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [25]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [26]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [27]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [28]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [29]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [30]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [31]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [32]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [33]
+			},
+			[69882] = {
+				{
+					4.396999999997206, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [7]
+			},
+			[69898] = {
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [1]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [6]
+			},
+			[69899] = {
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [1]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [7]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [8]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [9]
+			},
+			[69901] = {
+				{
+					3.591999999945983, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 				{
 					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 				{
 					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 				{
 					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[69902] = {
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+			},
+			[69912] = {
+				{
+					2.802999999956228, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					8.854999999981374, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [7]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [13]
+			},
+			[69916] = {
+				{
+					0.3800000000046566, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					6.422999999951571, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [7]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [13]
+			},
+			[69920] = {
+				{
+					0.3800000000046566, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					5.211999999941327, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					10.06499999994412, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [7]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [13]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [15]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [16]
+			},
+			[69926] = {
+				{
+					0.3800000000046566, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [6]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [7]
+			},
+			[69927] = {
+				{
+					0.3800000000046566, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [1]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [5]
+			},
+			[69930] = {
+				{
+					2.802999999956228, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
+			[69934] = {
+				{
+					5.211999999941327, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
+			[69958] = {
+				{
+					2.472999999998137, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [1]
+				{
+					5.30199999990873, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [2]
+				{
+					8.524999999906868, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [3]
+				{
+					11.34699999995064, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [6]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [7]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [8]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [9]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [10]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [11]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [12]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [13]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [14]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [15]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [16]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [17]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [18]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [19]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [20]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [21]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [22]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [23]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [24]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [25]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [26]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [27]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [28]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [29]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [30]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [31]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [32]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [33]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [34]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [35]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [36]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [37]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [38]
+			},
+			[69963] = {
+				{
+					0.7699999999022111, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					4.800999999977648, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [2]
+				{
+					5.603000000002794, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [3]
+				{
+					10.45699999993667, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [4]
+				{
+					10.85699999995995, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [7]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [8]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [9]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [10]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [11]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [12]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [13]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [14]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [15]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [16]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [17]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [18]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [19]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [20]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [21]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [22]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [23]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [24]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [25]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [26]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [27]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [28]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [29]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [30]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [31]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [32]
+			},
+			[69967] = {
+				{
+					7.532999999937601, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [12]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+			},
+			[69969] = {
+				{
+					8.45499999995809, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
 			},
 			[69970] = {
 				{
@@ -4674,6 +6294,113 @@ DetailsTimeLineDB = {
 					"Spire Gargoyle", -- [5]
 				}, -- [34]
 			},
+			[69973] = {
+				{
+					0.1, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					3.681999999913387, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					7.312999999965541, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [12]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					12.12100000004284, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+			},
 			[69974] = {
 				{
 					1.472999999998137, -- [1]
@@ -4802,268 +6529,65 @@ DetailsTimeLineDB = {
 					"Spire Frostwyrm", -- [5]
 				}, -- [18]
 			},
-			[70191] = {
+			[70116] = {
 				{
-					2.942999999970198, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
+					12.12100000004284, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
 				}, -- [1]
 				{
-					5.451999999932014, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
+					12.12100000004284, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
 				}, -- [2]
 				{
-					9.184999999939464, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
+					12.12100000004284, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
 				}, -- [3]
 				{
 					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
 				}, -- [4]
 				{
 					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
 				}, -- [5]
 				{
 					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
 				}, -- [6]
 				{
 					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
 				}, -- [7]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [8]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [9]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [10]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [11]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [12]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [13]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [14]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [15]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [16]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [17]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [18]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [19]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [20]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [21]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [22]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [23]
-				{
-					12.12100000004284, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [24]
 			},
-			[69916] = {
+			[70161] = {
 				{
-					0.3800000000046566, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					5.211999999941327, -- [1]
+					"Kor'kron Axethrower", -- [2]
+					70161, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Helkeira", -- [5]
 				}, -- [1]
 				{
-					6.422999999951571, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					7.622999999905005, -- [1]
+					"Kor'kron Axethrower", -- [2]
+					70161, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Helkeira", -- [5]
 				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [7]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [13]
 			},
 			[70189] = {
 				{
@@ -5967,221 +7491,225 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [150]
 			},
-			[69920] = {
+			[70191] = {
 				{
-					0.3800000000046566, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					2.942999999970198, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [1]
 				{
-					5.211999999941327, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					5.451999999932014, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [2]
 				{
-					10.06499999994412, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					9.184999999939464, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [3]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [4]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [5]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [6]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [7]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [8]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [9]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [10]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [11]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [12]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [13]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [14]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [15]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [16]
-			},
-			[69705] = {
 				{
-					5.702999999979511, -- [1]
-					"Kor'kron Battle-Mage", -- [2]
-					69705, -- [3]
+					12.12100000004284, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [17]
+				{
+					12.12100000004284, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [18]
+				{
+					12.12100000004284, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [19]
+				{
+					12.12100000004284, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [20]
+				{
+					12.12100000004284, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [21]
+				{
+					12.12100000004284, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [22]
+				{
+					12.12100000004284, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [23]
+				{
+					12.12100000004284, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [24]
 			},
-			[70116] = {
+			[70361] = {
 				{
 					12.12100000004284, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
 				}, -- [1]
 				{
 					12.12100000004284, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
 				}, -- [2]
 				{
 					12.12100000004284, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
 				}, -- [3]
 				{
 					12.12100000004284, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					12.12100000004284, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-			},
-			[69926] = {
-				{
-					0.3800000000046566, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [1]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Oracle", -- [5]
 				}, -- [4]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Kor'kron Oracle", -- [5]
 				}, -- [5]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
+					"Kor'kron Oracle", -- [5]
 				}, -- [6]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Kor'kron Oracle", -- [5]
 				}, -- [7]
 			},
 			[70362] = {
@@ -6228,432 +7756,37 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [7]
 			},
-			[69930] = {
+			[70371] = {
 				{
-					2.802999999956228, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					3.991999999969266, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 				{
 					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
-			},
-			[69963] = {
-				{
-					0.7699999999022111, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					4.800999999977648, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [2]
-				{
-					5.603000000002794, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [3]
-				{
-					10.45699999993667, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [4]
-				{
-					10.85699999995995, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [7]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [8]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [9]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [10]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [11]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [12]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [13]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [14]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [15]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [16]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [17]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [18]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [19]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [20]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [21]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [22]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [23]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [24]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [25]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [26]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [27]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [28]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [29]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [30]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [31]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [32]
-			},
-			[69934] = {
-				{
-					5.211999999941327, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-			},
-			[69967] = {
-				{
-					7.532999999937601, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [12]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-			},
-			[69969] = {
-				{
-					8.45499999995809, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
 			},
 			[70396] = {
 				{
@@ -6762,1061 +7895,6 @@ DetailsTimeLineDB = {
 					"Skybreaker Protector", -- [5]
 				}, -- [15]
 			},
-			[69973] = {
-				{
-					0.1, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					3.681999999913387, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					7.312999999965541, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [12]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-			},
-			[69882] = {
-				{
-					4.396999999997206, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [7]
-			},
-			[69912] = {
-				{
-					2.802999999956228, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					8.854999999981374, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [7]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [13]
-			},
-			[69958] = {
-				{
-					2.472999999998137, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [1]
-				{
-					5.30199999990873, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [2]
-				{
-					8.524999999906868, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [3]
-				{
-					11.34699999995064, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [6]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [7]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [8]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [9]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [10]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [11]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [12]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [13]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [14]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [15]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [16]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [17]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [18]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [19]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [20]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [21]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [22]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [23]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [24]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [25]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [26]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [27]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [28]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [29]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [30]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [31]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [32]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [33]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [34]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [35]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [36]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [37]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [38]
-			},
-			[69927] = {
-				{
-					0.3800000000046566, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [1]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [5]
-			},
-			[69901] = {
-				{
-					3.591999999945983, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[70161] = {
-				{
-					5.211999999941327, -- [1]
-					"Kor'kron Axethrower", -- [2]
-					70161, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
-				}, -- [1]
-				{
-					7.622999999905005, -- [1]
-					"Kor'kron Axethrower", -- [2]
-					70161, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
-				}, -- [2]
-			},
-			[69679] = {
-				{
-					8.202999999979511, -- [1]
-					"Kor'kron Rocketeer", -- [2]
-					69679, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[70361] = {
-				{
-					12.12100000004284, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					12.12100000004284, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
-				{
-					12.12100000004284, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [7]
-			},
-			[69898] = {
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [1]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [6]
-			},
-			[69869] = {
-				{
-					0.559999999939464, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					4.171999999904074, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					7.812999999965541, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.44799999997485, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [12]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [16]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [17]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [18]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [19]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [20]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [21]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [22]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [23]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [24]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [25]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [26]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [27]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [28]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [29]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [30]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [31]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [32]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [33]
-			},
-			[69902] = {
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-			},
-			[69899] = {
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [1]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [3]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [4]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [7]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [8]
-				{
-					12.12100000004284, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [9]
-			},
 			[101406] = {
 				{
 					12.12100000004284, -- [1]
@@ -7828,6 +7906,968 @@ DetailsTimeLineDB = {
 			},
 		}, -- [21]
 		{
+			[69869] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [14]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [16]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [17]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [18]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [19]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [20]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [21]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [22]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [23]
+			},
+			[69882] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+			},
+			[69898] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+			},
+			[69899] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [10]
+			},
+			[69901] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
+			[69902] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+			},
+			[69904] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69904, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[69912] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [15]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [16]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [17]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [18]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [19]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [20]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [21]
+			},
+			[69916] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [15]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [16]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [17]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [18]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [19]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [20]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [21]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [22]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [23]
+			},
+			[69920] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [15]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [16]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [17]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [18]
+			},
+			[69926] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [5]
+			},
+			[69927] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+			},
+			[69930] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[69934] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
 			[69958] = {
 				{
 					1.76300000003539, -- [1]
@@ -7969,480 +9009,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Necrolyte", -- [5]
 				}, -- [20]
-			},
-			[69899] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [10]
-			},
-			[69970] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [15]
-			},
-			[69974] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-			},
-			[69927] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-			},
-			[70191] = {
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [14]
-			},
-			[70396] = {
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [8]
 			},
 			[69963] = {
 				{
@@ -8649,6 +9215,38 @@ DetailsTimeLineDB = {
 					"Kor'kron Stalker", -- [5]
 				}, -- [29]
 			},
+			[69965] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
 			[69967] = {
 				{
 					1.76300000003539, -- [1]
@@ -8749,438 +9347,6 @@ DetailsTimeLineDB = {
 					"Skybreaker Protector", -- [5]
 				}, -- [14]
 			},
-			[69975] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [7]
-			},
-			[69916] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [15]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [16]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [17]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [18]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [19]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [20]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [21]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [22]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [23]
-			},
-			[70361] = {
-				{
-					1.76300000003539, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [3]
-			},
-			[69869] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [14]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [16]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [17]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [18]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [19]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [20]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [21]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [22]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [23]
-			},
-			[69901] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-			},
 			[69968] = {
 				{
 					1.76300000003539, -- [1]
@@ -9238,6 +9404,213 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Skybreaker Vindicator", -- [5]
 				}, -- [8]
+			},
+			[69969] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+			},
+			[69970] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [15]
 			},
 			[69972] = {
 				{
@@ -9374,17 +9747,228 @@ DetailsTimeLineDB = {
 					"Spire Gargoyle", -- [5]
 				}, -- [19]
 			},
-			[70362] = {
+			[69973] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [6]
+			},
+			[69974] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+			},
+			[69975] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [7]
+			},
+			[69989] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [3]
+			},
+			[70116] = {
 				{
 					1.76300000003539, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					1.76300000003539, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
@@ -9774,271 +10358,142 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [64]
 			},
-			[69882] = {
+			[70191] = {
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [1]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [2]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [3]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [4]
-			},
-			[69898] = {
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [14]
+			},
+			[70361] = {
+				{
+					1.76300000003539, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
 				}, -- [1]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Defender", -- [5]
 				}, -- [2]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
+					"Kor'kron Defender", -- [5]
 				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
 			},
-			[69902] = {
+			[70362] = {
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-			},
-			[69969] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-			},
-			[69973] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [6]
-			},
-			[69965] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
 			},
 			[70371] = {
 				{
@@ -10066,443 +10521,1028 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 			},
-			[69989] = {
+			[70396] = {
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [1]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [2]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [3]
-			},
-			[69930] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [3]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
 				}, -- [4]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [5]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[69934] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[69926] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [5]
-			},
-			[69920] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [6]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [7]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [15]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [16]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [17]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [18]
-			},
-			[70116] = {
-				{
-					1.76300000003539, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69912] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [15]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [16]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [17]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [18]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [19]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [20]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [21]
-			},
-			[69904] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69904, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
 			},
 		}, -- [22]
 		{
+			[69869] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [14]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [16]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [17]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [18]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [19]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [20]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [21]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [22]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [23]
+			},
+			[69882] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+			},
+			[69898] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+			},
+			[69899] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [10]
+			},
+			[69901] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
+			[69902] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+			},
+			[69904] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69904, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[69912] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [15]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [16]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [17]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [18]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [19]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [20]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [21]
+			},
+			[69916] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [15]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [16]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [17]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [18]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [19]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [20]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [21]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [22]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [23]
+			},
+			[69920] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [15]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [16]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [17]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [18]
+			},
+			[69926] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [5]
+			},
+			[69927] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+			},
+			[69930] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[69934] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
 			[69958] = {
 				{
 					1.76300000003539, -- [1]
@@ -10644,480 +11684,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Necrolyte", -- [5]
 				}, -- [20]
-			},
-			[69899] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [10]
-			},
-			[69970] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [15]
-			},
-			[69974] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-			},
-			[69927] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-			},
-			[70191] = {
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [14]
-			},
-			[70396] = {
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [8]
 			},
 			[69963] = {
 				{
@@ -11324,6 +11890,38 @@ DetailsTimeLineDB = {
 					"Kor'kron Stalker", -- [5]
 				}, -- [29]
 			},
+			[69965] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
 			[69967] = {
 				{
 					1.76300000003539, -- [1]
@@ -11424,438 +12022,6 @@ DetailsTimeLineDB = {
 					"Skybreaker Protector", -- [5]
 				}, -- [14]
 			},
-			[69975] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [7]
-			},
-			[69916] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [15]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [16]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [17]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [18]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [19]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [20]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [21]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [22]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [23]
-			},
-			[70361] = {
-				{
-					1.76300000003539, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [3]
-			},
-			[69869] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [14]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [16]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [17]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [18]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [19]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [20]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [21]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [22]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [23]
-			},
-			[69901] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-			},
 			[69968] = {
 				{
 					1.76300000003539, -- [1]
@@ -11913,6 +12079,213 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Skybreaker Vindicator", -- [5]
 				}, -- [8]
+			},
+			[69969] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+			},
+			[69970] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [15]
 			},
 			[69972] = {
 				{
@@ -12049,17 +12422,228 @@ DetailsTimeLineDB = {
 					"Spire Gargoyle", -- [5]
 				}, -- [19]
 			},
-			[70362] = {
+			[69973] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [6]
+			},
+			[69974] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+			},
+			[69975] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [3]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [4]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [7]
+			},
+			[69989] = {
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [1]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [2]
+				{
+					1.76300000003539, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [3]
+			},
+			[70116] = {
 				{
 					1.76300000003539, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					1.76300000003539, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
@@ -12449,271 +13033,142 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [64]
 			},
-			[69882] = {
+			[70191] = {
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [1]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [2]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [3]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [4]
-			},
-			[69898] = {
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [5]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [6]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [7]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [8]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [9]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [10]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [11]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [12]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [13]
+				{
+					1.76300000003539, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [14]
+			},
+			[70361] = {
+				{
+					1.76300000003539, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
 				}, -- [1]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Defender", -- [5]
 				}, -- [2]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
+					"Kor'kron Defender", -- [5]
 				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
 			},
-			[69902] = {
+			[70362] = {
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-			},
-			[69969] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-			},
-			[69973] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [6]
-			},
-			[69965] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
 			},
 			[70371] = {
 				{
@@ -12741,440 +13196,63 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 			},
-			[69989] = {
+			[70396] = {
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [1]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [2]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [3]
-			},
-			[69930] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [3]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
 				}, -- [4]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [5]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[69934] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[69926] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [5]
-			},
-			[69920] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [6]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [7]
 				{
 					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [15]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [16]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [17]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [18]
-			},
-			[70116] = {
-				{
-					1.76300000003539, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69912] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [2]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [4]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [6]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [7]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [9]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [10]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [12]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [13]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [15]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [16]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [17]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [18]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [19]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [20]
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [21]
-			},
-			[69904] = {
-				{
-					1.76300000003539, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69904, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
 			},
 		}, -- [23]
 		{
@@ -13182,6 +13260,14 @@ DetailsTimeLineDB = {
 		{
 		}, -- [25]
 		{
+			[182225] = {
+				{
+					11.43500000005588, -- [1]
+					"Archimonde", -- [2]
+					182225, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[183969] = {
 				{
 					2.422000000020489, -- [1]
@@ -13190,11 +13276,19 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[191068] = {
+			[185590] = {
 				{
 					2.422000000020489, -- [1]
-					"Desecration", -- [2]
-					191068, -- [3]
+					"Archimonde", -- [2]
+					185590, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[186662] = {
+				{
+					6.190000000060536, -- [1]
+					"Felborne Overfiend", -- [2]
+					186662, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -13212,14 +13306,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
-			[185590] = {
-				{
-					2.422000000020489, -- [1]
-					"Archimonde", -- [2]
-					185590, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[188614] = {
 				{
 					5.309000000008382, -- [1]
@@ -13228,27 +13314,19 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[186662] = {
-				{
-					6.190000000060536, -- [1]
-					"Felborne Overfiend", -- [2]
-					186662, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[182225] = {
-				{
-					11.43500000005588, -- [1]
-					"Archimonde", -- [2]
-					182225, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[188950] = {
 				{
 					5.309000000008382, -- [1]
 					"Desecration", -- [2]
 					188950, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[191068] = {
+				{
+					2.422000000020489, -- [1]
+					"Desecration", -- [2]
+					191068, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -13296,14 +13374,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [27]
 		{
-			[179583] = {
-				{
-					6.89000000001397, -- [1]
-					"Fel Lord Zakuun", -- [2]
-					179583, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[179582] = {
 				{
 					6.89000000001397, -- [1]
@@ -13323,6 +13393,14 @@ DetailsTimeLineDB = {
 					179582, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
+			},
+			[179583] = {
+				{
+					6.89000000001397, -- [1]
+					"Fel Lord Zakuun", -- [2]
+					179583, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 			[179681] = {
 				{
@@ -13372,19 +13450,19 @@ DetailsTimeLineDB = {
 			},
 		}, -- [30]
 		{
-			[181718] = {
-				{
-					5.813000000081956, -- [1]
-					"Tyrant Velhari", -- [2]
-					181718, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[179986] = {
 				{
 					9.460000000079162, -- [1]
 					"Tyrant Velhari", -- [2]
 					179986, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[181718] = {
+				{
+					5.813000000081956, -- [1]
+					"Tyrant Velhari", -- [2]
+					181718, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -13408,14 +13486,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [32]
 		{
-			[182170] = {
-				{
-					9.304000000003725, -- [1]
-					"Gorefiend", -- [2]
-					182170, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[182049] = {
 				{
 					11.81300000008196, -- [1]
@@ -13424,10 +13494,48 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
+			[182170] = {
+				{
+					9.304000000003725, -- [1]
+					"Gorefiend", -- [2]
+					182170, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 		}, -- [33]
 		{
 		}, -- [34]
 		{
+			[41062] = {
+				{
+					10.85800000000745, -- [1]
+					"Blademaster Jubei'thos", -- [2]
+					41062, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[184355] = {
+				{
+					9.527999999932945, -- [1]
+					"Gurtogg Bloodboil", -- [2]
+					184355, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					20.45199999993201, -- [1]
+					"Gurtogg Bloodboil", -- [2]
+					184355, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[184449] = {
+				{
+					5.881999999983236, -- [1]
+					"Dia Darkwhisper", -- [2]
+					184449, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[184675] = {
 				{
 					7.885000000009313, -- [1]
@@ -13458,42 +13566,26 @@ DetailsTimeLineDB = {
 					"Helkeira", -- [5]
 				}, -- [4]
 			},
-			[184449] = {
-				{
-					5.881999999983236, -- [1]
-					"Dia Darkwhisper", -- [2]
-					184449, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[184355] = {
-				{
-					9.527999999932945, -- [1]
-					"Gurtogg Bloodboil", -- [2]
-					184355, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					20.45199999993201, -- [1]
-					"Gurtogg Bloodboil", -- [2]
-					184355, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[41062] = {
-				{
-					10.85800000000745, -- [1]
-					"Blademaster Jubei'thos", -- [2]
-					41062, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 		}, -- [35]
 		{
 		}, -- [36]
 		{
 		}, -- [37]
 		{
+			[180080] = {
+				{
+					113.545999999973, -- [1]
+					"Felfire Artillery", -- [2]
+					180080, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					117.5679999999702, -- [1]
+					"Felfire Artillery", -- [2]
+					180080, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
 			[181155] = {
 				{
 					80.29700000002049, -- [1]
@@ -13510,28 +13602,6 @@ DetailsTimeLineDB = {
 					181968, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
-			},
-			[186883] = {
-				{
-					52.89099999994505, -- [1]
-					"Felfire Flamebelcher", -- [2]
-					186883, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[180080] = {
-				{
-					113.545999999973, -- [1]
-					"Felfire Artillery", -- [2]
-					180080, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					117.5679999999702, -- [1]
-					"Felfire Artillery", -- [2]
-					180080, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
 			},
 			[185156] = {
 				{
@@ -13559,6 +13629,14 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 			},
+			[186274] = {
+				{
+					118.8760000000475, -- [1]
+					"Iron Reaver", -- [2]
+					186274, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[186449] = {
 				{
 					118.8760000000475, -- [1]
@@ -13567,11 +13645,11 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[186274] = {
+			[186883] = {
 				{
-					118.8760000000475, -- [1]
-					"Iron Reaver", -- [2]
-					186274, -- [3]
+					52.89099999994505, -- [1]
+					"Felfire Flamebelcher", -- [2]
+					186883, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -13671,19 +13749,11 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[191068] = {
+			[185590] = {
 				{
 					3.230999999912456, -- [1]
-					"Desecration", -- [2]
-					191068, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[188950] = {
-				{
-					6.125999999931082, -- [1]
-					"Desecration", -- [2]
-					188950, -- [3]
+					"Archimonde", -- [2]
+					185590, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -13703,11 +13773,19 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[185590] = {
+			[188950] = {
+				{
+					6.125999999931082, -- [1]
+					"Desecration", -- [2]
+					188950, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[191068] = {
 				{
 					3.230999999912456, -- [1]
-					"Archimonde", -- [2]
-					185590, -- [3]
+					"Desecration", -- [2]
+					191068, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -13737,14 +13815,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [40]
 		{
-			[179583] = {
-				{
-					6.04300000006333, -- [1]
-					"Fel Lord Zakuun", -- [2]
-					179583, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[179582] = {
 				{
 					6.04300000006333, -- [1]
@@ -13759,6 +13829,14 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
+			[179583] = {
+				{
+					6.04300000006333, -- [1]
+					"Fel Lord Zakuun", -- [2]
+					179583, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[179681] = {
 				{
 					6.986000000033528, -- [1]
@@ -13771,6 +13849,14 @@ DetailsTimeLineDB = {
 		{
 		}, -- [42]
 		{
+			[181827] = {
+				{
+					18.51899999997113, -- [1]
+					"Shadowfel Warden", -- [2]
+					181827, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[181873] = {
 				{
 					3.564000000013039, -- [1]
@@ -13790,14 +13876,6 @@ DetailsTimeLineDB = {
 					181873, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
-			},
-			[181827] = {
-				{
-					18.51899999997113, -- [1]
-					"Shadowfel Warden", -- [2]
-					181827, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
 			},
 			[181912] = {
 				{
@@ -13835,19 +13913,19 @@ DetailsTimeLineDB = {
 			},
 		}, -- [45]
 		{
-			[182170] = {
-				{
-					9.253000000026077, -- [1]
-					"Gorefiend", -- [2]
-					182170, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[182049] = {
 				{
 					11.74699999997392, -- [1]
 					"Gorefiend", -- [2]
 					182049, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[182170] = {
+				{
+					9.253000000026077, -- [1]
+					"Gorefiend", -- [2]
+					182170, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -13918,250 +13996,25 @@ DetailsTimeLineDB = {
 		{
 		}, -- [51]
 		{
-			[187074] = {
+			[180080] = {
 				{
-					85.67000000004191, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [1]
-				{
-					87.16600000008475, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [2]
-				{
-					88.68500000005588, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [3]
-				{
-					89.7170000000624, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [4]
-				{
-					90.1830000000773, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [5]
-				{
-					91.68600000010338, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [6]
-				{
-					105.0760000000009, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [7]
-				{
-					106.5690000000177, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [8]
-				{
-					108.0820000000531, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [9]
-				{
-					109.5960000000196, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [10]
-				{
-					111.1430000000401, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [11]
-				{
-					112.6310000000522, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [12]
-				{
-					114.1440000000875, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [13]
-				{
-					115.6450000000186, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [14]
-				{
-					117.1650000000373, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [15]
-				{
-					118.673000000068, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [16]
-				{
-					120.1650000000373, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [17]
-				{
-					121.673000000068, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [18]
-				{
-					123.1700000000419, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [19]
-				{
-					124.6870000000345, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [20]
-				{
-					126.2030000000959, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [21]
-			},
-			[185156] = {
-				{
-					93.9210000000894, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
+					121.8420000000624, -- [1]
+					"Felfire Artillery", -- [2]
+					180080, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
-					99.88400000007823, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
+					127.844000000041, -- [1]
+					"Felfire Artillery", -- [2]
+					180080, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 				{
-					103.9090000001015, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
+					133.8530000000028, -- [1]
+					"Felfire Artillery", -- [2]
+					180080, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
-				{
-					109.8890000000829, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					113.9189999999944, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					119.9050000000279, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					123.9200000000419, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-			},
-			[186883] = {
-				{
-					53.47600000002421, -- [1]
-					"Felfire Flamebelcher", -- [2]
-					186883, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					60.77500000002328, -- [1]
-					"Felfire Flamebelcher", -- [2]
-					186883, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[187052] = {
-				{
-					46.53200000000652, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [1]
-				{
-					48.51199999998789, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [2]
-				{
-					50.51000000000931, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [3]
-				{
-					107.1860000001034, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [4]
-			},
-			[186274] = {
-				{
-					135.140000000014, -- [1]
-					"Iron Reaver", -- [2]
-					186274, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
 			},
 			[181120] = {
 				{
@@ -14614,6 +14467,251 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
+			[185156] = {
+				{
+					93.9210000000894, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					99.88400000007823, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					103.9090000001015, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					109.8890000000829, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					113.9189999999944, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					119.9050000000279, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					123.9200000000419, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+			},
+			[186274] = {
+				{
+					135.140000000014, -- [1]
+					"Iron Reaver", -- [2]
+					186274, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[186883] = {
+				{
+					53.47600000002421, -- [1]
+					"Felfire Flamebelcher", -- [2]
+					186883, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					60.77500000002328, -- [1]
+					"Felfire Flamebelcher", -- [2]
+					186883, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[187052] = {
+				{
+					46.53200000000652, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [1]
+				{
+					48.51199999998789, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [2]
+				{
+					50.51000000000931, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [3]
+				{
+					107.1860000001034, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [4]
+			},
+			[187074] = {
+				{
+					85.67000000004191, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [1]
+				{
+					87.16600000008475, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [2]
+				{
+					88.68500000005588, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [3]
+				{
+					89.7170000000624, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [4]
+				{
+					90.1830000000773, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [5]
+				{
+					91.68600000010338, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [6]
+				{
+					105.0760000000009, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [7]
+				{
+					106.5690000000177, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [8]
+				{
+					108.0820000000531, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [9]
+				{
+					109.5960000000196, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [10]
+				{
+					111.1430000000401, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [11]
+				{
+					112.6310000000522, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [12]
+				{
+					114.1440000000875, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [13]
+				{
+					115.6450000000186, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [14]
+				{
+					117.1650000000373, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [15]
+				{
+					118.673000000068, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [16]
+				{
+					120.1650000000373, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [17]
+				{
+					121.673000000068, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [18]
+				{
+					123.1700000000419, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [19]
+				{
+					124.6870000000345, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [20]
+				{
+					126.2030000000959, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [21]
+			},
 			[187721] = {
 				{
 					9.661000000080094, -- [1]
@@ -14627,26 +14725,6 @@ DetailsTimeLineDB = {
 					187721, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-			},
-			[180080] = {
-				{
-					121.8420000000624, -- [1]
-					"Felfire Artillery", -- [2]
-					180080, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					127.844000000041, -- [1]
-					"Felfire Artillery", -- [2]
-					180080, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					133.8530000000028, -- [1]
-					"Felfire Artillery", -- [2]
-					180080, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
 			},
 			[188545] = {
 				{
@@ -14827,42 +14905,49 @@ DetailsTimeLineDB = {
 			},
 		}, -- [52]
 		{
-			[69927] = {
+			[69912] = {
 				{
 					156.1359999999986, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
+					"Frenzied Abomination", -- [5]
 				}, -- [1]
 				{
 					156.1359999999986, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
+					"Frenzied Abomination", -- [5]
 				}, -- [2]
 				{
 					156.1359999999986, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
+					"Frenzied Abomination", -- [5]
 				}, -- [3]
-			},
-			[69930] = {
 				{
 					156.1359999999986, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
 				{
 					156.1359999999986, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
 			},
 			[69916] = {
 				{
@@ -14907,6 +14992,121 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Frenzied Abomination", -- [5]
 				}, -- [6]
+			},
+			[69920] = {
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [7]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+			},
+			[69927] = {
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [1]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [3]
+			},
+			[69930] = {
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[69934] = {
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					156.1359999999986, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
 			},
 			[70189] = {
 				{
@@ -15300,235 +15500,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [65]
 			},
-			[72350] = {
-				{
-					6.650000000023283, -- [1]
-					"The Lich King", -- [2]
-					72350, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[70371] = {
-				{
-					156.1359999999986, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					156.1359999999986, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					156.1359999999986, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					156.1359999999986, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-			},
-			[69934] = {
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
-			[69912] = {
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-			},
-			[71769] = {
-				{
-					77.8300000000163, -- [1]
-					"The Lich King", -- [2]
-					71769, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69920] = {
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [7]
-				{
-					156.1359999999986, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-			},
-			[70396] = {
-				{
-					156.1359999999986, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					156.1359999999986, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					156.1359999999986, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [3]
-				{
-					156.1359999999986, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					156.1359999999986, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [5]
-				{
-					156.1359999999986, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [6]
-				{
-					156.1359999999986, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [7]
-				{
-					156.1359999999986, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [8]
-				{
-					156.1359999999986, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [9]
-			},
 			[70191] = {
 				{
 					156.1359999999986, -- [1]
@@ -15628,6 +15599,113 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Vanquisher", -- [5]
 				}, -- [14]
+			},
+			[70371] = {
+				{
+					156.1359999999986, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					156.1359999999986, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					156.1359999999986, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					156.1359999999986, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+			},
+			[70396] = {
+				{
+					156.1359999999986, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					156.1359999999986, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+				{
+					156.1359999999986, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [3]
+				{
+					156.1359999999986, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [4]
+				{
+					156.1359999999986, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [5]
+				{
+					156.1359999999986, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [6]
+				{
+					156.1359999999986, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [7]
+				{
+					156.1359999999986, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [8]
+				{
+					156.1359999999986, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [9]
+			},
+			[71769] = {
+				{
+					77.8300000000163, -- [1]
+					"The Lich King", -- [2]
+					71769, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[72350] = {
+				{
+					6.650000000023283, -- [1]
+					"The Lich King", -- [2]
+					72350, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [53]
 		{
@@ -15895,123 +15973,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [55]
 		{
-			[71548] = {
-				{
-					8.364000000001397, -- [1]
-					"Captain Arnath", -- [2]
-					71548, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Rupert", -- [5]
-				}, -- [1]
-			},
-			[71489] = {
-				{
-					8.364000000001397, -- [1]
-					"Crok Scourgebane", -- [2]
-					71489, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Grondel", -- [5]
-				}, -- [1]
-			},
-			[71595] = {
-				{
-					8.364000000001397, -- [1]
-					"Captain Arnath", -- [2]
-					71595, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Rupert", -- [5]
-				}, -- [1]
-				{
-					8.364000000001397, -- [1]
-					"Captain Arnath", -- [2]
-					71595, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Rupert", -- [5]
-				}, -- [2]
-				{
-					8.364000000001397, -- [1]
-					"Captain Arnath", -- [2]
-					71595, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Arnath", -- [5]
-				}, -- [3]
-				{
-					8.364000000001397, -- [1]
-					"Captain Arnath", -- [2]
-					71595, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Arnath", -- [5]
-				}, -- [4]
-				{
-					8.364000000001397, -- [1]
-					"Captain Arnath", -- [2]
-					71595, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Arnath", -- [5]
-				}, -- [5]
-			},
-			[71551] = {
-				{
-					8.364000000001397, -- [1]
-					"Captain Brandon", -- [2]
-					71551, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Rupert", -- [5]
-				}, -- [1]
-				{
-					8.364000000001397, -- [1]
-					"Captain Brandon", -- [2]
-					71551, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Crok Scourgebane", -- [5]
-				}, -- [2]
-			},
-			[71552] = {
-				{
-					8.364000000001397, -- [1]
-					"Captain Grondel", -- [2]
-					71552, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Crok Scourgebane", -- [5]
-				}, -- [1]
-				{
-					8.364000000001397, -- [1]
-					"Captain Grondel", -- [2]
-					71552, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Arnath", -- [5]
-				}, -- [2]
-				{
-					8.364000000001397, -- [1]
-					"Captain Grondel", -- [2]
-					71552, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Crok Scourgebane", -- [5]
-				}, -- [3]
-			},
-			[71554] = {
-				{
-					8.364000000001397, -- [1]
-					"Captain Grondel", -- [2]
-					71554, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Arnath", -- [5]
-				}, -- [1]
-				{
-					8.364000000001397, -- [1]
-					"Captain Grondel", -- [2]
-					71554, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Crok Scourgebane", -- [5]
-				}, -- [2]
-				{
-					8.364000000001397, -- [1]
-					"Captain Grondel", -- [2]
-					71554, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Crok Scourgebane", -- [5]
-				}, -- [3]
-			},
 			[70460] = {
 				{
 					5.511999999987893, -- [1]
@@ -16142,31 +16103,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[71801] = {
-				{
-					8.364000000001397, -- [1]
-					"Nerub'ar Champion", -- [2]
-					71801, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
-				}, -- [1]
-			},
-			[71785] = {
-				{
-					8.364000000001397, -- [1]
-					"Captain Grondel", -- [2]
-					71785, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Crok Scourgebane", -- [5]
-				}, -- [1]
-				{
-					8.364000000001397, -- [1]
-					"Captain Grondel", -- [2]
-					71785, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Crok Scourgebane", -- [5]
-				}, -- [2]
-			},
 			[71488] = {
 				{
 					8.364000000001397, -- [1]
@@ -16183,13 +16119,13 @@ DetailsTimeLineDB = {
 					"Captain Grondel", -- [5]
 				}, -- [2]
 			},
-			[71590] = {
+			[71489] = {
 				{
 					8.364000000001397, -- [1]
-					"Captain Rupert", -- [2]
-					71590, -- [3]
+					"Crok Scourgebane", -- [2]
+					71489, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Brandon", -- [5]
+					"Captain Grondel", -- [5]
 				}, -- [1]
 			},
 			[71546] = {
@@ -16236,6 +16172,15 @@ DetailsTimeLineDB = {
 					"Captain Brandon", -- [5]
 				}, -- [6]
 			},
+			[71548] = {
+				{
+					8.364000000001397, -- [1]
+					"Captain Arnath", -- [2]
+					71548, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Rupert", -- [5]
+				}, -- [1]
+			},
 			[71549] = {
 				{
 					8.364000000001397, -- [1]
@@ -16259,16 +16204,141 @@ DetailsTimeLineDB = {
 					"Crok Scourgebane", -- [5]
 				}, -- [3]
 			},
-		}, -- [56]
-		{
-			[70602] = {
+			[71551] = {
 				{
-					2.722999999998137, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					8.364000000001397, -- [1]
+					"Captain Brandon", -- [2]
+					71551, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Rupert", -- [5]
+				}, -- [1]
+				{
+					8.364000000001397, -- [1]
+					"Captain Brandon", -- [2]
+					71551, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Crok Scourgebane", -- [5]
+				}, -- [2]
+			},
+			[71552] = {
+				{
+					8.364000000001397, -- [1]
+					"Captain Grondel", -- [2]
+					71552, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Crok Scourgebane", -- [5]
+				}, -- [1]
+				{
+					8.364000000001397, -- [1]
+					"Captain Grondel", -- [2]
+					71552, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Arnath", -- [5]
+				}, -- [2]
+				{
+					8.364000000001397, -- [1]
+					"Captain Grondel", -- [2]
+					71552, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Crok Scourgebane", -- [5]
+				}, -- [3]
+			},
+			[71554] = {
+				{
+					8.364000000001397, -- [1]
+					"Captain Grondel", -- [2]
+					71554, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Arnath", -- [5]
+				}, -- [1]
+				{
+					8.364000000001397, -- [1]
+					"Captain Grondel", -- [2]
+					71554, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Crok Scourgebane", -- [5]
+				}, -- [2]
+				{
+					8.364000000001397, -- [1]
+					"Captain Grondel", -- [2]
+					71554, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Crok Scourgebane", -- [5]
+				}, -- [3]
+			},
+			[71590] = {
+				{
+					8.364000000001397, -- [1]
+					"Captain Rupert", -- [2]
+					71590, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Brandon", -- [5]
 				}, -- [1]
 			},
+			[71595] = {
+				{
+					8.364000000001397, -- [1]
+					"Captain Arnath", -- [2]
+					71595, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Rupert", -- [5]
+				}, -- [1]
+				{
+					8.364000000001397, -- [1]
+					"Captain Arnath", -- [2]
+					71595, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Rupert", -- [5]
+				}, -- [2]
+				{
+					8.364000000001397, -- [1]
+					"Captain Arnath", -- [2]
+					71595, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Arnath", -- [5]
+				}, -- [3]
+				{
+					8.364000000001397, -- [1]
+					"Captain Arnath", -- [2]
+					71595, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Arnath", -- [5]
+				}, -- [4]
+				{
+					8.364000000001397, -- [1]
+					"Captain Arnath", -- [2]
+					71595, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Arnath", -- [5]
+				}, -- [5]
+			},
+			[71785] = {
+				{
+					8.364000000001397, -- [1]
+					"Captain Grondel", -- [2]
+					71785, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Crok Scourgebane", -- [5]
+				}, -- [1]
+				{
+					8.364000000001397, -- [1]
+					"Captain Grondel", -- [2]
+					71785, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Crok Scourgebane", -- [5]
+				}, -- [2]
+			},
+			[71801] = {
+				{
+					8.364000000001397, -- [1]
+					"Nerub'ar Champion", -- [2]
+					71801, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Helkeira", -- [5]
+				}, -- [1]
+			},
+		}, -- [56]
+		{
 			[69929] = {
 				{
 					2.722999999998137, -- [1]
@@ -16452,6 +16522,14 @@ DetailsTimeLineDB = {
 					70460, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [26]
+			},
+			[70602] = {
+				{
+					2.722999999998137, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 			[71465] = {
 				{
@@ -16505,14 +16583,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [57]
 		{
-			[70602] = {
-				{
-					2.722999999998137, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[69929] = {
 				{
 					2.722999999998137, -- [1]
@@ -16696,6 +16766,14 @@ DetailsTimeLineDB = {
 					70460, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [26]
+			},
+			[70602] = {
+				{
+					2.722999999998137, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 			[71465] = {
 				{
@@ -16749,14 +16827,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [58]
 		{
-			[71943] = {
-				{
-					0.9149999999790452, -- [1]
-					"Prince Keleseth", -- [2]
-					71943, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[70409] = {
 				{
 					0.9149999999790452, -- [1]
@@ -16772,17 +16842,17 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Helkeira", -- [5]
 				}, -- [2]
+			},
+			[71943] = {
+				{
+					0.9149999999790452, -- [1]
+					"Prince Keleseth", -- [2]
+					71943, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [59]
 		{
-			[71943] = {
-				{
-					0.9149999999790452, -- [1]
-					"Prince Keleseth", -- [2]
-					71943, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[70409] = {
 				{
 					0.9149999999790452, -- [1]
@@ -16798,6 +16868,14 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Helkeira", -- [5]
 				}, -- [2]
+			},
+			[71943] = {
+				{
+					0.9149999999790452, -- [1]
+					"Prince Keleseth", -- [2]
+					71943, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [60]
 		{
@@ -16821,14 +16899,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [62]
 		{
-			[71465] = {
-				{
-					0.5370000000111759, -- [1]
-					"Sister Svalna", -- [2]
-					71465, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[70460] = {
 				{
 					0.5370000000111759, -- [1]
@@ -16848,17 +16918,17 @@ DetailsTimeLineDB = {
 					70460, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
+			},
+			[71465] = {
+				{
+					0.5370000000111759, -- [1]
+					"Sister Svalna", -- [2]
+					71465, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [63]
 		{
-			[71465] = {
-				{
-					0.5370000000111759, -- [1]
-					"Sister Svalna", -- [2]
-					71465, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[70460] = {
 				{
 					0.5370000000111759, -- [1]
@@ -16878,9 +16948,25 @@ DetailsTimeLineDB = {
 					70460, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
+			},
+			[71465] = {
+				{
+					0.5370000000111759, -- [1]
+					"Sister Svalna", -- [2]
+					71465, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [64]
 		{
+			[70460] = {
+				{
+					2.459000000031665, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[71465] = {
 				{
 					2.459000000031665, -- [1]
@@ -16894,17 +16980,17 @@ DetailsTimeLineDB = {
 					71465, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-			},
-			[70460] = {
-				{
-					2.459000000031665, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
 			},
 		}, -- [65]
 		{
+			[70460] = {
+				{
+					2.459000000031665, -- [1]
+					"Frost Freeze Trap", -- [2]
+					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[71465] = {
 				{
 					2.459000000031665, -- [1]
@@ -16919,66 +17005,99 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
-			[70460] = {
-				{
-					2.459000000031665, -- [1]
-					"Frost Freeze Trap", -- [2]
-					70460, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 		}, -- [66]
 		{
-			[69958] = {
+			[69869] = {
 				{
-					1.50199999997858, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					2.439000000013039, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [4]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [5]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [6]
+			},
+			[69871] = {
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [3]
+			},
+			[69882] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [1]
+			},
+			[69898] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Necrolyte", -- [5]
-				}, -- [7]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [2]
 			},
 			[69899] = {
 				{
@@ -16996,221 +17115,22 @@ DetailsTimeLineDB = {
 					"Kor'kron Oracle", -- [5]
 				}, -- [2]
 			},
-			[69970] = {
+			[69901] = {
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-			},
-			[69974] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-			},
-			[70116] = {
-				{
-					2.439000000013039, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[70191] = {
-				{
-					0.2619999999878928, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [1]
+			[69902] = {
 				{
 					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [3]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [4]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [5]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [6]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [7]
-			},
-			[70396] = {
-				{
-					2.439000000013039, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [3]
-				{
-					2.439000000013039, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-			},
-			[69963] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [3]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [4]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [6]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [7]
-			},
-			[69967] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
 			},
 			[69912] = {
 				{
@@ -17295,49 +17215,714 @@ DetailsTimeLineDB = {
 					"Frenzied Abomination", -- [5]
 				}, -- [4]
 			},
-			[69869] = {
+			[69926] = {
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [1]
+			},
+			[69927] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [1]
+			},
+			[69929] = {
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+			},
+			[69930] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[69934] = {
+				{
+					1.431999999971595, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[69958] = {
+				{
+					1.50199999997858, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [5]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [7]
+			},
+			[69963] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [5]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [7]
+			},
+			[69967] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+			},
+			[69969] = {
+				{
+					2.231999999959953, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+			},
+			[69970] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+					"Frenzied Abomination", -- [5]
 				}, -- [4]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+			},
+			[69972] = {
+				{
+					1.092000000004191, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [5]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [7]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [8]
+			},
+			[69973] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+			},
+			[69974] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+			},
+			[70116] = {
+				{
+					2.439000000013039, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[70189] = {
+				{
+					1.811999999976251, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.811999999976251, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					1.811999999976251, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					1.811999999976251, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [17]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [18]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [19]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [20]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [21]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [22]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [23]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [24]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [25]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [26]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [27]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [28]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [29]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [30]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [31]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [32]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [33]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [34]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [35]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [36]
+			},
+			[70191] = {
+				{
+					0.2619999999878928, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [5]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [7]
+			},
+			[70361] = {
+				{
+					2.439000000013039, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+			},
+			[70362] = {
+				{
+					2.439000000013039, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[70371] = {
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[70396] = {
+				{
+					2.439000000013039, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [4]
 			},
 			[70460] = {
 				{
@@ -17671,356 +18256,37 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [55]
 			},
-			[69901] = {
+			[70602] = {
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69972] = {
-				{
-					1.092000000004191, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [3]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [7]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [8]
-			},
-			[70362] = {
-				{
-					2.439000000013039, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					2.439000000013039, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69929] = {
-				{
-					2.439000000013039, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 				{
 					2.439000000013039, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 				{
 					2.439000000013039, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 				{
 					2.439000000013039, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
-				{
-					2.439000000013039, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					2.439000000013039, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-			},
-			[70189] = {
-				{
-					1.811999999976251, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.811999999976251, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					1.811999999976251, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					1.811999999976251, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [17]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [18]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [19]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [20]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [21]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [22]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [23]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [24]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [25]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [26]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [27]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [28]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [29]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [30]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [31]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [32]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [33]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [34]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [35]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [36]
-			},
-			[69882] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [1]
 			},
 			[71465] = {
 				{
@@ -18084,29 +18350,12 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [10]
 			},
-			[69898] = {
+			[72737] = {
 				{
-					2.439000000013039, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					1.021999999997206, -- [1]
+					"Deathbringer Saurfang", -- [2]
+					72737, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [2]
-			},
-			[69902] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 			},
 			[101406] = {
@@ -18123,231 +18372,101 @@ DetailsTimeLineDB = {
 					101406, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Helkeira", -- [5]
-				}, -- [2]
-			},
-			[69973] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-			},
-			[70602] = {
-				{
-					2.439000000013039, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					2.439000000013039, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.439000000013039, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-			},
-			[69934] = {
-				{
-					1.431999999971595, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69926] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [1]
-			},
-			[69930] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69871] = {
-				{
-					2.439000000013039, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [3]
-			},
-			[70371] = {
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[72737] = {
-				{
-					1.021999999997206, -- [1]
-					"Deathbringer Saurfang", -- [2]
-					72737, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[70361] = {
-				{
-					2.439000000013039, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-			},
-			[69927] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [1]
-			},
-			[69969] = {
-				{
-					2.231999999959953, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 			},
 		}, -- [67]
 		{
-			[69958] = {
+			[69869] = {
 				{
-					1.50199999997858, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					2.439000000013039, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [4]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [5]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [6]
+			},
+			[69871] = {
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [3]
+			},
+			[69882] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [1]
+			},
+			[69898] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Necrolyte", -- [5]
-				}, -- [7]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [2]
 			},
 			[69899] = {
 				{
@@ -18365,221 +18484,22 @@ DetailsTimeLineDB = {
 					"Kor'kron Oracle", -- [5]
 				}, -- [2]
 			},
-			[69970] = {
+			[69901] = {
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-			},
-			[69974] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-			},
-			[70116] = {
-				{
-					2.439000000013039, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[70191] = {
-				{
-					0.2619999999878928, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [1]
+			[69902] = {
 				{
 					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [3]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [4]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [5]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [6]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [7]
-			},
-			[70396] = {
-				{
-					2.439000000013039, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [3]
-				{
-					2.439000000013039, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-			},
-			[69963] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [3]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [4]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [6]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [7]
-			},
-			[69967] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
 			},
 			[69912] = {
 				{
@@ -18664,49 +18584,714 @@ DetailsTimeLineDB = {
 					"Frenzied Abomination", -- [5]
 				}, -- [4]
 			},
-			[69869] = {
+			[69926] = {
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [1]
+			},
+			[69927] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [1]
+			},
+			[69929] = {
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+			},
+			[69930] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[69934] = {
+				{
+					1.431999999971595, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[69958] = {
+				{
+					1.50199999997858, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [5]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [7]
+			},
+			[69963] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [5]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [7]
+			},
+			[69967] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+			},
+			[69969] = {
+				{
+					2.231999999959953, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+			},
+			[69970] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+					"Frenzied Abomination", -- [5]
 				}, -- [4]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+			},
+			[69972] = {
+				{
+					1.092000000004191, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [5]
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [7]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [8]
+			},
+			[69973] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+			},
+			[69974] = {
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+			},
+			[70116] = {
+				{
+					2.439000000013039, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[70189] = {
+				{
+					1.811999999976251, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.811999999976251, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					1.811999999976251, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					1.811999999976251, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [17]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [18]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [19]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [20]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [21]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [22]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [23]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [24]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [25]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [26]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [27]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [28]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [29]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [30]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [31]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [32]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [33]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [34]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [35]
+				{
+					2.439000000013039, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [36]
+			},
+			[70191] = {
+				{
+					0.2619999999878928, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [4]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [5]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [6]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [7]
+			},
+			[70361] = {
+				{
+					2.439000000013039, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+			},
+			[70362] = {
+				{
+					2.439000000013039, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[70371] = {
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[70396] = {
+				{
+					2.439000000013039, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [1]
+				{
+					2.439000000013039, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+				{
+					2.439000000013039, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [3]
+				{
+					2.439000000013039, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [4]
 			},
 			[70460] = {
 				{
@@ -19040,356 +19625,37 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [55]
 			},
-			[69901] = {
+			[70602] = {
 				{
 					2.439000000013039, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69972] = {
-				{
-					1.092000000004191, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [3]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [7]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [8]
-			},
-			[70362] = {
-				{
-					2.439000000013039, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					2.439000000013039, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69929] = {
-				{
-					2.439000000013039, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 				{
 					2.439000000013039, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 				{
 					2.439000000013039, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 				{
 					2.439000000013039, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
-				{
-					2.439000000013039, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					2.439000000013039, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-			},
-			[70189] = {
-				{
-					1.811999999976251, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.811999999976251, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					1.811999999976251, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					1.811999999976251, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [17]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [18]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [19]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [20]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [21]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [22]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [23]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [24]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [25]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [26]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [27]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [28]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [29]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [30]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [31]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [32]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [33]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [34]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [35]
-				{
-					2.439000000013039, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [36]
-			},
-			[69882] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [1]
 			},
 			[71465] = {
 				{
@@ -19453,29 +19719,12 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [10]
 			},
-			[69898] = {
+			[72737] = {
 				{
-					2.439000000013039, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					1.021999999997206, -- [1]
+					"Deathbringer Saurfang", -- [2]
+					72737, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [2]
-			},
-			[69902] = {
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 			},
 			[101406] = {
@@ -19494,209 +19743,1517 @@ DetailsTimeLineDB = {
 					"Helkeira", -- [5]
 				}, -- [2]
 			},
-			[69973] = {
+		}, -- [68]
+		{
+			[69679] = {
 				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
+					8.617999999958556, -- [1]
+					"Kor'kron Rocketeer", -- [2]
+					69679, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
 				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
 			},
-			[70602] = {
+			[69705] = {
 				{
-					2.439000000013039, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					4.920999999972992, -- [1]
+					"Kor'kron Battle-Mage", -- [2]
+					69705, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
+			},
+			[69869] = {
 				{
-					2.439000000013039, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					3.385999999998603, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					7.004000000015367, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 				{
-					2.439000000013039, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					10.64299999998184, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 				{
-					2.439000000013039, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [4]
 				{
-					2.439000000013039, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [5]
-			},
-			[69934] = {
 				{
-					1.431999999971595, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [12]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [16]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [17]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [18]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [19]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [20]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [21]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [22]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [23]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [24]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [25]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [26]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [27]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [28]
+			},
+			[69882] = {
+				{
+					9.64100000000326, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+			},
+			[69898] = {
+				{
+					2.812999999965541, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+			},
+			[69899] = {
+				{
+					1.690000000002328, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					6.513999999966472, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [10]
+			},
+			[69901] = {
+				{
+					8.849999999976717, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
-					2.439000000013039, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
+					11.69599999999628, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+			},
+			[69902] = {
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+			},
+			[69912] = {
+				{
+					0.3989999999757856, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					6.423999999999069, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [13]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [15]
+			},
+			[69916] = {
+				{
+					4.01600000000326, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					10.07099999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [13]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [15]
+			},
+			[69920] = {
+				{
+					4.01600000000326, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					8.849999999976717, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [13]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [15]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [16]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [17]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [18]
 			},
 			[69926] = {
 				{
-					2.439000000013039, -- [1]
+					11.69599999999628, -- [1]
 					"Kor'kron Oracle", -- [2]
 					69926, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Vanquisher", -- [5]
 				}, -- [1]
-			},
-			[69930] = {
 				{
-					2.439000000013039, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69871] = {
-				{
-					2.439000000013039, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
+					"Kor'kron Templar", -- [5]
 				}, -- [2]
 				{
-					2.439000000013039, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [3]
-			},
-			[70371] = {
 				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[72737] = {
-				{
-					1.021999999997206, -- [1]
-					"Deathbringer Saurfang", -- [2]
-					72737, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[70361] = {
-				{
-					2.439000000013039, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Oracle", -- [5]
-				}, -- [1]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [5]
 			},
 			[69927] = {
 				{
-					2.439000000013039, -- [1]
+					6.423999999999069, -- [1]
 					"Kor'kron Vanquisher", -- [2]
 					69927, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Gargoyle", -- [5]
 				}, -- [1]
-			},
-			[69969] = {
-				{
-					2.231999999959953, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.439000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-			},
-		}, -- [68]
-		{
-			[70371] = {
 				{
 					11.69599999999628, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
 				}, -- [2]
 				{
 					11.69599999999628, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+			},
+			[69930] = {
+				{
+					11.2839999999851, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 				{
 					11.69599999999628, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 				{
 					11.69599999999628, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[69934] = {
+				{
+					8.849999999976717, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[69958] = {
+				{
+					0.4689999999827705, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [1]
+				{
+					4.09599999996135, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [2]
+				{
+					6.513999999966472, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [3]
+				{
+					8.940000000002328, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [10]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [11]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [12]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [13]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [14]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [15]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [16]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [17]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [18]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [19]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [20]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [21]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [22]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [23]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [24]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [25]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [26]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [27]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [28]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [29]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [30]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [31]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [32]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [33]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [34]
+			},
+			[69963] = {
+				{
+					2.399999999965075, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					3.605999999970663, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [2]
+				{
+					7.225999999966007, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [3]
+				{
+					9.64100000000326, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [10]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [11]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [12]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [13]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [14]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [15]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [16]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [17]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [18]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [19]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [20]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [21]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [22]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [23]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [24]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [25]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [26]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [27]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [28]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [29]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [30]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [31]
+			},
+			[69967] = {
+				{
+					4.305999999982305, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+			},
+			[69969] = {
+				{
+					10.06099999998696, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [5]
 			},
 			[69970] = {
@@ -19868,6 +21425,527 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [24]
+			},
+			[69972] = {
+				{
+					1.690000000002328, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.942999999970198, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					5.314000000013039, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					6.513999999966472, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					8.929999999993015, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					10.15100000001257, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [11]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [12]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [13]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [16]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [17]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [18]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [19]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [20]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [21]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [22]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [23]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [24]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [25]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [26]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [27]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [28]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [29]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [30]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [31]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [32]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [33]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [34]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [35]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [36]
+			},
+			[69973] = {
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [12]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+			},
+			[69974] = {
+				{
+					0.6900000000023283, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					9.149999999965075, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [12]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					11.69599999999628, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+			},
+			[70116] = {
+				{
+					0.6900000000023283, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+			},
+			[70161] = {
+				{
+					4.405999999959022, -- [1]
+					"Kor'kron Axethrower", -- [2]
+					70161, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Helkeira", -- [5]
+				}, -- [1]
+				{
+					6.823999999964144, -- [1]
+					"Kor'kron Axethrower", -- [2]
+					70161, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Helkeira", -- [5]
+				}, -- [2]
 			},
 			[70189] = {
 				{
@@ -20687,2248 +22765,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [136]
 			},
-			[69974] = {
-				{
-					0.6900000000023283, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					9.149999999965075, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [12]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-			},
-			[69916] = {
-				{
-					4.01600000000326, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					10.07099999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [13]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [15]
-			},
-			[70116] = {
-				{
-					0.6900000000023283, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-			},
-			[69920] = {
-				{
-					4.01600000000326, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					8.849999999976717, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [13]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [15]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [16]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [17]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [18]
-			},
-			[69705] = {
-				{
-					4.920999999972992, -- [1]
-					"Kor'kron Battle-Mage", -- [2]
-					69705, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69963] = {
-				{
-					2.399999999965075, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					3.605999999970663, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [2]
-				{
-					7.225999999966007, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [3]
-				{
-					9.64100000000326, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [10]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [11]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [12]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [13]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [14]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [15]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [16]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [17]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [18]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [19]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [20]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [21]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [22]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [23]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [24]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [25]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [26]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [27]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [28]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [29]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [30]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [31]
-			},
-			[69926] = {
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [5]
-			},
-			[70362] = {
-				{
-					2.812999999965541, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[69930] = {
-				{
-					11.2839999999851, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[69901] = {
-				{
-					8.849999999976717, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-			},
-			[69934] = {
-				{
-					8.849999999976717, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[69967] = {
-				{
-					4.305999999982305, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-			},
-			[69969] = {
-				{
-					10.06099999998696, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-			},
-			[69882] = {
-				{
-					9.64100000000326, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
-			},
-			[69973] = {
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [12]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-			},
-			[70161] = {
-				{
-					4.405999999959022, -- [1]
-					"Kor'kron Axethrower", -- [2]
-					70161, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
-				}, -- [1]
-				{
-					6.823999999964144, -- [1]
-					"Kor'kron Axethrower", -- [2]
-					70161, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
-				}, -- [2]
-			},
-			[70396] = {
-				{
-					4.216000000014901, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [1]
-				{
-					6.013999999966472, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [10]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [11]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [12]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [13]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [14]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [15]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [16]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [17]
-				{
-					11.69599999999628, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [18]
-			},
-			[70361] = {
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
-			},
-			[69679] = {
-				{
-					8.617999999958556, -- [1]
-					"Kor'kron Rocketeer", -- [2]
-					69679, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69927] = {
-				{
-					6.423999999999069, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-			},
-			[69972] = {
-				{
-					1.690000000002328, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.942999999970198, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					5.314000000013039, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					6.513999999966472, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					8.929999999993015, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					10.15100000001257, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [11]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [12]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [13]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [16]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [17]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [18]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [19]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [20]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [21]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [22]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [23]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [24]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [25]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [26]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [27]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [28]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [29]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [30]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [31]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [32]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [33]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [34]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [35]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [36]
-			},
-			[69899] = {
-				{
-					1.690000000002328, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					6.513999999966472, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [10]
-			},
-			[69958] = {
-				{
-					0.4689999999827705, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [1]
-				{
-					4.09599999996135, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [2]
-				{
-					6.513999999966472, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [3]
-				{
-					8.940000000002328, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [10]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [11]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [12]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [13]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [14]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [15]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [16]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [17]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [18]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [19]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [20]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [21]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [22]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [23]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [24]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [25]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [26]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [27]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [28]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [29]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [30]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [31]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [32]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [33]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [34]
-			},
-			[69898] = {
-				{
-					2.812999999965541, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
-			},
-			[69869] = {
-				{
-					3.385999999998603, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					7.004000000015367, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					10.64299999998184, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [12]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [16]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [17]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [18]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [19]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [20]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [21]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [22]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [23]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [24]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [25]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [26]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [27]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [28]
-			},
-			[69902] = {
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-			},
-			[69912] = {
-				{
-					0.3989999999757856, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					6.423999999999069, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [7]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [13]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					11.69599999999628, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [15]
-			},
 			[70191] = {
 				{
 					0.9709999999613501, -- [1]
@@ -23127,8 +22963,1193 @@ DetailsTimeLineDB = {
 					"Skybreaker Dreadblade", -- [5]
 				}, -- [28]
 			},
+			[70361] = {
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+			},
+			[70362] = {
+				{
+					2.812999999965541, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[70371] = {
+				{
+					11.69599999999628, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					11.69599999999628, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
+			[70396] = {
+				{
+					4.216000000014901, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [1]
+				{
+					6.013999999966472, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [3]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [4]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [5]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [6]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [7]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [8]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [9]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [10]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [11]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [12]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [13]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [14]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [15]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [16]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [17]
+				{
+					11.69599999999628, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [18]
+			},
 		}, -- [69]
 		{
+			[69869] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [14]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [16]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [17]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [18]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [19]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [20]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [21]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [22]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [23]
+			},
+			[69882] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [4]
+			},
+			[69898] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [6]
+			},
+			[69899] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [7]
+			},
+			[69901] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+			},
+			[69902] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+			},
+			[69903] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69903, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+			},
+			[69912] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [15]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [16]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [17]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [18]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [19]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [20]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [21]
+			},
+			[69916] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [14]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [15]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [16]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [17]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [18]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [19]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [20]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [21]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [22]
+			},
+			[69920] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [15]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [16]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [17]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [18]
+			},
+			[69926] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [5]
+			},
+			[69927] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+			},
+			[69930] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[69934] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
 			[69958] = {
 				{
 					2.506000000052154, -- [1]
@@ -23277,475 +24298,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Oracle", -- [5]
 				}, -- [21]
-			},
-			[69899] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [7]
-			},
-			[69903] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69903, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-			},
-			[69970] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [15]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [16]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [17]
-			},
-			[69974] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [12]
-			},
-			[69927] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-			},
-			[70191] = {
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [14]
-			},
-			[70396] = {
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [8]
 			},
 			[69963] = {
 				{
@@ -23910,6 +24462,38 @@ DetailsTimeLineDB = {
 					"Kor'kron Templar", -- [5]
 				}, -- [23]
 			},
+			[69965] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
 			[69967] = {
 				{
 					2.506000000052154, -- [1]
@@ -24017,425 +24601,6 @@ DetailsTimeLineDB = {
 					"Spire Frostwyrm", -- [5]
 				}, -- [15]
 			},
-			[69975] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [8]
-			},
-			[69916] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [14]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [15]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [16]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [17]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [18]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [19]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [20]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [21]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [22]
-			},
-			[70361] = {
-				{
-					2.506000000052154, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [2]
-			},
-			[69869] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [14]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [16]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [17]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [18]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [19]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [20]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [21]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [22]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [23]
-			},
-			[69901] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-			},
 			[69968] = {
 				{
 					2.506000000052154, -- [1]
@@ -24486,6 +24651,227 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Skybreaker Hierophant", -- [5]
 				}, -- [7]
+			},
+			[69969] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [14]
+			},
+			[69970] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [15]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [16]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [17]
 			},
 			[69972] = {
 				{
@@ -24622,19 +25008,250 @@ DetailsTimeLineDB = {
 					"Skybreaker Luminary", -- [5]
 				}, -- [19]
 			},
-			[70362] = {
+			[69973] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+			},
+			[69974] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [12]
+			},
+			[69975] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [8]
+			},
+			[69989] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [4]
+			},
+			[70116] = {
 				{
 					2.506000000052154, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					2.506000000052154, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
 			},
 			[70189] = {
 				{
@@ -25046,663 +25663,135 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [68]
 			},
-			[69882] = {
+			[70191] = {
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [1]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [2]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [4]
-			},
-			[69898] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Reaver", -- [5]
 				}, -- [3]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [4]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [5]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [6]
-			},
-			[69902] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-			},
-			[69969] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [6]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [7]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [8]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [9]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [10]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [11]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [12]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [13]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [14]
 			},
-			[69973] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-			},
-			[69912] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [15]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [16]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [17]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [18]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [19]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [20]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [21]
-			},
-			[69989] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [4]
-			},
-			[69930] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[69934] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[70116] = {
+			[70361] = {
 				{
 					2.506000000052154, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [2]
+			},
+			[70362] = {
+				{
+					2.506000000052154, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					2.506000000052154, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
+					70362, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
-			[69920] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [15]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [16]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [17]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [18]
 			},
 			[70371] = {
 				{
@@ -25730,77 +25819,1009 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 			},
-			[69926] = {
+			[70396] = {
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [1]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [2]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [3]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [4]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [5]
-			},
-			[69965] = {
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
+					"Skybreaker Protector", -- [5]
+				}, -- [6]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [7]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
+					"Skybreaker Protector", -- [5]
+				}, -- [8]
 			},
 		}, -- [70]
 		{
+			[69869] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [14]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [16]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [17]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [18]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [19]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [20]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [21]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [22]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [23]
+			},
+			[69882] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [4]
+			},
+			[69898] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [6]
+			},
+			[69899] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [7]
+			},
+			[69901] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+			},
+			[69902] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+			},
+			[69903] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69903, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+			},
+			[69912] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [15]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [16]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [17]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [18]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [19]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [20]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [21]
+			},
+			[69916] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [14]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [15]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [16]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [17]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [18]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [19]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Assassin", -- [5]
+				}, -- [20]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [21]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [22]
+			},
+			[69920] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [15]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [16]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [17]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [18]
+			},
+			[69926] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [5]
+			},
+			[69927] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+			},
+			[69930] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[69934] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
 			[69958] = {
 				{
 					2.506000000052154, -- [1]
@@ -25949,475 +26970,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Oracle", -- [5]
 				}, -- [21]
-			},
-			[69899] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [7]
-			},
-			[69903] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69903, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-			},
-			[69970] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [15]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [16]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [17]
-			},
-			[69974] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [12]
-			},
-			[69927] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-			},
-			[70191] = {
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [14]
-			},
-			[70396] = {
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Dreadblade", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [8]
 			},
 			[69963] = {
 				{
@@ -26582,6 +27134,38 @@ DetailsTimeLineDB = {
 					"Kor'kron Templar", -- [5]
 				}, -- [23]
 			},
+			[69965] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Defender", -- [2]
+					69965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
 			[69967] = {
 				{
 					2.506000000052154, -- [1]
@@ -26689,425 +27273,6 @@ DetailsTimeLineDB = {
 					"Spire Frostwyrm", -- [5]
 				}, -- [15]
 			},
-			[69975] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [8]
-			},
-			[69916] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [14]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [15]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [16]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [17]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [18]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [19]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [20]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [21]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [22]
-			},
-			[70361] = {
-				{
-					2.506000000052154, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [2]
-			},
-			[69869] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [14]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [16]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [17]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [18]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [19]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [20]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [21]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [22]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [23]
-			},
-			[69901] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-			},
 			[69968] = {
 				{
 					2.506000000052154, -- [1]
@@ -27158,6 +27323,227 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Skybreaker Hierophant", -- [5]
 				}, -- [7]
+			},
+			[69969] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [14]
+			},
+			[69970] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [12]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [13]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [15]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [16]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [17]
 			},
 			[69972] = {
 				{
@@ -27294,19 +27680,250 @@ DetailsTimeLineDB = {
 					"Skybreaker Luminary", -- [5]
 				}, -- [19]
 			},
-			[70362] = {
+			[69973] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+			},
+			[69974] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [10]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [12]
+			},
+			[69975] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [4]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [5]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [6]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [7]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [8]
+			},
+			[69989] = {
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [3]
+				{
+					2.506000000052154, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [4]
+			},
+			[70116] = {
 				{
 					2.506000000052154, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					2.506000000052154, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
+				{
+					2.506000000052154, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
 			},
 			[70189] = {
 				{
@@ -27718,663 +28335,135 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [68]
 			},
-			[69882] = {
+			[70191] = {
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [1]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [2]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [4]
-			},
-			[69898] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Reaver", -- [5]
 				}, -- [3]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [4]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [5]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [6]
-			},
-			[69902] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-			},
-			[69969] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [6]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [7]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [8]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [9]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [10]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [11]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [12]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [13]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [14]
 			},
-			[69973] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-			},
-			[69912] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [15]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [16]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [17]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [18]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Assassin", -- [5]
-				}, -- [19]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [20]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [21]
-			},
-			[69989] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [4]
-			},
-			[69930] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[69934] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[70116] = {
+			[70361] = {
 				{
 					2.506000000052154, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [1]
+				{
+					2.506000000052154, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [2]
+			},
+			[70362] = {
+				{
+					2.506000000052154, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					2.506000000052154, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
+					70362, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
-			[69920] = {
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [2]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [5]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [7]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [9]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [11]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [13]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [15]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [16]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [17]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [18]
 			},
 			[70371] = {
 				{
@@ -28402,74 +28491,63 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 			},
-			[69926] = {
+			[70396] = {
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [1]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [2]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [3]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [4]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
+					"Skybreaker Dreadblade", -- [5]
 				}, -- [5]
-			},
-			[69965] = {
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
+					"Skybreaker Protector", -- [5]
+				}, -- [6]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
+					"Skybreaker Dreadblade", -- [5]
+				}, -- [7]
 				{
 					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.506000000052154, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
+					"Skybreaker Protector", -- [5]
+				}, -- [8]
 			},
 		}, -- [71]
 		{
@@ -28477,6 +28555,14 @@ DetailsTimeLineDB = {
 		{
 		}, -- [73]
 		{
+			[68981] = {
+				{
+					7.377000000007683, -- [1]
+					"The Lich King", -- [2]
+					68981, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[69912] = {
 				{
 					160.3940000000002, -- [1]
@@ -28492,6 +28578,189 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Frenzied Abomination", -- [5]
 				}, -- [2]
+			},
+			[69916] = {
+				{
+					160.3940000000002, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+			},
+			[69920] = {
+				{
+					160.3940000000002, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					160.3940000000002, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+			},
+			[69934] = {
+				{
+					160.3940000000002, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[70189] = {
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					160.3940000000002, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+			},
+			[70191] = {
+				{
+					160.3940000000002, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+				{
+					160.3940000000002, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+				{
+					160.3940000000002, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					160.3940000000002, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [4]
+			},
+			[70371] = {
+				{
+					160.3940000000002, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					160.3940000000002, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[71769] = {
+				{
+					82.69000000000233, -- [1]
+					"The Lich King", -- [2]
+					71769, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 			[72133] = {
 				{
@@ -28502,113 +28771,6 @@ DetailsTimeLineDB = {
 					"Helkeira", -- [5]
 				}, -- [1]
 			},
-			[69916] = {
-				{
-					160.3940000000002, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-			},
-			[70189] = {
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					160.3940000000002, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-			},
 			[72350] = {
 				{
 					12.37400000001071, -- [1]
@@ -28616,90 +28778,6 @@ DetailsTimeLineDB = {
 					72350, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
-			},
-			[70191] = {
-				{
-					160.3940000000002, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [1]
-				{
-					160.3940000000002, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					160.3940000000002, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					160.3940000000002, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [4]
-			},
-			[69934] = {
-				{
-					160.3940000000002, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[71769] = {
-				{
-					82.69000000000233, -- [1]
-					"The Lich King", -- [2]
-					71769, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69920] = {
-				{
-					160.3940000000002, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					160.3940000000002, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-			},
-			[68981] = {
-				{
-					7.377000000007683, -- [1]
-					"The Lich King", -- [2]
-					68981, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[70371] = {
-				{
-					160.3940000000002, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					160.3940000000002, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
 			},
 		}, -- [74]
 		{
@@ -29135,72 +29213,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [76]
 		{
-			[71548] = {
-				{
-					8.47500000000582, -- [1]
-					"Captain Arnath", -- [2]
-					71548, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Grondel", -- [5]
-				}, -- [1]
-			},
-			[71595] = {
-				{
-					8.47500000000582, -- [1]
-					"Captain Arnath", -- [2]
-					71595, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Grondel", -- [5]
-				}, -- [1]
-				{
-					8.47500000000582, -- [1]
-					"Captain Arnath", -- [2]
-					71595, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Grondel", -- [5]
-				}, -- [2]
-				{
-					8.47500000000582, -- [1]
-					"Captain Arnath", -- [2]
-					71595, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Arnath", -- [5]
-				}, -- [3]
-			},
-			[71326] = {
-				{
-					8.47500000000582, -- [1]
-					"Nerub'ar Webweaver", -- [2]
-					71326, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
-				}, -- [1]
-				{
-					8.47500000000582, -- [1]
-					"Nerub'ar Webweaver", -- [2]
-					71326, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
-				}, -- [2]
-			},
-			[71552] = {
-				{
-					8.47500000000582, -- [1]
-					"Captain Grondel", -- [2]
-					71552, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Rupert", -- [5]
-				}, -- [1]
-			},
-			[71554] = {
-				{
-					8.47500000000582, -- [1]
-					"Captain Grondel", -- [2]
-					71554, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captain Rupert", -- [5]
-				}, -- [1]
-			},
 			[70460] = {
 				{
 					6.806000000011409, -- [1]
@@ -29358,6 +29370,22 @@ DetailsTimeLineDB = {
 					70460, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [26]
+			},
+			[71326] = {
+				{
+					8.47500000000582, -- [1]
+					"Nerub'ar Webweaver", -- [2]
+					71326, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Helkeira", -- [5]
+				}, -- [1]
+				{
+					8.47500000000582, -- [1]
+					"Nerub'ar Webweaver", -- [2]
+					71326, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Helkeira", -- [5]
+				}, -- [2]
 			},
 			[71546] = {
 				{
@@ -29403,21 +29431,55 @@ DetailsTimeLineDB = {
 					"Captain Rupert", -- [5]
 				}, -- [6]
 			},
-			[71801] = {
+			[71548] = {
 				{
 					8.47500000000582, -- [1]
-					"Nerub'ar Champion", -- [2]
-					71801, -- [3]
+					"Captain Arnath", -- [2]
+					71548, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
+					"Captain Grondel", -- [5]
+				}, -- [1]
+			},
+			[71552] = {
+				{
+					8.47500000000582, -- [1]
+					"Captain Grondel", -- [2]
+					71552, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Rupert", -- [5]
+				}, -- [1]
+			},
+			[71554] = {
+				{
+					8.47500000000582, -- [1]
+					"Captain Grondel", -- [2]
+					71554, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Rupert", -- [5]
+				}, -- [1]
+			},
+			[71595] = {
+				{
+					8.47500000000582, -- [1]
+					"Captain Arnath", -- [2]
+					71595, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Grondel", -- [5]
 				}, -- [1]
 				{
 					8.47500000000582, -- [1]
-					"Nerub'ar Champion", -- [2]
-					71801, -- [3]
+					"Captain Arnath", -- [2]
+					71595, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
+					"Captain Grondel", -- [5]
 				}, -- [2]
+				{
+					8.47500000000582, -- [1]
+					"Captain Arnath", -- [2]
+					71595, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captain Arnath", -- [5]
+				}, -- [3]
 			},
 			[71786] = {
 				{
@@ -29435,15 +29497,49 @@ DetailsTimeLineDB = {
 					"Captain Arnath", -- [5]
 				}, -- [2]
 			},
+			[71801] = {
+				{
+					8.47500000000582, -- [1]
+					"Nerub'ar Champion", -- [2]
+					71801, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Helkeira", -- [5]
+				}, -- [1]
+				{
+					8.47500000000582, -- [1]
+					"Nerub'ar Champion", -- [2]
+					71801, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Helkeira", -- [5]
+				}, -- [2]
+			},
 		}, -- [77]
 		{
-			[71736] = {
+			[69929] = {
 				{
 					3.532999999995809, -- [1]
-					"Darkfallen Blood Knight", -- [2]
-					71736, -- [3]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
+				{
+					3.532999999995809, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					3.532999999995809, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					3.532999999995809, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
 			},
 			[70460] = {
 				{
@@ -29549,6 +29645,14 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [17]
 			},
+			[70602] = {
+				{
+					3.532999999995809, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[71465] = {
 				{
 					0.1, -- [1]
@@ -29587,49 +29691,41 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [6]
 			},
-			[69929] = {
+			[71736] = {
 				{
 					3.532999999995809, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					3.532999999995809, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					3.532999999995809, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					3.532999999995809, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-			},
-			[70602] = {
-				{
-					3.532999999995809, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					"Darkfallen Blood Knight", -- [2]
+					71736, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
 		}, -- [78]
 		{
-			[71736] = {
+			[69929] = {
 				{
 					3.532999999995809, -- [1]
-					"Darkfallen Blood Knight", -- [2]
-					71736, -- [3]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
+				{
+					3.532999999995809, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					3.532999999995809, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					3.532999999995809, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
 			},
 			[70460] = {
 				{
@@ -29735,6 +29831,14 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [17]
 			},
+			[70602] = {
+				{
+					3.532999999995809, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[71465] = {
 				{
 					0.1, -- [1]
@@ -29773,50 +29877,16 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [6]
 			},
-			[69929] = {
+			[71736] = {
 				{
 					3.532999999995809, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					3.532999999995809, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					3.532999999995809, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					3.532999999995809, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-			},
-			[70602] = {
-				{
-					3.532999999995809, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					"Darkfallen Blood Knight", -- [2]
+					71736, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
 		}, -- [79]
 		{
-			[71943] = {
-				{
-					0.8910000000032596, -- [1]
-					"Prince Keleseth", -- [2]
-					71943, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[71465] = {
 				{
 					1.214999999996508, -- [1]
@@ -29830,17 +29900,17 @@ DetailsTimeLineDB = {
 					71465, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
+			},
+			[71943] = {
+				{
+					0.8910000000032596, -- [1]
+					"Prince Keleseth", -- [2]
+					71943, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [80]
 		{
-			[71943] = {
-				{
-					0.8910000000032596, -- [1]
-					"Prince Keleseth", -- [2]
-					71943, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[71465] = {
 				{
 					1.214999999996508, -- [1]
@@ -29854,6 +29924,14 @@ DetailsTimeLineDB = {
 					71465, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
+			},
+			[71943] = {
+				{
+					0.8910000000032596, -- [1]
+					"Prince Keleseth", -- [2]
+					71943, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [81]
 		{
@@ -29865,20 +29943,6 @@ DetailsTimeLineDB = {
 		{
 		}, -- [85]
 		{
-			[71465] = {
-				{
-					2.065000000002328, -- [1]
-					"Sister Svalna", -- [2]
-					71465, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.065000000002328, -- [1]
-					"Sister Svalna", -- [2]
-					71465, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[70460] = {
 				{
 					2.065000000002328, -- [1]
@@ -29890,25 +29954,25 @@ DetailsTimeLineDB = {
 					2.065000000002328, -- [1]
 					"Frost Freeze Trap", -- [2]
 					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[71465] = {
+				{
+					2.065000000002328, -- [1]
+					"Sister Svalna", -- [2]
+					71465, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.065000000002328, -- [1]
+					"Sister Svalna", -- [2]
+					71465, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
 		}, -- [86]
 		{
-			[71465] = {
-				{
-					2.065000000002328, -- [1]
-					"Sister Svalna", -- [2]
-					71465, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.065000000002328, -- [1]
-					"Sister Svalna", -- [2]
-					71465, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[70460] = {
 				{
 					2.065000000002328, -- [1]
@@ -29920,11 +29984,321 @@ DetailsTimeLineDB = {
 					2.065000000002328, -- [1]
 					"Frost Freeze Trap", -- [2]
 					70460, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[71465] = {
+				{
+					2.065000000002328, -- [1]
+					"Sister Svalna", -- [2]
+					71465, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.065000000002328, -- [1]
+					"Sister Svalna", -- [2]
+					71465, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
 		}, -- [87]
 		{
+			[69869] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+			},
+			[69871] = {
+				{
+					2.465000000025611, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [4]
+			},
+			[69882] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [1]
+			},
+			[69898] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [1]
+			},
+			[69899] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+			},
+			[69901] = {
+				{
+					1.411000000021886, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[69902] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+			},
+			[69912] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+			},
+			[69916] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+			},
+			[69920] = {
+				{
+					0.6200000000244472, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+			},
+			[69926] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+			},
+			[69927] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [1]
+			},
+			[69929] = {
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+			},
+			[69930] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[69934] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[69958] = {
 				{
 					0.3700000000244472, -- [1]
@@ -29975,120 +30349,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Primalist", -- [5]
 				}, -- [7]
-			},
-			[69899] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-			},
-			[69970] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-			},
-			[69974] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-			},
-			[70116] = {
-				{
-					2.465000000025611, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[70191] = {
-				{
-					0.1500000000232831, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [4]
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [5]
 			},
 			[69963] = {
 				{
@@ -30157,51 +30417,380 @@ DetailsTimeLineDB = {
 					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 			},
-			[69912] = {
+			[69969] = {
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+			},
+			[69970] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+			},
+			[69972] = {
+				{
+					0.7000000000116415, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [5]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [7]
+			},
+			[69973] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 			},
-			[69916] = {
+			[69974] = {
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
+			},
+			[70116] = {
+				{
+					2.465000000025611, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[70189] = {
+				{
+					0.6000000000058208, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					0.6000000000058208, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					0.6200000000244472, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					0.6200000000244472, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [17]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [18]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [19]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [20]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [21]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [22]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [23]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [24]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [25]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [26]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [27]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [28]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [29]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [30]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [31]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [32]
+			},
+			[70191] = {
+				{
+					0.1500000000232831, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [4]
+				{
+					2.465000000025611, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [5]
 			},
 			[70361] = {
 				{
@@ -30212,42 +30801,27 @@ DetailsTimeLineDB = {
 					"Kor'kron Oracle", -- [5]
 				}, -- [1]
 			},
-			[69869] = {
+			[70362] = {
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+			},
+			[70371] = {
+				{
+					2.465000000025611, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
 				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
 			},
 			[70460] = {
 				{
@@ -30683,343 +31257,61 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [72]
 			},
-			[69901] = {
+			[70602] = {
 				{
-					1.411000000021886, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
+					2.465000000025611, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69972] = {
-				{
-					0.7000000000116415, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [5]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [7]
-			},
-			[70362] = {
-				{
-					2.465000000025611, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69929] = {
-				{
-					2.465000000025611, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [6]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [7]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [8]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [9]
-				{
-					2.465000000025611, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-			},
-			[70189] = {
-				{
-					0.6000000000058208, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					0.6000000000058208, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					0.6200000000244472, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					0.6200000000244472, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [17]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [18]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [19]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [20]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [21]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [22]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [23]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [24]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [25]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [26]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [27]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [28]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [29]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [30]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [31]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [32]
-			},
-			[69882] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [1]
 			},
 			[71465] = {
 				{
@@ -31113,122 +31405,11 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [15]
 			},
-			[69898] = {
+			[72737] = {
 				{
-					2.465000000025611, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [1]
-			},
-			[69902] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-			},
-			[69969] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-			},
-			[69973] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-			},
-			[70371] = {
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69871] = {
-				{
-					2.465000000025611, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [4]
-			},
-			[69926] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [1]
-			},
-			[69930] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69934] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
+					1.411000000021886, -- [1]
+					"Deathbringer Saurfang", -- [2]
+					72737, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -31239,113 +31420,306 @@ DetailsTimeLineDB = {
 					101406, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Helkeira", -- [5]
-				}, -- [1]
-			},
-			[69927] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [1]
-			},
-			[69920] = {
-				{
-					0.6200000000244472, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-			},
-			[70602] = {
-				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-			},
-			[72737] = {
-				{
-					1.411000000021886, -- [1]
-					"Deathbringer Saurfang", -- [2]
-					72737, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
 		}, -- [88]
 		{
+			[69869] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+			},
+			[69871] = {
+				{
+					2.465000000025611, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Plague Scientist", -- [2]
+					69871, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Pustulating Horror", -- [5]
+				}, -- [4]
+			},
+			[69882] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [1]
+			},
+			[69898] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [1]
+			},
+			[69899] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+			},
+			[69901] = {
+				{
+					1.411000000021886, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[69902] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+			},
+			[69912] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+			},
+			[69916] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+			},
+			[69920] = {
+				{
+					0.6200000000244472, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+			},
+			[69926] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [1]
+			},
+			[69927] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [1]
+			},
+			[69929] = {
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Frostbinder", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					2.465000000025611, -- [1]
+					"Ymirjar Deathbringer", -- [2]
+					69929, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+			},
+			[69930] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[69934] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[69958] = {
 				{
 					0.3700000000244472, -- [1]
@@ -31396,120 +31770,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Primalist", -- [5]
 				}, -- [7]
-			},
-			[69899] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-			},
-			[69970] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-			},
-			[69974] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-			},
-			[70116] = {
-				{
-					2.465000000025611, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[70191] = {
-				{
-					0.1500000000232831, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [4]
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [5]
 			},
 			[69963] = {
 				{
@@ -31578,51 +31838,380 @@ DetailsTimeLineDB = {
 					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 			},
-			[69912] = {
+			[69969] = {
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+			},
+			[69970] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+			},
+			[69972] = {
+				{
+					0.7000000000116415, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [4]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [5]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [7]
+			},
+			[69973] = {
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 			},
-			[69916] = {
+			[69974] = {
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [1]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [2]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
+			},
+			[70116] = {
+				{
+					2.465000000025611, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[70189] = {
+				{
+					0.6000000000058208, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					0.6000000000058208, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					0.6200000000244472, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					0.6200000000244472, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [17]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [18]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [19]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [20]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [21]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [22]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [23]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [24]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [25]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [26]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [27]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [28]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [29]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [30]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [31]
+				{
+					2.465000000025611, -- [1]
+					"Spire Gargoyle", -- [2]
+					70189, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [32]
+			},
+			[70191] = {
+				{
+					0.1500000000232831, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					2.465000000025611, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [2]
+				{
+					2.465000000025611, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					2.465000000025611, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [4]
+				{
+					2.465000000025611, -- [1]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [5]
 			},
 			[70361] = {
 				{
@@ -31633,42 +32222,27 @@ DetailsTimeLineDB = {
 					"Kor'kron Oracle", -- [5]
 				}, -- [1]
 			},
-			[69869] = {
+			[70362] = {
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+			},
+			[70371] = {
+				{
+					2.465000000025611, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
 				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
 			},
 			[70460] = {
 				{
@@ -32104,343 +32678,61 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [72]
 			},
-			[69901] = {
+			[70602] = {
 				{
-					1.411000000021886, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
+					2.465000000025611, -- [1]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					2.465000000025611, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69972] = {
-				{
-					0.7000000000116415, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [5]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [7]
-			},
-			[70362] = {
-				{
-					2.465000000025611, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69929] = {
-				{
-					2.465000000025611, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [6]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [7]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [8]
 				{
 					2.465000000025611, -- [1]
-					"Ymirjar Frostbinder", -- [2]
-					69929, -- [3]
+					"Risen Archmage", -- [2]
+					70602, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [9]
-				{
-					2.465000000025611, -- [1]
-					"Ymirjar Deathbringer", -- [2]
-					69929, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-			},
-			[70189] = {
-				{
-					0.6000000000058208, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					0.6000000000058208, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					0.6200000000244472, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					0.6200000000244472, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [17]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [18]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [19]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [20]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [21]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [22]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [23]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [24]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [25]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [26]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [27]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [28]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [29]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [30]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [31]
-				{
-					2.465000000025611, -- [1]
-					"Spire Gargoyle", -- [2]
-					70189, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [32]
-			},
-			[69882] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [1]
 			},
 			[71465] = {
 				{
@@ -32534,122 +32826,11 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [15]
 			},
-			[69898] = {
+			[72737] = {
 				{
-					2.465000000025611, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [1]
-			},
-			[69902] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-			},
-			[69969] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-			},
-			[69973] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-			},
-			[70371] = {
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69871] = {
-				{
-					2.465000000025611, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [2]
-				{
-					2.465000000025611, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [3]
-				{
-					2.465000000025611, -- [1]
-					"Plague Scientist", -- [2]
-					69871, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Pustulating Horror", -- [5]
-				}, -- [4]
-			},
-			[69926] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [1]
-			},
-			[69930] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69934] = {
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
+					1.411000000021886, -- [1]
+					"Deathbringer Saurfang", -- [2]
+					72737, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -32662,147 +32843,1440 @@ DetailsTimeLineDB = {
 					"Helkeira", -- [5]
 				}, -- [1]
 			},
+		}, -- [89]
+		{
+			[69679] = {
+				{
+					7.560999999986962, -- [1]
+					"Kor'kron Rocketeer", -- [2]
+					69679, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					9.981999999989057, -- [1]
+					"Kor'kron Rocketeer", -- [2]
+					69679, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[69705] = {
+				{
+					5.067999999999302, -- [1]
+					"Kor'kron Battle-Mage", -- [2]
+					69705, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[69869] = {
+				{
+					1.498999999981606, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					5.157999999995809, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					8.781999999977415, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [12]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [16]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [17]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [18]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [19]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [20]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [21]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [22]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [23]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [24]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [25]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [26]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [27]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [28]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [29]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [30]
+			},
+			[69882] = {
+				{
+					2.930999999982305, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [6]
+			},
+			[69898] = {
+				{
+					10.62399999998161, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+			},
+			[69899] = {
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [6]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [7]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [8]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69899, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [9]
+			},
+			[69901] = {
+				{
+					0.9289999999746215, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
+			[69902] = {
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+			},
+			[69912] = {
+				{
+					1.748999999981606, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					7.801999999996042, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [7]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69912, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+			},
+			[69916] = {
+				{
+					4.165999999997439, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					10.22199999997974, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [7]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Reaver", -- [2]
+					69916, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [13]
+			},
+			[69920] = {
+				{
+					2.950999999971828, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [1]
+				{
+					7.801999999996042, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [6]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [7]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [8]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [9]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [10]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [11]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [12]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [13]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [14]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Stalker", -- [2]
+					69920, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [15]
+			},
+			[69926] = {
+				{
+					8.201999999990221, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [5]
+			},
 			[69927] = {
 				{
-					2.465000000025611, -- [1]
+					6.586999999999534, -- [1]
 					"Kor'kron Vanquisher", -- [2]
 					69927, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Gargoyle", -- [5]
 				}, -- [1]
-			},
-			[69920] = {
 				{
-					0.6200000000244472, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					2.465000000025611, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Gargoyle", -- [5]
 				}, -- [2]
 				{
-					2.465000000025611, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Gargoyle", -- [5]
 				}, -- [3]
 				{
-					2.465000000025611, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
+					"Spire Gargoyle", -- [5]
 				}, -- [4]
-			},
-			[70602] = {
 				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [5]
+			},
+			[69930] = {
+				{
+					9.011999999987893, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
+			},
+			[69934] = {
 				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					4.165999999997439, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
+			[69958] = {
+				{
+					0.9989999999816064, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [1]
+				{
+					3.030999999988126, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [2]
+				{
+					7.078999999997905, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [3]
+				{
+					9.1019999999844, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
 				}, -- [6]
 				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
 				}, -- [7]
 				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
 				}, -- [8]
 				{
-					2.465000000025611, -- [1]
-					"Risen Archmage", -- [2]
-					70602, -- [3]
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
 				}, -- [9]
-			},
-			[72737] = {
-				{
-					1.411000000021886, -- [1]
-					"Deathbringer Saurfang", -- [2]
-					72737, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-		}, -- [89]
-		{
-			[70371] = {
 				{
 					11.75800000000163, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [10]
 				{
 					11.75800000000163, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [11]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [12]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [13]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [14]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [15]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [16]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Invoker", -- [5]
+				}, -- [17]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [18]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [19]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [20]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [21]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [22]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [23]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [24]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [25]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [26]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [27]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [28]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [29]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [30]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [31]
+			},
+			[69963] = {
+				{
+					1.308999999979278, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [1]
+				{
+					5.36099999997532, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
 				}, -- [2]
 				{
-					11.75800000000163, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					7.388999999995576, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
 				}, -- [3]
 				{
-					11.75800000000163, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					11.42399999999907, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
 				}, -- [4]
 				{
 					11.75800000000163, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
 				}, -- [5]
 				{
 					11.75800000000163, -- [1]
-					"Frenzied Abomination", -- [2]
-					70371, -- [3]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [7]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [8]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Primalist", -- [5]
+				}, -- [9]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [10]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [11]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [12]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [13]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [14]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [15]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [16]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [17]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [18]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [19]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [20]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [21]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [22]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [23]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [24]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [25]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [26]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Sniper", -- [5]
+				}, -- [27]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Templar", -- [5]
+				}, -- [28]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [29]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Necrolyte", -- [5]
+				}, -- [30]
+			},
+			[69967] = {
+				{
+					0.1, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+			},
+			[69969] = {
+				{
+					10.62399999998161, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
 				}, -- [6]
 			},
 			[69970] = {
@@ -32960,6 +34434,477 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
 				}, -- [22]
+			},
+			[69972] = {
+				{
+					0.5989999999874271, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [1]
+				{
+					4.247999999992317, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+				{
+					7.881999999983236, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [3]
+				{
+					9.481999999989057, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [6]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [8]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [9]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [11]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [12]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [16]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [17]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [18]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [19]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [20]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [21]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [22]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [23]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [24]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [25]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [26]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [27]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [28]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [29]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [30]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [31]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [32]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69972, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [33]
+			},
+			[69973] = {
+				{
+					2.218999999982771, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					5.857999999978347, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [12]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+			},
+			[69974] = {
+				{
+					7.288999999989756, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [6]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [7]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [8]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [9]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [10]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [11]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [12]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [13]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [14]
+				{
+					11.75800000000163, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [15]
+			},
+			[70116] = {
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70116, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
 			},
 			[70189] = {
 				{
@@ -33647,2024 +35592,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [114]
 			},
-			[69912] = {
-				{
-					1.748999999981606, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					7.801999999996042, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [7]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-			},
-			[69916] = {
-				{
-					4.165999999997439, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					10.22199999997974, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [7]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Reaver", -- [2]
-					69916, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [13]
-			},
-			[101406] = {
-				{
-					11.75800000000163, -- [1]
-					"Deathbringer Saurfang", -- [2]
-					101406, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
-				}, -- [1]
-			},
-			[69920] = {
-				{
-					2.950999999971828, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [1]
-				{
-					7.801999999996042, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [7]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [8]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [9]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [10]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [11]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [12]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [13]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [14]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Stalker", -- [2]
-					69920, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [15]
-			},
-			[69705] = {
-				{
-					5.067999999999302, -- [1]
-					"Kor'kron Battle-Mage", -- [2]
-					69705, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69899] = {
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [7]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [8]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69899, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [9]
-			},
-			[69926] = {
-				{
-					8.201999999990221, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [5]
-			},
-			[70362] = {
-				{
-					1.338999999978114, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-			},
-			[69930] = {
-				{
-					9.011999999987893, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-			},
-			[69963] = {
-				{
-					1.308999999979278, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [1]
-				{
-					5.36099999997532, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [2]
-				{
-					7.388999999995576, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [3]
-				{
-					11.42399999999907, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [7]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [8]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [9]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [10]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [11]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [12]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [13]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [14]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [15]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [16]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [17]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [18]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [19]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [20]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [21]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [22]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [23]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [24]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [25]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [26]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [27]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [28]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [29]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [30]
-			},
-			[69934] = {
-				{
-					4.165999999997439, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-			},
-			[69967] = {
-				{
-					0.1, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-			},
-			[69969] = {
-				{
-					10.62399999998161, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-			},
-			[69972] = {
-				{
-					0.5989999999874271, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [1]
-				{
-					4.247999999992317, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					7.881999999983236, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [3]
-				{
-					9.481999999989057, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [8]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [9]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [11]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [12]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [16]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [17]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [18]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [19]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [20]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [21]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [22]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [23]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [24]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [25]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [26]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [27]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [28]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [29]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [30]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [31]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [32]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69972, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [33]
-			},
-			[69973] = {
-				{
-					2.218999999982771, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					5.857999999978347, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [12]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-			},
-			[69882] = {
-				{
-					2.930999999982305, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [6]
-			},
-			[70396] = {
-				{
-					4.817999999999302, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Hierophant", -- [5]
-				}, -- [2]
-			},
-			[70116] = {
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[70361] = {
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70361, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
-			},
-			[69679] = {
-				{
-					7.560999999986962, -- [1]
-					"Kor'kron Rocketeer", -- [2]
-					69679, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					9.981999999989057, -- [1]
-					"Kor'kron Rocketeer", -- [2]
-					69679, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69974] = {
-				{
-					7.288999999989756, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [12]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-			},
-			[69927] = {
-				{
-					6.586999999999534, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [5]
-			},
-			[69958] = {
-				{
-					0.9989999999816064, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Sniper", -- [5]
-				}, -- [1]
-				{
-					3.030999999988126, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [2]
-				{
-					7.078999999997905, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [3]
-				{
-					9.1019999999844, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [7]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [8]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [9]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [10]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [11]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [12]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [13]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [14]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [15]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [16]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [17]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [18]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [19]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [20]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [21]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [22]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [23]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [24]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [25]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [26]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [27]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [28]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [29]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [30]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Templar", -- [5]
-				}, -- [31]
-			},
-			[69898] = {
-				{
-					10.62399999998161, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Primalist", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Necrolyte", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [6]
-			},
-			[69869] = {
-				{
-					1.498999999981606, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					5.157999999995809, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					8.781999999977415, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [6]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [7]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [8]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [9]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [10]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [11]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [12]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [13]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [14]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [15]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [16]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [17]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [18]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [19]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [20]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [21]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [22]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [23]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [24]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [25]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [26]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [27]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [28]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [29]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [30]
-			},
-			[69902] = {
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
-			},
-			[69901] = {
-				{
-					0.9289999999746215, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					11.75800000000163, -- [1]
-					"Kor'kron Defender", -- [2]
-					69901, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-			},
 			[70191] = {
 				{
 					1.308999999979278, -- [1]
@@ -35828,6 +35755,157 @@ DetailsTimeLineDB = {
 					"Kor'kron Reaver", -- [5]
 				}, -- [23]
 			},
+			[70361] = {
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70361, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Oracle", -- [5]
+				}, -- [6]
+			},
+			[70362] = {
+				{
+					1.338999999978114, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					11.75800000000163, -- [1]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+			},
+			[70371] = {
+				{
+					11.75800000000163, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					11.75800000000163, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					11.75800000000163, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					11.75800000000163, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					11.75800000000163, -- [1]
+					"Frenzied Abomination", -- [2]
+					70371, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[70396] = {
+				{
+					4.817999999999302, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [1]
+				{
+					11.75800000000163, -- [1]
+					"Spire Minion", -- [2]
+					70396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Hierophant", -- [5]
+				}, -- [2]
+			},
+			[101406] = {
+				{
+					11.75800000000163, -- [1]
+					"Deathbringer Saurfang", -- [2]
+					101406, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Helkeira", -- [5]
+				}, -- [1]
+			},
 		}, -- [90]
 		{
 			[69387] = {
@@ -35860,42 +35938,81 @@ DetailsTimeLineDB = {
 					"Helkeira", -- [5]
 				}, -- [4]
 			},
-			[69958] = {
+			[69869] = {
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [1]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [2]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
+					"Spire Frostwyrm", -- [5]
 				}, -- [3]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Invoker", -- [5]
+					"Skybreaker Luminary", -- [5]
 				}, -- [4]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69958, -- [3]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Invoker", -- [2]
+					69869, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [6]
+			},
+			[69882] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Defender", -- [5]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69882, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [2]
+			},
+			[69898] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Primalist", -- [2]
+					69898, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Kor'kron Oracle", -- [5]
-				}, -- [5]
+				}, -- [2]
 			},
 			[69899] = {
 				{
@@ -35906,187 +36023,35 @@ DetailsTimeLineDB = {
 					"Kor'kron Reaver", -- [5]
 				}, -- [1]
 			},
-			[69970] = {
+			[69901] = {
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
 				}, -- [1]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
+					"Kor'kron Defender", -- [2]
+					69901, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
 				}, -- [2]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [3]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69970, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Frenzied Abomination", -- [5]
-				}, -- [4]
 			},
-			[69974] = {
+			[69902] = {
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Skybreaker Vindicator", -- [5]
 				}, -- [1]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69974, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [2]
-			},
-			[69927] = {
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69927, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Gargoyle", -- [5]
-				}, -- [2]
-			},
-			[70191] = {
-				{
-					1.246000000013737, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
-				{
-					1.246000000013737, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [3]
-				{
-					1.246000000013737, -- [1]
-					"Frenzied Abomination", -- [2]
-					70191, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [4]
-			},
-			[70396] = {
-				{
-					1.246000000013737, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Spire Minion", -- [2]
-					70396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [2]
-			},
-			[69963] = {
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [2]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [4]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Templar", -- [2]
-					69963, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [5]
-			},
-			[69967] = {
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [2]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
-				}, -- [3]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
+					"Kor'kron Defender", -- [2]
+					69902, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Spire Frostwyrm", -- [5]
-				}, -- [4]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Templar", -- [2]
-					69967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
-				}, -- [5]
+				}, -- [2]
 			},
 			[69912] = {
 				{
@@ -36220,63 +36185,197 @@ DetailsTimeLineDB = {
 					"Frenzied Abomination", -- [5]
 				}, -- [5]
 			},
-			[69869] = {
+			[69926] = {
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [1]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
+					"Kor'kron Defender", -- [5]
 				}, -- [2]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69926, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+			},
+			[69927] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69927, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Gargoyle", -- [5]
+				}, -- [2]
+			},
+			[69930] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69930, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[69934] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Vanquisher", -- [2]
+					69934, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[69958] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Vanquisher", -- [5]
+				}, -- [2]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
 				}, -- [3]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
+					"Kor'kron Invoker", -- [5]
 				}, -- [4]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Oracle", -- [2]
+					69958, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+					"Kor'kron Oracle", -- [5]
 				}, -- [5]
+			},
+			[69963] = {
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Invoker", -- [2]
-					69869, -- [3]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
-				}, -- [6]
+					"Kor'kron Stalker", -- [5]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [2]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [3]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Reaver", -- [5]
+				}, -- [4]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Templar", -- [2]
+					69963, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Kor'kron Stalker", -- [5]
+				}, -- [5]
 			},
-			[69901] = {
+			[69965] = {
 				{
 					1.246000000013737, -- [1]
 					"Kor'kron Defender", -- [2]
-					69901, -- [3]
+					69965, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
 					1.246000000013737, -- [1]
 					"Kor'kron Defender", -- [2]
-					69901, -- [3]
+					69965, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
+			},
+			[69967] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [2]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [3]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Templar", -- [2]
+					69967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [5]
 			},
 			[69968] = {
 				{
@@ -36293,6 +36392,73 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Skybreaker Vindicator", -- [5]
 				}, -- [2]
+			},
+			[69969] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Summoner", -- [5]
+				}, -- [2]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [3]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [4]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [5]
+			},
+			[69970] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Spire Frostwyrm", -- [5]
+				}, -- [2]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Luminary", -- [5]
+				}, -- [3]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Oracle", -- [2]
+					69970, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Frenzied Abomination", -- [5]
+				}, -- [4]
 			},
 			[69972] = {
 				{
@@ -36324,11 +36490,68 @@ DetailsTimeLineDB = {
 					"Spire Gargoyle", -- [5]
 				}, -- [4]
 			},
-			[70362] = {
+			[69973] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Necrolyte", -- [2]
+					69973, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Protector", -- [5]
+				}, -- [2]
+			},
+			[69974] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [2]
+			},
+			[69975] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69975, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [2]
+			},
+			[69989] = {
+				{
+					1.246000000013737, -- [1]
+					"Kor'kron Sniper", -- [2]
+					69989, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Skybreaker Vindicator", -- [5]
+				}, -- [1]
+			},
+			[70116] = {
 				{
 					1.246000000013737, -- [1]
 					"Spire Frostwyrm", -- [2]
-					70362, -- [3]
+					70116, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -36430,104 +36653,35 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [16]
 			},
-			[69882] = {
+			[70191] = {
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
+					"Kor'kron Vanquisher", -- [5]
 				}, -- [1]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69882, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [2]
-			},
-			[69898] = {
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Stalker", -- [5]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Primalist", -- [2]
-					69898, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Oracle", -- [5]
-				}, -- [2]
-			},
-			[69965] = {
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Defender", -- [2]
-					69965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69969] = {
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Summoner", -- [5]
 				}, -- [2]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Luminary", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [3]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
+					"Frenzied Abomination", -- [2]
+					70191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+					"Kor'kron Reaver", -- [5]
 				}, -- [4]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [5]
-			},
-			[69973] = {
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Necrolyte", -- [2]
-					69973, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Protector", -- [5]
-				}, -- [2]
 			},
 			[70361] = {
 				{
@@ -36538,42 +36692,13 @@ DetailsTimeLineDB = {
 					"Kor'kron Defender", -- [5]
 				}, -- [1]
 			},
-			[69989] = {
+			[70362] = {
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69989, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-			},
-			[69930] = {
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
+					"Spire Frostwyrm", -- [2]
+					70362, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69930, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[69934] = {
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Vanquisher", -- [2]
-					69934, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
 			},
 			[70371] = {
 				{
@@ -36589,84 +36714,37 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
-			[69926] = {
+			[70396] = {
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Vanquisher", -- [5]
+					"Skybreaker Protector", -- [5]
 				}, -- [1]
 				{
 					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
+					"Spire Minion", -- [2]
+					70396, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Defender", -- [5]
-				}, -- [2]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Oracle", -- [2]
-					69926, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Kor'kron Reaver", -- [5]
-				}, -- [3]
-			},
-			[70116] = {
-				{
-					1.246000000013737, -- [1]
-					"Spire Frostwyrm", -- [2]
-					70116, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[69975] = {
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Sniper", -- [2]
-					69975, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [2]
-			},
-			[69902] = {
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Skybreaker Vindicator", -- [5]
-				}, -- [1]
-				{
-					1.246000000013737, -- [1]
-					"Kor'kron Defender", -- [2]
-					69902, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Spire Frostwyrm", -- [5]
+					"Skybreaker Summoner", -- [5]
 				}, -- [2]
 			},
 		}, -- [91]
 		{
-			[71029] = {
-				{
-					1.270000000018627, -- [1]
-					"Servant of the Throne", -- [2]
-					71029, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[71022] = {
 				{
 					1.270000000018627, -- [1]
 					"Deathbound Ward", -- [2]
 					71022, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[71029] = {
+				{
+					1.270000000018627, -- [1]
+					"Servant of the Throne", -- [2]
+					71029, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -36690,26 +36768,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [93]
 		{
-			[123250] = {
-				{
-					0.8169999999954598, -- [1]
-					"Lei Shi", -- [2]
-					123250, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					11.75900000000547, -- [1]
-					"Lei Shi", -- [2]
-					123250, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					20.24099999999453, -- [1]
-					"Lei Shi", -- [2]
-					123250, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
 			[123121] = {
 				{
 					1.986000000004424, -- [1]
@@ -36814,16 +36872,28 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [17]
 			},
-		}, -- [94]
-		{
-			[124176] = {
+			[123250] = {
 				{
-					11.88300000000163, -- [1]
-					"Tsulong", -- [2]
-					124176, -- [3]
+					0.8169999999954598, -- [1]
+					"Lei Shi", -- [2]
+					123250, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
+				{
+					11.75900000000547, -- [1]
+					"Lei Shi", -- [2]
+					123250, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					20.24099999999453, -- [1]
+					"Lei Shi", -- [2]
+					123250, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
 			},
+		}, -- [94]
+		{
 			[122752] = {
 				{
 					10.65200000000186, -- [1]
@@ -36840,16 +36910,29 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
+			[124176] = {
+				{
+					11.88300000000163, -- [1]
+					"Tsulong", -- [2]
+					124176, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 		}, -- [95]
 		{
-			[117519] = {
+			[117052] = {
 				{
-					12.06200000000536, -- [1]
-					"Protector Kaolan", -- [2]
-					117519, -- [3]
+					9.338999999992666, -- [1]
+					"Elder Regail", -- [2]
+					117052, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
 				}, -- [1]
+				{
+					15.40799999999581, -- [1]
+					"Elder Asani", -- [2]
+					117052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
 			},
 			[117187] = {
 				{
@@ -36880,6 +36963,31 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Helkeira", -- [5]
 				}, -- [4]
+			},
+			[117227] = {
+				{
+					12.06200000000536, -- [1]
+					"Elder Asani", -- [2]
+					117227, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[117235] = {
+				{
+					21.14999999999418, -- [1]
+					"Corrupted Waters", -- [2]
+					117235, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[117519] = {
+				{
+					12.06200000000536, -- [1]
+					"Protector Kaolan", -- [2]
+					117519, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Helkeira", -- [5]
+				}, -- [1]
 			},
 			[117975] = {
 				{
@@ -36929,39 +37037,40 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
 			},
-			[117227] = {
-				{
-					12.06200000000536, -- [1]
-					"Elder Asani", -- [2]
-					117227, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[117235] = {
-				{
-					21.14999999999418, -- [1]
-					"Corrupted Waters", -- [2]
-					117235, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[117052] = {
-				{
-					9.338999999992666, -- [1]
-					"Elder Regail", -- [2]
-					117052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					15.40799999999581, -- [1]
-					"Elder Asani", -- [2]
-					117052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 		}, -- [96]
 	},
-	["useicons"] = true,
+	["backdrop_color"] = {
+		0, -- [1]
+		0, -- [2]
+		0, -- [3]
+		0.4, -- [4]
+	},
+	["combat_data"] = {
+		{
+			["date_end"] = "22:07:09",
+			["date_start"] = "22:07:03",
+			["name"] = "The Butcher",
+			["total_time"] = 5.971000000005006,
+		}, -- [1]
+		{
+			["date_end"] = "22:06:29",
+			["date_start"] = "22:06:24",
+			["name"] = "Kargath Bladefist",
+			["total_time"] = 5.430999999996857,
+		}, -- [2]
+		{
+			["date_end"] = "22:02:10",
+			["date_start"] = "22:01:54",
+			["name"] = "The Butcher",
+			["total_time"] = 15.72500000000582,
+		}, -- [3]
+		{
+			["date_end"] = "22:01:19",
+			["date_start"] = "22:01:02",
+			["name"] = "Kargath Bladefist",
+			["total_time"] = 16.21799999999348,
+		}, -- [4]
+	},
 	["cooldowns_timeline"] = {
 		{
 		}, -- [1]
@@ -36972,7 +37081,6 @@ DetailsTimeLineDB = {
 		{
 		}, -- [4]
 	},
-	["window_scale"] = 1,
 	["deaths_data"] = {
 		{
 		}, -- [1]
@@ -36993,148 +37101,40 @@ DetailsTimeLineDB = {
 				[156151] = {
 					7.486999999993714, -- [1]
 					15.72500000000582, -- [2]
-					["stacks"] = {
-					},
-					["source"] = "The Butcher",
 					["active"] = false,
-				},
-				[175599] = {
-					15.72500000000582, -- [1]
+					["source"] = "The Butcher",
 					["stacks"] = {
 					},
-					["source"] = "Night-Twisted Devout",
-					["active"] = true,
 				},
 				[156152] = {
 					11.41799999999057, -- [1]
 					15.72500000000582, -- [2]
+					["active"] = false,
+					["source"] = "The Butcher",
 					["stacks"] = {
 					},
-					["source"] = "The Butcher",
-					["active"] = false,
+				},
+				[175599] = {
+					15.72500000000582, -- [1]
+					["active"] = true,
+					["source"] = "Night-Twisted Devout",
+					["stacks"] = {
+					},
 				},
 				[175601] = {
 					15.72500000000582, -- [1]
+					["active"] = true,
+					["source"] = "Night-Twisted Devout",
 					["stacks"] = {
 					},
-					["source"] = "Night-Twisted Devout",
-					["active"] = true,
 				},
 			},
 		}, -- [3]
 		{
 		}, -- [4]
 	},
-	["backdrop_color"] = {
-		0, -- [1]
-		0, -- [2]
-		0, -- [3]
-		0.4, -- [4]
-	},
-	["BossSpellCast"] = {
-		{
-			["Underbelly Vagrant"] = {
-				{
-					1.862999999997555, -- [1]
-					"Underbelly Vagrant", -- [2]
-					175673, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					5.971000000005006, -- [1]
-					"Underbelly Vagrant", -- [2]
-					175673, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			["The Butcher"] = {
-				{
-					4.718999999997322, -- [1]
-					"The Butcher", -- [2]
-					156598, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-		}, -- [1]
-		{
-			["Kargath Bladefist"] = {
-				{
-					3.423999999999069, -- [1]
-					"Kargath Bladefist", -- [2]
-					159250, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-		}, -- [2]
-		{
-			["Underbelly Vagrant"] = {
-				{
-					0.7659999999887077, -- [1]
-					"Underbelly Vagrant", -- [2]
-					175673, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					15.72500000000582, -- [1]
-					"Underbelly Vagrant", -- [2]
-					175673, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					15.72500000000582, -- [1]
-					"Underbelly Vagrant", -- [2]
-					175673, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
-			["Night-Twisted Devout"] = {
-				{
-					15.72500000000582, -- [1]
-					"Night-Twisted Devout", -- [2]
-					175601, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
-				}, -- [1]
-			},
-			["The Butcher"] = {
-				{
-					7.486999999993714, -- [1]
-					"The Butcher", -- [2]
-					156151, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Helkeira", -- [5]
-				}, -- [1]
-				{
-					11.41799999999057, -- [1]
-					"The Butcher", -- [2]
-					156157, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					12.15599999998813, -- [1]
-					"The Butcher", -- [2]
-					156598, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
-		}, -- [3]
-		{
-			["Kargath Bladefist"] = {
-				{
-					3.457999999998719, -- [1]
-					"Kargath Bladefist", -- [2]
-					159250, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			["The Butcher"] = {
-				{
-					16.21799999999348, -- [1]
-					"The Butcher", -- [2]
-					156135, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-		}, -- [4]
-	},
+	["hide_on_combat"] = false,
+	["max_segments"] = 4,
+	["useicons"] = true,
+	["window_scale"] = 1,
 }

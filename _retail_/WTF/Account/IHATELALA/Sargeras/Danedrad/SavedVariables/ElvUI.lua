@@ -1,7 +1,5 @@
 
 ElvCharacterDB = {
-["ChatHistoryLog"] = {
-},
 ["ChatEditHistory"] = {
 "/s |cnIQ3:|Hitem:184312::::::::80:261:::::::::|h[Borr-Geth's Fiery Brimstone]|h|r",
 "/rl",
@@ -23,6 +21,8 @@ ElvCharacterDB = {
 "/way 32.7 68.3 2nd Entrance",
 "/way 35.2 66.3 3rd Entrance",
 "/way 40.4 59.6 4th Entrance",
+},
+["ChatHistoryLog"] = {
 },
 ["ConvertKeybindings"] = true,
 }

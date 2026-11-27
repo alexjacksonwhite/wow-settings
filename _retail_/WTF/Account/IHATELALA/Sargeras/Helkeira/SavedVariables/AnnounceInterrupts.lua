@@ -1,16 +1,16 @@
 
 AnnounceInterruptsDB = {
+	["channel"] = "SAY",
+	["channelExtra"] = "",
 	["enabled"] = true,
 	["inArena"] = true,
-	["inRaid"] = true,
-	["channelExtra"] = "",
-	["inParty"] = true,
 	["inBG"] = true,
+	["inParty"] = true,
+	["inRaid"] = true,
+	["inScenario"] = true,
+	["includePets"] = true,
 	["message"] = "Interrupted %sl on %t",
 	["outdoors"] = true,
-	["channel"] = "SAY",
-	["inScenario"] = true,
-	["smartChannel"] = false,
 	["printedOnce"] = true,
-	["includePets"] = true,
+	["smartChannel"] = false,
 }

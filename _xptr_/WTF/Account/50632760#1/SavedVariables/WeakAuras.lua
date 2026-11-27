@@ -1,18 +1,18 @@
 
 WeakAurasSaved = {
-["dynamicIconCache"] = {
-},
 ["displays"] = {
 },
-["lastArchiveClear"] = 1751304511,
-["minimap"] = {
-["hide"] = false,
-},
-["historyCutoff"] = 730,
-["migrationCutoff"] = 730,
-["registered"] = {
+["dynamicIconCache"] = {
 },
 ["features"] = {
 },
+["historyCutoff"] = 730,
+["lastArchiveClear"] = 1751304511,
 ["login_squelch_time"] = 10,
+["migrationCutoff"] = 730,
+["minimap"] = {
+["hide"] = false,
+},
+["registered"] = {
+},
 }

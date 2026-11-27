@@ -1,6 +1,24 @@
 
 EncounterDetailsDB = {
 ["chartData"] = {
+[112] = {
+["Raid Damage Done"] = {
+925,
+877,
+0,
+12740,
+0,
+7862,
+323,
+555,
+0,
+0,
+0,
+0,
+["__time"] = 1766141196,
+["max_value"] = 12740,
+},
+},
 [114] = {
 ["Raid Damage Done"] = {
 22002,
@@ -21,27 +39,182 @@ EncounterDetailsDB = {
 475,
 475,
 490,
-["max_value"] = 287033,
 ["__time"] = 1766141222,
+["max_value"] = 287033,
 },
 },
-[135] = {
+[115] = {
 ["Raid Damage Done"] = {
-1273,
-769,
-451,
-16246,
-0,
-1219,
-0,
-33011,
-370,
-1538,
-0,
-12126,
-0,
-["max_value"] = 33011,
-["__time"] = 1766141953,
+34832,
+23413,
+56414,
+191931,
+448054,
+290081,
+263739,
+587848,
+256464,
+382140,
+443834,
+503697,
+416072,
+359187,
+561517,
+500097,
+402604,
+205375,
+409716,
+432415,
+509936,
+238784,
+280087,
+259274,
+304780,
+254449,
+98236,
+156132,
+156237,
+199591,
+270153,
+198898,
+224052,
+222377,
+173274,
+229174,
+232311,
+334463,
+373979,
+303943,
+295446,
+257873,
+284580,
+334839,
+240903,
+192155,
+206883,
+445397,
+283052,
+270269,
+144680,
+211080,
+183297,
+182455,
+304888,
+214853,
+160419,
+299763,
+393475,
+408018,
+117742,
+262952,
+327405,
+222850,
+225826,
+289771,
+312873,
+428612,
+271892,
+219104,
+301183,
+328762,
+303508,
+163895,
+214209,
+233570,
+192693,
+289569,
+174353,
+236070,
+142243,
+230180,
+89713,
+154691,
+395085,
+145609,
+180331,
+219181,
+212409,
+231188,
+206413,
+135610,
+375444,
+217325,
+356673,
+195382,
+127258,
+298698,
+488108,
+179621,
+209093,
+495784,
+279265,
+416568,
+150258,
+266508,
+378299,
+456994,
+220743,
+188395,
+271595,
+339616,
+235210,
+451904,
+172430,
+186880,
+323908,
+["__time"] = 1766141351,
+["max_value"] = 587848,
+},
+},
+[117] = {
+["Raid Damage Done"] = {
+50102,
+142611,
+84122,
+188876,
+240821,
+173699,
+393646,
+294855,
+788768,
+919725,
+179869,
+141696,
+587788,
+305021,
+270979,
+1728508,
+899490,
+210203,
+186313,
+448626,
+542724,
+205430,
+308279,
+307768,
+124900,
+215155,
+234322,
+175031,
+189134,
+153436,
+141918,
+284512,
+175413,
+233535,
+109095,
+170273,
+295022,
+228533,
+195831,
+161574,
+186922,
+91055,
+97762,
+324423,
+198628,
+["__time"] = 1766141412,
+["max_value"] = 1728508,
 },
 },
 [118] = {
@@ -189,8 +362,21 @@ EncounterDetailsDB = {
 -48,
 -32,
 -39,
-["max_value"] = 1251688,
 ["__time"] = 1766141557,
+["max_value"] = 1251688,
+},
+},
+[121] = {
+["Raid Damage Done"] = {
+91660,
+47913,
+160812,
+236972,
+56237,
+132885,
+0,
+["__time"] = 1766141599,
+["max_value"] = 236972,
 },
 },
 [122] = {
@@ -218,342 +404,8 @@ EncounterDetailsDB = {
 57274,
 54207,
 45716,
-["max_value"] = 260291,
 ["__time"] = 1766141624,
-},
-},
-[124] = {
-["Raid Damage Done"] = {
-15656,
-198955,
-40626,
-98634,
-125501,
-50260,
-9064,
-19773,
-207167,
-131731,
-122713,
-88,
-["max_value"] = 207167,
-["__time"] = 1766141664,
-},
-},
-[126] = {
-["Raid Damage Done"] = {
-106536,
-75454,
-11786,
-10271,
-10162,
-10162,
-10162,
-10162,
-10162,
-10162,
-10162,
-10162,
-10162,
-10162,
-10162,
-["max_value"] = 106536,
-["__time"] = 1766141702,
-},
-},
-[128] = {
-["Raid Damage Done"] = {
-76746,
-356041,
-69840,
-108106,
-92460,
-169360,
-42724,
-96889,
-104297,
-121314,
-95657,
-132378,
-111998,
-84340,
-66040,
-101208,
-226327,
-99868,
-173937,
-166294,
-131073,
-["max_value"] = 356041,
-["__time"] = 1766141734,
-},
-},
-[132] = {
-["Raid Damage Done"] = {
-2525,
-16703,
-0,
-769,
-446,
-16926,
-454,
-22666,
-0,
-1538,
-10605,
-0,
-17191,
-0,
-["max_value"] = 22666,
-["__time"] = 1766141849,
-},
-},
-[133] = {
-["Raid Damage Done"] = {
-1284,
-769,
-0,
-17817,
-0,
-1218,
-11175,
-17018,
-769,
-1993,
-0,
-1538,
-0,
-1995,
-17507,
-2424,
-0,
-2417,
-0,
-22183,
-0,
-1538,
-0,
-0,
-["max_value"] = 22183,
-["__time"] = 1766141887,
-},
-},
-[129] = {
-["Raid Damage Done"] = {
-375,
-250,
-250,
-250,
-0,
-0,
-0,
-0,
-0,
-0,
-0,
-0,
-0,
-0,
-["max_value"] = 375,
-["__time"] = 1766141750,
-},
-},
-[115] = {
-["Raid Damage Done"] = {
-34832,
-23413,
-56414,
-191931,
-448054,
-290081,
-263739,
-587848,
-256464,
-382140,
-443834,
-503697,
-416072,
-359187,
-561517,
-500097,
-402604,
-205375,
-409716,
-432415,
-509936,
-238784,
-280087,
-259274,
-304780,
-254449,
-98236,
-156132,
-156237,
-199591,
-270153,
-198898,
-224052,
-222377,
-173274,
-229174,
-232311,
-334463,
-373979,
-303943,
-295446,
-257873,
-284580,
-334839,
-240903,
-192155,
-206883,
-445397,
-283052,
-270269,
-144680,
-211080,
-183297,
-182455,
-304888,
-214853,
-160419,
-299763,
-393475,
-408018,
-117742,
-262952,
-327405,
-222850,
-225826,
-289771,
-312873,
-428612,
-271892,
-219104,
-301183,
-328762,
-303508,
-163895,
-214209,
-233570,
-192693,
-289569,
-174353,
-236070,
-142243,
-230180,
-89713,
-154691,
-395085,
-145609,
-180331,
-219181,
-212409,
-231188,
-206413,
-135610,
-375444,
-217325,
-356673,
-195382,
-127258,
-298698,
-488108,
-179621,
-209093,
-495784,
-279265,
-416568,
-150258,
-266508,
-378299,
-456994,
-220743,
-188395,
-271595,
-339616,
-235210,
-451904,
-172430,
-186880,
-323908,
-["max_value"] = 587848,
-["__time"] = 1766141351,
-},
-},
-[117] = {
-["Raid Damage Done"] = {
-50102,
-142611,
-84122,
-188876,
-240821,
-173699,
-393646,
-294855,
-788768,
-919725,
-179869,
-141696,
-587788,
-305021,
-270979,
-1728508,
-899490,
-210203,
-186313,
-448626,
-542724,
-205430,
-308279,
-307768,
-124900,
-215155,
-234322,
-175031,
-189134,
-153436,
-141918,
-284512,
-175413,
-233535,
-109095,
-170273,
-295022,
-228533,
-195831,
-161574,
-186922,
-91055,
-97762,
-324423,
-198628,
-["max_value"] = 1728508,
-["__time"] = 1766141412,
-},
-},
-[131] = {
-["Raid Damage Done"] = {
-1319,
-769,
-0,
-16261,
-0,
-["max_value"] = 16261,
-["__time"] = 1766141829,
-},
-},
-[121] = {
-["Raid Damage Done"] = {
-91660,
-47913,
-160812,
-236972,
-56237,
-132885,
-0,
-["max_value"] = 236972,
-["__time"] = 1766141599,
+["max_value"] = 260291,
 },
 },
 [123] = {
@@ -583,8 +435,26 @@ EncounterDetailsDB = {
 134109,
 92017,
 168702,
-["max_value"] = 313819,
 ["__time"] = 1766141652,
+["max_value"] = 313819,
+},
+},
+[124] = {
+["Raid Damage Done"] = {
+15656,
+198955,
+40626,
+98634,
+125501,
+50260,
+9064,
+19773,
+207167,
+131731,
+122713,
+88,
+["__time"] = 1766141664,
+["max_value"] = 207167,
 },
 },
 [125] = {
@@ -604,15 +474,83 @@ EncounterDetailsDB = {
 138180,
 97112,
 0,
-["max_value"] = 138180,
 ["__time"] = 1766141686,
+["max_value"] = 138180,
+},
+},
+[126] = {
+["Raid Damage Done"] = {
+106536,
+75454,
+11786,
+10271,
+10162,
+10162,
+10162,
+10162,
+10162,
+10162,
+10162,
+10162,
+10162,
+10162,
+10162,
+["__time"] = 1766141702,
+["max_value"] = 106536,
 },
 },
 [127] = {
 ["Raid Damage Done"] = {
 190,
-["max_value"] = 190,
 ["__time"] = 1766141713,
+["max_value"] = 190,
+},
+},
+[128] = {
+["Raid Damage Done"] = {
+76746,
+356041,
+69840,
+108106,
+92460,
+169360,
+42724,
+96889,
+104297,
+121314,
+95657,
+132378,
+111998,
+84340,
+66040,
+101208,
+226327,
+99868,
+173937,
+166294,
+131073,
+["__time"] = 1766141734,
+["max_value"] = 356041,
+},
+},
+[129] = {
+["Raid Damage Done"] = {
+375,
+250,
+250,
+250,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+["__time"] = 1766141750,
+["max_value"] = 375,
 },
 },
 [130] = {
@@ -634,8 +572,69 @@ EncounterDetailsDB = {
 1111,
 1210,
 0,
-["max_value"] = 17015,
 ["__time"] = 1766141806,
+["max_value"] = 17015,
+},
+},
+[131] = {
+["Raid Damage Done"] = {
+1319,
+769,
+0,
+16261,
+0,
+["__time"] = 1766141829,
+["max_value"] = 16261,
+},
+},
+[132] = {
+["Raid Damage Done"] = {
+2525,
+16703,
+0,
+769,
+446,
+16926,
+454,
+22666,
+0,
+1538,
+10605,
+0,
+17191,
+0,
+["__time"] = 1766141849,
+["max_value"] = 22666,
+},
+},
+[133] = {
+["Raid Damage Done"] = {
+1284,
+769,
+0,
+17817,
+0,
+1218,
+11175,
+17018,
+769,
+1993,
+0,
+1538,
+0,
+1995,
+17507,
+2424,
+0,
+2417,
+0,
+22183,
+0,
+1538,
+0,
+0,
+["__time"] = 1766141887,
+["max_value"] = 22183,
 },
 },
 [134] = {
@@ -670,1418 +669,28 @@ EncounterDetailsDB = {
 0,
 0,
 0,
-["max_value"] = 34117,
 ["__time"] = 1766141926,
+["max_value"] = 34117,
 },
 },
-[112] = {
+[135] = {
 ["Raid Damage Done"] = {
-925,
-877,
+1273,
+769,
+451,
+16246,
 0,
-12740,
+1219,
 0,
-7862,
-323,
-555,
+33011,
+370,
+1538,
 0,
+12126,
 0,
-0,
-0,
-["max_value"] = 12740,
-["__time"] = 1766141196,
+["__time"] = 1766141953,
+["max_value"] = 33011,
 },
-},
-},
-["encounter_spells"] = {
-[22946] = {
-["school"] = 8,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Arcane Torrent",
-},
-[192519] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Ash'Golm",
-},
-[194942] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Glazer",
-},
-[197333] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Cordana Felsong",
-},
-[199915] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Faceless Voidcaster",
-},
-[22994] = {
-["school"] = 8,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Tendris Warpwood",
-},
-[59638] = {
-["school"] = 16,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Mirror Image",
-},
-[61694] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Malygos",
-},
-[200904] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Inquisitor Tormentorum",
-},
-[199916] = {
-["school"] = 32,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Faceless Voidcaster",
-},
-[466447] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Emperor Dagran Thaurissan",
-},
-[464981] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Firestarter",
-},
-[206387] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Avatar of Shadow",
-},
-[202913] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Tirathon Saltheril",
-},
-[74826] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Halion",
-},
-[192522] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Ash'Golm",
-},
-[464983] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Firestarter",
-},
-[191853] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Tirathon Saltheril",
-},
-[194945] = {
-["school"] = 32,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Glazer",
-},
-[199918] = {
-["school"] = 32,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Faceless Voidcaster",
-},
-[212541] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Fel Fury",
-},
-[196508] = {
-["school"] = 32,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Deranged Mindflayer",
-},
-[199919] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Faceless Voidcaster",
-},
-[396775] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Twilight Bodyguard",
-},
-[470598] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Emperor Dagran Thaurissan",
-},
-[410865] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Spitfire Totem",
-},
-[468304] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Ambassador Flamelash",
-},
-[132951] = {
-["school"] = 64,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Cordana Felsong",
-},
-[408509] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Flamewalker",
-},
-[195332] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Ember",
-},
-[123996] = {
-["school"] = 8,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Xuen",
-},
-[202919] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Tirathon Saltheril",
-},
-[26043] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Faceless Voidcaster",
-},
-[470605] = {
-["school"] = 6,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Moira Bronzebeard",
-},
-[22995] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Prince Tortheldrin",
-},
-[75483] = {
-["school"] = 32,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Halion",
-},
-[470607] = {
-["school"] = 6,
-["token"] = {
-["SPELL_HEAL"] = true,
-},
-["source"] = "Moira Bronzebeard",
-},
-[434589] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Overfiend",
-},
-[464998] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-},
-[470609] = {
-["school"] = 32,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Moira Bronzebeard",
-},
-[37583] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Prince Tortheldrin",
-},
-[470610] = {
-["school"] = 32,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Moira Bronzebeard",
-},
-[465064] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Emperor Dagran Thaurissan",
-},
-[201488] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Deranged Mindflayer",
-},
-[470356] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Ambassador Flamelash",
-},
-[465321] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Emperor Dagran Thaurissan",
-},
-[3391] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Prince Tortheldrin",
-},
-[197250] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Cordana Felsong",
-},
-[465068] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Emperor Dagran Thaurissan",
-},
-[465069] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Emperor Dagran Thaurissan",
-},
-[197251] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Cordana Felsong",
-},
-[61251] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Vesperon",
-},
-[192502] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Tirathon Saltheril",
-},
-[13787] = {
-["school"] = 32,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Gordok Warlock",
-},
-[22924] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Tendris Warpwood",
-},
-[56438] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-},
-[192503] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Tirathon Saltheril",
-},
-[96651] = {
-["school"] = 8,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Hazza'rah",
-},
-[192631] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Ash'Golm",
-},
-[464372] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Ambassador Flamelash",
-},
-[470620] = {
-["school"] = 32,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Moira Bronzebeard",
-},
-[192504] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Tirathon Saltheril",
-},
-[470493] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Ambassador Flamelash",
-},
-[197541] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Cordana Felsong",
-},
-[465268] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Fireguard Destroyer",
-},
-[406874] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Twilight Bodyguard",
-},
-[192028] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Glaive",
-},
-[67037] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Prince Tortheldrin",
-},
-[192092] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Glaive",
-},
-[20537] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Prince Tortheldrin",
-},
-[213576] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Cordana Felsong",
-},
-[22920] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Prince Tortheldrin",
-},
-[406876] = {
-["school"] = 1,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Twilight Bodyguard",
-},
-[22945] = {
-["school"] = 8,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Arcane Torrent",
-},
-[470244] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Ambassador Flamelash",
-},
-[78530] = {
-["school"] = 8,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Petrified Treant",
-},
-[60073] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Nexus Lord",
-},
-[451014] = {
-["school"] = 8,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Tendris Warpwood",
-},
-[466371] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Twilight's Hammer Ambassador",
-},
-[193209] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Ash'Golm",
-},
-[18968] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Eldreth Seether",
-},
-[465276] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Fireguard Destroyer",
-},
-[202740] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Tirathon Saltheril",
-},
-[48144] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Ravenous Furbolg",
-},
-[466504] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Moira Bronzebeard",
-},
-[58105] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Shadron",
-},
-[464382] = {
-["school"] = 1,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Firestarter",
-},
-[193210] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Ash'Golm",
-},
-[465074] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Magma Clap",
-},
-[205004] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Avatar of Vengeance",
-},
-[363073] = {
-["school"] = 32,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Tirathon Saltheril",
-},
-[396107] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Pyromancer Loregrain",
-},
-[389541] = {
-["school"] = 8,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "White Tiger Statue",
-},
-[195187] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Ember",
-},
-[409647] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Pyromancer Loregrain",
-},
-[5568] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Tendris Warpwood",
-},
-[466382] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Emperor Dagran Thaurissan",
-},
-[202455] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Inquisitor Tormentorum",
-},
-[470604] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Moira Bronzebeard",
-},
-[470625] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Moira Bronzebeard",
-},
-[465070] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Emperor Dagran Thaurissan",
-},
-[195188] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Ember",
-},
-[470652] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Avatar of Ragnaros",
-},
-[465209] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Emperor Dagran Thaurissan",
-},
-[464769] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Burning Spirit",
-},
-[61548] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Ymirjar Berserker",
-},
-[404207] = {
-["school"] = 4,
-["token"] = {
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Pyromancer Loregrain",
-},
-[465210] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Emperor Dagran Thaurissan",
-},
-[470608] = {
-["school"] = 6,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Moira Bronzebeard",
-},
-[465089] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Dark Iron Imperial Guard",
-},
-[212561] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Void-Touched Juggernaut",
-},
-[466492] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Emperor Dagran Thaurissan",
-},
-[200905] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Inquisitor Tormentorum",
-},
-[48639] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Ymirjar Warrior",
-},
-[57060] = {
-["school"] = 64,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Nexus Lord",
-},
-[74509] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Baltharus the Warborn",
-},
-[408927] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Pyromancer Loregrain",
-},
-[465091] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Twilight's Hammer Ambassador",
-},
-[213685] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Cordana Felsong",
-},
-[466502] = {
-["school"] = 32,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_PERIODIC_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Moira Bronzebeard",
-},
-[197334] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Cordana Felsong",
-},
-[78535] = {
-["school"] = 32,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Eldreth Phantasm",
-},
-[470164] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Ambassador Flamelash",
-},
-[197422] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Cordana Felsong",
-},
-[52042] = {
-["school"] = 8,
-["token"] = {
-["SPELL_PERIODIC_HEAL"] = true,
-},
-["source"] = "Healing Stream Totem",
-},
-[465093] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Fireguard Destroyer",
-},
-[213583] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Cordana Felsong",
-},
-[18431] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Onyxia",
-},
-[61248] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Tenebron",
-},
-[206019] = {
-["school"] = 32,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Lingering Corruption",
-},
-[464378] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Ambassador Flamelash",
-},
-[465086] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Moira Bronzebeard",
-},
-[59246] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Ymirjar Witch Doctor",
-},
-[59254] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Ymirjar Necromancer",
-},
-[212564] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Tormenting Orb",
-},
-[191941] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Tirathon Saltheril",
-},
-[200898] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Inquisitor Tormentorum",
-},
-[75476] = {
-["school"] = 32,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Halion",
-},
-[192621] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Ash'Golm",
-},
-[148187] = {
-["school"] = 1,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Earth Spirit",
-},
-[464381] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Ambassador Flamelash",
-},
-[465097] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Avatar of Ragnaros",
-},
-[212565] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Tormenting Orb",
-},
-[465225] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Avatar of Ragnaros",
-},
-[61632] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Sartharion",
-},
-[409648] = {
-["school"] = 36,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Pyromancer Loregrain",
-},
-[1604] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Deranged Mindflayer",
-},
-[470207] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Ambassador Flamelash",
-},
-[40504] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Void-Touched Juggernaut",
-},
-[114942] = {
-["school"] = 8,
-["token"] = {
-["SPELL_HEAL"] = true,
-},
-["source"] = "Healing Tide Totem",
-},
-[204151] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Tirathon Saltheril",
-},
-[193473] = {
-["school"] = 32,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Void Tendril",
-},
-[60936] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Malygos",
-},
-[465100] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Avatar of Ragnaros",
-},
-[214771] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Faceless Voidcaster",
-},
-[56397] = {
-["school"] = 64,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Scion of Eternity",
-},
-[18392] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Onyxia",
-},
-[55078] = {
-["school"] = 32,
-["token"] = {
-["SPELL_PERIODIC_DAMAGE"] = true,
-},
-["source"] = "Rune Weapon",
-},
-[391470] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Twilight Bodyguard",
-},
-[75063] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Halion",
-},
-[464379] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Ambassador Flamelash",
-},
-[459753] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-},
-["source"] = "Fenryr",
-},
-[197454] = {
-["school"] = 32,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Avatar of Vengeance",
-},
-[470330] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Flamewalker",
-},
-[470649] = {
-["school"] = 4,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Avatar of Ragnaros",
-},
-[470203] = {
-["school"] = 4,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Ambassador Flamelash",
-},
-[57733] = {
-["school"] = 1,
-["type"] = "BUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Onyx Brood General",
-},
-[206459] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Avatar of Shadow",
-},
-[197506] = {
-["school"] = 4,
-["token"] = {
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Creeping Doom",
 },
 },
 ["emotes"] = {
@@ -2243,6 +852,1397 @@ EncounterDetailsDB = {
 7,
 },
 ["boss"] = "Emperor Dagran Thaurissan",
+},
+},
+["encounter_spells"] = {
+[1604] = {
+["school"] = 1,
+["source"] = "Deranged Mindflayer",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[3391] = {
+["school"] = 1,
+["source"] = "Prince Tortheldrin",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[5568] = {
+["school"] = 1,
+["source"] = "Tendris Warpwood",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[13787] = {
+["school"] = 32,
+["source"] = "Gordok Warlock",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[18392] = {
+["school"] = 4,
+["source"] = "Onyxia",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[18431] = {
+["school"] = 1,
+["source"] = "Onyxia",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[18968] = {
+["school"] = 4,
+["source"] = "Eldreth Seether",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[20537] = {
+["school"] = 64,
+["source"] = "Prince Tortheldrin",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[22920] = {
+["school"] = 64,
+["source"] = "Prince Tortheldrin",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[22924] = {
+["school"] = 1,
+["source"] = "Tendris Warpwood",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[22945] = {
+["school"] = 8,
+["source"] = "Arcane Torrent",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[22946] = {
+["school"] = 8,
+["source"] = "Arcane Torrent",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[22994] = {
+["school"] = 8,
+["source"] = "Tendris Warpwood",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[22995] = {
+["school"] = 64,
+["source"] = "Prince Tortheldrin",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[26043] = {
+["school"] = 1,
+["source"] = "Faceless Voidcaster",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[37583] = {
+["school"] = 1,
+["source"] = "Prince Tortheldrin",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[40504] = {
+["school"] = 1,
+["source"] = "Void-Touched Juggernaut",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[48144] = {
+["school"] = 1,
+["source"] = "Ravenous Furbolg",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[48639] = {
+["school"] = 1,
+["source"] = "Ymirjar Warrior",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[52042] = {
+["school"] = 8,
+["source"] = "Healing Stream Totem",
+["token"] = {
+["SPELL_PERIODIC_HEAL"] = true,
+},
+},
+[55078] = {
+["school"] = 32,
+["source"] = "Rune Weapon",
+["token"] = {
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+},
+[56397] = {
+["school"] = 64,
+["source"] = "Scion of Eternity",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[56438] = {
+["school"] = 1,
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[57060] = {
+["school"] = 64,
+["source"] = "Nexus Lord",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[57733] = {
+["school"] = 1,
+["source"] = "Onyx Brood General",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[58105] = {
+["school"] = 1,
+["source"] = "Shadron",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[59246] = {
+["school"] = 32,
+["source"] = "Ymirjar Witch Doctor",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[59254] = {
+["school"] = 32,
+["source"] = "Ymirjar Necromancer",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[59638] = {
+["school"] = 16,
+["source"] = "Mirror Image",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[60073] = {
+["school"] = 64,
+["source"] = "Nexus Lord",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[60936] = {
+["school"] = 64,
+["source"] = "Malygos",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[61248] = {
+["school"] = 1,
+["source"] = "Tenebron",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[61251] = {
+["school"] = 1,
+["source"] = "Vesperon",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[61548] = {
+["school"] = 1,
+["source"] = "Ymirjar Berserker",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[61632] = {
+["school"] = 1,
+["source"] = "Sartharion",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[61694] = {
+["school"] = 64,
+["source"] = "Malygos",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[67037] = {
+["school"] = 1,
+["source"] = "Prince Tortheldrin",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[74509] = {
+["school"] = 64,
+["source"] = "Baltharus the Warborn",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[74826] = {
+["school"] = 1,
+["source"] = "Halion",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[75063] = {
+["school"] = 1,
+["source"] = "Halion",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[75476] = {
+["school"] = 32,
+["source"] = "Halion",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[75483] = {
+["school"] = 32,
+["source"] = "Halion",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[78530] = {
+["school"] = 8,
+["source"] = "Petrified Treant",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[78535] = {
+["school"] = 32,
+["source"] = "Eldreth Phantasm",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[96651] = {
+["school"] = 8,
+["source"] = "Hazza'rah",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[114942] = {
+["school"] = 8,
+["source"] = "Healing Tide Totem",
+["token"] = {
+["SPELL_HEAL"] = true,
+},
+},
+[123996] = {
+["school"] = 8,
+["source"] = "Xuen",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[132951] = {
+["school"] = 64,
+["source"] = "Cordana Felsong",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[148187] = {
+["school"] = 1,
+["source"] = "Earth Spirit",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[191853] = {
+["school"] = 4,
+["source"] = "Tirathon Saltheril",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[191941] = {
+["school"] = 1,
+["source"] = "Tirathon Saltheril",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[192028] = {
+["school"] = 1,
+["source"] = "Glaive",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[192092] = {
+["school"] = 1,
+["source"] = "Glaive",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[192502] = {
+["school"] = 1,
+["source"] = "Tirathon Saltheril",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[192503] = {
+["school"] = 4,
+["source"] = "Tirathon Saltheril",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[192504] = {
+["school"] = 1,
+["source"] = "Tirathon Saltheril",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[192519] = {
+["school"] = 4,
+["source"] = "Ash'Golm",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[192522] = {
+["school"] = 1,
+["source"] = "Ash'Golm",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[192621] = {
+["school"] = 1,
+["source"] = "Ash'Golm",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[192631] = {
+["school"] = 1,
+["source"] = "Ash'Golm",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[193209] = {
+["school"] = 1,
+["source"] = "Ash'Golm",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[193210] = {
+["school"] = 4,
+["source"] = "Ash'Golm",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[193473] = {
+["school"] = 32,
+["source"] = "Void Tendril",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[194942] = {
+["school"] = 1,
+["source"] = "Glazer",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[194945] = {
+["school"] = 32,
+["source"] = "Glazer",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[195187] = {
+["school"] = 4,
+["source"] = "Ember",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[195188] = {
+["school"] = 1,
+["source"] = "Ember",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[195332] = {
+["school"] = 4,
+["source"] = "Ember",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[196508] = {
+["school"] = 32,
+["source"] = "Deranged Mindflayer",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[197250] = {
+["school"] = 1,
+["source"] = "Cordana Felsong",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[197251] = {
+["school"] = 1,
+["source"] = "Cordana Felsong",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[197333] = {
+["school"] = 1,
+["source"] = "Cordana Felsong",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[197334] = {
+["school"] = 4,
+["source"] = "Cordana Felsong",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[197422] = {
+["school"] = 1,
+["source"] = "Cordana Felsong",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[197454] = {
+["school"] = 32,
+["source"] = "Avatar of Vengeance",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[197506] = {
+["school"] = 4,
+["source"] = "Creeping Doom",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[197541] = {
+["school"] = 4,
+["source"] = "Cordana Felsong",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[199915] = {
+["school"] = 32,
+["source"] = "Faceless Voidcaster",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[199916] = {
+["school"] = 32,
+["source"] = "Faceless Voidcaster",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[199918] = {
+["school"] = 32,
+["source"] = "Faceless Voidcaster",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[199919] = {
+["school"] = 32,
+["source"] = "Faceless Voidcaster",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[200898] = {
+["school"] = 1,
+["source"] = "Inquisitor Tormentorum",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[200904] = {
+["school"] = 1,
+["source"] = "Inquisitor Tormentorum",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[200905] = {
+["school"] = 1,
+["source"] = "Inquisitor Tormentorum",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[201488] = {
+["school"] = 1,
+["source"] = "Deranged Mindflayer",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[202455] = {
+["school"] = 1,
+["source"] = "Inquisitor Tormentorum",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[202740] = {
+["school"] = 1,
+["source"] = "Tirathon Saltheril",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[202913] = {
+["school"] = 1,
+["source"] = "Tirathon Saltheril",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[202919] = {
+["school"] = 4,
+["source"] = "Tirathon Saltheril",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[204151] = {
+["school"] = 1,
+["source"] = "Tirathon Saltheril",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[205004] = {
+["school"] = 1,
+["source"] = "Avatar of Vengeance",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[206019] = {
+["school"] = 32,
+["source"] = "Lingering Corruption",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[206387] = {
+["school"] = 1,
+["source"] = "Avatar of Shadow",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[206459] = {
+["school"] = 32,
+["source"] = "Avatar of Shadow",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[212541] = {
+["school"] = 4,
+["source"] = "Fel Fury",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[212561] = {
+["school"] = 1,
+["source"] = "Void-Touched Juggernaut",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[212564] = {
+["school"] = 1,
+["source"] = "Tormenting Orb",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[212565] = {
+["school"] = 1,
+["source"] = "Tormenting Orb",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[213576] = {
+["school"] = 32,
+["source"] = "Cordana Felsong",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[213583] = {
+["school"] = 32,
+["source"] = "Cordana Felsong",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[213685] = {
+["school"] = 1,
+["source"] = "Cordana Felsong",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[214771] = {
+["school"] = 32,
+["source"] = "Faceless Voidcaster",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[363073] = {
+["school"] = 32,
+["source"] = "Tirathon Saltheril",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[389541] = {
+["school"] = 8,
+["source"] = "White Tiger Statue",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[391470] = {
+["school"] = 1,
+["source"] = "Twilight Bodyguard",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[396107] = {
+["school"] = 4,
+["source"] = "Pyromancer Loregrain",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[396775] = {
+["school"] = 1,
+["source"] = "Twilight Bodyguard",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[404207] = {
+["school"] = 4,
+["source"] = "Pyromancer Loregrain",
+["token"] = {
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+},
+[406874] = {
+["school"] = 1,
+["source"] = "Twilight Bodyguard",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[406876] = {
+["school"] = 1,
+["source"] = "Twilight Bodyguard",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[408509] = {
+["school"] = 4,
+["source"] = "Flamewalker",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[408927] = {
+["school"] = 4,
+["source"] = "Pyromancer Loregrain",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[409647] = {
+["school"] = 4,
+["source"] = "Pyromancer Loregrain",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[409648] = {
+["school"] = 36,
+["source"] = "Pyromancer Loregrain",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[410865] = {
+["school"] = 4,
+["source"] = "Spitfire Totem",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[434589] = {
+["school"] = 4,
+["source"] = "Overfiend",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[451014] = {
+["school"] = 8,
+["source"] = "Tendris Warpwood",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[459753] = {
+["school"] = 1,
+["source"] = "Fenryr",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[464372] = {
+["school"] = 4,
+["source"] = "Ambassador Flamelash",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[464378] = {
+["school"] = 4,
+["source"] = "Ambassador Flamelash",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[464379] = {
+["school"] = 4,
+["source"] = "Ambassador Flamelash",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[464381] = {
+["school"] = 4,
+["source"] = "Ambassador Flamelash",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[464382] = {
+["school"] = 1,
+["source"] = "Firestarter",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[464769] = {
+["school"] = 4,
+["source"] = "Burning Spirit",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[464981] = {
+["school"] = 4,
+["source"] = "Firestarter",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[464983] = {
+["school"] = 4,
+["source"] = "Firestarter",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[464998] = {
+["school"] = 4,
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[465064] = {
+["school"] = 4,
+["source"] = "Emperor Dagran Thaurissan",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[465068] = {
+["school"] = 4,
+["source"] = "Emperor Dagran Thaurissan",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[465069] = {
+["school"] = 4,
+["source"] = "Emperor Dagran Thaurissan",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[465070] = {
+["school"] = 4,
+["source"] = "Emperor Dagran Thaurissan",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[465074] = {
+["school"] = 4,
+["source"] = "Magma Clap",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[465086] = {
+["school"] = 32,
+["source"] = "Moira Bronzebeard",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[465089] = {
+["school"] = 1,
+["source"] = "Dark Iron Imperial Guard",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[465091] = {
+["school"] = 4,
+["source"] = "Twilight's Hammer Ambassador",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[465093] = {
+["school"] = 4,
+["source"] = "Fireguard Destroyer",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[465097] = {
+["school"] = 4,
+["source"] = "Avatar of Ragnaros",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[465100] = {
+["school"] = 4,
+["source"] = "Avatar of Ragnaros",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[465209] = {
+["school"] = 4,
+["source"] = "Emperor Dagran Thaurissan",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[465210] = {
+["school"] = 4,
+["source"] = "Emperor Dagran Thaurissan",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[465225] = {
+["school"] = 4,
+["source"] = "Avatar of Ragnaros",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[465268] = {
+["school"] = 4,
+["source"] = "Fireguard Destroyer",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[465276] = {
+["school"] = 4,
+["source"] = "Fireguard Destroyer",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[465321] = {
+["school"] = 4,
+["source"] = "Emperor Dagran Thaurissan",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[466371] = {
+["school"] = 32,
+["source"] = "Twilight's Hammer Ambassador",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[466382] = {
+["school"] = 4,
+["source"] = "Emperor Dagran Thaurissan",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[466447] = {
+["school"] = 4,
+["source"] = "Emperor Dagran Thaurissan",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[466492] = {
+["school"] = 4,
+["source"] = "Emperor Dagran Thaurissan",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[466502] = {
+["school"] = 32,
+["source"] = "Moira Bronzebeard",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[466504] = {
+["school"] = 32,
+["source"] = "Moira Bronzebeard",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[468304] = {
+["school"] = 4,
+["source"] = "Ambassador Flamelash",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[470164] = {
+["school"] = 4,
+["source"] = "Ambassador Flamelash",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[470203] = {
+["school"] = 4,
+["source"] = "Ambassador Flamelash",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[470207] = {
+["school"] = 4,
+["source"] = "Ambassador Flamelash",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[470244] = {
+["school"] = 4,
+["source"] = "Ambassador Flamelash",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[470330] = {
+["school"] = 4,
+["source"] = "Flamewalker",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[470356] = {
+["school"] = 4,
+["source"] = "Ambassador Flamelash",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[470493] = {
+["school"] = 4,
+["source"] = "Ambassador Flamelash",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[470598] = {
+["school"] = 4,
+["source"] = "Emperor Dagran Thaurissan",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "BUFF",
+},
+[470604] = {
+["school"] = 32,
+["source"] = "Moira Bronzebeard",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[470605] = {
+["school"] = 6,
+["source"] = "Moira Bronzebeard",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[470607] = {
+["school"] = 6,
+["source"] = "Moira Bronzebeard",
+["token"] = {
+["SPELL_HEAL"] = true,
+},
+},
+[470608] = {
+["school"] = 6,
+["source"] = "Moira Bronzebeard",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_PERIODIC_DAMAGE"] = true,
+},
+["type"] = "DEBUFF",
+},
+[470609] = {
+["school"] = 32,
+["source"] = "Moira Bronzebeard",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[470610] = {
+["school"] = 32,
+["source"] = "Moira Bronzebeard",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
+},
+[470620] = {
+["school"] = 32,
+["source"] = "Moira Bronzebeard",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+},
+["type"] = "DEBUFF",
+},
+[470625] = {
+["school"] = 32,
+["source"] = "Moira Bronzebeard",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+},
+},
+[470649] = {
+["school"] = 4,
+["source"] = "Avatar of Ragnaros",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "BUFF",
+},
+[470652] = {
+["school"] = 4,
+["source"] = "Avatar of Ragnaros",
+["token"] = {
+["SPELL_DAMAGE"] = true,
+},
 },
 },
 }

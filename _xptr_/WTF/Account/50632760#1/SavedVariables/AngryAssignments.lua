@@ -5,9 +5,9 @@ AngryAssign_Categories = {
 }
 AngryAssign_State = {
 ["directionUp"] = false,
-["locked"] = false,
 ["display"] = {
 },
+["locked"] = false,
 ["tree"] = {
 },
 ["window"] = {

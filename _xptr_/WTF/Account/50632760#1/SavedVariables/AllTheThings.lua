@@ -4,19 +4,19 @@ ATTAccountWideData = nil
 AllTheThingsSavedVariables = {
 }
 AllTheThingsSettings = {
-["Unobtainable"] = {
+["Filters"] = {
 },
 ["General"] = {
 ["Window:CustomColors"] = {
 },
 },
 ["Tooltips"] = {
-["MainListScale"] = 1,
-["MiniListScale"] = 1,
 ["ContainsCount"] = 25,
+["MainListScale"] = 1,
 ["MaxTooltipTopLineLength"] = 1000,
+["MiniListScale"] = 1,
 },
-["Filters"] = {
+["Unobtainable"] = {
 },
 }
 AllTheThingsAD = nil

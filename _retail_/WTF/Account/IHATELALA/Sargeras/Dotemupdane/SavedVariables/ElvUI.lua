@@ -1,7 +1,5 @@
 
 ElvCharacterDB = {
-["ChatHistoryLog"] = {
-},
 ["ChatEditHistory"] = {
 "/p GG",
 "/p PUTTING IN KEY",
@@ -23,6 +21,8 @@ ElvCharacterDB = {
 "/p ty",
 "/p packet loss",
 "/run C_ContentTracking.StartTracking(2, 11567)",
+},
+["ChatHistoryLog"] = {
 },
 ["ConvertKeybindings"] = true,
 }

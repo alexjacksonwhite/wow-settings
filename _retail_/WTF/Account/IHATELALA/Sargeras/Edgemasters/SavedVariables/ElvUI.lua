@@ -1,7 +1,5 @@
 
 ElvCharacterDB = {
-["ChatHistoryLog"] = {
-},
 ["ChatEditHistory"] = {
 "my brtoher",
 "/p H",
@@ -23,6 +21,8 @@ ElvCharacterDB = {
 "/p SAME",
 "/p gg",
 "/i gg",
+},
+["ChatHistoryLog"] = {
 },
 ["ConvertKeybindings"] = true,
 }

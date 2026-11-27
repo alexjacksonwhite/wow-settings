@@ -4,17 +4,17 @@ DataStore_Talents_Characters = {
 DataStore_Talents_Specializations = {
 }
 DataStore_Talents_SpecializationInfos = {
-["Roles"] = {
+["Names"] = {
+["Count"] = 0,
 ["List"] = {
 },
-["Count"] = 0,
 ["Set"] = {
 },
 },
-["Names"] = {
+["Roles"] = {
+["Count"] = 0,
 ["List"] = {
 },
-["Count"] = 0,
 ["Set"] = {
 },
 },

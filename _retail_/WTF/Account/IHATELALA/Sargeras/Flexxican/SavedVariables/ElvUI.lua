@@ -1,7 +1,5 @@
 
 ElvCharacterDB = {
-["ChatHistoryLog"] = {
-},
 ["ChatEditHistory"] = {
 "/raid gg",
 "/p o./",
@@ -23,6 +21,8 @@ ElvCharacterDB = {
 "/run for k,v in pairs({['Direhorns']=138430,['Mechanicals']=205154,['Feathermanes']=242155})do print(format('%s: %s', k, IsPlayerSpell(v) and 'Yes' or 'No')) end",
 "/run for n,i in next,{BloodB=54753,Gargon=61160,CloudS=62254,Undead=62255,Ottuk=66444,Dragon=72094,Fireowl=78842,Direhorn=138430,Mech=205154,Feather=242155}do print(i<99999 and C_QuestLog.IsQuestFlaggedCompleted(i) or i>99999 and IsPlayerSpell(i),n)end",
 "/run for k,v in pairs({['Dragonkin']=72094,['Ottok']=66444,['Blood Beasts']=54753,['Cloud Serpents']=62254,['Gargon']=61160,['Undead']=62255})do print(format('%s: %s', k, C_QuestLog.IsQuestFlaggedCompleted(v) and 'Yes' or 'No')) end",
+},
+["ChatHistoryLog"] = {
 },
 ["ConvertKeybindings"] = true,
 }

@@ -1,59 +1,59 @@
 
 ForeverDungeonJournalCharacterDB = {
-["shownDungeons"] = {
+["arrowChains"] = {
+},
+["arrowDone"] = {
 },
 ["favouriteItems"] = {
 },
-["arrowChains"] = {
-},
-["trackedDungeons"] = {
+["flightPoints"] = {
+["auberdine, darkshore"] = true,
+["ironforge, dun morogh"] = true,
+["rut'theran village, teldrassil"] = true,
+["stormwind, elwynn"] = true,
 },
 ["flightPointsVersion"] = 2,
-["trackerSlots"] = {
-},
-["journalMode"] = "gamer",
-["arrowDone"] = {
-},
 ["hearthSpot"] = {
-["y"] = 0.2605456113815308,
 ["mapID"] = 1414,
 ["name"] = "Auberdine",
-["x"] = 0.4496732354164124,
 ["v"] = 2,
-},
-["rpgQuests"] = {
-},
-["rpgKills"] = {
-},
-["runTracker"] = {
+["x"] = 0.4496732354164124,
+["y"] = 0.2605456113815308,
 },
 ["hiddenDungeons"] = {
 },
-["flightPoints"] = {
-["rut'theran village, teldrassil"] = true,
-["stormwind, elwynn"] = true,
-["ironforge, dun morogh"] = true,
-["auberdine, darkshore"] = true,
+["journalMode"] = "gamer",
+["lootFilter"] = {
+["armorTypes"] = {
+},
+["classOnly"] = false,
+["enabled"] = false,
+["matchAll"] = true,
+["recipes"] = false,
+["resists"] = {
+},
+["schools"] = {
+},
+["stats"] = {
+},
+["weaponTypes"] = {
+},
+},
+["rpgKills"] = {
+},
+["rpgQuests"] = {
 },
 ["runLog"] = {
 ["nextID"] = 1,
 ["runs"] = {
 },
 },
-["lootFilter"] = {
-["armorTypes"] = {
+["runTracker"] = {
 },
-["stats"] = {
+["shownDungeons"] = {
 },
-["recipes"] = false,
-["schools"] = {
+["trackedDungeons"] = {
 },
-["matchAll"] = true,
-["resists"] = {
-},
-["weaponTypes"] = {
-},
-["enabled"] = false,
-["classOnly"] = false,
+["trackerSlots"] = {
 },
 }

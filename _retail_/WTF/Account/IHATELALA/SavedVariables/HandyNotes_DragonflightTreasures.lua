@@ -3,20 +3,20 @@ HandyNotes_DragonflightTreasuresDB = {
 ["char"] = {
 ["Danedrad - Sargeras"] = {
 ["hidden"] = {
-[2025] = {
-[59503840] = true,
-[55203050] = true,
+[2022] = {
+[25107330] = true,
+[55008100] = true,
+[55924519] = true,
+[56004490] = true,
+[56054494] = true,
+[57844446] = true,
 },
 [2023] = {
 [79208380] = true,
 },
-[2022] = {
-[57844446] = true,
-[56054494] = true,
-[55924519] = true,
-[55008100] = true,
-[25107330] = true,
-[56004490] = true,
+[2025] = {
+[55203050] = true,
+[59503840] = true,
 },
 },
 },
@@ -29,144 +29,144 @@ HandyNotes_DragonflightTreasuresDB = {
 },
 },
 ["profileKeys"] = {
-["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
-["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
-["Testaddon - Sargeras"] = "Testaddon - Sargeras",
-["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
+["Alderson - Turalyon"] = "Alderson - Turalyon",
+["Anakin - Sargeras"] = "Anakin - Sargeras",
+["Automaton - Sargeras"] = "Automaton - Sargeras",
+["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
+["Buyrecipe - Caelestrasz"] = "Buyrecipe - Caelestrasz",
+["Coachdrad - Tichondrius"] = "Coachdrad - Tichondrius",
+["Dabelas - Turalyon"] = "Dabelas - Turalyon",
 ["Danebank - Sargeras"] = "Danebank - Sargeras",
+["Danedrad - Sargeras"] = "Danedrad - Sargeras",
+["Danedred - Sargeras"] = "Danedred - Sargeras",
+["Daneirin - Turalyon"] = "Daneirin - Turalyon",
+["Daneling - Turalyon"] = "Daneling - Turalyon",
+["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
+["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
+["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
+["Dotemupdane - Dalaran"] = "Dotemupdane - Dalaran",
 ["Dotemupdane - Sargeras"] = "Dotemupdane - Sargeras",
 ["Dotemupdane - Turalyon"] = "Dotemupdane - Turalyon",
-["Automaton - Sargeras"] = "Automaton - Sargeras",
-["Coachdrad - Tichondrius"] = "Coachdrad - Tichondrius",
-["Flexican - Turalyon"] = "Flexican - Turalyon",
-["Alderson - Turalyon"] = "Alderson - Turalyon",
-["Noodler - Turalyon"] = "Noodler - Turalyon",
-["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
-["Helkeira - Sargeras"] = "Helkeira - Sargeras",
-["Nachobolt - Turalyon"] = "Nachobolt - Turalyon",
-["Danedred - Sargeras"] = "Danedred - Sargeras",
-["Releyna - Turalyon"] = "Releyna - Turalyon",
-["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
-["Anakin - Sargeras"] = "Anakin - Sargeras",
-["Buyrecipe - Caelestrasz"] = "Buyrecipe - Caelestrasz",
-["Dabelas - Turalyon"] = "Dabelas - Turalyon",
-["Euclid - Sargeras"] = "Euclid - Sargeras",
-["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
-["Legendane - Area 52"] = "Legendane - Area 52",
-["Daneyellsun - Turalyon"] = "Daneyellsun - Turalyon",
-["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
-["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
-["Daneling - Turalyon"] = "Daneling - Turalyon",
 ["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
-["Schmidtyy - Turalyon"] = "Schmidtyy - Turalyon",
-["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
-["Hagdrad - Sargeras"] = "Hagdrad - Sargeras",
-["Dotemupdane - Dalaran"] = "Dotemupdane - Dalaran",
-["Supadane - Turalyon"] = "Supadane - Turalyon",
-["Daneirin - Turalyon"] = "Daneirin - Turalyon",
+["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
+["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Euclid - Sargeras"] = "Euclid - Sargeras",
+["Flexican - Turalyon"] = "Flexican - Turalyon",
 ["Flexxican - Sargeras"] = "Flexxican - Sargeras",
-["Danedrad - Sargeras"] = "Danedrad - Sargeras",
-["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
+["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
+["Hagdrad - Sargeras"] = "Hagdrad - Sargeras",
+["Helkeira - Sargeras"] = "Helkeira - Sargeras",
+["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
+["Landfall - Mal'Ganis"] = "Landfall - Mal'Ganis",
+["Legendane - Area 52"] = "Legendane - Area 52",
+["Nachobolt - Turalyon"] = "Nachobolt - Turalyon",
+["Noodler - Turalyon"] = "Noodler - Turalyon",
+["Releyna - Turalyon"] = "Releyna - Turalyon",
+["Schmidtyy - Turalyon"] = "Schmidtyy - Turalyon",
+["Supadane - Turalyon"] = "Supadane - Turalyon",
+["Tahlro - Mal'Ganis"] = "Tahlro - Mal'Ganis",
+["Testaddon - Sargeras"] = "Testaddon - Sargeras",
+["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
 },
 ["profiles"] = {
-["Edgedrad - Turalyon"] = {
-},
-["Yojimbosun - Turalyon"] = {
-},
-["Testaddon - Sargeras"] = {
-},
-["Landfall - Mal'Ganis"] = {
-},
-["Danebank - Sargeras"] = {
-},
-["Dotemupdane - Sargeras"] = {
-},
-["Dotemupdane - Turalyon"] = {
-},
-["Automaton - Sargeras"] = {
-},
-["Coachdrad - Tichondrius"] = {
-},
-["Flexican - Turalyon"] = {
-},
 ["Alderson - Turalyon"] = {
-},
-["Noodler - Turalyon"] = {
-},
-["Dijkstras - Sargeras"] = {
-},
-["Helkeira - Sargeras"] = {
-},
-["Nachobolt - Turalyon"] = {
-},
-["Danedred - Sargeras"] = {
-},
-["Releyna - Turalyon"] = {
-},
-["Forkebomb - Sargeras"] = {
 },
 ["Anakin - Sargeras"] = {
 },
+["Automaton - Sargeras"] = {
+},
+["Beardlotion - Sargeras"] = {
+},
 ["Buyrecipe - Caelestrasz"] = {
+},
+["Coachdrad - Tichondrius"] = {
 },
 ["Dabelas - Turalyon"] = {
 },
-["Euclid - Sargeras"] = {
-},
-["Hoofboy - Turalyon"] = {
-},
-["Legendane - Area 52"] = {
-},
-["Daneyellsun - Turalyon"] = {
-},
-["Daneyellsun - Illidan"] = {
-},
-["Edgemasters - Sargeras"] = {
-},
-["Daneling - Turalyon"] = {
-},
-["Dracodrad - Sargeras"] = {
-},
-["Schmidtyy - Turalyon"] = {
-},
-["Tahlro - Mal'Ganis"] = {
-},
-["Hagdrad - Sargeras"] = {
-},
-["Dotemupdane - Dalaran"] = {
-},
-["Supadane - Turalyon"] = {
-},
-["Daneirin - Turalyon"] = {
-},
-["Flexxican - Sargeras"] = {
+["Danebank - Sargeras"] = {
 },
 ["Danedrad - Sargeras"] = {
-["show_npcs"] = false,
-["show_treasure"] = false,
 ["achievementsHidden"] = {
-[17786] = true,
-[16545] = true,
-[17783] = true,
-[16677] = true,
-[16576] = true,
-[18833] = false,
-[16678] = true,
-[16577] = true,
 [15890] = true,
-[18150] = true,
-[16574] = true,
 [16423] = true,
 [16424] = true,
 [16446] = true,
+[16545] = true,
+[16574] = true,
+[16576] = true,
+[16577] = true,
+[16677] = true,
+[16678] = true,
+[17783] = true,
+[17786] = true,
+[18150] = true,
+[18833] = false,
 },
 ["groupsHiddenByZone"] = {
 [2023] = {
 ["races"] = true,
 },
 },
+["show_npcs"] = false,
+["show_treasure"] = false,
 },
-["Beardlotion - Sargeras"] = {
+["Danedred - Sargeras"] = {
+},
+["Daneirin - Turalyon"] = {
+},
+["Daneling - Turalyon"] = {
+},
+["Daneyellsun - Illidan"] = {
+},
+["Daneyellsun - Turalyon"] = {
+},
+["Dijkstras - Sargeras"] = {
+},
+["Dotemupdane - Dalaran"] = {
+},
+["Dotemupdane - Sargeras"] = {
+},
+["Dotemupdane - Turalyon"] = {
+},
+["Dracodrad - Sargeras"] = {
+},
+["Edgedrad - Turalyon"] = {
+},
+["Edgemasters - Sargeras"] = {
+},
+["Euclid - Sargeras"] = {
+},
+["Flexican - Turalyon"] = {
+},
+["Flexxican - Sargeras"] = {
+},
+["Forkebomb - Sargeras"] = {
+},
+["Hagdrad - Sargeras"] = {
+},
+["Helkeira - Sargeras"] = {
+},
+["Hoofboy - Turalyon"] = {
+},
+["Landfall - Mal'Ganis"] = {
+},
+["Legendane - Area 52"] = {
+},
+["Nachobolt - Turalyon"] = {
+},
+["Noodler - Turalyon"] = {
+},
+["Releyna - Turalyon"] = {
+},
+["Schmidtyy - Turalyon"] = {
+},
+["Supadane - Turalyon"] = {
+},
+["Tahlro - Mal'Ganis"] = {
+},
+["Testaddon - Sargeras"] = {
+},
+["Yojimbosun - Turalyon"] = {
 },
 },
 }

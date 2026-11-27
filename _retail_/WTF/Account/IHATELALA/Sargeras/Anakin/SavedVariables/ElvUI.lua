@@ -1,7 +1,5 @@
 
 ElvCharacterDB = {
-["ChatHistoryLog"] = {
-},
 ["ChatEditHistory"] = {
 "/i summon ravtag",
 "/i they fell",
@@ -23,6 +21,8 @@ ElvCharacterDB = {
 "/p gg",
 "/p cant taerad",
 "/rat",
+},
+["ChatHistoryLog"] = {
 },
 ["ConvertKeybindings"] = true,
 }

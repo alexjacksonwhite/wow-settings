@@ -1,6 +1,10 @@
 
 EncounterDetailsDB = {
 ["chartData"] = {
+[8] = {
+},
+[9] = {
+},
 [13] = {
 ["Raid Damage Done"] = {
 593,
@@ -16,8 +20,8 @@ EncounterDetailsDB = {
 0,
 0,
 0,
-["max_value"] = 593,
 ["__time"] = 1751974027,
+["max_value"] = 593,
 },
 },
 [15] = {
@@ -31,8 +35,16 @@ EncounterDetailsDB = {
 236538,
 21083,
 59592,
-["max_value"] = 236538,
 ["__time"] = 1751974311,
+["max_value"] = 236538,
+},
+},
+[16] = {
+["Raid Damage Done"] = {
+166263,
+63271,
+["__time"] = 1751974326,
+["max_value"] = 166263,
 },
 },
 [17] = {
@@ -86,50 +98,9 @@ EncounterDetailsDB = {
 70585,
 13221,
 97680,
-["max_value"] = 385362,
 ["__time"] = 1751974397,
+["max_value"] = 385362,
 },
-},
-[16] = {
-["Raid Damage Done"] = {
-166263,
-63271,
-["max_value"] = 166263,
-["__time"] = 1751974326,
-},
-},
-[9] = {
-},
-[8] = {
-},
-},
-["encounter_spells"] = {
-[18392] = {
-["school"] = 4,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Onyxia",
-},
-[18431] = {
-["school"] = 1,
-["type"] = "DEBUFF",
-["token"] = {
-["SPELL_AURA_APPLIED"] = true,
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-},
-["source"] = "Onyxia",
-},
-[68868] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Onyxia",
 },
 },
 ["emotes"] = {
@@ -147,6 +118,35 @@ EncounterDetailsDB = {
 7,
 },
 ["boss"] = "Onyxia",
+},
+},
+["encounter_spells"] = {
+[18392] = {
+["school"] = 4,
+["source"] = "Onyxia",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[18431] = {
+["school"] = 1,
+["source"] = "Onyxia",
+["token"] = {
+["SPELL_AURA_APPLIED"] = true,
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+},
+["type"] = "DEBUFF",
+},
+[68868] = {
+["school"] = 1,
+["source"] = "Onyxia",
+["token"] = {
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
 },
 },
 }

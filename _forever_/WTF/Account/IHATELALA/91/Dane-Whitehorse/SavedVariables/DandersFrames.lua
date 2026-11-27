@@ -1,8 +1,8 @@
 
 DandersFramesCharDB = {
+["currentProfile"] = "Default",
 ["enableSpecSwitch"] = false,
+["languageOverride"] = "AUTO",
 ["specProfiles"] = {
 },
-["currentProfile"] = "Default",
-["languageOverride"] = "AUTO",
 }

@@ -3,68 +3,68 @@ PremadeGroupsFilterState = {
 ["c114f4"] = {
 ["enabled"] = true,
 },
-["c4f8"] = {
-["enabled"] = true,
-},
-["c3f1"] = {
-["role"] = {
-["heals"] = {
-},
-["tanks"] = {
-},
-["dps"] = {
-},
-["members"] = {
-},
-["expression"] = "",
-},
-},
-["c2f4"] = {
-["enabled"] = true,
-},
-["c3f5"] = {
-["enabled"] = true,
-},
 ["c114f5"] = {
+["enabled"] = true,
+},
+["c114f6"] = {
 ["enabled"] = true,
 },
 ["c121f4"] = {
 ["enabled"] = true,
 },
-["version"] = 8,
-["c114f6"] = {
-["enabled"] = true,
-},
 ["c1f0"] = {
 ["role"] = {
-["heals"] = {
-},
-["tanks"] = {
-},
 ["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
 },
 ["members"] = {
 },
-["expression"] = "",
+["tanks"] = {
+},
 },
 },
 ["c2f0"] = {
 ["role"] = {
-["heals"] = {
-},
-["tanks"] = {
-},
 ["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
 },
 ["members"] = {
 },
-["expression"] = "",
+["tanks"] = {
 },
+},
+},
+["c2f4"] = {
+["enabled"] = true,
+},
+["c3f1"] = {
+["role"] = {
+["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
+},
+["members"] = {
+},
+["tanks"] = {
+},
+},
+},
+["c3f5"] = {
+["enabled"] = true,
 },
 ["c3f6"] = {
+["enabled"] = true,
+},
+["c4f8"] = {
 ["enabled"] = true,
 },
 ["c9f8"] = {
 ["enabled"] = true,
 },
+["version"] = 8,
 }

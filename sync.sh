@@ -6,6 +6,7 @@
 #   ./sync.sh push win --addons-only --flavor=_forever_   # one flavor folder only
 #   ./sync.sh {pull|push} {win|deck|mac} --dry    # list what differs, copy nothing
 #   ./sync.sh pull win --dry --verbose            # also show what changed inside each differing SavedVariables file
+#   ./sync.sh pull win --no-diff                  # copy every file whatever its size, mtime or data, never warn [NEWER]
 #   ./sync.sh pull win --sv-only                  # SavedVariables only
 #   ./sync.sh push win --addons-only              # AddOns only, replacing each folder whole
 #   WIN_ROOT=/mnt/f/games/"World of Warcraft" ./sync.sh pull win --dry    # under WSL
@@ -71,7 +72,7 @@ START_TIME="$(date +%s)"
 
 MODE="${1:-}"
 PLATFORM="${2:-}"
-USAGE="Usage: $0 {pull|push} {win|deck|mac} [--dry [--verbose]] [--sv-only|--addons-only] [--flavor=_name_]"
+USAGE="Usage: $0 {pull|push} {win|deck|mac} [--dry [--verbose]] [--no-diff] [--sv-only|--addons-only] [--flavor=_name_]"
 
 case "$MODE/$PLATFORM" in
   pull/win | pull/deck | pull/mac | push/win | push/deck | push/mac) ;;
@@ -85,12 +86,14 @@ if [ "$#" -ge 2 ]; then shift 2; else set --; fi
 
 DRY=0
 VERBOSE=0
+NO_DIFF=0
 SCOPE=""
 FLAVOR=""
 for arg in "$@"; do
   case "$arg" in
     --dry) DRY=1 ;;
     --verbose) VERBOSE=1 ;;
+    --no-diff) NO_DIFF=1 ;;
     --flavor=_*_) FLAVOR="${arg#--flavor=}" ;;
     --sv-only | --addons-only)
       if [ -n "$SCOPE" ] && [ "$SCOPE" != "$arg" ]; then
@@ -110,6 +113,13 @@ if [ "$VERBOSE" = 1 ] && [ "$DRY" = 0 ]; then
   echo "$USAGE"
   exit 2
 fi
+
+if [ "$NO_DIFF" = 1 ] && [ "$MODE" != pull ]; then
+  echo "$USAGE"
+  exit 2
+fi
+FORCE_OPT=""
+[ "$NO_DIFF" = 0 ] || FORCE_OPT="--ignore-times"
 
 WITH_SV=1
 [ "$SCOPE" = "--addons-only" ] && WITH_SV=0
@@ -160,10 +170,10 @@ PS_MANIFEST='Get-ChildItem -LiteralPath $r -Recurse -File -Force | ForEach-Objec
 SV_CANON_AWK='
 BEGIN { ign = ENVIRON["SV_IGNORE"] }
 function emit(path, text) { if (ign != "" && (path "\t" text) ~ ign) return; printf "%s\t%s\n", path, text }
-{ sub(/\r$/, "") }
-/^[{]$/ { n = ++cnt[depth]; depth++; P[depth] = P[depth - 1] "/#" n; cnt[depth] = 0; emit(P[depth], $0); next }
-/ = [{]$/ && /^([[]|[A-Za-z_])/ { depth++; P[depth] = P[depth - 1] "/" substr($0, 1, length($0) - 4); cnt[depth] = 0; emit(P[depth], $0); next }
-/^[}],?$/ { emit(P[depth], $0); depth--; if (depth < 0) { bad = 1; depth = 0 } next }
+{ sub(/\r$/, ""); sub(/^[ \t]+/, "") }
+/^[{]$/ { n = ++cnt[depth]; depth++; if (depth > maxdepth) { bad = 1; exit } P[depth] = P[depth - 1] "/#" n; cnt[depth] = 0; emit(P[depth], $0); next }
+/ = [{]$/ && /^([[]|[A-Za-z_])/ { depth++; if (depth > maxdepth) { bad = 1; exit } P[depth] = P[depth - 1] "/" substr($0, 1, length($0) - 4); cnt[depth] = 0; emit(P[depth], $0); next }
+/^[}],?( +-- .*)?$/ { emit(P[depth], $0); depth--; if (depth < 0) { bad = 1; depth = 0 } next }
 /^([[].+[]]|[A-Za-z_][A-Za-z0-9_]*) = / { emit(P[depth], $0); next }
 { emit(P[depth] "/@" ++pos[P[depth]], $0) }
 END { if (depth != 0 || bad) print "UNBALANCED" }
@@ -175,22 +185,23 @@ function keytok(t,    i, n, c, k) {
   if (substr(t, 1, 2) == "[\"") {
     i = 3; n = length(t)
     while (i <= n) { c = substr(t, i, 1); if (c == "\\") { i += 2; continue } if (c == "\"") break; i++ }
-    return "1S" substr(t, 3, i - 3)
+    return "1S" clean(substr(t, 3, i - 3))
   }
   if (substr(t, 1, 1) == "[") {
     k = substr(t, 2, index(t, "]") - 2)
     if (k ~ /^-?[0-9]+([.][0-9]+)?$/) return "1N" sprintf("%032.10f", k + 1e15)
-    return "1B" k
+    return "1B" clean(k)
   }
   match(t, /^[A-Za-z_][A-Za-z0-9_]*/)
   return "1S" substr(t, 1, RLENGTH)
 }
+function clean(s) { gsub("\001", "\004", s); gsub("\002", "\004", s); gsub("\003", "\004", s); return s }
 function pos() { return "0" sprintf("%09d", ++pc[depth]) }
 function out(key) { printf "%s\001%s\n", key, $0 }
-{ t = $0; sub(/\r$/, "", t) }
+{ t = $0; sub(/\r$/, "", t); sub(/^[ \t]+/, "", t) }
 t ~ /^[{]$/ { k = K[depth] "\002" pos(); depth++; K[depth] = k; pc[depth] = 0; out(k); next }
 t ~ / = [{]$/ && t ~ /^([[]|[A-Za-z_])/ { k = K[depth] "\002" (depth == 0 ? pos() : keytok(t)); depth++; K[depth] = k; pc[depth] = 0; out(k); next }
-t ~ /^[}],?$/ { out(K[depth] "\003"); depth--; next }
+t ~ /^[}],?( +-- .*)?$/ { out(K[depth] "\003"); depth--; next }
 t ~ /^([[].+[]]|[A-Za-z_][A-Za-z0-9_]*) = / { out(K[depth] "\002" (depth == 0 ? pos() : keytok(t))); next }
 { out(K[depth] "\002" pos()) }
 '
@@ -198,6 +209,7 @@ SV_SORT_STRIP='{ print substr($0, index($0, "\001") + 1) }'
 RI_EQUIV=""
 VERBOSE_LINES=20
 VERBOSE_WIDTH=160
+SV_MAX_DEPTH=100
 IGNORE_FILE="$LOCAL_ROOT/sync-ignore.txt"
 
 EXIT_NO_INSTALL=3
@@ -218,7 +230,7 @@ sv_ignore_rules() {
 sv_canon() {
   if [ "${2:-}" = strict ]; then SV_IGNORE=""; else SV_IGNORE="$(sv_ignore_rules "${1##*/}")"; fi
   export SV_IGNORE
-  LC_ALL=C awk "$SV_CANON_AWK" "$1" | LC_ALL=C sort
+  LC_ALL=C awk -v maxdepth="$SV_MAX_DEPTH" "$SV_CANON_AWK" "$1" | LC_ALL=C sort
 }
 
 # sv_equivalent A B: succeeds when two SavedVariables files hold the same data, ignoring the order of keys inside a table
@@ -241,11 +253,17 @@ sv_sort_file() {
   ss_new="$(mktemp)"
   ss_old_canon="$(mktemp)"
   ss_new_canon="$(mktemp)"
-  LC_ALL=C awk "$SV_SORT_AWK" "$1" | LC_ALL=C sort | LC_ALL=C awk "$SV_SORT_STRIP" >"$ss_new"
   sv_canon "$1" strict >"$ss_old_canon"
-  sv_canon "$ss_new" strict >"$ss_new_canon"
-  if ! grep -qx UNBALANCED "$ss_old_canon" && cmp -s "$ss_old_canon" "$ss_new_canon" && ! cmp -s "$1" "$ss_new"; then
-    touch -r "$1" "$ss_new" && cat "$ss_new" >"$1" && touch -r "$ss_new" "$1"
+  if grep -qx UNBALANCED "$ss_old_canon"; then
+    echo "  [WARN] left unsorted, not parseable: $1"
+  else
+    LC_ALL=C awk "$SV_SORT_AWK" "$1" | LC_ALL=C sort | LC_ALL=C awk "$SV_SORT_STRIP" >"$ss_new"
+    sv_canon "$ss_new" strict >"$ss_new_canon"
+    if ! cmp -s "$ss_old_canon" "$ss_new_canon"; then
+      echo "  [WARN] left unsorted, data check failed: $1"
+    elif ! cmp -s "$1" "$ss_new"; then
+      touch -r "$1" "$ss_new" && cat "$ss_new" >"$1" && touch -r "$ss_new" "$1"
+    fi
   fi
   rm -f "$ss_new" "$ss_old_canon" "$ss_new_canon"
 }
@@ -275,7 +293,7 @@ rsync_items() {
   ri_src="$1"
   ri_dst="$2"
   shift 2
-  ri_out="$(rsync -rni -t --modify-window="$MTIME_WINDOW" --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "$@" "$ri_src"/ "$ri_dst"/)" || return 1
+  ri_out="$(rsync -rni -t --modify-window="$MTIME_WINDOW" ${FORCE_OPT:+"$FORCE_OPT"} --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "$@" "$ri_src"/ "$ri_dst"/)" || return 1
   [ -n "$ri_out" ] || return 0
   printf '%s\n' "$ri_out" | while IFS= read -r ri_line; do
     ri_path="${ri_line#????????????}"
@@ -284,7 +302,7 @@ rsync_items() {
       '>f'*)
         case "$ri_dst/$ri_path" in
           */"$SV_DIRNAME"/*.lua)
-            if sv_equivalent "$ri_src/$ri_path" "$ri_dst/$ri_path"; then
+            if [ "$NO_DIFF" = 0 ] && sv_equivalent "$ri_src/$ri_path" "$ri_dst/$ri_path"; then
               [ -z "$RI_EQUIV" ] || printf '/%s\n' "$ri_path" | sed 's/[][*?\\]/\\&/g' >>"$RI_EQUIV"
               continue
             fi
@@ -351,7 +369,7 @@ sync_dir() {
     rm -f "$sd_eq"
     return 0
   fi
-  [ "$sd_warn" = 0 ] || warn_newer "$sd_src" "$sd_dst" "$sd_items" "$@"
+  [ "$sd_warn" = 0 ] || [ "$NO_DIFF" = 1 ] || warn_newer "$sd_src" "$sd_dst" "$sd_items" "$@"
   if [ "$DRY" = 1 ]; then
     report_items "$sd_src" "$sd_dst" "$sd_items"
     rm -f "$sd_eq"
@@ -359,7 +377,7 @@ sync_dir() {
   fi
   echo changed >>"$CHANGE_MARK"
   sd_rc=0
-  sd_out="$(rsync -rti --modify-window="$MTIME_WINDOW" --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "--exclude-from=$sd_eq" "$@" "$sd_src"/ "$sd_dst"/)" || sd_rc=$?
+  sd_out="$(rsync -rti --modify-window="$MTIME_WINDOW" ${FORCE_OPT:+"$FORCE_OPT"} --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "--exclude-from=$sd_eq" "$@" "$sd_src"/ "$sd_dst"/)" || sd_rc=$?
   rm -f "$sd_eq"
   if [ "$MODE" = pull ]; then sd_label=PULLED; else sd_label=PUSHED; fi
   printf '%s\n' "$sd_out" | while IFS= read -r sd_line; do
@@ -467,7 +485,7 @@ prune_addons() {
 copy_addons() {
   ca_tmp="$(mktemp -d)"
   [ "$DRY" = 1 ] || mkdir -p "$2"
-  if ! changed_addons "$1" "$2" >"$ca_tmp/names"; then
+  if [ "$NO_DIFF" = 1 ] || ! changed_addons "$1" "$2" >"$ca_tmp/names"; then
     for ca_addon in "$1"/*/; do
       [ -d "$ca_addon" ] && basename "$ca_addon"
     done >"$ca_tmp/names"

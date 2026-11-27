@@ -1,36 +1,8 @@
 
 DetailsTimeLineDB = {
-	["max_segments"] = 4,
-	["combat_data"] = {
+	["BossSpellCast"] = {
 		{
-			["date_start"] = "01:19:59",
-			["date_end"] = "01:20:03",
-			["name"] = "Auriaya",
-			["total_time"] = 4.695000000065193,
-		}, -- [1]
-		{
-			["date_start"] = "01:19:59",
-			["date_end"] = "01:20:03",
-			["name"] = "Auriaya",
-			["total_time"] = 4.695000000065193,
-		}, -- [2]
-		{
-			["date_start"] = "01:19:01",
-			["date_end"] = "01:19:14",
-			["name"] = "Hodir",
-			["total_time"] = 14.12899999995716,
-		}, -- [3]
-		{
-			["date_start"] = "01:17:13",
-			["date_end"] = "01:17:18",
-			["name"] = "Kologarn",
-			["total_time"] = 5.203999999910593,
-		}, -- [4]
-	},
-	["hide_on_combat"] = false,
-	["IndividualSpells"] = {
-		{
-			[62444] = {
+			["Captured Mercenary Captain"] = {
 				{
 					1.334000000031665, -- [1]
 					"Captured Mercenary Captain", -- [2]
@@ -39,30 +11,28 @@ DetailsTimeLineDB = {
 					"Jormungar Behemoth", -- [5]
 				}, -- [1]
 				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62444, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-			},
-			[62317] = {
-				{
 					3.300000000046566, -- [1]
 					"Captured Mercenary Captain", -- [2]
 					62317, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
-				}, -- [1]
+				}, -- [2]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62444, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [3]
 				{
 					4.695000000065193, -- [1]
 					"Captured Mercenary Captain", -- [2]
 					62317, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
-				}, -- [2]
+				}, -- [4]
 			},
-			[62318] = {
+			["Captured Mercenary Soldier"] = {
 				{
 					2.094000000040978, -- [1]
 					"Captured Mercenary Soldier", -- [2]
@@ -71,35 +41,35 @@ DetailsTimeLineDB = {
 					"Jormungar Behemoth", -- [5]
 				}, -- [1]
 				{
-					3.300000000046566, -- [1]
+					2.094000000040978, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					40652, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [2]
 				{
-					3.300000000046566, -- [1]
+					2.094000000040978, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					40652, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [3]
 				{
-					4.695000000065193, -- [1]
+					3.300000000046566, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					16496, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [4]
 				{
-					4.695000000065193, -- [1]
+					3.300000000046566, -- [1]
 					"Captured Mercenary Soldier", -- [2]
 					62318, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [5]
 				{
-					4.695000000065193, -- [1]
+					3.300000000046566, -- [1]
 					"Captured Mercenary Soldier", -- [2]
 					62318, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
@@ -108,26 +78,155 @@ DetailsTimeLineDB = {
 				{
 					4.695000000065193, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					16496, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [7]
 				{
 					4.695000000065193, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					16496, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [8]
 				{
 					4.695000000065193, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					40652, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [9]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [10]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [11]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [12]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [13]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [14]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [15]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [16]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [17]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [18]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [19]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [20]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [21]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [22]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [23]
 			},
-			[64666] = {
+			["Dark Rune Acolyte"] = {
+				{
+					2.094000000040978, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+				{
+					4.695000000065193, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61964, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					4.695000000065193, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [3]
+			},
+			["Jormungar Behemoth"] = {
+				{
+					4.695000000065193, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62417, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+			},
+			["Sanctum Sentry"] = {
 				{
 					0.1, -- [1]
 					"Sanctum Sentry", -- [2]
@@ -150,144 +249,9 @@ DetailsTimeLineDB = {
 					"Beardlotion", -- [5]
 				}, -- [3]
 			},
-			[61967] = {
-				{
-					2.094000000040978, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-				{
-					4.695000000065193, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [2]
-			},
-			[62417] = {
-				{
-					4.695000000065193, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62417, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-			},
-			[40652] = {
-				{
-					2.094000000040978, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [1]
-				{
-					2.094000000040978, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [3]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [4]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [5]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [6]
-			},
-			[16496] = {
-				{
-					3.300000000046566, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [1]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [3]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [4]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [5]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [6]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [7]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [8]
-			},
-			[61964] = {
-				{
-					4.695000000065193, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61964, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 		}, -- [1]
 		{
-			[62444] = {
+			["Captured Mercenary Captain"] = {
 				{
 					1.334000000031665, -- [1]
 					"Captured Mercenary Captain", -- [2]
@@ -296,30 +260,28 @@ DetailsTimeLineDB = {
 					"Jormungar Behemoth", -- [5]
 				}, -- [1]
 				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62444, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-			},
-			[62317] = {
-				{
 					3.300000000046566, -- [1]
 					"Captured Mercenary Captain", -- [2]
 					62317, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
-				}, -- [1]
+				}, -- [2]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62444, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [3]
 				{
 					4.695000000065193, -- [1]
 					"Captured Mercenary Captain", -- [2]
 					62317, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
-				}, -- [2]
+				}, -- [4]
 			},
-			[62318] = {
+			["Captured Mercenary Soldier"] = {
 				{
 					2.094000000040978, -- [1]
 					"Captured Mercenary Soldier", -- [2]
@@ -328,35 +290,35 @@ DetailsTimeLineDB = {
 					"Jormungar Behemoth", -- [5]
 				}, -- [1]
 				{
-					3.300000000046566, -- [1]
+					2.094000000040978, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					40652, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [2]
 				{
-					3.300000000046566, -- [1]
+					2.094000000040978, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					40652, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [3]
 				{
-					4.695000000065193, -- [1]
+					3.300000000046566, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					16496, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [4]
 				{
-					4.695000000065193, -- [1]
+					3.300000000046566, -- [1]
 					"Captured Mercenary Soldier", -- [2]
 					62318, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [5]
 				{
-					4.695000000065193, -- [1]
+					3.300000000046566, -- [1]
 					"Captured Mercenary Soldier", -- [2]
 					62318, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
@@ -365,26 +327,155 @@ DetailsTimeLineDB = {
 				{
 					4.695000000065193, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					16496, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [7]
 				{
 					4.695000000065193, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					16496, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [8]
 				{
 					4.695000000065193, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					40652, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [9]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [10]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [11]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [12]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [13]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [14]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [15]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [16]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [17]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [18]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [19]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [20]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [21]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [22]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [23]
 			},
-			[64666] = {
+			["Dark Rune Acolyte"] = {
+				{
+					2.094000000040978, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+				{
+					4.695000000065193, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61964, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					4.695000000065193, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [3]
+			},
+			["Jormungar Behemoth"] = {
+				{
+					4.695000000065193, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62417, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+			},
+			["Sanctum Sentry"] = {
 				{
 					0.1, -- [1]
 					"Sanctum Sentry", -- [2]
@@ -407,144 +498,377 @@ DetailsTimeLineDB = {
 					"Beardlotion", -- [5]
 				}, -- [3]
 			},
-			[61967] = {
+		}, -- [2]
+		{
+			["Captured Mercenary Captain"] = {
 				{
-					2.094000000040978, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-				{
-					4.695000000065193, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [2]
-			},
-			[62417] = {
-				{
-					4.695000000065193, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62417, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-			},
-			[40652] = {
-				{
-					2.094000000040978, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
+					12.44599999999628, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62444, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [1]
 				{
-					2.094000000040978, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
+					14.12899999995716, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [2]
 				{
-					4.695000000065193, -- [1]
+					14.12899999995716, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62444, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [3]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [4]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62444, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [5]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [6]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62444, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [7]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [8]
+			},
+			["Captured Mercenary Soldier"] = {
+				{
+					0.1199999999953434, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					0.1199999999953434, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+				{
+					0.1199999999953434, -- [1]
 					"Captured Mercenary Soldier", -- [2]
 					40652, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [3]
 				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [4]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [5]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [6]
-			},
-			[16496] = {
-				{
-					3.300000000046566, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [1]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [3]
-				{
-					4.695000000065193, -- [1]
+					3.763999999966472, -- [1]
 					"Captured Mercenary Soldier", -- [2]
 					16496, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [4]
 				{
-					4.695000000065193, -- [1]
+					3.763999999966472, -- [1]
 					"Captured Mercenary Soldier", -- [2]
 					16496, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [5]
 				{
-					4.695000000065193, -- [1]
+					7.410999999963678, -- [1]
 					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
+					62318, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [6]
 				{
-					4.695000000065193, -- [1]
+					7.410999999963678, -- [1]
 					"Captured Mercenary Soldier", -- [2]
 					16496, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [7]
 				{
-					4.695000000065193, -- [1]
+					8.637999999918975, -- [1]
 					"Captured Mercenary Soldier", -- [2]
 					16496, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [8]
-			},
-			[61964] = {
 				{
-					4.695000000065193, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61964, -- [3]
+					8.637999999918975, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
+					"Jormungar Behemoth", -- [5]
+				}, -- [9]
+				{
+					9.84699999995064, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [10]
+				{
+					11.04999999993015, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [11]
+				{
+					11.04999999993015, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [12]
+				{
+					12.27500000002328, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [13]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [14]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [15]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [16]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [17]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [18]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [19]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [20]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [21]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [22]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [23]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [24]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [25]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [26]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [27]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [28]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [29]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [30]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [31]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [32]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [33]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [34]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [35]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [36]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [37]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [38]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [39]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [40]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [41]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [42]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [43]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [44]
 			},
-		}, -- [2]
-		{
-			[61964] = {
+			["Dark Rune Acolyte"] = {
 				{
 					2.615999999921769, -- [1]
 					"Dark Rune Acolyte", -- [2]
@@ -552,158 +876,47 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
+					10.63299999991432, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61965, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+				{
+					14.12899999995716, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [3]
+				{
 					14.12899999995716, -- [1]
 					"Dark Rune Acolyte", -- [2]
 					61964, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
+				}, -- [4]
 				{
 					14.12899999995716, -- [1]
 					"Dark Rune Acolyte", -- [2]
-					61964, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
-			[62317] = {
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [1]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [3]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [4]
-			},
-			[62415] = {
-				{
-					10.84199999994598, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62415, -- [3]
+					61967, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-				{
-					14.12899999995716, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62415, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [2]
-				{
-					14.12899999995716, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62415, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [3]
-			},
-			[62318] = {
-				{
-					7.410999999963678, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [1]
-				{
-					9.84699999995064, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					11.04999999993015, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [3]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [4]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
 				}, -- [5]
 				{
 					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					"Dark Rune Acolyte", -- [2]
+					61964, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
 				}, -- [6]
 				{
 					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
+					"Dark Rune Acolyte", -- [2]
+					61965, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [7]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [8]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [9]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [10]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [11]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [12]
 			},
-			[62417] = {
+			["Jormungar Behemoth"] = {
 				{
 					7.420999999972992, -- [1]
 					"Jormungar Behemoth", -- [2]
@@ -712,20 +925,585 @@ DetailsTimeLineDB = {
 					"Captured Mercenary Captain", -- [5]
 				}, -- [1]
 				{
-					14.12899999995716, -- [1]
+					10.84199999994598, -- [1]
 					"Jormungar Behemoth", -- [2]
-					62417, -- [3]
+					62415, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Captured Mercenary Captain", -- [5]
 				}, -- [2]
 				{
 					14.12899999995716, -- [1]
 					"Jormungar Behemoth", -- [2]
-					62417, -- [3]
+					62415, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Captured Mercenary Captain", -- [5]
 				}, -- [3]
+				{
+					14.12899999995716, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62417, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [4]
+				{
+					14.12899999995716, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62415, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [5]
+				{
+					14.12899999995716, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62417, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [6]
 			},
+		}, -- [3]
+		{
+			["Guardian Lasher"] = {
+				{
+					5.203999999910593, -- [1]
+					"Guardian Lasher", -- [2]
+					63007, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			["Jormungar Behemoth"] = {
+				{
+					5.203999999910593, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62417, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+				{
+					5.203999999910593, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62415, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [2]
+			},
+		}, -- [4]
+	},
+	["IndividualSpells"] = {
+		{
+			[16496] = {
+				{
+					3.300000000046566, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [3]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [4]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [5]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [6]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [7]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [8]
+			},
+			[40652] = {
+				{
+					2.094000000040978, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					2.094000000040978, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [3]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [4]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [5]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [6]
+			},
+			[61964] = {
+				{
+					4.695000000065193, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61964, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[61967] = {
+				{
+					2.094000000040978, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+				{
+					4.695000000065193, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [2]
+			},
+			[62317] = {
+				{
+					3.300000000046566, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+			},
+			[62318] = {
+				{
+					2.094000000040978, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					3.300000000046566, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+				{
+					3.300000000046566, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [3]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [4]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [5]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [6]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [7]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [8]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [9]
+			},
+			[62417] = {
+				{
+					4.695000000065193, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62417, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+			},
+			[62444] = {
+				{
+					1.334000000031665, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62444, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62444, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+			},
+			[64666] = {
+				{
+					0.1, -- [1]
+					"Sanctum Sentry", -- [2]
+					64666, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+				{
+					0.8699999999953434, -- [1]
+					"Sanctum Sentry", -- [2]
+					64666, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [2]
+				{
+					0.8699999999953434, -- [1]
+					"Sanctum Sentry", -- [2]
+					64666, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [3]
+			},
+		}, -- [1]
+		{
+			[16496] = {
+				{
+					3.300000000046566, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [3]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [4]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [5]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [6]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [7]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					16496, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [8]
+			},
+			[40652] = {
+				{
+					2.094000000040978, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					2.094000000040978, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [3]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [4]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [5]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					40652, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [6]
+			},
+			[61964] = {
+				{
+					4.695000000065193, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61964, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[61967] = {
+				{
+					2.094000000040978, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+				{
+					4.695000000065193, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [2]
+			},
+			[62317] = {
+				{
+					3.300000000046566, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+			},
+			[62318] = {
+				{
+					2.094000000040978, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					3.300000000046566, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+				{
+					3.300000000046566, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [3]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [4]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [5]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [6]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [7]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [8]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [9]
+			},
+			[62417] = {
+				{
+					4.695000000065193, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62417, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+			},
+			[62444] = {
+				{
+					1.334000000031665, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62444, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					4.695000000065193, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62444, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+			},
+			[64666] = {
+				{
+					0.1, -- [1]
+					"Sanctum Sentry", -- [2]
+					64666, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+				{
+					0.8699999999953434, -- [1]
+					"Sanctum Sentry", -- [2]
+					64666, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [2]
+				{
+					0.8699999999953434, -- [1]
+					"Sanctum Sentry", -- [2]
+					64666, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [3]
+			},
+		}, -- [2]
+		{
 			[16496] = {
 				{
 					0.1199999999953434, -- [1]
@@ -954,6 +1732,26 @@ DetailsTimeLineDB = {
 					"Jormungar Behemoth", -- [5]
 				}, -- [8]
 			},
+			[61964] = {
+				{
+					2.615999999921769, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61964, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					14.12899999995716, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61964, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					14.12899999995716, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61964, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+			},
 			[61965] = {
 				{
 					10.63299999991432, -- [1]
@@ -969,6 +1767,184 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Jormungar Behemoth", -- [5]
 				}, -- [2]
+			},
+			[61967] = {
+				{
+					14.12899999995716, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+				{
+					14.12899999995716, -- [1]
+					"Dark Rune Acolyte", -- [2]
+					61967, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [2]
+			},
+			[62317] = {
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [3]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Captain", -- [2]
+					62317, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [4]
+			},
+			[62318] = {
+				{
+					7.410999999963678, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [1]
+				{
+					9.84699999995064, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [2]
+				{
+					11.04999999993015, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [3]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [4]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [5]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [6]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [7]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [8]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [9]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [10]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [11]
+				{
+					14.12899999995716, -- [1]
+					"Captured Mercenary Soldier", -- [2]
+					62318, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Jormungar Behemoth", -- [5]
+				}, -- [12]
+			},
+			[62415] = {
+				{
+					10.84199999994598, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62415, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+				{
+					14.12899999995716, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62415, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [2]
+				{
+					14.12899999995716, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62415, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [3]
+			},
+			[62417] = {
+				{
+					7.420999999972992, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62417, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [1]
+				{
+					14.12899999995716, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62417, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [2]
+				{
+					14.12899999995716, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62417, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Captured Mercenary Captain", -- [5]
+				}, -- [3]
 			},
 			[62444] = {
 				{
@@ -1000,24 +1976,17 @@ DetailsTimeLineDB = {
 					"Jormungar Behemoth", -- [5]
 				}, -- [4]
 			},
-			[61967] = {
+		}, -- [3]
+		{
+			[62415] = {
 				{
-					14.12899999995716, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
+					5.203999999910593, -- [1]
+					"Jormungar Behemoth", -- [2]
+					62415, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Captured Mercenary Captain", -- [5]
 				}, -- [1]
-				{
-					14.12899999995716, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [2]
 			},
-		}, -- [3]
-		{
 			[62417] = {
 				{
 					5.203999999910593, -- [1]
@@ -1035,25 +2004,8 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[62415] = {
-				{
-					5.203999999910593, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62415, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-			},
 		}, -- [4]
 		{
-			[63849] = {
-				{
-					9.45899999991525, -- [1]
-					"Heart of the Deconstructor", -- [2]
-					63849, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[62834] = {
 				{
 					13.38699999998789, -- [1]
@@ -1062,1249 +2014,16 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
+			[63849] = {
+				{
+					9.45899999991525, -- [1]
+					"Heart of the Deconstructor", -- [2]
+					63849, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 		}, -- [5]
 		{
-			[62395] = {
-				{
-					49.52099999994971, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
-				{
-					93.25599999993574, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [2]
-				{
-					99.34299999999348, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [3]
-				{
-					103.015000000014, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [4]
-				{
-					105.4189999999944, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [5]
-				{
-					109.0869999999413, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [6]
-				{
-					110.3059999999823, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [7]
-				{
-					126.0629999999655, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [8]
-				{
-					130.9109999999637, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [9]
-				{
-					132.140000000014, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [10]
-				{
-					150.3460000000196, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [11]
-			},
-			[62396] = {
-				{
-					30.27299999992829, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					46.07199999992736, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					63.11499999999069, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					78.91299999994226, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					94.67499999993015, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					110.5179999999236, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					126.2750000000233, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					142.0649999999441, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-			},
-			[63761] = {
-				{
-					41.20600000000559, -- [1]
-					"Mimiron's Inferno Targetting Reticle", -- [2]
-					63761, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					123.8410000000149, -- [1]
-					"Mimiron's Inferno Targetting Reticle", -- [2]
-					63761, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[63762] = {
-				{
-					61.49499999999534, -- [1]
-					"Mimiron's Inferno Targetting Reticle", -- [2]
-					63762, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					142.0649999999441, -- [1]
-					"Mimiron's Inferno Targetting Reticle", -- [2]
-					63762, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[57780] = {
-				{
-					0.1, -- [1]
-					"Steelforged Defender", -- [2]
-					57780, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Salvaged Demolisher", -- [5]
-				}, -- [1]
-			},
-			[62400] = {
-				{
-					4.775999999954365, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					5.983999999938533, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					7.196999999927357, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					8.408999999985099, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					9.630000000004657, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					10.82999999995809, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					12.05499999993481, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					15.6929999999702, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					16.9079999999376, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					18.13399999996182, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					19.34199999994598, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					20.5669999999227, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					21.76799999992363, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					29.04799999995157, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					30.27299999992829, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					32.71400000003632, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-				{
-					39.98999999999069, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [17]
-				{
-					41.20600000000559, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [18]
-				{
-					42.4089999999851, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [19]
-				{
-					43.62899999995716, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [20]
-				{
-					49.73699999996461, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [21]
-				{
-					53.3859999999404, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [22]
-				{
-					54.61699999996927, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [23]
-				{
-					55.82499999995343, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [24]
-				{
-					57.04399999999441, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [25]
-				{
-					60.6919999999227, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [26]
-				{
-					63.11499999999069, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [27]
-				{
-					64.34299999999348, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [28]
-				{
-					65.55400000000373, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [29]
-				{
-					66.76899999997113, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [30]
-				{
-					67.99199999996927, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [31]
-				{
-					74.08400000003166, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [32]
-				{
-					82.57499999995343, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [33]
-				{
-					83.77899999998044, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [34]
-				{
-					86.18900000001304, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [35]
-				{
-					89.82999999995809, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [36]
-				{
-					93.46899999992456, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [37]
-				{
-					94.6940000000177, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [38]
-				{
-					95.8969999999972, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [39]
-				{
-					97.11199999996461, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [40]
-				{
-					98.33199999993667, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [41]
-				{
-					99.55400000000373, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [42]
-				{
-					100.7630000000354, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [43]
-				{
-					104.435999999987, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [44]
-				{
-					105.6319999999832, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [45]
-				{
-					106.8669999999693, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [46]
-				{
-					108.0960000000196, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [47]
-				{
-					109.3070000000298, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [48]
-				{
-					110.5289999999804, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [49]
-				{
-					111.7619999999879, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [50]
-				{
-					115.3649999999907, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [51]
-				{
-					116.5729999999749, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [52]
-				{
-					117.795999999973, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [53]
-				{
-					118.9939999999479, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [54]
-				{
-					126.2750000000233, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [55]
-				{
-					129.9120000000112, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [56]
-				{
-					131.1339999999618, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [57]
-				{
-					132.35699999996, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [58]
-				{
-					138.4340000000084, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [59]
-				{
-					139.6330000000307, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [60]
-				{
-					142.0649999999441, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [61]
-				{
-					144.4780000000028, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [62]
-				{
-					149.3539999999339, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [63]
-				{
-					150.576999999932, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [64]
-				{
-					151.7859999999637, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [65]
-				{
-					154.2330000000075, -- [1]
-					"Flame Leviathan", -- [2]
-					62400, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [66]
-			},
-			[62374] = {
-				{
-					2.343999999924563, -- [1]
-					"Flame Leviathan", -- [2]
-					62374, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					32.71400000003632, -- [1]
-					"Flame Leviathan", -- [2]
-					62374, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					63.11499999999069, -- [1]
-					"Flame Leviathan", -- [2]
-					62374, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					93.46899999992456, -- [1]
-					"Flame Leviathan", -- [2]
-					62374, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					123.8410000000149, -- [1]
-					"Flame Leviathan", -- [2]
-					62374, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					154.2129999999888, -- [1]
-					"Flame Leviathan", -- [2]
-					62374, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[62376] = {
-				{
-					24.5669999999227, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					26.5690000000177, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					28.57799999997951, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					35.23100000002887, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					37.22999999998137, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					39.23699999996461, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					46.75300000002608, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					52.28099999995902, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					59.30499999993481, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					63.31400000001304, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					69.32699999993201, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					71.32099999999627, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					73.32499999995343, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					75.33699999994133, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					77.32999999995809, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					79.35100000002421, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-				{
-					81.35100000002421, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [17]
-				{
-					85.35699999995995, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [18]
-				{
-					89.36599999992177, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [19]
-				{
-					112.9789999999339, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [20]
-				{
-					121.9939999999479, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [21]
-				{
-					128.2850000000326, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [22]
-				{
-					134.810999999987, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [23]
-				{
-					137.3229999999749, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [24]
-				{
-					140.8549999999814, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [25]
-				{
-					143.3680000000168, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [26]
-				{
-					145.8800000000047, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [27]
-				{
-					147.8830000000307, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [28]
-			},
-			[62533] = {
-				{
-					26.62099999992643, -- [1]
-					"Hodir's Fury", -- [2]
-					62533, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					105.6409999999451, -- [1]
-					"Hodir's Fury", -- [2]
-					62533, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					127.4899999999907, -- [1]
-					"Hodir's Fury", -- [2]
-					62533, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					140.8549999999814, -- [1]
-					"Hodir's Fury", -- [2]
-					62533, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-			},
-			[62906] = {
-				{
-					31.48899999994319, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					31.48899999994319, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					31.48899999994319, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					31.48899999994319, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					61.91200000001118, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					61.91200000001118, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					61.91200000001118, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					61.91200000001118, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					92.27299999992829, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					92.27299999992829, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					116.5729999999749, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					122.6589999999851, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					122.6589999999851, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					122.6589999999851, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					122.6589999999851, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					153.0119999999879, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-				{
-					153.0119999999879, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [17]
-				{
-					153.0119999999879, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [18]
-				{
-					153.0119999999879, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [19]
-			},
-			[62845] = {
-				{
-					66.76899999997113, -- [1]
-					"Steelforged Defender", -- [2]
-					62845, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
-			},
-			[62909] = {
-				{
-					72.87099999992643, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					77.70199999993201, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					80.12599999993108, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					82.58699999994133, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					84.98800000001211, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					87.39599999994971, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					89.82999999995809, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					92.27299999992829, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					94.6940000000177, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					97.11199999996461, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					99.55400000000373, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					101.9899999999907, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					104.435999999987, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					106.8669999999693, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					109.3070000000298, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					111.7719999999972, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-				{
-					114.1670000000158, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [17]
-				{
-					116.5729999999749, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [18]
-				{
-					119.0019999999786, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [19]
-				{
-					121.4259999999777, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [20]
-				{
-					123.8410000000149, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [21]
-				{
-					126.2850000000326, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [22]
-				{
-					128.6990000000224, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [23]
-				{
-					131.1429999999236, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [24]
-				{
-					133.5979999999981, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [25]
-				{
-					136.0119999999879, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [26]
-				{
-					138.4340000000084, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [27]
-				{
-					140.8549999999814, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [28]
-				{
-					143.3099999999395, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [29]
-				{
-					145.7079999999842, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [30]
-				{
-					148.1350000000093, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [31]
-				{
-					150.576999999932, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [32]
-				{
-					153.0119999999879, -- [1]
-					"Mimiron's Inferno", -- [2]
-					62909, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [33]
-			},
-			[62911] = {
-				{
-					63.12800000002608, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					64.34299999999348, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					65.55400000000373, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					65.55400000000373, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					66.76899999997113, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					67.99199999996927, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					67.99199999996927, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					69.20900000003166, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					69.20900000003166, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					70.43999999994412, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					70.43999999994412, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					71.65299999993294, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					72.87099999992643, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					75.27399999997579, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					77.70199999993201, -- [1]
-					"Thorim's Hammer", -- [2]
-					62911, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-			},
-			[64847] = {
-				{
-					42.4089999999851, -- [1]
-					"Runeforged Sentry", -- [2]
-					64847, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					48.50599999993574, -- [1]
-					"Runeforged Sentry", -- [2]
-					64847, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					54.61699999996927, -- [1]
-					"Runeforged Sentry", -- [2]
-					64847, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					60.6919999999227, -- [1]
-					"Runeforged Sentry", -- [2]
-					64847, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-			},
 			[50370] = {
 				{
 					0.7369999999646097, -- [1]
@@ -2944,6 +2663,1221 @@ DetailsTimeLineDB = {
 					"Salvaged Siege Engine", -- [5]
 				}, -- [91]
 			},
+			[57780] = {
+				{
+					0.1, -- [1]
+					"Steelforged Defender", -- [2]
+					57780, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Salvaged Demolisher", -- [5]
+				}, -- [1]
+			},
+			[62374] = {
+				{
+					2.343999999924563, -- [1]
+					"Flame Leviathan", -- [2]
+					62374, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					32.71400000003632, -- [1]
+					"Flame Leviathan", -- [2]
+					62374, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					63.11499999999069, -- [1]
+					"Flame Leviathan", -- [2]
+					62374, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					93.46899999992456, -- [1]
+					"Flame Leviathan", -- [2]
+					62374, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					123.8410000000149, -- [1]
+					"Flame Leviathan", -- [2]
+					62374, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					154.2129999999888, -- [1]
+					"Flame Leviathan", -- [2]
+					62374, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[62376] = {
+				{
+					24.5669999999227, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					26.5690000000177, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					28.57799999997951, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					35.23100000002887, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					37.22999999998137, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					39.23699999996461, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					46.75300000002608, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					52.28099999995902, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					59.30499999993481, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					63.31400000001304, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					69.32699999993201, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					71.32099999999627, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					73.32499999995343, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					75.33699999994133, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					77.32999999995809, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					79.35100000002421, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+				{
+					81.35100000002421, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [17]
+				{
+					85.35699999995995, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [18]
+				{
+					89.36599999992177, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [19]
+				{
+					112.9789999999339, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [20]
+				{
+					121.9939999999479, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [21]
+				{
+					128.2850000000326, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [22]
+				{
+					134.810999999987, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [23]
+				{
+					137.3229999999749, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [24]
+				{
+					140.8549999999814, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [25]
+				{
+					143.3680000000168, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [26]
+				{
+					145.8800000000047, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [27]
+				{
+					147.8830000000307, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [28]
+			},
+			[62395] = {
+				{
+					49.52099999994971, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+				{
+					93.25599999993574, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [2]
+				{
+					99.34299999999348, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [3]
+				{
+					103.015000000014, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [4]
+				{
+					105.4189999999944, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [5]
+				{
+					109.0869999999413, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [6]
+				{
+					110.3059999999823, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [7]
+				{
+					126.0629999999655, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [8]
+				{
+					130.9109999999637, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [9]
+				{
+					132.140000000014, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [10]
+				{
+					150.3460000000196, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [11]
+			},
+			[62396] = {
+				{
+					30.27299999992829, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					46.07199999992736, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					63.11499999999069, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					78.91299999994226, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					94.67499999993015, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					110.5179999999236, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					126.2750000000233, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					142.0649999999441, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+			},
+			[62400] = {
+				{
+					4.775999999954365, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					5.983999999938533, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					7.196999999927357, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					8.408999999985099, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					9.630000000004657, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					10.82999999995809, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					12.05499999993481, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					15.6929999999702, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					16.9079999999376, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					18.13399999996182, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					19.34199999994598, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					20.5669999999227, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					21.76799999992363, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					29.04799999995157, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					30.27299999992829, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					32.71400000003632, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+				{
+					39.98999999999069, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [17]
+				{
+					41.20600000000559, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [18]
+				{
+					42.4089999999851, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [19]
+				{
+					43.62899999995716, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [20]
+				{
+					49.73699999996461, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [21]
+				{
+					53.3859999999404, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [22]
+				{
+					54.61699999996927, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [23]
+				{
+					55.82499999995343, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [24]
+				{
+					57.04399999999441, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [25]
+				{
+					60.6919999999227, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [26]
+				{
+					63.11499999999069, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [27]
+				{
+					64.34299999999348, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [28]
+				{
+					65.55400000000373, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [29]
+				{
+					66.76899999997113, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [30]
+				{
+					67.99199999996927, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [31]
+				{
+					74.08400000003166, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [32]
+				{
+					82.57499999995343, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [33]
+				{
+					83.77899999998044, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [34]
+				{
+					86.18900000001304, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [35]
+				{
+					89.82999999995809, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [36]
+				{
+					93.46899999992456, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [37]
+				{
+					94.6940000000177, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [38]
+				{
+					95.8969999999972, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [39]
+				{
+					97.11199999996461, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [40]
+				{
+					98.33199999993667, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [41]
+				{
+					99.55400000000373, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [42]
+				{
+					100.7630000000354, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [43]
+				{
+					104.435999999987, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [44]
+				{
+					105.6319999999832, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [45]
+				{
+					106.8669999999693, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [46]
+				{
+					108.0960000000196, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [47]
+				{
+					109.3070000000298, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [48]
+				{
+					110.5289999999804, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [49]
+				{
+					111.7619999999879, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [50]
+				{
+					115.3649999999907, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [51]
+				{
+					116.5729999999749, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [52]
+				{
+					117.795999999973, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [53]
+				{
+					118.9939999999479, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [54]
+				{
+					126.2750000000233, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [55]
+				{
+					129.9120000000112, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [56]
+				{
+					131.1339999999618, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [57]
+				{
+					132.35699999996, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [58]
+				{
+					138.4340000000084, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [59]
+				{
+					139.6330000000307, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [60]
+				{
+					142.0649999999441, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [61]
+				{
+					144.4780000000028, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [62]
+				{
+					149.3539999999339, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [63]
+				{
+					150.576999999932, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [64]
+				{
+					151.7859999999637, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [65]
+				{
+					154.2330000000075, -- [1]
+					"Flame Leviathan", -- [2]
+					62400, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [66]
+			},
+			[62533] = {
+				{
+					26.62099999992643, -- [1]
+					"Hodir's Fury", -- [2]
+					62533, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					105.6409999999451, -- [1]
+					"Hodir's Fury", -- [2]
+					62533, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					127.4899999999907, -- [1]
+					"Hodir's Fury", -- [2]
+					62533, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					140.8549999999814, -- [1]
+					"Hodir's Fury", -- [2]
+					62533, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+			},
+			[62845] = {
+				{
+					66.76899999997113, -- [1]
+					"Steelforged Defender", -- [2]
+					62845, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+			},
+			[62906] = {
+				{
+					31.48899999994319, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					31.48899999994319, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					31.48899999994319, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					31.48899999994319, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					61.91200000001118, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					61.91200000001118, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					61.91200000001118, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					61.91200000001118, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					92.27299999992829, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					92.27299999992829, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					116.5729999999749, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					122.6589999999851, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					122.6589999999851, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					122.6589999999851, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					122.6589999999851, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					153.0119999999879, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+				{
+					153.0119999999879, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [17]
+				{
+					153.0119999999879, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [18]
+				{
+					153.0119999999879, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [19]
+			},
+			[62909] = {
+				{
+					72.87099999992643, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					77.70199999993201, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					80.12599999993108, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					82.58699999994133, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					84.98800000001211, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					87.39599999994971, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					89.82999999995809, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					92.27299999992829, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					94.6940000000177, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					97.11199999996461, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					99.55400000000373, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					101.9899999999907, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					104.435999999987, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					106.8669999999693, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					109.3070000000298, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					111.7719999999972, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+				{
+					114.1670000000158, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [17]
+				{
+					116.5729999999749, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [18]
+				{
+					119.0019999999786, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [19]
+				{
+					121.4259999999777, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [20]
+				{
+					123.8410000000149, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [21]
+				{
+					126.2850000000326, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [22]
+				{
+					128.6990000000224, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [23]
+				{
+					131.1429999999236, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [24]
+				{
+					133.5979999999981, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [25]
+				{
+					136.0119999999879, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [26]
+				{
+					138.4340000000084, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [27]
+				{
+					140.8549999999814, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [28]
+				{
+					143.3099999999395, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [29]
+				{
+					145.7079999999842, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [30]
+				{
+					148.1350000000093, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [31]
+				{
+					150.576999999932, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [32]
+				{
+					153.0119999999879, -- [1]
+					"Mimiron's Inferno", -- [2]
+					62909, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [33]
+			},
+			[62911] = {
+				{
+					63.12800000002608, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					64.34299999999348, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					65.55400000000373, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					65.55400000000373, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					66.76899999997113, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					67.99199999996927, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					67.99199999996927, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					69.20900000003166, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					69.20900000003166, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					70.43999999994412, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					70.43999999994412, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					71.65299999993294, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					72.87099999992643, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					75.27399999997579, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					77.70199999993201, -- [1]
+					"Thorim's Hammer", -- [2]
+					62911, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+			},
+			[63761] = {
+				{
+					41.20600000000559, -- [1]
+					"Mimiron's Inferno Targetting Reticle", -- [2]
+					63761, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					123.8410000000149, -- [1]
+					"Mimiron's Inferno Targetting Reticle", -- [2]
+					63761, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[63762] = {
+				{
+					61.49499999999534, -- [1]
+					"Mimiron's Inferno Targetting Reticle", -- [2]
+					63762, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					142.0649999999441, -- [1]
+					"Mimiron's Inferno Targetting Reticle", -- [2]
+					63762, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
 			[63763] = {
 				{
 					81.32799999997951, -- [1]
@@ -2960,85 +3894,34 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
+			[64847] = {
+				{
+					42.4089999999851, -- [1]
+					"Runeforged Sentry", -- [2]
+					64847, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					48.50599999993574, -- [1]
+					"Runeforged Sentry", -- [2]
+					64847, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					54.61699999996927, -- [1]
+					"Runeforged Sentry", -- [2]
+					64847, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					60.6919999999227, -- [1]
+					"Runeforged Sentry", -- [2]
+					64847, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+			},
 		}, -- [6]
 		{
-			[62395] = {
-				{
-					19.3399999999674, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
-				{
-					26.64399999997113, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [2]
-				{
-					50.94999999995343, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [3]
-				{
-					56.99300000001676, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [4]
-				{
-					61.85999999998603, -- [1]
-					"Flame Leviathan Turret", -- [2]
-					62395, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [5]
-			},
-			[62396] = {
-				{
-					28.89000000001397, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					44.70199999993201, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					61.67799999995623, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					77.45400000002701, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					94.49699999997392, -- [1]
-					"Flame Leviathan", -- [2]
-					62396, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-			},
-			[63761] = {
-				{
-					38.58900000003632, -- [1]
-					"Unknown", -- [2]
-					63761, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[50370] = {
 				{
 					8.226999999955297, -- [1]
@@ -3433,13 +4316,258 @@ DetailsTimeLineDB = {
 					"Salvaged Siege Engine", -- [5]
 				}, -- [56]
 			},
-			[63763] = {
+			[57780] = {
 				{
-					78.23600000003353, -- [1]
-					"Mimiron's Inferno Targetting Reticle", -- [2]
-					63763, -- [3]
+					102.0709999999963, -- [1]
+					"Steelforged Defender", -- [2]
+					57780, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Salvaged Demolisher", -- [5]
+				}, -- [1]
+				{
+					102.0709999999963, -- [1]
+					"Steelforged Defender", -- [2]
+					57780, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Salvaged Demolisher", -- [5]
+				}, -- [2]
+				{
+					102.0709999999963, -- [1]
+					"Steelforged Defender", -- [2]
+					57780, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Salvaged Demolisher", -- [5]
+				}, -- [3]
+				{
+					102.0709999999963, -- [1]
+					"Steelforged Defender", -- [2]
+					57780, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Salvaged Demolisher", -- [5]
+				}, -- [4]
+			},
+			[62374] = {
+				{
+					0.9370000000344589, -- [1]
+					"Flame Leviathan", -- [2]
+					62374, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
+				{
+					31.31099999998696, -- [1]
+					"Flame Leviathan", -- [2]
+					62374, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					61.67799999995623, -- [1]
+					"Flame Leviathan", -- [2]
+					62374, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					92.05999999993946, -- [1]
+					"Flame Leviathan", -- [2]
+					62374, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					102.0709999999963, -- [1]
+					"Flame Leviathan", -- [2]
+					62374, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
+			[62376] = {
+				{
+					23.68900000001304, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					33.3070000000298, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					35.30200000002515, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					43.33100000000559, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					48.84499999997206, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					53.87099999992643, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					59.39599999994971, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					66.89000000001397, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					68.88899999996647, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					70.8969999999972, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					72.90299999993294, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					76.90299999993294, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+				{
+					78.90700000000652, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [13]
+				{
+					80.91099999996368, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [14]
+				{
+					82.92399999999907, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [15]
+				{
+					84.92599999997765, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [16]
+				{
+					86.93599999998696, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [17]
+				{
+					94.04599999997299, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [18]
+				{
+					98.0679999999702, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [19]
+				{
+					102.0509999999777, -- [1]
+					"Flame Leviathan", -- [2]
+					62376, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [20]
+			},
+			[62395] = {
+				{
+					19.3399999999674, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+				{
+					26.64399999997113, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [2]
+				{
+					50.94999999995343, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [3]
+				{
+					56.99300000001676, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [4]
+				{
+					61.85999999998603, -- [1]
+					"Flame Leviathan Turret", -- [2]
+					62395, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [5]
+			},
+			[62396] = {
+				{
+					28.89000000001397, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					44.70199999993201, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					61.67799999995623, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					77.45400000002701, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					94.49699999997392, -- [1]
+					"Flame Leviathan", -- [2]
+					62396, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
 			},
 			[62400] = {
 				{
@@ -3683,160 +4811,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [40]
 			},
-			[62374] = {
-				{
-					0.9370000000344589, -- [1]
-					"Flame Leviathan", -- [2]
-					62374, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					31.31099999998696, -- [1]
-					"Flame Leviathan", -- [2]
-					62374, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					61.67799999995623, -- [1]
-					"Flame Leviathan", -- [2]
-					62374, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					92.05999999993946, -- [1]
-					"Flame Leviathan", -- [2]
-					62374, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					102.0709999999963, -- [1]
-					"Flame Leviathan", -- [2]
-					62374, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-			},
-			[62376] = {
-				{
-					23.68900000001304, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					33.3070000000298, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					35.30200000002515, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					43.33100000000559, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					48.84499999997206, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					53.87099999992643, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					59.39599999994971, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					66.89000000001397, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					68.88899999996647, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					70.8969999999972, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					72.90299999993294, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					76.90299999993294, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-				{
-					78.90700000000652, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [13]
-				{
-					80.91099999996368, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [14]
-				{
-					82.92399999999907, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [15]
-				{
-					84.92599999997765, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [16]
-				{
-					86.93599999998696, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [17]
-				{
-					94.04599999997299, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [18]
-				{
-					98.0679999999702, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [19]
-				{
-					102.0509999999777, -- [1]
-					"Flame Leviathan", -- [2]
-					62376, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [20]
-			},
 			[62533] = {
 				{
 					26.44799999997485, -- [1]
@@ -3850,74 +4824,6 @@ DetailsTimeLineDB = {
 					62533, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-			},
-			[62906] = {
-				{
-					30.5, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					30.5, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					30.5, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					30.5, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					60.84600000001956, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					60.84600000001956, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					60.84600000001956, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					60.85600000002887, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					91.21900000004098, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					91.21900000004098, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					92.05999999993946, -- [1]
-					"Freya's Ward", -- [2]
-					62906, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
 			},
 			[62845] = {
 				{
@@ -6532,6 +7438,74 @@ DetailsTimeLineDB = {
 					"Beardlotion", -- [5]
 				}, -- [373]
 			},
+			[62906] = {
+				{
+					30.5, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					30.5, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					30.5, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					30.5, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					60.84600000001956, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					60.84600000001956, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					60.84600000001956, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					60.85600000002887, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					91.21900000004098, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					91.21900000004098, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					92.05999999993946, -- [1]
+					"Freya's Ward", -- [2]
+					62906, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+			},
 			[62909] = {
 				{
 					90.83400000003166, -- [1]
@@ -6632,11 +7606,49 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [11]
 			},
+			[63618] = {
+				{
+					102.0709999999963, -- [1]
+					"Flame Leviathan", -- [2]
+					63618, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					102.0709999999963, -- [1]
+					"Flame Leviathan", -- [2]
+					63618, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[63761] = {
+				{
+					38.58900000003632, -- [1]
+					"Unknown", -- [2]
+					63761, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[63762] = {
 				{
 					57.60800000000745, -- [1]
 					"Mimiron's Inferno Targetting Reticle", -- [2]
 					63762, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[63763] = {
+				{
+					78.23600000003353, -- [1]
+					"Mimiron's Inferno Targetting Reticle", -- [2]
+					63763, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[63764] = {
+				{
+					99.35800000000745, -- [1]
+					"Mimiron's Inferno Targetting Reticle", -- [2]
+					63764, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -6792,58 +7804,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [25]
 			},
-			[63764] = {
-				{
-					99.35800000000745, -- [1]
-					"Mimiron's Inferno Targetting Reticle", -- [2]
-					63764, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[63618] = {
-				{
-					102.0709999999963, -- [1]
-					"Flame Leviathan", -- [2]
-					63618, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					102.0709999999963, -- [1]
-					"Flame Leviathan", -- [2]
-					63618, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[57780] = {
-				{
-					102.0709999999963, -- [1]
-					"Steelforged Defender", -- [2]
-					57780, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Salvaged Demolisher", -- [5]
-				}, -- [1]
-				{
-					102.0709999999963, -- [1]
-					"Steelforged Defender", -- [2]
-					57780, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Salvaged Demolisher", -- [5]
-				}, -- [2]
-				{
-					102.0709999999963, -- [1]
-					"Steelforged Defender", -- [2]
-					57780, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Salvaged Demolisher", -- [5]
-				}, -- [3]
-				{
-					102.0709999999963, -- [1]
-					"Steelforged Defender", -- [2]
-					57780, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Salvaged Demolisher", -- [5]
-				}, -- [4]
-			},
 		}, -- [7]
 		{
 			[39635] = {
@@ -6854,20 +7814,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[40610] = {
-				{
-					33.21400000003632, -- [1]
-					"Blaze", -- [2]
-					40610, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					33.21400000003632, -- [1]
-					"Blaze", -- [2]
-					40610, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[39849] = {
 				{
 					16.29300000006333, -- [1]
@@ -6875,6 +7821,20 @@ DetailsTimeLineDB = {
 					39849, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
+			},
+			[39855] = {
+				{
+					19.85999999998603, -- [1]
+					"Blade of Azzinoth", -- [2]
+					39855, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					20.6600000000326, -- [1]
+					"Blade of Azzinoth", -- [2]
+					39855, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
 			},
 			[40598] = {
 				{
@@ -6920,6 +7880,20 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [7]
 			},
+			[40610] = {
+				{
+					33.21400000003632, -- [1]
+					"Blaze", -- [2]
+					40610, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					33.21400000003632, -- [1]
+					"Blaze", -- [2]
+					40610, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
 			[40631] = {
 				{
 					34.01899999997113, -- [1]
@@ -6934,20 +7908,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
-			[39855] = {
-				{
-					19.85999999998603, -- [1]
-					"Blade of Azzinoth", -- [2]
-					39855, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					20.6600000000326, -- [1]
-					"Blade of Azzinoth", -- [2]
-					39855, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[40647] = {
 				{
 					54.36100000003353, -- [1]
@@ -6958,6 +7918,14 @@ DetailsTimeLineDB = {
 			},
 		}, -- [8]
 		{
+			[41469] = {
+				{
+					0.6110000000335276, -- [1]
+					"Gathios the Shatterer", -- [2]
+					41469, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[41471] = {
 				{
 					1.999000000068918, -- [1]
@@ -6967,34 +7935,34 @@ DetailsTimeLineDB = {
 					"Beardlotion", -- [5]
 				}, -- [1]
 			},
-			[42058] = {
-				{
-					0.6450000000186265, -- [1]
-					"Gathios the Shatterer", -- [2]
-					42058, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
-			},
-			[41469] = {
-				{
-					0.6110000000335276, -- [1]
-					"Gathios the Shatterer", -- [2]
-					41469, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[41483] = {
 				{
 					3.112000000081025, -- [1]
 					"High Nethermancer Zerevor", -- [2]
 					41483, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+			},
+			[42058] = {
+				{
+					0.6450000000186265, -- [1]
+					"Gathios the Shatterer", -- [2]
+					42058, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Beardlotion", -- [5]
 				}, -- [1]
 			},
 		}, -- [9]
 		{
+			[41469] = {
+				{
+					0.6110000000335276, -- [1]
+					"Gathios the Shatterer", -- [2]
+					41469, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[41471] = {
 				{
 					1.999000000068918, -- [1]
@@ -7004,28 +7972,20 @@ DetailsTimeLineDB = {
 					"Beardlotion", -- [5]
 				}, -- [1]
 			},
-			[42058] = {
-				{
-					0.6450000000186265, -- [1]
-					"Gathios the Shatterer", -- [2]
-					42058, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
-			},
-			[41469] = {
-				{
-					0.6110000000335276, -- [1]
-					"Gathios the Shatterer", -- [2]
-					41469, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[41483] = {
 				{
 					3.112000000081025, -- [1]
 					"High Nethermancer Zerevor", -- [2]
 					41483, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+			},
+			[42058] = {
+				{
+					0.6450000000186265, -- [1]
+					"Gathios the Shatterer", -- [2]
+					42058, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Beardlotion", -- [5]
 				}, -- [1]
@@ -7036,19 +7996,19 @@ DetailsTimeLineDB = {
 		{
 		}, -- [12]
 		{
-			[41350] = {
-				{
-					49.88300000003073, -- [1]
-					"Essence of Desire", -- [2]
-					41350, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[41337] = {
 				{
 					96.0219999999972, -- [1]
 					"Essence of Anger", -- [2]
 					41337, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[41350] = {
+				{
+					49.88300000003073, -- [1]
+					"Essence of Desire", -- [2]
+					41350, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -7340,6 +8300,20 @@ DetailsTimeLineDB = {
 			},
 		}, -- [18]
 		{
+			[13787] = {
+				{
+					2.682000000029802, -- [1]
+					"Shadowmoon Deathshaper", -- [2]
+					13787, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.682000000029802, -- [1]
+					"Shadowmoon Deathshaper", -- [2]
+					13787, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
 			[34189] = {
 				{
 					2.682000000029802, -- [1]
@@ -7378,14 +8352,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [6]
 			},
-			[41478] = {
-				{
-					2.682000000029802, -- [1]
-					"High Nethermancer Zerevor", -- [2]
-					41478, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[41151] = {
 				{
 					2.682000000029802, -- [1]
@@ -7418,20 +8384,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
 			},
-			[13787] = {
-				{
-					2.682000000029802, -- [1]
-					"Shadowmoon Deathshaper", -- [2]
-					13787, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.682000000029802, -- [1]
-					"Shadowmoon Deathshaper", -- [2]
-					13787, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[41248] = {
 				{
 					2.682000000029802, -- [1]
@@ -7451,9 +8403,31 @@ DetailsTimeLineDB = {
 					41248, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
+			},
+			[41478] = {
+				{
+					2.682000000029802, -- [1]
+					"High Nethermancer Zerevor", -- [2]
+					41478, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [19]
 		{
+			[13787] = {
+				{
+					2.682000000029802, -- [1]
+					"Shadowmoon Deathshaper", -- [2]
+					13787, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					2.682000000029802, -- [1]
+					"Shadowmoon Deathshaper", -- [2]
+					13787, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
 			[34189] = {
 				{
 					2.682000000029802, -- [1]
@@ -7492,14 +8466,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [6]
 			},
-			[41478] = {
-				{
-					2.682000000029802, -- [1]
-					"High Nethermancer Zerevor", -- [2]
-					41478, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[41151] = {
 				{
 					2.682000000029802, -- [1]
@@ -7532,20 +8498,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
 			},
-			[13787] = {
-				{
-					2.682000000029802, -- [1]
-					"Shadowmoon Deathshaper", -- [2]
-					13787, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					2.682000000029802, -- [1]
-					"Shadowmoon Deathshaper", -- [2]
-					13787, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[41248] = {
 				{
 					2.682000000029802, -- [1]
@@ -7565,6 +8517,14 @@ DetailsTimeLineDB = {
 					41248, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
+			},
+			[41478] = {
+				{
+					2.682000000029802, -- [1]
+					"High Nethermancer Zerevor", -- [2]
+					41478, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
 			},
 		}, -- [20]
 		{
@@ -7606,6 +8566,38 @@ DetailsTimeLineDB = {
 			},
 		}, -- [22]
 		{
+			[182225] = {
+				{
+					16.19099999999162, -- [1]
+					"Archimonde", -- [2]
+					182225, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[183969] = {
+				{
+					5.211999999941327, -- [1]
+					"Desecration", -- [2]
+					183969, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[184265] = {
+				{
+					13.26599999994505, -- [1]
+					"Archimonde", -- [2]
+					184265, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[185590] = {
+				{
+					5.192999999970198, -- [1]
+					"Archimonde", -- [2]
+					185590, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[186562] = {
 				{
 					16.79799999995157, -- [1]
@@ -7620,43 +8612,11 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
-			[183969] = {
-				{
-					5.211999999941327, -- [1]
-					"Desecration", -- [2]
-					183969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[191068] = {
-				{
-					5.211999999941327, -- [1]
-					"Desecration", -- [2]
-					191068, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[186662] = {
 				{
 					9.743999999947846, -- [1]
 					"Felborne Overfiend", -- [2]
 					186662, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[188614] = {
-				{
-					8.070999999996275, -- [1]
-					"Desecration", -- [2]
-					188614, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[185590] = {
-				{
-					5.192999999970198, -- [1]
-					"Archimonde", -- [2]
-					185590, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -7680,19 +8640,11 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 			},
-			[182225] = {
+			[188614] = {
 				{
-					16.19099999999162, -- [1]
-					"Archimonde", -- [2]
-					182225, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[184265] = {
-				{
-					13.26599999994505, -- [1]
-					"Archimonde", -- [2]
-					184265, -- [3]
+					8.070999999996275, -- [1]
+					"Desecration", -- [2]
+					188614, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -7701,6 +8653,14 @@ DetailsTimeLineDB = {
 					8.070999999996275, -- [1]
 					"Desecration", -- [2]
 					188950, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[191068] = {
+				{
+					5.211999999941327, -- [1]
+					"Desecration", -- [2]
+					191068, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -7715,11 +8675,11 @@ DetailsTimeLineDB = {
 					"Beardlotion", -- [5]
 				}, -- [1]
 			},
-			[181275] = {
+			[181191] = {
 				{
-					3.26500000001397, -- [1]
-					"Demon Portal", -- [2]
-					181275, -- [3]
+					18.77199999999721, -- [1]
+					"Dread Infernal", -- [2]
+					181191, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -7731,24 +8691,16 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[181191] = {
+			[181275] = {
 				{
-					18.77199999999721, -- [1]
-					"Dread Infernal", -- [2]
-					181191, -- [3]
+					3.26500000001397, -- [1]
+					"Demon Portal", -- [2]
+					181275, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
 		}, -- [24]
 		{
-			[179583] = {
-				{
-					5.351999999955297, -- [1]
-					"Fel Lord Zakuun", -- [2]
-					179583, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[179582] = {
 				{
 					5.351999999955297, -- [1]
@@ -7769,6 +8721,14 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 			},
+			[179583] = {
+				{
+					5.351999999955297, -- [1]
+					"Fel Lord Zakuun", -- [2]
+					179583, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[179681] = {
 				{
 					13.54899999999907, -- [1]
@@ -7781,19 +8741,19 @@ DetailsTimeLineDB = {
 		{
 		}, -- [26]
 		{
-			[181718] = {
-				{
-					4.798000000067987, -- [1]
-					"Tyrant Velhari", -- [2]
-					181718, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[179986] = {
 				{
 					8.430999999982305, -- [1]
 					"Tyrant Velhari", -- [2]
 					179986, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[181718] = {
+				{
+					4.798000000067987, -- [1]
+					"Tyrant Velhari", -- [2]
+					181718, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -7804,6 +8764,14 @@ DetailsTimeLineDB = {
 					3.279999999911524, -- [1]
 					"Soulbound Construct", -- [2]
 					183023, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[183329] = {
+				{
+					12.43199999991339, -- [1]
+					"Soul of Socrethar", -- [2]
+					183329, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -7833,50 +8801,8 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [4]
 			},
-			[183329] = {
-				{
-					12.43199999991339, -- [1]
-					"Soul of Socrethar", -- [2]
-					183329, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 		}, -- [28]
 		{
-			[181827] = {
-				{
-					30.80200000002515, -- [1]
-					"Shadowfel Warden", -- [2]
-					181827, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					32.02800000004936, -- [1]
-					"Shadowfel Warden", -- [2]
-					181827, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[181912] = {
-				{
-					21.92800000007264, -- [1]
-					"Shadow-Lord Iskar", -- [2]
-					181912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					43.72900000005029, -- [1]
-					"Shadow-Lord Iskar", -- [2]
-					181912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					59.12300000002142, -- [1]
-					"Shadow-Lord Iskar", -- [2]
-					181912, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
 			[179218] = {
 				{
 					39.18500000005588, -- [1]
@@ -7893,6 +8819,45 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Beardlotion", -- [5]
 				}, -- [1]
+			},
+			[181753] = {
+				{
+					39.18500000005588, -- [1]
+					"Corrupted Talonpriest", -- [2]
+					181753, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+			},
+			[181827] = {
+				{
+					30.80200000002515, -- [1]
+					"Shadowfel Warden", -- [2]
+					181827, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					32.02800000004936, -- [1]
+					"Shadowfel Warden", -- [2]
+					181827, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[181832] = {
+				{
+					32.30200000002515, -- [1]
+					"Shadowfel Warden", -- [2]
+					181832, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+				{
+					33.52399999997579, -- [1]
+					"Shadowfel Warden", -- [2]
+					181832, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [2]
 			},
 			[181873] = {
 				{
@@ -7914,46 +8879,41 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 			},
-			[181832] = {
+			[181912] = {
 				{
-					32.30200000002515, -- [1]
-					"Shadowfel Warden", -- [2]
-					181832, -- [3]
+					21.92800000007264, -- [1]
+					"Shadow-Lord Iskar", -- [2]
+					181912, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
 				}, -- [1]
 				{
-					33.52399999997579, -- [1]
-					"Shadowfel Warden", -- [2]
-					181832, -- [3]
+					43.72900000005029, -- [1]
+					"Shadow-Lord Iskar", -- [2]
+					181912, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
 				}, -- [2]
-			},
-			[181753] = {
 				{
-					39.18500000005588, -- [1]
-					"Corrupted Talonpriest", -- [2]
-					181753, -- [3]
+					59.12300000002142, -- [1]
+					"Shadow-Lord Iskar", -- [2]
+					181912, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
+				}, -- [3]
 			},
 		}, -- [29]
 		{
-			[182170] = {
-				{
-					7.525999999954365, -- [1]
-					"Gorefiend", -- [2]
-					182170, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[182049] = {
 				{
 					10.03099999995902, -- [1]
 					"Gorefiend", -- [2]
 					182049, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[182170] = {
+				{
+					7.525999999954365, -- [1]
+					"Gorefiend", -- [2]
+					182170, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -7992,695 +8952,12 @@ DetailsTimeLineDB = {
 		{
 		}, -- [34]
 		{
-			[187074] = {
-				{
-					40.75800000003073, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [1]
-				{
-					42.25300000002608, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [2]
-				{
-					43.75400000007357, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [3]
-				{
-					45.26400000008289, -- [1]
-					"Hulking Berserker", -- [2]
-					187074, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [4]
-			},
-			[185156] = {
-				{
-					103.185999999987, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					105.1670000000158, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					107.1680000000633, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					109.1659999999683, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					113.1720000000205, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					115.1820000000298, -- [1]
-					"Gorebound Siegerider", -- [2]
-					185156, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[181155] = {
-				{
-					7.694000000017695, -- [1]
-					"Gorebound Felcaster", -- [2]
-					181155, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
-			},
-			[187052] = {
-				{
-					44.88000000000466, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [1]
-				{
-					46.86499999999069, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [2]
-				{
-					48.875, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [3]
-				{
-					50.86800000001676, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [4]
-				{
-					52.87699999997858, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [5]
-				{
-					54.88400000007823, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [6]
-				{
-					56.89100000006147, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [7]
-				{
-					58.90800000005402, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [8]
-				{
-					60.90800000005402, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [9]
-				{
-					62.9089999999851, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [10]
-				{
-					64.90000000002328, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [11]
-				{
-					66.92399999999907, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [12]
-				{
-					68.9309999999823, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [13]
-				{
-					70.91599999996834, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [14]
-				{
-					131.4470000000438, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [15]
-				{
-					131.4470000000438, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [16]
-				{
-					133.4440000000177, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [17]
-				{
-					133.4440000000177, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [18]
-				{
-					135.4400000000605, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [19]
-				{
-					135.4400000000605, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [20]
-				{
-					137.4520000000484, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [21]
-				{
-					137.4520000000484, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [22]
-				{
-					139.4520000000484, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [23]
-				{
-					139.4520000000484, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [24]
-				{
-					141.4520000000484, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [25]
-				{
-					141.4520000000484, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [26]
-				{
-					143.4610000000102, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [27]
-				{
-					143.4610000000102, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [28]
-				{
-					145.4649999999674, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [29]
-				{
-					145.4649999999674, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [30]
-				{
-					147.4500000000699, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [31]
-				{
-					147.4500000000699, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [32]
-				{
-					149.4699999999721, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [33]
-				{
-					149.4699999999721, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [34]
-				{
-					151.4670000000624, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [35]
-				{
-					151.4670000000624, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [36]
-				{
-					153.4810000000289, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [37]
-				{
-					153.4810000000289, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [38]
-				{
-					155.4860000000335, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [39]
-				{
-					155.4860000000335, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [40]
-				{
-					157.484999999986, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [41]
-				{
-					157.484999999986, -- [1]
-					"Contracted Engineer", -- [2]
-					187052, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [42]
-			},
-			[186274] = {
-				{
-					160.1529999999329, -- [1]
-					"Iron Reaver", -- [2]
-					186274, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[187172] = {
-				{
-					160.1529999999329, -- [1]
-					"Iron Reaver", -- [2]
-					187172, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[180080] = {
 				{
 					127.8640000000596, -- [1]
 					"Felfire Artillery", -- [2]
 					180080, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[188545] = {
-				{
-					46.90100000007078, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [1]
-				{
-					48.875, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [2]
-				{
-					50.88699999998789, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [3]
-				{
-					52.89500000001863, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [4]
-				{
-					54.90200000000186, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [5]
-				{
-					56.20100000000093, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [6]
-				{
-					56.91100000008009, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [7]
-				{
-					57.81099999998696, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [8]
-				{
-					58.18500000005588, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [9]
-				{
-					58.90800000005402, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [10]
-				{
-					59.80300000007264, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [11]
-				{
-					60.20600000000559, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [12]
-				{
-					60.92900000000373, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [13]
-				{
-					61.8070000000298, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [14]
-				{
-					62.20100000000093, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [15]
-				{
-					62.9089999999851, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [16]
-				{
-					63.81500000006054, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [17]
-				{
-					64.19200000003912, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [18]
-				{
-					64.91800000006333, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [19]
-				{
-					65.81300000008196, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [20]
-				{
-					66.19500000006519, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [21]
-				{
-					66.92399999999907, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [22]
-				{
-					68.20799999998417, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [23]
-				{
-					68.9309999999823, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [24]
-				{
-					70.21400000003632, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [25]
-				{
-					149.640000000014, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [26]
-				{
-					150.0339999999851, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [27]
-				{
-					151.6210000000428, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [28]
-				{
-					152.0310000000754, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [29]
-				{
-					153.6290000000736, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [30]
-				{
-					154.0400000000373, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [31]
-				{
-					155.6410000000615, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [32]
-				{
-					156.0409999999683, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [33]
-				{
-					157.6469999999972, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [34]
-				{
-					158.0439999999944, -- [1]
-					"Gorebound Felcaster", -- [2]
-					188545, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Hellfire Cannon", -- [5]
-				}, -- [35]
-			},
-			[186449] = {
-				{
-					160.1529999999329, -- [1]
-					"Iron Reaver", -- [2]
-					186449, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[184394] = {
-				{
-					6.531000000075437, -- [1]
-					"Siegemaster Mar'tak", -- [2]
-					184394, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[187721] = {
-				{
-					112.6589999999851, -- [1]
-					"Siegeworks Technician", -- [2]
-					187721, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					114.234999999986, -- [1]
-					"Siegeworks Technician", -- [2]
-					187721, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[181968] = {
-				{
-					73.76500000001397, -- [1]
-					"Gorebound Felcaster", -- [2]
-					181968, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[184370] = {
-				{
-					10.3410000000149, -- [1]
-					"Siegemaster Mar'tak", -- [2]
-					184370, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
 				}, -- [1]
 			},
 			[181120] = {
@@ -8979,21 +9256,704 @@ DetailsTimeLineDB = {
 					"Hellfire Cannon", -- [5]
 				}, -- [42]
 			},
+			[181155] = {
+				{
+					7.694000000017695, -- [1]
+					"Gorebound Felcaster", -- [2]
+					181155, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+			},
+			[181968] = {
+				{
+					73.76500000001397, -- [1]
+					"Gorebound Felcaster", -- [2]
+					181968, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[184370] = {
+				{
+					10.3410000000149, -- [1]
+					"Siegemaster Mar'tak", -- [2]
+					184370, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+			},
+			[184394] = {
+				{
+					6.531000000075437, -- [1]
+					"Siegemaster Mar'tak", -- [2]
+					184394, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[185156] = {
+				{
+					103.185999999987, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					105.1670000000158, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					107.1680000000633, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					109.1659999999683, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					113.1720000000205, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					115.1820000000298, -- [1]
+					"Gorebound Siegerider", -- [2]
+					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[186274] = {
+				{
+					160.1529999999329, -- [1]
+					"Iron Reaver", -- [2]
+					186274, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[186449] = {
+				{
+					160.1529999999329, -- [1]
+					"Iron Reaver", -- [2]
+					186449, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[187052] = {
+				{
+					44.88000000000466, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [1]
+				{
+					46.86499999999069, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [2]
+				{
+					48.875, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [3]
+				{
+					50.86800000001676, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [4]
+				{
+					52.87699999997858, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [5]
+				{
+					54.88400000007823, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [6]
+				{
+					56.89100000006147, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [7]
+				{
+					58.90800000005402, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [8]
+				{
+					60.90800000005402, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [9]
+				{
+					62.9089999999851, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [10]
+				{
+					64.90000000002328, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [11]
+				{
+					66.92399999999907, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [12]
+				{
+					68.9309999999823, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [13]
+				{
+					70.91599999996834, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [14]
+				{
+					131.4470000000438, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [15]
+				{
+					131.4470000000438, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [16]
+				{
+					133.4440000000177, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [17]
+				{
+					133.4440000000177, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [18]
+				{
+					135.4400000000605, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [19]
+				{
+					135.4400000000605, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [20]
+				{
+					137.4520000000484, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [21]
+				{
+					137.4520000000484, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [22]
+				{
+					139.4520000000484, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [23]
+				{
+					139.4520000000484, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [24]
+				{
+					141.4520000000484, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [25]
+				{
+					141.4520000000484, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [26]
+				{
+					143.4610000000102, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [27]
+				{
+					143.4610000000102, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [28]
+				{
+					145.4649999999674, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [29]
+				{
+					145.4649999999674, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [30]
+				{
+					147.4500000000699, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [31]
+				{
+					147.4500000000699, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [32]
+				{
+					149.4699999999721, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [33]
+				{
+					149.4699999999721, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [34]
+				{
+					151.4670000000624, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [35]
+				{
+					151.4670000000624, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [36]
+				{
+					153.4810000000289, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [37]
+				{
+					153.4810000000289, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [38]
+				{
+					155.4860000000335, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [39]
+				{
+					155.4860000000335, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [40]
+				{
+					157.484999999986, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [41]
+				{
+					157.484999999986, -- [1]
+					"Contracted Engineer", -- [2]
+					187052, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [42]
+			},
+			[187074] = {
+				{
+					40.75800000003073, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [1]
+				{
+					42.25300000002608, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [2]
+				{
+					43.75400000007357, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [3]
+				{
+					45.26400000008289, -- [1]
+					"Hulking Berserker", -- [2]
+					187074, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [4]
+			},
+			[187172] = {
+				{
+					160.1529999999329, -- [1]
+					"Iron Reaver", -- [2]
+					187172, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[187721] = {
+				{
+					112.6589999999851, -- [1]
+					"Siegeworks Technician", -- [2]
+					187721, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					114.234999999986, -- [1]
+					"Siegeworks Technician", -- [2]
+					187721, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[188545] = {
+				{
+					46.90100000007078, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [1]
+				{
+					48.875, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [2]
+				{
+					50.88699999998789, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [3]
+				{
+					52.89500000001863, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [4]
+				{
+					54.90200000000186, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [5]
+				{
+					56.20100000000093, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [6]
+				{
+					56.91100000008009, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [7]
+				{
+					57.81099999998696, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [8]
+				{
+					58.18500000005588, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [9]
+				{
+					58.90800000005402, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [10]
+				{
+					59.80300000007264, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [11]
+				{
+					60.20600000000559, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [12]
+				{
+					60.92900000000373, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [13]
+				{
+					61.8070000000298, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [14]
+				{
+					62.20100000000093, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [15]
+				{
+					62.9089999999851, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [16]
+				{
+					63.81500000006054, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [17]
+				{
+					64.19200000003912, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [18]
+				{
+					64.91800000006333, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [19]
+				{
+					65.81300000008196, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [20]
+				{
+					66.19500000006519, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [21]
+				{
+					66.92399999999907, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [22]
+				{
+					68.20799999998417, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [23]
+				{
+					68.9309999999823, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [24]
+				{
+					70.21400000003632, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [25]
+				{
+					149.640000000014, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [26]
+				{
+					150.0339999999851, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [27]
+				{
+					151.6210000000428, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [28]
+				{
+					152.0310000000754, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [29]
+				{
+					153.6290000000736, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [30]
+				{
+					154.0400000000373, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [31]
+				{
+					155.6410000000615, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [32]
+				{
+					156.0409999999683, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [33]
+				{
+					157.6469999999972, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [34]
+				{
+					158.0439999999944, -- [1]
+					"Gorebound Felcaster", -- [2]
+					188545, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Hellfire Cannon", -- [5]
+				}, -- [35]
+			},
 		}, -- [35]
 		{
+			[182225] = {
+				{
+					11.75, -- [1]
+					"Archimonde", -- [2]
+					182225, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[183969] = {
 				{
 					2.790999999968335, -- [1]
 					"Unknown", -- [2]
 					183969, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[191068] = {
-				{
-					2.790999999968335, -- [1]
-					"Unknown", -- [2]
-					191068, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -9005,14 +9965,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[188614] = {
-				{
-					5.684999999939464, -- [1]
-					"Desecration", -- [2]
-					188614, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[186662] = {
 				{
 					7.713999999919906, -- [1]
@@ -9021,11 +9973,11 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[182225] = {
+			[188614] = {
 				{
-					11.75, -- [1]
-					"Archimonde", -- [2]
-					182225, -- [3]
+					5.684999999939464, -- [1]
+					"Desecration", -- [2]
+					188614, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -9037,8 +9989,32 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
+			[191068] = {
+				{
+					2.790999999968335, -- [1]
+					"Unknown", -- [2]
+					191068, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 		}, -- [36]
 		{
+			[181132] = {
+				{
+					13.50199999997858, -- [1]
+					"Fel Imp", -- [2]
+					181132, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+				{
+					54.92800000007264, -- [1]
+					"Fel Imp", -- [2]
+					181132, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [2]
+			},
 			[181190] = {
 				{
 					40.76800000004005, -- [1]
@@ -9341,22 +10317,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
-			[181132] = {
-				{
-					13.50199999997858, -- [1]
-					"Fel Imp", -- [2]
-					181132, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
-				{
-					54.92800000007264, -- [1]
-					"Fel Imp", -- [2]
-					181132, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [2]
-			},
 			[181275] = {
 				{
 					3.25199999997858, -- [1]
@@ -9439,26 +10399,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [41]
 		{
-			[181873] = {
-				{
-					4.783000000054017, -- [1]
-					"Shadow-Lord Iskar", -- [2]
-					181873, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					8.445999999996275, -- [1]
-					"Shadow-Lord Iskar", -- [2]
-					181873, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					27.89899999997579, -- [1]
-					"Shadow-Lord Iskar", -- [2]
-					181873, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
 			[181827] = {
 				{
 					14.92299999995157, -- [1]
@@ -9545,6 +10485,26 @@ DetailsTimeLineDB = {
 					"Beardlotion", -- [5]
 				}, -- [10]
 			},
+			[181873] = {
+				{
+					4.783000000054017, -- [1]
+					"Shadow-Lord Iskar", -- [2]
+					181873, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					8.445999999996275, -- [1]
+					"Shadow-Lord Iskar", -- [2]
+					181873, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					27.89899999997579, -- [1]
+					"Shadow-Lord Iskar", -- [2]
+					181873, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+			},
 			[181912] = {
 				{
 					26.22800000000279, -- [1]
@@ -9567,19 +10527,19 @@ DetailsTimeLineDB = {
 			},
 		}, -- [42]
 		{
-			[182170] = {
-				{
-					7.527999999932945, -- [1]
-					"Gorefiend", -- [2]
-					182170, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[182049] = {
 				{
 					10.02799999993295, -- [1]
 					"Gorefiend", -- [2]
 					182049, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[182170] = {
+				{
+					7.527999999932945, -- [1]
+					"Gorefiend", -- [2]
+					182170, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -9604,6 +10564,36 @@ DetailsTimeLineDB = {
 			},
 		}, -- [44]
 		{
+			[184355] = {
+				{
+					8.234000000054948, -- [1]
+					"Gurtogg Bloodboil", -- [2]
+					184355, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					19.16400000010617, -- [1]
+					"Gurtogg Bloodboil", -- [2]
+					184355, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[184357] = {
+				{
+					15.1260000000475, -- [1]
+					"Gurtogg Bloodboil", -- [2]
+					184357, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[184449] = {
+				{
+					5.417000000015833, -- [1]
+					"Dia Darkwhisper", -- [2]
+					184449, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[184675] = {
 				{
 					7.421000000089407, -- [1]
@@ -9627,36 +10617,6 @@ DetailsTimeLineDB = {
 					"Beardlotion", -- [5]
 				}, -- [3]
 			},
-			[184449] = {
-				{
-					5.417000000015833, -- [1]
-					"Dia Darkwhisper", -- [2]
-					184449, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[184355] = {
-				{
-					8.234000000054948, -- [1]
-					"Gurtogg Bloodboil", -- [2]
-					184355, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					19.16400000010617, -- [1]
-					"Gurtogg Bloodboil", -- [2]
-					184355, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[184357] = {
-				{
-					15.1260000000475, -- [1]
-					"Gurtogg Bloodboil", -- [2]
-					184357, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 		}, -- [45]
 		{
 			[188148] = {
@@ -9672,19 +10632,14 @@ DetailsTimeLineDB = {
 		{
 		}, -- [47]
 		{
-			[187721] = {
+			[181155] = {
 				{
-					35.32099999999628, -- [1]
-					"Siegeworks Technician", -- [2]
-					187721, -- [3]
+					64.83400000003166, -- [1]
+					"Gorebound Felcaster", -- [2]
+					181155, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
 				}, -- [1]
-				{
-					35.99199999996927, -- [1]
-					"Siegeworks Technician", -- [2]
-					187721, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
 			},
 			[184243] = {
 				{
@@ -9693,22 +10648,6 @@ DetailsTimeLineDB = {
 					184243, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Beardlotion", -- [5]
-				}, -- [1]
-			},
-			[186274] = {
-				{
-					120.0069999999832, -- [1]
-					"Iron Reaver", -- [2]
-					186274, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[187172] = {
-				{
-					120.0069999999832, -- [1]
-					"Iron Reaver", -- [2]
-					187172, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
 			[185156] = {
@@ -9722,6 +10661,44 @@ DetailsTimeLineDB = {
 					101.6480000000447, -- [1]
 					"Gorebound Siegerider", -- [2]
 					185156, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[186274] = {
+				{
+					120.0069999999832, -- [1]
+					"Iron Reaver", -- [2]
+					186274, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[186449] = {
+				{
+					120.0069999999832, -- [1]
+					"Iron Reaver", -- [2]
+					186449, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[187172] = {
+				{
+					120.0069999999832, -- [1]
+					"Iron Reaver", -- [2]
+					187172, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[187721] = {
+				{
+					35.32099999999628, -- [1]
+					"Siegeworks Technician", -- [2]
+					187721, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					35.99199999996927, -- [1]
+					"Siegeworks Technician", -- [2]
+					187721, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
@@ -9776,39 +10753,8 @@ DetailsTimeLineDB = {
 					"Hellfire Cannon", -- [5]
 				}, -- [7]
 			},
-			[186449] = {
-				{
-					120.0069999999832, -- [1]
-					"Iron Reaver", -- [2]
-					186449, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[181155] = {
-				{
-					64.83400000003166, -- [1]
-					"Gorebound Felcaster", -- [2]
-					181155, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
-			},
 		}, -- [48]
 		{
-			[266266] = {
-				{
-					4.106000000028871, -- [1]
-					"Gorak Tul", -- [2]
-					266266, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					22.31299999996554, -- [1]
-					"Gorak Tul", -- [2]
-					266266, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[266258] = {
 				{
 					4.118999999947846, -- [1]
@@ -9823,6 +10769,20 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
+			[266266] = {
+				{
+					4.106000000028871, -- [1]
+					"Gorak Tul", -- [2]
+					266266, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					22.31299999996554, -- [1]
+					"Gorak Tul", -- [2]
+					266266, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
 			[266460] = {
 				{
 					13.10699999995995, -- [1]
@@ -9834,6 +10794,52 @@ DetailsTimeLineDB = {
 			},
 		}, -- [49]
 		{
+			[261438] = {
+				{
+					7.929000000003725, -- [1]
+					"Lord Waycrest", -- [2]
+					261438, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Lanakult-Zul'jin", -- [5]
+				}, -- [1]
+				{
+					24.96199999994133, -- [1]
+					"Lord Waycrest", -- [2]
+					261438, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Lanakult-Zul'jin", -- [5]
+				}, -- [2]
+			},
+			[261439] = {
+				{
+					10.06599999999162, -- [1]
+					"Lord Waycrest", -- [2]
+					261439, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					25.90099999995437, -- [1]
+					"Lord Waycrest", -- [2]
+					261439, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[261440] = {
+				{
+					11.58399999991525, -- [1]
+					"Lord Waycrest", -- [2]
+					261440, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Mcintyre-Zuluhed", -- [5]
+				}, -- [1]
+				{
+					27.38899999996647, -- [1]
+					"Lord Waycrest", -- [2]
+					261440, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Mcintyre-Zuluhed", -- [5]
+				}, -- [2]
+			},
 			[261446] = {
 				{
 					8.445999999996275, -- [1]
@@ -9855,6 +10861,26 @@ DetailsTimeLineDB = {
 					261446, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Lord Waycrest", -- [5]
+				}, -- [3]
+			},
+			[261447] = {
+				{
+					10.97499999997672, -- [1]
+					"Lord Waycrest", -- [2]
+					261447, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					19.22100000001956, -- [1]
+					"Lord Waycrest", -- [2]
+					261447, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					27.13399999996182, -- [1]
+					"Lord Waycrest", -- [2]
+					261447, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [3]
 			},
 			[268271] = {
@@ -9908,88 +10934,6 @@ DetailsTimeLineDB = {
 					"Mcintyre-Zuluhed", -- [5]
 				}, -- [7]
 			},
-			[271590] = {
-				{
-					0.1, -- [1]
-					"Lady Waycrest", -- [2]
-					271590, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[261439] = {
-				{
-					10.06599999999162, -- [1]
-					"Lord Waycrest", -- [2]
-					261439, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					25.90099999995437, -- [1]
-					"Lord Waycrest", -- [2]
-					261439, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[268306] = {
-				{
-					21.80299999995623, -- [1]
-					"Lady Waycrest", -- [2]
-					268306, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[261447] = {
-				{
-					10.97499999997672, -- [1]
-					"Lord Waycrest", -- [2]
-					261447, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					19.22100000001956, -- [1]
-					"Lord Waycrest", -- [2]
-					261447, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					27.13399999996182, -- [1]
-					"Lord Waycrest", -- [2]
-					261447, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-			},
-			[261438] = {
-				{
-					7.929000000003725, -- [1]
-					"Lord Waycrest", -- [2]
-					261438, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Lanakult-Zul'jin", -- [5]
-				}, -- [1]
-				{
-					24.96199999994133, -- [1]
-					"Lord Waycrest", -- [2]
-					261438, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Lanakult-Zul'jin", -- [5]
-				}, -- [2]
-			},
-			[261440] = {
-				{
-					11.58399999991525, -- [1]
-					"Lord Waycrest", -- [2]
-					261440, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Mcintyre-Zuluhed", -- [5]
-				}, -- [1]
-				{
-					27.38899999996647, -- [1]
-					"Lord Waycrest", -- [2]
-					261440, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Mcintyre-Zuluhed", -- [5]
-				}, -- [2]
-			},
 			[268278] = {
 				{
 					3.581000000005588, -- [1]
@@ -10034,8 +10978,32 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [7]
 			},
+			[268306] = {
+				{
+					21.80299999995623, -- [1]
+					"Lady Waycrest", -- [2]
+					268306, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[271590] = {
+				{
+					0.1, -- [1]
+					"Lady Waycrest", -- [2]
+					271590, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 		}, -- [50]
 		{
+			[264693] = {
+				{
+					5.842000000062399, -- [1]
+					"Raal the Gluttonous", -- [2]
+					264693, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[264694] = {
 				{
 					8.24800000002142, -- [1]
@@ -10068,30 +11036,8 @@ DetailsTimeLineDB = {
 					"Beardlotion", -- [5]
 				}, -- [3]
 			},
-			[264693] = {
-				{
-					5.842000000062399, -- [1]
-					"Raal the Gluttonous", -- [2]
-					264693, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 		}, -- [51]
 		{
-			[260551] = {
-				{
-					9.871999999973923, -- [1]
-					"Soulbound Goliath", -- [2]
-					260551, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					31.62599999993108, -- [1]
-					"Soulbound Goliath", -- [2]
-					260551, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[260508] = {
 				{
 					7.87300000002142, -- [1]
@@ -10123,114 +11069,29 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
+			[260551] = {
+				{
+					9.871999999973923, -- [1]
+					"Soulbound Goliath", -- [2]
+					260551, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					31.62599999993108, -- [1]
+					"Soulbound Goliath", -- [2]
+					260551, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
 		}, -- [52]
 		{
-			[261264] = {
+			[260696] = {
 				{
-					9.01500000001397, -- [1]
-					"Sister Solena", -- [2]
-					261264, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[261266] = {
-				{
-					17.37699999997858, -- [1]
+					17.76699999999255, -- [1]
 					"Sister Malady", -- [2]
-					261266, -- [3]
+					260696, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[260698] = {
-				{
-					5.630999999935739, -- [1]
-					"Sister Solena", -- [2]
-					260698, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Lanakult-Zul'jin", -- [5]
-				}, -- [1]
-			},
-			[260805] = {
-				{
-					1.496999999973923, -- [1]
-					"Sister Solena", -- [2]
-					260805, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					12.84499999997206, -- [1]
-					"Sister Malady", -- [2]
-					260805, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					20.52999999991152, -- [1]
-					"Sister Briar", -- [2]
-					260805, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					31.84399999992456, -- [1]
-					"Sister Solena", -- [2]
-					260805, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					37.5, -- [1]
-					"Sister Malady", -- [2]
-					260805, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					43.55299999995623, -- [1]
-					"Sister Briar", -- [2]
-					260805, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-			},
-			[260852] = {
-				{
-					11.32199999992736, -- [1]
-					"Sister Malady", -- [2]
-					260852, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Focusing Iris", -- [5]
-				}, -- [1]
-				{
-					19.02000000001863, -- [1]
-					"Sister Briar", -- [2]
-					260852, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Focusing Iris", -- [5]
-				}, -- [2]
-				{
-					30.32499999995343, -- [1]
-					"Sister Solena", -- [2]
-					260852, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Focusing Iris", -- [5]
-				}, -- [3]
-				{
-					35.9759999999078, -- [1]
-					"Sister Malady", -- [2]
-					260852, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Focusing Iris", -- [5]
-				}, -- [4]
-				{
-					42.04999999993015, -- [1]
-					"Sister Briar", -- [2]
-					260852, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Focusing Iris", -- [5]
-				}, -- [5]
-			},
-			[261265] = {
-				{
-					28.05199999990873, -- [1]
-					"Sister Briar", -- [2]
-					261265, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
+					"Derine", -- [5]
 				}, -- [1]
 			},
 			[260697] = {
@@ -10240,6 +11101,15 @@ DetailsTimeLineDB = {
 					260697, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Derine", -- [5]
+				}, -- [1]
+			},
+			[260698] = {
+				{
+					5.630999999935739, -- [1]
+					"Sister Solena", -- [2]
+					260698, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Lanakult-Zul'jin", -- [5]
 				}, -- [1]
 			},
 			[260699] = {
@@ -10292,6 +11162,85 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Knuckslynne-Zul'jin", -- [5]
 				}, -- [7]
+			},
+			[260700] = {
+				{
+					1.978000000002794, -- [1]
+					"Sister Malady", -- [2]
+					260700, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Lanakult-Zul'jin", -- [5]
+				}, -- [1]
+				{
+					4.408999999985099, -- [1]
+					"Sister Malady", -- [2]
+					260700, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Knuckslynne-Zul'jin", -- [5]
+				}, -- [2]
+				{
+					6.860999999917112, -- [1]
+					"Sister Malady", -- [2]
+					260700, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Knuckslynne-Zul'jin", -- [5]
+				}, -- [3]
+				{
+					9.305999999982305, -- [1]
+					"Sister Malady", -- [2]
+					260700, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Knuckslynne-Zul'jin", -- [5]
+				}, -- [4]
+				{
+					20.19599999999628, -- [1]
+					"Sister Malady", -- [2]
+					260700, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Knuckslynne-Zul'jin", -- [5]
+				}, -- [5]
+				{
+					22.62099999992643, -- [1]
+					"Sister Malady", -- [2]
+					260700, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Mcintyre-Zuluhed", -- [5]
+				}, -- [6]
+				{
+					25.03899999998976, -- [1]
+					"Sister Malady", -- [2]
+					260700, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Derine", -- [5]
+				}, -- [7]
+				{
+					27.47999999998137, -- [1]
+					"Sister Malady", -- [2]
+					260700, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Mcintyre-Zuluhed", -- [5]
+				}, -- [8]
+				{
+					29.86599999992177, -- [1]
+					"Sister Malady", -- [2]
+					260700, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Knuckslynne-Zul'jin", -- [5]
+				}, -- [9]
+				{
+					32.30199999990873, -- [1]
+					"Sister Malady", -- [2]
+					260700, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [10]
+				{
+					34.73099999991246, -- [1]
+					"Sister Malady", -- [2]
+					260700, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [11]
 			},
 			[260701] = {
 				{
@@ -10386,94 +11335,6 @@ DetailsTimeLineDB = {
 					"Mcintyre-Zuluhed", -- [5]
 				}, -- [13]
 			},
-			[260700] = {
-				{
-					1.978000000002794, -- [1]
-					"Sister Malady", -- [2]
-					260700, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Lanakult-Zul'jin", -- [5]
-				}, -- [1]
-				{
-					4.408999999985099, -- [1]
-					"Sister Malady", -- [2]
-					260700, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Knuckslynne-Zul'jin", -- [5]
-				}, -- [2]
-				{
-					6.860999999917112, -- [1]
-					"Sister Malady", -- [2]
-					260700, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Knuckslynne-Zul'jin", -- [5]
-				}, -- [3]
-				{
-					9.305999999982305, -- [1]
-					"Sister Malady", -- [2]
-					260700, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Knuckslynne-Zul'jin", -- [5]
-				}, -- [4]
-				{
-					20.19599999999628, -- [1]
-					"Sister Malady", -- [2]
-					260700, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Knuckslynne-Zul'jin", -- [5]
-				}, -- [5]
-				{
-					22.62099999992643, -- [1]
-					"Sister Malady", -- [2]
-					260700, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Mcintyre-Zuluhed", -- [5]
-				}, -- [6]
-				{
-					25.03899999998976, -- [1]
-					"Sister Malady", -- [2]
-					260700, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Derine", -- [5]
-				}, -- [7]
-				{
-					27.47999999998137, -- [1]
-					"Sister Malady", -- [2]
-					260700, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Mcintyre-Zuluhed", -- [5]
-				}, -- [8]
-				{
-					29.86599999992177, -- [1]
-					"Sister Malady", -- [2]
-					260700, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Knuckslynne-Zul'jin", -- [5]
-				}, -- [9]
-				{
-					32.30199999990873, -- [1]
-					"Sister Malady", -- [2]
-					260700, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [10]
-				{
-					34.73099999991246, -- [1]
-					"Sister Malady", -- [2]
-					260700, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [11]
-			},
-			[260696] = {
-				{
-					17.76699999999255, -- [1]
-					"Sister Malady", -- [2]
-					260696, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Derine", -- [5]
-				}, -- [1]
-			},
 			[260741] = {
 				{
 					28.6589999999851, -- [1]
@@ -10483,8 +11344,329 @@ DetailsTimeLineDB = {
 					"Knuckslynne-Zul'jin", -- [5]
 				}, -- [1]
 			},
+			[260805] = {
+				{
+					1.496999999973923, -- [1]
+					"Sister Solena", -- [2]
+					260805, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					12.84499999997206, -- [1]
+					"Sister Malady", -- [2]
+					260805, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					20.52999999991152, -- [1]
+					"Sister Briar", -- [2]
+					260805, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					31.84399999992456, -- [1]
+					"Sister Solena", -- [2]
+					260805, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					37.5, -- [1]
+					"Sister Malady", -- [2]
+					260805, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					43.55299999995623, -- [1]
+					"Sister Briar", -- [2]
+					260805, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
+			[260852] = {
+				{
+					11.32199999992736, -- [1]
+					"Sister Malady", -- [2]
+					260852, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Focusing Iris", -- [5]
+				}, -- [1]
+				{
+					19.02000000001863, -- [1]
+					"Sister Briar", -- [2]
+					260852, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Focusing Iris", -- [5]
+				}, -- [2]
+				{
+					30.32499999995343, -- [1]
+					"Sister Solena", -- [2]
+					260852, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Focusing Iris", -- [5]
+				}, -- [3]
+				{
+					35.9759999999078, -- [1]
+					"Sister Malady", -- [2]
+					260852, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Focusing Iris", -- [5]
+				}, -- [4]
+				{
+					42.04999999993015, -- [1]
+					"Sister Briar", -- [2]
+					260852, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Focusing Iris", -- [5]
+				}, -- [5]
+			},
+			[261264] = {
+				{
+					9.01500000001397, -- [1]
+					"Sister Solena", -- [2]
+					261264, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[261265] = {
+				{
+					28.05199999990873, -- [1]
+					"Sister Briar", -- [2]
+					261265, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[261266] = {
+				{
+					17.37699999997858, -- [1]
+					"Sister Malady", -- [2]
+					261266, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 		}, -- [53]
 		{
+			[24450] = {
+				{
+					135.9459999999963, -- [1]
+					"Rashar", -- [2]
+					24450, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[95826] = {
+				{
+					135.9459999999963, -- [1]
+					"Unknown", -- [2]
+					95826, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Bluewax Drumtaker", -- [5]
+				}, -- [1]
+			},
+			[198635] = {
+				{
+					5.945000000065193, -- [1]
+					"Kur'talos Ravencrest", -- [2]
+					198635, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Titsumi-Stormrage", -- [5]
+				}, -- [1]
+				{
+					18.10800000000745, -- [1]
+					"Kur'talos Ravencrest", -- [2]
+					198635, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Titsumi-Stormrage", -- [5]
+				}, -- [2]
+			},
+			[198641] = {
+				{
+					13.31700000003912, -- [1]
+					"Kur'talos Ravencrest", -- [2]
+					198641, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Lockyari", -- [5]
+				}, -- [1]
+			},
+			[198820] = {
+				{
+					13.81100000010338, -- [1]
+					"Latosius", -- [2]
+					198820, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[198833] = {
+				{
+					2.37300000002142, -- [1]
+					"Latosius", -- [2]
+					198833, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					6.040000000037253, -- [1]
+					"Latosius", -- [2]
+					198833, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					9.67000000004191, -- [1]
+					"Latosius", -- [2]
+					198833, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					20.62900000007357, -- [1]
+					"Latosius", -- [2]
+					198833, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					24.27000000001863, -- [1]
+					"Latosius", -- [2]
+					198833, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+			},
+			[199143] = {
+				{
+					66.3190000000177, -- [1]
+					"Dantalionax", -- [2]
+					199143, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					133.1450000000186, -- [1]
+					"Dantalionax", -- [2]
+					199143, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[199193] = {
+				{
+					79.0460000000894, -- [1]
+					"Dantalionax", -- [2]
+					199193, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[199567] = {
+				{
+					85.57300000009127, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					87.1830000000773, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					88.77800000004936, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					90.38400000007823, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					91.97000000008848, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					93.57900000002701, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+				{
+					95.19000000006054, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [7]
+				{
+					96.77700000000186, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [8]
+				{
+					98.39000000001397, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [9]
+				{
+					99.97600000002421, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [10]
+				{
+					101.564000000013, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [11]
+				{
+					103.189000000013, -- [1]
+					"Image of Latosius", -- [2]
+					199567, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [12]
+			},
+			[202019] = {
+				{
+					55.125, -- [1]
+					"Dantalionax", -- [2]
+					202019, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Titsumi-Stormrage", -- [5]
+				}, -- [1]
+				{
+					63.64500000001863, -- [1]
+					"Dantalionax", -- [2]
+					202019, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Titsumi-Stormrage", -- [5]
+				}, -- [2]
+				{
+					72.15300000004936, -- [1]
+					"Dantalionax", -- [2]
+					202019, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Titsumi-Stormrage", -- [5]
+				}, -- [3]
+				{
+					113.4890000000596, -- [1]
+					"Dantalionax", -- [2]
+					202019, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Titsumi-Stormrage", -- [5]
+				}, -- [4]
+				{
+					121.9750000000931, -- [1]
+					"Dantalionax", -- [2]
+					202019, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Titsumi-Stormrage", -- [5]
+				}, -- [5]
+				{
+					130.4640000000363, -- [1]
+					"Dantalionax", -- [2]
+					202019, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Titsumi-Stormrage", -- [5]
+				}, -- [6]
+			},
 			[241672] = {
 				{
 					10.80100000009406, -- [1]
@@ -10565,228 +11747,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [13]
 			},
-			[24450] = {
-				{
-					135.9459999999963, -- [1]
-					"Rashar", -- [2]
-					24450, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[198641] = {
-				{
-					13.31700000003912, -- [1]
-					"Kur'talos Ravencrest", -- [2]
-					198641, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Lockyari", -- [5]
-				}, -- [1]
-			},
-			[199193] = {
-				{
-					79.0460000000894, -- [1]
-					"Dantalionax", -- [2]
-					199193, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[198820] = {
-				{
-					13.81100000010338, -- [1]
-					"Latosius", -- [2]
-					198820, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[198833] = {
-				{
-					2.37300000002142, -- [1]
-					"Latosius", -- [2]
-					198833, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					6.040000000037253, -- [1]
-					"Latosius", -- [2]
-					198833, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					9.67000000004191, -- [1]
-					"Latosius", -- [2]
-					198833, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					20.62900000007357, -- [1]
-					"Latosius", -- [2]
-					198833, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					24.27000000001863, -- [1]
-					"Latosius", -- [2]
-					198833, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-			},
-			[202019] = {
-				{
-					55.125, -- [1]
-					"Dantalionax", -- [2]
-					202019, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Titsumi-Stormrage", -- [5]
-				}, -- [1]
-				{
-					63.64500000001863, -- [1]
-					"Dantalionax", -- [2]
-					202019, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Titsumi-Stormrage", -- [5]
-				}, -- [2]
-				{
-					72.15300000004936, -- [1]
-					"Dantalionax", -- [2]
-					202019, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Titsumi-Stormrage", -- [5]
-				}, -- [3]
-				{
-					113.4890000000596, -- [1]
-					"Dantalionax", -- [2]
-					202019, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Titsumi-Stormrage", -- [5]
-				}, -- [4]
-				{
-					121.9750000000931, -- [1]
-					"Dantalionax", -- [2]
-					202019, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Titsumi-Stormrage", -- [5]
-				}, -- [5]
-				{
-					130.4640000000363, -- [1]
-					"Dantalionax", -- [2]
-					202019, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Titsumi-Stormrage", -- [5]
-				}, -- [6]
-			},
-			[199567] = {
-				{
-					85.57300000009127, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					87.1830000000773, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					88.77800000004936, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					90.38400000007823, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					91.97000000008848, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					93.57900000002701, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					95.19000000006054, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [7]
-				{
-					96.77700000000186, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [8]
-				{
-					98.39000000001397, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [9]
-				{
-					99.97600000002421, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [10]
-				{
-					101.564000000013, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [11]
-				{
-					103.189000000013, -- [1]
-					"Image of Latosius", -- [2]
-					199567, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [12]
-			},
-			[199143] = {
-				{
-					66.3190000000177, -- [1]
-					"Dantalionax", -- [2]
-					199143, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					133.1450000000186, -- [1]
-					"Dantalionax", -- [2]
-					199143, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[198635] = {
-				{
-					5.945000000065193, -- [1]
-					"Kur'talos Ravencrest", -- [2]
-					198635, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Titsumi-Stormrage", -- [5]
-				}, -- [1]
-				{
-					18.10800000000745, -- [1]
-					"Kur'talos Ravencrest", -- [2]
-					198635, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Titsumi-Stormrage", -- [5]
-				}, -- [2]
-			},
-			[95826] = {
-				{
-					135.9459999999963, -- [1]
-					"Unknown", -- [2]
-					95826, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Bluewax Drumtaker", -- [5]
-				}, -- [1]
-			},
 		}, -- [54]
 		{
 			[198073] = {
@@ -10841,29 +11801,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [55]
 		{
-			[197696] = {
-				{
-					47.72899999993388, -- [1]
-					"Illysanna Ravencrest", -- [2]
-					197696, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Unknown", -- [5]
-				}, -- [1]
-				{
-					61.18099999998231, -- [1]
-					"Illysanna Ravencrest", -- [2]
-					197696, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Illysanna Ravencrest", -- [5]
-				}, -- [2]
-				{
-					74.70699999993667, -- [1]
-					"Illysanna Ravencrest", -- [2]
-					197696, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Illysanna Ravencrest", -- [5]
-				}, -- [3]
-			},
 			[197418] = {
 				{
 					9.40700000000652, -- [1]
@@ -10887,17 +11824,25 @@ DetailsTimeLineDB = {
 					"Titsumi-Stormrage", -- [5]
 				}, -- [3]
 			},
-			[197974] = {
+			[197478] = {
 				{
-					67.33199999993667, -- [1]
-					"Soul-torn Vanguard", -- [2]
-					197974, -- [3]
+					10.00599999993574, -- [1]
+					"Illysanna Ravencrest", -- [2]
+					197478, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[197484] = {
+				{
+					16.11699999996927, -- [1]
+					"Illysanna Ravencrest", -- [2]
+					197484, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
-					89.17499999993015, -- [1]
-					"Soul-torn Vanguard", -- [2]
-					197974, -- [3]
+					17.00399999995716, -- [1]
+					"Illysanna Ravencrest", -- [2]
+					197484, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
@@ -10924,28 +11869,6 @@ DetailsTimeLineDB = {
 					"Beardlotion", -- [5]
 				}, -- [3]
 			},
-			[197484] = {
-				{
-					16.11699999996927, -- [1]
-					"Illysanna Ravencrest", -- [2]
-					197484, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					17.00399999995716, -- [1]
-					"Illysanna Ravencrest", -- [2]
-					197484, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[197478] = {
-				{
-					10.00599999993574, -- [1]
-					"Illysanna Ravencrest", -- [2]
-					197478, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[197687] = {
 				{
 					47.72899999993388, -- [1]
@@ -10968,6 +11891,43 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Lockyari", -- [5]
 				}, -- [3]
+			},
+			[197696] = {
+				{
+					47.72899999993388, -- [1]
+					"Illysanna Ravencrest", -- [2]
+					197696, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Unknown", -- [5]
+				}, -- [1]
+				{
+					61.18099999998231, -- [1]
+					"Illysanna Ravencrest", -- [2]
+					197696, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Illysanna Ravencrest", -- [5]
+				}, -- [2]
+				{
+					74.70699999993667, -- [1]
+					"Illysanna Ravencrest", -- [2]
+					197696, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Illysanna Ravencrest", -- [5]
+				}, -- [3]
+			},
+			[197974] = {
+				{
+					67.33199999993667, -- [1]
+					"Soul-torn Vanguard", -- [2]
+					197974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					89.17499999993015, -- [1]
+					"Soul-torn Vanguard", -- [2]
+					197974, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
 			},
 		}, -- [56]
 		{
@@ -11069,6 +12029,22 @@ DetailsTimeLineDB = {
 			},
 		}, -- [58]
 		{
+			[185539] = {
+				{
+					3.280999999959022, -- [1]
+					"Destructor Tentacle", -- [2]
+					185539, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Alvar-Quel'Thalas", -- [5]
+				}, -- [1]
+				{
+					34.8519999999553, -- [1]
+					"Destructor Tentacle", -- [2]
+					185539, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Alvar-Quel'Thalas", -- [5]
+				}, -- [2]
+			},
 			[196947] = {
 				{
 					57.93299999996088, -- [1]
@@ -11082,26 +12058,6 @@ DetailsTimeLineDB = {
 					196947, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-			},
-			[198495] = {
-				{
-					91.54899999999907, -- [1]
-					"Helya", -- [2]
-					198495, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					112.2049999999581, -- [1]
-					"Helya", -- [2]
-					198495, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					176.9899999999907, -- [1]
-					"Helya", -- [2]
-					198495, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
 			},
 			[197117] = {
 				{
@@ -11299,21 +12255,25 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [13]
 			},
-			[185539] = {
+			[198495] = {
 				{
-					3.280999999959022, -- [1]
-					"Destructor Tentacle", -- [2]
-					185539, -- [3]
+					91.54899999999907, -- [1]
+					"Helya", -- [2]
+					198495, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Alvar-Quel'Thalas", -- [5]
 				}, -- [1]
 				{
-					34.8519999999553, -- [1]
-					"Destructor Tentacle", -- [2]
-					185539, -- [3]
+					112.2049999999581, -- [1]
+					"Helya", -- [2]
+					198495, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Alvar-Quel'Thalas", -- [5]
 				}, -- [2]
+				{
+					176.9899999999907, -- [1]
+					"Helya", -- [2]
+					198495, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
 			},
 			[227233] = {
 				{
@@ -11363,22 +12323,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [60]
 		{
-			[194112] = {
-				{
-					29.78299999999581, -- [1]
-					"God-King Skovald", -- [2]
-					194112, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[193826] = {
-				{
-					14.41499999997905, -- [1]
-					"God-King Skovald", -- [2]
-					193826, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[193659] = {
 				{
 					7.568999999959488, -- [1]
@@ -11431,16 +12375,24 @@ DetailsTimeLineDB = {
 					"Namaarie-ShadowCouncil", -- [5]
 				}, -- [1]
 			},
-		}, -- [61]
-		{
-			[196543] = {
+			[193826] = {
 				{
-					5.934999999997672, -- [1]
-					"Fenryr", -- [2]
-					196543, -- [3]
+					14.41499999997905, -- [1]
+					"God-King Skovald", -- [2]
+					193826, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
+			[194112] = {
+				{
+					29.78299999999581, -- [1]
+					"God-King Skovald", -- [2]
+					194112, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+		}, -- [61]
+		{
 			[196512] = {
 				{
 					21.44099999999162, -- [1]
@@ -11449,11 +12401,11 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[197558] = {
+			[196543] = {
 				{
-					13.50399999995716, -- [1]
+					5.934999999997672, -- [1]
 					"Fenryr", -- [2]
-					197558, -- [3]
+					196543, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -11466,21 +12418,29 @@ DetailsTimeLineDB = {
 					"Alys-ShadowCouncil", -- [5]
 				}, -- [1]
 			},
-		}, -- [62]
-		{
-			[196543] = {
+			[197558] = {
 				{
-					7.518999999971129, -- [1]
+					13.50399999995716, -- [1]
 					"Fenryr", -- [2]
-					196543, -- [3]
+					197558, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
+		}, -- [62]
+		{
 			[196512] = {
 				{
 					21.78699999995297, -- [1]
 					"Fenryr", -- [2]
 					196512, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[196543] = {
+				{
+					7.518999999971129, -- [1]
+					"Fenryr", -- [2]
+					196543, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -11494,6 +12454,14 @@ DetailsTimeLineDB = {
 			},
 		}, -- [63]
 		{
+			[192158] = {
+				{
+					37.95699999999488, -- [1]
+					"Olmyr the Enlightened", -- [2]
+					192158, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[192288] = {
 				{
 					33.3760000000475, -- [1]
@@ -11501,14 +12469,6 @@ DetailsTimeLineDB = {
 					192288, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Chunkychax-Frostmourne", -- [5]
-				}, -- [1]
-			},
-			[192158] = {
-				{
-					37.95699999999488, -- [1]
-					"Olmyr the Enlightened", -- [2]
-					192158, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
 			[200901] = {
@@ -11521,6 +12481,20 @@ DetailsTimeLineDB = {
 			},
 		}, -- [64]
 		{
+			[188404] = {
+				{
+					17.50199999997858, -- [1]
+					"Storm Drake", -- [2]
+					188404, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					22.76500000001397, -- [1]
+					"Storm Drake", -- [2]
+					188404, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
 			[191284] = {
 				{
 					10.7050000000163, -- [1]
@@ -11559,30 +12533,8 @@ DetailsTimeLineDB = {
 					"Alys-ShadowCouncil", -- [5]
 				}, -- [2]
 			},
-			[188404] = {
-				{
-					17.50199999997858, -- [1]
-					"Storm Drake", -- [2]
-					188404, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					22.76500000001397, -- [1]
-					"Storm Drake", -- [2]
-					188404, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 		}, -- [65]
 		{
-			[192985] = {
-				{
-					29.08899999997811, -- [1]
-					"Wrath of Azshara", -- [2]
-					192985, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[192617] = {
 				{
 					18.36300000001211, -- [1]
@@ -11600,15 +12552,43 @@ DetailsTimeLineDB = {
 					"Mustache-Aegwynn", -- [5]
 				}, -- [1]
 			},
-		}, -- [66]
-		{
-			[197550] = {
+			[192985] = {
 				{
-					37.32300000003306, -- [1]
-					"King Deepbeard", -- [2]
-					197550, -- [3]
+					29.08899999997811, -- [1]
+					"Wrath of Azshara", -- [2]
+					192985, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
+			},
+		}, -- [66]
+		{
+			[193018] = {
+				{
+					12.62200000003213, -- [1]
+					"King Deepbeard", -- [2]
+					193018, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					45.40100000001257, -- [1]
+					"King Deepbeard", -- [2]
+					193018, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[193051] = {
+				{
+					20.34400000004098, -- [1]
+					"King Deepbeard", -- [2]
+					193051, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					50.68600000004517, -- [1]
+					"King Deepbeard", -- [2]
+					193051, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
 			},
 			[193093] = {
 				{
@@ -11632,34 +12612,6 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Lanzyr-Kel'Thuzad", -- [5]
 				}, -- [3]
-			},
-			[193051] = {
-				{
-					20.34400000004098, -- [1]
-					"King Deepbeard", -- [2]
-					193051, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					50.68600000004517, -- [1]
-					"King Deepbeard", -- [2]
-					193051, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
-			[193018] = {
-				{
-					12.62200000003213, -- [1]
-					"King Deepbeard", -- [2]
-					193018, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					45.40100000001257, -- [1]
-					"King Deepbeard", -- [2]
-					193018, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
 			},
 			[193152] = {
 				{
@@ -11737,53 +12689,29 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [10]
 			},
-		}, -- [67]
-		{
-			[202680] = {
+			[197550] = {
 				{
-					28.28200000000652, -- [1]
-					"Serpentrix", -- [2]
-					202680, -- [3]
+					37.32300000003306, -- [1]
+					"King Deepbeard", -- [2]
+					197550, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[192050] = {
+		}, -- [67]
+		{
+			[191848] = {
 				{
-					11.125, -- [1]
+					28.28200000000652, -- [1]
 					"Serpentrix", -- [2]
-					192050, -- [3]
+					191848, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 				{
-					20.41099999996368, -- [1]
+					55.01899999997113, -- [1]
 					"Serpentrix", -- [2]
-					192050, -- [3]
+					191848, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
-				{
-					29.66099999996368, -- [1]
-					"Serpentrix", -- [2]
-					192050, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					39.02999999996973, -- [1]
-					"Serpentrix", -- [2]
-					192050, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					48.66399999998976, -- [1]
-					"Serpentrix", -- [2]
-					192050, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [5]
-				{
-					87.59599999996135, -- [1]
-					"Serpentrix", -- [2]
-					192050, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
 			},
 			[191855] = {
 				{
@@ -11939,6 +12867,44 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [22]
 			},
+			[192050] = {
+				{
+					11.125, -- [1]
+					"Serpentrix", -- [2]
+					192050, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					20.41099999996368, -- [1]
+					"Serpentrix", -- [2]
+					192050, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					29.66099999996368, -- [1]
+					"Serpentrix", -- [2]
+					192050, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					39.02999999996973, -- [1]
+					"Serpentrix", -- [2]
+					192050, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
+				{
+					48.66399999998976, -- [1]
+					"Serpentrix", -- [2]
+					192050, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [5]
+				{
+					87.59599999996135, -- [1]
+					"Serpentrix", -- [2]
+					192050, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [6]
+			},
 			[195561] = {
 				{
 					45.30999999999767, -- [1]
@@ -11983,22 +12949,38 @@ DetailsTimeLineDB = {
 					"Millovicha-Dalaran", -- [5]
 				}, -- [6]
 			},
-			[191848] = {
+			[202680] = {
 				{
 					28.28200000000652, -- [1]
 					"Serpentrix", -- [2]
-					191848, -- [3]
+					202680, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
-				{
-					55.01899999997113, -- [1]
-					"Serpentrix", -- [2]
-					191848, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
 			},
 		}, -- [68]
 		{
+			[193597] = {
+				{
+					14.68499999999767, -- [1]
+					"Lady Hatecoil", -- [2]
+					193597, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					51.08799999998882, -- [1]
+					"Lady Hatecoil", -- [2]
+					193597, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[193611] = {
+				{
+					29.27500000002328, -- [1]
+					"Lady Hatecoil", -- [2]
+					193611, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[193636] = {
 				{
 					25.27000000001863, -- [1]
@@ -12031,27 +13013,11 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [5]
 			},
-			[193716] = {
-				{
-					18.26699999999255, -- [1]
-					"Lady Hatecoil", -- [2]
-					193716, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[193682] = {
 				{
 					21.20199999999022, -- [1]
 					"Lady Hatecoil", -- [2]
 					193682, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			[193611] = {
-				{
-					29.27500000002328, -- [1]
-					"Lady Hatecoil", -- [2]
-					193611, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -12063,52 +13029,21 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[193597] = {
+			[193716] = {
 				{
-					14.68499999999767, -- [1]
+					18.26699999999255, -- [1]
 					"Lady Hatecoil", -- [2]
-					193597, -- [3]
+					193716, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
-				{
-					51.08799999998882, -- [1]
-					"Lady Hatecoil", -- [2]
-					193597, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
 			},
 		}, -- [69]
 		{
-			[192131] = {
-				{
-					12.38300000003073, -- [1]
-					"Warlord Parjesh", -- [2]
-					192131, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Mustache-Aegwynn", -- [5]
-				}, -- [1]
-			},
-			[192138] = {
+			[191900] = {
 				{
 					33.11800000001676, -- [1]
-					"Hatecoil Crestrider", -- [2]
-					192138, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Mustache-Aegwynn", -- [5]
-				}, -- [1]
-				{
-					36.77400000003399, -- [1]
-					"Hatecoil Crestrider", -- [2]
-					192138, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [2]
-			},
-			[192073] = {
-				{
-					25.32200000004377, -- [1]
 					"Warlord Parjesh", -- [2]
-					192073, -- [3]
+					191900, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -12120,11 +13055,28 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
+			[192073] = {
+				{
+					25.32200000004377, -- [1]
+					"Warlord Parjesh", -- [2]
+					192073, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 			[192094] = {
 				{
 					34.2730000000447, -- [1]
 					"Warlord Parjesh", -- [2]
 					192094, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Mustache-Aegwynn", -- [5]
+				}, -- [1]
+			},
+			[192131] = {
+				{
+					12.38300000003073, -- [1]
+					"Warlord Parjesh", -- [2]
+					192131, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 					"Mustache-Aegwynn", -- [5]
 				}, -- [1]
@@ -12143,57 +13095,32 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
-			[191900] = {
+			[192138] = {
 				{
 					33.11800000001676, -- [1]
-					"Warlord Parjesh", -- [2]
-					191900, -- [3]
+					"Hatecoil Crestrider", -- [2]
+					192138, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
+					"Mustache-Aegwynn", -- [5]
 				}, -- [1]
+				{
+					36.77400000003399, -- [1]
+					"Hatecoil Crestrider", -- [2]
+					192138, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [2]
 			},
 		}, -- [70]
 		{
-			[197454] = {
+			[85415] = {
 				{
-					73.81100000004517, -- [1]
-					"Avatar of Vengeance", -- [2]
-					197454, -- [3]
+					123.2489999999525, -- [1]
+					"Smolderhide Warrior", -- [2]
+					85415, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
+					"Adahline-BloodFurnace", -- [5]
 				}, -- [1]
-				{
-					93.83100000000559, -- [1]
-					"Avatar of Vengeance", -- [2]
-					197454, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Fluffybooty-Firetree", -- [5]
-				}, -- [2]
-			},
-			[213583] = {
-				{
-					10.68400000000838, -- [1]
-					"Cordana Felsong", -- [2]
-					213583, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					43.46300000004703, -- [1]
-					"Cordana Felsong", -- [2]
-					213583, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					76.19200000003912, -- [1]
-					"Cordana Felsong", -- [2]
-					213583, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [3]
-				{
-					108.9650000000256, -- [1]
-					"Cordana Felsong", -- [2]
-					213583, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
 			},
 			[126256] = {
 				{
@@ -12211,11 +13138,20 @@ DetailsTimeLineDB = {
 					"Adahline-BloodFurnace", -- [5]
 				}, -- [2]
 			},
-			[197333] = {
+			[176718] = {
 				{
-					15.10500000003958, -- [1]
-					"Cordana Felsong", -- [2]
-					197333, -- [3]
+					123.2489999999525, -- [1]
+					"Smolderhide Hunter", -- [2]
+					176718, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Adahline-BloodFurnace", -- [5]
+				}, -- [1]
+			},
+			[194598] = {
+				{
+					123.2489999999525, -- [1]
+					"Smolderhide Warrior", -- [2]
+					194598, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -12256,50 +13192,6 @@ DetailsTimeLineDB = {
 					"Xylah-Misha", -- [5]
 				}, -- [5]
 			},
-			[206459] = {
-				{
-					15.52000000001863, -- [1]
-					"Avatar of Shadow", -- [2]
-					206459, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
-				{
-					16.73200000001816, -- [1]
-					"Avatar of Shadow", -- [2]
-					206459, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Bowlo-Silvermoon", -- [5]
-				}, -- [2]
-				{
-					17.95200000004843, -- [1]
-					"Avatar of Shadow", -- [2]
-					206459, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [3]
-				{
-					18.7730000000447, -- [1]
-					"Avatar of Shadow", -- [2]
-					206459, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [4]
-			},
-			[205004] = {
-				{
-					73.38099999999395, -- [1]
-					"Avatar of Vengeance", -- [2]
-					205004, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					93.07700000004843, -- [1]
-					"Avatar of Vengeance", -- [2]
-					205004, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-			},
 			[197251] = {
 				{
 					8.244999999995343, -- [1]
@@ -12337,42 +13229,102 @@ DetailsTimeLineDB = {
 					"Xylah-Misha", -- [5]
 				}, -- [5]
 			},
-			[176718] = {
+			[197333] = {
 				{
-					123.2489999999525, -- [1]
-					"Smolderhide Hunter", -- [2]
-					176718, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Adahline-BloodFurnace", -- [5]
-				}, -- [1]
-			},
-			[194598] = {
-				{
-					123.2489999999525, -- [1]
-					"Smolderhide Warrior", -- [2]
-					194598, -- [3]
+					15.10500000003958, -- [1]
+					"Cordana Felsong", -- [2]
+					197333, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
-			[85415] = {
+			[197454] = {
 				{
-					123.2489999999525, -- [1]
-					"Smolderhide Warrior", -- [2]
-					85415, -- [3]
+					73.81100000004517, -- [1]
+					"Avatar of Vengeance", -- [2]
+					197454, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
-					"Adahline-BloodFurnace", -- [5]
+					"Beardlotion", -- [5]
 				}, -- [1]
+				{
+					93.83100000000559, -- [1]
+					"Avatar of Vengeance", -- [2]
+					197454, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Fluffybooty-Firetree", -- [5]
+				}, -- [2]
+			},
+			[205004] = {
+				{
+					73.38099999999395, -- [1]
+					"Avatar of Vengeance", -- [2]
+					205004, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					93.07700000004843, -- [1]
+					"Avatar of Vengeance", -- [2]
+					205004, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+			},
+			[206459] = {
+				{
+					15.52000000001863, -- [1]
+					"Avatar of Shadow", -- [2]
+					206459, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [1]
+				{
+					16.73200000001816, -- [1]
+					"Avatar of Shadow", -- [2]
+					206459, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Bowlo-Silvermoon", -- [5]
+				}, -- [2]
+				{
+					17.95200000004843, -- [1]
+					"Avatar of Shadow", -- [2]
+					206459, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [3]
+				{
+					18.7730000000447, -- [1]
+					"Avatar of Shadow", -- [2]
+					206459, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+					"Beardlotion", -- [5]
+				}, -- [4]
+			},
+			[213583] = {
+				{
+					10.68400000000838, -- [1]
+					"Cordana Felsong", -- [2]
+					213583, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+				{
+					43.46300000004703, -- [1]
+					"Cordana Felsong", -- [2]
+					213583, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [2]
+				{
+					76.19200000003912, -- [1]
+					"Cordana Felsong", -- [2]
+					213583, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [3]
+				{
+					108.9650000000256, -- [1]
+					"Cordana Felsong", -- [2]
+					213583, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [4]
 			},
 		}, -- [71]
 		{
-			[192631] = {
-				{
-					26.66699999995763, -- [1]
-					"Ash'Golm", -- [2]
-					192631, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[192621] = {
 				{
 					11.0569999999716, -- [1]
@@ -12387,11 +13339,11 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [2]
 			},
-			[195188] = {
+			[192631] = {
 				{
-					30.25199999997858, -- [1]
-					"Unknown", -- [2]
-					195188, -- [3]
+					26.66699999995763, -- [1]
+					"Ash'Golm", -- [2]
+					192631, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -12400,6 +13352,14 @@ DetailsTimeLineDB = {
 					5.20599999994738, -- [1]
 					"Ash'Golm", -- [2]
 					193209, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
+			[195188] = {
+				{
+					30.25199999997858, -- [1]
+					"Unknown", -- [2]
+					195188, -- [3]
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
@@ -12424,14 +13384,6 @@ DetailsTimeLineDB = {
 			},
 		}, -- [73]
 		{
-			[321240] = {
-				{
-					9.773000000001048, -- [1]
-					"Tunk", -- [2]
-					321240, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
 			[308455] = {
 				{
 					22.85900000001129, -- [1]
@@ -12440,16 +13392,58 @@ DetailsTimeLineDB = {
 					"SPELL_CAST_SUCCESS", -- [4]
 				}, -- [1]
 			},
+			[321240] = {
+				{
+					9.773000000001048, -- [1]
+					"Tunk", -- [2]
+					321240, -- [3]
+					"SPELL_CAST_SUCCESS", -- [4]
+				}, -- [1]
+			},
 		}, -- [74]
 	},
-	["useicons"] = true,
 	["backdrop_color"] = {
 		0, -- [1]
 		0, -- [2]
 		0, -- [3]
 		0.4, -- [4]
 	},
-	["window_scale"] = 1,
+	["combat_data"] = {
+		{
+			["date_end"] = "01:20:03",
+			["date_start"] = "01:19:59",
+			["name"] = "Auriaya",
+			["total_time"] = 4.695000000065193,
+		}, -- [1]
+		{
+			["date_end"] = "01:20:03",
+			["date_start"] = "01:19:59",
+			["name"] = "Auriaya",
+			["total_time"] = 4.695000000065193,
+		}, -- [2]
+		{
+			["date_end"] = "01:19:14",
+			["date_start"] = "01:19:01",
+			["name"] = "Hodir",
+			["total_time"] = 14.12899999995716,
+		}, -- [3]
+		{
+			["date_end"] = "01:17:18",
+			["date_start"] = "01:17:13",
+			["name"] = "Kologarn",
+			["total_time"] = 5.203999999910593,
+		}, -- [4]
+	},
+	["cooldowns_timeline"] = {
+		{
+		}, -- [1]
+		{
+		}, -- [2]
+		{
+		}, -- [3]
+		{
+		}, -- [4]
+	},
 	["deaths_data"] = {
 		{
 		}, -- [1]
@@ -12466,10 +13460,10 @@ DetailsTimeLineDB = {
 				[64666] = {
 					0.1, -- [1]
 					4.695000000065193, -- [2]
+					["active"] = false,
+					["source"] = "Sanctum Sentry",
 					["stacks"] = {
 					},
-					["source"] = "Sanctum Sentry",
-					["active"] = false,
 				},
 			},
 		}, -- [1]
@@ -12478,10 +13472,10 @@ DetailsTimeLineDB = {
 				[64666] = {
 					0.1, -- [1]
 					4.695000000065193, -- [2]
+					["active"] = false,
+					["source"] = "Sanctum Sentry",
 					["stacks"] = {
 					},
-					["source"] = "Sanctum Sentry",
-					["active"] = false,
 				},
 			},
 		}, -- [2]
@@ -12490,1002 +13484,8 @@ DetailsTimeLineDB = {
 		{
 		}, -- [4]
 	},
-	["cooldowns_timeline"] = {
-		{
-		}, -- [1]
-		{
-		}, -- [2]
-		{
-		}, -- [3]
-		{
-		}, -- [4]
-	},
-	["BossSpellCast"] = {
-		{
-			["Captured Mercenary Soldier"] = {
-				{
-					2.094000000040978, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [1]
-				{
-					2.094000000040978, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					2.094000000040978, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [3]
-				{
-					3.300000000046566, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [4]
-				{
-					3.300000000046566, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [5]
-				{
-					3.300000000046566, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [6]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [7]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [8]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [9]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [10]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [11]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [12]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [13]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [14]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [15]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [16]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [17]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [18]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [19]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [20]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [21]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [22]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [23]
-			},
-			["Sanctum Sentry"] = {
-				{
-					0.1, -- [1]
-					"Sanctum Sentry", -- [2]
-					64666, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
-				{
-					0.8699999999953434, -- [1]
-					"Sanctum Sentry", -- [2]
-					64666, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [2]
-				{
-					0.8699999999953434, -- [1]
-					"Sanctum Sentry", -- [2]
-					64666, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [3]
-			},
-			["Dark Rune Acolyte"] = {
-				{
-					2.094000000040978, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-				{
-					4.695000000065193, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61964, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					4.695000000065193, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [3]
-			},
-			["Captured Mercenary Captain"] = {
-				{
-					1.334000000031665, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62444, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [1]
-				{
-					3.300000000046566, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62444, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [3]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [4]
-			},
-			["Jormungar Behemoth"] = {
-				{
-					4.695000000065193, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62417, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-			},
-		}, -- [1]
-		{
-			["Captured Mercenary Soldier"] = {
-				{
-					2.094000000040978, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [1]
-				{
-					2.094000000040978, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					2.094000000040978, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [3]
-				{
-					3.300000000046566, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [4]
-				{
-					3.300000000046566, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [5]
-				{
-					3.300000000046566, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [6]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [7]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [8]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [9]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [10]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [11]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [12]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [13]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [14]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [15]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [16]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [17]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [18]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [19]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [20]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [21]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [22]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [23]
-			},
-			["Sanctum Sentry"] = {
-				{
-					0.1, -- [1]
-					"Sanctum Sentry", -- [2]
-					64666, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [1]
-				{
-					0.8699999999953434, -- [1]
-					"Sanctum Sentry", -- [2]
-					64666, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [2]
-				{
-					0.8699999999953434, -- [1]
-					"Sanctum Sentry", -- [2]
-					64666, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Beardlotion", -- [5]
-				}, -- [3]
-			},
-			["Dark Rune Acolyte"] = {
-				{
-					2.094000000040978, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-				{
-					4.695000000065193, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61964, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [2]
-				{
-					4.695000000065193, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [3]
-			},
-			["Captured Mercenary Captain"] = {
-				{
-					1.334000000031665, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62444, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [1]
-				{
-					3.300000000046566, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62444, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [3]
-				{
-					4.695000000065193, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [4]
-			},
-			["Jormungar Behemoth"] = {
-				{
-					4.695000000065193, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62417, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-			},
-		}, -- [2]
-		{
-			["Dark Rune Acolyte"] = {
-				{
-					2.615999999921769, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61964, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-				{
-					10.63299999991432, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					14.12899999995716, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [3]
-				{
-					14.12899999995716, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61964, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [4]
-				{
-					14.12899999995716, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61967, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [5]
-				{
-					14.12899999995716, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61964, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [6]
-				{
-					14.12899999995716, -- [1]
-					"Dark Rune Acolyte", -- [2]
-					61965, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [7]
-			},
-			["Captured Mercenary Soldier"] = {
-				{
-					0.1199999999953434, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [1]
-				{
-					0.1199999999953434, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					0.1199999999953434, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [3]
-				{
-					3.763999999966472, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [4]
-				{
-					3.763999999966472, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [5]
-				{
-					7.410999999963678, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [6]
-				{
-					7.410999999963678, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [7]
-				{
-					8.637999999918975, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [8]
-				{
-					8.637999999918975, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [9]
-				{
-					9.84699999995064, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [10]
-				{
-					11.04999999993015, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [11]
-				{
-					11.04999999993015, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [12]
-				{
-					12.27500000002328, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [13]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [14]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [15]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [16]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [17]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [18]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [19]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [20]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [21]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [22]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [23]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [24]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [25]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [26]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [27]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [28]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [29]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [30]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [31]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [32]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [33]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [34]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [35]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [36]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [37]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					40652, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [38]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [39]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [40]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					62318, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [41]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [42]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [43]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Soldier", -- [2]
-					16496, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [44]
-			},
-			["Jormungar Behemoth"] = {
-				{
-					7.420999999972992, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62417, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-				{
-					10.84199999994598, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62415, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [2]
-				{
-					14.12899999995716, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62415, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [3]
-				{
-					14.12899999995716, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62417, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [4]
-				{
-					14.12899999995716, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62415, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [5]
-				{
-					14.12899999995716, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62417, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [6]
-			},
-			["Captured Mercenary Captain"] = {
-				{
-					12.44599999999628, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62444, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [1]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [2]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62444, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [3]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [4]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62444, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [5]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [6]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62444, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [7]
-				{
-					14.12899999995716, -- [1]
-					"Captured Mercenary Captain", -- [2]
-					62317, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Jormungar Behemoth", -- [5]
-				}, -- [8]
-			},
-		}, -- [3]
-		{
-			["Guardian Lasher"] = {
-				{
-					5.203999999910593, -- [1]
-					"Guardian Lasher", -- [2]
-					63007, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-				}, -- [1]
-			},
-			["Jormungar Behemoth"] = {
-				{
-					5.203999999910593, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62417, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [1]
-				{
-					5.203999999910593, -- [1]
-					"Jormungar Behemoth", -- [2]
-					62415, -- [3]
-					"SPELL_CAST_SUCCESS", -- [4]
-					"Captured Mercenary Captain", -- [5]
-				}, -- [2]
-			},
-		}, -- [4]
-	},
+	["hide_on_combat"] = false,
+	["max_segments"] = 4,
+	["useicons"] = true,
+	["window_scale"] = 1,
 }

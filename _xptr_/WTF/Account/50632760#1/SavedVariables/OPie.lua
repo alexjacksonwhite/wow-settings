@@ -2,30 +2,30 @@
 OneRing_Config = {
 ["CharProfiles"] = {
 },
-["_OPieVersion"] = "Ånd 6.2 (4.133)",
-["_StoreVersion"] = 122,
-["_GameLocale"] = "enUS",
-["_StoreVersion2"] = 122,
+["PersistentStorage"] = {
+},
 ["ProfileStorage"] = {
 ["default"] = {
 },
 },
-["PersistentStorage"] = {
-},
+["_GameLocale"] = "enUS",
 ["_GameVersion"] = "11.2.0",
+["_OPieVersion"] = "Ånd 6.2 (4.133)",
+["_StoreVersion"] = 122,
+["_StoreVersion2"] = 122,
 }
 OPie_SavedData = {
 ["CharProfiles"] = {
 },
-["_OPieVersion"] = "Ånd 6.2 (4.133)",
-["_StoreVersion"] = 122,
-["_GameLocale"] = "enUS",
-["_StoreVersion2"] = 122,
+["PersistentStorage"] = {
+},
 ["ProfileStorage"] = {
 ["default"] = {
 },
 },
-["PersistentStorage"] = {
-},
+["_GameLocale"] = "enUS",
 ["_GameVersion"] = "11.2.0",
+["_OPieVersion"] = "Ånd 6.2 (4.133)",
+["_StoreVersion"] = 122,
+["_StoreVersion2"] = 122,
 }

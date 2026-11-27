@@ -8,8 +8,8 @@ EncounterDetailsDB = {
 17,
 11,
 17,
-["max_value"] = 30,
 ["__time"] = 1766409867,
+["max_value"] = 30,
 },
 },
 [44] = {
@@ -17,8 +17,8 @@ EncounterDetailsDB = {
 26,
 30,
 11,
-["max_value"] = 30,
 ["__time"] = 1766409880,
+["max_value"] = 30,
 },
 },
 [45] = {
@@ -26,16 +26,16 @@ EncounterDetailsDB = {
 25,
 19,
 21,
-["max_value"] = 25,
 ["__time"] = 1766409887,
+["max_value"] = 25,
 },
 },
 [46] = {
 ["Raid Damage Done"] = {
 26,
 44,
-["max_value"] = 44,
 ["__time"] = 1766409892,
+["max_value"] = 44,
 },
 },
 [47] = {
@@ -43,8 +43,8 @@ EncounterDetailsDB = {
 13,
 30,
 6,
-["max_value"] = 30,
 ["__time"] = 1766409904,
+["max_value"] = 30,
 },
 },
 [48] = {
@@ -62,8 +62,8 @@ EncounterDetailsDB = {
 17,
 70,
 0,
-["max_value"] = 73,
 ["__time"] = 1766409935,
+["max_value"] = 73,
 },
 },
 [49] = {
@@ -77,8 +77,8 @@ EncounterDetailsDB = {
 18,
 24,
 65,
-["max_value"] = 65,
 ["__time"] = 1766409966,
+["max_value"] = 65,
 },
 },
 [50] = {
@@ -94,8 +94,8 @@ EncounterDetailsDB = {
 10,
 20,
 17,
-["max_value"] = 43,
 ["__time"] = 1766410153,
+["max_value"] = 43,
 },
 },
 [51] = {
@@ -109,8 +109,8 @@ EncounterDetailsDB = {
 5,
 20,
 5,
-["max_value"] = 54,
 ["__time"] = 1766410174,
+["max_value"] = 54,
 },
 },
 [52] = {
@@ -126,8 +126,8 @@ EncounterDetailsDB = {
 9,
 39,
 19,
-["max_value"] = 74,
 ["__time"] = 1766410205,
+["max_value"] = 74,
 },
 },
 [53] = {
@@ -140,8 +140,8 @@ EncounterDetailsDB = {
 20,
 53,
 22,
-["max_value"] = 73,
 ["__time"] = 1766410222,
+["max_value"] = 73,
 },
 },
 [54] = {
@@ -153,8 +153,8 @@ EncounterDetailsDB = {
 10,
 15,
 21,
-["max_value"] = 27,
 ["__time"] = 1766410247,
+["max_value"] = 27,
 },
 },
 [55] = {
@@ -178,15 +178,15 @@ EncounterDetailsDB = {
 58,
 43,
 21,
-["max_value"] = 86,
 ["__time"] = 1766410274,
+["max_value"] = 86,
 },
 },
 [56] = {
 ["Raid Damage Done"] = {
 13,
-["max_value"] = 13,
 ["__time"] = 1766410275,
+["max_value"] = 13,
 },
 },
 [57] = {
@@ -200,8 +200,8 @@ EncounterDetailsDB = {
 60,
 30,
 23,
-["max_value"] = 60,
 ["__time"] = 1766410298,
+["max_value"] = 60,
 },
 },
 [62] = {
@@ -214,8 +214,8 @@ EncounterDetailsDB = {
 31,
 126,
 22,
-["max_value"] = 309,
 ["__time"] = 1766410436,
+["max_value"] = 309,
 },
 },
 [66] = {
@@ -242,34 +242,9 @@ EncounterDetailsDB = {
 0,
 0,
 0,
-["max_value"] = 256,
 ["__time"] = 1766410514,
+["max_value"] = 256,
 },
-},
-},
-["encounter_spells"] = {
-[305515] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_START"] = true,
-["SPELL_CAST_SUCCESS"] = true,
-["SPELL_DAMAGE"] = true,
-},
-["source"] = "Kalecgos",
-},
-[305913] = {
-["school"] = 32,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Gor'groth",
-},
-[321240] = {
-["school"] = 1,
-["token"] = {
-["SPELL_CAST_START"] = true,
-},
-["source"] = "Tunk",
 },
 },
 ["emotes"] = {
@@ -278,6 +253,31 @@ EncounterDetailsDB = {
 },
 {
 ["boss"] = "Tunk",
+},
+},
+["encounter_spells"] = {
+[305515] = {
+["school"] = 32,
+["source"] = "Kalecgos",
+["token"] = {
+["SPELL_CAST_START"] = true,
+["SPELL_CAST_SUCCESS"] = true,
+["SPELL_DAMAGE"] = true,
+},
+},
+[305913] = {
+["school"] = 32,
+["source"] = "Gor'groth",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
+},
+[321240] = {
+["school"] = 1,
+["source"] = "Tunk",
+["token"] = {
+["SPELL_CAST_START"] = true,
+},
 },
 },
 }

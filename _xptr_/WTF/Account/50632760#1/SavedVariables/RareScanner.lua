@@ -2,34 +2,34 @@
 RareScannerDB = {
 ["char"] = {
 ["Danedrad - Fyrakk"] = {
-["events_completed"] = {
-},
 ["containers_opened"] = {
+},
+["events_completed"] = {
 },
 ["rares_killed"] = {
 },
 },
 },
 ["global"] = {
-["object_names"] = {
-["enUS"] = {
-[474393] = "Muff's Auto-Locker",
-[474397] = "Muff's Auto-Locker",
-[234345] = "S.C.R.A.P. Heap",
-[234347] = "S.C.R.A.P. Heap",
-[234349] = "S.C.R.A.P. Heap",
-[474398] = "Muff's Auto-Locker",
-[234350] = "S.C.R.A.P. Heap",
-[234344] = "S.C.R.A.P. Heap",
-[234346] = "S.C.R.A.P. Heap",
-[234348] = "S.C.R.A.P. Heap",
-[474396] = "Muff's Auto-Locker",
-[467468] = "Muff's Auto-Locker",
+["containers_loot"] = {
+},
+["containers_reseteable"] = {
+},
+["custom_npcs"] = {
+},
+["custom_npcs_groups"] = {
+},
+["dbversion"] = {
+{
+["locale"] = "enUS",
+["version"] = 181,
 },
 },
 ["dragon_glyphs_collected"] = {
 },
-["custom_npcs_groups"] = {
+["dragon_glyphs_names"] = {
+["enUS"] = {
+},
 },
 ["event_names"] = {
 ["enUS"] = {
@@ -38,33 +38,33 @@ RareScannerDB = {
 ["explorer_item_groups"] = {
 "Default",
 },
-["dragon_glyphs_names"] = {
-["enUS"] = {
-},
-},
-["containers_reseteable"] = {
-},
-["containers_loot"] = {
-},
 ["loot_info"] = {
+},
+["object_names"] = {
+["enUS"] = {
+[234344] = "S.C.R.A.P. Heap",
+[234345] = "S.C.R.A.P. Heap",
+[234346] = "S.C.R.A.P. Heap",
+[234347] = "S.C.R.A.P. Heap",
+[234348] = "S.C.R.A.P. Heap",
+[234349] = "S.C.R.A.P. Heap",
+[234350] = "S.C.R.A.P. Heap",
+[467468] = "Muff's Auto-Locker",
+[474393] = "Muff's Auto-Locker",
+[474396] = "Muff's Auto-Locker",
+[474397] = "Muff's Auto-Locker",
+[474398] = "Muff's Auto-Locker",
+},
 },
 ["rare_names"] = {
 ["enUS"] = {
 },
 },
-["dbversion"] = {
-{
-["locale"] = "enUS",
-["version"] = 181,
-},
-},
 ["rares_found"] = {
 },
-["recentlySeen"] = {
-},
-["custom_npcs"] = {
-},
 ["rares_loot"] = {
+},
+["recentlySeen"] = {
 },
 },
 ["profileKeys"] = {

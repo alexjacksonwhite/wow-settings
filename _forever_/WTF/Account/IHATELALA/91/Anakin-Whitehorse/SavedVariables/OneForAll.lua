@@ -1,14 +1,14 @@
 
 OneForAllCharDB = {
-["initialized"] = true,
-["profile"] = "Default",
 ["bankItems"] = {
 },
 ["confirmedDone"] = {
 },
-["wishlist"] = {
-},
+["initialized"] = true,
 ["manualDone"] = {
+},
+["profile"] = "Default",
+["wishlist"] = {
 },
 }
 ForeverCompanionCharDB = nil

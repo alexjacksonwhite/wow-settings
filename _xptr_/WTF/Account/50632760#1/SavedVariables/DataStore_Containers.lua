@@ -1,9 +1,9 @@
 
 DataStore_Containers_Characters = {
 {
-["Cooldowns"] = {
-},
 ["Containers"] = {
+},
+["Cooldowns"] = {
 },
 },
 }

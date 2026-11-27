@@ -1,7 +1,5 @@
 
 ElvCharacterDB = {
-["ChatHistoryLog"] = {
-},
 ["ChatEditHistory"] = {
 "/pull 5",
 "/i that guild doesnt allow bad words",
@@ -23,6 +21,8 @@ ElvCharacterDB = {
 "/i share quest plz <3",
 "/i tyty",
 "/i gg",
+},
+["ChatHistoryLog"] = {
 },
 ["ConvertKeybindings"] = true,
 }

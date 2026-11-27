@@ -1,341 +1,86 @@
 
 _detalhes_database = {
-	["savedbuffs"] = {
-	},
-	["mythic_dungeon_id"] = 0,
-	["tabela_historico"] = {
-		["tabelas"] = {
-		},
-	},
-	["last_version"] = "v8.2.5.7225",
 	["SoloTablesSaved"] = {
 		["Mode"] = 1,
 	},
-	["tabela_instancias"] = {
-	},
-	["on_death_menu"] = true,
-	["nick_tag_cache"] = {
-		["nextreset"] = 1574385924,
-		["last_version"] = 11,
-	},
-	["last_instance_id"] = 0,
-	["announce_interrupts"] = {
-		["enabled"] = false,
-		["whisper"] = "",
-		["channel"] = "SAY",
-		["custom"] = "",
-		["next"] = "",
-	},
-	["last_instance_time"] = 0,
 	["active_profile"] = "Yesitisi-Sargeras",
-	["mythic_dungeon_currentsaved"] = {
-		["dungeon_name"] = "",
-		["started"] = false,
-		["segment_id"] = 0,
-		["ej_id"] = 0,
-		["started_at"] = 0,
-		["run_id"] = 0,
-		["level"] = 0,
-		["dungeon_zone_id"] = 0,
-		["previous_boss_killed_at"] = 0,
-	},
-	["ignore_nicktag"] = false,
-	["plugin_database"] = {
-		["DETAILS_PLUGIN_TINY_THREAT"] = {
-			["updatespeed"] = 1,
-			["showamount"] = false,
-			["animate"] = false,
-			["useplayercolor"] = false,
-			["useclasscolors"] = false,
-			["author"] = "Details! Team",
-			["playercolor"] = {
-				1, -- [1]
-				1, -- [2]
-				1, -- [3]
-			},
-			["enabled"] = true,
-		},
-		["DETAILS_PLUGIN_RAIDCHECK"] = {
-			["enabled"] = true,
-			["food_tier1"] = true,
-			["mythic_1_4"] = true,
-			["food_tier2"] = true,
-			["author"] = "Details! Team",
-			["use_report_panel"] = true,
-			["pre_pot_healers"] = false,
-			["pre_pot_tanks"] = false,
-			["food_tier3"] = true,
-		},
-		["DETAILS_PLUGIN_DEATH_GRAPHICS"] = {
-			["last_boss"] = false,
-			["v1"] = true,
-			["captures"] = {
-				false, -- [1]
-				true, -- [2]
-				true, -- [3]
-				true, -- [4]
-			},
-			["first_run"] = true,
-			["endurance_threshold"] = 3,
-			["max_deaths_for_timeline"] = 5,
-			["deaths_threshold"] = 10,
-			["show_icon"] = 1,
-			["max_segments_for_current"] = 2,
-			["max_deaths_for_current"] = 20,
-			["last_player"] = false,
-			["InstalledAt"] = 1566261297,
-			["last_encounter_hash"] = false,
-			["showing_type"] = 4,
-			["timeline_cutoff_time"] = 3,
-			["last_segment"] = false,
-			["last_combat_id"] = 0,
-			["timeline_cutoff_delete_time"] = 3,
-			["enabled"] = true,
-			["author"] = "Details! Team",
-		},
-		["DETAILS_PLUGIN_ENCOUNTER_DETAILS"] = {
-			["enabled"] = true,
-			["encounter_timers_bw"] = {
-			},
-			["max_emote_segments"] = 3,
-			["author"] = "Details! Team",
-			["window_scale"] = 1,
-			["hide_on_combat"] = false,
-			["show_icon"] = 5,
-			["opened"] = 0,
-			["encounter_timers_dbm"] = {
-			},
-		},
-		["DETAILS_PLUGIN_VANGUARD"] = {
-			["enabled"] = true,
-			["tank_block_texture"] = "Details Serenity",
-			["tank_block_color"] = {
-				0.24705882, -- [1]
-				0.0039215, -- [2]
-				0, -- [3]
-				0.8, -- [4]
-			},
-			["show_inc_bars"] = false,
-			["author"] = "Details! Team",
-			["first_run"] = false,
-			["tank_block_size"] = 150,
-		},
-		["DETAILS_PLUGIN_STREAM_OVERLAY"] = {
-			["font_color"] = {
-				1, -- [1]
-				1, -- [2]
-				1, -- [3]
-				1, -- [4]
-			},
-			["is_first_run"] = false,
-			["arrow_color"] = {
-				1, -- [1]
-				1, -- [2]
-				1, -- [3]
-				0.5, -- [4]
-			},
-			["main_frame_size"] = {
-				300, -- [1]
-				500.0000305175781, -- [2]
-			},
-			["minimap"] = {
-				["minimapPos"] = 186.5562635758269,
-				["radius"] = 160,
-				["hide"] = true,
-			},
-			["arrow_anchor_x"] = 0,
-			["row_texture"] = "Details Serenity",
-			["scale"] = 1,
-			["row_height"] = 20,
-			["main_frame_strata"] = "LOW",
-			["enabled"] = false,
-			["arrow_size"] = 10,
-			["point"] = "CENTER",
-			["row_spacement"] = 21,
-			["main_frame_color"] = {
-				0, -- [1]
-				0, -- [2]
-				0, -- [3]
-				0.2, -- [4]
-			},
-			["author"] = "Details! Team",
-			["arrow_texture"] = "Interface\\CHATFRAME\\ChatFrameExpandArrow",
-			["per_second"] = {
-				["enabled"] = false,
-				["point"] = "CENTER",
-				["scale"] = 1,
-				["font_shadow"] = true,
-				["y"] = 3.0517578125e-05,
-				["x"] = 3.0517578125e-05,
-				["size"] = 32,
-				["update_speed"] = 0.05,
-				["attribute_type"] = 1,
-			},
-			["font_size"] = 10,
-			["x"] = 0,
-			["font_face"] = "Friz Quadrata TT",
-			["y"] = 4.57763671875e-05,
-			["row_color"] = {
-				0.1, -- [1]
-				0.1, -- [2]
-				0.1, -- [3]
-				0.4, -- [4]
-			},
-			["arrow_anchor_y"] = 0,
-			["main_frame_locked"] = false,
-			["use_spark"] = true,
+	["announce_cooldowns"] = {
+		["channel"] = "RAID",
+		["custom"] = "",
+		["enabled"] = false,
+		["ignored_cooldowns"] = {
 		},
 	},
-	["announce_prepots"] = {
-		["enabled"] = true,
+	["announce_damagerecord"] = {
 		["channel"] = "SELF",
-		["reverse"] = false,
-	},
-	["last_day"] = "06",
-	["cached_talents"] = {
-	},
-	["benchmark_db"] = {
-		["frame"] = {
-		},
-	},
-	["last_realversion"] = 140,
-	["combat_id"] = 0,
-	["savedStyles"] = {
-	},
-	["announce_firsthit"] = {
 		["enabled"] = true,
-		["channel"] = "SELF",
 	},
-	["combat_counter"] = 6,
 	["announce_deaths"] = {
 		["enabled"] = false,
 		["last_hits"] = 1,
 		["only_first"] = 5,
 		["where"] = 1,
 	},
-	["tabela_overall"] = {
-		{
-			["tipo"] = 2,
-			["_ActorTable"] = {
-			},
-		}, -- [1]
-		{
-			["tipo"] = 3,
-			["_ActorTable"] = {
-			},
-		}, -- [2]
-		{
-			["tipo"] = 7,
-			["_ActorTable"] = {
-			},
-		}, -- [3]
-		{
-			["tipo"] = 9,
-			["_ActorTable"] = {
-			},
-		}, -- [4]
-		{
-			["tipo"] = 2,
-			["_ActorTable"] = {
-			},
-		}, -- [5]
-		["raid_roster"] = {
-		},
-		["tempo_start"] = 356600.227,
-		["last_events_tables"] = {
-		},
-		["alternate_power"] = {
-		},
-		["combat_counter"] = 1,
-		["totals"] = {
-			0, -- [1]
-			0, -- [2]
-			{
-				0, -- [1]
-				[0] = 0,
-				["alternatepower"] = 0,
-				[3] = 0,
-				[6] = 0,
-			}, -- [3]
-			{
-				["buff_uptime"] = 0,
-				["ress"] = 0,
-				["cooldowns_defensive"] = 0,
-				["dispell"] = 0,
-				["interrupt"] = 0,
-				["debuff_uptime"] = 0,
-				["cc_break"] = 0,
-				["dead"] = 0,
-			}, -- [4]
-			["frags_total"] = 0,
-			["voidzone_damage"] = 0,
-		},
-		["player_last_events"] = {
-		},
-		["frags_need_refresh"] = false,
-		["aura_timeline"] = {
-		},
-		["__call"] = {
-		},
-		["data_inicio"] = 0,
-		["spells_cast_timeline"] = {
-		},
-		["totals_grupo"] = {
-			0, -- [1]
-			0, -- [2]
-			{
-				0, -- [1]
-				[0] = 0,
-				["alternatepower"] = 0,
-				[3] = 0,
-				[6] = 0,
-			}, -- [3]
-			{
-				["buff_uptime"] = 0,
-				["ress"] = 0,
-				["cooldowns_defensive"] = 0,
-				["dispell"] = 0,
-				["interrupt"] = 0,
-				["debuff_uptime"] = 0,
-				["cc_break"] = 0,
-				["dead"] = 0,
-			}, -- [4]
-		},
-		["overall_refreshed"] = true,
-		["hasSaved"] = true,
-		["frags"] = {
-		},
-		["data_fim"] = 0,
-		["cleu_timeline"] = {
-		},
-		["CombatSkillCache"] = {
-		},
-		["cleu_events"] = {
-			["n"] = 1,
-		},
-		["start_time"] = 0,
-		["TimeData"] = {
-		},
-		["PhaseData"] = {
-			{
-				1, -- [1]
-				1, -- [2]
-			}, -- [1]
-			["damage_section"] = {
-			},
-			["heal_section"] = {
-			},
-			["heal"] = {
-			},
-			["damage"] = {
-			},
+	["announce_firsthit"] = {
+		["channel"] = "SELF",
+		["enabled"] = true,
+	},
+	["announce_interrupts"] = {
+		["channel"] = "SAY",
+		["custom"] = "",
+		["enabled"] = false,
+		["next"] = "",
+		["whisper"] = "",
+	},
+	["announce_prepots"] = {
+		["channel"] = "SELF",
+		["enabled"] = true,
+		["reverse"] = false,
+	},
+	["benchmark_db"] = {
+		["frame"] = {
 		},
 	},
+	["cached_specs"] = {
+		["Player-76-0A2FBD0C"] = 256,
+	},
+	["cached_talents"] = {
+	},
+	["character_data"] = {
+		["logons"] = 3,
+	},
+	["combat_counter"] = 6,
+	["combat_id"] = 0,
 	["force_font_outline"] = "",
+	["ignore_nicktag"] = false,
+	["last_day"] = "06",
+	["last_instance_id"] = 0,
+	["last_instance_time"] = 0,
+	["last_realversion"] = 140,
+	["last_version"] = "v8.2.5.7225",
 	["local_instances_config"] = {
 		{
+			["attribute"] = 1,
+			["isLocked"] = false,
+			["is_open"] = true,
+			["mode"] = 2,
+			["pos"] = {
+				["normal"] = {
+					["h"] = 157.9999847412109,
+					["w"] = 310,
+					["x"] = -0.0001220703125,
+					["y"] = 6.103515625e-05,
+				},
+				["solo"] = {
+					["h"] = 200,
+					["w"] = 300,
+					["x"] = 1,
+					["y"] = 2,
+				},
+			},
 			["segment"] = 0,
-			["sub_attribute"] = 1,
+			["snap"] = {
+			},
 			["sub_atributo_last"] = {
 				1, -- [1]
 				1, -- [2]
@@ -343,47 +88,302 @@ _detalhes_database = {
 				1, -- [4]
 				1, -- [5]
 			},
-			["is_open"] = true,
-			["isLocked"] = false,
-			["snap"] = {
-			},
-			["mode"] = 2,
-			["attribute"] = 1,
-			["pos"] = {
-				["normal"] = {
-					["y"] = 6.103515625e-05,
-					["x"] = -0.0001220703125,
-					["w"] = 310,
-					["h"] = 157.9999847412109,
-				},
-				["solo"] = {
-					["y"] = 2,
-					["x"] = 1,
-					["w"] = 300,
-					["h"] = 200,
-				},
-			},
+			["sub_attribute"] = 1,
 		}, -- [1]
 	},
-	["character_data"] = {
-		["logons"] = 3,
+	["mythic_dungeon_currentsaved"] = {
+		["dungeon_name"] = "",
+		["dungeon_zone_id"] = 0,
+		["ej_id"] = 0,
+		["level"] = 0,
+		["previous_boss_killed_at"] = 0,
+		["run_id"] = 0,
+		["segment_id"] = 0,
+		["started"] = false,
+		["started_at"] = 0,
 	},
-	["announce_cooldowns"] = {
-		["enabled"] = false,
-		["ignored_cooldowns"] = {
+	["mythic_dungeon_id"] = 0,
+	["nick_tag_cache"] = {
+		["last_version"] = 11,
+		["nextreset"] = 1574385924,
+	},
+	["on_death_menu"] = true,
+	["plugin_database"] = {
+		["DETAILS_PLUGIN_DEATH_GRAPHICS"] = {
+			["InstalledAt"] = 1566261297,
+			["author"] = "Details! Team",
+			["captures"] = {
+				false, -- [1]
+				true, -- [2]
+				true, -- [3]
+				true, -- [4]
+			},
+			["deaths_threshold"] = 10,
+			["enabled"] = true,
+			["endurance_threshold"] = 3,
+			["first_run"] = true,
+			["last_boss"] = false,
+			["last_combat_id"] = 0,
+			["last_encounter_hash"] = false,
+			["last_player"] = false,
+			["last_segment"] = false,
+			["max_deaths_for_current"] = 20,
+			["max_deaths_for_timeline"] = 5,
+			["max_segments_for_current"] = 2,
+			["show_icon"] = 1,
+			["showing_type"] = 4,
+			["timeline_cutoff_delete_time"] = 3,
+			["timeline_cutoff_time"] = 3,
+			["v1"] = true,
 		},
-		["custom"] = "",
-		["channel"] = "RAID",
+		["DETAILS_PLUGIN_ENCOUNTER_DETAILS"] = {
+			["author"] = "Details! Team",
+			["enabled"] = true,
+			["encounter_timers_bw"] = {
+			},
+			["encounter_timers_dbm"] = {
+			},
+			["hide_on_combat"] = false,
+			["max_emote_segments"] = 3,
+			["opened"] = 0,
+			["show_icon"] = 5,
+			["window_scale"] = 1,
+		},
+		["DETAILS_PLUGIN_RAIDCHECK"] = {
+			["author"] = "Details! Team",
+			["enabled"] = true,
+			["food_tier1"] = true,
+			["food_tier2"] = true,
+			["food_tier3"] = true,
+			["mythic_1_4"] = true,
+			["pre_pot_healers"] = false,
+			["pre_pot_tanks"] = false,
+			["use_report_panel"] = true,
+		},
+		["DETAILS_PLUGIN_STREAM_OVERLAY"] = {
+			["arrow_anchor_x"] = 0,
+			["arrow_anchor_y"] = 0,
+			["arrow_color"] = {
+				1, -- [1]
+				1, -- [2]
+				1, -- [3]
+				0.5, -- [4]
+			},
+			["arrow_size"] = 10,
+			["arrow_texture"] = "Interface\\CHATFRAME\\ChatFrameExpandArrow",
+			["author"] = "Details! Team",
+			["enabled"] = false,
+			["font_color"] = {
+				1, -- [1]
+				1, -- [2]
+				1, -- [3]
+				1, -- [4]
+			},
+			["font_face"] = "Friz Quadrata TT",
+			["font_size"] = 10,
+			["is_first_run"] = false,
+			["main_frame_color"] = {
+				0, -- [1]
+				0, -- [2]
+				0, -- [3]
+				0.2, -- [4]
+			},
+			["main_frame_locked"] = false,
+			["main_frame_size"] = {
+				300, -- [1]
+				500.0000305175781, -- [2]
+			},
+			["main_frame_strata"] = "LOW",
+			["minimap"] = {
+				["hide"] = true,
+				["minimapPos"] = 186.5562635758269,
+				["radius"] = 160,
+			},
+			["per_second"] = {
+				["attribute_type"] = 1,
+				["enabled"] = false,
+				["font_shadow"] = true,
+				["point"] = "CENTER",
+				["scale"] = 1,
+				["size"] = 32,
+				["update_speed"] = 0.05,
+				["x"] = 3.0517578125e-05,
+				["y"] = 3.0517578125e-05,
+			},
+			["point"] = "CENTER",
+			["row_color"] = {
+				0.1, -- [1]
+				0.1, -- [2]
+				0.1, -- [3]
+				0.4, -- [4]
+			},
+			["row_height"] = 20,
+			["row_spacement"] = 21,
+			["row_texture"] = "Details Serenity",
+			["scale"] = 1,
+			["use_spark"] = true,
+			["x"] = 0,
+			["y"] = 4.57763671875e-05,
+		},
+		["DETAILS_PLUGIN_TINY_THREAT"] = {
+			["animate"] = false,
+			["author"] = "Details! Team",
+			["enabled"] = true,
+			["playercolor"] = {
+				1, -- [1]
+				1, -- [2]
+				1, -- [3]
+			},
+			["showamount"] = false,
+			["updatespeed"] = 1,
+			["useclasscolors"] = false,
+			["useplayercolor"] = false,
+		},
+		["DETAILS_PLUGIN_VANGUARD"] = {
+			["author"] = "Details! Team",
+			["enabled"] = true,
+			["first_run"] = false,
+			["show_inc_bars"] = false,
+			["tank_block_color"] = {
+				0.24705882, -- [1]
+				0.0039215, -- [2]
+				0, -- [3]
+				0.8, -- [4]
+			},
+			["tank_block_size"] = 150,
+			["tank_block_texture"] = "Details Serenity",
+		},
 	},
 	["rank_window"] = {
 		["last_difficulty"] = 15,
 		["last_raid"] = "",
 	},
-	["announce_damagerecord"] = {
-		["enabled"] = true,
-		["channel"] = "SELF",
+	["savedStyles"] = {
 	},
-	["cached_specs"] = {
-		["Player-76-0A2FBD0C"] = 256,
+	["savedbuffs"] = {
+	},
+	["tabela_historico"] = {
+		["tabelas"] = {
+		},
+	},
+	["tabela_instancias"] = {
+	},
+	["tabela_overall"] = {
+		{
+			["_ActorTable"] = {
+			},
+			["tipo"] = 2,
+		}, -- [1]
+		{
+			["_ActorTable"] = {
+			},
+			["tipo"] = 3,
+		}, -- [2]
+		{
+			["_ActorTable"] = {
+			},
+			["tipo"] = 7,
+		}, -- [3]
+		{
+			["_ActorTable"] = {
+			},
+			["tipo"] = 9,
+		}, -- [4]
+		{
+			["_ActorTable"] = {
+			},
+			["tipo"] = 2,
+		}, -- [5]
+		["CombatSkillCache"] = {
+		},
+		["PhaseData"] = {
+			{
+				1, -- [1]
+				1, -- [2]
+			}, -- [1]
+			["damage"] = {
+			},
+			["damage_section"] = {
+			},
+			["heal"] = {
+			},
+			["heal_section"] = {
+			},
+		},
+		["TimeData"] = {
+		},
+		["__call"] = {
+		},
+		["alternate_power"] = {
+		},
+		["aura_timeline"] = {
+		},
+		["cleu_events"] = {
+			["n"] = 1,
+		},
+		["cleu_timeline"] = {
+		},
+		["combat_counter"] = 1,
+		["data_fim"] = 0,
+		["data_inicio"] = 0,
+		["frags"] = {
+		},
+		["frags_need_refresh"] = false,
+		["hasSaved"] = true,
+		["last_events_tables"] = {
+		},
+		["overall_refreshed"] = true,
+		["player_last_events"] = {
+		},
+		["raid_roster"] = {
+		},
+		["spells_cast_timeline"] = {
+		},
+		["start_time"] = 0,
+		["tempo_start"] = 356600.227,
+		["totals"] = {
+			0, -- [1]
+			0, -- [2]
+			{
+				0, -- [1]
+				[0] = 0,
+				[3] = 0,
+				[6] = 0,
+				["alternatepower"] = 0,
+			}, -- [3]
+			{
+				["buff_uptime"] = 0,
+				["cc_break"] = 0,
+				["cooldowns_defensive"] = 0,
+				["dead"] = 0,
+				["debuff_uptime"] = 0,
+				["dispell"] = 0,
+				["interrupt"] = 0,
+				["ress"] = 0,
+			}, -- [4]
+			["frags_total"] = 0,
+			["voidzone_damage"] = 0,
+		},
+		["totals_grupo"] = {
+			0, -- [1]
+			0, -- [2]
+			{
+				0, -- [1]
+				[0] = 0,
+				[3] = 0,
+				[6] = 0,
+				["alternatepower"] = 0,
+			}, -- [3]
+			{
+				["buff_uptime"] = 0,
+				["cc_break"] = 0,
+				["cooldowns_defensive"] = 0,
+				["dead"] = 0,
+				["debuff_uptime"] = 0,
+				["dispell"] = 0,
+				["interrupt"] = 0,
+				["ress"] = 0,
+			}, -- [4]
+		},
 	},
 }

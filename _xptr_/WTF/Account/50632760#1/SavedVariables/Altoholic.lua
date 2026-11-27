@@ -1,62 +1,62 @@
 
 Altoholic_UI_Options = {
-["Transparency"] = 1,
 ["AHColorCoding"] = true,
-["Scale"] = 1,
+["ClampWindowToScreen"] = false,
 ["Mail"] = {
 ["AutoCompletePriority"] = 1,
+["AutoCompleteRecipient"] = true,
 ["GuildMailWarning"] = true,
 ["LastExpiryWarning"] = 0,
-["AutoCompleteRecipient"] = true,
 ["TimeToNextWarning"] = 3,
 },
-["ClampWindowToScreen"] = false,
-["VendorColorCoding"] = true,
 ["Minimap"] = {
 ["IconAngle"] = 180,
-["ShowIcon"] = true,
 ["IconRadius"] = 102,
+["ShowIcon"] = true,
 },
+["Scale"] = 1,
+["Transparency"] = 1,
+["VendorColorCoding"] = true,
 }
 Altoholic_Tooltip_Options = {
-["ShowItemSource"] = true,
-["ShowTotalItemCount"] = true,
-["ShowItemID"] = false,
-["ShowAccountBankCount"] = true,
-["ShowMergedRealmsCount"] = true,
-["ShowSimpleCount"] = false,
-["ShowCouldBeStoredOn"] = false,
-["ShowHearthstoneCount"] = true,
-["ShowItemXPack"] = true,
-["IncludeGuildBankInTotal"] = true,
-["ShowGatheringNodesCount"] = true,
-["ShowItemCount"] = true,
-["ShowKnownRecipes"] = true,
-["ShowCrossFactionCount"] = true,
-["ShowGuildBankRealm"] = false,
-["ShowGuildBankCount"] = true,
-["ShowAllAccountsCount"] = true,
-["ShowAllRealmsCount"] = true,
 ["HiddenGuilds"] = {
 },
+["IncludeGuildBankInTotal"] = true,
+["ShowAccountBankCount"] = true,
+["ShowAllAccountsCount"] = true,
+["ShowAllRealmsCount"] = true,
+["ShowCouldBeStoredOn"] = false,
+["ShowCrossFactionCount"] = true,
+["ShowGatheringNodesCount"] = true,
+["ShowGuildBankCount"] = true,
 ["ShowGuildBankCountPerTab"] = false,
+["ShowGuildBankRealm"] = false,
+["ShowHearthstoneCount"] = true,
+["ShowItemCount"] = true,
+["ShowItemID"] = false,
+["ShowItemSource"] = true,
+["ShowItemXPack"] = true,
+["ShowKnownRecipes"] = true,
+["ShowMergedRealmsCount"] = true,
+["ShowSimpleCount"] = false,
+["ShowTotalItemCount"] = true,
 }
 Altoholic_Sharing_Options = {
-["SharedContent"] = {
+["Clients"] = {
+},
+["Domains"] = {
 },
 ["GuildBankAutoUpdate"] = false,
 ["IsEnabled"] = false,
-["Domains"] = {
-},
-["Clients"] = {
+["SharedContent"] = {
 },
 }
 Altoholic_Calendar_Options = {
-["WarningsEnabled"] = true,
-["WeekStartsOnMonday"] = false,
 ["UseDialogBoxForWarnings"] = false,
+["WarningType1"] = "30,15,10,5,4,3,2,1",
 ["WarningType2"] = "30,15,10,5,4,3,2,1",
 ["WarningType3"] = "30,15,10,5,4,3,2,1",
 ["WarningType4"] = "30,15,10,5,4,3,2,1",
-["WarningType1"] = "30,15,10,5,4,3,2,1",
+["WarningsEnabled"] = true,
+["WeekStartsOnMonday"] = false,
 }

@@ -1,11 +1,11 @@
 
 DataStore_Achievements_Characters = {
 {
-["Partial"] = {
+["Completed"] = {
 },
 ["CompletionDates"] = {
 },
-["Completed"] = {
+["Partial"] = {
 },
 ["PartialBits"] = {
 },

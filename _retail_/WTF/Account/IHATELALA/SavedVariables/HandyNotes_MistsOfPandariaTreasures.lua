@@ -10,89 +10,131 @@ HandyNotes_MistsOfPandariaTreasuresDB = {
 },
 },
 ["profileKeys"] = {
-["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
-["Danedrad - Sargeras"] = "Danedrad - Sargeras",
-["Hoofgoofin - Sargeras"] = "Hoofgoofin - Sargeras",
-["Judygemstne - Sargeras"] = "Judygemstne - Sargeras",
-["Dawnforgeram - Sargeras"] = "Dawnforgeram - Sargeras",
-["Dotemupdane - Sargeras"] = "Dotemupdane - Sargeras",
-["Automaton - Sargeras"] = "Automaton - Sargeras",
-["Coachdrad - Tichondrius"] = "Coachdrad - Tichondrius",
-["Flexican - Turalyon"] = "Flexican - Turalyon",
 ["Alderson - Turalyon"] = "Alderson - Turalyon",
-["Wafflestomp - Sargeras"] = "Wafflestomp - Sargeras",
-["Noodler - Turalyon"] = "Noodler - Turalyon",
-["Furdrad - Sargeras"] = "Furdrad - Sargeras",
-["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
-["Helkeira - Sargeras"] = "Helkeira - Sargeras",
-["Nachobolt - Turalyon"] = "Nachobolt - Turalyon",
+["Anakin - Sargeras"] = "Anakin - Sargeras",
+["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
+["Automaton - Sargeras"] = "Automaton - Sargeras",
+["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
+["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
+["Bowdelete - Illidan"] = "Bowdelete - Illidan",
+["Bursday - Sargeras"] = "Bursday - Sargeras",
+["Coachdrad - Tichondrius"] = "Coachdrad - Tichondrius",
 ["Danebankgear - Sargeras"] = "Danebankgear - Sargeras",
+["Danedrad - Sargeras"] = "Danedrad - Sargeras",
 ["Danedred - Sargeras"] = "Danedred - Sargeras",
+["Daneling - Turalyon"] = "Daneling - Turalyon",
+["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
+["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
+["Dawnforgeram - Sargeras"] = "Dawnforgeram - Sargeras",
+["Dijkstras - Sargeras"] = "Dijkstras - Sargeras",
+["Dotemupdane - Sargeras"] = "Dotemupdane - Sargeras",
+["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
+["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
+["Edgedrad - Turalyon"] = "Edgedrad - Turalyon",
+["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
+["Euclid - Sargeras"] = "Euclid - Sargeras",
+["Flexican - Turalyon"] = "Flexican - Turalyon",
+["Flexxican - Sargeras"] = "Flexxican - Sargeras",
+["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
+["Furdrad - Sargeras"] = "Furdrad - Sargeras",
+["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
+["Hagdrad - Sargeras"] = "Hagdrad - Sargeras",
+["Helkeira - Sargeras"] = "Helkeira - Sargeras",
+["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
+["Hoofgoofin - Sargeras"] = "Hoofgoofin - Sargeras",
+["Jessgemstone - Sargeras"] = "Jessgemstone - Sargeras",
+["Judygemstne - Sargeras"] = "Judygemstne - Sargeras",
+["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
+["Nachobolt - Turalyon"] = "Nachobolt - Turalyon",
+["Noodler - Turalyon"] = "Noodler - Turalyon",
+["Questcomp - Sargeras"] = "Questcomp - Sargeras",
+["Rahylan - Sargeras"] = "Rahylan - Sargeras",
 ["Ratdrad - Sargeras"] = "Ratdrad - Sargeras",
 ["Releyna - Turalyon"] = "Releyna - Turalyon",
-["Rahylan - Sargeras"] = "Rahylan - Sargeras",
-["Bursday - Sargeras"] = "Bursday - Sargeras",
-["Forkebomb - Sargeras"] = "Forkebomb - Sargeras",
-["Anakin - Sargeras"] = "Anakin - Sargeras",
-["Bowdelete - Illidan"] = "Bowdelete - Illidan",
-["Beardlotion - Sargeras"] = "Beardlotion - Sargeras",
-["Euclid - Sargeras"] = "Euclid - Sargeras",
-["Awwuugaa - Sargeras"] = "Awwuugaa - Sargeras",
-["Hoofboy - Turalyon"] = "Hoofboy - Turalyon",
-["Questcomp - Sargeras"] = "Questcomp - Sargeras",
-["Swogranka - Sargeras"] = "Swogranka - Sargeras",
-["Edgemasters - Sargeras"] = "Edgemasters - Sargeras",
-["Earthenussy - Sargeras"] = "Earthenussy - Sargeras",
-["Danerecipes - Sargeras"] = "Danerecipes - Sargeras",
-["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
-["Daneling - Turalyon"] = "Daneling - Turalyon",
-["Dracodrad - Sargeras"] = "Dracodrad - Sargeras",
-["Daneyellsun - Illidan"] = "Daneyellsun - Illidan",
-["Umknowm - Sargeras"] = "Umknowm - Sargeras",
-["Hagdrad - Sargeras"] = "Hagdrad - Sargeras",
-["Gimmemounta - Sargeras"] = "Gimmemounta - Sargeras",
-["Meatballdrad - Sargeras"] = "Meatballdrad - Sargeras",
 ["Supadane - Turalyon"] = "Supadane - Turalyon",
-["Flexxican - Sargeras"] = "Flexxican - Sargeras",
-["Jessgemstone - Sargeras"] = "Jessgemstone - Sargeras",
-["Auraeaa - Sargeras"] = "Auraeaa - Sargeras",
+["Swogranka - Sargeras"] = "Swogranka - Sargeras",
+["Umknowm - Sargeras"] = "Umknowm - Sargeras",
+["Wafflestomp - Sargeras"] = "Wafflestomp - Sargeras",
+["Yojimbosun - Turalyon"] = "Yojimbosun - Turalyon",
 },
 ["profiles"] = {
-["Edgedrad - Turalyon"] = {
+["Alderson - Turalyon"] = {
 },
-["Danedrad - Sargeras"] = {
+["Anakin - Sargeras"] = {
 },
-["Hoofgoofin - Sargeras"] = {
-},
-["Judygemstne - Sargeras"] = {
-},
-["Dawnforgeram - Sargeras"] = {
-},
-["Dotemupdane - Sargeras"] = {
+["Auraeaa - Sargeras"] = {
 },
 ["Automaton - Sargeras"] = {
 },
+["Awwuugaa - Sargeras"] = {
+},
+["Beardlotion - Sargeras"] = {
+},
+["Bowdelete - Illidan"] = {
+},
+["Bursday - Sargeras"] = {
+},
 ["Coachdrad - Tichondrius"] = {
-},
-["Flexican - Turalyon"] = {
-},
-["Alderson - Turalyon"] = {
-},
-["Wafflestomp - Sargeras"] = {
-},
-["Noodler - Turalyon"] = {
-},
-["Furdrad - Sargeras"] = {
-},
-["Dijkstras - Sargeras"] = {
-},
-["Helkeira - Sargeras"] = {
-},
-["Nachobolt - Turalyon"] = {
 },
 ["Danebankgear - Sargeras"] = {
 },
+["Danedrad - Sargeras"] = {
+},
 ["Danedred - Sargeras"] = {
+},
+["Daneling - Turalyon"] = {
+},
+["Danerecipes - Sargeras"] = {
+},
+["Daneyellsun - Illidan"] = {
+},
+["Dawnforgeram - Sargeras"] = {
+},
+["Dijkstras - Sargeras"] = {
+},
+["Dotemupdane - Sargeras"] = {
+},
+["Dracodrad - Sargeras"] = {
+},
+["Earthenussy - Sargeras"] = {
+},
+["Edgedrad - Turalyon"] = {
+},
+["Edgemasters - Sargeras"] = {
+},
+["Euclid - Sargeras"] = {
+},
+["Flexican - Turalyon"] = {
+},
+["Flexxican - Sargeras"] = {
+},
+["Forkebomb - Sargeras"] = {
+},
+["Furdrad - Sargeras"] = {
+},
+["Gimmemounta - Sargeras"] = {
+},
+["Hagdrad - Sargeras"] = {
+},
+["Helkeira - Sargeras"] = {
+},
+["Hoofboy - Turalyon"] = {
+},
+["Hoofgoofin - Sargeras"] = {
+},
+["Jessgemstone - Sargeras"] = {
+},
+["Judygemstne - Sargeras"] = {
+},
+["Meatballdrad - Sargeras"] = {
+},
+["Nachobolt - Turalyon"] = {
+},
+["Noodler - Turalyon"] = {
+},
+["Questcomp - Sargeras"] = {
+},
+["Rahylan - Sargeras"] = {
 },
 ["Ratdrad - Sargeras"] = {
 ["achievementsHidden"] = {
@@ -102,57 +144,15 @@ HandyNotes_MistsOfPandariaTreasuresDB = {
 },
 ["Releyna - Turalyon"] = {
 },
-["Rahylan - Sargeras"] = {
-},
-["Bursday - Sargeras"] = {
-},
-["Forkebomb - Sargeras"] = {
-},
-["Anakin - Sargeras"] = {
-},
-["Bowdelete - Illidan"] = {
-},
-["Beardlotion - Sargeras"] = {
-},
-["Euclid - Sargeras"] = {
-},
-["Awwuugaa - Sargeras"] = {
-},
-["Hoofboy - Turalyon"] = {
-},
-["Questcomp - Sargeras"] = {
+["Supadane - Turalyon"] = {
 },
 ["Swogranka - Sargeras"] = {
 },
-["Edgemasters - Sargeras"] = {
-},
-["Earthenussy - Sargeras"] = {
-},
-["Danerecipes - Sargeras"] = {
-},
-["Yojimbosun - Turalyon"] = {
-},
-["Daneling - Turalyon"] = {
-},
-["Dracodrad - Sargeras"] = {
-},
-["Daneyellsun - Illidan"] = {
-},
 ["Umknowm - Sargeras"] = {
 },
-["Hagdrad - Sargeras"] = {
+["Wafflestomp - Sargeras"] = {
 },
-["Gimmemounta - Sargeras"] = {
-},
-["Meatballdrad - Sargeras"] = {
-},
-["Supadane - Turalyon"] = {
-},
-["Flexxican - Sargeras"] = {
-},
-["Jessgemstone - Sargeras"] = {
-},
-["Auraeaa - Sargeras"] = {
+["Yojimbosun - Turalyon"] = {
 },
 },
 }

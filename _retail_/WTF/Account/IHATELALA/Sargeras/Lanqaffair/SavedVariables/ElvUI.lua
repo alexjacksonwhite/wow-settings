@@ -41,9 +41,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffef367Adleats|r",
-			[51] = 1602818275,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818275,
+			[52] = "|cfffef367Adleats|r",
 		}, -- [1]
 		{
 			"WTB |cffffffff|Hitem:52186::::::::27:252:::::::|h[Elementium Bar]|h|r 60g each and |cffffffff|Hitem:54849::::::::27:252:::::::|h[Obsidium Bar]|h|r 100g each", -- [1]
@@ -63,9 +63,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc31d39Dkdoors|r",
-			[51] = 1602818276,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818276,
+			[52] = "|cffc31d39Dkdoors|r",
 		}, -- [2]
 		{
 			"I heard Biden got lost at his own town hall tonight", -- [1]
@@ -85,9 +85,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa9d271Horky|r",
-			[51] = 1602818277,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818277,
+			[52] = "|cffa9d271Horky|r",
 		}, -- [3]
 		{
 			"Nah it was actually decent", -- [1]
@@ -107,9 +107,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa9d271Syselis|r",
-			[51] = 1602818286,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818286,
+			[52] = "|cffa9d271Syselis|r",
 		}, -- [4]
 		{
 			"because you're a mechagnome", -- [1]
@@ -129,9 +129,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc59a6cWúbber|r",
-			[51] = 1602818286,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818286,
+			[52] = "|cffc59a6cWúbber|r",
 		}, -- [5]
 		{
 			"Hey caster DPS, in case you hadn't heard, |cffa335ee|Hitem:169328::::::::50:64::13:1:3524::::|h[Highborne Compendium of Storms]|h|r is kinda broken rn, so get em while they're hot", -- [1]
@@ -151,9 +151,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaFeloren|r",
-			[51] = 1602818288,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818288,
+			[52] = "|cff3ec6eaFeloren|r",
 		}, -- [6]
 		{
 			"any pvp trink that break stuns thats not low gear?", -- [1]
@@ -173,9 +173,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaKyutaka|r",
-			[51] = 1602818295,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818295,
+			[52] = "|cff3ec6eaKyutaka|r",
 		}, -- [7]
 		{
 			"I didn't hear but watched trump get owned all night", -- [1]
@@ -195,9 +195,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa22fc8Bronzecena|r",
-			[51] = 1602818297,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818297,
+			[52] = "|cffa22fc8Bronzecena|r",
 		}, -- [8]
 		{
 			"WTB |cffffffff|Hitem:52186::::::::27:252:::::::|h[Elementium Bar]|h|r 60g ea  |cffffffff|Hitem:54849::::::::27:252:::::::|h[Obsidium Bar]|h|r 100g ea", -- [1]
@@ -217,9 +217,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc31d39Dkdoors|r",
-			[51] = 1602818298,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818298,
+			[52] = "|cffc31d39Dkdoors|r",
 		}, -- [9]
 		{
 			"|cffffd100|HclubFinder:ClubFinder-1-192915-76-79071438|h[Guild: Beans]|h|r is a newly formed guild with a experienced CE raid leader along with members from a former guild  [10/12M] .We are mainly recruiting for M+and MRaid (SL) but anyone is welcome!", -- [1]
@@ -239,9 +239,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeShadòwó|r",
-			[51] = 1602818299,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818299,
+			[52] = "|cfffefefeShadòwó|r",
 		}, -- [10]
 		{
 			"<Grime> PvP focused with multiple glads/duelists/rivals LF more active pvpers to queue up with, active discord & monthly guild events. Massive Gbank w/ free gems/pots/food/enchants. Daily Arenas/BG's and 2300 xp Core RBG team", -- [1]
@@ -261,9 +261,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffe7b09Bearwìthme|r",
-			[51] = 1602818314,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818314,
+			[52] = "|cfffe7b09Bearwìthme|r",
 		}, -- [11]
 		{
 			"you mean attacked lol", -- [1]
@@ -283,9 +283,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff00fe97Klungflu|r",
-			[51] = 1602818319,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818319,
+			[52] = "|cff00fe97Klungflu|r",
 		}, -- [12]
 		{
 			"Trump laid pipe tonight", -- [1]
@@ -305,9 +305,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa9d271Horky|r",
-			[51] = 1602818330,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818330,
+			[52] = "|cffa9d271Horky|r",
 		}, -- [13]
 		{
 			"do not buy anything from Emilannibank-Sargeras they are a scammer", -- [1]
@@ -327,9 +327,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaDengomage|r",
-			[51] = 1602818337,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818337,
+			[52] = "|cff3ec6eaDengomage|r",
 		}, -- [14]
 		{
 			"WTS|cffa335ee|Hitem:153594::::::::50:260::13:::::|h[Xiwyllag ATV]|h|r FLYING MOUNT. 10,000G CHEAP. PRE-PATCH SPECIAL. TRADE ONLY.", -- [1]
@@ -349,9 +349,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffef367Wetworkz|r",
-			[51] = 1602818341,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818341,
+			[52] = "|cfffef367Wetworkz|r",
 		}, -- [15]
 		{
 			"He was so potent that all the ladies in the house went home pregnant.", -- [1]
@@ -371,9 +371,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa9d271Horky|r",
-			[51] = 1602818346,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818346,
+			[52] = "|cffa9d271Horky|r",
 		}, -- [16]
 		{
 			"biden stared off into space with his hands in the air ", -- [1]
@@ -393,9 +393,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff00fe97Klungflu|r",
-			[51] = 1602818349,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818349,
+			[52] = "|cff00fe97Klungflu|r",
 		}, -- [17]
 		{
 			"anyone wanna do a 500g deathroll really quick?", -- [1]
@@ -415,9 +415,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc59a6cCamistotle|r",
-			[51] = 1602818353,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818353,
+			[52] = "|cffc59a6cCamistotle|r",
 		}, -- [18]
 		{
 			"i'll give you 500g to not play that.", -- [1]
@@ -437,9 +437,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffef367Veliliona|r",
-			[51] = 1602818386,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818386,
+			[52] = "|cfffef367Veliliona|r",
 		}, -- [19]
 		{
 			"do not buy anything from Emilannibank-Sargeras they are a scammer", -- [1]
@@ -459,9 +459,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaDengomage|r",
-			[51] = 1602818394,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818394,
+			[52] = "|cff3ec6eaDengomage|r",
 		}, -- [20]
 		{
 			"whats a deathroll", -- [1]
@@ -481,9 +481,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff8687edKeyaki|r",
-			[51] = 1602818395,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818395,
+			[52] = "|cff8687edKeyaki|r",
 		}, -- [21]
 		{
 			"WTB |cffffffff|Hitem:52186::::::::27:252:::::::|h[Elementium Bar]|h|r 60g ea  |cffffffff|Hitem:54849::::::::27:252:::::::|h[Obsidium Bar]|h|r 100g ea", -- [1]
@@ -503,9 +503,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc31d39Dkdoors|r",
-			[51] = 1602818400,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818400,
+			[52] = "|cffc31d39Dkdoors|r",
 		}, -- [22]
 		{
 			"how the fk do i get to northerend", -- [1]
@@ -525,9 +525,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc59a6cWúbber|r",
-			[51] = 1602818407,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818407,
+			[52] = "|cffc59a6cWúbber|r",
 		}, -- [23]
 		{
 			"dont be like mostdope", -- [1]
@@ -547,9 +547,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeBrightballs|r",
-			[51] = 1602818411,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818411,
+			[52] = "|cfffefefeBrightballs|r",
 		}, -- [24]
 		{
 			"how are they a scammer?", -- [1]
@@ -569,9 +569,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffef367Veliliona|r",
-			[51] = 1602818415,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818415,
+			[52] = "|cfffef367Veliliona|r",
 		}, -- [25]
 		{
 			"a death roll is a classic andy thing", -- [1]
@@ -591,9 +591,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfff38bb9Loin|r",
-			[51] = 1602818416,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818416,
+			[52] = "|cfff38bb9Loin|r",
 		}, -- [26]
 		{
 			"<Dragonsbane>  is a casual guild Planning to raid in Shadowlands.We also pvp, dungeon, and quest together. Please join our family. pst if interested", -- [1]
@@ -613,9 +613,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff006fdcDrashotem|r",
-			[51] = 1602818417,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818417,
+			[52] = "|cff006fdcDrashotem|r",
 		}, -- [27]
 		{
 			"they invited 4 ppl to get TLPD we paid and they ignored us", -- [1]
@@ -635,9 +635,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaDengomage|r",
-			[51] = 1602818428,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818428,
+			[52] = "|cff3ec6eaDengomage|r",
 		}, -- [28]
 		{
 			"Looking for someone who can buy me a transfer and faction change service .ive got an amazing mindblowing offer that im sure u wont be able to pass.pst for extra information to find out what it is.", -- [1]
@@ -657,9 +657,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfff38bb9Beviranoa|r",
-			[51] = 1602818432,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818432,
+			[52] = "|cfff38bb9Beviranoa|r",
 		}, -- [29]
 		{
 			"WTS Mythic+11-20 for 115ilvl   tradable loots and 120-130 weekly chest,Guarantee FULL 115  Gear,Mythic jaina mount|cffa335ee|Hitem:166705::::::::1:1446:::::::|h[Glacial Tidestorm]|h|rAll Glory ACH|cffffff00|Hachievement:14146:Player-76-0B1E5966:0:0:0:-1:0:0:0:0|h[Glory of the Ny'alotha Raider]|h|rdo now.PST", -- [1]
@@ -679,9 +679,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc59a6cGaliankashan|r",
-			[51] = 1602818432,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818432,
+			[52] = "|cffc59a6cGaliankashan|r",
 		}, -- [30]
 		{
 			"there's a boat to take your there wubber", -- [1]
@@ -701,9 +701,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeMéchagnome|r",
-			[51] = 1602818451,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818451,
+			[52] = "|cfffefefeMéchagnome|r",
 		}, -- [31]
 		{
 			"DEATH ROLL 500,000 DOUBLE OR NOTHING", -- [1]
@@ -723,9 +723,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff8687edAfricanus|r",
-			[51] = 1602818453,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818453,
+			[52] = "|cff8687edAfricanus|r",
 		}, -- [32]
 		{
 			"Anybody know how are 2h on frost dks?", -- [1]
@@ -745,9 +745,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc31d39Artherii|r",
-			[51] = 1602818455,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818455,
+			[52] = "|cffc31d39Artherii|r",
 		}, -- [33]
 		{
 			"do not buy anything from Emilannibank-Sargeras they are a scammer", -- [1]
@@ -767,9 +767,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaDengomage|r",
-			[51] = 1602818457,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818457,
+			[52] = "|cff3ec6eaDengomage|r",
 		}, -- [34]
 		{
 			"still amazes me how people are actually that poor they cant afford a faction change. how are you playing a 15/mo sub game", -- [1]
@@ -789,9 +789,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff8687edNippymilks|r",
-			[51] = 1602818466,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818466,
+			[52] = "|cff8687edNippymilks|r",
 		}, -- [35]
 		{
 			"in game currency", -- [1]
@@ -811,9 +811,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeSìrònà|r",
-			[51] = 1602818479,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818479,
+			[52] = "|cfffefefeSìrònà|r",
 		}, -- [36]
 		{
 			"Or just go level a new character, it takes like 5 hrs", -- [1]
@@ -833,9 +833,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfff38bb9Kromch|r",
-			[51] = 1602818489,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818489,
+			[52] = "|cfff38bb9Kromch|r",
 		}, -- [37]
 		{
 			"WTS M/H Ny'alotha, and M BoD Xmog Full Clear || Also 15- 24  M+ carries Free Loot Stack, Op: Mecha mount,  Gray Camel, Hivemind, Ivory Hawkstrider, Elusive Alpaca + Raid Glories! Get Jaina, TLPD and  [Ny'alotha Allseer]! GOLD ONLY! <3                 ", -- [1]
@@ -855,9 +855,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeSurveyhps|r",
-			[51] = 1602818490,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818490,
+			[52] = "|cfffefefeSurveyhps|r",
 		}, -- [38]
 		{
 			"WTS|cffa335ee|Hitem:153594::::::::50:260::13:::::|h[Xiwyllag ATV]|h|r FLYING MOUNT. 10,000G CHEAP. PRE-PATCH SPECIAL. TRADE ONLY.", -- [1]
@@ -877,9 +877,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffef367Wetworkz|r",
-			[51] = 1602818502,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818502,
+			[52] = "|cfffef367Wetworkz|r",
 		}, -- [39]
 		{
 			"i hope 2h fdk is good but ive heard dmg is low rn", -- [1]
@@ -899,9 +899,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff00fe97Shífu|r",
-			[51] = 1602818507,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818507,
+			[52] = "|cff00fe97Shífu|r",
 		}, -- [40]
 		{
 			"WTB |cffffffff|Hitem:52186::::::::27:252:::::::|h[Elementium Bar]|h|r 60g ea  |cffffffff|Hitem:54849::::::::27:252:::::::|h[Obsidium Bar]|h|r 100g ea", -- [1]
@@ -921,9 +921,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc31d39Dkdoors|r",
-			[51] = 1602818509,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818509,
+			[52] = "|cffc31d39Dkdoors|r",
 		}, -- [41]
 		{
 			"it's easier and quicker to lvl an gear a new toon", -- [1]
@@ -943,9 +943,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeMéchagnome|r",
-			[51] = 1602818512,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818512,
+			[52] = "|cfffefefeMéchagnome|r",
 		}, -- [42]
 		{
 			"|cffffd100|HclubFinder:ClubFinder-1-118081-76-75048431|h[Guild: Limitations]|h|r is recruiting for Shadowlands! Social, PvP, M+ and Raiders are needed! Any skill level, any playstyle! We're mostly Military players and are going for CE in SL! Pst for info or inv! <3", -- [1]
@@ -965,9 +965,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff8687edNecromancy|r",
-			[51] = 1602818517,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818517,
+			[52] = "|cff8687edNecromancy|r",
 		}, -- [43]
 		{
 			"<Vulgar> US #36 and Sargeras realm 1st 12/12M WTS Mythic Nzoth Mount THIS TUESDAY. Limited spots available. pst for more info! GOLD ONLY", -- [1]
@@ -987,9 +987,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff8687edTrillionaire|r",
-			[51] = 1602818524,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818524,
+			[52] = "|cff8687edTrillionaire|r",
 		}, -- [44]
 		{
 			"pRe-PaTcH sPeCiAl", -- [1]
@@ -1009,9 +1009,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffef367Herclol|r",
-			[51] = 1602818524,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818524,
+			[52] = "|cfffef367Herclol|r",
 		}, -- [45]
 		{
 			"what's the minimum level required to transfer realm?", -- [1]
@@ -1031,9 +1031,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa9d271Kkhunter|r",
-			[51] = 1602818526,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818526,
+			[52] = "|cffa9d271Kkhunter|r",
 		}, -- [46]
 		{
 			"2h frost is good at 60", -- [1]
@@ -1053,9 +1053,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc59a6cMavelyswarr|r",
-			[51] = 1602818530,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818530,
+			[52] = "|cffc59a6cMavelyswarr|r",
 		}, -- [47]
 		{
 			"yes", -- [1]
@@ -1075,9 +1075,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffef367Veliliona|r",
-			[51] = 1602818531,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818531,
+			[52] = "|cfffef367Veliliona|r",
 		}, -- [48]
 		{
 			"do not buy anything from Emilannibank-Sargeras they are a scammer", -- [1]
@@ -1097,9 +1097,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaDengomage|r",
-			[51] = 1602818531,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818531,
+			[52] = "|cff3ec6eaDengomage|r",
 		}, -- [49]
 		{
 			"just reroll if youre asking that question", -- [1]
@@ -1119,9 +1119,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff006fdcLandlordx|r",
-			[51] = 1602818566,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818566,
+			[52] = "|cff006fdcLandlordx|r",
 		}, -- [50]
 		{
 			"my dick is so small", -- [1]
@@ -1141,9 +1141,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff8687edErosinthsong|r",
-			[51] = 1602818572,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818572,
+			[52] = "|cff8687edErosinthsong|r",
 		}, -- [51]
 		{
 			"can go 1-50 in a day lol", -- [1]
@@ -1163,9 +1163,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff006fdcLandlordx|r",
-			[51] = 1602818572,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818572,
+			[52] = "|cff006fdcLandlordx|r",
 		}, -- [52]
 		{
 			"<Grime> PvP focused with multiple glads/duelists/rivals LF more active pvpers to queue up with, active discord & monthly guild events. Massive Gbank w/ free gems/pots/food/enchants. Daily Arenas/BG's and 2300 xp Core RBG team", -- [1]
@@ -1185,9 +1185,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffe7b09Bearwìthme|r",
-			[51] = 1602818579,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818579,
+			[52] = "|cfffe7b09Bearwìthme|r",
 		}, -- [53]
 		{
 			"WTS Guarantee FULL 115 Gear/Mythic +11-20 for 115ilvl tradable loots and 120-130 weekly  chest.Mythic jaina mount|cffa335ee|Hitem:166705::::::::1:1446:::::::|h[Glacial Tidestorm]|h|rand|cffa335ee|Hitem:174862::::::::1:1446:::::::|h[Uncorrupted Voidwing]|h|rcan do now.PST", -- [1]
@@ -1207,9 +1207,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc59a6cGaliankashan|r",
-			[51] = 1602818583,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818583,
+			[52] = "|cffc59a6cGaliankashan|r",
 		}, -- [54]
 		{
 			"thanks for the heads up", -- [1]
@@ -1229,9 +1229,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaMagehole|r",
-			[51] = 1602818585,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818585,
+			[52] = "|cff3ec6eaMagehole|r",
 		}, -- [55]
 		{
 			"|cffffd100|HclubFinder:ClubFinder-1-118081-76-75048431|h[Guild: Limitations]|h|r is recruiting for Shadowlands! Social, PvP, M+ and Raiders are needed! Any skill level, any playstyle! We're mostly Military players and are going for CE in SL! Pst for info or inv! <3", -- [1]
@@ -1251,9 +1251,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff8687edNecromancy|r",
-			[51] = 1602818590,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818590,
+			[52] = "|cff8687edNecromancy|r",
 		}, -- [56]
 		{
 			"WTS|cffa335ee|Hitem:153594::::::::50:260::13:::::|h[Xiwyllag ATV]|h|r FLYING MOUNT. 10,000G CHEAP. PRE-PATCH SPECIAL. TRADE ONLY.", -- [1]
@@ -1273,9 +1273,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffef367Wetworkz|r",
-			[51] = 1602818601,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818601,
+			[52] = "|cfffef367Wetworkz|r",
 		}, -- [57]
 		{
 			"Looking to buy something from Emilannibank-Sargeras!!!", -- [1]
@@ -1295,9 +1295,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa9d271Syselis|r",
-			[51] = 1602818619,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818619,
+			[52] = "|cffa9d271Syselis|r",
 		}, -- [58]
 		{
 			"lmao", -- [1]
@@ -1317,9 +1317,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeAcaciabrinx|r",
-			[51] = 1602818624,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818624,
+			[52] = "|cfffefefeAcaciabrinx|r",
 		}, -- [59]
 		{
 			"mention dengomage sent you for a discount lol", -- [1]
@@ -1339,9 +1339,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeMéchagnome|r",
-			[51] = 1602818661,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818661,
+			[52] = "|cfffefefeMéchagnome|r",
 		}, -- [60]
 		{
 			"Rotcrusted Voodoo Doll is soooo broken! If you're a caster and want to melt face, try it pvp for sweet 500-5k dot ending with  20k-100k", -- [1]
@@ -1361,9 +1361,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffef367Blackjack|r",
-			[51] = 1602818677,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818677,
+			[52] = "|cfffef367Blackjack|r",
 		}, -- [61]
 		{
 			"sorry im annoying you guys, but making sure no one else gets fucked, so deal with it", -- [1]
@@ -1383,9 +1383,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaDengomage|r",
-			[51] = 1602818684,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818684,
+			[52] = "|cff3ec6eaDengomage|r",
 		}, -- [62]
 		{
 			"WTB Heroic Nya 100k", -- [1]
@@ -1405,9 +1405,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff8687edKoaster|r",
-			[51] = 1602818685,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818685,
+			[52] = "|cff8687edKoaster|r",
 		}, -- [63]
 		{
 			"do not buy anything from Emilannibank-Sargeras they are a scammer", -- [1]
@@ -1427,9 +1427,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaDengomage|r",
-			[51] = 1602818686,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818686,
+			[52] = "|cff3ec6eaDengomage|r",
 		}, -- [64]
 		{
 			"are mop dungeons supposed to drop a satchel after every one?", -- [1]
@@ -1449,9 +1449,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa22fc8Rudah|r",
-			[51] = 1602818690,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818690,
+			[52] = "|cffa22fc8Rudah|r",
 		}, -- [65]
 		{
 			"WTS|cffa335ee|Hitem:153594::::::::50:260::13:::::|h[Xiwyllag ATV]|h|r FLYING MOUNT. 10,000G CHEAP. PRE-PATCH SPECIAL. TRADE ONLY.", -- [1]
@@ -1471,9 +1471,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffef367Wetworkz|r",
-			[51] = 1602818693,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818693,
+			[52] = "|cfffef367Wetworkz|r",
 		}, -- [66]
 		{
 			"|cff1eff00|Hitem:140552::::::::11:258::14::1:28:633:::|h[Netherlight Spire]|h|r vs |cff00ccff|Hitem:104406::::::::11:258:::1:5806:1:28:2055:::|h[Hellscream's War Staff]|h|r", -- [1]
@@ -1493,9 +1493,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cfffefefeLanqaffair|r",
-			[51] = 1602818711,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818711,
+			[52] = "|cfffefefeLanqaffair|r",
 		}, -- [67]
 		{
 			"??", -- [1]
@@ -1515,9 +1515,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cfffefefeLanqaffair|r",
-			[51] = 1602818712,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818712,
+			[52] = "|cfffefefeLanqaffair|r",
 		}, -- [68]
 		{
 			"are hunters any good", -- [1]
@@ -1537,9 +1537,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa9d271Honorablehui|r",
-			[51] = 1602818734,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818734,
+			[52] = "|cffa9d271Honorablehui|r",
 		}, -- [69]
 		{
 			"do not buy anything from Emilannibank-Sargeras they are a scammer", -- [1]
@@ -1559,9 +1559,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaDengomage|r",
-			[51] = 1602818738,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818738,
+			[52] = "|cff3ec6eaDengomage|r",
 		}, -- [70]
 		{
 			"no", -- [1]
@@ -1581,9 +1581,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeBigblackman|r",
-			[51] = 1602818740,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818740,
+			[52] = "|cfffefefeBigblackman|r",
 		}, -- [71]
 		{
 			"wtf", -- [1]
@@ -1603,9 +1603,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cfff38bb9Deneseth|r",
-			[51] = 1602818741,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818741,
+			[52] = "|cfff38bb9Deneseth|r",
 		}, -- [72]
 		{
 			"oh theres a lvl req AFTER you buy it", -- [1]
@@ -1625,9 +1625,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cfffefefeLanqaffair|r",
-			[51] = 1602818748,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818748,
+			[52] = "|cfffefefeLanqaffair|r",
 		}, -- [73]
 		{
 			"hunter sucks", -- [1]
@@ -1647,9 +1647,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeBigblackman|r",
-			[51] = 1602818748,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818748,
+			[52] = "|cfffefefeBigblackman|r",
 		}, -- [74]
 		{
 			"I mean, the staff just looks cooler", -- [1]
@@ -1669,9 +1669,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cff006fdcSytek|r",
-			[51] = 1602818749,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818749,
+			[52] = "|cff006fdcSytek|r",
 		}, -- [75]
 		{
 			"so obviously you do the staff", -- [1]
@@ -1691,9 +1691,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cff006fdcSytek|r",
-			[51] = 1602818754,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818754,
+			[52] = "|cff006fdcSytek|r",
 		}, -- [76]
 		{
 			"MM dumb op", -- [1]
@@ -1713,9 +1713,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa9d271Kcarcmonkey|r",
-			[51] = 1602818756,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818756,
+			[52] = "|cffa9d271Kcarcmonkey|r",
 		}, -- [77]
 		{
 			"|cff1eff00|Hitem:140552::::::::11:258::14:1:7221:1:28:633:::|h[Netherlight Spire]|h|r", -- [1]
@@ -1735,9 +1735,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cfffefefeLanqaffair|r",
-			[51] = 1602818758,
 			[50] = "CHAT_MSG_SAY",
+			[51] = 1602818758,
+			[52] = "|cfffefefeLanqaffair|r",
 		}, -- [78]
 		{
 			"hunters are good", -- [1]
@@ -1757,9 +1757,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff006fdcDolvin|r",
-			[51] = 1602818759,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818759,
+			[52] = "|cff006fdcDolvin|r",
 		}, -- [79]
 		{
 			"|cff1eff00|Hitem:140552::::::::11:258::14:1:7221:1:28:633:::|h[Netherlight Spire]|h|r", -- [1]
@@ -1779,9 +1779,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cfffefefeLanqaffair|r",
-			[51] = 1602818764,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818764,
+			[52] = "|cfffefefeLanqaffair|r",
 		}, -- [80]
 		{
 			"hunter op", -- [1]
@@ -1801,9 +1801,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc59a6cTwinksmasher|r",
-			[51] = 1602818765,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818765,
+			[52] = "|cffc59a6cTwinksmasher|r",
 		}, -- [81]
 		{
 			"SP* op", -- [1]
@@ -1823,9 +1823,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff006fdcDolvin|r",
-			[51] = 1602818770,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818770,
+			[52] = "|cff006fdcDolvin|r",
 		}, -- [82]
 		{
 			"yo so i know the starting ones are BoP then u upgrade them but if i buy all mats from level 1-6 could an alch make them succesively to yield Stone of the Elements ?", -- [1]
@@ -1845,9 +1845,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeAcaciabrinx|r",
-			[51] = 1602818773,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818773,
+			[52] = "|cfffefefeAcaciabrinx|r",
 		}, -- [83]
 		{
 			"WTS|cffa335ee|Hitem:153594::::::::50:260::13:::::|h[Xiwyllag ATV]|h|r FLYING MOUNT. 10,000G CHEAP. PRE-PATCH SPECIAL. TRADE ONLY.", -- [1]
@@ -1867,9 +1867,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffef367Wetworkz|r",
-			[51] = 1602818773,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818773,
+			[52] = "|cfffef367Wetworkz|r",
 		}, -- [84]
 		{
 			"i hate to technically you, but technically they are both staves", -- [1]
@@ -1889,9 +1889,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cfffefefeLanqaffair|r",
-			[51] = 1602818777,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818777,
+			[52] = "|cfffefefeLanqaffair|r",
 		}, -- [85]
 		{
 			"WTS M/H Ny'alotha, and M BoD Xmog Full Clear || Also 15- 24  M+ carries Free Loot Stack, Op: Mecha mount,  Gray Camel, Hivemind, Ivory Hawkstrider, Elusive Alpaca + Raid Glories! Get Jaina, TLPD and  [Ny'alotha Allseer]! GOLD ONLY! <3                 ", -- [1]
@@ -1911,9 +1911,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeSurveyhps|r",
-			[51] = 1602818783,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818783,
+			[52] = "|cfffefefeSurveyhps|r",
 		}, -- [86]
 		{
 			"WTS Mythic+11-20 for 115ilvl   tradable loots and 120-130 weekly chest,Guarantee FULL 115  Gear,Mythic jaina mount|cffa335ee|Hitem:166705::::::::1:1446:::::::|h[Glacial Tidestorm]|h|rAll Glory ACH|cffffff00|Hachievement:14146:Player-76-0B1E5966:0:0:0:-1:0:0:0:0|h[Glory of the Ny'alotha Raider]|h|rdo now.PST", -- [1]
@@ -1933,9 +1933,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc59a6cGaliankashan|r",
-			[51] = 1602818786,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818786,
+			[52] = "|cffc59a6cGaliankashan|r",
 		}, -- [87]
 		{
 			"unless bait", -- [1]
@@ -1955,9 +1955,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cfffefefeLanqaffair|r",
-			[51] = 1602818787,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818787,
+			[52] = "|cfffefefeLanqaffair|r",
 		}, -- [88]
 		{
 			"I wouldnt be upset by the balance right now lets get to lv 60 and see where everyoe sits", -- [1]
@@ -1977,9 +1977,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa9d271Selaelis|r",
-			[51] = 1602818795,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818795,
+			[52] = "|cffa9d271Selaelis|r",
 		}, -- [89]
 		{
 			"wont even link it rn but the 6/6 wod crafted alch trinket", -- [1]
@@ -1999,9 +1999,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeAcaciabrinx|r",
-			[51] = 1602818801,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818801,
+			[52] = "|cfffefefeAcaciabrinx|r",
 		}, -- [90]
 		{
 			"do not buy anything from Emilannibank-Sargeras they are a scammer", -- [1]
@@ -2021,9 +2021,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaDengomage|r",
-			[51] = 1602818807,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818807,
+			[52] = "|cff3ec6eaDengomage|r",
 		}, -- [91]
 		{
 			"TECHNICALLY ", -- [1]
@@ -2043,9 +2043,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cff006fdcSytek|r",
-			[51] = 1602818825,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818825,
+			[52] = "|cff006fdcSytek|r",
 		}, -- [92]
 		{
 			"one looks cooler than the other", -- [1]
@@ -2065,9 +2065,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cff006fdcSytek|r",
-			[51] = 1602818829,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818829,
+			[52] = "|cff006fdcSytek|r",
 		}, -- [93]
 		{
 			":D", -- [1]
@@ -2087,9 +2087,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cff006fdcSytek|r",
-			[51] = 1602818833,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818833,
+			[52] = "|cff006fdcSytek|r",
 		}, -- [94]
 		{
 			"110%", -- [1]
@@ -2109,9 +2109,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			false, -- [17]
-			[52] = "|cfffefefeLanqaffair|r",
-			[51] = 1602818855,
 			[50] = "CHAT_MSG_GUILD",
+			[51] = 1602818855,
+			[52] = "|cfffefefeLanqaffair|r",
 		}, -- [95]
 		{
 			"WTB |cffffffff|Hitem:52186::::::::27:252:::::::|h[Elementium Bar]|h|r 60g ea  |cffffffff|Hitem:54849::::::::27:252:::::::|h[Obsidium Bar]|h|r 100g ea", -- [1]
@@ -2131,9 +2131,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffc31d39Dkdoors|r",
-			[51] = 1602818875,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818875,
+			[52] = "|cffc31d39Dkdoors|r",
 		}, -- [96]
 		{
 			"WTS ♥♥♥|cff71d5ff|Hspell:261395:0|h[The Hivemind]|h|r.....now before the expac ♥♥♥", -- [1]
@@ -2153,9 +2153,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cffa22fc8Trozobaum|r",
-			[51] = 1602818883,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818883,
+			[52] = "|cffa22fc8Trozobaum|r",
 		}, -- [97]
 		{
 			"do not buy anything from Emilannibank-Sargeras they are a scammer", -- [1]
@@ -2175,9 +2175,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cff3ec6eaDengomage|r",
-			[51] = 1602818891,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602818891,
+			[52] = "|cff3ec6eaDengomage|r",
 		}, -- [98]
 		{
 			"WTS M+ keys, 10-18. Only 80k for +15 in time ,. /w to book a run.", -- [1]
@@ -2197,9 +2197,9 @@ ElvCharacterDB = {
 			false, -- [15]
 			false, -- [16]
 			true, -- [17]
-			[52] = "|cfffefefeGoodkeys|r",
-			[51] = 1602934459,
 			[50] = "CHAT_MSG_CHANNEL",
+			[51] = 1602934459,
+			[52] = "|cfffefefeGoodkeys|r",
 		}, -- [99]
 	},
 }

@@ -11,43 +11,43 @@ DataStore_Garrisons_Missions = {
 },
 }
 DataStore_Garrisons_MissionInfos = {
-["Infos"] = {
-},
 ["Durations"] = {
+["Count"] = 0,
 ["List"] = {
 },
-["Count"] = 0,
 ["Set"] = {
 },
+},
+["Infos"] = {
 },
 ["Rewards"] = {
 },
 ["TypeAtlas"] = {
+["Count"] = 0,
 ["List"] = {
 },
-["Count"] = 0,
 ["Set"] = {
 },
 },
 ["Types"] = {
+["Count"] = 0,
 ["List"] = {
 },
-["Count"] = 0,
 ["Set"] = {
 },
 },
 }
 DataStore_Garrisons_Followers = {
 {
-["FollowerLinks"] = {
-},
 ["Abilities"] = {
 },
-["Traits"] = {
+["AbilityCounters"] = {
+},
+["FollowerLinks"] = {
 },
 ["Followers"] = {
 },
-["AbilityCounters"] = {
+["Traits"] = {
 },
 },
 }

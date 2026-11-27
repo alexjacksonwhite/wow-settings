@@ -1,6 +1,5 @@
 
 ElvCharacterDB = {
-["ConvertKeybindings"] = true,
 ["ChatEditHistory"] = {
 "/p whos ready for a pee break",
 "/p should i pop my other right away? |cnIQ4:|Hitem:146919::::::::80:252:::::::::|h[Portal-Stone: An'thyna]|h|r",
@@ -25,4 +24,5 @@ ElvCharacterDB = {
 },
 ["ChatHistoryLog"] = {
 },
+["ConvertKeybindings"] = true,
 }

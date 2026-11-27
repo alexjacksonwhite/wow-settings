@@ -3,139 +3,139 @@ PremadeGroupsFilterState = {
 ["c114f4"] = {
 ["enabled"] = true,
 },
-["c9f8"] = {
+["c114f5"] = {
 ["enabled"] = true,
+},
+["c114f6"] = {
+["enabled"] = true,
+},
+["c121f4"] = {
+["enabled"] = true,
+},
+["c1f0"] = {
+["role"] = {
+["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
+},
+["members"] = {
+},
+["tanks"] = {
+},
+},
+},
+["c1f149"] = {
+["role"] = {
+["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
+},
+["members"] = {
+},
+["tanks"] = {
+},
+},
+},
+["c2f0"] = {
+["role"] = {
+["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
+},
+["members"] = {
+},
+["tanks"] = {
+},
+},
 },
 ["c2f4"] = {
 ["enabled"] = true,
 },
 ["c3f1"] = {
 ["role"] = {
-["heals"] = {
-},
-["tanks"] = {
-},
 ["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
 },
 ["members"] = {
 },
-["expression"] = "",
-},
-},
-["c6f4"] = {
-["role"] = {
-["heals"] = {
-},
 ["tanks"] = {
 },
-["dps"] = {
-},
-["members"] = {
-},
-["expression"] = "",
 },
 },
 ["c3f5"] = {
 ["enabled"] = true,
 ["raid"] = {
+["defeated"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
+},
 ["difficulty"] = {
 },
-["heals"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["tanks"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
-["defeated"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
-},
 ["dps"] = {
+["act"] = false,
 ["max"] = "",
 ["min"] = "",
-["act"] = false,
-},
-["members"] = {
-["max"] = "",
-["min"] = "",
-["act"] = false,
 },
 ["expression"] = "",
-},
-},
-["c1f149"] = {
-["role"] = {
 ["heals"] = {
-},
-["tanks"] = {
-},
-["dps"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
 },
 ["members"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
 },
-["expression"] = "",
+["tanks"] = {
+["act"] = false,
+["max"] = "",
+["min"] = "",
 },
 },
-["c114f6"] = {
-["enabled"] = true,
 },
 ["c3f6"] = {
 ["enabled"] = true,
 ["raid"] = {
-["difficulty"] = {
-},
-["heals"] = {
-},
-["tanks"] = {
-},
 ["defeated"] = {
 },
+["difficulty"] = {
+},
 ["dps"] = {
 },
-["members"] = {
-},
 ["expression"] = "",
-},
-},
-["version"] = 8,
-["c114f5"] = {
-["enabled"] = true,
-},
-["c1f0"] = {
-["role"] = {
 ["heals"] = {
+},
+["members"] = {
 },
 ["tanks"] = {
 },
-["dps"] = {
 },
-["members"] = {
-},
-["expression"] = "",
-},
-},
-["c2f0"] = {
-["role"] = {
-["heals"] = {
-},
-["tanks"] = {
-},
-["dps"] = {
-},
-["members"] = {
-},
-["expression"] = "",
-},
-},
-["c121f4"] = {
-["enabled"] = true,
 },
 ["c4f8"] = {
 ["enabled"] = true,
 },
+["c6f4"] = {
+["role"] = {
+["dps"] = {
+},
+["expression"] = "",
+["heals"] = {
+},
+["members"] = {
+},
+["tanks"] = {
+},
+},
+},
+["c9f8"] = {
+["enabled"] = true,
+},
+["version"] = 8,
 }

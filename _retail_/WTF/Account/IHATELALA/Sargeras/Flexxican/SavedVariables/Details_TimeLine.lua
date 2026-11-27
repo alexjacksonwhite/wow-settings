@@ -1,18 +1,8 @@
 
 DetailsTimeLineDB = {
-	["max_segments"] = 4,
-	["combat_data"] = {
+	["BossSpellCast"] = {
 	},
-	["hide_on_combat"] = false,
 	["IndividualSpells"] = {
-	},
-	["useicons"] = true,
-	["cooldowns_timeline"] = {
-	},
-	["window_scale"] = 1,
-	["deaths_data"] = {
-	},
-	["debuff_timeline"] = {
 	},
 	["backdrop_color"] = {
 		0, -- [1]
@@ -20,6 +10,16 @@ DetailsTimeLineDB = {
 		0, -- [3]
 		0.4, -- [4]
 	},
-	["BossSpellCast"] = {
+	["combat_data"] = {
 	},
+	["cooldowns_timeline"] = {
+	},
+	["deaths_data"] = {
+	},
+	["debuff_timeline"] = {
+	},
+	["hide_on_combat"] = false,
+	["max_segments"] = 4,
+	["useicons"] = true,
+	["window_scale"] = 1,
 }
