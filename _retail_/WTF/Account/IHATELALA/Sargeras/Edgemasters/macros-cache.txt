@@ -1,0 +1,4 @@
+VER 3 0100000000000001 "dh.meta" "134400"
+#showtooltip
+/use [mod:shift][@player] metamorphosis
+END

@@ -1,0 +1,53 @@
+VER 3 0100000000000001 "leap" "INV_MISC_QUESTIONMARK"
+#showtooltip leap of faith
+/cast [target=mouseover,exists,nodead][nodead] leap of faith
+END
+VER 3 0100000000000007 "MO Cascade" "INV_MISC_QUESTIONMARK"
+#showtooltip Cascade
+/cast [target=mouseover,exists,nodead][nodead] Cascade
+END
+VER 3 0100000000000005 "MO CoW" "INV_MISC_QUESTIONMARK"
+#showtooltip Clarity of Will
+/cast [target=mouseover,exists,nodead][nodead] Clarity of Will
+END
+VER 3 0100000000000006 "MO Flash" "INV_MISC_QUESTIONMARK"
+#showtooltip Flash Heal
+/cast [target=mouseover,exists,nodead][nodead] Flash Heal
+END
+VER 3 0100000000000009 "MO Heal" "INV_MISC_QUESTIONMARK"
+#showtooltip Heal
+/cast [target=mouseover,exists,nodead][nodead] Heal
+END
+VER 3 010000000000000C "MO Pain" "INV_MISC_QUESTIONMARK"
+#showtooltip Pain Suppression
+/cast [target=mouseover,exists,nodead][nodead] Pain Suppression
+END
+VER 3 0100000000000004 "MO Penance" "INV_MISC_QUESTIONMARK"
+#showtooltip Penance
+/cast [target=mouseover,exists,nodead][nodead] Penance
+END
+VER 3 0100000000000008 "MO PoH" "INV_MISC_QUESTIONMARK"
+#showtooltip Prayer of Healing
+/cast [target=mouseover,exists,nodead][nodead] Prayer of Healing
+END
+VER 3 0100000000000002 "MO PoM" "INV_MISC_QUESTIONMARK"
+#showtooltip Prayer of Mending
+/cast [target=mouseover,exists,nodead][nodead] Prayer of Mending
+END
+VER 3 010000000000000A "MO Purify" "INV_MISC_QUESTIONMARK"
+#showtooltip Purify
+/cast [target=mouseover,exists,nodead][nodead] Purify
+END
+VER 3 0100000000000003 "MO PW:S" "INV_MISC_QUESTIONMARK"
+#showtooltip Power Word: Shield
+/cast [target=mouseover,exists,nodead][nodead] Power Word: Shield
+END
+VER 3 010000000000000B "Sear" "INV_MISC_QUESTIONMARK"
+#showtooltip Mind Sear
+/startattack
+/cast Mind Sear
+END
+VER 3 010000000000000D "use tome" "INV_MISC_QUESTIONMARK"
+#showtooltip Card of Omens
+/use Card of Omens
+END

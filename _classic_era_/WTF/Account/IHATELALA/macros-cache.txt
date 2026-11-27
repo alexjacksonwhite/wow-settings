@@ -1,0 +1,149 @@
+VER 3 0000000000000018 "gen.cancel" "136116"
+END
+VER 3 000000000000001D "gen.healthstone" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/use major healthstone
+/use greater healthstone
+END
+VER 3 0000000000000020 "gen.ir" "INV_MISC_QUESTIONMARK"
+/itemrack opt
+END
+VER 3 000000000000001E "gen.lfg" "INV_MISC_QUESTIONMARK"
+/run local var = "hi";
+print(var)
+END
+VER 3 0000000000000001 "gen.m" "136190"
+/macro
+END
+VER 3 0000000000000009 "gen.tar" "132117"
+/tar lie
+/cast shadow word: pain
+END
+VER 3 000000000000001A "gen.tt" "132147"
+/tar [@targettarget, exists]
+/tar [@targettarget, exists]
+END
+VER 3 0000000000000022 "hu.auto" "INV_MISC_QUESTIONMARK"
+#showtooltip Auto Shot
+/cleartarget [dead]
+/targetenemy [noharm]
+/cast !Auto Shot
+END
+VER 3 0000000000000023 "hu.ez" "132090"
+/cleartarget [dead]
+/targetenemy [noharm]
+/petattack
+/cast !Auto Shot
+/cast Hunter's Mark
+/cast !Auto Shot
+END
+VER 3 0000000000000021 "hu.pet.att" "132152"
+/petattack [nomod, target=mouseover,exists,harm,nodead][nomod, harm,nodead]
+/petfollow [mod:shift]
+END
+VER 3 0000000000000008 "pr.ad" "INV_MISC_QUESTIONMARK"
+#showtooltip abolish disease
+/use [@mouseover,help,nodead][help,nodead][@player] abolish disease
+END
+VER 3 000000000000000B "pr.dm" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/use [@mouseover,help,nodead][help,nodead][@player] Dispel Magic
+END
+VER 3 0000000000000010 "pr.dp" "INV_MISC_QUESTIONMARK"
+#showtooltip Desperate Prayer
+/cast Desperate Prayer
+END
+VER 3 000000000000000F "pr.fade" "INV_MISC_QUESTIONMARK"
+#showtooltip Fade
+/cast Fade
+END
+VER 3 0000000000000012 "pr.fheal.max" "INV_MISC_QUESTIONMARK"
+#showtooltip Flash Heal
+/use [@mouseover,help,nodead][help,nodead][@player] Flash Heal
+END
+VER 3 0000000000000007 "pr.fort" "INV_MISC_QUESTIONMARK"
+#showtooltip Power Word: Fortitude
+/use [@mouseover,help,nodead][help,nodead][@player] Power Word: Fortitude
+END
+VER 3 0000000000000011 "pr.heal.2" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/use [@mouseover,help,nodead][help,nodead][@player] Heal(Rank 2)
+END
+VER 3 000000000000000A "pr.heal.max" "INV_MISC_QUESTIONMARK"
+#showtooltip Heal
+/use [@mouseover,help,nodead][help,nodead][@player] Heal
+END
+VER 3 0000000000000013 "pr.hfire.max" "INV_MISC_QUESTIONMARK"
+#showtooltip Holy Fire
+/cast Holy Fire
+END
+VER 3 000000000000000E "pr.if" "INV_MISC_QUESTIONMARK"
+#showtooltip Inner Fire
+/cast Inner Fire
+END
+VER 3 0000000000000004 "pr.lh" "INV_MISC_QUESTIONMARK"
+#showtooltip Lesser Heal
+/use [@mouseover,help,nodead][help,nodead][@player] Lesser Heal
+END
+VER 3 0000000000000005 "pr.lh1" "INV_MISC_QUESTIONMARK"
+#showtooltip Lesser Heal(Rank 1)
+/use [@mouseover,help,nodead][help,nodead][@player] Lesser Heal(Rank 1)
+END
+VER 3 000000000000000C "pr.mb" "INV_MISC_QUESTIONMARK"
+#showtooltip Mind Blast
+/cast Mind Blast
+END
+VER 3 0000000000000014 "pr.mf" "INV_MISC_QUESTIONMARK"
+#showtooltip Mind Flay
+/cast Mind Flay
+END
+VER 3 0000000000000002 "pr.pw" "INV_MISC_QUESTIONMARK"
+#showtooltip Power Word: Shield
+/use [@mouseover,help,nodead][help,nodead][@player] Power Word: Shield
+END
+VER 3 0000000000000015 "pr.pw" "INV_MISC_QUESTIONMARK"
+#showtooltip Power Word: Shield(Rank 3)
+/use [@mouseover,help,nodead][help,nodead][@player] Power Word: Shield(Rank 3)
+END
+VER 3 0000000000000003 "pr.re" "INV_MISC_QUESTIONMARK"
+#showtooltip Renew
+/use [@mouseover,help,nodead][help,nodead][@player] Renew
+END
+VER 3 000000000000000D "pr.smite" "INV_MISC_QUESTIONMARK"
+#showtooltip Smite
+/cast Smite
+END
+VER 3 0000000000000016 "pr.sp" "INV_MISC_QUESTIONMARK"
+#showtooltip Shadow Protection
+/use [@mouseover,help,nodead][help,nodead][@player] Shadow Protection
+END
+VER 3 0000000000000006 "pr.swp" "136207"
+#showtooltip Shadow Word: Pain
+/cast Shadow Word: Pain
+END
+VER 3 000000000000001B "ro.blind" "INV_MISC_QUESTIONMARK"
+#showtooltip blind
+/cast [@mouseover][@target] blind
+END
+VER 3 0000000000000019 "ro.cscanc" "INV_MISC_QUESTIONMARK"
+#showtooltip cheap shot
+/cast pick pocket
+/cast Cheap Shot
+END
+VER 3 000000000000001F "ro.pp" "INV_MISC_QUESTIONMARK"
+/#showtoolip
+/cleartarget
+/targetenemy
+/cast pick pocket
+END
+VER 3 0000000000000017 "ro.ss" "136189"
+#showtooltip sinister strike
+/dismount
+/startattack
+/cast Sinister Strike
+END
+VER 3 000000000000001C "ro.stealth" "INV_MISC_QUESTIONMARK"
+#showtooltip stealth
+/dismount
+/cast stealth
+END

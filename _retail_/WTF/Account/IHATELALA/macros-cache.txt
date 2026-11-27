@@ -1,0 +1,559 @@
+VER 3 0000000000000124 ".dun" "134400"
+/cleartarget
+/tar Dundun
+/stopmacro [noexists]
+/ping [@target]
+END
+VER 3 000000000000011F ".g.assist" "6718291"
+#showtooltip
+/startattack
+/cast [nochanneling] Single-button Assistant 
+END
+VER 3 0000000000000074 ".g.cancel" "135426"
+/cancelaura deterrence
+/cancelaura aspect of the turtle
+/cancelaura ice block
+/cancelaura tricks of the trade
+/cancelaura abomination limb
+/cancelaura netherwalk
+/cancelaura burning rush
+/cancelaura deep breath
+/leavevehicle
+/cancelaura anti-magic shell
+END
+VER 3 00000000000000F6 ".g.drums" "136012"
+#showtooltip
+/use Void-Touched Drums
+END
+VER 3 00000000000000FD ".g.engirez" "237296"
+#showtooltip
+/use Emergency Soul Link
+END
+VER 3 00000000000000F3 ".g.food" "134029"
+#showtooltip Recuperate
+/use [nostealth]Kale'thas Sunsalad
+/use [nostealth]Sanguithorn Tea
+/use [nostealth]Quel'Danas Rations
+/use [nostealth]Conjured Mana Bun
+/use [nostealth]Conjured Mana Cookie
+/use [nostealth]Recuperate
+/use [nostealth]prowl
+END
+VER 3 0000000000000107 ".g.food.buff" "1387656"
+#showtooltip
+/use Royal Roast
+END
+VER 3 0000000000000073 ".g.macro" "136162"
+/macro
+END
+VER 3 000000000000007D ".g.mnt.flyer" "134400"
+/use Auriferous Venomfang
+END
+VER 3 000000000000007E ".g.mnt.ground" "134400"
+#showtooltip
+/cancelform
+/run UIErrorsFrame:SuppressMessagesThisFrame()
+/cast G-99 Breakneck
+/run local z=C_Map.GetMapInfo(C_Map.GetBestMapForUnit("player")) if not z or z.name~="Undermine" then C_MountJournal.SummonByID("3058") end
+END
+VER 3 00000000000000D5 ".g.mofocus" "132866"
+/focus [@mouseover,exists]
+/stopmacro [@mouseover,noharm]
+/stopmacro [@mouseover,dead]
+/tm [@mouseover] 2
+END
+VER 3 00000000000000F7 ".g.pot.dps" "236868"
+#showtooltip item:241289
+/use item:241289
+/use item:241288
+/use item:241309
+/use item:241308
+END
+VER 3 00000000000000F5 ".g.pot.hp" "236872"
+#showtooltip item:271884
+/use item:271884
+/use item:271883
+/use item:281884
+/use item:241305
+END
+VER 3 0000000000000108 ".g.pot.invis" "236870"
+#showtooltip
+/use Umbral Essentia
+END
+VER 3 000000000000001F ".g.slot.back" "134400"
+#showtooltip 15
+/cancelaura nitro boosts
+/use 15
+END
+VER 3 000000000000001D ".g.slot.belt" "134400"
+#showtooltip 6
+/cancelaura Sprint
+/use 6
+END
+VER 3 0000000000000013 ".g.stone" "135230"
+#showtooltip healthstone
+/use demonic healthstone
+/use healthstone
+END
+VER 3 00000000000000DB ".g.trink1" "134400"
+#showtooltip 13
+/use 13
+END
+VER 3 00000000000000DD ".g.trink2" "134400"
+#showtooltip 14
+/use [@player] 14
+/use 14
+/cast blood fury
+/cast berserking
+/cast ancestral call
+END
+VER 3 000000000000011E ".tmp" "132148"
+END
+VER 3 00000000000000D9 "arena.focus1" "134400"
+END
+VER 3 0000000000000114 "dh.sigil.chains" "134400"
+#showtooltip
+/use [mod:shift][@player] sigil of chains; sigil of chains
+END
+VER 3 000000000000010E "dh.sigil.flame" "134400"
+#showtooltip
+/use [mod:shift][@player] sigil of flame; sigil of flame
+END
+VER 3 0000000000000110 "dh.sigil.misery" "1418287"
+#showtooltip sigil of misery
+/use [mod:shift][@player] sigil of misery; sigil of misery
+END
+VER 3 000000000000010F "dh.sigil.silence" "134400"
+#showtooltip
+/use [mod:shift][@player] sigil of silence; sigil of silence
+END
+VER 3 0000000000000112 "dh.sigil.spite" "134400"
+#showtooltip
+/use [mod:shift][@player] sigil of spite; sigil of spite
+END
+VER 3 0000000000000111 "dh.strike" "134400"
+#showtooltip
+/use [@player] infernal strike
+END
+VER 3 0000000000000121 "dk.amz" "237510"
+#showtooltip
+/cast [@player] anti-magic zone
+END
+VER 3 0000000000000123 "dk.amz.cursor" "134400"
+#showtooltip anti-magic zone
+/use [mod:shift] anti-magic zone; [@cursor] anti-magic zone
+END
+VER 3 0000000000000120 "dk.army" "237511"
+#showtooltip army of the dead
+/startattack
+/petattack
+/cast [mod:shift]  Light's Potential
+/use 14
+/cast army of the dead
+/cast dark transformation
+/cast blood fury
+END
+VER 3 00000000000000E6 "dk.as" "538558"
+#showtooltip Asphyxiate
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] Asphyxiate
+END
+VER 3 000000000000010B "dk.dnd" "136144"
+#showtooltip death and decay
+/cast [mod:shift] death and decay; [@player] death and decay
+END
+VER 3 00000000000000E4 "dk.grip" "237532"
+#showtooltip Death Grip
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] Death Grip
+END
+VER 3 00000000000000E5 "dk.taunt" "136088"
+#showtooltip Dark Command
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] Dark Command
+END
+VER 3 00000000000000FB "dr.convoke/tree" "236157"
+#showtooltip [known:convoke the spirits]convoke the spirits;tree of life
+/use nature's swiftness
+/use [known:convoke the spirits]convoke the spirits; incarnation: tree of life
+END
+VER 3 00000000000000C0 "dr.cyc" "136022"
+#showtooltip cyclone
+/cast [mod:shift, @arena1][mod:ctrl, @arena2][mod:alt, @arena3][target=mouseover,exists,nodead][nodead] cyclone
+END
+VER 3 00000000000000C9 "dr.ef" "134222"
+#showtooltip Efflorescence
+/cast [mod:alt, @player] [@cursor] Efflorescence
+END
+VER 3 00000000000000FA "dr.incap/bash" "132121"
+#showtooltip
+/use [known:incapacitating roar]incapacitating roar; mighty bash
+END
+VER 3 0000000000000104 "dr.prowl" "514640"
+#showtooltip
+/cancelaura travel form
+/cast prowl
+END
+VER 3 00000000000000C5 "dr.rebirth" "136080"
+#showtooltip rebirth
+/cast [@mouseover,help,nodead][help,nodead][@player] rebirth
+END
+VER 3 00000000000000CD "dr.sf" "236216"
+#showtooltip sunfire
+/startattack
+/use sunfire
+END
+VER 3 00000000000000C6 "dr.shred" "136231"
+#showtooltip shred
+/startattack
+/use shred
+END
+VER 3 00000000000000CA "dr.star" "236168"
+#showtooltip Starfall
+/cast [mod:alt, @player] [@cursor] Starfall
+END
+VER 3 00000000000000BD "dr.swipe" "134296"
+#showtooltip swipe
+/startattack
+/use swipe
+END
+VER 3 00000000000000CB "dr.uv" "571588"
+#showtooltip ursol's vortex
+/cast [mod:alt, @player] [@cursor] ursol's vortex
+END
+VER 3 000000000000010A "h.mis" "134400"
+#showtooltip misdirection
+/cast [@mouseover,help,nodead][@target,help,nodead][@focus,help,nodead][@targettarget,help,nodead][@pet,exists,nodead] misdirection
+END
+VER 3 000000000000011B "h.mo.arrow" "134400"
+#showtooltip black arrow
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] black arrow
+END
+VER 3 0000000000000117 "h.volley" "134400"
+#showtooltip
+/cast [@cursor] volley;
+END
+VER 3 0000000000000113 "ma.blizz" "134400"
+#showtooltip
+/use [mod:shift] blizzard; [@cursor] blizzard;
+END
+VER 3 00000000000000AF "ma.build" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/startattack
+/cast frostbolt
+END
+VER 3 00000000000000AD "ma.cs" "INV_MISC_QUESTIONMARK"
+#showtooltip Counterspell
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] Counterspell
+END
+VER 3 00000000000000AE "ma.curse" "INV_MISC_QUESTIONMARK"
+#showtooltip Remove Curse
+/use [@mouseover,help,nodead][help,nodead][@player] Cleanse; [spec:3] Remove Curse;
+END
+VER 3 00000000000000AC "ma.poly" "INV_MISC_QUESTIONMARK"
+#showtooltip Polymorph
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] Polymorph
+END
+VER 3 000000000000011A "p.crash" "134400"
+#showtooltip
+/use [mod:shift][@cursor] shadow crash; shadow crash
+END
+VER 3 000000000000009B "pal.avsh" "INV_MISC_QUESTIONMARK"
+#showtooltip avenger's shield
+/startattack
+/cast [target=mouseover,exists,harm,nodead][harm,nodead]avenger's shield
+END
+VER 3 000000000000008C "pal.beac" "INV_MISC_QUESTIONMARK"
+#showtooltip Beacon of Light
+/cast [@mouseover,help,nodead][help,nodead][@player] Beacon of Light
+END
+VER 3 000000000000008D "pal.beacfaith" "INV_MISC_QUESTIONMARK"
+#showtooltip Beacon of Faith
+/cast [@mouseover,help,nodead][help,nodead][@player] Beacon of Faith
+END
+VER 3 00000000000000A3 "pal.boj" "INV_MISC_QUESTIONMARK"
+#showtooltip blade of justice
+/startattack
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] blade of justice
+END
+VER 3 000000000000006F "pal.cleanse" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/use [@mouseover,help,nodead][help,nodead][@player] Cleanse; [spec:3] Cleanse Toxins; 
+END
+VER 3 00000000000000A2 "pal.cs" "INV_MISC_QUESTIONMARK"
+#showtooltip crusader strike
+/startattack
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] crusader strike
+END
+VER 3 00000000000000A4 "pal.ds" "INV_MISC_QUESTIONMARK"
+#showtooltip divine storm
+/startattack
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] divine storm
+END
+VER 3 000000000000008A "pal.flight" "INV_MISC_QUESTIONMARK"
+#showtooltip Flash of Light
+/cast [@mouseover,help,nodead][help,nodead][@player] Flash of Light
+END
+VER 3 0000000000000091 "pal.free" "INV_MISC_QUESTIONMARK"
+#showtooltip Blessing of Freedom
+/cast [@mouseover,help,nodead][help,nodead][@player] Blessing of Freedom
+END
+VER 3 000000000000006E "pal.hlight" "INV_MISC_QUESTIONMARK"
+#showtooltip Holy Light 
+/cast [@mouseover,help,nodead][help,nodead][@player] Holy Light
+END
+VER 3 000000000000009C "pal.hoj" "INV_MISC_QUESTIONMARK"
+#showtooltip hammer of justice
+/cast [target=mouseover,exists,harm,nodead][harm,nodead]hammer of justice
+END
+VER 3 000000000000009F "pal.hor" "INV_MISC_QUESTIONMARK"
+#showtooltip hammer of the righteous
+/startattack
+/cast [harm,nodead]hammer of the righteous
+END
+VER 3 000000000000008B "pal.hshock" "INV_MISC_QUESTIONMARK"
+#showtooltip Holy Shock
+/cast [target=mouseover,exists,nodead][exists] holy shock
+END
+VER 3 000000000000009E "pal.judg" "INV_MISC_QUESTIONMARK"
+#showtooltip judgment
+/startattack
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] judgment
+END
+VER 3 000000000000008E "pal.lay" "INV_MISC_QUESTIONMARK"
+#showtooltip Lay on Hands
+/cast [@mouseover,help,nodead][help,nodead][@player] Lay on Hands
+END
+VER 3 000000000000008F "pal.martyr" "INV_MISC_QUESTIONMARK"
+#showtooltip Light of the Martyr
+/cast [@mouseover,help,nodead][help,nodead][@player] Light of the Martyr
+END
+VER 3 0000000000000092 "pal.prot" "INV_MISC_QUESTIONMARK"
+#showtooltip Blessing of Protection
+/cast [@mouseover,help,nodead][help,nodead][@player] Blessing of Protection
+END
+VER 3 000000000000006C "pal.rebuke" "INV_MISC_QUESTIONMARK"
+#showtooltip Rebuke
+/cast [target=mouseover,exists,harm,nodead][harm,nodead]Rebuke
+END
+VER 3 0000000000000090 "pal.sac" "INV_MISC_QUESTIONMARK"
+#showtooltip Blessing of Sacrifice
+/cast [@mouseover,help,nodead][help,nodead][@player] Blessing of Sacrifice
+END
+VER 3 000000000000009D "pal.taunt" "INV_MISC_QUESTIONMARK"
+#showtooltip hand of reckoning
+/cast [target=mouseover,exists,harm,nodead][harm,nodead]hand of reckoning
+END
+VER 3 00000000000000A5 "pal.tv" "INV_MISC_QUESTIONMARK"
+#showtooltip templar's verdict
+/startattack
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] templar's verdict
+END
+VER 3 00000000000000F9 "r.ambush" "134400"
+#showtooltip
+/use pick pocket
+/startattack [nostealth]
+/use ambush
+END
+VER 3 0000000000000096 "r.aoe" "134400"
+#showtooltip
+/startattack [nostealth]
+/use [spec:1,mod:shift]crimson tempest;[spec:1]fan of knives;[spec:2]roll the bones;[spec:3,mod:shift]shuriken tornado;[spec:3]shuriken storm
+END
+VER 3 0000000000000119 "r.cb.tt" "134400"
+#showtooltip
+/cast [known:cold blood] cold blood; [known:thistle tea] thistle tea;
+END
+VER 3 0000000000000062 "r.dance" "236279"
+#showtooltip
+/use shadow dance
+/use [mod:ctrl,@player]14
+/use [mod:ctrl]14
+/use [mod:ctrl]shadow blades
+/use [mod:ctrl,known:441146][mod:shift,known:441146]secret technique;[mod:ctrl][mod:shift]shuriken storm;[mod:alt]secret technique;shadowstrike;
+END
+VER 3 000000000000007A "r.finish" "134400"
+#showtooltip
+/startattack [nostealth]
+/use [spec:1]envenom;[spec:2]dispatch;[spec:3]eviscerate
+END
+VER 3 0000000000000032 "r.gap" "132303"
+#showtooltip shadowstep
+/cast [known: grappling hook] grappling hook; [mod:shift,target=focus][target=mouseover,exists,nodead][nodead]shadowstep;
+/cast [mod:shift,target=focus] kick
+END
+VER 3 0000000000000100 "r.gs" "134400"
+#showtooltip
+/use [known: ghostly strike] ghostly strike; blade rush
+END
+VER 3 00000000000000E2 "r.kid" "132298"
+#showtooltip
+/startattack [nostealth]
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] kidney shot
+END
+VER 3 00000000000000D2 "r.meld" "134400"
+#showtooltip shadowmeld
+/stopattack
+/cast [nostealth]!Shadowmeld; !Stealth
+END
+VER 3 0000000000000022 "r.mo.kick" "132219"
+#showtooltip Kick
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] Kick
+END
+VER 3 00000000000000F1 "r.poison_dmg" "134400"
+#showtooltip
+/use [known:deadly poison]deadly poison;instant poison
+END
+VER 3 00000000000000EF "r.poison_util" "134400"
+#showtooltip
+/use [known:atrophic poison]atrophic poison; [known:numbing poison]numbing poison; crippling poison
+END
+VER 3 00000000000000F2 "r.rupture" "134400"
+#showtooltip
+/startattack [nostealth]
+/cast [mod:shift]flagellation;[target=mouseover,exists,nodead][nomod,harm,nodead]rupture;[nomod]rupture
+END
+VER 3 0000000000000047 "r.sap" "132310"
+#showtooltip Sap
+/cast !Stealth
+/console targetNearestDistance 1.000000
+/targetenemy [noharm][dead]
+/console targetNearestDistance 41.000000
+/USE PICK POCKET
+/cast [mod:shift,target=focus][mod:ctrl, @arena1][mod:alt, @arena2][harm,nodead] sap
+END
+VER 3 00000000000000E9 "r.shiv" "134400"
+#showtooltip shiv
+/startattack [nostealth];
+/use [mod:shift,known:shiv,known:thistle tea,spec:1]thistle tea
+/use [mod:shift,known:shiv]shiv;[known:shiv]shiv;
+END
+VER 3 00000000000000E0 "r.stealth" "132320"
+#showtooltip
+/dismount
+/cancelaura shadow dance
+/cast [nomod]stealth
+/cast [nomod]stealth
+/cast [mod:ctrl]shroud of concealment
+END
+VER 3 0000000000000118 "r.sub.tech" "132305"
+#showtooltip secret technique
+/startattack [nostealth]
+/use [known:cold blood]cold blood
+/use [mod:shift]14
+/use [mod:shift]shadow blades
+/use [mod:shift]secret technique; secret technique
+END
+VER 3 0000000000000052 "r.tricks" "134400"
+#showtooltip tricks of the trade
+/cast [@mouseover,help,nodead][@target,help,nodead][@focus,help,nodead][@targettarget,help,nodead]Tricks of the Trade
+END
+VER 3 0000000000000099 "rog.bigcd" "INV_MISC_QUESTIONMARK"
+#showtooltip shadow blades
+/startattack [nostealth]
+/use 14
+/cast [mod:shift] thistle tea;[spec:1]deathmark;[spec:2]adrenaline rush;[spec:3]shadow blades
+END
+VER 3 00000000000000E7 "rog.bp" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/startattack
+/use black powder
+END
+VER 3 0000000000000095 "rog.build" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/startattack [nostealth]
+/use [mod:ctrl] pick pocket; sinister strike
+END
+VER 3 0000000000000056 "rog.gouge" "134400"
+#showtooltip [mod:shift] marked for death; gouge
+/cast [mod:shift] marked for death;[target=mouseover,exists,harm,nodead][harm,nodead] gouge
+END
+VER 3 000000000000007B "rog.grte" "134400"
+#showtooltip
+/startattack [nostealth]
+/cast [target=mouseover,exists,nodead][nomod,harm,nodead]garrote
+END
+VER 3 0000000000000046 "rog.mo.blind" "134400"
+#showtooltip blind
+/cast [mod:ctrl, @arena1][mod:alt, @arena2][mod:shift,target=focus][target=mouseover,exists,nodead]blind
+END
+VER 3 0000000000000083 "rog.mo.chpsht" "INV_MISC_QUESTIONMARK"
+#showtooltip Cheap Shot
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] Cheap Shot
+END
+VER 3 0000000000000098 "rog.opener" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/startattack [nostealth]
+/use [spec:1]mutilate;[spec:2]ambush;[spec:3,mod:shift]shadow blades;[spec:3]shadowstrike
+/use [spec:2,mod:shift]ambush;[spec:3,mod:shift]shadowstrike
+END
+VER 3 0000000000000058 "rog.range" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/startattack [nostealth]
+/use [spec:1]poisoned knife;[spec:2]pistol shot; [spec:3]shuriken toss;
+END
+VER 3 00000000000000A0 "rog.snd.ev.sb" "134400"
+#showtooltip
+/cast [mod:shift]smoke bomb; [mod:ctrl]evasion; slice and dice
+END
+VER 3 000000000000005D "rog.sprnt" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/use [mod: shift]feint;sprint
+END
+VER 3 00000000000000EC "rog.strike" "INV_MISC_QUESTIONMARK"
+#showtooltip shadowstrike
+/cast !Stealth
+/use shadowstrike
+END
+VER 3 00000000000000E8 "rog.sym" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/use [mod:shift] symbols of death; [mod:ctrl]cold blood; symbols of death
+/use [mod:shift] shadow blades
+/use [mod:shift] vanish
+/use [mod:shift] shadowstrike
+END
+VER 3 000000000000009A "rog.van" "INV_MISC_QUESTIONMARK"
+#showtooltip vanish
+/cast vanish
+/cast [spec:2]ambush;[spec:3]ambush
+END
+VER 3 00000000000000A6 "rogue.bte" "INV_MISC_QUESTIONMARK"
+#showtooltip 
+/startattack [nostealth]
+/use between the eyes
+END
+VER 3 00000000000000AB "s.incap" "134400"
+#showtooltip capacitor totem
+/cast [mod:shift] capicitor totem; [@player] capacitor totem
+END
+VER 3 0000000000000122 "w.stormbolt" "613535"
+#showtooltip
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] storm bolt
+END
+VER 3 0000000000000116 "wl.builder" "134400"
+#showtooltip
+/petattack
+/cast shadow bolt
+END
+VER 3 00000000000000EB "wl.fear" "INV_MISC_QUESTIONMARK"
+#showtooltip fear
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] fear
+END
+VER 3 00000000000000E1 "wl.pet" "INV_MISC_QUESTIONMARK"
+/cast [pet:felhunter, nomodifier:shift] Spell Lock; [pet:felhunter, modifier:shift] Devour Magic; [pet:succubus] Seduction
+/use [pet:maazhem,nomod:shift]Spell Lock;[pet:maazhem,mod:shift]Devour Magic;[pet:succubus]Seduction
+END
+VER 3 0000000000000125 "wr.inter" "134400"
+#showtooltip
+/cast [known:1244088,@cursor] interpose
+/cast [known:3411] intervene; [known:3411] intervene
+END
+VER 3 0000000000000115 "wr.mo.execute" "135358"
+#showtooltip execute
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] execute
+END
+VER 3 000000000000010D "wr.pummel" "132938"
+#showtooltip pummel
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] pummel
+END
+VER 3 000000000000010C "wr.ravager" "134400"
+#showtooltip
+/cast [known:228920] Ravager; [known:227847] Bladestorm
+END

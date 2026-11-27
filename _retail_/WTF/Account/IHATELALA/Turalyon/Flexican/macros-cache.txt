@@ -1,0 +1,35 @@
+VER 3 0100000000000006 "arcane" "INV_MISC_QUESTIONMARK"
+#showtooltip Arcane Shot
+/startattack
+/cast Arcane Shot
+END
+VER 3 0100000000000007 "chim" "INV_MISC_QUESTIONMARK"
+#showtooltip Chimaera Shot
+/startattack
+/cast Chimaera Shot
+END
+VER 3 0100000000000003 "kill" "INV_MISC_QUESTIONMARK"
+#showtooltip Kill Shot
+/startattack
+/cast Kill Shot
+END
+VER 3 0100000000000005 "Kill Comm" "INV_MISC_QUESTIONMARK"
+#showtooltip Kill Command
+/startattack
+/cast Kill Command
+END
+VER 3 0100000000000004 "md" "INV_MISC_QUESTIONMARK"
+#showtooltip Misdirection
+/stopcasting
+/cast [@mouseover,help,nodead][@target,help,nodead][@focus,help,nodead][@targettarget,help,nodead] Misdirection
+END
+VER 3 0100000000000002 "multi" "INV_MISC_QUESTIONMARK"
+#showtooltip Multi-Shot
+/startattack
+/cast Multi-Shot
+END
+VER 3 0100000000000001 "steady" "INV_MISC_QUESTIONMARK"
+#showtooltip [modifier: shift] Concussive Shot; Steady Shot
+/startattack
+/cast [modifier:shift] Concussive Shot; Steady Shot
+END

@@ -1,0 +1,3 @@
+VER 3 0100000000000001 "tmp" "134400"
+/run local i=C_EquipmentSet.GetEquipmentSetID("shield"); if i and not select(4,C_EquipmentSet.GetEquipmentSetInfo(i)) then C_EquipmentSet.UseEquipmentSet(i) end
+END

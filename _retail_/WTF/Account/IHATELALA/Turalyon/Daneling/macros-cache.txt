@@ -1,0 +1,45 @@
+VER 3 0100000000000009 "AS" "INV_MISC_QUESTIONMARK"
+#showtooltip Ancestral Swiftness
+/cast Ancestral Swiftness
+/cast [target=mouseover,exists,nodead][nodead] Healing Wave
+END
+VER 3 0100000000000002 "MO Chain" "INV_MISC_QUESTIONMARK"
+#showtooltip Chain Heal
+/cast [target=mouseover,exists,nodead][nodead] Chain Heal
+END
+VER 3 010000000000000A "MO Cleanse " "INV_MISC_QUESTIONMARK"
+#showtooltip Cleanse Spirit
+/cast [target=mouseover,exists,nodead][nodead] Cleanse Spirit
+END
+VER 3 0100000000000008 "MO Hex" "INV_MISC_QUESTIONMARK"
+#showtooltip Hex
+/cast [target=mouseover] Hex
+END
+VER 3 0100000000000005 "MO Purify" "INV_MISC_QUESTIONMARK"
+#showtooltip Purify Spirit
+/cast [target=mouseover,exists,nodead][nodead] Purify Spirit
+END
+VER 3 0100000000000003 "MO Riptide" "INV_MISC_QUESTIONMARK"
+#showtooltip Riptide
+/cast [target=mouseover,exists,nodead][nodead] Riptide
+END
+VER 3 0100000000000007 "MO Shield" "INV_MISC_QUESTIONMARK"
+#showtooltip Earth Shield
+/cast [target=mouseover,exists,nodead][nodead] Earth Shield
+END
+VER 3 0100000000000006 "MO Surge" "INV_MISC_QUESTIONMARK"
+#showtooltip Healing Surge
+/cast [target=mouseover,exists,nodead][nodead] Healing Surge
+END
+VER 3 0100000000000001 "MO Wave" "INV_MISC_QUESTIONMARK"
+#showtooltip Healing Wave
+/cast [target=mouseover,exists,nodead][nodead] Healing Wave
+END
+VER 3 0100000000000004 "Unleash Life" "INV_MISC_QUESTIONMARK"
+#showtooltip Unleash Life
+/cast [target=mouseover,exists,nodead][nodead] Unleash Life
+END
+VER 3 010000000000000B "use" "INV_MISC_QUESTIONMARK"
+#showtooltip Card of Omens
+/use Card of Omens
+END

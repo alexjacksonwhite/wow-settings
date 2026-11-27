@@ -1,0 +1,12 @@
+VER 3 0100000000000001 "counter shot" "134400"
+#showtooltip counter shot
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] counter shot
+END
+VER 3 0100000000000002 "muzzle" "134400"
+#showtooltip muzzle
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] muzzle
+END
+VER 3 0100000000000003 "petattack" "132152"
+#showtooltip petattack
+/use petattack
+END

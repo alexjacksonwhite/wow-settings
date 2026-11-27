@@ -1,0 +1,183 @@
+VER 3 0000000000000002 ".g.bandage" "134400"
+/use [@player]item:14530
+/use [@player]item:14529
+/use [@player]item:8545
+/use [@player]item:8544
+/use [@player]item:6451
+/use [@player]item:6450
+/use [@player]item:3531
+/use [@player]item:3530
+/use [@player]item:2581
+/use [@player]item:1251
+END
+VER 3 0000000000000005 ".g.cancel" "132110"
+END
+VER 3 0000000000000014 ".g.food" "134029"
+#showtooltip
+/use Conjured Sparkling Water
+/use Conjured Mineral Water
+/use Moonberry Juice
+/use Sweet Nectar
+/use ice cold milk
+END
+VER 3 0000000000000007 ".g.healthstone" "135230"
+#showtooltip healthstone
+/use demonic healthstone
+/use healthstone
+END
+VER 3 0000000000000004 ".g.macros" "612362"
+/m
+END
+VER 3 0000000000000003 ".g.mark" "4630458"
+/tm [nomod] 8
+/tm [mod:alt] 7
+/tm [mod:ctrl] 5
+END
+VER 3 0000000000000006 ".g.mo.focus" "136183"
+/focus [@mouseover,exists]
+/stopmacro [@mouseover,noharm]
+/stopmacro [@mouseover,dead]
+/tm [@mouseover] 2
+END
+VER 3 0000000000000022 ".g.petattack" "132152"
+/petattack
+END
+VER 3 0000000000000015 ".g.range" "132324"
+#showtooltip
+/cast throw
+/cast shoot gun
+/cast shoot bow
+END
+VER 3 0000000000000001 ".g.tmp" "135614"
+/target nightsaber stalker
+/cleartarget [dead]
+END
+VER 3 0000000000000008 ".g.trinket1" "134400"
+#showtooltip 13
+/use 13
+END
+VER 3 0000000000000009 ".g.trinket2" "134400"
+#showtooltip 14
+/use 14
+END
+VER 3 000000000000000B "pl.auras" "135954"
+#showtooltip
+/cast [mod:shift,mod:ctrl] Fire Resistance Aura; [mod:shift,mod:alt] Frost Resistance Aura; [mod:ctrl,mod:alt] Shadow Resistance Aura; [mod:shift] Concentration Aura; [mod:ctrl] Retribution Aura; Devotion Aura
+END
+VER 3 000000000000000D "pl.exo" "135903"
+#showtooltip Exorcism
+/cast [mod:shift,@focus,harm,nodead][@mouseover,harm,nodead][] Exorcism
+END
+VER 3 000000000000000C "pl.hoj" "135963"
+#showtooltip Hammer of Justice
+/cast [mod:shift,@focus,harm,nodead][@mouseover,harm,nodead][] Hammer of Justice
+END
+VER 3 000000000000000E "pl.how" "132326"
+#showtooltip Hammer of Wrath
+/cast [mod:shift,@focus,harm,nodead][@mouseover,harm,nodead][] Hammer of Wrath
+END
+VER 3 0000000000000010 "pl.hs" "626003"
+#showtooltip Holy Strike
+/startattack [harm,nodead]
+/cast [@mouseover,harm,nodead][] Holy Strike
+END
+VER 3 0000000000000011 "pl.judge" "135959"
+#showtooltip Judgement
+/startattack [harm,nodead]
+/cast [@mouseover,harm,nodead][] Judgement
+END
+VER 3 000000000000000F "pl.rf" "135962"
+#showtooltip Righteous Fury
+/cast [nomod] Righteous Fury
+/stopmacro [nomod]
+/cancelaura Righteous Fury
+END
+VER 3 0000000000000012 "pl.sj" "236258"
+#showtooltip Swift Judgement
+/startattack [harm,nodead]
+/cast [@mouseover,harm,nodead][] Swift Judgement
+END
+VER 3 0000000000000013 "pl.tu" "135983"
+#showtooltip Turn Undead
+/cast [@mouseover,harm,nodead][] Turn Undead
+END
+VER 3 0000000000000023 "r.ss" "136189"
+#showtooltip sinister strike
+/startattack [nostealth]
+/cast sinister strike
+END
+VER 3 000000000000001D "w.bash" "132357"
+#showtooltip shield bash
+/equipset [noequipped:Shields] shield
+/startattack [harm,nodead]
+/cast [stance:2,equipped:Shields,harm,nodead] Shield Bash; [nostance:2] Defensive Stance
+END
+VER 3 000000000000001B "w.block" "132110"
+#showtooltip shield block
+/startattack
+/cast [nostance:2] defensive stance
+/cast shield block
+END
+VER 3 000000000000000A "w.charge" "132337"
+#showtooltip charge
+/startattack
+/cast [nocombat,nostance:1] Battle Stance
+/cast [nocombat] Charge
+/cast [nomod,combat,equipped:Shields,nostance:2] Defensive Stance
+END
+VER 3 000000000000001F "w.cleave" "132338"
+#showtooltip cleave
+/startattack
+/cast cleave
+END
+VER 3 000000000000001E "w.equipstance" "136031"
+#showtooltip
+/cast [mod:shift,nostance:1] Battle Stance; [mod:ctrl,nostance:2] Defensive Stance; [mod:alt,nostance:3] Berserker Stance
+/equipset [nomod,equipped:Shields] 2h; [nomod] shield
+END
+VER 3 0000000000000016 "w.ham" "132316"
+#showtooltip hamstring
+/startattack
+/cast [nostance:1] Battle Stance
+/cast hamstring
+END
+VER 3 0000000000000019 "w.mock" "132350"
+#showtooltip mocking blow
+/startattack
+/cast [nostance:1] battle stance
+/cast mocking blow
+END
+VER 3 000000000000001A "w.op" "132223"
+#showtooltip overpower
+/startattack
+/cast [nostance:1] battle stance
+/cast overpower
+END
+VER 3 0000000000000021 "w.retal" "132336"
+#showtooltip retaliation
+/startattack
+/cast [nostance:1] Battle Stance
+/cast retaliation
+END
+VER 3 0000000000000017 "w.rev" "132353"
+#showtooltip revenge
+/startattack
+/cast [nostance:2] defensive stance
+/cast revenge
+END
+VER 3 000000000000001C "w.sunder" "132363"
+#showtooltip sunder armor
+/startattack
+/cast sunder armor
+END
+VER 3 0000000000000018 "w.taunt" "136080"
+#showtooltip taunt
+/startattack
+/cast [nostance:2] defensive stance
+/cast taunt
+END
+VER 3 0000000000000020 "w.vr" "132342"
+#showtooltip victory rush
+/startattack
+/cast victory rush
+END

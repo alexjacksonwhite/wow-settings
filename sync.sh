@@ -21,6 +21,9 @@
 # - push deck:  pushes SavedVariables + AddOns from local -> Steam Deck
 # - pull mac:   pulls SavedVariables + AddOns from the MacBook -> local
 # - push mac:   pushes SavedVariables + AddOns from local -> MacBook
+# - pull (any platform) also pulls macros-*.txt (macros-cache.txt, macros-local.txt) for every flavor: account-wide
+#   (WTF/Account/<ACCOUNT>/) and per character (WTF/Account/<ACCOUNT>/<realm>/<character>/). Push never sends macros;
+#   --addons-only skips them.
 #
 # Addon folders deleted on the source are removed from the destination: pull win deletes them locally (so git sees
 # the deletion) and every push deletes them on the target. Blizzard_* folders are never removed, and nothing is
@@ -37,6 +40,7 @@
 # After a push, the destination is compared with the source and the script exits 6 if anything differs.
 # Files that exist only on the destination (e.g. Blizzard_*.lua the game writes into SavedVariables) are not counted.
 # *.bak files (the copy WoW makes of the previous SavedVariables on logout) are never synced in any direction.
+# Macro files are merged into local without deleting; *.old files are never pulled.
 #
 # Needs rsync. Files are compared by size and mtime (within 1s), not content, and only what differs is copied.
 # Addon folders sync in parallel and flavors run concurrently. Under WSL, drives under /mnt are listed through
@@ -126,6 +130,7 @@ TAB="$(printf '\t')"
 MTIME_WINDOW=1
 GITKEEP=".gitkeep"
 BAK_PATTERN="*.bak"
+MACROS_PATTERN="macros-*.txt"
 # shellcheck disable=SC2016
 PS_MANIFEST='Get-ChildItem -LiteralPath $r -Recurse -File -Force | ForEach-Object { "{0}|{1}|{2}" -f $_.FullName.Substring($r.Length+1).Replace("\","/"), $_.Length, ([DateTimeOffset]$_.LastWriteTimeUtc).ToUnixTimeSeconds() }'
 
@@ -381,6 +386,11 @@ sync_flavor() {
     fi
     copy_dir_contents "$sf_account_dir$SV_DIRNAME" "$sf_dst/$ACCOUNTS_SUBPATH/$sf_account/$SV_DIRNAME"
     FLAVOR_COPIED=$((FLAVOR_COPIED + 1))
+    if [ "$MODE" = pull ]; then
+      echo "[$TAG] $3/$ACCOUNTS_SUBPATH/$sf_account (macros)"
+      sync_dir "$sf_account_dir" "$sf_dst/$ACCOUNTS_SUBPATH/$sf_account" 1 \
+        --prune-empty-dirs --exclude="$SV_DIRNAME/" --include='*/' --include="$MACROS_PATTERN" --exclude='*'
+    fi
   done
 }
 

@@ -1,0 +1,40 @@
+VER 3 0100000000000009 ".CIRCLE" "1686577"
+/instance {circle}
+END
+VER 3 0100000000000008 ".CROSS" "1686590"
+/instance {cross}
+END
+VER 3 010000000000000A ".DIAMOND" "1686578"
+/instance {diamond}
+END
+VER 3 0100000000000007 ".STAR" "1686579"
+/instance {star}
+END
+VER 3 010000000000000B ".term" "134400"
+/instance --
+END
+VER 3 0100000000000005 "dk.mo.chains" "134400"
+#showtooltip Chains of Ice
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] Chains of Ice
+END
+VER 3 0100000000000004 "dk.mo.kick" "134400"
+#showtooltip Mind Freeze
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] Mind Freeze
+END
+VER 3 0100000000000006 "Outfit Collection" "2869702"
+#plumber:outfit
+/click PLMR_OUTFIT
+END
+VER 3 0100000000000002 "petattack" "132152"
+#showtooltip petattack
+/petattack
+END
+VER 3 0100000000000001 "tmp" "134400"
+/cleartarget
+/tar Fungal Giant
+/cleartarget [dead]
+/ping [@target,exists]
+END
+VER 3 0100000000000003 "tmp" "134400"
+/cast single-button assistant
+END

@@ -1,0 +1,54 @@
+VER 3 010000000000000D "azshara.step" "INV_MISC_QUESTIONMARK"
+#showtooltip kidney shot
+/cleartarget
+/target overzealous hulk
+/cast shadowstep
+/cast kidney shot
+END
+VER 3 0100000000000014 "open" "134400"
+/use Recycling Requisition
+END
+VER 3 010000000000000E "prio" "INV_MISC_QUESTIONMARK"
+/cleartarget
+/target exposed synapse
+/tar twisted appen
+/tar psyfiend
+/tar war banner
+/tar spirit link totem
+/tar umbral
+/target exposed synapse
+/tar dutiful attendant
+/startattack
+/cast [spec:1]mutilate;[spec:2]sinister strike;[spec:3]backstab
+END
+VER 3 0100000000000015 "Teleport Home" "7252953"
+#plumber:home
+/click PLMR_HOME1
+END
+VER 3 0100000000000012 "tmp" "134400"
+#showtooltip item:63206
+/castsequence reset=2 item:63206,15
+END
+VER 3 0100000000000016 "tmp" "134400"
+#showtooltip
+/use shadow dance
+/use [mod:ctrl,@player]14
+/use [mod:ctrl]14
+/use [mod:ctrl]shadow blades
+/use [mod:ctrl,known:441146][mod:shift,known:441146]secret technique;[mod:ctrl][mod:shift]shuriken storm;[mod:alt]secret technique;shadowstrike;
+END
+VER 3 0100000000000013 "tmp2" "4640477"
+/run DragonridingPanelSkillsButtonMixin:OnClick()local g,b,s=GenericTraitFrame;g:Hide()b=g.nodeIDToButton[100168]s=b:GetSelectedEntryID()==123786;b:SetSelectedEntryID(s and 123787 or 123786)EditMacro(GetRunningMacro(),nil,s and 4640477 or 252174)
+END
+VER 3 010000000000000F "Visions1" "INV_MISC_QUESTIONMARK"
+/g 1. Do not use an orb, they are shared
+/g 2. Mount as soon as we enter. Follow me with Shroud up to Thrall/Alleria
+/g 3. Die in front of Thrall/Alleria room. I will rez you later. If youre AFK when I rez, you won't be able to tag Thrall/Alleria
+END
+VER 3 0100000000000010 "Visions2" "INV_MISC_QUESTIONMARK"
+/g 4. If you summon the sanity loss mob, let it kill you.
+/g 5. Visions have zone wide combat.  If you're in combat, I'm in combat. If you don't die and choose to stay in combat you're going to brick the run.
+/g 6. Make sure to NOT be a tank spec.
+END
+VER 3 0100000000000011 "Visions3" "INV_MISC_QUESTIONMARK"
+END

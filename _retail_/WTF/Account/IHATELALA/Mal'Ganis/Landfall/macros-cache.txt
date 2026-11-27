@@ -1,0 +1,92 @@
+VER 3 0100000000000006 "Cleave" "INV_Misc_QuestionMark"
+#showtooltip Cleave
+/startattack
+/cast Cleave
+END
+VER 3 010000000000000E "Concussion Blow" "INV_Misc_QuestionMark"
+#showtooltip Concussion Blow
+/startattack 
+/cast Concussion Blow
+END
+VER 3 010000000000000D "Devestate" "INV_Misc_QuestionMark"
+#showtooltip Devastate
+/startattack
+/cast Devastate
+END
+VER 3 0100000000000011 "Disarm" "INV_Misc_QuestionMark"
+#showtooltip Disarm
+/startattack
+/cast Disarm
+END
+VER 3 0100000000000003 "Execute" "INV_Misc_QuestionMark"
+#showtooltip Execute
+/startattack
+/cast Execute
+END
+VER 3 0100000000000008 "Hamstring" "INV_Misc_QuestionMark"
+#showtooltip Hamstring
+/startattack
+/cast Hamstring
+END
+VER 3 0100000000000004 "Heroic Strike" "INV_Misc_QuestionMark"
+#showtooltip Heroic Strike
+/startattack
+/cast Heroic Strike
+END
+VER 3 0100000000000012 "Intercept" "INV_Misc_QuestionMark"
+#showtooltip Intercept
+/stopcasting
+/cast Berserker Stance
+/cast Intercept
+/cast Battle Stance 
+END
+VER 3 0100000000000001 "MS" "INV_Misc_QuestionMark"
+#showtooltip Mortal Strike
+/startattack
+/cast mortal strike
+END
+VER 3 0100000000000007 "Overpower" "INV_Misc_QuestionMark"
+#showtooltip Overpower
+/startattack
+/cast Overpower
+END
+VER 3 0100000000000002 "Rend" "INV_Misc_QuestionMark"
+#showtooltip Rend
+/startattack
+/cast Rend
+END
+VER 3 010000000000000B "Revenge" "INV_Misc_QuestionMark"
+#showtooltip Revenge
+/startattack
+/cast Revenge
+END
+VER 3 010000000000000F "Shield Block" "INV_Misc_QuestionMark"
+#showtooltip Shield Block
+/startattack
+/cast Shield Block
+END
+VER 3 010000000000000C "Shield Slam" "INV_Misc_QuestionMark"
+#showtooltip Shield Slam
+/startattack
+/cast Shield Slam
+END
+VER 3 010000000000000A "Sweeping Strikes" "INV_Misc_QuestionMark"
+#showtooltip Sweeping Strikes
+/startattack
+/cast sweeping strikes
+END
+VER 3 0100000000000010 "Taunt" "INV_Misc_QuestionMark"
+#showtooltip Taunt
+/startattack
+/cast Taunt
+END
+VER 3 0100000000000009 "Thunderclap" "INV_Misc_QuestionMark"
+#showtooltip Thunder clap
+/startattack
+/cast Thunder clap
+END
+VER 3 0100000000000005 "Victory Rush" "INV_Misc_QuestionMark"
+#showtooltip Victory Rush
+/startattack
+/cast Victory Rush
+END

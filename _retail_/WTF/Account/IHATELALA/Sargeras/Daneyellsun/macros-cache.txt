@@ -1,0 +1,16 @@
+VER 3 0100000000000001 "dnd" "INV_MISC_QUESTIONMARK"
+#showtooltip
+/cast [mod:alt, @player] [@cursor] death and decay
+END
+VER 3 0100000000000002 "grip" "INV_MISC_QUESTIONMARK"
+#showtooltip death grip
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] death grip
+END
+VER 3 0100000000000004 "kick" "INV_MISC_QUESTIONMARK"
+#showtooltip mind freeze
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] mind freeze
+END
+VER 3 0100000000000003 "taunt" "INV_MISC_QUESTIONMARK"
+#showtooltip dark command
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] dark command
+END

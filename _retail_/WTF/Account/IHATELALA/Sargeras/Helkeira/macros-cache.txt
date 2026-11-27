@@ -1,0 +1,55 @@
+VER 3 010000000000000C "exploding keg" "134400"
+#showtooltip
+/use [mod:shift][@player] exploding keg; exploding keg
+END
+VER 3 0100000000000003 "kick" "INV_MISC_QUESTIONMARK"
+#showtooltip spear hand strike
+/cast [mod:shift,target=focus][target=mouseover,exists,harm,nodead][harm,nodead] spear hand strike
+END
+VER 3 0100000000000009 "m.dx" "134400"
+#showtooltip
+/cast [@mouseover,help,nodead][] detox
+END
+VER 3 010000000000000A "m.eh" "134400"
+#showtooltip
+/cast [@mouseover,help,nodead][] expel harm
+END
+VER 3 0100000000000005 "m.em" "134400"
+#showtooltip
+/cast [@mouseover,help,nodead][] Enveloping Mist
+END
+VER 3 0100000000000008 "m.lc" "134400"
+#showtooltip
+/cast [@mouseover,help,nodead][] Life Cocoon
+END
+VER 3 010000000000000B "m.rez" "134400"
+#showtooltip
+/cast [@mouseover] Resuscitate
+END
+VER 3 0100000000000007 "m.rm" "134400"
+#showtooltip
+/cast [@mouseover,help,nodead][] Renewing Mist
+END
+VER 3 0100000000000004 "m.sm" "134400"
+#showtooltip
+/cast [@mouseover,help,nodead][] Soothing Mist
+END
+VER 3 0100000000000006 "m.v" "134400"
+#showtooltip
+/cast [@mouseover,help,nodead][] Vivify
+END
+VER 3 010000000000000D "ox" "134400"
+#showtooltip
+/use [mod:shift][@player] summon black ox statue; summon black ox statue
+END
+VER 3 0100000000000001 "para" "INV_MISC_QUESTIONMARK"
+#showtooltip paralysis
+/cast [mod:ctrl, @arena1][mod:alt, @arena2][mod:shift,target=focus][target=mouseover,exists,nodead]paralysis
+END
+VER 3 0100000000000002 "rop" "INV_MISC_QUESTIONMARK"
+#showtooltip ring of peace
+/cast [mod:alt, @player] [@cursor] ring of peace
+END
+VER 3 010000000000000E "tmp" "134400"
+/sit
+END

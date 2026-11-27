@@ -1,0 +1,5 @@
+VER 3 0100000000000001 "tar" "134400"
+/cleartarget
+/tar muck slug
+/cleartarget [dead]
+END

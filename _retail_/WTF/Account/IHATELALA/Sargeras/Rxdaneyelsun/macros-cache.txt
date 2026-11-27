@@ -1,0 +1,12 @@
+VER 3 0100000000000001 "mind freeze" "134400"
+#showtooltip mind freeze
+/cast [target=mouseover,exists,harm,nodead][harm,nodead] mind freeze
+END
+VER 3 0100000000000002 "tmp" "134400"
+/p Yellow – Warbeasts (An'thyna)
+/p Red – Carnage (Force-Commander Xillious)
+/p Green – Firestorm (Skulguloth)
+/p Purple – Torment (Illisthyndria)
+/p Orange – Engineering (Fel Obliterator)
+/p Blue – Domination (Than'otalion)
+END

@@ -1,0 +1,26 @@
+VER 3 0100000000000001 ".g.food" "INV_Misc_QuestionMark"
+#showtooltip Recuperate
+/use rocky road
+/use Conjured Mana Bun
+/use Conjured Mana Cookie
+/use Recuperate
+END
+VER 3 0100000000000002 ".g.mnt.ground" "INV_Misc_QuestionMark"
+#showtooltip
+/cancelform
+/run UIErrorsFrame:SuppressMessagesThisFrame()
+/cast G-99 Breakneck
+/run local z=C_Map.GetMapInfo(C_Map.GetBestMapForUnit("player")) if not z or z.name~="Undermine" then C_MountJournal.SummonByID("2683") end
+END
+VER 3 0100000000000003 ".g.pot.hp" "INV_Misc_QuestionMark"
+#showtooltip
+/use Invigorating Healing Potion
+/use Algari Healing Potion
+/use item:244839
+END
+VER 3 0100000000000004 "rog.dance" "INV_Misc_QuestionMark"
+#showtooltip
+/use shadow dance
+/use [mod:shift] symbols of death
+/use [mod:alt]shuriken storm;[mod:shift]backstab;[mod:ctrl]echoing reprimand;shadowstrike;
+END
