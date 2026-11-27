@@ -1,5 +1,5 @@
 ## Interface: 11508, 11509, 16001, 20505, 20506, 30405, 38002, 40402, 50503, 50504, 120100, 120105, 120107
-## Version: v12.1.10
+## Version: v12.1.17
 ## Title: Capping
 ## Author: Funkeh
 ## Notes: Battleground timers and other PvP features.
@@ -14,6 +14,7 @@
 ## Notes-itIT: Battleground timers and other PvP features.
 ## Notes-ptBR: Battleground timers and other PvP features.
 ## SavedVariables: CappingSettings
+## LoadSavedVariablesFirst: 1
 
 ## X-Category: Battlegrounds/PvP
 ## X-Credits: TotalPackage
@@ -60,5 +61,6 @@ Modules\Wintergrasp.lua [AllowLoadGameType standard]
 Modules\SlayersRise.lua [AllowLoadGameType standard]
 Modules\TempleOfKotmogu.lua [AllowLoadGameType standard]
 Modules\WarsongGulchTwinPeaks.lua
+Modules\DarkspearIslands.lua [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot]
 
 modules.xml

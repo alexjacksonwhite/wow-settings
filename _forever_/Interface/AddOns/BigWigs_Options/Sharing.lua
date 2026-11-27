@@ -274,6 +274,7 @@ local mythicPlusSettingsToExport = {
 	"instanceKeysShowDungeonEnd",
 	"instanceKeysHideTitle",
 	-- Progress %
+	--"progressTooltip", -- Not exporting tooltip on/off status
 	"progressTooltipFormat",
 	"progressNameplate",
 	"progressNameplateFormat",
@@ -429,6 +430,7 @@ local combatTimerSettingsToExport = {
 	"anyCombatBorderSize",
 	"anyCombatBorderOffset",
 	"anyCombatBorderName",
+	"anyCombatBackgroundName",
 	"anyCombatInactive",
 	"anyCombatTextFormat",
 	"anyCombatHistoryAmount",
@@ -457,6 +459,7 @@ local combatTimerSettingsToExport = {
 	"bossCombatBorderSize",
 	"bossCombatBorderOffset",
 	"bossCombatBorderName",
+	"bossCombatBackgroundName",
 	"bossCombatInactive",
 	"bossCombatTextFormat",
 	"bossCombatHistoryAmount",
@@ -484,6 +487,7 @@ local combatTimerSettingsToExport = {
 	"bossStagesBorderSize",
 	"bossStagesBorderOffset",
 	"bossStagesBorderName",
+	"bossStagesBackgroundName",
 	"bossStagesInactive",
 	"bossStagesTextFormat",
 	"bossStagesHistoryTimeFormat",

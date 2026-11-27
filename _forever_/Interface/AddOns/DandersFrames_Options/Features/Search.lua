@@ -29,14 +29,8 @@ local C_RAID       = {r = 1.0, g = 0.4, b = 0.2, a = 1}
 
 
 
-
-
-
 local SETTINGS_BOX = DF.GUI.SettingsBox
 
-local CARD_PAD_X     = SETTINGS_BOX.pad
-local CARD_CONTENT_Y = 28
-local CARD_CHROME    = 38
 
 
 
@@ -114,8 +108,33 @@ function Search:SetCurrentTab(tabName, tabLabel)
     self.CurrentSection = nil
 end
 
-function Search:SetCurrentSection(sectionName)
+
+
+
+
+
+
+function Search:SetCurrentSection(sectionName, widget)
     self.CurrentSection = sectionName
+    if widget and type(sectionName) == "string" and sectionName ~= "" and self.CurrentTab then
+        local entry = self:Register({
+            label = sectionName, searchKey = "section:" .. sectionName,
+            isSection = true, type = "section",
+        })
+        if entry and entry.id then entry.sourceWidget = widget end
+    end
+end
+
+
+
+
+function Search:_OwnPageDb()
+    local tab = self.CurrentTab
+    local GUI = DF.GUI
+    local page = GUI and GUI.Pages and tab and GUI.Pages[tab]
+    if not (page and GUI.PageBuildDb) then return nil end
+    local ok, db = pcall(GUI.PageBuildDb, page)
+    return (ok and type(db) == "table") and db or nil
 end
 
 
@@ -204,7 +223,16 @@ function Search:Register(entry)
     
 
 
-    if entry.dbKey and type(entry.dbKey) == "string" and defaults then
+
+
+
+
+
+
+    local ownDb = entry.dbKey and type(entry.dbKey) == "string" and self:_OwnPageDb()
+    if ownDb then
+        if ownDb[entry.dbKey] == nil then return entry end
+    elseif entry.dbKey and type(entry.dbKey) == "string" and defaults then
         if defaults[entry.dbKey] == nil then
 
             return entry
@@ -314,6 +342,7 @@ function Search:RegistryIsStale()
     local currentMode = DF.GUI and DF.GUI.SelectedMode or "party"
     return (not self.RegistryBuilt) or #self.Registry == 0 or self.BuiltForMode ~= currentMode
         or (self.BuiltWithDeferred or false) ~= (self.deferredIndexOn or false)
+        or (self.BuiltScopeEpoch or 0) ~= (self.scopeEpoch or 0)
 end
 
 
@@ -334,8 +363,33 @@ end
 
 function Search:IsPageIndexed(page)
     if not page or page.skipSearchIndex then return false end
-    if page.deferIndex and not self.deferredIndexOn then return false end
+    if page.deferIndex and not self.deferredIndexOn
+        and not (self.scopedPages and page.tabName and self.scopedPages[page.tabName]) then
+        return false
+    end
     return true
+end
+
+
+
+
+
+
+
+function Search:IncludeScopedPages(names)
+    local added = false
+    self.scopedPages = self.scopedPages or {}
+    for name in pairs(names) do
+        local page = DF.GUI and DF.GUI.Pages and DF.GUI.Pages[name]
+        if page and page.deferIndex and not self.scopedPages[name] then
+            self.scopedPages[name] = true
+            added = true
+        end
+    end
+    if added and not self.deferredIndexOn then
+        self.scopeEpoch = (self.scopeEpoch or 0) + 1
+    end
+    return added
 end
 
 function Search:IncludeDeferredPages()
@@ -379,6 +433,7 @@ function Search:TryReuseRegistry()
     registrationId = 0
     self.BuiltForMode = GUI.SelectedMode
     self.BuiltWithDeferred = self.deferredIndexOn or false
+    self.BuiltScopeEpoch = self.scopeEpoch or 0
     self._buildToken = (self._buildToken or 0) + 1
     for _, entries in ipairs(lists) do AppendIndexEntries(self, entries) end
     self.RegistryBuilt = true
@@ -446,6 +501,7 @@ function Search:_BeginRegistryBuild()
     self.BuiltForMode = DF.GUI.SelectedMode
 
     self.BuiltWithDeferred = self.deferredIndexOn or false
+    self.BuiltScopeEpoch = self.scopeEpoch or 0
 
 
 
@@ -602,12 +658,23 @@ function Search:BuildFullRegistryBudgeted(onDone, msBudget)
 
         if self._buildToken ~= ctx.token then return end
 
+        if InCombatLockdown and InCombatLockdown() then
+            C_Timer.After(0.5, drain)
+            return
+        end
+
         local deadline = debugprofilestop() + budget
         while i <= n do
             local ok, err = pcall(ctx.steps[i])
             i = i + 1
             if not ok and err then geterrorhandler()(err) end
             if i <= n and debugprofilestop() > deadline then
+
+
+                if self._OnBuildProgress then
+                    local pOK, pErr = pcall(self._OnBuildProgress, self)
+                    if not pOK and pErr then geterrorhandler()(pErr) end
+                end
                 C_Timer.After(0, drain)
                 return
             end
@@ -628,23 +695,6 @@ end
 
 
 
-
-
-
-function Search:ShowResultsAfterCombat()
-    local f = self._afterCombatFrame
-    if not f then
-        f = CreateFrame("Frame")
-        f:SetScript("OnEvent", function(frame)
-            frame:UnregisterEvent("PLAYER_REGEN_ENABLED")
-            if not (self.ResultsPanel and self.ResultsPanel:IsShown()) then return end
-            local live = self.SearchBar and self.SearchBar.editbox:GetText()
-            if live and live ~= "" then self:ShowResults(live) end
-        end)
-        self._afterCombatFrame = f
-    end
-    f:RegisterEvent("PLAYER_REGEN_ENABLED")
-end
 
 function Search:EnsureRegistryAsync(onReady)
 
@@ -667,137 +717,8 @@ end
 
 
 
-Search.KeywordAliases = {
-
-    ["transparency"] = {"alpha", "opacity", "fade"},
-    ["alpha"] = {"transparency", "opacity", "fade"},
-    ["opacity"] = {"alpha", "transparency", "fade"},
-    ["fade"] = {"alpha", "transparency", "opacity"},
-    
-
-    ["size"] = {"width", "height", "scale", "thickness"},
-    ["big"] = {"scale", "size", "large"},
-    ["small"] = {"scale", "size"},
-    
-
-    ["position"] = {"anchor", "offset", "location"},
-    ["move"] = {"position", "anchor", "offset"},
-    ["location"] = {"position", "anchor"},
-    
-
-    ["color"] = {"colour", "rgb", "tint"},
-    ["colour"] = {"color", "rgb", "tint"},
-    
-
-    ["text"] = {"font", "label"},
-    ["font"] = {"text", "typeface"},
-    
-
-    ["hide"] = {"show", "visible", "hidden", "display"},
-    ["show"] = {"hide", "visible", "display"},
-    ["visible"] = {"hide", "show", "hidden"},
-    
-
-    ["bar"] = {"health", "resource", "power", "absorb"},
-    ["health"] = {"hp", "life"},
-    
-
-    ["icon"] = {"aura", "role", "leader"},
-    ["aura"] = {"icon"},
-    
-
-    ["frame"] = {"unit", "party", "raid", "layout"},
-    ["unit"] = {"frame", "player", "target"},
-    
-
-    ["label"] = {"group", "text", "number"},
-    ["group"] = {"raid", "label"},
-}
 
 
-
-
-
-function Search:StemWord(word)
-    if not word or #word < 3 then return word end
-    
-    word = word:lower()
-    
-
-
-    if word:sub(-3) == "ies" and #word > 4 then
-        return word:sub(1, -4) .. "y"
-    elseif word:sub(-2) == "es" and #word > 3 then
-        local stem = word:sub(1, -3)
-
-        if word:sub(-3, -3):match("[sxz]") or word:sub(-4, -3) == "ch" or word:sub(-4, -3) == "sh" then
-            return stem
-        end
-        return word:sub(1, -2)
-    elseif word:sub(-1) == "s" and #word > 3 and not word:sub(-2, -2):match("[su]") then
-        return word:sub(1, -2)
-    elseif word:sub(-3) == "ing" and #word > 5 then
-        return word:sub(1, -4)
-    elseif word:sub(-2) == "ed" and #word > 4 then
-        return word:sub(1, -3)
-    end
-    
-    return word
-end
-
-
-function Search:WordsMatch(word1, word2)
-    if not word1 or not word2 then return false end
-    
-    word1 = word1:lower()
-    word2 = word2:lower()
-    
-
-    if word1 == word2 then return true end
-    
-
-    local stem1 = self:StemWord(word1)
-    local stem2 = self:StemWord(word2)
-    
-    if stem1 == stem2 then return true end
-    
-
-    if stem1:find(stem2, 1, true) or stem2:find(stem1, 1, true) then
-        return true
-    end
-    
-    return false
-end
-
-
-
-function Search:WordInText(word, text)
-    if not word or not text then return false, false, false end
-    
-    word = word:lower()
-    text = text:lower()
-    local stemmedWord = self:StemWord(word)
-    
-
-    for textWord in text:gmatch("%w+") do
-        local stemmedTextWord = self:StemWord(textWord)
-        
-
-        if textWord == word or stemmedTextWord == stemmedWord then
-            return true, true, false
-        end
-        
-
-
-        if #textWord > #word and textWord:find(word, 1, true) then
-
-
-            return true, false, true
-        end
-    end
-    
-    return false, false, false
-end
 
 
 
@@ -806,165 +727,9 @@ end
 
 function Search:Find(query)
     if not query or query == "" then return {} end
-    
-
-    self:IncludeDeferredPages()
-    self:EnsureRegistry()
-    
-    query = query:lower():gsub("^%s+", ""):gsub("%s+$", "")
-    if #query < 2 then return {} end
-    
-    local results = {}
-    local queryWords = {}
-    local queryWordsStemmed = {}
-    local numQueryWords = 0
-    
-
-    for word in string.gmatch(query, "%w+") do
-        table.insert(queryWords, word)
-        table.insert(queryWordsStemmed, self:StemWord(word))
-        numQueryWords = numQueryWords + 1
-    end
-    
-
-    local exactWords = {}
-    local aliasWords = {}
-    
-    for i, word in ipairs(queryWords) do
-        exactWords[word] = true
-        exactWords[queryWordsStemmed[i]] = true
-        
-        if self.KeywordAliases[word] then
-            for _, alias in ipairs(self.KeywordAliases[word]) do
-                if not exactWords[alias] then
-                    aliasWords[alias] = true
-                end
-            end
-        end
-
-        if self.KeywordAliases[queryWordsStemmed[i]] then
-            for _, alias in ipairs(self.KeywordAliases[queryWordsStemmed[i]]) do
-                if not exactWords[alias] then
-                    aliasWords[alias] = true
-                end
-            end
-        end
-    end
-    
-    for _, entry in ipairs(self.Registry) do
-
-        local score = 0
-        local exactWordsMatched = 0
-        
-        local labelLower = entry.label and entry.label:lower() or ""
-        local sectionLower = entry.section and entry.section:lower() or ""
-        local dbKeyLower = (entry.dbKey and type(entry.dbKey) == "string") and entry.dbKey:lower() or ""
-        
-
-
-
-
-        if labelLower:find(query, 1, true) then
-            score = score + 1000
-            exactWordsMatched = numQueryWords
-        else
-
-
-
-            for i, word in ipairs(queryWords) do
-                local found, isWholeWord, isPartOfAnotherWord = self:WordInText(word, labelLower)
-                
-                if found then
-                    if isPartOfAnotherWord then
-
-                        score = score + 5
-                    elseif isWholeWord or #word >= 4 then
-                        score = score + 200
-                        exactWordsMatched = exactWordsMatched + 1
-                    else
-                        score = score + 100
-                        exactWordsMatched = exactWordsMatched + 1
-                    end
-                end
-            end
-            
-
-
-
-            for word in pairs(aliasWords) do
-                local found, isWholeWord, isPartOfAnotherWord = self:WordInText(word, labelLower)
-                if found and not isPartOfAnotherWord then
-                    score = score + 30
-                end
-            end
-        end
-        
-
-
-
-        if numQueryWords > 1 and exactWordsMatched >= numQueryWords then
-            score = score + 500
-        elseif numQueryWords > 1 and exactWordsMatched > 1 then
-            score = score + (exactWordsMatched * 100)
-        end
-        
-
-
-
-        for _, word in ipairs(queryWords) do
-            local found, isWholeWord, isPartOfAnotherWord = self:WordInText(word, sectionLower)
-            if found and not isPartOfAnotherWord then
-                score = score + 50
-            elseif found and isPartOfAnotherWord then
-                score = score + 5
-            end
-        end
-        
-
-
-
-        if entry.keywords then
-            for _, keyword in ipairs(entry.keywords) do
-                for _, word in ipairs(queryWords) do
-                    if self:WordsMatch(keyword, word) then
-                        score = score + 40
-                    elseif keyword:find(word, 1, true) and #keyword > #word then
-
-                        score = score + 5
-                    end
-                end
-                for alias in pairs(aliasWords) do
-                    if self:WordsMatch(keyword, alias) then
-                        score = score + 10
-                    end
-                end
-            end
-        end
-        
-
-
-
-        if dbKeyLower ~= "" then
-            for _, word in ipairs(queryWords) do
-                if dbKeyLower:find(word, 1, true) then
-                    score = score + 25
-                end
-            end
-        end
-        
-        if score > 0 then
-            table.insert(results, {entry = entry, score = score})
-        end
-    end
-    
-    table.sort(results, function(a, b) return a.score > b.score end)
-    
-    local finalResults = {}
-    for _, result in ipairs(results) do
-        table.insert(finalResults, result.entry)
-    end
-    
-    return finalResults
+    if not self.RankedMatches then return {} end
+    local src = self._HomeSource and self:_HomeSource() or self.Registry
+    return self:RankedMatches(query, src, "_homeIndex")
 end
 
 
@@ -975,300 +740,136 @@ end
 
 
 
-local function EntryDB(entry)
+
+
+
+
+
+
+local MAX_RESULTS = 60
+local PATH_SEP = " \226\128\186 "
+
+
+local function ModuleLabel(tab)
     local GUI = DF.GUI
-    local page = entry and entry.tab and GUI.Pages and GUI.Pages[entry.tab]
-    local own = page and GUI.PageBuildDb and GUI.PageBuildDb(page)
-    return own or DF.db[GUI.SelectedMode]
-end
-
-function Search:CreateInlineCheckbox(parent, entry)
-
-
-    if entry.isCustom or not entry.dbKey then
-        local container = CreateFrame("Frame", nil, parent)
-        container:SetSize(340, 30)
-        container.preferredHeight = DF.GUI.RowHeight.checkbox
-
-        local text = container:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-        text:SetPoint("LEFT", 0, 0)
-        text:SetText(entry.label)
-        local ct = DF.GUI.Colors.text
-        text:SetTextColor(ct.r, ct.g, ct.b)
-
-        local note = container:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-        note:SetPoint("LEFT", text, "RIGHT", 10, 0)
-        note:SetText(L["(click header to edit)"])
-        local cd = DF.GUI.Colors.textDim
-        note:SetTextColor(cd.r, cd.g, cd.b)
-
-        return container
+    local id = GUI.ModuleForPage and GUI:ModuleForPage(tab)
+    local def = id and GUI.GetModule and GUI:GetModule(id)
+    local label = def and def.label
+    if type(label) == "function" then
+        local ok, v = pcall(label)
+        label = ok and v or nil
     end
-
-
-
-
-
-
-    local db = EntryDB(entry)
-    return DF.GUI:CreateCheckbox(parent, entry.label, db, entry.dbKey, entry.callback)
-end
-
-function Search:CreateInlineSlider(parent, entry)
-
-
-
-
-
-
-
-
-    local db = EntryDB(entry)
-    local minVal = entry.minVal or 0
-    local maxVal = entry.maxVal or 100
-    local step = entry.step or 1
-
-
-
-    return DF.GUI:CreateSlider(parent, entry.label, minVal, maxVal, step,
-        db, entry.dbKey, entry.callback)
-end
-
-function Search:CreateInlineColorPicker(parent, entry)
-
-
-
-
-
-    local db = EntryDB(entry)
-    return DF.GUI:CreateColorPicker(parent, entry.label, db, entry.dbKey,
-        entry.hasAlpha, entry.callback)
-end
-
-function Search:CreateInlineDropdown(parent, entry)
-
-
-
-
-
-
-    local db = EntryDB(entry)
-    local values = entry.values or {}
-
-
-
-
-
-
-
-
-    return DF.GUI:CreateDropdown(parent, entry.label, values,
-        db, entry.dbKey, entry.callback)
+    return type(label) == "string" and label or nil
 end
 
 
+function Search:ResultRowModel(entry)
+    local GUI = DF.GUI
+    local tab = entry.tab
+    local page = tab and GUI.Pages and GUI.Pages[tab]
+    local parts = {}
+    local mod = tab and ModuleLabel(tab)
+    if mod then parts[#parts + 1] = mod end
+    local pageLabel = (page and (page.searchTabLabel or page.tabLabel)) or entry.tabLabel
+    if type(pageLabel) == "string" and pageLabel ~= "" then parts[#parts + 1] = pageLabel end
+    local section = entry.section
+    if type(section) == "string" and section ~= "" and section ~= "General" and section ~= entry.label then
+        parts[#parts + 1] = section
+    end
+    local tip = self.EntryTooltipText and self.EntryTooltipText(entry) or nil
+    return {
+        label = entry.label or "",
+        path = table.concat(parts, PATH_SEP),
+        tip = (type(tip) == "string" and tip ~= "") and tip or nil,
+        page = tab,
+        section = (type(section) == "string" and section ~= "") and section or nil,
+        key = entry.dbKey or entry.searchKey,
+    }
+end
 
+local ROW_PAD_X, ROW_PAD_Y, ROW_GAP = 10, 8, 3
 
-function Search:CreateResultWidget(parent, entry, index)
-    local widget = CreateFrame("Frame", nil, parent)
+local function FitRow(row)
+    local h = ROW_PAD_Y * 2
+    h = h + math.max(row.label:GetStringHeight() or 0, 14)
+    h = h + ROW_GAP + math.max(row.path:GetStringHeight() or 0, 12)
+    if row.tip:IsShown() then
+        h = h + ROW_GAP + math.max(row.tip:GetStringHeight() or 0, 12)
+    end
+    row:SetHeight(h)
+    row.calculatedHeight = h
+end
 
-
-    local cardW = math.min((parent:GetWidth() or CARD_MAX_W) - 20, CARD_MAX_W)
-    widget:SetSize(cardW, CARD_CHROME + DF.GUI.RowHeight.checkbox)
-
-
-
-
+function Search:_AcquireRow(panel, i)
+    panel.rowPool = panel.rowPool or {}
+    local row = panel.rowPool[i]
+    if row then return row end
+    row = CreateFrame("Button", nil, panel.scrollChild, "BackdropTemplate")
     local cP, cB = DF.GUI.Colors.panel, DF.GUI.Colors.border
-    CreateBackdrop(widget)
-    widget:SetBackdropColor(cP.r, cP.g, cP.b, 1)
-    widget:SetBackdropBorderColor(cB.r, cB.g, cB.b, 1)
+    CreateBackdrop(row)
+    row:SetBackdropColor(cP.r, cP.g, cP.b, 1)
+    row:SetBackdropBorderColor(cB.r, cB.g, cB.b, 1)
 
+    row.label = row:CreateFontString(nil, "OVERLAY", "DFFontHighlight")
+    row.label:SetPoint("TOPLEFT", ROW_PAD_X, -ROW_PAD_Y)
+    row.label:SetPoint("RIGHT", row, "RIGHT", -ROW_PAD_X, 0)
+    row.label:SetJustifyH("LEFT")
+    row.label:SetWordWrap(false)
 
-    local tabDisplay = entry.tabLabel or entry.tab or "Unknown"
-    local sectionDisplay = entry.section or ""
+    local dim = DF.GUI.Colors.textDim
+    row.path = row:CreateFontString(nil, "OVERLAY", "DFFontDisableSmall")
+    row.path:SetPoint("TOPLEFT", row.label, "BOTTOMLEFT", 0, -ROW_GAP)
+    row.path:SetPoint("RIGHT", row, "RIGHT", -ROW_PAD_X, 0)
+    row.path:SetJustifyH("LEFT")
+    row.path:SetWordWrap(false)
+    row.path:SetTextColor(dim.r, dim.g, dim.b)
 
-
-
-
-    local breadcrumb = CreateFrame("Button", nil, widget, "BackdropTemplate")
-    breadcrumb:SetPoint("TOPLEFT", 8, -5)
-
-    local fullPath = tabDisplay .. (sectionDisplay ~= "" and ("  >  " .. sectionDisplay) or "")
-    DF.GUI:StyleButton(breadcrumb, {
-        height = 18,
-        text = fullPath,
-        align = "left",
-        leftPad = 8,
-    })
-    local breadcrumbText = breadcrumb.Text
-
-
-    local textWidth = breadcrumbText:GetStringWidth()
-    breadcrumb:SetWidth(textWidth + 24)
-
-
+    row.tip = row:CreateFontString(nil, "OVERLAY", "DFFontDisableSmall")
+    row.tip:SetPoint("TOPLEFT", row.path, "BOTTOMLEFT", 0, -ROW_GAP)
+    row.tip:SetPoint("RIGHT", row, "RIGHT", -ROW_PAD_X, 0)
+    row.tip:SetJustifyH("LEFT")
+    row.tip:SetWordWrap(true)
+    if row.tip.SetMaxLines then row.tip:SetMaxLines(2) end
+    row.tip:SetTextColor(dim.r, dim.g, dim.b)
 
 
 
-
-
-
-
-
-
-
-    breadcrumb:HookScript("OnEnter", function(self)
+    row:SetScript("OnEnter", function(self)
+        local c = GetThemeColor()
+        self:SetBackdropBorderColor(c.r, c.g, c.b, 1)
         DF.GUI:ShowTooltip(self, {
             title = L["Show me"],
             lines = { L["Open this setting's own page and highlight it."] },
         })
     end)
-    breadcrumb:HookScript("OnLeave", function()
+    row:SetScript("OnLeave", function(self)
+        self:SetBackdropBorderColor(cB.r, cB.g, cB.b, 1)
         DF.GUI:HideTooltip()
     end)
-
-
-    breadcrumb:SetScript("OnClick", function()
-        Search:NavigateToTab(entry.tab, entry.section, entry.dbKey or entry.searchKey)
+    row:SetScript("OnClick", function(self)
+        local m = self.model
+        if not m then return end
+        Search:NavigateToTab(m.page, m.section, m.key)
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     end)
-    
-
-    local inlineWidget
-
-    if entry.widgetType == "checkbox" then
-        inlineWidget = self:CreateInlineCheckbox(widget, entry)
-    elseif entry.widgetType == "slider" then
-        inlineWidget = self:CreateInlineSlider(widget, entry)
-    elseif entry.widgetType == "colorpicker" then
-        inlineWidget = self:CreateInlineColorPicker(widget, entry)
-    elseif entry.widgetType == "dropdown" then
-        inlineWidget = self:CreateInlineDropdown(widget, entry)
-    end
-
-
-
-
-
-    local widgetHeight = (inlineWidget and inlineWidget.preferredHeight)
-        or DF.GUI.RowHeight.checkbox
-    
-    if inlineWidget then
-        inlineWidget:SetPoint("TOPLEFT", CARD_PAD_X, -CARD_CONTENT_Y)
-
-
-
-        inlineWidget:SetWidth(widget:GetWidth() - CARD_PAD_X * 2)
-
-
-
-        local src = entry.sourceWidget
-        if src and src.tooltip ~= nil then
-            inlineWidget.tooltip = src.tooltip
-        end
-    end
-
-    local cardHeight = CARD_CHROME + widgetHeight
-    widget:SetHeight(cardHeight)
-
-    widget.entry = entry
-    widget.inlineWidget = inlineWidget
-    widget.calculatedHeight = cardHeight
-    return widget
+    row.Refit = FitRow
+    row.isResultRow = true
+    panel.rowPool[i] = row
+    return row
 end
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-local function cardCacheKey(entry)
-    local mode = (DF.GUI and DF.GUI.SelectedMode) or "party"
-
-
-    local ident = entry.dbKey or entry.searchKey or entry.label
-    return table.concat({
-        mode,
-        tostring(entry.tab),
-        tostring(entry.section),
-        tostring(entry.widgetType),
-        tostring(ident),
-    }, "\0")
-end
-
-function Search:AcquireResultWidget(parent, entry, index)
-    local panel = self.ResultsPanel
-    panel.cardCache = panel.cardCache or {}
-    local key = cardCacheKey(entry)
-
-
-
-
-
-
-
-    local liveDB = DF.db and DF.db[(DF.GUI and DF.GUI.SelectedMode) or "party"]
-
-    local widget = panel.cardCache[key]
-    if widget and widget.dfBoundDB ~= liveDB then
-
-
-
-        widget:Hide()
-        panel.cardCache[key] = nil
-        widget = nil
+function Search:_FillRow(row, model)
+    row.model = model
+    row.label:SetText(model.label)
+    row.path:SetText(model.path)
+    if model.tip then
+        row.tip:SetText(model.tip)
+        row.tip:Show()
+    else
+        row.tip:SetText("")
+        row.tip:Hide()
     end
-
-    if widget then
-
-
-
-
-        widget.entry = entry
-        local inline, src = widget.inlineWidget, entry.sourceWidget
-        if inline and src and src.tooltip ~= nil then
-            inline.tooltip = src.tooltip
-        end
-        return widget
-    end
-
-    widget = self:CreateResultWidget(parent, entry, index)
-    widget.dfBoundDB = liveDB
-    panel.cardCache[key] = widget
-    return widget
+    FitRow(row)
 end
 
 
@@ -1402,8 +1003,14 @@ end
 
 
 
+
+
+
+
 function Search:CreateSearchBar(parent, opts)
     opts = opts or {}
+    local onChange = opts.onChange
+    local onFocus = opts.onFocus
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(150, 28)
 
@@ -1464,13 +1071,14 @@ function Search:CreateSearchBar(parent, opts)
         onClick    = function()
             editbox:SetText("")
             editbox:ClearFocus()
-            Search:HideResults()
+            if onChange then onChange("") else Search:HideResults() end
         end,
     })
     clearBtn:SetPoint("RIGHT", -4, 0)
     clearBtn:Hide()
     
     editbox:SetScript("OnEditFocusGained", function()
+        if onFocus then onFocus() end
         local c = GetThemeColor()
         if surface then
             surface:SetBorderColor(c.r, c.g, c.b, 1)
@@ -1499,6 +1107,12 @@ function Search:CreateSearchBar(parent, opts)
     
     editbox:SetScript("OnTextChanged", function(self, userInput)
         local text = self:GetText()
+        if onChange then
+            placeholder:SetShown((not text or text == "") and not self:HasFocus())
+            clearBtn:SetShown(text ~= nil and text ~= "")
+            onChange(text or "")
+            return
+        end
         if text and text ~= "" then
             placeholder:Hide()
             clearBtn:Show()
@@ -1525,7 +1139,7 @@ function Search:CreateSearchBar(parent, opts)
     editbox:SetScript("OnEscapePressed", function(self)
         self:SetText("")
         self:ClearFocus()
-        Search:HideResults()
+        if onChange then onChange("") else Search:HideResults() end
     end)
     
     editbox:SetScript("OnEnterPressed", function(self)
@@ -1535,8 +1149,8 @@ function Search:CreateSearchBar(parent, opts)
     frame.editbox = editbox
     frame.placeholder = placeholder
     frame.clearBtn = clearBtn
-    
-    self.SearchBar = frame
+
+    if not onChange then self.SearchBar = frame end
     return frame
 end
 
@@ -1731,9 +1345,7 @@ function Search:LayoutResults()
 
 
         widget:SetWidth(cardW)
-        if widget.inlineWidget then
-            widget.inlineWidget:SetWidth(cardW - CARD_PAD_X * 2)
-        end
+        if widget.Refit then widget:Refit() end
 
 
 
@@ -1758,33 +1370,8 @@ function Search:ShowResults(query)
 
 
 
-
-
-
-
-
-
-    if query and query ~= "" then self:IncludeDeferredPages() end
-    self:TryReuseRegistry()
-    if self:RegistryIsStale() or self.RegistryBuilding then
-        self:ShowBuildingMessage()
-        self:EnsureRegistryAsync(function(ok)
-            if not (ok and self.ResultsPanel and self.ResultsPanel:IsShown()) then return end
-            if InCombatLockdown() then
-                self:ShowResultsAfterCombat()
-                return
-            end
-            local live = self.SearchBar and self.SearchBar.editbox:GetText()
-            if live and live ~= "" then self:ShowResults(live) end
-        end)
-        return
-    end
-
     local results = self:Find(query)
     local panel = self.ResultsPanel
-    local scrollChild = panel.scrollChild
-    
-
 
     for _, widget in ipairs(panel.resultWidgets) do
         widget:Hide()
@@ -1803,31 +1390,18 @@ function Search:ShowResults(query)
         panel.scroll:Show()
 
 
-
-
-
-
-
-
-
-        local placed = {}
-        for i, entry in ipairs(results) do
-            local widget = self:AcquireResultWidget(scrollChild, entry, i)
-            if not placed[widget] then
-                placed[widget] = true
-                widget:Show()
-                table.insert(panel.resultWidgets, widget)
-            end
+        for i = 1, math.min(#results, MAX_RESULTS) do
+            local row = self:_AcquireRow(panel, i)
+            self:_FillRow(row, self:ResultRowModel(results[i]))
+            row:Show()
+            panel.resultWidgets[#panel.resultWidgets + 1] = row
         end
-
-
-
-        panel.countText:SetText(string.format(L["(%d found)"], #panel.resultWidgets))
+        panel.countText:SetText(string.format(L["(%d found)"], #results))
         self:LayoutResults()
     end
-    
+
     panel:Show()
-    
+
     if DF.GUI and DF.GUI.Pages then
         for _, page in pairs(DF.GUI.Pages) do
             page:Hide()
@@ -1862,14 +1436,6 @@ end
 
 function Search:ShowCombatMessage()
     self:ShowPanelMessage(L["Search unavailable during combat"])
-end
-
-
-
-
-
-function Search:ShowBuildingMessage()
-    self:ShowPanelMessage(L["Indexing settings..."])
 end
 
 function Search:ShowPanelMessage(text)

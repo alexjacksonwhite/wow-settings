@@ -3,8 +3,8 @@ local TrackerFadeTicker = QuestieLoader:CreateModule("TrackerFadeTicker")
 -------------------------
 --Import QuestieTracker modules.
 -------------------------
----@type QuestieTracker
-local QuestieTracker = QuestieLoader:ImportModule("QuestieTracker")
+---@type TrackerUtils
+local TrackerUtils = QuestieLoader:ImportModule("TrackerUtils")
 ---@type TrackerLinePool
 local TrackerLinePool = QuestieLoader:ImportModule("TrackerLinePool")
 
@@ -31,9 +31,10 @@ function TrackerFadeTicker.Start()
 
                     -- Un-fade the background and border(if enabled)
                     if (Questie.db.char.isTrackerExpanded and Questie.db.profile.trackerBackdropEnabled and Questie.db.profile.trackerBackdropFader) then
-                        trackerBaseFrame:SetBackdropColor(0, 0, 0, math.min(Questie.db.profile.trackerBackdropAlpha, fadeTickerValue * 3.3))
+                        local c = Questie.db.profile.trackerBackdropColor
+                        trackerBaseFrame:SetBackdropColor(c.r, c.g, c.b, math.min(c.a, fadeTickerValue * 3.3))
                         if Questie.db.profile.trackerBorderEnabled then
-                            trackerBaseFrame:SetBackdropBorderColor(1, 1, 1, math.min(Questie.db.profile.trackerBackdropAlpha, fadeTickerValue * 3.3))
+                            trackerBaseFrame:SetBackdropBorderColor(1, 1, 1, math.min(c.a, fadeTickerValue * 3.3))
                         end
                     end
 
@@ -50,6 +51,11 @@ function TrackerFadeTicker.Start()
                     -- Un-fade the minimize buttons
                     if (Questie.db.char.isTrackerExpanded and Questie.db.profile.trackerFadeMinMaxButtons) then
                         TrackerLinePool.SetAllExpandQuestAlpha(fadeTickerValue * 3.3)
+                    end
+
+                    -- Un-fade the quest focus buttons
+                    if (Questie.db.char.isTrackerExpanded and Questie.db.profile.trackerFadeQuestFocusButtons) then
+                        TrackerLinePool.SetAllQuestFocusAlpha(fadeTickerValue * 3.3)
                     end
 
                     -- Un-fade the quest item buttons
@@ -73,9 +79,10 @@ function TrackerFadeTicker.Start()
 
                     -- Fade the background and border(if enabled)
                     if (Questie.db.char.isTrackerExpanded and Questie.db.profile.trackerBackdropEnabled and Questie.db.profile.trackerBackdropFader) then
-                        trackerBaseFrame:SetBackdropColor(0, 0, 0, math.min(Questie.db.profile.trackerBackdropAlpha, fadeTickerValue * 3.3))
+                        local c = Questie.db.profile.trackerBackdropColor
+                        trackerBaseFrame:SetBackdropColor(c.r, c.g, c.b, math.min(c.a, fadeTickerValue * 3.3))
                         if Questie.db.profile.trackerBorderEnabled then
-                            trackerBaseFrame:SetBackdropBorderColor(1, 1, 1, math.min(Questie.db.profile.trackerBackdropAlpha, fadeTickerValue * 3.3))
+                            trackerBaseFrame:SetBackdropBorderColor(1, 1, 1, math.min(c.a, fadeTickerValue * 3.3))
                         end
                     end
 
@@ -94,6 +101,11 @@ function TrackerFadeTicker.Start()
                         TrackerLinePool.SetAllExpandQuestAlpha(fadeTickerValue * 3.3)
                     end
 
+                    -- Fade the quest focus buttons
+                    if (Questie.db.char.isTrackerExpanded and Questie.db.profile.trackerFadeQuestFocusButtons) then
+                        TrackerLinePool.SetAllQuestFocusAlpha(fadeTickerValue * 3.3)
+                    end
+
                     -- Fade the quest item buttons
                     if (Questie.db.char.isTrackerExpanded and Questie.db.profile.trackerFadeQuestItemButtons) then
                         TrackerLinePool.SetAllItemButtonAlpha(fadeTickerValue * 3.3)
@@ -110,14 +122,14 @@ function TrackerFadeTicker.Start()
 end
 
 function TrackerFadeTicker.Unfade()
-    if QuestieTracker:HasQuest() then
+    if TrackerUtils.HasQuest() then
         fadeTickerDirection = true
         TrackerFadeTicker.Start()
     end
 end
 
 function TrackerFadeTicker.Fade()
-    if QuestieTracker:HasQuest() then
+    if TrackerUtils.HasQuest() then
         fadeTickerDirection = false
         TrackerFadeTicker.Start()
     end

@@ -512,7 +512,7 @@ DF.DEBUG_GROUP_OF = {
     icons = "gui",
 
     auditspells = "data", exportaudit = "data", overrides = "data",
-    localewarn = "data", testids = "data", autotest = "data",
+    localewarn = "data", testids = "data", autotest = "data", searchdrift = "data",
 
     api = "system", profiler = "system", profile = "system",
     memtest = "system", debugrested = "system",
@@ -2172,6 +2172,15 @@ end
 function DF:GetFrameBorderColor(frame, db)
     local base = db.frameBorderColor or DEFAULT_CLASS_COLOR
     local br, bg, bb, ba = base.r or 0, base.g or 0, base.b or 0, base.a or 1
+
+
+
+
+
+
+
+    local tint = frame and frame.dfHappinessBorder
+    if tint then return tint.r, tint.g, tint.b, ba end
 
 
 
@@ -6493,6 +6502,7 @@ DF._MainEventDispatcher = function(self, event, arg1)
         sub("exportaudit",  "export category drift check", true)
         sub("overrides",    "active auto-layout overrides")
         sub("localewarn",   "toggle missing-locale-key warnings", true)
+        sub("searchdrift",  "settings search: live settings missing from the prebuilt index", true)
 
         sub("pixelcheck",   "report GUI elements off the device pixel grid", true)
         sub("gapcheck",     "GUI spacing probe (add 'all' or 'clear')", true, "[all|clear]")
@@ -7213,6 +7223,14 @@ DF._MainEventDispatcher = function(self, event, arg1)
                     DF.GUI.GapCheck(msg:match("^gapcheck%s+(%a+)$"))
                 else
                     DF:Say("GUI module not loaded.")
+                end
+            elseif msg == "searchdrift" then
+
+
+                if DF.Search and DF.Search.ReportPrebuiltDrift then
+                    DF.Search:ReportPrebuiltDrift()
+                else
+                    DF:Say("Settings window not loaded -- open /df first.")
                 end
             elseif msg == "navprobe" or msg:match("^navprobe%s+%d+$") then
 

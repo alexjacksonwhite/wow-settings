@@ -1,3 +1,6 @@
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+
 ---@class TrackerBaseFrame
 local TrackerBaseFrame = QuestieLoader:CreateModule("TrackerBaseFrame")
 -------------------------
@@ -5,6 +8,8 @@ local TrackerBaseFrame = QuestieLoader:CreateModule("TrackerBaseFrame")
 -------------------------
 ---@type QuestieTracker
 local QuestieTracker = QuestieLoader:ImportModule("QuestieTracker")
+---@type TrackerUtils
+local TrackerUtils = QuestieLoader:ImportModule("TrackerUtils")
 ---@type TrackerFadeTicker
 local TrackerFadeTicker = QuestieLoader:ImportModule("TrackerFadeTicker")
 -------------------------
@@ -15,7 +20,6 @@ local QuestieCombatQueue = QuestieLoader:ImportModule("QuestieCombatQueue")
 ---@type l10n
 local l10n = QuestieLoader:ImportModule("l10n")
 
-local WatchFrame = QuestWatchFrame or WatchFrame
 local baseFrame, sizer, sizerSetPoint, sizerSetPointY, sizerLine1, sizerLine2, sizerLine3
 local updateTimer
 
@@ -43,14 +47,15 @@ function TrackerBaseFrame.Initialize()
     baseFrame:SetScript("OnLeave", TrackerFadeTicker.Fade)
 
     baseFrame:SetBackdrop({
-        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+        bgFile = "Interface\\Buttons\\WHITE8X8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         tile = true,
         edgeSize = 16,
         insets = { left = 4, right = 4, top = 4, bottom = 4 },
     })
 
-    baseFrame:SetBackdropColor(0, 0, 0, 0)
+    local c = Questie.db.profile.trackerBackdropColor
+    baseFrame:SetBackdropColor(c.r, c.g, c.b, c.a)
     baseFrame:SetBackdropBorderColor(1, 1, 1, 0)
 
     local QuestieTrackerLoc = Questie.db.profile.TrackerLocation
@@ -129,33 +134,25 @@ function TrackerBaseFrame.Initialize()
 
         if (not result) then
             Questie.db.profile.TrackerLocation = nil
-            print(l10n("Error: Questie tracker in invalid location, resetting..."))
-            Questie:Debug(Questie.DEBUG_CRITICAL, "Resetting reason:", reason)
+            Questie:Print(l10n("Questie tracker in invalid location, resetting..."))
+            Questie.Debug(Questie.DEBUG_CRITICAL, "Resetting reason:", reason)
 
-            if WatchFrame then
-                local result2, _ = pcall(baseFrame.SetPoint, baseFrame, unpack({ WatchFrame:GetPoint() }))
-                Questie.db.profile.trackerSetpoint = "TOPLEFT"
+            local result2, _ = pcall(baseFrame.SetPoint, baseFrame, unpack({ QuestieCompat.GetWatchFramePoint() }))
+            Questie.db.profile.trackerSetpoint = "TOPLEFT"
 
-                if (not result2) then
-                    Questie.db.profile.TrackerLocation = nil
-                    TrackerBaseFrame:SetSafePoint()
-                end
-            else
+            if (not result2) then
+                Questie.db.profile.TrackerLocation = nil
                 TrackerBaseFrame:SetSafePoint()
             end
         end
     else
-        if WatchFrame then
-            local result, reason = pcall(baseFrame.SetPoint, baseFrame, unpack({ WatchFrame:GetPoint() }))
-            Questie.db.profile.trackerSetpoint = "TOPLEFT"
+        local result, reason = pcall(baseFrame.SetPoint, baseFrame, unpack({ QuestieCompat.GetWatchFramePoint() }))
+        Questie.db.profile.trackerSetpoint = "TOPLEFT"
 
-            if not result then
-                Questie.db.profile.TrackerLocation = nil
-                print(l10n("Error: Questie tracker in invalid location, resetting..."))
-                Questie:Debug(Questie.DEBUG_CRITICAL, "Resetting reason:", reason)
-                TrackerBaseFrame:SetSafePoint()
-            end
-        else
+        if not result then
+            Questie.db.profile.TrackerLocation = nil
+            Questie:Print(l10n("Questie tracker in invalid location, resetting..."))
+            Questie.Debug(Questie.DEBUG_CRITICAL, "Resetting reason:", reason)
             TrackerBaseFrame:SetSafePoint()
         end
     end
@@ -171,19 +168,20 @@ function TrackerBaseFrame.Initialize()
 end
 
 function TrackerBaseFrame:Update()
-    if Questie.db.char.isTrackerExpanded and QuestieTracker:HasQuest() then
+    if Questie.db.char.isTrackerExpanded and TrackerUtils.HasQuest() then
         if Questie.db.profile.trackerBackdropEnabled then
+            local c = Questie.db.profile.trackerBackdropColor
             if Questie.db.profile.trackerBorderEnabled then
                 if not Questie.db.profile.trackerBackdropFader then
-                    baseFrame:SetBackdropColor(0, 0, 0, Questie.db.profile.trackerBackdropAlpha)
-                    baseFrame:SetBackdropBorderColor(1, 1, 1, Questie.db.profile.trackerBackdropAlpha)
+                    baseFrame:SetBackdropColor(c.r, c.g, c.b, c.a)
+                    baseFrame:SetBackdropBorderColor(1, 1, 1, c.a)
                 else
                     baseFrame:SetBackdropColor(0, 0, 0, 0)
                     baseFrame:SetBackdropBorderColor(1, 1, 1, 0)
                 end
             else
                 if not Questie.db.profile.trackerBackdropFader then
-                    baseFrame:SetBackdropColor(0, 0, 0, Questie.db.profile.trackerBackdropAlpha)
+                    baseFrame:SetBackdropColor(c.r, c.g, c.b, c.a)
                 else
                     baseFrame:SetBackdropColor(0, 0, 0, 0)
                 end
@@ -265,9 +263,9 @@ end
 
 function TrackerBaseFrame:SetSafePoint()
     if TrackerBaseFrame.isMoving ~= true and TrackerBaseFrame.isResizing ~= true then
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:SetSafePoint]")
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:SetSafePoint]")
     else
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:SetSafePoint] - Frame is moving or resizing! --> Exiting.")
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:SetSafePoint] - Frame is moving or resizing! --> Exiting.")
         return
     end
 
@@ -289,6 +287,7 @@ function TrackerBaseFrame.ShrinkToMinSize(minSize)
 end
 
 ---@param button string @The mouse button that is pressed when dragging starts
+---@return boolean? startedMoving @True if tracker movement started.
 function TrackerBaseFrame.OnDragStart(frame, button)
     if GameTooltip:IsShown() then
         GameTooltip:Hide()
@@ -296,16 +295,16 @@ function TrackerBaseFrame.OnDragStart(frame, button)
     end
 
     if InCombatLockdown() or IsShiftKeyDown() or IsAltKeyDown() then
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStart] - In Combat or shift key or alt key detected! --> Exiting.")
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStart] - In Combat or shift key or alt key detected! --> Exiting.")
         return
     else
         if (IsControlKeyDown() and Questie.db.profile.trackerLocked and not ChatEdit_GetActiveWindow()) or not Questie.db.profile.trackerLocked then
             if TrackerBaseFrame.isMoving ~= false or TrackerBaseFrame.isSizing == true then
-                Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStart] - Frame is already moving or frame is already resizing! --> Exiting.")
+                Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStart] - Frame is already moving or frame is already resizing! --> Exiting.")
                 return
             end
         else
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStart] - Tracker is Locked. Use CTRL Key. --> Exiting.")
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStart] - Tracker is Locked. Use CTRL Key. --> Exiting.")
             return
         end
     end
@@ -314,14 +313,17 @@ function TrackerBaseFrame.OnDragStart(frame, button)
         if IsMouseButtonDown(button) and button ~= "MiddleButton" then
             if (IsControlKeyDown() and Questie.db.profile.trackerLocked and not ChatEdit_GetActiveWindow()) or not Questie.db.profile.trackerLocked then
                 if baseFrame:IsMovable() then
-                    Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStart] - Dragging Started.")
+                    Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStart] - Dragging Started.")
                     TrackerBaseFrame.isMoving = true
                     TrackerBaseFrame.baseFrame.isMoving = true
 
                     baseFrame:StartMoving()
+                    SetCursor("UI_MOVE_CURSOR")
                     TrackerBaseFrame:Update()
+
+                    return true
                 else
-                    Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStart] - Frame is not movable!")
+                    Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStart] - Frame is not movable!")
                 end
             end
         end
@@ -330,13 +332,18 @@ end
 
 local function _UpdateTrackerPosition()
     if TrackerBaseFrame.isMoving ~= true and TrackerBaseFrame.isResizing ~= true then
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:UpdateTrackerPosition]")
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:UpdateTrackerPosition]")
     else
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:UpdateTrackerPosition] - Frame is moving or resizing! --> Exiting.")
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:UpdateTrackerPosition] - Frame is moving or resizing! --> Exiting.")
         return
     end
 
     local xLeft, yTop, xRight, yBottom = baseFrame:GetLeft(), baseFrame:GetTop(), baseFrame:GetRight(), baseFrame:GetBottom()
+    if (not xLeft) or (not yTop) or (not xRight) or (not yBottom) then
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:UpdateTrackerPosition] - Frame has no resolved position! --> Exiting.")
+        return
+    end
+
     local trackerSetPoint = Questie.db.profile.trackerSetpoint
     baseFrame:ClearAllPoints()
 
@@ -363,22 +370,23 @@ end
 
 function TrackerBaseFrame.OnDragStop(frame, button)
     if IsShiftKeyDown() or IsAltKeyDown() then
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStop] - Shift key or alt key detected! --> Exiting.")
-        return
-    else
-        if TrackerBaseFrame.isMoving ~= true or TrackerBaseFrame.isSizing == true then
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStop] - Frame isn't moving or frame is resizing! --> Exiting.")
+        if TrackerBaseFrame.isMoving ~= true then
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStop] - Shift key or alt key detected! --> Exiting.")
             return
         end
+    elseif TrackerBaseFrame.isMoving ~= true or TrackerBaseFrame.isSizing == true then
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStop] - Frame isn't moving or frame is resizing! --> Exiting.")
+        return
     end
 
     if TrackerBaseFrame.isMoving ~= false and TrackerBaseFrame.isSizing ~= true then
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStop] - Dragging Stopped.")
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnDragStop] - Dragging Stopped.")
 
         TrackerBaseFrame.isMoving = false
         TrackerBaseFrame.baseFrame.isMoving = false
 
         baseFrame:StopMovingOrSizing()
+        SetCursor(nil)
         QuestieCombatQueue:Queue(_UpdateTrackerPosition)
     end
 end
@@ -391,16 +399,16 @@ function TrackerBaseFrame.OnResizeStart(frame, button)
     end
 
     if InCombatLockdown() or IsAltKeyDown() then
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - In Combat or alt key detected! --> Exiting.") -- TODO: Why is the alt key a problem?
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - In Combat or alt key detected! --> Exiting.") -- TODO: Why is the alt key a problem?
         return
     else
         if (IsControlKeyDown() and Questie.db.profile.trackerLocked and not ChatEdit_GetActiveWindow()) or not Questie.db.profile.trackerLocked then
             if TrackerBaseFrame.isSizing ~= false or TrackerBaseFrame.isMoving == true then
-                Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - Frame is already resizing or frame is moving! --> Exiting.")
+                Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - Frame is already resizing or frame is moving! --> Exiting.")
                 return
             end
         else
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - Tracker is Locked. Use CTRL Key. --> Exiting.")
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - Tracker is Locked. Use CTRL Key. --> Exiting.")
             return
         end
     end
@@ -410,7 +418,7 @@ function TrackerBaseFrame.OnResizeStart(frame, button)
             if (IsControlKeyDown() and Questie.db.profile.trackerLocked and not ChatEdit_GetActiveWindow()) or not Questie.db.profile.trackerLocked then
                 if baseFrame:IsResizable() then
                     if button == "LeftButton" then
-                        Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - Sizing Started.")
+                        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - Sizing Started.")
                         TrackerBaseFrame.isSizing = true
                         TrackerBaseFrame.baseFrame.isSizing = true
 
@@ -449,11 +457,11 @@ function TrackerBaseFrame.OnResizeStart(frame, button)
                         end)
                     end
                 else
-                    Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - Frame is not resizable!")
+                    Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - Frame is not resizable!")
                 end
 
                 if button == "RightButton" then
-                    Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - Resetting Sizer mode.")
+                    Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStart] - Resetting Sizer mode.")
                     Questie.db.profile.TrackerWidth = 0
                     Questie.db.profile.TrackerHeight = 0
                 end
@@ -465,17 +473,17 @@ end
 ---@param button string @The mouse button that is pressed when resize stops
 function TrackerBaseFrame.OnResizeStop(frame, button)
     if IsAltKeyDown() then
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStop] - Alt key detected! --> Exiting.") -- TODO: Why is the alt key a problem?
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStop] - Alt key detected! --> Exiting.") -- TODO: Why is the alt key a problem?
         return
     else
         if TrackerBaseFrame.isSizing ~= true or TrackerBaseFrame.isMoving == true then
             if button == "LeftButton" or button == "MiddleButton" then
-                Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStop] - Frame isn't resizing or frame is moving! --> Exiting.")
+                Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStop] - Frame isn't resizing or frame is moving! --> Exiting.")
                 return
             end
 
             if button == "RightButton" then
-                Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStop] - Sizer mode reset. Updating Tracker.")
+                Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStop] - Sizer mode reset. Updating Tracker.")
 
                 QuestieCombatQueue:Queue(function()
                     QuestieTracker:Update()
@@ -486,7 +494,7 @@ function TrackerBaseFrame.OnResizeStop(frame, button)
     end
 
     if TrackerBaseFrame.isSizing ~= false and TrackerBaseFrame.isMoving ~= true then
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStop] - Sizing Stopped.")
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerBaseFrame:OnResizeStop] - Sizing Stopped.")
 
         TrackerBaseFrame.isSizing = false
         TrackerBaseFrame.baseFrame.isSizing = false
@@ -505,11 +513,13 @@ end
 function TrackerBaseFrame:OnProfileChange()
     local QuestieTrackerLoc = Questie.db.profile.TrackerLocation
 
-    if (not baseFrame) and Questie.db.profile.trackerEnabled then
-        -- The Tracker was disabled and is now enabled
-        QuestieTracker:Enable()
+    if (not baseFrame) then
+        if Questie.db.profile.trackerEnabled then
+            -- The Tracker was disabled and is now enabled
+            QuestieTracker:Enable()
+        end
         return
-    elseif baseFrame and (not Questie.db.profile.trackerEnabled) then
+    elseif (not Questie.db.profile.trackerEnabled) then
         -- The Tracker was enabled and is now disabled
         QuestieTracker:Disable()
         return
@@ -561,21 +571,21 @@ _SetSizerTooltip = function()
 
     if IsShiftKeyDown() then
         GameTooltip:ClearLines()
-        GameTooltip:AddLine(Questie:Colorize(l10n("Sizer Mode") .. ": ", "white") .. trackerSizeMode)
+        GameTooltip:AddLine(Questie:Colorize(l10n("Sizer Mode") .. l10n(": "), "white") .. trackerSizeMode)
         if Questie.db.profile.trackerLocked then
-            GameTooltip:AddLine(Questie:Colorize(l10n("Ctrl + Left Click + Hold") .. ": ", "gray") .. l10n("Resize Tracker"))
-            GameTooltip:AddLine(Questie:Colorize(l10n("Ctrl + Right Click") .. ": ", "gray") .. l10n("Reset Sizer"))
+            GameTooltip:AddLine(Questie:Colorize(l10n("Ctrl + Left Click + Hold") .. l10n(": "), "gray") .. l10n("Resize Tracker"))
+            GameTooltip:AddLine(Questie:Colorize(l10n("Ctrl + Right Click") .. l10n(": "), "gray") .. l10n("Reset Sizer"))
         else
-            GameTooltip:AddLine(Questie:Colorize(l10n("Left Click + Hold") .. ": ", "gray") .. l10n("Resize Tracker"))
-            GameTooltip:AddLine(Questie:Colorize(l10n("Right Click") .. ": ", "gray") .. l10n("Reset Sizer"))
+            GameTooltip:AddLine(Questie:Colorize(l10n("Left Click + Hold") .. l10n(": "), "gray") .. l10n("Resize Tracker"))
+            GameTooltip:AddLine(Questie:Colorize(l10n("Right Click") .. l10n(": "), "gray") .. l10n("Reset Sizer"))
         end
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine(Questie:Colorize(l10n("NOTE") .. ": ", "red") .. l10n("The Tracker Height Ratio\nis ignored while in Manual mode"))
+        GameTooltip:AddLine(Questie:Colorize(l10n("NOTE") .. l10n(": "), "red") .. l10n("The Tracker Height Ratio\nis ignored while in Manual mode"))
         GameTooltip:Show()
     else
         GameTooltip:ClearLines()
-        GameTooltip:AddLine(Questie:Colorize(l10n("Sizer Mode") .. ": ", "white") .. trackerSizeMode)
-        GameTooltip:AddLine(Questie:Colorize("(" .. l10n("Hold Shift") .. ")", "gray"))
+        GameTooltip:AddLine(Questie:Colorize(l10n("Sizer Mode") .. l10n(": "), "white") .. trackerSizeMode)
+        GameTooltip:AddLine(Questie:Colorize(l10n("(") .. l10n("Hold Shift") .. l10n(")"), "gray"))
         GameTooltip:Show()
     end
 end

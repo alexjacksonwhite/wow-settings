@@ -29,6 +29,7 @@ function DF:CreateReducedMaxHealthBar(frame, db)
     bar:Hide()
 
     frame.dfReducedMaxHealthBar = bar
+    if DF.HoleBarToResourceBar then DF:HoleBarToResourceBar(frame, bar) end
 end
 
 function DF:RestoreHealthBarFromReducedMax(frame)
@@ -119,6 +120,7 @@ function DF:UpdateReducedMaxHealth(frame)
         DF:ApplyBarTextureLayers(bar, "reducedMaxHealth", db, DF:BarLayerOpts(
             bar, isVertical, c, db.reducedMaxHealthBlendMode or "BLEND"))
     end
+
 
 
 

@@ -11,16 +11,24 @@ Enum.StartTimerType.ChallengeModeCountdown = 1
 Enum.StartTimerType.PlayerCountdown = 2
 Enum.StartTimerType.PlunderstormCountdown = 3
 ]]
-function mod:START_TIMER(timerType, timeSeconds)
+function mod:START_TIMER(timerType, timeSeconds, totalTime)
 	if timerType ~= 0 then return end
 
 	for i = 1, #TimerTracker.timerList do
-		TimerTracker.timerList[i].bar:Hide() -- Hide the Blizz start timer
+		local timer = TimerTracker.timerList[i]
+		if timer.type == 0 then
+			timer.bar:Hide() -- Hide the Blizz start timer
+		end
+	end
+
+	if timeSeconds <= 0 then
+		self:StopBar(L.battleBegins)
+		return
 	end
 
 	local bar = self:GetBar(L.battleBegins)
 	if not bar or timeSeconds >= 45 or timeSeconds > bar:GetRemainingTime()+1 or timeSeconds < bar:GetRemainingTime()-1 then -- Don't restart bars for subtle changes +/- 1s
-		self:StartBar(L.battleBegins, timeSeconds, 136106, "colorOther") -- 136106 = Interface/Icons/Spell_nature_timestop
+		self:StartBar(L.battleBegins, timeSeconds, 136106, "colorOther", nil, totalTime) -- 136106 = Interface/Icons/Spell_nature_timestop
 	end
 end
 mod:RegisterEvent("START_TIMER")
@@ -69,7 +77,7 @@ do -- estimated wait timer and port timer
 			local bar = self:GetBarByData("capping:queueid", queueId)
 
 			if estremain > 1 then -- Not a paused queue (0) and not a negative queue (in queue longer than estimated time).
-				if not bar or estremain > bar:GetRemainingTime()+10 or estremain < bar:GetRemainingTime()-10 or bar:GetLabel() ~= mapName then -- Don't restart bars for subtle changes +/- 10s
+				if not bar or bar.paused or estremain > bar:GetRemainingTime()+10 or estremain < bar:GetRemainingTime()-10 or bar:GetLabel() ~= mapName then -- Don't restart bars for subtle changes +/- 10s
 					self:StopBarByData("capping:queueid", queueId)
 					local newBar = self:StartBar(mapName, estremain, 134400, "colorQueue", true, esttime) -- Question mark icon for random battleground (134400) Interface/Icons/INV_Misc_QuestionMark
 					newBar:Set("capping:queueid", queueId)

@@ -3377,7 +3377,13 @@ function DF:BuildAuraRowConfig(db, prefix, opts)
 
 
 
-        if db.missingBuffHideFromBar and DF.RaidBuffs then
+
+
+
+
+
+
+        if db.missingBuffHideFromBar and db.missingBuffIconEnabled and DF.RaidBuffs then
             candidateFilters = candidateFilters or {}
             local map = candidateFilters.excludeSpellIDs or {}
             candidateFilters.excludeSpellIDs = map

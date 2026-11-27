@@ -557,7 +557,25 @@ L.INCLUDE_ORIGINAL_CHECKBOX = "Original Source"
 L.INCLUDE_ORIGINAL_CHECKBOX_TOOLTIP = "Enable this option if you actually liked seeing the original source info within the Shared Appearances list in the tooltip."
 L.INCOMPLETE = "|T" .. _.asset("incomplete") .. ":0|t |c" .. _.DefaultColors.Completed .. "Incomplete|r"
 L.INCOMPLETE_ICON = "|T" .. _.asset("incomplete") .. ":0|t"
+L.INFORMATION_ATT_WINDOWS_ONLY = "Only shown in the tooltips of ATT windows."
+L.INFORMATION_BONUS_ID_TOOLTIP = "The ID of a bonus applied to this version of the item."
+L.INFORMATION_DISPLAY_ID_TOOLTIP = "The ID of the model used to display a creature."
+L.INFORMATION_FILTER_ID_TOOLTIP = "The kind of Thing this is, as used by ATT's filters."
+L.INFORMATION_GROUP_DETAILS = "Details"
+L.INFORMATION_GROUP_IDS = "IDs & Technical"
+L.INFORMATION_GROUP_LOCATIONS = "Locations & Sources"
+L.INFORMATION_GROUP_REQUIREMENTS = "Requirements"
+L.INFORMATION_GROUP_TOGGLE_TOOLTIP = "Enable or disable everything listed in this group.\n\nA gray check means only some of it is enabled."
+L.INFORMATION_GUID_TOOLTIP = "The game's unique identifier for this specific object."
+L.INFORMATION_HEADER_ID_TOOLTIP = "The ID of an ATT header."
+L.INFORMATION_ITEM_STRING_TOOLTIP = "The raw text the game uses to describe this exact version of the item."
+L.INFORMATION_MOD_ID_TOOLTIP = "The modifier of this version of the item, such as its difficulty."
+L.INFORMATION_NO_MATCHES = "No matches."
 L.INFORMATION_PAGE = "Information"
+L.INFORMATION_PARENT_TOOLTIP = "Where this Thing is listed in ATT."
+L.INFORMATION_SOURCE_ID_TOOLTIP = "The ID of the appearance source, which is specific to this version of the item."
+L.INFORMATION_SPELL_NAME_TOOLTIP = "Shows the name of the spell next to its Spell ID."
+L.INFORMATION_VISUAL_ID_TOOLTIP = "The ID of the appearance, which items with the same look share."
 L.INSTANCE = INSTANCE
 L.INSTANCE_DESC = "Click this button to select a random instance based on what you're missing."
 L.INSTANCE_ID = "Instance ID"
@@ -1034,6 +1052,8 @@ L.SKIP_AUTO_REFRESH = "Skip Settings-Toggle Data Refreshes!"
 L.SKIP_AUTO_REFRESH_TOOLTIP = "By default (unchecked), any Settings change which may affect visible data will cause an automatic refresh.\n\nBy enabling this option, Settings changes won't take effect until the User performs a Full Refresh by " .. SHIFT_KEY_TEXT .. " clicking on an ATT window."
 L.SKIP_CUTSCENES_CHECKBOX = "Automatically Skip Cutscenes"
 L.SKIP_CUTSCENES_CHECKBOX_TOOLTIP = "Enable this option if you want ATT to automatically skip all cutscenes on your behalf."
+L.SKIP_SEEN_CUTSCENES_ONLY_CHECKBOX = "Only Skip Movies You've Seen"
+L.SKIP_SEEN_CUTSCENES_ONLY_CHECKBOX_TOOLTIP = "Enable this option to let each movie play the first time this account sees it, and only skip it after that.\n\nIn-engine cinematics don't have an ID the game shares with addons, so they always play while this is enabled."
 L.SOCIAL_PROGRESS = "Social Progress"
 L.SORT_BY_PROGRESS_CHECKBOX = "Sort By Progress"
 L.SORT_BY_PROGRESS_CHECKBOX_TOOLTIP = "Enable this option if you want the 'Sort' operation (" .. SHIFT_KEY_TEXT .. " Right Click) to sort by the total progress of each group (instead of by Name)"
@@ -1190,7 +1210,15 @@ L.WEST = "West"
 L.WHITE_GRAY_TRANSMOG = "White/Gray Transmog"
 L.WHITE_GRAY_TRANSMOG_TOOLTIP = "Lists white and gray appearance sources ATT treats as collectible for your game version and tracking settings."
 L.WINDOW_COLORS = "Window Colors"
+L.WINDOWS_DYNAMIC_LABEL = "In Main List"
+L.WINDOWS_DYNAMIC_TOOLTIP = "Show this window as a category in the Main List.\n\nTakes effect after a UI reload."
+L.WINDOWS_FLAT_LABEL = "Flat"
+L.WINDOWS_FLAT_TOOLTIP = "Show this window as one flat list instead of grouped by category.\n\nApplies right away."
+L.WINDOWS_GROUP_MAIN_LISTS = "Main Lists"
+L.WINDOWS_GROUP_PROGRESS = "Quests & Progress"
+L.WINDOWS_GROUP_TOOLS = "Tools"
 L.WINDOWS_PAGE = "Windows"
+L.WINDOWS_RELOAD_NEEDED = "Main List changes take effect after a UI reload."
 L.WITH_WRAPPING_CHECKBOX = "Allow Wrapping"
 L.WITH_WRAPPING_CHECKBOX_TOOLTIP = "Enable this option to allow the Source lines to wrap within the tooltip.\nThis will ensure that the tooltips do not grow wider than necessary, but will unfortunately make the Source information harder to read in many situations."
 L.WORLD_QUESTS = TRACKER_HEADER_WORLD_QUESTS
@@ -1367,6 +1395,9 @@ localize(L.HEADER_NAMES, {
 	[-823] = "Moonwell",
 	[-824] = "Currencies",
 	[-825] = "Undermine Trader",
+	[-837] = "Shadoweave Tailoring",
+	[-838] = "Discolored Potions",
+	[-839] = "Trainer Recipes",
 })
 localize(L.HEADER_DESCRIPTIONS, {
 	[-25] = "Warlocks can teach their demons new tricks. Some of the higher level grimoires can only be purchased from the Demon Trainer in your faction's capital cities.",
@@ -1512,6 +1543,9 @@ localize(L.HEADER_ICONS, {
 	[-823] = 134754,
 	[-824] = 133784,
 	[-825] = 133799,
+	[-837] = 136240,
+	[-838] = 136240,
+	[-839] = 136240,
 })
 localize(L.HEADER_EVENTS, {
 	[-37] = 1,
@@ -2621,6 +2655,7 @@ local ObjectNames = {
 	[410299] = "Arcane Secrets",
 	[410369] = "Dead Drop",
 	[410528] = "Ornamented Chest",
+	[413699] = "Large Nest",
 	[415106] = "Burned-Out Remains",
 	[415107] = "Burned-Out Remains",
 	[417072] = "Nailed Plank",
@@ -4080,6 +4115,10 @@ local phases = {
 		state = 2,
 	},
 } L.PHASES = phases
+-- Automatic Types
+L.QUEST_NAMES = {
+	[95600] = "Opened the Old Chest",
+}
 -- Supported Locales
 local simplifiedLocale = GetLocale():sub(1,2)
 if simplifiedLocale == "de" then
@@ -5287,6 +5326,7 @@ localize(ObjectNames, {
 	[410299] = "Arkane Geheimnisse",
 	[410369] = "Toter Briefkasten",
 	[410528] = "Verzierte Truhe",
+	[413699] = "Großes Nest",
 	[415106] = "Ausgebrannte Überreste",
 	[415107] = "Ausgebrannte Überreste",
 	[417072] = "Festgenagelte Planke",
@@ -6649,6 +6689,7 @@ localize(ObjectNames, {
 	[409735] = "Grimoire",
 	[410299] = "Secrets arcaniques",
 	[410369] = "Piquet boîte morte",
+	[413699] = "Grand nid",
 	[415106] = "Restes brûlés",
 	[415107] = "Restes brûlés",
 	[417072] = "Planche à clous",
@@ -9826,6 +9867,7 @@ localize(ObjectNames, {
 	[409731] = "Свитки",
 	[409735] = "Книга заклинаний",
 	[410299] = "Секреты тайной магии",
+	[413699] = "Большое гнездо",
 	[415106] = "Прогоревшие останки",
 	[415107] = "Прогоревшие останки",
 	[417072] = "Доска с гвоздями",
@@ -14307,6 +14349,10 @@ localize(L.HEADER_NAMES, {
 	[-808] = "贸易物流",
 	[-809] = "工匠文书",
 	[-810] = "遭劫的板条箱",
+	[-818] = "无限季节促销活动",
+	[-820] = "黎明唤醒者",
+	[-821] = "高级PvP装备",
+	[-825] = "安德麦商人",
 })
 localize(L.HEADER_DESCRIPTIONS, {
 	[-25] = "术士可以教导他们的恶魔新技能，一些高等级的魔典只能从你阵营首都的恶魔训练师那里购买。",
@@ -14337,6 +14383,9 @@ localize(L.HEADER_DESCRIPTIONS, {
 	[-808] = "艾泽拉斯贸易局和杜隆塔尔补给后勤部为协助在艾泽拉斯各地运送货物的人支付报酬。完成工匠文书和装满遭劫的板条箱并上交，以获取声望和商人青睐，然后于他们的商人处使用你的商人青睐。",
 	[-809] = "密封的初级工匠文书、密封的高级工匠文书与密封的大师级工匠文书在艾泽拉斯全域掉落，开启后可获得对应品级的随机工匠文书。每份文书会触发一个每日任务，将订单要求的物品交给地图上标记的委托人，获取艾泽拉斯贸易局或杜隆塔尔补给后勤部的声望。你本人不需要拥有对应专业。",
 	[-810] = "遭劫的板条箱会从艾泽拉斯各地 10 级及以上的生物身上掉落。阅读标签以确认货物种类，再放入清单内任意一组物资，制成密封的板条箱，再将其交付给你阵营的贸易代表，以换取商人青睐。",
+	[-818] = "这些促销活动发生于《魔兽世界：无限》期间。\n\n它们按照首次出现的顺序排列。",
+	[-820] = "一条秘密任务链，始于泽风岛上的远古传家宝，横跨卡利姆多，途中需要净化一颗被污染的水球。社区尚未找到它的终点，因此最后的步骤可能会有所变动。",
+	[-821] = "荣誉军衔装备的升级版本，可从PvP军需官处购买。",
 })
 localize(L.HEADER_LORE, {
 	[-318] = "地下城套装的第2套职业套装，通常称为 T0.5，是通过完成一条漫长的任务链来获得的，该任务链将作为终极地下城掉落的第一个套装升级为更强大的版本。在当前的魔兽世界中，这些套装受到收藏家的追捧，因为随着大灾变，这条任务链已被完全从游戏中移除。在魔兽世界经典版中，你应该在所有角色上完成这条任务链！",
@@ -15066,6 +15115,7 @@ localize(ObjectNames, {
 	[409717] = "卷轴",
 	[409731] = "卷轴",
 	[410369] = "秘密投放点",
+	[413699] = "大型巢穴",
 	[415106] = "焦焚残骸",
 	[415107] = "焦焚残骸",
 	[417072] = "镶钉木板",
@@ -15662,7 +15712,25 @@ L.INACTIVE_WINDOW_ALPHA_LABEL = "非作用中視窗不透明度"
 L.INACTIVE_WINDOW_ALPHA_TOOLTIP = "設定非作用中視窗使用的不透明度。\n\n預設值：1"
 L.INCLUDE_ORIGINAL_CHECKBOX = "原始來源"
 L.INCLUDE_ORIGINAL_CHECKBOX_TOOLTIP = "如果你真的喜歡在指標提示中的共享外觀列表中看到原始來源資訊，請啟用此選項。"
+L.INFORMATION_ATT_WINDOWS_ONLY = "只顯示在 ATT 視窗的工具提示中。"
+L.INFORMATION_BONUS_ID_TOOLTIP = "套用於此物品版本的額外屬性 ID。"
+L.INFORMATION_DISPLAY_ID_TOOLTIP = "用於顯示生物的模型 ID。"
+L.INFORMATION_FILTER_ID_TOOLTIP = "此項目在 ATT 篩選功能中所屬的類型。"
+L.INFORMATION_GROUP_DETAILS = "詳細資訊"
+L.INFORMATION_GROUP_IDS = "ID 與技術資訊"
+L.INFORMATION_GROUP_LOCATIONS = "地點與來源"
+L.INFORMATION_GROUP_REQUIREMENTS = "需求"
+L.INFORMATION_GROUP_TOGGLE_TOOLTIP = "啟用或停用此群組中列出的所有選項。\n\n灰色勾號表示只有部分選項已啟用。"
+L.INFORMATION_GUID_TOOLTIP = "此物件在遊戲中的唯一識別碼。"
+L.INFORMATION_HEADER_ID_TOOLTIP = "ATT 標頭的 ID。"
+L.INFORMATION_ITEM_STRING_TOOLTIP = "遊戲用來描述此特定物品版本的原始字串。"
+L.INFORMATION_MOD_ID_TOOLTIP = "此物品版本的修飾參數，例如難度。"
+L.INFORMATION_NO_MATCHES = "找不到符合的選項。"
 L.INFORMATION_PAGE = "資訊"
+L.INFORMATION_PARENT_TOOLTIP = "此項目在 ATT 中的分類位置。"
+L.INFORMATION_SOURCE_ID_TOOLTIP = "外觀來源的 ID，對應此特定物品版本。"
+L.INFORMATION_SPELL_NAME_TOOLTIP = "在法術 ID 旁顯示法術名稱。"
+L.INFORMATION_VISUAL_ID_TOOLTIP = "外觀的 ID，外觀相同的物品會共用此 ID。"
 L.INSTANCE_DESC = "點擊此按鈕可依據缺少的內容選擇隨機副本。"
 L.ITEM_DESC = "點擊此按鈕可依據缺少的內容選擇隨機物品。"
 L.ITEM_FILTER = "物品篩選器"
@@ -15815,6 +15883,8 @@ L.OBJECT_DEBUGGER_NAME = "名稱"
 L.OBJECT_ID = "物件 ID"
 L.OBJECT_TYPE = "物件類型"
 L.OBJECTIVES = "目標"
+L.OBJECTIVES_CHECKBOX = "任務目標"
+L.OBJECTIVES_CHECKBOX_TOOLTIP = "啟用此選項可逐一追蹤你目前進行中的任務目標。只要任務仍在任務日誌中，每個目標都會各自計為一個收集項目，完成後會標記為已收集。你也必須啟用任務追蹤。\n\n進行中的任務會在工具提示的「需求」下列出各個目標，顯示任務日誌中的進度文字（例如「已消滅 4/10 隻狗頭人歹徒」），並在已完成的目標旁顯示勾號。遊戲尚未提供任務日誌文字時，目標會顯示「資料讀取中」。"
 L.ONLY_OBTAINABLE_CHECKBOX = "僅顯示可取得項目"
 L.ONLY_OBTAINABLE_CHECKBOX_TOOLTIP = "若只想查看可取得的共享外觀，請啟用此選項。"
 L.ONLY_RELEVANT_CHECKBOX = "僅相關"
@@ -15897,6 +15967,7 @@ L.QUEST_ID = "任務 ID"
 L.QUEST_ITEMS = "任務物品"
 L.QUEST_LOOP = "可能剛剛從無限源任務循環中爆發出來。"
 L.QUEST_MAY_BE_REMOVED = "擷取任務資訊失敗。這個任務可能已從遊戲中移除。"
+L.QUEST_MOBS = "任務生物"
 L.QUEST_OBJECTIVE_INVALID = "無效的任務目標"
 L.QUEST_ONCE_PER_ACCOUNT = "帳號一次性任務"
 L.QUEST_PREVENTS_BREADCRUMB_COLLECTION_FORMAT = "任務 '%s' %s 將阻止收藏無關緊要的任務 '%s' %s"
@@ -16074,6 +16145,8 @@ L.SHOW_REMAINING_CHECKBOX = "顯示剩餘事物"
 L.SHOW_REMAINING_CHECKBOX_TOOLTIP = "如果你想查看剩餘事物數量而不是總進度，請啟用此選項。"
 L.SHOW_SKYRIDING_CHECKBOX = "天空騎術"
 L.SHOW_SKYRIDING_CHECKBOX_TOOLTIP = "如果想在遊戲中顯示需要天空騎術的內容，請啟用此選項。"
+L.SIMPLE_ZONE_DROPS_CHECKBOX = "簡化地區掉落"
+L.SIMPLE_ZONE_DROPS_CHECKBOX_TOOLTIP = "啟用此選項後，會在生物的工具提示中直接列出地區掉落物品，省略「地區掉落」標題。"
 L.SKIP_AUTO_REFRESH = "不自動刷新！"
 L.SKIP_AUTO_REFRESH_TOOLTIP = "預設情況下(未勾選)，任何可能影響可見資料的設定變化都會導致自動刷新。\n\n通過啟用該選項設定的變化將不會生效，直到玩家 " .. SHIFT_KEY_TEXT .. "點擊 ATT 視窗執行全部刷新。"
 L.SKIP_CUTSCENES_CHECKBOX = "自動跳過過場動畫"
@@ -16265,6 +16338,13 @@ localize(L.HEADER_NAMES, {
 	[-797] = "魔獸世界：永恆",
 	[-799] = "圖書館藏書",
 	[-800] = "Alliance Outrunners",
+	[-808] = "貿易物流",
+	[-809] = "工匠令狀",
+	[-810] = "遭攔截的木箱",
+	[-818] = "《永恆》季節性促銷",
+	[-820] = "黎明喚醒者",
+	[-821] = "頂尖 PvP 裝備",
+	[-825] = "幽坑城商人",
 })
 localize(L.HEADER_DESCRIPTIONS, {
 	[-25] = "術士可以教導他們的惡魔新技能，一些高等級的魔典只能從你陣營首都的惡魔訓練師那裡購買。",
@@ -16292,6 +16372,12 @@ localize(L.HEADER_DESCRIPTIONS, {
 	[-796] = "以下列出依指定職業與種族建立全新角色時可取得的裝備。",
 	[-797] = "這些獎勵是提供給購買了魔獸世界：永恆升级包的玩家的。",
 	[-800] = "這群斥候成群在貧瘠之地各處巡邏，會威脅靠得太近的部落玩家。",
+	[-808] = "艾澤拉斯貿易協會和杜洛塔物資流通會付酬給協助在艾澤拉斯各地運送貨物的人。完成工匠令狀可提高聲望，裝滿並繳交遭攔截的木箱則可獲得商人貢獻點。你可以用貢獻點向這兩個組織的商人購物。",
+	[-809] = "艾澤拉斯各地都會掉落密封的中級令狀、密封的高級令狀和密封的專家級令狀。打開後可隨機獲得一張同級的工匠令狀。每張工匠令狀都會開啟一個每日任務。將所需的製作物品交給地圖上標示的顧客，即可獲得艾澤拉斯貿易協會或杜洛塔物資流通的聲望。你無須學會相應的專業技能。",
+	[-810] = "艾澤拉斯各地 10 級以上的生物都有機會掉落遭攔截的木箱。閱讀標籤確認貨物內容，從清單中任選一組物資，按所需數量裝入木箱，再把箱子封好。將密封的木箱交給所屬陣營的貿易代表，即可獲得商人貢獻點。",
+	[-818] = "這些促銷活動在《魔獸世界：永恆》期間舉辦。\n\n以下按活動首次出現的時間順序列出。",
+	[-820] = "這段隱藏任務從微風島上的古老傳家寶開始。你將橫越卡林多，途中需要淨化一顆受污染的水球。玩家社群尚未找出這段任務的結局，最後幾個步驟可能會有變動。",
+	[-821] = "榮譽軍銜裝備的升級版，可向 PvP 軍需官購買。",
 })
 localize(L.HEADER_LORE, {
 	[-318] = "Dungeon Set 2 職業套裝通常稱為 Tier 0.5，須完成漫長的任務線，將終局地城可掉落的第一套職業裝備升級成更強版本。現行《魔獸世界》中，這些套裝深受收藏家追捧，因為浩劫與重生上線時，整條任務線已從遊戲中完全移除。在《魔獸世界》經典版中，記得在此之前讓所有角色完成這條任務線！",
@@ -16802,9 +16888,15 @@ localize(ObjectNames, {
 	[201579] = "拱心石裂片",
 	[253069] = "深黑蓮花",
 	[403105] = "風怒錐果",
+	[409496] = "卷軸",
+	[409711] = "卷軸",
+	[409717] = "卷軸",
+	[409731] = "卷軸",
 	[423895] = "卷軸",
 	[423896] = "手冊",
+	[423897] = "卷軸",
 	[423898] = "秘籍",
+	[423899] = "卷軸",
 	[424002] = "庫爾森補給箱",
 	[441251] = "書籍",
 	[441253] = "書籍",

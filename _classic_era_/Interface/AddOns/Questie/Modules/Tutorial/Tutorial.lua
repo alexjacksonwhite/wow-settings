@@ -1,13 +1,21 @@
 ---@class Tutorial
----@field Initialize function
 local Tutorial = QuestieLoader:CreateModule("Tutorial")
 
+---@type QuestieCombatQueue
+local QuestieCombatQueue = QuestieLoader:ImportModule("QuestieCombatQueue")
+---@type Expansions
+local Expansions = QuestieLoader:ImportModule("Expansions")
+
 function Tutorial.Initialize()
-    if (Questie.IsWotlk or Questie.IsCata) and GetCVar("questPOI") ~= nil and (not Questie.db.global.tutorialObjectiveTypeChosen) then
-        Tutorial.CreateChooseObjectiveTypeFrame()
+    if ((Expansions.Current >= Expansions.Wotlk) or Questie.IsForever) and GetCVar("questPOI") ~= nil and (not Questie.db.global.tutorialObjectiveTypeChosen) then
+        QuestieCombatQueue:Queue(function()
+            Tutorial.CreateChooseObjectiveTypeFrame()
+        end)
     end
 
     if Questie.IsSoD and (not Questie.db.profile.tutorialShowRunesDone) then
-        Tutorial.ShowRunes()
+        QuestieCombatQueue:Queue(function()
+            Tutorial.ShowRunes()
+        end)
     end
 end

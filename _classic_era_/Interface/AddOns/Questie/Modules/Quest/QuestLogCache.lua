@@ -1,3 +1,6 @@
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+
 --- Contains last known valid state of each quest in game's quest log, per quest.
 --- I.E. All data related to a quest is valid.
 --- Includes a "hack" to have correct objectives' progress while quest isComplete = 1. Otherwise it would need to be done everywhere else in code
@@ -7,9 +10,17 @@ local QuestLogCache = QuestieLoader:CreateModule("QuestLogCache")
 local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
 ---@type Sounds
 local Sounds = QuestieLoader:ImportModule("Sounds")
+---@type QuestEventHandler
+local QuestEventHandler = QuestieLoader:ImportModule("QuestEventHandler")
+---@type ActiveQuests
+local ActiveQuests = QuestieLoader:ImportModule("ActiveQuests")
 
-local stringByte = string.byte
-local GetQuestLogTitle, C_QuestLog_GetQuestObjectives = GetQuestLogTitle, C_QuestLog.GetQuestObjectives
+local GetQuestLogTitle, C_QuestLog_GetQuestObjectives = QuestieCompat.GetQuestLogTitle, C_QuestLog.GetQuestObjectives
+
+-- The client's QuestObjectiveType for a criteria tree. Such objectives (e.g. Forever's duel and emote quests) progress
+-- with only CRITERIA_UPDATE and QUEST_LOG_UPDATE. Blizzard's published UI source does not declare the enum: 14 is what
+-- Forever's objectives report (duel, emote and some profession quests, all of type "object").
+local CRITERIA_TREE_OBJECTIVE_TYPE = 14
 
 -- 3 * (Max possible number of quests in game quest log)
 -- This is a safe value, even smaller would be enough. Too large won't effect performance
@@ -17,7 +28,8 @@ local MAX_QUEST_LOG_INDEX = 75
 
 --[[
 Example of data in cache table.
-raw_* are as in game's quest log. Their non-raw versions are corrected/modified for addon's easy use.
+text contains Blizzard's accepted wording unchanged, including any progress counters.
+Only progress and completion have raw_* counterparts alongside normalized values.
 
 local cache = {
     [questId] = {
@@ -26,22 +38,20 @@ local cache = {
         isComplete = nil,
         objectives = {
             {
-                text = "Objective Text"
                 type = "monster",
                 finished = false,
                 numFulfilled = 2,
                 numRequired = 3,
-                raw_Text = "Objective Text slain: 2/3",
+                text = "Objective Text slain: 2/3",
                 raw_finished = false
                 raw_numFulfilled = 2,
             },
             {
-                text = "Objective2"
                 type = "item",
                 finished = false,
                 numFulfilled = 0,
                 numRequired = 5,
-                raw_text = "Objective2 : 0/5",
+                text = "Objective2 : 0/5",
                 raw_finished = false,
                 raw_numFulfilled = 0,
             },
@@ -53,12 +63,12 @@ local cache = {
 
 
 ---@class QuestLogCacheObjectiveData
----@field text string "Objective Text"
----@field type "monster"|"object"|"item"|"reputation"|"killcredit"|"event"|"spell"
+---@field type "monster"|"object"|"item"|"reputation"|"killcredit"|"event"|"spell"|string Includes client objective types unknown to Questie.
+---@field objectiveType number? The client's QuestObjectiveType, e.g. CRITERIA_TREE_OBJECTIVE_TYPE.
 ---@field finished boolean
 ---@field numFulfilled number
 ---@field numRequired number
----@field raw_Text string E.g "Objective Text slain: 2/3",
+---@field text string Accepted native wording, unchanged; e.g. "Objective Text slain: 2/3".
 ---@field raw_finished boolean
 ---@field raw_numFulfilled number
 
@@ -67,11 +77,17 @@ local cache = {
 ---@field questTag QuestTag
 ---@field isComplete -1|0|1 @ -1 = failed, 0 = not complete, 1 = complete
 ---@field objectives QuestLogCacheObjectiveData[]
+---@field numRows number @The client's objective rows, including the empty ones objectives leaves out
 
 
 ---@type table<QuestId, QuestLogCacheData>
 local cache = {}
 local questCount = 0
+
+-- Loading screens can temporarily lower objective counts. Protect each cached quest until its own
+-- valid, non-regressing snapshot arrives, so an unavailable quest cannot freeze another quest's item decreases.
+---@type table<QuestId, boolean>
+local questsAwaitingRecovery = {}
 
 --- NEVER EVER EDIT this table outside of the QuestLogCache module!  !!!
 ---@type table<QuestId, QuestLogCacheData>
@@ -80,26 +96,63 @@ QuestLogCache.questLog_DO_NOT_MODIFY = cache
 
 ---@param questId QuestId
 ---@param oldObjectives QuestLogCacheObjectiveData[]
+---@param oldNumRows number @The client's rows when the quest was cached, empty ones included; 0 when not cached
 ---@param isCompleteAccordingToBlizzard number @ -1 = failed, nil = not complete, 1 = complete
----@return table? newObjectives, ObjectiveIndex[] changedObjIds, isComplete @nil == cache miss in both addon and game caches. table {} == no objectives.
-local function GetNewObjectives(questId, oldObjectives, isCompleteAccordingToBlizzard)
+---@param suppressRegressions boolean @ when true, treat numFulfilled decreases and vanished unfinished rows as cache misses (zone transition)
+---@return table? newObjectives, ObjectiveIndex[] changedObjIds, isComplete, boolean needsRetry, number numRows @Nil objectives or retained placeholder rows need another scan.
+local function GetNewObjectives(questId, oldObjectives, oldNumRows, isCompleteAccordingToBlizzard, suppressRegressions)
     local newObjectives = {} -- creating a fresh one to be able revert to old easily in case of missing data
     local changedObjIds -- not assigning {} for easier nil when nothing changed
     local allObjectivesFinished = true -- default to true for easier handling
+    local needsRetry = false
+    -- Sounds wait until the whole snapshot is accepted. A later row can still reject it, and the
+    -- retry would then play the same progress sound again.
+    local playObjectiveComplete, playObjectiveProgress = false, false
     local objectives = C_QuestLog_GetQuestObjectives(questId)
+    if not objectives then
+        return nil, nil, isCompleteAccordingToBlizzard, false
+    end
+
+    -- Between PLAYER_LEAVING_WORLD and PLAYER_ENTERING_WORLD the client answers no rows and "not complete" for every
+    -- logged quest. A quest that had rows has not lost them: read as all finished, it would be cached complete. That
+    -- includes rows that are all empty, which the cache leaves out (Test of Faith, 1149).
+    -- Unlike the loading-screen recovery this needs no event to start it. A failed quest loses its rows too and is accepted.
+    if #objectives == 0 and oldNumRows > 0 and not isCompleteAccordingToBlizzard then
+        return nil, nil, isCompleteAccordingToBlizzard, false
+    end
+
+    -- HaveQuestData can be true before individual rows have their type. Reject those snapshots before
+    -- reading any progress. Empty text rows are intentionally omitted below, preserving the existing client workaround.
+    for _, objective in ipairs(objectives) do
+        if not objective.type and objective.text ~= "" then
+            return nil, nil, isCompleteAccordingToBlizzard, false
+        end
+    end
 
     for objIndex=1, #objectives do -- iterate manually to be sure getting those in order
         local oldObj = oldObjectives[objIndex]
         local newObj = objectives[objIndex]
-        -- Check if objective.text is in game's cache
-        if (newObj.text) and (stringByte(newObj.text, 1) ~= 32) then
+
+        if QuestieLib.IsObjectiveDataLoaded(newObj) then
             if (newObj.text ~= "") then -- Some quests have empty objectives, which shouldn't exist in the first place - We skip those
                 -- Check if objective has changed
-                if oldObj and oldObj.raw_numFulfilled == newObj.numFulfilled and oldObj.raw_text == newObj.text and oldObj.raw_finished == newObj.finished and oldObj.numRequired == newObj.numRequired and oldObj.type == newObj.type then
+                if oldObj and oldObj.raw_numFulfilled == newObj.numFulfilled and oldObj.text == newObj.text and oldObj.raw_finished == newObj.finished and oldObj.numRequired == newObj.numRequired and oldObj.type == newObj.type then
                     -- Not changed
                     newObjectives[objIndex] = oldObj
                     allObjectivesFinished = allObjectivesFinished and oldObj.finished -- if any objective is not finished, whole quest is not complete
                 else
+                    -- Detect a regression: numFulfilled went down from what we had cached.
+                    -- During zone transitions Blizzard temporarily returns stale (lower) objective counts
+                    -- while it rebuilds its cache. We suppress these as cache misses so no sounds or
+                    -- announces fire. Outside of zone transitions, all decreases are legitimate
+                    -- (e.g. banking items, deleting items, using consumable quest items) and accepted.
+                    if oldObj and newObj.numFulfilled < oldObj.raw_numFulfilled then
+                        if suppressRegressions then
+                            return nil, nil, isCompleteAccordingToBlizzard, true
+                        end
+                        -- not a zone transition — fall through and accept the decrease
+                    end
+
                     -- objective has changed, add it to list of change ones
                     if (not changedObjIds) then
                         changedObjIds = { objIndex }
@@ -107,23 +160,27 @@ local function GetNewObjectives(questId, oldObjectives, isCompleteAccordingToBli
                         changedObjIds[#changedObjIds+1] = objIndex
                     end
 
-                    if oldObj and newObj and oldObj.numRequired ~= oldObj.numFulfilled and newObj.numRequired == newObj.numFulfilled then
-                        Sounds.PlayObjectiveComplete()
-                    end
-
-                    if oldObj and newObj and oldObj.numRequired ~= oldObj.numFulfilled and newObj.numRequired ~= newObj.numFulfilled then
-                        Sounds.PlayObjectiveProgress()
+                    -- Sounds are only for a cached objective that was still short of its required count.
+                    -- New rows and already-done rows stay silent.
+                    if oldObj and oldObj.numRequired ~= oldObj.numFulfilled then
+                        if newObj.numRequired == newObj.numFulfilled then
+                            -- Reached the required count.
+                            playObjectiveComplete = true
+                        elseif newObj.numFulfilled > oldObj.raw_numFulfilled then
+                            -- Counted up but still short. Decreases and text-only changes stay silent.
+                            playObjectiveProgress = true
+                        end
                     end
 
                     allObjectivesFinished = allObjectivesFinished and newObj.finished -- if any objective is not finished, whole quest is not complete
 
                     newObjectives[objIndex] = {
-                        raw_text = newObj.text,
+                        text = newObj.text,
                         raw_finished = newObj.finished,
                         raw_numFulfilled = newObj.numFulfilled,
                         type = newObj.type,
+                        objectiveType = newObj.objectiveType,
                         numRequired = newObj.numRequired,
-                        text = QuestieLib.TrimObjectiveText(newObj.text, newObj.type),
                         finished = newObj.finished, -- gets overwritten with correct value later if quest isComplete
                         numFulfilled = newObj.numFulfilled, -- gets overwritten with correct value later if quest isComplete
                     }
@@ -131,29 +188,55 @@ local function GetNewObjectives(questId, oldObjectives, isCompleteAccordingToBli
             end
         else -- objective text not in game's cache
             if oldObj then
-                Questie:Debug(Questie.DEBUG_INFO, "[GetNewObjectives] objective not in game's cache. Using addon's cache. questID, objIndex:", questId, objIndex)
+                needsRetry = true
+                Questie.Debug(Questie.DEBUG_INFO, "[GetNewObjectives] objective not in game's cache. Using addon's cache. questID, objIndex:", questId, objIndex)
                 -- Extremely unlikely that the objective has changed from cached version as a change SHOULD trigger fetching data into game cache.
                 -- Possible bug point if there comes desync issues.
                 newObjectives[objIndex] = oldObj
                 allObjectivesFinished = allObjectivesFinished and oldObj.finished -- if any objective is not finished, whole quest is not complete
             else
-                Questie:Debug(Questie.DEBUG_INFO, "[GetNewObjectives] \"WARNING\" objective not in game's cache nor addon's cache. questID, objIndex:", questId, objIndex)
+                Questie.Debug(Questie.DEBUG_INFO, "[GetNewObjectives] \"WARNING\" objective not in game's cache nor addon's cache. questID, objIndex:", questId,
+                    objIndex)
                 -- Objective has been never cached
                 -- Tell to function caller that we couldn't get all required data from game's cache
                 -- Don't loop rest of objectives as we won't anyway save those into cache[] and C_QuestLog.GetQuestObjectives() call already triggered game to initiate caching those into game's cache.
-                return nil, nil, isCompleteAccordingToBlizzard
+                return nil, nil, isCompleteAccordingToBlizzard, false
             end
         end
     end
 
     local isComplete = isCompleteAccordingToBlizzard
     if (not isCompleteAccordingToBlizzard) then
-        -- if quest is not complete, check if all objectives are finished.
-        -- Blizzard keeps adding invalid empty objectives to quests and therefore not marking them as complete, so we need to work around that.
-        isComplete = allObjectivesFinished and 1 or 0
+        -- A finished visible stage is not a finished sequenced quest. Premature completion would also
+        -- make the recovery guard reject the next stage. Keep the legacy empty-row workaround otherwise.
+        local allFinished = (not QuestieCompat.IsQuestSequenced(questId)) and allObjectivesFinished
+        -- Loading screens can return rows empty or without text. A vanished unfinished row is then missing data, also
+        -- beside rows still unfinished: such a snapshot would end the recovery, and a later blank one would infer
+        -- completion. A sequenced quest's rows change with its stage, and it infers no completion, so it is not held
+        -- back. Outside loading screens a blank row is trusted, as the empty-row workaround always did.
+        if suppressRegressions and not QuestieCompat.IsQuestSequenced(questId) then
+            for index, oldObj in pairs(oldObjectives) do
+                if (not oldObj.finished) and (not newObjectives[index]) then
+                    return nil, nil, isCompleteAccordingToBlizzard, true
+                end
+            end
+        end
+        -- Rows that are all empty are not invalid rows beside real objectives but the quest's only goal, still to do
+        -- (Test of Faith, 1149: leap from the planks). The client's flag decides. A quest without rows still infers
+        -- completion, as deliveries need.
+        local onlyEmptyRows = #objectives > 0 and next(newObjectives) == nil
+        isComplete = (allFinished and not onlyEmptyRows) and 1 or 0
     end
 
-    return newObjectives, changedObjIds, isComplete
+    -- Every row was read without rejection. Recorded sounds imply changedObjIds, so the caller saves this snapshot.
+    if playObjectiveComplete then
+        Sounds.PlayObjectiveComplete()
+    end
+    if playObjectiveProgress then
+        Sounds.PlayObjectiveProgress()
+    end
+
+    return newObjectives, changedObjIds, isComplete, needsRetry, #objectives
 end
 
 -- For profiling
@@ -163,11 +246,14 @@ QuestLogCache._GetNewObjectives = GetNewObjectives
 --- Remember to handle returned changes table even when cacheMiss == true. Returned changes are still valid. There may just be more changes that we couldn't get yet.
 --- Called only from QuestEventHandler.
 ---@param questIdsToCheck table? @keys are the questIds
----@return boolean cacheMiss, table changes @cacheMiss = couldn't get all required data  ; changes[questId] = list of changed objectiveIndexes (may be an empty list if quest has no objectives)
+---@return boolean cacheMiss, table changes, table questIdsChecked, table questIdsUnlisted @cacheMiss = couldn't get all required data  ; changes[questId] = list of changed objectiveIndexes (may be an empty list if quest has no objectives) ; questIdsUnlisted = quests in the game's log that questIdsToCheck left out
 function QuestLogCache.CheckForChanges(questIdsToCheck)
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestLogCache.CheckForChanges]")
+
     local cacheMiss = false
     local changes = {} -- table key = questid of the changed quest, table value = list of changed objective ids
-    local questIdsChecked = {} -- for debug / error detection
+    local questIdsChecked = {} -- quests of the game's log this scan checked
+    local questIdsUnlisted = {}
 
     for questLogIndex = 1, MAX_QUEST_LOG_INDEX do
         ----- title, level, questTag, isHeader, isCollapsed, isComplete, frequency, questID, startEvent, displayQuestID, isOnMap, hasLocalPOI, isTask, isBounty, isStory, isHidden, isScaling = GetQuestLogTitle(questLogIndex)
@@ -176,68 +262,86 @@ function QuestLogCache.CheckForChanges(questIdsToCheck)
         if (not title) then
             break -- We exceeded the valid quest log entries
         end
+        if (not isHeader) and questIdsToCheck and (not questIdsToCheck[questId]) then
+            questIdsUnlisted[questId] = true
+        end
         if (not isHeader) and ((not questIdsToCheck) or questIdsToCheck[questId]) then -- check all quests if no list what to check, otherwise just ones in the list
+            ---@cast questId number
             questIdsChecked[questId] = true
+
             if HaveQuestData(questId) then
                 local cachedQuest = cache[questId]
                 local cachedObjectives = cachedQuest and cachedQuest.objectives or {}
 
-                local newObjectives, changedObjIds, isComplete = GetNewObjectives(questId, cachedObjectives, isCompleteAccordingToBlizzard)
-
-                if newObjectives then
-                    if (not cachedQuest) or (#cachedObjectives == #newObjectives and #cachedObjectives > 0 and
-                        (cachedQuest.title ~= title or cachedQuest.questTag ~= questTag or cachedQuest.isComplete ~= isComplete)) then
-                        -- Mark all objectives changed to force update those too.
-
-                        -- changedObjIds is nil from GetObjectives() for quests not having objectives. This is easiest place to change it to {}.
-                        changedObjIds = {}
-                        for i=1, #newObjectives do
-                            changedObjIds[i] = i
-                        end
-
-                        if isComplete == 1 then
-                            -- Set all objectives finished if whole quest isComplete.
-                            -- Because of: Game API returns "event" type objectives as unfinished while whole quest isComplete.
-
-                            local o
-                            for i=1, #newObjectives do
-                                o = newObjectives[i]
-                                o.finished = true
-                                o.numFulfilled = o.numRequired
-                            end
-                        end
-                    end
-
-                    if cachedQuest and cachedQuest.isComplete == 0 and isComplete == 1 then
-                        Sounds.PlayQuestComplete()
-                    end
-
-                    if changedObjIds then
-                        if (not cache[questId]) then
-                            -- Quest is new to cache
-                            questCount = questCount + 1
-                        end
-                        -- Save to cache
-                        cache[questId] = {
-                            title = title,
-                            questTag = questTag,
-                            isComplete = isComplete,
-                            objectives = newObjectives,
-                        }
-                        changes[questId] = changedObjIds
-                    end
-                else
+                -- During zone transitions (e.g. entering/leaving a dungeon) GetQuestLogTitle temporarily
+                -- returns incorrect values (e.g. isCompleteAccordingToBlizzard being nil for quests that are actually complete and objective
+                -- numFulfilled being 0 instead of what the player actually has).
+                -- To avoid caching incorrect values, we skip the update entirely and set cacheMiss so we retry next QUEST_LOG_UPDATE.
+                -- Outside them Blizzard is right, e.g. a completed quest whose items were used, sold, banked or deleted is incomplete again.
+                local suppressRegressions = questsAwaitingRecovery[questId] == true
+                local blizzardCacheIncorrect = suppressRegressions and (not isCompleteAccordingToBlizzard) and cachedQuest and cachedQuest.isComplete == 1
+                if blizzardCacheIncorrect then
                     cacheMiss = true
+                else
+                    local cachedNumRows = cachedQuest and cachedQuest.numRows or 0
+                    local newObjectives, changedObjIds, isComplete, needsRetry, numRows = GetNewObjectives(questId, cachedObjectives,
+                        cachedNumRows, isCompleteAccordingToBlizzard, suppressRegressions)
+                    cacheMiss = cacheMiss or needsRetry
+
+                    if newObjectives then
+                        -- Unchanged valid data confirms recovery too; retained placeholder rows do not.
+                        if not needsRetry then
+                            questsAwaitingRecovery[questId] = nil
+                        end
+                        if (not cachedQuest) or cachedQuest.isComplete ~= isComplete then
+                            -- Publish completion changes even when the final stage removes objective rows.
+                            -- An empty change list still notifies consumers of the new quest-wide status.
+                            changedObjIds = {}
+                            -- Empty native rows are omitted. Preserve sparse indices in ordered notifications.
+                            for index, objective in pairs(newObjectives) do
+                                changedObjIds[#changedObjIds + 1] = index
+                                if isComplete == 1 then
+                                    -- Event objectives can remain unfinished when the whole quest is complete.
+                                    objective.finished = true
+                                    objective.numFulfilled = objective.numRequired
+                                end
+                            end
+                            table.sort(changedObjIds)
+                        end
+
+                        if cachedQuest and cachedQuest.isComplete == 0 and isComplete == 1 then
+                            Sounds.PlayQuestComplete()
+                        end
+
+                        if changedObjIds then
+                            if (not cache[questId]) then
+                                -- Quest is new to cache
+                                questCount = questCount + 1
+                            end
+                            -- Save to cache
+                            cache[questId] = {
+                                title = title,
+                                questTag = questTag,
+                                isComplete = isComplete,
+                                objectives = newObjectives,
+                                numRows = numRows,
+                            }
+                            changes[questId] = changedObjIds
+                        end
+                    else
+                        cacheMiss = true
+                    end
                 end
             else
-                Questie:Debug(Questie.DEBUG_CRITICAL, "[QuestLogCache.CheckForChanges] HaveQuestData() == false. questId, index:", questId, questLogIndex)
+                Questie.Debug(Questie.DEBUG_CRITICAL, "[QuestLogCache.CheckForChanges] HaveQuestData() == false. questId, index:", questId, questLogIndex)
 
-                -- In theory this shouldn't happen. This is not error but an edge case.
+                -- In theory this shouldn't happen, but it does. This is not error but an edge case.
 
                 -- Game's quest log has the questId, but game doesn't have data of the quest right now.
                 -- Use earlier cached version of the quest. This may very well be nonexisting version, which is okey.
                 -- Query with HaveQuestData() triggers game to get the data and fire QUEST_LOG_UPDATE once game has the data.
                 --   Does NOT trigger getting objectives data! (read: item data related to objectives)
+                -- It is also possible that the objective data is somewhat corrupted and we can't get it - Thanks Blizzard.
 
                 -- Speed up caching of objective items as HaveQuestData() won't trigger game to cache those.
                 C_QuestLog_GetQuestObjectives(questId)
@@ -247,22 +351,25 @@ function QuestLogCache.CheckForChanges(questIdsToCheck)
         end
     end
 
-    -- debug / error detection to see if this happens sometimes. If happens there is fault in QuestEventHandler side.
-    if questIdsToCheck then
-        for questId in pairs(questIdsToCheck) do
-            if (not questIdsChecked[questId]) then
-                -- TODO: This actually happens and need to be fixed
-                Questie:Warning("Please report on Github or Discord. QuestId doesn't exist in Game's quest log:", questId)
-            end
-        end
-    end
+    return cacheMiss, changes, questIdsChecked, questIdsUnlisted
+end
 
-    return cacheMiss, changes, questIdsChecked
+---Protects cached quests from stale objective decreases until each quest's data recovers. Called at
+---PLAYER_LEAVING_WORLD and at LOADING_SCREEN_ENABLED: either can come first, and the stale answers come after the first.
+---@return nil
+function QuestLogCache.OnLoadingScreenEnabled()
+    questsAwaitingRecovery = {}
+    for questId in pairs(cache) do
+        questsAwaitingRecovery[questId] = true
+    end
 end
 
 
+---@param questId QuestId
+---@return nil
 function QuestLogCache.RemoveQuest(questId)
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestLogCache.RemoveQuest] remove questId:", questId)
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestLogCache.RemoveQuest] remove questId:", questId)
+    questsAwaitingRecovery[questId] = nil
     if cache[questId] then
         cache[questId] = nil
         questCount = questCount - 1
@@ -281,38 +388,64 @@ function QuestLogCache.TestGameCache()
             break -- We exceeded the valid quest log entries
         end
         if (not isHeader) then
-            if HaveQuestData(questId) then
-                local objectives = C_QuestLog_GetQuestObjectives(questId)
-
-                for objIndex=1, #objectives do
-                    local text = objectives[objIndex].text
-                    -- Check if objective.text is not in game's cache
-                    if (not text) or (stringByte(text, 1) == 32) then
-                        gameCacheOK = false
-                    end
-                end
-            else
+            -- Use the loader's client-wording checks, including Forever's counter-first placeholders.
+            if not QuestieLib.GetLoadedQuestObjectives(questId) then
                 gameCacheOK = false
             end
         end
     end
 
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestLogCache.TestGameCache]", (gameCacheOK and "Cache ok." or "Cache missing data."))
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestLogCache.TestGameCache]", (gameCacheOK and "Cache ok." or "Cache missing data."))
     return gameCacheOK
 end
 
 
---- A wrapper function to add error check instead using exposed table directly.
+---Reads the last accepted snapshot when a cache miss is expected, without reporting an error.
+---Tracker and tooltip rendering can run before the initial snapshot loads or for party-only quests
+---absent from the local cache. Those callers need nil to choose a fallback, not GetQuest's stack trace.
+---This only reads the cache: it never queries Blizzard, starts a retry, or changes cached data.
+---@param questId QuestId
+---@return QuestLogCacheData? @Borrowed snapshot; NEVER modify the returned table or its objectives.
+function QuestLogCache.TryGetQuest(questId)
+    return cache[questId]
+end
+
+---Reads a quest that the caller expects to be cached; reports an error when that invariant is broken.
+---Use TryGetQuest instead when absence is normal and the caller can render a fallback.
 ---@param questId QuestId
 ---@return QuestLogCacheData? @NEVER EVER MODIFY THE RETURNED TABLE
 function QuestLogCache.GetQuest(questId)
     -- Fix the issue at function caller side if this error pops up.
     if (not cache[questId]) then
         Questie:Print(debugstack(1, 20, 4))
-        Questie:Error("Please report this error. GetQuest: The quest doesn't exist in QuestLogCache.", questId)
+        Questie.Error("Please report this error. GetQuest: The quest doesn't exist in QuestLogCache.", questId)
         return
     end
     return cache[questId]
+end
+
+--- This is for debugging of #6734
+function QuestLogCache.PrintQuestLogStates()
+    -- Concat the questLogStates to the debug output to help debugging of #6734
+    local cacheStr = "QuestLogCache: "
+    for qId, _ in pairs(cache) do
+        cacheStr = cacheStr .. qId .. ", "
+    end
+
+    local questLogStates = QuestEventHandler.GetQuestLogStates()
+    local questLogStatesStr = "QuestEventHandler: "
+    for qId, entry in pairs(questLogStates) do
+        questLogStatesStr = questLogStatesStr .. qId .. "=" .. tostring(entry.state) .. " / "
+    end
+
+    local activeQuestsStr = "ActiveQuests: "
+    for qId in ActiveQuests.Iterate() do
+        activeQuestsStr = activeQuestsStr .. qId .. ", "
+    end
+
+    Questie.Error(cacheStr)
+    Questie.Error(questLogStatesStr)
+    Questie.Error(activeQuestsStr)
 end
 
 --- A wrapper function to add error check instead using exposed table directly.
@@ -322,7 +455,8 @@ function QuestLogCache.GetQuestObjectives(questId)
     -- Fix the issue at function caller side if this error pops up.
     if (not cache[questId]) then
         Questie:Print(debugstack(1, 20, 4))
-        Questie:Error("Please report this error. GetQuestObjectives: The quest doesn't exist in QuestLogCache.", questId)
+        Questie.Error("Please report this error. GetQuestObjectives: The quest doesn't exist in QuestLogCache.", questId)
+        QuestLogCache.PrintQuestLogStates()
         return
     end
     return cache[questId].objectives
@@ -331,6 +465,19 @@ end
 ---@return number @The amount of quests in the quest cache
 function QuestLogCache.GetQuestCount()
     return questCount
+end
+
+---Whether a cached quest still has an unfinished criteria-tree objective, whose progress no quest event marks.
+---@return boolean
+function QuestLogCache.HasUnfinishedCriteriaObjective()
+    for _, quest in pairs(cache) do
+        for _, objective in pairs(quest.objectives) do
+            if objective.objectiveType == CRITERIA_TREE_OBJECTIVE_TYPE and not objective.finished then
+                return true
+            end
+        end
+    end
+    return false
 end
 
 
@@ -342,13 +489,13 @@ local function DebugPrintObjective(q, i, o)
         print(" ", i.."/"..#q.objectives..":",
             o.numFulfilled.."/"..o.numRequired.."="..tostring(o.finished),
             o.type,
-            "\""..o.raw_text.."\" \""..o.text.."\"")
+            "\""..o.text.."\"")
     else
         print(" ", i.."/"..#q.objectives..":",
             o.raw_numFulfilled.."/"..o.numRequired.."="..tostring(o.raw_finished),
             "FIX:", o.numFulfilled.."/"..o.numRequired.."="..tostring(o.finished),
             o.type,
-            "\""..o.raw_text.."\" \""..o.text.."\"")
+            "\""..o.text.."\"")
     end
 end
 
@@ -387,5 +534,3 @@ function QuestLogCache.DebugPrintCacheChanges(cacheMiss, changes)
         end
     end
 end
-
-return QuestLogCache

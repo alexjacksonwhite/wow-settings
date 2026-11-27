@@ -20,32 +20,21 @@ L[" then "] = " затем "
 L["\"%s\" will be overwritten."] = "\"%s\" будет перезаписан."
 L["%"] = "%"
 L["%d - %d players"] = "%d - %d игроков"
---[[Translation missing --]]
---[[ L["%d bindings"] = "%d bindings"--]] 
+L["%d bindings"] = "Назначений: %d"
 L["%d binds"] = "Привязок: %d"
 L["%d blacklisted"] = "%d в черном списке"
---[[Translation missing --]]
---[[ L["%d changed from default"] = "%d changed from default"--]] 
---[[Translation missing --]]
---[[ L["%d custom"] = "%d custom"--]] 
+L["%d changed from default"] = "Изменено от стандартных: %d"
+L["%d custom"] = "Пользовательских: %d"
 L["%d filters"] = "Фильтров: %d"
---[[Translation missing --]]
---[[ L["%d icons, drawn from Google Material Symbols (Apache 2.0)"] = "%d icons, drawn from Google Material Symbols (Apache 2.0)"--]] 
---[[Translation missing --]]
---[[ L["%d linked"] = "%d linked"--]] 
---[[Translation missing --]]
---[[ L["%d mirrored"] = "%d mirrored"--]] 
---[[Translation missing --]]
---[[ L["%d more"] = "%d more"--]] 
---[[Translation missing --]]
---[[ L["%d more settings"] = "%d more settings"--]] 
+L["%d icons, drawn from Google Material Symbols (Apache 2.0)"] = "Значков: %d, взято из Google Material Symbols (Apache 2.0)"
+L["%d linked"] = "Связано: %d"
+L["%d mirrored"] = "Отражено: %d"
+L["%d more"] = "Еще %d"
+L["%d more settings"] = "Еще параметров: %d"
 L["%d of %d IDs"] = "%d из %d ID"
---[[Translation missing --]]
---[[ L["%d of %d on"] = "%d of %d on"--]] 
---[[Translation missing --]]
---[[ L["%d of %d parts linked"] = "%d of %d parts linked"--]] 
---[[Translation missing --]]
---[[ L["%d of %d spells"] = "%d of %d spells"--]] 
+L["%d of %d on"] = "Включено: %d из %d"
+L["%d of %d parts linked"] = "Связано частей: %d из %d"
+L["%d of %d spells"] = "Заклинаний: %d из %d"
 L["%d of %d tracked"] = "%d из %d отслеживается"
 L["%d overridden"] = "%d переопределено"
 L["%d override"] = "%d переопределение"
@@ -53,47 +42,32 @@ L["%d overrides"] = "%d переопределений"
 L["%d players"] = "%d игроков"
 L["%d received"] = "%d получено"
 L["%d rules"] = "%d правил"
---[[Translation missing --]]
---[[ L["%d separate"] = "%d separate"--]] 
---[[Translation missing --]]
---[[ L["%d set by the active auto layout"] = "%d set by the active auto layout"--]] 
---[[Translation missing --]]
---[[ L["%d set by this auto layout"] = "%d set by this auto layout"--]] 
---[[Translation missing --]]
---[[ L["%d settings"] = "%d settings"--]] 
---[[Translation missing --]]
---[[ L["%d settings differ from defaults"] = "%d settings differ from defaults"--]] 
---[[Translation missing --]]
---[[ L["%d spell IDs that don't exist on WoW Forever were left out of the import."] = "%d spell IDs that don't exist on WoW Forever were left out of the import."--]] 
+L["%d separate"] = "Раздельных: %d"
+L["%d set by the active auto layout"] = "Задано активным авто-макетом: %d"
+L["%d set by this auto layout"] = "Задано этим авто-макетом: %d"
+L["%d settings"] = "Параметров: %d"
+L["%d settings differ from defaults"] = "Параметров отличается от стандартных: %d"
+L["%d spell IDs that don't exist on WoW Forever were left out of the import."] = "ID заклинаний, отсутствующих в WoW Forever, исключено из импорта: %d."
 L["%d spells"] = "Заклинаний: %d"
---[[Translation missing --]]
---[[ L["%d spells, from your Triggers"] = "%d spells, from your Triggers"--]] 
---[[Translation missing --]]
---[[ L["%d texture files couldn't be found, so a stock texture is shown instead. Reinstall or re-enable the addon that provides them."] = "%d texture files couldn't be found, so a stock texture is shown instead. Reinstall or re-enable the addon that provides them."--]] 
+L["%d spells, from your Triggers"] = "Заклинаний из ваших триггеров: %d"
+L["%d texture files couldn't be found, so a stock texture is shown instead. Reinstall or re-enable the addon that provides them."] = "Не удалось найти файлов текстур: %d, поэтому вместо них отображается стандартная текстура. Переустановите или заново включите аддон, который их предоставляет."
 L["%d%% and above"] = "%d%% и выше"
 L["%d-%d players"] = "%d-%d игроков"
 L["%d-%d%%"] = "%d-%d%%"
 L["%d-%ds"] = "%d-%d сек."
 L["%ds and above"] = "%d сек. и выше"
---[[Translation missing --]]
---[[ L["%s - %s half"] = "%s - %s half"--]] 
---[[Translation missing --]]
---[[ L["%s - %s quarter"] = "%s - %s quarter"--]] 
---[[Translation missing --]]
---[[ L["%s - Full ring"] = "%s - Full ring"--]] 
+L["%s - %s half"] = "%s - половина (%s)"
+L["%s - %s quarter"] = "%s - четверть (%s)"
+L["%s - Full ring"] = "%s - полное кольцо"
 L["%s - Position"] = "%s - Позиция"
 L["%s (%s only)"] = "%s (только %s)"
 L["%s (%s)"] = "%s (%s)"
 L["%s (Copy)"] = "%s (Копия)"
 L["%s (currently %s)"] = "%s (сейчас %s)"
---[[Translation missing --]]
---[[ L["%s (Ranks %d-%d)"] = "%s (Ranks %d-%d)"--]] 
---[[Translation missing --]]
---[[ L["%s already colours the border. Only one can show — tick '%s' on one of them, or move this signal somewhere else."] = "%s already colours the border. Only one can show — tick '%s' on one of them, or move this signal somewhere else."--]] 
---[[Translation missing --]]
---[[ L["%s already colours this text. Only one can show — raise this signal's priority, or move it somewhere else."] = "%s already colours this text. Only one can show — raise this signal's priority, or move it somewhere else."--]] 
---[[Translation missing --]]
---[[ L["%s and %d more"] = "%s and %d more"--]] 
+L["%s (Ranks %d-%d)"] = "%s (уровни %d–%d)"
+L["%s already colours the border. Only one can show — tick '%s' on one of them, or move this signal somewhere else."] = "Элемент %s уже окрашивает границу. Отображаться может только один - отметьте '%s' у одного из них или переместите этот сигнал в другое место."
+L["%s already colours this text. Only one can show — raise this signal's priority, or move it somewhere else."] = "Элемент %s уже окрашивает этот текст. Отображаться может только один - повысьте приоритет этого сигнала или переместите его в другое место."
+L["%s and %d more"] = "%s и еще %d"
 L[ [=[%s are lists of auras. You build them on this page; each display then picks the ones it wants, on its own page:
 
 %s
@@ -134,32 +108,21 @@ Which click-casting addon would you like to use?]=] ] = "Обнаружен %s. 
 L[ [=[%s detected.
 
 Which click-casting addon would you like to use?]=] ] = "Обнаружен %s. Какой аддон для каста по клику вы хотите использовать?"
---[[Translation missing --]]
---[[ L["%s hidden"] = "%s hidden"--]] 
---[[Translation missing --]]
---[[ L["%s is a mirror image of %s."] = "%s is a mirror image of %s."--]] 
---[[Translation missing --]]
---[[ L["%s linked with %s"] = "%s linked with %s"--]] 
---[[Translation missing --]]
---[[ L["%s on %s is no longer linked to %s."] = "%s on %s is no longer linked to %s."--]] 
---[[Translation missing --]]
---[[ L["%s only"] = "%s only"--]] 
+L["%s hidden"] = "%s: скрыто"
+L["%s is a mirror image of %s."] = "%s является зеркальным отражением элемента %s."
+L["%s linked with %s"] = "Элемент %s связан с %s"
+L["%s on %s is no longer linked to %s."] = "Элемент %s на %s больше не связан с %s."
+L["%s only"] = "Только %s"
 L["%s or %s"] = "%s или %s"
---[[Translation missing --]]
---[[ L["%s reset to defaults in profile %s."] = "%s reset to defaults in profile %s."--]] 
+L["%s reset to defaults in profile %s."] = "Настройки %s сброшены по умолчанию в профиле %s."
 L["%s settings reset to defaults."] = "Настройки %s сброшены по умолчанию."
---[[Translation missing --]]
---[[ L["%s shown"] = "%s shown"--]] 
---[[Translation missing --]]
---[[ L["%s style: %s"] = "%s style: %s"--]] 
---[[Translation missing --]]
---[[ L["%s: %s position"] = "%s: %s position"--]] 
---[[Translation missing --]]
---[[ L["%s: %s size & style"] = "%s: %s size & style"--]] 
+L["%s shown"] = "%s: показано"
+L["%s style: %s"] = "Стиль %s: %s"
+L["%s: %s position"] = "%s: позиция (%s)"
+L["%s: %s size & style"] = "%s: размер и стиль (%s)"
 L["%sGlobal: 80%s %s— Setting matches global, no override stored%s"] = "%sОбщие: 80%s %s- Значение совпадает с общим, переопределение не сохранено%s"
 L["%sModified%s %s— Setting differs from global. Click%s %sreset%s %sto revert.%s"] = "%sИзменено%s %s- Значение отличается от общего. Нажмите%s %sсброс%s, %sчтобы вернуть.%s"
---[[Translation missing --]]
---[[ L["%s's settings for every linked part are copied to %s now."] = "%s's settings for every linked part are copied to %s now."--]] 
+L["%s's settings for every linked part are copied to %s now."] = "Настройки %s для всех связанных частей теперь скопированы в %s."
 L["(%d found)"] = "(найдено: %d)"
 L["(click header to edit)"] = "(нажмите на заголовок для редактирования)"
 L["(Empty)"] = "(Пусто)"
@@ -322,17 +285,12 @@ L["2. Go to %sUnitFrames%s (left sidebar)"] = "2. Перейдите в %sРам
 L["20 (Fixed)"] = "20 (Фиксировано)"
 L["20 players (fixed)"] = "20 игроков (фикс.)"
 L["25 icons from Google Material Symbols (Apache 2.0)"] = "25 иконок из Google Material Symbols (Apache 2.0)"
---[[Translation missing --]]
---[[ L["2D Portrait"] = "2D Portrait"--]] 
+L["2D Portrait"] = "2D-портрет"
 L["3. Click %sGeneral%s at the top"] = "3. Нажмите %sОбщие%s сверху"
---[[Translation missing --]]
---[[ L["3D Model"] = "3D Model"--]] 
---[[Translation missing --]]
---[[ L["3D Portrait"] = "3D Portrait"--]] 
---[[Translation missing --]]
---[[ L["3D Rotation"] = "3D Rotation"--]] 
---[[Translation missing --]]
---[[ L["3D Zoom"] = "3D Zoom"--]] 
+L["3D Model"] = "3D-модель"
+L["3D Portrait"] = "3D-портрет"
+L["3D Rotation"] = "3D-поворот"
+L["3D Zoom"] = "3D-масштаб"
 L["4. Scroll down to %sDisabled Blizzard Frames%s"] = "4. Прокрутите вниз до %sОтключенные рамки Blizzard%s"
 L["5. Under %sGroup Units%s, uncheck %sParty%s and %sRaid%s"] = "5. В разделе %sГруппы%s снимите галочки с %sГруппа%s и %sРейд%s"
 L["6. Click the reload button when prompted"] = "6. Нажмите кнопку перезагрузки при появлении запроса"
@@ -1837,13 +1795,11 @@ L["External API callback fires (OnFramesSorted, etc.)"] = "Срабатыван�
 L["External Defensives"] = "Внешние защитные способности"
 L["Externals First"] = "Сначала внешние"
 L["Externals First: defensives cast on this player by others show first, their own last. Most Urgent: soonest to expire first."] = "Сначала внешние: защитные способности, наложенные на игрока другими, отображаются первыми, его собственные - последними. Самые срочные: первыми отображаются те, которые истекают быстрее всего."
---[[Translation missing --]]
---[[ L["Faction"] = "Faction"--]] 
+L["Faction"] = "Фракция"
 --[[Translation missing --]]
 --[[ L["Fade Color"] = "Fade Color"--]] 
 L["Fade frames or elements when a unit's health is above the set threshold (e.g. 100% or 80%)."] = "Скрывать фреймы или элементы, когда здоровье цели выше заданного порога (например, 100% или 80%)."
---[[Translation missing --]]
---[[ L["Fade Out Duration"] = "Fade Out Duration"--]] 
+L["Fade Out Duration"] = "Длительность затухания"
 --[[Translation missing --]]
 --[[ L["Fade Spirit of Redemption"] = "Fade Spirit of Redemption"--]] 
 --[[Translation missing --]]
@@ -1855,14 +1811,10 @@ L["Fade frames or elements when a unit's health is above the set threshold (e.g.
 L["Fading"] = "Затухание"
 --[[Translation missing --]]
 --[[ L["Failed"] = "Failed"--]] 
---[[Translation missing --]]
---[[ L["Failed to decode import data"] = "Failed to decode import data"--]] 
---[[Translation missing --]]
---[[ L["Failed to install hook (already hooked or API not available)"] = "Failed to install hook (already hooked or API not available)"--]] 
---[[Translation missing --]]
---[[ L["Favourite"] = "Favourite"--]] 
---[[Translation missing --]]
---[[ L["FD"] = "FD"--]] 
+L["Failed to decode import data"] = "Не удалось декодировать данные импорта"
+L["Failed to install hook (already hooked or API not available)"] = "Не удалось установить перехватчик (уже установлен или API недоступен)"
+L["Favourite"] = "Избранное"
+L["FD"] = "Притвориться мертвым"
 --[[Translation missing --]]
 --[[ L["Fill and Cover Corners"] = "Fill and Cover Corners"--]] 
 --[[Translation missing --]]
@@ -1874,26 +1826,19 @@ L["Fill Direction"] = "Направление заполнения"
 L["Fill Pulsate"] = "Пульсация заполнения"
 --[[Translation missing --]]
 --[[ L["Fills in the layers below with a ready-made look, which you can then adjust. It does not change the bar's own texture or colour."] = "Fills in the layers below with a ready-made look, which you can then adjust. It does not change the bar's own texture or colour."--]] 
---[[Translation missing --]]
---[[ L["Filter"] = "Filter"--]] 
---[[Translation missing --]]
---[[ L["Filter Designer"] = "Filter Designer"--]] 
---[[Translation missing --]]
---[[ L["Filter Group"] = "Filter Group"--]] 
---[[Translation missing --]]
---[[ L["Filter Groups and Debuff Groups. Their icons come from a filter rather than being placed one by one, so a tooltip is the only way to see what each one is."] = "Filter Groups and Debuff Groups. Their icons come from a filter rather than being placed one by one, so a tooltip is the only way to see what each one is."--]] 
+L["Filter"] = "Фильтр"
+L["Filter Designer"] = "Конструктор фильтров"
+L["Filter Group"] = "Группа фильтров"
+L["Filter Groups and Debuff Groups. Their icons come from a filter rather than being placed one by one, so a tooltip is the only way to see what each one is."] = "Группы фильтров и группы отрицательных эффектов. Их значки берутся из фильтра, а не размещаются по одному, поэтому подсказка при наведении - единственный способ узнать, что это за эффект."
 --[[Translation missing --]]
 --[[ L["Filter imported: %s. Find it in the Filter Designer."] = "Filter imported: %s. Find it in the Filter Designer."--]] 
---[[Translation missing --]]
---[[ L["Filter Name"] = "Filter Name"--]] 
---[[Translation missing --]]
---[[ L["Filter registry: custom filter import, scrub and reference rewrites"] = "Filter registry: custom filter import, scrub and reference rewrites"--]] 
+L["Filter Name"] = "Название фильтра"
+L["Filter registry: custom filter import, scrub and reference rewrites"] = "Реестр фильтров: импорт пользовательских фильтров, очистка и перезапись ссылок"
 --[[Translation missing --]]
 --[[ L["Filter: %s"] = "Filter: %s"--]] 
 --[[Translation missing --]]
 --[[ L["Filters"] = "Filters"--]] 
---[[Translation missing --]]
---[[ L["FILTERS"] = "FILTERS"--]] 
+L["FILTERS"] = "ФИЛЬТРЫ"
 L["Finish"] = "Готово"
 --[[Translation missing --]]
 --[[ L["Finish editing the auto layout first."] = "Finish editing the auto layout first."--]] 
@@ -1903,11 +1848,9 @@ L["Finish"] = "Готово"
 --[[ L["First Name"] = "First Name"--]] 
 --[[Translation missing --]]
 --[[ L["First Name + Last Initial"] = "First Name + Last Initial"--]] 
---[[Translation missing --]]
---[[ L["First Party Frame"] = "First Party Frame"--]] 
+L["First Party Frame"] = "Первая рамка группы"
 L["First question"] = "Первый вопрос"
---[[Translation missing --]]
---[[ L["First Raid Frame"] = "First Raid Frame"--]] 
+L["First Raid Frame"] = "Первая рамка рейда"
 L["First Unit"] = "Первая единица"
 --[[Translation missing --]]
 --[[ L["Fit Inside"] = "Fit Inside"--]] 
@@ -1915,20 +1858,16 @@ L["First Unit"] = "Первая единица"
 --[[ L["Fit to Bar"] = "Fit to Bar"--]] 
 --[[Translation missing --]]
 --[[ L["FIX"] = "FIX"--]] 
---[[Translation missing --]]
---[[ L["Fixed"] = "Fixed"--]] 
+L["Fixed"] = "Фиксированный"
 L["Fixed at 20 players (Mythic)"] = "Фиксировано на 20 игроках (Эпоха)"
 --[[Translation missing --]]
 --[[ L["Fixed Health"] = "Fixed Health"--]] 
---[[Translation missing --]]
---[[ L["Flash"] = "Flash"--]] 
---[[Translation missing --]]
---[[ L["Flash Speed"] = "Flash Speed"--]] 
+L["Flash"] = "Вспышка"
+L["Flash Speed"] = "Скорость вспышки"
 --[[Translation missing --]]
 --[[ L["Flat"] = "Flat"--]] 
 L["Flat Grid Settings"] = "Настройки единой сетки"
---[[Translation missing --]]
---[[ L["Flat raid layout and sorting"] = "Flat raid layout and sorting"--]] 
+L["Flat raid layout and sorting"] = "Плоский макет и сортировка рейда"
 --[[Translation missing --]]
 --[[ L["Flipped left to right. If it sits on %s's left, it sits on %s's right, and growth directions reverse. Up and down stay the same."] = "Flipped left to right. If it sits on %s's left, it sits on %s's right, and growth directions reverse. Up and down stay the same."--]] 
 L["Floating Bar"] = "Плавающая панель"
@@ -1937,99 +1876,77 @@ L["Floating Bar Position"] = "Позиция плавающей панели"
 L["Focus"] = "Фокус"
 --[[Translation missing --]]
 --[[ L["FOCUS"] = "FOCUS"--]] 
---[[Translation missing --]]
---[[ L["Focus → Mouseover → Target"] = "Focus → Mouseover → Target"--]] 
+L["Focus → Mouseover → Target"] = "Фокус → Наведение курсора → Цель"
 --[[Translation missing --]]
 --[[ L["Focus Target"] = "Focus Target"--]] 
 --[[Translation missing --]]
 --[[ L["Focus Target can only be Blizzard when Focus is."] = "Focus Target can only be Blizzard when Focus is."--]] 
---[[Translation missing --]]
---[[ L["Follow"] = "Follow"--]] 
+L["Follow"] = "Следовать"
 --[[Translation missing --]]
 --[[ L["Follow the Frame"] = "Follow the Frame"--]] 
 --[[Translation missing --]]
 --[[ L["Follow Triggers"] = "Follow Triggers"--]] 
 --[[Translation missing --]]
 --[[ L["Following the Triggers tab. Changing one of these stops that."] = "Following the Triggers tab. Changing one of these stops that."--]] 
---[[Translation missing --]]
---[[ L["Follows one of your filters"] = "Follows one of your filters"--]] 
+L["Follows one of your filters"] = "Следует одному из ваших фильтров"
 L["Font"] = "Шрифт"
 L["Font Outline"] = "Контур шрифта"
 L["Font Settings"] = "Настройки шрифта"
 L["Font settings for icons displayed as text (Summon, Res, AFK, etc.)"] = "Настройки шрифта для иконок, отображаемых текстом (призыв, воскрешение, АФК и т.д.)"
 L["Font Size"] = "Размер шрифта"
---[[Translation missing --]]
---[[ L["Font sizes are not changed. Adjust sizes in each element's page."] = "Font sizes are not changed. Adjust sizes in each element's page."--]] 
---[[Translation missing --]]
---[[ L["Font used for this settings panel. Does not affect in-game frame text — use the Health Text, Name Text, and Status Text pages for those."] = "Font used for this settings panel. Does not affect in-game frame text — use the Health Text, Name Text, and Status Text pages for those."--]] 
---[[Translation missing --]]
---[[ L["Font used for this settings panel. Does not affect in-game frame text — use the Text Designer for those."] = "Font used for this settings panel. Does not affect in-game frame text — use the Text Designer for those."--]] 
+L["Font sizes are not changed. Adjust sizes in each element's page."] = "Размеры шрифтов не изменяются. Настройте размеры на странице каждого элемента."
+L["Font used for this settings panel. Does not affect in-game frame text — use the Health Text, Name Text, and Status Text pages for those."] = "Шрифт, используемый для этой панели настроек. Не влияет на текст в игровых рамках - для этого используйте страницы Текст здоровья, Текст имени и Текст статуса."
+L["Font used for this settings panel. Does not affect in-game frame text — use the Text Designer for those."] = "Шрифт, используемый для этой панели настроек. Не влияет на текст в игровых рамках - для этого используйте конструктор текста."
 --[[Translation missing --]]
 --[[ L["Fonts"] = "Fonts"--]] 
 --[[Translation missing --]]
 --[[ L["Fonts, colors and integrations"] = "Fonts, colors and integrations"--]] 
---[[Translation missing --]]
---[[ L["for all your loadouts."] = "for all your loadouts."--]] 
---[[Translation missing --]]
---[[ L["For expiry colour, set the %s in Appearance."] = "For expiry colour, set the %s in Appearance."--]] 
---[[Translation missing --]]
---[[ L["For expiry colour, set the %s in Texture & Colors."] = "For expiry colour, set the %s in Texture & Colors."--]] 
+L["for all your loadouts."] = "для всех ваших наборов талантов."
+L["For expiry colour, set the %s in Appearance."] = "Для настройки цвета истечения задайте %s в разделе Внешний вид."
+L["For expiry colour, set the %s in Texture & Colors."] = "Для настройки цвета истечения задайте %s в разделе Текстура и цвета."
 L["For items/macros that need @cursor, @mouseover, etc. Consumes the keybind and prevents action bar use."] = "Для предметов/макросов, требующих @cursor, @mouseover и т.д. Перехватывает клавишу и блокирует её использование на панели команд."
 L["For nameplates & world units. %sDoes not work with action bar binds.%s"] = "Для индикаторов и мировых объектов. %sНе работает с биндами панелей команд.%s"
 --[[Translation missing --]]
 --[[ L["For NPCs Use"] = "For NPCs Use"--]] 
---[[Translation missing --]]
---[[ L["Format"] = "Format"--]] 
+L["Format"] = "Формат"
 L["Frame"] = "Фрейм"
 L["Frame Alpha"] = "Прозрачность фрейма"
 L["Frame Alpha (Above Threshold)"] = "Прозрачность фрейма (выше порога)"
 L["Frame Alpha (Out of Range)"] = "Прозрачность фрейма (вне зоны действия)"
---[[Translation missing --]]
---[[ L["Frame Alpha (Out of Range, In Combat)"] = "Frame Alpha (Out of Range, In Combat)"--]] 
---[[Translation missing --]]
---[[ L["Frame Alpha (Out of Range, Out of Combat)"] = "Frame Alpha (Out of Range, Out of Combat)"--]] 
+L["Frame Alpha (Out of Range, In Combat)"] = "Прозрачность рамки (вне зоны действия, в бою)"
+L["Frame Alpha (Out of Range, Out of Combat)"] = "Прозрачность рамки (вне зоны действия, вне боя)"
 --[[Translation missing --]]
 --[[ L["Frame Alpha (Spirit of Redemption)"] = "Frame Alpha (Spirit of Redemption)"--]] 
 L["Frame Border Overlay"] = "Наложение границ фрейма"
---[[Translation missing --]]
---[[ L["Frame Count"] = "Frame Count"--]] 
+L["Frame Count"] = "Количество рамок"
 L["Frame Display"] = "Отображение фрейма"
---[[Translation missing --]]
---[[ L["Frame Fade"] = "Frame Fade"--]] 
+L["Frame Fade"] = "Затухание рамки"
 L["Frame Growth"] = "Рост фреймов"
 L["Frame Height"] = "Высота фрейма"
---[[Translation missing --]]
---[[ L["Frame Layout"] = "Frame Layout"--]] 
+L["Frame Layout"] = "Макет рамок"
 L["Frame Level"] = "Уровень фрейма"
 L["Frame Level Offset"] = "Смещение уровня фрейма"
---[[Translation missing --]]
---[[ L["Frame Modes"] = "Frame Modes"--]] 
+L["Frame Modes"] = "Режимы рамок"
 L["Frame opacity when health is above the threshold."] = "Непрозрачность фрейма, когда здоровье выше порога."
---[[Translation missing --]]
---[[ L["Frame opacity while you are out of combat. The preview shows this value while you configure it."] = "Frame opacity while you are out of combat. The preview shows this value while you configure it."--]] 
+L["Frame opacity while you are out of combat. The preview shows this value while you configure it."] = "Непрозрачность рамки вне боя. Предпросмотр отображает это значение во время настройки."
 L["Frame Padding"] = "Внутренние отступы фрейма"
 L["FRAME PREVIEW"] = "ПРЕДПРОСМОТР ФРЕЙМА"
 L["Frame Scale"] = "Масштаб фрейма"
 L["Frame Size"] = "Размер фрейма"
---[[Translation missing --]]
---[[ L["Frame size, spacing, growth direction, container resize"] = "Frame size, spacing, growth direction, container resize"--]] 
+L["Frame size, spacing, growth direction, container resize"] = "Размер рамок, отступы, направление роста, изменение размера контейнера"
 --[[Translation missing --]]
 --[[ L["Frame Source"] = "Frame Source"--]] 
 L["Frame Spacing"] = "Межфреймовый интервал"
 L["Frame Strata"] = "Слой фрейма"
---[[Translation missing --]]
---[[ L["Frame Style"] = "Frame Style"--]] 
+L["Frame Style"] = "Стиль рамок"
 L["Frame Tooltips"] = "Подсказки фрейма"
---[[Translation missing --]]
---[[ L["Frame Type"] = "Frame Type"--]] 
+L["Frame Type"] = "Тип рамки"
 L["Frame Width"] = "Ширина фрейма"
---[[Translation missing --]]
---[[ L["Frame-Level Effect"] = "Frame-Level Effect"--]] 
+L["Frame-Level Effect"] = "Эффект уровня рамки"
 L["FRAME-LEVEL EFFECTS"] = "ЭФФЕКТЫ УРОВНЯ ФРЕЙМА"
 --[[Translation missing --]]
 --[[ L["Frames"] = "Frames"--]] 
---[[Translation missing --]]
---[[ L["Frames & Layout"] = "Frames & Layout"--]] 
+L["Frames & Layout"] = "Рамки и макет"
 --[[Translation missing --]]
 --[[ L["Frames are unlocked"] = "Frames are unlocked"--]] 
 L["Frames centered on screen."] = "Фреймы центрированы на экране."
@@ -2043,28 +1960,21 @@ L[ [=[FrameSort addon detected. Enable to let FrameSort control frame ordering.
 L[ [=[FrameSort addon detected. Enable to let FrameSort control frame ordering.
 
 %sExperimental:%s This feature is new and may not work perfectly in all scenarios. Please report any issues.]=] ] = "Обнаружен аддон FrameSort. Включите, чтобы позволить FrameSort управлять порядком фреймов. %sЭкспериментально:%s Это новая функция, которая может работать нестабильно в некоторых ситуациях. Пожалуйста, сообщайте о любых ошибках."
---[[Translation missing --]]
---[[ L["FrameSort addon integration"] = "FrameSort addon integration"--]] 
+L["FrameSort addon integration"] = "Интеграция с аддоном FrameSort"
 L["FrameSort Integration"] = "Интеграция с FrameSort"
 --[[Translation missing --]]
 --[[ L["Friendly"] = "Friendly"--]] 
---[[Translation missing --]]
---[[ L["Friendly Boss NPCs"] = "Friendly Boss NPCs"--]] 
+L["Friendly Boss NPCs"] = "Дружественные боссы-НПС"
 L["Friendly Only"] = "Только дружественные"
---[[Translation missing --]]
---[[ L["Friends"] = "Friends"--]] 
---[[Translation missing --]]
---[[ L["From a Filter"] = "From a Filter"--]] 
+L["Friends"] = "Друзья"
+L["From a Filter"] = "Из фильтра"
 --[[Translation missing --]]
 --[[ L["From Any Player"] = "From Any Player"--]] 
---[[Translation missing --]]
---[[ L["From Center"] = "From Center"--]] 
---[[Translation missing --]]
---[[ L["Full"] = "Full"--]] 
+L["From Center"] = "От центра"
+L["Full"] = "Полный"
 --[[Translation missing --]]
 --[[ L["Full changelog"] = "Full changelog"--]] 
---[[Translation missing --]]
---[[ L["Full customisation. Does not cover boss debuffs (private auras)."] = "Full customisation. Does not cover boss debuffs (private auras)."--]] 
+L["Full customisation. Does not cover boss debuffs (private auras)."] = "Полная настройка. Не распространяется на отрицательные эффекты боссов (приватные ауры)."
 L["Full Frame"] = "Весь фрейм"
 --[[Translation missing --]]
 --[[ L["Full Name"] = "Full Name"--]] 

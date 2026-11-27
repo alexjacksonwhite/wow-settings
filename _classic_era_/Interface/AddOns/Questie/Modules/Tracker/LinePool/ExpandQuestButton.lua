@@ -7,11 +7,12 @@ local QuestieTracker = QuestieLoader:ImportModule("QuestieTracker") -- TODO: Rem
 local TrackerFadeTicker = QuestieLoader:ImportModule("TrackerFadeTicker")
 ---@type QuestieCombatQueue
 local QuestieCombatQueue = QuestieLoader:ImportModule("QuestieCombatQueue")
-
+---@type Expansions
+local Expansions = QuestieLoader:ImportModule("Expansions")
 
 ---@param index number
----@param parent LineFrame
----@return LineFrame
+---@param parent TrackerLineFrame
+---@return Button
 function ExpandQuestButton.New(index, parent)
     local trackerFontSizeQuest = Questie.db.profile.trackerFontSizeQuest
 
@@ -29,11 +30,15 @@ function ExpandQuestButton.New(index, parent)
     function expandQuest:SetMode(mode)
         if mode ~= self.mode then
             self.mode = mode
+            local texture
             if mode == 1 then
-                self.texture:SetTexture("Interface\\Buttons\\UI-MinusButton-Up")
+                texture = "Interface\\Buttons\\UI-MinusButton-Up"
             else
-                self.texture:SetTexture("Interface\\Buttons\\UI-PlusButton-Up")
+                texture = "Interface\\Buttons\\UI-PlusButton-Up"
             end
+            self.texture:SetTexture(texture)
+            -- The icon itself added on top brightens it while hovered
+            self:SetHighlightTexture(texture, "ADD")
             self:SetWidth(Questie.db.profile.trackerFontSizeQuest + 3)
             self:SetHeight(Questie.db.profile.trackerFontSizeQuest + 3)
         end
@@ -46,10 +51,10 @@ function ExpandQuestButton.New(index, parent)
     expandQuest:SetScript("OnClick", function(self)
         if self.mode == 1 then
             self:SetMode(0)
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:expandQuest] - Minimize")
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:expandQuest] - Minimize")
         else
             self:SetMode(1)
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:expandQuest] - Maximize")
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:expandQuest] - Maximize")
         end
         if Questie.db.char.collapsedQuests[self.questId] then
             Questie.db.char.collapsedQuests[self.questId] = nil
@@ -71,7 +76,7 @@ function ExpandQuestButton.New(index, parent)
         end)
     end)
 
-    if Questie.IsWotlk or Questie.IsCata then
+    if Expansions.Current >= Expansions.Wotlk then
         parent:HookScript("OnUpdate", parent.OnUpdate)
     end
 

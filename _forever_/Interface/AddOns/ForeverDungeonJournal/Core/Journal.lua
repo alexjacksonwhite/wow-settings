@@ -262,14 +262,26 @@ FDJ.DUNGEON_MAPS = {
             { name = "Captain Dreadrise",   floor = 1, x = 0.546, y = 0.344 }, -- he paths around there
             { name = "Deathless Marrow",    floor = 1, x = 0.349, y = 0.536 },
             { name = "Min'loth the Serpent", floor = 1, x = 0.196, y = 0.539 },
+            -- gillpatrol (2.1.7, M 26 Nov 2026, his map with a red loop round
+            -- the courtyard in the middle: "add the Gill portrait. And it's
+            -- gonna follow basically around the circle here ... if you hover
+            -- the boss, it's gonna stop moving"): the rare goes round it.
+            { name = "Gill",                floor = 1, x = 0.4463, y = 0.5131, walk = { 0.4463, 0.5131, 0.4461, 0.4842, 0.4484, 0.4525, 0.4643, 0.4325, 0.4819, 0.4188, 0.5021, 0.4192, 0.5191, 0.4194, 0.5353, 0.4194, 0.5523, 0.4190, 0.5701, 0.4243, 0.5865, 0.4379, 0.6000, 0.4582, 0.6061, 0.4854, 0.6086, 0.5130, 0.6091, 0.5406, 0.6078, 0.5690, 0.6045, 0.5995, 0.5916, 0.6233, 0.5733, 0.6369, 0.5529, 0.6369, 0.5355, 0.6367, 0.5191, 0.6343, 0.5029, 0.6310, 0.4848, 0.6279, 0.4678, 0.6158, 0.4551, 0.5946, 0.4475, 0.5685, 0.4463, 0.5404 } },
         },
     },
     -- Blackmaw Hold: six levels from Santiago Reyes' Forever dungeon maps.
     -- Floor names are visible on hover; do not guess boss positions from art.
     ["Blackmaw Hold"] = {
+        -- bmhlevels (2.1.7, M 26 Nov 2026, five marked maps: "We should add a
+        -- level 3, which is the same as my last screenshot, because we
+        -- actually reappear from that cave at the top ... the level is on the
+        -- green dot"): out of the Festering Grotto the way goes back up into
+        -- Blackmaw Grove, out of the cave by the grotto's name; Level 3 is the
+        -- Grove's map again, and the depths below it are Levels 4 to 7.
         floors = {
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldGroveMap",          texBottom = 683 / 1024, label = "Blackmaw Grove" },
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldFesteringGrottoMap", texBottom = 683 / 1024, label = "Festering Grotto" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldGroveMap",          texBottom = 683 / 1024, label = "Blackmaw Grove" }, -- (bmhlevels: back out of the grotto)
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldFallenGroveMap",    texBottom = 683 / 1024, label = "Depths of the Fallen Grove" },
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldEldersMap",         texBottom = 683 / 1024, label = "Depths of the Elders" },
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldBurrowMap",         texBottom = 683 / 1024, label = "Depths of the Burrow" },
@@ -277,7 +289,51 @@ FDJ.DUNGEON_MAPS = {
         },
         -- Entrance swirl visible west of Blackmaw Grove on the original map.
         entrance = { floor = 1, x = 0.183, y = 0.740, angle = 90 },
-        bosses = {}, -- Locations unverified; no fabricated boss markers.
+        -- bmhpins (2.1.7, M 26 Nov 2026, his Level 1 map marked with four
+        -- dots: "The green is Impaan. The red dot is Moontouched. The yellow
+        -- dot is going to be Bonesnout. The purple dot is where you put the
+        -- ladder to level 2"), and the levels below the same night.
+        transitions = {
+            { floor = 1, to = 2, x = 0.710, y = 0.328 }, -- (his purple dot)
+            { floor = 2, to = 3, x = 0.578, y = 0.791 }, -- (bmhpins2: his yellow dot, the south end of the grotto)
+            { floor = 3, to = 4, x = 0.787, y = 0.512 }, -- (bmhlevels: his green dot, the bear's head in Bonesnout's Thicket)
+            { floor = 4, to = 5, x = 0.313, y = 0.298 }, -- (bmhpins3: his orange dot, the north-west end of the path)
+            { floor = 5, to = 6, x = 0.654, y = 0.675 }, -- (bmhpins4: his red dot, the end of the south-east tunnel)
+            { floor = 6, to = 7, x = 0.651, y = 0.329 }, -- (bmhpins5: his yellow dot, past the Behemoth's den)
+        },
+        -- bmharrive (2.1.7, M 26 Nov 2026, his orange arrows on each level: "use
+        -- the same style arrows that we're using in UBRS ... to tell the player
+        -- which side, where they're spawning when they enter a level ... I give
+        -- you the right direction as well with my drawing"): where a level is
+        -- entered, pointing the way he drew (angle: 0 = right, 90 = up).
+        links = {
+            { floor = 2, x = 0.791, y = 0.614, angle = 107 }, -- out of the rocks at the grotto's east end, north
+            { floor = 3, x = 0.493, y = 0.335, angle = 207 }, -- out of the cave by the grotto's name, south-west
+            { floor = 4, x = 0.320, y = 0.906, angle = 85 },  -- out of the rocks at the bottom, north
+            { floor = 5, x = 0.849, y = 0.301, angle = 127 }, -- the north-east end of the tunnel, into it
+            { floor = 6, x = 0.363, y = 0.765, angle = 357 }, -- the west end of the tunnel, east
+        },
+        bosses = {
+            { name = "Impaan the Imprisoner",  floor = 1, x = 0.424, y = 0.700 }, -- (his green dot)
+            { name = "Moontouched Wanderer",   floor = 1, x = 0.589, y = 0.842 }, -- (his red dot)
+            { name = "Bonesnout the Unbroken", floor = 1, x = 0.711, y = 0.773 }, -- (his yellow dot)
+            -- bmhpins2 (same night, his Level 2 map: "purple dot is gonna be
+            -- withermaw. yellow dot is ladder to lv 3")
+            { name = "Withermaw",              floor = 2, x = 0.715, y = 0.269 }, -- (his purple dot, the grotto's north-east room)
+            -- bmhpins3 (same night, the Fallen Grove: "the black dot is the
+            -- unbound spirit. And the orange dot is going to be level 4")
+            { name = "Unbound Spirit",         floor = 4, x = 0.585, y = 0.350 }, -- (his black dot, by the great tree)
+            -- bmhpins4 (same night, the Depths of the Elders: "the yellow dot
+            -- is going to be Elder Shaman ... the red dot is going to be to level 5")
+            { name = "Elder Shaman Bloodmane", floor = 5, x = 0.447, y = 0.363 }, -- (his yellow dot, the green-lit chamber)
+            -- bmhpins5 (same night, the Depths of the Burrow: "the red dot is
+            -- black behemoth, and the yellow dot is to level 6. green dot is
+            -- totem of ursoc quest piece": the totem in Data/QuestMaps.lua)
+            { name = "Blackmaw Behemoth",      floor = 6, x = 0.558, y = 0.347 }, -- (his red dot, the den in the north)
+            -- bmhpins6 (same night, the Depths of Forbidden Magic: "the red
+            -- dot is the final boss Varrox")
+            { name = "Varrox Bleakhoof",       floor = 7, x = 0.638, y = 0.586 }, -- (his red dot, the purple-lit floor by the great tree)
+        },
     },
     -- Boss positions: falling/Ekiroth's numbered map on Discord ("Bastion
     -- Krol'dok", 12 Nov 2026), bosses 1-6 in the order they are fought.
@@ -405,6 +461,12 @@ FDJ.DUNGEON_MAPS = {
     -- Loksey from Wowhead (zone 796 floor 2). Arcanist Doan has no published coordinates yet.
     ["Scarlet Monastery: Library"] = {
         floors = { { uiMapID = 303, tiles = "Interface\\WorldMap\\ScarletMonastery\\ScarletMonastery2_" } },
+        -- smlibentrance (2.1.7, M 26 Nov 2026: "Scarlet Monastery Library does
+        -- not have our entrance. You should put the entrance on the whirlwind,
+        -- and the entrance text should be below it. Below it to the left"):
+        -- the swirl at the top left; its name under it, to the left, on the
+        -- bare parchment beside the corridor.
+        entrance = { floor = 1, x = 0.130, y = 0.245, angle = 180, labelPos = "bottomleft" },
         bosses = {
             { name = "Houndmaster Loksey", x = 0.302, y = 0.846 },
             { name = "Arcanist Doan",      x = 0.835, y = 0.740 },
@@ -458,12 +520,14 @@ FDJ.DUNGEON_MAPS = {
             { name = "Bael'Gar",                   floor = 1, x = 0.251, y = 0.534 },
             { name = "Lord Incendius",             floor = 1, x = 0.564, y = 0.311 },
             { name = "Fineous Darkvire",           floor = 1, x = 0.635, y = 0.211 },
-            { name = "Gorosh the Dervish",         floor = 2, x = 0.530, y = 0.868 },
-            { name = "Grizzle",                    floor = 2, x = 0.547, y = 0.883 },
-            { name = "Eviscerator",                floor = 2, x = 0.547, y = 0.913 },
-            { name = "Ok'thor the Breaker",        floor = 2, x = 0.530, y = 0.928 },
-            { name = "Anub'shiah",                 floor = 2, x = 0.513, y = 0.913 },
-            { name = "Hedrum the Creeper",         floor = 2, x = 0.513, y = 0.883 },
+            -- bossgroup (2.1.7): the Ring of Law's six challengers in one
+            -- skull pin (groups.ring below), their list on a click
+            { name = "Gorosh the Dervish",         floor = 2, x = 0.530, y = 0.868, group = "ring" },
+            { name = "Grizzle",                    floor = 2, x = 0.547, y = 0.883, group = "ring" },
+            { name = "Eviscerator",                floor = 2, x = 0.547, y = 0.913, group = "ring" },
+            { name = "Ok'thor the Breaker",        floor = 2, x = 0.530, y = 0.928, group = "ring" },
+            { name = "Anub'shiah",                 floor = 2, x = 0.513, y = 0.913, group = "ring" },
+            { name = "Hedrum the Creeper",         floor = 2, x = 0.513, y = 0.883, group = "ring" },
             { name = "Pyromancer Loregrain",       floor = 2, x = 0.549, y = 0.948 },
             { name = "Warder Stilgiss",            floor = 2, x = 0.602, y = 0.659 },
             { name = "General Angerforge",         floor = 2, x = 0.363, y = 0.823 },
@@ -474,8 +538,13 @@ FDJ.DUNGEON_MAPS = {
             { name = "Ambassador Flamelash",       floor = 2, x = 0.538, y = 0.485 },
             { name = "The Seven",                  floor = 2, x = 0.538, y = 0.247 },
             { name = "Magmus",                     floor = 2, x = 0.796, y = 0.118 },
-            { name = "Princess Moira Bronzebeard", floor = 2, x = 0.920, y = 0.110 },
-            { name = "Emperor Dagran Thaurissan",  floor = 2, x = 0.909, y = 0.118 },
+            -- (imperialgap, 2.1.7, M 26 Nov 2026: "make sure that Emperor and
+            -- Princess pins do not overlap": side by side in the Imperial Seat)
+            { name = "Princess Moira Bronzebeard", floor = 2, x = 0.948, y = 0.118 }, -- (a ring's width apart at 80%: they still touched)
+            { name = "Emperor Dagran Thaurissan",  floor = 2, x = 0.880, y = 0.118 },
+        },
+        groups = {
+            ring = { floor = 2, x = 0.527, y = 0.886, nameKey = "MAP_RING_OF_LAW" }, -- (bossgroup: the middle of the ring, a touch up: clear of Pyromancer Loregrain below)
         },
     },
     ["Uldaman"] = {
@@ -617,17 +686,42 @@ FDJ.DUNGEON_MAPS = {
         },
     },
     ["Shadowfang Keep"] = {
-        -- Three levels are shown: The Courtyard, The Wall Walk and Arugal's Chamber
+        -- Four levels are shown: The Courtyard, The Wall Walk, the tower's round room (sfktower) and Arugal's Chamber
         -- (map tiles 1, 7, 6). The Dining Hall page was removed at the author's request.
         -- Ladder positions are approximate.
+        -- sfkfresh (2.1.7, M 25 Nov 2026, his marked Level 1: "where the skull
+        -- is a bit faded ... put the Commander Springvale there", the ladder
+        -- "on the red dot", the Fel Steed "a little bit more in the middle to
+        -- the green dot", and the faded patch gone: "this is the map you can
+        -- use and replace all the pins in the right position"): Level 1 is
+        -- his fresh copy of the map (Media\Maps\ShadowfangKeep1Fresh, 1002x668
+        -- in a 1024x1024 texture; the printed skulls under Springvale and
+        -- Rethilgore, no parchment patches), the ladder on the curved stair
+        -- right of the green room.
+        -- sfktower (2.1.7, M 26 Nov 2026, the map of the round room he sent,
+        -- dungeon-313: "We want to use this map as level 3 ... the current
+        -- level 3 is going to be level 4 ... Fenrus the Devourer and the Void
+        -- Walker. On the skull and right next to the skull ... the ladder on
+        -- the green dot to level 4"): Level 3 is that map
+        -- (Media\Maps\ShadowfangKeep313Fresh), Arugal's Chamber Level 4.
         transitions = {
-            { floor = 1, to = 2, x = 0.145, y = 0.864, dir = "up" }, -- stairs behind Baron Silverlaine, up to the wall walk
-            { floor = 2, to = 3, x = 0.515, y = 0.915, dir = "up" }, -- from the terrace into the tower
+            { floor = 1, to = 2, x = 0.358, y = 0.675, dir = "up" }, -- the curved stair right of the green room, up to the wall walk
+            { floor = 2, to = 3, x = 0.430, y = 0.357, dir = "up" }, -- (sfkladder2, M 26 Nov 2026: "very far away from the where it is now ... put it on the green dot": the foot of the stairs in the north-west building; was 51.5, 91.5)
+            { floor = 3, to = 4, x = 0.432, y = 0.744, dir = "up" }, -- (sfktower: his green dot, where the inner ring meets the stair)
         },
         floors = {
-            { uiMapID = 310, tiles = "Interface\\WorldMap\\ShadowfangKeep\\ShadowfangKeep1_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\ShadowfangKeep1_s1", x0 = 0.2525, y0 = 0.5554, x1 = 0.2864, y1 = 0.6063 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\ShadowfangKeep1_s2", x0 = 0.6497, y0 = 0.6961, x1 = 0.6836, y1 = 0.7470 } } },
+            { uiMapID = 310, tiles = "Interface\\WorldMap\\ShadowfangKeep\\ShadowfangKeep1_",
+                texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\ShadowfangKeep1Fresh", texRight = 1002 / 1024, texBottom = 668 / 1024 }, -- (sfkfresh)
             { uiMapID = 316, tiles = "Interface\\WorldMap\\ShadowfangKeep\\ShadowfangKeep7_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\ShadowfangKeep7_s1", x0 = 0.5659, y0 = 0.8024, x1 = 0.5998, y1 = 0.8533 } } },
-            { uiMapID = 315, tiles = "Interface\\WorldMap\\ShadowfangKeep\\ShadowfangKeep6_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\ShadowfangKeep6_s1", x0 = 0.6677, y0 = 0.3084, x1 = 0.7016, y1 = 0.3593 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\ShadowfangKeep6_s2", x0 = 0.5289, y0 = 0.6018, x1 = 0.5629, y1 = 0.6527 } } },
+            { uiMapID = 313, texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\ShadowfangKeep313Fresh", texRight = 1002 / 1024, texBottom = 668 / 1024 }, -- (sfktower)
+            -- sfkclean (2.1.7, M 26 Nov 2026 on Level 4: "I don't like that the
+            -- skull is faded on this page ... paint over it the same terrain
+            -- that's around it so it's completely concealed"): the journal's
+            -- own copy of this map with the two printed skulls painted over
+            -- with the floor around them (Media\\Maps\\ShadowfangKeep6Fresh),
+            -- in place of the game's tiles and the two parchment patches.
+            { uiMapID = 315, tiles = "Interface\\WorldMap\\ShadowfangKeep\\ShadowfangKeep6_",
+                texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\ShadowfangKeep6Fresh", texRight = 1002 / 1024, texBottom = 668 / 1024 },
         },
         entrance = { floor = 1, x = 0.705, y = 0.605, angle = 0 },
         -- Deathstalkers in Shadowfang is handed in to Deathstalker Vincent,
@@ -640,15 +734,16 @@ FDJ.DUNGEON_MAPS = {
         -- boss positions published for the Forever client.
         bosses = {
             { name = "Rethilgore",                 floor = 1, x = 0.670, y = 0.715 },
-            { name = "Fel Steed / Shadow Charger", floor = 1, x = 0.345, y = 0.635 },
+            { name = "Fel Steed / Shadow Charger", floor = 1, x = 0.322, y = 0.595 }, -- (sfkfresh: his green dot)
+            { name = "Commander Springvale",       floor = 1, x = 0.279, y = 0.600 }, -- (sfkfresh: on the printed skull)
             { name = "Razorclaw the Butcher",      floor = 1, x = 0.327, y = 0.447 },
             { name = "Baron Silverlaine",          floor = 1, x = 0.162, y = 0.807 },
             { name = "Deathsworn Captain",         floor = 2, x = 0.630, y = 0.525 },
             { name = "Odo the Blindwatcher",       floor = 2, x = 0.583, y = 0.828 },
-            { name = "Fenrus the Devourer",        floor = 3, x = 0.546, y = 0.627 },
-            { name = "Arugal's Voidwalker",        floor = 3, x = 0.492, y = 0.710 },
-            { name = "Wolf Master Nandos",         floor = 3, x = 0.590, y = 0.533 },
-            { name = "Archmage Arugal",            floor = 3, x = 0.685, y = 0.334 },
+            { name = "Fenrus the Devourer",        floor = 3, x = 0.543, y = 0.538 }, -- (sfktower: on the printed skull)
+            { name = "Arugal's Voidwalker",        floor = 3, x = 0.593, y = 0.538 }, -- (sfktower: right next to it)
+            { name = "Wolf Master Nandos",         floor = 4, x = 0.590, y = 0.533 },
+            { name = "Archmage Arugal",            floor = 4, x = 0.625, y = 0.191 }, -- (sfkclean: his green dot, the room's top corner)
         },
     },
     ["The Stockade"] = {
@@ -982,6 +1077,108 @@ FDJ.RenderMapLinks = function(holder, data, floorIndex, artW, artH, baseH)
     end
     frame.dungeonMapLinkByIndex = byIndex
     for i = shown + 1, #arrows do arrows[i]:Hide() end
+end
+-- gillpatrol (2.1.7, M 26 Nov 2026: "I just wanna make one boss move. And if
+-- you hover the boss, it's gonna stop moving ... confirm that this also
+-- works when they press M ... in the dungeon"): a boss pin with a walk
+-- (mapBoss.walk = { x1, y1, x2, y2, ... }, a loop on the map) goes round it
+-- at a walk, a lap about every 40 seconds; while the pointer is on it, it
+-- stands still. It moves only while its map is shown (the journal's or the
+-- M map's, which draws the same pins), and goes on from where it was when
+-- the map is drawn again. Any other pin: still.
+FDJ.WALK_SPEED = 0.016 -- of the map's width a second
+-- walkstop (same night: "give it just a tooltip that says right click to
+-- stop moving. It might be annoying for some people to see them moving all
+-- the time"): a right-click on a walking pin stops all of them, another sets
+-- them going again (kept for every character: ForeverDungeonJournalDB.mapWalkOff).
+do
+    local strings = {
+        enUS = { "Right-click to stop it moving", "Right-click to let it move again" },
+        deDE = { "Rechtsklick: anhalten", "Rechtsklick: wieder laufen lassen" },
+        frFR = { "Clic droit pour l'arrêter", "Clic droit pour le refaire bouger" },
+        esES = { "Clic derecho para detenerlo", "Clic derecho para que vuelva a moverse" },
+        itIT = { "Clic destro per fermarlo", "Clic destro per farlo muovere di nuovo" },
+        ptBR = { "Clique com o botão direito para pará-lo", "Clique com o botão direito para movê-lo de novo" },
+        ruRU = { "ПКМ: остановить", "ПКМ: снова двигаться" },
+        koKR = { "오른쪽 클릭: 멈추기", "오른쪽 클릭: 다시 움직이기" },
+        zhCN = { "右键点击：停止移动", "右键点击：恢复移动" },
+        zhTW = { "右鍵點擊：停止移動", "右鍵點擊：恢復移動" },
+    }
+    strings.esMX = strings.esES
+    for locale, pair in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t then
+            if t.MAP_WALK_STOP == nil then t.MAP_WALK_STOP = pair[1] end
+            if t.MAP_WALK_GO == nil then t.MAP_WALK_GO = pair[2] end
+        end
+    end
+end
+FDJ.MapWalkOff = function()
+    return type(ForeverDungeonJournalDB) == "table" and ForeverDungeonJournalDB.mapWalkOff == true
+end
+FDJ.WalkMapPin = function(marker, mapBoss, artW, artH)
+    local walk = mapBoss and mapBoss.walk
+    if type(walk) ~= "table" or #walk < 6 then
+        if marker.fdjWalk then marker:SetScript("OnUpdate", nil) marker.fdjWalk = nil end
+        return
+    end
+    -- the loop's stretches, in the map's own measure (a unit across = 1)
+    local legs, total = {}, 0
+    local n = math.floor(#walk / 2)
+    for i = 1, n do
+        local j = (i % n) + 1
+        local x0, y0, x1, y1 = walk[2 * i - 1], walk[2 * i], walk[2 * j - 1], walk[2 * j]
+        local len = math.sqrt((x1 - x0) ^ 2 + ((y1 - y0) * 683 / 1024) ^ 2)
+        legs[#legs + 1] = { x0, y0, x1, y1, len }
+        total = total + len
+    end
+    if total <= 0 then return end
+    if not marker.fdjWalkHooked then
+        marker.fdjWalkHooked = true
+        marker:HookScript("OnEnter", function(self)
+            if not self.fdjWalk then return end
+            GameTooltip:AddLine(L(FDJ.MapWalkOff() and "MAP_WALK_GO" or "MAP_WALK_STOP"), 0.55, 0.80, 1.00)
+            GameTooltip:Show()
+        end)
+        marker:HookScript("OnMouseUp", function(self, button)
+            if button ~= "RightButton" or not self.fdjWalk then return end
+            if type(ForeverDungeonJournalDB) ~= "table" then ForeverDungeonJournalDB = {} end
+            ForeverDungeonJournalDB.mapWalkOff = (not FDJ.MapWalkOff()) or nil
+            if GameTooltip:IsOwned(self) then -- (the tooltip again, with the other line)
+                if type(ExecuteFrameScript) == "function" and pcall(ExecuteFrameScript, self, "OnEnter") then return end
+                local onEnter = self:GetScript("OnEnter")
+                if onEnter then pcall(onEnter, self) end
+                GameTooltip:AddLine(L(FDJ.MapWalkOff() and "MAP_WALK_GO" or "MAP_WALK_STOP"), 0.55, 0.80, 1.00)
+                GameTooltip:Show()
+            end
+        end)
+    end
+    local state = marker.fdjWalk
+    if not state or state.walk ~= walk then
+        state = { walk = walk, at = 0 }
+        marker.fdjWalk = state
+    end
+    state.legs, state.total, state.w, state.h = legs, total, artW, artH
+    local function Place(self)
+        local at, legsNow = state.at % state.total, state.legs
+        for _, leg in ipairs(legsNow) do
+            if at <= leg[5] then
+                local t = leg[5] > 0 and at / leg[5] or 0
+                local x, y = leg[1] + (leg[3] - leg[1]) * t, leg[2] + (leg[4] - leg[2]) * t
+                self:ClearAllPoints()
+                self:SetPoint("CENTER", self:GetParent(), "TOPLEFT", x * state.w, -(y * state.h))
+                self.fdjPX, self.fdjPY = x * state.w, y * state.h
+                return
+            end
+            at = at - leg[5]
+        end
+    end
+    Place(marker)
+    marker:SetScript("OnUpdate", function(self, elapsed)
+        if self:IsMouseOver() or FDJ.MapWalkOff() then return end -- (hovered, or stopped by a right-click: it stands still)
+        state.at = (state.at + FDJ.WALK_SPEED * (elapsed or 0)) % state.total
+        Place(self)
+    end)
 end
 -- Three gold flashes over about two and a half seconds.
 FDJ.PulseMapLink = function(a)
@@ -2131,8 +2328,10 @@ local function GetTooltipRenderedItemColor(itemID)
         local ok = pcall(qualityScanTooltip.SetHyperlink, qualityScanTooltip, "item:" .. tostring(itemID))
         if ok then
             local line = _G["ForeverDungeonJournalQualityScanTooltipTextLeft1"]
-            if line and line.GetTextColor and line.GetText and line:GetText() and line:GetText() ~= ""
-                and not (RETRIEVING_ITEM_INFO and line:GetText() == RETRIEVING_ITEM_INFO) then
+            local lineText = line and line.GetText and line:GetText()
+            if type(issecretvalue) == "function" and issecretvalue(lineText) then lineText = nil end -- secrettip (2.1.6)
+            if line and line.GetTextColor and lineText and lineText ~= ""
+                and not (RETRIEVING_ITEM_INFO and lineText == RETRIEVING_ITEM_INFO) then
                 local r, g, b = line:GetTextColor()
                 qualityScanTooltip:Hide()
                 if type(r) == "number" and type(g) == "number" and type(b) == "number" then
@@ -2675,6 +2874,11 @@ local function ParseQuestRewardExtras(quest)
                 local repName, repAmount = token:match("^(.-)%s+([%+%-]%d+)$")
                 if repName and repAmount then
                     repName = repName:gsub("^%s+", ""):gsub("%s+$", "")
+                    -- capitalpill (2.1.7): "Faction capitals" (Ever After): the
+                    -- capitals of the faction the quest list is showing
+                    if repName == "Faction capitals" then
+                        repName = (selectedQuestFaction == "Horde") and "Horde capitals" or "Alliance capitals"
+                    end
                     if FDJ.LocalizeReputationName then
                         repName = FDJ.LocalizeReputationName(repName) or repName
                     else
@@ -2994,25 +3198,83 @@ FDJ.AbandonQuestByID = function(questID, name)
     if type(StaticPopup_Show) == "function" then StaticPopup_Show("ABANDON_QUEST", title or "") end
 end
 
+-- ownmenu (2.1.6, M 24 Nov 2026 in the Drowned City, right-clicking a mob's
+-- portrait to mark it: "attempt to perform numeric conversion on a secret
+-- number value (execution tainted by 'ForeverDungeonJournal')" in the
+-- game's menu code, and its Set Focus blocked): the quest rows' Share /
+-- Abandon menu was the game's own (MenuUtil, else the old dropdowns). Opened
+-- by an addon, the game's menu system keeps the frames it made for it, and
+-- the next menu the game opens for itself (a unit's, with its secret name)
+-- runs as the addon's and fails. The menu is now the journal's own: the same
+-- two lines, at the cursor, closed by a click elsewhere or the mouse
+-- leaving it; the game's menus are never touched.
 FDJ.ShowQuestRowMenu = function(owner, questID, name)
     if type(questID) ~= "number" or not IsQuestInLog(questID) then return end
     local share, abandon = SHARE_QUEST or "Share Quest", ABANDON_QUEST or "Abandon Quest"
     local canShare = FDJ.IsQuestShareableNow(questID) and (type(IsInGroup) ~= "function" or IsInGroup())
-    if MenuUtil and type(MenuUtil.CreateContextMenu) == "function" then
-        MenuUtil.CreateContextMenu(owner, function(_, root)
-            local b = root:CreateButton(share, function() FDJ.ShareQuestByID(questID) end)
-            if b and b.SetEnabled then b:SetEnabled(canShare and true or false) end
-            root:CreateButton(abandon, function() FDJ.AbandonQuestByID(questID, name) end)
+    local m = FDJ.questRowMenu
+    if not m then
+        m = CreateFrame("Frame", "ForeverDungeonJournalQuestRowMenu", UIParent, "BackdropTemplate")
+        FDJ.questRowMenu = m
+        m:SetFrameStrata("FULLSCREEN_DIALOG")
+        m:SetClampedToScreen(true)
+        m:EnableMouse(true)
+        m:SetBackdrop({
+            bgFile = "Interface\\Buttons\\WHITE8X8",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            edgeSize = 12,
+            insets = { left = 3, right = 3, top = 3, bottom = 3 },
+        })
+        m:SetBackdropColor(0.04, 0.04, 0.04, 0.95)
+        m:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+        local function Item(index)
+            local item = CreateFrame("Button", nil, m)
+            item:SetPoint("TOPLEFT", 5, -5 - (index - 1) * 20)
+            item:SetPoint("RIGHT", -5, 0)
+            item:SetHeight(20)
+            item:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+            item.text = item:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlight")
+            item.text:SetPoint("LEFT", 6, 0)
+            item:SetScript("OnClick", function(self)
+                m:Hide()
+                if self.fdjAction then self.fdjAction() end
+            end)
+            return item
+        end
+        m.share, m.abandon = Item(1), Item(2)
+        m:SetScript("OnShow", function(self)
+            self.fdjAway = 0
+            pcall(self.RegisterEvent, self, "GLOBAL_MOUSE_DOWN")
         end)
-        return
+        m:SetScript("OnHide", function(self) pcall(self.UnregisterEvent, self, "GLOBAL_MOUSE_DOWN") end)
+        m:SetScript("OnEvent", function(self)
+            if not self:IsMouseOver() then self:Hide() end
+        end)
+        m:SetScript("OnUpdate", function(self, elapsed)
+            if self:IsMouseOver() then
+                self.fdjAway = 0
+            else
+                self.fdjAway = (self.fdjAway or 0) + elapsed
+                if self.fdjAway > 1.5 then self:Hide() end
+            end
+        end)
     end
-    if type(EasyMenu) == "function" and CreateFrame then
-        FDJ.questRowMenuFrame = FDJ.questRowMenuFrame or CreateFrame("Frame", "ForeverDungeonJournalQuestRowMenu", UIParent, "UIDropDownMenuTemplate")
-        EasyMenu({
-            { text = share, notCheckable = true, disabled = not canShare, func = function() FDJ.ShareQuestByID(questID) end },
-            { text = abandon, notCheckable = true, func = function() FDJ.AbandonQuestByID(questID, name) end },
-        }, FDJ.questRowMenuFrame, "cursor", 0, 0, "MENU")
-    end
+    m:Hide()
+    m.share.text:SetText(share)
+    m.share.fdjAction = canShare and function() FDJ.ShareQuestByID(questID) end or nil
+    m.share:SetEnabled(canShare and true or false)
+    m.share.text:SetTextColor(canShare and 1 or 0.5, canShare and 1 or 0.5, canShare and 1 or 0.5)
+    m.abandon.text:SetText(abandon)
+    m.abandon.fdjAction = function() FDJ.AbandonQuestByID(questID, name) end
+    m.abandon.text:SetTextColor(1, 1, 1)
+    local wide = math.max(m.share.text:GetStringWidth() or 0, m.abandon.text:GetStringWidth() or 0)
+    m:SetSize(math.max(120, math.ceil(wide) + 28), 50)
+    local scale = UIParent:GetEffectiveScale() or 1
+    local x, y = GetCursorPosition()
+    m:ClearAllPoints()
+    m:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", (x or 0) / scale - 4, (y or 0) / scale + 4)
+    m:Show()
+    if GameTooltip then GameTooltip:Hide() end
 end
 
 FDJ.SetQuestShareButtonVisual = function(button, shareable, canShareNow)
@@ -4820,6 +5082,23 @@ local function UpdateItemComparison(owner)
     end
 end
 
+-- secrettip (2.1.6, a player's report, 25 Nov 2026: "Journal.lua:4883:
+-- attempt to compare local 'text' (a secret string value, while execution
+-- tainted by 'ForeverDungeonJournal')", 135 times, mousing over an item
+-- with ATT loaded): the game can hand the tooltip's lines over as secret
+-- text, which an addon may show but not compare or search. A tooltip line's
+-- text, or nil when it is secret. (on FDJ: this file is at Lua's limit of locals)
+function FDJ.TipLineText(fontString)
+    local text = fontString and fontString.GetText and fontString:GetText()
+    if type(issecretvalue) == "function" and issecretvalue(text) then return nil end
+    return text
+end
+function FDJ.TipCopyText(src, dst)
+    local text = src:GetText()
+    if type(issecretvalue) == "function" and issecretvalue(text) then dst:SetText(text) return end
+    dst:SetText(text or "")
+end
+
 local function InsertTooltipLineBeforeRequiredLevel(tooltip, text, r, g, b)
     if not tooltip or not text or text == "" or not tooltip.GetName or not tooltip.NumLines then return false end
     local tipName = tooltip:GetName()
@@ -4833,7 +5112,7 @@ local function InsertTooltipLineBeforeRequiredLevel(tooltip, text, r, g, b)
     local requiredIndex
     for i = 1, lineCount do
         local left = _G[tipName .. "TextLeft" .. i]
-        local lineText = left and left:GetText()
+        local lineText = FDJ.TipLineText(left)
         if type(lineText) == "string" and requiredNeedle ~= "" and lineText:find(requiredNeedle, 1, true) then
             requiredIndex = i
             break
@@ -4851,12 +5130,12 @@ local function InsertTooltipLineBeforeRequiredLevel(tooltip, text, r, g, b)
         local dstL = _G[tipName .. "TextLeft" .. (i + 1)]
         local dstR = _G[tipName .. "TextRight" .. (i + 1)]
         if srcL and dstL then
-            dstL:SetText(srcL:GetText() or "")
+            FDJ.TipCopyText(srcL, dstL)
             local cr, cg, cb, ca = srcL:GetTextColor()
             dstL:SetTextColor(cr or 1, cg or 1, cb or 1, ca or 1)
         end
         if srcR and dstR then
-            dstR:SetText(srcR:GetText() or "")
+            FDJ.TipCopyText(srcR, dstR)
             local cr, cg, cb, ca = srcR:GetTextColor()
             dstR:SetTextColor(cr or 1, cg or 1, cb or 1, ca or 1)
         end
@@ -4878,7 +5157,7 @@ end
 function FDJ.AddUnseenItemHint(tooltip)
     if not tooltip or not tooltip.GetName or not tooltip:GetName() then return false end
     local first = _G[tooltip:GetName() .. "TextLeft1"]
-    local text = first and first:IsShown() and first:GetText()
+    local text = first and first:IsShown() and FDJ.TipLineText(first) -- secrettip
     if not text then return false end
     if text ~= (RETRIEVING_ITEM_INFO or "Retrieving item information") and text ~= "Retrieving item information" then return false end
     tooltip:AddLine(" ")
@@ -4946,7 +5225,7 @@ local function ShowItemTooltip(row)
         if row.item[6] == "RANDOM_ENCHANT" and itemTooltip.GetName and itemTooltip:GetName() then
             for i = 1, itemTooltip:NumLines() or 0 do
                 local line = _G[itemTooltip:GetName() .. "TextLeft" .. i]
-                local text = line and line:GetText()
+                local text = FDJ.TipLineText(line) -- secrettip
                 if text and (text == statText or (ITEM_RANDOM_ENCHANT and text == ITEM_RANDOM_ENCHANT)) then
                     already = true
                     break
@@ -4977,6 +5256,8 @@ local function ShowItemTooltip(row)
         itemTooltip:AddLine(L("ITEM_CLICK_MAP"), 0.35, 1.00, 0.35, true)
     elseif row.fdjBossJump and not row.mapLocation and FDJ.BossDropSource and FDJ.BossDropSource(row.item[1]) then
         itemTooltip:AddLine(L("ITEM_CLICK_BOSS"), 0.35, 1.00, 0.35, true)
+    elseif type(row.fdjClickHint) == "string" and row.fdjClickHint ~= "" then -- clickhint (2.1.6): what a click on it does, its owner's words
+        itemTooltip:AddLine(row.fdjClickHint, 0.35, 1.00, 0.35, true)
     end
     if FDJ.SetStripHint then pcall(FDJ.SetStripHint, itemTooltip, row) end -- setstrip (2.0.8)
     itemTooltip:Show()
@@ -5049,17 +5330,36 @@ do
         return setOf[itemID]
     end
 
+    -- pvpstrip (2.1.6, M 25 Nov 2026, the PvP rewards: "once you click on
+    -- these items, it kind of uses the same style as when you click on a
+    -- tier item, and it pops up the other levels for the item"): an item
+    -- may bring its own row (owner.fdjStrip = { ids, labels = { { text, r,
+    -- g, b }, ... }, show = key, hide = key }): an item's level versions,
+    -- each with its level under it.
+    local function OwnStrip(owner)
+        local own = owner and owner.fdjStrip
+        if type(own) == "table" and type(own.ids) == "table" and #own.ids > 1 then return own end
+        return nil
+    end
+    local function StripItems(owner)
+        local own = OwnStrip(owner)
+        if own then return own.ids end
+        return FDJ.ItemSetOf(owner.item[1])
+    end
     -- the click is free (not a map spot or a jump to the boss that drops it)
     local function Clickable(owner)
         if not (owner and owner.fdjSetClick and type(owner.item) == "table") then return false end
         if owner.fdjMapLocation then return false end
+        if OwnStrip(owner) then return true end -- pvpstrip
         if owner.fdjBossJump and FDJ.BossDropSource and FDJ.BossDropSource(owner.item[1]) then return false end
         return FDJ.ItemSetOf(owner.item[1]) ~= nil
     end
 
     function FDJ.SetStripHint(tip, owner)
         if not Clickable(owner) then return end
-        tip:AddLine(L(FDJ.setStripOwner == owner and "SET_CLICK_HIDE" or "SET_CLICK_SHOW"), 0.35, 1.00, 0.35, true)
+        local own = OwnStrip(owner)
+        local show, hide = (own and own.show) or "SET_CLICK_SHOW", (own and own.hide) or "SET_CLICK_HIDE"
+        tip:AddLine(L(FDJ.setStripOwner == owner and hide or show), 0.35, 1.00, 0.35, true)
     end
 
     local strip
@@ -5292,7 +5592,7 @@ do
         -- forgotten, so going back to the piece doesn't bring the row back
         -- (a new click does)
         if FDJ.setStripOwner and FDJ.setStripOwner ~= owner then FDJ.setStripOwner = nil end
-        local set = FDJ.setStripOwner == owner and Clickable(owner) and FDJ.ItemSetOf(owner.item[1]) or nil
+        local set = FDJ.setStripOwner == owner and Clickable(owner) and StripItems(owner) or nil
         if not set or not (itemTooltip and itemTooltip:IsShown()) then
             if strip then strip:Hide() if strip.fdjShield then strip.fdjShield:Hide() end end -- (setbridge)
             return
@@ -5301,6 +5601,7 @@ do
         local current = tonumber(owner.item[1])
         local fallback = tonumber(owner.item[4]) or 3
         local cellW = SIZE + EDGE * 2
+        local labels = OwnStrip(owner) and OwnStrip(owner).labels or nil -- pvpstrip
         for i, id in ipairs(set) do
             local c = Cell(i)
             if C_Item and type(C_Item.RequestLoadItemDataByID) == "function" then pcall(C_Item.RequestLoadItemDataByID, id) end
@@ -5320,22 +5621,48 @@ do
             c.icon:Show()
             c:Show()
             c.id = id
+            -- pvpstrip: the version's level under it
+            local label = labels and labels[i]
+            if label then
+                if not c.label then
+                    c.label = strip:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlightSmall")
+                    c.label:SetJustifyH("CENTER")
+                end
+                c.label:ClearAllPoints()
+                c.label:SetPoint("TOP", c, "BOTTOM", 0, -3)
+                c.label:SetText(label[1] or "")
+                c.label:SetTextColor(label[2] or 1, label[3] or 1, label[4] or 1)
+                c.label:Show()
+            elseif c.label then
+                c.label:Hide()
+            end
         end
         for i = #set + 1, #strip.cells do
             strip.cells[i]:Hide()
             strip.cells[i].id = nil
+            if strip.cells[i].label then strip.cells[i].label:Hide() end
         end
         local n = #set
         local w = (PAD + 2) * 2 + n * cellW + (n - 1) * GAP
-        local h = (PAD + 2) * 2 + cellW
+        local h = (PAD + 2) * 2 + cellW + (labels and 15 or 0)
         strip:SetSize(w, h)
         strip.fdjPinned, strip.fdjAway = nil, 0
         local tipScale = itemTooltip.GetEffectiveScale and itemTooltip:GetEffectiveScale() or 1
         local uiScale = UIParent and UIParent.GetEffectiveScale and UIParent:GetEffectiveScale() or 1
         if tipScale > 0 and uiScale > 0 then strip:SetScale(tipScale / uiScale) end
         -- the row sits just over the item (not on it); the tooltip around it
+        -- stripabove (2.1.6, M 25 Nov 2026: "when I'm in compact view and I'm
+        -- trying to click on items to see all the levels ... I cannot ... when
+        -- I move the cursor to reach the tooltip, it disappears"): an item in
+        -- a line of icons (owner.fdjStripAbove) has it straight over it, its
+        -- left edge on the item's, so the mouse goes up onto it without
+        -- crossing the icon beside it
         strip:ClearAllPoints()
-        strip:SetPoint("BOTTOMLEFT", owner.icon or owner, "TOPRIGHT", 4, 8)
+        if owner.fdjStripAbove then
+            strip:SetPoint("BOTTOMLEFT", owner, "TOPLEFT", 0, 1)
+        else
+            strip:SetPoint("BOTTOMLEFT", owner.icon or owner, "TOPRIGHT", 4, 8)
+        end
         strip:Show()
         -- setbridge: from the item's top edge to the top of the row, from the
         -- item's left edge to the row's right end
@@ -6683,10 +7010,21 @@ RefreshQuestList = function()
 
     do -- lostquest: lost quests aren't counted
         local shownCount = FDJ.questMainCount or #visibleQuestIndexes
-        for i = 1, shownCount do
-            if quests[visibleQuestIndexes[i]] and FDJ.IsQuestLost(quests[visibleQuestIndexes[i]]) then shownCount = shownCount - 1 end
+        -- donecount (2.1.7, Vakos on Discord, 25 Nov 2026, with M: "instead of
+        -- ... just saying '7', make it say '7/7' if you completed all of the
+        -- dungeon's quests ... or however many quests you've done so far out
+        -- of 7"): the quests handed in out of every quest counted
+        local done = FDJ.questDoneHidden or 0
+        for i = 1, (FDJ.questMainCount or #visibleQuestIndexes) do
+            local quest = quests[visibleQuestIndexes[i]]
+            if quest and FDJ.IsQuestLost(quest) then
+                shownCount = shownCount - 1
+            elseif quest and FDJ.QuestTurnedIn(quest.id) then
+                done = done + 1
+            end
         end
-        frame.questListTitle:SetText(L("QUESTS") .. "  |  " .. (shownCount + (FDJ.questDoneHidden or 0))) -- (hidedone: still every quest)
+        local total = shownCount + (FDJ.questDoneHidden or 0) -- (hidedone: still every quest)
+        frame.questListTitle:SetText(L("QUESTS") .. "  |  " .. math.min(done, total) .. "/" .. total)
         if FDJ.UpdateQuestPostButton then FDJ.UpdateQuestPostButton(shownCount) end -- postquests (2.1.3)
     end
     if FDJ.UpdateQuestsTBD then FDJ.UpdateQuestsTBD() end
@@ -8503,6 +8841,9 @@ local function RefreshPrerequisiteQuestDetail(step)
     cursorY = FDJ.PlaceDungeonStepLabel((not isItemStep) and details.dungeonStep ~= false and (details.dungeonStep == true or FDJ.ObjectiveInsideDungeon(details, selectedDungeon) -- (insideaudit: true by hand)
         or details.startsInDungeon or FDJ.StartsInsideDungeon(details.pickup)
         or FDJ.StartItemDropsIn(details, selectedDungeon)) and true or false, cursorY)
+    -- steprep (2.1.6): a step's reputation needs (details.repNeeds), above
+    -- Objective as on a quest's page
+    if FDJ.PlaceRepNeeds and details.repNeeds then cursorY = FDJ.PlaceRepNeeds(details, cursorY) end
     frame.questObjectiveHeader:ClearAllPoints()
     frame.questObjectiveHeader:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
     frame.questObjectiveHeader:Show()
@@ -8784,7 +9125,15 @@ local function RefreshPrerequisiteQuestDetail(step)
     prereqAlsoItems = prereqAlsoItems or {}
     local prereqXP = GetPrerequisiteRewardXP(questID)
     local prereqMoney = GetPrerequisiteRewardMoney(questID)
-    local hasPrereqRewards = (#prereqRewardItems > 0) or (#prereqAlsoItems > 0) or (prereqXP and prereqXP > 0) or (prereqMoney > 0)
+    -- steprep: the reputation a step gives (details.repRewards = { { "Faction", amount }, ... }),
+    -- as the pills of a quest's page
+    local prereqReps = {}
+    for _, rep in ipairs(type(details.repRewards) == "table" and details.repRewards or {}) do
+        if type(rep) == "table" and rep[1] and tonumber(rep[2]) then
+            prereqReps[#prereqReps + 1] = { FDJ.LocalizeReputationName and FDJ.LocalizeReputationName(rep[1]) or rep[1], rep[2] }
+        end
+    end
+    local hasPrereqRewards = (#prereqRewardItems > 0) or (#prereqAlsoItems > 0) or (prereqXP and prereqXP > 0) or (prereqMoney > 0) or (#prereqReps > 0)
     if frame.questRewardAlsoHeader then frame.questRewardAlsoHeader:Hide() end
 
     if hasPrereqRewards then
@@ -8884,6 +9233,10 @@ local function RefreshPrerequisiteQuestDetail(step)
         end
 
         if hasBar then cursorY = cursorY + 32 end
+        if #prereqReps > 0 and FDJ.LayoutRepPills then -- steprep
+            local repHeight = FDJ.LayoutRepPills(prereqReps, cursorY, detailWidth - 8)
+            if repHeight > 0 then cursorY = cursorY + repHeight + 4 end
+        end
     else
         frame.questRewardHeader:SetText("")
         if frame.questXPReward then frame.questXPReward:Hide() end
@@ -8894,6 +9247,41 @@ local function RefreshPrerequisiteQuestDetail(step)
     FDJ.ApplyQuestDetailScroll("step:" .. tostring(selectedDungeon) .. ":" .. tostring(selectedPrereqParentQuestID) .. ":" .. tostring(step.id or step.name), cursorY)
     UpdateScrollBarVisibility(frame.questDetailScroll, cursorY)
     return true
+end
+
+-- chainstay (2.1.6, M 25 Nov 2026: "I click on the exclamation point, which
+-- in a chain, if I haven't completed the steps, should open the chain. And it
+-- does open the chain, but ... it pushes the page back up. So I have to
+-- scroll back down to see the chain"): a quest (or a chain step) opened from
+-- the page of its dungeon's quests already open (the round !, Show Quest
+-- Chain) does not open that page again: the list stays where it was, moved
+-- only as far as needed to show the quest with its chain unfolded.
+FDJ.SameQuestPage = function(dungeonName)
+    return frame ~= nil and frame:IsShown() and frame.currentView ~= "home" and dungeonName ~= nil
+        and selectedDungeon == dungeonName and selectedMode == "quests"
+        and frame.questLeftPanel ~= nil and frame.questLeftPanel:IsShown()
+        and not (frame.dungeonMapPanel and frame.dungeonMapPanel:IsShown())
+end
+FDJ.ShowQuestRowInList = function(questID)
+    local scroll, content = frame and frame.questListScroll, frame and frame.questContent
+    if not (scroll and content and questID) then return end
+    for _, button in ipairs(questButtons) do
+        if button:IsShown() and button.questID == questID then
+            local top, listTop = button:GetTop(), content:GetTop()
+            if not (top and listTop) then return end
+            local y = listTop - top                       -- the row's top in the list
+            local bottom = y + (button:GetHeight() or 0)  -- with its chain
+            local view = scroll:GetHeight() or 0
+            local now = scroll:GetVerticalScroll() or 0
+            local most = math.max(0, (content:GetHeight() or 0) - view)
+            local want = now
+            if bottom > now + view then want = bottom - view end -- its chain under the list's bottom: up as far as that
+            if y < want then want = y end                        -- (never past the row's own top)
+            want = math.max(0, math.min(most, want))
+            if math.abs(want - now) > 0.5 then scroll:SetVerticalScroll(want) end
+            return
+        end
+    end
 end
 
 RefreshQuestDetail = function()
@@ -10289,6 +10677,146 @@ function FDJ.SpreadMapPins(markers, count, size)
     end
 end
 
+-- bossgroup (2.1.7, M 26 Nov 2026 on Blackrock Depths' map: "the ring of law
+-- is a complete mess. With all those boss pins together, I think we should
+-- just have a skull icon, and then you can click on it and it's gonna show
+-- you below all the ring bosses"; groupup: above it): a map's data.groups = { key = { floor, x,
+-- y, nameKey } }, its bosses marked group = key: one skull pin in their
+-- place; a click opens the list of them over it (portrait and name, each
+-- to its boss page), another click closes it.
+do
+    local strings = {
+        enUS = { "Ring of Law", "Click to show its bosses", "Click to hide them" },
+        deDE = { "Ring des Gesetzes", "Klicken: die Bosse zeigen", "Klicken: ausblenden" },
+        frFR = { "Cercle de Loi", "Cliquez pour voir ses boss", "Cliquez pour les masquer" },
+        esES = { "Círculo de la Ley", "Haz clic para ver sus jefes", "Haz clic para ocultarlos" },
+        itIT = { "Ring of Law", "Clicca per vedere i suoi boss", "Clicca per nasconderli" },
+        ptBR = { "Círculo da Lei", "Clique para ver os chefes", "Clique para ocultá-los" },
+        ruRU = { "Кольцо Закона", "Щелкните, чтобы увидеть боссов", "Щелкните, чтобы скрыть" },
+        koKR = { "법의 심판장", "클릭하면 우두머리 목록을 봅니다", "클릭하면 숨깁니다" },
+        zhCN = { "律法之环", "点击显示首领", "点击隐藏" },
+        zhTW = { "秩序競技場", "點擊顯示首領", "點擊隱藏" },
+    }
+    strings.esMX = strings.esES
+    for locale, t3 in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t then
+            if t.MAP_RING_OF_LAW == nil then t.MAP_RING_OF_LAW = t3[1] end
+            if t.MAP_GROUP_SHOW == nil then t.MAP_GROUP_SHOW = t3[2] end
+            if t.MAP_GROUP_HIDE == nil then t.MAP_GROUP_HIDE = t3[3] end
+        end
+    end
+end
+FDJ.RenderMapBossGroups = function(holder, data, floorIndex, artW, artH, size, dungeonName)
+    if not frame then return end
+    frame.dungeonMapGroups = frame.dungeonMapGroups or {}
+    local pool, used = frame.dungeonMapGroups, 0
+    local dungeon = DB[dungeonName]
+    for key, grp in pairs((data and data.groups) or {}) do
+        if (grp.floor or 1) == floorIndex then
+            used = used + 1
+            local g = pool[used]
+            if not g then
+                g = CreateFrame("Button", nil, holder)
+                g.portrait = g:CreateTexture(nil, "ARTWORK")
+                g.portrait:SetAllPoints()
+                g.border = g:CreateTexture(nil, "OVERLAY")
+                g.border:SetPoint("CENTER")
+                g.border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+                g.border:SetTexCoord(0, 0.6, 0, 0.6)
+                g.list = CreateFrame("Frame", nil, g, BackdropTemplateMixin and "BackdropTemplate" or nil)
+                if g.list.SetBackdrop then
+                    g.list:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+                        edgeSize = 10, insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+                    g.list:SetBackdropColor(0, 0, 0, 0.85)
+                    g.list:SetBackdropBorderColor(0.60, 0.50, 0.30, 1)
+                end
+                g.list:Hide()
+                g.rows = {}
+                g:SetScript("OnEnter", function(self)
+                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                    GameTooltip:SetText(self.title or "")
+                    GameTooltip:AddLine(L(self.list:IsShown() and "MAP_GROUP_HIDE" or "MAP_GROUP_SHOW"), 0.55, 0.80, 1.00)
+                    GameTooltip:Show()
+                end)
+                g:SetScript("OnLeave", function() GameTooltip:Hide() end)
+                g:SetScript("OnClick", function(self)
+                    self.list:SetShown(not self.list:IsShown())
+                    if GameTooltip:IsOwned(self) then self:GetScript("OnEnter")(self) end
+                end)
+                pool[used] = g
+            end
+            if g:GetParent() ~= holder then g:SetParent(holder) end
+            g:SetSize(size, size)
+            g.border:SetSize(size * 1.55, size * 1.55)
+            g:SetFrameLevel(holder:GetFrameLevel() + 11)
+            g.portrait:SetTexture("Interface\\TargetingFrame\\UI-TargetingFrame-Skull")
+            g.portrait:SetTexCoord(0, 1, 0, 1)
+            g.title = grp.nameKey and L(grp.nameKey) or key
+            g:ClearAllPoints()
+            g:SetPoint("CENTER", holder, "TOPLEFT", grp.x * artW, -(grp.y * artH))
+            g:SetShown(size > 0)
+            -- the list: its bosses in the journal's order
+            local rowH = math.max(18, math.floor(size * 0.75))
+            local n, widest = 0, 0
+            for idx, b in ipairs((dungeon and dungeon.bosses) or {}) do
+                local inGroup = false
+                for _, mb in ipairs(data.bosses or {}) do
+                    if mb.group == key and mb.name == b.name then inGroup = true break end
+                end
+                if inGroup then
+                    n = n + 1
+                    local row = g.rows[n]
+                    if not row then
+                        row = CreateFrame("Button", nil, g.list)
+                        row.pic = row:CreateTexture(nil, "ARTWORK")
+                        row.pic:SetPoint("LEFT", 4, 0)
+                        row.text = row:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlightSmall")
+                        row.text:SetPoint("LEFT", row.pic, "RIGHT", 5, 0)
+                        row.hl = row:CreateTexture(nil, "HIGHLIGHT")
+                        row.hl:SetAllPoints()
+                        row.hl:SetColorTexture(1, 0.82, 0, 0.18)
+                        g.rows[n] = row
+                    end
+                    row:SetHeight(rowH)
+                    row.pic:SetSize(rowH - 2, rowH - 2)
+                    row.pic:SetTexCoord(0, 1, 0, 1)
+                    if not SetBossPortrait(row.pic, dungeonName, b) then
+                        row.pic:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
+                        row.pic:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+                    end
+                    row.text:SetText(BossName(b.name))
+                    widest = math.max(widest, (row.text:GetStringWidth() or 60) + rowH + 14)
+                    local bossIndex, rowDungeon = idx, dungeonName
+                    row:SetScript("OnClick", function()
+                        if FDJ.IsWorldMapOverlayAttached and FDJ.IsWorldMapOverlayAttached() and FDJ.OpenBossFromWorldMap then
+                            FDJ.OpenBossFromWorldMap(rowDungeon, bossIndex)
+                            return
+                        end
+                        if SetMode and SelectBoss then
+                            SetMode("bosses")
+                            SelectBoss(bossIndex)
+                        end
+                    end)
+                    row:ClearAllPoints()
+                    row:SetPoint("TOPLEFT", g.list, "TOPLEFT", 3, -3 - (n - 1) * rowH)
+                    row:SetPoint("RIGHT", g.list, "RIGHT", -3, 0)
+                    row:Show()
+                end
+            end
+            for i = n + 1, #g.rows do g.rows[i]:Hide() end
+            g.list:SetSize(math.max(120, widest + 6), n * rowH + 6)
+            g.list:ClearAllPoints()
+            -- (groupup, M 26 Nov 2026, the list cut off by the map's bottom
+            -- edge: "They should just appear ... at the top of the ring of law
+            -- icon"): above the skull
+            g.list:SetPoint("BOTTOM", g, "TOP", 0, size * 0.35)
+            g.list:SetFrameLevel(holder:GetFrameLevel() + 40) -- over every pin
+            g.list:Hide() -- (closed on each drawing of the map)
+        end
+    end
+    for i = used + 1, #pool do pool[i]:Hide() end
+end
 FDJ.RenderCustomDungeonMap = function(data, floorIndex)
     if not frame or not frame.dungeonMapArtHolder or not data then return end
     ClearDungeonMapArt()
@@ -10534,7 +11062,7 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
             or (FDJ.MapQuestsHidden and FDJ.MapQuestsHidden(selectedDungeon))
             or (FDJ.QuestMatchesFaction and selectedQuestFaction and not FDJ.QuestMatchesFaction(questEntry, selectedQuestFaction))
             or (FDJ.RPGQuestHidden and FDJ.RPGQuestHidden(selectedDungeon, questEntry)))
-        if (mapBoss.floor or 1) == floorIndex and not questHidden then
+        if (mapBoss.floor or 1) == floorIndex and not questHidden and not mapBoss.group then -- (bossgroup: a group's bosses in its own pin)
             shown = shown + 1
             local marker = frame.dungeonMapBossMarkers[shown]
             if not marker then
@@ -10635,12 +11163,14 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
             if mapBoss.alt then marker:SetFrameLevel(holder:GetFrameLevel() + 8) end
             marker:SetShown(size > 0) -- boss icon size 0% hides them
             marker.fdjPX, marker.fdjPY = mapBoss.x * artW, mapBoss.y * artH -- pinspread
+            if FDJ.WalkMapPin then FDJ.WalkMapPin(marker, mapBoss, artW, artH) end -- gillpatrol
         end
     end
     for i = shown + 1, #frame.dungeonMapBossMarkers do
         frame.dungeonMapBossMarkers[i]:Hide()
     end
     if data.spreadPins and FDJ.SpreadMapPins then FDJ.SpreadMapPins(frame.dungeonMapBossMarkers, shown, size) end
+    if FDJ.RenderMapBossGroups then pcall(FDJ.RenderMapBossGroups, holder, data, floorIndex, artW, artH, size, selectedDungeon) end -- bossgroup
 
     -- Entrance: the usual instance-portal icon with a yellow, black-outlined
     -- "Entrance" label next to it.
@@ -10686,6 +11216,8 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
             e.label:ClearAllPoints()
             if ent.labelPos == "top" then
                 e.label:SetPoint("BOTTOM", e, "TOP", 0, 1)
+            elseif ent.labelPos == "bottomleft" then -- (smlibentrance: under the swirl, to its left)
+                e.label:SetPoint("TOPRIGHT", e, "BOTTOM", 4, -1)
             elseif ent.labelPos == "bottom" then
                 -- shaperpins (2.1.2): under the swirl; at the map's edge it
                 -- runs inwards instead of off the map.
@@ -10736,7 +11268,8 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
                 end)
                 t:SetScript("OnEnter", function(self)
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    GameTooltip:SetText(self.tipText or (self.toFloor and L("MAP_FLOOR", self.toFloor)) or self.noteText or "", 0.35, 1, 0.35)
+                    local c = self.tipColor
+                    GameTooltip:SetText(self.tipText or (self.toFloor and L("MAP_FLOOR", self.toFloor)) or self.noteText or "", c and c[1] or 0.35, c and c[2] or 1, c and c[3] or 0.35)
                     GameTooltip:Show()
                 end)
                 t:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -10753,11 +11286,16 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
             t.noteText = tr.note and L(tr.labelKey) or nil
             -- tipKey (2.0.9, M 16 Nov 2026 at The Drowned City's swim down): the
             -- ladder alone, its text only on hover
-            t.tipText = tr.tipKey and L(tr.tipKey, tr.to) or nil
-            t.label:SetText((tr.note or tr.tipKey) and "" or L(tr.labelKey or "MAP_FLOOR", tr.to))
+            -- ladderquiet (2.1.7, M 25 Nov 2026 on Shadowfang Keep's map,
+            -- "Level 2" over the ladder: "remove the level 2's text on top of
+            -- the ladder and everything else that's on top of the ladder.
+            -- Just leave it as a tooltip ... The map looks bad"): every
+            -- ladder alone; what it said (Level 2, Jump down, Shark exit ...)
+            -- on hover, in its own colour.
+            t.tipText = tr.tipKey and L(tr.tipKey, tr.to) or (not tr.note and L(tr.labelKey or "MAP_FLOOR", tr.to)) or nil
+            t.label:SetText("")
             -- (a transition's own colour: The Drowned City's red Shark exit)
-            local c = type(tr.color) == "table" and tr.color or nil
-            t.label:SetTextColor(c and c[1] or 0.35, c and c[2] or 1.00, c and c[3] or 0.35)
+            t.tipColor = type(tr.color) == "table" and tr.color or nil
             t:Show()
         end
     end
@@ -11282,12 +11820,14 @@ local function MakeHomeDungeonCard(parent, dungeonName)
         self.fullShade:SetColorTexture(1, 0.82, 0.18, 0.08)
         local activeDungeonName = self.dungeonName
         local dungeon = DB[activeDungeonName]
+        -- editmode (2.1.5): Reorder Dungeons says how to move the card (Systems/HomeEdit.lua)
+        if homeEditMode and FDJ.HomeEditCardEnter and FDJ.HomeEditCardEnter(self) then return end
         if not homeEditMode and FDJ.RPGLockedTooltip and FDJ.IsDungeonLocked and FDJ.IsDungeonLocked(activeDungeonName) then
             pcall(FDJ.RPGLockedTooltip, self, activeDungeonName)
             return
         end
         -- Normal cards need no tooltip (the card already shows the name and
-        -- clicking it is obvious); only Hide Dungeons mode and preview-only
+        -- clicking it is obvious); only Edit Mode and preview-only
         -- dungeons still explain themselves.
         if not homeEditMode and not (dungeon and dungeon.previewOnly) then return end
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -11324,6 +11864,8 @@ local function MakeHomeDungeonCard(parent, dungeonName)
     button:SetScript("OnClick", function(self)
         local activeDungeonName = self.dungeonName
         if not activeDungeonName then return end
+        -- editmode (2.1.5): Reorder Dungeons: a click picks the card up, the next puts it down
+        if homeEditMode and FDJ.HomeEditCardClick and FDJ.HomeEditCardClick(self) then return end
         if homeEditMode then
             -- keepshown (2.0.10): a hidden card is shown again, also when an
             -- auto-hide option hides it (it is then kept shown anyway); a shown
@@ -11377,15 +11919,55 @@ FDJ.RefreshHomeCards = function()
     if RefreshHomeDungeonCards then RefreshHomeDungeonCards() end
 end
 
+-- editmode (2.1.5, M 24 Nov 2026: "I also wanna replace hide dungeons with
+-- edit mode. In Edit mode, when we click we enter a ui kinda like hide
+-- dungeons did. In this UI, the icon tabs, char logs icons are replaced with
+-- edit mode buttons: Hide Dungeons, Re Order Dungeons, Grid Mode"): the Hide
+-- Dungeons button is now Edit Mode (Done while on). Its buttons, the order
+-- and View Mode: Systems/HomeEdit.lua.
+FDJ.IsHomeEditMode = function() return homeEditMode end
+FDJ.UpdateEditModeButton = function()
+    local b = frame and frame.hideDungeonsButton
+    local text = frame and frame.hideDungeonsButtonText
+    if not (b and text) then return end
+    b:SetBackdropColor(0.12, 0.115, 0.105, 0.98)
+    b:SetBackdropBorderColor(0.48, 0.40, 0.27, 1)
+    text:SetTextColor(1.00, 0.82, 0.27)
+    text:SetText(homeEditMode and L("DONE") or L("EDIT_MODE"))
+    text:ClearAllPoints()
+    text:SetPoint("CENTER", homeEditMode and -8 or 0, 0)
+    if frame.hideDungeonsDoneCheck then frame.hideDungeonsDoneCheck:SetShown(homeEditMode) end
+    local extra = homeEditMode and 44 or 26
+    b:SetWidth(math.max(126, math.min(180, math.ceil((text:GetStringWidth() or 100) + extra))))
+end
+-- quiet: the journal is closing (nothing redrawn)
+FDJ.SetHomeEditMode = function(on, quiet)
+    on = on and true or false
+    local was = homeEditMode
+    homeEditMode = on
+    if on and not was then FDJ.homeEditTool = "hide" end -- Hide Dungeons first, as the old button
+    if was and not on and FDJ.HomeEditLeft then pcall(FDJ.HomeEditLeft) end
+    FDJ.UpdateEditModeButton()
+    if not quiet and frame and RefreshHomeDungeonCards then RefreshHomeDungeonCards() end
+end
+
 RefreshHomeDungeonCards = function()
     if not frame or not frame.homeCardsContent or not frame.homeScroll then return end
 
     local shownDungeons = {}
-    for _, dungeonName in ipairs(ORDER) do
+    -- editmode (2.1.5): in the player's order (Reorder Dungeons); Reorder
+    -- Dungeons lists every dungeon, locked and hidden ones too.
+    local reorder = homeEditMode and FDJ.HomeEditTool and FDJ.HomeEditTool() == "reorder"
+    -- View Mode: "default", "small" (Smaller Cards) or "list" (List Mode)
+    local view = FDJ.HomeViewMode and FDJ.HomeViewMode() or "default"
+    local grid, listView = view == "small", view == "list"
+    for _, dungeonName in ipairs(FDJ.HomeOrder and FDJ.HomeOrder() or ORDER) do
         -- RPG Mode: locked dungeons always show (as sketches) and can't be
         -- hidden, so the hide editor only lists unlocked ones.
         local rpgLocked = FDJ.IsDungeonLocked and FDJ.IsDungeonLocked(dungeonName)
-        if not homeEditMode and FDJ.HomeFilterHides and FDJ.HomeFilterHides(dungeonName) then
+        if reorder then
+            shownDungeons[#shownDungeons + 1] = dungeonName
+        elseif not homeEditMode and FDJ.HomeFilterHides and FDJ.HomeFilterHides(dungeonName) then
             -- WoW Forever emblem filter: only Forever's new dungeons.
         elseif rpgLocked then
             if not homeEditMode then shownDungeons[#shownDungeons + 1] = dungeonName end
@@ -11399,9 +11981,18 @@ RefreshHomeDungeonCards = function()
     -- each at least as wide as in the normal window (2 columns at least).
     local gap = 12
     local cols = math.max(2, math.floor(((frame.homePanel:GetWidth() or 814) - 51 + gap) / (383 + gap)))
+    -- editmode (2.1.5): View Mode: Smaller Cards, four in a row (more in a
+    -- wider window); List Mode, one slim row per dungeon
+    if grid then
+        cols = math.max(3, math.floor(((frame.homePanel:GetWidth() or 814) - 51 + gap) / (176 + gap)))
+    elseif listView then
+        cols = 1
+    end
+    local cardHeight = (grid and 100) or (listView and 32) or 126
+    local rowGap = listView and 6 or gap
     local rows = math.max(1, math.ceil(#shownDungeons / cols))
-    local rowStep = 138
-    local contentHeight = (#shownDungeons == 0) and 126 or (rows * rowStep - 12)
+    local rowStep = cardHeight + rowGap
+    local contentHeight = (#shownDungeons == 0) and cardHeight or (rows * rowStep - rowGap)
     local viewportHeight = frame.homeScroll:GetHeight() or 0
     local needsScroll = viewportHeight > 0 and contentHeight > viewportHeight + 4
 
@@ -11429,7 +12020,7 @@ RefreshHomeDungeonCards = function()
 
         -- Every dungeon tile keeps exactly the same dimensions. If the final
         -- row has an odd number of dungeons, the unused slot simply stays empty.
-        card:SetWidth(cardWidth)
+        card:SetSize(cardWidth, cardHeight) -- (editmode: View Mode)
         card:ClearAllPoints()
         card:SetPoint("TOPLEFT", frame.homeCardsContent, "TOPLEFT", col * (cardWidth + gap), -row * rowStep)
 
@@ -11486,11 +12077,14 @@ RefreshHomeDungeonCards = function()
         card.doneTick:SetShown(allDone)
         card.doneGlow:SetShown(allDone)
         local factionIcon = playerFaction == "Horde" and HORDE_ICON or ALLIANCE_ICON
+        -- editmode (2.1.5): Smaller Cards / List Mode: a smaller crest
+        -- (Smaller Cards: and the numbers only)
+        local crest = (grid or listView) and 15 or 22
         card.counts:SetText(
-            "|T" .. factionIcon .. ":22:22:0:0|t "
+            "|T" .. factionIcon .. ":" .. crest .. ":" .. crest .. ":0:0|t "
             -- "2/6 quests" once at least one is done; just "6 quests" before that.
             .. ((finishedCount > 0) and (finishedCount .. "/" .. factionQuestCount) or tostring(factionQuestCount))
-            .. " " .. (factionQuestCount == 1 and L("QUEST") or L("QUESTS_LOWER"))
+            .. (grid and "" or (" " .. (factionQuestCount == 1 and L("QUEST") or L("QUESTS_LOWER"))))
         )
         local art = DUNGEON_HOME_ART[dungeonName]
         if art then
@@ -11536,6 +12130,8 @@ RefreshHomeDungeonCards = function()
             card:SetBackdropBorderColor(0.34, 0.34, 0.34, 1)
         end
         if FDJ.ApplyRPGCard then pcall(FDJ.ApplyRPGCard, card, dungeonName, homeEditMode) end
+        -- editmode (2.1.5): View Mode's layout, the card picked up, dragging (Systems/HomeEdit.lua)
+        if FDJ.StyleHomeCard then pcall(FDJ.StyleHomeCard, card, view, cardWidth, cardHeight) end
         card:Show()
     end
 
@@ -11579,6 +12175,8 @@ RefreshHomeDungeonCards = function()
     frame.homeCardsContent:SetHeight(contentHeight)
     UpdateScrollBarVisibility(frame.homeScroll, contentHeight)
     if FDJ.UpdateRPGHeader then pcall(FDJ.UpdateRPGHeader, frame) end
+    -- editmode (2.1.5): Edit Mode's buttons in place of the row of icons (Systems/HomeEdit.lua)
+    if FDJ.ApplyHomeEditChrome then pcall(FDJ.ApplyHomeEditChrome, frame) end
 end
 
 RefreshBossList = function()
@@ -13022,6 +13620,7 @@ end
 
 local function ApplyTheme()
     if not frame then return end
+    if FDJ.DarkModeThemes then FDJ.DarkModeThemes() end -- darkmode (2.1.7): the colours as the setting wants them
 
     local theme = THEMES[selectedDungeon] or THEMES["Hall of Thanes"]
 
@@ -13127,6 +13726,7 @@ local function ApplyTheme()
             tab:SetBackdropBorderColor(unpack(theme.border))
         end
     end
+    if FDJ.ApplyDarkMode then FDJ.ApplyDarkMode(frame) end -- darkmode (2.1.7): Systems/DarkMode.lua
 
     UpdateModeTabs()
     UpdateFactionButtons()
@@ -13149,20 +13749,7 @@ ApplyLocalization = function()
     if frame.homeTitle then frame.homeTitle:SetText(L("BROWSE_DUNGEONS")) end
     if frame.homeSubtitle then frame.homeSubtitle:SetText(L("HOME_SUBTITLE")) end
     if FDJ.RelocalizeLootFilter then FDJ.RelocalizeLootFilter(frame) end
-    if frame.hideDungeonsButton and frame.hideDungeonsButtonText then
-        local label = homeEditMode and L("DONE") or L("HIDE_DUNGEONS")
-        frame.hideDungeonsButtonText:SetText(label)
-        if frame.hideDungeonsButtonText then
-            frame.hideDungeonsButtonText:ClearAllPoints()
-            frame.hideDungeonsButtonText:SetPoint("CENTER", homeEditMode and -8 or 0, 0)
-        end
-        if frame.hideDungeonsDoneCheck then
-            frame.hideDungeonsDoneCheck:SetShown(homeEditMode)
-        end
-        local extra = homeEditMode and 44 or 26
-        local width = math.max(126, math.min(180, math.ceil((frame.hideDungeonsButtonText:GetStringWidth() or 100) + extra)))
-        frame.hideDungeonsButton:SetWidth(width)
-    end
+    if FDJ.UpdateEditModeButton then FDJ.UpdateEditModeButton() end -- editmode (2.1.5)
     if frame.bossesTab then frame.bossesTab:SetText(L("BOSSES")) end
     if frame.questsTab then frame.questsTab:SetText(L("QUESTS")) end
     if frame.mapTab then frame.mapTab:SetText(L("MAP")) end
@@ -13213,7 +13800,7 @@ end
 -- (not hidden, not locked by RPG Mode, not a preview without a map).
 FDJ.DungeonNavList = function()
     local list = {}
-    for _, name in ipairs(ORDER) do
+    for _, name in ipairs(FDJ.HomeOrder and FDJ.HomeOrder() or ORDER) do -- editmode (2.1.5): the player's order
         local d = DB[name]
         if d and not (FDJ.HomeFilterHides and FDJ.HomeFilterHides(name))
             and not FDJ.HiddenDungeons()[name]
@@ -13653,6 +14240,7 @@ local function CreateGlobalSearchUI()
                     for i = count, 2, -1 do
                         local fs = _G["ForeverDungeonJournalRecipeSearchTooltipTextLeft" .. i]
                         local lineText = fs and fs.GetText and fs:GetText()
+                        if type(issecretvalue) == "function" and issecretvalue(lineText) then lineText = nil end -- secrettip
                         if type(lineText) == "string" then
                             local value = lineText:match("%((%d+)%)")
                             if value then
@@ -13865,6 +14453,18 @@ local function CreateGlobalSearchUI()
             end
         end
 
+        -- searchmore (2.1.6): results from other pages (FDJ.SEARCH_PROVIDERS:
+        -- function(query, Score, ItemName) returning results; each opens with
+        -- its own result.open())
+        for _, provider in ipairs(type(FDJ.SEARCH_PROVIDERS) == "table" and FDJ.SEARCH_PROVIDERS or {}) do
+            local ok, extra = pcall(provider, query, SearchMatchScore, SearchItemDisplayName)
+            if ok and type(extra) == "table" then
+                for _, result in ipairs(extra) do
+                    if type(result) == "table" and type(result.open) == "function" and tonumber(result.score) then results[#results + 1] = result end
+                end
+            end
+        end
+
         table.sort(results, function(a, b)
             if a.score ~= b.score then return a.score < b.score end
             return tostring(a.displayName or "") < tostring(b.displayName or "")
@@ -14036,6 +14636,13 @@ local function CreateGlobalSearchUI()
     end
 
     local function OpenSearchResult(result)
+        if type(result) == "table" and type(result.open) == "function" then -- searchmore: another page's result
+            searchBox:ClearFocus()
+            searchBox:SetText("")
+            searchResults:Hide()
+            pcall(result.open)
+            return
+        end
         if not result or not result.dungeonName then return end
         searchBox:ClearFocus()
         searchBox:SetText("")
@@ -14554,7 +15161,7 @@ local function CreateMainFrame()
     frame.hideDungeonsButtonText = hideDungeonsButtonText
     hideDungeonsButtonText:SetPoint("CENTER", 0, 0)
     hideDungeonsButtonText:SetTextColor(1.00, 0.82, 0.27)
-    hideDungeonsButtonText:SetText(L("HIDE_DUNGEONS"))
+    hideDungeonsButtonText:SetText(L("EDIT_MODE")) -- editmode (2.1.5): was Hide Dungeons
 
     local hideDungeonsDoneCheck = hideDungeonsButton:CreateTexture(nil, "OVERLAY")
     frame.hideDungeonsDoneCheck = hideDungeonsDoneCheck
@@ -14566,23 +15173,11 @@ local function CreateMainFrame()
 
     hideDungeonsButton:SetScript("OnClick", function()
         PlayJournalOptionSound()
-        homeEditMode = not homeEditMode
         -- Keep the action button in the normal dark/gold journal style in both
         -- modes. Edit mode is communicated by the dungeon-card treatment; the
         -- Done state gets a small green confirmation check instead of a blue button.
-        hideDungeonsButton:SetBackdropColor(0.12, 0.115, 0.105, 0.98)
-        hideDungeonsButton:SetBackdropBorderColor(0.48, 0.40, 0.27, 1)
-        hideDungeonsButtonText:SetTextColor(1.00, 0.82, 0.27)
-        hideDungeonsButtonText:SetText(homeEditMode and L("DONE") or L("HIDE_DUNGEONS"))
-        hideDungeonsButtonText:ClearAllPoints()
-        hideDungeonsButtonText:SetPoint("CENTER", homeEditMode and -8 or 0, 0)
-        if hideDungeonsDoneCheck then
-            hideDungeonsDoneCheck:SetShown(homeEditMode)
-        end
-        local extra = homeEditMode and 44 or 26
-        local width = math.max(126, math.min(180, math.ceil((hideDungeonsButtonText:GetStringWidth() or 100) + extra)))
-        hideDungeonsButton:SetWidth(width)
-        RefreshHomeDungeonCards()
+        -- editmode (2.1.5): Edit Mode / Done (FDJ.SetHomeEditMode, above)
+        FDJ.SetHomeEditMode(not homeEditMode)
     end)
 
     FDJ.OpenBossPage = function(dungeonName, bossIndex)
@@ -14637,9 +15232,11 @@ local function CreateMainFrame()
     end
     FDJ.OpenQuestPage = function(dungeonName, questID)
         if not DB[dungeonName] then return end
-        SelectDungeon(dungeonName, { mode = "quests" }) -- searchonce (2.1.3)
+        local stay = FDJ.SameQuestPage(dungeonName) -- chainstay: its page already open
+        if not stay then SelectDungeon(dungeonName, { mode = "quests" }) end -- searchonce (2.1.3)
         if selectedDungeon ~= dungeonName then return end
         if SelectQuestByID then SelectQuestByID(questID) end
+        if stay then FDJ.ShowQuestRowInList(questID) end
     end
     -- rpgpartial: the "Dungeon Map Unlocked" popup opens the map.
     FDJ.OpenDungeonMap = function(dungeonName)
@@ -14652,7 +15249,8 @@ local function CreateMainFrame()
     -- Quest Chain does, for the given step).
     FDJ.OpenQuestChainStep = function(dungeonName, questID, stepID)
         if not DB[dungeonName] then return end
-        SelectDungeon(dungeonName, { mode = "quests" }) -- searchonce (2.1.3)
+        local stay = FDJ.SameQuestPage(dungeonName) -- chainstay: its page already open
+        if not stay then SelectDungeon(dungeonName, { mode = "quests" }) end -- searchonce (2.1.3)
         if selectedDungeon ~= dungeonName then return end
         if SelectQuestByID then SelectQuestByID(questID) end
         local chain = questID and QUEST_PREREQ_CHAINS[questID]
@@ -14673,15 +15271,18 @@ local function CreateMainFrame()
         if target.id then RequestQuestRewardData(target.id) end
         RefreshQuestList()
         RefreshQuestDetail()
+        if stay then FDJ.ShowQuestRowInList(questID) end -- chainstay
     end
     -- sleepingbag: a quest with its chain unfolded in the list; with a
     -- step, that step's page.
     FDJ.OpenQuestChain = function(dungeonName, questID, stepID)
         if stepID then return FDJ.OpenQuestChainStep(dungeonName, questID, stepID) end
+        local stay = FDJ.SameQuestPage(dungeonName) -- chainstay
         FDJ.OpenQuestPage(dungeonName, questID)
         if selectedDungeon ~= dungeonName or not QUEST_PREREQ_CHAINS[questID] then return end
         expandedQuestChains[questID] = true
         RefreshQuestList()
+        if stay then FDJ.ShowQuestRowInList(questID) end
     end
     FDJ.RefreshLootNow = function()
         if selectedDungeon and DB[selectedDungeon] and frame.lootContent then pcall(RefreshLoot) end
@@ -16039,18 +16640,7 @@ local function CreateMainFrame()
         if frame.currentView == "dungeon" and frame.dungeonMapPanel and frame.dungeonMapPanel:IsShown() and FDJ.GetSelectedDungeon then
             FDJ.mapOpenForDungeon = (FDJ.GetSelectedDungeon())
         end
-        homeEditMode = false
-        if frame.hideDungeonsButton then
-            frame.hideDungeonsButton:SetBackdropColor(0.12, 0.115, 0.105, 0.98)
-            frame.hideDungeonsButton:SetBackdropBorderColor(0.48, 0.40, 0.27, 1)
-        end
-        if frame.hideDungeonsButtonText then
-            frame.hideDungeonsButtonText:SetText(L("HIDE_DUNGEONS"))
-            frame.hideDungeonsButtonText:SetTextColor(1.00, 0.82, 0.27)
-        end
-        if frame.hideDungeonsDoneCheck then
-            frame.hideDungeonsDoneCheck:Hide()
-        end
+        FDJ.SetHomeEditMode(false, true) -- editmode (2.1.5): Edit Mode ends with the journal
         if ResetPortraitResolver then ResetPortraitResolver() end
     end)
 
@@ -16109,7 +16699,7 @@ local function HideMinimapButton()
         minimapButton:Hide()
     end
 
-    print("|cffd8a83cDungeonJournal|r " .. L("MINIMAP_HIDDEN"))
+    FDJ.ChatLine("|cffd8a83cDungeonJournal|r " .. L("MINIMAP_HIDDEN")) -- (chatlines)
 end
 
 -- Right-clicking the minimap button asks first: many players hid it by accident.
@@ -16550,6 +17140,29 @@ function FDJ.ScheduleQuestRefresh()
     FDJ.questRefreshWorker:Show()
 end
 
+-- darkmode (2.1.7): dark mode switched (Systems/DarkMode.lua): the open
+-- page drawn again in its colours (as a change of language does: the map or
+-- the route guide stays open).
+function FDJ.RefreshLook()
+    if not frame then return end
+    ApplyTheme()
+    if frame.currentView == "home" then
+        RefreshHomeDungeonCards()
+        return
+    end
+    if not selectedDungeon or not DB[selectedDungeon] then return end
+    local wasRouteOpen = frame.routePanel and frame.routePanel:IsShown()
+    local wasMapOpen = frame.dungeonMapPanel and frame.dungeonMapPanel:IsShown()
+    FDJ.keepQuestState = true
+    pcall(RefreshAll)
+    FDJ.keepQuestState = nil
+    if wasRouteOpen and ShowRouteGuide then
+        ShowRouteGuide()
+    elseif wasMapOpen and ShowDungeonMap and FDJ.DUNGEON_MAPS[selectedDungeon] then
+        ShowDungeonMap()
+    end
+end
+
 -- rpgpartial: something revealed (RPG Mode): redraw the open page.
 function FDJ.RefreshRPGPage()
     if not frame or not frame:IsShown() or frame.currentView == "home" then return end
@@ -16615,7 +17228,7 @@ FDJ.events:SetScript("OnEvent", function(_, event, arg1, arg2)
             addonVersion = GetAddOnMetadata("ForeverDungeonJournal", "Version")
         end
         addonVersion = (addonVersion and tostring(addonVersion)) or "2.0.9"
-        print("|cffd8a83cDungeon Journal by Exehn|r |cffffffffv" .. addonVersion .. "|r")
+        FDJ.ChatLine("|cffd8a83cDungeon Journal by Exehn|r |cffffffffv" .. addonVersion .. "|r") -- (chatlines: Hide chat lines)
         return
     end
 

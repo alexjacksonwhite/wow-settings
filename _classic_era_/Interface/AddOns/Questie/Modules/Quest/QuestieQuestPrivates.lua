@@ -45,6 +45,7 @@ end
 ---@field Id NpcId The ID of the NPC
 ---@field Waypoints table<AreaId, CoordPair[]>
 ---@field Hostile true|boolean
+---@field IsRare true? A rare or rare elite, which might not be there: map drawing shows its patrol only when no other target marks where to go.
 
 ---@class SpawnListItem : SpawnListBase, SpawnListTooltip, SpawnListNPC, SpawnListObject
 ---@field Id ObjectId|NpcId The ID of the Object or Npc
@@ -67,7 +68,10 @@ killcredit = function(npcId, objective, objectiveData)
     local ret = {}
     for npcIdIndex = 1, #objectiveData.IdList do
         local killCreditNpcId = objectiveData.IdList[npcIdIndex]
-        ret[killCreditNpcId] = monster(killCreditNpcId, objective)[killCreditNpcId]
+        local npc = monster(killCreditNpcId, objective)
+        if npc then
+            ret[killCreditNpcId] = npc[killCreditNpcId]
+        end
     end
     return ret
 end
@@ -77,7 +81,7 @@ end
 ---@return table<NpcId, SpawnListNPC>?
 monster = function(npcId, objective)
     if (not npcId) then
-        Questie:Error(
+        Questie.Error(
             "Corrupted objective data handed to objectiveSpawnListCallTable['monster']:",
             "'" .. objective.Description .. "' -",
             "Please report this error on Discord or GitHub."
@@ -87,28 +91,29 @@ monster = function(npcId, objective)
 
     local name = QuestieDB.QueryNPCSingle(npcId, "name")
     if (not name) then
-        Questie:Error("Name missing for NPC:", npcId, "- Please report this error on Discord or GitHub.")
+        Questie.Warning("Name missing for NPC:", npcId, "- Please report this error on Discord or GitHub.")
         return nil
     end
 
     local spawns = QuestieDB.QueryNPCSingle(npcId, "spawns")
     if (not spawns) then
-        Questie:Debug(Questie.DEBUG_CRITICAL, "Spawn data missing for NPC:", npcId)
+        Questie.Debug(Questie.DEBUG_CRITICAL, "Spawn data missing for NPC:", npcId)
         spawns = {}
     end
 
     local rank = QuestieDB.QueryNPCSingle(npcId, "rank")
 
     local enableSpawns = not QuestieCorrections.questNPCBlacklist[npcId]
-    local enableWaypoints = enableSpawns and 2 ~= rank -- a rare mob spawn. todo: option for this
 
     ---@type SpawnListNPC
     local monster = {
         Id = npcId,
         Name = name,
         Spawns = enableSpawns and spawns or {},
-        Waypoints = enableWaypoints and QuestieDB.QueryNPCSingle(npcId, "waypoints") or {},
+        Waypoints = enableSpawns and QuestieDB.QueryNPCSingle(npcId, "waypoints") or {},
         Hostile = true,
+        IsRare = (rank == 2 or rank == 4) or nil, -- cmangos ranks: 2 rare elite, 4 rare
+
         Icon = objective.Icon or Questie.ICON_TYPE_SLAY,
         GetIconScale = _GetIconScaleForMonster,
         IconScale = _GetIconScaleForMonster(),
@@ -126,7 +131,7 @@ end
 ---@return table<ObjectId, SpawnListObject>?
 object = function(objectId, objective)
     if (not objectId) then
-        Questie:Error(
+        Questie.Error(
             "Corrupted objective data handed to objectiveSpawnListCallTable['object']:",
             "'" .. objective.Description .. "' -",
             "Please report this error on Discord or GitHub."
@@ -136,13 +141,13 @@ object = function(objectId, objective)
 
     local name = QuestieDB.QueryObjectSingle(objectId, "name")
     if (not name) then
-        Questie:Error("Name missing for object:", objectId, "- Please report this error on Discord or GitHub.")
+        Questie.Warning("Name missing for object:", objectId, "- Please report this error on Discord or GitHub.")
         return nil
     end
 
     local spawns = QuestieDB.QueryObjectSingle(objectId, "spawns")
     if (not spawns) then
-        Questie:Debug(Questie.DEBUG_CRITICAL, "Spawn data missing for object:", objectId)
+        Questie.Debug(Questie.DEBUG_CRITICAL, "Spawn data missing for object:", objectId)
         spawns = {}
     end
 
@@ -171,7 +176,7 @@ end
 event = function(eventId, objective)
     local spawns = objective.Coordinates
     if (not spawns) then
-        Questie:Error("Missing event data for Objective:", objective.Description, "id:", eventId)
+        Questie.Warning("Missing event data for Objective:", objective.Description, "id:", eventId)
         spawns = {}
     end
 
@@ -196,7 +201,7 @@ end
 ---@return table<ItemId, SpawnListItem>?
 item = function(itemId, objective)
     if (not itemId) then
-        Questie:Error(
+        Questie.Error(
             "Corrupted objective data handed to objectiveSpawnListCallTable['item']:",
             "'" .. objective.Description .. "' -",
             "Please report this error on Discord or GitHub."
@@ -211,10 +216,18 @@ item = function(itemId, objective)
             if _QuestieQuest.objectiveSpawnListCallTable[source.Type] and source.Type ~= "item" then -- anti-recursive-loop check, should never be possible but would be bad if it was
                 local sourceList = _QuestieQuest.objectiveSpawnListCallTable[source.Type](source.Id, objective)
                 if not sourceList then
-                    Questie:Error("Missing objective data for", source.Type, "'", objective, "'", source.Id)
+                    -- Log objectives are just empty.
+                    if source.Type ~= "log" then
+                        Questie.Warning("Missing objective data for", source.Type, "'", objective, "'", source.Id)
+                    end
                 else
                     for id, sourceData in pairs(sourceList) do
-                        if (not ret[id]) then
+                        -- Creature and object IDs are separate ID spaces; a clashing source gets its TooltipKey as key
+                        local key = id
+                        if ret[key] and ret[key].TooltipKey ~= sourceData.TooltipKey then
+                            key = sourceData.TooltipKey
+                        end
+                        if (not ret[key]) then
                             local icon, GetIconScale
                             if source.Type == "object" then
                                 icon = objective.Icon or Questie.ICON_TYPE_OBJECT
@@ -224,10 +237,12 @@ item = function(itemId, objective)
                                 GetIconScale = _GetIconScaleForLoot
                             end
 
-                            ret[id] = {
+                            ret[key] = {
                                 Id = id,
                                 Name = sourceData.Name,
-                                Hostile = true,
+                                -- Monsters dropping the item are fought; objects holding it are not.
+                                Hostile = sourceData.Hostile,
+                                IsRare = sourceData.IsRare,
                                 ItemId = item.Id,
                                 TooltipKey = sourceData.TooltipKey,
                                 Spawns = {},
@@ -237,8 +252,12 @@ item = function(itemId, objective)
                                 IconScale = GetIconScale(),
                             }
                         end
+                        -- Vendors selling the item aren't fought, also when corrections list them as dropping it.
+                        if source.Vendor then
+                            ret[key].Hostile = nil
+                        end
                         if sourceData.Spawns then
-                            local itemSpawns = ret[id].Spawns
+                            local itemSpawns = ret[key].Spawns
                             for zone, spawns in pairs(sourceData.Spawns) do
                                 if (not itemSpawns[zone]) then
                                     itemSpawns[zone] = {}
@@ -251,7 +270,7 @@ item = function(itemId, objective)
                             end
                         end
                         if sourceData.Waypoints then
-                            local itemWaypoints = ret[id].Waypoints
+                            local itemWaypoints = ret[key].Waypoints
                             for zone, spawns in pairs(sourceData.Waypoints) do
                                 if (not itemWaypoints[zone]) then
                                     itemWaypoints[zone] = {}
@@ -277,7 +296,7 @@ end
 ---@return table<ItemId, SpawnListItem>?
 spell = function(spellId, objective, objectiveData)
     if (not spellId) then
-        Questie:Error(
+        Questie.Error(
             "Corrupted objective data handed to objectiveSpawnListCallTable['spell']:",
             "'" .. objective.Description .. "' -",
             "Please report this error on Discord or GitHub."

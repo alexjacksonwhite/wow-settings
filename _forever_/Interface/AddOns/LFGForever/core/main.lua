@@ -70,6 +70,11 @@ LFGF.EVENT_WHISPER_RECEIVED = "LFGForever.WhisperReceived"
 -- so the log never has to know the Settings API exists.
 LFGF.EVENT_WHISPER_LOG_SIZE_CHANGED = "LFGForever.WhisperLogSizeChanged"
 
+-- Raised by core/wholookup.lua, with the player's key, when a Location lookup
+-- is asked, answered, or over; core/whisperlog.lua listens and redraws its
+-- Location links. .claude/rules/whisper-location-lookup.md
+LFGF.EVENT_LOCATION_LOOKUP_CHANGED = "LFGForever.LocationLookupChanged"
+
 -- THE SAVED TABLES (LFGForeverDB account-wide, LFGForeverCharDB per
 -- character), every key in them and every default live in core/db.lua. The
 -- readers below are named wrappers over its LFGF.SavedSetting.
@@ -100,7 +105,8 @@ end
 --     playerClasses = { CLASSFILE = bool }, playerLevels = { min = n, max = n },
 --     playstyles = { Learning = bool, FunRelaxed = bool, ... },
 --     languages = { enUS = bool, ... },
---     groupExcludedClasses = { CLASSFILE = bool } }
+--     groupExcludedClasses = { CLASSFILE = bool },
+--     groupRequiredClasses = { CLASSFILE = bool } }
 -- The category and activity dropdowns are NOT in it, by the author's decision.
 --
 -- WHO TOUCHES IT: the filter panel restores it once, when it is built (the
@@ -113,11 +119,17 @@ end
 -- here, so core/settings.lua never has to reach into the window.
 LFGF.EVENT_FILTERS_FORGOTTEN = "LFGForever.FiltersForgotten"
 
+-- Raised by the filter panel (core/filterpanel.lua) at the end of every
+-- ApplyFilters -- the restore at build, Reset filters, one of My filters,
+-- Blizzard's Defaults -- once the boxes say what they were given. Heard by
+-- Compact mode's warning (core/window.lua), which asks the boxes afterwards.
+LFGF.EVENT_FILTERS_APPLIED = "LFGForever.FiltersApplied"
+
 -- The sections of on/off values: the three sections of boxes, and the
--- Playstyle, Languages and group class dropdowns' ticks. Levels are handled on
--- their own.
+-- Playstyle, Languages and two group class dropdowns' ticks. Levels are
+-- handled on their own.
 local FILTER_BOX_SECTIONS = { "groupFilters", "playerRoles", "playerClasses", "playstyles", "languages",
-	"groupExcludedClasses" }
+	"groupExcludedClasses", "groupRequiredClasses" }
 
 --- The four playstyles a listing can carry, read by the Playstyle dropdown
 --- (core/filterpanel_miscellaneous.lua) and the list's filter
@@ -466,6 +478,13 @@ function LFGF.ShowActivityLevelRanges()
 	return LFGF.SavedSetting("showActivityLevelRanges")
 end
 
+--- Is "Show listing notes" on? No change event: the players list reads it
+--- when it builds its tree (core/listpanel.lua), so a change shows on the
+--- next search.
+function LFGF.ShowListingNotes()
+	return LFGF.SavedSetting("showListingNotes")
+end
+
 --- The orders "Sort players by" offers, in its dropdown's order
 --- (core/settings.lua), for the Players box of the list (core/listpanel.lua).
 --- Each is SAVED BY NAME, so reordering the menu never changes a player's
@@ -772,8 +791,7 @@ end
 -- so copied. Its listings are the one kind with no activity to pick:
 -- Blizzard's Create Listing ticks every zone it offers for the category
 -- (Blizzard_LFGVanilla_Listing.lua:373-374, :453-457), so their activities do
--- not say what the group is doing. core/listpanel.lua's inline note reads it
--- too.
+-- not say what the group is doing.
 LFGF.QUESTS_CATEGORY_ID = 116
 
 --- Is the game in English? GetLocale names the client's language, one string
@@ -1427,36 +1445,48 @@ function LFGF.ClassColor(classFilename)
 	return RAID_CLASS_COLORS[readable]
 end
 
---- The classes the Groups section's class filter hides groups by, from the
---- selection a search carries (FilterSnapshot's `groupExcludedClasses`,
---- core/filterpanel.lua): a fresh list, in the class filter's order
+--- The classes one of the Groups section's two class dropdowns selects, from
+--- what a search carries: a fresh list, in the class filter's order
 --- (CLASS_SORT_ORDER), of every class the client has that is selected with
---- true.
+--- true, and SECOND the same classes as a set (class -> true), or nil while
+--- the dropdown narrows nothing.
 ---
---- SECOND, the same classes as a set (class -> true), for the list's member
---- check (core/listpanel.lua), or nil while nothing is hidden.
----
---- EMPTY WHEN NOTHING NARROWS, by the author's rule: no class selected, and
---- every class selected, both mean no filter, as the Playstyle filter reads
---- its four (.claude/rules/group-class-filter.md). The dropdown's text and
---- tooltip (core/filterpanel_groupclasses.lua) and the list
---- (core/listpanel.lua) all ask this one function, so they cannot disagree.
+--- EMPTY WHEN NOTHING NARROWS, by the author's rule for both dropdowns: no
+--- class selected, and every class selected, both mean no filter, as the
+--- Playstyle filter reads its four (.claude/rules/group-class-filter.md).
 --- Anything but a table selects nothing.
-function LFGF.GroupClassesToHide(selected)
-	local hide, hidden = {}, {}
+local function SelectedGroupClasses(selected)
+	local list, set = {}, {}
 	if type(selected) ~= "table" then
-		return hide, nil
+		return list, nil
 	end
 	for _, classFilename in ipairs(CLASS_SORT_ORDER) do
 		if selected[classFilename] == true then
-			table.insert(hide, classFilename)
-			hidden[classFilename] = true
+			table.insert(list, classFilename)
+			set[classFilename] = true
 		end
 	end
-	if #hide == 0 or #hide == #CLASS_SORT_ORDER then
+	if #list == 0 or #list == #CLASS_SORT_ORDER then
 		return {}, nil
 	end
-	return hide, hidden
+	return list, set
+end
+
+--- The classes "No groups with..." hides groups by (FilterSnapshot's
+--- `groupExcludedClasses`, core/filterpanel.lua), by SelectedGroupClasses'
+--- rule. The dropdown's text and tooltip (core/filterpanel_groupclasses.lua)
+--- and the list (core/listpanel.lua) all ask this one function, so they
+--- cannot disagree.
+function LFGF.GroupClassesToHide(selected)
+	return SelectedGroupClasses(selected)
+end
+
+--- The classes "Show groups with..." needs a group to have a player of, every
+--- one of them (FilterSnapshot's `groupRequiredClasses`), by the same rule:
+--- the second class dropdown, right under the first. Its text, tooltip and
+--- the list ask this one function.
+function LFGF.GroupClassesToRequire(selected)
+	return SelectedGroupClasses(selected)
 end
 
 -------------------------------------------------------
@@ -1474,6 +1504,9 @@ end
 -- The list's place in its parent: 4 in on every side, with a 22 gutter on the
 -- right for the scroll bar, which sits 4 beside the list.
 local SCROLL_LIST_INSET = 4
+-- Published for the players list's room above it in Compact mode
+-- (panel:ReserveTop, core/listpanel.lua), counted from this same inset.
+LFGF.SCROLL_LIST_INSET = SCROLL_LIST_INSET
 local SCROLL_LIST_GUTTER = 22
 local SCROLL_BAR_GAP = 4
 -- The empty notice keeps this far in from each side of the list.
@@ -1560,8 +1593,8 @@ end
 ---------- Row action buttons
 -------------------------------------------------------
 -- ONE LOCK, TWO LISTS. core/listpanel.lua puts an invite and an ask-to-join on
--- a search result as icon buttons; core/whisperlog.lua puts Invite and Location
--- under an incoming whisper as text links (CreateRowActionLink, below). Sharing
+-- a search result as icon buttons; core/whisperlog.lua puts Invite under an
+-- incoming whisper as a text link (CreateRowActionLink, below). Sharing
 -- the SHAPE is tidiness. Sharing the COOLDOWN is correctness: two copies would
 -- be two independent locks, and the property worth having is that one action
 -- paces every control the player can see, wherever it sits and however it is

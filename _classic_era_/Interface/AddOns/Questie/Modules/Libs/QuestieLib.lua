@@ -1,4 +1,7 @@
-local GetAddOnMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or GetAddOnMetadata
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+
+local GetAddOnMetadata = QuestieCompat.GetAddOnMetadata
 
 ---@class QuestieLib
 local QuestieLib = QuestieLoader:CreateModule("QuestieLib")
@@ -7,8 +10,14 @@ local QuestieLib = QuestieLoader:CreateModule("QuestieLib")
 local QuestieDB = QuestieLoader:ImportModule("QuestieDB")
 ---@type QuestiePlayer
 local QuestiePlayer = QuestieLoader:ImportModule("QuestiePlayer")
+---@type QuestieEvent
+local QuestieEvent = QuestieLoader:ImportModule("QuestieEvent")
 ---@type l10n
 local l10n = QuestieLoader:ImportModule("l10n")
+---@type ThreadLib
+local ThreadLib = QuestieLoader:ImportModule("ThreadLib")
+---@type QuestieCorrections
+local QuestieCorrections = QuestieLoader:ImportModule("QuestieCorrections")
 
 QuestieLib.AddonPath = "Interface\\Addons\\Questie\\"
 
@@ -23,66 +32,80 @@ local strim = string.trim
 local smatch = string.match
 local tonumber = tonumber
 
--- The original frame which we use to fetch the data required
---                           Classic                          Wotlk Classic
-local textWrapFrameObject = _G["QuestLogObjectivesText"] or _G["QuestInfoObjectivesText"]
+-- Keep Questie's palette while allowing the client to choose the difficulty category.
+local difficultyColors = {
+    Trivial = {hex = "|cFFC0C0C0", r = 0.753, g = 0.753, b = 0.753},
+    Easy = {hex = "|cFF40C040", r = 0.251, g = 0.753, b = 0.251},
+    Fair = {hex = "|cFFFFFF00", r = 1, g = 1, b = 0},
+    Difficult = {hex = "|cFFFF8040", r = 1, g = 0.502, b = 0.251},
+    Impossible = {hex = "|cFFFF1A1A", r = 1, g = 0.102, b = 0.102},
+}
+local nativeDifficultyColors = {}
+if Enum and Enum.RelativeContentDifficulty then
+    for name, color in pairs(difficultyColors) do
+        nativeDifficultyColors[Enum.RelativeContentDifficulty[name]] = color
+    end
+end
 
---[[
-    Red: 5+ level above player
-    Orange: 3 - 4 level above player
-    Yellow: max 2 level below/above player
-    Green: 3 - GetQuestGreenRange() level below player (GetQuestGreenRange() changes on specific player levels)
-    Gray: More than GetQuestGreenRange() below player
---]]
-function QuestieLib:PrintDifficultyColor(level, text, isDailyQuest, isEventQuest, isPvPQuest)
+local function _GetDifficultyColor(level, questId)
+    local difficulty = QuestieCompat.GetQuestDifficulty(questId)
+    local color = nativeDifficultyColors[difficulty]
+    if color then
+        -- Prefer the client's quest-specific difficulty; level-based estimates can disagree.
+        return color
+    end
+
+    -- Use the level estimate when native difficulty is unavailable or unrecognized.
+    -- Do not copy Forever's generic GetQuestDifficultyColor: its thresholds differ from the quest-ID API.
+    local playerLevel = QuestiePlayer.GetPlayerLevel()
+    -- Scaling quests use the player's level for the fallback estimate.
+    if level == -1 then level = playerLevel end
+    local levelDiff = level - playerLevel
+
+    if levelDiff >= 5 then
+        return difficultyColors.Impossible
+    elseif levelDiff >= 3 then
+        return difficultyColors.Difficult
+    elseif levelDiff >= -2 then
+        return difficultyColors.Fair
+    elseif -levelDiff <= QuestieCompat.GetQuestGreenRange() then
+        return difficultyColors.Easy
+    else
+        return difficultyColors.Trivial
+    end
+end
+
+---Colors text by difficulty unless event, PvP, or repeatable coloring applies, in that order.
+---@param level Level Fallback quest level; -1 uses the player's level.
+---@param text string
+---@param isRepeatableQuest boolean?
+---@param isEventQuest boolean?
+---@param isPvPQuest boolean?
+---@param questId QuestId? Uses native difficulty on Forever when cached and supported; otherwise uses level.
+---@return string
+function QuestieLib:PrintDifficultyColor(level, text, isRepeatableQuest, isEventQuest, isPvPQuest, questId)
     if isEventQuest == true then
         return "|cFF6ce314" .. text .. "|r" -- Lime
     end
     if isPvPQuest == true then
         return "|cFFE35639" .. text .. "|r" -- Maroon
     end
-    if isDailyQuest == true then
+    if isRepeatableQuest == true then
         return "|cFF21CCE7" .. text .. "|r" -- Blue
     end
 
-    if level == -1 then
-        level = QuestiePlayer.GetPlayerLevel()
-    end
-    local levelDiff = level - QuestiePlayer.GetPlayerLevel()
-
-    if (levelDiff >= 5) then
-        return "|cFFFF1A1A" .. text .. "|r" -- Red
-    elseif (levelDiff >= 3) then
-        return "|cFFFF8040" .. text .. "|r" -- Orange
-    elseif (levelDiff >= -2) then
-        return "|cFFFFFF00" .. text .. "|r" -- Yellow
-    elseif (-levelDiff <= GetQuestGreenRange("player")) then
-        return "|cFF40C040" .. text .. "|r" -- Green
-    else
-        return "|cFFC0C0C0" .. text .. "|r" -- Grey
-    end
+    return _GetDifficultyColor(level, questId).hex .. text .. "|r"
 end
 
-function QuestieLib:GetDifficultyColorPercent(level)
-    if level == -1 then level = QuestiePlayer.GetPlayerLevel() end
-    local levelDiff = level - QuestiePlayer.GetPlayerLevel()
-
-    if (levelDiff >= 5) then
-        -- return "|cFFFF1A1A"..text.."|r"; -- Red
-        return 1, 0.102, 0.102
-    elseif (levelDiff >= 3) then
-        -- return "|cFFFF8040"..text.."|r"; -- Orange
-        return 1, 0.502, 0.251
-    elseif (levelDiff >= -2) then
-        -- return "|cFFFFFF00"..text.."|r"; -- Yellow
-        return 1, 1, 0
-    elseif (-levelDiff <= GetQuestGreenRange("player")) then
-        -- return "|cFF40C040"..text.."|r"; -- Green
-        return 0.251, 0.753, 0.251
-    else
-        -- return "|cFFC0C0C0"..text.."|r"; -- Grey
-        return 0.753, 0.753, 0.753
-    end
+---Returns difficulty RGB only; quest-type color overrides belong to PrintDifficultyColor.
+---@param level Level Fallback quest level; -1 uses the player's level.
+---@param questId QuestId? Uses native difficulty on Forever when cached and supported; otherwise uses level.
+---@return number r
+---@return number g
+---@return number b
+function QuestieLib:GetDifficultyColorPercent(level, questId)
+    local color = _GetDifficultyColor(level, questId)
+    return color.r, color.g, color.b
 end
 
 -- 1.12 color logic
@@ -102,7 +125,7 @@ function QuestieLib:GetRGBForObjective(objective)
     end
 
     if not objective.Collected or type(objective.Collected) ~= "number" then
-        return FloatRGBToHex(0.8, 0.8, 0.8)
+        return FloatRGBToHex(0.937, 0.937, 0.937)
     end
 
     local float = objective.Collected / objective.Needed
@@ -112,79 +135,77 @@ function QuestieLib:GetRGBForObjective(objective)
         return "|cFFEEEEEE"
     elseif trackerColor == "whiteAndGreen" then
         -- White and Green
-        return objective.Collected == objective.Needed and RGBToHex(76, 255, 76) or FloatRGBToHex(0.8, 0.8, 0.8)
+        return objective.Collected == objective.Needed and RGBToHex(40, 255, 40) or FloatRGBToHex(0.937, 0.937, 0.937)
     elseif trackerColor == "whiteToGreen" then
         -- White to Green
-        return FloatRGBToHex(0.8 - float / 2, 0.8 + float / 3, 0.8 - float / 2)
+        return FloatRGBToHex(0.937 - float / 1.282, 0.937 + float / 15.873, 0.937 - float / 1.282)
     else
         -- Red to Green
-        if float < .50 then return FloatRGBToHex(1, 0 + float / .5, 0) end
-        if float == .50 then return FloatRGBToHex(1, 1, 0) end
-        if float > .50 then return FloatRGBToHex(1 - float / 2, 1, 0) end
+        if float <= .50 then
+            return FloatRGBToHex(1, 0 + float * 2, 0)
+        else
+            return FloatRGBToHex(1.843 - float / 0.593, 1, (float * 2 - 1) * 0.157)
+        end
     end
 end
 
 ---@param questId number
 ---@param showLevel number @ Whether the quest level should be included
 ---@param showState boolean @ Whether to show (Complete/Failed)
----@param blizzLike boolean @True = [40+], false/nil = [40D/R]
-function QuestieLib:GetColoredQuestName(questId, showLevel, showState, blizzLike)
-    local name = QuestieDB.QueryQuestSingle(questId, "name")
-    local level, _ = QuestieLib.GetTbcLevel(questId);
+function QuestieLib:GetColoredQuestName(questId, showLevel, showState)
+    local name = QuestieDB.QueryQuestSingle(questId, "name") or ("[Missing name: " .. tostring(questId) .. "]")
+    local level, _ = QuestieLib.GetEffectiveQuestLevel(questId);
 
     if showLevel then
-        name = QuestieLib:GetLevelString(questId, level, blizzLike) .. name
+        name = QuestieLib:GetLevelString(questId, level) .. name
     end
 
     if Questie.db.profile.enableTooltipsQuestID then
-        name = name .. " (" .. questId .. ")"
+        name = name .. " " .. l10n("(") .. questId .. l10n(")")
     end
 
     if showState then
         local isComplete = QuestieDB.IsComplete(questId)
 
         if isComplete == -1 then
-            name = name .. " " .. Questie:Colorize("(" .. l10n("Failed") .. ")", "red")
+            name = name .. " " .. Questie:Colorize(l10n("(") .. l10n("Failed") .. l10n(")"), "red")
         elseif isComplete == 1 then
-            name = name .. " " .. Questie:Colorize("(" .. l10n("Complete") .. ")", "green")
+            name = name .. " " .. Questie:Colorize(l10n("(") .. l10n("Complete") .. l10n(")"), "green")
 
-        -- Quests treated as complete - zero objectives or synthetic objectives
-        elseif isComplete == 0 and QuestieDB.GetQuest(questId).isComplete == true then
-            name = name .. " " .. Questie:Colorize("(" .. l10n("Complete") .. ")", "green")
+            -- Quests treated as complete - zero objectives or synthetic objectives
+        elseif isComplete == 0 and (QuestieDB.GetQuest(questId) or {}).isComplete == true then
+            name = name .. " " .. Questie:Colorize(l10n("(") .. l10n("Complete") .. l10n(")"), "green")
         end
     end
 
-    return QuestieLib:PrintDifficultyColor(level, name, QuestieDB.IsRepeatable(questId), QuestieDB.IsActiveEventQuest(questId), QuestieDB.IsPvPQuest(questId))
+    return QuestieLib:PrintDifficultyColor(level, name, QuestieDB.IsRepeatable(questId),
+        QuestieEvent.IsEventQuest(questId), QuestieDB.IsPvPQuest(questId), questId)
 end
 
+-- The order of these colors is important for the ColorWheel function.
+-- Taken from https://tailwindcolor.com/
+---@type Color[]
 local colors = {
-    { 0.3125,     0.44140625, 1 },          --Blizzard Polygon-blue --Alpha of 128
-    --{123,         146,        255},         --Blizzard Polygon-blue-2 --Alpha of 61
-    { 0.5,        0.46875,    0.84765625 }, --Medium Purple
-    { 0.58203125, 0.89453125, 0.0546875 },  --Inch Worm
-    { 0.45703125, 0.8515625,  0.78125 },    --Downy
-    { 1,          0.5625,     0.625 },      --Salmon Pink
-    --{149,         159,        112},         --Avocado, Bad? Fix it
-    { 0,          0.6484375,  0.59375 },    --Persian Green
-    { 0.70703125, 0.109375,   0.4765625 },  --Medium Violet Red     --ORG Dark Purple {119, 18,  79}
-    { 0.58203125, 0.2148375,  1 },          --Light Slate Blue
-    { 0.72265625, 0.3671875,  0 },          --Alloy Orange
-    { 0,          0.9765625,  0.546875 },   --Spring Green
-    { 0.8515625,  0.2148375,  0.57421875 }, --Deep Cerise
-    { 1,          0.65234375, 0 },          --Orange
-    { 0.8125,     0.7109375,  1 },          --Mauve
-    { 0,          0.25390625, 0.58984375 }, --Smalt
-    { 1,          0.25,       1 },          --Pink Flamingo
-    { 1,          1,          0 },          --Yellow
-    { 0.16015625, 0.65234375, 0 },          --Slimy Green
-    { 0,          0.66015625, 1 },          --Deep Sky Blue
-    { 0.87109375, 0.87109375, 0.56640625 }, --Primrose
-    { 0,          0.5859375,  0 },          --Vine Green --G67 default
-    { 0,          0.3,        1 },          --Navy Blue
-    { 0,          0.97265625, 0 },          --Lime
-    { 0,          1,          1 },          --Aqua
-    { 1,          0.1484375,  0 },          --Scarlet
+    -- Light (200)         Standard (500)         -- Family
+    {0.99, 0.73, 0.73}, {0.94, 0.19, 0.19}, -- Red
+    {0.99, 0.81, 0.59}, {0.98, 0.46, 0.05}, -- Orange
+    {0.99, 0.93, 0.54}, {0.92, 0.68, 0.05}, -- Yellow
+    {0.73, 0.96, 0.80}, {0.13, 0.77, 0.36}, -- Green
+    {0.75, 0.87, 0.99}, {0.23, 0.55, 0.94}, -- Blue
+    {0.78, 0.82, 0.99}, {0.39, 0.45, 0.94}, -- Indigo
+    {0.87, 0.82, 1.00}, {0.55, 0.35, 0.96}, -- Violet
+    {0.99, 0.76, 0.89}, {0.93, 0.16, 0.55}, -- Pink
 }
+
+-- Shuffle colors on startup (Fisher-Yates)
+local function shuffleTable(t)
+    for i = #t, 2, -1 do
+        local j = math_random(1, i)
+        t[i], t[j] = t[j], t[i]
+    end
+end
+
+shuffleTable(colors)
 
 local numColors = #colors
 local lastColor = math_random(numColors)
@@ -198,11 +219,6 @@ function QuestieLib:ColorWheel()
     return colors[lastColor]
 end
 
----@return Color
-function QuestieLib:GetRandomColor()
-    return colors[math_random(numColors)]
-end
-
 --- There are quests in TBC which have a quest level of -1. This indicates that the quest level is the
 --- same as the player level. This function should be used whenever accessing the quest or required level.
 ---@param questId QuestId
@@ -210,7 +226,7 @@ end
 ---@return Level questLevel
 ---@return Level requiredLevel
 ---@return Level requiredMaxLevel
-function QuestieLib.GetTbcLevel(questId, playerLevel)
+function QuestieLib.GetEffectiveQuestLevel(questId, playerLevel)
     local questLevel, requiredLevel = QuestieDB.QueryQuestSingle(questId, "questLevel"), QuestieDB.QueryQuestSingle(questId, "requiredLevel")
     if (questLevel == -1) then
         local level = playerLevel or QuestiePlayer.GetPlayerLevel();
@@ -225,53 +241,78 @@ function QuestieLib.GetTbcLevel(questId, playerLevel)
     return questLevel, requiredLevel, QuestieDB.QueryQuestSingle(questId, "requiredMaxLevel");
 end
 
+---Returns the quest type suffix character (e.g., "+" for Elite, "D" for Dungeon)
 ---@param questId QuestId
----@param level Level @The quest level
----@param blizzLike boolean @True = [40+], false/nil = [40D/R]
----@return string levelString @String of format "[40+]"
-function QuestieLib:GetLevelString(questId, level, blizzLike)
-    local questType, questTag = QuestieDB.GetQuestTagInfo(questId)
+---@return string suffix @The suffix character for the quest type
+function QuestieLib:GetQuestTypeSuffix(questId)
+    local questTagId, questTagName = QuestieDB.GetQuestTagInfo(questId)
 
-    local retLevel = tostring(level)
-    if questType and questTag then
-        local char = "+"
-        if (not blizzLike) then
-            char = stringSub(questTag, 1, 1)
-        end
-        -- the string.sub above doesn't work for multi byte characters in Chinese
-        local langCode = l10n:GetUILocale()
-        if questType == 1 then
-            -- Elite quest
-            retLevel = "[" .. retLevel .. "+" .. "] "
-        elseif questType == 81 then
-            if langCode == "zhCN" or langCode == "zhTW" or langCode == "koKR" or langCode == "ruRU" then
-                char = "D"
-            end
-            -- Dungeon quest
-            retLevel = "[" .. retLevel .. char .. "] "
-        elseif questType == 62 then
-            if langCode == "zhCN" or langCode == "zhTW" or langCode == "koKR" or langCode == "ruRU" then
-                char = "R"
-            end
-            -- Raid quest
-            retLevel = "[" .. retLevel .. char .. "] "
-        elseif questType == 41 then
-            -- Which one? This is just default.
-            retLevel = "[" .. retLevel .. "] "
-            -- PvP quest
-            -- name = "[" .. level .. questTag .. "] " .. name
-        elseif questType == 83 then
-            -- Legendary quest
-            retLevel = "[" .. retLevel .. "++" .. "] "
-        else
-            -- Some other irrelevant type
-            retLevel = "[" .. retLevel .. "] "
-        end
-    else
-        retLevel = "[" .. retLevel .. "] "
+    if not questTagId or not questTagName then
+        return ""
     end
 
-    return retLevel
+    local questTagIds = QuestieDB.questTagIds
+    local langCode = l10n:GetUILocale()
+    local isMultiByteLocale = langCode == "zhCN" or langCode == "zhTW" or langCode == "koKR" or langCode == "ruRU"
+
+    if questTagId == questTagIds.ELITE then
+        return "+"
+    elseif questTagId == questTagIds.PVP or questTagId == questTagIds.CLASS or questTagId == questTagIds.ESCORT then
+        return ""
+    elseif questTagId == questTagIds.LEGENDARY then
+        return "++"
+    elseif isMultiByteLocale then
+        if questTagId == questTagIds.RAID or questTagId == questTagIds.RAID_10 or questTagId == questTagIds.RAID_25 then
+            return "R"
+        elseif questTagId == questTagIds.DUNGEON then
+            return "D"
+        elseif questTagId == questTagIds.HEROIC then
+            return "H"
+        elseif questTagId == questTagIds.SCENARIO then
+            return "S"
+        elseif questTagId == questTagIds.ACCOUNT then
+            return "A"
+        elseif questTagId == questTagIds.CELESTIAL then
+            return "C"
+        elseif questTagId == questTagIds.WORLD_EVENT then
+            return "W"
+        else
+            return ""
+        end
+    else
+        -- Fallback: use first character of quest tag name for unknown tags
+        -- This preserves backward compatibility with existing UI/tests
+        return stringSub(questTagName, 1, 1)
+    end
+end
+
+local suffixPriority = {
+    [""] = 1, -- No suffix (normal quests) - should come first
+    ["+"] = 2, -- Elite
+    ["S"] = 3, -- Scenario
+    ["D"] = 4, -- Dungeon
+    ["H"] = 5, -- Heroic
+    ["R"] = 6, -- Raid
+    ["++"] = 7, -- Legendary
+    ["A"] = 8, -- Account
+    ["C"] = 9, -- Celestial
+    ["W"] = 10, -- World Event
+}
+
+---@param questId QuestId
+---@return number priority @The priority of the quest type suffix, lower means higher priority
+function QuestieLib.GetQuestTypeSuffixPriority(questId)
+    local suffix = QuestieLib:GetQuestTypeSuffix(questId)
+    return suffixPriority[suffix] or 999
+end
+
+---@param questId QuestId
+---@param level Level @The quest level
+---@return string levelString @String of format "[40+]"
+function QuestieLib:GetLevelString(questId, level)
+    local levelString = tostring(level)
+    local suffix = QuestieLib:GetQuestTypeSuffix(questId)
+    return "[" .. levelString .. suffix .. "] "
 end
 
 function QuestieLib:GetRaceString(raceMask)
@@ -280,25 +321,35 @@ function QuestieLib:GetRaceString(raceMask)
     end
 
     if raceMask == QuestieDB.raceKeys.ALL_ALLIANCE then
-        return l10n("Alliance")
+        return "|cFF1E90FF" .. l10n("Alliance") .. "|r"
     elseif raceMask == QuestieDB.raceKeys.ALL_HORDE then
-        return l10n("Horde")
+        return "|cFFDA4450" .. l10n("Horde") .. "|r"
     else
         local raceString = ""
         local raceTable = QuestieLib:UnpackBinary(raceMask)
+        local langCode = l10n:GetUILocale()
+        local spaceString = ((langCode == "zhCN" or langCode == "zhTW") and "") or " " -- no spaces for chinese strings
         local stringTable = {
-            l10n('Human'),
-            l10n('Orc'),
-            l10n('Dwarf'),
-            l10n('Nightelf'),
-            l10n('Undead'),
-            l10n('Tauren'),
-            l10n('Gnome'),
-            l10n('Troll'),
-            l10n('Goblin'),
-            l10n('Blood Elf'),
-            l10n('Draenei'),
-            l10n('Worgen'),
+            l10n("Human"), -- 1
+            l10n("Orc"), -- 2
+            l10n("Dwarf"), -- 4
+            l10n("Night Elf"), -- 8
+            l10n("Undead"), -- 16
+            l10n("Tauren"), -- 32
+            l10n("Gnome"), -- 64
+            l10n("Troll"), -- 128
+            l10n("Goblin"), -- 256
+            l10n("Blood Elf"), -- 512
+            l10n("Draenei"), -- 1024
+            nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, -- 2^11 -> 2^20
+            l10n("Worgen"), -- 2097152
+            nil, -- 2^22
+            l10n("Pandaren"), -- 8388608
+            l10n("Pandaren") .. spaceString .. l10n("Alliance"), -- 16777216
+            l10n("Pandaren") .. spaceString .. l10n("Horde"), -- 33554432
+            nil, nil, nil, nil, nil, nil, -- 2^26 -> 2^31
+            l10n("High Order Skyborne"), -- 4294967296
+            l10n("Windshaper Skyborne"), -- 8589934592
         }
         local firstRun = true
         for k, v in pairs(raceTable) do
@@ -315,27 +366,232 @@ function QuestieLib:GetRaceString(raceMask)
     end
 end
 
-function QuestieLib:CacheItemNames(questId)
-    local quest = QuestieDB.GetQuest(questId)
-    if (quest and quest.ObjectiveData) then
-        for _, objectiveDB in pairs(quest.ObjectiveData) do
-            if objectiveDB.Type == "item" then
-                if not ((QuestieDB.ItemPointers or QuestieDB.itemData)[objectiveDB.Id]) then
-                    Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieLib:CacheItemNames] Requesting item information for missing itemId:", objectiveDB.Id)
-                    local item = Item:CreateFromItemID(objectiveDB.Id)
-                    item:ContinueOnItemLoad(
-                        function()
-                            local itemName = item:GetItemName()
-                            if not QuestieDB.itemDataOverrides[objectiveDB.Id] then
-                                QuestieDB.itemDataOverrides[objectiveDB.Id] = { itemName, { questId }, {}, {} }
-                            else
-                                QuestieDB.itemDataOverrides[objectiveDB.Id][1] = itemName
-                            end
-                            Questie:Debug(Questie.DEBUG_DEVELOP,
-                                "[QuestieLib:CacheItemNames] Created item information for item:", itemName, ":", objectiveDB.Id)
-                        end)
+-- Some clients (e.g. WoW Forever) don't define RAID_CLASS_COLORS for every class
+-- (missing DEATHKNIGHT/MONK); fall back to "" for those rather than erroring.
+---@param colorKey string
+---@param label string
+---@return string?
+local function _FormatClass(colorKey, label)
+    local color = RAID_CLASS_COLORS[colorKey]
+    return color and ("|c" .. color.colorStr .. label .. "|r") or nil
+end
+
+---@param classMask number
+---@return string
+function QuestieLib:GetClassString(classMask)
+    if not classMask or classMask == QuestieDB.classKeys.NONE or classMask == QuestieDB.classKeys.ALL_CLASSES then
+        return ""
+    else
+        local classString = ""
+        local classTable = QuestieLib:UnpackBinary(classMask)
+        local stringTable = {
+            _FormatClass("WARRIOR", l10n("Warrior")), -- 1
+            _FormatClass("PALADIN", l10n("Paladin")), -- 2
+            _FormatClass("HUNTER", l10n("Hunter")), -- 4
+            _FormatClass("ROGUE", l10n("Rogue")), -- 8
+            _FormatClass("PRIEST", l10n("Priest")), -- 16
+            _FormatClass("DEATHKNIGHT", l10n("Death Knight")), -- 32
+            _FormatClass("SHAMAN", l10n("Shaman")), -- 64
+            _FormatClass("MAGE", l10n("Mage")), -- 128
+            _FormatClass("WARLOCK", l10n("Warlock")), -- 256
+            _FormatClass("MONK", l10n("Monk")), -- 512
+            _FormatClass("DRUID", l10n("Druid")), -- 1024
+        }
+        local firstRun = true
+        for k, v in pairs(classTable) do
+            if v and stringTable[k] then
+                if firstRun then
+                    firstRun = false
+                else
+                    classString = classString .. ", "
                 end
+                classString = classString .. stringTable[k]
             end
+        end
+        return classString
+    end
+end
+
+-- An optional label wraps the whole native instruction. Separate only Blizzard's localized
+-- template, so validation can see missing names and formatting can recognize trailing counters.
+-- Literal prefix/suffix comparisons preserve UTF-8 and pattern characters without guessing words.
+local function _SplitOptionalObjectiveText(text)
+    if OPTIONAL_QUEST_OBJECTIVE_DESCRIPTION then
+        -- "%s (Optional)" -> prefix="", suffix=" (Optional)"; "(Optional) %s" -> the reverse.
+        local prefix, suffix = OPTIONAL_QUEST_OBJECTIVE_DESCRIPTION:match("^(.-)%%s(.-)$")
+        if prefix and #text >= #prefix + #suffix and text:sub(1, #prefix) == prefix
+            and (#suffix == 0 or text:sub(-#suffix) == suffix) then
+            -- "Wolf slain: 2/5 (Optional)" -> "Wolf slain: 2/5", "", " (Optional)".
+            return text:sub(#prefix + 1, #text - #suffix), prefix, suffix
+        end
+    end
+    -- No matching label: "Use Walk on Air" -> "Use Walk on Air", "", "".
+    return text, "", ""
+end
+
+---Shared readiness check for the quest cache, objective loaders, startup validation and quest-link tooltips.
+---Never modifies the row. Callers own retries, retaining cached data and database fallbacks.
+---@param objective QuestObjectiveInfo
+---@return boolean readyOrSkippable True allows loading to proceed; it does not imply objective or quest completion.
+function QuestieLib.IsObjectiveDataLoaded(objective)
+    local text = objective.text
+    -- Blizzard sometimes adds permanently empty, unfinished event objectives alongside real objectives.
+    -- Waiting for these would never finish. Ignore exact empty strings regardless of type, counts or finished state.
+    -- Return true before checking the type, but callers must still omit these rows from their objective lists.
+    if text == "" then
+        return true
+    end
+    -- HaveQuestData can be true before individual rows have text or a type. Neither is safe to consume yet.
+    if (not text) or (not objective.type) then
+        return false
+    end
+    -- Optional labels can hide a missing name: "2/5 消灭 （可选）" -> "2/5 消灭 ", or
+    -- "(Opcional)  : 2/5" -> " : 2/5". Validate that inner text without changing objective.text.
+    -- Only an originally empty row is skippable; a label around an empty instruction is still pending.
+    text = _SplitOptionalObjectiveText(text)
+    if text == "" then
+        return false
+    end
+    -- Missing names leave a leading ASCII space in Classic (" : 0/1") or trailing spaces in Forever ("0/1  ").
+    -- Do not trim whitespace: it is evidence of an incomplete client cache, even inside an optional wrapper.
+    if string.byte(text, 1) == 32 then
+        return false
+    end
+    -- Counters and a suffix can load before the name, leaving text such as "0/15   slain" with no edge spaces.
+    -- Parse the client's localized objective format to detect an empty name; never substitute this parsed text for the original.
+    if QuestieLib.TrimObjectiveText(text, objective.type) == "" then
+        return false
+    end
+    -- Diagnose only heuristic rejections with a non-empty parsed name. Quote the original row so edge spaces
+    -- and optional labels remain visible when tracing possible false positives in client wording.
+    if string.byte(text, -1) == 32 then
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieLib.IsObjectiveDataLoaded] Rejected trailing ASCII space:",
+            string.format("%q", objective.text))
+        return false
+    end
+    -- The parser cannot recognize every suffix (e.g. "destroyed"). Treat three consecutive ASCII spaces as a final
+    -- missing-name heuristic, independent of language, UTF-8 encoding or word boundaries. This deliberately assumes
+    -- legitimate objective text will not contain triple spaces; if it does, it will also be treated as not loaded.
+    if string.find(text, "   ", 1, true) then
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieLib.IsObjectiveDataLoaded] Rejected triple ASCII spaces:",
+            string.format("%q", objective.text))
+        return false
+    end
+    return true
+end
+
+---Synchronously reads Blizzard's cache, including quests outside the local log, and primes missing data.
+---Returns nil until all non-empty objective rows are loaded. An empty result is valid, not a quest-completion signal.
+---Original objective indices are preserved; the result can have holes. Use index lookup or pairs, not ipairs or #.
+---@param questId QuestId
+---@return table<ObjectiveIndex, QuestObjectiveInfo>? objectives @Sparse, read-only rows; iterate with pairs only, never ipairs or #.
+function QuestieLib.GetLoadedQuestObjectives(questId)
+    local haveQuestData = HaveQuestData(questId)
+    -- Query even when quest data is missing: this also requests objective data from the client.
+    local objectives = C_QuestLog.GetQuestObjectives(questId)
+    if (not haveQuestData) or (not objectives) then
+        return nil
+    end
+    local loadedObjectives = {}
+    for index, objective in ipairs(objectives) do
+        if not QuestieLib.IsObjectiveDataLoaded(objective) then
+            return nil
+        end
+        -- Empty client placeholders do not block loading and are not display objectives.
+        if objective.text ~= "" then
+            loadedObjectives[index] = objective
+        end
+    end
+    return loadedObjectives
+end
+
+---Polls up to 20 times. Even cache hits are delivered asynchronously on a ticker resume.
+---Calls onSuccess once when all non-empty rows are ready, or onFailure on timeout. Cancellation calls neither.
+---Empty-text rows are skipped by GetLoadedQuestObjectives, so they cannot force a timeout.
+---Use GetLoadedQuestObjectives when the caller needs a synchronous result.
+---@param questId QuestId
+---@param onSuccess fun(objectives: table<ObjectiveIndex, QuestObjectiveInfo>) @Sparse, read-only objectives; iterate with pairs only.
+---Do not use ipairs or # on the callback's objective table; original indices can have holes.
+---@param onFailure? fun() @Optional callback when load times out
+---@param tickSpeed? number @Optional, defaults to 0.2 seconds
+---@return Ticker timer @Call timer:Cancel() to stop loading
+---@return thread thread
+function QuestieLib.ContinueOnQuestObjectivesLoad(questId, onSuccess, onFailure, tickSpeed)
+    return ThreadLib.Thread(function()
+        for attempt = 1, 20 do
+            local objectives = QuestieLib.GetLoadedQuestObjectives(questId)
+            if objectives then
+                onSuccess(objectives)
+                return
+            end
+            if attempt < 20 then
+                coroutine.yield()
+            end
+        end
+        if onFailure then
+            onFailure()
+        end
+    end, tickSpeed or 0.2)
+end
+
+-- Name-only repair rows for Items the client loaded because the composed database lacked them.
+-- This table is the RuntimeItemRepair slot's full replacement rows: repairs accumulate across
+-- quests, and the whole table is published once per frame after any new repair.
+---@type table<ItemId, table<integer, string>>
+local repairedItemNames = {}
+
+-- True from the first new repair in a frame until the deferred publish runs, so every client
+-- callback that lands in the same frame (the already-cached Items of the login quest log fire
+-- synchronously, in one burst) shares one provider write.
+local repairPublishPending = false
+
+---Publishes the accumulated repairs on the next frame unless a publish is already scheduled.
+---@return nil
+local function _ScheduleRepairPublish()
+    if repairPublishPending then
+        return
+    end
+    repairPublishPending = true
+    C_Timer.After(0, function()
+        repairPublishPending = false
+        QuestieCorrections.SetCorrection("Item", "RuntimeItemRepair", repairedItemNames)
+    end)
+end
+
+---Asks the client for the names of objective Items the composed database lacks and repairs each one
+---through the name-only RuntimeItemRepair Policy Correction slot when the asynchronous load completes.
+---Runs on quest accept and for every quest already in the log at login.
+---@param questId QuestId
+---@return nil
+function QuestieLib.RepairMissingItemNames(questId)
+    local quest = QuestieDB.GetQuest(questId)
+    if not (quest and quest.ObjectiveData) then
+        return
+    end
+
+    for _, objective in pairs(quest.ObjectiveData) do
+        if objective.Type == "item" and not QuestieDB.ItemPointers[objective.Id] then
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieLib.RepairMissingItemNames] Requesting client data for missing itemId:",
+                objective.Id)
+            local item = Item:CreateFromItemID(objective.Id)
+            item:ContinueOnItemLoad(function()
+                ---Records one client-loaded Item name and schedules the RuntimeItemRepair publish so the Item
+                ---becomes readable and enumerable. A repeated callback with an unchanged name is a no-op and a
+                ---nil name is ignored. Name only: no relationship field is inferred.
+                local itemName = item:GetItemName()
+                if not itemName then
+                    return
+                end
+
+                local nameKey = QuestieDB.itemKeys.name
+                local existingRepair = repairedItemNames[objective.Id]
+                if existingRepair and existingRepair[nameKey] == itemName then
+                    return
+                end
+
+                repairedItemNames[objective.Id] = {[nameKey] = itemName}
+                _ScheduleRepairPublish()
+            end)
         end
     end
 end
@@ -403,52 +659,64 @@ function QuestieLib:SanitizePattern(pattern)
     return sanitize_cache[pattern]
 end
 
-function QuestieLib:SortQuestIDsByLevel(quests)
-    local sortedQuestsByLevel = {}
-
-    local function compareTablesByIndex(a, b)
+local function compareQuestsByLevelAndType(a, b)
+    if a[1] ~= b[1] then
         return a[1] < b[1]
     end
 
-    for q in pairs(quests) do
-        local questLevel, _ = QuestieLib.GetTbcLevel(q);
-        tinsert(sortedQuestsByLevel, { questLevel or 0, q })
+    -- if levels are the same, compare by suffix priority
+    local suffixA = a[3] or ""
+    local suffixB = b[3] or ""
+    local priorityA = suffixPriority[suffixA] or 999
+    local priorityB = suffixPriority[suffixB] or 999
+
+    if priorityA ~= priorityB then
+        return priorityA < priorityB
     end
-    table.sort(sortedQuestsByLevel, compareTablesByIndex)
 
-    return sortedQuestsByLevel
+    return a[2] < b[2]
 end
 
-local randomSeed = 0
-function QuestieLib:MathRandomSeed(seed)
-    randomSeed = seed
-end
-
-function QuestieLib:MathRandom(low_or_high_arg, high_arg)
-    local low
-    local high
-    if low_or_high_arg ~= nil then
-        if high_arg ~= nil then
-            low = low_or_high_arg
-            high = high_arg
-        else
-            low = 1
-            high = low_or_high_arg
+---Orders quests for display, so the same quests always list the same way: by level from low to high,
+---then by type (normal, elite, scenario, dungeon and so on), then by ID.
+---@param quests table<QuestId, any> The quests to order, keyed by quest ID; the values are ignored.
+---@param idsOnly boolean? Return only the quest IDs, for callers that need just the order.
+---@return table sorted {level, questId, suffix} entries in order, a quest without a level counting as level
+---0; with idsOnly, a QuestId[].
+function QuestieLib:SortQuestIDsByLevel(quests, idsOnly)
+    if idsOnly then
+        -- Zero or one quest, as for most NPCs, needs no levels looked up and no sorting.
+        local first = next(quests)
+        if next(quests, first) == nil then
+            return {first}
         end
     end
 
-    randomSeed = (randomSeed * 214013 + 2531011) % 2 ^ 32
-    local rand = (math.floor(randomSeed / 2 ^ 16) % 2 ^ 15) / 0x7fff
-    if not high then
-        return rand
+    -- Each quest's level and type marker are looked up once, not on every comparison.
+    local sortedQuestsByLevel = {}
+
+    for questId in pairs(quests) do
+        local questLevel, _ = QuestieLib.GetEffectiveQuestLevel(questId)
+        local suffix = QuestieLib:GetQuestTypeSuffix(questId)
+        tinsert(sortedQuestsByLevel, {questLevel or 0, questId, suffix})
     end
-    return low + math.floor(rand * high)
+    table.sort(sortedQuestsByLevel, compareQuestsByLevelAndType)
+
+    -- The same order, as IDs alone.
+    if idsOnly then
+        local questIds = {}
+        for i, entry in ipairs(sortedQuestsByLevel) do
+            questIds[i] = entry[2]
+        end
+        return questIds
+    end
+    return sortedQuestsByLevel
 end
 
 function QuestieLib:UnpackBinary(val)
     local ret = {}
-    for q = 0, 16 do
-        if bit.band(bit.rshift(val, q), 1) == 1 then
+    for q = 0, 33 do
+        if math.floor(val / (2 ^ q)) % 2 == 1 then
             tinsert(ret, true)
         else
             tinsert(ret, false)
@@ -464,8 +732,28 @@ local L_QUEST_MONSTERS_KILLED = QuestieLib:SanitizePattern(QUEST_MONSTERS_KILLED
 local L_QUEST_ITEMS_NEEDED = QuestieLib:SanitizePattern(QUEST_ITEMS_NEEDED)
 local L_QUEST_OBJECTS_FOUND = QuestieLib:SanitizePattern(QUEST_OBJECTS_FOUND)
 
---- 'FooBar slain: 0/3' --> 'FooBar'
---- 'EpicItem : 0/1' --> 'EpicItem'
+local optionalObjectivePattern
+
+---Detects Blizzard's localized optional label, not objective or quest completion.
+---Clients without OPTIONAL_QUEST_OBJECTIVE_DESCRIPTION have no optional label, so nothing matches there.
+---@param objectiveText string
+---@return boolean
+function QuestieLib.IsObjectiveOptional(objectiveText)
+    if not OPTIONAL_QUEST_OBJECTIVE_DESCRIPTION then
+        return false
+    end
+    if not optionalObjectivePattern then
+        -- Escape the template before introducing wildcards; the client locale is fixed for the session.
+        local escaped = stringGsub(OPTIONAL_QUEST_OBJECTIVE_DESCRIPTION, "([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
+        optionalObjectivePattern = "^" .. stringGsub(escaped, "%%%%s", ".*") .. "$"
+    end
+    return smatch(objectiveText, optionalObjectivePattern) ~= nil
+end
+
+---Extracts the objective name for loading validation, not for display wording.
+---A row such as "0/3   slain" can have valid counters but no loaded name. IsObjectiveDataLoaded
+---uses this parser to detect that case; displays must retain the accepted native text instead.
+--- 'FooBar slain: 0/3' --> 'FooBar'; 'EpicItem : 0/1' --> 'EpicItem'.
 ---@param text string @requires nil check and first character ~= " " check before call
 ---@param objectiveType string
 function QuestieLib.TrimObjectiveText(text, objectiveType)
@@ -505,7 +793,6 @@ function QuestieLib.TrimObjectiveText(text, objectiveType)
     end
 
     text = strim(text)
-    --Questie:Debug(Questie.DEBUG_DEVELOP, "[TrimObjectiveText] \""..originalText.."\" --> \""..text.."\"") -- Comment out this debug for speed when not used.
     return text
 end
 
@@ -538,7 +825,7 @@ end
 
 ---@return table A table of the handed parameters plus the 'n' field with the size of the table
 function QuestieLib.tpack(...)
-    return { n = select("#", ...), ... }
+    return {n = select("#", ...), ...}
 end
 
 --- Wow's own unpack stops at first nil. this version is not speed optimized.
@@ -582,103 +869,6 @@ function QuestieLib:TableMemoizeFunction(func, __mode)
     });
 end
 
---Part of the GameTooltipWrapDescription function
-local textWrapObjectiveFontString
----Emulates the wrapping of a quest description
----@param line string @The line to wrap
----@param prefix string @The prefix to add to the line
----@param combineTrailing boolean @If the last line is only one word, combine it with previous? TRUE=COMBINE, FALSE=NOT COMBINE, default: true
----@param desiredWidth number @Set the desired width to wrap, default: 275
----@return table[] @A table of wrapped lines
-function QuestieLib:TextWrap(line, prefix, combineTrailing, desiredWidth)
-    if not textWrapObjectiveFontString then
-        textWrapObjectiveFontString = UIParent:CreateFontString("questieObjectiveTextString", "ARTWORK", "QuestFont")
-        textWrapObjectiveFontString:SetWidth(textWrapFrameObject:GetWidth() or 275) --QuestLogObjectivesText default width = 275
-        textWrapObjectiveFontString:SetHeight(0);
-        textWrapObjectiveFontString:SetPoint("LEFT");
-        textWrapObjectiveFontString:SetJustifyH("LEFT");
-        ---@diagnostic disable-next-line: redundant-parameter
-        textWrapObjectiveFontString:SetWordWrap(true)
-        textWrapObjectiveFontString:SetVertexColor(1, 1, 1, 1) --Set opacity to 0, even if it is shown it should be invisible
-        local font, size = textWrapFrameObject:GetFont()
-        --Chinese? "Fonts\\ARKai_T.ttf"
-        textWrapObjectiveFontString:SetFont(font, size);
-        textWrapObjectiveFontString:Hide()
-    end
-
-    if (textWrapObjectiveFontString:IsVisible()) then Questie:Error("TextWrap already running... Please report this on GitHub or Discord.") end
-
-    --Set Defaults
-    combineTrailing = combineTrailing or true
-    --We show the fontstring and set the text to start the process
-    --We have to show it or else the functions won't work... But we set the opacity to 0 on creation
-    textWrapObjectiveFontString:SetWidth(desiredWidth or textWrapFrameObject:GetWidth() or 275) --QuestLogObjectivesText default width = 275
-    textWrapObjectiveFontString:Show()
-
-    local useLine = line
-
-    textWrapObjectiveFontString:SetText(useLine)
-    --Is the line wrapped?
-    if (textWrapObjectiveFontString:GetUnboundedStringWidth() > textWrapObjectiveFontString:GetWrappedWidth()) then
-        local lines = {}
-        local startIndex = 1
-        local endIndex = 2 --We should be able to start at a later index...
-        --This function returns a list of size information per row, so we use this to calculate number of rows
-        local numberOfRows = #textWrapObjectiveFontString:CalculateScreenAreaFromCharacterSpan(startIndex, strlen(useLine))
-        for row = 1, numberOfRows do
-            local lastSpaceIndex
-            local indexes
-            --We use the previous way to get number of rows to loop through characterindex until we get 2 rows
-            repeat
-                indexes = textWrapObjectiveFontString:CalculateScreenAreaFromCharacterSpan(startIndex, endIndex)
-                --Last space of the line to be used to break a new row
-                if (string.sub(useLine, endIndex, endIndex) == " ") then
-                    lastSpaceIndex = endIndex
-                end
-                endIndex = endIndex + 1
-                --If we are at the end of characters break and set endIndex to strlen
-                if (endIndex > strlen(useLine)) then
-                    endIndex = strlen(useLine)
-                    lastSpaceIndex = endIndex
-                    break
-                end
-            until (#indexes > 1) --Until more than one row
-
-            --Get the line we calculated
-            --First to space then endIndex(chinese)
-            local newLine = string.sub(useLine, startIndex, lastSpaceIndex or endIndex)
-
-            --This combines a trailing word to the previous line if it is the only word of the line
-            --We check lastSpaceIndex here because the logic will be faulty (chinese client)
-            if (row == numberOfRows - 1 and combineTrailing and lastSpaceIndex) then
-                --Get the last line, in it's full
-                local lastLine = string.sub(useLine, endIndex - 2, strlen(useLine))
-
-                --Does the line not contain any space we combine it into the previous line
-                if (not string.find(lastLine, " ")) then
-                    newLine = string.sub(useLine, startIndex, strlen(useLine))
-                    --print("NL1", newLine)
-                    table.insert(lines, prefix .. newLine)
-                    --Break the for loop on last line, no more running required
-                    break
-                end
-            end
-            --Change the startIndex to be the new line, and add the line to the lines list
-            startIndex = endIndex - 2
-            endIndex = endIndex
-
-            table.insert(lines, prefix .. newLine)
-        end
-        textWrapObjectiveFontString:Hide()
-        return lines
-    else
-        --Line was not wrapped, return the string as is.
-        textWrapObjectiveFontString:Hide()
-        useLine = prefix .. line
-        return { useLine }
-    end
-end
-
 function QuestieLib.GetSpawnDistance(spawnA, spawnB)
     local x1, y1 = spawnA[1], spawnA[2]
     local x2, y2 = spawnB[1], spawnB[2]
@@ -690,4 +880,159 @@ function QuestieLib.GetSpawnDistance(spawnA, spawnB)
     return math_sqrt(distanceX * distanceX + distanceY * distanceY)
 end
 
-return QuestieLib
+---@param quest Quest
+---@return number iconType The number representing the type of icon
+function QuestieLib.GetQuestIcon(quest)
+    if Questie.IsSoD and QuestieDB.IsSoDRuneQuest(quest.Id) then
+        return Questie.ICON_TYPE_SODRUNE
+    elseif QuestieDB.IsActiveEventQuest(quest.Id) then
+        return Questie.ICON_TYPE_EVENTQUEST
+    end
+    if QuestieDB.IsPvPQuest(quest.Id) then
+        return Questie.ICON_TYPE_PVPQUEST
+    end
+    if quest.requiredLevel > QuestiePlayer.GetPlayerLevel() then
+        return Questie.ICON_TYPE_AVAILABLE_GRAY
+    end
+    if quest.IsRepeatable then
+        return Questie.ICON_TYPE_REPEATABLE
+    end
+    if QuestieDB.IsTrivial(quest.level) then
+        return Questie.ICON_TYPE_AVAILABLE_GRAY
+    end
+    return Questie.ICON_TYPE_AVAILABLE
+end
+
+--- Checks if a daily reset has occurred since the player's last login.
+---@return boolean True if a daily reset has occurred, false otherwise.
+function QuestieLib.DidDailyResetHappenSinceLastLogin()
+    local realmName = GetRealmName()
+    local lastKnownDailyReset = Questie.db.global.lastKnownDailyReset[realmName]
+
+    if (not lastKnownDailyReset) then
+        return true -- No previous login recorded, assume a reset has occurred
+    end
+
+    return GetServerTime() >= lastKnownDailyReset
+end
+
+--- Updates the last known daily reset time to the next reset time.
+function QuestieLib.UpdateLastKnownDailyReset()
+    local realmName = GetRealmName()
+
+    Questie.db.global.lastKnownDailyReset[realmName] = GetServerTime() + QuestieCompat.GetQuestResetTime()
+end
+
+---@param timeStamp number
+---@return string|osdate formattedDate The date formatted based on the player's locale
+function QuestieLib.FormatDate(timeStamp)
+    local langCode = l10n:GetUILocale()
+
+    local weekDay = CALENDAR_WEEKDAY_NAMES[tonumber(date("%w", timeStamp)) + 1]
+    local monthName = CALENDAR_FULLDATE_MONTH_NAMES[tonumber(date("%m", timeStamp))]
+
+    if langCode == "deDE" then
+        return date(weekDay .. ", %d. " .. monthName .. " %Y um %H:%M", timeStamp)
+    elseif langCode == "esES" or langCode == "esMX" then
+        return date(weekDay .. ", %d de " .. monthName .. " de %Y a las %H:%M", timeStamp)
+    elseif langCode == "frFR" then
+        return date(weekDay .. " %d " .. monthName .. " %Y à %H:%M", timeStamp)
+    elseif langCode == "koKR" then
+        return date("%Y년 " .. monthName .. " %d일" .. " " .. weekDay .. " %H:%M", timeStamp)
+    elseif langCode == "ptBR" then
+        return date(weekDay .. ", %d de " .. monthName .. " de %Y às %H:%M", timeStamp)
+    elseif langCode == "ruRU" then
+        return date(weekDay .. ", %d " .. monthName .. " %Y, %H:%M", timeStamp)
+    elseif langCode == "zhCN" or langCode == "zhTW" then
+        return date("%Y年" .. monthName .. "%d日 " .. weekDay .. " %H:%M", timeStamp)
+    end
+
+    return date(weekDay .. ", " .. monthName .. " %d, %Y at %H:%M", timeStamp)
+end
+
+-- Forever's French format puts a localized phrase after progress: "%1$s : %2$d/%3$d |4personnage tué:personnages tués;".
+-- Derive the suffix from the client template, accepting its literal plural markup or an expanded form.
+-- Do not accept variable suffixes such as English's "%1$s slain": those contain the objective itself.
+local function _SplitMonsterProgressSuffix(text)
+    -- A leading counter already has a known layout. "2/5 personnages tués" must keep its whole
+    -- description, not become a bare "2/5" after mistaking the description for a trailing phrase.
+    if text:match("^%d+/%d+%s+.+$") then
+        return text, ""
+    end
+
+    -- "%2$d/%3$d |4personnage tué:personnages tués;" -> "%d/%d ..." -> the literal suffix after the counter.
+    local template = (QUEST_MONSTERS_KILLED or ""):gsub("%%%d+%$", "%%")
+    local suffix = template:match("%%d/%%d(.+)$")
+    if not suffix or suffix:find("%", 1, true) then
+        return text, ""
+    end
+
+    -- " |4personnage tué:personnages tués;" -> itself, " personnage tué", " personnages tués".
+    local candidates = {suffix}
+    local prefix, forms, ending = suffix:match("^(.-)|4([^;]+);(.*)$")
+    if forms then
+        for form in forms:gmatch("[^:]+") do
+            candidates[#candidates + 1] = prefix .. form .. ending
+        end
+    end
+    for _, candidate in ipairs(candidates) do
+        if #text > #candidate and text:sub(-#candidate) == candidate then
+            -- "Défias : 2/5 personnages tués" -> "Défias : 2/5", " personnages tués".
+            return text:sub(1, #text - #candidate), candidate
+        end
+    end
+    return text, ""
+end
+
+---Replaces a recognized native progress counter without rewriting its wording or placement.
+---Returns nil for unrecognized layouts so callers can retain their existing remote-progress fallback.
+---@param nativeText string?
+---@param fulfilled number?
+---@param required number?
+---@return string?
+function QuestieLib.ReplaceObjectiveTextProgress(nativeText, fulfilled, required)
+    if type(nativeText) ~= "string" or type(fulfilled) ~= "number" or type(required) ~= "number" then
+        return nil
+    end
+
+    -- Try both client layouts, regardless of client version. Anchors avoid replacing fractions inside instructions.
+    local text, optionalPrefix, optionalSuffix = _SplitOptionalObjectiveText(nativeText)
+    local progressSuffix
+    text, progressSuffix = _SplitMonsterProgressSuffix(text)
+    local suffix = text:match("^%d+/%d+(%s+.+)$")
+    if suffix then
+        -- "2/5 Wolf slain" -> suffix=" Wolf slain".
+        -- For an optional row with remote 3/5 -> "3/5 Wolf slain (Optional)".
+        return optionalPrefix .. fulfilled .. "/" .. required .. suffix .. progressSuffix .. optionalSuffix
+    end
+    local prefix = text:match("^(.+:%s*)%d+/%d+$") or text:match("^(.+：%s*)%d+/%d+$")
+    if prefix then
+        -- "Wolf slain: 2/5" -> prefix="Wolf slain: ".
+        -- For an optional row with remote 3/5 -> "Wolf slain: 3/5 (Optional)".
+        return optionalPrefix .. prefix .. fulfilled .. "/" .. required .. progressSuffix .. optionalSuffix
+    end
+    -- "Use 1/2 of the potion" -> nil, not "Use 3/5 of the potion"; the caller chooses its fallback.
+    return nil
+end
+
+---Extracts counter-free fallback wording without shortening the instruction.
+---Native displays keep the original text; remote/fallback displays may need separate progress.
+---@param rawObjectiveText string
+---@return string? description @Nil if no supported progress counter matches
+function QuestieLib.GetFullObjectiveText(rawObjectiveText)
+    -- Optional labels and client-declared trailing phrases are preserved around these counter layouts:
+    -- Classic clients: "Wolf slain: 0/1"
+    -- Chinese Classic clients: "Wolf slain： 0/1" (full-width colon)
+    -- Forever clients: "0/1 Wolf slain"
+    local text, optionalPrefix, optionalSuffix = _SplitOptionalObjectiveText(rawObjectiveText)
+    local progressSuffix
+    text, progressSuffix = _SplitMonsterProgressSuffix(text)
+    -- "Wolf slain: 2/5" or "2/5 Wolf slain" -> "Wolf slain"; "击败霍格：2/5" -> "击败霍格".
+    local description = string.match(text, "^(.*):%s*%d+/%d+$") or string.match(text, "^(.*)：%s*%d+/%d+$")
+        or string.match(text, "^%d+/%d+%s*(.*)$")
+    if description then
+        -- "Wolf slain" + " (Optional)" -> "Wolf slain (Optional)", with no local counter to duplicate.
+        -- French also retains " personnages tués" after removing the counter and its colon.
+        return optionalPrefix .. description .. progressSuffix .. optionalSuffix
+    end
+end

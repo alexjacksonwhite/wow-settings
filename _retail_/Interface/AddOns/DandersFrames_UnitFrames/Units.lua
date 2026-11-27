@@ -449,12 +449,19 @@ function Units:VisibilityMacro(unit)
     if unit == "player" and db.visHideVehicle then add("[vehicleui] hide") end
     if db.visHideMounted then add("[mounted] hide") end
     if db.visHideSkyriding then add("[bonusbar:5] hide") end
+
+
+    if db.visHideResting then add("[resting] hide") end
     if db.visAlways ~= false then
         add("show")
     else
         if db.visCombat then add("[combat] show") end
         if db.visNoCombat then add("[nocombat] show") end
         if db.visGroup then add("[group] show") end
+
+        if db.visParty then add("[group:party,nogroup:raid] show") end
+        if db.visRaid then add("[group:raid] show") end
+        if db.visResting then add("[resting] show") end
         if db.visSolo then add("[nogroup] show") end
         if unit == "player" then
             if db.visHasTarget then add("[@target,exists] show") end
@@ -537,6 +544,10 @@ function Units:Build(key, unit, token, name, parent, slot)
     f:HookScript("OnHide", OnHide)
     f:SetScript("OnEvent", Units.OnEvent)
     if ClickCastFrames then ClickCastFrames[f] = true end
+
+
+
+    if DF.ClickCast and DF.ClickCast.RefreshFrameScope then DF.ClickCast:RefreshFrameScope(f) end
     if RANGED[unit] and DF.RegisterRangeFrame then DF:RegisterRangeFrame(f) end
     UF.frames[key] = f
     Elements("Attach", f)
@@ -624,7 +635,9 @@ function Units:SweepFrameFade()
     if not DF.UpdateFrameAppearance then return end
     for _, f in pairs(UF.frames) do
         local db = f.dfDB
-        if db and db.frameFadeSplitCombat and f:IsVisible() then DF:UpdateFrameAppearance(f) end
+        if db and db.frameFadeSplitCombat and f:IsVisible() then
+            if DF.RefreshFrameFadeOn then DF.RefreshFrameFadeOn(f) else DF:UpdateFrameAppearance(f) end
+        end
     end
 end
 

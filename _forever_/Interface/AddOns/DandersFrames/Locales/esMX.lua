@@ -6,46 +6,36 @@
 DF_AllLocales = DF_AllLocales or {}
 DF_AllLocales.esMX = {}
 local L = DF_AllLocales.esMX
-L["    Show Frame Glow"] = "Mostrar brillo del marco"
-L["    Show ZZZ Icon"] = "Mostrar icono ZZZ"
+L["    Show Frame Glow"] = "    Mostrar brillo del marco"
+L["    Show ZZZ Icon"] = "    Mostrar icono ZZZ"
 L["— (shared across specs)"] = "— (compartido entre especializaciones)"
 L["— click to edit"] = "- clic para editar"
-L[" filter"] = "filtro"
-L[" filters"] = "filtros"
-L[" indicator"] = "indicador"
+L[" filter"] = " filtro"
+L[" filters"] = " filtros"
+L[" indicator"] = " indicador"
 L[" indicators"] = " indicadores"
 L["⚠ Note: Click-through icons will not show tooltips."] = "⚠ Nota: los iconos con clic a través no mostrarán descripciones emergentes."
 L["' profile."] = "' perfil."
-L[" then "] = "entonces "
+L[" then "] = " then "
 L["\"%s\" will be overwritten."] = "\"%s\" será sobrescrito."
 L["%"] = "%"
 L["%d - %d players"] = "%d - %d jugadores"
---[[Translation missing --]]
---[[ L["%d bindings"] = "%d bindings"--]] 
+L["%d bindings"] = "%d atajos"
 L["%d binds"] = "%d atajos"
 L["%d blacklisted"] = "%d en lista negra"
---[[Translation missing --]]
---[[ L["%d changed from default"] = "%d changed from default"--]] 
---[[Translation missing --]]
---[[ L["%d custom"] = "%d custom"--]] 
+L["%d changed from default"] = "%d modificados respecto al valor predeterminado"
+L["%d custom"] = "%d personalizados"
 L["%d filters"] = "%d filtros"
---[[Translation missing --]]
---[[ L["%d icons, drawn from Google Material Symbols (Apache 2.0)"] = "%d icons, drawn from Google Material Symbols (Apache 2.0)"--]] 
---[[Translation missing --]]
---[[ L["%d linked"] = "%d linked"--]] 
---[[Translation missing --]]
---[[ L["%d mirrored"] = "%d mirrored"--]] 
---[[Translation missing --]]
---[[ L["%d more"] = "%d more"--]] 
---[[Translation missing --]]
---[[ L["%d more settings"] = "%d more settings"--]] 
+L["%d icons, drawn from Google Material Symbols (Apache 2.0)"] = "%d iconos, extraídos de Google Material Symbols (Apache 2.0)"
+L["%d linked"] = "%d vinculados"
+L["%d mirrored"] = "%d reflejados"
+L["%d more"] = "%d más"
+L["%d more settings"] = "%d ajustes más"
 L["%d of %d IDs"] = "%d de %d identificadores"
 --[[Translation missing --]]
 --[[ L["%d of %d on"] = "%d of %d on"--]] 
---[[Translation missing --]]
---[[ L["%d of %d parts linked"] = "%d of %d parts linked"--]] 
---[[Translation missing --]]
---[[ L["%d of %d spells"] = "%d of %d spells"--]] 
+L["%d of %d parts linked"] = "%d de %d partes vinculadas"
+L["%d of %d spells"] = "%d de %d hechizos"
 L["%d of %d tracked"] = "%d de %d rastreados"
 L["%d overridden"] = "%d sobrescritos"
 L["%d override"] = "%d sobrescritura"
@@ -53,47 +43,32 @@ L["%d overrides"] = "%d sobrescrituras"
 L["%d players"] = "%d jugadores"
 L["%d received"] = "%d recibidos"
 L["%d rules"] = "%d reglas"
---[[Translation missing --]]
---[[ L["%d separate"] = "%d separate"--]] 
---[[Translation missing --]]
---[[ L["%d set by the active auto layout"] = "%d set by the active auto layout"--]] 
---[[Translation missing --]]
---[[ L["%d set by this auto layout"] = "%d set by this auto layout"--]] 
---[[Translation missing --]]
---[[ L["%d settings"] = "%d settings"--]] 
---[[Translation missing --]]
---[[ L["%d settings differ from defaults"] = "%d settings differ from defaults"--]] 
---[[Translation missing --]]
---[[ L["%d spell IDs that don't exist on WoW Forever were left out of the import."] = "%d spell IDs that don't exist on WoW Forever were left out of the import."--]] 
+L["%d separate"] = "%d separados"
+L["%d set by the active auto layout"] = "%d establecidos por el diseño automático activo"
+L["%d set by this auto layout"] = "%d establecidos por este diseño automático"
+L["%d settings"] = "%d ajustes"
+L["%d settings differ from defaults"] = "%d ajustes difieren de los valores predeterminados"
+L["%d spell IDs that don't exist on WoW Forever were left out of the import."] = "Los %d identificadores de hechizo que no existen en WoW Forever se han omitido de la importación."
 L["%d spells"] = "%d hechizos"
---[[Translation missing --]]
---[[ L["%d spells, from your Triggers"] = "%d spells, from your Triggers"--]] 
---[[Translation missing --]]
---[[ L["%d texture files couldn't be found, so a stock texture is shown instead. Reinstall or re-enable the addon that provides them."] = "%d texture files couldn't be found, so a stock texture is shown instead. Reinstall or re-enable the addon that provides them."--]] 
+L["%d spells, from your Triggers"] = "%d hechizos, de tus disparadores"
+L["%d texture files couldn't be found, so a stock texture is shown instead. Reinstall or re-enable the addon that provides them."] = "No se han encontrado %d archivos de textura, por lo que se muestra una textura estándar. Reinstala o vuelve a activar el addon que los proporciona."
 L["%d%% and above"] = "%d%% o más"
 L["%d-%d players"] = "%d-%d jugadores"
 L["%d-%d%%"] = "%d-%d%%"
 L["%d-%ds"] = "%d-%ds"
 L["%ds and above"] = "%ds o más"
---[[Translation missing --]]
---[[ L["%s - %s half"] = "%s - %s half"--]] 
---[[Translation missing --]]
---[[ L["%s - %s quarter"] = "%s - %s quarter"--]] 
---[[Translation missing --]]
---[[ L["%s - Full ring"] = "%s - Full ring"--]] 
+L["%s - %s half"] = "%s - %s mitad"
+L["%s - %s quarter"] = "%s - %s cuarto"
+L["%s - Full ring"] = "%s - Anillo completo"
 L["%s - Position"] = "%s - Posición"
 L["%s (%s only)"] = "%s (solamente %s)"
 L["%s (%s)"] = "%s (%s)"
 L["%s (Copy)"] = "%s (Copia)"
 L["%s (currently %s)"] = "%s (actualmente %s)"
---[[Translation missing --]]
---[[ L["%s (Ranks %d-%d)"] = "%s (Ranks %d-%d)"--]] 
---[[Translation missing --]]
---[[ L["%s already colours the border. Only one can show — tick '%s' on one of them, or move this signal somewhere else."] = "%s already colours the border. Only one can show — tick '%s' on one of them, or move this signal somewhere else."--]] 
---[[Translation missing --]]
---[[ L["%s already colours this text. Only one can show — raise this signal's priority, or move it somewhere else."] = "%s already colours this text. Only one can show — raise this signal's priority, or move it somewhere else."--]] 
---[[Translation missing --]]
---[[ L["%s and %d more"] = "%s and %d more"--]] 
+L["%s (Ranks %d-%d)"] = "%s (rangos %d-%d)"
+L["%s already colours the border. Only one can show — tick '%s' on one of them, or move this signal somewhere else."] = "%s ya colorea el borde. Solo puede mostrarse uno: marca '%s' en uno de ellos o mueve esta señal a otro sitio."
+L["%s already colours this text. Only one can show — raise this signal's priority, or move it somewhere else."] = "%s ya colorea este texto. Solo puede mostrarse uno: aumenta la prioridad de esta señal o muévela a otro sitio."
+L["%s and %d more"] = "%s y %d más"
 L[ [=[%s are lists of auras. You build them on this page; each display then picks the ones it wants, on its own page:
 
 %s
@@ -138,32 +113,21 @@ L[ [=[%s detected.
 Which click-casting addon would you like to use?]=] ] = [=[%s detectado.
 
 ¿Qué addon de lanzamiento por clic quieres usar?]=]
---[[Translation missing --]]
---[[ L["%s hidden"] = "%s hidden"--]] 
---[[Translation missing --]]
---[[ L["%s is a mirror image of %s."] = "%s is a mirror image of %s."--]] 
---[[Translation missing --]]
---[[ L["%s linked with %s"] = "%s linked with %s"--]] 
---[[Translation missing --]]
---[[ L["%s on %s is no longer linked to %s."] = "%s on %s is no longer linked to %s."--]] 
---[[Translation missing --]]
---[[ L["%s only"] = "%s only"--]] 
+L["%s hidden"] = "%s oculto"
+L["%s is a mirror image of %s."] = "%s es un reflejo de %s."
+L["%s linked with %s"] = "%s vinculado con %s"
+L["%s on %s is no longer linked to %s."] = "%s en %s ya no está vinculado a %s."
+L["%s only"] = "Solo %s"
 L["%s or %s"] = "%s o %s"
---[[Translation missing --]]
---[[ L["%s reset to defaults in profile %s."] = "%s reset to defaults in profile %s."--]] 
+L["%s reset to defaults in profile %s."] = "%s restablecido a los valores predeterminados en el perfil %s."
 L["%s settings reset to defaults."] = "La configuración de %s se ha restablecido a los valores predeterminados."
---[[Translation missing --]]
---[[ L["%s shown"] = "%s shown"--]] 
---[[Translation missing --]]
---[[ L["%s style: %s"] = "%s style: %s"--]] 
---[[Translation missing --]]
---[[ L["%s: %s position"] = "%s: %s position"--]] 
---[[Translation missing --]]
---[[ L["%s: %s size & style"] = "%s: %s size & style"--]] 
+L["%s shown"] = "%s visible"
+L["%s style: %s"] = "Estilo de %s: %s"
+L["%s: %s position"] = "%s: posición de %s"
+L["%s: %s size & style"] = "%s: tamaño y estilo de %s"
 L["%sGlobal: 80%s %s— Setting matches global, no override stored%s"] = "%sGlobal: 80%s %s— El ajuste coincide con el valor global, no hay sobrescritura guardada%s"
 L["%sModified%s %s— Setting differs from global. Click%s %sreset%s %sto revert.%s"] = "%sModificado%s %s— El ajuste difiere del valor global. Haz clic en%s %srestablecer%s %spara revertir.%s"
---[[Translation missing --]]
---[[ L["%s's settings for every linked part are copied to %s now."] = "%s's settings for every linked part are copied to %s now."--]] 
+L["%s's settings for every linked part are copied to %s now."] = "Los ajustes de %s para cada parte vinculada se copian ahora a %s."
 L["(%d found)"] = "(%d encontrados)"
 L["(click header to edit)"] = "(haz clic en el encabezado para editar)"
 L["(Empty)"] = "(vacío)"
@@ -341,15 +305,11 @@ L["2. Go to %sUnitFrames%s (left sidebar)"] = "2. Ve a %sMarco de unidad%s (barr
 L["20 (Fixed)"] = "20 (Fijo)"
 L["20 players (fixed)"] = "20 jugadores (fijo)"
 L["25 icons from Google Material Symbols (Apache 2.0)"] = "25 iconos de Google Material Symbols (Apache 2.0)"
---[[Translation missing --]]
---[[ L["2D Portrait"] = "2D Portrait"--]] 
+L["2D Portrait"] = "Retrato 2D"
 L["3. Click %sGeneral%s at the top"] = "3. Haz clic en %sGeneral%s en la parte superior"
---[[Translation missing --]]
---[[ L["3D Model"] = "3D Model"--]] 
---[[Translation missing --]]
---[[ L["3D Portrait"] = "3D Portrait"--]] 
---[[Translation missing --]]
---[[ L["3D Rotation"] = "3D Rotation"--]] 
+L["3D Model"] = "Modelo 3D"
+L["3D Portrait"] = "Retrato 3D"
+L["3D Rotation"] = "Rotación 3D"
 --[[Translation missing --]]
 --[[ L["3D Zoom"] = "3D Zoom"--]] 
 L["4. Scroll down to %sDisabled Blizzard Frames%s"] = "4. Desplázate hacia abajo hasta %sMarcos de Blizzard Desactivados%s"
@@ -357,8 +317,7 @@ L["5. Under %sGroup Units%s, uncheck %sParty%s and %sRaid%s"] = "5. Bajo %sUnida
 L["6. Click the reload button when prompted"] = "6. Haz clic en el botón de recargar cuando se te indique."
 L["A bar that drains as it expires"] = "Una barra que se vacía a medida que va expirando"
 L["A condition group is empty and is being ignored."] = "Un grupo de condiciones está vacío y se ignorará."
---[[Translation missing --]]
---[[ L["a debuff shows if it fits any ticked Show row."] = "a debuff shows if it fits any ticked Show row."--]] 
+L["a debuff shows if it fits any ticked Show row."] = "un perjuicio se muestra si encaja en alguna Mostrar fila marcada."
 L[ [=[A few things to know:
 
 - Party only — raid frames aren't supported.
@@ -371,34 +330,26 @@ L[ [=[A few things to know:
 - Si dos miembros comparten la misma clase, función, raza y sexo, no podrán distinguirse y no mostrarán icono (se te avisará por nombre).
 
 - Esto depende de un comportamiento de Blizzard que no está oficialmente soportado. Blizzard puede cambiarlo en cualquier momento — si lo hacen, la función simplemente dejará de funcionar y no habrá solución. No hay garantía de que permanezca.]=]
---[[Translation missing --]]
---[[ L["A filter cannot drive this effect."] = "A filter cannot drive this effect."--]] 
---[[Translation missing --]]
---[[ L["A frame links to one other frame, so this replaces their current links."] = "A frame links to one other frame, so this replaces their current links."--]] 
+L["A filter cannot drive this effect."] = "Un filtro no puede controlar este efecto."
+L["A frame links to one other frame, so this replaces their current links."] = "Un marco se vincula con otro único marco, así que esto sustituye sus vínculos actuales."
 L["A layout with this name already exists in %s"] = "Un diseño con este nombre ya existe en %s"
 L["A newer version is available (%s). Get it on CurseForge."] = "Una nueva versión está disponible (%s). Ve a obtenerla de CurseForge."
 L["A page in this category has an overridden setting."] = "Una página de esta categoría tiene un ajuste sobrescrito."
---[[Translation missing --]]
---[[ L["A page in this category has settings the layout changes."] = "A page in this category has settings the layout changes."--]] 
---[[Translation missing --]]
---[[ L["A paladin is reminded about their own blessing, so several paladins each cover everyone. If you don't know the chosen blessing, Kings is used."] = "A paladin is reminded about their own blessing, so several paladins each cover everyone. If you don't know the chosen blessing, Kings is used."--]] 
+L["A page in this category has settings the layout changes."] = "Una página de esta categoría tiene ajustes que cambia el diseño."
+L["A paladin is reminded about their own blessing, so several paladins each cover everyone. If you don't know the chosen blessing, Kings is used."] = "A un paladín se le recuerda su propia bendición, de modo que varios paladines cubren cada uno a todos. Si no se conoce la bendición elegida, se usa Reyes."
 L["a placed indicator to remove it from the frame"] = "en un indicador colocado para eliminarlo del marco."
 L["a placed indicator to reposition it on the frame"] = "un indicador colocado para reposicionarlo en el marco"
---[[Translation missing --]]
---[[ L["A portrait on one frame's left sits on the other frame's right. Buffs growing right grow left. Up and down never flip, and shadows keep their direction."] = "A portrait on one frame's left sits on the other frame's right. Buffs growing right grow left. Up and down never flip, and shadows keep their direction."--]] 
+L["A portrait on one frame's left sits on the other frame's right. Buffs growing right grow left. Up and down never flip, and shadows keep their direction."] = "Un retrato situado a la izquierda de un marco queda a la derecha del otro. Los beneficios que crecen hacia la derecha crecen hacia la izquierda. Arriba y abajo nunca se invierten y las sombras conservan su dirección."
 L["A profile with this name already exists"] = "Un perfil con este nombre ya existe"
 L["A resurrection is being cast on this player."] = "Se está lanzando una resurrección sobre este jugador."
---[[Translation missing --]]
---[[ L["A ring can't place these at the end of the health fill. Shields and heal prediction fill back from the far end, heal absorbs from the start. Turn one off here if it has its own ring."] = "A ring can't place these at the end of the health fill. Shields and heal prediction fill back from the far end, heal absorbs from the start. Turn one off here if it has its own ring."--]] 
---[[Translation missing --]]
---[[ L["A ring holds at most %d bars."] = "A ring holds at most %d bars."--]] 
+L["A ring can't place these at the end of the health fill. Shields and heal prediction fill back from the far end, heal absorbs from the start. Turn one off here if it has its own ring."] = "Un anillo no puede colocarlos al final del relleno de salud. Los escudos y la predicción de sanación se rellenan desde el extremo lejano; las absorciones de sanación, desde el inicio. Desactiva uno aquí si tiene su propio anillo."
+L["A ring holds at most %d bars."] = "Un anillo admite como máximo %d barras."
 L["A row of icons that arranges itself as auras come and go."] = "Una fila de iconos que se organiza automáticamente a medida que aparecen y desaparecen las auras."
 L["A short guide to filters and the displays that use them."] = "Una breve guía sobre los filtros y las visualizaciones que los utilizan."
 L["A small coloured square"] = "Un pequeño cuadrado coloreado"
 L["A small marker on the corner of the icon. It survives being shrunk better than a colour change, and it does not compete with the dispel border."] = "Un pequeño marcador en la esquina del icono. Se conserva mejor al reducirse que un cambio de color y no compite con el borde de disipación."
 L["A to Z"] = "A a la Z"
---[[Translation missing --]]
---[[ L["A UI reload is needed"] = "A UI reload is needed"--]] 
+L["A UI reload is needed"] = "Es necesario recargar la interfaz"
 L[ [=[A WoW API change prevents addons from detecting which party or raid member an enemy is targeting. Group-frame Targeted Spells can no longer function and has been disabled.
 
 The Personal Targeted Spells display still works and will warn you about casts targeting you.]=] ] = [=[Un cambio en la API de WoW impide que los addons detecten a qué miembro del grupo o banda está apuntando un enemigo. Los hechizos dirigidos en marcos de grupo ya no pueden funcionar y han sido desactivados.
@@ -431,20 +382,16 @@ L["ADD A LAYOUT GROUP"] = "AGREGAR UN GRUPO DE DISEÑO"
 L["Add a nickname"] = "Agregar un apodo"
 L["ADD AN INDICATOR"] = "AGREGAR UN INDICADOR"
 L["Add aura"] = "Agregar aura"
---[[Translation missing --]]
---[[ L["Add Bar"] = "Add Bar"--]] 
+L["Add Bar"] = "Añadir barra"
 L["Add Color Stop"] = "Agregar punto de color"
 L["Add Filter"] = "Agregar filtro"
 L["Add from"] = "Agregar desde"
---[[Translation missing --]]
---[[ L["Add from a Filter"] = "Add from a Filter"--]] 
---[[Translation missing --]]
---[[ L["Add from a Spell"] = "Add from a Spell"--]] 
+L["Add from a Filter"] = "Añadir desde un filtro"
+L["Add from a Spell"] = "Añadir desde un hechizo"
 L["Add from Database"] = "Agregar desde BD"
 L["Add from:"] = "Agregar desde:"
 L["Add Group"] = "Agregar grupo"
---[[Translation missing --]]
---[[ L["Add Indicator"] = "Add Indicator"--]] 
+L["Add Indicator"] = "Añadir indicador"
 L["Add Item"] = "Agregar elemento"
 L["Add Layout"] = "Agregar diseño"
 L["Add New Binding"] = "Agregar atajo nuevo"
@@ -458,27 +405,22 @@ L[ [=[Add players from the roster
 or use quick add buttons]=] ] = [=[Agrega jugadores desde
 la lista o usa los botones
 de adición rápida.]=]
---[[Translation missing --]]
---[[ L["Add players here to watch only them."] = "Add players here to watch only them."--]] 
---[[Translation missing --]]
---[[ L["Add Ring"] = "Add Ring"--]] 
+L["Add players here to watch only them."] = "Añade jugadores aquí para vigilar solo a esos."
+L["Add Ring"] = "Agregar anillo"
 L["Add Text Element"] = "Agregar elemento de texto"
---[[Translation missing --]]
---[[ L["Add to my frames"] = "Add to my frames"--]] 
+L["Add to my frames"] = "Añadir a mis marcos"
 L["Add Trigger"] = "Agregar disparador"
 L["Added"] = "Agregado"
 L["Added #%d as an unknown spell ID — name and icon will show if the ID is valid."] = "Agregado #%d como ID de hechizo no conocido — si es válido se mostrará nombre e icono."
 L["Added %s."] = "Agregado %s."
---[[Translation missing --]]
---[[ L["Additional Filters"] = "Additional Filters"--]] 
+L["Additional Filters"] = "Filtros adicionales"
 L["Additive (ADD)"] = "Aditivo (SUMAR)"
 L["Addon Language"] = "Idioma del addon"
 L["Addon nicknames conflict"] = "Conflicto de addons de apodos"
 L["Adjust For Frame Border"] = "Ajustar al borde del marco"
 L["ADVANCED"] = "AVANZADO"
 L["Advanced"] = "Avanzado"
---[[Translation missing --]]
---[[ L["Advanced: stack up to two more textures on this bar. Unticking restores the plain bar and keeps these settings."] = "Advanced: stack up to two more textures on this bar. Unticking restores the plain bar and keeps these settings."--]] 
+L["Advanced: stack up to two more textures on this bar. Unticking restores the plain bar and keeps these settings."] = "Avanzado: apila hasta dos texturas más en esta barra. Al desmarcarlo se restaura la barra simple y se conservan estos ajustes."
 L["Affected Elements"] = "Elementos afectados"
 L["AFK"] = "AUS"
 L["AFK Icon"] = "Icono de AUS"
@@ -497,52 +439,42 @@ L["Alignment"] = "Alineación"
 L["All"] = "Todos"
 L["All %s movers are turned off under DandersFrames in /mover config."] = "Todos los elementos móviles de %s se desactivan en DandersFrames en /mover config."
 L["ALL (AND)"] = "TODOS (AND)"
---[[Translation missing --]]
---[[ L["All Addons"] = "All Addons"--]] 
---[[Translation missing --]]
---[[ L["All bindings, custom macros and saved consumables in the profile, and its options"] = "All bindings, custom macros and saved consumables in the profile, and its options"--]] 
+L["All Addons"] = "Todos los addons"
+L["All bindings, custom macros and saved consumables in the profile, and its options"] = "Todos los atajos, macros personalizadas y consumibles guardados en el perfil, y sus opciones"
 L["All buffs"] = "Todos los beneficios"
 L["All Buffs"] = "Todos los beneficios"
 L["All Categories"] = "Todas las categorías"
 L["All Classes"] = "Todas las clases"
---[[Translation missing --]]
---[[ L["All Content"] = "All Content"--]] 
+L["All Content"] = "Todo el contenido"
 L["All Debuffs"] = "Todos los perjuicios"
 L["All Dispellable"] = "Todos los disipables"
 L["All Frames"] = "Todos los marcos"
 L["All Frames lifts every unit frame while the mouse is on any of them, so the whole group is readable and clickable."] = "Todos los marcos resalta todos los marcos de unidad mientras el mouse esté sobre cualquiera de ellos, para que todo el grupo sea legible y se pueda hacer clic en él."
---[[Translation missing --]]
---[[ L["All good. Nothing needs your attention."] = "All good. Nothing needs your attention."--]] 
+L["All good. Nothing needs your attention."] = "Todo en orden. Nada requiere tu atención."
 L["All Incoming"] = "Toda la sanación entrante"
 L["All macros already imported."] = "Todas las macros ya se han importado."
 L["All nicknames"] = "Todos los apodos"
---[[Translation missing --]]
---[[ L["All party and raid frame settings, including positions, pinned frames, auto layouts and synced sections"] = "All party and raid frame settings, including positions, pinned frames, auto layouts and synced sections"--]] 
+L["All party and raid frame settings, including positions, pinned frames, auto layouts and synced sections"] = "Todos los ajustes de los marcos de grupo y de banda, incluidas las posiciones, los marcos fijados, los diseños automáticos y las secciones sincronizadas"
 L["All players in a unified grid. Sorting applies raid-wide."] = "Todos los jugadores en una cuadrícula unificada. Ordenar aplica a toda la banda."
---[[Translation missing --]]
---[[ L["All Spells"] = "All Spells"--]] 
+L["All Spells"] = "Todos los hechizos"
 L["ALL triggers must be active"] = "TODOS los disparadores deben estar activos"
---[[Translation missing --]]
---[[ L["All unit frame settings and positions, including the Unit Frames Settings page"] = "All unit frame settings and positions, including the Unit Frames Settings page"--]] 
+L["All unit frame settings and positions, including the Unit Frames Settings page"] = "Todos los ajustes y posiciones de los marcos de unidad, incluida la página de ajustes de marcos de unidad"
 L["Alpha"] = "Opacidad"
 L["Alphabetical"] = "Alfabéticamente"
 L["Alphabetical (within class/role)"] = "Alfabéticamente (dentro de clase/función)"
 L["Already added."] = "Ya añadido."
---[[Translation missing --]]
---[[ L["Already added. Remove it from the list below to change it."] = "Already added. Remove it from the list below to change it."--]] 
+L["Already added. Remove it from the list below to change it."] = "Ya añadido. Quítalo de la lista de abajo para cambiarlo."
 L["Already in this filter."] = "Ya está en este filtro."
 L["Already tracked in Any Buff."] = "Ya se está rastreando en Cualquier beneficio."
 L["Already tracked in My Buffs."] = "Ya se está rastreando en Mis beneficios."
---[[Translation missing --]]
---[[ L["Also checked with auto-detect on, for the buffs your class can cast."] = "Also checked with auto-detect on, for the buffs your class can cast."--]] 
+L["Also checked with auto-detect on, for the buffs your class can cast."] = "También se comprueba con la detección automática activada, para los beneficios que tu clase puede lanzar."
 L["Also make this unit your target when you click-cast on it. Overrides the global 'Target unit when click-casting' setting."] = "También convierte esta unidad en objetivo cuando se realiza un lanzamiento con clic sobre ella. Sobrescribe el ajuste global 'Seleccionar unidad al lanzar con clic'."
 L["Also used by: %s"] = "También utilizado por: %s"
 L["Always"] = "Siempre"
 L["Always First"] = "Siempre primero"
 L["Always Green"] = "Siempre verde"
 L["Always Last"] = "Siempre último"
---[[Translation missing --]]
---[[ L["Always separate"] = "Always separate"--]] 
+L["Always separate"] = "Siempre separado"
 L["Ambience"] = "Entorno"
 L["An icon, square or bar, wherever you put it"] = "Un icono, cuadrado o barra, dondequiera que lo coloques"
 L["an indicator on the frame to expand its settings"] = "en un indicador en el marco para expandir sus configuraciones"
@@ -556,13 +488,11 @@ L["Anchor To Raid Frames"] = "Anclar a los marcos de banda"
 L["AND"] = "Y"
 L["and"] = "y"
 L["Angle  <name>"] = "Corchetes angulares  <nombre>"
---[[Translation missing --]]
---[[ L["Animate"] = "Animate"--]] 
+L["Animate"] = "Animar"
 L["Animate Health"] = "Animar salud"
 L["Animate Targeted List"] = "Animar lista de dirigidos"
 L["Animated Border"] = "Borde animado"
---[[Translation missing --]]
---[[ L["Animation Blend Mode"] = "Animation Blend Mode"--]] 
+L["Animation Blend Mode"] = "Modo de mezcla de la animación"
 L["Animation Color"] = "Color de la animación"
 L["Animation Colour"] = "Color de la animación"
 L["Animation Frequency"] = "Frecuencia de la animación"
@@ -574,19 +504,15 @@ L["Animation Particles"] = "Partículas de la animación"
 L["Animation Scale"] = "Escala de la animación"
 L["Animation Thickness"] = "Grosor de animación"
 L["Animations run per-border and may impact FPS in larger raids. Use sparingly on high-priority alerts."] = "Las animaciones se ejecutan por cada borde y pueden afectar a las imágenes por segundo en bandas grandes. Úsalas con moderación en alertas de alta prioridad."
---[[Translation missing --]]
---[[ L["Another effect"] = "Another effect"--]] 
---[[Translation missing --]]
---[[ L["Any"] = "Any"--]] 
+L["Another effect"] = "Otro efecto"
+L["Any"] = "Cualquiera"
 L["ANY (OR)"] = "CUALQUIERA (OR)"
 L["Any Buff"] = "Cualquier beneficio"
 L["Any buff in the spell database, from any caster — including your own."] = "Cualquier beneficio de la base de datos de hechizos, de cualquier taumaturgo, incluidos los tuyos."
 L["Any debuff that can be dispelled, regardless of whether you can dispel it."] = "Cualquier perjuicio que pueda ser disipado, independientemente de si puedes disiparlo."
---[[Translation missing --]]
---[[ L["any debuff with a dispel type."] = "any debuff with a dispel type."--]] 
+L["any debuff with a dispel type."] = "cualquier perjuicio con un tipo de disipación."
 L["Any Dispel Type"] = "Cualquier tipo de disipación"
---[[Translation missing --]]
---[[ L["Any look, driven by one spell"] = "Any look, driven by one spell"--]] 
+L["Any look, driven by one spell"] = "Cualquier aspecto, controlado por un hechizo"
 L["Any Target"] = "Cualquier objetivo"
 L["ANY trigger activates the effect"] = "CUALQUIER disparador activa este efecto"
 L["Appearance"] = "Apariencia"
@@ -605,33 +531,26 @@ L["Arena mode %sENABLED%s for testing"] = "Modo arena %sACTIVADO%s para pruebas"
 L["Arrange Groups In"] = "Organizar los grupos en"
 L["Arrange In"] = "Organizar en"
 L["Arrange Players In"] = "Organizar los jugadores en"
---[[Translation missing --]]
---[[ L["Arrangement"] = "Arrangement"--]] 
+L["Arrangement"] = "Disposición"
 L["Assist"] = "Ayudar"
 L["Assist Text"] = "Texto de ayudante"
 L["Asterisk  name*"] = "Asterisco  nombre*"
 L["At least one spell ID must stay ticked. Untick the spell itself to stop tracking it."] = "Debe quedar seleccionado al menos un identificador de hechizo. Deselecciona el propio hechizo para dejar de rastrearlo."
---[[Translation missing --]]
---[[ L["At most %d rings."] = "At most %d rings."--]] 
+L["At most %d rings."] = "Como máximo %d anillos."
 L["Attach the handle to the container, the first visible unit, or the last visible unit."] = "Fija el control de arrastre al contenedor, a la primera unidad visible o a la última unidad visible."
 L["Attach To"] = "Fijar a"
---[[Translation missing --]]
---[[ L["Attached"] = "Attached"--]] 
---[[Translation missing --]]
---[[ L["Attached (into health)"] = "Attached (into health)"--]] 
---[[Translation missing --]]
---[[ L["Attached (overflows)"] = "Attached (overflows)"--]] 
---[[Translation missing --]]
---[[ L["Attached (wraps back)"] = "Attached (wraps back)"--]] 
-L["Attached + Overflow"] = "Fijado + desbordamiento"
-L["Attached puts each pet beside its owner's frame, so you read them together. Separate Pet Group collects every pet into one block you can place anywhere. The rest of this page changes to match your choice."] = "Fijado coloca cada mascota junto al marco de su dueño, para que puedas verlos juntos. Grupo de mascotas separado reúne todas las mascotas en un bloque que puedes colocar donde quieras. El resto de esta página cambia según tu elección."
-L["Attached to Health"] = "Fijado a la salud"
-L["Attached to Owner"] = "Fijado al dueño"
+L["Attached"] = "Acoplado"
+L["Attached (into health)"] = "Acoplado (hacia la salud)"
+L["Attached (overflows)"] = "Acoplado (desborda)"
+L["Attached (wraps back)"] = "Acoplado (se repliega)"
+L["Attached + Overflow"] = "Acoplado + desbordamiento"
+L["Attached puts each pet beside its owner's frame, so you read them together. Separate Pet Group collects every pet into one block you can place anywhere. The rest of this page changes to match your choice."] = "Acoplado coloca cada mascota junto al marco de su dueño, para que puedas verlos juntos. Grupo de mascotas separado reúne todas las mascotas en un bloque que puedes colocar donde quieras. El resto de esta página cambia según tu elección."
+L["Attached to Health"] = "Acoplado a la salud"
+L["Attached to Owner"] = "Acoplado al dueño"
 L["Attack Ping"] = "Marca de ataque"
 L["Aura Blacklist"] = "Lista negra de auras"
 L["Aura Blacklist reset to defaults."] = "La lista negra de auras se ha restablecido a los valores predeterminados."
---[[Translation missing --]]
---[[ L["Aura Colors"] = "Aura Colors"--]] 
+L["Aura Colors"] = "Colores de aura"
 L["Aura Data Source"] = "Origen de datos de auras"
 L["Aura Designer"] = "Diseñador de auras"
 L["Aura Designer (incl. sounds)"] = "Diseñador de auras (incl. sonidos)"
@@ -640,8 +559,7 @@ L["Aura Designer filter groups and effects can use any of these filters."] = "Lo
 L["Aura Designer is active alongside Buffs."] = "El diseñador de auras está activado junto a los beneficios."
 L["Aura Designer is disabled"] = "El diseñador de auras está desactivado"
 L["Aura Designer Preset"] = "Preajuste del diseñador de auras"
---[[Translation missing --]]
---[[ L["Aura Designer settings in this import came from a different version of the game and were reset, because spell IDs differ between versions."] = "Aura Designer settings in this import came from a different version of the game and were reset, because spell IDs differ between versions."--]] 
+L["Aura Designer settings in this import came from a different version of the game and were reset, because spell IDs differ between versions."] = "Los ajustes del diseñador de auras de esta importación procedían de otra versión del juego y se han restablecido, porque los identificadores de hechizo difieren entre versiones."
 L[ [=[Aura Designer supports healer specs and Augmentation Evoker.
 
 You can manually select a spec using the dropdown above to configure indicators in advance.]=] ] = [=[El diseñador de auras es compatible con las especializaciones de sanación y el Evocador Aumento.
@@ -658,30 +576,25 @@ L["Aura Duration Update Rate"] = "Frecuencia de actualización de duración de a
 L["Aura Filter Setup"] = "Configuración de filtros de auras"
 L["Aura Filters"] = "Filtros de auras"
 L["Aura Filters only affect the"] = "Los filtros de aura solo afectan a"
---[[Translation missing --]]
---[[ L["Aura icons can't play the intro flash, so the effect always starts on its loop. Only the frame-level border can show the intro."] = "Aura icons can't play the intro flash, so the effect always starts on its loop. Only the frame-level border can show the intro."--]] 
+L["Aura icons can't play the intro flash, so the effect always starts on its loop. Only the frame-level border can show the intro."] = "Los iconos de aura no pueden reproducir el destello inicial, así que el efecto siempre empieza en su bucle. Solo el borde a nivel de marco puede mostrar la introducción."
 L["Aura row drivers: rebuild vs tuning vs style, retargets"] = "Controladores de filas de auras: reconstrucción frente a ajuste y estilo, cambio de objetivo"
 L["Auras"] = "Auras"
 L["Auras Alpha"] = "Opacidad de auras"
 L["Auras displayed in the"] = "Las auras mostradas en"
---[[Translation missing --]]
---[[ L["Auto"] = "Auto"--]] 
+L["Auto"] = "Automático"
 L["Auto (%s)"] = "Automático (%s)"
 L["Auto (detect class)"] = "Automático (detectar clase)"
 L["Auto (detect spec)"] = "Automático (detectar especialización)"
 L["Auto (detect)"] = "Automático (detectar)"
 L["Auto (Spec Default)"] = "Automático (especialización por defecto)"
---[[Translation missing --]]
---[[ L["Auto (texture's own)"] = "Auto (texture's own)"--]] 
+L["Auto (texture's own)"] = "Automático (propio de la textura)"
 L["Auto (use client language)"] = "Automático (usar idioma del cliente)"
 L["Auto Layout"] = "Diseño automático"
---[[Translation missing --]]
---[[ L["Auto Layout \"%s\" is active"] = "Auto Layout \"%s\" is active"--]] 
+L["Auto Layout \"%s\" is active"] = "El diseño automático \"%s\" está activo"
 L["Auto layout \"%s\" is active. Unlock it from the Auto Layouts page to move its frames."] = "El diseño automático \"%s\" está activo. Desbloquéalo desde la página diseños automáticos para mover sus marcos."
 L["Auto Layouts"] = "Diseños automáticos"
 L["Auto layouts can only change whether pinned frames are shown (Enable). All other pinned frame settings are shared across layouts."] = "Los diseños automáticos solo pueden cambiar si los marcos fijados se muestran (Activar). Todos los demás ajustes de marcos fijados se comparten entre diseños."
---[[Translation missing --]]
---[[ L["Auto Layouts change your raid frames by content. Party frames are not affected."] = "Auto Layouts change your raid frames by content. Party frames are not affected."--]] 
+L["Auto Layouts change your raid frames by content. Party frames are not affected."] = "Los diseños automáticos cambian tus marcos de banda según el contenido. Los marcos de grupo no se ven afectados."
 L["Auto Layouts is a Raid-only feature. Switch to Raid mode to configure automatic layout switching based on content type and group size."] = "La función de diseños automáticos solo está disponible en modo banda. Cambia al modo banda para configurar el cambio automático de diseño según el tipo de contenido y el tamaño del grupo."
 L["Auto Layouts is disabled"] = "Los diseños automáticos están desactivados"
 L["Auto Layouts module not loaded."] = "El módulo de diseños automáticos no está cargado."
@@ -696,8 +609,7 @@ L["Auto-create profiles for loadouts"] = "Autocrear perfiles para selecciones"
 L["Auto-created profile: %s"] = "Perfil creado automáticamente: %s"
 L["Auto-detect (your class's buff)"] = "Detección automática (tu beneficio de clase)"
 L["Auto-Fit Border to Frame Size"] = "Adaptar borde automáticamente al marco"
---[[Translation missing --]]
---[[ L["Automatic"] = "Automatic"--]] 
+L["Automatic"] = "Automático"
 L["Automatically add players by role when they join your group."] = "Añadir automáticamente a los jugadores por su función cuando se unan a tu grupo."
 L["Automatically detects player-dispellable debuffs via the RAID_PLAYER_DISPELLABLE filter. Configure the overlay on the Dispel Overlay page."] = "Detecta automáticamente los perjuicios que el jugador puede disipar mediante el filtro RAID_PLAYER_DISPELLABLE. Configura la superposición en la página Superposición de disipación."
 L["Auto-Populate"] = "Rellenar automáticamente"
@@ -714,8 +626,7 @@ L["Available Profiles"] = "Perfiles disponibles"
 L["A-Z"] = "A-Z"
 L["B.net"] = "B.net"
 L["Back"] = "Atrás"
---[[Translation missing --]]
---[[ L["Back to Effects"] = "Back to Effects"--]] 
+L["Back to Effects"] = "Volver a efectos"
 L["Back to List"] = "Volver a la lista"
 L["Background"] = "Fondo"
 L["Background Alpha"] = "Opacidad del fondo"
@@ -742,28 +653,22 @@ L["Bar Texture"] = "Textura de la barra"
 L["Bar Width"] = "Anchura de la barra"
 L["Bars"] = "Barras"
 L["Bars & Overlays"] = "Barras y superposiciones"
---[[Translation missing --]]
---[[ L["Bars in this ring"] = "Bars in this ring"--]] 
---[[Translation missing --]]
---[[ L["Bars or Ring, ring size and portrait."] = "Bars or Ring, ring size and portrait."--]] 
---[[Translation missing --]]
---[[ L["Bars Text Template"] = "Bars Text Template"--]] 
+L["Bars in this ring"] = "Barras de este anillo"
+L["Bars or Ring, ring size and portrait."] = "Barras o anillo, tamaño del anillo y retrato."
+L["Bars Text Template"] = "Plantilla de texto de barras"
 L["Based on"] = "Basado en"
 L["Battle Shout (Warrior)"] = "Grito de batalla (Guerrero)"
 L["Battlegrounds"] = "Campos de batalla"
 L["Before You Enable"] = "Antes de activar"
 L["Before you turn it on"] = "Antes de activarlo"
 L["Behavior"] = "Comportamiento"
---[[Translation missing --]]
---[[ L["Behaviour"] = "Behaviour"--]] 
---[[Translation missing --]]
---[[ L["Behind the Bars"] = "Behind the Bars"--]] 
+L["Behaviour"] = "Comportamiento"
+L["Behind the Bars"] = "Detrás de las barras"
 L["Below Health Bar"] = "Debajo de la barra de salud"
 L["Below Owner"] = "Debajo del dueño"
 L["Below Party"] = "Debajo del grupo"
 L["Below Raid"] = "Debajo de la banda"
---[[Translation missing --]]
---[[ L["Bevel"] = "Bevel"--]] 
+L["Bevel"] = "Bisel"
 L["BG Carrier"] = "Portador CdB"
 L["BG Carrier Icon"] = "Icono del portador en CdB"
 L["Big Defensives"] = "Defensivos mayores"
@@ -774,43 +679,32 @@ L["Binding Tooltips"] = "Descripciones emergentes de atajos"
 L["Binding:"] = "Atajo:"
 L["Bindings only cast their assigned spell"] = "Los atajos solamente lanzan su hechizo asignado"
 L["BINDS"] = "ATAJOS"
---[[Translation missing --]]
---[[ L["Binds"] = "Binds"--]] 
---[[Translation missing --]]
---[[ L["Bleed"] = "Bleed"--]] 
+L["Binds"] = "Atajos"
+L["Bleed"] = "Sangrado"
 L["Bleed / Enrage"] = "Sangrado / Enfurecimiento"
---[[Translation missing --]]
---[[ L["Bleed effects."] = "Bleed effects."--]] 
+L["Bleed effects."] = "Efectos de sangrado."
 L["Blend"] = "Mezclar"
 L["Blend %"] = "Porcentaje de mezcla"
 L["Blend Colors Smoothly"] = "Mezclar colores suavemente"
 L["Blend Mode"] = "Modo de mezcla"
---[[Translation missing --]]
---[[ L["Blessing of Kings"] = "Blessing of Kings"--]] 
---[[Translation missing --]]
---[[ L["Blessing of Might"] = "Blessing of Might"--]] 
---[[Translation missing --]]
---[[ L["Blessing of Salvation (Paladin)"] = "Blessing of Salvation (Paladin)"--]] 
+L["Blessing of Kings"] = "Bendición de reyes"
+L["Blessing of Might"] = "Bendición de poderío"
+L["Blessing of Salvation (Paladin)"] = "Bendición de salvación (Paladín)"
 L["Blessing of the Bronze (Evoker)"] = "Bendición de bronce (Evocador)"
---[[Translation missing --]]
---[[ L["Blessing of Wisdom"] = "Blessing of Wisdom"--]] 
+L["Blessing of Wisdom"] = "Bendición de sabiduría"
 L["Blink"] = "Parpadeo"
 L["Blizzard"] = "Blizzard"
 L["Blizzard (Default)"] = "Blizzard (Predeterminado)"
 L["Blizzard Click-Casting"] = "Lanzamiento por clic de Blizzard"
 L["Blizzard click-casting profile reset to default."] = "El perfil de lanzamiento por clic de Blizzard se ha restablecido a los valores predeterminados."
---[[Translation missing --]]
---[[ L["Blizzard Flags"] = "Blizzard Flags"--]] 
+L["Blizzard Flags"] = "Indicadores de Blizzard"
 L["Blizzard Frame Settings"] = "Configuración de marco de Blizzard"
 L["Blizzard Frames"] = "Marcos de Blizzard"
 L["Blizzard Mode"] = "Modo de Blizzard"
 L["Blizzard Overlay"] = "Superposición de Blizzard"
---[[Translation missing --]]
---[[ L["Blizzard party and raid frames are still showing"] = "Blizzard party and raid frames are still showing"--]] 
---[[Translation missing --]]
---[[ L["Blizzard party frames are still showing"] = "Blizzard party frames are still showing"--]] 
---[[Translation missing --]]
---[[ L["Blizzard raid frames are still showing"] = "Blizzard raid frames are still showing"--]] 
+L["Blizzard party and raid frames are still showing"] = "Los marcos de grupo y de banda de Blizzard siguen visibles"
+L["Blizzard party frames are still showing"] = "Los marcos de grupo de Blizzard siguen visibles"
+L["Blizzard raid frames are still showing"] = "Los marcos de banda de Blizzard siguen visibles"
 L[ [=[Blizzard:
 • Mirrors the buffs/debuffs from default Blizzard frames
 • Requires Blizzard raid settings to be configured correctly
@@ -891,19 +785,14 @@ L["Border Size"] = "Tamaño del borde"
 L["Border Style"] = "Estilo del borde"
 L["Border Texture"] = "Textura del borde"
 L["Border Thickness"] = "Grosor del borde"
---[[Translation missing --]]
---[[ L["BOSS"] = "BOSS"--]] 
---[[Translation missing --]]
---[[ L["Boss"] = "Boss"--]] 
---[[Translation missing --]]
---[[ L["Boss %d"] = "Boss %d"--]] 
---[[Translation missing --]]
---[[ L["Boss Color"] = "Boss Color"--]] 
+L["BOSS"] = "JEFE"
+L["Boss"] = "Jefe"
+L["Boss %d"] = "Jefe %d"
+L["Boss Color"] = "Color de jefe"
 L["Boss Debuffs"] = "Perjuicios de jefe"
 L["Boss Debuffs (Private Auras) are special debuffs that Blizzard hides from addons."] = "Los perjuicios de jefe (auras privadas) son perjuicios especiales que Blizzard oculta a los addons."
 L["Boss Debuffs only trigger"] = "Los perjuicios de jefe solo activan"
---[[Translation missing --]]
---[[ L["Boss Layout"] = "Boss Layout"--]] 
+L["Boss Layout"] = "Diseño de jefe"
 L["Boss NPCs"] = "PNJs de jefe"
 L["Boss, role and priority debuffs already sort to the front of the row. This also makes them larger and marks them, so they read at a glance without needing their own placement."] = "Los perjuicios de jefe, función y prioritarios ya se ordenan al principio de la fila. Esto también los hace más grandes y los marca para que se identifiquen de un vistazo sin necesitar un lugar propio."
 L["Boss, Role, and Priority debuffs stay visible even when their duration is over the threshold."] = "Los perjuicios de jefe, función y prioritarios permanecen visibles incluso cuando su duración supera el umbral."
@@ -918,14 +807,10 @@ L[ [=[Both %s and %s are set to show nicknames on your frames.
 Which one should decide the names shown here?]=] ] = [=[Tanto %s, como %s están configurados para mostrar apodos en tus marcos. 
 
 ¿Quien debería decidir los nombres que se muestran aquí?]=]
---[[Translation missing --]]
---[[ L["Both Directions"] = "Both Directions"--]] 
---[[Translation missing --]]
---[[ L["Both frames match. Change either one and the other follows."] = "Both frames match. Change either one and the other follows."--]] 
---[[Translation missing --]]
---[[ L["Both frames put it in the same place. Moving it on either frame moves it on both."] = "Both frames put it in the same place. Moving it on either frame moves it on both."--]] 
---[[Translation missing --]]
---[[ L["Both frames share its size and style. Change it on either frame and both change."] = "Both frames share its size and style. Change it on either frame and both change."--]] 
+L["Both Directions"] = "Ambas direcciones"
+L["Both frames match. Change either one and the other follows."] = "Ambos marcos coinciden. Cambia cualquiera de los dos y el otro lo sigue."
+L["Both frames put it in the same place. Moving it on either frame moves it on both."] = "Ambos marcos lo colocan en el mismo sitio. Moverlo en cualquiera de los dos lo mueve en ambos."
+L["Both frames share its size and style. Change it on either frame and both change."] = "Ambos marcos comparten su tamaño y estilo. Cámbialo en cualquiera de los dos y cambian ambos."
 L["Bottom"] = "Abajo"
 L["Bottom Center"] = "Centro inferior"
 L["Bottom Edge"] = "Borde inferior"
@@ -937,8 +822,7 @@ L["Bound: %s"] = "Asignado: %s"
 L["Brackets  [name]"] = "Corchetes  [nombre]"
 L["Branch"] = "Rama"
 L["Branching Rules"] = "Reglas de ramificación"
---[[Translation missing --]]
---[[ L["Brewmaster Stagger"] = "Brewmaster Stagger"--]] 
+L["Brewmaster Stagger"] = "Aplazar del maestro cervecero"
 L["Buff Bar"] = "Barra de beneficios"
 L["BUFF BLACKLIST"] = "LISTA NEGRA DE BENEFICIOS"
 L["Buff Dropped"] = "Beneficio perdido"
@@ -961,16 +845,14 @@ L["Buffs turned off — Aura Designer is replacing them."] = "Beneficios desacti
 L["Buffs:"] = "Beneficios:"
 L["Bug Fixes"] = "Correcciones de errores"
 L["Build and edit your buff filters in the Filter Designer."] = "Crea y edita tus filtros de beneficios en el Diseñador de filtros."
---[[Translation missing --]]
---[[ L["Building the list of settings..."] = "Building the list of settings..."--]] 
+L["Building the list of settings..."] = "Creando la lista de ajustes..."
 L["Building: "] = "Generando: "
 L["Built-In Filters"] = "Filtros integrados"
 L["Built-in filters are curated"] = "Los filtros integrados están predefinidos"
 L["Built-in filters can't be renamed or deleted."] = "Los filtros integrados no se pueden renombrar ni eliminar."
 L["Built-in Wizards"] = "Asistentes integrados"
 L["By Health %"] = "Por el % de salud"
---[[Translation missing --]]
---[[ L["By Me"] = "By Me"--]] 
+L["By Me"] = "Por mí"
 L["By Power Type"] = "Por tipo de poder"
 L["Cancel"] = "Cancelar"
 L["Cancel Fade on Dispellable Debuff"] = "Cancelar atenuación por perjuicio disipable"
@@ -991,16 +873,12 @@ L["Cannot unlock frames during combat."] = "No se pueden desbloquear los marcos 
 L["Cannot use this action in combat."] = "No se puede usar esta acción en combate."
 L["Carrier Text"] = "Texto del portador"
 L["cast a resurrection spell instead."] = "lanza un hechizo de resurrección en su lugar."
---[[Translation missing --]]
---[[ L["Cast Bar"] = "Cast Bar"--]] 
---[[Translation missing --]]
---[[ L["Cast Bar Alpha"] = "Cast Bar Alpha"--]] 
---[[Translation missing --]]
---[[ L["Cast By You"] = "Cast By You"--]] 
+L["Cast Bar"] = "Barra de hechizos"
+L["Cast Bar Alpha"] = "Opacidad de la barra de hechizos"
+L["Cast By You"] = "Lanzado por ti"
 L["Cast on DOWN"] = "Lanzar al PULSAR"
 L["Cast on mouse down"] = "Lanzar al pulsar el mouse"
---[[Translation missing --]]
---[[ L["Caster Name"] = "Caster Name"--]] 
+L["Caster Name"] = "Nombre del taumaturgo"
 L["Casting Text"] = "Texto de lanzamiento"
 L["CATEGORIES"] = "CATEGORÍAS"
 L["Categories"] = "Categorías"
@@ -1015,17 +893,12 @@ L["Center Mode"] = "Modo centrado"
 L["Center of Group"] = "En el Centro del Grupo"
 L["Center Right"] = "Centro derecha"
 L["Change this layout's name, or the player range that activates it."] = "Cambia el nombre de este diseño, o el rango de jugadores que lo activa."
---[[Translation missing --]]
---[[ L["Changed from default"] = "Changed from default"--]] 
---[[Translation missing --]]
---[[ L["Changed from preset"] = "Changed from preset"--]] 
---[[Translation missing --]]
---[[ L["Changed in this section"] = "Changed in this section"--]] 
---[[Translation missing --]]
---[[ L["Changed Settings"] = "Changed Settings"--]] 
+L["Changed from default"] = "Modificado respecto al valor predeterminado"
+L["Changed from preset"] = "Modificado respecto al preajuste"
+L["Changed in this section"] = "Modificado en esta sección"
+L["Changed Settings"] = "Ajustes modificados"
 L["Changelog"] = "Registro de cambios"
---[[Translation missing --]]
---[[ L["Changes stay on the frame you edit. Use it when one part should differ, like buffs in a different spot on Target."] = "Changes stay on the frame you edit. Use it when one part should differ, like buffs in a different spot on Target."--]] 
+L["Changes stay on the frame you edit. Use it when one part should differ, like buffs in a different spot on Target."] = "Los cambios se quedan en el marco que editas. Úsalo cuando una parte deba ser distinta, como los beneficios en otro sitio en Objetivo."
 L["Changes the Blizzard game setting 'nameplateShowOffscreen', which decides whether enemies outside your view still get a nameplate. This feature spots casts by watching the game's enemy nameplates, so with the setting off an enemy casting behind you is missed until you turn to face it — even if you have it targeted. Note that this is a game setting, not a DandersFrames one: it applies to your whole account and changes the game's nameplates everywhere."] = "Cambia el ajuste del juego de Blizzard 'nameplateShowOffscreen', que determina si los enemigos fuera de tu campo de visión siguen mostrando una placa de nombre. Esta función detecta los lanzamientos observando las placas de nombre de los enemigos del juego, por lo que, con el ajuste desactivado, no se detectará a un enemigo que lance un hechizo detrás de ti hasta que te gires para mirarlo, incluso si lo tienes como objetivo. Ten en cuenta que es un ajuste del juego, no de DandersFrames: se aplica a toda tu cuenta y cambia las placas de nombre del juego en todas partes."
 L[ [=[Changing the addon language requires a UI reload to take effect.
 
@@ -1037,62 +910,47 @@ L[ [=[Changing the addon language requires a UI reload to take effect.
 Reload now?]=] ] = [=[Cambiar el idioma del addon requiere recargar la interfaz para aplicarse. 
 
 ¿Recargar ahora?]=]
---[[Translation missing --]]
---[[ L[ [=[Changing who draws a unit frame requires a UI reload to take effect.
+L[ [=[Changing who draws a unit frame requires a UI reload to take effect.
 
-Reload now?]=] ] = [=[Changing who draws a unit frame requires a UI reload to take effect.
+Reload now?]=] ] = [=[Cambiar quién dibuja un marco de unidad requiere recargar la interfaz para que surta efecto.
 
-Reload now?]=]--]] 
+¿Recargar ahora?]=]
 L["Channel"] = "Canal"
 L["Channel:"] = "Canal:"
 L["Character"] = "Personaje"
 L["Character / text"] = "Personaje / texto"
 L["Character Import"] = "Importar personaje"
 L["Character Imports"] = "Importaciones de personaje"
---[[Translation missing --]]
---[[ L["Charged Pip"] = "Charged Pip"--]] 
+L["Charged Pip"] = "Indicador cargado"
 L["Chase"] = "Persecución"
---[[Translation missing --]]
---[[ L["Choose an aura first."] = "Choose an aura first."--]] 
+L["Choose an aura first."] = "Elige primero un aura."
 L["Choose how DandersFrames reads aura data for buffs, debuffs, defensives, and dispel detection."] = "Elige cómo DandersFrames lee los datos de auras para detectar beneficios, perjuicios, defensivos y detección de disipaciones."
 L["Choose Icon"] = "Escoge icono"
---[[Translation missing --]]
---[[ L["Choose the frame linked to %s. Changing this asks first, then copies %s's shared parts onto it."] = "Choose the frame linked to %s. Changing this asks first, then copies %s's shared parts onto it."--]] 
+L["Choose the frame linked to %s. Changing this asks first, then copies %s's shared parts onto it."] = "Elige el marco vinculado a %s. Cambiarlo pregunta antes y luego copia las partes compartidas de %s en él."
 L["Choose whether to enable the frame border overlay."] = "Elige si deseas activar la superposición de borde del marco."
---[[Translation missing --]]
---[[ L["Choose which frame this link starts from. Mirrored parts are flipped relative to this frame."] = "Choose which frame this link starts from. Mirrored parts are flipped relative to this frame."--]] 
+L["Choose which frame this link starts from. Mirrored parts are flipped relative to this frame."] = "Elige desde qué marco empieza este vínculo. Las partes reflejadas se invierten respecto a este marco."
 L["Choose which groups to display."] = "Elige qué grupos mostrar."
 L["Circle"] = "Círculo"
 L["Clamp Mode"] = "Modo de límite"
 L["Class"] = "Clase"
---[[Translation missing --]]
---[[ L["Class / Reaction"] = "Class / Reaction"--]] 
---[[Translation missing --]]
---[[ L["Class Buffs (WoW Forever)"] = "Class Buffs (WoW Forever)"--]] 
+L["Class / Reaction"] = "Clase / Reacción"
+L["Class Buffs (WoW Forever)"] = "Beneficios de clase (WoW Forever)"
 L["Class Color"] = "Color de clase"
 L["Class Color Alpha"] = "Opacidad del color de clase"
 L["Class Colors"] = "Colores de clase"
---[[Translation missing --]]
---[[ L["Class Cooldowns"] = "Class Cooldowns"--]] 
+L["Class Cooldowns"] = "«Cooldowns» de clase"
 L["Class Filter"] = "Filtro de clase"
---[[Translation missing --]]
---[[ L["Class Icon"] = "Class Icon"--]] 
---[[Translation missing --]]
---[[ L["Class Options"] = "Class Options"--]] 
+L["Class Icon"] = "Icono de clase"
+L["Class Options"] = "Opciones de clase"
 L["Class Power"] = "Poder de clase"
 L["Class Power Pips"] = "Indicadores de recurso de clase"
 L["Class Priority"] = "Prioridad de clase"
---[[Translation missing --]]
---[[ L["Classes"] = "Classes"--]] 
---[[Translation missing --]]
---[[ L["Classes and Cooldowns"] = "Classes and Cooldowns"--]] 
+L["Classes"] = "Clases"
+L["Classes and Cooldowns"] = "Clases y tiempos de reutilización"
 L["Classic"] = "Clásico"
---[[Translation missing --]]
---[[ L["Classification"] = "Classification"--]] 
---[[Translation missing --]]
---[[ L["Classification Border"] = "Classification Border"--]] 
---[[Translation missing --]]
---[[ L["Classification Colors"] = "Classification Colors"--]] 
+L["Classification"] = "Clasificación"
+L["Classification Border"] = "Borde de clasificación"
+L["Classification Colors"] = "Colores de clasificación"
 L["Clear"] = "Limpiar"
 L["Clear All"] = "Limpiar todo"
 L["Clear All Bindings"] = "Limpiar todos los atajos"
@@ -1109,14 +967,10 @@ L["Click %sEdit Settings%s on a profile to customise it. This takes you to the s
 L["Click %sExit Editing%s when done. Your overrides are saved to the profile. If you change a setting back to match global, the override is automatically removed."] = "Haz clic en %sSalir de edición%s cuando hayas terminado. Tus modificaciones se guardarán en el perfil. Si cambias una configuración para que coincida con la global, la modificación se eliminará automáticamente."
 L["Click a color swatch to open the color picker. These settings are shared across party and raid frames."] = "Haz clic en una muestra de color para abrir el selector de color. Estos ajustes se comparten entre los marcos de grupo y de banda."
 L["Click a setting to link it to your wizard"] = "Haz clic en un ajuste para vincularlo a tu asistente."
---[[Translation missing --]]
---[[ L["Click and hold to reset to the default"] = "Click and hold to reset to the default"--]] 
---[[Translation missing --]]
---[[ L["Click and hold to reset to the preset"] = "Click and hold to reset to the preset"--]] 
---[[Translation missing --]]
---[[ L["Click and hold to reset to your global value"] = "Click and hold to reset to your global value"--]] 
---[[Translation missing --]]
---[[ L["Click casting is not available."] = "Click casting is not available."--]] 
+L["Click and hold to reset to the default"] = "Haz clic y mantén pulsado para restablecer el valor predeterminado"
+L["Click and hold to reset to the preset"] = "Haz clic y mantén pulsado para restablecer el preajuste"
+L["Click and hold to reset to your global value"] = "Haz clic y mantén pulsado para restablecer tu valor global"
+L["Click casting is not available."] = "El lanzamiento por clic no está disponible."
 L["Click icon to copy path • Icons are white and can be tinted with SetVertexColor()"] = "Haz clic en el icono para copiar la ruta • Los iconos son blancos y se pueden teñir con SetVertexColor()"
 L["Click item slot to bind"] = "Haz clic en la ranura de objeto para asignar atajo"
 L["Click macro to bind"] = "Haz clic en la macro para asignar atajo"
@@ -1134,10 +988,8 @@ L["Click to edit range"] = "Haz clic para editar el rango"
 L["Click to open settings"] = "Haz clic para abrir la configuración"
 L["Click to open the position panel"] = "Haz clic para abrir el panel de posición"
 L["Click to set branch target"] = "Haz clic para establecer objetivo de rama"
---[[Translation missing --]]
---[[ L["Click to show the full banner on the page again."] = "Click to show the full banner on the page again."--]] 
---[[Translation missing --]]
---[[ L["Click to stop watching this player."] = "Click to stop watching this player."--]] 
+L["Click to show the full banner on the page again."] = "Haz clic para volver a mostrar el banner completo en la página."
+L["Click to stop watching this player."] = "Haz clic para dejar de vigilar a este jugador."
 L[ [=[Click to sync Party & Raid %s settings.
 Changes in one mode will automatically apply to the other.]=] ] = [=[Haz clic para sincronizar los ajustes de grupo y banda de %s.
 Los cambios en un modo se aplicarán automáticamente al otro.]=]
@@ -1145,16 +997,12 @@ L[ [=[Click to sync Party & Raid %s settings.
 Changes in one mode will automatically apply to the other.]=] ] = [=[Haz clic para sincronizar los ajustes de grupo y banda de %s.
 Los cambios en un modo se aplicarán automáticamente al otro.]=]
 L["Click to toggle"] = "Haz clic para alternar"
---[[Translation missing --]]
---[[ L["Click to watch this player."] = "Click to watch this player."--]] 
---[[Translation missing --]]
---[[ L["Click-cast bindings for every frame."] = "Click-cast bindings for every frame."--]] 
---[[Translation missing --]]
---[[ L["Click-Cast Profile"] = "Click-Cast Profile"--]] 
+L["Click to watch this player."] = "Haz clic para vigilar a este jugador."
+L["Click-cast bindings for every frame."] = "Atajos de lanzamiento por clic para todos los marcos."
+L["Click-Cast Profile"] = "Perfil de lanzamiento por clic"
 L["Click-cast profile: %s"] = "Perfil de lanzamiento por clic: %s"
 L["Click-Cast Profiles"] = "Perfiles de lanzamiento por clic"
---[[Translation missing --]]
---[[ L["Click-cast profiles are managed on the Profiles page."] = "Click-cast profiles are managed on the Profiles page."--]] 
+L["Click-cast profiles are managed on the Profiles page."] = "Los perfiles de lanzamiento por clic se gestionan en la página Perfiles."
 --[[Translation missing --]]
 --[[ L["Click-cast profiles are saved per class and switch with your talent loadout. They are separate from the profiles on the Manage page."] = "Click-cast profiles are saved per class and switch with your talent loadout. They are separate from the profiles on the Manage page."--]] 
 L["Click-Casting"] = "Lanzamiento por clic"
@@ -1170,10 +1018,8 @@ L[ [=[Click-casting changes require a UI reload to take effect.
 Reload now?]=] ] = [=[Los cambios de lanzamiento por clic requieren recargar la interfaz para surtir efecto. 
 
 ¿Recargar ahora?]=]
---[[Translation missing --]]
---[[ L["Click-casting conflicts with %s"] = "Click-casting conflicts with %s"--]] 
---[[Translation missing --]]
---[[ L["Click-casting conflicts with another addon"] = "Click-casting conflicts with another addon"--]] 
+L["Click-casting conflicts with %s"] = "El lanzamiento por clic entra en conflicto con %s"
+L["Click-casting conflicts with another addon"] = "El lanzamiento por clic entra en conflicto con otro addon"
 L["Click-casting on a unit frame fires when you press the mouse button (down) instead of releasing it (up). Applies to mouse clicks on frames only — keyboard binds are unaffected."] = "El lanzamiento con clic en un marco de unidad se ejecuta al pulsar el botón del mouse (abajo) en lugar de al soltarlo (arriba). Solo se aplica a clics del mouse en marcos; los atajos de teclado no se ven afectados."
 L["Click-casting will be disabled only while flying."] = "El lanzamiento por clic se desactivará solo mientras vuelas."
 L["Click-casting will be disabled while mounted/flying."] = "El lanzamiento por clic se desactivará mientras estés montado o volando."
@@ -1186,20 +1032,16 @@ L["Clip Border to Frame"] = "Recortar borde al marco"
 L["Clip Health Bar"] = "Recortar barra de salud"
 L["Clock"] = "Reloj"
 L["Close"] = "Cerrar"
---[[Translation missing --]]
---[[ L["Closed"] = "Closed"--]] 
---[[Translation missing --]]
---[[ L["Closed shows each tip as a small icon: hover it to read the tip, click it to open. Hidden removes tips entirely. Notices about what is happening now still show until you close them."] = "Closed shows each tip as a small icon: hover it to read the tip, click it to open. Hidden removes tips entirely. Notices about what is happening now still show until you close them."--]] 
+L["Closed"] = "Cerrado"
+L["Closed shows each tip as a small icon: hover it to read the tip, click it to open. Hidden removes tips entirely. Notices about what is happening now still show until you close them."] = "Cerrado muestra cada consejo como un icono pequeño: pasa el ratón por encima para leerlo y haz clic para abrirlo. Oculto elimina los consejos por completo. Los avisos sobre lo que ocurre ahora se siguen mostrando hasta que los cierres."
 L["Cmd + Left Click unavailable on Mac"] = "Comando + clic izquierdo no disponible en Mac"
---[[Translation missing --]]
---[[ L["Collapse All"] = "Collapse All"--]] 
+L["Collapse All"] = "Contraer todo"
 L["Color"] = "Color"
 L["Color already saved"] = "El color ya está guardado"
 L["Color and opacity of the empty/inactive pips."] = "Color y opacidad de los indicadores vacíos/inactivos."
 L["Color Bar by Duration"] = "Colorear la barra por duración"
 L["Color by Aura Type"] = "Color por tipo de aura"
---[[Translation missing --]]
---[[ L["Color by Class"] = "Color by Class"--]] 
+L["Color by Class"] = "Colorear por clase"
 L["Color by Dispel Type"] = "Colorear por tipo de disipación"
 L["Color by Time"] = "Colorear por tiempo"
 L["Color by Time Remaining"] = "Colorear por tiempo restante"
@@ -1212,8 +1054,7 @@ L["Color picker hook installed"] = "Enganche del selector de color instalado"
 L["Color picker hook removed"] = "Enganche del selector de color eliminado"
 L["Color saved: %s"] = "Color guardado: %s"
 L["Color shown when in combat to indicate the handle is locked."] = "Color que se muestra en combate para indicar que el control de arrastre está bloqueado."
---[[Translation missing --]]
---[[ L["Color the frame's border by the unit's classification, using the Classification Colors."] = "Color the frame's border by the unit's classification, using the Classification Colors."--]] 
+L["Color the frame's border by the unit's classification, using the Classification Colors."] = "Colorea el borde del marco según la clasificación de la unidad, usando los colores de clasificación."
 L["Color this stop by each unit's own class."] = "Colorea este punto según la clase de cada unidad."
 L["Colors"] = "Colores"
 L["Colors appear here when you apply them"] = "Los colores aparecen aquí cuando los aplicas"
@@ -1228,19 +1069,14 @@ L["Combat"] = "Combate"
 L["Combat Color"] = "Color de combate"
 L["Combat Icon"] = "Icono de combate"
 L["Combat Limitation: All groups will not update with new players that join mid-combat."] = "Limitación de combate: Ningún grupo se actualizará con los nuevos jugadores que se unan en medio del combate."
---[[Translation missing --]]
---[[ L["Combat Limitation: Players who join during combat appear when combat ends."] = "Combat Limitation: Players who join during combat appear when combat ends."--]] 
---[[Translation missing --]]
---[[ L["Combat Limitation: Players who join your group during combat appear when combat ends."] = "Combat Limitation: Players who join your group during combat appear when combat ends."--]] 
---[[Translation missing --]]
---[[ L["Combat Limitation: With Hide from Main Frames on, players who join during combat appear when combat ends."] = "Combat Limitation: With Hide from Main Frames on, players who join during combat appear when combat ends."--]] 
+L["Combat Limitation: Players who join during combat appear when combat ends."] = "Limitación de combate: los jugadores que se unen durante el combate aparecen cuando este termina."
+L["Combat Limitation: Players who join your group during combat appear when combat ends."] = "Limitación de combate: los jugadores que se unen a tu grupo durante el combate aparecen cuando este termina."
+L["Combat Limitation: With Hide from Main Frames on, players who join during combat appear when combat ends."] = "Limitación de combate: con Ocultar de los marcos principales activado, los jugadores que se unen durante el combate aparecen cuando este termina."
 L["Combat Limitation: Your group will not update with new players that join mid-combat."] = "Limitación de combate: Tu grupo no se actualizará con los nuevos jugadores que se unan en medio del combate."
 L["Combat Mode"] = "Modo de combate"
 L["Combat Only"] = "Solamente en combate"
---[[Translation missing --]]
---[[ L["Coming in a later update."] = "Coming in a later update."--]] 
---[[Translation missing --]]
---[[ L["Coming soon"] = "Coming soon"--]] 
+L["Coming in a later update."] = "Disponible en una próxima actualización."
+L["Coming soon"] = "Próximamente"
 L["Command + Left Click bindings do not work on macOS. "] = "Los atajos de Comando + clic izquierdo no funcionan en macOS. "
 L["Compact"] = "Compacto"
 L["Compatible (%d)"] = "Compatible (%d)"
@@ -1273,17 +1109,13 @@ L["Copied: "] = "Copiado: "
 L["Copies these settings from %s to %s."] = "Copia estos ajustes de %s a %s."
 L["Copy"] = "Copiar"
 L["Copy %s Settings"] = "Copiar ajustes de %s"
---[[Translation missing --]]
---[[ L["Copy %s settings from %s to %s?"] = "Copy %s settings from %s to %s?"--]] 
+L["Copy %s settings from %s to %s?"] = "¿Copiar los ajustes de %s de %s a %s?"
 L["Copy %s settings to %s?"] = "¿Copiar ajustes de %s a %s?"
---[[Translation missing --]]
---[[ L["Copy All"] = "Copy All"--]] 
+L["Copy All"] = "Copiar todo"
 L["Copy all settings between Party and Raid modes."] = "Copia todos los ajustes entre los modos de grupo y banda."
 L["COPY APPEARANCE FROM"] = "COPIAR APARIENCIA DESDE"
---[[Translation missing --]]
---[[ L["Copy as Text"] = "Copy as Text"--]] 
---[[Translation missing --]]
---[[ L["Copy from..."] = "Copy from..."--]] 
+L["Copy as Text"] = "Copiar como texto"
+L["Copy from..."] = "Copiar de..."
 L["Copy hex to clipboard"] = "Copiar hexadecimal al portapapeles"
 L["Copy Layout"] = "Copiar diseño"
 L[ [=[Copy Party settings to Raid?
@@ -1317,12 +1149,9 @@ L["Copy To"] = "Copiar a"
 L["Copy to Clipboard"] = "Copiar al portapapeles"
 L["Copy to Party"] = "Copiar a grupo"
 L["Copy to Raid"] = "Copiar a banda"
---[[Translation missing --]]
---[[ L["Copy to..."] = "Copy to..."--]] 
---[[Translation missing --]]
---[[ L["Corner and offsets of each icon."] = "Corner and offsets of each icon."--]] 
---[[Translation missing --]]
---[[ L["Corner and offsets of the PvP and elite/rare icons."] = "Corner and offsets of the PvP and elite/rare icons."--]] 
+L["Copy to..."] = "Copiar a..."
+L["Corner and offsets of each icon."] = "Esquina y desplazamientos de cada icono."
+L["Corner and offsets of the PvP and elite/rare icons."] = "Esquina y desplazamientos de los iconos JcJ y de élite/raro."
 L["Corner Length"] = "Longitud de la esquina"
 L["Corners Only"] = "Solamente las esquinas"
 L["Covers both normal debuffs and boss debuffs (private auras). Limited customisation."] = "Cubre tanto los perjuicios normales como los de jefe (auras privadas). Personalización limitada."
@@ -1339,8 +1168,7 @@ L["Create New Profile"] = "Crear perfil nuevo"
 L["Create new profile '"] = "Crear nuevo perfil '"
 L["Create separate frame groups to pin specific players like tanks, healers, or key raid members, or to track NPC frames. Add players using the Members tab."] = "Crea grupos de marcos separados para fijar jugadores concretos, como tanques, sanadores o miembros importantes de la banda, o para rastrear marcos de PNJ. Añade jugadores desde la pestaña Miembros."
 L["Create separate frame groups to pin specific players like tanks, healers, or key raid members. Drag players from your group roster to add them."] = "Crea grupos de marcos separados para fijar jugadores específicos como tanques, sanadores o miembros clave de la banda. Arrastra a los jugadores de tu lista de grupo para añadirlos."
---[[Translation missing --]]
---[[ L["Create, duplicate, rename or delete a template."] = "Create, duplicate, rename or delete a template."--]] 
+L["Create, duplicate, rename or delete a template."] = "Crea, duplica, renombra o elimina una plantilla."
 L["Created new profile: %s"] = "Perfil nuevo creado: %s"
 L["Created profile: %s"] = "Perfil creado: %s"
 L["created when you switch to a talent loadout that"] = "creado cuando cambias a una selección de talentos que"
@@ -1352,14 +1180,12 @@ L["Current HP"] = "Salud actual"
 L["Current Power"] = "Poder actual"
 L["Current Profile"] = "Perfil actual"
 L["CURRENT STATUS"] = "ESTADO ACTUAL"
---[[Translation missing --]]
---[[ L["Current: %s"] = "Current: %s"--]] 
+L["Current: %s"] = "Actual: %s"
 L["Currently can't track: %s"] = "Actualmente no se puede rastrear: %s"
 L["Currently: Percent. Click for Seconds."] = "Actualmente: Porcentaje. Haz clic para Segundos."
 L["Currently: Seconds. Click for Percent."] = "Actualmente: Segundos. Haz clic para Porcentaje."
 L["Curse"] = "Maldición"
---[[Translation missing --]]
---[[ L["Curse debuffs, whoever can dispel them."] = "Curse debuffs, whoever can dispel them."--]] 
+L["Curse debuffs, whoever can dispel them."] = "Perjuicios de maldición, sin importar quién pueda disiparlos."
 L["Cursor"] = "Cursor"
 L["Custom"] = "Personalizado"
 L["Custom Border"] = "Borde personalizado"
@@ -1401,17 +1227,15 @@ This build is made for World of Warcraft 12.1. Please install the version that m
 Esta versión está hecha para World of Warcraft 12.1. Instala la versión que corresponda a tu cliente desde CurseForge o Wago.]=]
 L["DandersFrames for normal dispels, Blizzard for boss debuffs (private auras). Recommended."] = "DandersFrames para disipaciones normales, Blizzard para perjuicios de jefe (auras privadas). Recomendado."
 L["DandersFrames Mode"] = "Modo de DandersFrames"
---[[Translation missing --]]
---[[ L[ [=[DandersFrames now has Unit Frames: player, target, focus, pet and boss frames.
+L[ [=[DandersFrames now has Unit Frames: player, target, focus, pet and boss frames.
 
-Would you like to try them? Yes turns them on and reloads your UI. You can turn them on or off any time from the Modules page.]=] ] = [=[DandersFrames now has Unit Frames: player, target, focus, pet and boss frames.
+Would you like to try them? Yes turns them on and reloads your UI. You can turn them on or off any time from the Modules page.]=] ] = [=[DandersFrames ahora incluye marcos de unidad: marcos de jugador, objetivo, foco, mascota y jefe.
 
-Would you like to try them? Yes turns them on and reloads your UI. You can turn them on or off any time from the Modules page.]=]--]] 
+¿Quieres probarlos? Sí, los activa y recarga tu interfaz. Puedes activarlos o desactivarlos cuando quieras desde la página Módulos.]=]
 L["DandersFrames Overlay"] = "Superposición de DandersFrames"
 L["DandersFrames overlay handles all normal dispellable debuffs with full customisation. Boss debuffs (private auras) are not covered."] = "La superposición de DandersFrames gestiona todos los perjuicios disipables normales con personalización completa. No cubre los perjuicios de jefe (auras privadas)."
 L["DandersFrames overlay shows for normal dispellable debuffs. Blizzard overlay activates only when a boss debuff (private aura) is present — private auras are invisible to addons, so only Blizzard can show them."] = "La superposición de DandersFrames se muestra para perjuicios disipables normales. La superposición de Blizzard solo se activa cuando hay un perjuicio de jefe (aura privada); las auras privadas son invisibles para los addons, por lo que solo Blizzard puede mostrarlas."
---[[Translation missing --]]
---[[ L["DandersMover is disabled"] = "DandersMover is disabled"--]] 
+L["DandersMover is disabled"] = "DandersMover está desactivado"
 L["DandersMover is disabled. Re-enable it in the AddOns list, or turn on Enable Permanent Mover under Frame options for a basic drag handle."] = "DandersMover está desactivado. Vuelve a activarlo en la lista de AddOns o activa \"Activar control de arrastre permanente\" en las opciones de marco para disponer de un controlador de arrastre básico."
 L["Darken Amount"] = "Intensidad de oscurecido"
 L["Darken Behind Gradient"] = "Oscurecer detrás del degradado"
@@ -1419,15 +1243,13 @@ L["Darken Effect"] = "Efecto de oscurecido"
 L["Dashed Border"] = "Borde de líneas discontinuas"
 L["Dead"] = "Muerto"
 L["Dead / Offline / Ghost"] = "Muerto / Desconectado / Fantasma"
---[[Translation missing --]]
---[[ L["Dead / Offline / Ghost / AFK"] = "Dead / Offline / Ghost / AFK"--]] 
+L["Dead / Offline / Ghost / AFK"] = "Muerto / Desconectado / Fantasma / Ausente"
 L["Dead + In combat: Cast Battle Res (Rebirth, etc.)"] = "Muerto + en combate: lanzar resurrección en combate (Renacer, etc.)"
 L["Dead + Out of combat: Cast Mass Res or normal Res"] = "Muerto + fuera de combate: lanzar resurrección en masa o resurrección normal"
 L["Dead Background Color"] = "Color de fondo para muertos"
 L["Dead/Offline Fading"] = "Atenuar por muerte/desconexión"
 L["Death Knight"] = "Caballero de la muerte"
---[[Translation missing --]]
---[[ L["Death Knight Runes"] = "Death Knight Runes"--]] 
+L["Death Knight Runes"] = "Runas del Caballero de la Muerte"
 L["Debuff Bar"] = "Barra de perjuicios"
 L["Debuff Blacklist"] = "Lista negra de perjuicios"
 L["DEBUFF BLACKLIST"] = "LISTA NEGRA DE PERJUICIOS"
@@ -1440,27 +1262,21 @@ L["Debuff Icons Click-Through"] = "Clic a través de iconos de perjuicios"
 L["Debuff rows are set up on the Debuffs tab."] = "Las filas de perjuicios se configuran en la pestaña de perjuicios."
 L["Debuff Tooltips"] = "Descripciones emergentes de perjuicios"
 L["Debuffs"] = "Perjuicios"
---[[Translation missing --]]
---[[ L["Debuffs a player or their pet applied, including you: Sated, Forbearance and the like. Show adds them; Hide removes them."] = "Debuffs a player or their pet applied, including you: Sated, Forbearance and the like. Show adds them; Hide removes them."--]] 
+L["Debuffs a player or their pet applied, including you: Sated, Forbearance and the like. Show adds them; Hide removes them."] = "Perjuicios aplicados por un jugador o su mascota, incluido tú: Saciado, Abstinencia y similares. Mostrar los añade; Ocultar los quita."
 L["Debuffs applied by dungeon and raid bosses."] = "Perjuicios aplicados por jefes de calabozos y bandas."
 L["Debuffs applied by enemies and the environment, never by a player or their pet. Use it to keep boss and trash effects while dropping player-cast clutter such as Sated or Forbearance."] = "Perjuicios aplicados por enemigos y el entorno, nunca por un jugador o su mascota. Úsalo para mantener los efectos de jefes y enemigos mientras eliminas el ruido de efectos lanzados por jugadores, como saciado o abstinencia."
 L["Debuffs Blizzard flags as high priority."] = "Perjuicios marcados por Blizzard como de alta prioridad."
---[[Translation missing --]]
---[[ L["Debuffs Blizzard flags as important (its IMPORTANT filter). Not the same set as the Highlight card, which marks boss, role and priority debuffs."] = "Debuffs Blizzard flags as important (its IMPORTANT filter). Not the same set as the Highlight card, which marks boss, role and priority debuffs."--]] 
+L["Debuffs Blizzard flags as important (its IMPORTANT filter). Not the same set as the Highlight card, which marks boss, role and priority debuffs."] = "Perjuicios que Blizzard marca como importantes (su filtro IMPORTANT). No es el mismo conjunto que la tarjeta Resaltado, que marca perjuicios de jefe, de función y prioritarios."
 L["Debuffs Blizzard flags as important for your role."] = "Perjuicios que Blizzard marca como importantes para tu función."
---[[Translation missing --]]
---[[ L["Debuffs Blizzard flags to show on raid frames in combat."] = "Debuffs Blizzard flags to show on raid frames in combat."--]] 
---[[Translation missing --]]
---[[ L["Debuffs no player or pet applied: from bosses, mobs and the environment. Show adds them; Hide removes them, leaving only player-cast debuffs."] = "Debuffs no player or pet applied: from bosses, mobs and the environment. Show adds them; Hide removes them, leaving only player-cast debuffs."--]] 
+L["Debuffs Blizzard flags to show on raid frames in combat."] = "Perjuicios que Blizzard marca para mostrarse en los marcos de banda en combate."
+L["Debuffs no player or pet applied: from bosses, mobs and the environment. Show adds them; Hide removes them, leaving only player-cast debuffs."] = "Perjuicios que no ha aplicado ningún jugador ni mascota: de jefes, criaturas y del entorno. Mostrar los añade; Ocultar los quita, dejando solo los perjuicios lanzados por jugadores."
 L["Debuffs relevant during combat in a raid context."] = "Perjuicios relevantes durante el combate en el contexto de una banda."
 L["Debuffs relevant in a raid context."] = "Perjuicios relevantes en el contexto de una banda."
 L["Debuffs that can be dispelled. Use the dropdown below to choose which dispels count."] = "Perjuicios que se pueden disipar. Usa el menú desplegable de abajo para elegir qué disipaciones cuentan."
 L["Debuffs that can be dispelled. Which dispels count is set just below."] = "Perjuicios que se pueden disipar. Las disipaciones que cuentan se establecen justo debajo."
---[[Translation missing --]]
---[[ L["Debuffs you or your pet applied. Show adds them; Hide removes them."] = "Debuffs you or your pet applied. Show adds them; Hide removes them."--]] 
+L["Debuffs you or your pet applied. Show adds them; Hide removes them."] = "Perjuicios que has aplicado tú o tu mascota. Mostrar los añade; Ocultar los quita."
 L["Debuffs your current character can dispel."] = "Perjuicios que tu personaje actual puede disipar."
---[[Translation missing --]]
---[[ L["debuffs your current spec can remove."] = "debuffs your current spec can remove."--]] 
+L["debuffs your current spec can remove."] = "perjuicios que tu especialización actual puede eliminar."
 L["Debuffs:"] = "Perjuicios:"
 L["Debug"] = "Depuración"
 L["debug commands"] = "comandos de depuración"
@@ -1470,13 +1286,11 @@ L["Debug Log Export (Filtered)"] = "Exportar registro de depuración (Filtrado)"
 L["Debug Log Export (part %d of %d)"] = "Exportar registro de depuración (parte %d de %d)"
 L["Debug logging"] = "Registro de depuración"
 L["Debug logging %s"] = "Registro de depuración %s"
---[[Translation missing --]]
---[[ L["Debug logging is on"] = "Debug logging is on"--]] 
+L["Debug logging is on"] = "El registro de depuración está activado"
 L["Debug mode %s"] = "Modo de depuración %s"
 L["Debug Mode (print to chat)"] = "Modo de depuración (imprimir al chat)"
 L["Decimal Places"] = "Decimales"
---[[Translation missing --]]
---[[ L["Decimals"] = "Decimals"--]] 
+L["Decimals"] = "Decimales"
 L["Declined Text"] = "Texto de rechazado"
 L["Deduplication"] = "Eliminación de duplicados"
 L["Default"] = "Predeterminado"
@@ -1485,8 +1299,7 @@ L["Default Frame Level"] = "Nivel del marco por defecto"
 L["Default Frame Strata"] = "Prioridad del marco por defecto"
 L["Default Icon Size"] = "Tamaño de icono por defecto"
 L["Default Scale"] = "Escala por defecto"
---[[Translation missing --]]
---[[ L["Default: %s"] = "Default: %s"--]] 
+L["Default: %s"] = "Predeterminado: %s"
 L["Defensive buffs from other players, like Pain Suppression or Blessing of Sacrifice."] = "Beneficios defensivos de otros jugadores, como Supresión de dolor o Bendición de sacrificio."
 L["Defensive Filters"] = "Filtros defensivos"
 L["Defensive Icon"] = "Icono defensivo"
@@ -1545,17 +1358,13 @@ L["Delete this text element?"] = "¿Eliminar este elemento de texto?"
 L["Deleted Filter"] = "Filtro eliminado"
 L["Deleted profile: %s"] = "Perfil eliminado: %s"
 L["Demon Hunter"] = "Cazador de demonios"
---[[Translation missing --]]
---[[ L["Desaturate When Dead"] = "Desaturate When Dead"--]] 
+L["Desaturate When Dead"] = "Quitar color al morir"
 L["Desaturate When Missing"] = "Quitar color si falta"
 L["Description"] = "Descripción"
 L["Description (optional)"] = "Descripción (opcional)"
---[[Translation missing --]]
---[[ L["Detach"] = "Detach"--]] 
---[[Translation missing --]]
---[[ L["Detached"] = "Detached"--]] 
---[[Translation missing --]]
---[[ L["Detached or attached, and latency (Player only)."] = "Detached or attached, and latency (Player only)."--]] 
+L["Detach"] = "Desacoplar"
+L["Detached"] = "Desacoplado"
+L["Detached or attached, and latency (Player only)."] = "Desacoplado o acoplado, y latencia (solo jugador)."
 L["Detailed"] = "Detallado"
 L["dev build"] = "versión de desarrollo"
 L["Dev tools (alpha/beta builds only)"] = "Herramientas de desarrollo (solo versiones alfa/beta)"
@@ -1567,16 +1376,12 @@ L["DF Proc"] = "Activación de DF"
 L["DF Pulsate"] = "Pulsante de DF"
 L["DF Smooth"] = "Suave de DF"
 L["DF Stops"] = "Puntos de DF"
---[[Translation missing --]]
---[[ L["Diagonal Pattern"] = "Diagonal Pattern"--]] 
---[[Translation missing --]]
---[[ L["Diagonal Pattern + Gloss"] = "Diagonal Pattern + Gloss"--]] 
+L["Diagonal Pattern"] = "Patrón diagonal"
+L["Diagonal Pattern + Gloss"] = "Patrón diagonal + satinado"
 L["Dialog"] = "Diálogo"
 L["Different color in pandemic window"] = "Color diferente durante la ventana de endémico"
---[[Translation missing --]]
---[[ L["Dim on Hover"] = "Dim on Hover"--]] 
---[[Translation missing --]]
---[[ L["Dims a priest's frame while they are in Spirit of Redemption, since heals cannot land on them."] = "Dims a priest's frame while they are in Spirit of Redemption, since heals cannot land on them."--]] 
+L["Dim on Hover"] = "Atenuar al pasar el ratón"
+L["Dims a priest's frame while they are in Spirit of Redemption, since heals cannot land on them."] = "Atenúa el marco de un sacerdote mientras está en Espíritu redentor, ya que no se le puede sanar."
 L["Dims the frame underneath the wash so the dispel colour reads cleanly over a bright class colour or a busy health bar."] = "Oscurece el marco bajo el tinte para que el color de disipación se vea claramente sobre un color de clase brillante o una barra de salud recargada."
 L["Direct API"] = "API Directa"
 L["Direction"] = "Dirección"
@@ -1609,10 +1414,8 @@ Reload now?]=] ] = [=[Desactivar o activar los marcos de Blizzard requiere recar
 ¿Recargar ahora?]=]
 L["Discovered"] = "Descubierto"
 L["Disease"] = "Enfermedad"
---[[Translation missing --]]
---[[ L["Disease debuffs, whoever can dispel them."] = "Disease debuffs, whoever can dispel them."--]] 
---[[Translation missing --]]
---[[ L["Dismiss"] = "Dismiss"--]] 
+L["Disease debuffs, whoever can dispel them."] = "Perjuicios de enfermedad, sin importar quién pueda disiparlos."
+L["Dismiss"] = "Descartar"
 L["Dispel"] = "Disipación"
 L["Dispel Border Inset"] = "Margen interno del borde de disipación"
 L["Dispel Detection"] = "Detección de disipación"
@@ -1622,48 +1425,40 @@ L["Dispel overlay binds and colour resolution"] = "Atajos y resolución de color
 L["Dispel Overlays"] = "Superposiciones de disipación"
 L["Dispel Symbol"] = "Símbolo de disipación"
 L["Dispel Text"] = "Texto de disipación"
---[[Translation missing --]]
---[[ L["Dispel Type"] = "Dispel Type"--]] 
+L["Dispel Type"] = "Tipo de disipación"
 L["Dispel Type Colors"] = "Colores por tipo de disipación"
 L["Dispel Type Icon"] = "Icono de tipo de disipación"
---[[Translation missing --]]
---[[ L["Dispellable"] = "Dispellable"--]] 
+L["Dispellable"] = "Disipable"
 L["Dispellable By Me"] = "Disipables por mí"
 L["Dispellable By Me only lights up debuffs your current spec can actually remove. All Dispellable lights up every removable debuff, including ones for someone else to handle."] = "Disipables por mí solo resalta los perjuicios que tu especialización actual puede eliminar realmente. Todos los disipables resalta todos los perjuicios eliminables, incluidos los que debe gestionar otra persona."
 L["Dispellable By Me: only debuffs you can dispel. All Dispellable: any debuff that can be dispelled."] = [=[Disipables por mí: solo perjuicios que puedes disipar. 
 Todos los disipables: cualquier perjuicio que pueda ser disipado.]=]
 L["Dispellable By Me: only debuffs you can dispel. All Dispellable: any debuff that can be dispelled. Any Dispel Type: every debuff with a dispel type, even ones that cannot be dispelled."] = "Disipables por mí: solo perjuicios que puedes disipar. Todos los disipables: cualquier perjuicio que pueda ser disipado. Cualquier tipo de disipación: todos los perjuicios con un tipo de disipación, incluso los que no puedan ser disipados."
 L["Dispellable Debuffs"] = "Perjuicios disipables"
---[[Translation missing --]]
---[[ L["Dispels"] = "Dispels"--]] 
+L["Dispels"] = "Disipaciones"
 L["Display"] = "Mostrar"
 L["Display labels above or beside each raid group."] = "Muestra etiquetas encima o al lado de cada grupo de banda."
 L["Display Mode"] = "Modo de visualización"
 L["DISPLAYS"] = "VISUALIZACIONES"
 L["Displays class-specific resources (Holy Power, Chi, Combo Points, Soul Shards, Arcane Charges, Essence) as colored pips on your player frame."] = "Muestra los recursos específicos de clase (Poder Sagrado, Chi, Puntos de combo, Fragmentos de alma, Cargas arcanas, Esencia) como indicadores de color en el marco de jugador."
---[[Translation missing --]]
---[[ L["Divine Spirit (Priest)"] = "Divine Spirit (Priest)"--]] 
+L["Divine Spirit (Priest)"] = "Espíritu divino (sacerdote)"
 L["DND"] = "NM"
 L["Does NOT work in Mythic+ keystones. In combat, results may be slightly delayed."] = "NO funciona en piedras angulares de míticas+. En combate, los resultados pueden retrasarse ligeramente."
 L["doesn't have a profile assigned."] = "no tiene un perfil asignado."
 L["Done"] = "Hecho"
 L["Don't show this warning again"] = "No mostrar esta advertencia de nuevo"
---[[Translation missing --]]
---[[ L["Dots Pattern"] = "Dots Pattern"--]] 
+L["Dots Pattern"] = "Patrón de puntos"
 L["Down"] = "Abajo"
 L["DPS"] = "DPS"
---[[Translation missing --]]
---[[ L["DPS Blessing"] = "DPS Blessing"--]] 
+L["DPS Blessing"] = "Bendición de daño"
 L["DPS Icon Path"] = "Ruta del icono de daño"
 L["Drag"] = "Arrastrar"
 L["Drag to move"] = "Arrastra para mover"
 L["Drag to reorder groups. Top = first."] = "Arrastra para reordenar los grupos. Arriba = primero."
 L["Drag to reorder. Top = first."] = "Arrastra para reordenar. Arriba = primero."
---[[Translation missing --]]
---[[ L["Draw a dragon gripping the end of the frame on elite, rare and boss units."] = "Draw a dragon gripping the end of the frame on elite, rare and boss units."--]] 
+L["Draw a dragon gripping the end of the frame on elite, rare and boss units."] = "Dibuja un dragón agarrando el extremo del marco en unidades de élite, raras y jefes."
 L["Draw above frame border"] = "Dibujar por encima del borde del marco"
---[[Translation missing --]]
---[[ L["Draw the glow around the portrait too when it sits beside the frame."] = "Draw the glow around the portrait too when it sits beside the frame."--]] 
+L["Draw the glow around the portrait too when it sits beside the frame."] = "Dibuja también el resplandor alrededor del retrato cuando está junto al marco."
 L["Drop on an anchor point to move %s"] = "Suelta sobre un punto de anclaje para mover %s"
 L["Drop on an anchor point to place %s"] = "Suelta sobre un punto de anclaje para colocar %s"
 L["Druid"] = "Druida"
@@ -1687,10 +1482,8 @@ L["Duration Scale"] = "Escala de la duración"
 L["Duration Text"] = "Texto de duración"
 L["Duration Text Color"] = "Color del texto de la duración"
 L["Each display picks its own filters on its own page — the Buff Bar, the Defensive Icon, and Aura Designer groups. This line lists the ones using it now, across both Party and Raid."] = "Cada visualización elige sus propios filtros en su propia página — la barra de beneficios, el icono defensivo y los grupos del diseñador de auras. Esta línea muestra los que la utilizan ahora, tanto en grupo como en banda."
---[[Translation missing --]]
---[[ L["Each frame keeps its own size and style."] = "Each frame keeps its own size and style."--]] 
---[[Translation missing --]]
---[[ L["Each frame places it on its own. Moving it on one frame leaves the other alone."] = "Each frame places it on its own. Moving it on one frame leaves the other alone."--]] 
+L["Each frame keeps its own size and style."] = "Cada marco conserva su propio tamaño y estilo."
+L["Each frame places it on its own. Moving it on one frame leaves the other alone."] = "Cada marco lo coloca por su cuenta. Moverlo en un marco no afecta al otro."
 L["Echo to Chat"] = "Mostrar en el chat"
 L["Edge Glow (All Sides)"] = "Brillo en los bordes (en todos los lados)"
 L["Edit"] = "Editar"
@@ -1698,18 +1491,15 @@ L["Edit Binding"] = "Editar atajo"
 --[[Translation missing --]]
 --[[ L["Edit Cooldowns"] = "Edit Cooldowns"--]] 
 L["Edit Copy"] = "Editar copia"
---[[Translation missing --]]
---[[ L["Edit in Mover"] = "Edit in Mover"--]] 
+L["Edit in Mover"] = "Editar en Mover"
 L["Edit Layout"] = "Editar diseño"
 L["Edit Layout Range"] = "Editar rango de diseño"
---[[Translation missing --]]
---[[ L["Edit link"] = "Edit link"--]] 
+L["Edit link"] = "Editar vínculo"
 L["Edit Macro"] = "Editar macro"
 L["Edit Settings"] = "Editar config."
 L["Edit Steps"] = "Editar pasos"
 L["Edit this filter"] = "Editar este filtro"
---[[Translation missing --]]
---[[ L["Edit this list"] = "Edit this list"--]] 
+L["Edit this list"] = "Editar esta lista"
 L["Editing"] = "Editando"
 L["Editing built-in filter"] = "Editando filtro integrado"
 L["Editing custom filter"] = "Editando filtro personalizado"
@@ -1717,25 +1507,17 @@ L["Editing:"] = "Editando:"
 L["Editing: %s"] = "Editando: %s"
 L["Edits apply there too."] = "Los cambios también se aplican allí."
 L["Effects"] = "Efectos"
---[[Translation missing --]]
---[[ L["Elapsed"] = "Elapsed"--]] 
---[[Translation missing --]]
---[[ L["Element-Specific Alpha"] = "Element-Specific Alpha"--]] 
---[[Translation missing --]]
---[[ L["Elite"] = "Elite"--]] 
---[[Translation missing --]]
---[[ L["Elite / Rare"] = "Elite / Rare"--]] 
---[[Translation missing --]]
---[[ L["Elite and rare marks only matter on Target."] = "Elite and rare marks only matter on Target."--]] 
---[[Translation missing --]]
---[[ L["Elite Color"] = "Elite Color"--]] 
---[[Translation missing --]]
---[[ L["Elite Dragon"] = "Elite Dragon"--]] 
+L["Elapsed"] = "Transcurrido"
+L["Element-Specific Alpha"] = "Opacidad específica por elemento"
+L["Elite"] = "Élite"
+L["Elite / Rare"] = "Élite / Raro"
+L["Elite and rare marks only matter on Target."] = "Las marcas de élite y raro solo importan en Objetivo."
+L["Elite Color"] = "Color de élite"
+L["Elite Dragon"] = "Dragón de élite"
 L["Ellipsis"] = "Puntos suspensivos"
 L["Ellipsis (...)"] = "Puntos suspensivos (...)"
 L["Empty import string"] = "Cadena de importación vacía"
---[[Translation missing --]]
---[[ L["Empty Pip"] = "Empty Pip"--]] 
+L["Empty Pip"] = "Indicador vacío"
 L["Enable"] = "Activar"
 L["Enable (set to true)"] = "Activar (establecer a verdadero)"
 L["Enable AFK Icon"] = "Activar icono de AUS"
@@ -1748,10 +1530,8 @@ L["Enable Boss Debuffs"] = "Activar perjuicios de jefe"
 L["Enable Buff Tooltips"] = "Activar descripciones emergentes de beneficios"
 L["Enable Buff-Dropped Sound"] = "Activar sonido de beneficio perdido"
 L["Enable Buffs"] = "Activar beneficios"
---[[Translation missing --]]
---[[ L["Enable Cast Bar"] = "Enable Cast Bar"--]] 
---[[Translation missing --]]
---[[ L["Enable Class Power"] = "Enable Class Power"--]] 
+L["Enable Cast Bar"] = "Activar barra de hechizos"
+L["Enable Class Power"] = "Activar poder de clase"
 L["Enable Class Power Pips"] = "Activar indicadores de recurso de clase"
 L["Enable Combat Icon"] = "Activar icono de combate"
 L["Enable Custom Sorting"] = "Activar orden personalizado"
@@ -1766,8 +1546,7 @@ L["Enable Element-Specific Alpha"] = "Activar opacidad por cada elemento especí
 L["Enable Expiring"] = "Activar expiración"
 L["Enable Expiring Indicators"] = "Activar indicadores de expiración"
 L["Enable Frame Border Overlay"] = "Activar superposición de borde del marco"
---[[Translation missing --]]
---[[ L["Enable Frame Fade"] = "Enable Frame Fade"--]] 
+L["Enable Frame Fade"] = "Activar atenuación de marco"
 L["Enable Frame Tooltips"] = "Activar descripciones emergentes de marcos"
 L["Enable Group Labels"] = "Activar etiquetas de grupo"
 L["Enable Heal Prediction"] = "Activar predicción de sanación"
@@ -1784,8 +1563,7 @@ L["Enable Personal Targeted Spells"] = "Activar hechizos dirigidos hacia ti"
 L["Enable Pet Frames"] = "Activar marcos de mascota"
 L["Enable Phased Icon"] = "Activar icono de faseado"
 L["Enable Ping Icon"] = "Activar icono de marca"
---[[Translation missing --]]
---[[ L["Enable Power Infusion Helper"] = "Enable Power Infusion Helper"--]] 
+L["Enable Power Infusion Helper"] = "Activar ayudante de Infusión de poder"
 L["Enable Raid Auto-Switching Layouts"] = "Activar cambio automático de diseños de banda"
 L["Enable Raid Frames"] = "Activar marcos de banda"
 L["Enable Raid Role Icon"] = "Activar icono de función en raid"
@@ -1800,8 +1578,7 @@ L["Enable Stack-Gained Sound"] = "Activar sonido de acumulación obtenida"
 L["Enable Status Text"] = "Activar texto de estado"
 L["Enable Summon Icon"] = "Activar icono de invocar"
 L["Enable Target Marker Icon"] = "Activar icono de objetivo de banda"
---[[Translation missing --]]
---[[ L["Enable Targeted List"] = "Enable Targeted List"--]] 
+L["Enable Targeted List"] = "Activar lista de dirigidos"
 L["Enable Targeted Spells"] = "Activar hechizos dirigidos"
 L["Enable Test Mode"] = "Activar modo de prueba"
 L["Enable Text Designer"] = "Activar diseñador de textos"
@@ -1847,28 +1624,20 @@ L["Enter WoW texture paths (file extensions are stripped automatically). Leave e
 L["Equipment Slots"] = "Ranuras de equipo"
 L["Error: %s"] = "Error: %s"
 L["Errors Only"] = "Solamente errores"
---[[Translation missing --]]
---[[ L["every debuff that can be dispelled, including ones you can't remove."] = "every debuff that can be dispelled, including ones you can't remove."--]] 
---[[Translation missing --]]
---[[ L["Every indicator is already in use. Remove one below to add it again."] = "Every indicator is already in use. Remove one below to add it again."--]] 
---[[Translation missing --]]
---[[ L["Every part is the same on both frames, nothing flipped."] = "Every part is the same on both frames, nothing flipped."--]] 
---[[Translation missing --]]
---[[ L["Every part shares its size and style, and its position is mirrored. %s becomes a mirror image of %s."] = "Every part shares its size and style, and its position is mirrored. %s becomes a mirror image of %s."--]] 
---[[Translation missing --]]
---[[ L["Everything else: sizes, colours, textures, fonts, borders, counts and timers."] = "Everything else: sizes, colours, textures, fonts, borders, counts and timers."--]] 
---[[Translation missing --]]
---[[ L["Everything is at its defaults."] = "Everything is at its defaults."--]] 
---[[Translation missing --]]
---[[ L["Everything on this page is saved for this character only."] = "Everything on this page is saved for this character only."--]] 
+L["every debuff that can be dispelled, including ones you can't remove."] = "todos los perjuicios que se pueden disipar, incluidos los que tú no puedes eliminar."
+L["Every indicator is already in use. Remove one below to add it again."] = "Todos los indicadores ya están en uso. Quita uno abajo para volver a añadirlo."
+L["Every part is the same on both frames, nothing flipped."] = "Cada parte es igual en ambos marcos, sin nada invertido."
+L["Every part shares its size and style, and its position is mirrored. %s becomes a mirror image of %s."] = "Todas las partes comparten tamaño y estilo, y su posición se refleja. %s pasa a ser una imagen especular de %s."
+L["Everything else: sizes, colours, textures, fonts, borders, counts and timers."] = "Todo lo demás: tamaños, colores, texturas, fuentes, bordes, contadores y temporizadores."
+L["Everything is at its defaults."] = "Todo está en sus valores predeterminados."
+L["Everything on this page is saved for this character only."] = "Todo lo de esta página se guarda solo para este personaje."
 L["Evoker"] = "Evocador"
 L["Exact name"] = "Nombre exacto"
 L["Exact: matches only this character. Add a realm as Name-Realm."] = "Exacto: coincide solo con este personaje. Añade el reino como Nombre-Reino."
 L["Exclamation Mark"] = "Signo de exclamación"
 L["Exclude Self"] = "Excluirse a uno mismo"
 L["Exit Editing"] = "Salir de edición"
---[[Translation missing --]]
---[[ L["Expand All"] = "Expand All"--]] 
+L["Expand All"] = "Expandir todo"
 L["Expand sections to toggle features. Click label text to jump to its settings page."] = "Expande las secciones para activar o desactivar caracteristicas. Haz clic en el texto de una etiqueta para ir a su página de configuración."
 L["Expiration"] = "Expiración"
 L["Expiration and Pandemic are both set to Tint. They cover the same area, so only one will ever be seen."] = "Expiración y endémico están configurados como tinte. Cubren la misma zona, por lo que solo se verá uno."
@@ -1901,106 +1670,76 @@ L["Export for"] = "Exportar para"
 L["Export Profile"] = "Exportar perfil"
 L["Export Settings"] = "Exportar configuración"
 L["Export Wizard"] = "Asistente de exportación"
---[[Translation missing --]]
---[[ L["Exports your active click-cast profile: %s"] = "Exports your active click-cast profile: %s"--]] 
+L["Exports your active click-cast profile: %s"] = "Exporta tu perfil de lanzamiento por clic activo: %s"
 L["External"] = "Externos"
 L["External API callback fires (OnFramesSorted, etc.)"] = "Disparos de retorno de llamada de la API externa (OnFramesSorted, etc.)"
 L["External Defensives"] = "Defensivos externos"
 L["Externals First"] = "Externos primero"
 L["Externals First: defensives cast on this player by others show first, their own last. Most Urgent: soonest to expire first."] = "Externos primero: los defensivos lanzados sobre este jugador por otros aparecen primero y los propios al final. Más urgente: primero el que vaya a expirar antes."
 L["Faction"] = "Facción"
---[[Translation missing --]]
---[[ L["Fade Color"] = "Fade Color"--]] 
+L["Fade Color"] = "Color de atenuación"
 L["Fade frames or elements when a unit's health is above the set threshold (e.g. 100% or 80%)."] = "Atenúa los marcos o elementos cuando la salud de una unidad supere el umbral establecido (por ejemplo, 100% u 80%)."
 L["Fade Out Duration"] = "Duración de la atenuación"
---[[Translation missing --]]
---[[ L["Fade Spirit of Redemption"] = "Fade Spirit of Redemption"--]] 
---[[Translation missing --]]
---[[ L["Fade the portrait while the mouse is over the frame, so text shown on hover reads over it."] = "Fade the portrait while the mouse is over the frame, so text shown on hover reads over it."--]] 
---[[Translation missing --]]
---[[ L["Fade the Zs in and out. Off shows them still."] = "Fade the Zs in and out. Off shows them still."--]] 
---[[Translation missing --]]
---[[ L["Fade When Out of Range"] = "Fade When Out of Range"--]] 
+L["Fade Spirit of Redemption"] = "Atenuar Espíritu redentor"
+L["Fade the portrait while the mouse is over the frame, so text shown on hover reads over it."] = "Atenúa el retrato mientras el mouse está sobre el marco, para que se lea el texto mostrado al pasar el mouse."
+L["Fade the Zs in and out. Off shows them still."] = "Hace que las Z aparezcan y desaparezcan gradualmente. Desactivado las muestra fijas.\""
+L["Fade When Out of Range"] = "Atenuar fuera de alcance"
 L["Fading"] = "Atenuar"
---[[Translation missing --]]
---[[ L["Failed"] = "Failed"--]] 
+L["Failed"] = "Fallido"
 L["Failed to decode import data"] = "No se han podido descodificar los datos de importación"
 L["Failed to install hook (already hooked or API not available)"] = "No se ha podido instalar el enganche (ya instalado o API no disponible)"
 L["Favourite"] = "Favorito"
 L["FD"] = "Fingir"
---[[Translation missing --]]
---[[ L["Fill and Cover Corners"] = "Fill and Cover Corners"--]] 
---[[Translation missing --]]
---[[ L["Fill and Cover Corners needs the innermost ring's Gap at 0. Until then the model is fitted inside."] = "Fill and Cover Corners needs the innermost ring's Gap at 0. Until then the model is fitted inside."--]] 
+L["Fill and Cover Corners"] = "Rellenar y cubrir esquinas"
+L["Fill and Cover Corners needs the innermost ring's Gap at 0. Until then the model is fitted inside."] = "Rellenar y cubrir esquinas requiere que la Separación del anillo más interior sea 0. Hasta entonces el modelo se ajusta al interior."
 L["Fill Color"] = "Color de relleno"
---[[Translation missing --]]
---[[ L["Fill counter-clockwise."] = "Fill counter-clockwise."--]] 
+L["Fill counter-clockwise."] = "Rellenar en sentido antihorario."
 L["Fill Direction"] = "Dirección de relleno"
 L["Fill Pulsate"] = "Relleno pulsante"
---[[Translation missing --]]
---[[ L["Fills in the layers below with a ready-made look, which you can then adjust. It does not change the bar's own texture or colour."] = "Fills in the layers below with a ready-made look, which you can then adjust. It does not change the bar's own texture or colour."--]] 
+L["Fills in the layers below with a ready-made look, which you can then adjust. It does not change the bar's own texture or colour."] = "Rellena las capas inferiores con un aspecto predefinido que luego puedes ajustar. No cambia la textura ni el color propios de la barra."
 L["Filter"] = "Filtro"
 L["Filter Designer"] = "Diseñador de filtros"
 L["Filter Group"] = "Grupo de filtros"
 L["Filter Groups and Debuff Groups. Their icons come from a filter rather than being placed one by one, so a tooltip is the only way to see what each one is."] = "Grupos de filtros y grupos de perjuicios. Sus iconos proceden de un filtro en lugar de colocarse uno a uno, por lo que una descripción emergente es la única forma de ver qué contiene cada uno."
---[[Translation missing --]]
---[[ L["Filter imported: %s. Find it in the Filter Designer."] = "Filter imported: %s. Find it in the Filter Designer."--]] 
+L["Filter imported: %s. Find it in the Filter Designer."] = "Filtro importado: %s. Lo encontrarás en el diseñador de filtros."
 L["Filter Name"] = "Nombre del filtro"
 L["Filter registry: custom filter import, scrub and reference rewrites"] = "Registro de filtros: importación de filtros personalizados, limpieza y reescritura de referencias"
---[[Translation missing --]]
---[[ L["Filter: %s"] = "Filter: %s"--]] 
---[[Translation missing --]]
---[[ L["Filters"] = "Filters"--]] 
+L["Filter: %s"] = "Filtro: %s"
+L["Filters"] = "Filtros"
 L["FILTERS"] = "FILTROS"
 L["Finish"] = "Finalizar"
---[[Translation missing --]]
---[[ L["Finish editing the auto layout first."] = "Finish editing the auto layout first."--]] 
---[[Translation missing --]]
---[[ L["First frame"] = "First frame"--]] 
---[[Translation missing --]]
---[[ L["First Name"] = "First Name"--]] 
---[[Translation missing --]]
---[[ L["First Name + Last Initial"] = "First Name + Last Initial"--]] 
+L["Finish editing the auto layout first."] = "Termina primero de editar el diseño automático."
+L["First frame"] = "Primer marco"
+L["First Name"] = "Nombre"
+L["First Name + Last Initial"] = "Nombre + inicial del apellido"
 L["First Party Frame"] = "Primer marco de grupo"
 L["First question"] = "Primera pregunta"
 L["First Raid Frame"] = "Primer marco de banda"
 L["First Unit"] = "Primera unidad"
---[[Translation missing --]]
---[[ L["Fit Inside"] = "Fit Inside"--]] 
---[[Translation missing --]]
---[[ L["Fit to Bar"] = "Fit to Bar"--]] 
---[[Translation missing --]]
---[[ L["FIX"] = "FIX"--]] 
+L["Fit Inside"] = "Ajustar al interior"
+L["Fit to Bar"] = "Ajustar a la barra"
+L["FIX"] = "FIJO"
 L["Fixed"] = "Fijo"
 L["Fixed at 20 players (Mythic)"] = "Fijado a 20 jugadores (Mítico)"
---[[Translation missing --]]
---[[ L["Fixed Health"] = "Fixed Health"--]] 
+L["Fixed Health"] = "Salud fija"
 L["Flash"] = "Destello"
 L["Flash Speed"] = "Velocidad del destello"
---[[Translation missing --]]
---[[ L["Flat"] = "Flat"--]] 
+L["Flat"] = "Plano"
 L["Flat Grid Settings"] = "Configuración de cuadrícula plana"
 L["Flat raid layout and sorting"] = "Diseño de banda plano y ordenación"
---[[Translation missing --]]
---[[ L["Flipped left to right. If it sits on %s's left, it sits on %s's right, and growth directions reverse. Up and down stay the same."] = "Flipped left to right. If it sits on %s's left, it sits on %s's right, and growth directions reverse. Up and down stay the same."--]] 
+L["Flipped left to right. If it sits on %s's left, it sits on %s's right, and growth directions reverse. Up and down stay the same."] = "Invertido de izquierda a derecha. Si está a la izquierda de %s, queda a la derecha de %s, y las direcciones de crecimiento se invierten. Arriba y abajo no cambian."
 L["Floating Bar"] = "Barra flotante"
 L["Floating Bar Anchor"] = "Anclaje de la barra flotante"
 L["Floating Bar Position"] = "Posición de la barra flotante"
 L["Focus"] = "Enfoque"
---[[Translation missing --]]
---[[ L["FOCUS"] = "FOCUS"--]] 
+L["FOCUS"] = "FOCO"
 L["Focus → Mouseover → Target"] = "Foco → Pasar el mouse → Objetivo"
---[[Translation missing --]]
---[[ L["Focus Target"] = "Focus Target"--]] 
---[[Translation missing --]]
---[[ L["Focus Target can only be Blizzard when Focus is."] = "Focus Target can only be Blizzard when Focus is."--]] 
+L["Focus Target"] = "Objetivo del foco"
+L["Focus Target can only be Blizzard when Focus is."] = "El objetivo de foco solo puede ser Blizzard cuando el foco lo es."
 L["Follow"] = "Seguir"
---[[Translation missing --]]
---[[ L["Follow the Frame"] = "Follow the Frame"--]] 
---[[Translation missing --]]
---[[ L["Follow Triggers"] = "Follow Triggers"--]] 
---[[Translation missing --]]
---[[ L["Following the Triggers tab. Changing one of these stops that."] = "Following the Triggers tab. Changing one of these stops that."--]] 
+L["Follow the Frame"] = "Seguir al marco"
+L["Follow Triggers"] = "Seguir disparadores"
+L["Following the Triggers tab. Changing one of these stops that."] = "Sigue la pestaña Disparadores. Cambiar uno de estos lo detiene."
 L["Follows one of your filters"] = "Sigue uno de tus filtros"
 L["Font"] = "Fuente"
 L["Font Outline"] = "Contorno de fuente"
@@ -2010,17 +1749,14 @@ L["Font Size"] = "Tamaño de fuente"
 L["Font sizes are not changed. Adjust sizes in each element's page."] = "Los tamaños de fuente no cambian. Ajusta los tamaños en la página de cada elemento."
 L["Font used for this settings panel. Does not affect in-game frame text — use the Health Text, Name Text, and Status Text pages for those."] = "Fuente usada para este panel de configuración. No afecta al texto de los marcos en el juego — usa las páginas de Texto de salud, Texto del nombre y Texto de estado para eso."
 L["Font used for this settings panel. Does not affect in-game frame text — use the Text Designer for those."] = "Fuente usada para este panel de configuración. No afecta al texto de los marcos en el juego — usa el diseñador de texto para eso."
---[[Translation missing --]]
---[[ L["Fonts"] = "Fonts"--]] 
---[[Translation missing --]]
---[[ L["Fonts, colors and integrations"] = "Fonts, colors and integrations"--]] 
+L["Fonts"] = "Fuentes"
+L["Fonts, colors and integrations"] = "Fuentes, colores e integraciones"
 L["for all your loadouts."] = "para todas tus selecciones."
 L["For expiry colour, set the %s in Appearance."] = "Para el color de expiración, configura %s en apariencia."
 L["For expiry colour, set the %s in Texture & Colors."] = "Para el color de expiración, configura %s en textura y colores."
 L["For items/macros that need @cursor, @mouseover, etc. Consumes the keybind and prevents action bar use."] = "Para objetos/macros que requieren @cursor, @mouseover, etc. Consume el atajo y evita su uso en la barra de acción."
 L["For nameplates & world units. %sDoes not work with action bar binds.%s"] = "Para placas de nombre y unidades del mundo. %sNo funciona con las combinaciones de teclas de la barra de acciones.%s"
---[[Translation missing --]]
---[[ L["For NPCs Use"] = "For NPCs Use"--]] 
+L["For NPCs Use"] = "Para PNJ usar"
 L["Format"] = "Formato"
 L["Frame"] = "Marco"
 L["Frame Alpha"] = "Opacidad del marco"
@@ -2028,8 +1764,7 @@ L["Frame Alpha (Above Threshold)"] = "Opacidad del marco (por encima del umbral)
 L["Frame Alpha (Out of Range)"] = "Opacidad del marco (fuera de alcance)"
 L["Frame Alpha (Out of Range, In Combat)"] = "Opacidad del marco (fuera de alcance, en combate)"
 L["Frame Alpha (Out of Range, Out of Combat)"] = "Opacidad del marco (fuera de alcance, fuera de combate)"
---[[Translation missing --]]
---[[ L["Frame Alpha (Spirit of Redemption)"] = "Frame Alpha (Spirit of Redemption)"--]] 
+L["Frame Alpha (Spirit of Redemption)"] = "Opacidad del marco (Espíritu redentor)"
 L["Frame Border Overlay"] = "Superposición de borde del marco"
 L["Frame Count"] = "Número de marcos"
 L["Frame Display"] = "Visualización del marco"
@@ -2047,8 +1782,7 @@ L["FRAME PREVIEW"] = "PREVISUALIZACIÓN DEL MARCO"
 L["Frame Scale"] = "Escala del marco"
 L["Frame Size"] = "Tamaño del marco"
 L["Frame size, spacing, growth direction, container resize"] = "Tamaño de marco, espaciado, dirección de crecimiento y redimensionamiento del contenedor"
---[[Translation missing --]]
---[[ L["Frame Source"] = "Frame Source"--]] 
+L["Frame Source"] = "Origen del marco"
 L["Frame Spacing"] = "Espaciado entre marcos"
 L["Frame Strata"] = "Prioridad del marco"
 L["Frame Style"] = "Estilo de marco"
@@ -2057,11 +1791,9 @@ L["Frame Type"] = "Tipo de marco"
 L["Frame Width"] = "Anchura de marco"
 L["Frame-Level Effect"] = "Efecto a nivel de marco"
 L["FRAME-LEVEL EFFECTS"] = "EFECTOS A NIVEL DE MARCO"
---[[Translation missing --]]
---[[ L["Frames"] = "Frames"--]] 
+L["Frames"] = "Marcos"
 L["Frames & Layout"] = "Marcos y diseños"
---[[Translation missing --]]
---[[ L["Frames are unlocked"] = "Frames are unlocked"--]] 
+L["Frames are unlocked"] = "Los marcos están desbloqueados"
 L["Frames centered on screen."] = "Marcos centrados en pantalla."
 L["Frames Grow From"] = "Los marcos crecerán desde el"
 L["Frames locked."] = "Marcos bloqueados."
@@ -2079,22 +1811,18 @@ L[ [=[FrameSort addon detected. Enable to let FrameSort control frame ordering.
 %sExperimental:%s Esta función es nueva y puede que no funcione a la perfección en todos los casos. Por favor, informa de cualquier problema.]=]
 L["FrameSort addon integration"] = "Integración con el addon FrameSort"
 L["FrameSort Integration"] = "Integración con FrameSort"
---[[Translation missing --]]
---[[ L["Friendly"] = "Friendly"--]] 
+L["Friendly"] = "Amistoso"
 L["Friendly Boss NPCs"] = "PNJs de jefe amistosos"
 L["Friendly Only"] = "Solamente amistosos"
 L["Friends"] = "Amigos"
 L["From a Filter"] = "Desde un filtro"
---[[Translation missing --]]
---[[ L["From Any Player"] = "From Any Player"--]] 
+L["From Any Player"] = "De cualquier jugador"
 L["From Center"] = "Desde el centro"
 L["Full"] = "Completo"
---[[Translation missing --]]
---[[ L["Full changelog"] = "Full changelog"--]] 
+L["Full changelog"] = "Registro de cambios completo"
 L["Full customisation. Does not cover boss debuffs (private auras)."] = "Personalización completa. No cubre los perjuicios de jefe (auras privadas)."
 L["Full Frame"] = "Todo el marco"
---[[Translation missing --]]
---[[ L["Full Name"] = "Full Name"--]] 
+L["Full Name"] = "Nombre completo"
 L["Fully Combat Safe: Frames will update normally during combat."] = "Totalmente seguro en combate: Los marcos se actualizarán con normalidad durante el combate."
 L["Fury"] = "Furia"
 L["G1"] = "G1"
@@ -2114,24 +1842,20 @@ L["Gets its own independent border overlay. Multiple custom borders can be visib
 L["Ghost"] = "Fantasma"
 L["Give this aura its own border"] = "Dar a esta aura su propio borde"
 L["Global"] = "Global"
---[[Translation missing --]]
---[[ L["GLOBAL"] = "GLOBAL"--]] 
+L["GLOBAL"] = "GLOBAL"
 L["Global Defaults"] = "Valores predeterminados globales"
 L["Global Font Settings"] = "Configuración global de fuentes"
 L["Global Fonts"] = "Fuentes globales"
 L["Global Frame Fade"] = "Atenuación global de marco"
 L["Global Keybind:"] = "Atajo global:"
 L["Global: "] = "Global: "
---[[Translation missing --]]
---[[ L["Global: %s"] = "Global: %s"--]] 
---[[Translation missing --]]
---[[ L["Gloss"] = "Gloss"--]] 
+L["Global: %s"] = "Global: %s"
+L["Gloss"] = "Satinado"
 L["Glow"] = "Brillar"
 L["Glow (ADD)"] = "Brillo (AÑADIR)"
 L["Glow Alpha"] = "Opacidad del brillo"
 L["Glow Color"] = "Color de brillo"
---[[Translation missing --]]
---[[ L["Glow Important Spells"] = "Glow Important Spells"--]] 
+L["Glow Important Spells"] = "Brillo en hechizos importantes"
 L["Glow Style"] = "Estilo de brillo"
 L["Glyph"] = "Glifo"
 L["Go Back"] = "Volver atrás"
@@ -2152,8 +1876,7 @@ L["Green"] = "Verde"
 L["Grid"] = "Cuadrícula"
 L["Grid Alignment"] = "Alineación de cuadrícula"
 L["Grid Layout"] = "Diseño de cuadrícula"
---[[Translation missing --]]
---[[ L["Grid Pattern"] = "Grid Pattern"--]] 
+L["Grid Pattern"] = "Patrón de cuadrícula"
 L["Grid Size"] = "Tamaño de la cuadrícula"
 L["Group"] = "Grupo"
 L["Group %d"] = "Grupo %d"
@@ -2193,8 +1916,7 @@ L["Group Layout Settings"] = "Configuración de diseño de grupos"
 L["GROUP NAME"] = "NOMBRE DEL GRUPO"
 L["Group Number"] = "Número de grupo"
 L["Group Position"] = "Posición del grupo"
---[[Translation missing --]]
---[[ L["Group Roles"] = "Group Roles"--]] 
+L["Group Roles"] = "Funciones de grupo"
 L["Group Roster"] = "Lista de grupo"
 L["Group Settings"] = "Configuración de grupo"
 L["Group Spacing"] = "Espaciado de grupo"
@@ -2208,8 +1930,7 @@ L["Groups Grow From"] = "Los grupos crecerán desde el"
 L["Groups of debuffs picked by category — boss, crowd control, dispellable and so on — rather than one spell at a time."] = "Grupos de perjuicios seleccionados por categoría — jefe, control de masas, disipables, etc. — en lugar de un hechizo cada vez."
 L["Groups Per Column"] = "Grupos por columna"
 L["Groups Per Row"] = "Grupos por fila"
---[[Translation missing --]]
---[[ L["Groups without assigned roles show everyone."] = "Groups without assigned roles show everyone."--]] 
+L["Groups without assigned roles show everyone."] = "Los grupos sin funciones asignadas muestran a todos."
 L["Grow"] = "Crecimiento"
 L["GROWTH"] = "CRECIMIENTO"
 L["Growth"] = "Crecimiento"
@@ -2218,8 +1939,7 @@ L["GUI reset to default size, scale, and position."] = "La interfaz gráfica de 
 L["Guided setup for configuring which buffs and debuffs appear on your frames."] = "Configuración guiada para definir qué beneficios y perjuicios aparecen en tus marcos."
 L["Guided setup for the frame border overlay that highlights boss debuffs."] = "Guía de configuración para la superposición de borde del marco que resalta los perjuicios de jefe."
 L["Guild"] = "Hermandad"
---[[Translation missing --]]
---[[ L["Half"] = "Half"--]] 
+L["Half"] = "Mitad"
 L["Handle Color"] = "Color del control de arrastre"
 L["Handle Height"] = "Altura del control de arrastre"
 L["Handle is invisible until you hover over it. Fades in and out smoothly."] = "El control de arrastre es invisible hasta que pasas el cursor sobre él. Aparece y desaparece suavemente."
@@ -2227,10 +1947,8 @@ L["Handle Position"] = "Posición del control de arrastre"
 L["Handle Width"] = "Anchura del control de arrastre"
 L["Harmful"] = "Dañinos"
 L["Has Aggro Text"] = "Texto cuando tiene amenaza"
---[[Translation missing --]]
---[[ L["Have a Hostile Target"] = "Have a Hostile Target"--]] 
---[[Translation missing --]]
---[[ L["Have a Target"] = "Have a Target"--]] 
+L["Have a Hostile Target"] = "Tener un objetivo hostil"
+L["Have a Target"] = "Tener un objetivo"
 L[ [=[Having multiple click-casting addons enabled
 may cause conflicts and unexpected behavior.
 
@@ -2250,8 +1968,7 @@ L["Heal Absorb Amount"] = "Cantidad de absorción de sanación"
 L["Heal Prediction"] = "Predicción sanación"
 L["Heal Prediction Color"] = "Color de la predicción de sanación"
 L["Healer"] = "Sanador"
---[[Translation missing --]]
---[[ L["Healer Blessing"] = "Healer Blessing"--]] 
+L["Healer Blessing"] = "Bendición de sanador"
 L["Healer Icon Path"] = "Ruta del icono de sanador"
 L["Healers"] = "Sanadores"
 L["Healing"] = "Sanación"
@@ -2261,8 +1978,7 @@ L["Health Bar Alpha"] = "Opacidad de la barra de salud"
 L["Health Bar Color"] = "Color de la barra de salud"
 L["Health Bar Texture"] = "Textura de la barra de salud"
 L["Health bar value writes, including Reduced Max Health"] = "Escrituras de valores de la barra de salud, incluida salud máxima reducida"
---[[Translation missing --]]
---[[ L["Health colour mode, so Target can colour by reaction."] = "Health colour mode, so Target can colour by reaction."--]] 
+L["Health colour mode, so Target can colour by reaction."] = "Modo de color de salud, para que en objetivo se pueda colorear por reacción."
 L["Health Deficit"] = "Déficit de salud"
 L["Health Format"] = "Formato de la salud"
 L["Health Gradient"] = "Degradado de salud"
@@ -2276,29 +1992,22 @@ L["Health X Offset"] = "Desplazamiento X de la salud"
 L["Health Y Offset"] = "Desplazamiento Y de la salud"
 L["Height"] = "Altura"
 L["Height / Thickness"] = "Altura / Grosor"
---[[Translation missing --]]
---[[ L["Height, colours, texture, interrupt marker."] = "Height, colours, texture, interrupt marker."--]] 
---[[Translation missing --]]
---[[ L["Height, texture, colours, background."] = "Height, texture, colours, background."--]] 
---[[Translation missing --]]
---[[ L["Height, texture, colours."] = "Height, texture, colours."--]] 
---[[Translation missing --]]
---[[ L["Hello, %s"] = "Hello, %s"--]] 
+L["Height, colours, texture, interrupt marker."] = "Altura, colores, textura, marcador de interrupción."
+L["Height, texture, colours, background."] = "Altura, textura, colores, fondo"
+L["Height, texture, colours."] = "Altura, textura, colores."
+L["Hello, %s"] = "Hola, %s"
 L["Helpful"] = "Beneficiosos"
 L["Here's what we'll set up:"] = "Esto es lo que vamos a configurar:"
 L["Hex"] = "Hexadecimal"
 L["Hidden"] = "Oculto"
---[[Translation missing --]]
---[[ L["Hide"] = "Hide"--]] 
+L["Hide"] = "Ocultar"
 L["Hide % Symbol"] = "Ocultar el símbolo %"
 L["Hide Above (seconds)"] = "Ocultar por encima (segundos)"
 L["Hide Above Threshold"] = "Ocultar por encima del umbral"
---[[Translation missing --]]
---[[ L["Hide and Reload"] = "Hide and Reload"--]] 
+L["Hide and Reload"] = "Ocultar y recargar"
 L["Hide Auras"] = "Ocultar auras"
 L["Hide Blizzard Party Frames"] = "Ocultar los marcos de grupo de Blizzard"
---[[Translation missing --]]
---[[ L["Hide Blizzard Player Cast Bar"] = "Hide Blizzard Player Cast Bar"--]] 
+L["Hide Blizzard Player Cast Bar"] = "Ocultar barra de hechizos de jugador de Blizzard"
 L["Hide Blizzard Player Frame"] = "Ocultar el marco de jugador de Blizzard"
 L["Hide Blizzard Raid Frames"] = "Ocultar marcos de banda de Blizzard"
 L["Hide buffs from the buff bar when they are already displayed by the Defensive Bar or Aura Designer."] = "Oculta los beneficios de la barra de beneficios cuando ya se muestren en la barra defensiva o en el diseñador de auras."
@@ -2307,14 +2016,12 @@ L["Hide buffs with no duration, such as auras that last until cancelled. Hide Lo
 L["Hide Casts Targeting You"] = "Ocultar lanzamientos dirigidos a ti"
 L["Hide Cooldown Swipe"] = "Ocultar barrido de reutilización"
 L["Hide debuffs whose total duration is longer than the threshold. Debuffs with no duration (permanent auras) are also hidden while this is on."] = "Oculta los perjuicios cuya duración total sea superior al umbral. Los perjuicios sin duración (auras permanentes) también se ocultan mientras esto esté activado."
---[[Translation missing --]]
---[[ L["Hide debuffs with no duration, such as auras that last until cancelled. Hide Long Debuffs also hides these while it is on."] = "Hide debuffs with no duration, such as auras that last until cancelled. Hide Long Debuffs also hides these while it is on."--]] 
+L["Hide debuffs with no duration, such as auras that last until cancelled. Hide Long Debuffs also hides these while it is on."] = "Oculta los perjuicios sin duración, como las auras que duran hasta que se cancelan. Ocultar perjuicios largos también los oculta mientras está activado."
 L["Hide Drag Overlay"] = "Ocultar superposición de arrastre"
 L["Hide duplicate buffs"] = "Ocultar beneficios duplicados"
 L["Hide Duplicate Buffs"] = "Ocultar beneficios duplicados"
 L["Hide Duplicate Debuffs"] = "Ocultar perjuicios duplicados"
---[[Translation missing --]]
---[[ L["Hide Duplicates Between Groups"] = "Hide Duplicates Between Groups"--]] 
+L["Hide Duplicates Between Groups"] = "Ocultar duplicados entre grupos"
 L["Hide Duration Above Threshold"] = "Ocultar duración por encima del umbral"
 L["Hide Duration on Permanent Auras"] = "Ocultar duración de auras permanentes"
 L["Hide from Main Frames"] = "Ocultar de los marcos principales"
@@ -2327,52 +2034,40 @@ L["Hide items when 0"] = "Ocultar elementos cuando sean 0"
 L["Hide Legacy Text"] = "Ocultar texto legado"
 L["Hide Long Buffs"] = "Ocultar beneficios largos"
 L["Hide Long Debuffs"] = "Ocultar perjuicios largos"
-L["Hide Longer Than (minutes)"] = "Ocultar más largos que (minutos)"
---[[Translation missing --]]
---[[ L["Hide Longer Than (seconds)"] = "Hide Longer Than (seconds)"--]] 
+L["Hide Longer Than (minutes)"] = "Ocultar si dura más de (minutos)"
+L["Hide Longer Than (seconds)"] = "Ocultar si dura más de (segundos)"
 L["Hide Mover"] = "Ocultar control de arrastre"
---[[Translation missing --]]
---[[ L["Hide notice"] = "Hide notice"--]] 
+L["Hide notice"] = "Ocultar aviso"
 L["Hide on Tanks"] = "Ocultar en tanques"
---[[Translation missing --]]
---[[ L["Hide Out of Combat"] = "Hide Out of Combat"--]] 
+L["Hide Out of Combat"] = "Ocultar fuera de combate"
 L["Hide Out-of-Combat Casts"] = "Ocultar lanzamientos fuera de combate"
 L["Hide Permanent Auras"] = "Ocultar auras permanentes"
 L["Hide raid buffs from buff bar"] = "Ocultar beneficios de banda en la barra de beneficios"
 L["Hide Raid Buffs from Buff Bar"] = "Ocultar beneficios de banda de la barra de beneficios"
---[[Translation missing --]]
---[[ L["Hide rows remove debuffs either way."] = "Hide rows remove debuffs either way."--]] 
+L["Hide rows remove debuffs either way."] = "Ocultar filas quita perjuicios en cualquier caso."
 L["Hide Self from Party Frames"] = "Ocultarte de los marcos de grupo"
 L["Hide specific buffs and debuffs from your frames. Click a spell to toggle blacklisting. Blacklisted auras will not appear on buff bars or Aura Designer indicators."] = "Oculta beneficios y perjuicios específicos de tus marcos. Haz clic en un hechizo para activar o desactivar de la lista negra. Las auras incluidas en la lista negra no aparecerán en las barras de beneficios ni en los indicadores del diseñador de auras."
 L["Hide Status Icons"] = "Ocultar iconos de estado"
 L["hide test frames"] = "ocultar marcos de prueba"
 L["Hide the built-in name / health / status text on unit frames so only Text Designer elements render. Used while testing — turn off to restore your existing text widgets."] = "Oculta el texto integrado de nombre / salud / estado en los marcos de unidad para que solo se muestren los elementos del diseñador de textos. Se usa durante las pruebas; desactívalo para restaurar tus widgets de texto actuales."
---[[Translation missing --]]
---[[ L["Hide tip"] = "Hide tip"--]] 
+L["Hide tip"] = "Ocultar consejo"
 L["Hide Tooltip on Mouseover"] = "Ocultar descripciones emergentes al pasar el mouse"
---[[Translation missing --]]
---[[ L["Hide warning"] = "Hide warning"--]] 
---[[Translation missing --]]
---[[ L["Hide When"] = "Hide When"--]] 
+L["Hide warning"] = "Ocultar advertencia"
+L["Hide When"] = "Ocultar cuando"
 L["Hide when 0"] = "Ocultar cuando sea 0"
---[[Translation missing --]]
---[[ L["Hide When Empty"] = "Hide When Empty"--]] 
---[[Translation missing --]]
---[[ L["Hide When Not Casting"] = "Hide When Not Casting"--]] 
---[[Translation missing --]]
---[[ L["Hides a category from the bar when an Aura Designer group shows all of it. If a group narrows a category (with Hide ticks, Hide Long Debuffs or Hide Permanent Auras), its debuffs can appear in both places."] = "Hides a category from the bar when an Aura Designer group shows all of it. If a group narrows a category (with Hide ticks, Hide Long Debuffs or Hide Permanent Auras), its debuffs can appear in both places."--]] 
+L["Hide When Empty"] = "Ocultar cuando esté vacío"
+L["Hide When Not Casting"] = "Ocultar cuando no se lance hechizo"
+L["Hides a category from the bar when an Aura Designer group shows all of it. If a group narrows a category (with Hide ticks, Hide Long Debuffs or Hide Permanent Auras), its debuffs can appear in both places."] = "Oculta una categoría de la barra cuando un grupo del diseñador de auras la muestra entera. Si un grupo restringe una categoría (con marcas de Ocultar, Ocultar perjuicios largos u Ocultar auras permanentes), sus perjuicios pueden aparecer en ambos sitios."
 L["Hides and unregisters all events on the default Blizzard party frames so they consume no performance."] = "Oculta y elimina todos los eventos de los marcos de grupo de Blizzard para que no consuman recursos."
 L["Hides and unregisters all events on the default Blizzard raid frames so they consume no performance."] = "Oculta y elimina todos los eventos de los marcos de banda de Blizzard para que no consuman recursos."
 L["Hides Blizzard frames but keeps them active for aura filtering."] = "Oculta los marcos de Blizzard pero los mantiene activos para el filtrado de auras."
 L["Hides buffs that are already shown elsewhere — by an Aura Designer indicator, or on the Defensive Bar — so they don't appear twice."] = "Oculta los beneficios que ya se muestran en otro lugar — mediante un indicador del diseñador de auras o en la barra defensiva — para que no aparezcan dos veces."
 L["Hides debuffs that an Aura Designer group is already showing, so they don't appear twice."] = "Oculta los perjuicios que ya muestra un grupo del diseñador de auras para que no aparezcan dos veces."
 L["Hides the ambient spells idle NPCs cast while standing around: casts with no target, from an enemy that is not in combat. Casts aimed at you or a group member always show, so the opening cast of a pull is never hidden."] = "Oculta los hechizos ambientales que lanzan los PNJ inactivos mientras están por ahí: lanzamientos sin objetivo, procedentes de un enemigo que no está en combate. Los lanzamientos dirigidos a ti o a un miembro del grupo siempre se muestran, por lo que el lanzamiento inicial de un encuentro nunca se oculta."
---[[Translation missing --]]
---[[ L["Hides the Blizzard player frame only while you are in a raid group. In a party or solo it shows as normal."] = "Hides the Blizzard player frame only while you are in a raid group. In a party or solo it shows as normal."--]] 
+L["Hides the Blizzard player frame only while you are in a raid group. In a party or solo it shows as normal."] = "Oculta el marco de jugador de Blizzard solo mientras estás en un grupo de banda. En un grupo o en solitario se muestra con normalidad."
 L["Hides the default Blizzard player portrait and health bar."] = "Oculta el retrato de jugador y la barra de salud predeterminados de Blizzard."
 L["Hides the handle during combat. If disabled, the handle changes color to indicate it is locked."] = "Oculta el control de arrastre durante el combate. Si está desactivado, cambia de color para indicar que está bloqueado."
---[[Translation missing --]]
---[[ L["Hiding %d"] = "Hiding %d"--]] 
+L["Hiding %d"] = "Ocultando %d"
 L["High"] = "Alto"
 L["High Health (100%)"] = "Salud alta (100%)"
 L["High Threat (Yellow)"] = "Amenaza alta (Amarillo)"
@@ -2381,8 +2076,7 @@ L["Higher priority wins"] = "Gana la prioridad más alta"
 L["Higher values render the bar above other elements. Frame border is at level 10."] = "Valores más altos dibujan la barra sobre otros elementos. El borde del marco está en el nivel 10."
 L["Highest Threat (Orange)"] = "Amenaza máxima (Naranja)"
 L["Highlight"] = "Resaltado"
---[[Translation missing --]]
---[[ L["Highlight Animation"] = "Highlight Animation"--]] 
+L["Highlight Animation"] = "Animación de resaltado"
 L["Highlight Color"] = "Color de resaltado"
 L["Highlight Dispellable"] = "Resaltar disipable"
 L["Highlight for User"] = "Resaltar para el usuario"
@@ -2391,8 +2085,7 @@ L["Highlight Important Debuffs"] = "Resaltar perjuicios importantes"
 L["Highlight Important Spells"] = "Resaltar hechizos importantes"
 L["Highlight Settings"] = "Configuración de resaltado"
 L["Highlight Settings (comma-separated dbKeys)"] = "Configuración de resaltado (dbKeys separadas por comas)"
---[[Translation missing --]]
---[[ L["Highlight Shadow"] = "Highlight Shadow"--]] 
+L["Highlight Shadow"] = "Sombra de resaltado"
 L["Highlight Style"] = "Estilo de resaltado"
 L["Highlight the bar when the enemy is casting at you."] = "Resalta la barra cuando el enemigo está lanzando un hechizo contra ti."
 L["Highlighted Units"] = "Unidades resaltadas"
@@ -2404,62 +2097,49 @@ L["Hold Alt"] = "Mantener pulsado Alt"
 L["Hold Ctrl"] = "Mantener pulsado Control"
 L["Hold Shift"] = "Mantener pulsado Mayús"
 L["Holy Bulwark and Sacred Weapon share the same aura signature and cannot be tracked separately. Both buffs will trigger this single indicator."] = "Baluarte sagrado y Arma sagrada comparten la misma firma de aura y no pueden rastrearse por separado. Ambos beneficios activarán este único indicador."
---[[Translation missing --]]
---[[ L["Home"] = "Home"--]] 
+L["Home"] = "Inicio"
 L["Horizontal"] = "Horizontal"
 L["Horizontal anchors lay pips left-to-right. Left/Right anchors stack pips vertically along the frame side."] = "Los anclajes horizontales colocan los indicadores de izquierda a derecha. Los anclajes izquierdo/derecho los apilan verticalmente a lo largo del borde del marco."
 L["Horizontal Spacing"] = "Espaciado horizontal"
 L["Horizontal: Players stack vertically, groups grow left-to-right."] = "Horizontal: los jugadores se apilan verticalmente, los grupos crecen de izquierda a derecha."
---[[Translation missing --]]
---[[ L["Hostile"] = "Hostile"--]] 
+L["Hostile"] = "Hostil"
 L["Hostile Only"] = "Solamente hostiles"
 L["Hover Applies To"] = "El pasar el mouse se aplica a"
 L["Hover Highlight"] = "Resaltado al pasar el mouse"
 L["Hover Settings"] = "Configuración al pasar el mouse"
 L["Hovered Frame Only"] = "Solo al marco señalado"
---[[Translation missing --]]
---[[ L["How a 3D portrait sits in the round middle: fitted inside the circle, filling it with its corners covered, or drawn as the 2D portrait."] = "How a 3D portrait sits in the round middle: fitted inside the circle, filling it with its corners covered, or drawn as the 2D portrait."--]] 
---[[Translation missing --]]
---[[ L["How big one repeat of the texture is drawn. Auto uses the texture's own preset size; Fit to Bar makes one repeat as thick as the bar; Custom sets it in pixels."] = "How big one repeat of the texture is drawn. Auto uses the texture's own preset size; Fit to Bar makes one repeat as thick as the bar; Custom sets it in pixels."--]] 
---[[Translation missing --]]
---[[ L["How far incoming heals may run past the end of the health bar, as a share of the bar's length. 0 keeps them inside the bar."] = "How far incoming heals may run past the end of the health bar, as a share of the bar's length. 0 keeps them inside the bar."--]] 
+L["How a 3D portrait sits in the round middle: fitted inside the circle, filling it with its corners covered, or drawn as the 2D portrait."] = "Cómo se coloca un retrato 3D en el centro redondeado: ajustado dentro del círculo, rellenándolo con las esquinas cubiertas, o dibujado como el retrato 2D."
+L["How big one repeat of the texture is drawn. Auto uses the texture's own preset size; Fit to Bar makes one repeat as thick as the bar; Custom sets it in pixels."] = "Qué tamaño tiene cada repetición de la textura. Automático, usa el tamaño predefinido de la textura; Ajustar a la barra, hace que cada repetición tenga el grosor de la barra; Personalizado, lo establece en píxeles."
+L["How far incoming heals may run past the end of the health bar, as a share of the bar's length. 0 keeps them inside the bar."] = "Cuánto pueden sobrepasar las sanaciones entrantes el final de la barra de salud, como proporción de la longitud de la barra. 0 las mantiene dentro de la barra."
 L["How far inside the frame edge the dispel border sits. Negative values push it outward, ringing the frame rather than hugging it."] = "A qué distancia hacia dentro del borde del marco se sitúa el borde de disipación. Los valores negativos lo desplazan hacia fuera, rodeando el marco en lugar de quedar pegado a él."
 L["How far inside the frame edge the highlight sits. Negative values push it outward, so it rings the frame instead of hugging it — useful when the highlight would otherwise sit under auras or text."] = "A qué distancia hacia dentro del borde del marco se sitúa el resaltado. Los valores negativos lo desplazan hacia fuera, de modo que rodea el marco en lugar de quedar pegado a él — útil cuando el resaltado quedaría debajo de auras o texto."
 L["How far inside the icon edge the highlight sits. Negative values push it outward, so it rings the icon rather than sitting on it."] = "A qué distancia hacia dentro del borde del icono se sitúa el resaltado. Los valores negativos lo desplazan hacia fuera, de modo que rodea el icono en lugar de quedar sobre él."
 L["How far inside the icon edge the reveal sits. Negative values push it outward, so it rings the icon rather than sitting on it."] = "A qué distancia hacia dentro del borde del icono se sitúa la revelación. Los valores negativos la desplazan hacia fuera, de modo que rodea el icono en lugar de quedar sobre él."
 L["How far the dispel-type ring sits inside the icon edge. Negative values push it outward into a halo around the icon instead."] = "A qué distancia hacia dentro del borde del icono se sitúa el anillo del tipo de disipación. Los valores negativos lo desplazan hacia fuera, formando un halo alrededor del icono."
 L["How far the effect runs along each edge from the corner before stopping. Small values leave four short brackets instead of a full outline."] = "Qué distancia recorre el efecto por cada borde desde la esquina antes de detenerse. Los valores pequeños dejan cuatro corchetes cortos en lugar de un contorno completo."
---[[Translation missing --]]
---[[ L["How far the shield may run past the end of the health bar, as a share of the bar's length. 0 keeps it inside the bar."] = "How far the shield may run past the end of the health bar, as a share of the bar's length. 0 keeps it inside the bar."--]] 
+L["How far the shield may run past the end of the health bar, as a share of the bar's length. 0 keeps it inside the bar."] = "Cuánto puede sobrepasar el escudo el final de la barra de salud, como proporción de la longitud de la barra. 0 lo mantiene dentro de la barra."
 L["How fast the effect runs. On DF Dash this is how quickly the dashes march around the edge, and 0 holds them still. On the others it is the pulse rate, where 0 means the effect's own default speed."] = "A qué velocidad se ejecuta el efecto. En Guiones de DF indica la rapidez con la que los trazos recorren el borde, y 0 los mantiene quietos. En los demás es la frecuencia del pulso, donde 0 significa la velocidad predeterminada del propio efecto."
 L["How heavy the moving effect is. Separate from Border Thickness — the animation draws on its own layer, so it can be thicker or thinner than the border underneath."] = "Qué grosor tiene el efecto en movimiento. Es independiente del grosor del borde — la animación se dibuja en su propia capa, por lo que puede ser más gruesa o fina que el borde inferior."
 L["How it works"] = "Cómo funciona"
---[[Translation missing --]]
---[[ L["How large the effect draws. On %s, the size of each sparkle; on %s and %s, how far the glow reaches beyond the border."] = "How large the effect draws. On %s, the size of each sparkle; on %s and %s, how far the glow reaches beyond the border."--]] 
---[[Translation missing --]]
---[[ L["How large the mock frame is drawn here. Changes nothing in game."] = "How large the mock frame is drawn here. Changes nothing in game."--]] 
+L["How large the effect draws. On %s, the size of each sparkle; on %s and %s, how far the glow reaches beyond the border."] = "Qué tamaño tiene el efecto. En %s, el tamaño de cada destello; en %s y %s, hasta dónde llega el brillo más allá del borde."
+L["How large the mock frame is drawn here. Changes nothing in game."] = "Qué tamaño tiene aquí el marco de muestra. No cambia nada en el juego."
 L["How long each moving segment is. Short values read as darting sparks, long ones as a sweeping tail."] = "Qué longitud tiene cada segmento en movimiento. Los valores cortos parecen chispas rápidas y los largos, una estela que recorre el borde."
---[[Translation missing --]]
---[[ L["How many dispellable debuffs get their own symbol. 1 shows the one the overlay is showing."] = "How many dispellable debuffs get their own symbol. 1 shows the one the overlay is showing."--]] 
+L["How many dispellable debuffs get their own symbol. 1 shows the one the overlay is showing."] = "Cuántos perjuicios disipables reciben su propio símbolo. 1 muestra el que está mostrando la superposición."
 L["How many groups sit in a column before a new column starts. At 8, every group shares one column."] = "Cuántos grupos caben en una columna antes de empezar una nueva. Con 8, todos los grupos comparten una sola columna."
 L["How many groups sit on a row before a new row starts. At 8, every group shares one row."] = "Cuántos grupos caben en una fila antes de empezar una nueva. Con 8, todos los grupos comparten una sola fila."
 L["How many separate lights travel around the border. More reads as busier and costs a little more to draw."] = "Cuántas luces independientes recorren el borde. Un número mayor resulta más recargado y requiere algo más de rendimiento para dibujarse."
 L["How much larger an important debuff renders. 1.00 keeps it the same size as the rest of the row."] = "Cuánto más grande se muestra un perjuicio importante. 1.00 mantiene el mismo tamaño que el resto de la fila."
 L["How often aura countdown text refreshes. Smooth updates ten times a second, Performance once a second. Normal keeps the standard rate."] = "Con qué frecuencia se actualiza el texto de cuenta atrás de las auras. Suave se actualiza diez veces por segundo, Rendimiento una vez por segundo. Normal mantiene la frecuencia estándar."
 L["How often to check range (seconds). Lower = more responsive but higher CPU. Default: 0.5s"] = "Frecuencia para comprobar el alcance (segundos). Valores bajos = más respuesta pero mayor uso de procesador. Por defecto: 0,5s."
---[[Translation missing --]]
---[[ L["HOW SHOULD IT SHOW?"] = "HOW SHOULD IT SHOW?"--]] 
+L["HOW SHOULD IT SHOW?"] = "¿CÓMO DEBE MOSTRARSE?"
 L["How the border colour mixes with whatever is behind it. Blend is normal. Add brightens and is what makes a colour glow. Modulate darkens. Disable ignores opacity entirely and draws the colour flat."] = "Cómo se mezcla el color del borde con lo que hay detrás. Mezcla es el modo normal. Añadir aclara y es lo que hace que un color brille. Modular oscurece. Desactivar ignora por completo la opacidad y dibuja el color plano."
---[[Translation missing --]]
---[[ L["How the effect's colour mixes with what is behind it. Add brightens whatever it crosses, so a red effect reads orange over a yellow border — it is what makes a glow glow. Blend draws the colour exactly as picked. Default keeps this effect's original look."] = "How the effect's colour mixes with what is behind it. Add brightens whatever it crosses, so a red effect reads orange over a yellow border — it is what makes a glow glow. Blend draws the colour exactly as picked. Default keeps this effect's original look."--]] 
+L["How the effect's colour mixes with what is behind it. Add brightens whatever it crosses, so a red effect reads orange over a yellow border — it is what makes a glow glow. Blend draws the colour exactly as picked. Default keeps this effect's original look."] = "Cómo se mezcla el color del efecto con lo que hay detrás. Añadir ilumina lo que cruza, así que un efecto rojo se ve naranja sobre un borde amarillo: es lo que hace que un resplandor resplandezca. Mezclar dibuja el color tal como se ha elegido. Predeterminado conserva el aspecto original de este efecto."
 L["How the Filter Designer works"] = "Cómo funciona el diseñador de filtros"
 L["How the text sits inside its own box, once Anchor has decided where that box goes. Only visible on text wide enough to have slack — Anchor is what moves it around the element."] = "Cómo se sitúa el texto dentro de su propia caja, una vez que anclaje ha decidido dónde va esa caja. Solo es visible en textos suficientemente anchos como para tener espacio libre — Anclaje es lo que lo mueve por el elemento."
---[[Translation missing --]]
---[[ L["How the texture repeats. Auto uses the texture's own setting (DandersFrames' patterned textures repeat, everything else stretches); Off stretches it to fit; the others repeat it in those directions."] = "How the texture repeats. Auto uses the texture's own setting (DandersFrames' patterned textures repeat, everything else stretches); Off stretches it to fit; the others repeat it in those directions."--]] 
+L["How the texture repeats. Auto uses the texture's own setting (DandersFrames' patterned textures repeat, everything else stretches); Off stretches it to fit; the others repeat it in those directions."] = "Cómo se repite la textura. Automático, usa el ajuste propio de la textura (las texturas con patrón de DandersFrames se repiten; el resto se estira); Desactivado, la estira para que encaje; las demás la repiten en esas direcciones."
 L["How this renders"] = "Cómo se representa"
 L["How this works"] = "Cómo funciona"
---[[Translation missing --]]
---[[ L["How visible the frame stays while the priest is in Spirit of Redemption."] = "How visible the frame stays while the priest is in Spirit of Redemption."--]] 
+L["How visible the frame stays while the priest is in Spirit of Redemption."] = "Cuánta visibilidad conserva el marco mientras el sacerdote está en Espíritu redentor."
 L["How would you like to configure the filters?"] = "¿Cómo te gustaría configurar los filtros?"
 L["HP"] = "PS"
 L["HP Deficit"] = "Salud faltante"
@@ -2477,11 +2157,9 @@ L["Icon Offset Y"] = "Desplazamiento Y del icono"
 L["Icon Opacity"] = "Opacidad del icono"
 L["Icon Position"] = "Posición del icono"
 L["Icon Ratio"] = "Proporción del icono"
---[[Translation missing --]]
---[[ L["Icon side, spell name and timer sides, offsets."] = "Icon side, spell name and timer sides, offsets."--]] 
+L["Icon side, spell name and timer sides, offsets."] = "Lado del icono, lados del nombre del hechizo y del temporizador, desplazamientos."
 L["Icon Size"] = "Tamaño de icono"
---[[Translation missing --]]
---[[ L["Icon size, how many, rows, borders, timers."] = "Icon size, how many, rows, borders, timers."--]] 
+L["Icon size, how many, rows, borders, timers."] = "Tamaño del icono, cantidad, filas, bordes, temporizadores."
 L["Icon size, scale & border"] = "Tamaño de icono, escala y borde"
 L["Icon Spacing"] = "Espaciado de iconos"
 L["Icon Style"] = "Estilo de icono"
@@ -2491,8 +2169,7 @@ L["Icons"] = "Iconos"
 L["Icons Alpha"] = "Opacidad de iconos"
 L["Icons and squares you placed yourself. You already chose these, so tooltips add less here."] = "Iconos y cuadrados que has colocado tú mismo. Ya los has elegido, por lo que las descripciones emergentes aportan menos aquí."
 L["Icons Per Row"] = "Iconos por fila"
---[[Translation missing --]]
---[[ L["Identical on both frames."] = "Identical on both frames."--]] 
+L["Identical on both frames."] = "Idéntico en ambos marcos."
 L["Identity & Roster"] = "Identidad y equipo"
 L["Identity gate: park/hide verdicts with reasons, latches, recovery"] = "Puerta de identidad: aparcar/ocultar veredictos con motivos, cierres y recuperación"
 L["Ignore"] = "Ignorar"
@@ -2529,49 +2206,37 @@ L["Import Wizard"] = "Importar asistente"
 L["Import WoW Macros"] = "Importar macros de WoW"
 L["Import your existing Buffs tab settings as defaults for all auras. Compatible settings will be applied automatically."] = "Importa la configuración existente de la pestaña de beneficios como valores predeterminados para todas las auras. Los ajustes compatibles se aplicarán automáticamente."
 L["Import/Export"] = "Importar/Exportar"
---[[Translation missing --]]
---[[ L["Important"] = "Important"--]] 
+L["Important"] = "Importante"
 L["Important Debuffs"] = "Perjuicios importantes"
---[[Translation missing --]]
---[[ L["Important Glow"] = "Important Glow"--]] 
+L["Important Glow"] = "Resplandor importante"
 L["Important Spells"] = "Hechizos importantes"
 L["Important Spells Only"] = "Solamente hechizos importantes"
 L["Imported %d macro(s). "] = "%d macro(s) importada(s). "
 L["Imported Profile"] = "Perfil importado"
 L["Imported profile: %s"] = "Perfil importado: %s"
 L["Imported!"] = "Importado"
---[[Translation missing --]]
---[[ L["IMPROVED"] = "IMPROVED"--]] 
+L["IMPROVED"] = "MEJORADO"
 L["Improvements"] = "Mejoras"
---[[Translation missing --]]
---[[ L["In a Group"] = "In a Group"--]] 
---[[Translation missing --]]
---[[ L["In a Pet Battle"] = "In a Pet Battle"--]] 
---[[Translation missing --]]
---[[ L["In a Vehicle"] = "In a Vehicle"--]] 
---[[Translation missing --]]
---[[ L["In an Instance"] = "In an Instance"--]] 
+L["In a Group"] = "En un grupo"
+L["In a Pet Battle"] = "En un duelo de mascotas"
+L["In a Vehicle"] = "En un vehículo"
+L["In an Instance"] = "En una estancia"
 L["In Any Buff"] = "En cualquier beneficio"
---[[Translation missing --]]
---[[ L["In Combat"] = "In Combat"--]] 
+L["In Combat"] = "En combate"
 L["In Combat Frame Fade"] = "Atenuación de marco en combate"
 L["In Combat Only"] = "Solamente en combate"
 L["In Direct mode, all active big and external defensives are shown per unit (not just one). Adjust max count and layout on the Defensive Icon page."] = "En el modo directo, se muestran todos los defensivos activos, tanto grandes como externos, por unidad (no solo uno). Ajusta el número máximo y la disposición en la página icono defensivo."
---[[Translation missing --]]
---[[ L["In Front of the Bars"] = "In Front of the Bars"--]] 
+L["In Front of the Bars"] = "Delante de las barras"
 L["in Hybrid or Blizzard mode."] = "en modo Híbrido o Blizzard."
 L["In My Buffs"] = "En mis beneficios"
 L["In Range Text"] = "Texto en alcance"
 L["In Text mode the timer joins the status text and uses its font, colour and position."] = "En el modo texto, el temporizador se une al texto de estado y utiliza su fuente, color y posición."
---[[Translation missing --]]
---[[ L["Include Portrait"] = "Include Portrait"--]] 
---[[Translation missing --]]
---[[ L["Include Realm Name"] = "Include Realm Name"--]] 
+L["Include Portrait"] = "Incluir retrato"
+L["Include Realm Name"] = "Incluir nombre del reino"
 L["Incoming Heal"] = "Sanación entrante"
 L["Incoming Heal From Me Only"] = "Solo sanación entrante mía"
 L["Incompatible Bindings"] = "Atajos incompatibles"
---[[Translation missing --]]
---[[ L["Indexing settings..."] = "Indexing settings..."--]] 
+L["Indexing settings..."] = "Indexando ajustes..."
 L["Indicator Info"] = "Información del indicador"
 L["Indicators"] = "Indicadores"
 L["Indicators & Icons"] = "Indicadores e iconos"
@@ -2581,56 +2246,43 @@ L["Inherit"] = "Heredar"
 L["Inherit (Frame)"] = "Heredar (Marco)"
 L["Inherit (Global)"] = "Heredar (Global)"
 L["Inherited value: %s"] = "Valor heredado: %s"
---[[Translation missing --]]
---[[ L["Initials"] = "Initials"--]] 
+L["Initials"] = "Iniciales"
 L["In-Range / OOR Text"] = "Texto en alcance / fuera de alcance"
 L["Insanity"] = "Demencia"
 L["Inset"] = "Margen interno"
 L["Inside (Bottom)"] = "Interior (abajo)"
 L["Inside (Top)"] = "Interior (arriba)"
---[[Translation missing --]]
---[[ L["Inside cards: %d per row"] = "Inside cards: %d per row"--]] 
+L["Inside cards: %d per row"] = "Dentro de las tarjetas: %d por fila"
 L["Inside dungeons, raids, arenas and battlegrounds the frames hold the in-combat opacity the whole visit — no fading out between pulls."] = "En calabozos, bandas, arenas y campos de batalla, los marcos mantienen la opacidad de combate durante toda la estancia, sin atenuarse entre grupos de enemigos"
---[[Translation missing --]]
---[[ L["Inside Left"] = "Inside Left"--]] 
---[[Translation missing --]]
---[[ L["Inside Right"] = "Inside Right"--]] 
+L["Inside Left"] = "Interior izquierdo"
+L["Inside Right"] = "Interior derecho"
 L["Instanced / PvP"] = "Instanciado / JcJ"
 L["Instanced/PvP"] = "Instanciado/JcJ"
 L["instead of Command for left click modifiers."] = "en lugar de Comando para los modificadores del clic izquierdo."
 L["Integration"] = "Integración"
 L["Integration (advanced):"] = "Integración (avanzado):"
 L["Integrations"] = "Integraciones"
---[[Translation missing --]]
---[[ L["Interface"] = "Interface"--]] 
+L["Interface"] = "Interfaz"
 L["Interrupt Settings"] = "Configuración de interrupciones"
 L["Interrupt Text"] = "Texto de interrupción"
 L["Interrupt Text Position"] = "Posición del texto de interrupción"
---[[Translation missing --]]
---[[ L["Interrupted"] = "Interrupted"--]] 
---[[Translation missing --]]
---[[ L["Interrupted / Failed"] = "Interrupted / Failed"--]] 
+L["Interrupted"] = "Interrumpido"
+L["Interrupted / Failed"] = "Interrumpido / Fallido"
 L["Interrupted Flash Duration"] = "Duración del destello de interrupción"
 L["Interrupted Visual"] = "Visual de interrupción"
 L["Interrupted: %s"] = "Interrumpido: %s"
---[[Translation missing --]]
---[[ L["Interruptible"] = "Interruptible"--]] 
+L["Interruptible"] = "Interrumpible"
 L["Interruptible Color"] = "Color de interrumpible"
 L["Interruptible First"] = "Interrumpibles primero"
 L["Invalid format (expected !DFC1! or DF01: header)"] = "Formato no válido (se esperaba el encabezado !DFC1! o DF01:)"
 L["Invalid profile data"] = "Datos de perfil no válidos"
 L["is already bound to:"] = "ya está asignado a:"
 L["is secret-tracked"] = "es rastreado en secreto"
---[[Translation missing --]]
---[[ L["It is changing %d settings on your raid frames."] = "It is changing %d settings on your raid frames."--]] 
---[[Translation missing --]]
---[[ L["it must fit every ticked Show row. Boss and Magic shows only magic boss debuffs; ticked dispel types count as one."] = "it must fit every ticked Show row. Boss and Magic shows only magic boss debuffs; ticked dispel types count as one."--]] 
---[[Translation missing --]]
---[[ L["It records extra data every session. Turn it off unless you are reporting a bug."] = "It records extra data every session. Turn it off unless you are reporting a bug."--]] 
---[[Translation missing --]]
---[[ L["It shrinks to an icon you can hover or click to bring back."] = "It shrinks to an icon you can hover or click to bring back."--]] 
---[[Translation missing --]]
---[[ L["It times every frame update. Turn it off unless you are measuring performance. Takes effect after a reload."] = "It times every frame update. Turn it off unless you are measuring performance. Takes effect after a reload."--]] 
+L["It is changing %d settings on your raid frames."] = "Está cambiando %d ajustes en tus marcos de banda."
+L["it must fit every ticked Show row. Boss and Magic shows only magic boss debuffs; ticked dispel types count as one."] = "debe encajar en todas las filas Mostrar marcadas. Jefe y Magia solo muestra perjuicios mágicos de jefe; los tipos de disipación marcados cuentan como uno."
+L["It records extra data every session. Turn it off unless you are reporting a bug."] = "Registra datos adicionales en cada sesión. Desactívalo salvo que vayas a informar de un error."
+L["It shrinks to an icon you can hover or click to bring back."] = "Se reduce a un icono sobre el que puedes pasar el mouse o hacer clic para recuperarlo."
+L["It times every frame update. Turn it off unless you are measuring performance. Takes effect after a reload."] = "Mide el tiempo de cada actualización de marco. Desactívalo salvo que estés midiendo el rendimiento. Surte efecto tras recargar."
 L["item"] = "elemento"
 L["Item already in list"] = "El objeto ya está en la lista"
 L["items"] = "elementos"
@@ -2641,24 +2293,19 @@ L["Just Reload"] = "Recargar solamente"
 L["Justify H"] = "Justificar H"
 L["Justify V"] = "Justificar V"
 L["Keep Buffs"] = "Mantener beneficios"
---[[Translation missing --]]
---[[ L["Keep Health Bar Inside Border"] = "Keep Health Bar Inside Border"--]] 
---[[Translation missing --]]
---[[ L["Keep Health Bar Inside Border is on (Frame page), so the resource bar keeps inside the border too"] = "Keep Health Bar Inside Border is on (Frame page), so the resource bar keeps inside the border too"--]] 
+L["Keep Health Bar Inside Border"] = "Mantener barra de salud dentro del borde"
+L["Keep Health Bar Inside Border is on (Frame page), so the resource bar keeps inside the border too"] = "Mantener barra de salud dentro del borde está activado (página Marco), por lo que la barra de recursos también se mantiene dentro del borde"
 L["Keep important debuffs"] = "Conservar perjuicios importantes"
 L["Keep when offline/left"] = "Mantener al desconectar/abandonar"
 L["Keep when offline/left Tooltip"] = "Los jugadores que añadas manualmente (arrastrando, con botones de función o Añadir jugador desconectado) siempre permanecerán fijados. Esto solo afecta a miembros añadidos automáticamente por rol: déjalo activado para mantenerlos después de desconectarse o abandonar el grupo, o desactívalo para eliminarlos del conjunto."
---[[Translation missing --]]
---[[ L["Keeps the bar inside the frame border. Leave off to keep the bar as long as the health bar, overlapping the frame border where the two meet."] = "Keeps the bar inside the frame border. Leave off to keep the bar as long as the health bar, overlapping the frame border where the two meet."--]] 
---[[Translation missing --]]
---[[ L["Keeps the link but shares nothing. Each frame keeps its current settings."] = "Keeps the link but shares nothing. Each frame keeps its current settings."--]] 
+L["Keeps the bar inside the frame border. Leave off to keep the bar as long as the health bar, overlapping the frame border where the two meet."] = "Mantiene la barra dentro del borde del marco. Déjalo desactivado para que la barra tenga la misma longitud que la barra de salud y se solape con el borde del marco donde se encuentran."
+L["Keeps the link but shares nothing. Each frame keeps its current settings."] = "Conserva el vínculo pero no comparte nada. Cada marco conserva sus ajustes actuales."
 L["Keeps the resource bar exactly as long as the health bar, following the frame when it resizes. The matched size slider greys out while this is on; Thickness stays yours. Because the bar is pinned by its ends, the Anchor only takes effect along the other axis."] = "Mantiene la barra de recurso exactamente a la misma longitud que la barra de salud y sigue al marco cuando este cambia de tamaño. El control deslizante del tamaño coincidente se desactiva mientras esta opción está activa; el grosor sigue siendo el que hayas establecido. Como la barra está fijada por sus extremos, el anclaje solo tiene efecto en el otro eje."
 L["Keeps the resource bar the same width as the health bar it sits under, so it stays lined up when you resize the frame. The Width slider below greys out while this is on."] = "Mantiene la barra de recurso con el mismo ancho que la barra de salud bajo la que se sitúa, para que siga alineada al redimensionar el marco. El control deslizante de anchura de abajo se desactiva mientras esto está activado."
 L["Keeps the wash inside the filled part of the health bar, so it shrinks as the unit takes damage instead of covering the empty section too."] = "Mantiene el tinte dentro de la parte llena de la barra de salud, de modo que se reduce a medida que la unidad recibe daño en lugar de cubrir también la sección vacía."
 L["Key Already Bound"] = "Tecla ya asignada"
 L["Key Used Elsewhere"] = "Tecla utilizada en otro lugar"
---[[Translation missing --]]
---[[ L["Kick Not Ready"] = "Kick Not Ready"--]] 
+L["Kick Not Ready"] = "Interrupción no lista"
 L["Label (optional)"] = "Etiqueta (opcional)"
 L["Label Color"] = "Color de la etiqueta"
 L["Label Format"] = "Formato de la etiqueta"
@@ -2670,12 +2317,9 @@ L["Last Party Frame"] = "Último marco de grupo"
 L["Last Raid Frame"] = "Último marco de banda"
 L["Last Unit"] = "Última unidad"
 L["Later"] = "Más tarde"
---[[Translation missing --]]
---[[ L["Layer"] = "Layer"--]] 
---[[Translation missing --]]
---[[ L["Layer 2: Pattern"] = "Layer 2: Pattern"--]] 
---[[Translation missing --]]
---[[ L["Layer 3: Shading"] = "Layer 3: Shading"--]] 
+L["Layer"] = "Capa"
+L["Layer 2: Pattern"] = "Capa 2: Patrón"
+L["Layer 3: Shading"] = "Capa 3: Sombreado"
 L["Layout"] = "Diseño"
 L["Layout (Direct Mode)"] = "Diseño (Modo directo)"
 L["Layout Direction"] = "Dirección del diseño"
@@ -2685,11 +2329,9 @@ L["LAYOUT GROUPS"] = "GRUPOS DE DISEÑO"
 L["Layout Mode"] = "Modo de diseño"
 L["Layout Name"] = "Nombre del diseño"
 L["Layout:"] = "Diseño:"
---[[Translation missing --]]
---[[ L["Layout: %s"] = "Layout: %s"--]] 
+L["Layout: %s"] = "Diseño: %s"
 L["Leader Icon"] = "Icono de líder"
---[[Translation missing --]]
---[[ L["Leans the texture's stripes the other way."] = "Leans the texture's stripes the other way."--]] 
+L["Leans the texture's stripes the other way."] = "Inclina las rayas de la textura hacia el otro lado."
 L["Left"] = "Izquierda"
 L["Left Click"] = "Clic izquierdo"
 L["Left Edge"] = "Borde izquierdo"
@@ -2705,42 +2347,31 @@ L["Left-click: Bind"] = "Clic izquierdo: Asignar atajo"
 L["Let Masque Control Aura Borders"] = "Permitir que Masque controle los bordes de aura"
 L["Let me configure it myself"] = "Déjame configurarlo a mí"
 L["Level"] = "Nivel"
---[[Translation missing --]]
---[[ L["Level (Difficulty Color)"] = "Level (Difficulty Color)"--]] 
+L["Level (Difficulty Color)"] = "Nivel (color de dificultad)"
 L["Limited Options"] = "Opciones limitadas"
 L["Line"] = "Linea"
 L["Lines below this level are not recorded at all, so raising it keeps a long capture readable and stops chatter evicting the part you need. Lowering it again only affects what is logged from that point on."] = "Las líneas por debajo de este nivel no se registran, por lo que aumentarlo ayuda a mantener legible una captura larga y evita que los mensajes secundarios desplacen la información que necesitas. Reducirlo de nuevo solo afecta a los registros generados a partir de ese momento."
---[[Translation missing --]]
---[[ L["Link"] = "Link"--]] 
---[[Translation missing --]]
---[[ L[ [=[Link %s to %s?
+L["Link"] = "Vincular"
+L[ [=[Link %s to %s?
 
-%s's linked settings are copied to %s now, and from then on a change on either one changes the other.]=] ] = [=[Link %s to %s?
+%s's linked settings are copied to %s now, and from then on a change on either one changes the other.]=] ] = [=[¿Vincular %s con %s?
 
-%s's linked settings are copied to %s now, and from then on a change on either one changes the other.]=]--]] 
---[[Translation missing --]]
---[[ L[ [=[Link %s?
+Los ajustes vinculados de %s se copian ahora a %s y, a partir de entonces, un cambio en cualquiera de los dos cambia el otro.]=]
+L[ [=[Link %s?
 
-%s's %s settings are copied to %s now.]=] ] = [=[Link %s?
+%s's %s settings are copied to %s now.]=] ] = [=[¿Vincular %s?
 
-%s's %s settings are copied to %s now.]=]--]] 
---[[Translation missing --]]
---[[ L["Link Two Frames"] = "Link Two Frames"--]] 
---[[Translation missing --]]
---[[ L["Link two frames so that changing one also changes the other. For each part of the frame, choose what the two frames share."] = "Link two frames so that changing one also changes the other. For each part of the frame, choose what the two frames share."--]] 
+Los ajustes de %s (%s) se copian ahora a %s.]=]
+L["Link Two Frames"] = "Vincular dos marcos"
+L["Link two frames so that changing one also changes the other. For each part of the frame, choose what the two frames share."] = "Vincula dos marcos para que cambiar uno cambie también el otro. Para cada parte del marco, elige qué comparten los dos marcos."
 L["Link: %s"] = "Enlace: %s"
---[[Translation missing --]]
---[[ L["Linked by default"] = "Linked by default"--]] 
+L["Linked by default"] = "Vinculado de forma predeterminada"
 L["LINKED FILTERS"] = "FILTROS VINCULADOS"
---[[Translation missing --]]
---[[ L["Linked Frames"] = "Linked Frames"--]] 
---[[Translation missing --]]
---[[ L["Linked frames, back to just the default Player and Target link"] = "Linked frames, back to just the default Player and Target link"--]] 
+L["Linked Frames"] = "Marcos vinculados"
+L["Linked frames, back to just the default Player and Target link"] = "Marcos vinculados, de vuelta solo al vínculo predeterminado entre jugador y objetivo"
 L["Linked Settings"] = "Ajustes vinculados"
---[[Translation missing --]]
---[[ L["Linked to %s — %s. Linked settings changed here also change %s."] = "Linked to %s — %s. Linked settings changed here also change %s."--]] 
---[[Translation missing --]]
---[[ L["linked with"] = "linked with"--]] 
+L["Linked to %s — %s. Linked settings changed here also change %s."] = "Vinculado a %s — %s. Los ajustes vinculados que cambies aquí también cambian %s.\""
+L["linked with"] = "vinculado con"
 L["List"] = "Lista"
 L["list debug commands (on/off toggles debug logging)"] = "listar comandos de depuración (activa/desactiva el registro de depuración)"
 L["Live Log"] = "Registro en vivo"
@@ -2751,16 +2382,14 @@ L["Loadout expects: %s"] = "Sel. esperada: %s"
 L["Lock"] = "Bloquear"
 L["Lock Frames"] = "Bloquear marcos"
 L["Lock Position"] = "Bloquear posición"
---[[Translation missing --]]
---[[ L["Lock them so they can't be dragged by accident."] = "Lock them so they can't be dragged by accident."--]] 
+L["Lock them so they can't be dragged by accident."] = "Bloquéalos para que no se puedan arrastrar por accidente."
 L["lock/unlock party frames"] = "bloquear/desbloquear marcos de grupo"
 L["lock/unlock raid frames"] = "bloquear/desbloquear marcos de banda"
 L["Locked by Auto Layout"] = "Bloqueado por el diseño automático"
 L["Log entries: %d"] = "Entradas del registro: %d"
 L["Log Viewer"] = "Visor de registros"
 L["Logged Categories"] = "Categorías registradas"
---[[Translation missing --]]
---[[ L["Login Message"] = "Login Message"--]] 
+L["Login Message"] = "Mensaje de inicio de sesión"
 L["Look"] = "Aspecto"
 L["Loop Interval (sec)"] = "Intervalo de repetición (segundos)"
 L["Low"] = "Bajo"
@@ -2776,19 +2405,16 @@ L["Macros"] = "Macros"
 L["Maelstrom"] = "Vorágine"
 L["Mage"] = "Mago"
 L["Magic"] = "Magia"
---[[Translation missing --]]
---[[ L["Magic debuffs, whoever can dispel them."] = "Magic debuffs, whoever can dispel them."--]] 
+L["Magic debuffs, whoever can dispel them."] = "Perjuicios de magia, sin importar quién pueda disiparlos."
 L["Major defensive cooldowns like Divine Shield, Ice Block, or Barkskin."] = "Habilidades defensivas importantes como Escudo divino, Bloque de hielo o Piel de corteza."
 L["Make icons click-through for external click-casting addons. Not needed for DF built-in click-casting."] = "Permite hacer clic a traves de los iconos para addons externos de lanzamiento por clic. No es necesario para el lanzamiento por clic integrado de DF."
---[[Translation missing --]]
---[[ L["Make Own Template"] = "Make Own Template"--]] 
+L["Make Own Template"] = "Crear plantilla propia"
 L["Makes boss, role and priority debuffs stand out in the normal debuff row."] = "Hace que los perjuicios de jefe, función y prioritarios destaquen en la fila normal de perjuicios."
 L["Makes this binding work everywhere, consuming the keybind."] = "Permite que este atajo funcione en cualquier lugar, consumiendo / ocupando la tecla asignada."
 L["Mana"] = "Maná"
 L["Manage"] = "Gestionar"
 L["Manage Filters"] = "Gestionar filtros"
---[[Translation missing --]]
---[[ L["Manage modules"] = "Manage modules"--]] 
+L["Manage modules"] = "Gestionar módulos"
 L["Manage Profiles"] = "Gestionar perfiles"
 L["Marching Ants"] = "Hormigas en marcha"
 L["Mark nicknames"] = "Marcar apodos"
@@ -2801,8 +2427,7 @@ L["Marker Offset Y"] = "Desplazamiento Y del marcador"
 L["Marker Size"] = "Tamaño del marcador"
 L["Marker style"] = "Estilo del marcador"
 L["Marker Symbol Color"] = "Color del símbolo del marcador"
---[[Translation missing --]]
---[[ L["Markers"] = "Markers"--]] 
+L["Markers"] = "Marcadores"
 L[ [=[Masque addon is not installed.
 
 Masque allows you to skin buff/debuff icons with custom textures. Install Masque from CurseForge to enable.]=] ] = [=[El addon Masque no está instalado.
@@ -2839,8 +2464,7 @@ L["Max Length (0=off)"] = "Longitud máxima (0=desactivado)"
 L["Max Log Entries"] = "Número máximo de entradas de registro"
 L["Max Name Length"] = "Longitud máxima del nombre"
 L["Max Slots"] = "Ranuras máximas"
---[[Translation missing --]]
---[[ L["Max Symbols"] = "Max Symbols"--]] 
+L["Max Symbols"] = "Símbolos máximos"
 L["Max Text Width"] = "Anchura máximo del texto"
 L["Maximum saved colors reached (%d)"] = "Se ha alcanzado el máximo de colores guardados (%d)"
 L["Medium"] = "Medio"
@@ -2855,42 +2479,33 @@ L["Min Stacks to Show"] = "Acumulaciones mínimas para mostrar"
 L["Minimal"] = "Mínimo"
 L["Minimap"] = "Minimapa"
 L["Minimum Log Level"] = "Nivel mínimo de registro"
---[[Translation missing --]]
---[[ L["Minutes"] = "Minutes"--]] 
---[[Translation missing --]]
---[[ L["Mirror"] = "Mirror"--]] 
---[[Translation missing --]]
---[[ L["Mirror All"] = "Mirror All"--]] 
---[[Translation missing --]]
---[[ L["Mirrored"] = "Mirrored"--]] 
+L["Minutes"] = "Minutos"
+L["Mirror"] = "Reflejar"
+L["Mirror All"] = "Reflejar todo"
+L["Mirrored"] = "Reflejado"
 L["Missing Buff"] = "Beneficio ausente"
 L["Missing Buff Alpha"] = "Opacidad de beneficio ausente"
 L["Missing Buffs"] = "Beneficios ausentes"
 L["Missing Health"] = "Salud faltante"
 L["Missing Health Alpha"] = "Opacidad de salud faltante"
 L["Missing Health Color"] = "Color de salud faltante"
---[[Translation missing --]]
---[[ L["Missing Health Gradient"] = "Missing Health Gradient"--]] 
+L["Missing Health Gradient"] = "Degradado de salud faltante"
 L["Missing Health Only"] = "Solamente la salud faltante"
 L["Missing Health Texture"] = "Textura de salud faltante"
---[[Translation missing --]]
---[[ L["Missing textures"] = "Missing textures"--]] 
+L["Missing textures"] = "Texturas ausentes"
 L["Missing Trigger"] = "Disparador ausente"
 L["Mod"] = "Modificar"
 L["Mode"] = "Modo"
 L["Modified"] = "Modificado"
 L["Modulate"] = "Modular"
---[[Translation missing --]]
---[[ L["Modules"] = "Modules"--]] 
---[[Translation missing --]]
---[[ L["Modules page"] = "Modules page"--]] 
+L["Modules"] = "Módulos"
+L["Modules page"] = "Página de módulos"
 L["Monk"] = "Monje"
 L["Monochrome"] = "Monocromo"
 L["Monochrome Outline"] = "Contorno monocromo"
 L["Monochrome Thick Outline"] = "Contorno monocromo grueso"
 L["Most Urgent"] = "Más urgente"
---[[Translation missing --]]
---[[ L["Mounted"] = "Mounted"--]] 
+L["Mounted"] = "Montado"
 L["Mouse 4"] = "Mouse 4"
 L["Mouse 5"] = "Mouse 5"
 L["Mouse 6"] = "Mouse 6"
@@ -2901,23 +2516,18 @@ L["Mouseover → Target (Harmful)"] = "Pasar el mouse → Objetivo (dañino)"
 L["Mouseover → Target (Helpful)"] = "Pasar el mouse → Objetivo (beneficioso)"
 L["Mouseover → Target → Self (Helpful)"] = "Pasar el mouse → Objetivo → Uno mismo (beneficioso)"
 L["Mouseover Only (Helpful)"] = "Solamente al pasar el mouse (beneficioso)"
---[[Translation missing --]]
---[[ L["Move this ring one step in."] = "Move this ring one step in."--]] 
---[[Translation missing --]]
---[[ L["Move this ring one step out."] = "Move this ring one step out."--]] 
+L["Move this ring one step in."] = "Mueve este anillo un paso hacia dentro."
+L["Move this ring one step out."] = "Mueve este anillo un paso hacia fuera."
 L["Movement"] = "Movimiento"
 L["Moves the effect in or out from the edge, independently of the border. Push it outward to make a glow spill past the frame."] = "Mueve el efecto hacia dentro o fuera del borde, independientemente del borde. Desplázalo hacia fuera para que el resplandor sobresalga del marco."
 L["Moves the glow to the opposite side (no HP side instead of max HP side)."] = "Mueve el brillo al lado opuesto (el lado sin puntos de salud en vez del lado con salud al máximo)."
---[[Translation missing --]]
---[[ L["Moves the lower piece (the tail) left or right on its own."] = "Moves the lower piece (the tail) left or right on its own."--]] 
---[[Translation missing --]]
---[[ L["Moving frames needs it. Enable DandersMover in the AddOns list, then reload."] = "Moving frames needs it. Enable DandersMover in the AddOns list, then reload."--]] 
+L["Moves the lower piece (the tail) left or right on its own."] = "Mueve la pieza inferior (la cola) a izquierda o derecha por su cuenta."
+L["Moving frames needs it. Enable DandersMover in the AddOns list, then reload."] = "Mover marcos lo necesita. Activa DandersMover en la lista de addons y recarga."
 L["Multi Select"] = "Selección múltiple"
 L["Multiple bindings on the same key may not work as expected. Save anyway?"] = "Puede que varios atajos en la misma tecla no funcionen como se espera. ¿Guardar de todos modos?"
 L["Multiple effects color the background. Whichever buff is active shows; if several are active at once, the highest priority draws on top and translucent tints blend together."] = "Varios efectos colorean el fondo. Se muestra cualquier beneficio que esté activo; si hay varios activos a la vez, el de mayor prioridad se dibuja encima y los tintes translúcidos se mezclan."
 L["Multiple effects color the health bar. Whichever buff is active shows; if several are active at once, the highest priority draws on top and translucent tints blend together."] = "Varios efectos colorean la barra de salud. Se muestra cualquier beneficio que esté activo; si hay varios activos a la vez, el de mayor prioridad se dibuja encima y los tintes translúcidos se mezclan."
---[[Translation missing --]]
---[[ L["Multiply (MOD)"] = "Multiply (MOD)"--]] 
+L["Multiply (MOD)"] = "Multiplicar (MOD)"
 L["Music"] = "Música"
 L["My added"] = "Añadidos por mí"
 L["My Auras First"] = "Mis auras primero"
@@ -2935,8 +2545,7 @@ L["Name Alpha"] = "Opacidad del nombre"
 L["Name already exists"] = "El nombre ya existe"
 L["Name Anchor"] = "Anclaje de nombre"
 L["Name Color"] = "Color del nombre"
---[[Translation missing --]]
---[[ L["Name Format"] = "Name Format"--]] 
+L["Name Format"] = "Formato del nombre"
 L["Name Precedence"] = "Prioridad del nombre"
 L["Name precedence"] = "Prioridad de nombres"
 L["Name Text"] = "Texto del nombre"
@@ -2953,29 +2562,19 @@ L["Name Y Offset"] = "Desplazamiento Y del nombre"
 L["Name:"] = "Nombre:"
 L["Names on frames decided by"] = "Nombres en los marcos decidido por"
 L["Need support? Join our Discord"] = "¿Necesitas ayuda? Únete a nuestro Discord"
---[[Translation missing --]]
---[[ L["Needs attention"] = "Needs attention"--]] 
+L["Needs attention"] = "Requiere atención"
 L["Needs re-link"] = "Necesita volver a enlazarse"
 L["Needs the current game build — these sound triggers aren't available on this client yet."] = "Necesita la versión actual del juego — estos activadores de sonido aún no están disponibles en este cliente."
---[[Translation missing --]]
---[[ L["Neutral"] = "Neutral"--]] 
+L["Neutral"] = "Neutral"
 L["Never"] = "Nunca"
---[[Translation missing --]]
---[[ L["Never checked on tanks. Off by default: on some game versions Salvation replaces your other blessing on that player."] = "Never checked on tanks. Off by default: on some game versions Salvation replaces your other blessing on that player."--]] 
---[[Translation missing --]]
---[[ L["Never light the overlay for Bleed effects, including a Dwarf's own Stoneform bleeds."] = "Never light the overlay for Bleed effects, including a Dwarf's own Stoneform bleeds."--]] 
---[[Translation missing --]]
---[[ L["Never light the overlay for Curse debuffs."] = "Never light the overlay for Curse debuffs."--]] 
---[[Translation missing --]]
---[[ L["Never light the overlay for Disease debuffs."] = "Never light the overlay for Disease debuffs."--]] 
---[[Translation missing --]]
---[[ L["Never light the overlay for Magic debuffs."] = "Never light the overlay for Magic debuffs."--]] 
---[[Translation missing --]]
---[[ L["Never light the overlay for Poison debuffs."] = "Never light the overlay for Poison debuffs."--]] 
---[[Translation missing --]]
---[[ L["Never linked: where each frame sits on screen, and whether it uses DandersFrames or Blizzard's frame."] = "Never linked: where each frame sits on screen, and whether it uses DandersFrames or Blizzard's frame."--]] 
---[[Translation missing --]]
---[[ L["NEW"] = "NEW"--]] 
+L["Never checked on tanks. Off by default: on some game versions Salvation replaces your other blessing on that player."] = "Nunca se marca en tanques. Desactivado de forma predeterminada: en algunas versiones del juego, Salvación sustituye tu otra bendición en ese jugador."
+L["Never light the overlay for Bleed effects, including a Dwarf's own Stoneform bleeds."] = "Nunca ilumina la superposición por efectos de sangrado, incluidos los sangrados de Forma de piedra de un enano."
+L["Never light the overlay for Curse debuffs."] = "Nunca ilumina la superposición por perjuicios de maldición."
+L["Never light the overlay for Disease debuffs."] = "Nunca ilumina la superposición por perjuicios de enfermedad."
+L["Never light the overlay for Magic debuffs."] = "Nunca ilumina la superposición por perjuicios de magia."
+L["Never light the overlay for Poison debuffs."] = "Nunca ilumina la superposición por perjuicios de veneno."
+L["Never linked: where each frame sits on screen, and whether it uses DandersFrames or Blizzard's frame."] = "Nunca se vincula: dónde se sitúa cada marco en pantalla y si usa DandersFrames o el marco de Blizzard."
+L["NEW"] = "NUEVO"
 L["New"] = "Nueva"
 L["New Binding"] = "Atajo nuevo"
 L["New Feature"] = "Nueva característica"
@@ -2996,13 +2595,11 @@ L["No %s effects configured."] = "No hay efectos configurados de %s."
 L["No action selected"] = "No se ha seleccionado acción"
 L["No auto-profile is currently active or being edited."] = "Actualmente no hay ningún perfil automático activo ni en proceso de edición."
 L["No B.net friends found."] = "No se encontraron amigos de B.net."
---[[Translation missing --]]
---[[ L["No bars"] = "No bars"--]] 
+L["No bars"] = "Sin barras"
 L["No bindings to clear."] = "No hay atajos que borrar."
 L["No Boss Debuffs"] = "Sin perjuicios de jefe"
 L["no branch"] = "sin rama"
---[[Translation missing --]]
---[[ L["No built-in spell list on WoW Forever yet. Create a custom filter, then add spells by ID."] = "No built-in spell list on WoW Forever yet. Create a custom filter, then add spells by ID."--]] 
+L["No built-in spell list on WoW Forever yet. Create a custom filter, then add spells by ID."] = "Aún no hay lista de hechizos integrada en WoW Forever. Crea un filtro personalizado y añade hechizos por identificador."
 L["No built-in wizards available yet. Check back after updates!"] = "Aún no hay asistentes integrados disponibles. ¡Vuelve después de las actualizaciones!"
 L["No categories selected"] = "No se han seleccionado categorías"
 L["No changelog available."] = "No hay registro de cambios."
@@ -3011,10 +2608,9 @@ L["No custom wizards yet. Click 'New Wizard' to create one!"] = "Aún no hay asi
 L["No data to export"] = "No hay datos para exportar"
 L["No default profile set"] = "No se ha configurado ningún perfil predeterminado."
 L["No dispel overlay is displayed."] = "No se muestra ninguna superposición de disipación."
---[[Translation missing --]]
---[[ L[ [=[No effects configured yet.
-Add one from a spell or a filter above.]=] ] = [=[No effects configured yet.
-Add one from a spell or a filter above.]=]--]] 
+L[ [=[No effects configured yet.
+Add one from a spell or a filter above.]=] ] = [=[Aún no hay efectos configurados.
+Agrega uno desde un hechizo o un filtro de arriba.]=]
 L[ [=[No effects configured yet.
 Click '+ Add Indicator' to get started.]=] ] = [=[No hay efectos configurados.
 Haz clic en '+ Añadir indicador' para comenzar.]=]
@@ -3029,8 +2625,7 @@ Pick a style above to get started.]=] ] = [=[Todavía no hay efectos configurado
 Elige un estilo arriba para empezar.]=]
 L["No filters available"] = "No hay filtros disponibles"
 L["No filters linked yet"] = "Todavía no hay filtros vinculados"
---[[Translation missing --]]
---[[ L["No frames are linked. Use Link Two Frames to link two."] = "No frames are linked. Use Link Two Frames to link two."--]] 
+L["No frames are linked. Use Link Two Frames to link two."] = "No hay marcos vinculados. Usa Vincular dos marcos para vincular dos."
 L["No group members found."] = "No se encontraron miembros de grupo."
 L["No groups yet. Click '+ Add Group' to create one."] = "Aún no hay grupos. Haz clic en '+ Agregar grupo' para crear uno."
 L["No item equipped"] = "No hay objeto equipado"
@@ -3055,8 +2650,7 @@ L["No members yet"] = "Aún no hay miembros."
 L["No nickname rules yet. Add one above."] = "Aún no hay reglas de apodos. Agrega una arriba."
 L["No nicknames received yet."] = "Aún no se han recibido apodos."
 L["No override matching \"%s\" on layout \"%s\"."] = "Ninguna sobrescritura que coincida con \"%s\" en el diseño \"%s\"."
---[[Translation missing --]]
---[[ L["No position settings"] = "No position settings"--]] 
+L["No position settings"] = "Sin ajustes de posición"
 L["No profile to export"] = "No hay ningún perfil que exportar"
 L["No recent colors yet"] = "Todavía no hay colores recientes"
 L["No results found"] = "No se han encontrado resultados"
@@ -3089,37 +2683,28 @@ L["None"] = "Ninguno"
 L["None (no clamping)"] = "Ninguno (sin límite)"
 L["None / Physical"] = "Ninguno / Físico"
 L["None active (using global settings)"] = "Ninguno activo (utilizando la configuración global)"
---[[Translation missing --]]
---[[ L["Non-Player"] = "Non-Player"--]] 
+L["Non-Player"] = "No jugador"
 L["Non-Player Debuffs"] = "Perjuicios no causados por jugadores"
 L["Normal"] = "Normal"
 L["Normal (BLEND)"] = "Normal (MEZCLAR)"
 L["Normal Dispels"] = "Disipaciones normales"
 L["Northern Sky Raid Tools can also show nicknames on DandersFrames frames. Choose which one decides the names shown here."] = "Northern Sky Raid Tools también puede mostrar apodos en los marcos de DandersFrames. Elige quien decide los nombres que se muestran aquí."
 L["Not available for Debuffs. Use Layout Groups instead."] = "No disponible para perjuicios. Usa grupos de diseño en su lugar."
---[[Translation missing --]]
---[[ L["Not available on a Power Infusion Helper signal."] = "Not available on a Power Infusion Helper signal."--]] 
+L["Not available on a Power Infusion Helper signal."] = "No disponible en una señal del ayudante de Infusión de poder."
 L["Not Available on Raid Frames"] = "No disponible en marcos de banda"
 L["Not available while this effect has more than one condition group."] = "No disponible mientras este efecto tenga más de un grupo de condiciones."
 L["Not Cancelable"] = "No cancelables"
---[[Translation missing --]]
---[[ L["Not everything is listed: a few controls and ordered lists are not tracked here."] = "Not everything is listed: a few controls and ordered lists are not tracked here."--]] 
---[[Translation missing --]]
---[[ L["Not for filters"] = "Not for filters"--]] 
+L["Not everything is listed: a few controls and ordered lists are not tracked here."] = "No todo aparece en la lista: algunos controles y listas ordenadas no se rastrean aquí."
+L["Not for filters"] = "No para filtros"
 L["Not in a raid group"] = "No estas en un grupo de banda"
 L["not in database"] = "no está en la base de datos"
 L["Not in use"] = "No está en uso"
---[[Translation missing --]]
---[[ L["Not Interruptible"] = "Not Interruptible"--]] 
---[[Translation missing --]]
---[[ L["Not linked. Each frame has its own."] = "Not linked. Each frame has its own."--]] 
---[[Translation missing --]]
---[[ L["Not linked. Each frame keeps its own setting."] = "Not linked. Each frame keeps its own setting."--]] 
---[[Translation missing --]]
---[[ L["Not needed"] = "Not needed"--]] 
+L["Not Interruptible"] = "No interrumpible"
+L["Not linked. Each frame has its own."] = "No vinculado. Cada marco tiene el suyo."
+L["Not linked. Each frame keeps its own setting."] = "No vinculado. Cada marco conserva su propio ajuste."
+L["Not needed"] = "No necesario"
 L["Not Now"] = "Ahora no"
---[[Translation missing --]]
---[[ L["Not reset: %s"] = "Not reset: %s"--]] 
+L["Not reset: %s"] = "No restablecido: %s"
 L["Not Set"] = "No esta establecido"
 L["Not used yet — pick it on a page that shows auras"] = "Todavía no se usa — selecciónalo en una página que muestre auras"
 L["Note"] = "Nota"
@@ -3132,17 +2717,12 @@ L["Notice"] = "Aviso"
 L["Notifications"] = "Notificaciones"
 L["Notify me when a newer version is available"] = "Avisarme cuando haya una versión más reciente"
 L["Off"] = "Desactivado"
---[[Translation missing --]]
---[[ L["Off (Stretch)"] = "Off (Stretch)"--]] 
+L["Off (Stretch)"] = "Desactivado (estirar)"
 L["Off Mode"] = "Modo desactivado"
---[[Translation missing --]]
---[[ L["Off: the helper watches everyone. Your list is kept for next time."] = "Off: the helper watches everyone. Your list is kept for next time."--]] 
---[[Translation missing --]]
---[[ L["Off: the helper works wherever you are."] = "Off: the helper works wherever you are."--]] 
---[[Translation missing --]]
---[[ L["Off: the helper's effects only appear while your Power Infusion is off cooldown."] = "Off: the helper's effects only appear while your Power Infusion is off cooldown."--]] 
---[[Translation missing --]]
---[[ L["Off: the Power Infusion icon, on everyone worth infusing. On: the buff they actually used — one of them, if several are up at once."] = "Off: the Power Infusion icon, on everyone worth infusing. On: the buff they actually used — one of them, if several are up at once."--]] 
+L["Off: the helper watches everyone. Your list is kept for next time."] = "Desactivado: el ayudante vigila a todos. Tu lista se conserva para la próxima vez."
+L["Off: the helper works wherever you are."] = "Desactivado: el ayudante funciona en cualquier lugar."
+L["Off: the helper's effects only appear while your Power Infusion is off cooldown."] = "Desactivado: los efectos del ayudante solo aparecen mientras tu Infusión de poder no está en reutilización."
+L["Off: the Power Infusion icon, on everyone worth infusing. On: the buff they actually used — one of them, if several are up at once."] = "Desactivado: el icono de Infusión de poder, en todos los que merece la pena infundir. Activado: el beneficio que realmente usaron, uno de ellos si hay varios activos a la vez."
 L["Off: this aura shares the frame's single border. If two auras both want it, the higher Priority one shows."] = "Desactivado: esta aura comparte el único borde del marco. Si dos auras lo quieren, se muestra la de mayor prioridad."
 L["Offensive Cooldowns"] = "«Cooldowns» ofensivos"
 L["Offline"] = "Desconectado"
@@ -3151,73 +2731,54 @@ L["Offset Y"] = "Desplazamiento Y"
 L["OK"] = "Aceptar"
 L["Okay"] = "Aceptar"
 L["Oldest First"] = "Más antiguas primero"
---[[Translation missing --]]
---[[ L["On"] = "On"--]] 
---[[Translation missing --]]
---[[ L["On the Health Ring"] = "On the Health Ring"--]] 
---[[Translation missing --]]
---[[ L["On Top of Health Bar"] = "On Top of Health Bar"--]] 
---[[Translation missing --]]
---[[ L["On Top of Health Bar draws the resource bar over the health bar, wherever Anchor and the offsets put it. The other choices run it along that side of the frame and shorten the health bar to make room, so the health bar can't show through when the frame fades. Frames that don't show a resource bar keep the whole health bar."] = "On Top of Health Bar draws the resource bar over the health bar, wherever Anchor and the offsets put it. The other choices run it along that side of the frame and shorten the health bar to make room, so the health bar can't show through when the frame fades. Frames that don't show a resource bar keep the whole health bar."--]] 
+L["On"] = "Activado"
+L["On the Health Ring"] = "En el anillo de salud"
+L["On Top of Health Bar"] = "Encima de la barra de salud"
+L["On Top of Health Bar draws the resource bar over the health bar, wherever Anchor and the offsets put it. The other choices run it along that side of the frame and shorten the health bar to make room, so the health bar can't show through when the frame fades. Frames that don't show a resource bar keep the whole health bar."] = "Encima de la barra de salud dibuja la barra de recursos sobre la barra de salud, dondequiera que la sitúen anclaje y los desplazamientos. Las demás opciones la colocan a lo largo de ese lado del marco y acortan la barra de salud para dejar espacio, de modo que la barra de salud no se transparente cuando el marco se atenúa. Los marcos que no muestran una barra de recursos conservan toda la barra de salud."
 L["On: it draws its own border alongside the others. Give them different Insets so they nest instead of covering each other."] = "Activado: dibuja su propio borde junto a los demás. Dales márgenes internos diferentes para que se aniden en lugar de cubrirse entre sí."
 --[[Translation missing --]]
 --[[ L["On: nothing shows until you are in combat. Independent of the cooldown setting above -- both have to pass."] = "On: nothing shows until you are in combat. Independent of the cooldown setting above -- both have to pass."--]] 
---[[Translation missing --]]
---[[ L["On: only the players listed below. An empty list still means everyone."] = "On: only the players listed below. An empty list still means everyone."--]] 
---[[Translation missing --]]
---[[ L["On: they appear even while it is on cooldown."] = "On: they appear even while it is on cooldown."--]] 
+L["On: only the players listed below. An empty list still means everyone."] = "Activado: solo los jugadores de la lista de abajo. Una lista vacía sigue significando todos."
+L["On: they appear even while it is on cooldown."] = "Activado: aparecen incluso mientras está en reutilización."
 --[[Translation missing --]]
 --[[ L["One icon per cooldown they have up, each showing its own."] = "One icon per cooldown they have up, each showing its own."--]] 
---[[Translation missing --]]
---[[ L["ones you can dispel."] = "ones you can dispel."--]] 
+L["ones you can dispel."] = "los que tú puedes disipar."
 L["Only All Debuffs shows every debuff: all the categories combined still miss some debuffs."] = "Solo todos los perjuicios muestra todos los perjuicios: incluso todas las categorías combinadas omiten algunos."
 L["Only changed settings will be saved"] = "Solo se guardarán los ajustes modificados."
 L["Only Dispellable Debuffs"] = "Solamente perjuicios disipables"
---[[Translation missing --]]
---[[ L["Only for position and direction."] = "Only for position and direction."--]] 
+L["Only for position and direction."] = "Solamente para posición y dirección."
 L["Only highlight threat while YOU are tanking. As a healer or damage dealer the highlight stays off entirely."] = "Resalta la amenaza solo mientras TÚ seas el tanque. Como sanador o DPS, el resaltado permanece completamente desactivado."
---[[Translation missing --]]
---[[ L["Only in a Raid Group"] = "Only in a Raid Group"--]] 
+L["Only in a Raid Group"] = "Solamente en un grupo de banda"
 L["Only My Buffs"] = "Solamente mis beneficios"
---[[Translation missing --]]
---[[ L["Only on My Frame"] = "Only on My Frame"--]] 
---[[Translation missing --]]
---[[ L["Only plays while the helper is showing."] = "Only plays while the helper is showing."--]] 
+L["Only on My Frame"] = "Solamente en mi marco"
+L["Only plays while the helper is showing."] = "Solamente se reproduce mientras se muestra el ayudante."
 L["Only show buffs that you cast. Applies to all buff filters."] = "Mostrar solo los beneficios que lanzas. Se aplica a todos los filtros de beneficios."
 L["Only show casts from enemies that are in combat. Filters out idle mobs casting nearby."] = "Mostrar solo lanzamientos de enemigos en combate. Filtra enemigos inactivos lanzando hechizos cerca."
 L["Only show other players' casts of these buffs."] = "Mostrar solo los lanzamientos de estos beneficios realizados por otros jugadores."
 L["Only show this effect for other players' casts of the buff."] = "Mostrar este efecto solo para los lanzamientos del beneficio realizados por otros jugadores."
---[[Translation missing --]]
---[[ L["Only show this effect on your own frame. Use it for self-buffs such as Inner Fire."] = "Only show this effect on your own frame. Use it for self-buffs such as Inner Fire."--]] 
---[[Translation missing --]]
---[[ L["Only show this while the mouse is over the frame, fading in and out."] = "Only show this while the mouse is over the frame, fading in and out."--]] 
+L["Only show this effect on your own frame. Use it for self-buffs such as Inner Fire."] = "Muestra este efecto solo en tu propio marco. Úsalo para auto-beneficios como Fuego interno."
+L["Only show this while the mouse is over the frame, fading in and out."] = "Muestra esto solo mientras el mouse está sobre el marco, con aparición y desaparición graduales."
 L["Only Show When Tanking"] = "Mostrar solo al estar tanqueando"
 L[ [=[Only the active layout can be edited
 while auto layouts are running.]=] ] = "Solo se puede editar el diseño activo mientras los diseños automáticos están en ejecución."
 L[ [=[Only the active layout can be edited
 while auto layouts are running.]=] ] = "Solo se puede editar el diseño activo mientras los diseños automáticos están en ejecución."
 L["Only the aura on the caster can be blacklisted. The aura on the target cannot be blacklisted due to Blizzard limitations."] = "Solo el aura en el lanzador del hechizo puede añadirse a la lista negra. El aura en el objetivo no puede bloquearse debido a limitaciones de Blizzard."
---[[Translation missing --]]
---[[ L["Only the current click-casting profile, %s, is reset. Your other click-casting profiles are untouched."] = "Only the current click-casting profile, %s, is reset. Your other click-casting profiles are untouched."--]] 
---[[Translation missing --]]
---[[ L["Only the current profile, %s, is reset. Your other profiles are untouched."] = "Only the current profile, %s, is reset. Your other profiles are untouched."--]] 
---[[Translation missing --]]
---[[ L["Only used when the frames wrap into more than one row"] = "Only used when the frames wrap into more than one row"--]] 
---[[Translation missing --]]
---[[ L["Only watch these players"] = "Only watch these players"--]] 
+L["Only the current click-casting profile, %s, is reset. Your other click-casting profiles are untouched."] = "Solo se restablece el perfil de lanzamiento por clic actual, %s. Tus otros perfiles de lanzamiento por clic no se tocan."
+L["Only the current profile, %s, is reset. Your other profiles are untouched."] = "Solo se restablece el perfil actual, %s. Tus otros perfiles no se tocan."
+L["Only used when the frames wrap into more than one row"] = "Solo se usa cuando los marcos se ajustan en más de una fila"
+L["Only watch these players"] = "Vigilar solo a estos jugadores"
 L["OOC"] = "No comb."
 L["OOR"] = "F. alcance"
 L["Opacity"] = "Opacidad"
 L["Opacity of every unit frame. Multiplies with the out-of-range and health fades."] = "Opacidad de todos los marcos de unidad. Se combina multiplicativamente con las atenuaciones por estar fuera de alcance y por salud."
---[[Translation missing --]]
---[[ L["Open"] = "Open"--]] 
+L["Open"] = "Abrir"
 L["Open Aura Blacklist"] = "Abrir lista negra de auras"
 L["Open Aura Designer"] = "Abrir diseñador de auras"
 L["Open Cast History"] = "Abrir historial de lanzamientos"
 L["Open Edit Mode"] = "Abrir modo edición"
 L["Open edit mode to preview the Blizzard dispel overlay."] = "Abre el modo edición para previsualizar la superposición de disipación de Blizzard."
---[[Translation missing --]]
---[[ L["Open it in the Filter Designer."] = "Open it in the Filter Designer."--]] 
+L["Open it in the Filter Designer."] = "Ábrelo en el diseñador de filtros."
 L["Open Menu"] = "Abrir menú"
 L["Open Personal Targeted Spells"] = "Abrir hechizos dirigidos hacia ti"
 L["Open Settings"] = "Abrir configuración"
@@ -3244,8 +2805,7 @@ L["Order Applied"] = "Orden aplicado"
 L["Orientation"] = "Orientación"
 L["Other"] = "Otros"
 L["Other (%d)"] = "Otros (%d)"
---[[Translation missing --]]
---[[ L["Other characters using this profile switch to Default at their next login."] = "Other characters using this profile switch to Default at their next login."--]] 
+L["Other characters using this profile switch to Default at their next login."] = "Los demás personajes que usan este perfil pasan a Predeterminado en su próximo inicio de sesión."
 L["Other debuffs Blizzard flags for raid frames."] = "Otros perjuicios que Blizzard marca para los marcos de banda."
 L["Other Frames"] = "Otros marcos"
 L["Others' Heals"] = "Sanaciones de otros"
@@ -3257,42 +2817,34 @@ L["Out of Combat Frame Fade"] = "Atenuación de marco fuera de combate"
 L["Out of Combat Only"] = "Solamente fuera de combate"
 L["Out of combat, a frame under the mouse uses the in-combat opacity so you can still read and interact with it."] = "Fuera de combate, un marco bajo el mouse usa la opacidad de combate para que puedas seguir leyéndolo e interactuando con él."
 L["Out of Range"] = "Fuera de alcance"
---[[Translation missing --]]
---[[ L["Out of range and out of combat fading."] = "Out of range and out of combat fading."--]] 
+L["Out of range and out of combat fading."] = "Atenuación fuera de alcance y fuera de combate."
 L["Out of Range Text"] = "Texto de fuera de alcance"
---[[Translation missing --]]
---[[ L["Outer"] = "Outer"--]] 
---[[Translation missing --]]
---[[ L["Outer: the portrait's side, on the edge away from the frame."] = "Outer: the portrait's side, on the edge away from the frame."--]] 
+L["Outer"] = "Exterior"
+L["Outer: the portrait's side, on the edge away from the frame."] = "Exterior: el lado del retrato, en el borde alejado del marco."
 L["Outline"] = "Contorno"
 L["Outlines the whole frame"] = "Contornea todo el marco"
---[[Translation missing --]]
---[[ L["Overflow (%)"] = "Overflow (%)"--]] 
---[[Translation missing --]]
---[[ L["overlap"] = "overlap"--]] 
+L["Overflow (%)"] = "Desbordamiento (%)"
+L["overlap"] = "solapamiento"
 L["Overlapping rule"] = "Regla solapada"
 L["Overlaps with \"%s\""] = "Se superpone con \"%s\""
 L["Overlaps with \"%s\" (%d-%d)"] = "Se superpone con \"%s\" (%d-%d)"
 L["Overlaps with rule(s) %s. For names they share, the rule higher in the list wins."] = "Se solapa con la(s) regla(s) %s. Para los nombres que comparten, prevalece la regla más alta en la lista."
 L["Overlay (on health bar)"] = "Superposición (en la barra de salud)"
---[[Translation missing --]]
---[[ L["Overlay on Health"] = "Overlay on Health"--]] 
---[[Translation missing --]]
---[[ L[ [=[Overlay on Health: the heal absorb is drawn over the health bar from its start.
+L["Overlay on Health"] = "Superpuesto a la salud"
+L[ [=[Overlay on Health: the heal absorb is drawn over the health bar from its start.
 Attached (into health): the heal absorb runs back from the end of the current health and never goes past zero.
-Floating Bar: a separate bar you place anywhere on the frame.]=] ] = [=[Overlay on Health: the heal absorb is drawn over the health bar from its start.
-Attached (into health): the heal absorb runs back from the end of the current health and never goes past zero.
-Floating Bar: a separate bar you place anywhere on the frame.]=]--]] 
---[[Translation missing --]]
---[[ L[ [=[Overlay on Health: the whole shield is drawn over the health bar from its empty end.
+Floating Bar: a separate bar you place anywhere on the frame.]=] ] = [=[Superpuesto a la salud: la absorción de sanación se dibuja sobre la barra de salud desde su inicio.
+Acoplado (hacia la salud): la absorción de sanación va hacia atrás desde el final de la salud actual y nunca pasa del inicio de la salud.
+Barra flotante: una barra independiente que colocas donde quieras en el marco.]=]
+L[ [=[Overlay on Health: the whole shield is drawn over the health bar from its empty end.
 Attached (overflows): the shield fills the missing health and, with Overflow above 0, runs on past the end of the bar. Show Overshield Glow marks when it reaches the end.
 Attached (wraps back): the shield fills the missing health, and once it no longer fits the whole shield is drawn back over the health from the end of the bar.
 Floating Bar: a separate bar you place anywhere on the frame.
-Only Attached (overflows) draws past the end of the bar.]=] ] = [=[Overlay on Health: the whole shield is drawn over the health bar from its empty end.
-Attached (overflows): the shield fills the missing health and, with Overflow above 0, runs on past the end of the bar. Show Overshield Glow marks when it reaches the end.
-Attached (wraps back): the shield fills the missing health, and once it no longer fits the whole shield is drawn back over the health from the end of the bar.
-Floating Bar: a separate bar you place anywhere on the frame.
-Only Attached (overflows) draws past the end of the bar.]=]--]] 
+Only Attached (overflows) draws past the end of the bar.]=] ] = [=[Superpuesto a la salud: todo el escudo se dibuja sobre la barra de salud desde su extremo vacío.
+Acoplado (desborda): el escudo rellena la salud que falta y, con Desbordamiento por encima de 0, sigue más allá del final de la barra. Mostrar resplandor de sobreescudo marca cuándo llega al final.
+Acoplado (se repliega): el escudo rellena la salud que falta y, cuando ya no cabe, todo el escudo se dibuja de vuelta sobre la salud desde el final de la barra.
+Barra flotante: una barra independiente que colocas donde quieras en el marco.
+Solo Acoplado (desborda) dibuja más allá del final de la barra.]=]
 L["Overlay Source"] = "Origen de la superposición"
 L["Overridden"] = "Sobrescrito"
 L["Overridden by Auto Layout"] = "Sobrescrito por diseño automático"
@@ -3303,22 +2855,17 @@ L["Override Details"] = "Detalles de sobrescritura"
 L["Override the addon's display language. Auto follows your WoW client language. Translations are community-contributed and may be incomplete."] = "Sobrescribe el idioma de visualización del addon. Automático sigue el idioma de tu cliente de WoW. Las traducciones son aportadas por la comunidad y pueden estar incompletas."
 L["Overriding inherited value"] = "Sobrescribiendo valor heredado"
 L["Owner's Class Color"] = "Color de la clase del dueño"
---[[Translation missing --]]
---[[ L["Padding"] = "Padding"--]] 
---[[Translation missing --]]
---[[ L["Page Tips"] = "Page Tips"--]] 
+L["Padding"] = "Relleno"
+L["Page Tips"] = "Consejos de página"
 L["Pain"] = "Dolor"
 L["Paladin"] = "Paladín"
---[[Translation missing --]]
---[[ L["Paladin Blessing"] = "Paladin Blessing"--]] 
+L["Paladin Blessing"] = "Bendición de paladín"
 L["Pandemic"] = "Endémico"
 L["Pandemic Color"] = "Color de endémico"
 L["Parentheses  (name)"] = "Paréntesis  (nombre)"
---[[Translation missing --]]
---[[ L["Parse a string first."] = "Parse a string first."--]] 
+L["Parse a string first."] = "Analiza primero una cadena."
 L["Parse String"] = "Analizar cadena"
---[[Translation missing --]]
---[[ L["Part"] = "Part"--]] 
+L["Part"] = "Parte"
 L["Party"] = "Grupo"
 L["PARTY"] = "GRUPO"
 L[ [=[Party & Raid %s settings are synced.
@@ -3327,8 +2874,7 @@ Haz clic para dejar de sincronizarlos.]=]
 L[ [=[Party & Raid %s settings are synced.
 Click to stop syncing.]=] ] = [=[Los ajustes de %s de grupo y banda están sincronizados.
 Haz clic para dejar de sincronizarlos.]=]
---[[Translation missing --]]
---[[ L["Party and raid frames: layout, bars, auras and indicators."] = "Party and raid frames: layout, bars, auras and indicators."--]] 
+L["Party and raid frames: layout, bars, auras and indicators."] = "Marcos de grupo y de banda: diseño, barras, auras e indicadores."
 L["Party Frames"] = "Marcos de grupo"
 L["Party frames are currently disabled. Changes here will apply after re-enabling Party in the General tab and reloading."] = "Los marcos de grupo están actualmente desactivados. Los cambios se aplicarán tras reactivarlos en la pestaña General y recargar."
 L["Party frames are disabled. Enable them in General settings to use party test mode."] = "Los marcos de grupo están desactivados. Actívelos en la configuración general para usar el modo de prueba de grupo."
@@ -3343,10 +2889,8 @@ L["Party: %s"] = "Grupo: %s"
 L["Party-only feature"] = "Función exclusiva de grupo"
 L["Paste a filter string to import:"] = "Pega una cadena de filtro para importar:"
 L["Paste a profile string to import:"] = "Pega una cadena de perfil para importar:"
---[[Translation missing --]]
---[[ L["Paste a string first."] = "Paste a string first."--]] 
---[[Translation missing --]]
---[[ L["Paste any DandersFrames string: a profile, a click-cast profile or a filter."] = "Paste any DandersFrames string: a profile, a click-cast profile or a filter."--]] 
+L["Paste a string first."] = "Pega primero una cadena."
+L["Paste any DandersFrames string: a profile, a click-cast profile or a filter."] = "Pega cualquier cadena de DandersFrames: un perfil, un perfil de lanzamiento por clic o un filtro."
 L["Paste string above, then Parse"] = "Pega la cadena arriba y después en analizar"
 L["Paste the wizard export string below:"] = "Pega la cadena de exportación del asistente a continuación:"
 L["Paths are relative to your WoW folder and must start with Interface\\. Pasting a full path works — anything before 'Interface' is stripped. Leave empty for DF Icons."] = "Las rutas son relativas a tu carpeta de WoW y deben empezar por Interface\\\\. Pegar una ruta completa funciona — todo lo anterior a 'Interface' se elimina. Déjalo vacío para iconos de DF."
@@ -3363,10 +2907,8 @@ L["Persist (seconds)"] = "Persistir (segundos)"
 L["Personal Targeted"] = "Dirigidos hacia ti"
 L["Personal Targeted Spells"] = "Hechizos dirigidos hacia ti"
 L["Personal Targeted Spells: cast pickup, target changes, and why a cast was skipped"] = "Hechizos dirigidos hacia ti: detección de lanzamientos, cambios de objetivo y motivos por los que se omitió un lanzamiento"
---[[Translation missing --]]
---[[ L["PET"] = "PET"--]] 
---[[Translation missing --]]
---[[ L["Pet"] = "Pet"--]] 
+L["PET"] = "MASCOTA"
+L["Pet"] = "Mascota"
 L["Pet Buffs"] = "Beneficios de mascota"
 L["Pet frame lifecycle and visibility"] = "Ciclo de vida y visibilidad de los marcos de mascota"
 L["Pet Frame Settings"] = "Configuración del marco de mascotas"
@@ -3376,14 +2918,10 @@ L["Pet frames are positioned relative to their owner's frame."] = "Los marcos de
 L["Pet Spacing"] = "Espaciado de mascotas"
 L["Phased"] = "Faseado"
 L["Phased Icon"] = "Icono de faseado"
---[[Translation missing --]]
---[[ L["PI Helper"] = "PI Helper"--]] 
---[[Translation missing --]]
---[[ L["PI Helper — Already has active Power Infusion"] = "PI Helper — Already has active Power Infusion"--]] 
---[[Translation missing --]]
---[[ L["PI Helper — Icon"] = "PI Helper — Icon"--]] 
---[[Translation missing --]]
---[[ L["PI Helper — PI Icon"] = "PI Helper — PI Icon"--]] 
+L["PI Helper"] = "Ayudante de IP"
+L["PI Helper — Already has active Power Infusion"] = "Ayudante de IP — Ya tiene Infusión de poder activo"
+L["PI Helper — Icon"] = "Ayudante de IP — Icono"
+L["PI Helper — PI Icon"] = "Ayudante de IP — Icono de IP"
 --[[Translation missing --]]
 --[[ L["Pick a filter first."] = "Pick a filter first."--]] 
 --[[Translation missing --]]
@@ -3507,10 +3045,8 @@ L["Power Bar Color"] = "Color de la barra de poder"
 L["Power Bar Height"] = "Altura de la barra de poder"
 L["Power Deficit"] = "Poder faltante"
 L["Power Externals"] = "Potenciadores externos"
---[[Translation missing --]]
---[[ L["Power Infusion"] = "Power Infusion"--]] 
---[[Translation missing --]]
---[[ L["Power Infusion Helper"] = "Power Infusion Helper"--]] 
+L["Power Infusion"] = "Infusión de poder"
+L["Power Infusion Helper"] = "Ayudante de Infusión de poder"
 --[[Translation missing --]]
 --[[ L["Power Infusion, their cooldown, or one per cooldown they have up."] = "Power Infusion, their cooldown, or one per cooldown they have up."--]] 
 L["Power Type"] = "Tipo de poder"

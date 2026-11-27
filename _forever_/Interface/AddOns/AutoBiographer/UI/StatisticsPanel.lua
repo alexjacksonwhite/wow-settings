@@ -42,7 +42,7 @@ local viewDescriptions = {
   [Mode.Items] = descriptions.Items,
   [Mode.ItemRolls] = descriptions.ItemRolls,
   [Mode.Kills] = descriptions.Kills,
-  [Mode.Levels] = descriptions.TimeLoggedIn,
+  [Mode.Levels] = "Statistics recorded during the selected levels. Played time comes from WoW's /played data when available.",
   [Mode.OtherPlayers] = "Only interactions AutoBiographer could attribute to another player appear here. Hover a column for its tracking rules.",
   [Mode.RandomRolls] = descriptions.RandomRolls,
   [Mode.Spells] = descriptions.Spells,
@@ -93,12 +93,13 @@ local headerDescriptions = {
   ["Started Casting"] = descriptions.SpellsStarted,
   ["Successfully Cast"] = descriptions.SpellsSucceeded,
   ["Over Damage"] = "Tracked damage beyond the target's remaining health. Unavailable overdamage is not estimated.",
+  ["Avg / Cast"] = "Effective damage divided by recorded successful player casts for the same spell and selected levels. Grouped spells combine ranks. A dash means no matching casts were recorded. Tracking gaps or effects reported under another spell ID can affect this estimate. The total is weighted by casts and excludes unmatched rows.",
   ["Over Healing"] = "Tracked healing beyond missing health. Unavailable overhealing is not estimated.",
   Rank = "Spell rank. A dash means no rank was recorded.",
-  Level = "Statistics recorded while at this level. * indicates a potentially partial recording; + indicates the current level, still in progress.",
-  ["Time Played"] = descriptions.TimeLoggedIn,
+  Level = "Statistics recorded while at this level. * indicates a missing level boundary or more than 1% of played time not recorded; + indicates the current level, still in progress.",
+  Played = "Actual time spent at this level, from WoW's /played data. Unknown means the required data is unavailable. The total is Unknown if any matching level has unknown played time.",
   ["XP Gained"] = descriptions.ExperienceTotal .. " Kill XP already includes bonuses. Hover a row for the breakdown.",
-  ["XP/hour"] = "Recorded XP divided by recorded time played, including AFK time. The total is a combined rate, not the sum of individual rates.",
+  ["XP/hour"] = "Recorded XP divided by recorded time, including AFK time. The total is a combined rate, not the sum of individual rates.",
   ["Money Gained"] = descriptions.MoneyTotal,
   ["Money Lost"] = "All recorded decreases in your money, including spending and money given away through trade or mail.",
   ["Money Net"] = "Money gained minus money lost at this level, not the character's wallet balance.",
@@ -149,10 +150,14 @@ local function FormatValue(window, column, value, row)
   if (value == nil) then return "" end
   if (window.StatisticsDisplayMode == Enum.StatisticsDisplayMode.Levels) then
     if (column == 1 and row) then return tostring(value) .. (row.LevelStatistics.IsPartial and "*" or "") .. (row.LevelStatistics.IsInProgress and "+" or "") end
+    if (column == 2 and value == -1) then return "Unknown" end
     if (column >= 5 and column <= 7) then return (value < 0 and "-" or "") .. Api.FormatMoney(math.abs(value)) end
-    if (column == 4 and row and row[2] == 0) then return "-" end
+    if (column == 4 and row and row.LevelStatistics.TimePlayed == 0) then return "-" end
   end
   if (IsDurationColumn(window, column)) then return FormatDuration(value) end
+  if (window.CurrentTableData.HeaderValues[column] == "Avg / Cast") then
+    return value == -1 and "-" or HF.CommaValue(HF.Round(value, 1))
+  end
   if (window.CurrentTableData.HeaderValues[column] == "Other Rollers" and value == -1) then return "Unknown" end
   if (window.CurrentTableData.HeaderValues[column] == "Rank") then
     return value == 0 and "-" or tostring(value)
@@ -194,6 +199,15 @@ function AutoBiographer_StatisticsWindow:ClearFilters()
   self:Update(true)
 end
 
+local function GetSuccessfulCasts(minLevel, maxLevel, groupBySpellName)
+  local counts = {}
+  for spellId, statistics in pairs(Controller:GetAggregatedSpellStatisticsDictionary(minLevel, maxLevel)) do
+    local key = groupBySpellName and CatalogSpell.GetDamageMeterDisplayName(Controller.CharacterData.Catalogs.SpellCatalog[spellId], spellId) or spellId
+    counts[key] = (counts[key] or 0) + (statistics[Enum.SpellTrackingType.SuccessfullyCast] or 0)
+  end
+  return counts
+end
+
 function AutoBiographer_StatisticsWindow:GetTableData(minLevel, maxLevel)
 
   -- Get table data.
@@ -216,19 +230,24 @@ function AutoBiographer_StatisticsWindow:GetTableData(minLevel, maxLevel)
     end
   elseif (self.StatisticsDisplayMode == AutoBiographerEnum.StatisticsDisplayMode.DamageDealt) then
     local abilitiesBySpellName = Controller:GetAggregatedDamageMeterAbilities({ AutoBiographerEnum.DamageOrHealingCategory.DamageDealt }, minLevel, maxLevel, true)
+    local castsBySpellName = GetSuccessfulCasts(minLevel, maxLevel, true)
     tableData = {
-      HeaderValues = { "Spell Name", "Effective Damage", "Over Damage" },
-      RowOffsets = { 0, 250, 450, 650 },
+      HeaderValues = { "Spell Name", "Effective Damage", "Over Damage", "Avg / Cast" },
+      RowOffsets = { 0, 250, 410, 570, 730 },
+      RateColumns = { [4] = { Numerator = "DamageForAverage", Denominator = "DamageCasts", Multiplier = 1, UnknownWhenEmpty = true } },
       Rows = {},
     }
     for spellName, breakdown in pairs(abilitiesBySpellName) do
-      table.insert(tableData.Rows, { spellName, breakdown.Amount - breakdown.Over, breakdown.Over })
+      local damage, casts = breakdown.Amount - breakdown.Over, castsBySpellName[spellName] or 0
+      table.insert(tableData.Rows, { spellName, damage, breakdown.Over, casts > 0 and damage / casts or -1, Casts = casts })
     end
   elseif (self.StatisticsDisplayMode == AutoBiographerEnum.StatisticsDisplayMode.DamageDealtByRank) then
     local abilitiesBySpellId = Controller:GetAggregatedDamageMeterAbilities({ AutoBiographerEnum.DamageOrHealingCategory.DamageDealt }, minLevel, maxLevel)
+    local castsBySpellId = GetSuccessfulCasts(minLevel, maxLevel)
     tableData = {
-      HeaderValues = { "Spell Name", "Rank", "Effective Damage", "Over Damage" },
-      RowOffsets = { 0, 250, 330, 490, 650 },
+      HeaderValues = { "Spell Name", "Rank", "Effective Damage", "Over Damage", "Avg / Cast" },
+      RowOffsets = { 0, 250, 330, 490, 650, 810 },
+      RateColumns = { [5] = { Numerator = "DamageForAverage", Denominator = "DamageCasts", Multiplier = 1, UnknownWhenEmpty = true } },
       Rows = {},
     }
     for spellId, breakdown in pairs(abilitiesBySpellId) do
@@ -237,7 +256,8 @@ function AutoBiographer_StatisticsWindow:GetTableData(minLevel, maxLevel)
       local rank = catalogSpell and catalogSpell.Rank
       if (type(rank) == "string") then rank = tonumber(string.match(rank, "%d+")) end
       rank = rank or Api.GetSpellRank(spellId) or 0
-      table.insert(tableData.Rows, { spellName, rank, breakdown.Amount - breakdown.Over, breakdown.Over, SpellId = spellId })
+      local damage, casts = breakdown.Amount - breakdown.Over, castsBySpellId[spellId] or 0
+      table.insert(tableData.Rows, { spellName, rank, damage, breakdown.Over, casts > 0 and damage / casts or -1, SpellId = spellId, Casts = casts })
     end
   elseif (self.StatisticsDisplayMode == AutoBiographerEnum.StatisticsDisplayMode.DamageTakenBySpell) then
     local breakdownsByUnitAndSpell = Controller:GetAggregatedDamageTakenBySpell({ AutoBiographerEnum.DamageOrHealingCategory.DamageTaken }, minLevel, maxLevel)
@@ -379,13 +399,14 @@ function AutoBiographer_StatisticsWindow:GetTableData(minLevel, maxLevel)
     end
   elseif (self.StatisticsDisplayMode == AutoBiographerEnum.StatisticsDisplayMode.Levels) then
     tableData = {
-      HeaderValues = { "Level", "Time Played", "XP Gained", "XP/hour", "Money Gained", "Money Lost", "Money Net", "Kills", "Quests", "Deaths" },
+      HeaderValues = { "Level", "Played", "XP Gained", "XP/hour", "Money Gained", "Money Lost", "Money Net", "Kills", "Quests", "Deaths" },
       RowOffsets = { 0, 60, 165, 260, 350, 480, 610, 740, 800, 860, 920 },
-      RateColumns = { [4] = { Numerator = 3, Denominator = 2, Multiplier = 3600 } },
+      RateColumns = { [4] = { Numerator = 3, Denominator = "RecordedTime", Multiplier = 3600 } },
       Rows = {},
     }
     for levelNum, statistics in pairs(Controller:GetLevelStatistics(minLevel, maxLevel)) do
-      table.insert(tableData.Rows, { levelNum, statistics.TimePlayed, statistics.ExperienceTotal, statistics.ExperiencePerHour,
+      local played = statistics.IsInProgress and AutoBiographer_Overview:GetActualPlayTime(levelNum, levelNum) or statistics.ActualTimePlayed
+      table.insert(tableData.Rows, { levelNum, played or -1, statistics.ExperienceTotal, statistics.ExperiencePerHour,
         statistics.MoneyGained, statistics.MoneyLost, statistics.MoneyNet, statistics.Kills, statistics.Quests, statistics.Deaths,
         LevelStatistics = statistics, SearchText = (statistics.IsPartial and "partial " or "") .. (statistics.IsInProgress and "in progress" or ""),
       })
@@ -478,7 +499,7 @@ function AutoBiographer_StatisticsWindow:GetTableData(minLevel, maxLevel)
   elseif (self.StatisticsDisplayMode == AutoBiographerEnum.StatisticsDisplayMode.Time) then
     local timeStatisticsByArea = Controller:GetAggregatedTimeStatisticsDictionary(minLevel, maxLevel)
     tableData = {
-      HeaderValues = { "Area", "AFK", "Casting", "Dead", "Combat", "Total", "Taxi", "Grouped", "Gamepad", "Fishing", "Loss of Control" },
+      HeaderValues = { "Area", "Total", "AFK", "Casting", "Dead", "Combat", "Taxi", "Grouped", "Gamepad", "Fishing", "Loss of Control" },
       RowOffsets = { 0, 225, 285, 345, 405, 465, 525, 585, 645, 705, 765, 865 },
       Rows = {},
     }
@@ -500,11 +521,11 @@ function AutoBiographer_StatisticsWindow:GetTableData(minLevel, maxLevel)
       if (not dictAggregatedByZone[zone]) then
         dictAggregatedByZone[zone] = {
           zone,
+          loggedIn,
           afk,
           casting,
           deadOrGhost,
           inCombat,
-          loggedIn,
           onTaxi,
           inParty,
           gamepadUI,
@@ -512,11 +533,11 @@ function AutoBiographer_StatisticsWindow:GetTableData(minLevel, maxLevel)
           lossOfControl,
         }
       else
-        dictAggregatedByZone[zone][2] = dictAggregatedByZone[zone][2] + afk
-        dictAggregatedByZone[zone][3] = dictAggregatedByZone[zone][3] + casting
-        dictAggregatedByZone[zone][4] = dictAggregatedByZone[zone][4] + deadOrGhost
-        dictAggregatedByZone[zone][5] = dictAggregatedByZone[zone][5] + inCombat
-        dictAggregatedByZone[zone][6] = dictAggregatedByZone[zone][6] + loggedIn
+        dictAggregatedByZone[zone][2] = dictAggregatedByZone[zone][2] + loggedIn
+        dictAggregatedByZone[zone][3] = dictAggregatedByZone[zone][3] + afk
+        dictAggregatedByZone[zone][4] = dictAggregatedByZone[zone][4] + casting
+        dictAggregatedByZone[zone][5] = dictAggregatedByZone[zone][5] + deadOrGhost
+        dictAggregatedByZone[zone][6] = dictAggregatedByZone[zone][6] + inCombat
         dictAggregatedByZone[zone][7] = dictAggregatedByZone[zone][7] + onTaxi
         dictAggregatedByZone[zone][8] = dictAggregatedByZone[zone][8] + inParty
         dictAggregatedByZone[zone][9] = dictAggregatedByZone[zone][9] + gamepadUI
@@ -922,7 +943,7 @@ function AutoBiographer_StatisticsWindow:ShowRowTooltip(owner, row, column)
   if (row.LevelStatistics) then
     GameTooltip:SetText("Level " .. row[1], 1, 0.82, 0)
     if (row.LevelStatistics.IsInProgress) then GameTooltip:AddLine("In progress", 0.3, 1, 0.3) end
-    if (row.LevelStatistics.IsPartial) then GameTooltip:AddLine("The beginning of this level was not recorded; statistics may be partial.", 1, 0.82, 0, true) end
+    if (row.LevelStatistics.IsPartial) then GameTooltip:AddLine("A level boundary is missing or more than 1% of played time was not recorded; statistics may be partial.", 1, 0.82, 0, true) end
   elseif (column == 1 and row.ItemId and Api.GetItemInfo(row.ItemId)) then
     GameTooltip:SetHyperlink("item:" .. tostring(row.ItemId))
   elseif (column == 1 and row.SpellId and Api.GetSpellInfo(row.SpellId)) then
@@ -932,8 +953,11 @@ function AutoBiographer_StatisticsWindow:ShowRowTooltip(owner, row, column)
   end
   for i = 2, #self.CurrentTableData.HeaderValues do
     local value = row[i]
-    local text = IsDurationColumn(self, i) and HF.SecondsToTimeString(value, true) or FormatValue(self, i, value, row)
+    local text = IsDurationColumn(self, i) and value >= 0 and HF.SecondsToTimeString(value, true) or FormatValue(self, i, value, row)
     GameTooltip:AddDoubleLine(self.CurrentTableData.HeaderValues[i], text, 0.8, 0.8, 0.8, 1, 1, 1)
+    if (row.LevelStatistics and i == 2) then
+      GameTooltip:AddDoubleLine("Recorded", HF.SecondsToTimeString(row.LevelStatistics.TimePlayed, true), 0.8, 0.8, 0.8, 1, 1, 1)
+    end
   end
   if (row.LevelStatistics) then
     local statistics, xp = row.LevelStatistics, row.LevelStatistics.Experience
@@ -1000,16 +1024,27 @@ function AutoBiographer_StatisticsWindow:UpdateFilteredRows(resetScroll)
     if (row.SearchText) then table.insert(names, row.SearchText) end
     if (search == "" or string.find(string.lower(table.concat(names, " ")), search, 1, true)) then
       table.insert(rows, row)
+      if (self.StatisticsDisplayMode == Mode.Levels) then
+        totals.RecordedTime = (totals.RecordedTime or 0) + row.LevelStatistics.TimePlayed
+      end
+      if (row.Casts and row.Casts > 0) then
+        totals.DamageForAverage = (totals.DamageForAverage or 0) + row[self.CurrentIsRankView and 3 or 2]
+        totals.DamageCasts = (totals.DamageCasts or 0) + row.Casts
+      end
       for i, value in ipairs(row) do
         if (type(value) == "number" and self.CurrentTableData.HeaderValues[i] ~= "Rank" and self.CurrentTableData.HeaderValues[i] ~= "Level" and not rateColumns[i] and not nonAdditiveColumns[i]) then
-          totals[i] = (totals[i] or 0) + value
+          if (self.StatisticsDisplayMode == Mode.Levels and i == 2 and (value == -1 or totals[i] == -1)) then
+            totals[i] = -1
+          else
+            totals[i] = (totals[i] or 0) + value
+          end
         end
       end
     end
   end
   for column, rate in pairs(rateColumns) do
     local denominator = totals[rate.Denominator] or 0
-    totals[column] = denominator > 0 and (totals[rate.Numerator] or 0) * rate.Multiplier / denominator or 0
+    totals[column] = denominator > 0 and (totals[rate.Numerator] or 0) * rate.Multiplier / denominator or (rate.UnknownWhenEmpty and -1 or 0)
   end
   local column = math.max(1, math.min(#self.CurrentTableData.HeaderValues, state.SortColumn))
   state.SortColumn = column

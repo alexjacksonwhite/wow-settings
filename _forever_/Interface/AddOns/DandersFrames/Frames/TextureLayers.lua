@@ -252,6 +252,8 @@ local function GetTexture(state, slot)
         state.textures[slot] = tex
 
         if state.bar.dfHealthMask then DF.SetTextureMask(tex, state.bar.dfHealthMask) end
+
+        if state.bar.dfHoleMask then DF.SetTextureHole(tex, state.bar.dfHoleMask) end
     end
     return tex
 end

@@ -163,6 +163,10 @@ local function EntryVisible(group, entry, index, layoutDB, ignoreHostHidden)
 
 
     if entry.hostHidden and not ignoreHostHidden then return false end
+
+
+
+    if entry.filterHidden then return false end
     if w.hideOn and layoutDB and w.hideOn(layoutDB) then return false end
 
 
@@ -451,6 +455,25 @@ function UI:CreateSettingsGroup(parent, width, opts)
                 return self
             end
         end
+        return self
+    end
+
+
+
+
+
+    group.SetChildFiltered = function(self, widget, filtered)
+        if not widget then return self end
+        for _, entry in ipairs(self.groupChildren) do
+            if entry.widget == widget then
+                entry.filterHidden = filtered and true or nil
+                return self
+            end
+        end
+        return self
+    end
+    group.ClearChildFilter = function(self)
+        for _, entry in ipairs(self.groupChildren) do entry.filterHidden = nil end
         return self
     end
 

@@ -1,11 +1,14 @@
 ---@class QuestieItemBlacklist
 local QuestieItemBlacklist = QuestieLoader:CreateModule("QuestieItemBlacklist")
+---@type Expansions
+local Expansions = QuestieLoader:ImportModule("Expansions")
 
 ---@return table<ItemId, boolean>
 function QuestieItemBlacklist:Load()
     return {
         [765] = true, -- silverleaf
         [774] = true, -- malachite
+        [783] = true, -- Light Hide
         [785] = true, -- mageroyal
         [929] = true, -- Healing Potion
         [1179] = true, -- ice cold milk
@@ -37,17 +40,22 @@ function QuestieItemBlacklist:Load()
         [3821] = true, -- goldthorn
         [3864] = true, -- citrine
         [3927] = true, -- fine aged cheddar
+        [4232] = true, -- Medium Hide
         [4234] = true, -- Heavy Leather
+        [4235] = true, -- Heavy Hide
         [4304] = true, -- Thick Leather
         [4306] = true, -- silk cloth
         [4338] = true, -- mageweave
         [4625] = true, -- firebloom
-        [5056] = true, -- root sample
         [7079] = true, -- globe of water
         [7909] = true, -- aquamarine
         [7910] = true, -- star ruby
+        [7923] = Expansions.Current >= Expansions.Cata, -- Defias Tower Key
+        [8072] = Expansions.Current >= Expansions.Cata, -- Silixiz's Tower Key
         [8153] = true, -- wildvine
+        [8169] = true, -- Thick Hide
         [8170] = true, -- Rugged Leather
+        [8171] = true, -- Rugged Hide
         [8244] = true, -- flawless-draenethyst-sphere
         [8831] = true, -- purple lotus
         [8836] = true, -- arthas tears
@@ -60,6 +68,7 @@ function QuestieItemBlacklist:Load()
         [9061] = true, -- Goblin Rocket Fuel
         [10561] = true, -- Mithril Casing
         [10593] = true, -- imperfect-draenethyst-fragment
+        [10757] = Expansions.Current >= Expansions.Cata, -- Ward of the Defiler
         [11178] = true, -- Large Radiant Shard
         [12207] = true, -- giant egg
         [12361] = true, -- blue sapphire
@@ -91,6 +100,8 @@ function QuestieItemBlacklist:Load()
         [15422] = true, -- Frostsaber Leather
         [15423] = true, -- Chimera Leather
         [17012] = true, -- Core Leather
+        [17057] = true, -- Shiny Fish Scales
+        [17058] = true, -- Fish Oil
         [19767] = true, -- Primal Bat Leather
         [19768] = true, -- Primal Tiger Leather
 
@@ -220,7 +231,6 @@ function QuestieItemBlacklist:Load()
         [22832] = true, -- Super Mana Potion
         [23445] = true, -- Fel Iron Bar
         [23793] = true, -- Heavy Knothide Leather
-        [24246] = true, -- Sanguine Hibiscus
         [24368] = true, -- Coilfang Armaments
         [24401] = true, -- Unidentified Plant Parts
         [26042] = true, -- Oshu'gun Crystal Powder Sample
@@ -232,8 +242,7 @@ function QuestieItemBlacklist:Load()
         [29740] = true, -- Fel Armament
         [30809] = true, -- Mark of Sargeras
         [30810] = true, -- Sunfury Signet
-        [32569] = true, -- Apexis Shard
-        
+
         -- Wrath of the Lich King : Phase 1
         [33470] = true, -- Frostweave Cloth
         [42780] = true, -- Relic of Ulduar

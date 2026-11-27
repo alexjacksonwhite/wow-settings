@@ -571,6 +571,21 @@ local PROFILED_FUNCTIONS = {
 
     "Search.BuildFullRegistry",
     "Search.BuildFullRegistryBudgeted",
+
+
+
+
+
+    "Search.RefreshFilter",
+    "Search._FilterCompute",
+    "Search.CompileQuery",
+    "Search.MatchEntries",
+    "Search._MatchIndex",
+    "Search._FilterPage",
+
+
+    "Search.Find",
+    "Search.ShowResults",
     "ChangedSettings.BuildReport",
 
     "LightweightUpdateFrameSize",

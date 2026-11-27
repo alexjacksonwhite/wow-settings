@@ -50,7 +50,7 @@ end
 
 function QuestieStreamLib:GetStream(mode) -- returns a new stream
     if not mode then
-        Questie:Error("QuestieStreamLib: Stream encoding mode is not defined.")
+        Questie.Error("QuestieStreamLib: Stream encoding mode is not defined.")
         error("Stream encoding mode is not defined.")
     end
 
@@ -241,6 +241,11 @@ function QuestieStreamLib:_ReadShort_raw()
     local p = self._pointer
     self._pointer = p + 2
     local a,b = stringbyte(self._bin, p, p+1)
+    if not a or not b then
+        -- Stream decoding reports malformed payloads; entity database recovery belongs to QuestieDB.
+        Questie.Error("QuestieStreamLib: Unexpected end of raw stream while reading a short.")
+        return
+    end
     return a*256 + b
 end
 

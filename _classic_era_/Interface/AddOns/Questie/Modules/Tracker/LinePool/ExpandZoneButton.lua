@@ -7,12 +7,14 @@ local QuestieTracker = QuestieLoader:ImportModule("QuestieTracker") -- TODO: Rem
 local TrackerFadeTicker = QuestieLoader:ImportModule("TrackerFadeTicker")
 ---@type QuestieCombatQueue
 local QuestieCombatQueue = QuestieLoader:ImportModule("QuestieCombatQueue")
+---@type TrackerBaseFrame
+local TrackerBaseFrame = QuestieLoader:ImportModule("TrackerBaseFrame")
 
 ---@param index number
----@param parent LineFrame
+---@param parent TrackerLineFrame
 ---@param OnEnter function @Callback function for OnEnter
 ---@param OnLeave function @Callback function for OnLeave
----@return LineFrame
+---@return Button
 function ExpandZoneButton.New(index, parent, OnEnter, OnLeave)
     local expandZone = CreateFrame("Button", "linePool.expandZone" .. index, parent)
     expandZone:SetWidth(1)
@@ -51,12 +53,17 @@ function ExpandZoneButton.New(index, parent, OnEnter, OnLeave)
 
     expandZone:SetScript("OnMouseUp", function(self, button)
         if button == "LeftButton" then
+            if self.ignoreNextMouseUp or TrackerBaseFrame.isMoving then
+                self.ignoreNextMouseUp = nil
+                return
+            end
+
             if IsShiftKeyDown() then
                 if not Questie.db.char.collapsedZones[self.zoneId] then
                     C_Timer.After(0.1, function()
                         if Questie.db.char.minAllQuestsInZone[self.zoneId].isTrue then
                             -- Places all QuestID's into the collapsedQuests table and keeps the Min/Max buttons in sync.
-                            Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:minAllQuestsInZone] - Minimize")
+                            Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:minAllQuestsInZone] - Minimize")
                             for questId, _ in pairs(Questie.db.char.minAllQuestsInZone[self.zoneId]) do
                                 if type(questId) == "number" then
                                     Questie.db.char.collapsedQuests[questId] = true
@@ -66,7 +73,7 @@ function ExpandZoneButton.New(index, parent, OnEnter, OnLeave)
                             Questie.db.char.minAllQuestsInZone[self.zoneId].isTrue = nil
                         else
                             -- Removes all QuestID's from the collapsedQuests table.
-                            Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:minAllQuestsInZone] - Maximize")
+                            Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:minAllQuestsInZone] - Maximize")
                             for questId, _ in pairs(Questie.db.char.minAllQuestsInZone[self.zoneId]) do
                                 if type(questId) == "number" then
                                     Questie.db.char.collapsedQuests[questId] = nil
@@ -84,10 +91,10 @@ function ExpandZoneButton.New(index, parent, OnEnter, OnLeave)
             else
                 if self.mode == 1 then
                     self:SetMode(0)
-                    Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:expandZone] - Minimize")
+                    Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:expandZone] - Minimize")
                 else
                     self:SetMode(1)
-                    Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:expandZone] - Maximize")
+                    Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerLine:expandZone] - Maximize")
                 end
 
                 if Questie.db.char.collapsedZones[self.zoneId] == true then
@@ -101,6 +108,19 @@ function ExpandZoneButton.New(index, parent, OnEnter, OnLeave)
                 end)
             end
         end
+    end)
+
+    expandZone:SetScript("OnDragStart", function(self, button)
+        if TrackerBaseFrame.OnDragStart(self, button) then
+            self.ignoreNextMouseUp = true
+        end
+    end)
+
+    expandZone:SetScript("OnDragStop", function(self, button)
+        TrackerBaseFrame.OnDragStop(self, button)
+        C_Timer.After(0, function()
+            self.ignoreNextMouseUp = nil
+        end)
     end)
 
     expandZone:SetScript("OnEnter", function(self)

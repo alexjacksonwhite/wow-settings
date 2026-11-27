@@ -10,8 +10,15 @@ local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
 local QuestieQuest = QuestieLoader:ImportModule("QuestieQuest")
 ---@type QuestieMenu
 local QuestieMenu = QuestieLoader:ImportModule("QuestieMenu")
+---@type QuestieOptionsEngine
+local QuestieOptionsEngine = QuestieLoader:ImportModule("QuestieOptionsEngine")
 
 local KButtons = LibStub("Krowi_WorldMapButtons-1.4")
+if Questie.IsForever then
+    -- Krowi classifies version 1.x as the old Classic map. Forever has modern overlay buttons;
+    -- its old-map workaround reparents them away from the map and breaks GetMapID/TriggerEvent.
+    KButtons.HasNoOverlay = false
+end
 
 local mapButton
 
@@ -34,6 +41,21 @@ function WorldMapButton.Toggle(shouldShow)
     end
 end
 
+---@param self Frame
+---@return nil
+local function UpdateTooltip(self)
+    local tooltip = GameTooltip
+    tooltip:SetOwner(self, "ANCHOR_NONE");
+    tooltip:ClearLines()
+    tooltip:SetPoint("TOPRIGHT", self, "BOTTOMRIGHT", 0, 0);
+    tooltip:AddDoubleLine(Questie:Colorize("Questie", 'gold'), Questie:Colorize(QuestieLib:GetAddonVersionString(), 'gray'))
+    tooltip:AddLine(" ")
+    local toggleLabel = Questie.db.profile.enabled and l10n('Hide Questie') or l10n('Show Questie')
+    tooltip:AddDoubleLine(Questie:Colorize(l10n('Left Click'), 'lightBlue'), Questie:Colorize(toggleLabel, 'white'))
+    tooltip:AddDoubleLine(Questie:Colorize(l10n('Right Click'), 'lightBlue'), Questie:Colorize(l10n('Toggle Menu'), 'white'))
+    tooltip:Show()
+end
+
 QuestieWorldMapButtonMixin = {
     OnLoad = function() end,
     OnHide = function() end,
@@ -41,6 +63,11 @@ QuestieWorldMapButtonMixin = {
         if button == "LeftButton" then
             Questie.db.profile.enabled = (not Questie.db.profile.enabled)
             QuestieQuest:ToggleNotes(Questie.db.profile.enabled)
+            if GameTooltip:IsShown() and GameTooltip:GetOwner() == mapButton then
+                UpdateTooltip(mapButton)
+            end
+            -- Refresh options UI if open to reflect new state
+            QuestieOptionsEngine:RefreshStates()
         elseif button == "RightButton" then
             if QuestieMenu.IsOpen() then
                 QuestieMenu:Hide()
@@ -51,12 +78,7 @@ QuestieWorldMapButtonMixin = {
     end,
     OnMouseUp = function() end,
     OnEnter = function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_NONE");
-        GameTooltip:SetPoint("TOPRIGHT", self, "BOTTOMRIGHT", 0, 0);
-        GameTooltip:AddLine("Questie ".. QuestieLib:GetAddonVersionString(), 1, 1, 1)
-        GameTooltip:AddLine(Questie:Colorize(l10n('Left Click') , 'gray') .. ": ".. l10n('Toggle Questie'))
-        GameTooltip:AddLine(Questie:Colorize(l10n('Right Click') , 'gray') .. ": ".. l10n('Toggle Menu'))
-        GameTooltip:Show()
+        UpdateTooltip(self)
     end,
     OnLeave = function() end,
     OnClick = function() end, -- Only fires on left click

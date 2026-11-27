@@ -463,6 +463,7 @@ function GUI:CreatePandemicControls(group, dbTable, opts)
     w.flashSpeed = group:AddWidget(GUI:CreateSlider(parent, L["Flash Speed"], 0.2, 3, 0.1,
         dbTable, K("FlashSpeed"), nil, onStructural, true), 54)
     w.flashSpeed.disableOn = function() return not dbTable[K("Flash")] end
+    w.flashSpeed.tooltip = L["How long one pulse out and back takes, in seconds. Higher values pulse more slowly."]
 
 
 
@@ -5173,6 +5174,18 @@ function GUI:CreatePopoutPageTools(page)
         end
 
 
+
+
+
+
+
+        local heldSuppress
+        if filtered and DF.Search then
+            heldSuppress = { held = DF.Search.SuppressRegistration }
+            DF.Search.SuppressRegistration = true
+        end
+
+
         local section = GUI:CreateCollapsibleSection(page.child, label, not (extra and extra.collapsed),
             BandWidth(col), { collapseKey = key, summary = summaryFn, dimOn = dimFn, pin = pin, card = true, toggle = toggle,
                            kind = (extra and extra.kind) or GUI.SectionKindByKey[key] })
@@ -5197,13 +5210,9 @@ function GUI:CreatePopoutPageTools(page)
         section:RegisterChild(band)
         if extra and extra.twoTrack then WireTwoTrack(band) end
         if extra and extra.quietLabels then band.dfQuietLabels = true end
-        if filtered then
+        if heldSuppress then
 
-            local Search = DF.Search
-            if Search then
-                band.dfHeldSuppress = { held = Search.SuppressRegistration }
-                Search.SuppressRegistration = true
-            end
+            band.dfHeldSuppress = heldSuppress
         end
         return band
     end

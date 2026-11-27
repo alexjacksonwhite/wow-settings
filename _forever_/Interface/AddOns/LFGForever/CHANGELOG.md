@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.8.0
+
+- New: "Show groups with..." under "No groups with..." in the Groups filters. Pick classes in it, and Search shows only groups that have a player of every class you picked: Mage and Warlock shows groups with both a Mage and a Warlock. A group whose members' classes have not loaded yet is left out until the next Search. Picking every class, or none, shows every group.
+- Changed: the window is a little taller (656 instead of 620) to fit the new row, in Compact mode too.
+
+## 2.7.0
+
+- New: with Blizzard's Gamepad UI (Beta) on, LFG Forever's window works with the controller like Blizzard's own windows: the D-pad moves the highlight over its buttons, A presses, B closes it. In combat the controller stays on the game. Known issue in Blizzard's Gamepad UI: after you use one of LFG Forever's dropdowns or right-click menus, closing the window, or entering combat with it open, can show an error saying LFG Forever was blocked from an action. A /reload clears it until the next time.
+- Fixed: "Tank role available", "Healer role available" and "Damage role available" now count what a group of its size still needs, not a 5-player party: 2 tanks, 2 healers and 6 dps in a 10-player dungeon such as Upper Blackrock Spire, 2 / 4 / 14 in a 20-player raid, and 3 / 6 / 31 in a 40-player raid. A group with 1 of its 2 tanks now shows under both "Tank role available" and "Has tank".
+
+## 2.6.0
+
+- New: Compact mode. Click the arrow left of the Filters tab to hide the filters, whispers and player ratings and make the window narrower; Category, Activity and Search move above the list. Your filters still apply, and a warning triangle beside the arrow says so while any filter is set. Click the arrow again to bring everything back. Each mode keeps its own size, and the window opens in full again after a /reload.
+- New: every listing's details text now shows on a line of its own in the LFG list, after a note icon, in dungeons, raids and battlegrounds too, not only in Quests & Zones. To keep the list shorter, turn off "Show listing notes" under Search in LFG Forever's settings. The change shows on your next search.
+- Changed: Location on the Whispers tab now shows where the player is, right in its place: click it, and after a moment it shows their zone, or "Not found" if they are offline. Click the zone to look again. No chat box opens any more, it works in combat, and it no longer pauses the Invite and Ask to Join buttons.
+
 ## 2.5.0
 
 - New: when you click List Self, List Group or Update on Blizzard's Create Listing tab, LFG Forever opens on your listing and shows the groups and players for it, and Blizzard's window closes. In combat Blizzard's window cannot be closed by an addon, so both stay open.

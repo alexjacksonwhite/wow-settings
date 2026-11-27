@@ -1,5 +1,8 @@
+---@type QuestiePopup
+local Popup = QuestieLoader:ImportModule("QuestiePopup")
+
 ---@type QuestieJourney
-local QuestieJourney = QuestieLoader:CreateModule("QuestieJourney")
+local QuestieJourney = QuestieLoader:ImportModule("QuestieJourney")
 local _QuestieJourney = QuestieJourney.private
 _QuestieJourney.myJourney = {}
 _QuestieJourney.notePopup = nil
@@ -8,6 +11,8 @@ _QuestieJourney.notePopup = nil
 local QuestieJourneyUtils = QuestieLoader:ImportModule("QuestieJourneyUtils")
 ---@type QuestieDB
 local QuestieDB = QuestieLoader:ImportModule("QuestieDB")
+---@type QuestieLib
+local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
 ---@type l10n
 local l10n = QuestieLoader:ImportModule("l10n")
 
@@ -20,8 +25,9 @@ function _QuestieJourney.myJourney:ManageTree(container)
         journeyTreeFrame = AceGUI:Create("TreeGroup");
         journeyTreeFrame:SetFullWidth(true);
         journeyTreeFrame:SetFullHeight(true);
+        journeyTreeFrame:EnableButtonTooltips(false)
 
-        journeyTreeFrame.treeframe:SetWidth(220);
+        journeyTreeFrame.treeframe:SetWidth(415);
 
         local journeyTree = _QuestieJourney:GetHistory();
         journeyTreeFrame:SetTree(journeyTree);
@@ -30,7 +36,7 @@ function _QuestieJourney.myJourney:ManageTree(container)
             journeyTreeFrame:SelectByPath(latestYear, latestMonth)
         end
         journeyTreeFrame:SetCallback("OnGroupSelected", function(group)
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[Journey] OnGroupSelected - Path:", group.localstatus.selected)
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[Journey] OnGroupSelected - Path:", group.localstatus.selected)
 
             local _, _, e = strsplit("\001", group.localstatus.selected);
 
@@ -55,9 +61,7 @@ function _QuestieJourney.myJourney:ManageTree(container)
                 created:SetFullWidth(true);
 
                 local entry = Questie.db.char.journey[tonumber(e)];
-                local day = CALENDAR_WEEKDAY_NAMES[ tonumber(date('%w', entry.Timestamp)) + 1 ];
-                local month = CALENDAR_FULLDATE_MONTH_NAMES[ tonumber(date('%m', entry.Timestamp)) ];
-                local timestamp = Questie:Colorize(date( day ..', '.. month ..' %d @ %H:%M' , entry.Timestamp), 'blue');
+                local timestamp = Questie:Colorize(QuestieLib.FormatDate(entry.Timestamp), 'lightBlue');
 
                 if entry.Event == "Note" then
                     header:SetText(l10n('Note: %s', entry.Title));
@@ -70,6 +74,16 @@ function _QuestieJourney.myJourney:ManageTree(container)
 
                     created:SetText(l10n('Note Created: %s', timestamp));
                     f:AddChild(created);
+
+                    QuestieJourneyUtils:Spacer(f);
+
+                    local deleteButton = AceGUI:Create("Button");
+                    deleteButton:SetText(l10n('Delete Note'));
+                    deleteButton:SetWidth(150);
+                    deleteButton:SetCallback("OnClick", function()
+                        Popup.Show("QUESTIE_DELETE_NOTE_CONFIRM", nil, nil, tonumber(e));
+                    end);
+                    f:AddChild(deleteButton);
 
                 elseif entry.Event == "Level" then
                     header:SetText(l10n('You Reached Level %s', entry.NewLevel));
@@ -102,7 +116,7 @@ function _QuestieJourney.myJourney:ManageTree(container)
 
                         local obj = AceGUI:Create("Label");
                         obj:SetFullWidth(true);
-                        obj:SetText(_QuestieJourney:CreateObjectiveText(quest.Description));
+                        obj:SetText(QuestieJourneyUtils.CreateObjectiveText(quest.Description));
                         f:AddChild(obj);
                     end
 
@@ -113,7 +127,7 @@ function _QuestieJourney.myJourney:ManageTree(container)
 
                     local questIdLabel = AceGUI:Create("Label");
                     questIdLabel:SetFullWidth(true);
-                    questIdLabel:SetText(l10n("Quest ID") .. ": " .. entry.Quest);
+                    questIdLabel:SetText(l10n("Quest ID") .. l10n(": ") .. entry.Quest);
                     f:AddChild(questIdLabel);
                 else
                     header:SetText("ERROR!!");

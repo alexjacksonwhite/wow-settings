@@ -64,8 +64,9 @@ Links.ON_OFF = {
     showBuffs = "buffs", showDebuffs = "debuffs",
     defensiveIconEnabled = "defensive", dispelOverlayEnabled = "dispel",
     auraDesignerEnabled = "auradesigner",
-    frameShowBorder = "border", frameFadeEnabled = "frame",
+    frameShowBorder = "border",
 
+    frameFadeEnabled = "fading",
     oorEnabled = "fading", healthFadeEnabled = "fading", fadeDeadFrames = "fading",
     rangeFadeEnabled = "fading",
 

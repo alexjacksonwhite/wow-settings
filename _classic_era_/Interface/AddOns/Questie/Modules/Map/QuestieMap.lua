@@ -14,6 +14,8 @@ local QuestieDBMIntegration = QuestieLoader:ImportModule("QuestieDBMIntegration"
 local QuestieLib = QuestieLoader:ImportModule("QuestieLib");
 ---@type QuestieDB
 local QuestieDB = QuestieLoader:ImportModule("QuestieDB");
+---@type QuestiePartyObjectives
+local QuestiePartyObjectives = QuestieLoader:ImportModule("QuestiePartyObjectives")
 ---@type ZoneDB
 local ZoneDB = QuestieLoader:ImportModule("ZoneDB")
 ---@type l10n
@@ -22,6 +24,8 @@ local l10n = QuestieLoader:ImportModule("l10n")
 local WeaponMasterSkills = QuestieLoader:ImportModule("WeaponMasterSkills")
 ---@type Phasing
 local Phasing = QuestieLoader:ImportModule("Phasing")
+---@type QuestieWaypoints
+local QuestieWaypoints = QuestieLoader:ImportModule("QuestieWaypoints")
 
 QuestieMap.ICON_MAP_TYPE = "MAP";
 QuestieMap.ICON_MINIMAP_TYPE = "MINIMAP";
@@ -48,8 +52,10 @@ QuestieMap.manualFrames = {}
 local fadeOverDistance = 10;
 local normalizedValue = 1 / fadeOverDistance; --Opacity / Distance to fade over
 
-local HBD = LibStub("HereBeDragonsQuestie-2.0")
-local HBDPins = LibStub("HereBeDragonsQuestie-Pins-2.0")
+---@type HBD
+local HBD = QuestieLoader:ImportModule("HBD")
+---@type HBDPins
+local HBDPins = QuestieLoader:ImportModule("HBDPins")
 
 --We should really try and squeeze out all the performance we can, especially in this.
 local tostring = tostring;
@@ -58,6 +64,15 @@ local pairs = pairs;
 local ipairs = ipairs;
 local tremove = table.remove;
 local tunpack = unpack;
+local coYield = coroutine.yield
+
+-- How many frames to unload per coroutine tick.
+local TICKS_PER_YIELD = 30
+if Questie.IsHardcore then
+    -- The addon timing restrictions from the Blizzard watchdog are much higher for HC servers.
+    -- Therefore we need a quite low tick rate to make sure we don't get bitten on less performant machines.
+    TICKS_PER_YIELD = 1
+end
 
 
 local drawTimer
@@ -83,22 +98,59 @@ function QuestieMap:GetFramesForQuest(questId)
 end
 
 function QuestieMap:UnloadQuestFrames(questId, iconType)
+    assert(coroutine.running(), "UnloadQuestFrames must be called from a coroutine")
+
     if QuestieMap.questIdFrames[questId] then
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieMap] Unloading quest frames for questid:", questId)
+        local yieldCount = 0
         if not iconType then
-            for _, frame in pairs(QuestieMap:GetFramesForQuest(questId)) do
-                frame:Unload();
+            -- Registrations without a frame are stale
+            for key, name in pairs(QuestieMap.questIdFrames[questId]) do
+                if not _G[name] then
+                    QuestieMap.questIdFrames[questId][key] = nil
+                end
             end
-            QuestieMap.questIdFrames[questId] = nil;
+
+            for name, frame in pairs(QuestieMap:GetFramesForQuest(questId)) do
+                -- Capture this before Unload() because it clears frame.data.
+                local objective = frame.data and frame.data.ObjectiveData
+
+                QuestieFramePool:UnloadFrame(frame)
+                -- Not all at the end: frames drawn again while this yields are registered under their pooled names
+                if QuestieMap.questIdFrames[questId] then
+                    QuestieMap.questIdFrames[questId][name] = nil
+                end
+
+                if objective then
+                    objective.AlreadySpawned = {}
+                end
+
+                yieldCount = yieldCount + 1
+                if yieldCount >= TICKS_PER_YIELD then
+                    yieldCount = 0
+                    coYield()
+                end
+            end
+
+            if QuestieMap.questIdFrames[questId] and not next(QuestieMap.questIdFrames[questId]) then
+                QuestieMap.questIdFrames[questId] = nil
+            end
+            -- The icons of the party's objectives were part of it, and could only be drawn again once it is done
+            QuestiePartyObjectives:ScheduleUpdate(questId)
         else
             for name, frame in pairs(QuestieMap:GetFramesForQuest(questId)) do
                 if frame and frame.data and frame.data.Icon == iconType then
-                    frame:Unload();
+                    QuestieFramePool:UnloadFrame(frame)
                     QuestieMap.questIdFrames[questId][name] = nil
-                    _G[name] = nil
+
+                    yieldCount = yieldCount + 1
+                    if yieldCount >= TICKS_PER_YIELD then
+                        yieldCount = 0
+                        coYield()
+                    end
                 end
             end
         end
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieMap] Unloading quest frames for questid:", questId)
     end
 end
 
@@ -121,7 +173,7 @@ function QuestieMap:UnloadManualFrames(id, typ)
     typ = typ or "any"
     if QuestieMap.manualFrames[typ] and (QuestieMap.manualFrames[typ][id]) then
         for _, frame in ipairs(QuestieMap:GetManualFrames(id, typ)) do
-            frame:Unload();
+            QuestieFramePool:UnloadFrame(frame);
         end
         QuestieMap.manualFrames[typ][id] = nil;
     end
@@ -129,6 +181,7 @@ end
 
 function QuestieMap:ResetManualFrames(typ)
     typ = typ or "any"
+    if not QuestieMap.manualFrames[typ] then return end
     for id, _ in pairs(QuestieMap.manualFrames[typ]) do
         QuestieMap:UnloadManualFrames(id, typ)
     end
@@ -139,13 +192,26 @@ function QuestieMap:RescaleIcons()
     local mapScale = QuestieMap.GetScaleValue()
     for _, framelist in pairs(QuestieMap.questIdFrames) do
         for _, frameName in pairs(framelist) do
-            QuestieMap.utils:RescaleIcon(frameName, mapScale)
+            QuestieMap.utils.RescaleIcon(frameName, mapScale)
         end
     end
     for _, frameTypeList in pairs(QuestieMap.manualFrames) do
         for _, framelist in pairs(frameTypeList) do
             for _, frameName in ipairs(framelist) do
-                QuestieMap.utils:RescaleIcon(frameName, mapScale)
+                QuestieMap.utils.RescaleIcon(frameName, mapScale)
+            end
+        end
+    end
+end
+
+-- Rescale all Townsfolk icons
+function QuestieMap:RescaleTownsfolkIcons()
+    local mapScale = QuestieMap.GetScaleValue()
+    -- Only rescale manual frames (townsfolk), not quest frames
+    for _, frameTypeList in pairs(QuestieMap.manualFrames) do
+        for _, framelist in pairs(frameTypeList) do
+            for _, frameName in ipairs(framelist) do
+                QuestieMap.utils.RescaleIcon(frameName, mapScale)
             end
         end
     end
@@ -158,7 +224,7 @@ QuestieMap._mapDrawQueue = mapDrawQueue
 QuestieMap._minimapDrawQueue = minimapDrawQueue
 
 function QuestieMap:InitializeQueue() -- now called on every loading screen
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieMap] Starting draw queue timer!")
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieMap] Starting draw queue timer!")
     local isInInstance, instanceType = IsInInstance()
 
     if isInInstance and instanceType == "raid" then
@@ -174,7 +240,7 @@ function QuestieMap:InitializeQueue() -- now called on every loading screen
             if fadeLogicCoroutine and coroutine.status(fadeLogicCoroutine) == "suspended" then
                 local success, errorMsg = coroutine.resume(fadeLogicCoroutine)
                 if (not success) then
-                    Questie:Error("Please report on Github or Discord. Minimap pins fade logic coroutine stopped:", errorMsg)
+                    Questie.Error("Please report on Github or Discord. Minimap pins fade logic coroutine stopped:", errorMsg)
                     fadeLogicCoroutine = nil
                 end
             end
@@ -191,7 +257,7 @@ function QuestieMap.GetScaleValue()
     local scaling = 1;
     if C_Map and C_Map.GetAreaInfo then
         local mapInfo = C_Map.GetMapInfo(mapId)
-        if (mapInfo.mapType == 0) then     --? Cosmic, This is probably not needed but for the sake of completion...
+        if (mapInfo.mapType == 0) then --? Cosmic, This is probably not needed but for the sake of completion...
             scaling = 0.85
         elseif (mapInfo.mapType == 1) then -- World
             scaling = 0.85
@@ -264,7 +330,8 @@ function QuestieMap:ProcessShownMinimapIcons()
                 cYield()
                 if (not HBDPins.activeMinimapPins[minimapFrame]) then
                     -- table has been edited during traversal at critical key. we can't continue iterating over it. stop iteration and start again.
-                    Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieMap:ProcessShownMinimapIcons] FadeLogic loop coroutine: HBDPins.activeMinimapPins doesn't have the key anymore.")
+                    Questie.Debug(Questie.DEBUG_DEVELOP,
+                        "[QuestieMap:ProcessShownMinimapIcons] FadeLogic loop coroutine: HBDPins.activeMinimapPins doesn't have the key anymore.")
                     -- force reupdate imeadiately
                     totalDistance = 9000
                     break
@@ -281,9 +348,9 @@ end
 
 function QuestieMap:QueueDraw(drawType, ...)
     if (drawType == QuestieMap.ICON_MAP_TYPE) then
-        tinsert(mapDrawQueue, { ... });
+        tinsert(mapDrawQueue, {...});
     elseif (drawType == QuestieMap.ICON_MINIMAP_TYPE) then
-        tinsert(minimapDrawQueue, { ... });
+        tinsert(minimapDrawQueue, {...});
     end
 end
 
@@ -301,10 +368,17 @@ function QuestieMap.ProcessQueue()
             HBDPins:AddWorldMapIconMap(tunpack(mapDrawCall));
 
             --? If you ever chanage this logic, make sure you change the logic in QuestieMap.utils:RescaleIcon function too!
-            local size = (16 * (frame.data.IconScale or 1) * (Questie.db.profile.globalScale or 0.7)) * scaleValue;
+            -- Use globalTownsfolkScale for townsfolk icons, globalScale for quest icons
+            local scaleProfile = frame.isManualIcon and Questie.db.profile.globalTownsfolkScale or Questie.db.profile.globalScale
+            local size = (16 * (frame.data.IconScale or 1) * (scaleProfile or 0.7)) * scaleValue;
             frame:SetSize(size, size)
 
-            QuestieMap.utils:SetDrawOrder(frame);
+            QuestieMap.utils.SetDrawOrder(frame)
+
+            mapDrawCall[2]._loaded = true
+            if mapDrawCall[2]._needsUnload then
+                QuestieFramePool:UnloadFrame(mapDrawCall[2])
+            end
         end
 
         local minimapDrawCall = tremove(minimapDrawQueue, 1);
@@ -312,17 +386,12 @@ function QuestieMap.ProcessQueue()
             local frame = minimapDrawCall[2];
             HBDPins:AddMinimapIconMap(tunpack(minimapDrawCall));
 
-            QuestieMap.utils:SetDrawOrder(frame);
-        end
+            QuestieMap.utils.SetDrawOrder(frame)
 
-        mapDrawCall[2]._loaded = true
-        if mapDrawCall[2]._needsUnload then
-            mapDrawCall[2]:Unload()
-        end
-
-        minimapDrawCall[2]._loaded = true
-        if minimapDrawCall[2]._needsUnload then
-            minimapDrawCall[2]:Unload()
+            minimapDrawCall[2]._loaded = true
+            if minimapDrawCall[2]._needsUnload then
+                QuestieFramePool:UnloadFrame(minimapDrawCall[2])
+            end
         end
     end
 end
@@ -333,7 +402,7 @@ end
 ---@param npcID number @The ID of the NPC
 function QuestieMap:ShowNPC(npcID, icon, scale, title, body, disableShiftToRemove, typ, excludeDungeon)
     if type(npcID) ~= "number" then
-        Questie:Debug(Questie.DEBUG_CRITICAL, "[QuestieMap:ShowNPC] Got <" .. type(npcID) .. "> instead of <number>")
+        Questie.Debug(Questie.DEBUG_CRITICAL, "[QuestieMap:ShowNPC] Got <" .. type(npcID) .. "> instead of <number>")
         return
     end
     -- get the NPC data
@@ -353,18 +422,18 @@ function QuestieMap:ShowNPC(npcID, icon, scale, title, body, disableShiftToRemov
     data.Name = npc.name
     data.IsObjectiveNote = false
     data.ManualTooltipData = {}
-    local baseTitle = title or (npc.name .. " (" .. l10n("NPC") .. ")")
+    local baseTitle = title or (npc.name .. " " .. l10n("(") .. l10n("NPC") .. l10n(")"))
     data.ManualTooltipData.Title = WeaponMasterSkills.AppendSkillsToTitle(baseTitle, data.id)
     local level = tostring(npc.minLevel)
     local health = tostring(npc.minLevelHealth)
     if npc.minLevel ~= npc.maxLevel then
-        level = level .. '-' .. tostring(npc.maxLevel)
-        health = health .. '-' .. tostring(npc.maxLevelHealth)
+        level = level .. "-" .. tostring(npc.maxLevel)
+        health = health .. "-" .. tostring(npc.maxLevelHealth)
     end
     data.ManualTooltipData.Body = body or {
-        { 'ID:',     tostring(npc.id) },
-        { 'Level:',  level },
-        { 'Health:', health },
+        {l10n("ID") .. l10n(": "), tostring(npc.id)},
+        {l10n("Level") .. l10n(": "), level},
+        {l10n("Health") .. l10n(": "), health},
     }
     data.ManualTooltipData.disableShiftToRemove = disableShiftToRemove
 
@@ -379,7 +448,8 @@ function QuestieMap:ShowNPC(npcID, icon, scale, title, body, disableShiftToRemov
                     for _, value in ipairs(dungeonLocation) do
                         QuestieMap:DrawManualIcon(data, value[1], value[2], value[3], typ)
                     end
-                -- world spawn
+                    manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, coords[1], coords[2], typ)
+                    -- world spawn
                 else
                     manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, coords[1], coords[2], typ)
                 end
@@ -389,11 +459,11 @@ function QuestieMap:ShowNPC(npcID, icon, scale, title, body, disableShiftToRemov
     -- draw waypoints
     if npc.waypoints then
         for zone, waypoints in pairs(npc.waypoints) do
-            if not ZoneDB:GetDungeonLocation(zone) and waypoints[1] and waypoints[1][1] and waypoints[1][1][1] then
+            if waypoints[1] and waypoints[1][1] and waypoints[1][1][1] then
                 if not manualIcons[zone] then
-                    manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, waypoints[1][1][1], waypoints[1][1][2])
+                    manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, waypoints[1][1][1], waypoints[1][1][2], typ)
                 end
-                QuestieMap:DrawWaypoints(manualIcons[zone], waypoints, zone)
+                QuestieMap:DrawWaypoints(manualIcons[zone], "m_" .. npc.id, waypoints, zone)
             end
         end
     end
@@ -403,6 +473,7 @@ end
 -- This function does the same for manualFrames as similar functions in
 -- QuestieQuest do for questIdFrames
 ---@param objectID number
+---@param typ string? @The type of manual icon (e.g. "Repair" or "Trade Goods" for townsfolk icons
 function QuestieMap:ShowObject(objectID, icon, scale, title, body, disableShiftToRemove, typ)
     if type(objectID) ~= "number" then return end
     -- get the gameobject data
@@ -426,9 +497,9 @@ function QuestieMap:ShowObject(objectID, icon, scale, title, body, disableShiftT
     data.Name = object.name
     data.IsObjectiveNote = false
     data.ManualTooltipData = {}
-    data.ManualTooltipData.Title = title or (object.name .. " (object)")
+    data.ManualTooltipData.Title = title or (object.name .. " " .. l10n("(") .. l10n("Object") .. l10n(")"))
     data.ManualTooltipData.Body = body or {
-        { 'ID:', tostring(object.id) },
+        {"ID:", tostring(object.id)},
     }
     data.ManualTooltipData.disableShiftToRemove = disableShiftToRemove
 
@@ -443,9 +514,10 @@ function QuestieMap:ShowObject(objectID, icon, scale, title, body, disableShiftT
                     for _, value in ipairs(dungeonLocation) do
                         QuestieMap:DrawManualIcon(data, value[1], value[2], value[3], typ)
                     end
+                    manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, coords[1], coords[2], typ)
                     -- world spawn
                 else
-                    QuestieMap:DrawManualIcon(data, zone, coords[1], coords[2], typ)
+                    manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, coords[1], coords[2], typ)
                 end
             end
         end
@@ -455,30 +527,21 @@ function QuestieMap:ShowObject(objectID, icon, scale, title, body, disableShiftT
         for zone, waypoints in pairs(object.waypoints) do
             if not ZoneDB:GetDungeonLocation(zone) and waypoints[1] and waypoints[1][1] and waypoints[1][1][1] then
                 if not manualIcons[zone] then
-                    manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, waypoints[1][1][1], waypoints[1][1][2])
+                    manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, waypoints[1][1][1], waypoints[1][1][2], typ)
                 end
-                QuestieMap:DrawWaypoints(manualIcons[zone], waypoints, zone)
+                QuestieMap:DrawWaypoints(manualIcons[zone], "o_" .. object.id, waypoints, zone)
             end
         end
     end
 end
 
-function QuestieMap:DrawLineIcon(lineFrame, areaID, x, y)
-    if type(areaID) ~= "number" or type(x) ~= "number" or type(y) ~= "number" then
-        error("Questie" .. ": AddWorldMapIconMap: 'AreaID', 'x' and 'y' must be numbers " .. areaID .. " " .. x .. " " .. y)
-    end
-
-    local uiMapId = ZoneDB:GetUiMapIdByAreaId(areaID)
-
-    HBDPins:AddWorldMapIconMap(Questie, lineFrame, uiMapId, x, y, HBD_PINS_WORLDMAP_SHOW_CURRENT)
-end
-
 -- Draw manually added NPC/object notes
 -- TODO: item and custom notes
---@param data table<...> @A table created by the calling function, must contain `id`, `Name`, `GetIconScale()`, and `Type`
---@param AreaID number @The zone ID from the raw data
---@param x float @The X coordinate in 0-100 format
---@param y float @The Y coordinate in 0-100 format
+---@param data table<...> @A table created by the calling function, must contain `id`, `Name`, `GetIconScale()`, and `Type`
+---@param areaID number @The zone ID from the raw data
+---@param x number @The X coordinate in 0-100 format
+---@param y number @The Y coordinate in 0-100 format
+---@param typ? string @The type of manual icon (e.g. "Repair" or "Trade Goods" for townsfolk icons
 function QuestieMap:DrawManualIcon(data, areaID, x, y, typ)
     if type(data) ~= "table" then
         error("Questie" .. ": AddWorldMapIconMap: must have some data")
@@ -495,7 +558,7 @@ function QuestieMap:DrawManualIcon(data, areaID, x, y, typ)
 
     local uiMapId = ZoneDB:GetUiMapIdByAreaId(areaID)
     if (not uiMapId) then
-        Questie:Debug(Questie.DEBUG_CRITICAL, "[QuestieMap:DrawManualIcon] No UiMapID for areaId:", areaID, tostring(data.Name))
+        Questie.Debug(Questie.DEBUG_CRITICAL, "[QuestieMap:DrawManualIcon] No UiMapID for areaId:", areaID, tostring(data.Name))
         return nil, nil
     end
     -- set the icon
@@ -513,6 +576,7 @@ function QuestieMap:DrawManualIcon(data, areaID, x, y, typ)
     -- create the map icon
     local icon = QuestieFramePool:GetFrame()
     icon.isManualIcon = true
+    icon.manualType = typ
     icon.data = data
     icon.x = x
     icon.y = y
@@ -520,34 +584,33 @@ function QuestieMap:DrawManualIcon(data, areaID, x, y, typ)
     icon.UiMapID = uiMapId
     icon.miniMapIcon = false;
     icon.texture:SetTexture(texture)
-    icon.texture:SetSnapToPixelGrid(false)
-    icon.texture:SetTexelSnappingBias(0)
     icon:SetWidth(16 * (data:GetIconScale() or 0.7))
     icon:SetHeight(16 * (data:GetIconScale() or 0.7))
 
     -- add the map icon
-    QuestieMap:QueueDraw(QuestieMap.ICON_MAP_TYPE, Questie, icon, icon.UiMapID, x / 100, y / 100, 3) -- showFlag)
+    QuestieMap:QueueDraw(QuestieMap.ICON_MAP_TYPE, Questie, icon, icon.UiMapID, x / 100, y / 100, HBD_PINS_WORLDMAP_SHOW_WORLD)
     tinsert(QuestieMap.manualFrames[typ][data.id], icon:GetName())
 
     -- create the minimap icon
     local iconMinimap = QuestieFramePool:GetFrame()
     iconMinimap.isManualIcon = true
-    local colorsMinimap = { 1, 1, 1 }
+    iconMinimap.manualType = typ
+    local colorsMinimap = {1, 1, 1}
     if data.IconColor ~= nil and Questie.db.profile.questMinimapObjectiveColors then
         colorsMinimap = data.IconColor
     end
-    iconMinimap:SetWidth(16 * ((data:GetIconScale() or 1) * (Questie.db.profile.globalMiniMapScale or 0.7)))
-    iconMinimap:SetHeight(16 * ((data:GetIconScale() or 1) * (Questie.db.profile.globalMiniMapScale or 0.7)))
+    iconMinimap:SetWidth(16 * ((data:GetIconScale() or 0.7) * (Questie.db.profile.globalMiniMapTownsfolkScale or 0.7)))
+    iconMinimap:SetHeight(16 * ((data:GetIconScale() or 0.7) * (Questie.db.profile.globalMiniMapTownsfolkScale or 0.7)))
     iconMinimap.data = data
     iconMinimap.x = x
     iconMinimap.y = y
     iconMinimap.AreaID = areaID -- used by QuestieFramePool
     iconMinimap.UiMapID = uiMapId
     iconMinimap.texture:SetTexture(texture)
-    iconMinimap.texture:SetSnapToPixelGrid(false)
-    iconMinimap.texture:SetTexelSnappingBias(0)
     iconMinimap.texture:SetVertexColor(colorsMinimap[1], colorsMinimap[2], colorsMinimap[3], 1);
     iconMinimap.miniMapIcon = true;
+    -- Waypoints drawn for the map icon follow this icon's visibility on the minimap.
+    icon.minimapTwin = iconMinimap
 
     if (not iconMinimap.FadeLogic) then
         iconMinimap.SetFade = _MinimapIconSetFade
@@ -563,15 +626,16 @@ function QuestieMap:DrawManualIcon(data, areaID, x, y, typ)
         icon:FakeHide()
         iconMinimap:FakeHide()
     else
-        if (not Questie.db.profile.enableMapIcons) then
+        local isUnexplored = typ ~= "any" and Questie.db.profile.hideUnexploredMapIcons and (not QuestieMap.utils.IsExplored(uiMapId, x, y))
+        if isUnexplored or (not Questie.db.profile.enableMapIcons) then
             icon:FakeHide()
         end
-        if (not Questie.db.profile.enableMiniMapIcons) then
+        if isUnexplored or (not Questie.db.profile.enableMiniMapIcons) then
             iconMinimap:FakeHide()
         end
     end
 
-    QuestieMap.utils:RescaleIcon(icon)
+    QuestieMap.utils.RescaleIcon(icon)
 
     -- return the frames in case they need to be stored seperately from QuestieMap.manualFrames
     return icon, iconMinimap;
@@ -580,6 +644,7 @@ end
 --A layer to keep the area convertion away from the other parts of the code
 --coordinates need to be 0-1 instead of 0-100
 --showFlag isn't required but may want to be Modified -- TODO: Can this be removed?
+---@param data IconData
 ---@return IconFrame, IconFrame
 function QuestieMap:DrawWorldIcon(data, areaID, x, y, phase, showFlag)
     if type(data) ~= "table" then
@@ -587,7 +652,7 @@ function QuestieMap:DrawWorldIcon(data, areaID, x, y, phase, showFlag)
     end
 
     if (not Phasing.IsSpawnVisible(phase)) then
-        Questie:Debug(Questie.DEBUG_SPAM, "Skipping invisible phase", phase)
+        Questie.Debug(Questie.DEBUG_SPAM, "Skipping invisible phase", phase)
         return nil, nil
     end
 
@@ -602,7 +667,7 @@ function QuestieMap:DrawWorldIcon(data, areaID, x, y, phase, showFlag)
         end
 
         if (not parentMapId) then
-            error("No UiMapID or fitting parentAreaId for areaId : " .. areaID .. " - " .. tostring(data.Name))
+            Questie.Warning("No UiMapID or fitting parentAreaId for areaId : " .. areaID .. " - " .. tostring(data.Name))
             return nil, nil
         else
             areaID = parentMapId
@@ -631,8 +696,6 @@ function QuestieMap:DrawWorldIcon(data, areaID, x, y, phase, showFlag)
     iconMap.UiMapID = uiMapId
     iconMap.miniMapIcon = false;
     iconMap:UpdateTexture(Questie.usedIcons[data.Icon]);
-    iconMap.texture:SetSnapToPixelGrid(false)
-    iconMap.texture:SetTexelSnappingBias(0)
 
     ---@type IconFrame
     local iconMinimap = QuestieFramePool:GetFrame()
@@ -645,8 +708,8 @@ function QuestieMap:DrawWorldIcon(data, areaID, x, y, phase, showFlag)
     --Are we a minimap note?
     iconMinimap.miniMapIcon = true;
     iconMinimap:UpdateTexture(Questie.usedIcons[data.Icon]);
-    iconMinimap.texture:SetSnapToPixelGrid(false)
-    iconMinimap.texture:SetTexelSnappingBias(0)
+    -- Waypoints drawn for the map icon follow this icon's visibility on the minimap.
+    iconMap.minimapTwin = iconMinimap
 
     if (not iconMinimap.FadeLogic) then
         iconMinimap.SetFade = _MinimapIconSetFade
@@ -676,43 +739,31 @@ function QuestieMap:DrawWorldIcon(data, areaID, x, y, phase, showFlag)
     return iconMap, iconMinimap;
 end
 
-QuestieMap.zoneWaypointColorOverrides = { -- this is used when the default orange color doesn't work well in specific zones. Not needed after 769ea832ff772b10c57351eb199348393625a99b
-    --    [14] = {0,0.1,0.9,0.7}, -- durotar
-    --    [38] = {0,0.1,0.9,0.7} -- loch modan
-}
-
-QuestieMap.zoneWaypointHoverColorOverrides = {
-    --    [14] = {0,0.6,1,1}, -- durotar
-    --    [38] = {0,0.6,1,1} -- loch modan
-}
-
-function QuestieMap:DrawWaypoints(icon, waypoints, zone, color)
-    if waypoints and waypoints[1] and waypoints[1][1] and waypoints[1][1][1] then -- check that waypoint data actually exists
-        local shouldBeHidden = icon:ShouldBeHidden()
-        local lineFrames = QuestieFramePool:CreateWaypoints(icon, waypoints, nil, color or QuestieMap.zoneWaypointColorOverrides[zone], zone)
-        for _, lineFrame in ipairs(lineFrames) do
-            QuestieMap:DrawLineIcon(lineFrame, zone, waypoints[1][1][1], waypoints[1][1][2])
-            if shouldBeHidden then
-                lineFrame:FakeHide()
-            end
-        end
+---Draws an NPC's patrol paths in one zone on the world map and minimap. The paths follow the
+---icon: they show while it does, fade with it, and are released when it unloads.
+---@param icon IconFrame? World map icon of the NPC in this zone; nothing is drawn without one.
+---@param entity string? Whose waypoints these are, as tooltip keys: "m_<npcId>" or "o_<objectId>". Icons
+---drawing the same entity's waypoints, such as one per quest of an NPC, draw them once together.
+---@param waypoints CoordPair[][] The zone's waypoints, {{{x, y}, ...}, ...} in percentages.
+---@param zone AreaId
+---@param hostile boolean? The NPC is fought, such as for an objective; its paths take the hostile color.
+function QuestieMap:DrawWaypoints(icon, entity, waypoints, zone, hostile)
+    if icon and waypoints and waypoints[1] and waypoints[1][1] and waypoints[1][1][1] then -- check that waypoint data actually exists
+        QuestieWaypoints.Add(icon, entity, waypoints, zone, hostile)
     end
 end
 
 _MinimapIconSetFade = function(self, value)
     if self.lastGlowFade ~= value then
         self.lastGlowFade = value
-        if self.glowTexture then
-            local r, g, b = self.glowTexture:GetVertexColor()
-            self.glowTexture:SetVertexColor(r, g, b, value)
-        end
+        self.glowTexture:SetVertexColor(self.glowTexture.r, self.glowTexture.g, self.glowTexture.b, value)
         self.texture:SetVertexColor(self.texture.r, self.texture.g, self.texture.b, value)
     end
 end
 
 _MinimapIconFadeLogic = function(self)
     local profile = Questie.db.profile
-    if self.miniMapIcon and self.x and self.y and self.texture and self.UiMapID and self.texture.SetVertexColor and HBD and HBD.GetPlayerZonePosition and QuestieLib and QuestieLib.Euclid then
+    if self.miniMapIcon and self.x and self.y and self.UiMapID and HBD and HBD.GetPlayerZonePosition and QuestieLib and QuestieLib.Euclid then
         if (QuestieMap.playerX and QuestieMap.playerY) then
             local x, y
             if (not self.worldX) then
@@ -753,5 +804,3 @@ _MinimapIconFadeLogic = function(self)
         end
     end
 end
-
-return QuestieMap

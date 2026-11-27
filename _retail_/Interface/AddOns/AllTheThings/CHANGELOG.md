@@ -1,307 +1,155 @@
 # AllTheThings
 
-## [5.4.17](https://github.com/ATTWoWAddon/AllTheThings/tree/5.4.17) (2026-11-22)
-[Full Changelog](https://github.com/ATTWoWAddon/AllTheThings/compare/5.4.16...5.4.17) [Previous Releases](https://github.com/ATTWoWAddon/AllTheThings/releases)
+## [5.4.19](https://github.com/ATTWoWAddon/AllTheThings/tree/5.4.19) (2026-11-25)
+[Full Changelog](https://github.com/ATTWoWAddon/AllTheThings/compare/5.4.18...5.4.19) [Previous Releases](https://github.com/ATTWoWAddon/AllTheThings/releases)
 
-- [DB] Mark the repeat AB mark turn-ins repeatable.  
-    * Claiming Arathi Basin (8384, 8393, 8394, 8397, 8398) and Conquering  
-      Arathi Basin (8390, 8440, 8441, 8442, 8443) are the repeat turn-ins:  
-      the server clears their flag, so they're now repeatable and no longer  
-      locked by the one-time quests through altQuests.  
+- [SoD] Fix recipe skill requirements.  
+    * Use the recipe item's own requirement from the client (ItemSparse) for  
+      170 recipes; Wowhead's spell lists were off, some above the cap of 300.  
+    * Rebuilt the Season of Discovery DB, which also compiles earlier source  
+      changes.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add the Portable Repair Bot.  
-    * Portable Repair Bot (287961): reward from the WoW: Forever launch  
-      event on the Chinese World of Warcraft site.  
+- [DB] Fix Classic recipe skill requirements.  
+    * Use the recipe item's own requirement where only an item teaches it:  
+      Alchemist Stone, Bag of Many Hides, Beer Basted Boar Ribs, Westfall  
+      Stew, Goblin Rocket Boots, Cooking and First Aid (Master) in TBC, and  
+      four Jewelcrafting designs in Cata and Mists.  
+    * Add the level of seven Mists Way of Cooking recipes.  
+    * Rebuilt Vanilla, TBC, Wrath, Cata and Mists, which also compiles  
+      earlier source changes.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add the Portable Wormhole Generator.  
-    * Portable Wormhole Generator (287960): reward from the WoW: Forever  
-      launch event on the Chinese World of Warcraft site.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add coords to Partial Mystical Notes.  
-    * Partial Mystical Notes (213127): Skullsplitter Mystic (780) spawn  
-      coords in Stranglethorn Vale.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add Unerring Purpose to Mount Hyjal.  
-    * Unerring Purpose (274517) drops from the Forgotten Soldier (249247)  
-      in Mount Hyjal; removed from the Missing DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Make The Cook in the Cage available to Horde.  
-    * The Cook in the Cage (97047) is available to both factions.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add source quests to two STV quests.  
-    * No Honor Among Thieves (79242) follows Cherry for Your Thoughts?  
-      (79236).  
-    * Returning to Port (97048) follows The Cook in the Cage (97047).  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add critters to My Little Friends.  
-    * My Little Friends (93176): Hay Weevil (217589) in Arathi Highlands  
-      and Flesh Picker (217590) in Desolace for objectives 2 and 3, with  
-      coords; quest maps now list both zones.  
-    * Goblin Lockpicks (78270): Shredded Work Order (210188), which drops  
-      when the Venture Co. goblins are killed instead of pickpocketed.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add the Arbor Tarantula to My Little Friends.  
-    * My Little Friends (93176): the Arbor Tarantula Specimen comes from  
-      the Arbor Tarantula (217588) critter in Stranglethorn Vale; add it  
-      with its coord and Stranglethorn to the quest's maps.  
+- [DB] Add the missing Forever recipe levels.  
+    * 33 recipe items had no skill or level: they were still listed as  
+      UNKNOWN in the profession DB, or had no entry. Move them to ITEM.  
+    * Add a Forever Fishing profession file for Expert Fishing, Fishing Hut  
+      and Fishing Rack.  
+    * Lower five levels to the item's own requirement: Barbaric Iron Boots,  
+      Golden Scale Gauntlets, Heavy Mithril Pants, Ornate Mithril Gloves and  
+      Powerful Poultice.  
     * Rebuilt the Forever DB.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add Trapped Critter to Terror of the Desert Skies.  
-    * Terror of the Desert Skies (78830): using the Empty Bait Cage on a  
-      critter gives a Trapped Critter (211273), the bait that lures  
-      Gharrik. List it as a provider of the objective with a short note.  
-    * Rebuilt the Forever DB.  
+- [DB] Fix Forever recipe skill requirements.  
+    * Use the recipe item's own requirement from the client (ItemSparse) for  
+      120 Forever recipes: the 116 from the issue, plus Girdle of the Dawn,  
+      Golden Mantle of the Dawn, Argent Boots and Argent Shoulders.  
+    * The Wowhead spell lists gave most of them a level that was too high.  
+    * Rebuilt the Forever DB, which also compiles earlier source changes.  
+    Fixes #2799  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add Goblin Lockpicks to Forever.  
-    * Stonetalon Mountains: Veenix's rogue quest Goblin Lockpicks (78270),  
-      the optional Breaching Charge step of The Horn of Xelthos, ported  
-      from SoD without the rune lock; removed its items from the Missing  
-      DB.  
-    * Rebuilt the Forever DB.  
+- [DB] Group the Prey reward HQTs for review.  
+    * Add a commented-out section for the 12 Season 2 reward HQTs: 98502 to  
+      98509, and 97761 with 97763 to 97765, assumed weekly.  
+    * Move 98504 into it and drop the older notes on 98507 to 98509, which  
+      the reports contradict.  
+    * Note the ring drop seen right after 97761.  
+    * Rebuilt retail's hidden quest triggers.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Use Forever's Kum'isha quests.  
-    * To Serve Kum'isha (2521) and Kum'isha's Endeavors (2522) aren't in  
-      Forever: mark them REMOVED\_1\_60\_1. Forever replaces them with 93685  
-      (already listed) and the repeatable Kum'isha's Endeavors (93686),  
-      added after it.  
-    * Rebuilt the Forever DB.  
+    Co-authored-by: Eremeir <20992519+Eremeir@users.noreply.github.com>  
+- [DB] Make sure Slumbering Coil Curio is treated as BoP during MID  
+- [DB] Add Midnight Season 2's Elite PvP sets.  
+    * Venomous Gladiator's Elite section only had the weapon vendor: add the  
+      nine pieces per class (117 items), like Galactic Gladiator's, with  
+      their Elite appearances (bonusID 7532, appearance modifier 160).  
+    * Remove those sources from the Midnight Missing DB.  
+    * Rebuilt retail's PvP file, which also picks up the Arathi Basin  
+      turn-in changes.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add Flipfin as the Tip the Scales quest giver.  
-    * Stranglethorn Fishing Extravaganza: "Flipfin" (267806) in Booty Bay  
-      gives the three Tip the Scales quests (97065, 97066, 97067); they  
-      are confirmed in game, so they're ADDED instead of CREATED.  
-    * Rebuilt the Forever DB.  
+    Co-authored-by: Eremeir <20992519+Eremeir@users.noreply.github.com>  
+- Update Halls of Origination with InstanceHelper  
+- Update Lost City of the Tol'Vir with InstanceHelper  
+- [Symlink] Fix unrelated Also Available From rows.  
+    * Popping out a header (e.g. Weapons) listed the links of every header  
+      with the same ID. Only Things look at their other Sources now.  
+    * Follow the source parent, so a Thing popped out of another window  
+      still finds the header it belongs to.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add Season 3 gear to the TBC arena vendors.  
-    * Ten TBC arena vendors in Nagrand, Blade's Edge, Tanaris, Netherstorm  
-      and Shattrath also sell the Vengeful Gladiator (Season 3) set; list  
-      it after Gladiator and Merciless. They already sold earlier seasons,  
-      so their phase and timeline stay the same.  
-    * Rebuilt the compiled DBs.  
+- [DB] Add Howling Hide to Mezzir the Howler.  
+    * Howling Hide (284262) drops from Mezzir the Howler (10197) in  
+      Winterspring in Forever; removed from the Missing DB.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
+- [DB] Fix which AB mark turn-ins are repeatable.  
+    * The repeat turn-ins give 100 reputation, the first ones 150:  
+      Claiming Arathi Basin 8384, 8391, 8392, 8397 and 8398, and  
+      Conquering Arathi Basin 8390 and 8440-8443 are the repeatable ones.  
+    * 8393 and 8394 were wrongly marked repeatable in Forever, and 8391 and  
+      8392 showed as locked after the first turn-in.  
+    * Only the first-time turn-ins lock each other now.  
+    * Forever, Season of Discovery and Standard, with the PvP files of  
+      Forever, Vanilla and Season of Discovery rebuilt.  
+    Assisted-by: claude-opus-5-5.  
+- [DB] Drop Signal for Pickup as an Arcane Runes need.  
+    * Arcane Runes (3449) only requires Passing the Burden (3448): a player  
+      accepted it in Forever without Signal for Pickup (3451), and Wowhead  
+      lists the same series for Classic and TBC.  
+    * Forever, Season of Discovery and Standard.  
+    Assisted-by: claude-opus-5-5.  
+- [DB] List Big Zokk's oldest season first.  
+    * Headers merged by a sym are filtered by the phase of the first season  
+      they come from, so Brutal (TBC Phase 5) hid the earlier seasons' gear  
+      on Big Zokk Torquewrench (26352) while that phase is off.  
+    * Rebuilt the TBC DB.  
+    Assisted-by: claude-opus-5-5.  
     Co-authored-by: milotic <al0305@hotmail.com>  
-- [DB] List two unsourced Forever items as NYI.  
-    * Polished Bronze Safety Goggles (260704) and Restored Leather Hood  
-      (281693) are in the Forever client but have no known source yet: add  
-      them to a new .nyi/items.lua and remove them from the Missing DB.  
-    * Rebuilt the Forever DB.  
+- [DB] Add The Shaper's Terrace loot in Forever.  
+    * Add the boss drops (280009-280029, 280031, 280032, 280045) from  
+      Wowhead's loot lists.  
+    * Enable King Op (3504), now that the creature is known (261993).  
+    * Add Tor'Rel to the Ravasaur Hunters encounter.  
+    * Add four trash drops (287038, 287041, 287043, 287045).  
+    * Set Nanaya as the source of Freya's Sigil (272028).  
+    * Remove the added sources from the Missing DB.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Use per-trainer racial priest quests everywhere.  
-    * Shadowguard, Devouring Plague, Touch of Weakness and Arcane Feedback  
-      now use one quest per priest trainer in every flavour, like Hex of  
-      Weakness and Returning Home (db239a7770). Classic folded each into  
-      one quest (5680, 5679, 5658, 5676) with altQuests, so the other IDs  
-      showed up as missing quests.  
-    * Standard: removed the ANYCLASSIC combined quests and the NOT  
-      ANYCLASSIC wrappers around the per-trainer quests.  
-    * SoD and Forever: replaced the combined quests and added the missing  
-      per-trainer quests (Forever also gets Hex of Weakness 5656/5657);  
-      removed the added quests from Forever's Missing DB.  
-    * Clears 78 "Referenced Alternate Quest" Parser warnings.  
-    * Rebuilt the compiled DBs.  
+- [DB] Add The Shaper's Terrace entrance in Un'Goro.  
+    * Add the Forever instance portal's coordinates to its entry.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Gate altQuests that point at other flavours.  
-    * Un'Goro (13903, 13889, 13904, 13905), Thousand Needles (25542,  
-      25543) and Brewfest (12278, 12306) list alternate quests that only  
-      exist outside Classic: gate those altQuests with NOT ANYCLASSIC.  
-    * Clamlette Surprise (6610): its alternate 13825 only exists from  
-      3.1.0; gate it in Standard and drop it from SoD and Forever.  
-    * Clears 22 "Referenced Alternate Quest" Parser warnings.  
-    * Rebuilt the compiled DBs.  
+- [Maps] Find instances that only report a continent.  
+    * The Shaper's Terrace reports Kalimdor as its map in WoW Forever, so  
+      the Mini List showed the nearest zone (Un'Goro Crater). Check for an  
+      instance before falling back to the closest map.  
+    * Use the custom map of instances that have no mapID of their own.  
+    * Match the instance's name before its ID, since the game's IDs can  
+      belong to another instance (230 is Blackrock Depths, not Dire Maul).  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Use the Horde faction ID on Flayed Demon Skin.  
-    * The TBC item DB had minReputation = { "Horde", 0 } on Flayed Demon  
-      Skin (20310), which the Parser can't convert; use 67 like the other  
-      flavours. Clears two TBC Parser warnings.  
+- [Forever] Fix build and bump wago files to 1.60.1.71091  
+- Aqir Invasions: Update 12.1.7 Vendor related stuff  
+- [Locale] Translate Information page to zhTW.  
+    - Localize the new group labels and empty search message.  
+    - Explain the group toggle, ATT-only display, and technical options.  
+    Assisted-by: gpt-6.2-sol.  
+- PTR: Parse to include changes to Locale Strings  
+- [DB] Rebuild for the Information page strings.  
+    * Rebuild Era, SoD, TBC, Wrath, Cata, Mists and Retail with the 18  
+      INFORMATION\_* strings and pending zhTW translations.  
+    * Retail also compiles the pending Aqir Research Satchel quest (97456)  
+      and the Ritual Sites maps and hidden quest names.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-    Co-authored-by: ImUnicke <imunicke+github@gmail.com>  
-    Co-authored-by: milotic <al0305@hotmail.com>  
-- [DB] Merge sub results before popping them.  
-    * A "sub" finalizes its results, so a "pop" right after it did  
-      nothing: add the "merge" the Parser asks for on 38 PvP vendors  
-      (Wrath arena vendors in Dalaran and Area 52, the Champion's Hall  
-      quartermasters, Krixel Pinchwhistle, and Classic Captain  
-      Dirgehammer in Standard and SoD), so their lists drop the season  
-      header layer as intended.  
-    * Clears the 39 "must be followed by a 'merge'" Parser warnings.  
-    * Rebuilt the compiled DBs.  
+- [Settings] Redesign the Information page.  
+    * Show the options in collapsible groups with a search box and scrolling.  
+    * Group checkboxes toggle everything listed and show how many are on.  
+    * Move All, Default and None to the top of the page.  
+    * Explain the unclear options and mark those limited to ATT windows.  
+    * Information types can pick their group with SettingsGroup.  
+    * Add 18 INFORMATION\_* strings in English, with TODOs for other locales.  
+    * Rebuild the Forever LocalizationDB, which also adds pending zhTW text.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Clean up sym commands the Parser warns about.  
-    * Drop the trailing "merge" from six Wrath arena vendors in Dalaran and  
-      Netherstorm (Trapjaw Rix, Grex Brainboiler and others).  
-    * Combine Lieutenant Rachel Vaccar's four season selects into one  
-      select.  
-    * Combine the two itemID excludes on the Crudely Wrapped Gift (34077)  
-      in Hallow's End.  
-    * Same results; clears 11 Parser warnings across TBC-Mists.  
-    * Rebuilt the compiled DBs.  
+- [Tooltips] Show where quest starter items come from.  
+    * List the coordinates of quest starter items before the quest giver's,  
+      marked with the item's icon.  
+    * Show quest starter items under Quest Giver instead of Provider(s),  
+      followed by the NPC that the quest is turned in to.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Drop the remaining finalize after sub commands.  
-    * "sub" already finalizes its results, so a "finalize" right after it  
-      does nothing (the Parser warns about it): remove the last ones on  
-      Captain Dirgehammer (Stormwind) and Big Zokk Torquewrench  
-      (Netherstorm).  
-    * Rebuilt the compiled DBs (also covers 595792258a).  
+- [Tooltips] Show the nearest area on coordinates.  
+    * Append the closest exploration area's name to coordinate lines.  
+    * Add app.GetNearestExplorationName, indexed by map on first use.  
+    * Skip exploration areas and maps without exploration data.  
     Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-    Co-authored-by: ImUnicke <imunicke+github@gmail.com>  
-- [DB] Use Forever's Master Angler title ID.  
-    * Master Angler (8193) grants title 37 ("Master Angler %s") in  
-      Forever, not 1313; removed 37 from the Missing DB.  
-    * Rebuilt the Forever DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add the repeatable Shroud of the Winter Wilds.  
-    * Winterspring: Evie Whirlbrew's repeatable Shroud of the Winter Wilds  
-      (98462) follows 92859 and rewards a Potion of Winterspring  
-      Shrouding.  
-    * Rebuilt the Forever DB (also covers the paladin chain fix).  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Limit the Aeonas paladin chain to paladins.  
-    * The Broken Hammer (79939), A Lost Brother (79940), Orders from the  
-      Grand Crusader (79945), A Brother In Need (79946), By The Light's  
-      Grace (79963) and Aeonas the Vindicated (79970) had only  
-      races = ALLIANCE\_PALADINS: add classes = { PALADIN } so other  
-      classes stop seeing them.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Removed a bunch of unnecessary 'finalize' commands following 'sub' commands  
-- [Logic] Retail: The AH window now removes it's obsolete auto-open setting once per session instead of every time the window is toggled  
-- [DB] Remove mapping from Delve > Special  
-- [DB] Add Season 1 gear to the TBC arena vendors.  
-    * The 11 TBC arena vendors added for the Merciless set also sell the  
-      Gladiator (Season 1) set: list both seasons and gate them from TBC  
-      phase 1, ADDED\_2\_0\_3 to REMOVED\_3\_0\_2.  
-    * Rebuilt the compiled DBs.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-    Co-authored-by: milotic <al0305@hotmail.com>  
-- [DB] Add Unleashed Swarm to Lapress in Silithus.  
-    * Lapress (14473) drops the Unleashed Swarm toy (286573) in Forever;  
-      add it with a new spawn point (65.0, 81.0), name it in ToyDB and  
-      remove it from the Missing DB.  
-    * Rebuilt the Forever DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add Forever's paladin Whisper quest chain.  
-    * Felwood: Materials of Significance (81790) with A Newly Discovered  
-      Purpose... (81944), The Ritual (81885) and The Price of Hope (82135),  
-      which rewards Whisper (221518); ported from SoD without the rune.  
-    * Hidden quest triggers 81879, 81883 and 81884 for the chain's talks  
-      with Aeonas and Gregory; all removed from the Missing DB.  
-    * Rebuilt the Forever DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Teach Forever leather helms from patterns.  
-    * The six Leather Helm recipes (1255088-1255093) are taught by the  
-      world-drop patterns 252814-252819, not by trainers: map them to the  
-      patterns in the profession DB and drop them from the Journeyman  
-      trainer list, so trainers like Simon Tanner stop listing them.  
-    * Rebuilt the Forever DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add Trayexir to Durotar in every flavour.  
-    * Trayexir <Weapon Merchant> (10369) in Sen'jin Village sells ten  
-      weapons (Wowhead Classic/Forever/retail): add him to Forever, SoD and  
-      Standard Durotar, Horde only.  
-    * Rebuilt the compiled DBs.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-    Co-authored-by: milotic <al0305@hotmail.com>  
-- [DB] List Egan's Blaster on The Restless Souls.  
-    * Egan's Blaster (13289) has an appearance in Forever: list it with  
-      The Restless Souls (2/2) (5282), which provides it; removed from the  
-      Missing DB.  
-    * Rebuilt the Forever DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add the start of Forever's High Order chain.  
-    * River Ends (7790) from the Fallen Skyborne in Western Plaguelands  
-      and Rapid Escape (8152) from the Argent Wayfinder in Eastern  
-      Plaguelands now lead into Argent Arbiter (97986); removed from the  
-      Missing DB.  
-    * Rebuilt the Forever DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [Maps] Find the instance map when the game gives none.  
-    * In WoW Forever, C\_Map.GetBestMapForUnit returns nil inside dungeons  
-      (e.g. Blackrock Spire), so the Mini List showed nothing. When there  
-      is no map but the player is in an instance, use the mapID of the  
-      instance ATT knows for GetInstanceInfo()'s instanceID before falling  
-      back to the zone text matching.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [TBC] Timeline Don Carlos  
-- [DB] Add TBC Merciless Gladiator arena vendors.  
-    * Add the 11 arena vendors that sell the Merciless Gladiator set in TBC  
-      Classic (Nagrand, Blade's Edge, Tanaris, Netherstorm, Shattrath):  
-      TBC phase 3, ADDED\_2\_1\_2 to REMOVED\_3\_0\_2.  
-    * Rebuilt the compiled DBs.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-    Co-authored-by: milotic <al0305@hotmail.com>  
-- [Forever] Added Ukor's Lost Pack to zone drops  
-- [DB] Add Forever rewards to Lethtendris's Web.  
-    * Lethtendris's Web (7488, 7489) also offers Satyrhide Armbands  
-      (270125) and Warpwood Bracers (270124) in Forever; removed from the  
-      Missing DB.  
-    * Rebuilt the Forever DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add Incanter's Pantaloons to Pusillin's quest.  
-    * Pusillin and the Elder Azj'Tordin (7441) also offers Incanter's  
-      Pantaloons (270127) in Forever; removed from the Missing DB.  
-    * Rebuilt the Forever DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- PTR: Build 71087, Hidden Achievement Triggers  
-- [Settings] Hide Alive, Spawned and Layer in Forever.  
-    * Forever obfuscates the spawn time and layer in NPC GUIDs, so only  
-      add the Alive, Spawned and Layer information types outside Forever.  
-    * NPC tooltips skip all three behind a single Forever check.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- PTR: Update Wago  
-- [DB] Move Of Mice and Milk to Never Implemented.  
-    * Of Mice and Milk (93928) worked during the Forever beta but was  
-      removed before launch: move it from Westfall to the Forever NYI  
-      quests with a description saying so.  
-    * Rebuilt the Forever DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Mark unavailable Forever quests removed.  
-    * Of Mice and Milk (93928) was only in the Forever beta.  
-    * Betrayed (3506, 3507) are no longer offered; the chain continues  
-      after 3505 through Seals of the Sin'dorei, An Explosive Gambit and  
-      Revenge Exacted, which keeps 3507's rewards.  
-    * Rebuilt the Forever DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
-- [DB] Add Forever Bruiseweed seeds and an HQT.  
-    * Uncommon Herb Seeds (268416) also come from Bruiseweed.  
-    * Wetlands: hidden quest trigger 98224, completed at 59.9, 39.0  
-      (trigger unknown); removed from the Missing DB.  
-    * Rebuilt the Forever DB.  
-    Assisted-by: claude-opus-5-5.  
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>  
+- [Locale] Add zhTW for logistics and objectives.  
+    - Translate the Trade Logistics and Waylaid Crates titles and descriptions.  
+    - Localize the Quest Objectives checkbox and tooltip.  
+    Assisted-by: gpt-6.2-sol, gpt-6.2-astra.  
+- [Locale] Add zhTW labels and object names.  
+    - Translate Wrath Remix, Quest Mobs, and the Zone Drops option and tooltip.  
+    - Localize the Forever Craftsman's Writs title and description.  
+    - Localize Scrolls objects 409496, 409711, 409717, 409731, 423897, and 423899.  
+    - Flag the provisional name for object 423897.  
+    Assisted-by: gpt-6.2-sol, gpt-6.2-astra.  

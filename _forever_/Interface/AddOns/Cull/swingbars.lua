@@ -6,7 +6,7 @@ local ROW_GAP = 1
 local MIN_ROW = 2
 local STRIP_HEIGHT = 3
 local STRIP_MAX = 2
-local STRIP_EDGES = { "bottom", "top" }
+local STRIP_EDGES = { "top", "bottom" }
 local MELEE_COLOR = CullColors.swingMelee
 local COLORS = { mh = MELEE_COLOR, oh = MELEE_COLOR, ranged = CullColors.swingRanged }
 local NAMES = { mh = "main hand", oh = "off hand", ranged = "ranged" }

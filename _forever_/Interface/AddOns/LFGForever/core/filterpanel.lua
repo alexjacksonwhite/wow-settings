@@ -123,6 +123,8 @@ local SETTINGS_GEAR_PRESS_X, SETTINGS_GEAR_PRESS_Y = 1, -1
 -- filters" as readily as "reset them". Words say it; see AddHeaderLink.
 
 local TAB_STRIP_INSET_X = 18
+-- Compact mode's toggle sits just left of the strip (core/window.lua).
+LFGF.FILTER_TAB_STRIP_INSET_X = TAB_STRIP_INSET_X
 -- Flush: a top tab's art is drawn to meet the panel it belongs to, and
 -- FriendsFrame leaves no gap either. A seam here would be the first thing to
 -- adjust after seeing it in the client.
@@ -515,9 +517,10 @@ local function FilterSnapshot(panel)
 		-- (core/filterpanel_miscellaneous.lua).
 		playstyles = panel.MiscellaneousSection:GetPlaystyles(),
 		languages = panel.MiscellaneousSection:GetLanguages(),
-		-- The Groups section's class dropdown, a fresh copy naming every class
-		-- (core/filterpanel_groupclasses.lua).
+		-- The Groups section's two class dropdowns, a fresh copy each naming
+		-- every class (core/filterpanel_groupclasses.lua).
 		groupExcludedClasses = panel.GroupSection:GetGroupExcludedClasses(),
+		groupRequiredClasses = panel.GroupSection:GetGroupRequiredClasses(),
 	}
 end
 
@@ -572,15 +575,21 @@ local function ApplyFilters(panel, filters)
 	-- And the Languages dropdown: only a language the record names with true is
 	-- ticked beyond the locked ones, so nil, or an older record, is the default.
 	panel.MiscellaneousSection:SetLanguages(filters and filters.languages)
-	-- And the Groups section's class dropdown, the same way: only a class
+	-- And the Groups section's two class dropdowns, the same way: only a class
 	-- named with true is selected, so nil, or an older record, selects none.
 	panel.GroupSection:SetGroupExcludedClasses(filters and filters.groupExcludedClasses)
+	panel.GroupSection:SetGroupRequiredClasses(filters and filters.groupRequiredClasses)
 
 	-- The only way a COLLAPSED section's boxes change (the restore at build,
 	-- Reset filters, My filters, Defaults), so its warning follows here.
 	for _, section in ipairs(panel.FilterSections) do
 		UpdateSectionWarning(section)
 	end
+	-- And Compact mode's warning (core/window.lua), for the same reason: with
+	-- the whole panel hidden, Blizzard's Defaults is the only way the boxes
+	-- change. An event AFTER the boxes are set, because a listener of the
+	-- Defaults event itself cannot know whether this panel's callback ran yet.
+	EventRegistry:TriggerEvent(LFGF.EVENT_FILTERS_APPLIED)
 end
 
 -------------------------------------------------------
@@ -1553,10 +1562,11 @@ local function MeasureLayout(panel)
 		+ MIN_ROW_GAP
 		+ Width(LFGF.LANGUAGES_ROW_LABEL, "GameFontNormalSmall")
 		+ Shared.ROW_LABEL_TO_CONTROL_GAP + LFGF.LANGUAGES_DROPDOWN_WIDTH
-	-- The Groups section's class dropdown (core/filterpanel_groupclasses.lua):
-	-- the cells before it, its inset into its cell, its text insets, and the
-	-- widest text it can show, in the template's own font, GameFontHighlight
-	-- (Mainline/MenuTemplates.xml:18). It reaches the content's right edge, so
+	-- The Groups section's two class dropdowns, one under the other
+	-- (core/filterpanel_groupclasses.lua): the cells before them, their inset
+	-- into their cell, their text insets, and the widest text either can
+	-- show, in the template's own font, GameFontHighlight
+	-- (Mainline/MenuTemplates.xml:18). They reach the content's right edge, so
 	-- a longer text widens the panel rather than being cut short.
 	local groupClassText = 0
 	for _, text in ipairs(LFGF.GroupClassFilterTexts()) do
@@ -1603,6 +1613,21 @@ function LFGF.CreateFilterPanel(parent)
 	--- so the list starts filtered the way the restored boxes say.
 	function panel:CurrentFilters() return FilterSnapshot(self) end
 
+	--- Whether any Filters-tab section is off its defaults: the test a
+	--- collapsed section's warning makes (UpdateSectionWarning,
+	--- core/filterpanel_shared.lua), asked of every section. Compact mode's
+	--- warning shows on it (core/window.lua). The boxes, not the last search:
+	--- what the next Search sends. Category and activity choices are not
+	--- filters here, by the author's decision.
+	function panel:AnyFilterSet()
+		for _, section in ipairs(self.FilterSections) do
+			if section.IsAtDefaults and not section:IsAtDefaults() then
+				return true
+			end
+		end
+		return false
+	end
+
 	--- Switch to the Player ratings tab, while its setting shows it. Called by
 	--- LFGF.OpenPlayerRatings (core/window.lua). SetTab, so the tab's list is
 	--- shown and the other tabs' content hidden (TabSystemOwner.lua:46-51).
@@ -1615,7 +1640,9 @@ function LFGF.CreateFilterPanel(parent)
 	-- The search row (core/filterpanel_search.lua): the category and activity
 	-- dropdowns, the Search button and searching. Built first: Role Check and
 	-- the gear hang off its Search button, and the sections off its category
-	-- dropdown. It also chooses the first category.
+	-- dropdown. It also chooses the first category. Its frame is the panel's
+	-- sibling, so Compact mode (core/window.lua) can move it; this is where it
+	-- sits in the full window.
 	LFGF.BuildSearchRow(panel):SetPoint("TOPLEFT", panel, "TOPLEFT", ROW_PADDING, -ROW_PADDING)
 
 	panel.RoleCheckButton = BuildRoleCheckButton(panel)
@@ -1657,13 +1684,20 @@ function LFGF.CreateFilterPanel(parent)
 	panel.GroupSection, groupChecks = BuildRoleCheckSection(panel, LFGF.GROUP_SECTION_TITLE,
 		GROUP_FILTER_ROWS, false, panel.Layout.groupColumn, "groups")
 	panel.GroupFilterChecks = groupChecks.group
-	-- The class filter takes the cell after the last box ("Has healer"),
-	-- PLACED FROM THE ROWS, as the class section's bulk links are, centred on
-	-- that row like the boxes' labels (core/filterpanel_groupclasses.lua).
+	-- The two class filters (core/filterpanel_groupclasses.lua): "No groups
+	-- with..." takes the cell after the last box ("Has healer"), and "Show
+	-- groups with..." the same cell of a THIRD row, right under it. PLACED FROM
+	-- THE ROWS, as the class section's bulk links are, each centred on its row
+	-- like the boxes' labels. The section then grows by that row, as the role
+	-- section does for its Level row (BuildLevelRow).
 	do
 		local lastRow = #GROUP_FILTER_ROWS
-		local x, rowTop = GridCell(#GROUP_FILTER_ROWS[lastRow] + 1, lastRow, panel.Layout.groupColumn)
-		LFGF.BuildGroupClassFilter(panel, panel.GroupSection, x, rowTop - ROLE_ROW_HEIGHT / 2)
+		local column = #GROUP_FILTER_ROWS[lastRow] + 1
+		local x, excludedTop = GridCell(column, lastRow, panel.Layout.groupColumn)
+		local _, requiredTop = GridCell(column, lastRow + 1, panel.Layout.groupColumn)
+		LFGF.BuildGroupClassFilters(panel, panel.GroupSection, x,
+			excludedTop - ROLE_ROW_HEIGHT / 2, requiredTop - ROLE_ROW_HEIGHT / 2)
+		SizeSection(panel.GroupSection, lastRow + 1)
 	end
 
 	-- ALL ON for both player sections: every role and every class ticked means

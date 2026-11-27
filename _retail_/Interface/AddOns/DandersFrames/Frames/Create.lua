@@ -86,6 +86,12 @@ function DF:ApplyFrameBorder(frame, db)
         unit  = frame.unit,
         frame = frame,
     }))
+
+
+
+    if frame.dfHappinessBorder and DF.PetHappiness then
+        DF.PetHappiness.PaintBorder(frame.border, frame.dfHappinessBorder, db.frameBorderColor)
+    end
 end
 
 local BINDING_SHORT_NAMES = {

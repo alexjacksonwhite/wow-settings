@@ -823,6 +823,7 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
             if not tools2.hoistToggle then
                 local bindTooltipEnable = group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Binding Tooltips"], db, "tooltipBindingEnabled", nil), 30)
                 bindTooltipEnable.keepEnabled = true
+                bindTooltipEnable.tooltip = L["When you hover a frame, shows a list of your click-casting bindings, so you can check what each click or key will cast."]
             end
             group.disableChildrenOn = function(d) return not d.tooltipBindingEnabled end
 
@@ -854,6 +855,7 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
             HoverTipSummary(bindAnchorValues, "tooltipBindingAnchor", "tooltipBindingCombat"),
             nil, nil, nil, {
                 db = db, key = "tooltipBindingEnabled", label = L["Enable Binding Tooltips"],
+                tooltip = L["When you hover a frame, shows a list of your click-casting bindings, so you can check what each click or key will cast."],
                 onChanged = function() self:RefreshStates() end,
             })
         BuildBindTooltipGroup({
@@ -1096,7 +1098,9 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
 
 
-        Add(CreateCopyButton(self.child, {"rangeFade", "rangeCheck", "rangeUpdate", "oor", "fadeDead", "fadeUnhealable", "healthFade", "hf"}, L["Fading"], "display_fading"), 25, 2)
+        Add(CreateCopyButton(self.child, {"frameFade", "rangeFade", "rangeCheck", "rangeUpdate", "oor", "fadeDead", "fadeUnhealable", "healthFade", "hf"}, L["Fading"], "display_fading"), 25, 2)
+
+
 
 
 
@@ -1366,9 +1370,9 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
 
             if not tools2.hoistToggle then
-                group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Element-Specific Alpha"], db, "oorEnabled", function()
+                group:AddWidget(GUI:WithTooltip(GUI:CreateCheckbox(parent, L["Enable Element-Specific Alpha"], db, "oorEnabled", function()
                     tools2.refreshStates()
-                end), 30)
+                end), L["Fades each part of an out-of-range frame by its own amount instead of the whole frame at once. Useful for keeping names readable while the health bar dims."]), 30)
             end
 
 
@@ -1451,6 +1455,137 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
 
 
+        Add(GUI:CreateHeader(self.child, L["Frame"]), 40, 1)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local function WithZeroNote(tip)
+            local note = L["At 0% the frame is invisible but can still be clicked, hovered and click-cast."]
+            return tip and format("%s\n\n%s", tip, note) or note
+        end
+
+        local function RefreshFrameFade()
+            if DF.InvalidateHealthFadeCurve then DF:InvalidateHealthFadeCurve() end
+
+
+            if DF.ClearRangeCache then DF:ClearRangeCache() end
+            DF:RefreshAllVisibleFrames()
+            if DF.UpdateAllFrameAppearances then DF:UpdateAllFrameAppearances() end
+        end
+
+
+
+
+
+
+
+        local function BuildFrameFadeGroup(tools2)
+            local group, parent = tools2.group, tools2.parent
+
+
+            if not tools2.hoistToggle then
+                local ffEnable = group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Frame Fade"], db, "frameFadeEnabled", RefreshFrameFade), 30)
+                ffEnable.keepEnabled = true
+            end
+
+
+            group.disableChildrenOn = function(d) return not d.frameFadeEnabled end
+
+            local ffGlobal = group:AddWidget(GUI:CreateSlider(parent, L["Global Frame Fade"], 0, 1.0, 0.05, db, "frameFadeAlpha", nil, RefreshFrameFade, true), 55)
+            ffGlobal.hideOn = function(d) return d.frameFadeSplitCombat end
+            ffGlobal.tooltip = WithZeroNote(L["Opacity of every unit frame. Multiplies with the out-of-range and health fades."])
+            group:AddWidget(GUI:WithTooltip(GUI:CreateCheckbox(parent, L["Separate Combat Fade"], db, "frameFadeSplitCombat", function()
+                tools2.refreshStates()
+                RefreshFrameFade()
+            end), L["Uses one opacity out of combat and another in combat, in place of the single Global Frame Fade."]), 30)
+            local ffOOC = group:AddWidget(GUI:CreateSlider(parent, L["Out of Combat Frame Fade"], 0, 1.0, 0.05, db, "frameFadeAlphaOutOfCombat", nil, RefreshFrameFade, true), 55)
+            ffOOC.hideOn = function(d) return not d.frameFadeSplitCombat end
+            ffOOC.tooltip = WithZeroNote(L["Frame opacity while you are out of combat. The preview shows this value while you configure it."])
+            local ffCombat = group:AddWidget(GUI:CreateSlider(parent, L["In Combat Frame Fade"], 0, 1.0, 0.05, db, "frameFadeAlphaInCombat", nil, RefreshFrameFade, true), 55)
+            ffCombat.hideOn = function(d) return not d.frameFadeSplitCombat end
+            ffCombat.tooltip = WithZeroNote()
+            local ffInstance = group:AddWidget(GUI:CreateCheckbox(parent, L["Use In-Combat Fade In Instances"], db, "frameFadeInstanceUsesCombat", RefreshFrameFade), 30)
+            ffInstance.disableOn = function(d) return not d.frameFadeSplitCombat end
+            ffInstance.tooltip = L["Inside dungeons, raids, arenas and battlegrounds the frames hold the in-combat opacity the whole visit — no fading out between pulls."]
+            local ffHover = group:AddWidget(GUI:CreateCheckbox(parent, L["Show In-Combat Fade When Hovering"], db, "frameFadeHoverUsesCombat", RefreshFrameFade), 30)
+
+            ffHover.tooltip = format("%s\n\n%s",
+                L["Out of combat, a frame under the mouse uses the in-combat opacity so you can still read and interact with it."],
+                L["Without Separate Combat Fade, the frame shows at full opacity instead."])
+            local ffHoverScope = group:AddWidget(GUI:CreateDropdown(parent, L["Hover Applies To"], {
+                ALL   = L["All Frames"],
+                FRAME = L["Hovered Frame Only"],
+            }, db, "frameFadeHoverScope", RefreshFrameFade), 55)
+            ffHoverScope.disableOn = function(d) return not d.frameFadeHoverUsesCombat end
+            ffHoverScope.tooltip = L["All Frames lifts every unit frame while the mouse is on any of them, so the whole group is readable and clickable."]
+
+
+
+            if DF.IS_FOREVER then
+                local ffPet = group:AddWidget(GUI:CreateCheckbox(parent, L["Show When Pet Is Not Happy"], db, "frameFadeRevealUnhappyPet", function()
+                    local PH = DF.PetHappiness
+                    if PH and PH.WatchFrameFade then PH:WatchFrameFade() end
+                    RefreshFrameFade()
+                end), 30)
+                ffPet.tooltip = L["Shows your pet's frame through Frame Fade while it is Content or Unhappy."]
+            end
+        end
+
+
+
+
+
+
+
+        local function FrameFadeSummary(d)
+            if not d then return "" end
+            local parts = {}
+            local base = d.frameFadeSplitCombat and d.frameFadeAlphaOutOfCombat
+                                                 or d.frameFadeAlpha
+            base = tonumber(base)
+            if base then parts[#parts + 1] = format("%s %.2f", L["Alpha"], base) end
+            if d.frameFadeSplitCombat then
+                local inc = tonumber(d.frameFadeAlphaInCombat)
+                if inc then parts[#parts + 1] = format("%s %.2f", L["Combat"], inc) end
+            end
+            return table.concat(parts, " \194\183 ")
+        end
+
+
+
+
+
+
+        local band = OpenSection(L["Frame Fade"], "frame_fade", 1, FrameFadeSummary, nil, nil, BuildFrameFadeGroup, {
+            db = db, key = "frameFadeEnabled", label = L["Enable Frame Fade"],
+            onChanged = function()
+                RefreshFrameFade()
+                self:RefreshStates()
+                tools.ReflowMounted()
+            end,
+        })
+        BuildFrameFadeGroup({
+            group = band, parent = self.child,
+            refreshStates = function() self:RefreshStates() end,
+            hoistToggle = true,
+        })
+        CloseSection(band)
+
+
+
+
 
 
         Add(GUI:CreateHeader(self.child, L["Range"]), 40, 1)
@@ -1471,6 +1606,7 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
         local elementBand = OpenSection(L["Element-Specific Alpha"], "fading_elements", 1, ElementAlphaSummary, RangeFadeOff, nil,
             BuildElementAlphaGroup, {
                 db = db, key = "oorEnabled", label = L["Enable Element-Specific Alpha"],
+                tooltip = L["Fades each part of an out-of-range frame by its own amount instead of the whole frame at once. Useful for keeping names readable while the health bar dims."],
                 onChanged = function()
                     self:RefreshStates()
                     tools.ReflowMounted()
@@ -1603,13 +1739,21 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
             end), 55)
             hfThreshold.tooltip = L["Units at or above this health percent are faded."]
 
-            group:AddWidget(GUI:CreateCheckbox(parent, L["Cancel Fade on Dispellable Debuff"], db, "hfCancelOnDispel", function()
+
+
+            local hfReveal = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Below Threshold Through Frame Fade"], db, "healthFadeRevealsFrame", function()
+                RefreshHealthFade()
+                DF:UpdateAllFrames()
+            end), 30)
+            hfReveal.tooltip = L["Below the threshold the frame ignores Frame Fade and shows at full opacity, or at your In Combat Frame Fade with Separate Combat Fade on. Use it to hide healthy frames out of combat but still see anyone who is hurt."]
+
+            group:AddWidget(GUI:WithTooltip(GUI:CreateCheckbox(parent, L["Cancel Fade on Dispellable Debuff"], db, "hfCancelOnDispel", function()
                 DF:UpdateAllFrames()
                 DF:RefreshAllVisibleFrames()
-            end), 30)
+            end), L["Brings a faded frame back to full view while that player has a debuff you can dispel, so the fade never hides it. Only works while the Dispel Overlay is turned on."]), 30)
 
-            local hfFrameAlpha = group:AddWidget(GUI:CreateSlider(parent, L["Frame Alpha (Above Threshold)"], 0.1, 1.0, 0.05, db, "healthFadeAlpha", nil, RefreshHealthFade, true), 55)
-            hfFrameAlpha.tooltip = L["Frame opacity when health is above the threshold."]
+            local hfFrameAlpha = group:AddWidget(GUI:CreateSlider(parent, L["Frame Alpha (Above Threshold)"], 0, 1.0, 0.05, db, "healthFadeAlpha", nil, RefreshHealthFade, true), 55)
+            hfFrameAlpha.tooltip = WithZeroNote(L["Frame opacity when health is above the threshold."])
         end
 
 
@@ -1816,6 +1960,8 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
             HEALTH = L["Health Gradient"],
             CUSTOM = L["Custom Color"],
         }
+
+        if DF.IS_FOREVER then healthColorValues.HAPPINESS = L["Pet Happiness"] end
         local powerColorValues = {
             POWER = L["By Power Type"],
             CUSTOM = L["Custom Color"],
@@ -2247,6 +2393,129 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
             refreshStates = function() self:RefreshStates() end,
         })
         CloseSection(band)
+
+
+
+
+
+
+
+
+
+        if DF.IS_FOREVER then
+            local function ApplyPetHappiness()
+                if DF.ApplyPetSettings then DF:ApplyPetSettings() end
+            end
+            local function LivePetHappiness()
+                if DF.LightweightUpdatePetFrames then DF:LightweightUpdatePetFrames() end
+            end
+            local UFO = GUI.UnitFrameOptions
+            local happinessPositions = UFO and UFO.HappinessPositionOptions and UFO.HappinessPositionOptions()
+                or textAnchorValues
+            local function HappinessOff(d) return not d.petHappinessIconEnabled end
+
+            local function BuildPetHappinessGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+
+                group.disableChildrenOn = function(d) return not d.petEnabled end
+
+                if not tools2.hoistToggle then
+                    group:AddWidget(GUI:CreateCheckbox(parent, L["Show"], db, "petHappinessIconEnabled", function()
+                        ApplyPetHappiness()
+                        GateRefresh(tools2)
+                    end), 30)
+                end
+
+                local size = group:AddWidget(GUI:CreateSlider(parent, L["Size"], 8, 32, 1, db, "petHappinessIconSize",
+                    ApplyPetHappiness, LivePetHappiness, true), 55)
+                size.disableOn = HappinessOff
+
+                local position = group:AddWidget(GUI:CreateDropdown(parent, L["Position"], happinessPositions, db,
+                    "petHappinessIconAnchor", ApplyPetHappiness), 55)
+                position.disableOn = HappinessOff
+
+                local offX = group:AddWidget(GUI:CreateSlider(parent, L["Offset X"], -50, 50, 1, db, "petHappinessIconX",
+                    ApplyPetHappiness, LivePetHappiness, true), 55)
+                offX.disableOn = HappinessOff
+
+                local offY = group:AddWidget(GUI:CreateSlider(parent, L["Offset Y"], -50, 50, 1, db, "petHappinessIconY",
+                    ApplyPetHappiness, LivePetHappiness, true), 55)
+                offY.disableOn = HappinessOff
+
+                local tooltip = group:AddWidget(GUI:CreateCheckbox(parent, L["Show Tooltip"], db, "petHappinessIconTooltip",
+                    ApplyPetHappiness), 30)
+                tooltip.disableOn = HappinessOff
+                tooltip.tooltip = L["Hover the face to see your pet's damage, loyalty, diet, training points and experience."]
+
+                local PH = DF.PetHappiness
+                if PH and PH.TrendOptions then
+                    local trend = group:AddWidget(GUI:CreateDropdown(parent, L["Loyalty Arrow"], PH.TrendOptions(), db,
+                        "petHappinessIconTrend", ApplyPetHappiness), 55)
+                    trend.disableOn = HappinessOff
+                    trend.tooltip = L["A small arrow on the face's corner while your pet is losing (or gaining) loyalty."]
+                end
+
+                local hideHappy = group:AddWidget(GUI:CreateCheckbox(parent, L["Hide While Happy"], db,
+                    "petHappinessIconHideHappy", ApplyPetHappiness), 30)
+                hideHappy.disableOn = HappinessOff
+                hideHappy.tooltip = L["Show the face only when your pet is content or unhappy. Test mode always shows it."]
+            end
+
+
+            local function PetHappinessSummary(d)
+                if not d then return "" end
+                local where = happinessPositions[d.petHappinessIconAnchor]
+                return where or ""
+            end
+
+
+            local happinessBand = OpenSection(L["Pet Happiness"], "pets_happiness", 2, PetHappinessSummary, PetsOffRow, nil,
+                BuildPetHappinessGroup, {
+                    db = db, key = "petHappinessIconEnabled", label = L["Show"],
+                    disableOn = PetsOffRow,
+                    onChanged = function()
+                        ApplyPetHappiness()
+                        self:RefreshStates()
+                        tools.ReflowMounted()
+                    end,
+                })
+            happinessBand.disableChildrenOn = function(d) return not d.petEnabled end
+            BuildPetHappinessGroup({
+                group = happinessBand, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+                hoistToggle = true,
+            })
+            CloseSection(happinessBand)
+
+
+
+
+
+
+            local colorKeys = { border = "petHappinessColorBorder", name = "petHappinessColorName",
+                                only = "petHappinessColorOnlyUnhappy", mode = "petHealthColorMode" }
+            local function BuildPetHappinessColorsGroup(tools2)
+                local group, parent = tools2.group, tools2.parent
+                group.disableChildrenOn = function(d) return not d.petEnabled end
+                if UFO and UFO.AddHappinessColorControls then
+                    UFO.AddHappinessColorControls(group, parent, db, colorKeys, function()
+                        ApplyPetHappiness()
+                        GateRefresh(tools2)
+                    end, tools2.popout and PetsOffRow or nil)
+                end
+            end
+            local function PetHappinessColorsSummary(d)
+                if not (d and UFO and UFO.HappinessColorsText) then return "" end
+                return UFO.HappinessColorsText(d.petHappinessColorBorder, d.petHappinessColorName, d.petHealthColorMode)
+            end
+            local colorsBand = OpenSection(L["Color by Pet Happiness"], "pets_happiness_colors", 2,
+                PetHappinessColorsSummary, PetsOffRow, nil, BuildPetHappinessColorsGroup)
+            BuildPetHappinessColorsGroup({
+                group = colorsBand, parent = self.child,
+                refreshStates = function() self:RefreshStates() end,
+            })
+            CloseSection(colorsBand)
+        end
 
 
 
@@ -3390,7 +3659,8 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
             local group, parent = tools2.group, tools2.parent
             group:AddWidget(GUI:CreateSlider(parent, L["Frame Width"], 60, 300, 1, db, "frameWidth", UpdateFrames, function() DF:LightweightUpdateFrameSize() end, true), 55)
             group:AddWidget(GUI:CreateSlider(parent, L["Frame Height"], 20, 300, 1, db, "frameHeight", UpdateFrames, function() DF:LightweightUpdateFrameSize() end, true), 55)
-            group:AddWidget(GUI:CreateSlider(parent, L["Frame Padding"], 0, 10, 1, db, "framePadding", UpdateFrames, function() DF:LightweightUpdateFrameSize() end, true), 55)
+            group:AddWidget(GUI:WithTooltip(GUI:CreateSlider(parent, L["Frame Padding"], 0, 10, 1, db, "framePadding", UpdateFrames, function() DF:LightweightUpdateFrameSize() end, true),
+                L["Space between the edge of the frame and its health bar on every side, so the frame background shows as a margin around the bar."]), 55)
             group:AddWidget(GUI:CreateSlider(parent, L["Frame Scale"], 0.5, 2.0, 0.05, db, "frameScale", function() DF:UpdateContainerPosition() DF:UpdateRaidContainerPosition() UpdateFrames() end, function() DF:LightweightUpdateFrameScale() end, true), 55)
             local frameSpacingSlider = group:AddWidget(GUI:CreateSlider(parent, L["Frame Spacing"], -5, 50, 1, db, "frameSpacing", UpdateFrames, function() DF:LightweightUpdateFrameSpacing() end, true), 55)
             frameSpacingSlider.hideOn = function() return GUI.SelectedMode == "raid" and not db.raidUseGroups end
@@ -3671,112 +3941,6 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
 
 
-        local function RefreshFrameFade()
-            if DF.InvalidateHealthFadeCurve then DF:InvalidateHealthFadeCurve() end
-
-
-            if DF.ClearRangeCache then DF:ClearRangeCache() end
-            DF:RefreshAllVisibleFrames()
-            if DF.UpdateAllFrameAppearances then DF:UpdateAllFrameAppearances() end
-        end
-
-
-
-
-
-
-
-        local function BuildFrameFadeGroup(tools2)
-            local group, parent = tools2.group, tools2.parent
-
-
-            if not tools2.hoistToggle then
-                local ffEnable = group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Frame Fade"], db, "frameFadeEnabled", RefreshFrameFade), 30)
-                ffEnable.keepEnabled = true
-            end
-
-
-            group.disableChildrenOn = function(d) return not d.frameFadeEnabled end
-
-            local ffGlobal = group:AddWidget(GUI:CreateSlider(parent, L["Global Frame Fade"], 0.1, 1.0, 0.05, db, "frameFadeAlpha", nil, RefreshFrameFade, true), 55)
-            ffGlobal.hideOn = function(d) return d.frameFadeSplitCombat end
-            ffGlobal.tooltip = L["Opacity of every unit frame. Multiplies with the out-of-range and health fades."]
-            group:AddWidget(GUI:CreateCheckbox(parent, L["Separate Combat Fade"], db, "frameFadeSplitCombat", function()
-                tools2.refreshStates()
-                RefreshFrameFade()
-            end), 30)
-            local ffOOC = group:AddWidget(GUI:CreateSlider(parent, L["Out of Combat Frame Fade"], 0.1, 1.0, 0.05, db, "frameFadeAlphaOutOfCombat", nil, RefreshFrameFade, true), 55)
-            ffOOC.hideOn = function(d) return not d.frameFadeSplitCombat end
-            ffOOC.tooltip = L["Frame opacity while you are out of combat. The preview shows this value while you configure it."]
-            local ffCombat = group:AddWidget(GUI:CreateSlider(parent, L["In Combat Frame Fade"], 0.1, 1.0, 0.05, db, "frameFadeAlphaInCombat", nil, RefreshFrameFade, true), 55)
-            ffCombat.hideOn = function(d) return not d.frameFadeSplitCombat end
-            local ffInstance = group:AddWidget(GUI:CreateCheckbox(parent, L["Use In-Combat Fade In Instances"], db, "frameFadeInstanceUsesCombat", RefreshFrameFade), 30)
-            ffInstance.disableOn = function(d) return not d.frameFadeSplitCombat end
-            ffInstance.tooltip = L["Inside dungeons, raids, arenas and battlegrounds the frames hold the in-combat opacity the whole visit — no fading out between pulls."]
-            local ffHover = group:AddWidget(GUI:CreateCheckbox(parent, L["Show In-Combat Fade When Hovering"], db, "frameFadeHoverUsesCombat", RefreshFrameFade), 30)
-            ffHover.disableOn = function(d) return not d.frameFadeSplitCombat end
-            ffHover.tooltip = L["Out of combat, a frame under the mouse uses the in-combat opacity so you can still read and interact with it."]
-            local ffHoverScope = group:AddWidget(GUI:CreateDropdown(parent, L["Hover Applies To"], {
-                ALL   = L["All Frames"],
-                FRAME = L["Hovered Frame Only"],
-            }, db, "frameFadeHoverScope", RefreshFrameFade), 55)
-            ffHoverScope.disableOn = function(d) return not d.frameFadeSplitCombat or not d.frameFadeHoverUsesCombat end
-            ffHoverScope.tooltip = L["All Frames lifts every unit frame while the mouse is on any of them, so the whole group is readable and clickable."]
-        end
-
-
-
-
-
-
-
-        local function FrameFadeSummary(d)
-            if not d then return "" end
-            local parts = {}
-            local base = d.frameFadeSplitCombat and d.frameFadeAlphaOutOfCombat
-                                                 or d.frameFadeAlpha
-            base = tonumber(base)
-            if base then parts[#parts + 1] = format("%s %.2f", L["Alpha"], base) end
-            if d.frameFadeSplitCombat then
-                local inc = tonumber(d.frameFadeAlphaInCombat)
-                if inc then parts[#parts + 1] = format("%s %.2f", L["Combat"], inc) end
-            end
-            return table.concat(parts, " \194\183 ")
-        end
-
-
-
-
-
-
-        local band = OpenSection(L["Frame Fade"], "frame_fade", 2, FrameFadeSummary, nil, nil, BuildFrameFadeGroup, {
-            db = db, key = "frameFadeEnabled", label = L["Enable Frame Fade"],
-            onChanged = function()
-                RefreshFrameFade()
-                self:RefreshStates()
-                tools.ReflowMounted()
-            end,
-        })
-        BuildFrameFadeGroup({
-            group = band, parent = self.child,
-            refreshStates = function() self:RefreshStates() end,
-            hoistToggle = true,
-        })
-        CloseSection(band)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -4012,10 +4176,10 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
         local function BuildRaidModeGroup(tools2)
             local group, parent = tools2.group, tools2.parent
             if not tools2.hoistToggle then
-                group:AddWidget(GUI:CreateCheckbox(parent, L["Use Group-Based Layout"], db, "raidUseGroups", function()
+                group:AddWidget(GUI:WithTooltip(GUI:CreateCheckbox(parent, L["Use Group-Based Layout"], db, "raidUseGroups", function()
                     ApplyRaidUseGroups()
                     if GUI.RefreshCurrentPage then GUI:RefreshCurrentPage() end
-                end), 30)
+                end), L["Lays the raid out as separate groups 1 to 8. Turn it off to put everyone in one grid that wraps after a set number of players and sorts the whole raid together."]), 30)
             end
             group:AddWidget(GUI:CreateLabel(parent, L["Enabled: Players organized by raid groups (1-8).\nDisabled: All players in one flat grid."], 250), 45)
         end
@@ -4371,13 +4535,17 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
 
             local growthAnchorOptions = { _order = { "START", "CENTER", "END" }, START= CROSS_START, CENTER= L["Center"], END= CROSS_END }
-            group:AddWidget(GUI:CreateDropdown(parent, L["Grid Alignment"], growthAnchorOptions, db, "raidFlatGrowthAnchor", UpdateFrames), 55)
+            group:AddWidget(GUI:WithTooltip(GUI:CreateDropdown(parent, L["Grid Alignment"], growthAnchorOptions, db, "raidFlatGrowthAnchor", UpdateFrames),
+                L["Where the grid sits inside the space kept for a full 40-player raid when fewer players are shown. Center keeps it in the middle, and the other options push it to that edge."]), 55)
 
 
 
             local flatColumnLabel = db.growDirection == "VERTICAL" and L["Columns Grow From"] or L["Rows Grow From"]
+            local flatColumnTip = db.growDirection == "VERTICAL"
+                and L["Which side the first column starts at. New columns are added towards the other side as the raid fills."]
+                or L["Which edge the first row starts at. New rows are added towards the other edge as the raid fills."]
             local flatColumnOptions = { _order = { "START", "END" }, START= CROSS_START, END= CROSS_END }
-            group:AddWidget(GUI:CreateDropdown(parent, flatColumnLabel, flatColumnOptions, db, "raidFlatColumnAnchor", UpdateFrames), 55)
+            group:AddWidget(GUI:WithTooltip(GUI:CreateDropdown(parent, flatColumnLabel, flatColumnOptions, db, "raidFlatColumnAnchor", UpdateFrames), flatColumnTip), 55)
 
 
 
@@ -4457,9 +4625,9 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
             local group, parent = tools2.group, tools2.parent
 
             if not tools2.hoistToggle then
-                group:AddWidget(GUI:CreateCheckbox(parent, L["Enable Permanent Mover"], db, "permanentMover", function()
+                group:AddWidget(GUI:WithTooltip(GUI:CreateCheckbox(parent, L["Enable Permanent Mover"], db, "permanentMover", function()
                     DF:UpdatePermanentMoverVisibility()
-                end), 30)
+                end), L["Adds a handle beside your frames that stays on screen while they are locked. Drag it to move the frames, or click it to run the actions set below."]), 30)
             end
 
             local permMoverAnchor = group:AddWidget(
@@ -4518,17 +4686,23 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
                 actionValues[id] = data.label
             end
 
+            local actionTip = L["What clicking the handle this way does: Quick Switch opens a list of profiles to pick from, and Cycle Next moves straight to the next one. In combat only Open Settings, Reload UI, Ready Check and Pull Timer work."]
+
             local permActionLeft = group:AddWidget(GUI:CreateDropdown(parent, L["Left Click"], actionValues, db, "permanentMoverActionLeft"), 55)
             permActionLeft.disableOn = function(d) return not d.permanentMover end
+            permActionLeft.tooltip = actionTip
 
             local permActionRight = group:AddWidget(GUI:CreateDropdown(parent, L["Right Click"], actionValues, db, "permanentMoverActionRight"), 55)
             permActionRight.disableOn = function(d) return not d.permanentMover end
+            permActionRight.tooltip = actionTip
 
             local permActionShiftLeft = group:AddWidget(GUI:CreateDropdown(parent, L["Shift+Left Click"], actionValues, db, "permanentMoverActionShiftLeft"), 55)
             permActionShiftLeft.disableOn = function(d) return not d.permanentMover end
+            permActionShiftLeft.tooltip = actionTip
 
             local permActionShiftRight = group:AddWidget(GUI:CreateDropdown(parent, L["Shift+Right Click"], actionValues, db, "permanentMoverActionShiftRight"), 55)
             permActionShiftRight.disableOn = function(d) return not d.permanentMover end
+            permActionShiftRight.tooltip = actionTip
 
             local permPullTimer = group:AddWidget(GUI:CreateSlider(parent, L["Pull Timer Duration"], 3, 30, 1, db, "permanentMoverPullTimerDuration"), 55)
             permPullTimer.disableOn = function(d) return not d.permanentMover end
@@ -4565,6 +4739,7 @@ function DF:SetupGUIPages(GUI, CreateCategory, CreateSubTab, BuildPage)
 
         local band = OpenSection(L["Permanent Mover"], "frame_permanentmover", 1, PermMoverSummary, nil, nil, nil, {
             db = db, key = "permanentMover", label = L["Enable Permanent Mover"],
+            tooltip = L["Adds a handle beside your frames that stays on screen while they are locked. Drag it to move the frames, or click it to run the actions set below."],
             onChanged = function()
                 DF:UpdatePermanentMoverVisibility()
                 self:RefreshStates()

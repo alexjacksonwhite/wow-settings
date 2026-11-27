@@ -308,13 +308,15 @@ local function AttachCopyButtons()
 end
 
 -- ============
--- Split tabs (Loot, Whispers)
+-- Split tabs (Loot, Whispers, Trade)
 -- ============
 local SPLIT_TABS = {
     { name = "Loot", groups = { "LOOT", "MONEY" } },
     { name = "Whispers", groups = { "WHISPER", "BN_WHISPER" } },
+    { name = "Trade", channels = { _G["TRADE"] or "Trade" } },
 }
 local TAB_INTERACTIVE = true
+local JOIN_DELAY_SECONDS = 5
 
 local function FindChatWindow(name)
     if not GetChatWindowInfo then return end
@@ -336,23 +338,67 @@ local function ConfigureTab(tab)
     if alpha and FCF_SetWindowAlpha then FCF_SetWindowAlpha(tab, alpha) end
 end
 
+local function ChannelMatches(tabInfo, name)
+    local lowered = name:lower()
+    for _, base in ipairs(tabInfo.channels or {}) do
+        if lowered:sub(1, #base) == base:lower() then return true end
+    end
+    return false
+end
+
+-- Zone channels are left and rejoined as the player moves, and the frame drops them on leaving, so this runs on every join.
+local function RouteChannel(tab, name)
+    if tab.AddChannel and not (tab.ContainsChannel and tab:ContainsChannel(name)) then tab:AddChannel(name) end
+    if ChatFrame1 and ChatFrame1.RemoveChannel then ChatFrame1:RemoveChannel(name) end
+end
+
+local function RouteJoinedChannels(tabInfo, tab)
+    local list = { GetChannelList() }
+    for i = 2, #list, 3 do
+        if ChannelMatches(tabInfo, list[i]) then RouteChannel(tab, list[i]) end
+    end
+end
+
+local function IsChannelJoined(tabInfo)
+    local list = { GetChannelList() }
+    for i = 2, #list, 3 do
+        if ChannelMatches(tabInfo, list[i]) then return true end
+    end
+    return false
+end
+
+-- Trade is only auto-joined in cities, so elsewhere the tab would stay empty; join it once the server's own joins have settled.
+local function JoinMissingChannels()
+    if not JoinPermanentChannel then return end
+    for _, tabInfo in ipairs(SPLIT_TABS) do
+        if tabInfo.channels and FindChatWindow(tabInfo.name) and not IsChannelJoined(tabInfo) then
+            CullLog("chat", "joining %s, not in channel list", tabInfo.channels[1])
+            JoinPermanentChannel(tabInfo.channels[1])
+        end
+    end
+end
+
 local function EnsureSplitTab(tabInfo)
+    local groups = tabInfo.groups or {}
+    if tabInfo.channels and not (AddChatWindowChannel and GetChannelList and ChatFrame_RemoveAllChannels) then return end
     local tab = FindChatWindow(tabInfo.name)
     if not tab then
         FCF_OpenNewWindow(tabInfo.name)
         tab = FindChatWindow(tabInfo.name)
         if not tab then return end
         ChatFrame_RemoveAllMessageGroups(tab)
-        for _, group in ipairs(tabInfo.groups) do
+        if tabInfo.channels then ChatFrame_RemoveAllChannels(tab) end
+        for _, group in ipairs(groups) do
             if GroupExists(group) then ChatFrame_AddMessageGroup(tab, group) end
         end
     end
     ConfigureTab(tab)
     if ChatFrame1 then
-        for _, group in ipairs(tabInfo.groups) do
+        for _, group in ipairs(groups) do
             if GroupExists(group) then ChatFrame_RemoveMessageGroup(ChatFrame1, group) end
         end
     end
+    if tabInfo.channels then RouteJoinedChannels(tabInfo, tab) end
 end
 
 -- Opens each tab once, keeps its lines out of the main window, and leaves General focused.
@@ -361,6 +407,43 @@ local function EnsureSplitTabs()
     if not api or not ChatFrame_RemoveMessageGroup then return end
     for _, tabInfo in ipairs(SPLIT_TABS) do EnsureSplitTab(tabInfo) end
     if ChatFrame1 and FCF_SelectDockFrame then FCF_SelectDockFrame(ChatFrame1) end
+end
+
+local HIDDEN_CHANNELS = { "Services" }
+local JOIN_NOTICES = { YOU_JOINED = true, YOU_CHANGED = true }
+
+local function IsHiddenChannel(name)
+    local lowered = name:lower()
+    for _, base in ipairs(HIDDEN_CHANNELS) do
+        if lowered:sub(1, #base) == base:lower() then return true end
+    end
+    return false
+end
+
+local function HideChannel(name)
+    for i = 1, (NUM_CHAT_WINDOWS or 0) do
+        local frame = _G["ChatFrame" .. i]
+        if frame and frame.RemoveChannel then frame:RemoveChannel(name) end
+    end
+end
+
+local function HideJoinedChannels()
+    if not GetChannelList then return end
+    local list = { GetChannelList() }
+    for i = 2, #list, 3 do
+        if IsHiddenChannel(list[i]) then HideChannel(list[i]) end
+    end
+end
+
+local function OnChannelNotice(_, _, notice, _, _, _, _, _, _, _, baseName)
+    if not (JOIN_NOTICES[notice] and baseName and FindChatWindow) then return end
+    if IsHiddenChannel(baseName) then HideChannel(baseName) end
+    for _, tabInfo in ipairs(SPLIT_TABS) do
+        if tabInfo.channels and ChannelMatches(tabInfo, baseName) then
+            local tab = FindChatWindow(tabInfo.name)
+            if tab then RouteChannel(tab, baseName) end
+        end
+    end
 end
 
 -- ============
@@ -394,6 +477,12 @@ f:SetScript("OnEvent", function(self)
     hooksecurefunc("FCF_OpenNewWindow", WrapAllChatFrames)
 
     EnsureSplitTabs()
+    HideJoinedChannels()
+    if GetChannelList then C_Timer.After(JOIN_DELAY_SECONDS, JoinMissingChannels) end
+
+    local noticeFrame = CreateFrame("Frame")
+    noticeFrame:RegisterEvent("CHAT_MSG_CHANNEL_NOTICE")
+    noticeFrame:SetScript("OnEvent", OnChannelNotice)
 end)
 
 -- Slash command
@@ -406,5 +495,5 @@ SlashCmdList["CHATCOPY"] = ShowChatCopy
 table.insert(CullFeatures, { module = "Chat", label = "Clickable URLs", description = "Wraps URLs in chat as clickable links; click to copy" })
 table.insert(CullFeatures, { module = "Chat", label = "Copy Chat", description = "Copy button on chat frames + /chatcopy slash command" })
 table.insert(CullFeatures, { module = "Chat", label = "Short Channel Names", description = "Shows numbered chat channels as [1] instead of [1. General - Zone]" })
-table.insert(CullFeatures, { module = "Chat", label = "Loot and Whispers Tabs", description = "Opens Loot (loot, money) and Whispers chat tabs and removes those lines from General" })
+table.insert(CullFeatures, { module = "Chat", label = "Loot, Whispers and Trade Tabs", description = "Opens Loot (loot, money), Whispers and Trade (city trade channel) chat tabs and removes those lines from General; the Services channel is hidden from every tab" })
 -- GENERATED, edit src/modules/chat.lua

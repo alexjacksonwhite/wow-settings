@@ -1,0 +1,9 @@
+## Interface: 16001, 120000, 120100
+## Title: CullDev
+## Notes: Dev only. Runs the Lua script an agent wrote into script.lua and returns the result through CullDebug.
+## Author: Alex White
+## Version: 0.1
+## OptionalDeps: Cull
+
+run.lua
+script.lua

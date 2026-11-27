@@ -2103,26 +2103,18 @@ SlashCmdList["DFCCGLOBAL"] = function(msg)
             end
             
 
-            local scopesApplicable = {}
-            if frame.dfClickCastRegistered then
-                scopesApplicable.unitframes = true
-                scopesApplicable.blizzard = frame.dfIsBlizzardFrame
-            end
-            
-            print("  Applicable scopes:")
-            for scope, active in pairs(scopesApplicable) do
-                print("    " .. scope .. ": " .. tostring(active))
-            end
+            local frameScope = CC:GetFrameScope(frame)
+            print("  Frame scope: " .. tostring(frameScope)
+                .. "  registered=" .. tostring(frame.dfClickCastRegistered == true))
             
 
             print("  Enabled bindings:")
             for i, binding in ipairs(CC.db.bindings) do
                 if binding.enabled ~= false then
-                    local scope = binding.scope or "blizzard"
-                    local bindType = binding.bindType or "mouse"
+                    local on = CC:BindingScopeOn(binding, frameScope) and "ON " or "off"
                     local spellName = binding.spellName or binding.macroName or binding.actionType or "?"
                     local keyText = CC:GetBindingKeyText(binding)
-                    print("    [" .. scope .. "] " .. keyText .. " -> " .. spellName)
+                    print("    [" .. on .. "] " .. keyText .. " -> " .. spellName)
                 end
             end
             

@@ -1,5 +1,5 @@
 ## Interface: 120107, 120105, 50504, 20506, 11509, 16001
-## Version: 1.9.7 d
+## Version: 1.9.7 g
 
 ## Title: Plumber
 
@@ -57,7 +57,7 @@ Modules\Dreamseed.lua [AllowLoadGameType standard]
 Modules\MapPin.xml [AllowLoadGameType standard, camelot]
 Modules\RareAnnouncement.lua [AllowLoadGameType standard]
 Modules\PlayerChoiceUI.lua [AllowLoadGameType standard]
-Modules\Lockpicking.lua [AllowLoadGameType standard]
+Modules\Lockpicking.lua [AllowLoadGameType standard, camelot]
 #Modules\BlizzFix_EventToast.lua [AllowLoadGameType standard]
 Modules\TalkingHead.lua [AllowLoadGameType standard]
 Modules\AzerothianArchives.lua [AllowLoadGameType standard]

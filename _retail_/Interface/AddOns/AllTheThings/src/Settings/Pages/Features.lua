@@ -106,8 +106,22 @@ local checkboxAutomaticallySkipCutscenes = child:CreateCheckBox(L.SKIP_CUTSCENES
 function(self)
 	local checked = settings:GetTooltipSetting("Skip:Cutscenes")
 	self:SetChecked(checked)
-	self:SetScript("OnEvent", function(self, ...)
-		-- print(self, "OnEvent", ...)
+	self:SetScript("OnEvent", function(self, event, movieID)
+		-- print(self, "OnEvent", event, movieID)
+		if settings:GetTooltipSetting("Skip:Cutscenes:SeenOnly") then
+			-- Only movies report an ID, so in-engine cinematics always play in this mode.
+			if event ~= "PLAY_MOVIE" or not movieID then return end
+			local seen = ATTAccountWideData.SeenMovies
+			if not seen then
+				seen = {}
+				ATTAccountWideData.SeenMovies = seen
+			end
+			-- First viewing on this account: remember it and let it play.
+			if not seen[movieID] then
+				seen[movieID] = true
+				return
+			end
+		end
 		MovieFrame:Hide()
 		CinematicFrame_CancelCinematic()
 		app.print(RENOWN_LEVEL_UP_SKIP_BUTTON,CINEMATICS)
@@ -119,6 +133,23 @@ function(self)
 end)
 checkboxAutomaticallySkipCutscenes:SetATTTooltip(L.SKIP_CUTSCENES_CHECKBOX_TOOLTIP)
 checkboxAutomaticallySkipCutscenes:SetPoint("TOPLEFT", headerModules, "BOTTOMLEFT", -2, 0)
+
+local checkboxSkipSeenCutscenesOnly = child:CreateCheckBox(L.SKIP_SEEN_CUTSCENES_ONLY_CHECKBOX,
+function(self)
+	self:SetChecked(settings:GetTooltipSetting("Skip:Cutscenes:SeenOnly"))
+	if not settings:GetTooltipSetting("Skip:Cutscenes") then
+		self:Disable()
+		self:SetAlpha(0.4)
+	else
+		self:Enable()
+		self:SetAlpha(1)
+	end
+end,
+function(self)
+	settings:SetTooltipSetting("Skip:Cutscenes:SeenOnly", self:GetChecked())
+end)
+checkboxSkipSeenCutscenesOnly:SetATTTooltip(L.SKIP_SEEN_CUTSCENES_ONLY_CHECKBOX_TOOLTIP)
+checkboxSkipSeenCutscenesOnly:AlignBelow(checkboxAutomaticallySkipCutscenes, 1)
 
 local checkboxFilterMiniListTimerunning;
 if app.IsRetail and app.GameBuildVersion > 70000 then
@@ -145,7 +176,7 @@ if app.IsRetail and app.GameBuildVersion > 70000 then
 		app.HandleEvent("OnRecalculate_NewSettings")
 	end)
 	checkboxFilterMiniListTimerunning:SetATTTooltip(L.FILTER_MINI_LIST_FOR_TIMERUNNING_CHECKBOX_TOOLTIP)
-	checkboxFilterMiniListTimerunning:AlignBelow(checkboxAutomaticallySkipCutscenes, 1)
+	checkboxFilterMiniListTimerunning:AlignBelow(checkboxSkipSeenCutscenesOnly)
 end
 
 if app.IsClassic then
@@ -160,7 +191,7 @@ if app.IsClassic then
 	if checkboxFilterMiniListTimerunning then
 		checkboxAutomaticallyOpenProfessionList:AlignBelow(checkboxFilterMiniListTimerunning, -1)
 	else
-		checkboxAutomaticallyOpenProfessionList:AlignBelow(checkboxAutomaticallySkipCutscenes)
+		checkboxAutomaticallyOpenProfessionList:AlignBelow(checkboxSkipSeenCutscenesOnly, -1)
 	end
 
 	local OpenAuctionListAutomatically = child:CreateCheckBox(L.AUTO_AUCTION_LIST_CHECKBOX,
@@ -177,4 +208,22 @@ if app.IsClassic then
 	end);
 	OpenAuctionListAutomatically:SetATTTooltip(L.AUTO_AUCTION_LIST_CHECKBOX_TOOLTIP);
 	OpenAuctionListAutomatically:AlignBelow(checkboxAutomaticallyOpenProfessionList)
+else
+	-- Retail and Forever show the Auction Module as a tab on the Auction House, which this hides completely.
+	-- Note: rawget avoids the Localization table's MISSING LOCALE fallback (Forever doesn't export these strings yet)
+	local checkboxShowAuctionTab = child:CreateCheckBox(rawget(L, "AUCTION_TAB_CHECKBOX") or "Show the Auction House Module Tab",
+	function(self)
+		self:SetChecked(settings:GetTooltipSetting("Show:AuctionTab"));
+	end,
+	function(self)
+		settings:SetTooltipSetting("Show:AuctionTab", self:GetChecked());
+		local window = app:GetWindow("Auctions", true);
+		if window and window.UpdatePosition then window:UpdatePosition(); end
+	end);
+	checkboxShowAuctionTab:SetATTTooltip(rawget(L, "AUCTION_TAB_CHECKBOX_TOOLTIP") or "Enable this option if you want to see the Auction House Module provided with ATT.");
+	if checkboxFilterMiniListTimerunning then
+		checkboxShowAuctionTab:AlignBelow(checkboxFilterMiniListTimerunning, -1)
+	else
+		checkboxShowAuctionTab:AlignBelow(checkboxSkipSeenCutscenesOnly, -1)
+	end
 end

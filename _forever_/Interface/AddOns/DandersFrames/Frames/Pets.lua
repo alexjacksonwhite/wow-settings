@@ -758,7 +758,22 @@ end
 function DF:ApplyPetHealthColor(frame, db, ownerUnit, unit, test)
     if not (frame and frame.healthBar and db) then return end
 
-    if db.petHealthColorMode == "CLASS" then
+    local mode = db.petHealthColorMode
+
+
+
+
+
+    if mode == "HAPPINESS" then
+        local c = frame.dfHappinessHealth
+        if c then
+            frame.healthBar:SetStatusBarColor(c.r, c.g, c.b)
+            return
+        end
+        mode = "HEALTH"
+    end
+
+    if mode == "CLASS" then
         local class = test and test.class
         if not class and ownerUnit then
             local _, c = UnitClass(ownerUnit)
@@ -771,7 +786,7 @@ function DF:ApplyPetHealthColor(frame, db, ownerUnit, unit, test)
                 return
             end
         end
-    elseif db.petHealthColorMode == "HEALTH" then
+    elseif mode == "HEALTH" then
         if test then
             local tex = frame.healthBar:GetStatusBarTexture()
             if tex then
@@ -799,7 +814,7 @@ function DF:ApplyPetHealthColor(frame, db, ownerUnit, unit, test)
 
         frame.healthBar:SetStatusBarColor(0, 0.8, 0)
         return
-    elseif db.petHealthColorMode == "CUSTOM" then
+    elseif mode == "CUSTOM" then
         local c = db.petHealthColor or {r = 0, g = 0.8, b = 0}
         frame.healthBar:SetStatusBarColor(c.r, c.g, c.b)
         return
@@ -964,6 +979,11 @@ function DF:ApplyPetFrameStyle(frame)
 
     if frame.border then
         DF.Border:Apply(frame.border, DF.Border:BuildSpec(db, "pet"))
+
+
+        if frame.dfHappinessBorder and DF.PetHappiness then
+            DF.PetHappiness.PaintBorder(frame.border, frame.dfHappinessBorder, db.petBorderColor)
+        end
     end
     
 
@@ -980,7 +1000,8 @@ function DF:ApplyPetFrameStyle(frame)
     frame.nameText:SetPoint(nameAnchor, frame.healthBar, nameAnchor, nameX, nameY)
     
 
-    local nameColor = db.petNameColor or {r = 1, g = 1, b = 1}
+
+    local nameColor = frame.dfHappinessName or db.petNameColor or {r = 1, g = 1, b = 1}
     frame.nameText:SetTextColor(nameColor.r, nameColor.g, nameColor.b)
     
 
@@ -1001,6 +1022,9 @@ function DF:ApplyPetFrameStyle(frame)
         local healthColor = db.petHealthTextColor or {r = 1, g = 1, b = 1}
         frame.healthText:SetTextColor(healthColor.r, healthColor.g, healthColor.b)
     end
+
+
+    if DF.IS_FOREVER and DF.PetHappiness then DF.PetHappiness:UpdateGroupFrame(frame) end
 end
 
 
@@ -1060,6 +1084,8 @@ function DF:UpdatePetFrame(frame)
         DF:UpdatePetFrameTestMode(frame)
         DF:SetPetFrameVisible(frame, true)
         DF:UpdatePetAuras(frame)
+
+        if DF.IS_FOREVER and DF.PetHappiness then DF.PetHappiness:UpdateGroupFrame(frame) end
         return
     end
 
@@ -1076,6 +1102,9 @@ function DF:UpdatePetFrame(frame)
         DF:UpdatePetPower(frame)
         DF:SetPetFrameVisible(frame, true)
         DF:UpdatePetAuras(frame)
+
+
+        if DF.IS_FOREVER and DF.PetHappiness then DF.PetHappiness:UpdateGroupFrame(frame) end
     else
         DF:SetPetFrameVisible(frame, false)
     end

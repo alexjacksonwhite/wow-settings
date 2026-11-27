@@ -3,9 +3,11 @@ local ADDON_NAME = ...
 CullAddonPath = "Interface\\AddOns\\" .. ADDON_NAME .. "\\"
 
 -- Feature flags, flipped by editing this table. XPBar is the old bar under the portrait, being sunset.
+-- TargetComboPoints true keeps Blizzard's combo points on the target frame, false (default) hides them.
 -- XPOnName and XPOnPortrait are alternatives: at most one is on, and if both are set the portrait ring wins.
 -- A table already in CullFlags (the tests and scripts/fakewow.py set one) replaces this one whole.
 CullFlags = CullFlags or {
+  TargetComboPoints = false,
   XPBar = false,
   XPOnName = false,
   XPOnPortrait = true,
@@ -37,6 +39,57 @@ end
 function CullRegisterEvent(frame, event)
   return pcall(frame.RegisterEvent, frame, event)
 end
+
+-- ============
+-- Debug log (docs/debug-mode.md). CullDebug.enabled and CullDebug.categories decide what is kept.
+-- ============
+local LOG_MAX_LINES = 2000
+local LOG_MAX_AGE_DAYS = 3
+local SECONDS_PER_DAY = 86400
+local SECRET_TEXT = "secret"
+
+-- True when debug mode and this category are on. Call it before building expensive arguments.
+function CullLogActive(category)
+  local debug = CullDebug
+  return debug ~= nil and debug.enabled == true and debug.categories ~= nil and debug.categories[category] == true
+end
+
+-- Keeps "HH:MM:SS category message" when the category is on. Every argument is shown as text, secrets as "secret".
+function CullLog(category, message, ...)
+  if not CullLogActive(category) then return end
+  local count = select("#", ...)
+  local shown = {}
+  for i = 1, count do
+    local value = select(i, ...)
+    shown[i] = IsSecret(value) and SECRET_TEXT or tostring(value)
+  end
+  local ok, text = pcall(string.format, message, unpack(shown, 1, count))
+  if not ok then text = message .. " (bad format)" end
+  local line = date("%H:%M:%S") .. " " .. category .. " " .. text
+  local log = CullDebug.log or {}
+  CullDebug.log = log
+  table.insert(log, line)
+  while #log > LOG_MAX_LINES do table.remove(log, 1) end
+  CullDebug.logStamp = time()
+  if CullDebug.echo then CullPrint(line) end
+end
+
+-- Drops a log nobody has written to for LOG_MAX_AGE_DAYS, so a forgotten one is not parsed at every login.
+function CullLogExpire()
+  local debug = CullDebug
+  if debug and debug.log and debug.logStamp and time() - debug.logStamp > LOG_MAX_AGE_DAYS * SECONDS_PER_DAY then
+    debug.log, debug.logStamp = nil, nil
+  end
+end
+CullLogExpire()
+
+local logLogin = CreateFrame("Frame")
+CullRegisterEvent(logLogin, "PLAYER_LOGIN")
+logLogin:SetScript("OnEvent", function()
+  if CullDebug and CullDebug.enabled then
+    CullPrint("Debug mode is on, " .. #(CullDebug.log or {}) .. " log lines. /cull debug off to stop.", CullColors.alert)
+  end
+end)
 
 -- ============
 -- Frame lists Cull hides
@@ -347,29 +400,6 @@ local function ShowRestedLeave()
   ShowCombatNotice(RESTED_LEAVE_NOTICE.glyphs, RESTED_LEAVE_NOTICE.color, RESTED_LEAVE_NOTICE)
 end
 
-local function HideTargetComboPoints()
-  ---@type table?
-  local tf = TargetFrame
-  if not tf then return end
-
-  local cp =
-      tf.ComboPoints
-      ---@diagnostic disable-next-line: undefined-field
-      or _G.TargetFrameComboPoints
-      or (tf.TargetFrameContent
-          and tf.TargetFrameContent.TargetFrameContentMain
-          and tf.TargetFrameContent.TargetFrameContentMain.ComboPoints)
-
-  if not cp then return end
-  if cp.__ticker then return end
-
-  cp.__ticker = C_Timer.NewTicker(0.2, function()
-    if cp then
-      ForceAlpha0(cp)
-    end
-  end)
-end
-
 -- Shared accessor for the health bar / mana bar / hit indicator container.
 ---@return table?
 local function GetPlayerFrameContentMain()
@@ -398,6 +428,23 @@ local function KillTexture(tex)
   hooksecurefunc(tex, "SetAlpha", function(self, alpha) if alpha ~= 0 then self:SetAlpha(0) end end)
   hooksecurefunc(tex, "Show", function(self) self:Hide() end)
   hooksecurefunc(tex, "SetShown", function(self) self:Hide() end)
+end
+
+local function HideTargetComboPoints()
+  if CullFlags.TargetComboPoints then return end
+  ---@type table
+  local tf = TargetFrame or {}
+
+  local cp =
+      _G.ComboFrame
+      or tf.ComboPoints
+      ---@diagnostic disable-next-line: undefined-field
+      or _G.TargetFrameComboPoints
+      or (tf.TargetFrameContent
+          and tf.TargetFrameContent.TargetFrameContentMain
+          and tf.TargetFrameContent.TargetFrameContentMain.ComboPoints)
+
+  KillTexture(cp)
 end
 
 -- Helpers playerframe.lua reads, which loads right after this file.
@@ -632,12 +679,6 @@ end)
 C_Timer.After(1, ApplySafe)
 
 -- ============
--- Slash commands
--- ============
-SLASH_RL1 = "/rl"
-SlashCmdList["RL"] = function() ReloadUI() end
-
--- ============
 -- Feature Registry
 -- ============
 CullFeatures = {}
@@ -645,7 +686,6 @@ local mainFeatures = {
   { module = "Core", label = "Class Resource Bars", description = "Hides combo points, runes, shards, insanity, etc. below player portrait" },
   { module = "Core", label = "Alternate Power Bars", description = "Hides stagger, soul fragments, ebon might bars and swaps frame chrome to 1-bar variant" },
   { module = "Core", label = "Pet Power Bar", description = "Hides pet mana bar" },
-  { module = "Core", label = "Target Combo Points", description = "Hides combo points on target frame" },
   { module = "Core", label = "Player Power Bar", description = "Hides energy/mana bar via alpha" },
   { module = "Core", label = "Power Feedback Flash", description = "Hides mana/energy feedback overlay" },
   { module = "Core", label = "Player Hit Indicator", description = "Hides hit/heal numbers on player portrait" },
@@ -656,10 +696,12 @@ local mainFeatures = {
   { module = "Core", label = "PTR Feedback Position", description = "Moves the PTR/Beta feedback prompt to the top-left corner" },
   { module = "Core", label = "Combat Notice", description = "Shows red/green text on combat enter/leave" },
   { module = "Core", label = "Rested Level Text", description = "Shows a still Zz in place of the player level while resting, and hides the looping rest icon" },
-  { module = "Core", label = "/rl", description = "Reload UI shortcut" },
 }
 for _, entry in ipairs(mainFeatures) do
   table.insert(CullFeatures, entry)
+end
+if not CullFlags.TargetComboPoints then
+  table.insert(CullFeatures, { module = "Core", label = "Target Combo Points", description = "Hides the stock combo points on the target frame" })
 end
 if CullFlags.XPBar then
   table.insert(CullFeatures, { module = "Core", label = "Custom XP Bar", description = "Replaces the default experience bar with a purple bar (blue while rested) under the player portrait" })

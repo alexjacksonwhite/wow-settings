@@ -108,7 +108,7 @@ if C_AuctionHouse then
 		-- Attempt to search manually with the link.
 		local link = reference.link or reference.silentLink;
 		if link then
-			AuctionHouseFrame.SearchBar.SearchBox:SetText(GetItemInfo(link))
+			AuctionHouseFrame.SearchBar.SearchBox:SetText("\"" .. GetItemInfo(link) .. "\"")
 			AuctionHouseFrame.SearchBar:StartSearch();
 		end
 	end
@@ -622,6 +622,7 @@ if app.IsRetail then
 end
 
 app:CreateWindow("Auctions", {
+	SettingsGroup = "Progress",
 	Commands = { "attauctions" },
 	TooltipAnchor = "ANCHOR_RIGHT",
 	IgnoreQuestUpdates = true,
@@ -705,7 +706,17 @@ app:CreateWindow("Auctions", {
 					AuctionHouseFrameTabSideBar:SetPoint("BOTTOMLEFT", AuctionHouseFrame, "BOTTOMRIGHT")
 				end
 
-				if app.IsRetail then
+				if app.IsRetail and not app.Settings:GetTooltipSetting("Show:AuctionTab") then
+					-- The player turned the Auction Module tab off: hide it (and the module) completely
+					self:Hide()
+					if app.AuctionHouseTab then
+						app.AuctionHouseTab:SetChecked(false)
+						app.AuctionHouseTab:Hide()
+					end
+					if AuctionHouseFrameTabSideBar and AuctionHouseFrameTabSideBar.selTab == 1 then
+						AuctionHouseFrameTabSideBar.selTab = 0
+					end
+				elseif app.IsRetail then
 					self:SetResizable(false)
 					self:SetWidth(350)
 					self.CloseButton:Disable()	-- Hiding would be better, but it reasserts itself too often for that
@@ -725,6 +736,7 @@ app:CreateWindow("Auctions", {
 						app.AuctionHouseTab:SetPoint("TOPLEFT", AuctionHouseFrameTabSideBar, "TOPRIGHT", -2, -52)
 						AuctionHouseFrameTabSideBar.Tabs[#AuctionHouseFrameTabSideBar.Tabs + 1] = app.AuctionHouseTab
 					end
+					app.AuctionHouseTab:Show()
 
 					local function toggleAHTab()
 						local newState = not self:IsShown()
@@ -1001,6 +1013,11 @@ app:CreateWindow("Auctions", {
 					description = L.AUCTIONS_OTHER_ITEMS_DESC,
 					SortPriority = 2,
 				}),
+				app.CreateRawText(INVTYPE_PROFESSION_GEAR, {
+					Metas = { "ProfessionGear" },
+					icon = 7427775,
+					SortPriority = 2,
+				}),
 				app.CreateCustomHeader(app.HeaderConstants.QUESTS, {	-- Quest
 					Metas = { "ItemAsHQT" },
 					description = L.AUCTIONS_QUEST_ITEMS_DESC,
@@ -1064,6 +1081,9 @@ app:CreateWindow("Auctions", {
 							end
 							if key == "itemID" and searchResult.sourceID then
 								key = "sourceID";
+							end
+							if key == "sourceID" and searchResult.requireSkill then
+								__type = "ProfessionGear"
 							end
 							value = searchResult[key];
 

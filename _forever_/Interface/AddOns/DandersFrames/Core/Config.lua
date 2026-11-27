@@ -1738,6 +1738,7 @@ DF.PartyDefaults = {
     healthFadeEnabled = false,
     healthFadeAlpha = 0.5,
     healthFadeThreshold = 100,
+    healthFadeRevealsFrame = false,
     hfCancelOnDispel = true,
 
 
@@ -2427,6 +2428,21 @@ DF.PartyDefaults = {
     petHealthTextColor = {r = 1, g = 1, b = 1},
     petHealthX = -2,
     petHealthY = 0,
+
+
+
+
+    petHappinessColorBorder = false,
+    petHappinessColorName = false,
+    petHappinessColorOnlyUnhappy = true,
+    petHappinessIconAnchor = "OUTSIDE_RIGHT",
+    petHappinessIconEnabled = true,
+    petHappinessIconHideHappy = false,
+    petHappinessIconSize = 14,
+    petHappinessIconTooltip = true,
+    petHappinessIconTrend = "LOSING",
+    petHappinessIconX = 2,
+    petHappinessIconY = 0,
     petMatchOwnerHeight = false,
     petMatchOwnerWidth = true,
     petNameAnchor = "CENTER",
@@ -2551,6 +2567,7 @@ DF.PartyDefaults = {
     frameFadeHoverUsesCombat = false,
     frameFadeHoverScope = "ALL",
     frameFadeInstanceUsesCombat = false,
+    frameFadeRevealUnhappyPet = false,
 
 
     pingIconAlpha = 1,

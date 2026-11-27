@@ -6,10 +6,8 @@
 -- Both fonts are licensed under the SIL Open Font License (OFL) and
 -- bundled directly in Cull/fonts/.
 
-local DEBUG = false
-
-local function dbg(msg)
-  if DEBUG then CullPrint("Fonts: " .. msg) end
+local function dbg(message, ...)
+  CullLog("fonts", message, ...)
 end
 
 local FONTS = {
@@ -20,7 +18,7 @@ local FONTS = {
 
 local ACTIVE = FONTS.roboto
 
-dbg("file loaded, CullAddonPath=" .. tostring(CullAddonPath))
+dbg("file loaded, CullAddonPath=%s", CullAddonPath)
 
 -- Verify a font file loads correctly by checking the path round-trips
 local function FontExists(path, uniqueName)
@@ -33,7 +31,7 @@ end
 local uiFont   = FontExists(ACTIVE.ui,   "__CullFontTestUI")   and ACTIVE.ui   or nil
 local chatFont = FontExists(ACTIVE.chat, "__CullFontTestChat") and ACTIVE.chat or nil
 
-dbg("uiFont=" .. tostring(uiFont) .. " chatFont=" .. tostring(chatFont))
+dbg("uiFont=%s chatFont=%s", uiFont, chatFont)
 
 local function ApplyFont(obj, path, size, flags)
   if not path then return end
@@ -126,12 +124,12 @@ local function ApplyFonts()
     local obj = _G[name]
     if obj and obj.SetFont then
       local ok, err = pcall(obj.SetFont, obj, uiFont, 25, "")
-      if DEBUG then
+      if CullLogActive("fonts") then
         local current = obj.GetFont and obj:GetFont() or "?"
-        dbg("FCT " .. name .. " ok=" .. tostring(ok) .. " path=" .. tostring(current))
+        dbg("FCT %s ok=%s path=%s", name, ok, current)
       end
     else
-      dbg("FCT " .. name .. " = nil or no SetFont")
+      dbg("FCT %s = nil or no SetFont", name)
     end
   end
 
@@ -139,10 +137,10 @@ local function ApplyFonts()
   local function ApplyCombatTextFontStrings(rootName)
     local root = _G[rootName]
     if not root then
-      dbg("FCT walk " .. rootName .. " = nil")
+      dbg("FCT walk %s = nil", rootName)
       return
     end
-    dbg("FCT walk " .. rootName .. " found, scanning...")
+    dbg("FCT walk %s found, scanning...", rootName)
     local seen = {}
     local function visit(f, depth)
       if not f or depth > 5 or seen[f] then return end
@@ -155,7 +153,7 @@ local function ApplyFonts()
               local ok2, path, size, flags = pcall(r.GetFont, r)
               if ok2 then
                 if path ~= uiFont then
-                  dbg("FCT walk fix FontString: " .. tostring(path) .. " -> " .. uiFont)
+                  dbg("FCT walk fix FontString: %s -> %s", path, uiFont)
                 end
                 pcall(r.SetFont, r, uiFont, size or 25, flags or "")
               end
@@ -185,7 +183,7 @@ local function ApplyFonts()
       for _, frameName in ipairs({ "CombatText", "CombatTextFrame", "FloatingCombatTextFrame" }) do
         local f = _G[frameName]
         if f then
-          dbg("FCT ticker scanning: " .. frameName)
+          dbg("FCT ticker scanning: %s", frameName)
           local seen = {}
           local function visit(frame, depth)
             if not frame or depth > 5 or seen[frame] then return end
@@ -197,7 +195,7 @@ local function ApplyFonts()
                   if ok and typ == "FontString" and r.GetFont and r.SetFont then
                     local ok2, path = pcall(r.GetFont, r)
                     if ok2 and path and path ~= uiFont then
-                      dbg("FCT ticker fix: " .. tostring(path) .. " -> " .. uiFont)
+                      dbg("FCT ticker fix: %s -> %s", path, uiFont)
                       pcall(r.SetFont, r, uiFont, 25, "")
                     end
                   end
@@ -228,11 +226,8 @@ local function ApplyFonts()
   -- Hook MissionCombatTextFontOutline to catch resets
   if _G.MissionCombatTextFontOutline and _G.MissionCombatTextFontOutline.SetFont then
     hooksecurefunc(_G.MissionCombatTextFontOutline, "SetFont", function(self, path, size, flags)
-      if DEBUG and path and not path:find("Roboto") then
-        dbg("ALERT: MissionCombatTextFontOutline.SetFont called with non-Roboto: " .. tostring(path))
-        CullFontDebug = CullFontDebug or {}
-        CullFontDebug.alerts = CullFontDebug.alerts or {}
-        table.insert(CullFontDebug.alerts, "SetFont non-Roboto: " .. tostring(path))
+      if path and CullLogActive("fonts") and not path:find("Roboto") then
+        dbg("ALERT: MissionCombatTextFontOutline.SetFont called with non-Roboto: %s", path)
       end
     end)
     dbg("Hooked MissionCombatTextFontOutline.SetFont")
@@ -240,17 +235,14 @@ local function ApplyFonts()
 
   dbg("applied")
 
-  if DEBUG then
-    CullFontDebug = CullFontDebug or {}
-    CullFontDebug.timestamp = date("%H:%M:%S")
-    CullFontDebug.uiFont = uiFont
-    CullFontDebug.chatFont = chatFont
-    CullFontDebug.DAMAGE_TEXT_FONT = _G.DAMAGE_TEXT_FONT
-    CullFontDebug.COMBAT_TEXT_FONT = _G.COMBAT_TEXT_FONT
+  if CullLogActive("fonts") then
+    local mission = "?"
     if _G.MissionCombatTextFontOutline then
       local ok, path = pcall(_G.MissionCombatTextFontOutline.GetFont, _G.MissionCombatTextFontOutline)
-      if ok then CullFontDebug.MissionCombatTextFontOutlineFont = path end
+      if ok then mission = path end
     end
+    dbg("uiFont=%s chatFont=%s DAMAGE_TEXT_FONT=%s COMBAT_TEXT_FONT=%s MissionCombatTextFontOutline=%s",
+      uiFont, chatFont, _G.DAMAGE_TEXT_FONT, _G.COMBAT_TEXT_FONT, mission)
   end
 end
 

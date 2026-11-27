@@ -39,6 +39,8 @@ local CreateFrame = CreateFrame
 
 
 
+
+
 local GF = {}
 GUI.GroupFrames = GF
 
@@ -136,6 +138,71 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local SUBS = {
+    group = function()
+        local out = {}
+        for _, mode in ipairs({ "party", "raid" }) do
+            local m = mode
+            out[#out + 1] = {
+                key = m,
+                label = (m == "raid") and L["Raid Frames"] or L["Party Frames"],
+                accent = GUI.GetThemeColorFor and GUI.GetThemeColorFor(m == "raid") or nil,
+                isOn = (m == "raid") and GF.RaidOn or GF.PartyOn,
+                setOn = function(on) GF.SetMode(m, on) end,
+                openModule = "group", openTab = m,
+            }
+        end
+        return out
+    end,
+}
+
+
+
+function GUI:ModuleSubSwitches(def)
+    if type(def) == "string" then def = GUI:GetModule(def) end
+    local fn = def and (def.subSwitches or SUBS[def.id])
+    if type(fn) ~= "function" then return {} end
+    local ok, list = pcall(fn)
+    return (ok and type(list) == "table") and list or {}
+end
+
+
+
+
+
+
+
+
+local function FoldKey(id) return "modules:" .. tostring(id) end
+
+function GUI:IsModuleListFolded(id)
+    local store = GUI.GetCollapsedGroups and GUI:GetCollapsedGroups()
+    return (store and store[FoldKey(id)]) and true or false
+end
+
+function GUI:SetModuleListFolded(id, folded)
+    local store = GUI.GetCollapsedGroups and GUI:GetCollapsedGroups()
+    if not store then return end
+    store[FoldKey(id)] = folded and true or nil
+end
+
+
+
+
 function GUI:ModulesPageModel()
     local on, off, soon = {}, {}, {}
     for _, def in ipairs(GUI:GetModules()) do
@@ -161,7 +228,11 @@ local ROW_H, SUB_H = 40, 32
 local GAP = 9
 local ROW_GAP = 4
 local ICON_BOX, ICON_GLYPH = 30, 18
-local SUB_INDENT = 40
+local FOLD_W = 22
+local BOX_X = FOLD_W + 2
+local NAME_X = BOX_X + ICON_BOX + 12
+local SUB_INDENT = NAME_X - 12
+local SWITCH_W, SWITCH_H = 32, 16
 local ICONS = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\"
 local C = GUI.Colors
 
@@ -331,7 +402,6 @@ end
 
 
 
-
 local function MakeRow(sub)
     local row = CreateFrame("Frame", nil, view.body)
     row:SetHeight(sub and SUB_H or ROW_H)
@@ -339,15 +409,33 @@ local function MakeRow(sub)
 
     local x = 12
     if not sub then
+
+        local fold = GUI:CreateGlyphButton(row, {
+            texture = ICONS .. "expand_more.png", size = 16, width = FOLD_W, height = ROW_H,
+            onClick = function() if row.onFold then row.onFold() end end,
+        })
+        fold:SetPoint("LEFT", row, "LEFT", 2, 0)
+        fold:Hide()
+        row.Fold = fold
+
         local box = CreateFrame("Frame", nil, row)
         box:SetSize(ICON_BOX, ICON_BOX)
-        box:SetPoint("LEFT", row, "LEFT", 10, 0)
+        box:SetPoint("LEFT", row, "LEFT", BOX_X, 0)
         box.surface = GUI:CreateRoundedSurface(box, { radius = 6, border = false, fill = RGBA(C.text, 0.05) })
         local icon = box:CreateTexture(nil, "ARTWORK")
         icon:SetSize(ICON_GLYPH, ICON_GLYPH)
         icon:SetPoint("CENTER", box, "CENTER", 0, 0)
         row.Box, row.Icon = box, icon
-        x = 10 + ICON_BOX + 12
+        x = NAME_X
+    else
+
+        row:EnableMouse(true)
+        row:SetScript("OnEnter", function(self)
+            if self.disabledReason then
+                GUI:ShowTooltip(self, { title = self.disabledTitle, lines = { self.disabledReason } })
+            end
+        end)
+        row:SetScript("OnLeave", function() GUI:HideTooltip() end)
     end
 
     local open = CreateFrame("Button", nil, row, "BackdropTemplate")
@@ -361,9 +449,12 @@ local function MakeRow(sub)
     end)
     row.Open = open
 
-    local switch = GUI:CreateCheckRow(row, {
-        label = "",
-        onClick = function(want) if row.onSwitch then row.onSwitch(want, row.Switch) end end,
+
+
+    local switch = GUI:CreateSwitch(row, {
+        rounded = true, width = SWITCH_W, height = SWITCH_H,
+        accent = function() return row.switchAccent end,
+        onToggle = function(want) if row.onSwitch then row.onSwitch(want, row.Switch) end end,
     })
     switch:SetPoint("RIGHT", open, "LEFT", -12, 0)
     row.Switch = switch
@@ -471,8 +562,9 @@ local function PaintModuleRow(row, def, on, soon)
     local sw = not soon and SwitchFor(def)
     if sw then
         row.Switch:Show()
+        row.switchAccent = a
+        row.Switch:SetEnabled(true)
         row.Switch:SetChecked(on)
-        if row.Switch.ApplyThemeColor then row.Switch.ApplyThemeColor(a) end
         row.onSwitch = function(want, checkbox) sw(want, checkbox, RefreshAll) end
     else
         row.Switch:Hide()
@@ -497,21 +589,47 @@ local function PaintModuleRow(row, def, on, soon)
 end
 
 
-local function PaintSubRow(row, mode)
-    local on = (mode == "raid") and GF.RaidOn() or GF.PartyOn()
-    local a = GUI.GetThemeColorFor and GUI.GetThemeColorFor(mode == "raid") or GUI:GetAccent()
-    PaintPlate(row, on)
-    row.Name:SetText(mode == "raid" and L["Raid Frames"] or L["Party Frames"])
-    row.Name:SetAlpha(on and 1 or 0.7)
-    row.Status:SetText("")
+
+local function PaintFold(row, def, hasSubs)
+    if not hasSubs then
+        row.Fold:Hide()
+        row.onFold = nil
+        return
+    end
+    local folded = GUI:IsModuleListFolded(def.id)
+    row.Fold:SetGlyph(ICONS .. (folded and "chevron_right.png" or "expand_more.png"))
+    row.Fold:Show()
+    row.onFold = function()
+        GUI:SetModuleListFolded(def.id, not GUI:IsModuleListFolded(def.id))
+        GUI:RefreshModulesView()
+    end
+end
+
+
+local function PaintSubRow(row, def, e)
+    local on = e.isOn and e.isOn() and true or false
+    local off, reason = false, nil
+    if e.disabled then off, reason = e.disabled() end
+    off = off and true or false
+    PaintPlate(row, on and not off)
+    row.Name:SetText(e.label or "")
+    row.Name:SetAlpha((on and not off) and 1 or 0.7)
+    row.Status:SetText((not on and e.offStatus) and (e.offStatus() or "") or "")
     row.Soon:Hide()
     row.Switch:Show()
+    row.switchAccent = e.accent or ModAccent(def)
+    row.Switch:SetEnabled(not off)
     row.Switch:SetChecked(on)
-    if row.Switch.ApplyThemeColor then row.Switch.ApplyThemeColor(a) end
-    row.onSwitch = function(want) GF.SetMode(mode, want); RefreshAll() end
-    row.Open.target, row.Open.targetTab = "group", mode
-    row.Open:SetShown(on)
-    row.Open:SetEnabled(on and not GUI:IsModulePickLocked("group", mode))
+    row.disabledTitle = off and e.label or nil
+    row.disabledReason = off and reason or nil
+    row.onSwitch = function(want)
+        if e.setOn then e.setOn(want) end
+        RefreshAll()
+    end
+    row.Open.target, row.Open.targetTab = e.openModule, e.openTab
+    row.Open:SetShown(on and not off and e.openModule ~= nil)
+    row.Open:SetEnabled(on and not off and e.openModule ~= nil
+        and not GUI:IsModulePickLocked(e.openModule, e.openTab))
 end
 
 function GUI:RefreshModulesView()
@@ -555,17 +673,20 @@ function GUI:RefreshModulesView()
                 local isOn = g.key == "on"
                 local row = GetRow(def.id, false)
                 PaintModuleRow(row, def, isOn, g.key == "soon")
+
+
+
+                local subs = (g.key ~= "soon") and GUI:ModuleSubSwitches(def) or {}
+                PaintFold(row, def, #subs > 0)
                 row:ClearAllPoints()
                 row:SetPoint("TOPLEFT", body, "TOPLEFT", x0, -y)
                 row:SetWidth(cw)
                 row:Show()
                 y = y + ROW_H + ROW_GAP
-
-
-                if def.id == "group" then
-                    for _, mode in ipairs({ "party", "raid" }) do
-                        local sr = GetRow("group:" .. mode, true)
-                        PaintSubRow(sr, mode)
+                if #subs > 0 and not GUI:IsModuleListFolded(def.id) then
+                    for _, e in ipairs(subs) do
+                        local sr = GetRow(def.id .. ":" .. tostring(e.key), true)
+                        PaintSubRow(sr, def, e)
                         sr:ClearAllPoints()
                         sr:SetPoint("TOPLEFT", body, "TOPLEFT", x0 + SUB_INDENT, -y)
                         sr:SetWidth(cw - SUB_INDENT)

@@ -6,6 +6,8 @@
 
 local MAX_RUNS = 10
 local SNAPSHOT_COMMAND = "all"
+local LOGIN_COMMAND = "login"
+local SNAPSHOT_DELAY = 2
 local DEFAULT_DEPTH = 2
 local MOUSE_ANCESTORS = 4
 
@@ -159,18 +161,21 @@ local function Resolve(path)
     return node
 end
 
-local function Store(command, lines)
+local SLOTS = { [SNAPSHOT_COMMAND] = "snapshot", [LOGIN_COMMAND] = "login" }
+
+local function Store(command, lines, quiet)
     CullDebug = CullDebug or {}
     local run = { time = date("%Y-%m-%d %H:%M:%S"), command = command, lines = lines }
-    if command == SNAPSHOT_COMMAND then
-        CullDebug.snapshot = run
-        CullPrint("Debug: snapshot saved (" .. #lines .. " lines). /reload to write it to disk.")
+    local slot = SLOTS[command]
+    if slot then
+        CullDebug[slot] = run
+        if not quiet then CullPrint("Debug: " .. slot .. " saved (" .. #lines .. " lines). /reload to write it to disk.") end
         return
     end
     CullDebug.runs = CullDebug.runs or {}
     table.insert(CullDebug.runs, run)
     while #CullDebug.runs > MAX_RUNS do table.remove(CullDebug.runs, 1) end
-    CullPrint("Debug: run " .. #CullDebug.runs .. " saved (" .. #lines .. " lines). /reload to write it to disk.")
+    if not quiet then CullPrint("Debug: run " .. #CullDebug.runs .. " saved (" .. #lines .. " lines). /reload to write it to disk.") end
 end
 
 local function Fail(message)
@@ -208,14 +213,15 @@ local function DebugSet(words)
     Store("set " .. path .. " " .. method, lines)
 end
 
-local function DebugEval(_, msg)
-    local code = msg:match("^%s*%S+%s+%S+%s+(.+)$")
-    if not code then return Fail("usage: eval <expression>") end
+local function EvalInto(lines, code)
     local chunk, err = loadstring("return " .. code)
     if not chunk then chunk, err = loadstring(code) end
-    if not chunk then return Fail("syntax error: " .. tostring(err)) end
+    table.insert(lines, "eval " .. code)
+    if not chunk then
+        table.insert(lines, "syntax error: " .. tostring(err))
+        return false
+    end
     local results = Pack(pcall(chunk))
-    local lines = { "eval " .. code }
     if not results[1] then
         table.insert(lines, "error: " .. Show(results[2]))
     else
@@ -224,7 +230,23 @@ local function DebugEval(_, msg)
         end
         if results.n == 1 then table.insert(lines, "no results") end
     end
+    return true
+end
+
+local function DebugEval(_, msg)
+    local code = msg:match("^%s*%S+%s+%S+%s+(.+)$")
+    if not code then return Fail("usage: eval <expression>") end
+    local lines = {}
+    if not EvalInto(lines, code) then return Fail(lines[2]) end
     Store("eval " .. code, lines)
+end
+
+-- Runs a list of Lua snippets as one stored run. The CullDev addon calls it with the agent's script.
+function CullDebugRunScript(snippets)
+    local lines = {}
+    for _, code in ipairs(snippets) do EvalInto(lines, code) end
+    Store("script", lines, true)
+    return #lines
 end
 
 local function PathTo(object)
@@ -288,13 +310,59 @@ local function Environment(lines)
     Collect(lines, "combat", InCombatLockdown())
 end
 
-local function DebugAll()
+local function DebugAll(command, quiet)
     local lines = {}
     Environment(lines)
     for _, root in ipairs(DEFAULT_ROOTS) do WalkRoot(lines, root[1], root[2]) end
     for _, root in ipairs(CullDebug and CullDebug.watch or {}) do WalkRoot(lines, root.path, root.depth) end
-    Store(SNAPSHOT_COMMAND, lines)
+    Store(command or SNAPSHOT_COMMAND, lines, quiet)
 end
+
+local function Enabled()
+    return CullDebug ~= nil and CullDebug.enabled == true
+end
+
+local function DebugOn()
+    CullDebug = CullDebug or {}
+    CullDebug.enabled = true
+    CullPrint("Debug: mode on. Snapshots are saved at login and logout, categories: " .. (next(CullDebug.categories or {}) and "set" or "none, use cat <name> on") .. ".")
+end
+
+local function DebugOff()
+    if CullDebug then CullDebug.enabled = false end
+    CullPrint("Debug: mode off.")
+end
+
+local function DebugCategory(words)
+    local name, state = words[3], words[4] and words[4]:lower()
+    CullDebug = CullDebug or {}
+    CullDebug.categories = CullDebug.categories or {}
+    if not name then
+        local names = {}
+        for category in pairs(CullDebug.categories) do table.insert(names, category) end
+        table.sort(names)
+        return CullPrint("Debug: categories " .. (#names > 0 and table.concat(names, ", ") or "none"))
+    end
+    if state ~= "on" and state ~= "off" then return Fail("usage: cat <name> on|off") end
+    CullDebug.categories[name] = state == "on" or nil
+    CullPrint("Debug: category " .. name .. " " .. state)
+end
+
+local function DebugClear()
+    if CullDebug then CullDebug.log, CullDebug.logStamp = nil, nil end
+    CullPrint("Debug: log cleared.")
+end
+
+local autoFrame = CreateFrame("Frame")
+CullRegisterEvent(autoFrame, "PLAYER_ENTERING_WORLD")
+CullRegisterEvent(autoFrame, "PLAYER_LOGOUT")
+autoFrame:SetScript("OnEvent", function(_, event)
+    if not Enabled() then return end
+    if event == "PLAYER_LOGOUT" then return DebugAll(SNAPSHOT_COMMAND, true) end
+    C_Timer.After(SNAPSHOT_DELAY, function()
+        if Enabled() then DebugAll(LOGIN_COMMAND, true) end
+    end)
+end)
 
 local function DebugWatch(words)
     local path = words[3]
@@ -404,16 +472,22 @@ local COMMANDS = {
     watch = DebugWatch,
     unwatch = DebugUnwatch,
     trace = DebugTrace,
+    on = DebugOn,
+    off = DebugOff,
+    cat = DebugCategory,
+    clear = DebugClear,
 }
+
+local USAGE = "on|off, cat <name> [on|off], clear, tree <path> [depth], set <path> <Method> [args], eval <expression>, mouse, watch <path> [depth], unwatch <path>, trace on|off|dump"
 
 CullCommands = CullCommands or {}
 CullCommandUsage = CullCommandUsage or {}
-CullCommandUsage["debug"] = "tree <path> [depth], set <path> <Method> [args], eval <expression>, mouse, watch <path> [depth], unwatch <path>, trace on|off|dump"
+CullCommandUsage["debug"] = USAGE
 CullCommands["debug"] = function(_, words, msg)
     if not (words and words[2]) then return DebugAll() end
     local handler = COMMANDS[words[2]:lower()]
     if not handler then
-        CullPrint("Debug: (no args = everything) | tree <path> [depth] | set <path> <Method> [args] | eval <expression> | mouse | watch <path> [depth] | unwatch <path> | trace on|off|dump")
+        CullPrint("Debug: (no args = everything) | " .. USAGE:gsub(", ", " | "))
         return
     end
     handler(words, msg or "")

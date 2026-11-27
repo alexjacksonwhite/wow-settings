@@ -559,21 +559,112 @@ end
 
 function CC:ShouldBindingApplyToFrame(binding, frame)
     if not binding or not frame then return false end
-    
-
-    local frames = binding.frames or { dandersFrames = true, otherFrames = true }
-    
+    return self:BindingScopeOn(binding, self:GetFrameScope(frame))
+end
 
 
 
-    local isDandersFrame = frame.dfIsDandersFrame == true
-    
 
-    if isDandersFrame then
-        return frames.dandersFrames == true
-    else
-        return frames.otherFrames == true
+
+
+
+
+
+
+
+
+
+
+
+function CC:BindingScopeOn(binding, scope)
+    local frames = binding and binding.frames
+    if type(frames) ~= "table" then return true end
+    if scope == "other" then return frames.otherFrames == true end
+    local scopes = frames.scopes
+    if type(scopes) == "table" then
+        local v = scopes[scope]
+        if type(v) == "boolean" then return v end
     end
+    return frames.dandersFrames == true
+end
+
+
+
+function CC:BindingOnAnyFrame(binding)
+    if self:BindingScopeOn(binding, "other") then return true end
+    for _, scope in ipairs(self.FRAME_SCOPES) do
+        if self:BindingScopeOn(binding, scope) then return true end
+    end
+    return false
+end
+
+
+
+
+function CC:NormalizeBindingScopes(binding)
+    if type(binding) ~= "table" then return end
+    local resolved = {}
+    local any = false
+    for _, scope in ipairs(self.FRAME_SCOPES) do
+        local on = self:BindingScopeOn(binding, scope)
+        resolved[scope] = on
+        any = any or on
+    end
+    local other = self:BindingScopeOn(binding, "other")
+    binding.frames = { dandersFrames = any, otherFrames = other, scopes = resolved }
+end
+
+
+
+
+
+
+
+
+
+
+function CC:GetFrameScope(frame)
+    if not frame or frame.dfIsDandersFrame ~= true then return "other" end
+    local ufUnit = frame.dfUFUnit
+    if type(ufUnit) == "string" then return ufUnit end
+    return frame.isRaidFrame and "raid" or "party"
+end
+
+
+
+
+
+function CC:GetMacroMapForScope(scope)
+    if not self.unifiedMacroMap then
+        self.unifiedMacroMap = self:BuildUnifiedMacroMap()
+    end
+    if self.scopeMapsFor ~= self.unifiedMacroMap then
+        self.scopeMacroMaps = {}
+        self.scopeMapsFor = self.unifiedMacroMap
+    end
+    local map = self.scopeMacroMaps[scope]
+    if not map then
+        map = self:BuildUnifiedMacroMap(scope)
+        self.scopeMacroMaps[scope] = map
+    end
+    return map
+end
+
+function CC:GetMacroMapForFrame(frame)
+    return self:GetMacroMapForScope(self:GetFrameScope(frame))
+end
+
+
+
+function CC:RefreshFrameScope(frame)
+    if not (frame and self.registeredFrames and self.registeredFrames[frame]) then return end
+    if not (self.db and self.db.enabled) then return end
+    if InCombatLockdown() then
+        self:Defer("bindingRefresh")
+        return
+    end
+    self:ApplyBindingsToFrameUnified(frame)
+    self:UpdateFrameBindingAttributes(frame)
 end
 
 
@@ -1210,6 +1301,19 @@ end
 
 
 
+
+
+function CC:BindingScopesOverlap(a, b)
+    if not (self:BindingOnAnyFrame(a) and self:BindingOnAnyFrame(b)) then return true end
+    if self:BindingScopeOn(a, "other") and self:BindingScopeOn(b, "other") then return true end
+    for _, scope in ipairs(self.FRAME_SCOPES) do
+        if self:BindingScopeOn(a, scope) and self:BindingScopeOn(b, scope) then return true end
+    end
+    return false
+end
+
+
+
 function CC:FindDuplicateBinding(newBinding, excludeIndex)
     if not self.db or not self.db.bindings then return nil end
     
@@ -1257,7 +1361,7 @@ function CC:FindDuplicateBinding(newBinding, excludeIndex)
                 end
             end
             
-            if sameKey and sameMods and sameAction then
+            if sameKey and sameMods and sameAction and self:BindingScopesOverlap(newBinding, existing) then
                 return i
             end
         end
@@ -1288,7 +1392,7 @@ function CC:FindKeyConflicts(newBinding, excludeIndex)
 
             local sameMods = (newBinding.modifiers or "") == (existing.modifiers or "")
             
-            if sameKey and sameMods then
+            if sameKey and sameMods and self:BindingScopesOverlap(newBinding, existing) then
                 table.insert(conflicts, {
                     index = i,
                     binding = existing
@@ -2214,8 +2318,7 @@ function CC:BuildMacroTextForBinding(binding, forGlobalBinding)
 
 
 
-        local frames = binding.frames or { dandersFrames = true, otherFrames = true }
-        local appliesToFrames = frames.dandersFrames or frames.otherFrames
+        local appliesToFrames = CC:BindingOnAnyFrame(binding)
         local hasMouseover
         if forGlobalBinding then
 
@@ -2283,8 +2386,7 @@ function CC:BuildMacroTextForBinding(binding, forGlobalBinding)
         
     elseif actionType == "focus" then
         local parts = {}
-        local frames = binding.frames or { dandersFrames = true, otherFrames = true }
-        local appliesToFrames = frames.dandersFrames or frames.otherFrames
+        local appliesToFrames = CC:BindingOnAnyFrame(binding)
         local hasMouseover
         if forGlobalBinding then
             hasMouseover = fallback.mouseover == true
@@ -2305,8 +2407,7 @@ function CC:BuildMacroTextForBinding(binding, forGlobalBinding)
         
     elseif actionType == "assist" then
         local parts = {}
-        local frames = binding.frames or { dandersFrames = true, otherFrames = true }
-        local appliesToFrames = frames.dandersFrames or frames.otherFrames
+        local appliesToFrames = CC:BindingOnAnyFrame(binding)
         local hasMouseover
         if forGlobalBinding then
             hasMouseover = fallback.mouseover == true
@@ -2340,8 +2441,7 @@ function CC:BuildMacroTextForBinding(binding, forGlobalBinding)
 
 
 
-        local frames = binding.frames or { dandersFrames = true, otherFrames = true }
-        local appliesToFrames = frames.dandersFrames or frames.otherFrames
+        local appliesToFrames = CC:BindingOnAnyFrame(binding)
         local hasMouseover
         if forGlobalBinding then
             hasMouseover = fallback.mouseover == true
@@ -2490,8 +2590,7 @@ function CC:BuildCombinedMacroForBindings(bindings, forGlobalBinding)
         spell = GetCastSpellName(friendlyBinding, spell)
         
 
-        local frames = friendlyBinding.frames or { dandersFrames = true, otherFrames = true }
-        local appliesToFrames = frames.dandersFrames or frames.otherFrames
+        local appliesToFrames = CC:BindingOnAnyFrame(friendlyBinding)
         
 
         local hasMouseover = forGlobalBinding and fb.mouseover == true or (not forGlobalBinding and (appliesToFrames or fb.mouseover == true))
@@ -2518,8 +2617,7 @@ function CC:BuildCombinedMacroForBindings(bindings, forGlobalBinding)
         spell = GetCastSpellName(hostileBinding, spell)
         
 
-        local frames = hostileBinding.frames or { dandersFrames = true, otherFrames = true }
-        local appliesToFrames = frames.dandersFrames or frames.otherFrames
+        local appliesToFrames = CC:BindingOnAnyFrame(hostileBinding)
         
 
         local hasMouseover = forGlobalBinding and fb.mouseover == true or (not forGlobalBinding and (appliesToFrames or fb.mouseover == true))
@@ -2544,8 +2642,7 @@ function CC:BuildCombinedMacroForBindings(bindings, forGlobalBinding)
         anySpell = GetCastSpellName(anyBinding, anySpell)
         
 
-        local frames = anyBinding.frames or { dandersFrames = true, otherFrames = true }
-        local appliesToFrames = frames.dandersFrames or frames.otherFrames
+        local appliesToFrames = CC:BindingOnAnyFrame(anyBinding)
         
 
         local hasMouseover = forGlobalBinding and fb.mouseover == true or (not forGlobalBinding and (appliesToFrames or fb.mouseover == true))
@@ -2695,13 +2792,17 @@ function CC:ResolveColdStartProfile(reason)
     end)
 end
 
-function CC:BuildUnifiedMacroMap()
+
+
+
+
+function CC:BuildUnifiedMacroMap(scope)
     local macroMap = {}
 
 
     local keyGroups = {}
     for i, binding in ipairs(self.db.bindings) do
-        if binding.enabled ~= false then
+        if binding.enabled ~= false and (scope == nil or self:BindingScopeOn(binding, scope)) then
             local keyString = self:GetBindingKeyString(binding)
             if keyString then
                 if not keyGroups[keyString] then
@@ -3003,7 +3104,13 @@ function CC:ApplyBindingsToFrameUnified(frame, skipKeyboardUpdate, quiet)
     local thirdPartyHasUnit = type(tpUnit) == "string" and tpUnit ~= ""
     local useProxy = isDandersFrame or isBlizzardFrame or thirdPartyHasUnit
 
-    for keyString, data in pairs(self.unifiedMacroMap) do
+
+
+
+
+    local frameMap = self:GetMacroMapForFrame(frame)
+
+    for keyString, data in pairs(frameMap) do
         local binding = data.templateBinding
         if self:ShouldBindingApplyToFrame(binding, frame) then
             hasAnyBindings = true
@@ -3070,7 +3177,7 @@ function CC:ApplyBindingsToFrameUnified(frame, skipKeyboardUpdate, quiet)
 
 
     local isThirdPartyFrame = not frame.dfIsDandersFrame and not frame.dfIsBlizzardFrame
-    for keyString, data in pairs(self.unifiedMacroMap) do
+    for keyString, data in pairs(frameMap) do
         local binding = data.templateBinding
 
 
@@ -3823,6 +3930,7 @@ SlashCmdList["DFCCFRAMEATTRS"] = function()
     print("  " .. DF.OUT.SECTION .. "Frame State|r")
     print("  registered=" .. tostring(frame.dfClickCastRegistered) .. 
           ", isDandersFrame=" .. tostring(frame.dfIsDandersFrame) ..
+          ", scope=" .. tostring(CC:GetFrameScope(frame)) ..
           ", handlersSetup=" .. tostring(frame.dfKeyboardHandlersSetup))
 end
 

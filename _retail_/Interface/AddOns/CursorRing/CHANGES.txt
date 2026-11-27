@@ -1,16 +1,10 @@
-lightweight tag 625ebcb279476be570b289a7738ac9b6bd57b35a v1.6.2
+lightweight tag d0ac605bfe7234294e0c50b00773ae0b32cb002b v1.7.0
 Author:	GitHub <noreply@github.com>
-Date:	Tue Oct 13 16:22:19 2026 -0400
+Date:	Mon Nov 23 11:57:03 2026 -0500
 
-commit 625ebcb279476be570b289a7738ac9b6bd57b35a
+commit d0ac605bfe7234294e0c50b00773ae0b32cb002b
 Author: Alex Pierce <48069006+RedAntisocial@users.noreply.github.com>
-Date:   Tue Oct 13 16:22:19 2026 -0400
+Date:   Mon Nov 23 11:57:03 2026 -0500
 
-    ToC Bump
-
-commit bc3498df96575586cd47708a31383bff3e0fea94
-Author: Alex Pierce <48069006+RedAntisocial@users.noreply.github.com>
-Date:   Tue Oct 13 16:20:50 2026 -0400
-
-    ToC Update
+    Update version number to 1.7.0
 

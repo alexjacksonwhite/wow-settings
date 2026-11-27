@@ -1,12 +1,12 @@
 <Ui xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
-    <Script file="ExtraObjectives\CataObjectives.lua"/>
-    <Script file="ExtraObjectives\ClassicObjectives.lua"/>
-    <Script file="ExtraObjectives\SeasonObjectives.lua"/>
-    <Script file="ExtraObjectives\TbcObjectives.lua"/>
-    <Script file="ExtraObjectives\WotlkObjectives.lua"/>
+    <!-- Names the leading edge of this group after this XML. The files below stamp individually (they all
+         import l10n at file scope), but the first one's parse would otherwise land on whichever TOC entry
+         precedes this group.-->
+    <Script>QuestieLoader:StampLoadBoundary()</Script>
 
     <Script file="Journey\MyJourney.lua"/>
     <Script file="Journey\QuestsByZone.lua"/>
+    <Script file="Journey\QuestsByFaction.lua"/>
     <Script file="Journey\Search.lua"/>
 
     <Script file="MinimapIcon\MinimapIcon.lua"/>
@@ -18,6 +18,7 @@
     <Script file="Options\Map.lua"/>
     <Script file="Options\Minimap.lua"/>
     <Script file="Options\Nameplates.lua"/>
+    <Script file="Options\Profiles.lua"/>
     <Script file="Options\Social.lua"/>
     <Script file="Options\Sounds.lua"/>
     <Script file="Options\Tooltips.lua"/>
@@ -31,10 +32,15 @@
     <Script file="Zones\Kalimdor.lua"/>
     <Script file="Zones\Outland.lua"/>
     <Script file="Zones\Northrend.lua"/>
+    <Script file="Zones\Cataclysm.lua"/>
     <Script file="Zones\TheMaelstrom.lua"/>
+    <Script file="Zones\Pandaria.lua"/>
     <Script file="Zones\Raids.lua"/>
     <Script file="Zones\ZoneSections.lua"/>
+    <Script file="Zones\Scenarios.lua"/>
+    <Script file="Zones\ZephrasIsle.lua"/>
 
+    <Script file="AutoQuesting.lua"/>
     <Script file="Classes.lua"/>
     <Script file="Comms.lua"/>
     <Script file="DebugMessages.lua"/>
@@ -42,6 +48,7 @@
     <Script file="Generics.lua"/>
     <Script file="KeyboardShortcuts.lua"/>
     <Script file="Map.lua"/>
+    <Script file="ProfessionStations.lua"/>
     <Script file="Professions.lua"/>
     <Script file="QuestStates.lua"/>
     <Script file="Races.lua"/>

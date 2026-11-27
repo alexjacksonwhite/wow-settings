@@ -1,31 +1,25 @@
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+
 ---@class QuestieProfessions
-local QuestieProfessions = QuestieLoader:CreateModule("QuestieProfessions");
+local QuestieProfessions = QuestieLoader:CreateModule("QuestieProfessions")
 ---@type QuestieQuest
-local QuestieQuest = QuestieLoader:ImportModule("QuestieQuest");
+local QuestieQuest = QuestieLoader:ImportModule("QuestieQuest")
+---@type Expansions
+local Expansions = QuestieLoader:ImportModule("Expansions")
 
 ---@type l10n
 local l10n = QuestieLoader:ImportModule("l10n")
-
 local playerProfessions = {}
 local professionTable = {}
 local professionNames = {}
+---@type table<number, boolean> Skill line IDs of the professions, for clients that report them
+local professionIds = {}
+---@type table<SpecializationKeys, string>
 local specializationNames
-local alternativeProfessionNames = {}
 
 -- Fast local references
-local ExpandSkillHeader, GetNumSkillLines, GetSkillLineInfo, IsSpellKnown = ExpandSkillHeader, GetNumSkillLines, GetSkillLineInfo, IsSpellKnown
-
-hooksecurefunc("AbandonSkill", function(skillIndex)
-    local skillName = GetSkillLineInfo(skillIndex)
-    if skillName and professionTable[skillName] then
-        if playerProfessions[professionTable[skillName]] then
-            Questie:Debug(Questie.DEBUG_DEVELOP, "Unlearned profession: " .. skillName .. "(" .. professionTable[skillName] .. ")")
-            playerProfessions[professionTable[skillName]] = nil
-            --? Reset all autoBlacklisted quests if a skill is abandoned
-            QuestieQuest.ResetAutoblacklistCategory("skill")
-        end
-    end
-end)
+local IsSpellKnown = QuestieCompat.IsSpellKnown
 
 function QuestieProfessions:Init()
 
@@ -40,51 +34,64 @@ function QuestieProfessions:Init()
             end
         end
     end
-
-    for professionName, professionId in pairs(alternativeProfessionNames) do
-        professionTable[professionName] = professionId
-    end
-
-    QuestieProfessions.professionTable = professionTable
 end
 
---- Returns if a skill increased and learning a new profession, does not however return if a skill is unlearned
----@return boolean HasProfessionUpdate @Returns true if the players profession skill has increased
+---Refreshes known professions and reports changes that can affect available quests.
+---@return boolean HasProfessionUpdate @True for a skill threshold increase, a new profession, or an unlearned profession.
 ---@return boolean HasNewProfession @Returns true if the player has learned a new profession
 function QuestieProfessions:Update()
-    Questie:Debug(Questie.DEBUG_DEVELOP, "QuestieProfession: Update")
-    ExpandSkillHeader(0)
+    Questie.Debug(Questie.DEBUG_DEVELOP, "QuestieProfession: Update")
     local hasProfessionUpdate = false
     local hasNewProfession = false
 
     --- Used to compare to be able to detect if a profession has been learned
     local temporaryPlayerProfessions = {}
 
-    for i=1, GetNumSkillLines() do
-        if i > 14 then break; end -- We don't have to go through all the weapon skills
+    QuestieCompat.ExpandAllSkillHeaders()
+    -- MoP's "Ways of Cooking" add skill lines before the weapon skills.
+    local maxSkillLineToCheck = Expansions.Current >= Expansions.MoP and 20 or 14
+    for i = 1, QuestieCompat.GetNumSkillLines() do
+        local skillName, isHeader, skillRank, skillLineId = QuestieCompat.GetSkillLineInfo(i)
+        -- Without skill line IDs the localized names are matched, so only the leading profession lines are checked.
+        if (not skillLineId) and i > maxSkillLineToCheck then break end
 
-        local skillName, isHeader, _, skillRank, _, _, _, _, _, _, _, _, _ = GetSkillLineInfo(i)
-        if (not isHeader) and professionTable[skillName] then
-            temporaryPlayerProfessions[professionTable[skillName]] = {skillName, skillRank}
+        local professionId
+        if skillLineId then
+            professionId = professionIds[skillLineId] and skillLineId
+        else
+            professionId = professionTable[skillName]
+        end
+        if skillName and (not isHeader) and professionId then
+            temporaryPlayerProfessions[professionId] = {skillName, skillRank}
         end
     end
 
     for professionId, _ in pairs(temporaryPlayerProfessions) do
         if not playerProfessions[professionId] then
-            Questie:Debug(Questie.DEBUG_DEVELOP, "New profession: " .. temporaryPlayerProfessions[professionId][1])
-            -- This is kept here for legacy support, even though it's not really true...
+            Questie.Debug(Questie.DEBUG_DEVELOP, "New profession: " .. temporaryPlayerProfessions[professionId][1])
             hasProfessionUpdate = true
-            -- A new profession was learned
             hasNewProfession = true
 
             --? Reset all autoBlacklisted quests if a new skill is learned
             QuestieQuest.ResetAutoblacklistCategory("skill")
-        elseif temporaryPlayerProfessions[professionId][2] > playerProfessions[professionId][2] and(temporaryPlayerProfessions[professionId][2] % 5 == 0) then
-            -- We only want to update every 5 skill levels because all other progressions won't unlock new quests
-            Questie:Debug(Questie.DEBUG_DEVELOP, "Profession update: " .. temporaryPlayerProfessions[professionId][1] .. " " .. playerProfessions[professionId][2] .. " -> " .. temporaryPlayerProfessions[professionId][2])
-            hasProfessionUpdate = true -- A profession leveled up, not something like "Defense"
+        else
+            local oldRank = playerProfessions[professionId][2]
+            local newRank = temporaryPlayerProfessions[professionId][2]
+            if newRank > oldRank and (math.floor(oldRank / 5) ~= math.floor(newRank / 5)) then
+                -- We only want to update every 5 skill levels because all other progressions won't unlock new quests
+                Questie.Debug(Questie.DEBUG_DEVELOP, "Profession update: " .. temporaryPlayerProfessions[professionId][1] .. " " .. oldRank .. " -> " .. newRank)
+                hasProfessionUpdate = true
+            end
         end
     end
+    for professionId, profession in pairs(playerProfessions) do
+        if not temporaryPlayerProfessions[professionId] then
+            Questie.Debug(Questie.DEBUG_DEVELOP, "Unlearned profession: " .. profession[1] .. "(" .. professionId .. ")")
+            QuestieQuest.ResetAutoblacklistCategory("skill")
+            hasProfessionUpdate = true
+        end
+    end
+
     playerProfessions = temporaryPlayerProfessions
     return hasProfessionUpdate, hasNewProfession
 end
@@ -112,6 +119,24 @@ local function _HasSkillLevel(profession, skillLevel)
     return (not skillLevel) or (playerProfessions[profession] and playerProfessions[profession][2] >= skillLevel)
 end
 
+local function _HasRankLevel(profession, rankLevel, exactRank)
+    if not rankLevel then
+        --? We return true here because otherwise we would have to check for nil everywhere
+        return true
+    end
+    local professionRanks = QuestieProfessions.rankKeys[profession]
+    local HasProfessionAndRankOrHigher = false
+    -- If we have exactRank then we check only for the respective rank
+    local MaxRankToCheck = exactRank and rankLevel or #professionRanks
+    for rankIndex = rankLevel, MaxRankToCheck do
+        local spellId = professionRanks[rankIndex]
+        if IsSpellKnown(spellId) then
+            HasProfessionAndRankOrHigher = true
+        end
+    end
+    return (not rankLevel) or HasProfessionAndRankOrHigher
+end
+
 ---@param requiredSkill { [1]: number, [2]: number } [1] = professionId, [2] = skillLevel
 ---@return boolean HasProfession
 ---@return boolean HasSkillLevel
@@ -126,9 +151,51 @@ function QuestieProfessions:HasProfessionAndSkillLevel(requiredSkill)
     return _HasProfession(profession), _HasSkillLevel(profession, skillLevel)
 end
 
+---@param requiredRanks { [1]: number, [2]: number }[]? List of {professionId, rankLevel} pairs (nil returns true, true, false)
+---@return boolean hasProfession
+---@return boolean hasRankLevel
+---@return boolean hasNegativeRanks
+function QuestieProfessions:HasProfessionAndRankLevel(requiredRanks)
+    if not requiredRanks then
+        --? We return true here because otherwise we would have to check for nil everywhere
+        return true, true, false
+    end
+
+    local hasProfession = false
+    local hasRankLevel = false
+    local hasNegativeRanks = false
+    for i=1,#requiredRanks do
+        local profession = requiredRanks[i][1]
+        local rankLevel = requiredRanks[i][2]
+        if rankLevel > 0 then
+            if _HasProfession(profession) then
+                hasProfession = true
+                if not hasRankLevel and _HasRankLevel(profession, rankLevel) then
+                    hasRankLevel = true
+                end
+            end
+        else
+            -- if rankLevel is negative, then you must not have the rank for the quest to be available
+            rankLevel = math.abs(rankLevel)
+            hasNegativeRanks = true
+            if _HasProfession(profession) then
+                hasProfession = true
+                if not hasRankLevel and _HasRankLevel(profession, rankLevel, hasNegativeRanks) then
+                    hasRankLevel = true
+                end
+            end
+        end
+    end
+    -- If looking for exact rankLevel, we need to inverse the results so the logic fails when it's detected
+    if hasNegativeRanks and hasProfession then
+        hasRankLevel = not hasRankLevel
+    end
+    return hasProfession, hasRankLevel, hasNegativeRanks
+end
+
 ---@param requiredSpecialization { [1]: number } [1] = professionId
 ---@return boolean HasSpecialization
-function QuestieProfessions:HasSpecialization(requiredSpecialization)
+function QuestieProfessions.HasSpecialization(requiredSpecialization)
     if not requiredSpecialization then
         --? We return true here because otherwise we would have to check for nil everywhere
         return true
@@ -193,6 +260,32 @@ QuestieProfessions.professionKeys = {
     RIDING = 762,
     ARCHAEOLOGY = 794,
 }
+for _, professionId in pairs(QuestieProfessions.professionKeys) do
+    professionIds[professionId] = true
+end
+
+---@enum RankEnum
+QuestieProfessions.rankNames = {
+    APPRENTICE = 1,
+    JOURNEYMAN = 2,
+    EXPERT = 3,
+    ARTISAN = 4,
+    MASTER = 5,
+    GRAND_MASTER = 6,
+    ILLUSTRIOUS_GRAND_MASTER = 7,
+    ZEN_MASTER = 8,
+}
+
+local rankNameStrings = {
+    [QuestieProfessions.rankNames.APPRENTICE] = "Apprentice",
+    [QuestieProfessions.rankNames.JOURNEYMAN] = "Journeyman",
+    [QuestieProfessions.rankNames.EXPERT] = "Expert",
+    [QuestieProfessions.rankNames.ARTISAN] = "Artisan",
+    [QuestieProfessions.rankNames.MASTER] = "Master",
+    [QuestieProfessions.rankNames.GRAND_MASTER] = "Grand Master",
+    [QuestieProfessions.rankNames.ILLUSTRIOUS_GRAND_MASTER] = "Illustrious Grand Master",
+    [QuestieProfessions.rankNames.ZEN_MASTER] = "Zen Master",
+}
 
 professionNames = {
     [QuestieProfessions.professionKeys.FIRST_AID] = "First Aid",
@@ -220,18 +313,19 @@ local sortIds = {
     [QuestieProfessions.professionKeys.ALCHEMY] = -181,
     [QuestieProfessions.professionKeys.HERBALISM] = -24,
     [QuestieProfessions.professionKeys.COOKING] = -304,
-    [QuestieProfessions.professionKeys.MINING] = -667, -- Dummy Id
+    [QuestieProfessions.professionKeys.MINING] = -501, -- Dummy Id
     [QuestieProfessions.professionKeys.TAILORING] = -264,
     [QuestieProfessions.professionKeys.ENGINEERING] = -201,
-    [QuestieProfessions.professionKeys.ENCHANTING] = -668, -- Dummy Id
+    [QuestieProfessions.professionKeys.ENCHANTING] = -502, -- Dummy Id
     [QuestieProfessions.professionKeys.FISHING] = -101,
-    [QuestieProfessions.professionKeys.SKINNING] = -666, -- Dummy Id
+    [QuestieProfessions.professionKeys.SKINNING] = -500, -- Dummy Id
     [QuestieProfessions.professionKeys.INSCRIPTION] = -371,
     [QuestieProfessions.professionKeys.JEWELCRAFTING] = -373,
     [QuestieProfessions.professionKeys.ARCHAEOLOGY] = -377,
-    --[QuestieProfessions.professionKeys.RIDING] = ,
+    [QuestieProfessions.professionKeys.RIDING] = -398,
 }
 
+---@enum SpecializationKeys
 QuestieProfessions.specializationKeys = { -- specializations use spellID, professions use skillID
     ALCHEMY = QuestieProfessions.professionKeys.ALCHEMY,
     ALCHEMY_ELIXIR = 28677,
@@ -280,9 +374,39 @@ function QuestieProfessions:GetProfessionName(professionKey)
     return professionNames[professionKey]
 end
 
+---@param rankLevel number
+---@return string?
+function QuestieProfessions:GetRankName(rankLevel)
+    return rankNameStrings[rankLevel]
+end
+
+local trainerNames = {
+    [QuestieProfessions.professionKeys.FIRST_AID] = "First Aid Trainer",
+    [QuestieProfessions.professionKeys.BLACKSMITHING] = "Blacksmithing Trainer",
+    [QuestieProfessions.professionKeys.LEATHERWORKING] = "Leatherworking Trainer",
+    [QuestieProfessions.professionKeys.ALCHEMY] = "Alchemy Trainer",
+    [QuestieProfessions.professionKeys.HERBALISM] = "Herbalism Trainer",
+    [QuestieProfessions.professionKeys.COOKING] = "Cooking Trainer",
+    [QuestieProfessions.professionKeys.MINING] = "Mining Trainer",
+    [QuestieProfessions.professionKeys.TAILORING] = "Tailoring Trainer",
+    [QuestieProfessions.professionKeys.ENGINEERING] = "Engineering Trainer",
+    [QuestieProfessions.professionKeys.ENCHANTING] = "Enchanting Trainer",
+    [QuestieProfessions.professionKeys.FISHING] = "Fishing Trainer",
+    [QuestieProfessions.professionKeys.SKINNING] = "Skinning Trainer",
+    [QuestieProfessions.professionKeys.JEWELCRAFTING] = "Jewelcrafting Trainer",
+    [QuestieProfessions.professionKeys.ARCHAEOLOGY] = "Archaeology Trainer",
+    [QuestieProfessions.professionKeys.INSCRIPTION] = "Inscription Trainer",
+    [QuestieProfessions.professionKeys.RIDING] = "Riding Trainer",
+}
+
 ---@return string
+function QuestieProfessions.GetTrainerName(professionKey)
+    return trainerNames[professionKey]
+end
+
+---@param specializationKey SpecializationKeys
+---@return string?
 function QuestieProfessions:GetSpecializationName(specializationKey)
-    -- TODO: this function is as of yet unused, if you plan on using it add translations for the specializationNames table
     return specializationNames[specializationKey]
 end
 
@@ -291,27 +415,163 @@ function QuestieProfessions:GetSortIdByProfessionId(professionId)
     return sortIds[professionId]
 end
 
--- alternate naming scheme (used by DB)
-alternativeProfessionNames = {
-    ["Enchanter"] = 333,
-    ["Tailor"] = 197,
-    ["Leatherworker"] = 165,
-    ["Engineer"] = 202,
-    ["Blacksmith"] = 164,
-    ["Herbalist"] = 182,
-    ["Fisherman"] = 356,
-    ["Fishmonger"] = 356,
-    ["Skinner"] = 393,
-    ["Alchemist"] = 171,
-    ["Miner"] = 186,
-    ["Cook"] = 185,
-    ["Chef"] = 185,
-    ["Butcher"] = 185,
-    ["Physician"] = 129,
-    ["Weapon Crafter"] = 164,
-    ["Leathercrafter"] = 165,
-    ["Armorsmith"] = 164,
-    ["Weaponsmith"] = 164,
-    ["Surgeon"] = 129,
-    ["Trauma Surgeon"] = 129,
+---@class ProfessionMetaDB
+QuestieProfessions.rankKeys = {
+    [129] = { -- First Aid
+      [1] = 3273, -- 1-75
+      [2] = 3274, -- 75-150
+      [3] = 7924, -- 150-225
+      [4] = 10846, -- 225-300
+      [5] = 27028, -- 300-375
+      [6] = 45542, -- 375-450
+      [7] = 74559, -- 450-525
+      [8] = 110406, -- 525-600
+    },
+    [164] = { -- Blacksmithing
+      [1] = 2018, -- 1-75
+      [2] = 3100, -- 75-150
+      [3] = 3538, -- 150-225
+      [4] = 9785, -- 225-300
+      [5] = 29844, -- 300-375
+      [6] = 51300, -- 375-450
+      [7] = 76666, -- 450-525
+      [8] = 110396, -- 525-600
+    },
+    [165] = { -- Leatherworking
+      [1] = 2108, -- 1-75
+      [2] = 3104, -- 75-150
+      [3] = 3811, -- 150-225
+      [4] = 10662, -- 225-300
+      [5] = 32549, -- 300-375
+      [6] = 51302, -- 375-450
+      [7] = 81199, -- 450-525
+      [8] = 110423, -- 525-600
+    },
+    [171] = { -- Alchemy
+      [1] = 2259, -- 1-75
+      [2] = 3101, -- 75-150
+      [3] = 3464, -- 150-225
+      [4] = 11611, -- 225-300
+      [5] = 28596, -- 300-375
+      [6] = 51304, -- 375-450
+      [7] = 80731, -- 450-525
+      [8] = 105206, -- 525-600
+    },
+    [182] = { -- Herbalism
+      [1] = 2366, -- 1-75
+      [2] = 2368, -- 75-150
+      [3] = 3570, -- 150-225
+      [4] = 11993, -- 225-300
+      [5] = 28695, -- 300-375
+      [6] = 50300, -- 375-450
+      [7] = 74519, -- 450-525
+      [8] = 110413, -- 525-600
+    },
+    [185] = { -- Cooking
+      [1] = 2550, -- 1-75
+      [2] = 3102, -- 75-150
+      [3] = 3413, -- 150-225
+      [4] = 18260, -- 225-300
+      [5] = 33359, -- 300-375
+      [6] = 51296, -- 375-450
+      [7] = 88053, -- 450-525
+      [8] = 104381, -- 525-600
+    },
+    [186] = { -- Mining
+      [1] = 2575, -- 1-75
+      [2] = 2576, -- 75-150
+      [3] = 3564, -- 150-225
+      [4] = 10248, -- 225-300
+      [5] = 29354, -- 300-375
+      [6] = 50310, -- 375-450
+      [7] = 74517, -- 450-525
+      [8] = 102161, -- 525-600
+    },
+    [197] = { -- Tailoring
+      [1] = 3908, -- 1-75
+      [2] = 3909, -- 75-150
+      [3] = 3910, -- 150-225
+      [4] = 12180, -- 225-300
+      [5] = 26790, -- 300-375
+      [6] = 51309, -- 375-450
+      [7] = 75156, -- 450-525
+      [8] = 110426, -- 525-600
+    },
+    [202] = { -- Engineering
+      [1] = 4036, -- 1-75
+      [2] = 4037, -- 75-150
+      [3] = 4038, -- 150-225
+      [4] = 12656, -- 225-300
+      [5] = 30350, -- 300-375
+      [6] = 51306, -- 375-450
+      [7] = 82774, -- 450-525
+      [8] = 110403, -- 525-600
+    },
+    [333] = { -- Enchanting
+      [1] = 7411, -- 1-75
+      [2] = 7412, -- 75-150
+      [3] = 7413, -- 150-225
+      [4] = 13920, -- 225-300
+      [5] = 28029, -- 300-375
+      [6] = 51313, -- 375-450
+      [7] = 74258, -- 450-525
+      [8] = 110400, -- 525-600
+    },
+    [356] = { -- Fishing
+      [1] = 7620, -- 1-75
+      [2] = 7731, -- 75-150
+      [3] = 7732, -- 150-225
+      [4] = 18248, -- 225-300
+      [5] = 33095, -- 300-375
+      [6] = 51294, -- 375-450
+      [7] = 88868, -- 450-525
+      [8] = 110410, -- 525-600
+    },
+    [393] = { -- Skinning
+      [1] = 8613, -- 1-75
+      [2] = 8617, -- 75-150
+      [3] = 8618, -- 150-225
+      [4] = 10768, -- 225-300
+      [5] = 32678, -- 300-375
+      [6] = 50305, -- 375-450
+      [7] = 74522, -- 450-525
+      [8] = 102216, -- 525-600
+    },
+    [755] = { -- Jewelcrafting
+      [1] = 25229, -- 1-75
+      [2] = 25230, -- 75-150
+      [3] = 28894, -- 150-225
+      [4] = 28895, -- 225-300
+      [5] = 28897, -- 300-375
+      [6] = 51311, -- 375-450
+      [7] = 73318, -- 450-525
+      [8] = 110420, -- 525-600
+    },
+    [762] = { -- Riding
+      [1] = 33388, -- 1-75          60%
+      [2] = 33391, -- 75-150       100%
+      [3] = 34090, -- 150-225   60/150%
+      [4] = 34091, -- 225-300      280%
+      [5] = 90265, -- 300-375      310%
+    },
+    [773] = { -- Inscription
+      [1] = 45357, -- 1-75
+      [2] = 45358, -- 75-150
+      [3] = 45359, -- 150-225
+      [4] = 45360, -- 225-300
+      [5] = 45361, -- 300-375
+      [6] = 45363, -- 375-450
+      [7] = 86008, -- 450-525
+      [8] = 110417, -- 525-600
+    },
+    [794] = { -- Archaeology
+      [1] = 78670, -- 1-75
+      [2] = 88961, -- 75-150
+      [3] = 89718, -- 150-225
+      [4] = 89719, -- 225-300
+      [5] = 89720, -- 300-375
+      [6] = 89721, -- 375-450
+      [7] = 89722, -- 450-525
+      [8] = 110393, -- 525-600
+    },
 }

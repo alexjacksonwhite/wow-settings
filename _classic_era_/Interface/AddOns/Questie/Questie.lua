@@ -1,3 +1,6 @@
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+
 local band = bit.band
 
 -------------------------
@@ -7,6 +10,8 @@ local band = bit.band
 local QuestieOptionsDefaults = QuestieLoader:ImportModule("QuestieOptionsDefaults")
 ---@type EventHandler
 local EventHandler = QuestieLoader:ImportModule("EventHandler")
+---@type CommsVisibility
+local CommsVisibility = QuestieLoader:ImportModule("CommsVisibility")
 ---@type QuestieQuest
 local QuestieQuest = QuestieLoader:ImportModule("QuestieQuest")
 ---@type TrackerBaseFrame
@@ -15,6 +20,14 @@ local TrackerBaseFrame = QuestieLoader:ImportModule("TrackerBaseFrame")
 local QuestieValidateGameCache = QuestieLoader:ImportModule("QuestieValidateGameCache")
 ---@type QuestieInit
 local QuestieInit = QuestieLoader:ImportModule("QuestieInit")
+---@type Expansions
+local Expansions = QuestieLoader:ImportModule("Expansions")
+---@type QuestieProfiler
+local QuestieProfiler = QuestieLoader:ImportModule("Profiler")
+---@type WaypointRenderer
+local WaypointRenderer = QuestieLoader:ImportModule("WaypointRenderer")
+---@type QuestieWaypoints
+local QuestieWaypoints = QuestieLoader:ImportModule("QuestieWaypoints")
 
 ---Called on ADDON_LOADED - Saved Variables are loaded at this point
 function Questie:OnInitialize()
@@ -32,61 +45,129 @@ function Questie:OnInitialize()
 end
 
 function Questie:OnEnable()
-    if Questie.IsWotlk or Questie.IsCata then
+    if Questie.IsForever or Expansions.Current >= Expansions.Wotlk then
         -- Called when the addon is enabled
-        if (Questie.db.profile.trackerEnabled and not Questie.db.profile.showBlizzardQuestTimer) then
-            WatchFrame:Hide()
+        if (Questie.db.profile.trackerEnabled) then
+            QuestieCompat.HideWatchFrame()
         end
     end
 end
 
 function Questie:OnDisable()
-    if Questie.IsWotlk or Questie.IsCata then
+    if Questie.IsForever or Expansions.Current >= Expansions.Wotlk then
         -- Called when the addon is disabled
-        WatchFrame:Show()
+        QuestieCompat.ShowWatchFrame()
     end
 end
 
-function Questie:RefreshConfig(_, db, profileName)
+---AceDB has already activated the new profile before this callback. RefreshConfig calls the
+---local icon, quest, tracker, and waypoint line refresh paths, then schedules V1 from the newly
+---active profile's tracking policy. QuestieQuest:SmoothReset may continue asynchronously.
+---@param _event "OnProfileChanged"|"OnProfileCopied"|"OnProfileReset" AceDB callback name.
+---@param _database AceDBObject-3.0 AceDB database whose new profile data is already active.
+---@param _profileName string? New or source profile name; absent for profile reset.
+function Questie:RefreshConfig(_event, _database, _profileName)
     Questie:SetIcons()
     QuestieQuest:SmoothReset()
     TrackerBaseFrame:OnProfileChange()
-    Questie:Debug(Questie.DEBUG_DEVELOP, "Switched Ace Profile!")
+    -- Lines kept across the reset would otherwise keep the old profile's smoothing, width, colors and visibility.
+    WaypointRenderer.RedrawAll()
+    QuestieWaypoints.Refresh()
+    CommsVisibility:ScheduleSnapshot("PROFILE_CHANGED")
+    Questie.Debug(Questie.DEBUG_DEVELOP, "Switched Ace Profile!")
 end
 
---- Colorize a string with a color code
----@param str string @The string colorize
---Name or string in the format "RRGGBB" i.e "FF0000" for red
----@param color "red"|"gray"|"purple"|"blue"|"lightBlue"|"reputationBlue"|"yellow"|"orange"|"green"|"white"|"gold"|string
----@return string
-function Questie:Colorize(str, color)
-    local c = "|cFF" .. color;
+---@class QuestieColor
+---@field hex string Six-character RGB hex color used in WoW color escape sequences.
+---@field rgb number[] Normalized RGB components, ordered as `{r, g, b}` for WoW tooltip APIs.
 
-    if color == "red" then
-        c = "|cFFff0000";
-    elseif color == "gray" then
-        c = "|cFFa6a6a6";
-    elseif color == "purple" then
-        c = "|cFFB900FF";
-    elseif color == "blue" then
-        c = "|cB900FFFF";
-    elseif color == "lightBlue" then
-        c = "|cB900FFFF";
-    elseif color == "reputationBlue" then
-        c = "|cFF8080ff";
-    elseif color == "yellow" then
-        c = "|cFFffff00";
-    elseif color == "orange" then
-        c = "|cFFFF6F22";
-    elseif color == "green" then
-        c = "|cFF00ff00";
-    elseif color == "white" then
-        c = "|cFFffffff";
-    elseif color == "gold" then
-        c = "|cFFffd100" -- this is the default game font
+---@alias QuestieNamedColor
+---| "red"
+---| "gray"
+---| "purple"
+---| "blue"
+---| "lightBlue"
+---| "reputationBlue"
+---| "repeatableBlue"
+---| "yellow"
+---| "orange"
+---| "green"
+---| "white"
+---| "gold"
+---| "lime"
+---| "pvpRed"
+
+---Creates a named color entry from a six-character RGB hex string.
+---@param hex string Six-character RGB hex color.
+---@return QuestieColor color
+local function Color(hex)
+    local r, g, b = string.match(hex, "^(%x%x)(%x%x)(%x%x)$")
+
+    return {
+        hex = hex,
+        rgb = {tonumber(r, 16) / 255, tonumber(g, 16) / 255, tonumber(b, 16) / 255},
+    }
+end
+
+---@type table<QuestieNamedColor, QuestieColor>
+local COLORS = {
+    red = Color("ff0000"),
+    gray = Color("a6a6a6"),
+    purple = Color("B900FF"),
+    blue = Color("0000FF"),
+    lightBlue = Color("00BBFF"),
+    reputationBlue = Color("8080ff"),
+    repeatableBlue = Color("21CCE7"),
+    yellow = Color("ffff00"),
+    orange = Color("FF6F22"),
+    green = Color("00ff00"),
+    white = Color("ffffff"),
+    gold = Color("ffd100"), -- this is the default game color
+    lime = Color("6ce314"), -- holiday green
+    pvpRed = Color("E35639"),
+}
+
+---Colorizes a string with a color code.
+---@param str string @The string to colorize.
+---@param color QuestieNamedColor|string? @Named color or hex string in the format "RRGGBB".
+---@return string colorizedText
+function Questie:Colorize(str, color)
+    if not color then
+        color = "yellow"
     end
 
-    return c .. str .. "|r"
+    local namedColor = COLORS[color]
+    local hex = namedColor and namedColor.hex or color
+
+    return "|cFF" .. hex .. str .. "|r"
+end
+
+---Returns the requested color as normalized RGB components.
+---@param color string? @Named color, "RRGGBB", "AARRGGBB", or "|cAARRGGBB..." color string.
+---@return number? r @Red component, or nil for invalid input.
+---@return number? g @Green component, or nil for invalid input.
+---@return number? b @Blue component, or nil for invalid input.
+function Questie:ColorizeRGB(color)
+    if color == nil then
+        color = "yellow"
+    end
+
+    local namedColor = COLORS[color]
+    if namedColor then
+        return namedColor.rgb[1], namedColor.rgb[2], namedColor.rgb[3]
+    end
+
+    if type(color) ~= "string" then
+        return nil, nil, nil
+    end
+
+    local hex = string.match(color, "^|[cC]%x%x(%x%x%x%x%x%x)") or string.match(color, "^%x%x(%x%x%x%x%x%x)$") or color
+    if not string.match(hex, "^%x%x%x%x%x%x$") then
+        return nil, nil, nil
+    end
+
+    local rgb = Color(hex).rgb
+    return rgb[1], rgb[2], rgb[3]
 end
 
 function Questie:GetClassColor(class)
@@ -115,11 +196,11 @@ function Questie:GetClassColor(class)
     end
 end
 
-function Questie:Error(...)
+function Questie.Error(...)
     Questie:Print("|cffff0000[ERROR]|r", ...)
 end
 
-function Questie:Warning(...)
+function Questie.Warning(...)
     if Questie.db.profile.debugEnabled then -- prints regardless of "debugPrint" toggle
         Questie:Print("|cffffff00[WARNING]|r", ...)
     end
@@ -127,16 +208,16 @@ end
 
 -- Global debug levels
 -- When adding a new level here it MUST be assigned a corresponding number and name in
--- `debugLevel.values` of QuestieOptionsAdvanced.lua as well as text in Questie:Debug below
+-- `debugLevel.values` of QuestieOptionsAdvanced.lua as well as text in Questie.Debug below
 Questie.DEBUG_CRITICAL = 2 ^ 0
 Questie.DEBUG_ELEVATED = 2 ^ 1
 Questie.DEBUG_INFO = 2 ^ 2
 Questie.DEBUG_DEVELOP = 2 ^ 3
 Questie.DEBUG_SPAM = 2 ^ 4
 
-function Questie:Debug(msgDebugLevel, ...)
+function Questie.Debug(msgDebugLevel, ...)
     if (Questie.db.profile.debugEnabled) then
-        local optionsDebugLevel = Questie.db.profile.debugLevel
+        local optionsDebugLevel = Questie.db.profile.debugLevel or 0 -- 0 for fallback on Forever
 
         if (band(optionsDebugLevel, msgDebugLevel) == 0) or (not Questie.db.profile.debugEnabledPrint) then
             return
@@ -197,10 +278,12 @@ Questie.icons = {
     ["node_herb"] = "Interface\\Addons\\Questie\\Icons\\node_herb.blp",
     ["node_ore"] = "Interface\\Addons\\Questie\\Icons\\node_ore.blp",
     ["chest"] = "Interface\\Addons\\Questie\\Icons\\chest.blp",
+    ["petbattle"] = "Interface\\Addons\\Questie\\Icons\\petbattle.png",
 }
 
 Questie.usedIcons = {}
 
+-- ! Keep these continuous 1...n and copy changes to DRAW_ORDER_BY_ICON_TYPE_LOOKUP in QuestieMapUtils.lua
 Questie.ICON_TYPE_SLAY = 1
 Questie.ICON_TYPE_LOOT = 2
 Questie.ICON_TYPE_EVENT = 3
@@ -224,6 +307,7 @@ Questie.ICON_TYPE_NODE_FISH = 20
 Questie.ICON_TYPE_NODE_HERB = 21
 Questie.ICON_TYPE_NODE_ORE = 22
 Questie.ICON_TYPE_CHEST = 23
+Questie.ICON_TYPE_PET_BATTLE = 24
 
 -- Load icon pathes from SavedVariables or set the default ones
 function Questie.SetIcons()
@@ -238,11 +322,11 @@ function Questie.SetIcons()
     Questie.usedIcons[Questie.ICON_TYPE_INCOMPLETE] = Questie.db.profile.ICON_INCOMPLETE or Questie.icons["incomplete"]
     Questie.usedIcons[Questie.ICON_TYPE_GLOW] = Questie.db.profile.ICON_GLOW or Questie.icons["glow"]
     Questie.usedIcons[Questie.ICON_TYPE_REPEATABLE] = Questie.db.profile.ICON_REPEATABLE or Questie.icons["repeatable"]
-    Questie.usedIcons[Questie.ICON_TYPE_REPEATABLE_COMPLETE] = Questie.db.profile.ICON_REPEATABLE_COMPLETE or Questie.icons["complete"]
+    Questie.usedIcons[Questie.ICON_TYPE_REPEATABLE_COMPLETE] = Questie.db.profile.ICON_REPEATABLE_COMPLETE or Questie.icons["repeatable_complete"]
     Questie.usedIcons[Questie.ICON_TYPE_EVENTQUEST] = Questie.db.profile.ICON_EVENTQUEST or Questie.icons["eventquest"]
-    Questie.usedIcons[Questie.ICON_TYPE_EVENTQUEST_COMPLETE] = Questie.db.profile.ICON_EVENTQUEST_COMPLETE or Questie.icons["complete"]
+    Questie.usedIcons[Questie.ICON_TYPE_EVENTQUEST_COMPLETE] = Questie.db.profile.ICON_EVENTQUEST_COMPLETE or Questie.icons["eventquest_complete"]
     Questie.usedIcons[Questie.ICON_TYPE_PVPQUEST] = Questie.db.profile.ICON_PVPQUEST or Questie.icons["pvpquest"]
-    Questie.usedIcons[Questie.ICON_TYPE_PVPQUEST_COMPLETE] = Questie.db.profile.ICON_PVPQUEST_COMPLETE or Questie.icons["complete"]
+    Questie.usedIcons[Questie.ICON_TYPE_PVPQUEST_COMPLETE] = Questie.db.profile.ICON_PVPQUEST_COMPLETE or Questie.icons["pvpquest_complete"]
     Questie.usedIcons[Questie.ICON_TYPE_INTERACT] = Questie.db.profile.ICON_INTERACT or Questie.icons["interact"]
     Questie.usedIcons[Questie.ICON_TYPE_SODRUNE] = Questie.icons["sod_rune"]
     Questie.usedIcons[Questie.ICON_TYPE_MOUNT_UP] = Questie.icons["mount_up"]
@@ -250,6 +334,7 @@ function Questie.SetIcons()
     Questie.usedIcons[Questie.ICON_TYPE_NODE_HERB] = Questie.icons["node_herb"]
     Questie.usedIcons[Questie.ICON_TYPE_NODE_ORE] = Questie.icons["node_ore"]
     Questie.usedIcons[Questie.ICON_TYPE_CHEST] = Questie.icons["chest"]
+    Questie.usedIcons[Questie.ICON_TYPE_PET_BATTLE] = Questie.db.profile.ICON_TYPE_PET_BATTLE or Questie.icons["petbattle"]
 end
 
 function Questie:GetIconNameFromPath(path)
@@ -263,5 +348,41 @@ Questie.LOWLEVEL_ALL = 2
 Questie.LOWLEVEL_OFFSET = 3
 Questie.LOWLEVEL_RANGE = 4
 
+-- Profiling is opt-in and costs a player who never enables it nothing: no wrappers are installed, no timers
+-- run, and no frames are built. Questie.lua is last in each TOC Manifest, so arming here covers every Questie
+-- module, but that is well before AceDB exists - hence a plain saved variable rather than a profile setting.
+-- Every TOC declares LoadSavedVariablesFirst, so the flag is already populated by the time this runs.
+-- Optional profiling must never prevent Game Cache Validation or Addon Load callbacks.
+-- "== true" and not truthiness, because QuestieLoader and the pre-hook armed on exactly that test hundreds
+-- of lines ago: any looser test here would start a session those two never instrumented for.
+if QuestieProfilerEnabled == true then
+    local profilerStarted, profilerArmed, rejectionReported = pcall(QuestieProfiler.StartStartup, QuestieProfiler, true)
+    if not profilerStarted then
+        Questie.Error("QuestieProfiler failed during Addon Load", profilerArmed)
+    elseif profilerArmed ~= true and rejectionReported ~= true then
+        -- Some ownership failures return quietly. Loud engine rejections set rejectionReported so this caller
+        -- does not print a second, less useful error for the same failure.
+        Questie.Error("QuestieProfiler did not arm during Addon Load")
+    end
+end
+
 -- Start checking the game's cache.
 QuestieValidateGameCache.StartCheck()
+
+-- Questie.lua is the last file every TOC lists, so this line runs when addon load is complete and nothing
+-- else. The load-timing window must close here, synchronously: ADDON_LOADED fires later, behind the
+-- pre-hook's sweep and AceAddon's OnInitialize in handler order, and closing there charged their work to
+-- this file's row. Closing and publishing stay separate so a missing profiler method cannot leave the loader
+-- timing later runtime module calls as if they were still part of addon load.
+if QuestieProfilerEnabled == true then
+    local loadTimingClosed, loadTimingCloseError = pcall(QuestieLoader.FinishLoadTimings, QuestieLoader)
+    if not loadTimingClosed then
+        Questie.Error("QuestieProfiler failed to close the load-timing capture", loadTimingCloseError)
+    else
+        local loadTimingsImported, loadTimingImportError =
+            pcall(QuestieProfiler.ImportLoadTimings, QuestieProfiler)
+        if not loadTimingsImported then
+            Questie.Error("QuestieProfiler failed to import load timings", loadTimingImportError)
+        end
+    end
+end

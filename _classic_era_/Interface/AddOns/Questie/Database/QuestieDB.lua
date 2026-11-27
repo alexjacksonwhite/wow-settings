@@ -1,5 +1,16 @@
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+
 ---@class QuestieDB : QuestieModule
+---@field questKeys QuestieDBQuestKeys
+---@field npcKeys QuestieDBNpcKeys
+---@field itemKeys QuestieDBItemKeys
+---@field objectKeys QuestieDBObjectKeys
 local QuestieDB = QuestieLoader:CreateModule("QuestieDB")
+
+---@type SupportValidation
+local SupportValidation = QuestieLoader:ImportModule("SupportValidation")
+---@class QuestieDBPrivate
 local _QuestieDB = QuestieDB.private
 
 -------------------------
@@ -9,8 +20,12 @@ local _QuestieDB = QuestieDB.private
 local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
 ---@type QuestiePlayer
 local QuestiePlayer = QuestieLoader:ImportModule("QuestiePlayer")
+---@type ActiveQuests
+local ActiveQuests = QuestieLoader:ImportModule("ActiveQuests")
 ---@type QuestieCorrections
 local QuestieCorrections = QuestieLoader:ImportModule("QuestieCorrections")
+---@type QuestieQuestBlacklist
+local QuestieQuestBlacklist = QuestieLoader:ImportModule("QuestieQuestBlacklist")
 ---@type QuestieProfessions
 local QuestieProfessions = QuestieLoader:ImportModule("QuestieProfessions")
 ---@type DailyQuests
@@ -19,14 +34,16 @@ local DailyQuests = QuestieLoader:ImportModule("DailyQuests")
 local QuestieReputation = QuestieLoader:ImportModule("QuestieReputation")
 ---@type QuestieEvent
 local QuestieEvent = QuestieLoader:ImportModule("QuestieEvent")
----@type DBCompiler
-local QuestieDBCompiler = QuestieLoader:ImportModule("DBCompiler")
----@type ZoneDB
-local ZoneDB = QuestieLoader:ImportModule("ZoneDB")
 ---@type l10n
 local l10n = QuestieLoader:ImportModule("l10n")
 ---@type QuestLogCache
 local QuestLogCache = QuestieLoader:ImportModule("QuestLogCache")
+---@type DropDB
+local DropDB = QuestieLoader:ImportModule("DropDB")
+---@type Expansions
+local Expansions = QuestieLoader:ImportModule("Expansions")
+---@type ContentPhases
+local ContentPhases = QuestieLoader:ImportModule("ContentPhases")
 
 ---@type QuestieQuest
 local QuestieQuest = QuestieLoader:ImportModule("QuestieQuest")
@@ -34,7 +51,7 @@ local QuestieQuest = QuestieLoader:ImportModule("QuestieQuest")
 local _QuestieQuest = QuestieQuest.private
 
 --- A list of quests that will never be available, used to quickly skip quests.
----@alias AutoBlacklistString "rep"|"skill"|"race"|"class"
+---@alias AutoBlacklistString "rep"|"skill"|"race"|"class"|"rank"
 ---@type table<number, AutoBlacklistString>
 QuestieDB.autoBlacklist = {}
 
@@ -44,357 +61,118 @@ local bitband = bit.band
 -- questFlags https://github.com/cmangos/issues/wiki/Quest_template#questflags
 local QUEST_FLAGS_DAILY = 4096
 local QUEST_FLAGS_WEEKLY = 32768
+local QUEST_FLAGS_MONTHLY = 65536
 -- Pre calculated 2 * QUEST_FLAGS, for testing a bit flag
 local QUEST_FLAGS_DAILY_X2 = 2 * QUEST_FLAGS_DAILY
 local QUEST_FLAGS_WEEKLY_X2 = 2 * QUEST_FLAGS_WEEKLY
---- COMPATIBILITY ---
-local IsQuestFlaggedCompleted = IsQuestFlaggedCompleted or C_QuestLog.IsQuestFlaggedCompleted
+local QUEST_FLAGS_MONTHLY_X2 = 2 * QUEST_FLAGS_MONTHLY
+local playerFaction = UnitFactionGroup("Player")
+local serverName = GetRealmName()
 
---- Tag corrections for quests for which the API returns the wrong values.
---- Strucute: [questId] = {tagId, "questType"}
----@type table<number, {[1]: number, [2]: string}>
-local questTagCorrections = {
-    [373] = {81, "Dungeon"},
-    [4146] = {81, "Dungeon"},
-    [5342] = {0, ""},
-    [5344] = {0, ""},
-    [6846] = {41, "PvP"},
-    [6901] = {41, "PvP"},
-    [7001] = {41, "PvP"},
-    [7027] = {41, "PvP"},
-    [7161] = {41, "PvP"},
-    [7162] = {41, "PvP"},
-    [7841] = {0, ""},
-    [7842] = {0, ""},
-    [7843] = {0, ""},
-    [8122] = {41, "PvP"},
-    [8367] = {41, "PvP"},
-    [8371] = {41, "PvP"},
-    [8385] = {41, "PvP"},
-    [8386] = {41, "PvP"},
-    [8388] = {41, "PvP"},
-    [8404] = {41, "PvP"},
-    [8405] = {41, "PvP"},
-    [8406] = {41, "PvP"},
-    [8407] = {41, "PvP"},
-    [8408] = {41, "PvP"},
-    [12170] = {41, "PvP"},
-    [12244] = {41, "PvP"},
-    [12268] = {41, "PvP"},
-    [12270] = {41, "PvP"},
-    [12280] = {41, "PvP"},
-    [12284] = {41, "PvP"},
-    [12288] = {41, "PvP"},
-    [12289] = {41, "PvP"},
-    [12296] = {41, "PvP"},
-    [12314] = {41, "PvP"},
-    [12315] = {41, "PvP"},
-    [12316] = {41, "PvP"},
-    [12317] = {41, "PvP"},
-    [12323] = {41, "PvP"},
-    [12324] = {41, "PvP"},
-    [12432] = {41, "PvP"},
-    [12433] = {41, "PvP"},
-    [12434] = {41, "PvP"},
-    [12437] = {41, "PvP"},
-    [12443] = {41, "PvP"},
-    [12446] = {41, "PvP"},
-    [13129] = {81, "Dungeon"},
-    [13199] = {41, "PvP"},
-    [29135] = {62, "Raid"},
-    [78680] = {1, "Elite"},
-    [78681] = {1, "Elite"},
-    [78684] = {1, "Elite"},
-    [80098] = {1, "Elite"},
-    [80147] = {1, "Elite"},
-    [80148] = {1, "Elite"},
-    [80149] = {1, "Elite"},
-    [80150] = {1, "Elite"},
-    [80151] = {1, "Elite"},
-    [80152] = {1, "Elite"},
-    [90014] = {1, "Elite"},
-    [90054] = {1, "Elite"},
-    [90070] = {1, "Elite"},
-    [90081] = {1, "Elite"},
-    [90091] = {1, "Elite"},
-    [90094] = {1, "Elite"},
-    [90113] = {1, "Elite"},
-    [90114] = {1, "Elite"},
-    [90116] = {1, "Elite"},
-    [90119] = {1, "Elite"},
-    [90122] = {1, "Elite"},
-    [90151] = {1, "Elite"},
-    [90152] = {1, "Elite"},
-    [90159] = {1, "Elite"},
-    [90163] = {1, "Elite"},
-    [90166] = {1, "Elite"},
-    [90169] = {1, "Elite"},
-    [90175] = {1, "Elite"},
-    [90190] = {1, "Elite"},
-    [90202] = {1, "Elite"},
-    [90204] = {1, "Elite"},
-    [90221] = {1, "Elite"},
-    [90225] = {1, "Elite"},
-    [90230] = {1, "Elite"},
-    [90269] = {1, "Elite"},
-    [90271] = {1, "Elite"},
-    [90281] = {1, "Elite"},
-    [90282] = {1, "Elite"},
-    [90287] = {1, "Elite"},
-    [90288] = {1, "Elite"},
-    [90289] = {1, "Elite"},
-    [90308] = {1, "Elite"},
-    [90312] = {1, "Elite"},
-    [90334] = {1, "Elite"},
-    [90335] = {1, "Elite"},
-    [90339] = {1, "Elite"},
-    [90343] = {1, "Elite"},
-    [90344] = {1, "Elite"},
-
-    -- PvP quest manual overwrite for Anniversary servers
-    [236] = {41, "PvP"},
-    [1657] = {41, "PvP"},
-    [5892] = {41, "PvP"},
-    [5893] = {41, "PvP"},
-    [6741] = {41, "PvP"},
-    [6781] = {41, "PvP"},
-    [6801] = {41, "PvP"},
-    [6825] = {41, "PvP"},
-    [6826] = {41, "PvP"},
-    [6827] = {41, "PvP"},
-    [6847] = {41, "PvP"},
-    [6848] = {41, "PvP"},
-    [6861] = {41, "PvP"},
-    [6862] = {41, "PvP"},
-    [6881] = {41, "PvP"},
-    [6941] = {41, "PvP"},
-    [6942] = {41, "PvP"},
-    [6943] = {41, "PvP"},
-    [6982] = {41, "PvP"},
-    [6985] = {41, "PvP"},
-    [7002] = {41, "PvP"},
-    [7026] = {41, "PvP"},
-    [7081] = {41, "PvP"},
-    [7082] = {41, "PvP"},
-    [7101] = {41, "PvP"},
-    [7102] = {41, "PvP"},
-    [7121] = {41, "PvP"},
-    [7122] = {41, "PvP"},
-    [7123] = {41, "PvP"},
-    [7124] = {41, "PvP"},
-    [7141] = {41, "PvP"},
-    [7142] = {41, "PvP"},
-    [7163] = {41, "PvP"},
-    [7164] = {41, "PvP"},
-    [7165] = {41, "PvP"},
-    [7166] = {41, "PvP"},
-    [7167] = {41, "PvP"},
-    [7168] = {41, "PvP"},
-    [7169] = {41, "PvP"},
-    [7170] = {41, "PvP"},
-    [7171] = {41, "PvP"},
-    [7172] = {41, "PvP"},
-    [7181] = {41, "PvP"},
-    [7202] = {41, "PvP"},
-    [7221] = {41, "PvP"},
-    [7222] = {41, "PvP"},
-    [7223] = {41, "PvP"},
-    [7224] = {41, "PvP"},
-    [7241] = {41, "PvP"},
-    [7261] = {41, "PvP"},
-    [7281] = {41, "PvP"},
-    [7282] = {41, "PvP"},
-    [7301] = {41, "PvP"},
-    [7302] = {41, "PvP"},
-    [7361] = {41, "PvP"},
-    [7362] = {41, "PvP"},
-    [7363] = {41, "PvP"},
-    [7364] = {41, "PvP"},
-    [7365] = {41, "PvP"},
-    [7366] = {41, "PvP"},
-    [7367] = {41, "PvP"},
-    [7368] = {41, "PvP"},
-    [7381] = {41, "PvP"},
-    [7382] = {41, "PvP"},
-    [7385] = {41, "PvP"},
-    [7386] = {41, "PvP"},
-    [7401] = {41, "PvP"},
-    [7402] = {41, "PvP"},
-    [7421] = {41, "PvP"},
-    [7422] = {41, "PvP"},
-    [7423] = {41, "PvP"},
-    [7424] = {41, "PvP"},
-    [7425] = {41, "PvP"},
-    [7426] = {41, "PvP"},
-    [7427] = {41, "PvP"},
-    [7428] = {41, "PvP"},
-    [7788] = {41, "PvP"},
-    [7789] = {41, "PvP"},
-    [7810] = {41, "PvP"},
-    [7871] = {41, "PvP"},
-    [7872] = {41, "PvP"},
-    [7873] = {41, "PvP"},
-    [7874] = {41, "PvP"},
-    [7875] = {41, "PvP"},
-    [7876] = {41, "PvP"},
-    [7886] = {41, "PvP"},
-    [7887] = {41, "PvP"},
-    [7888] = {41, "PvP"},
-    [7908] = {41, "PvP"},
-    [7921] = {41, "PvP"},
-    [7922] = {41, "PvP"},
-    [7923] = {41, "PvP"},
-    [7924] = {41, "PvP"},
-    [7925] = {41, "PvP"},
-    [8001] = {41, "PvP"},
-    [8002] = {41, "PvP"},
-    [8080] = {41, "PvP"},
-    [8081] = {41, "PvP"},
-    [8105] = {41, "PvP"},
-    [8114] = {41, "PvP"},
-    [8115] = {41, "PvP"},
-    [8120] = {41, "PvP"},
-    [8121] = {41, "PvP"},
-    [8123] = {41, "PvP"},
-    [8124] = {41, "PvP"},
-    [8154] = {41, "PvP"},
-    [8155] = {41, "PvP"},
-    [8156] = {41, "PvP"},
-    [8157] = {41, "PvP"},
-    [8158] = {41, "PvP"},
-    [8159] = {41, "PvP"},
-    [8160] = {41, "PvP"},
-    [8161] = {41, "PvP"},
-    [8162] = {41, "PvP"},
-    [8163] = {41, "PvP"},
-    [8164] = {41, "PvP"},
-    [8165] = {41, "PvP"},
-    [8166] = {41, "PvP"},
-    [8167] = {41, "PvP"},
-    [8168] = {41, "PvP"},
-    [8169] = {41, "PvP"},
-    [8170] = {41, "PvP"},
-    [8171] = {41, "PvP"},
-    [8260] = {41, "PvP"},
-    [8261] = {41, "PvP"},
-    [8262] = {41, "PvP"},
-    [8263] = {41, "PvP"},
-    [8264] = {41, "PvP"},
-    [8265] = {41, "PvP"},
-    [8266] = {41, "PvP"},
-    [8267] = {41, "PvP"},
-    [8268] = {41, "PvP"},
-    [8269] = {41, "PvP"},
-    [8271] = {41, "PvP"},
-    [8272] = {41, "PvP"},
-    [8289] = {41, "PvP"},
-    [8290] = {41, "PvP"},
-    [8291] = {41, "PvP"},
-    [8292] = {41, "PvP"},
-    [8293] = {41, "PvP"},
-    [8294] = {41, "PvP"},
-    [8295] = {41, "PvP"},
-    [8296] = {41, "PvP"},
-    [8297] = {41, "PvP"},
-    [8298] = {41, "PvP"},
-    [8299] = {41, "PvP"},
-    [8300] = {41, "PvP"},
-    [8322] = {41, "PvP"},
-    [8368] = {41, "PvP"},
-    [8369] = {41, "PvP"},
-    [8370] = {41, "PvP"},
-    [8372] = {41, "PvP"},
-    [8373] = {41, "PvP"},
-    [8374] = {41, "PvP"},
-    [8383] = {41, "PvP"},
-    [8384] = {41, "PvP"},
-    [8387] = {41, "PvP"},
-    [8389] = {41, "PvP"},
-    [8390] = {41, "PvP"},
-    [8391] = {41, "PvP"},
-    [8392] = {41, "PvP"},
-    [8393] = {41, "PvP"},
-    [8394] = {41, "PvP"},
-    [8395] = {41, "PvP"},
-    [8396] = {41, "PvP"},
-    [8397] = {41, "PvP"},
-    [8398] = {41, "PvP"},
-    [8399] = {41, "PvP"},
-    [8400] = {41, "PvP"},
-    [8401] = {41, "PvP"},
-    [8402] = {41, "PvP"},
-    [8403] = {41, "PvP"},
-    [8409] = {41, "PvP"},
-    [8426] = {41, "PvP"},
-    [8427] = {41, "PvP"},
-    [8428] = {41, "PvP"},
-    [8429] = {41, "PvP"},
-    [8430] = {41, "PvP"},
-    [8431] = {41, "PvP"},
-    [8432] = {41, "PvP"},
-    [8433] = {41, "PvP"},
-    [8434] = {41, "PvP"},
-    [8435] = {41, "PvP"},
-    [8436] = {41, "PvP"},
-    [8437] = {41, "PvP"},
-    [8438] = {41, "PvP"},
-    [8439] = {41, "PvP"},
-    [8440] = {41, "PvP"},
-    [8441] = {41, "PvP"},
-    [8442] = {41, "PvP"},
-    [8443] = {41, "PvP"},
-    [9419] = {41, "PvP"},
-    [9422] = {41, "PvP"},
-    [9664] = {41, "PvP"},
-    [9665] = {41, "PvP"},
+---@enum QuestTagIds
+QuestieDB.questTagIds = {
+    ELITE = 1,
+    CLASS = 21,
+    PVP = 41,
+    RAID = 62,
+    DUNGEON = 81,
+    WORLD_EVENT = 82,
+    LEGENDARY = 83,
+    ESCORT = 84,
+    HEROIC = 85,
+    RAID_10 = 88,
+    RAID_25 = 89,
+    SCENARIO = 98,
+    ACCOUNT = 102,
+    CELESTIAL = 294,
+}
+---@enum DoableStates
+QuestieDB.DoableStates = {
+    AVAILABLE = 0,
+    COMPLETED = 1,
+    QUEST_LOG = 2,
+    BLACKLISTED = 3,
+    EXCEED_REPUTATION = 4,
+    PARENT_ACTIVE = 5,
+    WRONG_RACE = 6,
+    NO_PREQUESTSINGLE = 7,
+    WRONG_CLASS = 8,
+    MISSING_REPUTATION = 9,
+    PROFESSION_SKILL = 10,
+    NO_PREQUESTGROUP = 11,
+    PARENT_INACTIVE = 12,
+    NEXTQUESTINCHAIN_ACTIVE_OR_COMPLETED = 13,
+    EXCLUSIVE_COMPLETED = 14,
+    EXCLUSIVE_IN_QUEST_LOG = 15,
+    MISSING_DAILY = 16,
+    PROFESSION_SPECIALIZATION = 17,
+    SPELL_MISSING = 18,
+    SPELL_KNOWN = 19,
+    MISSING_ACHIEVEMENT = 20,
+    BREADCRUMB_FOLLOWUP = 21,
+    EVENT_INACTIVE = 22,
+    BREADCRUMB_ACTIVE = 23,
+    INACTIVE_DAILY = 24,
+    LEVEL_TOO_HIGH = 25,
+    LEVEL_TOO_LOW = 26,
+    DISABLING_QUEST_COMPLETED = 27,
+    ENABLING_QUEST_MISSING = 28,
+    PROFESSION_MISSING = 29,
+    PROFESSION_RANK = 30,
+    DISABLED_BY = 31,
+    ARENA_RATING = 32,
 }
 
--- race bitmask data, for easy access
+-- Individual race masks use 2^PlayableRaceBit from ChrRaces, not 2^(raceID-1).
+-- https://wago.tools/db2/ChrRaces?build=5.5.0.60802&filter[PlayableRaceBit]=>-1
+-- The provider selects faction membership for its active content flavor. Missing capability
+-- stays unset here so VersionCheckDB can report it during startup, rather than guessing Classic masks.
+local factionRaceMasks = LibQuestieDB.Enum.factionRaceMasks
+if type(factionRaceMasks) ~= "table" then
+    factionRaceMasks = nil
+end
+
+---@class RaceKeys
 QuestieDB.raceKeys = {
-    ALL_ALLIANCE = Questie.IsClassic and 77 or Questie.IsCata and 2098253 or 1101,
-    ALL_HORDE = Questie.IsClassic and 178 or Questie.IsCata and 946 or 690,
+    ALL_ALLIANCE = factionRaceMasks and factionRaceMasks.Alliance,
+    ALL_HORDE = factionRaceMasks and factionRaceMasks.Horde,
+    -- Allow all races (No limit on allowed races)
     NONE = 0,
 
-    HUMAN = 1,
-    ORC = 2,
-    DWARF = 4,
-    NIGHT_ELF = 8,
-    UNDEAD = 16,
-    TAUREN = 32,
-    GNOME = 64,
-    TROLL = 128,
-    GOBLIN = 256,
-    BLOOD_ELF = 512,
-    DRAENEI = 1024,
-    WORGEN = 2097152, -- lol
+    --[[PlayableRaceBit]]
+    --[[ 0]] HUMAN = 1,
+    --[[ 1]] ORC  = 2,
+    --[[ 2]] DWARF = 4,
+    --[[ 3]] NIGHT_ELF = 8,
+    --[[ 4]] UNDEAD = 16,
+    --[[ 5]] TAUREN = 32,
+    --[[ 6]] GNOME = 64,
+    --[[ 7]] TROLL = 128,
+    --[[ 8]] GOBLIN = 256,                   -- Cata
+    --[[ 9]] BLOOD_ELF = 512,                -- TBC
+    --[[10]] DRAENEI = 1024,                 -- TBC
+    --[[21]] WORGEN = 2097152,               -- Cata
+    --[[23]] PANDAREN = 8388608,             -- MoP
+    --[[24]] PANDAREN_ALLIANCE = 16777216,   -- MoP
+    --[[25]] PANDAREN_HORDE = 33554432,      -- MoP
+    --[[32]] SKYBORNE_ALLIANCE = 4294967296, -- Forever -- High Order Skyborne
+    --[[33]] SKYBORNE_HORDE = 8589934592,    -- Forever -- Windshaper Skyborne
 }
 
--- Combining these with "and" makes the order matter
--- 1 and 2 ~= 2 and 1
-QuestieDB.classKeys = {
-    NONE = 0,
+QuestieDB.classKeys = LibQuestieDB.Enum.classKeys
+QuestieDB.factionIDs = LibQuestieDB.Enum.factionIDs
 
-    WARRIOR = 1,
-    PALADIN = 2,
-    HUNTER = 4,
-    ROGUE = 8,
-    PRIEST = 16,
-    DEATH_KNIGHT = 32,
-    SHAMAN = 64,
-    MAGE = 128,
-    WARLOCK = 256,
-    DRUID = 1024
+---@alias NpcFlags integer
+QuestieDB.npcFlags = LibQuestieDB.Enum.npcFlags
+
+QuestieDB.itemClasses = {
+    QUEST = 12,
 }
 
-QuestieDB.specialFlags = {
-    NONE = 0,
-    REPEATABLE = 1,
-}
 
 _QuestieDB.questCache = {}; -- stores quest objects so they dont need to be regenerated
 _QuestieDB.itemCache = {};
 _QuestieDB.npcCache = {};
-_QuestieDB.objectCache = {};
 _QuestieDB.zoneCache = {};
 
 ---A Memoized table for function Quest:CheckRace
@@ -413,120 +191,169 @@ local QuestieCorrectionshiddenQuests
 ---Questie.db.char.hidden
 local Questiedbcharhidden
 
-QuestieDB.itemDataOverrides = {}
-QuestieDB.npcDataOverrides = {}
-QuestieDB.objectDataOverrides = {}
-QuestieDB.questDataOverrides = {}
-
 QuestieDB.activeChildQuests = {}
 
+---@type table<QuestId, table<string, table>> Creature levels per Quest, rebuilt from composed NPC reads.
+QuestieDB._CreatureLevelCache = {}
 
-function QuestieDB:Initialize()
+-------------------------------------------------------------------------------------------------
+-- Provider binding, at file load. QuestieDB is a required dependency, so `LibQuestieDB` exists
+-- before this file runs; only the ID maps and caches wait for `Initialize`, because they follow
+-- the composed view Questie's own Policy Corrections change during Login Initialization.
+-------------------------------------------------------------------------------------------------
 
-    StaticPopupDialogs["QUESTIE_DATABASE_ERROR"] = { -- /run StaticPopup_Show ("QUESTIE_DATABASE_ERROR")
-        text = l10n("There was a problem initializing Questie's database. This can usually be fixed by recompiling the database."),
-        button1 = l10n("Recompile Database"),
-        button2 = l10n("Don't show again"),
-        OnAccept = function()
-            if Questie.IsSoD then
-                Questie.db.global.sod.dbIsCompiled = false
-            else
-                Questie.db.global.dbIsCompiled = false
-            end
-            ReloadUI()
-        end,
-        OnDecline = function()
-            Questie.db.profile.disableDatabaseWarnings = true
-        end,
-        OnShow = function(self)
-            self:SetFrameStrata("TOOLTIP")
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = false,
-        preferredIndex = 3
-    }
-
-    -- For now we store both, the SoD database and the Era/HC database
-    local npcBin, npcPtrs, questBin, questPtrs, objBin, objPtrs, itemBin, itemPtrs
-    if Questie.IsSoD then
-        npcBin = Questie.db.global.sod.npcBin
-        npcPtrs = Questie.db.global.sod.npcPtrs
-        questBin = Questie.db.global.sod.questBin
-        questPtrs = Questie.db.global.sod.questPtrs
-        objBin = Questie.db.global.sod.objBin
-        objPtrs = Questie.db.global.sod.objPtrs
-        itemBin = Questie.db.global.sod.itemBin
-        itemPtrs = Questie.db.global.sod.itemPtrs
-    else
-        npcBin = Questie.db.global.npcBin
-        npcPtrs = Questie.db.global.npcPtrs
-        questBin = Questie.db.global.questBin
-        questPtrs = Questie.db.global.questPtrs
-        objBin = Questie.db.global.objBin
-        objPtrs = Questie.db.global.objPtrs
-        itemBin = Questie.db.global.itemBin
-        itemPtrs = Questie.db.global.itemPtrs
+-- Database Key Enums per datatype (declared in `.types/QuestieDB/Meta.t.lua`, a copy of the
+-- provider's declarations), and the field names in enum order. Rich projections request every
+-- field through `QueryNPC(id, QuestieDB._npcAdapterQueryOrder)` and friends, so the packed result
+-- lines up with the matching key enum.
+for datatype, prefix in pairs({Quest = "quest", Npc = "npc", Item = "item", Object = "object"}) do
+    local keys = LibQuestieDB.Meta[datatype .. "Meta"][prefix .. "Keys"]
+    local queryOrder = {}
+    for key, index in pairs(keys) do
+        queryOrder[index] = key
     end
+    QuestieDB[prefix .. "Keys"] = keys
+    QuestieDB["_" .. prefix .. "AdapterQueryOrder"] = queryOrder
+end
 
-    QuestieDB.QueryNPC = QuestieDBCompiler:GetDBHandle(npcBin, npcPtrs, QuestieDBCompiler:BuildSkipMap(QuestieDB.npcCompilerTypes, QuestieDB.npcCompilerOrder), QuestieDB.npcKeys, QuestieDB.npcDataOverrides)
-    QuestieDB.QueryQuest = QuestieDBCompiler:GetDBHandle(questBin, questPtrs, QuestieDBCompiler:BuildSkipMap(QuestieDB.questCompilerTypes, QuestieDB.questCompilerOrder), QuestieDB.questKeys, QuestieDB.questDataOverrides)
-    QuestieDB.QueryObject = QuestieDBCompiler:GetDBHandle(objBin, objPtrs, QuestieDBCompiler:BuildSkipMap(QuestieDB.objectCompilerTypes, QuestieDB.objectCompilerOrder), QuestieDB.objectKeys, QuestieDB.objectDataOverrides)
-    QuestieDB.QueryItem = QuestieDBCompiler:GetDBHandle(itemBin, itemPtrs, QuestieDBCompiler:BuildSkipMap(QuestieDB.itemCompilerTypes, QuestieDB.itemCompilerOrder), QuestieDB.itemKeys, QuestieDB.itemDataOverrides)
+-- Query bindings keep the provider's plain-function (dot-call) shape.
+QuestieDB.QueryQuestSingle = LibQuestieDB.Quest.Get
+QuestieDB.QueryNPCSingle = LibQuestieDB.Npc.Get
+QuestieDB.QueryItemSingle = LibQuestieDB.Item.Get
+QuestieDB.QueryObjectSingle = LibQuestieDB.Object.Get
+QuestieDB.QueryQuest = LibQuestieDB.Quest.GetAll
+QuestieDB.QueryNPC = LibQuestieDB.Npc.GetAll
+QuestieDB.QueryItem = LibQuestieDB.Item.GetAll
+QuestieDB.QueryObject = LibQuestieDB.Object.GetAll
 
-    QuestieDB._QueryQuestSingle = QuestieDB.QueryQuest.QuerySingle
-    QuestieDB._QueryNPCSingle = QuestieDB.QueryNPC.QuerySingle
-    QuestieDB._QueryObjectSingle = QuestieDB.QueryObject.QuerySingle
-    QuestieDB._QueryItemSingle = QuestieDB.QueryItem.QuerySingle
+-- Shared support data is read-only; faction filtering remains in Questie.
+QuestieDB.factionTemplate = LibQuestieDB.Support.Get("QuestieDB").factionTemplate
 
-    QuestieDB.NPCPointers = QuestieDB.QueryNPC.pointers
-    QuestieDB.QuestPointers = QuestieDB.QueryQuest.pointers
-    QuestieDB.ObjectPointers = QuestieDB.QueryObject.pointers
-    QuestieDB.ItemPointers = QuestieDB.QueryItem.pointers
+-- QuestieDB owns Objective Order. These are provider tables that consumers must not mutate.
+QuestieDB.killCreditObjectiveFirst = LibQuestieDB.ObjectiveFirst.killCreditObjectiveFirst
+QuestieDB.objectObjectiveFirst = LibQuestieDB.ObjectiveFirst.objectObjectiveFirst
+QuestieDB.itemObjectiveFirst = LibQuestieDB.ObjectiveFirst.itemObjectiveFirst
+QuestieDB.eventObjectiveFirst = LibQuestieDB.ObjectiveFirst.eventObjectiveFirst
+QuestieDB.spellObjectiveFirst = LibQuestieDB.ObjectiveFirst.spellObjectiveFirst
 
-    QuestieDB._QueryNPC = QuestieDB.QueryNPC.Query
-    QuestieDB._QueryQuest = QuestieDB.QueryQuest.Query
-    QuestieDB._QueryObject = QuestieDB.QueryObject.Query
-    QuestieDB._QueryItem = QuestieDB.QueryItem.Query
+---Gives each entity type's first load its own frame, ahead of anything in Login Initialization
+---that reads entity IDs. In Source mode that first read compiles and corrects a whole payload:
+---it cannot yield part-way and counts against the client's script time limit, so one resume must
+---only pay for one type. In Baked mode the reads are lookups and the yields cost a few frames.
+---
+---Npc goes first because Quest's requiredRaces pass reads it, which would otherwise load both
+---types in Quest's resume.
+---@async
+function QuestieDB.PreloadEntityData()
+    for _, entity in ipairs({LibQuestieDB.Npc, LibQuestieDB.Quest, LibQuestieDB.Item, LibQuestieDB.Object}) do
+        entity.GetAllIds()
+        coroutine.yield()
+    end
+end
 
-    QuestieDB.QueryNPC = QuestieDB._QueryNPC
-    QuestieDB.QueryQuest = QuestieDB._QueryQuest
-    QuestieDB.QueryObject = QuestieDB._QueryObject
-    QuestieDB.QueryItem = QuestieDB._QueryItem
+---Rebinds the composed ID maps. QuestieDB replaces a shared read-only map when a Correction
+---write touches its datatype, so a retained reference can hide an added entity or keep a
+---withdrawn one. `PreloadEntityData` has already paid for the expensive first reads.
+---@return nil
+local function _BindEntityIdMaps()
+    QuestieDB.QuestPointers = LibQuestieDB.Quest.GetAllIds(true)
+    QuestieDB.NPCPointers = LibQuestieDB.Npc.GetAllIds(true)
+    QuestieDB.ItemPointers = LibQuestieDB.Item.GetAllIds(true)
+    QuestieDB.ObjectPointers = LibQuestieDB.Object.GetAllIds(true)
+end
 
-    QuestieDB.QueryQuestSingle = QuestieDB._QueryQuestSingle
-    QuestieDB.QueryNPCSingle = QuestieDB._QueryNPCSingle
-    QuestieDB.QueryObjectSingle = QuestieDB._QueryObjectSingle
-    QuestieDB.QueryItemSingle = QuestieDB._QueryItemSingle
+---Drops every Questie-owned projection cache fed by composed NPC and Item rows.
+---Full-reset form for `Initialize` only; a Correction write evicts through the targeted
+---`RefreshAfterCorrectionApply` instead.
+---@return nil
+local function _ClearEntityCaches()
+    _QuestieDB.itemCache = {}
+    _QuestieDB.npcCache = {}
+    _QuestieDB.zoneCache = {}
+    QuestieDB._CreatureLevelCache = {}
+end
 
-    -- data has been corrected, ensure cache is empty (something might have accessed the api before questie initialized)
-    _QuestieDB.questCache = {};
-    _QuestieDB.itemCache = {};
-    _QuestieDB.npcCache = {};
-    _QuestieDB.objectCache = {};
-    _QuestieDB.zoneCache = {};
+---Binds the composed ID maps and resets the caches during Login Initialization. It runs after the
+---provider locale is forwarded and after Questie's initial Policy Correction writes, so the first
+---bound view is already composed.
+---@return false|nil valid @Nil on success; false stops initialization.
+---@return string? report
+function QuestieDB.Initialize()
+    local valid, report = SupportValidation.ValidateFactionTemplates(QuestieDB.factionTemplate, Expansions.Current)
+    if not valid then return false, report end
 
-    --? This improves performance a lot, the regular functions still work but this is much faster because i caches
-    checkRace  = QuestieLib:TableMemoizeFunction(QuestiePlayer.HasRequiredRace)
+    _QuestieDB.InitializeQuestTagInfoCorrections()
+
+    _BindEntityIdMaps()
+    -- Anything that reached the API before Login Initialization saw an uncorrected view. No quest
+    -- lifecycle state exists yet, so quest objects are dropped along with the entity caches.
+    _QuestieDB.questCache = {}
+    _ClearEntityCaches()
+
+    checkRace = QuestieLib:TableMemoizeFunction(QuestiePlayer.HasRequiredRace)
     checkClass = QuestieLib:TableMemoizeFunction(QuestiePlayer.HasRequiredClass)
-    --? Set the localized versions of these.
     QuestieCorrectionshiddenQuests = QuestieCorrections.hiddenQuests
     Questiedbcharhidden = Questie.db.char.hidden
 end
 
+---Refreshes Questie's view after one Policy Correction write. Targeted on purpose: only the
+---written datatype's ID map is rebound (the provider replaces it when a Correction adds or
+---withdraws an entity), and only the changed entities leave the projection caches.
+---`QuestieCorrections.SetCorrection` is the only caller and passes the union of the slot's old
+---and new row IDs.
+---
+---Quest evictions carry a caveat: the quest lifecycle (tracker, `ActiveQuests`,
+---map icons) holds the object `GetQuest` returned and updates it in place, so evicting a quest
+---that lifecycle state already references splits identity — the holders keep the stale object
+---while new reads build a fresh one. Every Quest slot today is written before
+---`QuestieDB.Initialize` (Content Phase and external locale, both in Stage 1), where no
+---lifecycle state exists yet; a future post-initialization Quest writer must additionally
+---invalidate the affected quests through the quest lifecycle.
+---@param datatype "Quest"|"Npc"|"Item"|"Object"
+---@param changedIds table<number, true> Entity IDs whose composed rows can have changed.
+---@return nil
+function QuestieDB.RefreshAfterCorrectionApply(datatype, changedIds)
+    if datatype == "Quest" then
+        QuestieDB.QuestPointers = LibQuestieDB.Quest.GetAllIds(true)
+        for questId in pairs(changedIds) do
+            _QuestieDB.questCache[questId] = nil
+            QuestieDB._CreatureLevelCache[questId] = nil
+        end
+    elseif datatype == "Npc" then
+        QuestieDB.NPCPointers = LibQuestieDB.Npc.GetAllIds(true)
+        for npcId in pairs(changedIds) do
+            _QuestieDB.npcCache[npcId] = nil
+        end
+        -- Creature levels derive from NPC rows per quest, and which quests reference a changed
+        -- NPC is unknown here, so the whole derived cache goes.
+        QuestieDB._CreatureLevelCache = {}
+    elseif datatype == "Item" then
+        QuestieDB.ItemPointers = LibQuestieDB.Item.GetAllIds(true)
+        for itemId in pairs(changedIds) do
+            _QuestieDB.itemCache[itemId] = nil
+        end
+        -- Creature levels also derive from Item npcDrops reads (GetCreatureLevels), and which
+        -- quests reference a changed Item is unknown here — same rule as NPC writes.
+        QuestieDB._CreatureLevelCache = {}
+    elseif datatype == "Object" then
+        -- Objects are projected fresh on every GetObject, so only the ID map is rebound.
+        QuestieDB.ObjectPointers = LibQuestieDB.Object.GetAllIds(true)
+    else
+        error("RefreshAfterCorrectionApply: unknown datatype " .. tostring(datatype), 2)
+    end
+end
+
+---@param objectId ObjectId
+---@return Object|nil
 function QuestieDB:GetObject(objectId)
     if not objectId then
         return nil
     end
-    if _QuestieDB.objectCache[objectId] then
-        return _QuestieDB.objectCache[objectId];
-    end
 
-    --local rawdata = QuestieDB.objectData[objectId];
     local rawdata = QuestieDB.QueryObject(objectId, QuestieDB._objectAdapterQueryOrder)
 
     if not rawdata then
-        Questie:Debug(Questie.DEBUG_CRITICAL, "[QuestieDB:GetObject] rawdata is nil for objectID:", objectId)
+        Questie.Debug(Questie.DEBUG_CRITICAL, "[QuestieDB:GetObject] rawdata is nil for objectID:", objectId)
         return nil
     end
 
@@ -538,10 +365,11 @@ function QuestieDB:GetObject(objectId)
     for stringKey, intKey in pairs(QuestieDB.objectKeys) do
         obj[stringKey] = rawdata[intKey]
     end
-    --_QuestieDB.objectCache[objectId] = obj;
     return obj;
 end
 
+---@param itemId ItemId
+---@return Item|nil
 function QuestieDB:GetItem(itemId)
     if (not itemId) or (itemId == 0) then
         return nil
@@ -553,7 +381,7 @@ function QuestieDB:GetItem(itemId)
     local rawdata = QuestieDB.QueryItem(itemId, QuestieDB._itemAdapterQueryOrder)
 
     if not rawdata then
-        Questie:Debug(Questie.DEBUG_CRITICAL, "[QuestieDB:GetItem] rawdata is nil for itemID:", itemId)
+        Questie.Debug(Questie.DEBUG_CRITICAL, "[QuestieDB:GetItem] rawdata is nil for itemID:", itemId)
         return nil
     end
 
@@ -571,7 +399,7 @@ function QuestieDB:GetItem(itemId)
 
     if rawdata[QuestieDB.itemKeys.npcDrops] then
         for _, npcId in pairs(rawdata[QuestieDB.itemKeys.npcDrops]) do
-            sources[#sources+1] = {
+            sources[#sources + 1] = {
                 Id = npcId,
                 Type = "monster",
             }
@@ -580,16 +408,22 @@ function QuestieDB:GetItem(itemId)
 
     if rawdata[QuestieDB.itemKeys.vendors] then
         for _, npcId in pairs(rawdata[QuestieDB.itemKeys.vendors]) do
-            sources[#sources+1] = {
-                Id = npcId,
-                Type = "monster",
-            }
+            local friendlyToFaction = QuestieDB.QueryNPCSingle(npcId, "friendlyToFaction")
+            local isFriendlyToPlayer = QuestieDB.IsFriendlyToPlayer(friendlyToFaction)
+            if isFriendlyToPlayer then
+                -- We don't want to show vendors from the opposite faction
+                sources[#sources + 1] = {
+                    Id = npcId,
+                    Type = "monster",
+                    Vendor = true,
+                }
+            end
         end
     end
 
     if rawdata[QuestieDB.itemKeys.objectDrops] then
         for _, v in pairs(rawdata[QuestieDB.itemKeys.objectDrops]) do
-            sources[#sources+1] = {
+            sources[#sources + 1] = {
                 Id = v,
                 Type = "object",
             }
@@ -597,6 +431,17 @@ function QuestieDB:GetItem(itemId)
     end
 
     return item
+end
+
+---@param itemId ItemId
+---@param npcId NpcId
+---@return table<number, string>?
+function QuestieDB.GetItemDroprate(itemId, npcId)
+     if not DropDB or not DropDB.GetItemDroprate then
+         Questie.Debug(Questie.DEBUG_CRITICAL, "ItemDrops: DropDB not available")
+         return nil
+     end
+     return DropDB.GetItemDroprate(itemId, npcId)
 end
 
 ---@param questId number
@@ -624,30 +469,73 @@ end
 
 ---@param questId number
 ---@return boolean
+function QuestieDB.IsMonthlyQuest(questId)
+    local flags = QuestieDB.QueryQuestSingle(questId, "questFlags")
+    -- test a bit flag: (value % (2*flag) >= flag)
+    return flags and (flags % QUEST_FLAGS_MONTHLY_X2) >= QUEST_FLAGS_MONTHLY
+end
+
+---@param questId number
+---@return boolean
+function QuestieDB.IsCelestialQuest(questId)
+    local questTagId, _ = QuestieDB.GetQuestTagInfo(questId)
+    return questTagId == QuestieDB.questTagIds.CELESTIAL
+end
+
+---@param questId number
+---@return boolean
+function QuestieDB.IsAccountQuest(questId)
+    local questTagId, _ = QuestieDB.GetQuestTagInfo(questId)
+    return questTagId == QuestieDB.questTagIds.ACCOUNT
+end
+
+---@param questId number
+---@return boolean
+function QuestieDB.IsScenarioQuest(questId)
+    local questTagId, _ = QuestieDB.GetQuestTagInfo(questId)
+    return questTagId == QuestieDB.questTagIds.SCENARIO
+end
+
+---@param questId number
+---@return boolean
+function QuestieDB.IsHeroicQuest(questId)
+    local questTagId, _ = QuestieDB.GetQuestTagInfo(questId)
+    return questTagId == QuestieDB.questTagIds.HEROIC
+end
+
+---@param questId number
+---@return boolean
+function QuestieDB.IsLegendaryQuest(questId)
+    local questTagId, _ = QuestieDB.GetQuestTagInfo(questId)
+    return questTagId == QuestieDB.questTagIds.LEGENDARY
+end
+
+---@param questId number
+---@return boolean
 function QuestieDB.IsDungeonQuest(questId)
-    local questType, _ = QuestieDB.GetQuestTagInfo(questId)
-    return questType == 81
+    local questTagId, _ = QuestieDB.GetQuestTagInfo(questId)
+    return questTagId == QuestieDB.questTagIds.DUNGEON
 end
 
 ---@param questId number
 ---@return boolean
 function QuestieDB.IsRaidQuest(questId)
-    local questType, _ = QuestieDB.GetQuestTagInfo(questId)
-    return questType == 62
+    local questTagId, _ = QuestieDB.GetQuestTagInfo(questId)
+    return questTagId == QuestieDB.questTagIds.RAID or questTagId == QuestieDB.questTagIds.RAID_10 or questTagId == QuestieDB.questTagIds.RAID_25
 end
 
 ---@param questId number
 ---@return boolean
 function QuestieDB.IsPvPQuest(questId)
-    local questType, _ = QuestieDB.GetQuestTagInfo(questId)
-    return questType == 41
+    local questTagId, _ = QuestieDB.GetQuestTagInfo(questId)
+    return questTagId == QuestieDB.questTagIds.PVP
 end
 
 ---@param questId number
 ---@return boolean
 function QuestieDB.IsGroupQuest(questId)
-    local questType, _ = QuestieDB.GetQuestTagInfo(questId)
-    return questType == 1
+    local questTagId, _ = QuestieDB.GetQuestTagInfo(questId)
+    return questTagId == QuestieDB.questTagIds.ELITE
 end
 
 --[[ Commented out because not used anywhere
@@ -665,27 +553,67 @@ function QuestieDB:GetZoneOrSortForClass(class)
 end
 
 local questTagInfoCache = {}
+local questTagRetryQueue = {}
+local questTagRetryTimer = false
+
+local function ProcessQuestTagRetry()
+    questTagRetryTimer = false
+
+    local queue = questTagRetryQueue
+    questTagRetryQueue = {}
+
+    for questId in pairs(queue) do
+        local questTagId, questTagName = QuestieCompat.GetQuestTagInfo(questId)
+
+        questTagInfoCache[questId] = {
+            questTagId,
+            questTagName,
+        }
+    end
+end
+
+local function ScheduleQuestTagRetry(questId)
+    questTagRetryQueue[questId] = true
+
+    if questTagRetryTimer then
+        return
+    end
+
+    questTagRetryTimer = true
+    C_Timer.After(1, ProcessQuestTagRetry)
+end
 
 --- Wrapper function for the GetQuestTagInfo API to correct
 --- quests that are falsely marked by Blizzard and cache the results.
 ---@param questId number
----@return number|nil questType, string|nil questTag
+---@return number|nil questTagId
+---@return string|nil questTagName
 function QuestieDB.GetQuestTagInfo(questId)
-    if questTagInfoCache[questId] then
-        return questTagInfoCache[questId][1], questTagInfoCache[questId][2]
+    local cached = questTagInfoCache[questId]
+
+    if cached then
+        return cached[1], cached[2]
     end
 
-    local questType, questTag
-    if questTagCorrections[questId] then
-        questType, questTag = questTagCorrections[questId][1], questTagCorrections[questId][2]
-    else
-        questType, questTag = GetQuestTagInfo(questId)
+    local correction = _QuestieDB.questTagCorrections[questId]
+
+    if correction then
+        questTagInfoCache[questId] = correction
+        return correction[1], correction[2]
     end
 
-    -- cache the result to avoid hitting the API throttling limit
-    questTagInfoCache[questId] = {questType, questTag}
+    local questTagId, questTagName = QuestieCompat.GetQuestTagInfo(questId)
 
-    return questType, questTag
+    questTagInfoCache[questId] = {
+        questTagId,
+        questTagName,
+    }
+
+    if questTagId == nil and questTagName == nil then
+        ScheduleQuestTagRetry(questId)
+    end
+
+    return questTagId, questTagName
 end
 
 ---@param questId number
@@ -703,7 +631,7 @@ function QuestieDB:IsExclusiveQuestInQuestLogOrComplete(exclusiveTo)
     end
 
     for _, exId in pairs(exclusiveTo) do
-        if Questie.db.char.complete[exId] then
+        if Questie.db.char.complete[exId] or ActiveQuests.Get(exId) then
             return true
         end
     end
@@ -781,21 +709,31 @@ function QuestieDB.IsDoable(questId, debugPrint)
     -- quest in the DB in order to update icons, while
     -- IsDoableVerbose is only called manually by the user.
 
+    local completedQuests = Questie.db.char.complete
+    local activeQuests = ActiveQuests.GetAll()
+
     -- These are localized in the init function
-    if QuestieCorrectionshiddenQuests[questId] then
-        if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Quest " .. questId .. " is hidden automatically!") end
+    if completedQuests[questId] then
+        if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Quest " .. questId .. " is already finished!") end
         return false
     end
 
+    -- Blacklisted quests
+    if QuestieCorrectionshiddenQuests[questId] then
+        if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Quest " .. questId .. " is hidden automatically!") end
+        return false
+    end
+
+    -- Only present in IsDoable, not IsDoableVerbose
     if Questiedbcharhidden[questId] then
-        if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Quest " .. questId .. " is hidden manually!") end
+        if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Quest " .. questId .. " is hidden manually!") end
         return false
     end
 
     local requiredRaces = QuestieDB.QueryQuestSingle(questId, "requiredRaces")
     if (requiredRaces and not checkRace[requiredRaces]) then
         QuestieDB.autoBlacklist[questId] = "race"
-        if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Race requirement not fulfilled for quest " .. questId) end
+        if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Race requirement not fulfilled for quest " .. questId) end
         return false
     end
 
@@ -804,7 +742,7 @@ function QuestieDB.IsDoable(questId, debugPrint)
     if preQuestSingle then
         local isPreQuestSingleFulfilled = QuestieDB:IsPreQuestSingleFulfilled(preQuestSingle)
         if not isPreQuestSingleFulfilled then
-            if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Pre-quest requirement not fulfilled for quest " .. questId) end
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Pre-quest requirement not fulfilled for quest " .. questId) end
             return false
         end
     end
@@ -812,7 +750,7 @@ function QuestieDB.IsDoable(questId, debugPrint)
     local requiredClasses = QuestieDB.QueryQuestSingle(questId, "requiredClasses")
     if (requiredClasses and not checkClass[requiredClasses]) then
         QuestieDB.autoBlacklist[questId] = "class"
-        if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Class requirement not fulfilled for quest " .. questId) end
+        if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Class requirement not fulfilled for quest " .. questId) end
         return false
     end
 
@@ -822,11 +760,11 @@ function QuestieDB.IsDoable(questId, debugPrint)
         local aboveMinRep, hasMinFaction, belowMaxRep, hasMaxFaction = QuestieReputation:HasFactionAndReputationLevel(requiredMinRep, requiredMaxRep)
         if (not ((aboveMinRep and hasMinFaction) and (belowMaxRep and hasMaxFaction))) then
             --- If we haven't got the faction for min or max we blacklist it
-            if not hasMinFaction or not hasMaxFaction then -- or not belowMaxRep -- This is something we could have done, but would break if you rep downwards
+            if not (aboveMinRep and belowMaxRep) then
                 QuestieDB.autoBlacklist[questId] = "rep"
             end
 
-            if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet reputation requirements for quest " .. questId) end
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet reputation requirements for quest " .. questId) end
             return false
         end
     end
@@ -840,12 +778,36 @@ function QuestieDB.IsDoable(questId, debugPrint)
                 QuestieDB.autoBlacklist[questId] = "skill"
             end
 
-            if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet profession requirements for quest " .. questId) end
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet profession requirements for quest " .. questId) end
             return false
         end
     end
 
-    --? PreQuestGroup and PreQuestSingle are mutualy exclusive to eachother and preQuestSingle is more prevalent
+    local requiredRanks = QuestieDB.QueryQuestSingle(questId, "requiredRanks")
+    if (requiredRanks) then
+        local hasProfession, hasRankLevel, hasNegativeRanks = QuestieProfessions:HasProfessionAndRankLevel(requiredRanks)
+        if (not hasNegativeRanks) then
+            if (not (hasProfession and hasRankLevel)) then
+                --? We haven't got the profession so we blacklist it.
+                if (not hasProfession) then
+                    QuestieDB.autoBlacklist[questId] = "rank"
+                end
+
+                if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not have profession rank for quest " .. questId) end
+                return false
+            end
+        else
+            if hasProfession and not hasRankLevel then
+                -- We have the exact profession and rank so we blacklist it.
+                QuestieDB.autoBlacklist[questId] = "rank"
+
+                if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player has the wrong profession rank for quest " .. questId) end
+                return false
+            end
+        end
+    end
+
+    --? preQuestGroup and preQuestSingle are mutualy exclusive to eachother and preQuestSingle is more prevalent
     --? Only try group if single does not exist.
     if not preQuestSingle then
         -- Check the preQuestGroup field where every required quest has to be complete for a quest to show up
@@ -853,7 +815,7 @@ function QuestieDB.IsDoable(questId, debugPrint)
         if preQuestGroup then
             local isPreQuestGroupFulfilled = QuestieDB:IsPreQuestGroupFulfilled(preQuestGroup)
             if not isPreQuestGroupFulfilled then
-                if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Group pre-quest requirement not fulfilled for quest " .. questId) end
+                if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Group pre-quest requirement not fulfilled for quest " .. questId) end
                 return false
             end
         end
@@ -861,14 +823,16 @@ function QuestieDB.IsDoable(questId, debugPrint)
 
     local parentQuest = QuestieDB.QueryQuestSingle(questId, "parentQuest")
     if parentQuest and parentQuest ~= 0 then
-        if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Quest " .. questId .. " has an inactive parent quest") end
-        return false
+        if not activeQuests[parentQuest] then
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Quest " .. questId .. " has an inactive parent quest") end
+            return false
+        end
     end
 
     local nextQuestInChain = QuestieDB.QueryQuestSingle(questId, "nextQuestInChain")
     if nextQuestInChain and nextQuestInChain ~= 0 then
-        if Questie.db.char.complete[nextQuestInChain] or QuestiePlayer.currentQuestlog[nextQuestInChain] then
-            if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Follow up quests already completed or in the quest log for quest " .. questId) end
+        if completedQuests[nextQuestInChain] or activeQuests[nextQuestInChain] then
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Follow up quests already completed or in the quest log for quest " .. questId) end
             return false
         end
     end
@@ -878,44 +842,118 @@ function QuestieDB.IsDoable(questId, debugPrint)
     local ExclusiveQuestGroup = QuestieDB.QueryQuestSingle(questId, "exclusiveTo")
     if ExclusiveQuestGroup then -- fix (DO NOT REVERT, tested thoroughly)
         for _, v in pairs(ExclusiveQuestGroup) do
-            if Questie.db.char.complete[v] or QuestiePlayer.currentQuestlog[v] then
-                if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player has completed a quest exclusive with quest " .. questId) end
+            if completedQuests[v] or activeQuests[v] then
+                if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player has completed a quest exclusive with quest " .. questId) end
                 return false
             end
         end
     end
 
-    if (not DailyQuests:IsActiveDailyQuest(questId)) then
-        if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Quest " .. questId .. " is a daily quest which isn't active today!") end
-        return false
-    end
-
     local requiredSpecialization = QuestieDB.QueryQuestSingle(questId, "requiredSpecialization")
     if (requiredSpecialization) and (requiredSpecialization > 0) then
-        local hasSpecialization = QuestieProfessions:HasSpecialization(requiredSpecialization)
+        local hasSpecialization = QuestieProfessions.HasSpecialization(requiredSpecialization)
         if (not hasSpecialization) then
-            if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet profession specialization requirements for quest " .. questId) end
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet profession specialization requirements for quest " .. questId) end
             return false
         end
     end
 
     local requiredSpell = QuestieDB.QueryQuestSingle(questId, "requiredSpell")
     if (requiredSpell) and (requiredSpell ~= 0) then
-        local hasSpell = IsSpellKnownOrOverridesKnown(math.abs(requiredSpell))
-        local hasProfSpell = IsPlayerSpell(math.abs(requiredSpell))
-        if (requiredSpell > 0) and (not hasSpell) and (not hasProfSpell) then --if requiredSpell is positive, we make the quest ineligible if the player does NOT have the spell
-            if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet learned spell requirements for quest " .. questId) end
+        local hasSpellorProfSpell = QuestieCompat.IsSpellKnown(math.abs(requiredSpell))
+        if (requiredSpell > 0) and (not hasSpellorProfSpell) then -- if requiredSpell is positive, we make the quest unavailable if the player does NOT have the spell
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet learned spell requirements for quest " .. questId) end
             return false
-        elseif (requiredSpell < 0) and (hasSpell or hasProfSpell) then --if requiredSpell is negative, we make the quest ineligible if the player DOES  have the spell
-            if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet unlearned spell requirements for quest " .. questId) end
+        elseif (requiredSpell < 0) and (hasSpellorProfSpell) then -- if requiredSpell is negative, we make the quest unavailable if the player DOES have the spell
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet not learned spell requirements for quest " .. questId) end
             return false
         end
     end
 
     -- Check and see if the Quest requires an achievement before showing as available
     if _QuestieDB:CheckAchievementRequirements(questId) == false then
-        if debugPrint then Questie:Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet achievement requirements for quest " .. questId) end
+        if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet achievement requirements for quest " .. questId) end
         return false
+    end
+
+    -- Check if this quest is a breadcrumb
+    local breadcrumbForQuestId = QuestieDB.QueryQuestSingle(questId, "breadcrumbForQuestId")
+    if breadcrumbForQuestId and breadcrumbForQuestId ~= 0 then
+        -- Check the target quest of this breadcrumb
+        if completedQuests[breadcrumbForQuestId] or activeQuests[breadcrumbForQuestId] then
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Target of breadcrumb quest already completed or in the quest log for quest " .. questId) end
+            return false
+        end
+        -- The next case is commented out since it's not a valid check to have. Breadcrumbs to the same quest are not always exclusive to eachother
+        --[[ Check if the other breadcrumbs are active
+        local otherBreadcrumbs = QuestieDB.QueryQuestSingle(breadcrumbForQuestId, "breadcrumbs")
+        for _, breadcrumbId in ipairs(otherBreadcrumbs or {}) do -- TODO: Remove `or {}` when we have a validation for the breadcrumb data
+            if breadcrumbId ~= questId and activeQuests[breadcrumbId] then
+                if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Alternative breadcrumb quest in the quest log for quest " .. questId) end
+                return false
+            end
+        end]]
+    end
+
+    -- Check if this quest has active breadcrumbs
+    local breadcrumbs = QuestieDB.QueryQuestSingle(questId, "breadcrumbs")
+    if breadcrumbs then
+        for _, breadcrumbId in ipairs(breadcrumbs) do
+            if activeQuests[breadcrumbId] then
+                if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Breadcrumb quest " .. breadcrumbId .. " in the quest log for quest " .. questId) end
+                return false
+            end
+        end
+    end
+
+    -- Check if this quest has a quest that disables it while in quest log
+    local disabledByQuest = QuestieDB.QueryQuestSingle(questId, "disabledByQuest")
+    if disabledByQuest and disabledByQuest ~= 0 then
+        -- Check the disabling quest is active
+        if activeQuests[disabledByQuest] then
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Disabling quest " .. disabledByQuest .. " in the quest log for quest " .. questId) end
+            return false
+        end
+    end
+
+    -- Check if this quest is not detected as active from the NPC/object itself
+    if DailyQuests.ShouldBeHidden(questId, completedQuests, activeQuests) then
+        if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Daily quest " .. questId .. " is not active") end
+        return false
+    end
+
+    -- Check if this quest is visible until you turn in a certain quest
+    local availableUntilCompleted = QuestieDB.QueryQuestSingle(questId, "availableUntilCompleted")
+    if availableUntilCompleted and availableUntilCompleted ~= 0 then
+        if completedQuests[availableUntilCompleted] then
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Quest " .. questId .. " is not available because " .. availableUntilCompleted .. " has been turned in!") end
+            return false
+        end
+    end
+
+    -- Check if this quest is visible if you have a certain quest in log or turned in (slightly different to preQuestSingle)
+    -- In order to not mess with the existing logic for preQuestSingle, this field must be accompanied by preQuestSingle
+    local availableStartingWith = QuestieDB.QueryQuestSingle(questId, "availableStartingWith")
+    if availableStartingWith and availableStartingWith ~= 0 then
+        if not completedQuests[availableStartingWith] and not activeQuests[availableStartingWith] then
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Quest " .. questId .. " is not available because " .. availableStartingWith .. " is not active/turned in!") end
+            return false
+        end
+    end
+
+    -- Invasion quests (Naxxramas launch on Era and Wotlk prepatch)
+    if not ContentPhases.IsInvasionActive[Expansions.Current] and QuestieQuestBlacklist.InvasionQuests[questId] then
+        if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Invasion event quest " .. questId .. " is not active") end
+        return false
+    end
+
+    -- Check if this is one of those arena rating quests
+    -- Quests only present in TBC and only these IDs
+    if Expansions.Current == Expansions.Tbc and (questId == 95158 or questId == 95251 or questId == 95252) then
+        if not QuestiePlayer.HasArenaRating(questId) then
+            if debugPrint then Questie.Debug(Questie.DEBUG_SPAM, "[QuestieDB.IsDoable] Player does not meet arena rating requirements for quest " .. questId) end
+            return false
+        end
     end
 
     return true
@@ -925,7 +963,7 @@ end
 ---@param debugPrint boolean? -- if true, IsDoable will print conclusions to debug channel
 ---@param returnText boolean? -- if true, IsDoable will return plaintext explanation instead of true/false
 ---@param returnBrief boolean? -- if true and returnText is true, IsDoable will return a very brief explanation instead of a verbose one
----@return string
+---@return string, boolean, number -- the eligibility text; we use the boolean value to decide if we want to show the "Doable:" label, returns number for reason which we use in QBZ/QBF
 function QuestieDB.IsDoableVerbose(questId, debugPrint, returnText, returnBrief)
 
     --!  Before changing any logic in QuestieDB.IsDoable, make sure
@@ -943,162 +981,125 @@ function QuestieDB.IsDoableVerbose(questId, debugPrint, returnText, returnBrief)
     -- quest in the DB in order to update icons, while
     -- IsDoableVerbose is only called manually by the user.
 
+    local completedQuests = Questie.db.char.complete
+    local activeQuests = ActiveQuests.GetAll()
+    local DoableStates = QuestieDB.DoableStates
+    local HIDE_ON_MAP = QuestieQuestBlacklist.HIDE_ON_MAP
+
+    -- Completed quests
+    if completedQuests[questId] then
+        if returnText and returnBrief then
+            return l10n("Unavailable")..l10n(": ")..l10n("Already complete"), false, DoableStates.COMPLETED -- we return false here as we don't want to show it as label when completed in QBZ/QBF
+        elseif returnText then
+            return "Player has already completed quest " .. questId .. "!", false, DoableStates.COMPLETED
+        end
+    end
+
+    -- The player has this quest in the quest log
     if C_QuestLog.IsOnQuest(questId) == true then
-        local msg = "Quest " .. questId .. " is active!"
+        local msg = "Quest " .. questId .. " is active"
         if returnText and returnBrief then
-            return "Eligible: Player is on quest"
+            return l10n("Available")..l10n(": ")..l10n("Player is on quest"), false, DoableStates.QUEST_LOG
         elseif returnText and not returnBrief then
-            return msg
+            return msg, false, DoableStates.QUEST_LOG
         end
     end
 
-    -- These are localized in the init function
-    if QuestieCorrectionshiddenQuests[questId] then
-        local msg = "Quest " .. questId .. " is hidden automatically!"
+    -- Automatically blacklisted quests by Questie. These are localized in the init function
+    if QuestieCorrectionshiddenQuests[questId] and QuestieCorrectionshiddenQuests[questId] ~= HIDE_ON_MAP then
+        local msg = "Quest " .. questId .. " is hidden automatically"
+        local msgevent = "Quest " .. questId .. " is unavailable because the world event is inactive"
+        if QuestieEvent.IsEventQuest(questId) and not QuestieEvent.IsEventActiveForQuest(questId) then
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Event inactive"), true, DoableStates.EVENT_INACTIVE
+            elseif returnText and not returnBrief then
+                return msgevent, true, DoableStates.EVENT_INACTIVE
+            end
+        end
         if returnText and returnBrief then
-            return "Unknown: Automatically blacklisted"
+            return l10n("Unknown")..l10n(": ")..l10n("Automatically blacklisted"), true, DoableStates.BLACKLISTED
         elseif returnText and not returnBrief then
-            return msg
+            return msg, true, DoableStates.BLACKLISTED
         end
     end
 
-    if Questiedbcharhidden[questId] then
-        local msg = "Quest " .. questId .. " is hidden manually!"
+    -- AQ War Effort quests (one-time world event that has ended for all realms)
+    if (not Questie.IsSoD) and QuestieQuestBlacklist.AQWarEffortQuests[questId] then
         if returnText and returnBrief then
-            return "Unknown: Manually blacklisted"
-        elseif returnText and not returnBrief then
-            return msg
+            return l10n("Unavailable")..l10n(": ")..l10n("Event inactive"), true, DoableStates.EVENT_INACTIVE
+        elseif returnText then
+            return "AQ event quest " .. questId .. " is not active", true, DoableStates.EVENT_INACTIVE
         end
     end
 
-    if Questiedbcharhidden[questId] then
-        local msg = "Quest " .. questId .. " is hidden manually!"
+    -- Invasion quests (Naxxramas launch on Era and Wotlk prepatch)
+    if not ContentPhases.IsInvasionActive[Expansions.Current] and QuestieQuestBlacklist.InvasionQuests[questId] then
         if returnText and returnBrief then
-            return "Unknown: Manually blacklisted"
+            return l10n("Unavailable")..l10n(": ")..l10n("Event inactive"), true, DoableStates.EVENT_INACTIVE
+        elseif returnText then
+            return "Invasion event quest " .. questId .. " is not active", true, DoableStates.EVENT_INACTIVE
+        end
+    end
+
+    -- Check character race
+    local requiredRaces = QuestieDB.QueryQuestSingle(questId, "requiredRaces")
+    if (requiredRaces and not checkRace[requiredRaces]) then
+        local requirementLabel = "Race requirement"
+        if requiredRaces == QuestieDB.raceKeys.ALL_ALLIANCE or requiredRaces == QuestieDB.raceKeys.ALL_HORDE then
+            requirementLabel = "Faction requirement"
+        end
+        local msg = requirementLabel .. " not fulfilled for quest " .. questId
+        if returnText and returnBrief then
+            return l10n("Unavailable")..l10n(": ")..l10n(requirementLabel), true, DoableStates.WRONG_RACE
         elseif returnText and not returnBrief then
-            return msg
+            return msg, true, DoableStates.WRONG_RACE
+        end
+    end
+
+    -- Check character class
+    local requiredClasses = QuestieDB.QueryQuestSingle(questId, "requiredClasses")
+    if (requiredClasses and not checkClass[requiredClasses]) then
+        QuestieDB.autoBlacklist[questId] = "class"
+        local msg = "Class requirement not fulfilled for quest " .. questId
+        if returnText and returnBrief then
+            return l10n("Unavailable")..l10n(": ")..l10n("Class requirement"), true, DoableStates.WRONG_CLASS
+        elseif returnText and not returnBrief then
+            return msg, true, DoableStates.WRONG_CLASS
         end
     end
 
     -- We keep this here, even though it is removed from QuestieDB.IsDoable because AvailableQuests.CalculateAndDrawAll
     -- checks child quests differently and before IsDoable
     if QuestieDB.activeChildQuests[questId] then -- The parent quest is active, so this quest is doable
-        local msg = "Quest " .. questId .. " is eligible because it's a child quest and the parent is active!"
+        local msg = "Quest " .. questId .. " is available because it's a child quest, the parent is active and conditions are met"
         if returnText and returnBrief then
-            return "Eligible: Parent active"
+            return l10n("Available")..l10n(": ")..l10n("Parent active"), false, DoableStates.PARENT_ACTIVE
         elseif returnText and not returnBrief then
-            return msg
+            return msg, false, DoableStates.PARENT_ACTIVE
         end
     end
 
-    local requiredRaces = QuestieDB.QueryQuestSingle(questId, "requiredRaces")
-    if (requiredRaces and not checkRace[requiredRaces]) then
-        local msg = "Race requirement not fulfilled for quest " .. questId
-        if returnText and returnBrief then
-            return "Ineligible: Race requirement"
-        elseif returnText and not returnBrief then
-            return msg
-        end
-    end
-
-    -- Check the preQuestSingle field where just one of the required quests has to be complete for a quest to show up
-    local preQuestSingle = QuestieDB.QueryQuestSingle(questId, "preQuestSingle")
-    if preQuestSingle then
-        local isPreQuestSingleFulfilled = QuestieDB:IsPreQuestSingleFulfilled(preQuestSingle)
-        if not isPreQuestSingleFulfilled then
-            local msg = "Pre-quest requirement not fulfilled for quest " .. questId
+    -- Check if this quest has a quest that disables it while in quest log
+    local disabledByQuest = QuestieDB.QueryQuestSingle(questId, "disabledByQuest")
+    if disabledByQuest and disabledByQuest ~= 0 then
+        -- Check the disabling quest is active
+        if activeQuests[disabledByQuest] then
             if returnText and returnBrief then
-                return "Ineligible: Incomplete pre-quest"
+                return l10n("Unavailable")..l10n(": ")..l10n("Disabling quest is active"), true, DoableStates.DISABLED_BY
             elseif returnText and not returnBrief then
-                return msg
+                return "Disabling quest " .. disabledByQuest .. " is in the quest log for quest " .. questId, true, DoableStates.DISABLED_BY
             end
         end
     end
 
-    local requiredClasses = QuestieDB.QueryQuestSingle(questId, "requiredClasses")
-    if (requiredClasses and not checkClass[requiredClasses]) then
-        QuestieDB.autoBlacklist[questId] = "class"
-        local msg = "Class requirement not fulfilled for quest " .. questId
-        if returnText and returnBrief then
-            return "Ineligible: Class requirement"
-        elseif returnText and not returnBrief then
-            return msg
-        end
-    end
-
-    local requiredMinRep = QuestieDB.QueryQuestSingle(questId, "requiredMinRep")
-    local requiredMaxRep = QuestieDB.QueryQuestSingle(questId, "requiredMaxRep")
-    if (requiredMinRep or requiredMaxRep) then
-        local aboveMinRep, hasMinFaction, belowMaxRep, hasMaxFaction = QuestieReputation:HasFactionAndReputationLevel(requiredMinRep, requiredMaxRep)
-        if (not ((aboveMinRep and hasMinFaction) and (belowMaxRep and hasMaxFaction))) then
-            --- If we haven't got the faction for min or max we blacklist it
-            if not hasMinFaction or not hasMaxFaction then -- or not belowMaxRep -- This is something we could have done, but would break if you rep downwards
-                QuestieDB.autoBlacklist[questId] = "rep"
-            end
-
-            local msg = "Player does not meet reputation requirements for quest " .. questId
+    -- Check if this quest is visible until you turn in a certain quest
+    local availableUntilCompleted = QuestieDB.QueryQuestSingle(questId, "availableUntilCompleted")
+    if availableUntilCompleted and availableUntilCompleted ~= 0 then
+        if completedQuests[availableUntilCompleted] then
             if returnText and returnBrief then
-                return "Ineligible: Reputation requirement"
+                return l10n("Unavailable")..l10n(": ")..l10n("Disabling quest already turned in"), true, DoableStates.DISABLING_QUEST_COMPLETED
             elseif returnText and not returnBrief then
-                return msg
-            end
-        end
-    end
-
-    local requiredSkill = QuestieDB.QueryQuestSingle(questId, "requiredSkill")
-    if (requiredSkill) then
-        local hasProfession, hasSkillLevel = QuestieProfessions:HasProfessionAndSkillLevel(requiredSkill)
-        if (not (hasProfession and hasSkillLevel)) then
-            --? We haven't got the profession so we blacklist it.
-            if(not hasProfession) then
-                QuestieDB.autoBlacklist[questId] = "skill"
-            end
-
-            local msg = "Player does not meet profession requirements for quest " .. questId
-            if returnText and returnBrief then
-                return "Ineligible: Profession requirement"
-            elseif returnText and not returnBrief then
-                return msg
-            end
-        end
-    end
-
-    --? PreQuestGroup and PreQuestSingle are mutualy exclusive to eachother and preQuestSingle is more prevalent
-    --? Only try group if single does not exist.
-    if not preQuestSingle then
-        -- Check the preQuestGroup field where every required quest has to be complete for a quest to show up
-        local preQuestGroup = QuestieDB.QueryQuestSingle(questId, "preQuestGroup")
-        if preQuestGroup then
-            local isPreQuestGroupFulfilled = QuestieDB:IsPreQuestGroupFulfilled(preQuestGroup)
-            if not isPreQuestGroupFulfilled then
-                local msg = "Group pre-quest requirement not fulfilled for quest " .. questId
-                if returnText and returnBrief then
-                    return "Ineligible: Incomplete pre-quest group"
-                elseif returnText and not returnBrief then
-                    return msg
-                end
-            end
-        end
-    end
-
-    local parentQuest = QuestieDB.QueryQuestSingle(questId, "parentQuest")
-    if parentQuest and parentQuest ~= 0 then
-        local msg = "Quest " .. questId .. " has an inactive parent quest"
-        if returnText and returnBrief then
-            return "Ineligible: Inactive parent"
-        elseif returnText and not returnBrief then
-            return msg
-        end
-    end
-
-    local nextQuestInChain = QuestieDB.QueryQuestSingle(questId, "nextQuestInChain")
-    if nextQuestInChain and nextQuestInChain ~= 0 then
-        if Questie.db.char.complete[nextQuestInChain] or QuestiePlayer.currentQuestlog[nextQuestInChain] then
-            local msg = "Follow up quests already completed or in the quest log for quest " .. questId
-            if returnText and returnBrief then
-                return "Ineligible: Later quest completed"
-            elseif returnText and not returnBrief then
-                return msg
+                return "Quest " .. questId .. " is not available because " .. availableUntilCompleted .. " has been turned in", true, DoableStates.DISABLING_QUEST_COMPLETED
             end
         end
     end
@@ -1108,56 +1109,262 @@ function QuestieDB.IsDoableVerbose(questId, debugPrint, returnText, returnBrief)
     local ExclusiveQuestGroup = QuestieDB.QueryQuestSingle(questId, "exclusiveTo")
     if ExclusiveQuestGroup then -- fix (DO NOT REVERT, tested thoroughly)
         for _, v in pairs(ExclusiveQuestGroup) do
-            if Questie.db.char.complete[v] or QuestiePlayer.currentQuestlog[v] then
-                local msg = "Player has completed a quest exclusive with quest " .. questId
+            if completedQuests[v] then
+                local msg = "Quest " .. questId .. " is unavailable because exclusive quest " .. v .. " is completed"
                 if returnText and returnBrief then
-                    return "Ineligible: Exclusive quest completed"
+                    return l10n("Unavailable")..l10n(": ")..l10n("Exclusive quest completed"), true, DoableStates.EXCLUSIVE_COMPLETED
                 elseif returnText and not returnBrief then
-                    return msg
+                    return msg, true, DoableStates.EXCLUSIVE_COMPLETED
+                end
+            elseif activeQuests[v] then
+                local msg = "Quest " .. questId .. " is unavailable because exclusive quest " .. v .. " is in the quest log"
+                if returnText and returnBrief then
+                    return l10n("Unavailable")..l10n(": ")..l10n("Exclusive quest in quest log"), true, DoableStates.EXCLUSIVE_IN_QUEST_LOG
+                elseif returnText and not returnBrief then
+                    return msg, true, DoableStates.EXCLUSIVE_IN_QUEST_LOG
                 end
             end
         end
     end
 
-    if (not DailyQuests:IsActiveDailyQuest(questId)) then
-        local msg = "Quest " .. questId .. " is a daily quest which isn't active today!"
-        if returnText and returnBrief then
-            return "Ineligible: Inactive daily"
-        elseif returnText and not returnBrief then
-            return msg
+    -- Check profession requirements
+    local requiredSkill = QuestieDB.QueryQuestSingle(questId, "requiredSkill")
+    local requiredRanks = QuestieDB.QueryQuestSingle(questId, "requiredRanks")
+    -- Until then these two should be mutually exclusive
+    -- TODO: if we find a quest that has both requiredSkill and requiredRanks we need to be able to return correct message
+    if (requiredSkill) then
+        local hasProfession, hasSkillLevel = QuestieProfessions:HasProfessionAndSkillLevel(requiredSkill)
+        if not hasProfession then
+            local msg = "Profession missing for quest " .. questId
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Profession missing"), true, DoableStates.PROFESSION_MISSING
+            elseif returnText and not returnBrief then
+                return msg, true, DoableStates.PROFESSION_MISSING
+            end
+        elseif not hasSkillLevel then
+            local msg = "Player does not have required profession skill for quest " .. questId
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Profession skill"), true, DoableStates.PROFESSION_SKILL
+            elseif returnText and not returnBrief then
+                return msg, true, DoableStates.PROFESSION_SKILL
+            end
+        end
+    end
+    if (requiredRanks) then
+        local hasProfession, hasRankLevel, hasNegativeRanks = QuestieProfessions:HasProfessionAndRankLevel(requiredRanks)
+        if not hasNegativeRanks then
+            if not hasProfession then
+                local msg = "Profession missing for quest " .. questId
+                if returnText and returnBrief then
+                    return l10n("Unavailable")..l10n(": ")..l10n("Profession missing"), true, DoableStates.PROFESSION_MISSING
+                elseif returnText and not returnBrief then
+                    return msg, true, DoableStates.PROFESSION_MISSING
+                end
+            elseif not hasRankLevel then
+                local msg = "Player does not have required profession rank for quest " .. questId
+                if returnText and returnBrief then
+                    return l10n("Unavailable")..l10n(": ")..l10n("Profession rank"), true, DoableStates.PROFESSION_RANK
+                elseif returnText and not returnBrief then
+                    return msg, true, DoableStates.PROFESSION_RANK
+                end
+            end
+        else
+            if hasProfession and not hasRankLevel then
+                local msg = "Player has the wrong profession rank for quest " .. questId
+                if returnText and returnBrief then
+                    return l10n("Unavailable")..l10n(": ")..l10n("Profession rank"), true, DoableStates.PROFESSION_RANK
+                elseif returnText and not returnBrief then
+                    return msg, true, DoableStates.PROFESSION_RANK
+                end
+            end
         end
     end
 
+    -- Check profession specialization requirements
     local requiredSpecialization = QuestieDB.QueryQuestSingle(questId, "requiredSpecialization")
     if (requiredSpecialization) and (requiredSpecialization > 0) then
-        local hasSpecialization = QuestieProfessions:HasSpecialization(requiredSpecialization)
+        local hasSpecialization = QuestieProfessions.HasSpecialization(requiredSpecialization)
         if (not hasSpecialization) then
             local msg = "Player does not meet profession specialization requirements for quest " .. questId
             if returnText and returnBrief then
-                return "Ineligible: Profession specialization requirement"
+                return l10n("Unavailable")..l10n(": ")..l10n("Profession specialization requirement"), true, DoableStates.PROFESSION_SPECIALIZATION
             elseif returnText and not returnBrief then
-                return msg
+                return msg, true, DoableStates.PROFESSION_SPECIALIZATION
             end
         end
     end
 
+    -- Check if the character is higher than the quest allows
+    local requiredMaxLevel = QuestieDB.QueryQuestSingle(questId, "requiredMaxLevel")
+    if (requiredMaxLevel and requiredMaxLevel ~= 0 and (UnitLevel("player") > requiredMaxLevel)) then
+        local msg = "Player level is too high for quest " .. questId
+        if returnText and returnBrief then
+            return l10n("Unavailable")..l10n(": ")..l10n("Level too high"), true, DoableStates.LEVEL_TOO_HIGH
+        elseif returnText and not returnBrief then
+            return msg, true, DoableStates.LEVEL_TOO_HIGH
+        end
+    end
+
+    -- only present in verbose.
+    -- IsDoable has its own logic that varies based on player settings for quest visibility
+    local requiredLevel = QuestieDB.QueryQuestSingle(questId, "requiredLevel")
+    if (requiredLevel and (UnitLevel("player") < requiredLevel)) then
+        local msg = "Player level is too low for quest " .. questId
+        if returnText and returnBrief then
+            return l10n("Unavailable")..l10n(": ")..l10n("Level too low"), true, DoableStates.LEVEL_TOO_LOW
+        elseif returnText and not returnBrief then
+            return msg, true, DoableStates.LEVEL_TOO_LOW
+        end
+    end
+
+    -- Check if this quest is a breadcrumb
+    local breadcrumbForQuestId = QuestieDB.QueryQuestSingle(questId, "breadcrumbForQuestId")
+    if breadcrumbForQuestId and breadcrumbForQuestId ~= 0 then
+        -- Check the follow up quest of this breadcrumb
+        if completedQuests[breadcrumbForQuestId] or activeQuests[breadcrumbForQuestId] then
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Follow up quest active or completed"), true, DoableStates.BREADCRUMB_FOLLOWUP
+            elseif returnText and not returnBrief then
+                return "Follow up of breadcrumb quest " .. breadcrumbForQuestId .. " already completed or in the quest log for quest " .. questId, true, DoableStates.BREADCRUMB_FOLLOWUP
+            end
+        end
+        -- The next case is commented out since it's not a valid check to have. Breadcrumbs to the same quest are not always exclusive to eachother
+        --[[ Check if the other breadcrumbs are active
+        local otherBreadcrumbs = QuestieDB.QueryQuestSingle(breadcrumbForQuestId, "breadcrumbs")
+        for _, breadcrumbId in ipairs(otherBreadcrumbs or {}) do
+            if breadcrumbId ~= questId and activeQuests[breadcrumbId] then
+                if returnText and returnBrief then
+                    return l10n("Unavailable")..l10n(": ")..l10n("Another breadcrumb is active"), true, DoableStates.EXCLUSIVE_BREADCRUMB
+                elseif returnText and not returnBrief then
+                    return "Alternative breadcrumb quest " .. breadcrumbId .." in the quest log for quest " .. questId, true, DoableStates.EXCLUSIVE_BREADCRUMB
+                end
+            end
+        end]]
+    end
+
+    -- Check reputation requirements
+    local requiredMinRep = QuestieDB.QueryQuestSingle(questId, "requiredMinRep")
+    local requiredMaxRep = QuestieDB.QueryQuestSingle(questId, "requiredMaxRep")
+    if (requiredMinRep or requiredMaxRep) then
+        local aboveMinRep, hasMinFaction, belowMaxRep, hasMaxFaction = QuestieReputation:HasFactionAndReputationLevel(requiredMinRep, requiredMaxRep)
+        -- Below reputation requirement
+        if not (aboveMinRep and hasMinFaction) then
+
+            local msg = "Reputation too low for quest " .. questId
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Reputation too low"), true, DoableStates.MISSING_REPUTATION
+            elseif returnText and not returnBrief then
+                return msg, true, DoableStates.MISSING_REPUTATION
+            end
+        end
+        -- Above reputation requirement
+        if not (belowMaxRep and hasMaxFaction) then
+
+            local msg = "Reputation too high for quest " .. questId
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Reputation too high"), true, DoableStates.EXCEED_REPUTATION
+            elseif returnText and not returnBrief then
+                return msg, true, DoableStates.EXCEED_REPUTATION
+            end
+        end
+    end
+
+    -- Check the preQuestSingle field where just one of the required quests has to be complete for a quest to show up
+    local preQuestSingle = QuestieDB.QueryQuestSingle(questId, "preQuestSingle")
+    if preQuestSingle then
+        -- Edge case where the one prequest is not doable (locked out by an exclusive quest), so this quest is completely unavailable
+        if #preQuestSingle == 1 and not completedQuests[preQuestSingle[1]] then
+            ---@type QuestId[]?
+            local preQuestSingleExclusives = QuestieDB.QueryQuestSingle(preQuestSingle[1], "exclusiveTo")
+            if preQuestSingleExclusives then
+                for preQuestSingleExclusivesIndex=1, #preQuestSingleExclusives do
+                    if completedQuests[preQuestSingleExclusives[preQuestSingleExclusivesIndex]] then
+                        local msg = "Quest " .. questId .. " is unavailable because exclusive quest " .. preQuestSingleExclusives[preQuestSingleExclusivesIndex] .. " is completed"
+                        if returnText and returnBrief then
+                            return l10n("Unavailable")..l10n(": ")..l10n("Exclusive quest completed"), true, DoableStates.EXCLUSIVE_COMPLETED
+                        elseif returnText and not returnBrief then
+                            return msg, true, DoableStates.EXCLUSIVE_COMPLETED
+                        end
+                    elseif activeQuests[preQuestSingleExclusives[preQuestSingleExclusivesIndex]] then
+                        local msg = "Quest " .. questId .. " is unavailable because exclusive quest " .. preQuestSingleExclusives[preQuestSingleExclusivesIndex] .. " is in the quest log"
+                        if returnText and returnBrief then
+                            return l10n("Unavailable")..l10n(": ")..l10n("Exclusive quest in quest log"), true, DoableStates.EXCLUSIVE_IN_QUEST_LOG
+                        elseif returnText and not returnBrief then
+                            return msg, true, DoableStates.EXCLUSIVE_IN_QUEST_LOG
+                        end
+                    end
+                end
+            end
+        end
+
+        local isPreQuestSingleFulfilled = QuestieDB:IsPreQuestSingleFulfilled(preQuestSingle)
+        if not isPreQuestSingleFulfilled then
+            local msg = "Pre-quest requirement not fulfilled for quest " .. questId
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Incomplete pre-quest"), true, DoableStates.NO_PREQUESTSINGLE
+            elseif returnText and not returnBrief then
+                return msg, true, DoableStates.NO_PREQUESTSINGLE
+            end
+        end
+    end
+
+    -- Check the preQuestGroup field where every required quest has to be complete for a quest to show up
+    local preQuestGroup = QuestieDB.QueryQuestSingle(questId, "preQuestGroup")
+    if preQuestGroup then
+        local isPreQuestGroupFulfilled = QuestieDB:IsPreQuestGroupFulfilled(preQuestGroup)
+        if not isPreQuestGroupFulfilled then
+            local msg = "Group pre-quest requirement not fulfilled for quest " .. questId
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Incomplete pre-quest group"), true, DoableStates.NO_PREQUESTGROUP
+            elseif returnText and not returnBrief then
+                return msg, true, DoableStates.NO_PREQUESTGROUP
+            end
+        end
+    end
+
+    -- Check parent quests
+    local parentQuest = QuestieDB.QueryQuestSingle(questId, "parentQuest")
+    if parentQuest and parentQuest ~= 0 then
+        if not activeQuests[parentQuest] then
+            local msg = "Quest " .. questId .. " has an inactive parent quest: " .. parentQuest
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Inactive parent"), true, DoableStates.PARENT_INACTIVE
+            elseif returnText and not returnBrief then
+                return msg, true, DoableStates.PARENT_INACTIVE
+            end
+        end
+    end
+
+    -- Check if it has nextQuestInChain completed or in quest log
+    local nextQuestInChain = QuestieDB.QueryQuestSingle(questId, "nextQuestInChain")
+    if nextQuestInChain and nextQuestInChain ~= 0 then
+        if completedQuests[nextQuestInChain] or activeQuests[nextQuestInChain] then
+            local msg = "Follow up quest " .. nextQuestInChain .. " already completed or in the quest log for quest " .. questId
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Later quest completed or active"), true, DoableStates.NEXTQUESTINCHAIN_ACTIVE_OR_COMPLETED
+            elseif returnText and not returnBrief then
+                return msg, true, DoableStates.NEXTQUESTINCHAIN_ACTIVE_OR_COMPLETED
+            end
+        end
+    end
+
+    -- Check spell requirements
     local requiredSpell = QuestieDB.QueryQuestSingle(questId, "requiredSpell")
     if (requiredSpell) and (requiredSpell ~= 0) then
-        local hasSpell = IsSpellKnownOrOverridesKnown(math.abs(requiredSpell))
-        local hasProfSpell = IsPlayerSpell(math.abs(requiredSpell))
-        if (requiredSpell > 0) and (not hasSpell) and (not hasProfSpell) then --if requiredSpell is positive, we make the quest ineligible if the player does NOT have the spell
-            local msg = "Player does not meet learned spell requirements for quest " .. questId
+        local hasSpellorProfSpell = QuestieCompat.IsSpellKnown(math.abs(requiredSpell))
+        if (requiredSpell > 0) and (not hasSpellorProfSpell) then -- if requiredSpell is positive, we make the quest unavailable if the player does NOT have the spell
+            local msg = "Player does not know spell ID: " .. math.abs(requiredSpell) .. " for quest " .. questId
             if returnText and returnBrief then
-                return "Ineligible: Spell not yet learned"
+                return l10n("Unavailable")..l10n(": ")..l10n("Spell not yet learned"), true, DoableStates.SPELL_MISSING
             elseif returnText and not returnBrief then
-                return msg
+                return msg, true, DoableStates.SPELL_MISSING
             end
-        elseif (requiredSpell < 0) and (hasSpell or hasProfSpell) then --if requiredSpell is negative, we make the quest ineligible if the player DOES  have the spell
-            local msg = "Player does not meet unlearned spell requirements for quest " .. questId
+        elseif (requiredSpell < 0) and (hasSpellorProfSpell) then -- if requiredSpell is negative, we make the quest unavailable if the player DOES have the spell
+            local msg = "Player knows spell ID: " .. math.abs(requiredSpell) .. " for quest " .. questId
             if returnText and returnBrief then
-                return "Ineligible: Already learned spell"
+                return l10n("Unavailable")..l10n(": ")..l10n("Already learned spell"), true, DoableStates.SPELL_KNOWN
             elseif returnText and not returnBrief then
-                return msg
+                return msg, true, DoableStates.SPELL_KNOWN
             end
         end
     end
@@ -1166,24 +1373,76 @@ function QuestieDB.IsDoableVerbose(questId, debugPrint, returnText, returnBrief)
     if _QuestieDB:CheckAchievementRequirements(questId) == false then
         local msg = "Player does not meet achievement requirements for quest " .. questId
         if returnText and returnBrief then
-            return "Ineligible: Achievement requirement"
+            return l10n("Unavailable")..l10n(": ")..l10n("Achievement requirement"), true, DoableStates.MISSING_ACHIEVEMENT
         elseif returnText and not returnBrief then
-            return msg
+            return msg, true, DoableStates.MISSING_ACHIEVEMENT
         end
     end
 
-    if returnText then
-        if IsQuestFlaggedCompleted(questId) then
-            if returnBrief then
-                return "Already complete"
-            else
-                return "Player has already completed quest " .. questId .. "!"
+    -- Check if this quest has active breadcrumbs
+    local breadcrumbs = QuestieDB.QueryQuestSingle(questId, "breadcrumbs")
+    if breadcrumbs then
+        for _, breadcrumbId in ipairs(breadcrumbs) do
+            if activeQuests[breadcrumbId] then
+                if returnText and returnBrief then
+                    return l10n("Unavailable")..l10n(": ")..l10n("A breadcrumb is active"), true, DoableStates.BREADCRUMB_ACTIVE
+                elseif returnText and not returnBrief then
+                    return "A breadcrumb quest " .. breadcrumbId .." is in the quest log for quest " .. questId, true, DoableStates.BREADCRUMB_ACTIVE
+                end
             end
-        else
-            return "Player is eligible for quest " .. questId .. "!"
         end
+    end
+
+    -- Daily quest not active (based on ShouldBeHidden)
+    if DailyQuests.ShouldBeHidden(questId, completedQuests, activeQuests) then
+        if returnText and returnBrief then
+            return l10n("Unavailable")..l10n(": ")..l10n("Daily quest not active"), true, DoableStates.INACTIVE_DAILY
+        elseif returnText then
+            return "Daily quest " .. questId .. " is not active", true, DoableStates.INACTIVE_DAILY
+        end
+    end
+
+    -- Check if this quest is visible if you have a certain quest in log or turned in (slightly different to preQuestSingle)
+    local availableStartingWith = QuestieDB.QueryQuestSingle(questId, "availableStartingWith")
+    if availableStartingWith and availableStartingWith ~= 0 then
+        if not completedQuests[availableStartingWith] and not activeQuests[availableStartingWith] then
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Enabling quest not active nor turned in"), true, DoableStates.ENABLING_QUEST_MISSING
+            elseif returnText and not returnBrief then
+                return "Quest " .. questId .. " is not available because " .. availableStartingWith .. " is not active/turned in", true, DoableStates.ENABLING_QUEST_MISSING
+            end
+        end
+    end
+
+    local unavailableQuestsDeterminedByTalking = Questie.db.global.unavailableQuestsDeterminedByTalking[serverName]
+    for i, _ in pairs(unavailableQuestsDeterminedByTalking) do
+        if i == questId then
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Daily quest not active"), true, DoableStates.MISSING_DAILY
+            elseif returnText then
+                return "Daily quest " .. questId .. " is not active", true, DoableStates.MISSING_DAILY
+            end
+        end
+    end
+
+    -- Check if this is one of those arena rating quests
+    if Expansions.Current == Expansions.Tbc and (questId == 95158 or questId == 95251 or questId == 95252) then
+        if not QuestiePlayer.HasArenaRating(questId) then
+            if returnText and returnBrief then
+                return l10n("Unavailable")..l10n(": ")..l10n("Missing Arena Rating"), true, DoableStates.ARENA_RATING
+            elseif returnText then
+                return "Missing Arena Rating for quest " .. questId, true, DoableStates.ARENA_RATING
+            end
+        end
+    end
+
+    -- Available quests
+    if returnText and returnBrief then
+        return l10n("Available"), false, DoableStates.AVAILABLE
+    elseif returnText and not returnBrief then
+        return "Quest " .. questId .. " is available", false, DoableStates.AVAILABLE
     else
-        return ""
+        return "", false, DoableStates.AVAILABLE
     end
 end
 
@@ -1191,17 +1450,21 @@ end
 ---@return number @Complete = 1, Failed = -1, Incomplete = 0
 function QuestieDB.IsComplete(questId)
     local questLogEntry = QuestLogCache.questLog_DO_NOT_MODIFY[questId] -- DO NOT MODIFY THE RETURNED TABLE
-    local noQuestItem = not QuestieQuest:CheckQuestSourceItem(questId, false)
 
-    --[[ pseudo:
-    if no questLogEntry then return 0
-    if has questLogEntry.isComplete then return questLogEntry.isComplete
-    if no objectives and an item is needed but not obtained then return 0
-    if no objectives then return 1
-    return 0
-    --]]
-
-    return questLogEntry and (questLogEntry.isComplete or (questLogEntry.objectives[1] and 0) or (#questLogEntry.objectives == 0 and noQuestItem and 0) or 1) or 0
+    if (not questLogEntry) then
+        return 0
+    end
+    if questLogEntry.isComplete then
+        return questLogEntry.isComplete
+    end
+    if questLogEntry.objectives[1] then
+        return 0
+    end
+    -- Only checked last, because it looks up the quest and the player's items
+    if (not QuestieQuest:CheckQuestSourceItem(questId, false)) then
+        return 0
+    end
+    return 1
 end
 
 ---@param self Quest
@@ -1210,9 +1473,14 @@ local function _IsComplete(self)
     return QuestieDB.IsComplete(self.Id)
 end
 
----@param questLevel number the level of the quest
+---@param questLevel number? the level of the quest
 ---@return boolean @Returns true if the quest should be grey, false otherwise
 function QuestieDB.IsTrivial(questLevel)
+    if questLevel == nil then
+        -- We assume unknown quests are not trivial
+        return false
+    end
+
     if questLevel == -1 then
         return false -- Scaling quests are never trivial
     end
@@ -1224,7 +1492,7 @@ function QuestieDB.IsTrivial(questLevel)
         return false -- Orange
     elseif (levelDiff >= -2) then
         return false -- Yellow
-    elseif (-levelDiff <= GetQuestGreenRange("player")) then
+    elseif (-levelDiff <= QuestieCompat.GetQuestGreenRange("player")) then
         return false -- Green
     else
         return true -- Grey
@@ -1240,7 +1508,7 @@ end
 ---@return Quest|nil @The quest object or nil if the quest is missing
 function QuestieDB.GetQuest(questId) -- /dump QuestieDB.GetQuest(867)
     if not questId then
-        Questie:Debug(Questie.DEBUG_CRITICAL, "[QuestieDB.GetQuest] No questId.")
+        Questie.Debug(Questie.DEBUG_CRITICAL, "[QuestieDB.GetQuest] No questId.")
         return nil
     end
     if _QuestieDB.questCache[questId] then
@@ -1250,7 +1518,7 @@ function QuestieDB.GetQuest(questId) -- /dump QuestieDB.GetQuest(867)
     local rawdata = QuestieDB.QueryQuest(questId, QuestieDB._questAdapterQueryOrder)
 
     if (not rawdata) then
-        Questie:Debug(Questie.DEBUG_CRITICAL, "[QuestieDB.GetQuest] rawdata is nil for questID:", questId)
+        Questie.Debug(Questie.DEBUG_CRITICAL, "[QuestieDB.GetQuest] rawdata is nil for questID:", questId)
         return nil
     end
 
@@ -1285,7 +1553,14 @@ function QuestieDB.GetQuest(questId) -- /dump QuestieDB.GetQuest(867)
     ---@field public extraObjectives ExtraObjective[]
     ---@field public requiredMaxLevel Level
     ---@field public isComplete boolean
+    ---@field public WasComplete boolean?
     ---@field public Color Color
+    ---@field public breacrumbForQuestId number
+    ---@field public breacrumbs QuestId[]
+    ---@field public availableUntilCompleted QuestId
+    ---@field public availableStartingWith QuestId
+    ---@field public requiredRanks SkillPair[]
+    ---@field public disabledByQuest QuestId
     local QO = {
         Id = questId
     }
@@ -1296,7 +1571,7 @@ function QuestieDB.GetQuest(questId) -- /dump QuestieDB.GetQuest(867)
         QO[stringKey] = rawdata[intKey]
     end
 
-    local questLevel, requiredLevel = QuestieLib.GetTbcLevel(questId)
+    local questLevel, requiredLevel = QuestieLib.GetEffectiveQuestLevel(questId)
     QO.level = questLevel
     QO.requiredLevel = requiredLevel
 
@@ -1356,15 +1631,16 @@ function QuestieDB.GetQuest(questId) -- /dump QuestieDB.GetQuest(867)
                         objectObjective[3] = nil
                     end
                     ---@type ObjectObjective
-                    QO.ObjectiveData[#QO.ObjectiveData+1] = {
+                    local objectObjectiveData = {
                         Type = "object",
                         Id = objectObjective[1],
                         Text = objectObjective[2],
                         Icon = objectObjective[3]
                     }
-                    if QuestieCorrections.objectObjectiveFirst[questId] then
-                        tinsert(QO.ObjectiveData, 1, QO.ObjectiveData[#QO.ObjectiveData])
-                        tremove(QO.ObjectiveData)
+                    if QuestieDB.objectObjectiveFirst[questId] then
+                        tinsert(QO.ObjectiveData, 1, objectObjectiveData)
+                    else
+                        QO.ObjectiveData[#QO.ObjectiveData+1] = objectObjectiveData
                     end
                 end
             end
@@ -1376,12 +1652,17 @@ function QuestieDB.GetQuest(questId) -- /dump QuestieDB.GetQuest(867)
                         itemObjective[3] = nil
                     end
                     ---@type ItemObjective
-                    QO.ObjectiveData[#QO.ObjectiveData+1] = {
+                    local itemObjectiveData = {
                         Type = "item",
                         Id = itemObjective[1],
                         Text = itemObjective[2],
                         Icon = itemObjective[3]
                     }
+                    if QuestieDB.itemObjectiveFirst[questId] then
+                        tinsert(QO.ObjectiveData, 1, itemObjectiveData)
+                    else
+                        QO.ObjectiveData[#QO.ObjectiveData+1] = itemObjectiveData
+                    end
                 end
             end
         end
@@ -1407,40 +1688,53 @@ function QuestieDB.GetQuest(questId) -- /dump QuestieDB.GetQuest(867)
                     Icon = creditObjective[4]
                 }
 
-                --? There are quest(s) which have the killCredit at first so we need to switch them
+                --? There are quest(s) which have the killCredit first so we need to switch them
                 -- Place the kill credit objective first
-                if QuestieCorrections.killCreditObjectiveFirst[questId] then
-                    tinsert(QO.ObjectiveData, 1, killCreditObjective);
+                if QuestieDB.killCreditObjectiveFirst[questId] then
+                    tinsert(QO.ObjectiveData, 1, killCreditObjective)
                 else
-                    tinsert(QO.ObjectiveData, killCreditObjective);
+                    QO.ObjectiveData[#QO.ObjectiveData+1] = killCreditObjective
                 end
             end
         end
         if objectives[6] then
-            for index, spellObjective in pairs(objectives[6]) do
+            for _, spellObjective in pairs(objectives[6]) do
                 if spellObjective then
                     ---@type SpellObjective
-                    QO.ObjectiveData[#QO.ObjectiveData+1] = {
+                    local spellObjectiveData = {
                         Type = "spell",
                         Id = spellObjective[1],
                         Text = spellObjective[2],
                         ItemSourceId = spellObjective[3],
                     }
                     QO.SpellItemId = spellObjective[3]
+
+                    --? There are quest(s) which have the spellObjective first so we need to switch them
+                    -- Place the spell objective first
+                    if QuestieDB.spellObjectiveFirst[questId] then
+                        tinsert(QO.ObjectiveData, 1, spellObjectiveData)
+                    else
+                        QO.ObjectiveData[#QO.ObjectiveData+1] = spellObjectiveData
+                    end
                 end
             end
         end
     end
 
-    -- Events need to be added at the end of ObjectiveData
+    -- Events are usually added at the end of ObjectiveData, unless corrected below.
     local triggerEnd = QO.triggerEnd
     if triggerEnd then
         ---@type TriggerEndObjective
-        QO.ObjectiveData[#QO.ObjectiveData+1] = {
+        local triggerEndObjective = {
             Type = "event",
             Text = triggerEnd[1],
             Coordinates = triggerEnd[2]
         }
+        if QuestieDB.eventObjectiveFirst[questId] then
+            tinsert(QO.ObjectiveData, 1, triggerEndObjective)
+        else
+            QO.ObjectiveData[#QO.ObjectiveData+1] = triggerEndObjective
+        end
     end
 
     --- Quest objectives generated from quest log in QuestieQuest.lua -> QuestieQuest:PopulateQuestLogInfo(quest)
@@ -1458,7 +1752,7 @@ function QuestieDB.GetQuest(questId) -- /dump QuestieDB.GetQuest(867)
                 -- TODO: This is not required anymore since we validate the database for this case
                 -- Make sure requiredSourceItems aren't already an objective
                 local itemObjPresent = false
-                if objectives[3] then
+                if objectives and objectives[3] then
                     for _, itemObjective in pairs(objectives[3]) do
                         if itemObjective then
                             if itemId == itemObjective[1] then
@@ -1523,7 +1817,6 @@ function QuestieDB.GetQuest(questId) -- /dump QuestieDB.GetQuest(867)
     return QO
 end
 
-QuestieDB._CreatureLevelCache = {}
 ---@param quest Quest
 ---@return table<string, table> @List of creature names with their min-max level and rank
 function QuestieDB:GetCreatureLevels(quest)
@@ -1557,6 +1850,34 @@ function QuestieDB:GetCreatureLevels(quest)
                 end
             end
         end
+        if quest.objectives[5] then -- Killcredit creatures
+            for _, killCreditId in pairs(quest.objectives[5]) do
+                for i = 1,#killCreditId[1] do
+                    local npcId = killCreditId[1][i]
+                    _CollectCreatureLevels({npcId})
+                end
+            end
+        end
+    end
+    if quest.requiredSourceItems then
+        for _, itemId in pairs(quest.requiredSourceItems) do
+            local npcIds = QuestieDB.QueryItemSingle(itemId, "npcDrops")
+            if npcIds then
+                _CollectCreatureLevels(npcIds)
+            end
+        end
+    end
+    if quest.extraObjectives then
+        for _, extraObjectiveId in pairs(quest.extraObjectives) do
+            if extraObjectiveId[5] then
+                for _, extraObjectiveTarget in pairs(extraObjectiveId[5]) do
+                    if extraObjectiveTarget[1] == "monster" then
+                        local npcId = extraObjectiveTarget[2]
+                        _CollectCreatureLevels({npcId})
+                    end
+                end
+            end
+        end
     end
     if quest.Id then
         QuestieDB._CreatureLevelCache[quest.Id] = creatureLevels
@@ -1564,8 +1885,8 @@ function QuestieDB:GetCreatureLevels(quest)
     return creatureLevels
 end
 
----@param npcId number
----@return table|nil
+---@param npcId NpcId
+---@return NPC|nil
 function QuestieDB:GetNPC(npcId)
     if not npcId then
         return nil
@@ -1576,7 +1897,7 @@ function QuestieDB:GetNPC(npcId)
 
     local rawdata = QuestieDB.QueryNPC(npcId, QuestieDB._npcAdapterQueryOrder)
     if (not rawdata) then
-        Questie:Debug(Questie.DEBUG_CRITICAL, "[QuestieDB:GetNPC] rawdata is nil for npcID:", npcId)
+        Questie.Debug(Questie.DEBUG_CRITICAL, "[QuestieDB:GetNPC] rawdata is nil for npcID:", npcId)
         return nil
     end
 
@@ -1613,22 +1934,148 @@ function QuestieDB.IsFriendlyToPlayer(friendlyToFaction)
 end
 
 ---------------------------------------------------------------------------------------------------
--- Modifications to objectDB
-function _QuestieDB:DeleteGatheringNodes()
-    local prune = { -- gathering nodes
-        1617,1618,1619,1620,1621,1622,1623,1624,1628, -- herbs
-
-        1731,1732,1733,1734,1735,123848,150082,175404,176643,177388,324,150079,176645,2040,123310 -- mining
-    }
-    local objectSpawnsKey = QuestieDB.objectKeys.spawns
-    for i=1, #prune do
-        local id = prune[i]
-        QuestieDB.objectData[id][objectSpawnsKey] = nil
-    end
-end
-
----------------------------------------------------------------------------------------------------
 -- Modifications to questDB
+
+local questsRequiringNewbieAchievement = {
+    [31316] = true, -- Julia, The Pet Tamer -- Alliance
+    [31812] = true, -- Zunta, The Pet Tamer -- Horde
+    [32008] = true, -- Audrey Burnhep -- Alliance
+    [32009] = true, -- Varzok -- Horde
+}
+
+local questsRequiringTamingKalimdorAchievement = {
+    [31818] = true, -- Zunta
+    [31819] = true, -- Dagra the Fierce
+    [31854] = true, -- Analynn
+    [31862] = true, -- Zonya the Sadist
+    [31871] = true, -- Traitor Gluk
+    [31872] = true, -- Merda Stronghoof
+    [31904] = true, -- Cassandra Kaboom
+    [31905] = true, -- Grazzle the Great
+    [31906] = true, -- Kela Grimtotem
+    [31907] = true, -- Zoltan
+    [31908] = true, -- Elena Flutterfly
+}
+
+local questsRequiringTamingEasternKingdomsAchievement = {
+    [31693] = true, -- Julia Stevens
+    [31780] = true, -- Old MacDonald
+    [31781] = true, -- Lindsay
+    [31850] = true, -- Eric Davidson
+    [31851] = true, -- Bill Buckler
+    [31852] = true, -- Steven Lisbane
+    [31910] = true, -- David Kosse
+    [31911] = true, -- Deiza Plaguehorn
+    [31912] = true, -- Kortas Darkhammer
+    [31913] = true, -- Everessa
+    [31914] = true, -- Durin Darkhammer
+}
+
+local questsRequiringTamingOutlandAchievement = {
+    [31922] = true, -- Nicki Tinytech
+    [31923] = true, -- Ras'an
+    [31924] = true, -- Narrok
+    [31925] = true, -- Morulu The Elder
+    [31926] = true, -- Grand Master Antari
+}
+
+local questsRequiringTamingNorthrendAchievement = {
+    [31931] = true, -- Beegle Blastfuse
+    [31932] = true, -- Nearly Headless Jacob
+    [31933] = true, -- Okrut Dragonwaste
+    [31934] = true, -- Gutretch
+    [31935] = true, -- Grand Master Payne
+}
+
+local questsRequiringTamingCataclysmAchievement = {
+    [31971] = true, -- Grand Master Obalis
+    [31972] = true, -- Brok
+    [31973] = true, -- Bordin Steadyfist
+    [31974] = true, -- Goz Banefury
+}
+
+local questsRequiringTamingPandariaAchievement = {
+    [31953] = true, -- Grand Master Hyuna
+    [31954] = true, -- Grand Master Mo'ruk
+    [31955] = true, -- Grand Master Nishi
+    [31956] = true, -- Grand Master Yon
+    [31957] = true, -- Grand Master Shu
+    [31958] = true, -- Grand Master Aki
+    [31991] = true, -- Grand Master Zusshi
+    [33222] = true, -- Little Tommy Newcomer
+}
+
+local questsRequiringPandarenSpiritTamerAchievement = {
+    [32434] = true, -- Burning Pandaren Spirit
+    [32439] = true, -- Flowing Pandaren Spirit
+    [32440] = true, -- Whispering Pandaren Spirit
+    [32441] = true, -- Thundering Pandaren Spirit
+}
+
+local questsRequiringFabledPandarenTamerAchievement = {
+    [32604] = true, -- Beasts of Fable Book I
+    [32868] = true, -- Beasts of Fable Book II
+    [32869] = true, -- Beasts of Fable Book III
+}
+
+local questsRequiringFriendsOnTheFarmAchievement = {
+    [31312] = true, -- The Old Map
+}
+
+local questsRequiringAllGrownsUpAchievement = {
+    [32863] = true, -- What We've Been Training For
+}
+
+-- Quests where the reputation only goes in one direction (ex. Thorium Brotherhood)
+QuestieDB.questsOnlyAvailableUntilReputationValue = {
+    -- Thorium Brotherhood
+    [7736] = true, -- Restoring Fiery Flux Supplies via Kingsblood
+    [7737] = true, -- Gaining Acceptance
+    [8241] = true, -- Restoring Fiery Flux Supplies via Iron
+    [8242] = true, -- Restoring Fiery Flux Supplies via Heavy Leather
+
+    -- Brood of Nozdormu
+    [8302] = true, -- The Hand of the Righteous
+
+    -- Argent Dawn
+    [9221] = true, -- Superior Armaments of Battle - Friend of the Dawn
+    [9222] = true, -- Epic Armaments of Battle - Friend of the Dawn
+    [9223] = true, -- Superior Armaments of Battle - Honored Amongst the Dawn
+    [9224] = true, -- Epic Armaments of Battle - Honored Amongst the Dawn
+    [9225] = true, -- Epic Armaments of Battle - Revered Amongst the Dawn
+    [9226] = true, -- Superior Armaments of Battle - Revered Amongst the Dawn
+    [28755] = true, -- Annals of the Silver Hand
+    [28756] = true, -- Aberrations of Bone
+
+    -- Consortium
+    [9882] = true, -- Stealing from Thieves
+    [9883] = true, -- More Crystal Fragments
+    [9884] = true, -- Membership Benefits
+    [9885] = true, -- Membership Benefits
+    [9886] = true, -- Membership Benefits
+    [9914] = true, -- A Head Full of Ivory
+    [9915] = true, -- More Heads Full of Ivory
+
+    -- Cenarion Expedition
+    [9784] = true, -- Identify Plant Parts
+    --[9802] = true, -- Plants of Zangarmarsh -- TO DO CHECK THIS
+    [9875] = true, -- Uncatalogued Species
+
+    -- Sporregar
+    --[9739] = true, -- The Sporelings' Plight -- TO DO CHECK THIS
+    [9742] = true, -- More Spore Sacs
+    --[9743] = true, -- Natural Enemies -- TO DO CHECK THIS
+    [9744] = true, -- More Tendrils!
+    --[9808] = true, -- Glowcap Mushrooms -- TO DO CHECK THIS
+    [9809] = true, -- More Glowcaps
+
+    -- Lower City
+    --[10917] = true, -- The Outcast's Plight -- TO DO CHECK THIS
+    [10918] = true, -- More Feathers
+
+    -- Order of the Cloud Serpent
+    [31784] = true, -- Onyx To Goodness
+}
 
 function _QuestieDB:CheckAchievementRequirements(questId)
     -- So far the only Quests that we know of that requires an earned Achievement are the ones offered by:
@@ -1645,26 +2092,50 @@ function _QuestieDB:CheckAchievementRequirements(questId)
 
         return false
     end
-end
 
-function _QuestieDB:HideClassAndRaceQuests()
-    local questKeys = QuestieDB.questKeys
-    for _, entry in pairs(QuestieDB.questData) do
-        -- check requirements, set hidden flag if not met
-        local requiredClasses = entry[questKeys.requiredClasses]
-        if (requiredClasses) and (requiredClasses ~= 0) then
-            if (not QuestiePlayer.HasRequiredClass(requiredClasses)) then
-                entry.hidden = true
-            end
-        end
-        local requiredRaces = entry[questKeys.requiredRaces]
-        if (requiredRaces) and (requiredRaces ~= 0) and (requiredRaces ~= 255) then
-            if (not QuestiePlayer.HasRequiredRace(requiredRaces)) then
-                entry.hidden = true
-            end
-        end
+    if questsRequiringNewbieAchievement[questId] then
+        return select(13, GetAchievementInfo(7433)) -- Newbie
     end
-    Questie:Debug(Questie.DEBUG_DEVELOP, "Other class and race quests hidden");
+
+    if questsRequiringTamingKalimdorAchievement[questId] then
+        return select(13, GetAchievementInfo(6602)) -- Taming Kalimdor
+    end
+
+    if questsRequiringTamingEasternKingdomsAchievement[questId] then
+        return select(13, GetAchievementInfo(6603)) -- Taming Eastern Kingdoms
+    end
+
+    if questsRequiringTamingOutlandAchievement[questId] then
+        return select(13, GetAchievementInfo(6604)) -- Taming Outland
+    end
+
+    if questsRequiringTamingNorthrendAchievement[questId] then
+        return select(13, GetAchievementInfo(6605)) -- Taming Northrend
+    end
+
+    if questsRequiringTamingCataclysmAchievement[questId] then
+        return select(13, GetAchievementInfo(7525)) -- Taming Cataclysm
+    end
+
+    if questsRequiringTamingPandariaAchievement[questId] then
+        return select(13, GetAchievementInfo(6606)) -- Taming Pandaria
+    end
+
+    if questsRequiringPandarenSpiritTamerAchievement[questId] then
+        return select(13, GetAchievementInfo(7936)) -- Pandaren Spirit Tamer
+    end
+
+    if questsRequiringFabledPandarenTamerAchievement[questId] then
+        return select(13, GetAchievementInfo(8080)) -- Beasts of Fable
+    end
+
+    if questsRequiringFriendsOnTheFarmAchievement[questId] then
+        return select(13, GetAchievementInfo(6552)) -- Friends On The Farm
+    end
+
+    if questsRequiringAllGrownsUpAchievement[questId] then
+        return select(13, GetAchievementInfo(6570)) -- All Growns Up!
+    end
 end
 
 -- This function is intended for usage with Gossip and Greeting frames, where there's a list of quests but no QuestIDs are
@@ -1700,34 +2171,20 @@ function QuestieDB.GetQuestIDFromName(name, questgiverGUID, questStarter)
                         questID = id
                     end
                 end
-            elseif Questie.IsSoD == false then -- don't print these errors in SoD, as we expect missing data when new quests release; debug offers will handle these scenarios instead
-                Questie:Error("Database mismatch! No entries found that match quest name. Please report this on Github or Discord!")
-                Questie:Error("Queststarter is: " .. unit_type .. " " .. questgiverID)
-                Questie:Error("Quest name is: " .. name)
-                Questie:Error("Client info is: " .. GetBuildInfo() .. "; " .. QuestieLib:GetAddonVersionString())
+            else
+                Questie.Debug(Questie.DEBUG_ELEVATED, "Database mismatch! No entries found that match quest name. Queststarter is: " .. unit_type .. " " .. questgiverID .. ", quest name is: " .. name)
             end
         else
             if questsEnded then
                 for _, id in pairs(questsEnded) do
-                    if (name == QuestieDB.QueryQuestSingle(id, "name")) and (QuestieDB.IsDoable(id)) and QuestiePlayer.currentQuestlog[id] then
+                    if (name == QuestieDB.QueryQuestSingle(id, "name")) and (QuestieDB.IsDoable(id)) and ActiveQuests.Get(id) then
                         questID = id
                     end
                 end
-            elseif Questie.IsSoD == false then -- don't print these errors in SoD, as we expect missing data when new quests release; debug offers will handle these scenarios instead
-                Questie:Error("Database mismatch! No entries found that match quest name. Please report this on Github or Discord!")
-                Questie:Error("Questender is: " .. unit_type .. " " .. questgiverID)
-                Questie:Error("Quest name is: " .. name)
-                Questie:Error("Client info is: " .. GetBuildInfo() .. "; " .. QuestieLib:GetAddonVersionString())
+            else
+                Questie.Debug(Questie.DEBUG_ELEVATED, "Database mismatch! No entries found that match quest name. Questender is: " .. unit_type .. " " .. questgiverID .. ", quest name is: " .. name)
             end
         end
     end
     return questID;
 end
-
-QuestieDB.waypointPresets = {
-    ORGRIMS_HAMMER = {[ZoneDB.zoneIDs.ICECROWN]={{{62.37,30.60},{61.93,30.93},{61.48,31.24},{61.08,31.55},{60.74,31.92},{60.46,32.44},{60.26,33.11},{60.14,33.85},{60.11,34.63},{60.17,35.35},{60.31,36.01},{60.56,36.66},{60.84,37.33},{61.15,38.00},{61.44,38.67},{61.71,39.28},{62.00,39.92},{62.31,40.55},{62.60,41.20},{62.90,41.83},{63.05,42.20},{63.33,42.85},{63.58,43.53},{63.85,44.19},{64.08,44.86},{64.33,45.50},{64.45,45.87},{64.69,46.56},{64.94,47.21},{65.16,47.87},{65.43,48.51},{65.71,49.15},{66.03,49.77},{66.36,50.46},{66.72,51.10},{67.07,51.67},{67.41,52.08},{67.82,52.37},{68.31,52.47},{68.80,52.38},{69.23,51.98},{69.45,51.56},{69.57,51.13},{69.67,50.59},{69.73,49.96},{69.77,49.26},{69.79,48.48},{69.80,47.62},{69.79,46.68},{69.79,45.68},{69.78,44.90},{69.78,44.25},{69.76,43.55},{69.75,42.80},{69.72,42.01},{69.70,41.20},{69.67,40.38},{69.64,39.54},{69.61,38.71},{69.58,37.88},{69.55,37.07},{69.52,36.28},{69.49,35.54},{69.46,34.83},{69.45,34.18},{69.42,33.50},{69.41,32.46},{69.42,31.52},{69.45,30.67},{69.47,29.92},{69.48,29.25},{69.46,28.65},{69.42,28.12},{69.35,27.83},{69.11,27.19},{68.71,26.77},{68.23,26.54},{67.71,26.51},{67.24,26.55},{66.81,26.76},{66.35,27.09},{65.90,27.52},{65.44,27.95},{65.01,28.39},{64.58,28.73},{64.16,29.10},{63.74,29.43},{63.34,29.79},{62.94,30.11},{62.65,30.37},{62.37,30.60}}}},
-    THE_SKYBREAKER = {[ZoneDB.zoneIDs.ICECROWN]={{{63.59,52.34},{63.44,51.88},{63.30,51.52},{63.15,51.19},{63.01,50.85},{62.85,50.52},{62.68,50.17},{62.50,49.78},{62.31,49.36},{62.09,48.88},{61.86,48.33},{61.81,48.20},{61.67,47.88},{61.52,47.52},{61.37,47.13},{61.19,46.74},{61.02,46.32},{60.84,45.88},{60.65,45.44},{60.46,44.99},{60.28,44.53},{60.09,44.08},{59.90,43.63},{59.72,43.18},{59.54,42.75},{59.36,42.34},{59.20,41.94},{59.04,41.56},{58.89,41.22},{58.75,40.87},{58.52,40.30},{58.32,39.77},{58.14,39.27},{57.97,38.80},{57.81,38.39},{57.65,38.03},{57.49,37.72},{57.31,37.50},{57.12,37.34},{56.87,37.29},{56.57,37.39},{56.27,37.60},{55.97,37.88},{55.72,38.23},{55.53,38.61},{55.43,38.95},{55.43,39.09},{55.46,39.49},{55.52,39.92},{55.62,40.39},{55.76,40.88},{55.89,41.38},{56.02,41.85},{56.17,42.25},{56.33,42.68},{56.51,43.13},{56.70,43.56},{56.88,43.99},{57.05,44.39},{57.22,44.74},{57.42,45.15},{57.64,45.52},{57.83,45.81},{58.03,46.14},{58.23,46.56},{58.41,46.90},{58.60,47.25},{58.80,47.62},{59.00,48.03},{59.19,48.46},{59.36,48.84},{59.53,49.22},{59.69,49.63},{59.86,50.04},{60.03,50.46},{60.19,50.90},{60.36,51.32},{60.51,51.74},{60.65,52.17},{60.79,52.59},{60.94,53.02},{61.07,53.46},{61.23,53.89},{61.39,54.30},{61.55,54.72},{61.70,55.18},{61.88,55.65},{62.05,56.14},{62.23,56.58},{62.43,56.95},{62.65,57.21},{62.87,57.30},{62.95,57.27},{63.22,57.16},{63.52,56.97},{63.81,56.68},{64.07,56.32},{64.26,55.91},{64.33,55.47},{64.30,55.11},{64.25,54.72},{64.16,54.30},{64.04,53.84},{63.91,53.36},{63.76,52.88},{63.59,52.34}}}},
-    ALLIANCE_GUNSHIP = {[ZoneDB.zoneIDs.DEEPHOLM]={{{61.79,46.28},{61.68,45.72},{61.55,45.10},{61.45,44.56},{61.34,43.97},{61.22,43.46},{61.13,42.90},{61.06,42.23},{60.98,41.63},{60.90,40.98},{60.84,40.28},{60.81,39.59},{60.84,38.98},{60.99,38.55},{61.33,38.23},{61.75,38.04},{62.21,38.04},{62.62,38.33},{62.82,38.82},{62.95,39.32},{63.07,39.93},{63.19,40.61},{63.30,41.31},{63.40,41.98},{63.49,42.57},{63.60,43.23},{63.69,43.90},{63.77,44.48},{63.85,44.98},{63.95,45.61},{64.05,46.15},{64.22,46.69},{64.31,47.26},{64.40,47.87},{64.47,48.40},{64.54,49.02},{64.62,49.71},{64.69,50.29},{64.76,50.96},{64.82,51.65},{64.84,52.29},{64.77,52.81},{64.59,53.41},{64.29,53.74},{63.93,53.82},{63.58,53.79},{63.15,53.70},{62.72,53.51},{62.42,53.16},{62.32,52.68},{62.27,52.08},{62.23,51.41},{62.20,50.75},{62.18,50.12},{62.22,49.50},{62.23,48.90},{62.19,48.31},{62.09,47.73},{61.97,47.12},{61.83,46.50},{61.79,46.28}}}},
-}
-
-return QuestieDB

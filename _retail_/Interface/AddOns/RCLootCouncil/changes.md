@@ -1,23 +1,41 @@
 ## Changes
 
-### Bonus Rolls Display
+Additional Buttons list is now sorted.
 
-Bonus rolls are now divided from non-tradeables and aligned to the bottom right side of the Voting Frame.
+3rd Party addons no longer show up twice in the version checker.
 
-Both groups now dynamically scales up to half the width of the frame, and adds additional rows when required (looking at you Ula'tek bonus roll mayham!).
+Due to Forever names having a space in them, all auto award string inputs are no longer split on spaces (comma only).
 
-### Loot History
+### Appearance Options Overhaul
 
-Added number of items displayed to the Loot History frame, as well as in the Loot History options.
+Refactored the entire appearance system
 
-Updated filter and right-click menus to use BlizzardMenu. These are way newer and supports scrolling, finally fixing the old problem of not being able to select candidates when changing winners.  
-*Implementing this also fixed a number of bugs with the old system.*
+- Added Edge and Tile size controls
+- Added scroll tables appearance options
+- Added warning when there's unsaved changes
+- Added Forever skin
 
-- Added filter for bonus rolls (previously part of "Status")
-- Added filter for award reasons
-- Each button group can now be filtered seperately.
+## Forever
 
-*Note: when you have a mix of responses from the same button group and button (e.g. default, button 1) that are different (can be caused by two different leaders with different settings), the button name and visuals are resolved in this order: Your settings, your leaders settings (if present), the loot db.*
+Updated to work with Forever.
 
-Because of these changes, saved filters have been reset.
+Merged all relevant changes from the Classic addon into this to work with Forever.
+
+Slightly changed various frames to make room for longer names.
+
+Usage default set to "Ask when leader".
+
+### Master Loot & Group Loot options
+
+Seperated options for these to clearly indicate which options works with the specific loot method.
+
+For the group leader, the usage popup now allows you to choose between Group Loot and a raid member to set as the Master Looter. Loot method is updated accordingly, if required.
+
+### Manual Trade
+
+When using Master Loot, there's a new toggle in the session frame that allows for looting the items and immediately starting a session. This toggle also has an "auto check" option in the Master Looter options (enabled by default).
+
+### Version Check Status
+
+Added a separate status when using Master Loot.
 

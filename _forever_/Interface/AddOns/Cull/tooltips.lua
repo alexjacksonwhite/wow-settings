@@ -1,5 +1,5 @@
 -- Cull: Tooltips
--- Adds an ItemLevel line to gear tooltips that lack one, and ItemID, SpellID, NpcID and other ids to every tooltip,
+-- Adds an ItemLevel line to gear tooltips that lack one, and ItemID, StackSize, SpellID, NpcID and other ids to every tooltip,
 -- one row per kind or packed on one line. /cull idtip
 
 if not (TooltipDataProcessor or GameTooltip) then return end
@@ -25,6 +25,7 @@ local KINDS = {
     source = "SourceID",
     species = "SpeciesID",
     icon = "IconID",
+    stack = "StackSize",
     areapoi = "AreaPoiID",
     vignette = "VignetteID",
     expansion = "ExpansionID",
@@ -35,9 +36,16 @@ local KINDS = {
 }
 
 local DEFAULT_OFF = { bonus = true, traitnode = true, traitentry = true, traitdef = true }
+local IDTIP_OFF_KEY = "X-Cull-IdTipOff"
+do
+    local get = C_AddOns and C_AddOns.GetAddOnMetadata
+    local off = get and get("Cull", IDTIP_OFF_KEY)
+    for kind in string.gmatch(off or "", "[%w]+") do DEFAULT_OFF[kind] = true end
+end
+local DEFAULTS_VERSION = 1
 
 local SECTIONS = {
-    { name = "Items", "item", "currency", "enchant", "gem", "bonus", "set", "expansion" },
+    { name = "Items", "item", "stack", "currency", "enchant", "gem", "bonus", "set", "expansion" },
     { name = "Spells", "spell", "ability", "macro", "talent", "artifactpower", "traitnode", "traitentry", "traitdef" },
     { name = "World", "unit", "object", "quest", "achievement", "criteria", "areapoi", "vignette" },
     { name = "Collections", "mount", "species", "visual", "source", "icon" },
@@ -68,6 +76,7 @@ local KIND_BY_DATA_TYPE = {
 }
 
 local ITEM_CLASS_WEAPON = 2
+local MIN_STACKABLE = 2
 local ITEM_CLASS_ARMOR = 4
 local ITEM_INFO_LEVEL_INDEX = 4
 local ITEM_INFO_CLASS_INDEX = 12
@@ -76,6 +85,8 @@ local LEVEL_PREFIX = (ITEM_LEVEL or "Item Level %d"):match("^(.-)%%d") or ""
 local GEM_SOCKETS = 4
 local ITEM_FIELD_ENCHANT = 2
 local ITEM_FIELD_BONUS_COUNT = 13
+local ITEM_INFO_SELL_PRICE_INDEX = 11
+local LINE_TYPE_SELL_PRICE = 11
 local ITEM_INFO_EXPANSION_INDEX = 15
 local EXPANSION_UNKNOWN = 254
 local PET_BY_ITEM_SPECIES_INDEX = 13
@@ -335,6 +346,11 @@ local function Collect(tooltip, id, kind, source)
         local iconId = Fetch(C_Item, "GetItemIconByID", id)
         if iconId then changed = Collect(tooltip, iconId, "icon") or changed end
 
+        local stackSize = Fetch(C_Item, "GetItemMaxStackSizeByID", id)
+        if type(stackSize) == "number" and not IsSecret(stackSize) and stackSize >= MIN_STACKABLE then
+            changed = Collect(tooltip, stackSize, "stack") or changed
+        end
+
         local spellId = select(2, Fetch(C_Item, "GetItemSpell", id))
         if spellId then changed = Collect(tooltip, spellId, "spell") or changed end
 
@@ -462,6 +478,28 @@ local function AddItemLevel(tooltip, data)
     tooltip:AddDoubleLine(LEVEL_LABEL, level, gold[1], gold[2], gold[3], white[1], white[2], white[3])
 end
 
+local function HasSellPriceLine(data)
+    for _, line in ipairs(data.lines or {}) do
+        if not Unreadable(line.type) and line.type == LINE_TYPE_SELL_PRICE then return true end
+    end
+    return false
+end
+
+local function AddSellPrice(tooltip, data)
+    if not data or HasSellPriceLine(data) then return end
+    if CullIdTipDB and CullIdTipDB.sellprice == false then return end
+    local ref = ItemLink(tooltip, data) or data.id
+    if not ref or Unreadable(ref) then return end
+    local price = select(ITEM_INFO_SELL_PRICE_INDEX, Fetch(C_Item, "GetItemInfo", ref))
+    if type(price) ~= "number" or Unreadable(price) or price <= 0 then return end
+    if GameTooltip_OnTooltipAddMoney then return GameTooltip_OnTooltipAddMoney(tooltip, price) end
+    local money = Fetch(C_CurrencyInfo, "GetCoinTextureString", price)
+    if not money then return end
+    local white = CullColors.white
+    ---@diagnostic disable-next-line: undefined-global
+    tooltip:AddDoubleLine(SELL_PRICE or "Sell Price", money, white[1], white[2], white[3], white[1], white[2], white[3])
+end
+
 -- ============
 -- Tooltip data
 -- ============
@@ -476,6 +514,7 @@ if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and TooltipD
             AddNpc(tooltip, data.guid, data.id)
             Collect(tooltip, WildPetSpecies(data.guid), "species")
         elseif kind == "item" then
+            AddSellPrice(tooltip, data)
             AddItemLevel(tooltip, data)
             if AddItemInfo(tooltip, ItemLink(tooltip, data)) == nil then Collect(tooltip, data.id, kind) end
         else
@@ -764,8 +803,13 @@ local function InitDB()
     local db = CullIdTipDB
     if type(db.enabled) ~= "boolean" then db.enabled = true end
     if type(db.compact) ~= "boolean" then db.compact = false end
+    if type(db.sellprice) ~= "boolean" then db.sellprice = true end
     for kind in pairs(KINDS) do
         if type(db[CONFIG_KEY[kind]]) ~= "boolean" then db[CONFIG_KEY[kind]] = not DEFAULT_OFF[kind] end
+    end
+    if (db.defaultsVersion or 0) < DEFAULTS_VERSION then
+        if DEFAULT_OFF.expansion then db.expansionEnabled = false end
+        db.defaultsVersion = DEFAULTS_VERSION
     end
 end
 
@@ -780,6 +824,8 @@ local function RegisterOptions(parent)
 
     AddCheckbox("enabled", "Enabled", true)
     AddCheckbox("compact", "Single Line", false, "Show all IDs on one line, wrapped to the tooltip's width")
+    AddCheckbox("sellprice", "Sell Price", true,
+        "Show the vendor sell price on item tooltips the game gives none, such as quest rewards")
 
     for _, section in ipairs(SECTIONS) do
         if layout and CreateSettingsListSectionHeaderInitializer then
@@ -816,11 +862,12 @@ local function PrintStatus()
             if not IsEnabled(kind) then off[#off + 1] = kind end
         end
     end
-    CullPrint("id tooltips " .. OnOff(db.enabled ~= false) .. ", single line " .. OnOff(db.compact == true))
+    CullPrint("id tooltips " .. OnOff(db.enabled ~= false) .. ", single line " .. OnOff(db.compact == true)
+        .. ", sell price " .. OnOff(db.sellprice ~= false))
     CullPrint("kinds off: " .. (#off > 0 and table.concat(off, ", ") or "none"))
 end
 
-local USAGE = "on, off, compact on or off, <kind> on or off, status, or no argument for the options panel"
+local USAGE = "on, off, compact or sellprice on or off, <kind> on or off, status, or no argument for the options panel"
 
 CullCommands = CullCommands or {}
 CullCommandUsage = CullCommandUsage or {}
@@ -841,7 +888,8 @@ CullCommands["idtip"] = function(_, words)
         return CullPrint("id tooltips " .. first)
     end
 
-    local key = first == "compact" and "compact" or KINDS[first] and CONFIG_KEY[first]
+    local flag = (first == "compact" or first == "sellprice") and first
+    local key = flag or KINDS[first] and CONFIG_KEY[first]
     if key and (second == "on" or second == "off") then
         db[key] = second == "on"
         return CullPrint(first .. " " .. second)
@@ -858,6 +906,12 @@ table.insert(CullFeatures, {
 table.insert(CullFeatures, {
     module = "Tooltips",
     label = "ID tooltips",
-    description = "Adds ItemID, SpellID, NpcID and other ids to tooltips. /cull idtip",
+    description = "Adds ItemID, StackSize (stackable items only), SpellID, NpcID and other ids to tooltips. /cull idtip",
+})
+
+table.insert(CullFeatures, {
+    module = "Tooltips",
+    label = "Sell price",
+    description = "Adds the vendor sell price to item tooltips the game gives none, such as quest rewards. /cull idtip sellprice",
 })
 -- GENERATED, edit src/modules/tooltips.lua

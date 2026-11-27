@@ -1,36 +1,38 @@
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+
 ---@class TrackerQuestTimers
 local TrackerQuestTimers = QuestieLoader:CreateModule("TrackerQuestTimers")
 
 ---@type QuestieTracker
 local QuestieTracker = QuestieLoader:ImportModule("QuestieTracker")
----@type QuestieCombatQueue
-local QuestieCombatQueue = QuestieLoader:ImportModule("QuestieCombatQueue")
+---@type Expansions
+local Expansions = QuestieLoader:ImportModule("Expansions")
 
 local LSM30 = LibStub("LibSharedMedia-3.0")
 
--- QuestTimerFrame is present in Cataclysm, WatchFrame is present in WotLK. Era/SoX does not have a timer frame.
+-- Originally there was no timer frame. WatchFrame was introduced in WotLK and got replaced with QuestTimerFrame in Cataclysm.
+-- Today all client version seem to use QuestTimerFrame.
 local QuestTimerFrame = QuestTimerFrame or WatchFrame
 local timer
 
 function TrackerQuestTimers:Initialize()
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerQuestTimers:Initialize]")
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerQuestTimers:Initialize]")
 
     if QuestieTracker.started or (not Questie.db.profile.trackerEnabled) then
         return
     end
 
-    if Questie.IsWotlk or Questie.IsCata then
+    if QuestTimerFrame then
         QuestTimerFrame:HookScript("OnShow", function()
-            if Questie.db.profile.showBlizzardQuestTimer then
-                TrackerQuestTimers:ShowBlizzardTimer()
-            else
+            if Questie.db.profile.trackerEnabled and (not QuestieTracker.disableHooks) then
                 TrackerQuestTimers:HideBlizzardTimer()
             end
         end)
     end
 
     -- Pre-Classic WotLK
-    if (not Questie.IsWotlk) and (not Questie.IsCata) then
+    if Expansions.Current <= Expansions.Tbc then
         C_Timer.NewTicker(1, function()
             TrackerQuestTimers:UpdateTimerFrame()
         end)
@@ -44,20 +46,19 @@ function TrackerQuestTimers:HideBlizzardTimer()
 end
 
 function TrackerQuestTimers:ShowBlizzardTimer()
-    if QuestTimerFrame then
+    if QuestTimerFrame and timer then
         QuestTimerFrame:Show()
     end
 end
 
 ---@param quest table
----@param frame LineFrame|nil
+---@param frame TrackerLineFrame|nil
 ---@param clear boolean
 ---@return string|nil timeRemainingString, number|nil timeRemaining
 function TrackerQuestTimers:UpdateAndGetRemainingTime(quest, frame, clear)
     local timeRemainingString, timeRemaining = TrackerQuestTimers:GetRemainingTimeByQuestId(quest.Id)
 
     if (timeRemainingString == nil) then
-        quest.timedBlizzardQuest = nil
         quest.trackTimedQuest = false
         return nil
     end
@@ -72,65 +73,71 @@ function TrackerQuestTimers:UpdateAndGetRemainingTime(quest, frame, clear)
     end
 
     if timeRemaining then
-        if Questie.db.profile.showBlizzardQuestTimer then
-            TrackerQuestTimers:ShowBlizzardTimer()
-            quest.timedBlizzardQuest = true
-            quest.trackTimedQuest = false
-        else
-            TrackerQuestTimers:HideBlizzardTimer()
-            quest.timedBlizzardQuest = false
-            quest.trackTimedQuest = true
-        end
+        TrackerQuestTimers:HideBlizzardTimer()
+        quest.trackTimedQuest = true
     end
 
     return timeRemainingString, timeRemaining
 end
 
 ---@param questId number
----@return string timeRemainingString, number timeRemaining, nil
+---@return string? timeRemainingString @Format is "4 Mins 45 Secs"
+---@return number? timeRemaining
 function TrackerQuestTimers:GetRemainingTimeByQuestId(questId)
-    local questLogIndex = GetQuestLogIndexByID(questId)
+    if C_QuestLog.GetQuestTimers then
+        -- Modern timers carry their quest ID, so there is no need to change quest-log selection.
+        for _, questTimer in ipairs(C_QuestLog.GetQuestTimers()) do
+            if questTimer.questID == questId then
+                return SecondsToTime(questTimer.questTimer, false, false), questTimer.questTimer
+            end
+        end
+        return nil
+    end
+
+    local questLogIndex = QuestieCompat.GetQuestLogIndexByID(questId)
     if (not questLogIndex) then
         return nil
     end
 
-    local questTimers = GetQuestTimers(questId)
+    local questTimers = QuestieCompat.GetQuestTimers(questId)
     if (not questTimers) then
         return nil
     end
 
-    local currentQuestLogSelection = GetQuestLogSelection()
-    SelectQuestLogEntry(questLogIndex)
+    local currentQuestLogSelection = QuestieCompat.GetQuestLogSelection()
+    QuestieCompat.SelectQuestLogEntry(questLogIndex)
     -- We can't use GetQuestTimers because we don't know for which quest the timer is.
     -- GetQuestLogTimeLeft returns the correct value though.
     local timeRemaining = GetQuestLogTimeLeft(questLogIndex)
-    SelectQuestLogEntry(currentQuestLogSelection)
+    QuestieCompat.SelectQuestLogEntry(currentQuestLogSelection)
 
     if timeRemaining ~= nil then
-        local timeRemainingString = SecondsToTime(timeRemaining, false, true)
+        local timeRemainingString = SecondsToTime(timeRemaining, false, false)
 
         return timeRemainingString, timeRemaining
     else
-        return nil
+        return nil, nil
     end
 end
 
 function TrackerQuestTimers:UpdateTimerFrame()
+    if timer and (not timer.frame.label.activeTimer) then
+        -- The line was reset or reused for something else
+        timer = nil
+    end
+
     if timer and (Questie.db.profile.trackerEnabled and Questie.db.char.isTrackerExpanded and (QuestieTracker.disableHooks ~= true)) then
         local timeRemainingString = TrackerQuestTimers:GetRemainingTimeByQuestId(timer.questId)
         if timeRemainingString ~= nil then
-            Questie:Debug(Questie.DEBUG_SPAM, "[TrackerQuestTimers:UpdateTimerFrame] - ", timeRemainingString)
+            Questie.Debug(Questie.DEBUG_SPAM, "[TrackerQuestTimers:UpdateTimerFrame] - ", timeRemainingString)
 
-            QuestieCombatQueue:Queue(function()
-                timer.frame.label:SetFont(LSM30:Fetch("font", Questie.db.profile.trackerFontObjective), Questie.db.profile.trackerFontSizeObjective, Questie.db.profile.trackerFontOutline)
-                timer.frame.label:SetText(Questie:Colorize(timeRemainingString, "blue"))
-                timer.frame:SetWidth(timer.frame.label:GetWidth() + ((34) - (18 - Questie.db.profile.trackerFontSizeQuest)) + Questie.db.profile.trackerFontSizeQuest)
-            end)
+            timer.frame.label:SetFont(LSM30:Fetch("font", Questie.db.profile.trackerFontObjective), Questie.db.profile.trackerFontSizeObjective, Questie.db.profile.trackerFontOutline)
+            timer.frame.label:SetText(Questie:Colorize(timeRemainingString, "lightBlue"))
         else
-            Questie:Debug(Questie.DEBUG_SPAM, "[TrackerQuestTimers] Quest Timer Expired!")
+            Questie.Debug(Questie.DEBUG_SPAM, "[TrackerQuestTimers] Quest Timer Expired!")
+            timer.frame.label:SetText("")
+            timer = nil
             return
         end
     end
 end
-
-return TrackerQuestTimers

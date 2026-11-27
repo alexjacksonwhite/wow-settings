@@ -1,3 +1,6 @@
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+
 ---@class EventHandler
 local EventHandler = QuestieLoader:CreateModule("EventHandler")
 local _EventHandler = {}
@@ -5,8 +8,12 @@ local _EventHandler = {}
 -------------------------
 --Import modules.
 -------------------------
+---@type Expansions
+local Expansions = QuestieLoader:ImportModule("Expansions")
 ---@type QuestEventHandler
 local QuestEventHandler = QuestieLoader:ImportModule("QuestEventHandler")
+---@type QuestLogCache
+local QuestLogCache = QuestieLoader:ImportModule("QuestLogCache")
 ---@type AchievementEventHandler
 local AchievementEventHandler = QuestieLoader:ImportModule("AchievementEventHandler")
 ---@type GroupEventHandler
@@ -15,14 +22,22 @@ local GroupEventHandler = QuestieLoader:ImportModule("GroupEventHandler")
 local QuestieJourney = QuestieLoader:ImportModule("QuestieJourney")
 ---@type QuestieProfessions
 local QuestieProfessions = QuestieLoader:ImportModule("QuestieProfessions")
+---@type ProfessionStations
+local ProfessionStations = QuestieLoader:ImportModule("ProfessionStations")
 ---@type QuestieTracker
 local QuestieTracker = QuestieLoader:ImportModule("QuestieTracker")
 ---@type TrackerBaseFrame
 local TrackerBaseFrame = QuestieLoader:ImportModule("TrackerBaseFrame")
 ---@type TrackerQuestFrame
 local TrackerQuestFrame = QuestieLoader:ImportModule("TrackerQuestFrame")
+---@type TrackerRecipes
+local TrackerRecipes = QuestieLoader:ImportModule("TrackerRecipes")
 ---@type TrackerUtils
 local TrackerUtils = QuestieLoader:ImportModule("TrackerUtils")
+---@type TrackerSuperTrack
+local TrackerSuperTrack = QuestieLoader:ImportModule("TrackerSuperTrack")
+---@type TaintWatch
+local TaintWatch = QuestieLoader:ImportModule("TaintWatch")
 ---@type QuestieReputation
 local QuestieReputation = QuestieLoader:ImportModule("QuestieReputation")
 ---@type QuestieNameplate
@@ -31,8 +46,8 @@ local QuestieNameplate = QuestieLoader:ImportModule("QuestieNameplate")
 local QuestieMap = QuestieLoader:ImportModule("QuestieMap")
 ---@type QuestiePlayer
 local QuestiePlayer = QuestieLoader:ImportModule("QuestiePlayer")
----@type QuestieAuto
-local QuestieAuto = QuestieLoader:ImportModule("QuestieAuto")
+---@type AutoQuesting
+local AutoQuesting = QuestieLoader:ImportModule("AutoQuesting")
 ---@type QuestieAnnounce
 local QuestieAnnounce = QuestieLoader:ImportModule("QuestieAnnounce")
 ---@type QuestieCombatQueue
@@ -43,26 +58,47 @@ local QuestieInit = QuestieLoader:ImportModule("QuestieInit")
 local MinimapIcon = QuestieLoader:ImportModule("MinimapIcon")
 ---@type QuestgiverFrame
 local QuestgiverFrame = QuestieLoader:ImportModule("QuestgiverFrame")
----@type QuestieDebugOffer
-local QuestieDebugOffer = QuestieLoader:ImportModule("QuestieDebugOffer")
 ---@type AvailableQuests
 local AvailableQuests = QuestieLoader:ImportModule("AvailableQuests")
+---@type QuestieMenu
+local QuestieMenu = QuestieLoader:ImportModule("QuestieMenu")
 ---@type WatchFrameHook
 local WatchFrameHook = QuestieLoader:ImportModule("WatchFrameHook")
 ---@type AutoCompleteFrame
 local AutoCompleteFrame = QuestieLoader:ImportModule("AutoCompleteFrame")
+---@type QuestieOptionsEngine
+local QuestieOptionsEngine = QuestieLoader:ImportModule("QuestieOptionsEngine")
 
 local questAcceptedMessage = string.gsub(ERR_QUEST_ACCEPTED_S, "(%%s)", "(.+)")
 local questCompletedMessage = string.gsub(ERR_QUEST_COMPLETE_S, "(%%s)", "(.+)")
-
-local trackerMinimizedByDungeon = false
-
 --* Calculated in _EventHandler:PlayerLogin()
 ---en/br/es/fr/gb/it/mx: "You are now %s with %s." (e.g. "You are now Honored with Stormwind."), all other languages are very alike
 local FACTION_STANDING_CHANGED_PATTERN
 
 function EventHandler:RegisterEarlyEvents()
     Questie:RegisterEvent("PLAYER_LOGIN", _EventHandler.PlayerLogin)
+
+    local questPOIHandled = false
+    Questie:RegisterEvent("PLAYER_ENTERING_WORLD", function(event, isInitialLogin, isReloadingUi)
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] PLAYER_ENTERING_WORLD")
+        if not questPOIHandled then
+            if GetCVar("questPOI") == "0" and WorldMapFrame:IsShown() then
+                -- We need to manually hide the map, because having questPOI set to 0 will open it on login, thanks to Blizzard.
+                -- Don't use WorldMapFrame:Hide() that will cause taint issues
+                TaintWatch.Note("HideUIPanel WorldMapFrame")
+                HideUIPanel(WorldMapFrame)
+                TaintWatch.Note("UISpecialFrames WorldMapFrame")
+                tinsert(UISpecialFrames, "WorldMapFrame") -- This helps to not taint when in combat on login
+            end
+            questPOIHandled = true
+        end
+
+        -- Instance changes need a layout even when quests are unchanged, which quest-log checks skip:
+        -- the Challenge Mode keystone after login, and the proximity sort restarting after leaving an instance.
+        QuestieCombatQueue:Queue(function()
+            QuestieTracker:Update()
+        end)
+    end)
 end
 
 function EventHandler:RegisterLateEvents()
@@ -78,19 +114,38 @@ function EventHandler:RegisterLateEvents()
     Questie:RegisterEvent("PLAYER_ALIVE", function(...)
         QuestieTracker:UpdateDurabilityFrame()
         QuestieTracker:UpdateVoiceOverFrame()
+
+        -- HandleZoneChanged() defers minimizedByInstance's expand while the player is a ghost.
+        -- Re-run it on resurrection so the tracker restores if the player released/left the
+        -- instance while dead and only became alive again after already leaving it.
+        QuestieTracker.HandleZoneChanged()
     end)
 
     -- Events to update a players professions and reputations
-    Questie:RegisterBucketEvent("CHAT_MSG_SKILL", 2, _EventHandler.ChatMsgSkill)
+    -- Skill chat can be secret; batch refreshes without retaining the chat arguments.
+    local skillUpdatePending = false
+    Questie:RegisterEvent("CHAT_MSG_SKILL", function()
+        if skillUpdatePending then
+            return
+        end
+
+        skillUpdatePending = true
+        Questie:ScheduleTimer(function()
+            skillUpdatePending = false
+            _EventHandler.ChatMsgSkill()
+        end, 2)
+    end)
+    -- Learning or unlearning a profession need not print CHAT_MSG_SKILL
+    Questie:RegisterBucketEvent("SKILL_LINES_CHANGED", 2, _EventHandler.ChatMsgSkill)
     Questie:RegisterBucketEvent("CHAT_MSG_COMBAT_FACTION_CHANGE", 2, function()
-        QuestEventHandler:ReputationChange()
+        QuestEventHandler.ReputationChange()
         _EventHandler:ChatMsgCompatFactionChange()
     end)
     Questie:RegisterEvent("CHAT_MSG_SYSTEM", _EventHandler.ChatMsgSystem)
 
     -- Spell objectives
     Questie:RegisterEvent("NEW_RECIPE_LEARNED", function() -- Needed for some spells that don't necessarily appear in the spellbook, but are definitely spells
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[EVENT] NEW_RECIPE_LEARNED")
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] NEW_RECIPE_LEARNED")
         QuestEventHandler.NewRecipeLearned()
         AvailableQuests.CalculateAndDrawAll()
     end)
@@ -98,8 +153,8 @@ function EventHandler:RegisterLateEvents()
     -- UI Quest Events
     Questie:RegisterEvent("UI_INFO_MESSAGE", _EventHandler.UiInfoMessage)
     Questie:RegisterEvent("QUEST_FINISHED", function()
-        QuestieAuto.QUEST_FINISHED()
-        if Questie.IsCata then
+        AutoQuesting.OnQuestFinished()
+        if Expansions.Current >= Expansions.Cata then
             -- There might be other quest events which need to finish first, so we wait a bit before checking.
             -- This is easier, than actually figuring out which events are fired in which order for this logic.
             C_Timer.After(0.5, function()
@@ -107,85 +162,120 @@ function EventHandler:RegisterLateEvents()
             end)
         end
     end)
-    Questie:RegisterEvent("QUEST_ACCEPTED", function(_, ...)
-        QuestEventHandler:QuestAccepted(...)
-        QuestieAuto:QUEST_ACCEPTED(...)
+    Questie:RegisterEvent("QUEST_ACCEPTED", function(_, questLogIndex, questId)
+        if Questie.IsForever then
+            -- Forever sends only the quest ID; Classic sends the log index followed by the ID.
+            questId = questLogIndex
+            questLogIndex = QuestieCompat.GetQuestLogIndexByID(questId)
+        end
+        TrackerSuperTrack.OnQuestAccepted(questId)
+        QuestEventHandler.QuestAccepted(questLogIndex, questId)
     end)
-    Questie:RegisterEvent("QUEST_DETAIL", function(...) -- When the quest is presented!
-        QuestieAuto.QUEST_DETAIL(...)
-        if Questie.IsSoD or Questie.db.profile.enableBugHintsForAllFlavors then
-            QuestieDebugOffer.QuestDialog(...)
+    Questie:RegisterEvent("QUEST_DETAIL", function() -- When the quest is presented!
+        AvailableQuests.ValidateAvailableQuestsFromQuestDetail()
+        AutoQuesting.OnQuestDetail()
+    end)
+    Questie:RegisterEvent("QUEST_PROGRESS", AutoQuesting.OnQuestProgress)
+    Questie:RegisterEvent("GOSSIP_SHOW", function()
+        AvailableQuests.ValidateAvailableQuestsFromGossipShow()
+        AutoQuesting.OnGossipShow()
+        QuestgiverFrame.GossipMark()
+    end)
+    Questie:RegisterEvent("QUEST_GREETING", function()
+        AvailableQuests.ValidateAvailableQuestsFromQuestGreeting()
+        AutoQuesting.OnQuestGreeting()
+        QuestgiverFrame.GreetingMark()
+    end)
+    Questie:RegisterEvent("QUEST_ACCEPT_CONFIRM", AutoQuesting.OnQuestAcceptConfirm) -- If an escort quest is taken by people close by
+    Questie:RegisterEvent("GOSSIP_CLOSED", function() -- Called twice when the stopping to talk to an NPC
+        AutoQuesting.OnGossipClosed()
+    end)
+    Questie:RegisterEvent("QUEST_COMPLETE", AutoQuesting.OnQuestComplete) -- When complete window shows
+    Questie:RegisterEvent("QUEST_REMOVED", function(_, questId) QuestEventHandler.QuestRemoved(questId) end)
+    Questie:RegisterEvent("QUEST_TURNED_IN", function(_, questId, xpReward, moneyReward) QuestEventHandler.QuestTurnedIn(questId, xpReward, moneyReward) end)
+    Questie:RegisterEvent("QUEST_LOG_UPDATE", function()
+        QuestEventHandler.QuestLogUpdate()
+        QuestgiverFrame.RecheckGreeting()
+        QuestgiverFrame.RecheckGossip()
+    end)
+    Questie:RegisterEvent("QUEST_WATCH_UPDATE", function(_, questId) QuestEventHandler.QuestWatchUpdate(questId) end)
+    if QuestieCompat.IsSuperTrackingSupported() then
+        Questie:RegisterEvent("SUPER_TRACKING_CHANGED", TrackerSuperTrack.OnSuperTrackingChanged)
+    end
+    Questie:RegisterEvent("QUEST_AUTOCOMPLETE", function(_, questId) QuestEventHandler.QuestAutoComplete(questId) end)
+    Questie:RegisterEvent("UNIT_QUEST_LOG_CHANGED", function(_, unitTarget) QuestEventHandler.UnitQuestLogChanged(unitTarget) end)
+    Questie:RegisterEvent("CURRENCY_DISPLAY_UPDATE", function(...)
+        QuestEventHandler.CurrencyDisplayUpdate(...)
+        if TrackerRecipes.HasCurrencyReagents() then
+            _EventHandler.UpdateTracker()
         end
     end)
-    Questie:RegisterEvent("QUEST_PROGRESS", QuestieAuto.QUEST_PROGRESS)
-    Questie:RegisterEvent("GOSSIP_SHOW", function(...)
-        QuestieAuto.GOSSIP_SHOW(...)
-        QuestgiverFrame.GossipMark(...)
+    Questie:RegisterEvent("CRITERIA_UPDATE", QuestEventHandler.CriteriaUpdate)
+    Questie:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE", function(_, eventType) QuestEventHandler.PlayerInteractionManagerFrameHide(eventType) end)
+
+    -- The client's quest data is stale from PLAYER_LEAVING_WORLD on, and whether LOADING_SCREEN_ENABLED comes before
+    -- or after it is not known: either one protects the cache.
+    Questie:RegisterEvent("PLAYER_LEAVING_WORLD", function()
+        QuestLogCache.OnLoadingScreenEnabled()
     end)
-    Questie:RegisterEvent("QUEST_GREETING", function(...)
-        QuestieAuto.QUEST_GREETING(...)
-        QuestgiverFrame.GreetingMark(...)
+    Questie:RegisterEvent("LOADING_SCREEN_ENABLED", function()
+        QuestLogCache.OnLoadingScreenEnabled()
     end)
-    Questie:RegisterEvent("QUEST_ACCEPT_CONFIRM", QuestieAuto.QUEST_ACCEPT_CONFIRM) -- If an escort quest is taken by people close by
-    Questie:RegisterEvent("GOSSIP_CLOSED", QuestieAuto.GOSSIP_CLOSED)               -- Called twice when the stopping to talk to an NPC
-    Questie:RegisterEvent("QUEST_COMPLETE", function(...)                           -- When complete window shows
-        QuestieAuto.QUEST_COMPLETE(...)
-        if Questie.IsSoD or Questie.db.profile.enableBugHintsForAllFlavors then
-            QuestieDebugOffer.QuestDialog()
-        end
-    end)
-    Questie:RegisterEvent("QUEST_REMOVED", QuestEventHandler.QuestRemoved)
-    Questie:RegisterEvent("QUEST_TURNED_IN", QuestEventHandler.QuestTurnedIn)
-    Questie:RegisterEvent("QUEST_LOG_UPDATE", QuestEventHandler.QuestLogUpdate)
-    Questie:RegisterEvent("QUEST_WATCH_UPDATE", QuestEventHandler.QuestWatchUpdate)
-    Questie:RegisterEvent("QUEST_AUTOCOMPLETE", QuestEventHandler.QuestAutoComplete)
-    Questie:RegisterEvent("UNIT_QUEST_LOG_CHANGED", QuestEventHandler.UnitQuestLogChanged)
-    Questie:RegisterEvent("CURRENCY_DISPLAY_UPDATE", QuestEventHandler.CurrencyDisplayUpdate)
-    Questie:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE", QuestEventHandler.PlayerInteractionManagerFrameHide)
 
     Questie:RegisterEvent("ZONE_CHANGED_NEW_AREA", function()
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[EVENT] ZONE_CHANGED_NEW_AREA")
-        -- By my tests it takes a full 6-7 seconds for the world to load. There are a lot of
-        -- backend Questie updates that occur when a player zones in/out of an instance. This
-        -- is necessary to get everything back into it's "normal" state after all the updates.
-        local isInInstance, instanceType = IsInInstance()
-
-        if isInInstance then
-            C_Timer.After(8, function()
-                Questie:Debug(Questie.DEBUG_DEVELOP, "[EVENT] ZONE_CHANGED_NEW_AREA: Entering Instance")
-                if Questie.db.profile.hideTrackerInDungeons then
-                    trackerMinimizedByDungeon = true
-
-                    QuestieCombatQueue:Queue(function()
-                        QuestieTracker:Collapse()
-                    end)
-                end
-            end)
-
-            -- We only want this to fire outside of an instance if the player isn't dead and we need to reset the Tracker
-        elseif (not Questie.db.char.isTrackerExpanded and not UnitIsGhost("player")) and trackerMinimizedByDungeon == true then
-            C_Timer.After(8, function()
-                Questie:Debug(Questie.DEBUG_DEVELOP, "[EVENT] ZONE_CHANGED_NEW_AREA: Exiting Instance")
-                if Questie.db.profile.hideTrackerInDungeons then
-                    trackerMinimizedByDungeon = false
-
-                    QuestieCombatQueue:Queue(function()
-                        QuestieTracker:Expand()
-                    end)
-                end
-            end)
-        end
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] ZONE_CHANGED_NEW_AREA")
+        QuestieTracker.HandleZoneChanged()
     end)
 
-    -- UI Achievement Events
-    if Questie.IsWotlk or Questie.IsCata and Questie.db.profile.trackerEnabled then
-        Questie:RegisterEvent("ACHIEVEMENT_EARNED", function(_, achieveId)
-            AchievementEventHandler.AchievementEarned(achieveId)
+    -- Pet Battle Events (MoP onwards)
+    if Expansions.Current >= Expansions.MoP then
+        Questie:RegisterEvent("PET_BATTLE_OPENING_START", function()
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] PET_BATTLE_OPENING_START")
+            if Questie.db.profile.trackerEnabled and Questie.db.profile.hideTrackerInPetBattles then
+                QuestieCombatQueue:Queue(function()
+                    QuestieTracker:Hide()
+                end)
+            end
         end)
 
+        Questie:RegisterEvent("PET_BATTLE_CLOSE", function()
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] PET_BATTLE_CLOSE")
+            if Questie.db.profile.trackerEnabled and Questie.db.profile.hideTrackerInPetBattles then
+                QuestieCombatQueue:Queue(function()
+                    QuestieTracker:Show()
+                end)
+            end
+        end)
+
+        -- Additional pet battle events to handle edge cases
+        Questie:RegisterEvent("PET_BATTLE_PET_CHANGED", function()
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] PET_BATTLE_PET_CHANGED")
+            -- Ensure tracker stays hidden during pet changes/deaths
+            if Questie.db.profile.trackerEnabled and Questie.db.profile.hideTrackerInPetBattles and C_PetBattles and C_PetBattles.IsInBattle() then
+                QuestieCombatQueue:Queue(function()
+                    QuestieTracker:Hide()
+                end)
+            end
+        end)
+
+        Questie:RegisterEvent("PET_BATTLE_PET_ROUND_PLAYBACK_COMPLETE", function()
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] PET_BATTLE_PET_ROUND_PLAYBACK_COMPLETE")
+            -- Ensure tracker stays hidden during battle round transitions
+            if Questie.db.profile.trackerEnabled and Questie.db.profile.hideTrackerInPetBattles and C_PetBattles and C_PetBattles.IsInBattle() then
+                QuestieCombatQueue:Queue(function()
+                    QuestieTracker:Hide()
+                end)
+            end
+        end)
+    end
+
+    -- UI Achievement Events
+    if Expansions.Current >= Expansions.Wotlk and Questie.db.profile.trackerEnabled then
+        Questie:RegisterEvent("ACHIEVEMENT_EARNED", AchievementEventHandler.AchievementEarned)
+
         Questie:RegisterEvent("TRACKED_ACHIEVEMENT_UPDATE", AchievementEventHandler.TrackedAchievementUpdate)
-        Questie:RegisterEvent("TRACKED_ACHIEVEMENT_LIST_CHANGED", function(_, achieveId)
-            AchievementEventHandler.TrackedAchievementListChanged(achieveId)
+        Questie:RegisterEvent("TRACKED_ACHIEVEMENT_LIST_CHANGED", function(_, achievementId)
+            AchievementEventHandler.TrackedAchievementListChanged(achievementId)
         end)
 
         -- This fires pretty often, multiple times for a single Achievement change and also for things most likely not related to Achievements at all.
@@ -197,13 +287,62 @@ function EventHandler:RegisterLateEvents()
         Questie:RegisterEvent("PLAYER_EQUIPMENT_CHANGED", AchievementEventHandler.PlayerEquipmentChanged)
     end
 
-    -- Questie Debug Offer
-    if Questie.IsSoD or Questie.db.profile.enableBugHintsForAllFlavors then
-        Questie:RegisterEvent("LOOT_OPENED", QuestieDebugOffer.LootWindow)
+    if TrackerRecipes.IsSupported() then
+        Questie:RegisterEvent("TRACKED_RECIPE_UPDATE", _EventHandler.UpdateTracker)
+        -- A bucket, because QuestieTracker temporarily registers BAG_UPDATE_DELAYED as a plain event for quest items
+        Questie:RegisterBucketEvent("BAG_UPDATE_DELAYED", 0.5, function()
+            if TrackerRecipes.HasTrackedRecipes() then
+                _EventHandler.UpdateTracker()
+            end
+        end)
+        -- C_Item.RequestLoadItemDataByID answers with ITEM_DATA_LOAD_RESULT, not GET_ITEM_INFO_RECEIVED
+        Questie:RegisterEvent("ITEM_DATA_LOAD_RESULT", function(_, itemId, success)
+            if success and TrackerRecipes.OnItemInfoReceived(itemId) then
+                _EventHandler.UpdateTracker()
+            end
+        end)
     end
 
-    if Questie.IsCata and Questie.db.profile.trackerEnabled then
-       -- This is fired pretty often when an auto complete quest frame is showing. We want the default one to be hidden though.
+    if Expansions.Current >= Expansions.MoP then
+        -- Challenge Mode and Scenario Events
+        Questie:RegisterEvent("CHALLENGE_MODE_START", function()
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] CHALLENGE_MODE_START")
+            QuestieTracker:Update() -- Update the Tracker right away, because players are not infight on start
+        end)
+
+        Questie:RegisterEvent("CHALLENGE_MODE_RESET", function()
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] CHALLENGE_MODE_RESET")
+            QuestieCombatQueue:Queue(function()
+                QuestieTracker:Update()
+            end)
+        end)
+
+        Questie:RegisterEvent("SCENARIO_CRITERIA_UPDATE", function(_, criteriaIndex)
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] SCENARIO_CRITERIA_UPDATE")
+            QuestieTracker.UpdateScenarioLines(criteriaIndex)
+            QuestieTracker.UpdateScenarioLines(0) -- Always update 0 index, because that is the trash count
+            QuestieCombatQueue:Queue(function()
+                QuestieTracker:Update()
+            end)
+        end)
+
+        Questie:RegisterEvent("SCENARIO_UPDATE", function()
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] SCENARIO_UPDATE")
+            QuestieCombatQueue:Queue(function()
+                QuestieTracker:Update()
+            end)
+        end)
+
+        Questie:RegisterEvent("SCENARIO_POI_UPDATE", function()
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] SCENARIO_POI_UPDATE")
+            QuestieCombatQueue:Queue(function()
+                QuestieTracker:Update()
+            end)
+        end)
+    end
+
+    if Expansions.Current >= Expansions.Cata and Questie.db.profile.trackerEnabled then
+        -- This is fired pretty often when an auto complete quest frame is showing. We want the default one to be hidden though.
         Questie:RegisterEvent("UPDATE_ALL_UI_WIDGETS", function()
             QuestieCombatQueue:Queue(WatchFrameHook.Hide)
         end)
@@ -216,12 +355,17 @@ function EventHandler:RegisterLateEvents()
     Questie:RegisterEvent("GROUP_JOINED", GroupEventHandler.GroupJoined)
     Questie:RegisterEvent("GROUP_LEFT", GroupEventHandler.GroupLeft)
 
+    -- On a /reload (or login) while already in a group, GROUP_JOINED does not fire, so request party quest logs now;
+    -- otherwise we never receive party members' objectives until the group changes.
+    if IsInGroup() then
+        GroupEventHandler.GroupJoined()
+    end
+
     -- Nameplate / Target Frame Objective Events
     Questie:RegisterEvent("NAME_PLATE_UNIT_ADDED", QuestieNameplate.NameplateCreated)
     Questie:RegisterEvent("NAME_PLATE_UNIT_REMOVED", QuestieNameplate.NameplateDestroyed)
     Questie:RegisterEvent("PLAYER_TARGET_CHANGED", function(...)
         QuestieNameplate:DrawTargetFrame()
-        --if Questie.IsSoD then QuestieDebugOffer.NPCTarget() end;
     end)
 
     -- quest announce
@@ -235,7 +379,7 @@ function _EventHandler:PlayerLogin()
     -- Check config exists
     if not Questie.db or not QuestieConfig then
         -- Did you move Questie.db = LibStub("AceDB-3.0"):New("QuestieConfig",.......) out of Questie:OnInitialize() ?
-        Questie:Error("Config DB from saved variables is not loaded and initialized. Please report this issue on Questie github or discord.")
+        Questie.Error("Config DB from saved variables is not loaded and initialized. Please report this issue on Questie github or discord.")
         error("Config DB from saved variables is not loaded and initialized. Please report this issue on Questie github or discord.")
         return
     end
@@ -252,18 +396,18 @@ function _EventHandler:PlayerLogin()
         local replaceTypes = {
             ruRU = "%(%%%d$s%)", --ruRU "|3-6(%2$s) |3-6(%1$s)." ("Ваша репутация с %2$s теперь %1$s.
             zhTW = "%%s%(%%s%)", --zhTW "你在%2$s中的聲望達到了%1$s。"")
-            deDE = "%%%d$s",     --deDE  "Die Fraktion '%2$s' ist Euch gegenüber jetzt '%1$s' eingestellt." or "Die Fraktion %2$s ist Euch gegenüber jetzt '%1$s' eingestellt."
+            deDE = "%%%d$s", --deDE  "Die Fraktion '%2$s' ist Euch gegenüber jetzt '%1$s' eingestellt." or "Die Fraktion %2$s ist Euch gegenüber jetzt '%1$s' eingestellt."
             zhCNkoKR = "%%%d$s", --zhCN(zhTW?)/koKR "你在%2$s中的声望达到了%1$s。" / "%2$s에 대해 %1$s 평판이 되었습니다."
-            enPlus = "%%s",      -- European languages except (deDE)
+            enPlus = "%%s", -- European languages except (deDE)
         }
 
-        if locale == "zhCN" or locale == "koKR" then                                                                                       --CN/KR "你在%2$s中的声望达到了%1$s。" / "%2$s에 대해 %1$s 평판이 되었습니다."
+        if locale == "zhCN" or locale == "koKR" then --CN/KR "你在%2$s中的声望达到了%1$s。" / "%2$s에 대해 %1$s 평판이 되었습니다."
             FACTION_STANDING_CHANGED_PATTERN, replaceCount = string.gsub(FACTION_STANDING_CHANGED_LOCAL, replaceTypes.zhCNkoKR, replaceString)
-        elseif locale == "deDE" then                                                                                                       --DE  "Die Fraktion '%2$s' ist Euch gegenüber jetzt '%1$s' eingestellt." or "Die Fraktion %2$s ist Euch gegenüber jetzt '%1$s' eingestellt."
+        elseif locale == "deDE" then --DE  "Die Fraktion '%2$s' ist Euch gegenüber jetzt '%1$s' eingestellt." or "Die Fraktion %2$s ist Euch gegenüber jetzt '%1$s' eingestellt."
             FACTION_STANDING_CHANGED_PATTERN, replaceCount = string.gsub(FACTION_STANDING_CHANGED_LOCAL, replaceTypes.deDE, replaceString) -- Germans are always special
-        elseif locale == "zhTW" then                                                                                                       --TW "你的聲望已達到%s(%s)。", should we remove the parentheses?
+        elseif locale == "zhTW" then --TW "你的聲望已達到%s(%s)。", should we remove the parentheses?
             FACTION_STANDING_CHANGED_PATTERN, replaceCount = string.gsub(FACTION_STANDING_CHANGED_LOCAL, replaceTypes.zhTW, replaceString)
-        elseif locale == "ruRU" then                                                                                                       --RU "|3-6(%2$s) |3-6(%1$s).", should we remove the parentheses?
+        elseif locale == "ruRU" then --RU "|3-6(%2$s) |3-6(%1$s).", should we remove the parentheses?
             FACTION_STANDING_CHANGED_PATTERN, replaceCount = string.gsub(FACTION_STANDING_CHANGED_LOCAL, replaceTypes.ruRU, replaceString)
         else
             FACTION_STANDING_CHANGED_PATTERN, replaceCount = string.gsub(FACTION_STANDING_CHANGED_LOCAL, replaceTypes.enPlus, replaceString)
@@ -282,8 +426,8 @@ function _EventHandler:PlayerLogin()
         --? Nothing worked :(
         if replaceCount and replaceCount < 1 then --- Error: Default to match EVERYTHING, because it's better that it works
             FACTION_STANDING_CHANGED_PATTERN = ".+"
-            Questie:Error("Something went wrong with the FACTION_STANDING_CHANGED_PATTERN!")
-            Questie:Error("FACTION_STANDING_CHANGED is set to " .. tostring(FACTION_STANDING_CHANGED) .. ", please report this on GitHub!")
+            Questie.Error("Something went wrong with the FACTION_STANDING_CHANGED_PATTERN!")
+            Questie.Error("FACTION_STANDING_CHANGED is set to " .. tostring(FACTION_STANDING_CHANGED) .. ", please report this on GitHub!")
         end
     end
 
@@ -294,42 +438,55 @@ end
 --- Fires when a System Message (yellow text) is output to the main chat window
 ---@param message string The message value from the CHAT_MSG_SYSTEM event
 function _EventHandler:ChatMsgSystem(message)
+    if issecretvalue and issecretvalue(message) then
+        -- The text cannot identify reputation changes; check the current faction state instead.
+        _EventHandler:ChatMsgCompatFactionChange()
+        return
+    end
+
     -- When a new quest is accepted or completed quest is turned in, update the LibDataBroker text with the appropriate message
     if string.find(message, questCompletedMessage) == 1 or string.find(message, questAcceptedMessage) == 1 then
         MinimapIcon:UpdateText(message)
     elseif string.find(message, FACTION_STANDING_CHANGED_PATTERN) then -- When you discover a new faction or increase standing eg. Neutral -> Friendly
-        QuestieReputation:Update()
+        local factionChanged, newFaction = QuestieReputation:Update(false)
+        if factionChanged or newFaction then
+            QuestieCombatQueue:Queue(function()
+                QuestieTracker:Update()
+            end)
+
+            AvailableQuests.CalculateAndDrawAll()
+        end
     end
 end
+
+local _QuestProgressMessages = {
+    ["ERR_QUEST_OBJECTIVE_COMPLETE_S"] = true,
+    ["ERR_QUEST_UNKNOWN_COMPLETE"] = true,
+    ["ERR_QUEST_ADD_KILL_SII"] = true,
+    ["ERR_QUEST_ADD_FOUND_SII"] = true,
+    ["ERR_QUEST_ADD_ITEM_SII"] = true,
+    ["ERR_QUEST_ADD_PLAYER_KILL_SII"] = true,
+    ["ERR_QUEST_FAILED_S"] = true,
+}
 
 --- Fires when a UI Info Message (yellow text) appears near the top of the screen
 ---@param errorType number The error type value from the UI_INFO_MESSAGE event
 ---@param message string The message value from the UI_INFO_MESSAGE event
 function _EventHandler:UiInfoMessage(errorType, message)
-    local messages = {
-        ["ERR_QUEST_OBJECTIVE_COMPLETE_S"] = true,
-        ["ERR_QUEST_UNKNOWN_COMPLETE"] = true,
-        ["ERR_QUEST_ADD_KILL_SII"] = true,
-        ["ERR_QUEST_ADD_FOUND_SII"] = true,
-        ["ERR_QUEST_ADD_ITEM_SII"] = true,
-        ["ERR_QUEST_ADD_PLAYER_KILL_SII "] = true,
-        ["ERR_QUEST_FAILED_S"] = true,
-    }
-
-    if messages[GetGameMessageInfo(errorType)] then
+    if _QuestProgressMessages[GetGameMessageInfo(errorType)] then
         MinimapIcon:UpdateText(message)
     end
 end
 
 --- Fires on MAP_EXPLORATION_UPDATED.
 function _EventHandler:MapExplorationUpdated()
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[EVENT] MAP_EXPLORATION_UPDATED")
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] MAP_EXPLORATION_UPDATED")
     if Questie.db.profile.hideUnexploredMapIcons then
-        QuestieMap.utils:MapExplorationUpdate()
+        QuestieMap.utils.MapExplorationUpdate()
     end
 
     -- Exploratory based Achievement updates
-    if Questie.IsWotlk or Questie.IsCata then
+    if Expansions.Current >= Expansions.Wotlk then
         QuestieCombatQueue:Queue(function()
             QuestieTracker:Update()
         end)
@@ -339,19 +496,17 @@ end
 --- Fires when the player levels up
 ---@param level number
 function _EventHandler:PlayerLevelUp(level)
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[EVENT] PLAYER_LEVEL_UP", level)
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] PLAYER_LEVEL_UP", level)
 
     QuestiePlayer:SetPlayerLevel(level)
+    QuestieJourney:PlayerLevelUp(level)
 
-    -- deferred update (possible desync fix?)
-    C_Timer.After(3, function()
-        QuestiePlayer:SetPlayerLevel(level)
-
+    -- Quest difficulty colors might have changed with the new level
+    QuestieCombatQueue:Queue(function()
+        QuestieTracker:Update()
         AvailableQuests.ResetLevelRequirementCache()
         AvailableQuests.CalculateAndDrawAll()
     end)
-
-    QuestieJourney:PlayerLevelUp(level)
 end
 
 --- Fires when a modifier key changed
@@ -364,7 +519,7 @@ function _EventHandler:ModifierStateChanged(key, down)
         -- getting reset properly and getting stuck to the Mouse Cursor.
 
         -- Questie Map Icons
-        if MouseIsOver(WorldMapFrame) and WorldMapFrame:IsShown() or MouseIsOver(Minimap) then
+        if QuestieCompat.MouseIsOver(WorldMapFrame) and WorldMapFrame:IsShown() or QuestieCompat.MouseIsOver(Minimap) then
             if GameTooltip and GameTooltip:IsShown() and GameTooltip._Rebuild then
                 GameTooltip:Hide()
                 GameTooltip:ClearLines()
@@ -377,7 +532,7 @@ function _EventHandler:ModifierStateChanged(key, down)
 
         -- Questie Tracker Sizer
         if QuestieTracker.started then
-            if MouseIsOver(Questie_BaseFrame.sizer) then
+            if QuestieCompat.MouseIsOver(Questie_BaseFrame.sizer) then
                 if down == 1 then
                     if GameTooltip and GameTooltip:IsShown() and GameTooltip._SizerToolTip then
                         GameTooltip:Hide()
@@ -395,11 +550,6 @@ function _EventHandler:ModifierStateChanged(key, down)
                 end
             end
         end
-    end
-
-    if QuestieTracker.started then
-        -- AI_VoiceOver PlayButtons
-        TrackerUtils:ShowVoiceOverPlayButtons()
     end
 
     if Questie.db.profile.trackerLocked then
@@ -429,18 +579,22 @@ function _EventHandler:ModifierStateChanged(key, down)
     end
 end
 
---- Fires when some chat messages about skills are displayed
+---Refreshes skill-gated quests after skill chat or skill line changes.
 function _EventHandler:ChatMsgSkill()
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[EVENT] CHAT_MSG_SKILL")
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] Profession skills changed")
 
-    -- This needs to be done to draw new quests that just came available
+    -- Redraw for professions gained or lost as well as skill thresholds crossed.
     local isProfUpdate, isNewProfession = QuestieProfessions:Update()
     if isProfUpdate or isNewProfession then
         AvailableQuests.CalculateAndDrawAll()
     end
+    if Questie.db.profile.townsfolkKnownProfessions then
+        QuestieMenu.RefreshKnownProfessionTrainers()
+    end
+    ProfessionStations.HideUnlearned()
 
     -- Skill based Achievement updates
-    if Questie.IsWotlk or Questie.IsCata then
+    if Expansions.Current >= Expansions.Wotlk then
         QuestieCombatQueue:Queue(function()
             QuestieTracker:Update()
         end)
@@ -449,7 +603,7 @@ end
 
 --- Fires when some chat messages about reputations are displayed
 function _EventHandler:ChatMsgCompatFactionChange()
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[EVENT] CHAT_MSG_COMBAT_FACTION_CHANGE")
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] CHAT_MSG_COMBAT_FACTION_CHANGE")
     local factionChanged, newFaction = QuestieReputation:Update(false)
     if factionChanged or newFaction then
         QuestieCombatQueue:Queue(function()
@@ -460,28 +614,14 @@ function _EventHandler:ChatMsgCompatFactionChange()
     end
 end
 
-local trackerHiddenByCombat, optionsHiddenByCombat, journeyHiddenByCombat = false, false, false
+local journeyHiddenByCombat = false
+
 function _EventHandler:PlayerRegenDisabled()
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[EVENT] PLAYER_REGEN_DISABLED")
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] PLAYER_REGEN_DISABLED")
 
     -- Let's make sure the frame exists - might be nil if player is in combat upon login
     if QuestieTracker then
-        if Questie.db.profile.hideTrackerInCombat and Questie.db.char.isTrackerExpanded and (not trackerHiddenByCombat) then
-            trackerHiddenByCombat = true
-            QuestieTracker:Collapse()
-        end
-
-        if IsInInstance() and Questie.db.profile.hideTrackerInDungeons then
-            QuestieTracker:Collapse()
-        end
-    end
-
-    -- Let's make sure the frame exists - might be nil if player is in combat upon login
-    if QuestieConfigFrame then
-        if QuestieConfigFrame:IsShown() then
-            optionsHiddenByCombat = true
-            QuestieConfigFrame:Hide()
-        end
+        QuestieTracker.HandleCombatStarted()
     end
 
     -- Let's make sure the frame exists - might be nil if player is in combat upon login
@@ -491,28 +631,30 @@ function _EventHandler:PlayerRegenDisabled()
             QuestieJourney:ToggleJourneyWindow()
         end
     end
+
+    -- The settings panel can be shown in combat, but some of its options
+    -- (like toggling the tracker) cannot be changed in combat, so we disable those ones in combat.
+    -- Changing their enabled/disabled visible state requires calling RefreshStates(),
+    -- so we refresh them at the start and end of combat if the settings panel is visible.
+    -- There is a delay here because InCombatLockdown() doesn't return accurately immediately following PLAYER_REGEN_DISABLED.
+    C_Timer.After(0.1, function() QuestieOptionsEngine:RefreshStates() end)
 end
 
 function _EventHandler:PlayerRegenEnabled()
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[EVENT] PLAYER_REGEN_ENABLED")
-    if Questie.db.profile.hideTrackerInCombat and trackerHiddenByCombat then
-        if (not Questie.db.profile.hideTrackerInDungeons) or (not IsInInstance()) then
-            trackerHiddenByCombat = false
-            QuestieTracker:Expand()
-        end
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[EVENT] PLAYER_REGEN_ENABLED")
 
-        QuestieCombatQueue:Queue(function()
-            QuestieTracker:Update()
-        end)
-    end
-
-    if optionsHiddenByCombat then
-        QuestieConfigFrame:Show()
-        optionsHiddenByCombat = false
-    end
+    QuestieTracker.HandleCombatEnded()
 
     if journeyHiddenByCombat then
         QuestieJourney:ToggleJourneyWindow()
         journeyHiddenByCombat = false
     end
+
+    C_Timer.After(0.1, function() QuestieOptionsEngine:RefreshStates() end)
+end
+
+function _EventHandler.UpdateTracker()
+    QuestieCombatQueue:Queue(function()
+        QuestieTracker:Update()
+    end)
 end

@@ -1,9 +1,14 @@
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+---@type TaintWatch
+local TaintWatch = QuestieLoader:ImportModule("TaintWatch")
+
 ---@class AutoCompleteFrame
 local AutoCompleteFrame = QuestieLoader:CreateModule("AutoCompleteFrame")
 
 local LSM30 = LibStub("LibSharedMedia-3.0")
 
-local MARGIN = 200
+local MARGIN = 250
 
 local autoCompleteFrame
 local trackerBaseFrame
@@ -13,7 +18,7 @@ function AutoCompleteFrame.Initialize(baseFrame)
     trackerBaseFrame = baseFrame
     autoCompleteFrame = CreateFrame("Button", "Questie_AutoComplete_Frame", baseFrame, BackdropTemplateMixin and "BackdropTemplate")
 
-    autoCompleteFrame:SetWidth(200)
+    autoCompleteFrame:SetWidth(250)
     autoCompleteFrame:SetHeight(45)
     autoCompleteFrame:SetBackdrop({
         bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
@@ -22,8 +27,9 @@ function AutoCompleteFrame.Initialize(baseFrame)
         edgeSize = 16,
         insets = { left = 4, right = 4, top = 4, bottom = 4 },
     })
-    -- TODO: Make this configurable
-    autoCompleteFrame:SetBackdropColor(0, 0, 0, 1)
+
+    local c = Questie.db.profile.trackerBackdropColor
+    autoCompleteFrame:SetBackdropColor(c.r, c.g, c.b, c.a)
     autoCompleteFrame:SetBackdropBorderColor(1, 1, 1, 0)
 
     local icon = CreateFrame("Button", nil, autoCompleteFrame)
@@ -48,16 +54,19 @@ function AutoCompleteFrame.Initialize(baseFrame)
     autoCompleteFrame.hintText:SetPoint("TOP", 0, -25)
 
     autoCompleteFrame:SetScript("OnClick", function()
-        ShowQuestComplete(GetQuestLogIndexByID(autoCompleteFrame.questId))
+        TaintWatch.Note("ShowQuestComplete", autoCompleteFrame.questId)
+        ShowQuestComplete(QuestieCompat.GetQuestLogIndexByID(autoCompleteFrame.questId))
         autoCompleteFrame:Hide()
     end)
 
     AutoCompleteFrame.CheckAutoCompleteQuests()
 end
 
+-- /run QuestieLoader:ImportModule("AutoCompleteFrame"):ShowAutoComplete(123)
+
 ---@param questId number @The questId to show the auto complete frame for
 function AutoCompleteFrame.ShowAutoComplete(questId)
-    local questTitle = GetQuestLogTitle(GetQuestLogIndexByID(questId))
+    local questTitle = QuestieCompat.GetQuestLogTitle(QuestieCompat.GetQuestLogIndexByID(questId))
     autoCompleteFrame.questTitle:SetText(questTitle)
     autoCompleteFrame.questId = questId
 
@@ -65,7 +74,7 @@ function AutoCompleteFrame.ShowAutoComplete(questId)
     local screenCenter = (GetScreenWidth() * UIParent:GetEffectiveScale()) / 2
 
     local isTrackerOnTheRight = xOfs > screenCenter
-    if anchor == "BOTTOMRIGHT" or anchor == "TOPRIGHT" then
+    if anchor == "BOTTOMRIGHT" or anchor == "TOPRIGHT" or anchor == "TOP" or anchor == "BOTTOM" then
         isTrackerOnTheRight = xOfs > -screenCenter
     end
 
@@ -93,4 +102,9 @@ function AutoCompleteFrame.CheckAutoCompleteQuests()
     end
 end
 
-return AutoCompleteFrame
+---@param questId QuestId
+function AutoCompleteFrame.HideIfShowing(questId)
+    if autoCompleteFrame and autoCompleteFrame.questId == questId then
+        autoCompleteFrame:Hide()
+    end
+end

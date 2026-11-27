@@ -133,6 +133,17 @@ function DF:GetFrameBaseAlpha(db, frame)
 
 
     if db.frameFadeEnabled == false then return 1 end
+
+
+
+
+    if db.frameFadeRevealUnhappyPet and frame then
+        local PH = DF.PetHappiness
+        local mood = PH and PH.fadeMood
+        if mood and mood < 3 and PH.IsOwnPetFrame and PH.IsOwnPetFrame(frame) then
+            return DF:GetFrameRevealAlpha(db)
+        end
+    end
     if db.frameFadeSplitCombat then
 
 
@@ -152,30 +163,71 @@ function DF:GetFrameBaseAlpha(db, frame)
         end
         return db.frameFadeAlphaOutOfCombat or 1
     end
+
+
+
+    if db.frameFadeHoverUsesCombat then
+        local hovered = (db.frameFadeHoverScope == "FRAME")
+            and (frame and frame.dfIsHovered)
+            or (db.frameFadeHoverScope ~= "FRAME" and AnyFrameHovered())
+        if hovered then return 1 end
+    end
     return db.frameFadeAlpha or 1
 end
+
+
+
+
+function DF:GetFrameRevealAlpha(db)
+    if not db or db.frameFadeEnabled == false then return 1 end
+    if db.frameFadeSplitCombat then return db.frameFadeAlphaInCombat or 1 end
+    return 1
+end
+
+
+
+
+
+
+function DF:GetStatusIconBaseAlpha(db, frame)
+    if db and db.healthFadeEnabled and db.healthFadeRevealsFrame then
+        return DF:GetFrameRevealAlpha(db)
+    end
+    return DF:GetFrameBaseAlpha(db, frame)
+end
+
+
+
+local function RefreshFrameFadeOn(f)
+    DF:UpdateFrameAppearance(f)
+    if DF.UpdateStatusIconsAppearance then DF:UpdateStatusIconsAppearance(f) end
+end
+DF.RefreshFrameFadeOn = RefreshFrameFadeOn
 
 
 
 local function SweepFrameFade()
     if DF.IterateAllFrames then
         DF:IterateAllFrames(function(f)
-            if f and f.dfIsDandersFrame then DF:UpdateFrameAppearance(f) end
+            if f and f.dfIsDandersFrame then RefreshFrameFadeOn(f) end
         end)
     end
 
 
     if DF.IteratePinnedFrames then
         DF.IteratePinnedFrames(function(child)
-            if child and child.dfIsDandersFrame then DF:UpdateFrameAppearance(child) end
+            if child and child.dfIsDandersFrame then RefreshFrameFadeOn(child) end
         end)
     end
 
 
     for f in pairs(DF.StandaloneFrames or {}) do
-        if not f.dfPreview and f.dfIsDandersFrame then DF:UpdateFrameAppearance(f) end
+        if not f.dfPreview and f.dfIsDandersFrame then RefreshFrameFadeOn(f) end
     end
 end
+
+
+
 
 
 
@@ -192,22 +244,26 @@ local function SweepIfNothingHovered()
         SweepFrameFade()
     end
 end
+local function SweepIfNothingHoveredAnyTime()
+    if DF._frameFadeHoveredFrame == nil then SweepFrameFade() end
+end
 function DF:RefreshFrameFadeForHover(frame)
     if not (frame and frame.dfIsDandersFrame) then return end
     local db = DF:GetFrameDB(frame)
-    if not (db and db.frameFadeSplitCombat and db.frameFadeHoverUsesCombat) then return end
+    if not (db and db.frameFadeHoverUsesCombat and db.frameFadeEnabled ~= false) then return end
+    local skipInCombat = db.frameFadeSplitCombat
     if db.frameFadeHoverScope == "FRAME" then
-        if UnitAffectingCombat("player") then return end
-        if DF.UpdateFrameAppearance then DF:UpdateFrameAppearance(frame) end
+        if skipInCombat and UnitAffectingCombat("player") then return end
+        RefreshFrameFadeOn(frame)
         return
     end
     if frame.dfIsHovered then
         local wasNone = DF._frameFadeHoveredFrame == nil
         DF._frameFadeHoveredFrame = frame
-        if wasNone and not UnitAffectingCombat("player") then SweepFrameFade() end
+        if wasNone and not (skipInCombat and UnitAffectingCombat("player")) then SweepFrameFade() end
     elseif DF._frameFadeHoveredFrame == frame then
         DF._frameFadeHoveredFrame = nil
-        C_Timer.After(0, SweepIfNothingHovered)
+        C_Timer.After(0, skipInCombat and SweepIfNothingHovered or SweepIfNothingHoveredAnyTime)
     end
 end
 
@@ -307,7 +363,10 @@ function DF:GetStatusIconFadeAlpha(frame, prefix)
     local db = GetDB(frame)
     if not db then return 1.0 end
 
-    local alpha = 1.0
+
+
+
+    local alpha = DF:GetStatusIconBaseAlpha(db, frame)
 
     local dead = IsDeadOrOffline(frame)
     if dead and db.fadeDeadFrames then
@@ -511,6 +570,14 @@ function DF:UpdateHealthBarAppearance(frame)
 
 
             tex:SetVertexColor(DF:GetReactionHealthColor(unit, colorMode, frame))
+        elseif colorMode == "HAPPINESS" then
+
+
+
+
+            local c = frame.dfHappinessHealth
+            if not c then c = GetClassColor(frame) end
+            tex:SetVertexColor(c.r, c.g, c.b)
         else
 
             tex:SetVertexColor(0, 0.8, 0)
@@ -1935,6 +2002,14 @@ function DF:UpdateFrameAppearance(frame)
     if db.oorEnabled then
 
 
+
+
+
+
+        if IsHealthFadeEnabled(db) and frame.dfHealthFadeActive and DF.ApplyHealthFadeAlpha
+            and DF:ApplyHealthFadeAlpha(frame) then
+            return
+        end
         ApplyOORAlpha(frame, true, base, base)
     else
         local inRange = GetInRange(frame)

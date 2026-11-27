@@ -99,6 +99,50 @@ DataSource.DifficultyColor = difficultyColor
 
 
 
+
+
+
+
+
+local function petCore()
+    local PH = DF.PetHappiness
+    if PH and DF.IS_FOREVER then return PH end
+    return nil
+end
+
+
+local function petHappiness(mock)
+    local PH = petCore()
+    if not PH then return nil end
+    if mock then
+        local m = PH.MOCK
+        return m.mood, m.damage, m.rate
+    end
+    return PH:Read()
+end
+local function petLoyalty(mock)
+    local PH = petCore()
+    return PH and PH:Loyalty(mock) or nil
+end
+local function petDiet(mock)
+    local PH = petCore()
+    return PH and PH.DietText(PH:Diet(mock)) or nil
+end
+local function petTrainingPoints(mock)
+    local PH = petCore()
+    return PH and PH:TrainingPoints(mock) or nil
+end
+local function petExperience(mock)
+    local PH = petCore()
+    if not PH then return nil end
+    return PH:Experience(mock)
+end
+
+
+
+
+
+
 local mockSourceInstance
 
 local MockSource = {}
@@ -146,6 +190,11 @@ function MockSource:IsAFK() return MOCK_DATA.isAFK end
 function MockSource:GetLevelColor() return difficultyColor(MOCK_DATA.level) end
 function MockSource:GetClassification() return MOCK_DATA.classification end
 function MockSource:GetTargetName() return MOCK_DATA.targetName end
+function MockSource:GetPetHappiness() return petHappiness(true) end
+function MockSource:GetPetLoyalty() return petLoyalty(true) end
+function MockSource:GetPetDiet() return petDiet(true) end
+function MockSource:GetPetTrainingPoints() return petTrainingPoints(true) end
+function MockSource:GetPetExperience() return petExperience(true) end
 
 function DataSource.Mock()
     if not mockSourceInstance then
@@ -404,6 +453,28 @@ function LiveSource:IsInRange()
 end
 
 
+function LiveSource:GetPetHappiness()
+    if self.unit ~= "pet" then return nil end
+    return petHappiness(false)
+end
+function LiveSource:GetPetLoyalty()
+    if self.unit ~= "pet" then return nil end
+    return petLoyalty(false)
+end
+function LiveSource:GetPetDiet()
+    if self.unit ~= "pet" then return nil end
+    return petDiet(false)
+end
+function LiveSource:GetPetTrainingPoints()
+    if self.unit ~= "pet" then return nil end
+    return petTrainingPoints(false)
+end
+function LiveSource:GetPetExperience()
+    if self.unit ~= "pet" then return nil end
+    return petExperience(false)
+end
+
+
 
 
 
@@ -521,6 +592,27 @@ function TestSource:IsAFK() return tdata(self).isAFK and true or false end
 function TestSource:GetAggroFlag() return 0 end
 function TestSource:GetThreatPercent() return nil end
 function TestSource:IsInRange() return not tdata(self).outOfRange end
+
+
+
+
+local function petTest(self)
+    return self.frame ~= nil and self.frame.dfUFUnit == "pet"
+end
+function TestSource:GetPetHappiness()
+    if not petTest(self) then return nil end
+    local mood, damage, rate = petHappiness(true)
+    if not mood then return nil end
+    local d = tdata(self)
+    return d.petHappiness or mood, d.petDamage or damage, d.petLoyaltyRate or rate
+end
+function TestSource:GetPetLoyalty() return petTest(self) and petLoyalty(true) or nil end
+function TestSource:GetPetDiet() return petTest(self) and petDiet(true) or nil end
+function TestSource:GetPetTrainingPoints() return petTest(self) and petTrainingPoints(true) or nil end
+function TestSource:GetPetExperience()
+    if not petTest(self) then return nil end
+    return petExperience(true)
+end
 
 function DataSource.Test(frame)
     local instance = setmetatable({}, TestSource)

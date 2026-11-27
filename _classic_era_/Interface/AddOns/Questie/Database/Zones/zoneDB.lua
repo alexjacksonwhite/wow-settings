@@ -1,17 +1,20 @@
 ---@class ZoneDB
 local ZoneDB = QuestieLoader:CreateModule("ZoneDB")
 
-local _ZoneDB = ZoneDB.private
+---@type SupportValidation
+local SupportValidation = QuestieLoader:ImportModule("SupportValidation")
 
--------------------------
---Import modules.
--------------------------
+local _ZoneDB = ZoneDB.private
+---@type Expansions
+local Expansions = QuestieLoader:ImportModule("Expansions")
 ---@type QuestiePlayer
 local QuestiePlayer = QuestieLoader:ImportModule("QuestiePlayer")
 ---@type QuestieDB
 local QuestieDB = QuestieLoader:ImportModule("QuestieDB")
 ---@type QuestieCorrections
 local QuestieCorrections = QuestieLoader:ImportModule("QuestieCorrections")
+---@type QuestieQuestBlacklist
+local QuestieQuestBlacklist = QuestieLoader:ImportModule("QuestieQuestBlacklist")
 ---@type QuestieEvent
 local QuestieEvent = QuestieLoader:ImportModule("QuestieEvent")
 ---@type QuestieProfessions
@@ -19,40 +22,113 @@ local QuestieProfessions = QuestieLoader:ImportModule("QuestieProfessions")
 ---@type l10n
 local l10n = QuestieLoader:ImportModule("l10n")
 
-local areaIdToUiMapId = ZoneDB.private.areaIdToUiMapId or {}
-local uiMapIdToAreaId = ZoneDB.private.uiMapIdToAreaId or {}
-local dungeons = ZoneDB.private.dungeons or {}
-local subZoneToParentZone = ZoneDB.private.subZoneToParentZone or {}
+-- Provider-owned support: bind at file load because other modules already need the zone IDs.
+-- Keep these tables read-only and leave malformed containers for Initialize to report.
+local zoneData = LibQuestieDB.Support.Get("ZoneDB")
+local zonePrivate
+if type(zoneData) == "table" then
+    ZoneDB.zoneIDs = zoneData.zoneIDs
+    ZoneDB.instanceIdToAreaId = zoneData.instanceIdToAreaId
+    zonePrivate = zoneData.private
+
+    if type(zonePrivate) == "table" then
+        _ZoneDB.areaIdToUiMapId = zonePrivate.areaIdToUiMapId
+        _ZoneDB.areaIdToUiMapIdOverride = zonePrivate.areaIdToUiMapIdOverride
+
+        _ZoneDB.uiMapIdToAreaId = zonePrivate.uiMapIdToAreaId
+        _ZoneDB.uiMapIdToAreaIdOverride = zonePrivate.uiMapIdToAreaIdOverride
+
+        _ZoneDB.subZoneToParentZone = zonePrivate.subZoneToParentZone
+        _ZoneDB.subZoneToParentZoneOverride = zonePrivate.subZoneToParentZoneOverride
+        _ZoneDB.dungeons = zonePrivate.dungeons
+    end
+end
+
+-- Initialize decodes the mapping strings into Questie-owned maps before applying overrides.
+local areaIdToUiMapId
+local uiMapIdToAreaId
+local subZoneToParentZone
+local dungeons -- Shared provider data; unlike the maps, this table is not modified.
 
 -- Generated from alternativeAreaId in dungeons
 -- [alternativeDungeonAreaId] = dungeonZone
 ---@type table<AreaId, AreaId>
 local alternativeDungeonAreaIdToDungeonAreaId = {}
 
+-- Working quest groups shared by the builder and seasonal splitter, then returned to the caller.
+local zoneMap = {}
 
--- Overrides for UiMapId to AreaId
-local UiMapIdOverrides = {
-    [246] = 3713,
-    -- We map "Eastern Kingdom" and "Kalimdor" zone to 0, because they are not used for any NPC/object, but can be returned from
-    -- C_Map.GetBestMapForUnit("player") when the player is in a cave for example.
-    [113] = 0, -- Northrend
-    [1414] = 0, -- Kalimdor
-    [1415] = 0, -- Eastern Kingdom
-    [1945] = 0, -- Outland
-}
-local zoneMap = {} -- Generated
+local HIDE_ON_MAP
 
-
+---@return false|nil valid @Nil on success; false stops initialization.
+---@return string? report
 function ZoneDB.Initialize()
+    HIDE_ON_MAP = QuestieQuestBlacklist.HIDE_ON_MAP
+    local valid, report = SupportValidation.ValidateTableShapes({
+        {"ZoneDB", zoneData},
+        {"ZoneDB.private", zonePrivate},
+    }, "Zones", Expansions.Current)
+    if not valid then return false, report end
+
+    -- Decode every merge source before applying any overrides.
+    local decoded
+    decoded, report = SupportValidation.DecodeTables({
+        {"areaIdToUiMapId", _ZoneDB.areaIdToUiMapId},
+        {"areaIdToUiMapIdOverride", _ZoneDB.areaIdToUiMapIdOverride},
+        {"uiMapIdToAreaId", _ZoneDB.uiMapIdToAreaId},
+        {"uiMapIdToAreaIdOverride", _ZoneDB.uiMapIdToAreaIdOverride},
+        {"subZoneToParentZone", _ZoneDB.subZoneToParentZone},
+        {"subZoneToParentZoneOverride", _ZoneDB.subZoneToParentZoneOverride},
+    }, "Zones", Expansions.Current)
+    if not decoded then return false, report end
+
+    -- Area IDs to UI map IDs.
+    areaIdToUiMapId = decoded.areaIdToUiMapId
+    local areaIdToUiMapIdOverride = decoded.areaIdToUiMapIdOverride
+    for areaId, uiMapId in pairs(areaIdToUiMapIdOverride) do
+        areaIdToUiMapId[areaId] = uiMapId
+    end
+
+    -- UI map IDs back to area IDs.
+    uiMapIdToAreaId = decoded.uiMapIdToAreaId
+    local uiMapIdToAreaIdOverride = decoded.uiMapIdToAreaIdOverride
+    for uiMapId, areaId in pairs(uiMapIdToAreaIdOverride) do
+        uiMapIdToAreaId[uiMapId] = areaId
+    end
+
+    -- Subzones to their parent zones.
+    subZoneToParentZone = decoded.subZoneToParentZone
+    local subZoneToParentZoneOverride = decoded.subZoneToParentZoneOverride
+    for areaId, parentZoneId in pairs(subZoneToParentZoneOverride) do
+        subZoneToParentZone[areaId] = parentZoneId
+    end
+
+    -- Validate the effective maps before dungeon indexing or optional debug checks.
+    dungeons = _ZoneDB.dungeons
+    valid, report = SupportValidation.ValidateZones({
+        zoneIDs = ZoneDB.zoneIDs,
+        instanceIdToAreaId = ZoneDB.instanceIdToAreaId,
+        areaIdToUiMapId = areaIdToUiMapId,
+        areaIdToUiMapIdOverride = areaIdToUiMapIdOverride,
+        uiMapIdToAreaId = uiMapIdToAreaId,
+        uiMapIdToAreaIdOverride = uiMapIdToAreaIdOverride,
+        subZoneToParentZone = subZoneToParentZone,
+        subZoneToParentZoneOverride = subZoneToParentZoneOverride,
+        dungeons = dungeons,
+    }, Expansions.Current)
+    if not valid then return false, report end
+
     -- Run tests if debug enabled
     if Questie.db.profile.debugEnabled then
         _ZoneDB:RunTests()
     end
 
     for areaId, dungeonZoneEntry in pairs(dungeons) do
-        local alternativeDungeonZone = dungeonZoneEntry[2]
-        if alternativeDungeonZone then
-            alternativeDungeonAreaIdToDungeonAreaId[alternativeDungeonZone] = areaId
+        local alternativeDungeonZones = dungeonZoneEntry[2]
+        if alternativeDungeonZones then
+            for _, alternativeDungeonZone in ipairs(alternativeDungeonZones) do
+                alternativeDungeonAreaIdToDungeonAreaId[alternativeDungeonZone] = areaId
+            end
         end
     end
 end
@@ -64,58 +140,55 @@ end
 ---@param areaId AreaId
 ---@return UiMapId
 function ZoneDB:GetUiMapIdByAreaId(areaId)
-    return areaIdToUiMapId[areaId]
+    local uiMapId = areaIdToUiMapId[areaId]
+    if (not uiMapId) then
+        Questie.Debug(Questie.DEBUG_CRITICAL, "No UiMapId found for AreaId: " .. tostring(areaId))
+    end
+
+    return uiMapId
 end
 
---- Use with care, kind of slow.
 ---@param uiMapId UiMapId
 ---@return AreaId
 function ZoneDB:GetAreaIdByUiMapId(uiMapId)
-    --? Some areas have multiple areaIds, so we return the correct AreaId
-    if UiMapIdOverrides[uiMapId] then
-        return UiMapIdOverrides[uiMapId]
-    end
-
-    local foundId
-    -- First we look for a direct match
-    for AreaUiMapId, lAreaId in pairs(uiMapIdToAreaId) do
-        local areaId = lAreaId
-        if (AreaUiMapId == uiMapId and not foundId) then
-            --Questie:Debug(Questie.DEBUG_DEVELOP, "[ZoneDB:GetAreaIdByUiMapId] : ", " AreaUiMapId: ", AreaUiMapId, " ==  uiMapId: ", uiMapId, " and areaId = ", areaId, " foundID is nil")
-            foundId = areaId
-        elseif AreaUiMapId == uiMapId and foundId ~= AreaUiMapId then
-            -- If we find a second match that does not match the first
-            -- Print an error, but we still return the first one we found.
-
-            -- Only print if debug is enabled.
-            if Questie.db.profile.debugEnabled then
-                Questie:Error("[ZoneDB:GetAreaIdByUiMapId] : ", "UiMapId", uiMapId, "has multiple AreaIds:", foundId, areaId)
-            end
-        end
-    end
-    if foundId then -- debug --TechnoHunter adding debug print to report found AreaId
-        --if Questie.db.profile.debugEnabled then
-            --local uiMapInfo = C_Map.GetMapInfo(uiMapId)
-            --local foundName = C_Map.GetAreaInfo(foundId)
-            --Questie:Debug(Questie.DEBUG_DEVELOP, "[ZoneDB:GetAreaIdByUiMapId] : ", "Found AreaId", foundName, ":", foundId, " for UiMapId", uiMapInfo.name, ":", uiMapId, "direct match")
-        --end
+    local foundId = uiMapIdToAreaId[uiMapId]
+    if foundId then
         return foundId
-    else
-        -- As a last resort we try to match AreaId and UiMapId by name
-        -- uses the original table in zoneTables as the area id's are
-        -- all in that and we dont care if the uiMapId is there or not
-        for areaId in pairs(areaIdToUiMapId) do
-            local mapInfo = C_Map.GetMapInfo(uiMapId)
-            local areaName = C_Map.GetAreaInfo(areaId)
-            if mapInfo and mapInfo.name == areaName then
-                Questie:Debug(Questie.DEBUG_DEVELOP, "[ZoneDB:GetAreaIdByUiMapId] : ", "Found AreaId", areaName, ":", areaId, "for UiMapId", mapInfo.name, ":", uiMapId, "by name")
-                return areaId
-            end
-        end
-        error("No AreaId found for UiMapId: " .. uiMapId .. ":" .. C_Map.GetMapInfo(uiMapId).name)
     end
+
+    -- As a last resort we try to match AreaId and UiMapId by name
+    -- uses the original table in zoneTables as the area id's are
+    -- all in that and we dont care if the uiMapId is there or not
+    local mapInfo = C_Map.GetMapInfo(uiMapId)
+    for areaId in pairs(areaIdToUiMapId) do
+        local areaName = C_Map.GetAreaInfo(areaId)
+        if mapInfo and mapInfo.name == areaName then
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[ZoneDB:GetAreaIdByUiMapId] : ", "Found AreaId", areaName, ":", areaId, "for UiMapId", mapInfo.name, ":",
+                uiMapId, "by name")
+            return areaId
+        end
+    end
+    error("No AreaId found for UiMapId: " .. uiMapId .. ":" .. C_Map.GetMapInfo(uiMapId).name)
 end
 
+local areaNameToAreaId -- built on first use, C_Map.GetAreaInfo needs a fully loaded client
+
+---@param name string Localized zone name, e.g. from GetRealZoneText()
+---@return AreaId?
+function ZoneDB:GetAreaIdByName(name)
+    if not areaNameToAreaId then
+        areaNameToAreaId = {}
+        for areaId in pairs(areaIdToUiMapId) do
+            local areaName = C_Map.GetAreaInfo(areaId)
+            -- Sub areas can share the name of their zone; the zone has the lower ID, keep that one
+            if areaName and ((not areaNameToAreaId[areaName]) or areaId < areaNameToAreaId[areaName]) then
+                areaNameToAreaId[areaName] = areaId
+            end
+        end
+    end
+
+    return areaNameToAreaId[name]
+end
 
 ---@param areaId AreaId
 ---@return AreaCoordinate?
@@ -133,16 +206,38 @@ function ZoneDB:GetDungeonLocation(areaId)
 end
 
 ---@param areaId AreaId
----@return boolean
-function ZoneDB.IsDungeonZone(areaId)
-    return dungeons[areaId] ~= nil
+---@return string?
+function ZoneDB:GetLocalizedDungeonName(areaId)
+    local dungeon = dungeons[areaId]
+    local dungeonName
+    if dungeon then
+        dungeonName = dungeon[1]
+    else
+        local alternativeDungeonAreaId = alternativeDungeonAreaIdToDungeonAreaId[areaId]
+        if alternativeDungeonAreaId then
+            areaId = alternativeDungeonAreaId
+            dungeonName = dungeons[alternativeDungeonAreaId][1]
+        end
+    end
+
+    if dungeonName then
+        -- The Questie DB has an entry for the area being a dungeon. We still prefer the Blizzard name if found.
+        return C_Map.GetAreaInfo(areaId) or dungeonName
+    end
+    return nil
 end
 
 ---@param areaId AreaId
+---@return boolean
+function ZoneDB.IsDungeonZone(areaId)
+    return dungeons[areaId] ~= nil or alternativeDungeonAreaIdToDungeonAreaId[areaId] ~= nil
+end
+
+---@param areaId AreaId
+---@return AreaId
 function ZoneDB:GetParentZoneId(areaId)
     return alternativeDungeonAreaIdToDungeonAreaId[areaId] or subZoneToParentZone[areaId]
 end
-
 
 -- We keep localized variables outside of the function only used by GetZonesWithQuests
 do
@@ -150,31 +245,25 @@ do
     local yieldAmount = 200
     local extraYield = yieldAmount / 4
 
-    --Keep yield here as there is potentially a case where this wants to be run outside of a coroutine
-
-    ---@param yield boolean?
-    ---@return table
-    function ZoneDB.GetZonesWithQuests(yield)
+    ---Build quest groups for the player's race/class after database and ZoneDB initialization.
+    ---Each call scans the database and replaces ZoneDB's latest map; previously returned maps remain intact.
+    ---Build once and reuse the result. Overrides only regroup this index, never the quests' database fields.
+    ---@param yield boolean? @True requires a coroutine managed by ThreadLib; false/nil builds synchronously.
+    ---@param overrides table<ZoneOrSort, ZoneOrSort>? @Source group -> exact destination; applied once after seasonal splitting.
+    ---@return table<ZoneOrSort, table<QuestId, boolean>> zoneMap @Shared with GetRelevantZones; callers should treat it as read-only.
+    function ZoneDB.GetZonesWithQuests(yield, overrides)
+        zoneMap = {}
         local count = 0
-        local ridingProfession = QuestieProfessions.professionKeys.RIDING
         local hiddenQuests = QuestieCorrections.hiddenQuests
         local _HasRequiredRace = QuestiePlayer.HasRequiredRace
         local _HasRequiredClass = QuestiePlayer.HasRequiredClass
         local _QueryQuestSingle = QuestieDB.QueryQuestSingle
 
         for questId in pairs(QuestieDB.QuestPointers) do
-            if (not hiddenQuests[questId]) then
+            if (not hiddenQuests[questId]) or hiddenQuests[questId] == HIDE_ON_MAP or QuestieEvent.IsEventQuest(questId) then
                 if _HasRequiredRace(_QueryQuestSingle(questId, "requiredRaces")) and _HasRequiredClass(_QueryQuestSingle(questId, "requiredClasses")) then
-
-                    local zoneOrSort, requiredSkill = _QueryQuestSingle(questId, "zoneOrSort"), _QueryQuestSingle(questId, "requiredSkill")
-                    if requiredSkill and requiredSkill[1] ~= ridingProfession then
-                        zoneOrSort = QuestieProfessions:GetSortIdByProfessionId(requiredSkill[1])
-
-                        if (not zoneMap[zoneOrSort]) then
-                            zoneMap[zoneOrSort] = {}
-                        end
-                        zoneMap[zoneOrSort][questId] = true
-                    elseif zoneOrSort > 0 then
+                    local zoneOrSort = _QueryQuestSingle(questId, "zoneOrSort")
+                    if zoneOrSort > 0 then
                         local parentZoneId = ZoneDB:GetParentZoneId(zoneOrSort)
 
                         if parentZoneId then
@@ -230,6 +319,25 @@ do
         if yield then coroutine.yield() end
         zoneMap = _ZoneDB.SplitSeasonalQuests()
 
+        if overrides then
+            -- Regroup final categories, including holiday groups created above.
+            -- Detach sources before merging: A -> B and B -> C must not send A's quests on to C.
+            -- Missing sources create no destination; self-redirects restore the same quest membership.
+            local redirectedQuests = {}
+            for source in pairs(overrides) do
+                redirectedQuests[source] = zoneMap[source]
+                zoneMap[source] = nil
+            end
+            for source, quests in pairs(redirectedQuests) do
+                local destination = overrides[source]
+                local destinationQuests = zoneMap[destination] or {}
+                zoneMap[destination] = destinationQuests
+                for questId in pairs(quests) do
+                    destinationQuests[questId] = true
+                end
+            end
+        end
+
         return zoneMap
     end
 end
@@ -265,6 +373,7 @@ function _ZoneDB.GetZonesWithQuestsFromNPCs(zones, npcIds)
 
     return zones
 end
+
 ---@param zones any @ I have no idea what this is does or looks
 ---@param objectIds ObjectId[]
 ---@return any @ Ditto
@@ -288,46 +397,79 @@ end
 
 ---@return table
 function _ZoneDB.SplitSeasonalQuests()
-    if (not zoneMap[QuestieDB.sortKeys.SPECIAL]) or (not zoneMap[QuestieDB.sortKeys.SEASONAL]) then
+    local sortKeys = QuestieDB.sortKeys
+
+    if (not zoneMap[sortKeys.SPECIAL]) or (not zoneMap[sortKeys.SEASONAL]) then
         return zoneMap
     end
-    local questsToSplit = zoneMap[QuestieDB.sortKeys.SEASONAL]
+    local questsToSplit = zoneMap[sortKeys.SEASONAL]
     -- Merging SEASONAL and SPECIAL quests to be split into real groups
-    for k, v in pairs(zoneMap[QuestieDB.sortKeys.SPECIAL]) do questsToSplit[k] = v end
+    for k, v in pairs(zoneMap[sortKeys.SPECIAL]) do questsToSplit[k] = v end
 
     local updatedZoneMap = zoneMap
-    updatedZoneMap[-400] = {}
-    updatedZoneMap[-401] = {}
-    updatedZoneMap[-402] = {}
-    updatedZoneMap[-403] = {}
-    updatedZoneMap[-404] = {}
 
     for questId, _ in pairs(questsToSplit) do
-        local eventName = QuestieEvent:GetEventNameFor(questId)
+        local eventName = QuestieEvent.GetEventNameFor(questId)
         if eventName == "Love is in the Air" then
-            updatedZoneMap[-400][questId] = true
+            if (not updatedZoneMap[sortKeys.LOVE_IS_IN_THE_AIR]) then
+                updatedZoneMap[sortKeys.LOVE_IS_IN_THE_AIR] = {}
+            end
+            updatedZoneMap[sortKeys.LOVE_IS_IN_THE_AIR][questId] = true
         elseif eventName == "Children's Week" then
-            updatedZoneMap[-401][questId] = true
+            if (not updatedZoneMap[sortKeys.CHILDRENS_WEEK]) then
+                updatedZoneMap[sortKeys.CHILDRENS_WEEK] = {}
+            end
+            updatedZoneMap[sortKeys.CHILDRENS_WEEK][questId] = true
         elseif eventName == "Harvest Festival" then
-            updatedZoneMap[-402][questId] = true
+            if (not updatedZoneMap[sortKeys.HARVEST_FESTIVAL]) then
+                updatedZoneMap[sortKeys.HARVEST_FESTIVAL] = {}
+            end
+            updatedZoneMap[sortKeys.HARVEST_FESTIVAL][questId] = true
         elseif eventName == "Hallow's End" then
-            updatedZoneMap[-403][questId] = true
+            if (not updatedZoneMap[sortKeys.HALLOWS_END]) then
+                updatedZoneMap[sortKeys.HALLOWS_END] = {}
+            end
+            updatedZoneMap[sortKeys.HALLOWS_END][questId] = true
         elseif eventName == "Winter Veil" then
-            updatedZoneMap[-404][questId] = true
+            if (not updatedZoneMap[sortKeys.WINTER_VEIL]) then
+                updatedZoneMap[sortKeys.WINTER_VEIL] = {}
+            end
+            updatedZoneMap[sortKeys.WINTER_VEIL][questId] = true
+        elseif eventName == "Lunar Festival" then
+            if (not updatedZoneMap[sortKeys.LUNAR_FESTIVAL]) then
+                updatedZoneMap[sortKeys.LUNAR_FESTIVAL] = {}
+            end
+            updatedZoneMap[sortKeys.LUNAR_FESTIVAL][questId] = true
+        elseif eventName == "Midsummer" then
+            if (not updatedZoneMap[sortKeys.MIDSUMMER]) then
+                updatedZoneMap[sortKeys.MIDSUMMER] = {}
+            end
+            updatedZoneMap[sortKeys.MIDSUMMER][questId] = true
+        else
+            -- here for actual "Special" quests that are not part of events
+            -- E.g. CLUCK!
+            if (not updatedZoneMap[sortKeys.SPECIALTEMP]) then
+                updatedZoneMap[sortKeys.SPECIALTEMP] = {}
+            end
+            updatedZoneMap[sortKeys.SPECIALTEMP][questId] = true
         end
     end
 
-    updatedZoneMap[QuestieDB.sortKeys.SEASONAL] = nil
-    updatedZoneMap[QuestieDB.sortKeys.SPECIAL] = nil
+    updatedZoneMap[sortKeys.SEASONAL] = nil
+    updatedZoneMap[sortKeys.SPECIAL] = nil
     return updatedZoneMap
 end
 
-function ZoneDB.GetRelevantZones()
+---Build localized dropdown choices from existing quest groups without scanning the quest database again.
+---Only IDs registered in l10n.zoneCategoryLookup can appear; this does not invent labels for override destinations.
+---@param zonesWithQuests table<ZoneOrSort, table<QuestId, boolean>> @The caller's generated map, including its grouping overrides.
+---@return table<number, table<ZoneOrSort, string>>
+function ZoneDB.GetRelevantZones(zonesWithQuests)
     local zones = {}
     for category, data in pairs(l10n.zoneCategoryLookup) do
         zones[category] = {}
         for id, zoneName in pairs(data) do
-            local zoneQuests = zoneMap[id]
+            local zoneQuests = zonesWithQuests[id]
             if (not zoneQuests) then
                 zones[category][id] = nil
             else
@@ -339,31 +481,20 @@ function ZoneDB.GetRelevantZones()
     return zones
 end
 
-
-
 ----- Tests -----
 
 function _ZoneDB:RunTests()
     -- Fetch all UiMapIds (WOTLK/TBC, ERA)
     local maps = C_Map.GetMapChildrenInfo(946, nil, true) or C_Map.GetMapChildrenInfo(947, nil, true)
-    Questie:Debug(Questie.DEBUG_CRITICAL, "[" .. Questie:Colorize("ZoneDBTests", "yellow") .. "] Testing ZoneDB")
-    local buggedMaps = {
-        [306] = true, -- ScholomanceOLD
-        [307] = true, -- ScholomanceOLD
-        [308] = true, -- ScholomanceOLD
-        [309] = true, -- ScholomanceOLD
-    }
+    Questie.Debug(Questie.DEBUG_CRITICAL, "[" .. Questie:Colorize("ZoneDBTests") .. "] Testing ZoneDB")
     for _, map in pairs(maps) do
         --- We don't care about World, Continent or Cosmic
         if map.mapType ~= Enum.UIMapType.World and map.mapType ~= Enum.UIMapType.Continent and map.mapType ~= Enum.UIMapType.Cosmic then
             local success, result = pcall(ZoneDB.GetAreaIdByUiMapId, ZoneDB, map.mapID)
-            if not success and not buggedMaps[map.mapID] then
-                Questie:Error("[ZoneDBTests] ZoneDB.GetAreaIdByUiMapId fails for " .. map.name .. " (" .. map.mapID .. "). Result: " .. result)
+            if not success then
+                Questie.Error("[ZoneDBTests] ZoneDB.GetAreaIdByUiMapId fails for " .. map.name .. " (" .. map.mapID .. "). Result: " .. result)
             end
-
         end
     end
-    Questie:Debug(Questie.DEBUG_CRITICAL, "[" .. Questie:Colorize("ZoneDBTests", "yellow") .. "] Testing ZoneDB done")
+    Questie.Debug(Questie.DEBUG_CRITICAL, "[" .. Questie:Colorize("ZoneDBTests") .. "] Testing ZoneDB done")
 end
-
-return ZoneDB

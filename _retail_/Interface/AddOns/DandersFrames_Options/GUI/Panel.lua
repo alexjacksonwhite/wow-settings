@@ -308,6 +308,14 @@ local function PageRefreshStatesBody(self)
 
 
 
+
+
+    if GUI.FilterPagePass then GUI.FilterPagePass(self, db) end
+
+
+
+
+
     local usesTwoColumns = GUI.UsesTwoColumns()
     local contentWidth = GUI.contentFrame and GUI.contentFrame:GetWidth() or 540
     local childWidth = GUI.PageChildWidth(contentWidth)
@@ -353,6 +361,10 @@ local function PageRefreshStatesBody(self)
             if not shouldHide and widget.hideOn then
                 shouldHide = widget.hideOn(db)
             end
+
+            if not shouldHide and rawget(widget, "dfFilterHidden") then
+                shouldHide = true
+            end
             
             if shouldHide then
 
@@ -394,6 +406,9 @@ local function PageRefreshStatesBody(self)
 
             if not shouldHide and widget.hideOn then
                 shouldHide = widget.hideOn(db)
+            end
+            if not shouldHide and rawget(widget, "dfFilterHidden") then
+                shouldHide = true
             end
             
             if shouldHide then
@@ -2524,7 +2539,11 @@ function DF:CreateGUI()
     local navRight = SnapLen(tabFrame, -GUI.Scroll.gutter) or -GUI.Scroll.gutter
     local tabScrollStartY = -navPad
     if DF.Search then
-        searchBar = DF.Search:CreateSearchBar(tabFrame)
+
+
+
+        searchBar = DF.Search.CreateFilterBar and DF.Search:CreateFilterBar(tabFrame)
+            or DF.Search:CreateSearchBar(tabFrame)
         searchBar:SetPoint("TOPLEFT", navPad, -navPad)
         searchBar:SetPoint("TOPRIGHT", navRight, -navPad)
         tabScrollStartY = SnapLen(tabFrame, -36) or -36
@@ -3850,12 +3869,19 @@ function DF:CreateGUI()
 
 
 
+
+
+
+
+        local navFilter = GUI.FilterNavHides and GUI.FilterNavPrepare and GUI.FilterNavPrepare()
+            and GUI.FilterNavHides or nil
+
         local function ViewRows(rows)
             local out, caption = {}, nil
             for _, btn in ipairs(rows) do
                 if btn.isNavCaption then
                     caption = btn
-                elseif GUI:IsTabInView(btn) then
+                elseif GUI:IsTabInView(btn) and not (navFilter and navFilter(btn)) then
                     if caption then out[#out + 1] = caption; caption = nil end
                     out[#out + 1] = btn
                 end
@@ -3876,7 +3902,7 @@ function DF:CreateGUI()
                     cat:SetPoint("TOPRIGHT", 0, y)
                     cat:SetHeight(catStride)
                     y = y - catStride
-                    if cat.expanded then
+                    if cat.expanded or navFilter then
                         for _, btn in ipairs(shown) do
                             local stride = btn.isNavCaption and capStride or tabStride
                             btn:Show()
@@ -3894,6 +3920,7 @@ function DF:CreateGUI()
 
         local totalHeight = math.abs(y) + 20
         GUI.tabContainer:SetHeight(totalHeight)
+        if GUI.FilterNavDone then GUI.FilterNavDone(y) end
 
 
 

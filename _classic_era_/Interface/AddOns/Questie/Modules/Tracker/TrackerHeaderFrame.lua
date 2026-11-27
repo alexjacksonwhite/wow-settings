@@ -1,10 +1,11 @@
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+
 ---@class TrackerHeaderFrame
 local TrackerHeaderFrame = QuestieLoader:CreateModule("TrackerHeaderFrame")
 -------------------------
 --Import QuestieTracker modules.
 -------------------------
----@type QuestieTracker
-local QuestieTracker = QuestieLoader:ImportModule("QuestieTracker")
 ---@type TrackerBaseFrame
 local TrackerBaseFrame = QuestieLoader:ImportModule("TrackerBaseFrame")
 ---@type TrackerFadeTicker
@@ -16,8 +17,6 @@ local TrackerUtils = QuestieLoader:ImportModule("TrackerUtils")
 -------------------------
 ---@type QuestieLib
 local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
----@type QuestieOptions
-local QuestieOptions = QuestieLoader:ImportModule("QuestieOptions")
 ---@type QuestieJourney
 local QuestieJourney = QuestieLoader:ImportModule("QuestieJourney")
 ---@type QuestLogCache
@@ -26,11 +25,14 @@ local QuestLogCache = QuestieLoader:ImportModule("QuestLogCache")
 local QuestieCombatQueue = QuestieLoader:ImportModule("QuestieCombatQueue")
 ---@type l10n
 local l10n = QuestieLoader:ImportModule("l10n")
+---@type QuestieOptionsEngine
+local QuestieOptionsEngine = QuestieLoader:ImportModule("QuestieOptionsEngine")
+
 local LSM30 = LibStub("LibSharedMedia-3.0")
 
 local headerFrame, trackerBaseFrame
 
-function TrackerHeaderFrame.Initialize(baseFrame)
+function TrackerHeaderFrame.Initialize(baseFrame, OnTrackedQuestClick)
     trackerBaseFrame = baseFrame
     headerFrame = CreateFrame("Button", "Questie_HeaderFrame", trackerBaseFrame)
 
@@ -47,6 +49,7 @@ function TrackerHeaderFrame.Initialize(baseFrame)
     questieIcon.texture:SetPoint("CENTER", 0, 0)
 
     questieIcon:EnableMouse(true)
+    questieIcon:RegisterForDrag("LeftButton")
     questieIcon:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
     questieIcon:SetScript("OnClick", function(_, button)
@@ -54,20 +57,14 @@ function TrackerHeaderFrame.Initialize(baseFrame)
             if QuestieJourney:IsShown() then
                 QuestieJourney:ToggleJourneyWindow()
             end
-
-            QuestieCombatQueue:Queue(function()
-                QuestieOptions:OpenConfigWindow()
-            end)
+            QuestieOptionsEngine:ToggleConfigWindow()
 
             return
         elseif button == "RightButton" then
-            if QuestieConfigFrame:IsShown() then
-                QuestieConfigFrame:Hide()
+            if QuestieOptionsEngine:IsShown() then
+                QuestieOptionsEngine:ToggleConfigWindow()
             end
-
-            QuestieCombatQueue:Queue(function()
-                QuestieJourney:ToggleJourneyWindow()
-            end)
+            QuestieJourney:ToggleJourneyWindow()
 
             return
         end
@@ -82,27 +79,19 @@ function TrackerHeaderFrame.Initialize(baseFrame)
         end
         GameTooltip._owner = self
         GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-        GameTooltip:AddLine("Questie " .. QuestieLib:GetAddonVersionString(), 1, 1, 1)
-        GameTooltip:AddLine(Questie:Colorize(l10n("Left Click") .. ": ", "gray") .. l10n("Toggle Options"))
-        GameTooltip:AddLine(Questie:Colorize(l10n("Right Click") .. ": ", "gray") .. l10n("Toggle My Journey"))
+        GameTooltip:AddDoubleLine(Questie:Colorize("Questie", "gold"), Questie:Colorize(QuestieLib:GetAddonVersionString(), "gray"))
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine(Questie:Colorize(l10n("Left Click + Hold") .. ": ", "gray") .. l10n("Drag while Unlocked"))
-        GameTooltip:AddLine(Questie:Colorize(l10n("Ctrl + Left Click + Hold") .. ": ", "gray") .. l10n("Drag while Locked"))
-
-        local VoiceOver, TomTom = TrackerUtils:IsVoiceOverLoaded(), IsAddOnLoaded("TomTom")
-
-        if VoiceOver or TomTom then
-            GameTooltip:AddLine(" ")
-            GameTooltip:AddLine(Questie:Colorize(l10n("Questie Tracker Integrations") .. ": ", "gray"))
-
-            if VoiceOver then
-                GameTooltip:AddLine(Questie:Colorize(l10n("VoiceOver") .. ": ", "white") .. l10n("Hold shift to see PlayButtons"))
-            end
-
-            if TomTom then
-                GameTooltip:AddLine(Questie:Colorize(l10n("TomTom") .. ": ", "white") .. l10n("Ctrl + Left Click or Right Click a Quest Title"))
-            end
-        end
+        GameTooltip:AddDoubleLine(Questie:Colorize(l10n("Left Click"), "lightBlue"), Questie:Colorize(l10n("Toggle Options"), "white"))
+        GameTooltip:AddDoubleLine(Questie:Colorize(l10n("Right Click"), "lightBlue"), Questie:Colorize(l10n("Toggle My Journey"), "white"))
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddDoubleLine(
+            Questie:Colorize(l10n("Left Click + Hold"), "lightBlue"),
+            Questie:Colorize(l10n("Drag while Unlocked"), "white")
+        )
+        GameTooltip:AddDoubleLine(
+            Questie:Colorize(l10n("Ctrl + Left Click + Hold"), "lightBlue"),
+            Questie:Colorize(l10n("Drag while Locked"), "white")
+        )
 
         GameTooltip:Show()
 
@@ -116,6 +105,9 @@ function TrackerHeaderFrame.Initialize(baseFrame)
 
         TrackerFadeTicker.Fade(self)
     end)
+
+    questieIcon:SetScript("OnDragStart", TrackerBaseFrame.OnDragStart)
+    questieIcon:SetScript("OnDragStop", TrackerBaseFrame.OnDragStop)
 
     questieIcon:Hide()
     headerFrame.questieIcon = questieIcon
@@ -150,19 +142,19 @@ function TrackerHeaderFrame.Initialize(baseFrame)
         end
 
         if self.mode == 1 then
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerHeaderFrame:OnClick] - Tracker Minimized")
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerHeaderFrame:OnClick] - Tracker Minimized")
 
             self:SetMode(0)
             Questie.db.char.isTrackerExpanded = false
         else
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[TrackerHeaderFrame:OnClick] - Tracker Maximized")
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerHeaderFrame:OnClick] - Tracker Maximized")
 
             self:SetMode(1)
             Questie.db.char.isTrackerExpanded = true
         end
 
         QuestieCombatQueue:Queue(function()
-            QuestieTracker:Update()
+            OnTrackedQuestClick()
         end)
     end)
 
@@ -175,7 +167,7 @@ function TrackerHeaderFrame.Initialize(baseFrame)
 
     headerFrame.trackedQuests = trackedQuests
 
-    if Questie.db.profile.trackerHeaderEnabled or (not QuestieTracker:HasQuest()) then
+    if Questie.db.profile.trackerHeaderEnabled or (not TrackerUtils.HasQuest()) then
         headerFrame:SetSize(1, Questie.db.profile.trackerFontSizeHeader) -- Width is updated later on
     else
         headerFrame:SetSize(1, 1)
@@ -194,7 +186,7 @@ function TrackerHeaderFrame:Update()
     local trackerFontSizeHeader = Questie.db.profile.trackerFontSizeHeader
     local trackerFontSizeZone = Questie.db.profile.trackerFontSizeZone
 
-    if Questie.db.profile.trackerHeaderEnabled or (not QuestieTracker:HasQuest()) then
+    if Questie.db.profile.trackerHeaderEnabled or (not TrackerUtils.HasQuest()) then
         headerFrame:ClearAllPoints()
         headerFrame.questieIcon.texture:SetWidth(trackerFontSizeHeader)
         headerFrame.questieIcon.texture:SetHeight(trackerFontSizeHeader)
@@ -212,7 +204,7 @@ function TrackerHeaderFrame:Update()
 
         if Questie.db.char.isTrackerExpanded then
             local activeQuests = QuestLogCache.GetQuestCount()
-            headerFrame.trackedQuests.label:SetText(l10n("Questie Tracker") .. ": " .. tostring(activeQuests) .. maxQuestAmount)
+            headerFrame.trackedQuests.label:SetText(l10n("Questie Tracker") .. l10n(": ") .. tostring(activeQuests) .. maxQuestAmount)
         else
             headerFrame.trackedQuests.label:SetText(l10n("Questie Tracker") .. " +")
         end

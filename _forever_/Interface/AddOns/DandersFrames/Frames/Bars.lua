@@ -834,6 +834,87 @@ local function SetTextureMask(tex, mask)
 end
 DF.SetTextureMask = SetTextureMask
 
+
+
+
+
+
+
+
+
+
+
+
+
+local RESOURCE_HOLE_TEX = "Interface\\AddOns\\DandersFrames\\Media\\DF_HoleMask"
+
+local function SetTextureHole(tex, hole)
+    if tex.dfHole == hole then return end
+    if tex.dfHole then tex:RemoveMaskTexture(tex.dfHole) end
+    if hole then tex:AddMaskTexture(hole) end
+    tex.dfHole = hole
+end
+DF.SetTextureHole = SetTextureHole
+
+local function HoleRegions(hole, ...)
+    for i = 1, select("#", ...) do
+        local r = select(i, ...)
+        if r:GetObjectType() == "Texture" then SetTextureHole(r, hole) end
+    end
+end
+
+
+
+
+function DF:HoleBarToResourceBar(frame, bar, force)
+    if not bar then return end
+
+
+    if not frame.dfResourceHoleOn and not bar.dfHoleMask then return end
+    local hole = nil
+    if frame.dfResourceHoleOn and frame.dfPowerBar then
+        hole = bar.dfResourceHoleTex
+        if not hole then
+            hole = bar:CreateMaskTexture()
+
+            hole:SetTexture(RESOURCE_HOLE_TEX, "CLAMPTOWHITE", "CLAMPTOWHITE", "NEAREST")
+            hole:SetAllPoints(frame.dfPowerBar)
+            bar.dfResourceHoleTex = hole
+        end
+    end
+    local fill = bar.GetStatusBarTexture and bar:GetStatusBarTexture() or nil
+    if not force and bar.dfHoleWalked and bar.dfHoleMask == hole and bar.dfHoleFill == fill then return end
+    bar.dfHoleWalked, bar.dfHoleMask, bar.dfHoleFill = true, hole, fill
+    HoleRegions(hole, bar:GetRegions())
+    if fill then SetTextureHole(fill, hole) end
+    local layers = bar.dfTextureLayers
+    if layers then
+        for _, tex in pairs(layers.textures) do SetTextureHole(tex, hole) end
+    end
+end
+
+
+
+local HOLE_ROOTS = {
+    "healthBar", "missingHealthBar", "dfAbsorbBar", "dfHealAbsorbBar", "absorbOverflowBar",
+    "dfHealPredictionBar", "dfHealPredictionBar2", "dfReducedMaxHealthBar",
+    "dfOvershieldHost", "dfOverhealHost",
+}
+
+
+
+
+function DF:SyncResourceBarHole(frame, db)
+    local power = frame and frame.dfPowerBar
+    if not (power and frame.healthBar) then return end
+    db = db or DF:GetFrameDB(frame)
+    frame.dfResourceHoleOn = (frame.dfResourceBarWanted and DF:GetResourceBarCutEdge(db, frame)) and true or false
+    for i = 1, #HOLE_ROOTS do
+        local bar = frame[HOLE_ROOTS[i]]
+        if bar then DF:HoleBarToResourceBar(frame, bar) end
+    end
+end
+
 function DF:MaskBarToHealthBar(frame, bar, on)
     if not (bar and frame.healthBar) then return end
     local mask
@@ -862,6 +943,7 @@ function DF:MaskBarToHealthBar(frame, bar, on)
 
         layers.canvas:SetAlpha(bar.dfFillHeld and 0 or 1)
     end
+    DF:HoleBarToResourceBar(frame, bar)
 end
 
 
@@ -1633,6 +1715,7 @@ function DF:UpdateAbsorb(frame, testIndex)
             frame.dfOvershieldHost:Show()
             if not frame.absorbOvershieldGlow then
                 frame.absorbOvershieldGlow = frame.dfOvershieldHost:CreateTexture(nil, "OVERLAY", nil, 7)
+                DF:HoleBarToResourceBar(frame, frame.dfOvershieldHost, true)
             end
             
             local glow = frame.absorbOvershieldGlow
@@ -2643,6 +2726,7 @@ local function UpdateOverhealSpark(frame, db, color, overhealing, known)
         spark = host:CreateTexture(nil, "OVERLAY", nil, 6)
         spark:SetBlendMode("ADD")
         frame.dfOverhealSpark = spark
+        DF:HoleBarToResourceBar(frame, host, true)
     end
 
     local orient = db.healthOrientation or "HORIZONTAL"

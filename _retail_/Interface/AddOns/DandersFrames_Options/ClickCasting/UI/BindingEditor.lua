@@ -16,7 +16,37 @@ local DEFAULT_BINDING_SCOPE = CC.DEFAULT_BINDING_SCOPE
 local DEFAULT_BINDING_COMBAT = CC.DEFAULT_BINDING_COMBAT
 local DEFAULT_TARGET_TYPE = CC.DEFAULT_TARGET_TYPE
 local TARGET_INFO = CC.TARGET_INFO
-local FRAME_INFO = CC.FRAME_INFO
+
+
+local SCOPE_LABEL = {
+    party = L["Party"], raid = L["Raid"],
+    player = L["Player"], target = L["Target"], targettarget = L["Target of Target"],
+    focus = L["Focus"], focustarget = L["Focus Target"], pet = L["Pet"], boss = L["Boss"],
+}
+local FAMILY_INFO = {
+    group = { name = L["Group Frames"], desc = L["Your party and raid frames, including pinned, arena and group pet frames."] },
+    unit  = { name = L["Unit Frames"],  desc = L["The DandersFrames unit frames: player, target, focus, pet, boss and the rest."] },
+}
+
+
+
+local function FramesSummary(binding)
+    local parts = {}
+    for _, fam in ipairs(CC.FRAME_SCOPE_FAMILIES) do
+        local on = {}
+        for _, scope in ipairs(fam.members) do
+            if CC:BindingScopeOn(binding, scope) then on[#on + 1] = SCOPE_LABEL[scope] or scope end
+        end
+        if #on == #fam.members then
+            parts[#parts + 1] = FAMILY_INFO[fam.key].name
+        else
+            for _, label in ipairs(on) do parts[#parts + 1] = label end
+        end
+    end
+    if CC:BindingScopeOn(binding, "other") then parts[#parts + 1] = L["Other Frames"] end
+    return #parts > 0 and table.concat(parts, ", ") or L["None"]
+end
+CC.FramesSummary = FramesSummary
 local FALLBACK_INFO = CC.FALLBACK_INFO
 local COMBAT_INFO = CC.COMBAT_INFO
 
@@ -274,12 +304,8 @@ function CC:CreateBindingRow(parent, binding, index)
             lines[#lines + 1] = { text = L["Out of Combat Only"], color = C.nocombat }
         end
 
-        local frames = binding.frames or { dandersFrames = true, otherFrames = true }
-        local framesParts = {}
-        if frames.dandersFrames then table.insert(framesParts, "DandersFrames") end
-        if frames.otherFrames then table.insert(framesParts, L["Other Frames"]) end
         lines[#lines + 1] = {
-            text  = format(L["Frames: %s"], #framesParts > 0 and table.concat(framesParts, ", ") or L["None"]),
+            text  = format(L["Frames: %s"], FramesSummary(binding)),
             color = { 0.6, 0.6, 0.6 },
         }
         lines[#lines + 1] = " "
@@ -564,26 +590,183 @@ function CC:CreateEditBindingPanel()
     end
     
 
-    local dfFramesCB = CreateCheckbox(panel, FRAME_INFO.dandersFrames.name, FRAME_INFO.dandersFrames.desc)
-    dfFramesCB:SetPoint("TOPLEFT", 30, -168)
-    dfFramesCB.onClick = function(val)
-        panel.pendingBinding.frames = panel.pendingBinding.frames or {}
-        panel.pendingBinding.frames.dandersFrames = val
-    end
-    panel.dfFramesCB = dfFramesCB
-    
 
-    local otherFramesCB = CreateCheckbox(panel, FRAME_INFO.otherFrames.name, FRAME_INFO.otherFrames.desc)
-    otherFramesCB:SetPoint("TOPLEFT", 30, -190)
+
+
+
+
+
+
+
+    local SCOPE_ROW_TOP, SCOPE_ROW_STEP = -168, 22
+
+    local SCOPE_BASE_ROWS = 2
+    local ICON_CHEVRON = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png"
+    local ICON_EXPANDED = "Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png"
+
+
+
+    local lower = CreateFrame("Frame", nil, panel)
+    lower:SetSize(1, 1)
+    lower:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, 0)
+    panel.lower = lower
+    panel.scopeShift = 0
+    panel.baseHeight = 502
+
+
+    function panel:SetBaseHeight(h)
+        self.baseHeight = h
+        self:SetHeight(h + (self.scopeShift or 0))
+    end
+
+
+    local function PendingFrames()
+        local b = panel.pendingBinding
+        if type(b.frames) ~= "table" or type(b.frames.scopes) ~= "table" then
+            CC:NormalizeBindingScopes(b)
+        end
+        return b.frames
+    end
+
+
+
+    local function ScopeBlockedReason(scope)
+        local GUI = DF.GUI
+        if scope == "party" or scope == "raid" then
+            local GF = GUI and GUI.GroupFrames
+            local isOn = GF and ((scope == "raid") and GF.RaidOn or GF.PartyOn)
+            if isOn and not isOn() then
+                return format(L["%s are turned off on the Modules page."],
+                    (scope == "raid") and L["Raid Frames"] or L["Party Frames"])
+            end
+            return nil
+        end
+        local UFO = GUI and GUI.UnitFrameOptions
+        if not UFO then return nil end
+        if UFO.SubSwitchesDisabled then
+            local off, reason = UFO.SubSwitchesDisabled()
+            if off then return reason end
+        end
+        local source = UFO.GetSource and UFO.GetSource(scope) or "DF"
+        if source == "Blizzard" then
+            return format(L["%s uses Blizzard's frame, so Other Frames covers it."], SCOPE_LABEL[scope] or scope)
+        elseif source == "Hidden" then
+            return format(L["%s is hidden by its Frame Source."], SCOPE_LABEL[scope] or scope)
+        end
+        return nil
+    end
+    panel.ScopeBlockedReason = ScopeBlockedReason
+
+    panel.scopeFamilies = {}
+    panel.scopeMemberCBs = {}
+    panel.scopeExpanded = {}
+
+    local RefreshScopeRows, LayoutScopeRows
+
+    for _, fam in ipairs(CC.FRAME_SCOPE_FAMILIES) do
+        local info = FAMILY_INFO[fam.key]
+        local famCB = CreateCheckbox(panel, info.name, info.desc)
+        famCB.familyKey = fam.key
+        famCB.onClick = function(val)
+            local frames = PendingFrames()
+            for _, scope in ipairs(fam.members) do
+                if not ScopeBlockedReason(scope) then frames.scopes[scope] = val end
+            end
+            RefreshScopeRows()
+        end
+
+
+        local chevron = CreateFrame("Button", nil, panel, "BackdropTemplate")
+        DF.GUI:StyleButton(chevron, {
+            width = 18, height = 18,
+            accent = CC.ACCENT,
+            icon = { texture = ICON_CHEVRON, size = 12, color = C_TEXT_DIM },
+        })
+        chevron:SetPoint("LEFT", famCB.label, "RIGHT", 4, 0)
+        chevron:SetScript("OnClick", function()
+            panel.scopeExpanded[fam.key] = not panel.scopeExpanded[fam.key]
+            LayoutScopeRows()
+        end)
+        famCB.chevron = chevron
+
+        local members = {}
+        for _, scope in ipairs(fam.members) do
+            local key = scope
+            local cb = CreateCheckbox(panel, SCOPE_LABEL[key] or key, nil)
+            cb.scopeKey = key
+            cb.onClick = function(val)
+                PendingFrames().scopes[key] = val
+                RefreshScopeRows()
+            end
+            members[#members + 1] = cb
+            panel.scopeMemberCBs[key] = cb
+        end
+        famCB.members = members
+        panel.scopeFamilies[#panel.scopeFamilies + 1] = famCB
+    end
+
+
+    local otherFramesCB = CreateCheckbox(panel, L["Other Frames"],
+        L["Blizzard's frames (player, target, focus, pet, boss, arena), other addons' unit frames, and nameplates."])
     otherFramesCB.onClick = function(val)
-        panel.pendingBinding.frames = panel.pendingBinding.frames or {}
-        panel.pendingBinding.frames.otherFrames = val
+        PendingFrames().otherFrames = val
     end
     panel.otherFramesCB = otherFramesCB
+
+
+    RefreshScopeRows = function()
+        if not panel.pendingBinding then return end
+        local frames = PendingFrames()
+        for _, famCB in ipairs(panel.scopeFamilies) do
+            local on, total, blocked = 0, 0, 0
+            for _, cb in ipairs(famCB.members) do
+                local v = frames.scopes[cb.scopeKey] == true
+                cb:SetChecked(v)
+                local reason = ScopeBlockedReason(cb.scopeKey)
+                cb:SetBlocked(reason)
+                total = total + 1
+                if v then on = on + 1 end
+                if reason then blocked = blocked + 1 end
+            end
+            famCB:SetChecked(on == total)
+            if on > 0 and on < total then famCB:SetMixed(true) end
+            famCB:SetBlocked((blocked == total) and ScopeBlockedReason(famCB.members[1].scopeKey) or nil)
+        end
+        otherFramesCB:SetChecked(frames.otherFrames == true)
+    end
+    panel.RefreshScopeRows = RefreshScopeRows
+
+
+    LayoutScopeRows = function()
+        local y = SCOPE_ROW_TOP
+        local rows = 0
+        local function place(cb, x)
+            cb:ClearAllPoints()
+            cb:SetPoint("TOPLEFT", panel, "TOPLEFT", x, y)
+            cb:Show()
+            y = y - SCOPE_ROW_STEP
+            rows = rows + 1
+        end
+        for _, famCB in ipairs(panel.scopeFamilies) do
+            place(famCB, 30)
+            local open = panel.scopeExpanded[famCB.familyKey] and true or false
+            famCB.chevron.Icon:SetTexture(open and ICON_EXPANDED or ICON_CHEVRON)
+            for _, cb in ipairs(famCB.members) do
+                if open then place(cb, 48) else cb:Hide() end
+            end
+        end
+        place(otherFramesCB, 30)
+        panel.scopeShift = (rows - SCOPE_BASE_ROWS) * SCOPE_ROW_STEP
+        lower:ClearAllPoints()
+        lower:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -panel.scopeShift)
+        panel:SetBaseHeight(panel.baseHeight)
+    end
+    panel.LayoutScopeRows = LayoutScopeRows
+    LayoutScopeRows()
     
 
     local targetLabel = panel:CreateFontString(nil, "OVERLAY", "DFFontNormal")
-    targetLabel:SetPoint("TOPLEFT", 12, -218)
+    targetLabel:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 12, -218)
     targetLabel:SetText(L["Target Type:"])
     targetLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     panel.targetLabel = targetLabel
@@ -597,7 +780,7 @@ function CC:CreateEditBindingPanel()
     
     for i, opt in ipairs(targetOptions) do
         local radio = CreateRadioButton(panel, opt.text, opt.desc)
-        radio:SetPoint("TOPLEFT", 30, -236 - ((i-1) * 20))
+        radio:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 30, -236 - ((i-1) * 20))
         radio.key = opt.key
         
         radio:SetScript("OnClick", function(self)
@@ -613,7 +796,7 @@ function CC:CreateEditBindingPanel()
     
 
     local combatLabel = panel:CreateFontString(nil, "OVERLAY", "DFFontNormal")
-    combatLabel:SetPoint("TOPLEFT", 12, -302)
+    combatLabel:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 12, -302)
     combatLabel:SetText(L["Active:"])
     combatLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     panel.combatLabel = combatLabel
@@ -627,7 +810,7 @@ function CC:CreateEditBindingPanel()
     
     for i, opt in ipairs(combatOptions) do
         local radio = CreateRadioButton(panel, opt.text, opt.desc)
-        radio:SetPoint("TOPLEFT", 30, -320 - ((i-1) * 20))
+        radio:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 30, -320 - ((i-1) * 20))
         radio.key = opt.key
         
         radio:SetScript("OnClick", function(self)
@@ -650,7 +833,7 @@ function CC:CreateEditBindingPanel()
     
 
     local advancedToggle = CreateFrame("Button", nil, panel, "BackdropTemplate")
-    advancedToggle:SetPoint("TOPLEFT", 12, -385)
+    advancedToggle:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 12, -385)
 
 
 
@@ -851,7 +1034,7 @@ function CC:CreateEditBindingPanel()
     
 
     local globalBindLabel = panel:CreateFontString(nil, "OVERLAY", "DFFontNormal")
-    globalBindLabel:SetPoint("TOPLEFT", 12, -302)
+    globalBindLabel:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 12, -302)
     globalBindLabel:SetText(L["Global Keybind:"])
     globalBindLabel:SetTextColor(C_TEXT_DIM.r, C_TEXT_DIM.g, C_TEXT_DIM.b)
     globalBindLabel:Hide()
@@ -859,7 +1042,7 @@ function CC:CreateEditBindingPanel()
     
 
     local globalBindDesc = panel:CreateFontString(nil, "OVERLAY", "DFFontHighlightSmall")
-    globalBindDesc:SetPoint("TOPLEFT", 12, -318)
+    globalBindDesc:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 12, -318)
     globalBindDesc:SetWidth(280)
     globalBindDesc:SetJustifyH("LEFT")
     globalBindDesc:SetWordWrap(true)
@@ -870,7 +1053,7 @@ function CC:CreateEditBindingPanel()
     
 
     local globalBindCB = CreateCheckbox(panel, L["Enable"], L["Makes this binding work everywhere, consuming the keybind."])
-    globalBindCB:SetPoint("TOPLEFT", 30, -350)
+    globalBindCB:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 30, -350)
     globalBindCB.onClick = function(val)
         panel.pendingBinding.useGlobalBind = val
     end
@@ -893,11 +1076,11 @@ function CC:CreateEditBindingPanel()
         if panel.advancedExpanded then
             advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
             advancedContent:Show()
-            panel:SetHeight(expandedHeight)
+            panel:SetBaseHeight(expandedHeight)
         else
             advancedArrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png")
             advancedContent:Hide()
-            panel:SetHeight(collapsedHeight)
+            panel:SetBaseHeight(collapsedHeight)
         end
     end
     
@@ -905,7 +1088,7 @@ function CC:CreateEditBindingPanel()
     panel.ToggleAdvanced = ToggleAdvanced
     
 
-    panel:SetHeight(COLLAPSED_HEIGHT)
+    panel:SetBaseHeight(COLLAPSED_HEIGHT)
     
 
     local saveBtn = CreateFrame("Button", nil, panel, "BackdropTemplate")
@@ -1099,7 +1282,9 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
     if existingBinding then
         panel.pendingBinding = CopyTable(existingBinding)
 
-        panel.pendingBinding.frames = panel.pendingBinding.frames or { dandersFrames = true, otherFrames = true }
+
+
+        CC:NormalizeBindingScopes(panel.pendingBinding)
         panel.pendingBinding.fallback = panel.pendingBinding.fallback or { mouseover = false, target = false, selfCast = false }
     else
         panel.pendingBinding = {
@@ -1108,7 +1293,7 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
             button = nil,
             key = nil,
             modifiers = "",
-            frames = { dandersFrames = true, otherFrames = true },
+            frames = nil,
             fallback = { mouseover = false, target = false, selfCast = false },
             combat = DEFAULT_BINDING_COMBAT,
             actionType = spellData.actionType or self.ACTION_TYPES.SPELL,
@@ -1117,6 +1302,7 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
             priority = DEFAULT_PRIORITY,
         }
         self:ApplySpellRank(panel.pendingBinding, spellData)
+        self:NormalizeBindingScopes(panel.pendingBinding)
         
         if spellData.isMacro then
             panel.pendingBinding.actionType = self.ACTION_TYPES.MACRO
@@ -1211,9 +1397,17 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
     local isMenuOrTarget = (actionType == CC.ACTION_TYPES.TARGET or actionType == CC.ACTION_TYPES.MENU)
     
 
-    local frames = panel.pendingBinding.frames or { dandersFrames = true, otherFrames = true }
-    panel.dfFramesCB:SetChecked(frames.dandersFrames)
-    panel.otherFramesCB:SetChecked(frames.otherFrames)
+
+    panel.scopeExpanded = {}
+    for _, fam in ipairs(CC.FRAME_SCOPE_FAMILIES) do
+        local on, total = 0, #fam.members
+        for _, scope in ipairs(fam.members) do
+            if CC:BindingScopeOn(panel.pendingBinding, scope) then on = on + 1 end
+        end
+        if on > 0 and on < total then panel.scopeExpanded[fam.key] = true end
+    end
+    panel.RefreshScopeRows()
+    panel.LayoutScopeRows()
     
 
     local fallback = panel.pendingBinding.fallback or { mouseover = false, target = false, selfCast = false }
@@ -1249,18 +1443,18 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         if panel.globalBindLabel then
             panel.globalBindLabel:Show()
             panel.globalBindLabel:ClearAllPoints()
-            panel.globalBindLabel:SetPoint("TOPLEFT", 12, -218)
+            panel.globalBindLabel:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 12, -218)
         end
         if panel.globalBindDesc then
             panel.globalBindDesc:Show()
             panel.globalBindDesc:ClearAllPoints()
-            panel.globalBindDesc:SetPoint("TOPLEFT", 12, -234)
+            panel.globalBindDesc:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 12, -234)
         end
         if panel.globalBindCB then
             panel.globalBindCB:Show()
             panel.globalBindCB:SetChecked(panel.pendingBinding.useGlobalBind == true)
             panel.globalBindCB:ClearAllPoints()
-            panel.globalBindCB:SetPoint("TOPLEFT", 30, -270)
+            panel.globalBindCB:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 30, -270)
         end
         
 
@@ -1361,29 +1555,29 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
         
 
         panel.combatLabel:ClearAllPoints()
-        panel.combatLabel:SetPoint("TOPLEFT", 12, -295)
+        panel.combatLabel:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 12, -295)
         
 
         for i, radio in ipairs(panel.combatRadios) do
             radio:ClearAllPoints()
-            radio:SetPoint("TOPLEFT", 30, -313 - ((i-1) * 20))
+            radio:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 30, -313 - ((i-1) * 20))
         end
         
 
         panel.advancedToggle:ClearAllPoints()
-        panel.advancedToggle:SetPoint("TOPLEFT", 12, -380)
+        panel.advancedToggle:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 12, -380)
     else
 
         panel.combatLabel:ClearAllPoints()
-        panel.combatLabel:SetPoint("TOPLEFT", 12, -302)
+        panel.combatLabel:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 12, -302)
         
         for i, radio in ipairs(panel.combatRadios) do
             radio:ClearAllPoints()
-            radio:SetPoint("TOPLEFT", 30, -320 - ((i-1) * 20))
+            radio:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 30, -320 - ((i-1) * 20))
         end
         
         panel.advancedToggle:ClearAllPoints()
-        panel.advancedToggle:SetPoint("TOPLEFT", 12, -385)
+        panel.advancedToggle:SetPoint("TOPLEFT", panel.lower, "TOPLEFT", 12, -385)
     end
 
 
@@ -1406,17 +1600,17 @@ function CC:ShowEditBindingPanel(spellData, existingBinding, existingIndex)
     if hideTargeting then
 
         if panel.advancedExpanded then
-            panel:SetHeight(MACRO_EXPANDED_HEIGHT)
+            panel:SetBaseHeight(MACRO_EXPANDED_HEIGHT)
         else
-            panel:SetHeight(MACRO_COLLAPSED_HEIGHT)
+            panel:SetBaseHeight(MACRO_COLLAPSED_HEIGHT)
         end
     elseif isMenuOrTarget then
 
-        panel:SetHeight(SPECIAL_COLLAPSED_HEIGHT)
+        panel:SetBaseHeight(SPECIAL_COLLAPSED_HEIGHT)
     elseif panel.advancedExpanded then
-        panel:SetHeight(SPELL_EXPANDED_HEIGHT)
+        panel:SetBaseHeight(SPELL_EXPANDED_HEIGHT)
     else
-        panel:SetHeight(SPELL_COLLAPSED_HEIGHT)
+        panel:SetBaseHeight(SPELL_COLLAPSED_HEIGHT)
     end
     
 
@@ -1496,7 +1690,11 @@ function CC:FinalizeSaveBinding()
     if not panel or not panel.pendingBinding then return end
     
     local binding = panel.pendingBinding
-    
+
+
+
+    self:NormalizeBindingScopes(binding)
+
 
     if binding.actionType == self.ACTION_TYPES.MACRO or binding.actionType == "macro" then
         binding.fallback = {

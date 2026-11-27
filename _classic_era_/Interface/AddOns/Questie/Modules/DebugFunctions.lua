@@ -3,12 +3,12 @@ local DebugFunctions = QuestieLoader:CreateModule("DebugFunctions")
 
 ---@type QuestieDB
 local QuestieDB = QuestieLoader:ImportModule("QuestieDB")
----@type QuestieLib
-local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
 ---@type QuestieQuest
 local QuestieQuest = QuestieLoader:ImportModule("QuestieQuest")
 ---@type QuestLogCache
 local QuestLogCache = QuestieLoader:ImportModule("QuestLogCache")
+---@type ThreadLib
+local ThreadLib = QuestieLoader:ImportModule("ThreadLib")
 
 -- This is a collection of functions that are useful for debugging purposes.
 -- They are not intended to be used in production code.
@@ -19,7 +19,7 @@ function DebugFunctions.ShowQuestObjectives(questId)
     local quest = QuestieDB.GetQuest(questId)
 
     local objectives = C_QuestLog.GetQuestObjectives(questId)
-    ---@type QuestLogCacheObjectiveData[]
+    ---@type table<string, any>
     local questCacheObjectives = {}
 
     for i, objective in pairs(objectives) do
@@ -37,8 +37,7 @@ function DebugFunctions.ShowQuestObjectives(questId)
             Icon = quest.ObjectiveData[i].Icon
         }
         questCacheObjectives[i] = {
-            raw_text = objective.text,
-            text = QuestieLib.TrimObjectiveText(objective.text, objective.type),
+            text = objective.text,
             type = objective.type,
             raw_finished = objective.finished,
             finished = objective.finished,
@@ -56,6 +55,8 @@ function DebugFunctions.ShowQuestObjectives(questId)
 
     for i, objective in pairs(quest.Objectives) do
         print("Adding objective", i, objective.Description)
-        QuestieQuest:PopulateObjective(quest, i, objective, false)
+        ThreadLib.ThreadInstant(function()
+            QuestieQuest:PopulateObjective(quest, i, objective, true)
+        end)
     end
 end

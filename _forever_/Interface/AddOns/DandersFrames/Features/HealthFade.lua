@@ -91,14 +91,6 @@ function DF:ApplyHealthFadeAlpha(frame)
 
 
 
-    if db.hfCancelOnDispel then
-        if frame.dfDispelOverlay and frame.dfDispelOverlay:IsShown() then
-            return false
-        end
-    end
-
-
-
     local belowAlpha = 1.0
     if not db.oorEnabled then
         local inRange = frame.dfInRange
@@ -108,6 +100,28 @@ function DF:ApplyHealthFadeAlpha(frame)
 
     end
 
+
+
+
+
+
+    local reveals = db.healthFadeRevealsFrame and true or false
+    local reveal = reveals and (DF.GetFrameRevealAlpha and DF:GetFrameRevealAlpha(db) or 1) or nil
+
+
+
+    if db.hfCancelOnDispel then
+        if frame.dfDispelOverlay and frame.dfDispelOverlay:IsShown() then
+
+
+            if reveals then
+                frame:SetAlpha(belowAlpha * reveal)
+                return true
+            end
+            return false
+        end
+    end
+
     local aboveAlpha = db.healthFadeAlpha or 0.5
     local threshold = db.healthFadeThreshold or 100
 
@@ -115,7 +129,7 @@ function DF:ApplyHealthFadeAlpha(frame)
 
 
     local base = DF.GetFrameBaseAlpha and DF:GetFrameBaseAlpha(db, frame) or 1
-    belowAlpha = belowAlpha * base
+    belowAlpha = belowAlpha * (reveal or base)
     aboveAlpha = aboveAlpha * base
 
 
@@ -239,8 +253,13 @@ function DF:UpdatePetHealthFade(frame)
     local aboveAlpha = db.healthFadeAlpha or 0.5
 
 
+
     local base = DF.GetFrameBaseAlpha and DF:GetFrameBaseAlpha(db, frame) or 1
-    local curve = BuildHealthFadeCurve(threshold, base, aboveAlpha * base)
+    local below = base
+    if db.healthFadeRevealsFrame then
+        below = DF.GetFrameRevealAlpha and DF:GetFrameRevealAlpha(db) or 1
+    end
+    local curve = BuildHealthFadeCurve(threshold, below, aboveAlpha * base)
     local color = UnitHealthPercent(frame.unit, true, curve)
     if not color then return end
 

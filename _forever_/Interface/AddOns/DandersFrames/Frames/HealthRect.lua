@@ -22,6 +22,10 @@ local addonName, DF = ...
 
 
 
+
+
+
+
 local math_max = math.max
 
 
@@ -43,6 +47,28 @@ function DF:GetResourceBarRoomEdge(db, frame)
         return nil
     end
     return p
+end
+
+
+local function RunsAlongFill(db, side)
+    local o = db.healthOrientation
+    if o == "VERTICAL" or o == "VERTICAL_INV" then return side == "LEFT" or side == "RIGHT" end
+    return side == "TOP" or side == "BOTTOM"
+end
+
+
+
+
+
+
+
+
+
+
+function DF:GetResourceBarCutEdge(db, frame)
+    local side = DF:GetResourceBarRoomEdge(db, frame)
+    if side and RunsAlongFill(db, side) then return side end
+    return nil
 end
 
 
@@ -123,13 +149,16 @@ end
 
 
 
-function DF:GetHealthBarInsets(frame, db)
+
+
+local function Insets(frame, db, visible)
     local base = (db and db.framePadding) or 0
     if DF:BarsInsideFrameBorder(db) then base = DF:GetFrameBorderBandInset(db) end
     local l, r, t, b = base, base, base, base
     if not (frame and frame.dfResourceBarWanted) then return l, r, t, b end
     local side = DF:GetResourceBarRoomEdge(db, frame)
     if not side then return l, r, t, b end
+    if not visible and RunsAlongFill(db, side) then return l, r, t, b end
 
     local edge = math_max(base, StripInnerEdge(db, side))
 
@@ -145,6 +174,16 @@ function DF:GetHealthBarInsets(frame, db)
         if side == "LEFT" then l = edge else r = edge end
     end
     return l, r, t, b
+end
+
+
+function DF:GetHealthBarInsets(frame, db)
+    return Insets(frame, db, false)
+end
+
+
+function DF:GetHealthVisibleInsets(frame, db)
+    return Insets(frame, db, true)
 end
 
 
@@ -197,6 +236,9 @@ function DF:AnchorHealthBarsToPadding(frame, db)
     if frame.missingHealthBar then
         DF:AnchorToHealthRect(frame.missingHealthBar, frame, l, r, t, b)
     end
+    frame.dfHealthVisL, frame.dfHealthVisR, frame.dfHealthVisT, frame.dfHealthVisB =
+        DF:GetHealthVisibleInsets(frame, db)
+    if DF.SyncResourceBarHole then DF:SyncResourceBarHole(frame, db) end
 end
 
 
@@ -231,6 +273,13 @@ function DF:SyncHealthBarRect(frame, db)
     if not (frame and frame.healthBar) then return end
     db = db or DF:GetFrameDB(frame)
     if not db then return end
+
+    if DF.SyncResourceBarHole then DF:SyncResourceBarHole(frame, db) end
+
+
+
+    frame.dfHealthVisL, frame.dfHealthVisR, frame.dfHealthVisT, frame.dfHealthVisB =
+        DF:GetHealthVisibleInsets(frame, db)
     local l, r, t, b = DF:GetHealthBarInsets(frame, db)
     if l == frame.dfHealthRectL and r == frame.dfHealthRectR
         and t == frame.dfHealthRectT and b == frame.dfHealthRectB then

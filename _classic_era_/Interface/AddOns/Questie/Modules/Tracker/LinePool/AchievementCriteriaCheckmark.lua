@@ -2,8 +2,8 @@
 local AchievementCriteriaCheckmark = QuestieLoader:CreateModule("AchievementCriteriaCheckmark")
 
 ---@param index number
----@param parent LineFrame
----@return LineFrame
+---@param parent TrackerLineFrame
+---@return Button
 function AchievementCriteriaCheckmark.New(index, parent)
     local criteriaMark = CreateFrame("Button", "linePool.criteriaMark" .. index, parent)
     criteriaMark.texture = criteriaMark:CreateTexture(nil, "OVERLAY", nil, 0)

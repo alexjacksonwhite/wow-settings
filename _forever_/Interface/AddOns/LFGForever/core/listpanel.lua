@@ -518,22 +518,18 @@ local function UpdatePlaystyle(row, info)
 	label:Show()
 end
 
---- The INLINE NOTE: a Quests & Zones listing's details text (its comment,
---- LFGListInfoDocumentation.lua:986), which Blizzard's Create Listing makes
---- mandatory for that category, the only one with no activity to pick
---- (Blizzard_LFGVanilla_Listing.lua:886-903). Nil for any other listing, for
---- blank text, and when the comment cannot be read: it is secret in
---- chat-messaging lockdown (:397). The text comes back on one line, trimmed,
---- every run of spaces and line breaks one space.
---- .claude/rules/inline-note.md.
+--- The INLINE NOTE: a listing's details text (its comment,
+--- LFGListInfoDocumentation.lua:986), in every category, while "Show listing
+--- notes" is on. Nil while it is off, for blank text, and when the comment
+--- cannot be read: it is secret in chat-messaging lockdown (:397). The text
+--- comes back on one line, trimmed, every run of spaces and line breaks one
+--- space. .claude/rules/inline-note.md.
 local function InlineNote(info)
-	local comment = Readable(info.comment, nil)
-	if comment == nil or not comment:find("%S") then
+	if not LFGF.ShowListingNotes() then
 		return nil
 	end
-	local activityIDs = Readable(info.activityIDs, nil)
-	local activity = activityIDs and activityIDs[1] and C_LFGList.GetActivityInfoTable(activityIDs[1])
-	if not activity or activity.categoryID ~= LFGF.QUESTS_CATEGORY_ID then
+	local comment = Readable(info.comment, nil)
+	if comment == nil or not comment:find("%S") then
 		return nil
 	end
 	return (comment:match("^%s*(.-)%s*$"):gsub("%s+", " "))
@@ -1121,34 +1117,93 @@ end
 --- GetSearchResultMemberCounts returns -- note it is DAMAGER where the player
 --- filter's LFGRoles field is `dps`.
 ---
---- `enough` is Blizzard's own idea of a full dungeon party:
---- LFGBROWSE_DUNGEON_NUM_TANKS_EXPECTED = 1, _HEALERS_EXPECTED = 1,
---- _DPS_EXPECTED = 3 (Browse.lua:27-29). Those are file-locals, restated here
---- rather than read.
----
---- `covered` is which way the test runs, and it is the whole difference
+--- `available` is which way the test runs, and it is the whole difference
 --- between the two rows:
----   false -- "<role> role available": the group is SHORT of that role
----   true  -- "Has <role>":            it already has enough
+---   true  -- "<role> role available": the group has FEWER of that role than
+---            a group of its size needs (RoleSlotsFor)
+---   false -- "Has <role>":            it has at least one, whatever its size
 local GROUP_CRITERIA = {
-	{ field = "tankAvailable",   counts = "TANK",    enough = 1, covered = false },
-	{ field = "healerAvailable", counts = "HEALER",  enough = 1, covered = false },
-	{ field = "damageAvailable", counts = "DAMAGER", enough = 3, covered = false },
-	{ field = "hasTank",         counts = "TANK",    enough = 1, covered = true },
-	{ field = "hasHealer",       counts = "HEALER",  enough = 1, covered = true },
+	{ field = "tankAvailable",   counts = "TANK",    available = true },
+	{ field = "healerAvailable", counts = "HEALER",  available = true },
+	{ field = "damageAvailable", counts = "DAMAGER", available = true },
+	{ field = "hasTank",         counts = "TANK",    available = false },
+	{ field = "hasHealer",       counts = "HEALER",  available = false },
 }
+
+--- How many of each role a group needs, by the size of its activity
+--- (GroupFinderActivityInfo.maxNumPlayers): the author's table. The 5-player
+--- row is Blizzard's own dungeon party, LFGBROWSE_DUNGEON_NUM_TANKS_EXPECTED
+--- = 1, _HEALERS_EXPECTED = 1, _DPS_EXPECTED = 3 (Browse.lua:27-29),
+--- file-locals restated here rather than read.
+---
+--- NOT THE SERVER'S *_REMAINING COUNTS. GetSearchResultMemberCounts also
+--- answers TANK_REMAINING / HEALER_REMAINING / DAMAGER_REMAINING, and
+--- Blizzard's own sort reads them (HasRemainingSlotsForLocalPlayerRole,
+--- Browse.lua). In the client they are a role's open slots only for an
+--- activity with useDungeonRoleExpectations (1 / 1 / 3); for any other they
+--- are the activity's size less that role's count, so an Upper Blackrock Spire
+--- group with its 2 tanks still answers TANK_REMAINING=8.
+local ROLE_SLOTS_BY_SIZE = {
+	[5]  = { TANK = 1, HEALER = 1, DAMAGER = 3 },
+	[10] = { TANK = 2, HEALER = 2, DAMAGER = 6 },
+	[20] = { TANK = 2, HEALER = 4, DAMAGER = 14 },
+	[40] = { TANK = 3, HEALER = 6, DAMAGER = 31 },
+}
+
+--- A size the table does not name, or an activity outside Dungeons and Raids,
+--- keeps the 5-player party, the one rule every listing was judged by before
+--- the table, so nothing is judged worse than it was.
+local DEFAULT_ROLE_SLOTS = ROLE_SLOTS_BY_SIZE[5]
+
+--- The categories whose size decides: Dungeons (2) and Raids (114). Blizzard's
+--- camelot IDs, locals of its own (Mainline/LFGVanilla_Constants.lua:10-11).
+local SIZED_CATEGORIES = { [2] = true, [114] = true }
+
+--- The role slots for a listing's activities, or nil when its size cannot be
+--- read.
+---
+--- A listing for several activities takes the LARGEST size, as Blizzard's own
+--- display does (LFGBrowseUtil_GetBestDisplayTypeForActivityIDs, Browse.lua).
+--- 0 is Blizzard's "no limit" (Listing.lua, `maxPlayers ~= 0`), not a size, so
+--- it falls to the default.
+---
+--- nil -- FAIL OPEN -- when the list cannot be read (activityIDs carries no
+--- NeverSecret on a search result) or the client describes none of its
+--- activities: then no "role available" box can drop the group.
+local function RoleSlotsFor(activityIDs)
+	activityIDs = Readable(activityIDs, nil)
+	if activityIDs == nil then
+		return nil
+	end
+	local described, size = false, 0
+	for _, activityID in ipairs(activityIDs) do
+		local activityInfo = C_LFGList.GetActivityInfoTable(activityID)
+		if activityInfo then
+			described = true
+			if SIZED_CATEGORIES[activityInfo.categoryID] and activityInfo.maxNumPlayers > size then
+				size = activityInfo.maxNumPlayers
+			end
+		end
+	end
+	if not described then
+		return nil
+	end
+	return ROLE_SLOTS_BY_SIZE[size] or DEFAULT_ROLE_SLOTS
+end
 
 --- Does this GROUP satisfy every criterion the player checked?
 ---
 --- THEY AND TOGETHER. Each checked rule narrows what the one before it left,
---- and the first that fails drops the listing. That makes some combinations
---- deliberately empty -- "Tank role available" with "Has tank" cannot both
---- hold -- which is left possible rather than prevented: a control that
+--- and the first that fails drops the listing. For a group that needs one
+--- tank, "Tank role available" with "Has tank" cannot both hold, and that
+--- empty combination is left possible rather than prevented: a control that
 --- silently refused a click would be harder to explain than an empty list.
+--- Where a group needs two tanks or more, both hold for one with some but not
+--- all of them.
 ---
 --- Nothing checked means no constraint, which is also the default. Unlike the
 --- player filter, this section starts with every box OFF, because "all on"
---- here would be that same contradiction.
+--- here would be that same contradiction for most groups.
 ---
 --- THE SOURCE IS GetSearchResultMemberCounts, the tally Blizzard's own
 --- RoleCount display reads (Browse.lua:941-943). It is PRESENT in the client
@@ -1156,7 +1211,10 @@ local GROUP_CRITERIA = {
 --- whether it can return a secret is genuinely unknown. Guarded on that basis
 --- and failing open -- per criterion, so one unreadable count does not decide
 --- the rest.
-local function GroupMatchesFilters(resultID, criteria)
+---
+--- The listing's size is read only once a "role available" box is ticked, and
+--- at most once per listing; "Has <role>" needs none.
+local function GroupMatchesFilters(resultID, criteria, activityIDs)
 	if not criteria then
 		return true
 	end
@@ -1178,12 +1236,19 @@ local function GroupMatchesFilters(resultID, criteria)
 		return true
 	end
 
+	local slots, slotsRead = nil, false
 	for _, rule in ipairs(GROUP_CRITERIA) do
 		if criteria[rule.field] then
 			local have = Readable(counts[rule.counts], nil)
 			if have ~= nil then
-				local isCovered = have >= rule.enough
-				if isCovered ~= rule.covered then
+				if rule.available then
+					if not slotsRead then
+						slots, slotsRead = RoleSlotsFor(activityIDs), true
+					end
+					if slots and have >= slots[rule.counts] then
+						return false
+					end
+				elseif have < 1 then
 					return false
 				end
 			end
@@ -1193,36 +1258,52 @@ local function GroupMatchesFilters(resultID, criteria)
 	return true
 end
 
---- Does this GROUP have no player of a class the class filter hides by?
+--- Does this GROUP pass the Groups section's two class dropdowns: no player of
+--- a class "No groups with..." hides by, and a player of EVERY class "Show
+--- groups with..." requires?
 ---
---- `hidden` is the set LFGF.GroupClassesToHide answers second (core/main.lua),
---- read once per tree: nil while nothing is hidden, since no class selected
---- and every class selected both mean no filter.
+--- `hidden` and `required` are the sets LFGF.GroupClassesToHide and
+--- LFGF.GroupClassesToRequire answer second (core/main.lua), read once per
+--- tree: nil while that dropdown narrows nothing, since no class selected and
+--- every class selected both mean no filter.
 ---
 --- Each member's class, read the way Blizzard's camelot group tooltip reads
 --- it: GetSearchResultPlayerInfo(resultID, i) for every member
---- (Blizzard_LFGVanilla_Browse.lua:640-645). GetSearchResultMemberCounts
---- carries class counts only in Blizzard's retail code (LFGList.lua:3211),
---- which camelot's never reads, so it is not relied on. Nothing is read
---- while the filter narrows nothing.
+--- (Blizzard_LFGVanilla_Browse.lua:640-645), once for both dropdowns.
+--- GetSearchResultMemberCounts also answers a count per class in the client,
+--- but only Blizzard's retail code reads it (LFGList.lua:3211), camelot's
+--- never does, and nothing documents it, so it is not relied on. Nothing is
+--- read while neither dropdown narrows.
 ---
---- FAILS OPEN, member by member, by the author's decision: a member whose
---- data has not arrived, or whose class cannot be read, never hides a group;
---- only a member known to be of a hidden class does. Class data that arrives
---- after the search waits for the next one: a row update only redraws.
+--- A MEMBER WHOSE CLASS CANNOT BE READ, or whose data has not arrived, counts
+--- for no class, and that cuts both ways by the author's decisions: it never
+--- HIDES a group by "No groups with..." (fails open), and it never confirms
+--- a class "Show groups with..." needs, so such a group is hidden unless the
+--- members that were read already have every class (fails closed,
+--- 2026-11-25). Class data that arrives after the search waits for the next
+--- one: a row update only redraws.
 ---
 --- The class is read through Readable BEFORE it is used as a table key, which
 --- errors on a secret in the client. The harness cannot falsify the guard (a
 --- lookup by a mock secret is simply nil), as with AddPlayerKey's; in
 --- lockdown numMembers is secret too, and such a listing never reaches here.
-local function GroupMatchesClassFilter(resultID, numMembers, hidden)
-	if not hidden then
+local function GroupMatchesClassFilter(resultID, numMembers, hidden, required)
+	if not hidden and not required then
 		return true
 	end
+	local found = {}
 	for index = 1, numMembers do
 		local memberInfo = C_LFGList.GetSearchResultPlayerInfo(resultID, index)
 		local classFilename = memberInfo and Readable(memberInfo.classFilename, nil)
-		if classFilename ~= nil and hidden[classFilename] then
+		if classFilename ~= nil then
+			if hidden and hidden[classFilename] then
+				return false
+			end
+			found[classFilename] = true
+		end
+	end
+	for classFilename in pairs(required or {}) do
+		if not found[classFilename] then
 			return false
 		end
 	end
@@ -1665,9 +1746,11 @@ local function BuildDataProvider(results, filters, collapsedByDivider, ownResult
 	local lookup = LFGF.NewRelationLookup()
 	-- The one filter that narrows both boxes (MatchesPlaystyleFilter).
 	local playstyles = filters and filters.playstyles
-	-- The Groups section's class filter: the classes it hides groups by, as a
-	-- set, or nil while it hides nothing.
+	-- The Groups section's two class dropdowns: the classes "No groups
+	-- with..." hides groups by, and the classes "Show groups with..." needs,
+	-- each as a set, or nil while it narrows nothing.
 	local _, hiddenClasses = LFGF.GroupClassesToHide(filters and filters.groupExcludedClasses)
+	local _, requiredClasses = LFGF.GroupClassesToRequire(filters and filters.groupRequiredClasses)
 	-- Read once per tree: "Sort players by", and the class ranks it may need.
 	local playerOrder = LFGF.PlayerSortOrder()
 	local classRanks = playerOrder == "class" and ClassRanks() or nil
@@ -1714,8 +1797,8 @@ local function BuildDataProvider(results, filters, collapsedByDivider, ownResult
 					AddPlayerKey(File(solos, resultID, info, hasSelf, index), playerOrder, classRanks)
 				end
 			else
-				if hasSelf or (GroupMatchesFilters(resultID, filters and filters.groupFilters)
-					and GroupMatchesClassFilter(resultID, numMembers, hiddenClasses)
+				if hasSelf or (GroupMatchesFilters(resultID, filters and filters.groupFilters, info.activityIDs)
+					and GroupMatchesClassFilter(resultID, numMembers, hiddenClasses, requiredClasses)
 					and MatchesPlaystyleFilter(info, playstyles)) then
 					File(groups, resultID, info, hasSelf, index)
 				end
@@ -2168,6 +2251,16 @@ function LFGF.CreateListPanel(parent)
 			panel.refreshPending = true
 		end
 	end, panel)
+
+	--- Leave `height` free above the list: Compact mode's search row sits
+	--- there (core/window.lua); 0 puts the list back at the panel's top. Only
+	--- the scroll box's TOPLEFT moves -- SetPoint at a point the box already
+	--- has replaces it -- and the scroll bar and the empty notice hang off
+	--- the box, so they follow. The inset is LFGF.CreateScrollList's own.
+	function panel:ReserveTop(height)
+		local inset = LFGF.SCROLL_LIST_INSET
+		self.ScrollBox:SetPoint("TOPLEFT", self, "TOPLEFT", inset, -(inset + height))
+	end
 
 	return panel
 end

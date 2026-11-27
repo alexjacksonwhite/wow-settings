@@ -122,8 +122,8 @@ function Row:OnRelease()
 	for i = 1, NUM_ACTIONBAR_BUTTONS do
 		local button = self[i];
 		if button then
-			button.UpdatePrompts = nil;
-			button.OnCancelClick = nil;
+			button.UpdatePrompts = CPActionConfigButton.UpdatePrompts;
+			button.OnCancelClick = CPActionConfigButton.OnCancelClick;
 			button:SetSlotEvent('OnActionSlotEdit')
 			button.SelectedTexture:Hide()
 		end
@@ -370,7 +370,8 @@ function Placer:OnSlotClicked(actionID, bindingID)
 	local kind, _, _, cursorSpellID = GetCursorInfo()
 	ClearCursor()
 	self.placing = nil;
-	if ( kind == 'spell' and cursorSpellID and not payload.isMapped(actionID) ) then
+	local isSwappedOut = ( payload.kind ~= 'spell' or cursorSpellID ~= payload.id );
+	if ( kind == 'spell' and cursorSpellID and isSwappedOut ) then
 		return self:SetPayload(Payloads.spell(cursorSpellID))
 	end
 	if ( bindingID and not db.Gamepad:GetBindingKey(bindingID) ) then

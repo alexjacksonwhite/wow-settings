@@ -112,7 +112,7 @@ local L = {
 	SETTINGS_MARK_FRIENDS_LABEL = "Mark friends",
 	SETTINGS_MARK_FRIENDS_TOOLTIP = "Show a friends icon beside your WoW and Battle.net friends "
 		.. "and list them first.",
-	-- "Sort players by", the last row of Search: a dropdown whose tooltip adds
+	-- "Sort players by", in Search: a dropdown whose tooltip adds
 	-- one "<name>: <line>" per order (Blizzard_Settings.lua:416-496). Keep each
 	-- name short: the dropdown is 220 wide (Blizzard_SettingControls.lua:818).
 	SETTINGS_PLAYER_SORT_LABEL = "Sort players by",
@@ -129,6 +129,11 @@ local L = {
 	PLAYER_SORT_LEVEL_LOW_TOOLTIP = "Lower levels at the top.",
 	PLAYER_SORT_CLASS = Blizzard("CLASS", "Class"),
 	PLAYER_SORT_CLASS_TOOLTIP = "Listings grouped by class.",
+	-- "Show listing notes", the last row of Search: a listing's details text on
+	-- a line of its own in the players list (core/listpanel.lua, InlineNote).
+	SETTINGS_SHOW_LISTING_NOTES_LABEL = "Show listing notes",
+	SETTINGS_SHOW_LISTING_NOTES_TOOLTIP = "Show the details text players and groups wrote for "
+		.. "their listing on a line of its own in the players list. Takes effect on your next search.",
 	-- The key binding's label, on Blizzard's Keybindings page (core/slash.lua)
 	-- and on the key binding row of LFG Forever's page. The key opens and
 	-- closes it. The row's button opens Blizzard's Keybindings page.
@@ -154,6 +159,14 @@ local L = {
 	-- The window header's Report a bug, beside Blizzard's bug icon. Its
 	-- tooltip is the two sentences above.
 	REPORT_BUG = "Report a bug",
+	-- core/window.lua: Compact mode's toggle, left of the Filters tab, and the
+	-- warning beside it while a hidden filter is set (its title is
+	-- COLLAPSED_FILTERS_TITLE). The toggle's titles are Blizzard's own words.
+	COMPACT_COLLAPSE = Blizzard("CONTEXT_ACTION_LABEL_COLLAPSE", "Collapse"),
+	COMPACT_COLLAPSE_TOOLTIP = "Hide the filters, whispers and player ratings to make the window narrower. Your filters still apply.",
+	COMPACT_EXPAND = Blizzard("CONTEXT_ACTION_LABEL_EXPAND", "Expand"),
+	COMPACT_EXPAND_TOOLTIP = "Show the filters, whispers and player ratings again.",
+	COMPACT_FILTERS_TOOLTIP = "The filters are hidden, but they are still used in your search.",
 	SETTINGS_RESET_WINDOW_LABEL = "Window position and size",
 	SETTINGS_RESET_WINDOW_TOOLTIP = "Move the LFG Forever window back to where it first opened, at its original size.",
 	MISCELLANEOUS = Blizzard("MISCELLANEOUS", "Miscellaneous"),
@@ -186,6 +199,12 @@ local L = {
 	WHISPERS_TAB_TITLE = "Whispers",
 	WHISPERS_SECTION_TITLE = "Messages from players",
 	LOCATION = "Location",
+	-- The Location link once /who did not find the sender, its tooltip before
+	-- any lookup, and after one: %s is how long ago, in the client's own words
+	-- for a span ("5 Minutes", "< 1 Minute", "1 Hour").
+	LOCATION_NOT_FOUND = "Not found",
+	LOCATION_TOOLTIP = "Look up where this player is now, with /who.",
+	LOCATION_LOOKED_UP_FORMAT = "Looked up %s ago. Click to look again.",
 	NO_WHISPERS = "No whispers yet.",
 	REMOVE = Blizzard("REMOVE", "Remove"),
 	INVITE = Blizzard("INVITE", "Invite"),
@@ -353,6 +372,33 @@ local L = {
 	CLASS_PLURAL_MAGE = "Mages",
 	CLASS_PLURAL_WARLOCK = "Warlocks",
 	CLASS_PLURAL_DRUID = "Druids",
+	-- The Groups section's second class filter, right under the first: "Show
+	-- groups with...", which keeps only groups with a player of EVERY class
+	-- selected in it. The same shape as the first: NONE while it narrows
+	-- nothing (no class selected, or every class), then the one class, then
+	-- the count from two on; its tooltip names the classes, each in its class
+	-- colour, joined "A, B and C" with the two separators below ("and",
+	-- because a group needs every one).
+	GROUP_WITH_CLASSES_NONE = "Show groups with...",
+	GROUP_WITH_CLASSES_ONE_FORMAT = "With %s",
+	GROUP_WITH_CLASSES_COUNT_FORMAT = "With %d classes",
+	GROUP_WITH_CLASSES_TOOLTIP = "Show groups with chosen classes.",
+	GROUP_WITH_CLASSES_REQUIRED_TOOLTIP_FORMAT = "Show groups with %s.",
+	GROUP_WITH_CLASSES_LIST_SEPARATOR = ", ",
+	GROUP_WITH_CLASSES_LIST_LAST_SEPARATOR = " and ",
+	-- Read by token, L["CLASS_WITH_" .. classFilename]: each class as it
+	-- follows "With" in the two texts above ("With Paladins", "with Druids,
+	-- Mages and Warlocks"). The plural in English; a language that changes a
+	-- noun after "with" writes that form here.
+	CLASS_WITH_WARRIOR = "Warriors",
+	CLASS_WITH_PALADIN = "Paladins",
+	CLASS_WITH_HUNTER = "Hunters",
+	CLASS_WITH_ROGUE = "Rogues",
+	CLASS_WITH_PRIEST = "Priests",
+	CLASS_WITH_SHAMAN = "Shamans",
+	CLASS_WITH_MAGE = "Mages",
+	CLASS_WITH_WARLOCK = "Warlocks",
+	CLASS_WITH_DRUID = "Druids",
 	CATEGORY_NONE = Blizzard("LFG_TYPE_NONE", "None"),
 	LEVEL_SINGLE_FORMAT = Blizzard("LFD_LEVEL_FORMAT_SINGLE", "(%d)"),
 	LEVEL_RANGE_FORMAT = Blizzard("LFD_LEVEL_FORMAT_RANGE", "(%d - %d)"),

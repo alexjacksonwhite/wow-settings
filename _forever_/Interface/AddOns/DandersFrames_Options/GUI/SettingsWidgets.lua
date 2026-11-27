@@ -262,7 +262,8 @@ function GUI:CreateHeader(parent, text, opts)
     
 
     if DF.Search and not (opts and opts.keepSearchSection) then
-        DF.Search:SetCurrentSection(text)
+
+        DF.Search:SetCurrentSection(text, container)
     end
 
     return container
@@ -1065,7 +1066,7 @@ function GUI:CreateCollapsibleSection(parent, text, defaultExpanded, width, opts
 
 
     if DF.Search then
-        DF.Search:SetCurrentSection(text)
+        DF.Search:SetCurrentSection(text, section)
     end
 
 
@@ -1135,8 +1136,27 @@ function GUI:CreateCollapsibleSection(parent, text, defaultExpanded, width, opts
 
 
 
+
+
+
+
+    section.ShowFold = function(self)
+        if self.expanded then
+            self.arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\expand_more.png")
+        else
+            self.arrow:SetTexture("Interface\\AddOns\\DandersFrames\\Media\\Icons\\chevron_right.png")
+        end
+        if self._ApplyCardFold then self:_ApplyCardFold() end
+    end
+
     section.SetExpanded = function(self, want)
         want = want and true or false
+
+
+        if self.dfFilterOpened then
+            self.dfFilterOpened = nil
+            self.dfFilterUser = true
+        end
         if self.expanded == want then return false end
         self.expanded = want
         if self.expanded then
@@ -1200,7 +1220,13 @@ function GUI:CreateCollapsibleSection(parent, text, defaultExpanded, width, opts
         section.fixedRowHeight = true
         section._ApplyCardFold = function(self)
             local body = self.cardBody
-            local open = (body and self.expanded) and true or false
+
+
+
+
+
+
+            local open = (body and self.expanded and not rawget(body, "dfFilterHidden")) and true or false
             cardRect:ClearAllPoints()
             cardRect:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
             cardRect:SetPoint("BOTTOMRIGHT", open and body or self, "BOTTOMRIGHT", 0, 0)
@@ -2534,7 +2560,34 @@ function GUI:CreateCheckRow(parent, opts)
             on = on and true or false
             baseSetChecked(self, on)
             self.check:SetShown(on)
+
+            self.mixed = nil
+            self.check:SetAlpha(self.blockedReason and 0.4 or 1)
         end
+
+
+
+
+
+        function cb:SetMixed(on)
+            if not on then return end
+            baseSetChecked(self, false)
+            self.mixed = true
+            self.check:Show()
+            self.check:SetAlpha(0.4)
+        end
+    end
+
+
+
+
+
+
+    function cb:SetBlocked(reason)
+        self.blockedReason = reason
+        local col = reason and C_TEXT_DIM or (opts.labelColor or C_TEXT)
+        self.label:SetTextColor(col.r or col[1], col.g or col[2], col.b or col[3])
+        self.check:SetAlpha((reason or self.mixed) and 0.4 or 1)
     end
 
 
@@ -2562,7 +2615,18 @@ function GUI:CreateCheckRow(parent, opts)
 
     cb:SetScript("OnClick", function(self)
         local val = self:GetChecked() and true or false
-        if self.manualCheck then self.check:SetShown(val) end
+        if self.blockedReason then
+
+            local wasMixed = self.mixed
+            self:SetChecked(not val)
+            if wasMixed and self.SetMixed then self:SetMixed(true) end
+            return
+        end
+        if self.manualCheck then
+            self.check:SetShown(val)
+            self.mixed = nil
+            self.check:SetAlpha(1)
+        end
 
 
 
@@ -2573,7 +2637,17 @@ function GUI:CreateCheckRow(parent, opts)
 
     if opts.tooltip then
         cb:SetScript("OnEnter", function(self)
-            GUI:ShowTooltip(self, opts.tooltip)
+            if self.blockedReason then
+
+                local t = opts.tooltip
+                local lines = {}
+                for _, line in ipairs(t.lines or {}) do lines[#lines + 1] = line end
+                lines[#lines + 1] = " "
+                lines[#lines + 1] = { text = self.blockedReason, color = C_TEXT_DIM }
+                GUI:ShowTooltip(self, { title = t.title, lines = lines, anchor = t.anchor })
+            else
+                GUI:ShowTooltip(self, opts.tooltip)
+            end
         end)
         cb:SetScript("OnLeave", function() GUI:HideTooltip() end)
     end
@@ -3404,6 +3478,17 @@ end
 
 
 
+function GUI:WithTooltip(w, text)
+    if w then w.tooltip = text end
+    return w
+end
+
+
+
+
+
+
+
 
 
 
@@ -4089,6 +4174,7 @@ function GUI:CreateAnimationControls(group, dbTable, animPrefix, opts)
 
 
     w.animationType.hideOn = hideExtra or function() return false end
+    w.animationType.tooltip = L["Adds a moving effect to the border to draw the eye, such as a blink, a glow or sparkles running round it. Pick None to keep the border still."]
 
 
     if showPerfBanner then

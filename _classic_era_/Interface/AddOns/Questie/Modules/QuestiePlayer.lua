@@ -10,10 +10,10 @@ local _QuestiePlayer = QuestiePlayer.private
 local ZoneDB = QuestieLoader:ImportModule("ZoneDB")
 ---@type l10n
 local l10n = QuestieLoader:ImportModule("l10n")
+---@type Expansions
+local Expansions = QuestieLoader:ImportModule("Expansions")
 
-QuestiePlayer.currentQuestlog = {} --Gets populated by QuestieQuest:GetAllQuestIds(), this is either an object to the quest in question, or the ID if the object doesn't exist.
 _QuestiePlayer.playerLevel = -1
-local playerRaceId = -1
 local playerRaceFlag = 255 -- dummy default value to always return race not matching, corrected in init
 local playerRaceFlagX2 = 1 -- dummy default value to always return race not matching, corrected in init
 local playerClassName = ""
@@ -28,8 +28,12 @@ QuestiePlayer.numberOfGroupMembers = 0
 function QuestiePlayer:Initialize()
     _QuestiePlayer.playerLevel = UnitLevel("player")
 
-    playerRaceId = select(3, UnitRace("player"))
-    playerRaceFlag = 2 ^ (playerRaceId - 1)
+    -- The provider owns the encoding used by its quest masks. Race IDs are not bit positions.
+    local playerRaceId = select(3, UnitRace("player"))
+    playerRaceFlag = LibQuestieDB.Enum.raceMaskById[playerRaceId]
+    if not playerRaceFlag then
+        error("QuestieDB has no race mask for race ID " .. tostring(playerRaceId) .. ". Update QuestieDB and reload.")
+    end
     playerRaceFlagX2 = 2 * playerRaceFlag
 
     playerClassName = select(1, UnitClass("player"))
@@ -59,7 +63,7 @@ end
 ---@return boolean isMaxLevel
 function QuestiePlayer.IsMaxLevel()
     local level = QuestiePlayer.GetPlayerLevel()
-    return (Questie.IsCata and level == 85) or (Questie.IsWotlk and level == 80) or (Questie.IsTBC and level == 70) or (Questie.IsClassic and level == 60)
+    return (Questie.IsMoP and level == 90) or (Questie.IsCata and level == 85) or (Questie.IsWotlk and level == 80) or (Questie.IsTBC and level == 70) or (Expansions.Current == Expansions.Era and level == 60)
 end
 
 ---@return string
@@ -79,9 +83,11 @@ function QuestiePlayer:GetGroupType()
     end
 end
 
+---@param requiredRaces number? Race mask; nil and zero are unrestricted.
 ---@return boolean
 function QuestiePlayer.HasRequiredRace(requiredRaces)
-    -- test a bit flag: (value % (2*flag) >= flag)
+    -- Faction-wide masks already include their races in the provider. Do not widen subsets here.
+    -- Arithmetic preserves Skyborne bits above the range of 32-bit bitwise operations.
     return (not requiredRaces) or (requiredRaces == 0) or ((requiredRaces % playerRaceFlagX2) >= playerRaceFlag)
 end
 
@@ -91,13 +97,20 @@ function QuestiePlayer.HasRequiredClass(requiredClasses)
     return (not requiredClasses) or (requiredClasses == 0) or ((requiredClasses % playerClassFlagX2) >= playerClassFlag)
 end
 
+---@return AreaId?
 function QuestiePlayer:GetCurrentZoneId()
     local uiMapId = C_Map.GetBestMapForUnit("player")
     if uiMapId then
+        local mapInfo = C_Map.GetMapInfo(uiMapId)
+        if mapInfo and mapInfo.mapType <= Enum.UIMapType.Continent then
+            -- Pre-Cata caves and dungeon entrance areas have no map of their own, so the client
+            -- reports the continent (or world) map. The zone text still names the real zone, so use that.
+            return ZoneDB:GetAreaIdByName(GetRealZoneText()) or ZoneDB:GetAreaIdByUiMapId(uiMapId)
+        end
         return ZoneDB:GetAreaIdByUiMapId(uiMapId)
     end
 
-    return ZoneDB.instanceIdToUiMapId[select(8, GetInstanceInfo())]
+    return ZoneDB.instanceIdToAreaId[select(8, GetInstanceInfo())]
 end
 
 ---@return number
@@ -120,30 +133,50 @@ function QuestiePlayer:GetCurrentContinentId()
 end
 
 function QuestiePlayer:GetPartyMemberByName(playerName)
-    if(UnitInParty("player") or UnitInRaid("player")) then
-        local player = {}
-        for index=1, 40 do
-            local name, realmName = UnitName("party"..index);
-            if realmName then
-                name = name .. "-" .. realmName
-            end
-            local _, classFilename = UnitClass("party"..index);
-            if name == playerName then
-                player.name = playerName;
-                player.class = classFilename;
-                local rPerc, gPerc, bPerc, argbHex = GetClassColor(classFilename)
-                player.r = rPerc;
-                player.g = gPerc;
-                player.b = bPerc;
-                player.colorHex = argbHex;
-                return player;
-            end
-            if(index > 6 and not UnitInRaid("player")) then
-                break;
-            end
+    -- Resolve the name through the unit API instead of string-comparing against names built
+    -- from UnitName: comms sender names are normalized full names (e.g. "Bob-OldBlanchy"),
+    -- which don't reliably match a manual "name-realm" concatenation for cross-realm members.
+    if(UnitInParty(playerName) or UnitInRaid(playerName)) then
+        local _, classFilename = UnitClass(playerName);
+        if classFilename then
+            local rPerc, gPerc, bPerc, argbHex = GetClassColor(classFilename)
+            return {
+                name = playerName,
+                class = classFilename,
+                r = rPerc,
+                g = gPerc,
+                b = bPerc,
+                colorHex = argbHex,
+            };
         end
     end
     return nil;
 end
 
-return QuestiePlayer
+---@param questId number
+---@return boolean
+function QuestiePlayer.HasArenaRating(questId)
+    local hasArenaRating = false
+    if questId == 95158 then
+        local rating2v2 = GetPersonalRatedInfo(1)
+        -- the rating condition is not known. it could also have to not be 1500
+        if rating2v2 > 0 then
+            hasArenaRating = true
+        end
+    end
+    if questId == 95251 then
+        local rating3v3 = GetPersonalRatedInfo(2)
+        -- the rating condition is not known. it could also have to not be 1500
+        if rating3v3 > 0 then
+            hasArenaRating = true
+        end
+    end
+    if questId == 95252 then
+        local rating5v5 = GetPersonalRatedInfo(3)
+        -- the rating condition is not known. it could also have to not be 1500
+        if rating5v5 > 0 then
+            hasArenaRating = true
+        end
+    end
+    return hasArenaRating
+end

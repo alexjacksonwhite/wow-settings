@@ -306,27 +306,17 @@ local function GetQuestLogText(questID)
 end
 
 -- Quest Links
-local GetQuestLinkForObject
-do
 local GetQuestLink = GetQuestLink;
-if app.IsClassic or app.IsForever then
--- Classic servers reject hand-built quest links (the sent text comes out garbled and unlinked),
--- so quests outside the quest log are inserted as plain text instead
-local PlainQuestLinkFormat = "[%s] [quest:%d]"
-GetQuestLinkForObject = function(t)
+local PlainQuestLinkFormat = "[[%d] %s (%d)]"
+local function GetQuestLinkForObject(t)
 	local questID = t.questID;
-	if questID then return GetQuestLink(questID)
-		or PlainQuestLinkFormat:format(t.name or t.hash,questID) end
-end
-else
-local CustomQuestLinkFormat = "|cffffff00|Hquest:%d:%d|h[%s]|h|r [quest:%d]"
-GetQuestLinkForObject = function(t)
-	local questID = t.questID;
-	if questID then return GetQuestLink(questID)
-		-- technically the second number value is some other value to make the link actually usable
-		or CustomQuestLinkFormat:format(questID,app.Level,t.name or t.hash,questID) end
-end
-end
+	if questID then
+		if app.IsForever then
+			return ("|cffffff00|Hquest:%d:0|h[%s]|h|r"):format(questID, t.name or t.hash)
+		else
+			return GetQuestLink(questID) or PlainQuestLinkFormat:format(app.Level, t.name or t.hash, questID)
+		end
+	end
 end
 
 -- Quest Completion Lib

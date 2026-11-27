@@ -7017,6 +7017,8 @@ FDJ.OBJECTIVE_NAMES = {
     ["Scarlet Archive"] = { "Scharlachrotes Archiv", "Archivo Escarlata", "Archives écarlates", "붉은십자군 기록", "Arquivo Escarlate", "Архив Алых", "血色十字军档案", "血色十字軍檔案" },
     ["Scarlet Commander Mograine"] = { "Scharlachroter Kommandant Mograine", "Comandante Escarlata Mograine", "Commandant écarlate Mograine", "붉은십자군 사령관 모그레인", "Comandante Escarlate Mograine", "Командир Могрейн из Алого ордена", "血色十字军指挥官莫格莱尼", "血色十字軍指揮官莫格萊尼" },
     ["Scooty"] = { false, "Pedrito", false, "스쿠티", false, "Скути", "斯库提", "斯庫提" },
+    ["Totem of Ursoc"] = { "Totem von Ursoc", "Tótem de Ursoc", "Totem d'Ursoc", "우르속의 토템", "Totem de Ursoc", "Тотем Урсока", "乌索克的图腾", "厄索克圖騰" }, -- (bmhpins5: Wowhead Forever item 249694 in each language)
+    ["Totem of Ursol"] = { "Totem von Ursol", "Tótem de Ursol", "Totem d'Ursol", "우르솔의 토템", "Totem de Ursol", "Тотем Урсола", "乌索尔的图腾", "厄索爾圖騰" }, -- (bmhursol: Wowhead Forever item 249693 in each language)
     ["Scourge Data"] = { "Geißeldaten", "Datos de la Plaga", "Donnée du Fléau", "스컬지 자료", "Dados do Flagelo", "Сведения о Плети", "天灾军团档案", "天譴軍團檔案" },
     ["Screecher Spirit"] = { "Kreischergeist", "Espíritu estridador", "Esprit d'Hurleur", "계곡천둥매의 영혼", "Espírito Guinchador", "Дух крикуна", "尖啸者的灵魂", "尖嘯者的靈魂" },
     ["Sealed Azure Bag"] = { "Versiegelte azurblaue Tasche", "Bolsa azur sellada", "Sac azur scellé", "봉인된 하늘색 자루", "Saco Lazúli Lacrado", "Запечатанная лазурная сумка", "密封的蓝袋子", "密封的藍袋子" },
@@ -7292,25 +7294,25 @@ end
 do
     local WARN = {
         deDE = { "Ja, dieser Schritt ist in MARAUDON. Er wird benötigt, um diese Quest für den Hügel der Klingenhauer freizuschalten.",
-                 "WARNUNG: Diese Questreihe hat einen Schritt in Maraudon" },
+                 "WARNUNG: Diese Questreihe hat einen Schritt in Maraudon\nDiese Quest wird im Gebiet AUSSERHALB der Hügel der Klingenhauer abgeschlossen" },
         frFR = { "Oui, cette étape se fait à MARAUDON. Elle est nécessaire pour débloquer cette quête des Souilles de Tranchebauge.",
-                 "ATTENTION : cette suite de quêtes a une étape à Maraudon" },
+                 "ATTENTION : cette suite de quêtes a une étape à Maraudon\nCette quête se termine dans la zone À L’EXTÉRIEUR de Souilles de Tranchebauge" },
         esES = { "Sí, este paso es en MARAUDON. Es necesario para desbloquear esta misión de Zahúrda Rajacieno.",
-                 "ADVERTENCIA: esta cadena de misiones tiene un paso en Maraudon" },
+                 "ADVERTENCIA: esta cadena de misiones tiene un paso en Maraudon\nEsta misión se completa en la zona FUERA de Zahúrda Rajacieno" },
         esMX = { "Sí, este paso es en MARAUDON. Es necesario para desbloquear esta misión de Zahúrda Rajacieno.",
-                 "ADVERTENCIA: esta cadena de misiones tiene un paso en Maraudon" },
+                 "ADVERTENCIA: esta cadena de misiones tiene un paso en Maraudon\nEsta misión se completa en la zona FUERA de Zahúrda Rajacieno" },
         itIT = { "Sì, questa tappa è a MARAUDON. Serve per sbloccare questa missione di Razorfen Downs.",
-                 "ATTENZIONE: questa catena ha una tappa a Maraudon" },
+                 "ATTENZIONE: questa catena ha una tappa a Maraudon\nQuesta missione si completa nell'area FUORI da Razorfen Downs" },
         ptBR = { "Sim, esta etapa é em MARAUDON. Ela é necessária para liberar esta missão do Urzal dos Mortos.",
-                 "AVISO: esta sequência de missões tem uma etapa em Maraudon" },
+                 "AVISO: esta sequência de missões tem uma etapa em Maraudon\nEsta missão é concluída na área FORA de Urzal dos Mortos" },
         ruRU = { "Да, этот этап проходит в МАРОДОНЕ. Он нужен, чтобы открыть это задание в Курганах Иглошкурых.",
-                 "ВНИМАНИЕ: в этой цепочке есть этап в Мародоне" },
+                 "ВНИМАНИЕ: в этой цепочке есть этап в Мародоне\nЭто задание выполняется в области СНАРУЖИ Курганов Иглошкурых" },
         koKR = { "네, 이 단계는 마라우돈에서 진행합니다. 이 가시덩굴 구릉 퀘스트를 열려면 필요합니다.",
-                 "경고: 이 연계 퀘스트에는 마라우돈 단계가 있습니다" },
+                 "경고: 이 연계 퀘스트에는 마라우돈 단계가 있습니다\n이 퀘스트는 가시덩굴 구릉 바깥 지역에서 완료됩니다" },
         zhCN = { "没错，这一步在玛拉顿。完成它才能解锁这个剃刀高地任务。",
-                 "警告：此任务链有一步在玛拉顿" },
+                 "警告：此任务链有一步在玛拉顿\n此任务在剃刀高地外部区域完成" },
         zhTW = { "沒錯，這一步在瑪拉頓。完成它才能解鎖這個剃刀高地任務。",
-                 "警告：此任務鏈有一步在瑪拉頓" },
+                 "警告：此任務鏈有一步在瑪拉頓\n此任務在剃刀高地外部區域完成" },
     }
     for lang, text in pairs(WARN) do
         local content = FDJ.ContentLocales[lang]
@@ -8112,6 +8114,170 @@ do
     end
 end
 -- END l10nkroldokally
+-- BEGIN l10nkroldokhorde
+-- kroldokhorde (2.1.7): the Route's stops for the Horde's Krol'dok
+-- Stronghold chain (Data/QuestUpdates.lua). Riverglades' place and people
+-- names stay as the rest of the zone's data has them.
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local TEXT = {
+        ["The farm west of Wheeler's Grange: the farmhands, and the Feed Satchels (tan grain bags)"] = {
+            "Der Hof westlich von Wheeler's Grange: die Knechte und die Futtersäcke (hellbraune Getreidesäcke)",
+            "La ferme à l'ouest de Wheeler's Grange : les ouvriers agricoles et les sacs de fourrage (sacs de grain beiges)",
+            "La granja al oeste de Wheeler's Grange: los peones y los sacos de pienso (sacos de grano de color tostado)",
+            "La fattoria a ovest di Wheeler's Grange: i braccianti e i sacchi di mangime (sacchi di grano color sabbia)",
+            "A fazenda a oeste de Wheeler's Grange: os peões e os sacos de ração (sacos de grãos bege)",
+            "Ферма к западу от Wheeler's Grange: батраки и мешки с кормом (светло-коричневые мешки с зерном)",
+            "Wheeler's Grange 서쪽 농장: 농장 일꾼들과 사료 자루(황갈색 곡물 자루)",
+            "Wheeler's Grange 以西的农场：农工，以及饲料袋（棕褐色的粮袋）",
+            "Wheeler's Grange 以西的農場：農工，以及飼料袋（棕褐色的糧袋）",
+        },
+        ["South of the river"] = {
+            "Südlich des Flusses",
+            "Au sud de la rivière",
+            "Al sur del río",
+            "A sud del fiume",
+            "Ao sul do rio",
+            "К югу от реки",
+            "강 남쪽",
+            "河流以南",
+            "河流以南",
+        },
+        ["The Farholde Priests and Scouts south of the river"] = {
+            "Die Priester und Späher von Farholde südlich des Flusses",
+            "Les prêtres et éclaireurs de Farholde au sud de la rivière",
+            "Los sacerdotes y exploradores de Farholde al sur del río",
+            "I sacerdoti e gli esploratori di Farholde a sud del fiume",
+            "Os sacerdotes e batedores de Farholde ao sul do rio",
+            "Жрецы и разведчики Farholde к югу от реки",
+            "강 남쪽의 Farholde 사제와 정찰병",
+            "河流以南的 Farholde 牧师和斥候",
+            "河流以南的 Farholde 牧師和斥候",
+        },
+        ["Sunnyglade cave"] = {
+            "Höhle von Sunnyglade",
+            "Grotte de Sunnyglade",
+            "Cueva de Sunnyglade",
+            "Grotta di Sunnyglade",
+            "Caverna de Sunnyglade",
+            "Пещера Sunnyglade",
+            "Sunnyglade 동굴",
+            "Sunnyglade 洞穴",
+            "Sunnyglade 洞穴",
+        },
+        ["In the caves under Sunnyglade: the stairs down are near 50, 46"] = {
+            "In den Höhlen unter Sunnyglade: Die Treppe hinunter ist bei 50, 46",
+            "Dans les grottes sous Sunnyglade : l'escalier qui descend est vers 50, 46",
+            "En las cuevas bajo Sunnyglade: las escaleras de bajada están cerca de 50, 46",
+            "Nelle grotte sotto Sunnyglade: le scale per scendere sono vicino a 50, 46",
+            "Nas cavernas sob Sunnyglade: a escada para descer fica perto de 50, 46",
+            "В пещерах под Sunnyglade: лестница вниз около 50, 46",
+            "Sunnyglade 아래 동굴: 내려가는 계단은 50, 46 근처에 있습니다",
+            "在 Sunnyglade 下方的洞穴里：向下的楼梯在 50, 46 附近",
+            "在 Sunnyglade 下方的洞穴裡：向下的樓梯在 50, 46 附近",
+        },
+        ["Southeast of Bolder'ok"] = {
+            "Südöstlich von Bolder'ok",
+            "Au sud-est de Bolder'ok",
+            "Al sureste de Bolder'ok",
+            "A sud-est di Bolder'ok",
+            "A sudeste de Bolder'ok",
+            "К юго-востоку от Bolder'ok",
+            "Bolder'ok 남동쪽",
+            "Bolder'ok 东南方",
+            "Bolder'ok 東南方",
+        },
+        ["The Twilight's Hammer camp southeast of Bolder'ok"] = {
+            "Das Lager des Schattenhammers südöstlich von Bolder'ok",
+            "Le camp du Marteau du crépuscule au sud-est de Bolder'ok",
+            "El campamento del Martillo Crepuscular al sureste de Bolder'ok",
+            "L'accampamento del Martello del Crepuscolo a sud-est di Bolder'ok",
+            "O acampamento do Martelo do Crepúsculo a sudeste de Bolder'ok",
+            "Лагерь Сумеречного Молота к юго-востоку от Bolder'ok",
+            "Bolder'ok 남동쪽의 황혼의 망치단 야영지",
+            "Bolder'ok 东南方的暮光之锤营地",
+            "Bolder'ok 東南方的暮光之錘營地",
+        },
+        ["Kill him: he drops what Clugfist wants"] = {
+            "Tötet ihn: Er lässt fallen, was Clugfist haben will",
+            "Tuez-le : il laisse tomber ce que veut Clugfist",
+            "Mátalo: suelta lo que Clugfist quiere",
+            "Uccidilo: rilascia ciò che vuole Clugfist",
+            "Mate-o: ele deixa cair o que Clugfist quer",
+            "Убейте его: с него падает то, что нужно Clugfist",
+            "처치하세요: Clugfist가 원하는 것을 떨어뜨립니다",
+            "击杀他：他会掉落 Clugfist 想要的东西",
+            "擊殺他：他會掉落 Clugfist 想要的東西",
+        },
+        ["The Twilight camps: the cultists, and the captive Rog'mar Scouts"] = {
+            "Die Schattenhammerlager: die Kultisten und die gefangenen Späher von Rog'mar",
+            "Les camps du Crépuscule : les sectateurs et les éclaireurs de Rog'mar captifs",
+            "Los campamentos Crepusculares: los cultores y los exploradores de Rog'mar cautivos",
+            "Gli accampamenti del Crepuscolo: i cultisti e gli esploratori di Rog'mar prigionieri",
+            "Os acampamentos do Crepúsculo: os cultistas e os batedores de Rog'mar cativos",
+            "Сумеречные лагеря: сектанты и пленные разведчики Rog'mar",
+            "황혼의 야영지: 이교도들과 사로잡힌 Rog'mar 정찰병",
+            "暮光营地：教徒和被俘的 Rog'mar 斥候",
+            "暮光營地：教徒和被俘的 Rog'mar 斥候",
+        },
+        ["Crag'rog's cave"] = {
+            "Crag'rogs Höhle",
+            "Grotte de Crag'rog",
+            "Cueva de Crag'rog",
+            "Grotta di Crag'rog",
+            "Caverna de Crag'rog",
+            "Пещера Crag'rog",
+            "Crag'rog의 동굴",
+            "Crag'rog 的洞穴",
+            "Crag'rog 的洞穴",
+        },
+        ["The ogre miners in the cave beside Crag'rog"] = {
+            "Die Ogerminenarbeiter in der Höhle neben Crag'rog",
+            "Les ogres mineurs dans la grotte à côté de Crag'rog",
+            "Los ogros mineros en la cueva junto a Crag'rog",
+            "Gli ogre minatori nella grotta accanto a Crag'rog",
+            "Os ogros mineiros na caverna ao lado de Crag'rog",
+            "Огры-рудокопы в пещере рядом с Crag'rog",
+            "Crag'rog 옆 동굴의 오우거 광부들",
+            "Crag'rog 旁边洞穴里的食人魔矿工",
+            "Crag'rog 旁邊洞穴裡的食人魔礦工",
+        },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
+-- END l10nkroldokhorde
+-- BEGIN l10nbmhtotem
+-- bmhpins5, bmhursol, hotattendant, gnomepins (2.1.7): the Totems of Ursoc and Ursol (Blackmaw Hold), the Ghostly Attendant (Hall of Thanes) and Kernobee (Gnomeregan) as quest spots
+-- (Data/QuestMaps.lua): its name as the game has it in each language
+-- (Wowhead Forever, item 249694; Italian keeps the English name, as the
+-- other things' names do).
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local TEXT = {
+        ["Totem of Ursoc"] = { "Totem von Ursoc", "Totem d'Ursoc", "Tótem de Ursoc", "Totem of Ursoc", "Totem de Ursoc", "Тотем Урсока", "우르속의 토템", "乌索克的图腾", "厄索克圖騰" },
+        ["Kernobee"] = { "Kernobee", "Kernobee", "Kernobee", "Kernobee", "Kernobill", "Керноби", "케르노비", "克努比", "克努比" }, -- (gnomepins: Wowhead Forever NPC 7850 in each language)
+        ["Ghostly Attendant"] = { "Geisterhafte Bedienstete", "Domestique fantomatique", "Auxiliar fantasmal", "Ghostly Attendant", "Atendente Fantasmagórica", "Призрачная слуга", "유령 수행원", "鬼魅随从", "鬼魅侍者" }, -- (hotattendant: Wowhead Forever NPC 265002 in each language)
+        ["Totem of Ursol"] = { "Totem von Ursol", "Totem d'Ursol", "Tótem de Ursol", "Totem of Ursol", "Totem de Ursol", "Тотем Урсола", "우르솔의 토템", "乌索尔的图腾", "厄索爾圖騰" }, -- (bmhursol: item 249693)
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
+-- END l10nbmhtotem
 -- BEGIN l10nzfuldally
 -- zfally / uldally (2.1.2): the Route's stops for the Alliance's Zul'Farrak and
 -- Uldaman quests (Data/QuestUpdates.lua). Names as the game has them (the
@@ -8486,6 +8652,28 @@ do
             "在这里击杀精英暗炉矮人，直到破碎的项链掉落",
             "在這裡擊殺菁英暗爐矮人，直到破碎的項鏈掉落",
         },
+        ["Kill Charlga Razorflank inside Razorfen Kraul: she drops the Small Scroll"] = {
+            "Tötet Charlga Klingenflanke im Kral der Klingenhauer: Sie lässt die Kleine Rolle fallen",
+            "Tuez Charlga Trancheflanc dans le Kraal de Tranchebauge : elle laisse tomber le Petit parchemin",
+            "Mata a Charlga Filonavaja en el Horado Rajacieno: suelta el Pergamino pequeño",
+            "Uccidi Charlga Razorflank nel Kraul di Lamaspina: lascia cadere lo Small Scroll",
+            "Mate Charlga Flanco-navalha no Urzal dos Tuscos: ela deixa cair o Pergaminho Pequeno",
+            "Убейте Чарлгу Остробок в Лабиринтах Иглошкурых: с неё падает Маленький свиток",
+            "가시덩굴 우리의 서슬깃 차를가를 처치하세요: 작은 두루마리를 떨어뜨립니다",
+            "在剃刀沼泽击杀卡尔加·刺肋：她会掉落小卷轴",
+            "在剃刀沼澤擊殺卡爾加·刺肋：她會掉落小卷軸",
+        },
+        ["Ambassador Malcin is in the thorn maze before the door: kill him for his head"] = {
+            "Botschafter Malcin ist im Dornenlabyrinth vor dem Eingang: Tötet ihn für seinen Kopf",
+            "L'Ambassadeur Malcin est dans le labyrinthe de ronces devant l'entrée : tuez-le pour sa tête",
+            "El Embajador Malcin está en el laberinto de espinas ante la entrada: mátalo para conseguir su cabeza",
+            "L'ambasciatore Malcin è nel labirinto di rovi davanti all'ingresso: uccidilo per la sua testa",
+            "O Embaixador Malcin está no labirinto de espinhos diante da entrada: mate-o para pegar a cabeça dele",
+            "Посол Малкин в терновом лабиринте перед входом: убейте его ради его головы",
+            "사절 말킨은 입구 앞 가시덤불 미로에 있습니다: 처치하고 머리를 얻으세요",
+            "大使玛尔金在入口前的荆棘迷宫里：击杀他，取得他的头颅",
+            "大使瑪爾金在入口前的荊棘迷宮裡：擊殺他，取得他的頭顱",
+        },
     }
     FDJ.ContentLocales = FDJ.ContentLocales or {}
     for i, lang in ipairs(LANGS) do
@@ -8789,17 +8977,6 @@ do
             "가시덩굴 우리의 첫 번째 우두머리인 루구그에게서 얻습니다 (첫 번째 갈림길에서 왼쪽으로 가세요)",
             "剃刀沼泽的第一个首领鲁古格掉落（走第一个左转路口）",
             "剃刀沼澤的第一個首領魯古格掉落（走第一個左轉路口）",
-        },
-        ["A rubbing of the tablet inside the Drowned City"] = {
-            "Ein Abpausbild der Schrifttafel in der Versunkenen Stadt",
-            "Une reproduction de la tablette dans la cité Submergée",
-            "Un calco de la tablilla dentro de La Ciudad Sumergida",
-            "Un ricalco della tavoletta dentro The Drowned City",
-            "Um decalque da tabuleta dentro da Cidade Afogada",
-            "Оттиск таблички в Затонувшем городе",
-            "가라앉은 도시 안에 있는 서판의 탁본",
-            "沉没之城内石板的拓印",
-            "沉沒之城內石板的拓印",
         },
         ["In the Warden's Footlocker, the box downstairs in the big house west of the Lordamere Internment Camp"] = {
             "Im Warden's Footlocker, der Kiste unten im großen Haus westlich des Lordamere-Internierungslagers",
@@ -9868,49 +10045,49 @@ do
             "黑石深渊的玛格姆斯掉落",
             "黑石深淵的瑪格姆斯掉落",
         },
-        ["Rubbing of the first tablet, inside the Drowned City"] = {
-            "Abpausbild der ersten Schrifttafel, in der Versunkenen Stadt",
-            "Reproduction de la première tablette, dans la cité Submergée",
-            "Calco de la primera tablilla, dentro de La Ciudad Sumergida",
-            "Ricalco della prima tavoletta, dentro The Drowned City",
-            "Decalque da primeira tabuleta, dentro da Cidade Afogada",
-            "Оттиск первой таблички, в Затонувшем городе",
-            "가라앉은 도시 안 첫 번째 서판의 탁본",
-            "第一块石板的拓印，在沉没之城内",
-            "第一塊石板的拓印，在沉沒之城內",
+        ["Down the stairs after the first boss, on the left"] = {
+            "Die Treppe hinunter nach dem ersten Boss, links",
+            "En bas des escaliers après le premier boss, sur la gauche",
+            "Bajando las escaleras tras el primer jefe, a la izquierda",
+            "Giù per le scale dopo il primo boss, sulla sinistra",
+            "Descendo as escadas depois do primeiro chefe, à esquerda",
+            "Вниз по лестнице после первого босса, слева",
+            "첫 번째 우두머리를 지나 계단을 내려가면 왼쪽",
+            "第一个首领之后下楼梯，在左边",
+            "第一個首領之後下樓梯，在左邊",
         },
-        ["Rubbing of the second tablet, inside the Drowned City"] = {
-            "Abpausbild der zweiten Schrifttafel, in der Versunkenen Stadt",
-            "Reproduction de la deuxième tablette, dans la cité Submergée",
-            "Calco de la segunda tablilla, dentro de La Ciudad Sumergida",
-            "Ricalco della seconda tavoletta, dentro The Drowned City",
-            "Decalque da segunda tabuleta, dentro da Cidade Afogada",
-            "Оттиск второй таблички, в Затонувшем городе",
-            "가라앉은 도시 안 두 번째 서판의 탁본",
-            "第二块石板的拓印，在沉没之城内",
-            "第二塊石板的拓印，在沉沒之城內",
+        ["In Captain Dreadrise's area"] = {
+            "Im Bereich von Captain Dreadrise",
+            "Dans la zone du Capitaine Lèveffroi",
+            "En la zona del Capitán Alzapavor",
+            "Nell'area di Captain Dreadrise",
+            "Na área do Capitão Pavoral",
+            "В зоне Капитана Морожада",
+            "대장 드레드라이즈가 있는 구역",
+            "在Captain Dreadrise所在的区域",
+            "在Captain Dreadrise所在的區域",
         },
-        ["Rubbing of the third tablet, inside the Drowned City"] = {
-            "Abpausbild der dritten Schrifttafel, in der Versunkenen Stadt",
-            "Reproduction de la troisième tablette, dans la cité Submergée",
-            "Calco de la tercera tablilla, dentro de La Ciudad Sumergida",
-            "Ricalco della terza tavoletta, dentro The Drowned City",
-            "Decalque da terceira tabuleta, dentro da Cidade Afogada",
-            "Оттиск третьей таблички, в Затонувшем городе",
-            "가라앉은 도시 안 세 번째 서판의 탁본",
-            "第三块石板的拓印，在沉没之城内",
-            "第三塊石板的拓印，在沉沒之城內",
+        ["Next to the boss Var'Taka"] = {
+            "Neben dem Boss Var'Taka",
+            "À côté du boss Var'Taka",
+            "Junto al jefe Var'Taka",
+            "Accanto al boss Var'Taka",
+            "Ao lado do chefe Var'Taka",
+            "Рядом с боссом Вар'така",
+            "우두머리 바르타카 옆",
+            "在首领Var'Taka旁边",
+            "在首領Var'Taka旁邊",
         },
-        ["Rubbing of the fourth tablet, inside the Drowned City"] = {
-            "Abpausbild der vierten Schrifttafel, in der Versunkenen Stadt",
-            "Reproduction de la quatrième tablette, dans la cité Submergée",
-            "Calco de la cuarta tablilla, dentro de La Ciudad Sumergida",
-            "Ricalco della quarta tavoletta, dentro The Drowned City",
-            "Decalque da quarta tabuleta, dentro da Cidade Afogada",
-            "Оттиск четвертой таблички, в Затонувшем городе",
-            "가라앉은 도시 안 네 번째 서판의 탁본",
-            "第四块石板的拓印，在沉没之城内",
-            "第四塊石板的拓印，在沉沒之城內",
+        ["Next to the last boss, Min'loth the Serpent"] = {
+            "Neben dem letzten Boss, Min'loth die Schlange",
+            "À côté du dernier boss, Min'loth le Serpent",
+            "Junto al último jefe, Min'loth la Serpiente",
+            "Accanto all'ultimo boss, Min'loth the Serpent",
+            "Ao lado do último chefe, Min'loth, a Serpente",
+            "Рядом с последним боссом, Мин'лотом-Змеем",
+            "마지막 우두머리 독사 민로스 옆",
+            "在最终首领Min'loth the Serpent旁边",
+            "在最終首領Min'loth the Serpent旁邊",
         },
         ["From the most powerful priest in the Drowned City"] = {
             "Vom mächtigsten Priester in der Versunkenen Stadt",
@@ -10405,3 +10582,847 @@ do
     end
 end
 -- END l10nmount
+-- BEGIN l10nstally
+-- stally (2.1.5): the Route's stops for the Alliance's Sunken Temple quests
+-- (Data/QuestUpdates.lua). The things' names as the game has them (the
+-- objective names above, FDJ.OBJECTIVE_NAMES; Italian keeps the English
+-- names, as there); the zones and the lines in each language.
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local THINGS = { "Roc Gizzard", "Groddoc Liver", "Ironfur Liver", "Stone Circle", "Ancient Egg", "Bloodpetal",
+        "Gorishi Sting", "Bloodcap", "Devilsaur", "Perfect Courser Antler", "Wavethrasher Scales", "Glittering Dust",
+        "Enchanted Coral", "Minion's Scourgestone", "Healthy Courser Gland", "Ichor of Undeath", "Sealed Azure Bag",
+        "Encoded Fragment", "Bloodshot Spider Eye", "Thick Black Claw", "Rotting Wood", "Bloodvenom Essence",
+        "Helboar", "Shadowsworn Cultist" }
+    local TEXT = {
+        ["Temple of Atal'Hakkar"] = { "Tempel von Atal'Hakkar", "Temple d'Atal'Hakkar", "Templo de Atal'Hakkar", "Tempio di Atal'Hakkar",
+            "Templo de Atal'Hakkar", "Храм Атал'Хаккара", "아탈학카르 신전", "阿塔哈卡神庙", "阿塔哈卡神廟" },
+        ["Swamp of Sorrows"] = { "Sümpfe des Elends", "Marais des Chagrins", "Pantano de las Penas", "Palude Maledetta",
+            "Pântano das Mágoas", "Болото Печали", "슬픔의 늪", "悲伤沼泽", "悲傷沼澤" },
+        ["Tanaris"] = { "Tanaris", "Tanaris", "Tanaris", "Tanaris", "Tanaris", "Танарис", "타나리스", "塔纳利斯", "塔納利斯" },
+        ["The Hinterlands"] = { "Hinterland", "Les Hinterlands", "Tierras del Interior", "Entroterre", "Terras Agrestes", "Внутренние земли", "동부 내륙지", "辛特兰", "辛特蘭" },
+        ["Un'Goro Crater"] = { "Krater von Un'Goro", "Cratère d'Un'Goro", "Cráter de Un'Goro", "Cratere di Un'Goro",
+            "Cratera Un'Goro", "Кратер Ун'Горо", "운고로 분화구", "安戈洛环形山", "安戈洛環形山" },
+        ["Azshara"] = { "Azshara", "Azshara", "Azshara", "Azshara", "Azshara", "Азшара", "아즈샤라", "艾萨拉", "艾薩拉" },
+        ["Western Plaguelands"] = { "Westliche Pestländer", "Maleterres de l'Ouest", "Tierras de la Peste del Oeste", "Terre Infette Occidentali",
+            "Terras Pestilentas Ocidentais", "Западные Чумные земли", "서부 역병지대", "西瘟疫之地", "西瘟疫之地" },
+        ["Felwood"] = { "Teufelswald", "Gangrebois", "Frondavil", "Vilbosco", "Selvavil", "Оскверненный лес", "악령의 숲", "费伍德森林", "費伍德森林" },
+        ["Blasted Lands"] = { "Verwüstete Lande", "Terres foudroyées", "Las Tierras Devastadas", "Terre Devastate",
+            "Barreira do Inferno", "Выжженные земли", "저주받은 땅", "诅咒之地", "詛咒之地" },
+        ["Swim out to the temple ruins in the middle of the Pool of Tears"] = {
+            "Schwimmt hinaus zu den Tempelruinen mitten im Tränenteich",
+            "Nagez jusqu'aux ruines du temple au milieu du bassin des Larmes",
+            "Nada hasta las ruinas del templo en medio de la Poza de las Lágrimas",
+            "Nuota fino alle rovine del tempio al centro della Pozza delle Lacrime",
+            "Nade até as ruínas do templo no meio do Poço das Lágrimas",
+            "Плывите к руинам храма посреди Озера Слез",
+            "눈물의 웅덩이 한가운데에 있는 신전 폐허까지 헤엄쳐 가세요",
+            "游到泪水之池中央的神庙废墟",
+            "游到淚水之池中央的神廟廢墟",
+        },
+        ["Kill the birds here"] = { "Tötet hier die Vögel", "Tuez les oiseaux ici", "Mata a los pájaros de aquí", "Uccidi gli uccelli qui",
+            "Mate os pássaros aqui", "Убивайте здесь птиц", "이곳의 새를 처치하세요", "在这里击杀飞鸟", "在這裡擊殺飛鳥" },
+        ["Kill the Groddoc apes here"] = { "Tötet hier die Groddocaffen", "Tuez les singes groddocs ici", "Mata a los simios Groddoc de aquí",
+            "Uccidi le scimmie Groddoc qui", "Mate os macacos Groddoc aqui", "Убивайте здесь обезьян-гроддоков",
+            "이곳의 그로독 고릴라를 처치하세요", "在这里击杀格罗多克猩猩", "在這裡擊殺格羅多克猩猩" },
+        ["Kill the Ironfur bears here"] = { "Tötet hier die Eisenfellbären", "Tuez les ours ferpoils ici", "Mata a los osos Cueracero de aquí",
+            "Uccidi gli orsi Ironfur qui", "Mate os ursos Veloférreo aqui", "Убивайте здесь медведей-железномехов",
+            "이곳의 무쇠곰을 처치하세요", "在这里击杀铁鬃熊", "在這裡擊殺鐵鬃熊" },
+        ["Open Marvon's Chest outside the small hut by the shore"] = {
+            "Öffnet Marvons Truhe vor der kleinen Hütte am Ufer",
+            "Ouvrez le coffre de Marvon devant la petite cabane au bord de l'eau",
+            "Abre el cofre de Marvon frente a la pequeña cabaña junto a la orilla",
+            "Apri il forziere di Marvon fuori dalla piccola capanna sulla riva",
+            "Abra o baú de Marvon do lado de fora da cabana pequena perto da praia",
+            "Откройте сундук Марвона у маленькой хижины на берегу",
+            "해안가 작은 오두막 밖에 있는 마본의 상자를 여세요",
+            "打开海边小屋外的马尔文的箱子",
+            "打開海邊小屋外的馬爾文的箱子",
+        },
+        ["Both tablets drop from bosses inside Zul'Farrak"] = {
+            "Beide Tafeln lassen Bosse in Zul'Farrak fallen",
+            "Les deux tablettes sont lâchées par des boss de Zul'Farrak",
+            "Las dos tablillas las sueltan jefes dentro de Zul'Farrak",
+            "Entrambe le tavolette cadono dai boss dentro Zul'Farrak",
+            "As duas tábuas caem de chefes dentro de Zul'Farrak",
+            "Обе таблички выпадают из боссов в Зул'Фарраке",
+            "두 석판 모두 줄파락 안의 우두머리에게서 나옵니다",
+            "两块石板都由祖尔法拉克里的首领掉落",
+            "兩塊石板都由祖爾法拉克裡的首領掉落",
+        },
+        ["In the cave behind the amphitheater at the top of Jintha'Alor: trolls patrol around the egg"] = {
+            "In der Höhle hinter dem Amphitheater ganz oben in Jintha'Alor: Trolle patrouillieren um das Ei",
+            "Dans la grotte derrière l'amphithéâtre au sommet de Jintha'Alor : des trolls patrouillent autour de l'œuf",
+            "En la cueva detrás del anfiteatro en lo alto de Jintha'Alor: hay trols patrullando alrededor del huevo",
+            "Nella grotta dietro l'anfiteatro in cima a Jintha'Alor: dei troll pattugliano intorno all'uovo",
+            "Na caverna atrás do anfiteatro no topo de Jintha'Alor: trolls patrulham ao redor do ovo",
+            "В пещере за амфитеатром на вершине Джинта'Алора: вокруг яйца патрулируют тролли",
+            "진타알로 꼭대기의 원형 극장 뒤 동굴 안: 트롤들이 알 주위를 순찰합니다",
+            "在辛萨罗顶部圆形剧场后面的洞穴里：有巨魔在蛋周围巡逻",
+            "在辛薩羅頂部圓形劇場後面的洞穴裡：有食人妖在蛋周圍巡邏",
+        },
+        ["Kill the Bloodpetal plants in the zone"] = { "Tötet die Blutblütenpflanzen im ganzen Gebiet", "Tuez les plantes pétale-de-sang de toute la zone",
+            "Mata a las plantas pétalo de sangre de toda la zona", "Uccidi le piante Bloodpetal in tutta la zona", "Mate as plantas Pétala Sangrenta de toda a zona",
+            "Убивайте кровоцветы по всей зоне", "지역 곳곳의 붉은꽃잎덩굴손을 처치하세요", "击杀整个区域的血瓣花", "擊殺整個區域的血瓣花" },
+        ["Kill the Gorishi wasps here"] = { "Tötet hier die Gorishiwespen", "Tuez les guêpes gorishis ici", "Mata a las avispas Gorishi de aquí",
+            "Uccidi le vespe Gorishi qui", "Mate as vespas Gorishi aqui", "Убивайте здесь ос гориши", "이곳의 고리쉬 말벌을 처치하세요",
+            "在这里击杀格里什黄蜂", "在這裡擊殺格里什黃蜂" },
+        ["Pick the Bloodcaps from the Bloodpetal Sprouts on the ground around here (green bulbs)"] = {
+            "Sammelt die Blutkappenpilze aus den Blutblütensprösslingen hier am Boden (grüne Knollen)",
+            "Ramassez les chapeaux de sang dans les pousses de pétale-de-sang au sol par ici (bulbes verts)",
+            "Recoge los champiñones de sangre de los brotes de pétalo de sangre del suelo por aquí (bulbos verdes)",
+            "Raccogli i Bloodcap dai germogli di Bloodpetal a terra qui intorno (bulbi verdi)",
+            "Colete os Cogumelos Vermelhos dos brotos de Pétala Sangrenta no chão por aqui (bulbos verdes)",
+            "Собирайте кровошляпочники с ростков кровоцвета на земле вокруг (зеленые луковицы)",
+            "이 주변 땅에 있는 붉은꽃잎 새싹(초록색 구근)에서 붉은갓버섯을 채집하세요",
+            "从附近地上的血瓣花苗（绿色球茎）中采集血帽",
+            "從附近地上的血瓣花苗（綠色球莖）中採集血帽",
+        },
+        ["Use the Devilsaur Barb on any devilsaur (click its icon)"] = {
+            "Benutzt den Stachel an einem beliebigen Teufelssaurier (klickt sein Symbol)",
+            "Utilisez le dard sur n'importe quel diablosaure (cliquez sur son icône)",
+            "Usa la púa en cualquier devilsaurio (haz clic en su icono)",
+            "Usa la Devilsaur Barb su un qualsiasi devilsauro (clicca la sua icona)",
+            "Use o espinho em qualquer demossauro (clique no ícone)",
+            "Используйте шип на любом девизавре (щелкните по значку)",
+            "아무 데빌사우루스에게나 가시를 사용하세요 (아이콘 클릭)",
+            "对任意一只魔暴龙使用倒刺（点击图标）",
+            "對任意一隻魔暴龍使用倒刺（點擊圖示）",
+        },
+        ["Kill the Mosshoof Coursers here"] = { "Tötet hier die Hirsche", "Tuez les cerfs ici", "Mata a los ciervos de aquí",
+            "Uccidi i cervi qui", "Mate os cervos aqui", "Убивайте здесь оленей", "이곳의 순록을 처치하세요", "在这里击杀野鹿", "在這裡擊殺野鹿" },
+        ["Kill the wavethrashers along the shore here"] = { "Tötet hier am Ufer die Wellenhauer", "Tuez les vandales des flots le long du rivage ici",
+            "Mata a los vándalos marinos de la orilla de aquí", "Uccidi le idre lungo la riva qui", "Mate os fura-ondas ao longo da praia aqui",
+            "Убивайте здесь волношлепов на берегу", "이곳 해안의 폭풍히드라를 처치하세요", "在这里的海岸边击杀碎浪多头怪", "在這裡的海岸邊擊殺碎浪多頭怪" },
+        ["Kill the blood elves here"] = { "Tötet hier die Blutelfen", "Tuez les elfes de sang ici", "Mata a los elfos de sangre de aquí",
+            "Uccidi gli elfi del sangue qui", "Mate os elfos sangrentos aqui", "Убивайте здесь эльфов крови", "이곳의 블러드 엘프를 처치하세요",
+            "在这里击杀血精灵", "在這裡擊殺血精靈" },
+        ["Kill the Spitelash Sirens here"] = { "Tötet hier die Nagasirenen", "Tuez les sirènes nagas ici", "Mata a las sirenas naga de aquí",
+            "Uccidi le sirene naga qui", "Mate as sereias naga aqui", "Убивайте здесь сирен наг", "이곳의 나가 세이렌을 처치하세요",
+            "在这里击杀纳迦海妖", "在這裡擊殺納迦海妖" },
+        ["Kill the Scourge here"] = { "Tötet hier die Geißel", "Tuez le Fléau ici", "Mata a la Plaga de aquí", "Uccidi il Flagello qui",
+            "Mate o Flagelo aqui", "Убивайте здесь нежить Плети", "이곳의 스컬지를 처치하세요", "在这里击杀天灾军团", "在這裡擊殺天譴軍團" },
+        ["Kill the Highborne ghosts here"] = { "Tötet hier die Geister der Hochgeborenen", "Tuez les fantômes bien-nés ici",
+            "Mata a los fantasmas Altonato de aquí", "Uccidi i fantasmi degli Alti Nobili qui", "Mate os fantasmas Bem-nascidos aqui",
+            "Убивайте здесь призраков высокорожденных", "이곳의 명가 유령을 처치하세요", "在这里击杀上层精灵的鬼魂", "在這裡擊殺上層精靈的鬼魂" },
+        ["Kill the Timbermaw Shamans here"] = { "Tötet hier die Furbolgschamanen", "Tuez les chamans furbolgs ici", "Mata a los chamanes fúrbolg de aquí",
+            "Uccidi gli sciamani furbolg qui", "Mate os xamãs furbolgs aqui", "Убивайте здесь фурболгов-шаманов", "이곳의 퍼볼그 주술사를 처치하세요",
+            "在这里击杀熊怪萨满", "在這裡擊殺熊怪薩滿" },
+        ["Kill the Forest Oozes here"] = { "Tötet hier die Schlammwesen", "Tuez les limons ici", "Mata a los mocos de aquí", "Uccidi le melme qui",
+            "Mate os limos aqui", "Убивайте здесь слизней", "이곳의 수액괴물을 처치하세요", "在这里击杀软泥怪", "在這裡擊殺軟泥怪" },
+        ["Kill the Tainted Oozes here"] = { "Tötet hier die Schlammwesen", "Tuez les limons ici", "Mata a los mocos de aquí", "Uccidi le melme qui",
+            "Mate os limos aqui", "Убивайте здесь слизней", "이곳의 수액괴물을 처치하세요", "在这里击杀软泥怪", "在這裡擊殺軟泥怪" },
+        ["Kill the Venom Mist Lurkers here"] = { "Tötet hier die Spinnen", "Tuez les araignées ici", "Mata a las arañas de aquí", "Uccidi i ragni qui",
+            "Mate as aranhas aqui", "Убивайте здесь пауков", "이곳의 거미를 처치하세요", "在这里击杀蜘蛛", "在這裡擊殺蜘蛛" },
+        ["Kill the diseased bears here"] = { "Tötet hier die kranken Bären", "Tuez les ours malades ici", "Mata a los osos enfermos de aquí",
+            "Uccidi gli orsi malati qui", "Mate os ursos doentes aqui", "Убивайте здесь больных медведей", "이곳의 병든 곰을 처치하세요",
+            "在这里击杀患病的熊", "在這裡擊殺患病的熊" },
+        ["Kill the Irontree Stompers here"] = { "Tötet hier die Baumwesen", "Tuez les sylvains ici", "Mata a los antárboles de aquí",
+            "Uccidi i treant qui", "Mate os entes aqui", "Убивайте здесь древней", "이곳의 나무정령을 처치하세요", "在这里击杀树人", "在這裡擊殺樹人" },
+        ["Kill 7 Helboar here"] = { "Tötet hier 7 Hölleneber", "Tuez 7 sangliers infernaux ici", "Mata a 7 jabinfernos aquí", "Uccidi 7 Helboar qui",
+            "Mate 7 javiltuscos aqui", "Убейте здесь 7 зловепрей", "이곳의 지옥멧돼지 7마리를 처치하세요", "在这里击杀7头地狱野猪", "在這裡擊殺7頭地獄野豬" },
+        ["Kill the Shadowsworn here"] = { "Tötet hier die Schattenanbeter", "Tuez les liges d'ombre ici", "Mata a los fieles Sombraída de aquí",
+            "Uccidi gli Shadowsworn qui", "Mate os Devotos da Sombra aqui", "Убивайте здесь Приверженцев Тени", "이곳의 어둠의혈맹을 처치하세요",
+            "在这里击杀魔誓者", "在這裡擊殺魔誓者" },
+        ["Talk to Sanath Lim-yo: he teleports you up to Xylem's tower"] = {
+            "Sprecht mit Sanath Lim-yo: Er teleportiert euch hinauf zu Xylems Turm",
+            "Parlez à Sanath Lim-yo : il vous téléporte en haut de la tour de Xylem",
+            "Habla con Sanath Lim-yo: te teletransporta a la torre de Xylem",
+            "Parla con Sanath Lim-yo: ti teletrasporta in cima alla torre di Xylem",
+            "Fale com Sanath Lim-yo: ele teleporta você até a torre de Xylem",
+            "Поговорите с Sanath Lim-yo: он телепортирует вас в башню Ксилема",
+            "Sanath Lim-yo와 대화하세요: 자일렘의 탑 위로 순간이동시켜 줍니다",
+            "与Sanath Lim-yo对话：他会把你传送到大法师的塔上",
+            "與Sanath Lim-yo對話：他會把你傳送到大法師的塔上",
+        },
+    }
+    -- the things: FDJ.OBJECTIVE_NAMES, in FDJ.OBJECTIVE_NAME_LOCALES' order
+    local order = {}
+    for i, lang in ipairs(FDJ.OBJECTIVE_NAME_LOCALES or {}) do order[lang] = i end
+    for _, thing in ipairs(THINGS) do
+        local names = FDJ.OBJECTIVE_NAMES and FDJ.OBJECTIVE_NAMES[thing]
+        local list = {}
+        for i, lang in ipairs(LANGS) do
+            local n = type(names) == "table" and order[lang] and names[order[lang]] or nil
+            list[i] = (type(n) == "string" and n ~= "") and n or thing
+        end
+        if TEXT[thing] == nil then TEXT[thing] = list end
+    end
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
+-- END l10nstally
+-- BEGIN l10nbrdally
+-- brdally (2.1.7): the Route's stops for the Alliance's Blackrock Depths
+-- quests (Data/QuestUpdates.lua). The things' names as the game has them
+-- (FDJ.OBJECTIVE_NAMES; Italian keeps the English names, as there); the
+-- towers as Set Them Ablaze!'s objectives name them, the zones and the
+-- Torch of Retribution as Wowhead Forever has them (Italian: Wowhead's
+-- Italian zone names); the lines in each language.
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local THINGS = { "Thaurissan Relic", "Nagmara's Filled Vial", "Giant Silver Vein" }
+    local TEXT = {
+        ["Burning Steppes"] = { "Brennende Steppe", "Steppes ardentes", "Las Estepas Ardientes", "Steppe Ardenti",
+            "Estepes Ardentes", "Пылающие степи", "불타는 평원", "燃烧平原", "燃燒平原" },
+        ["Searing Gorge"] = { "Sengende Schlucht", "Gorge des Vents brûlants", "La Garganta de Fuego", "Gorgia Rovente",
+            "Garganta Abrasadora", "Тлеющее ущелье", "이글거리는 협곡", "灼热峡谷", "灼熱峽谷" },
+        ["Western Tower"] = { "Westturm", "Tour ouest", "Torre Oeste", "Western Tower", "Torre Ocidental", "Западная башня", "서쪽 감시탑", "西部哨塔", "西部哨塔" },
+        ["Southern Tower"] = { "Südturm", "Tour sud", "Torre Sur", "Southern Tower", "Torre Meridional", "Южная башня", "남쪽 감시탑", "南部哨塔", "南部哨塔" },
+        ["Eastern Tower"] = { "Ostturm", "Tour est", "Torre Este", "Eastern Tower", "Torre Oriental", "Восточная башня", "동쪽 감시탑", "东部哨塔", "東部哨塔" },
+        ["Northern Tower"] = { "Nordturm", "Tour nord", "Torre Norte", "Northern Tower", "Torre Setentrional", "Северная башня", "북쪽 감시탑", "北部哨塔", "北部哨塔" },
+        ["Click the relics all around the ruins here"] = {
+            "Klickt hier überall in den Ruinen auf die Relikte",
+            "Cliquez sur les reliques tout autour des ruines ici",
+            "Haz clic en las reliquias por todas las ruinas aquí",
+            "Clicca le reliquie tutt'intorno alle rovine qui",
+            "Clique nas relíquias espalhadas pelas ruínas aqui",
+            "Щелкайте по реликвиям по всем руинам здесь",
+            "이곳 폐허 곳곳에 있는 유물을 클릭하세요",
+            "点击这里废墟各处的遗物",
+            "點擊這裡廢墟各處的遺物",
+        },
+        ["Climb the tower, equip the Torch of Retribution and click the small brazier there"] = {
+            "Steigt auf den Turm, legt die Fackel der Vergeltung an und klickt dort auf das kleine Kohlenbecken",
+            "Montez dans la tour, équipez la Torche de vindicte et cliquez sur le petit brasero",
+            "Sube a la torre, equípate la Antorcha de Retribución y haz clic en el pequeño brasero",
+            "Sali sulla torre, equipaggia la Torch of Retribution e clicca il piccolo braciere",
+            "Suba na torre, equipe a Tocha da Retribuição e clique no pequeno braseiro",
+            "Поднимитесь на башню, возьмите в руки факел воздаяния и щелкните по маленькой жаровне",
+            "감시탑 위로 올라가 응보의 횃불을 장착하고 작은 화로를 클릭하세요",
+            "爬上哨塔，装备惩戒火炬，然后点击那里的小火盆",
+            "爬上哨塔，裝備懲戒火炬，然後點擊那裡的小火盆",
+        },
+        ["Use the vial in the crater on top of the hill (click its icon)"] = {
+            "Benutzt die Phiole im Krater oben auf dem Hügel (klickt ihr Symbol)",
+            "Utilisez la fiole dans le cratère au sommet de la colline (cliquez sur son icône)",
+            "Usa el vial en el cráter de la cima de la colina (haz clic en su icono)",
+            "Usa la fiala nel cratere in cima alla collina (clicca la sua icona)",
+            "Use a ampola na cratera no alto da colina (clique no ícone)",
+            "Используйте сосуд в кратере на вершине холма (щелкните по значку)",
+            "언덕 꼭대기의 분화구에서 약병을 사용하세요 (아이콘 클릭)",
+            "在山顶的火山口里使用瓶子（点击图标）",
+            "在山頂的火山口裡使用瓶子（點擊圖示）",
+        },
+        ["Kill the giants around here"] = { "Tötet hier die Riesen", "Tuez les géants ici", "Mata a los gigantes por aquí",
+            "Uccidi i giganti qui intorno", "Mate os gigantes por aqui", "Убивайте великанов здесь", "이 근처의 거인을 처치하세요",
+            "在这附近击杀巨人", "在這附近擊殺巨人" },
+    }
+    -- the things: FDJ.OBJECTIVE_NAMES, in FDJ.OBJECTIVE_NAME_LOCALES' order
+    local order = {}
+    for i, lang in ipairs(FDJ.OBJECTIVE_NAME_LOCALES or {}) do order[lang] = i end
+    for _, thing in ipairs(THINGS) do
+        local names = FDJ.OBJECTIVE_NAMES and FDJ.OBJECTIVE_NAMES[thing]
+        local list = {}
+        for i, lang in ipairs(LANGS) do
+            local n = type(names) == "table" and order[lang] and names[order[lang]] or nil
+            list[i] = (type(n) == "string" and n ~= "") and n or thing
+        end
+        if TEXT[thing] == nil then TEXT[thing] = list end
+    end
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
+-- END l10nbrdally
+
+-- BEGIN l10ntofstart
+-- tofstart (2.1.7): Velarok Windblade's six steps at the start of A Taste of
+-- Flame's chain (Data/QuestUpdates.lua). Names and objectives: Wowhead
+-- Forever (German, French, Spanish, Russian 3441); the others: the game's
+-- own texts with Velarok's name as Forever has it (his family name is the
+-- same in every language Wowhead shows; Korean and Chinese: the family name
+-- only, as Forever's spelling of "Velarok" there is not known). Italian
+-- keeps the English texts, as Wowhead's Italian pages do.
+do
+    local Q = {
+        deDE = {
+            [3441] = { "Göttliche Vergeltung", "Lasst Velarok Windblade seine Geschichte erzählen." },
+            [3442] = { "Die fehlerlose Flamme", "Sammelt 4 Herzen der Flamme und 4 Kugeln Golemöl und bringt die Gegenstände zu Velarok Windblade." },
+            [3443] = { "Das Schmieden des Schafts", "Bringt 8 mit Thorium beschichtete Dolche zu Velarok Windblade." },
+            [3452] = { "Die Ummantelung der Flamme", "Bringt ein Symbol von Ragnaros zu Velarok Windblade." },
+            [3453] = { "Die Fackel der Vergeltung", "Wartet bis Velarok Windblade die Fackel der Vergeltung vollendet hat." },
+            [3454] = { "Die Fackel der Vergeltung", "Nehmt die Fackel der Vergeltung." },
+        },
+        frFR = {
+            [3441] = { "Châtiment divin", "Écouter le récit de Velarok Lamevent." },
+            [3442] = { "La flamme parfaite", "Réunir 4 Cœurs des flammes et 4 globes d’Huile de golem puis rapporter ces objets à Velarok Lamevent." },
+            [3443] = { "Forger le manche", "Apporter 8 Dagues plaquées en thorium à Velarok Lamevent." },
+            [3452] = { "L'enveloppe de la flamme", "Trouver et apporter un Symbole de Ragnaros à Velarok Lamevent." },
+            [3453] = { "La Torche de vindicte", "Attendre que Velarok Lamevent termine la Torche de vindicte." },
+            [3454] = { "La Torche de vindicte", "Prendre la Torche de vindicte." },
+        },
+        esES = {
+            [3441] = { "Castigo divino", "Escucha a Velarok Espada del Viento." },
+            [3442] = { "La llama pura", "Lleva 4 corazones de llama y 4 globos de aceite gólem a Velarok Espada del Viento." },
+            [3443] = { "Forjar el mango", "Lleva 8 dagas chapadas en torio a Velarok Espada del Viento." },
+            [3452] = { "El soporte para la llama", "Lleva un Símbolo de Ragnaros a Velarok Espada del Viento." },
+            [3453] = { "La Antorcha de Reprensión", "Espera a que Velarok Espada del Viento termine la Antorcha de Reprensión." },
+            [3454] = { "La Antorcha de Reprensión", "Coge la Antorcha de Reprensión." },
+        },
+        ptBR = {
+            [3441] = { "Castigo divino", "Ouça Velarok Finalâmina contar a história dele." },
+            [3442] = { "A chama perfeita", "Colete 4 Corações das Chamas e 4 globos de Óleo de Golem, e leve-os para Velarok Finalâmina." },
+            [3443] = { "Forjando o bastão", "Leve 8 Punhais de Placas de Tório para Velarok Finalâmina." },
+            [3452] = { "O invólucro da chama", "Encontre e leve um Símbolo de Ragnaros para Velarok Finalâmina." },
+            [3453] = { "A Tocha da Retribuição", "Espere enquanto Velarok Finalâmina termina de preparar a Tocha da Retribuição." },
+            [3454] = { "A Tocha da Retribuição", "Pegue a Tocha da Retribuição." },
+        },
+        ruRU = {
+            [3441] = { "Божественное воздаяние", "Выслушайте Веларока Ветрореза." },
+            [3442] = { "Неугасимое пламя", "Принести 4 сердца пламени и 4 меры масла големов Велароку Ветрорезу." },
+            [3443] = { "Древко факела", "Принесите 8 окованных торием кинжалов Велароку Ветрорезу." },
+            [3452] = { "Защита пламени", "Найдите знак Рагнароса и принесите его Велароку Ветрорезу." },
+            [3453] = { "Факел воздаяния", "Подождите, пока Веларок Ветрорез закончит факел Воздаяния." },
+            [3454] = { "Факел воздаяния", "Возьмите факел воздаяния." },
+        },
+        koKR = {
+            [3441] = { "성스러운 복수", "윈드블레이드가 하는 이야기를 들으십시오." },
+            [3442] = { "완전무결한 불꽃", "화염의 심장 4개와 골렘 기름 4개를 모아 윈드블레이드에게 가져가야 합니다." },
+            [3443] = { "횃불 자루 만들기", "윈드블레이드에게 토륨 도금 단검 8개를 가져가야 합니다." },
+            [3452] = { "불꽃의 테두리", "윈드블레이드에게 라그나로스의 상징 1개를 찾아 가져가야 합니다." },
+            [3453] = { "응보의 횃불", "윈드블레이드가 응보의 횃불을 완성할 동안 기다려야 합니다." },
+            [3454] = { "응보의 횃불", "응보의 횃불을 집어 드십시오." },
+        },
+        zhCN = {
+            [3441] = { "神圣的惩戒", "听温布雷讲述他的故事。" },
+            [3442] = { "无瑕之焰", "收集4份烈焰之心和4份傀儡之油，然后把这些东西交给温布雷。" },
+            [3443] = { "铸造火炬杆", "给温布雷带去8把瑟银匕首。" },
+            [3452] = { "烈焰之盒", "找到一个拉格纳罗斯符记，把它交给温布雷。" },
+            [3453] = { "惩戒火炬", "等待温布雷完成惩戒火炬。" },
+            [3454] = { "惩戒火炬", "拿起惩戒火炬。" },
+        },
+        zhTW = {
+            [3441] = { "神聖的懲戒", "聽溫布雷講述他的故事。" },
+            [3442] = { "無瑕之焰", "收集4份烈焰之心和4份傀儡之油，然後把這些東西交給溫布雷。" },
+            [3443] = { "鑄造火炬桿", "帶8把瑟銀匕首給溫布雷。" },
+            [3452] = { "烈焰之盒", "找到一個拉格納羅斯符記，把它交給溫布雷。" },
+            [3453] = { "懲戒火炬", "等待溫布雷完成懲戒火炬。" },
+            [3454] = { "懲戒火炬", "拿起懲戒火炬。" },
+        },
+    }
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local TEXT = {
+        ["Velarok Windblade"] = { "Velarok Windblade", "Velarok Lamevent", "Velarok Espada del Viento", "Velarok Windblade",
+            "Velarok Finalâmina", "Веларок Ветрорез", "Velarok Windblade", "Velarok Windblade", "Velarok Windblade" },
+        ["Torch of Retribution"] = { "Fackel der Vergeltung", "Torche de vindicte", "Antorcha de Reprensión", "Torch of Retribution",
+            "Tocha da Retribuição", "Факел воздаяния", "응보의 횃불", "惩戒火炬", "懲戒火炬" },
+        ["Fire elementals and war golems"] = { "Feuerelementare und Kriegsgolems", "Élémentaires de feu et golems de guerre",
+            "Elementales de fuego y gólems de guerra", "Elementali del fuoco e golem da guerra", "Elementais do fogo e golens de guerra",
+            "Огненные элементали и боевые големы", "불의 정령과 전투 골렘", "火元素和战争傀儡", "火元素和戰爭傀儡" },
+        ["Dark Iron dwarves"] = { "Dunkeleisenzwerge", "Nains Sombrefer", "Enanos Hierro Negro", "Nani Ferroscuro", "Anões Ferro Negro",
+            "Дворфы Черного Железа", "검은무쇠 드워프", "黑铁矮人", "黑鐵矮人" },
+        ["Twilight's Hammer camp"] = { "Lager des Schattenhammers", "Camp du Marteau du crépuscule", "Campamento del Martillo Crepuscular",
+            "Accampamento del Martello del Crepuscolo", "Acampamento do Martelo do Crepúsculo", "Лагерь Сумеречного Молота",
+            "황혼의 망치단 야영지", "暮光之锤营地", "暮光之錘營地" },
+        ["Dropped by the fire elementals in the area"] = {
+            "Von den Feuerelementaren in der Gegend",
+            "Sur les élémentaires de feu de la zone",
+            "Lo sueltan los elementales de fuego de la zona",
+            "Lo rilasciano gli elementali del fuoco della zona",
+            "Derrubado pelos elementais do fogo da área",
+            "Добывается с огненных элементалей в этой местности",
+            "이 지역의 불의 정령이 떨어뜨립니다",
+            "这一带的火元素掉落",
+            "這一帶的火元素掉落",
+        },
+        ["Dropped by the war golems and the magma elementals in the area"] = {
+            "Von den Kriegsgolems und Magmaelementaren in der Gegend",
+            "Sur les golems de guerre et les élémentaires de magma de la zone",
+            "Lo sueltan los gólems de guerra y los elementales de magma de la zona",
+            "Lo rilasciano i golem da guerra e gli elementali di magma della zona",
+            "Derrubado pelos golens de guerra e elementais de magma da área",
+            "Добывается с боевых големов и элементалей магмы в этой местности",
+            "이 지역의 전투 골렘과 용암 정령이 떨어뜨립니다",
+            "这一带的战争傀儡和熔岩元素掉落",
+            "這一帶的戰爭傀儡和熔岩元素掉落",
+        },
+        ["Dropped by the Dark Iron dwarves and their slaves all over the gorge"] = {
+            "Von den Dunkeleisenzwergen und ihren Sklaven überall in der Schlucht",
+            "Sur les nains Sombrefer et leurs esclaves partout dans la gorge",
+            "Lo sueltan los enanos Hierro Negro y sus esclavos por toda la garganta",
+            "Lo rilasciano i nani Ferroscuro e i loro schiavi in tutta la gola",
+            "Derrubado pelos anões Ferro Negro e seus escravos por toda a garganta",
+            "Добывается с дворфов Черного Железа и их рабов по всему ущелью",
+            "협곡 곳곳의 검은무쇠 드워프와 그 노예들이 떨어뜨립니다",
+            "峡谷各处的黑铁矮人及其奴隶掉落",
+            "峽谷各處的黑鐵矮人及其奴隸掉落",
+        },
+        ["Dropped by the Twilight's Hammer elites in their camp to the northwest"] = {
+            "Von den Elitegegnern des Schattenhammers in ihrem Lager im Nordwesten",
+            "Sur les élites du Marteau du crépuscule dans leur camp au nord-ouest",
+            "Lo sueltan los élites del Martillo Crepuscular en su campamento al noroeste",
+            "Lo rilasciano gli élite del Martello del Crepuscolo nel loro accampamento a nord-ovest",
+            "Derrubado pelos elites do Martelo do Crepúsculo no acampamento deles a noroeste",
+            "Добывается с элитных бойцов Сумеречного Молота в их лагере на северо-западе",
+            "북서쪽 야영지의 황혼의 망치단 정예들이 떨어뜨립니다",
+            "西北方营地里的暮光之锤精英掉落",
+            "西北方營地裡的暮光之錘精英掉落",
+        },
+        ["Elite quest."] = { "Elitequest.", "Quête élite.", "Misión de élite.", "Missione élite.", "Missão de elite.",
+            "Элитное задание.", "정예 퀘스트.", "精英任务。", "精英任務。" },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.quests = content.quests or {}
+        content.places = content.places or {}
+        for id, entry in pairs(Q[lang] or {}) do
+            if content.quests[id] == nil then content.quests[id] = { name = entry[1], objective = entry[2] } end
+        end
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
+-- END l10ntofstart
+
+-- BEGIN l10ncapitalpill
+-- capitalpill (2.1.7): Ever After's reputation box, the capitals of the
+-- faction the quest list is showing (Core/Journal.lua).
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local TEXT = {
+        ["Alliance capitals"] = { "Hauptstädte der Allianz", "Capitales de l'Alliance", "Capitales de la Alianza", "Capitali dell'Alleanza",
+            "Capitais da Aliança", "Столицы Альянса", "얼라이언스 수도", "联盟主城", "聯盟主城" },
+        ["Horde capitals"] = { "Hauptstädte der Horde", "Capitales de la Horde", "Capitales de la Horda", "Capitali dell'Orda",
+            "Capitais da Horda", "Столицы Орды", "호드 수도", "部落主城", "部落主城" },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
+-- END l10ncapitalpill
+
+-- BEGIN l10ntomestart
+-- tomestart (2.1.7): the Paladin chain's first two steps (1649, 1650). Names
+-- and 1650's objective: the game's quest texts; 1649's objective is 1652's
+-- (the same sentence); the book's and the line's words in each language.
+do
+    local FIND = {
+        deDE = "Sucht Daphne Stilwell in Westfall.", frFR = "Trouver Daphne Stilwell dans la marche de l'Ouest.",
+        esES = "Encuentra a Daphne Fontana en Páramos del Poniente.", ptBR = "Encontre Dafne Calmafonte no Cerro Oeste.",
+        ruRU = "Найдите Дафну Стилвелл в Западном Крае.", koKR = "서부 몰락지대에 있는 대프니 스틸웰을 찾아야 합니다.",
+        zhCN = "在西部荒野找到达芙妮·斯迪威尔。", zhTW = "在西部荒野找到達芙妮·斯迪威爾。",
+    }
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local TEXT = {
+        ["Tome of Valor"] = { "Foliant der Ehre", "Tome de la bravoure", "Libro del valor", "Tome of Valor", "Tomo da Bravura",
+            "Фолиант Отваги", "용맹의 고서", "勇气之书", "勇氣之書" },
+        ["Read the book to start the quest"] = { "Lest das Buch, um die Quest zu starten", "Lisez le livre pour commencer la quête",
+            "Lee el libro para empezar la misión", "Leggi il libro per iniziare la missione", "Leia o livro para iniciar a missão",
+            "Прочтите книгу, чтобы начать задание", "책을 읽어 퀘스트를 시작하세요", "阅读此书以开始任务", "閱讀此書以開始任務" },
+        ["Tome of Valor: read the book to start the quest"] = { "Foliant der Ehre: Lest das Buch, um die Quest zu starten",
+            "Tome de la bravoure : lisez le livre pour commencer la quête", "Libro del valor: lee el libro para empezar la misión",
+            "Tome of Valor: leggi il libro per iniziare la missione", "Tomo da Bravura: leia o livro para iniciar a missão",
+            "Фолиант Отваги: прочтите книгу, чтобы начать задание", "용맹의 고서: 책을 읽어 퀘스트를 시작하세요",
+            "勇气之书：阅读此书以开始任务", "勇氣之書：閱讀此書以開始任務" },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.quests = content.quests or {}
+        content.places = content.places or {}
+        local like = content.quests[1652] or content.quests[1651]
+        if type(like) == "table" and like.name then
+            if content.quests[1649] == nil then content.quests[1649] = { name = like.name, objective = (content.quests[1652] or {}).objective } end
+            if content.quests[1650] == nil then content.quests[1650] = { name = like.name, objective = FIND[lang] } end
+        end
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
+-- END l10ntomestart
+
+-- BEGIN citydistrict
+-- The parts of the capital cities the arrow names inside them (Data/ArrowNpcIds.lua,
+-- FDJ.CITY_DISTRICTS), as the game calls them in each language.
+FDJ.CITY_DISTRICT_NAMES = {
+    ["Magic Quarter"] = {
+        deDE = "Magieviertel",
+        frFR = "Quartier de la Magie",
+        esES = "Barrio de la Magia",
+        itIT = "Quartiere della Magia",
+        ptBR = "Distrito da Magia",
+        ruRU = "Квартал Магов",
+        koKR = "마법 지구",
+        zhCN = "魔法区",
+        zhTW = "魔法區",
+    },
+    ["The Apothecarium"] = {
+        deDE = "Das Apothekarium",
+        frFR = "L'Apothicarium",
+        esES = "El Apothecarium",
+        itIT = "Quartiere degli Speziali",
+        ptBR = "Boticarium",
+        ruRU = "Квартал аптекарей",
+        koKR = "연금술 실험실",
+        zhCN = "炼金房",
+        zhTW = "鍊金房",
+    },
+    ["Royal Quarter"] = {
+        deDE = "Königsviertel",
+        frFR = "Quartier royal",
+        esES = "Barrio Real",
+        itIT = "Quartiere Reale",
+        ptBR = "Distrito Real",
+        ruRU = "Королевский квартал",
+        koKR = "왕실",
+        zhCN = "皇家区",
+        zhTW = "皇家區",
+    },
+    ["Trade Quarter"] = {
+        deDE = "Handwerksviertel",
+        frFR = "Quartier des Marchands",
+        esES = "Barrio del Comercio",
+        itIT = "Quartiere dei Commerci",
+        ptBR = "Distrito Comercial",
+        ruRU = "Торговый квартал",
+        koKR = "상업 지구",
+        zhCN = "贸易区",
+        zhTW = "貿易區",
+    },
+    ["Trade District"] = {
+        deDE = "Der Handelsdistrikt",
+        frFR = "Quartier commerçant",
+        esES = "Distrito de Mercaderes",
+        itIT = "Distretto Commerciale",
+        ptBR = "Distrito Comercial",
+        ruRU = "Торговый квартал",
+        koKR = "상업 지구",
+        zhCN = "贸易区",
+        zhTW = "貿易區",
+    },
+    ["Cathedral of Light"] = {
+        deDE = "Kathedrale des Lichts",
+        frFR = "Cathédrale de la Lumière",
+        esES = "Catedral de la Luz",
+        itIT = "Cattedrale della Luce",
+        ptBR = "Catedral da Luz",
+        ruRU = "Собор Света",
+        koKR = "빛의 대성당",
+        zhCN = "光明大教堂",
+        zhTW = "聖光大教堂",
+    },
+    ["Cathedral Square"] = {
+        deDE = "Kathedralenplatz",
+        frFR = "Place de la Cathédrale",
+        esES = "Plaza de la Catedral",
+        itIT = "Piazza della Cattedrale",
+        ptBR = "Praça da Catedral",
+        ruRU = "Соборная площадь",
+        koKR = "대성당 광장",
+        zhCN = "教堂广场",
+        zhTW = "教堂廣場",
+    },
+    ["The Park"] = {
+        deDE = "Der Park",
+        frFR = "Le Parc",
+        esES = "El Parque",
+        itIT = "Parco",
+        ptBR = "O Parque",
+        ruRU = "Парк",
+        koKR = "스톰윈드 공원",
+        zhCN = "花园",
+        zhTW = "花園",
+    },
+    ["Mage Quarter"] = {
+        deDE = "Das Magierviertel",
+        frFR = "Quartier des Mages",
+        esES = "Barrio de los Magos",
+        itIT = "Quartiere dei Maghi",
+        ptBR = "Distrito dos Magos",
+        ruRU = "Квартал магов",
+        koKR = "마법사 지구",
+        zhCN = "法师区",
+        zhTW = "法師區",
+    },
+    ["Valley of Heroes"] = {
+        deDE = "Das Tal der Helden",
+        frFR = "Vallée des Héros",
+        esES = "Valle de los Héroes",
+        itIT = "Valle degli Eroi",
+        ptBR = "Vale dos Heróis",
+        ruRU = "Аллея Героев",
+        koKR = "영웅의 계곡",
+        zhCN = "英雄谷",
+        zhTW = "英雄谷",
+    },
+    ["Dwarven District"] = {
+        deDE = "Der Zwergendistrikt",
+        frFR = "Quartier des Nains",
+        esES = "Distrito de los Enanos",
+        itIT = "Distretto dei Nani",
+        ptBR = "Distrito dos Anões",
+        ruRU = "Квартал дворфов",
+        koKR = "드워프 지구",
+        zhCN = "矮人区",
+        zhTW = "矮人區",
+    },
+    ["Stormwind Keep"] = {
+        deDE = "Burg Sturmwind",
+        frFR = "Donjon de Hurlevent",
+        esES = "Castillo de Ventormenta",
+        itIT = "Forte di Roccavento",
+        ptBR = "Bastilha Ventobravo",
+        ruRU = "Крепость Штормграда",
+        koKR = "스톰윈드 왕궁",
+        zhCN = "暴风要塞",
+        zhTW = "暴風要塞",
+    },
+    ["Old Town"] = {
+        deDE = "Die Altstadt",
+        frFR = "Vieille ville",
+        esES = "Casco Antiguo",
+        itIT = "Città Vecchia",
+        ptBR = "Cidade Velha",
+        ruRU = "Старый город",
+        koKR = "구 시가지",
+        zhCN = "旧城区",
+        zhTW = "舊城區",
+    },
+    ["The Commons"] = {
+        deDE = "Versammlungshalle",
+        frFR = "Les communs",
+        esES = "Ágora",
+        itIT = "Area del Mercato",
+        ptBR = "Área Pública",
+        ruRU = "Общий зал",
+        koKR = "광장",
+        zhCN = "平民区",
+        zhTW = "平民大廳",
+    },
+    ["Hall of Explorers"] = {
+        deDE = "Die Halle der Forscher",
+        frFR = "Hall des explorateurs",
+        esES = "Sala de los Expedicionarios",
+        itIT = "Salone degli Esploratori",
+        ptBR = "Salão dos Exploradores",
+        ruRU = "Зал Исследователей",
+        koKR = "탐험가의 전당",
+        zhCN = "探险者大厅",
+        zhTW = "探險者大廳",
+    },
+    ["The Forlorn Cavern"] = {
+        deDE = "Das Düstere Viertel",
+        frFR = "La caverne Lugubre",
+        esES = "La Caverna Abandonada",
+        itIT = "Caverna degli Inganni",
+        ptBR = "Caverna Esquecida",
+        ruRU = "Заброшенный грот",
+        koKR = "쓸쓸한 뒷골목",
+        zhCN = "荒弃的洞穴",
+        zhTW = "荒棄的洞穴",
+    },
+    ["The Mystic Ward"] = {
+        deDE = "Das Mystikerviertel",
+        frFR = "La Garde mystique",
+        esES = "La Sala Mística",
+        itIT = "Guardia Mistica",
+        ptBR = "Ala Mística",
+        ruRU = "Палаты Магии",
+        koKR = "마법 지구",
+        zhCN = "秘法区",
+        zhTW = "秘法區",
+    },
+    ["The High Seat"] = {
+        deDE = "Der Hohe Sitz",
+        frFR = "Le Haut Siège",
+        esES = "El Trono",
+        itIT = "Sala del Trono",
+        ptBR = "A Sala do Trono",
+        ruRU = "Высокий трон",
+        koKR = "왕좌",
+        zhCN = "王座厅",
+        zhTW = "王座廳",
+    },
+    ["Tinker Town"] = {
+        deDE = "Tüftlerstadt",
+        frFR = "Brikabrok",
+        esES = "Ciudad Manitas",
+        itIT = "Rabberciopoli",
+        ptBR = "Beco da Gambiarra",
+        ruRU = "Город Механиков",
+        koKR = "땜장이 마을",
+        zhCN = "侏儒区",
+        zhTW = "地精區",
+    },
+    ["Valley of Strength"] = {
+        deDE = "Tal der Stärke",
+        frFR = "Vallée de la Force",
+        esES = "Valle de la Fuerza",
+        itIT = "Valle della Forza",
+        ptBR = "Vale da Força",
+        ruRU = "Аллея Силы",
+        koKR = "힘의 골짜기",
+        zhCN = "力量谷",
+        zhTW = "力量谷",
+    },
+    ["The Drag"] = {
+        deDE = "Die Gasse",
+        frFR = "La Herse",
+        esES = "La Calle Mayor",
+        itIT = "Varcolargo",
+        ptBR = "O Bazar",
+        ruRU = "Волок",
+        koKR = "골목길",
+        zhCN = "暗巷区",
+        zhTW = "暗巷區",
+    },
+    ["Grommash Hold"] = {
+        deDE = "Die Feste Grommash",
+        frFR = "Fort Grommash",
+        esES = "Fuerte Grommash",
+        itIT = "Mastio Grommash",
+        ptBR = "Castelo Grommash",
+        ruRU = "Крепость Громмаш",
+        koKR = "그롬마쉬 요새",
+        zhCN = "格罗玛什要塞",
+        zhTW = "葛羅瑪許堡",
+    },
+    ["Valley of Wisdom"] = {
+        deDE = "Tal der Weisheit",
+        frFR = "Vallée de la Sagesse",
+        esES = "Valle de la Sabiduría",
+        itIT = "Valle della Saggezza",
+        ptBR = "Vale da Sabedoria",
+        ruRU = "Аллея Мудрости",
+        koKR = "지혜의 골짜기",
+        zhCN = "智慧谷",
+        zhTW = "智慧谷",
+    },
+    ["Cleft of Shadow"] = {
+        deDE = "Die Kluft der Schatten",
+        frFR = "La Faille de l'Ombre",
+        esES = "Circo de las Sombras",
+        itIT = "Spelonca delle Ombre",
+        ptBR = "Antro das Sombras",
+        ruRU = "Расселина Теней",
+        koKR = "어둠의 틈",
+        zhCN = "暗影裂口",
+        zhTW = "暗影裂口",
+    },
+    ["Valley of Honor"] = {
+        deDE = "Tal der Ehre",
+        frFR = "Vallée de l'Honneur",
+        esES = "Valle del Honor",
+        itIT = "Valle dell'Onore",
+        ptBR = "Vale da Honra",
+        ruRU = "Аллея Чести",
+        koKR = "명예의 골짜기",
+        zhCN = "荣誉谷",
+        zhTW = "榮譽谷",
+    },
+    ["Valley of Spirits"] = {
+        deDE = "Tal der Geister",
+        frFR = "Vallée des Esprits",
+        esES = "Valle de los Espíritus",
+        itIT = "Valle degli Spiriti",
+        ptBR = "Vale dos Espíritos",
+        ruRU = "Аллея Духов",
+        koKR = "정기의 골짜기",
+        zhCN = "精神谷",
+        zhTW = "精神谷",
+    },
+    ["The Pools of Vision"] = {
+        deDE = "Die Teiche der Visionen",
+        frFR = "Les Bassins de la Vision",
+        esES = "Pozas de las Visiones",
+        itIT = "Pozze delle Visioni",
+        ptBR = "Poços das Visões",
+        ruRU = "Пруды Видений",
+        koKR = "예언의 웅덩이",
+        zhCN = "预见之池",
+        zhTW = "預見之池",
+    },
+    ["Spirit Rise"] = {
+        deDE = "Die Anhöhe der Geister",
+        frFR = "Cime des Esprits",
+        esES = "Alto de los Espíritus",
+        itIT = "Altura degli Spiriti",
+        ptBR = "Platô dos Espíritos",
+        ruRU = "Вершина Духов",
+        koKR = "정기의 봉우리",
+        zhCN = "灵魂高地",
+        zhTW = "靈魂高地",
+    },
+    ["Elder Rise"] = {
+        deDE = "Die Anhöhe der Ältesten",
+        frFR = "Cime des Anciens",
+        esES = "Alto de los Ancestros",
+        itIT = "Altura degli Anziani",
+        ptBR = "Platô dos Anciãos",
+        ruRU = "Вершина Старейшин",
+        koKR = "장로의 봉우리",
+        zhCN = "长者高地",
+        zhTW = "長者高地",
+    },
+    -- ucquarter (2.1.6): Undercity's other two quarters, for the arrow (in a quarter: down in the city)
+    ["War Quarter"] = {
+        deDE = "Kriegsviertel",
+        frFR = "Quartier de la Guerre",
+        esES = "Barrio de la Guerra",
+        itIT = "Quartiere della Guerra",
+        ptBR = "Distrito Bélico",
+        ruRU = "Квартал Воинов",
+        koKR = "군사 지구",
+        zhCN = "军事区",
+        zhTW = "軍事區",
+    },
+    ["Rogues' Quarter"] = {
+        deDE = "Schurkenviertel",
+        frFR = "Quartier des Voleurs",
+        esES = "Barrio de los Pícaros",
+        itIT = "Quartiere dei Ladri",
+        ptBR = "Distrito dos Ladinos",
+        ruRU = "Квартал Разбойников",
+        koKR = "도적 지구",
+        zhCN = "潜行者区",
+        zhTW = "盜賊區",
+    },
+    ["Cenarion Enclave"] = {
+        deDE = "Die Enklave des Cenarius",
+        frFR = "Enclave cénarienne",
+        esES = "Enclave Cenarion",
+        itIT = "Enclave Cenariana",
+        ptBR = "Enclave Cenariano",
+        ruRU = "Анклав Кенария",
+        koKR = "세나리온 자치령",
+        zhCN = "塞纳里奥区",
+        zhTW = "塞納里奧區",
+    },
+    ["Craftsmen's Terrace"] = {
+        deDE = "Die Terrasse der Handwerker",
+        frFR = "Terrasse des Artisans",
+        esES = "Bancal del Artesano",
+        itIT = "Terrazza degli Artigiani",
+        ptBR = "Terraço dos Artesãos",
+        ruRU = "Терраса Ремесленников",
+        koKR = "장인의 정원",
+        zhCN = "工匠区",
+        zhTW = "工匠區",
+    },
+}
+-- END citydistrict

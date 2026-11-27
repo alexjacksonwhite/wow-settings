@@ -1,3 +1,6 @@
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+
 ---@class Townsfolk
 local Townsfolk = QuestieLoader:CreateModule("Townsfolk")
 
@@ -5,15 +8,39 @@ local Townsfolk = QuestieLoader:CreateModule("Townsfolk")
 local QuestieDB = QuestieLoader:ImportModule("QuestieDB")
 ---@type QuestieProfessions
 local QuestieProfessions = QuestieLoader:ImportModule("QuestieProfessions")
+---@type Expansions
+local Expansions = QuestieLoader:ImportModule("Expansions")
 
-local _, playerClass = UnitClass("player")
+local playerClass = UnitClassBase("player")
 local playerFaction = UnitFactionGroup("player")
 
-local tinsert = tinsert
+local tinsert = table.insert
 local sub, bitband, strlen = string.sub, bit.band, string.len
 
 local professionKeys = QuestieProfessions.professionKeys
 
+-- Townsfolk lookups, rebuilt from composed reads on every login by `Initialize`. They live on
+-- the module rather than in SavedVariables because nothing is meant to survive a session;
+-- QuestieMenu reads them to build the townsfolk and profession menus.
+---@type table<string, NpcId[]> Category name to NPC IDs, both factions
+Townsfolk.townsfolk = {}
+---@type table<ProfessionKey, NpcId[]>
+Townsfolk.professionTrainers = {}
+---@type table<string, table<string, NpcId[]>> Class file name to category to NPC IDs
+Townsfolk.classSpecificTownsfolk = {}
+---@type table<string, table<string, NpcId[]>> Faction name to category to NPC IDs
+Townsfolk.factionSpecificTownsfolk = {}
+---@type table<string, ItemId[]> Pet food category to Item IDs; the lists stay empty for non-hunters
+Townsfolk.petFoodVendorTypes = {}
+
+---@type table<ProfessionEnum, NpcId[]> Filled by the files in ProfessionTrainers/
+local professionTrainerIds = {}
+
+---@param professionKey ProfessionEnum
+---@param ids NpcId[]
+function Townsfolk.SetProfessionTrainerIds(professionKey, ids)
+    professionTrainerIds[professionKey] = ids
+end
 
 local function _reformatVendors(lst, existingTable)
     local newList = existingTable or {}
@@ -27,12 +54,12 @@ end
 ---@param folkTypes table<string, {mask: NpcFlags|integer, requireSubname: boolean, data: NpcId[]}>
 local function _PopulateTownsfolkTypes(folkTypes) -- populate the table with all npc ids based on the given bitmask
     local count = 0
-    for id, npcData in pairs(QuestieDB.npcData) do
-        local flags = npcData[QuestieDB.npcKeys.npcFlags]
+    for id in pairs(QuestieDB.NPCPointers) do
+        local flags = QuestieDB.QueryNPCSingle(id, "npcFlags")
         for name, folkType in pairs(folkTypes) do
-            if flags and bitband(flags, folkType.mask) == folkType.mask then
-                local npcName = npcData[QuestieDB.npcKeys.name]
-                local subName = npcData[QuestieDB.npcKeys.subName]
+            if flags and folkType.mask and bitband(flags, folkType.mask) == folkType.mask then
+                local npcName = QuestieDB.QueryNPCSingle(id, "name")
+                local subName = QuestieDB.QueryNPCSingle(id, "subName")
                 if npcName and sub(npcName, 1, 5) ~= "[DND]" then
                     if (not folkType.requireSubname) or (subName and strlen(subName) > 1) then
                         folkType.data[#folkType.data+1] = id
@@ -57,7 +84,7 @@ function Townsfolk.Initialize()
     local townsfolkData = {
         ["Repair"] = {
             mask = QuestieDB.npcFlags.REPAIR,
-            requireSubname = true,
+            requireSubname = false,
             data = {}
         },
         ["Auctioneer"] = {
@@ -67,12 +94,12 @@ function Townsfolk.Initialize()
         },
         ["Banker"] = {
             mask = QuestieDB.npcFlags.BANKER,
-            requireSubname = true,
+            requireSubname = false,
             data = {}
         },
         ["Battlemaster"] = {
             mask = QuestieDB.npcFlags.BATTLEMASTER,
-            requireSubname = true,
+            requireSubname = false,
             data = {}
         },
         ["Flight Master"] = {
@@ -82,7 +109,7 @@ function Townsfolk.Initialize()
         },
         ["Innkeeper"] = {
             mask = QuestieDB.npcFlags.INNKEEPER,
-            requireSubname = true,
+            requireSubname = false,
             data = {}
         },
         ["Stable Master"] = { -- Used further down by hunters.
@@ -92,6 +119,21 @@ function Townsfolk.Initialize()
         },
         ["Spirit Healer"] = {-- Used further down
             mask = QuestieDB.npcFlags.SPIRIT_HEALER,
+            requireSubname = false,
+            data = {}
+        },
+        ["Barber"] = {
+            mask = QuestieDB.npcFlags.BARBER,
+            requireSubname = false,
+            data = {}
+        },
+        ["Transmogrifier"] = {
+            mask = QuestieDB.npcFlags.TRANSMOGRIFIER,
+            requireSubname = false,
+            data = {}
+        },
+        ["Arcane Reforger"] = {
+            mask = QuestieDB.npcFlags.ARCANE_REFORGER,
             requireSubname = false,
             data = {}
         }
@@ -105,8 +147,19 @@ function Townsfolk.Initialize()
         ["Battlemaster"] = townsfolkData["Battlemaster"].data,
         ["Flight Master"] = townsfolkData["Flight Master"].data,
         ["Innkeeper"] = townsfolkData["Innkeeper"].data,
-        ["Weapon Master"] = {}, -- populated below
+        ["Barber"] = QuestieDB.npcFlags.BARBER and townsfolkData["Barber"].data or nil,
+        ["Arcane Reforger"] = QuestieDB.npcFlags.ARCANE_REFORGER and townsfolkData["Arcane Reforger"].data or nil,
+        ["Transmogrifier"] = QuestieDB.npcFlags.TRANSMOGRIFIER and townsfolkData["Transmogrifier"].data or nil
     }
+
+    if Expansions.Current <= Expansions.Wotlk then
+        townfolk["Weapon Master"] = {}
+        for _, id in ipairs(Townsfolk.GetWeaponTrainers()) do
+            if QuestieDB.NPCPointers[id] then
+                tinsert(townfolk["Weapon Master"], id)
+            end
+        end
+    end
 
     ---@type table<ProfessionEnum, NpcId[]>
     local professionTrainers = {
@@ -115,69 +168,39 @@ function Townsfolk.Initialize()
         [professionKeys.LEATHERWORKING] = {},
         [professionKeys.ALCHEMY] = {},
         [professionKeys.HERBALISM] = {},
-        [professionKeys.COOKING] = {
-            19186, -- Kylene <Barmaid> (this is an edge case)
-        },
+        [professionKeys.COOKING] = {},
         [professionKeys.MINING] = {},
         [professionKeys.TAILORING] = {},
         [professionKeys.ENGINEERING] = {},
         [professionKeys.ENCHANTING] = {},
-        [professionKeys.FISHING] = {
-            10216, -- Gubber Blump
-        },
-        [professionKeys.SKINNING] = {}
+        [professionKeys.FISHING] = {},
+        [professionKeys.SKINNING] = {},
+        [professionKeys.RIDING] = {}
     }
 
-    if Questie.IsCata or Questie.IsWotlk or Questie.IsTBC then
+    if Expansions.Current >= Expansions.Tbc then
         professionTrainers[professionKeys.JEWELCRAFTING] = {}
     end
 
-    if Questie.IsCata or Questie.IsWotlk then
+    if Expansions.Current >= Expansions.Wotlk then
         professionTrainers[professionKeys.INSCRIPTION] = {}
     end
 
-    if Questie.IsCata then
+    if Expansions.Current >= Expansions.Cata then
         professionTrainers[professionKeys.ARCHAEOLOGY] = {}
     end
 
-    local count = 0
-    local validProfessionTrainers = Townsfolk.GetProfessionTrainers()
-    for i=1, #validProfessionTrainers do
-        local id = validProfessionTrainers[i]
-        if QuestieDB.npcData[id] then
-            local subName = QuestieDB.npcData[id][QuestieDB.npcKeys.subName]
-            if subName then
-                if townfolk[subName] then -- weapon master,
-                    tinsert(townfolk[subName], id)
-                else
-                    for k, professionId in pairs(QuestieProfessions.professionTable) do
-                        if string.match(subName, k) and professionId ~= 762 then -- Skip Riding Trainer for now
-                            tinsert(professionTrainers[professionId], id)
-                        end
-                    end
+    for professionId, ids in pairs(professionTrainerIds) do
+        if professionTrainers[professionId] then
+            for i = 1, #ids do
+                if QuestieDB.NPCPointers[ids[i]] then
+                    tinsert(professionTrainers[professionId], ids[i])
                 end
             end
         end
-
-        if count > 10 then -- Yield every 10 iterations, 10 is just a madeup number, is pretty fast.
-            count = 0
-            coroutine.yield()
-        end
-        count = count + 1
     end
 
-    -- Fix NPC Aresella (18991) can train first aid profession
-    if Questie.IsCata or Questie.IsWotlk or Questie.IsTBC then
-        tinsert(professionTrainers[professionKeys.FIRST_AID], 18991)
-    end
-
-    if Questie.IsClassic then
-        -- Vendors selling "Expert First Aid - Under Wraps"
-        tinsert(professionTrainers[professionKeys.FIRST_AID], 2805)
-        tinsert(professionTrainers[professionKeys.FIRST_AID], 13476)
-    end
-
-    if Questie.IsCata or Questie.IsWotlk or Questie.IsTBC then
+    if Expansions.Current >= Expansions.Tbc then
         local meetingStones = Townsfolk.GetMeetingStones()
 
         townfolk["Meeting Stones"] = {}
@@ -186,20 +209,29 @@ function Townsfolk.Initialize()
         end
     end
 
+    if Expansions.Current >= Expansions.MoP then
+        townfolk["Battle Pet Trainer"] = {}
+        for id in pairs(QuestieDB.NPCPointers) do
+            local subName = QuestieDB.QueryNPCSingle(id, "subName")
+            if subName and subName == "Battle Pet Trainer" then
+                tinsert(townfolk["Battle Pet Trainer"], id)
+            end
+        end
+
+        townfolk["Stable Master"] = townsfolkData["Stable Master"].data
+    end
+
     -- todo: specialized trainer types (leatherworkers, engineers, etc)
 
     local classSpecificTownsfolk = {}
-    local factionSpecificTownsfolk = {["Horde"] = {}, ["Alliance"] = {}}
+    local factionSpecificTownsfolk = {["Horde"] = {}, ["Alliance"] = {}, ["Neutral"] = {}}
 
     local classTrainers = Townsfolk.GetClassTrainers()
     for class, trainers in pairs(classTrainers) do
         local newTrainers = {}
         for _, trainer in pairs(trainers) do
-            if QuestieDB.npcData[trainer] then
-                local subName = QuestieDB.npcData[trainer][QuestieDB.npcKeys.subName]
-                if subName and string.len(subName) > 0 then
-                    tinsert(newTrainers, trainer)
-                end
+            if QuestieDB.NPCPointers[trainer] then
+                tinsert(newTrainers, trainer)
             end
         end
         classSpecificTownsfolk[class] = {}
@@ -207,83 +239,59 @@ function Townsfolk.Initialize()
     end
 
     -- These are filtered later, when the player class does not match
-    classSpecificTownsfolk["HUNTER"]["Stable Master"] = townsfolkData["Stable Master"].data
-    classSpecificTownsfolk["MAGE"]["Portal Trainer"] = {4165,2485,2489,5958,5957,2492,16654,16755,19340,20791,27703,27705}
+    if Expansions.Current < Expansions.MoP then
+        classSpecificTownsfolk["HUNTER"]["Stable Master"] = townsfolkData["Stable Master"].data
+    end
+    classSpecificTownsfolk["MAGE"]["Portal Trainer"] = {4165,2485,2489,5958,5957,2492,16654,16755,19340,20791,27703,27705,29156,45139,47253}
 
     factionSpecificTownsfolk["Horde"]["Spirit Healer"]  = townsfolkData["Spirit Healer"].data
     factionSpecificTownsfolk["Alliance"]["Spirit Healer"]  = townsfolkData["Spirit Healer"].data
 
-    factionSpecificTownsfolk["Horde"]["Mailbox"] = {}
-    factionSpecificTownsfolk["Alliance"]["Mailbox"] = {}
-
-    local mailboxes = Townsfolk.GetMailboxes()
-    for i=1, #mailboxes do
-        local id = mailboxes[i]
-        if QuestieDB.objectData[id] then
-            local factionID = QuestieDB.objectData[id][QuestieDB.objectKeys.factionID]
-
-            if factionID == 0 then
-                tinsert(factionSpecificTownsfolk["Horde"]["Mailbox"], id)
-                tinsert(factionSpecificTownsfolk["Alliance"]["Mailbox"], id)
-            elseif QuestieDB.factionTemplate[factionID] and bitband(QuestieDB.factionTemplate[factionID], 12) == 0 and bitband(QuestieDB.factionTemplate[factionID], 10) == 0 then
-                tinsert(factionSpecificTownsfolk["Horde"]["Mailbox"], id)
-                tinsert(factionSpecificTownsfolk["Alliance"]["Mailbox"], id)
-            elseif QuestieDB.factionTemplate[factionID] and bitband(QuestieDB.factionTemplate[factionID], 12) == 0 then
-                tinsert(factionSpecificTownsfolk["Horde"]["Mailbox"], id)
-            elseif QuestieDB.factionTemplate[factionID] and bitband(QuestieDB.factionTemplate[factionID], 10) == 0 then
-                tinsert(factionSpecificTownsfolk["Alliance"]["Mailbox"], id)
-            else
-                tinsert(factionSpecificTownsfolk["Horde"]["Mailbox"], id)
-                tinsert(factionSpecificTownsfolk["Alliance"]["Mailbox"], id)
-            end
-        else
-            Questie:Debug(Questie.DEBUG_DEVELOP, "Missing mailbox:", tostring(id))
-        end
-    end
+    local allianceMailBoxes, hordeMailBoxes = Townsfolk.GetFactionSpecificMailboxes()
+    factionSpecificTownsfolk["Horde"]["Mailbox"] = hordeMailBoxes
+    factionSpecificTownsfolk["Alliance"]["Mailbox"] = allianceMailBoxes
 
     local petFoodVendorTypes = {["Meat"] = {},["Fish"]={},["Cheese"]={},["Bread"]={},["Fungus"]={},["Fruit"]={},["Raw Meat"]={},["Raw Fish"]={}}
     local petFoodIndexes = {"Meat","Fish","Cheese","Bread","Fungus","Fruit","Raw Meat","Raw Fish"}
 
-    count = 0
-    for id, data in pairs(QuestieDB.itemData) do
-        local foodType = data[QuestieDB.itemKeys.foodType]
-        if foodType then
-            tinsert(petFoodVendorTypes[petFoodIndexes[foodType]], id)
+    -- Only hunters get a "Pet Food" vendor list (UpdatePlayerVendors), so other classes skip
+    -- this scan over every Item and keep the categories empty.
+    if playerClass == "HUNTER" then
+        local count = 0
+        for id in pairs(QuestieDB.ItemPointers) do
+            -- Number fields read 0 for Items without a food type; only food types 1-8 name a pet food category.
+            local petFoodCategory = petFoodIndexes[QuestieDB.QueryItemSingle(id, "foodType")]
+            if petFoodCategory then
+                tinsert(petFoodVendorTypes[petFoodCategory], id)
+            end
+            if count > 300 then -- Yield every 300 iterations, 300 is just a madeup number, is pretty fast.
+                count = 0
+                coroutine.yield()
+            end
+            count = count + 1
         end
-        if count > 300 then -- Yield every 300 iterations, 300 is just a madeup number, is pretty fast.
-            count = 0
-            coroutine.yield()
-        end
-        count = count + 1
     end
 
     coroutine.yield()
 
-    --- Set the globals
-    Questie.db.global.townsfolk = townfolk
-
-    Questie.db.global.professionTrainers = professionTrainers
-    Questie.db.global.classSpecificTownsfolk = classSpecificTownsfolk
-    Questie.db.global.factionSpecificTownsfolk = factionSpecificTownsfolk
-    Questie.db.global.petFoodVendorTypes = petFoodVendorTypes
+    Townsfolk.townsfolk = townfolk
+    Townsfolk.professionTrainers = professionTrainers
+    Townsfolk.classSpecificTownsfolk = classSpecificTownsfolk
+    Townsfolk.factionSpecificTownsfolk = factionSpecificTownsfolk
+    Townsfolk.petFoodVendorTypes = petFoodVendorTypes
 end
 
 function Townsfolk.PostBoot() -- post DB boot (use queries here)
-    -- item ids for class-specific reagents
     local reagents = {
-        ["MAGE"] = {17031, 17032, 17020},
-        ["SHAMAN"] = {17030},
-        ["PRIEST"] = {17029,17028},
-        ["PALADIN"] = {21177,17033},
-        ["WARRIOR"] = {},
-        ["HUNTER"] = {},
-        ["DEATHKNIGHT"] = {37201},
-        ["WARLOCK"] = {5565,16583},
-        ["ROGUE"] = (Questie.IsWotlk or Questie.IsCata) and {2892} -- All poison vendors sell all ranks of poison, so Rank 1 of one poison is enough here
-            or {5140,2928,8924,5173,2930,8923},
-        ["DRUID"] = {17034,17026,17035,17021,17038,17036,17037}
+        17031, 17032, 17020, -- MAGE
+        17030, -- SHAMAN
+        17029, 17028, -- PRIEST
+        21177, 17033, -- PALADIN
+        37201, -- DEATHKNIGHT
+        5565, 16583, -- WARLOCK
+        17034, 17026, 17035, 17021, 17038, 17036, 17037, -- DRUID
     }
-    reagents = reagents[playerClass]
+
     if Questie.IsSoD then
         table.insert(reagents, 212160) -- In SoD the Chronoboon Displacer is sold by reagent vendors
     end
@@ -292,6 +300,13 @@ function Townsfolk.PostBoot() -- post DB boot (use queries here)
     if #reagents > 0 then
         Questie.db.char.vendorList["Reagents"] = _reformatVendors(Townsfolk:PopulateVendors(reagents))
     end
+
+    if Expansions.Current < Expansions.MoP then
+        -- Beginning with WotLK, all poison vendors sell all ranks of poison, so Rank 1 of one poison is enough here
+        local poisons = Expansions.Current >= Expansions.Wotlk and {2892} or {5140,2928,8924,5173,2930,8923}
+        Questie.db.char.vendorList["Poisons"] = _reformatVendors(Townsfolk:PopulateVendors(poisons))
+    end
+
     Questie.db.char.vendorList["Trade Goods"] = _reformatVendors(Townsfolk:PopulateVendors({
         14256,12810,13463,8845,8846,4234,3713,8170,14341,4389,3357,2453,13464,
         3355,3356,3358,4371,4304,5060,2319,18256,8925,3857,10940,2321,785,4404,2692,
@@ -302,10 +317,10 @@ function Townsfolk.PostBoot() -- post DB boot (use queries here)
         27532,16082,16083, -- Fishing skill books
         27736,16072,16073, -- Cooking skill books
     }))
-    Questie.db.char.vendorList["Bags"] = _reformatVendors(Townsfolk:PopulateVendors({4496, 4497, 4498, 4499, (Questie.IsTBC or Questie.IsWotlk) and 30744 or nil}))
+    Questie.db.char.vendorList["Bags"] = _reformatVendors(Townsfolk:PopulateVendors({4496, 4497, 4498, 4499, (Expansions.Current >= Expansions.Tbc) and 30744 or nil}))
     Questie.db.char.vendorList["Potions"] = _reformatVendors(Townsfolk:PopulateVendors({
-        118, 858, 929, 1710, 3928, 13446, 18839, (Questie.IsTBC or Questie.IsWotlk) and 22829 or nil, (Questie.IsTBC or Questie.IsWotlk) and 32947 or nil, (Questie.IsWotlk) and 33447 or nil, -- Healing Potions
-        2455, 3385, 3827, 6149, 13443, 13444, 18841, (Questie.IsTBC or Questie.IsWotlk) and 22832 or nil, (Questie.IsTBC or Questie.IsWotlk) and 32948 or nil, (Questie.IsWotlk) and 33448 or nil, -- Mana Potions
+        118, 858, 929, 1710, 3928, 13446, 18839, (Expansions.Current >= Expansions.Tbc) and 22829 or nil, (Expansions.Current >= Expansions.Tbc) and 32947 or nil, (Expansions.Current >= Expansions.Wotlk) and 33447 or nil, (Expansions.Current >= Expansions.Cata) and 57191 or nil, -- Healing Potions
+        2455, 3385, 3827, 6149, 13443, 13444, 18841, (Expansions.Current >= Expansions.Tbc) and 22832 or nil, (Expansions.Current >= Expansions.Tbc) and 32948 or nil, (Expansions.Current >= Expansions.Wotlk) and 33448 or nil, (Expansions.Current >= Expansions.Cata) and 57192 or nil, -- Mana Potions
     }))
     Townsfolk:UpdatePlayerVendors()
 end
@@ -313,13 +328,13 @@ end
 function Townsfolk:BuildCharacterTownsfolk()
     Questie.db.char.townsfolk = {}
     Questie.db.char.vendorList = {}
-    Questie.db.char.townsfolkClass = UnitClass("player")
+    Questie.db.char.townsfolkClass = UnitClassBase("player")
 
-    for key, npcs in pairs(Questie.db.global.factionSpecificTownsfolk[playerFaction]) do
+    for key, npcs in pairs(Townsfolk.factionSpecificTownsfolk[playerFaction]) do
         Questie.db.char.townsfolk[key] = npcs
     end
 
-    for key, npcs in pairs(Questie.db.global.classSpecificTownsfolk[playerClass]) do
+    for key, npcs in pairs(Townsfolk.classSpecificTownsfolk[playerClass]) do
         Questie.db.char.townsfolk[key] = npcs
     end
 end
@@ -327,16 +342,16 @@ end
 local function _UpdatePetFood() -- call on change pet
     Questie.db.char.vendorList["Pet Food"] = {}
     -- detect petfood vendors for player's pet
-    for _, key in pairs({GetStablePetFoodTypes(0)}) do
-        if Questie.db.global.petFoodVendorTypes[key] then
-            Townsfolk:PopulateVendors(Questie.db.global.petFoodVendorTypes[key], Questie.db.char.vendorList["Pet Food"], true)
+    for _, key in pairs({QuestieCompat.GetStablePetFoodTypes(0)}) do
+        if Townsfolk.petFoodVendorTypes[key] then
+            Townsfolk:PopulateVendors(Townsfolk.petFoodVendorTypes[key], Questie.db.char.vendorList["Pet Food"], true)
         end
     end
     Questie.db.char.vendorList["Pet Food"] = _reformatVendors(Questie.db.char.vendorList["Pet Food"])
 end
 
 local function _UpdateAmmoVendors() -- call on change weapon
-    if Questie.IsCata then
+    if Expansions.Current >= Expansions.Cata then
         return
     end
 
@@ -344,8 +359,8 @@ local function _UpdateAmmoVendors() -- call on change weapon
 end
 
 local function _UpdateFoodDrink()
-    local drink = {159,8766,1179,1708,1645,1205,17404,19300,19299,27860,28399,29395,29454,33042,32453,32455} -- water item ids
-    local food = { -- food item ids (from wowhead)
+    local drink = {159,8766,1179,1708,1645,1205,17404,19300,19299,27860,28399,29395,29454,33042,32453,32455} -- water item ids -- TO DO: update this?
+    local food = { -- food item ids (from wowhead) -- TO DO: update this?
         8932,4536,8952,19301,13724,8953,3927,11109,8957,4608,4599,4593,4592,117,3770,3771,4539,8950,8948,7228,
         2287,4601,422,16166,4537,4602,4542,4594,1707,4540,414,4538,4607,17119,19225,2070,21552,787,4544,18632,16167,4606,16170,
         4541,4605,17408,17406,11444,21033,22324,18635,21030,17407,19305,18633,4604,21031,16168,19306,16169,19304,17344,19224,19223,
@@ -358,11 +373,10 @@ end
 
 function Townsfolk:UpdatePlayerVendors() -- call on levelup
     _UpdateFoodDrink()
+    _UpdateAmmoVendors()
+
     if playerClass == "HUNTER" then
         _UpdatePetFood()
-        _UpdateAmmoVendors()
-    elseif playerClass == "ROGUE" or playerClass == "WARRIOR" then
-        _UpdateAmmoVendors()
     end
 end
 
@@ -405,4 +419,37 @@ function Townsfolk:PopulateVendors(itemList, existingTable, restrictLevel)
         end
     end
     return tbl
+end
+
+---@return number[], number[] -- Returns two lists of mailbox IDs, one for Alliance and one for Horde
+function Townsfolk.GetFactionSpecificMailboxes()
+    local allianceMailBoxes = {}
+    local hordeMailBoxes = {}
+
+    local mailboxes = Townsfolk.GetMailboxes()
+    for i=1, #mailboxes do
+        local id = mailboxes[i]
+        if QuestieDB.ObjectPointers[id] then
+            local factionID = QuestieDB.QueryObjectSingle(id, "factionID")
+
+            if factionID == 0 then
+                tinsert(hordeMailBoxes, id)
+                tinsert(allianceMailBoxes, id)
+            elseif QuestieDB.factionTemplate[factionID] and bitband(QuestieDB.factionTemplate[factionID], 12) == 0 and bitband(QuestieDB.factionTemplate[factionID], 10) == 0 then
+                tinsert(hordeMailBoxes, id)
+                tinsert(allianceMailBoxes, id)
+            elseif QuestieDB.factionTemplate[factionID] and bitband(QuestieDB.factionTemplate[factionID], 12) == 0 then
+                tinsert(hordeMailBoxes, id)
+            elseif QuestieDB.factionTemplate[factionID] and bitband(QuestieDB.factionTemplate[factionID], 10) == 0 then
+                tinsert(allianceMailBoxes, id)
+            else
+                tinsert(hordeMailBoxes, id)
+                tinsert(allianceMailBoxes, id)
+            end
+        else
+            Questie.Debug(Questie.DEBUG_DEVELOP, "Missing mailbox:", tostring(id))
+        end
+    end
+
+    return allianceMailBoxes, hordeMailBoxes
 end

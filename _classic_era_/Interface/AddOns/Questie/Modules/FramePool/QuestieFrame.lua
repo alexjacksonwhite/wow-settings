@@ -1,30 +1,66 @@
----@type QuestieFramePool
-local QuestieFramePool = QuestieLoader:ImportModule("QuestieFramePool")
+---@type QuestiePopup
+local Popup = QuestieLoader:ImportModule("QuestiePopup")
+
+---@class QuestieFrame
+local QuestieFrame = QuestieLoader:CreateModule("QuestieFrame")
+local _QuestieFrame = QuestieFrame.private
+
 ---@type QuestieMap
 local QuestieMap = QuestieLoader:ImportModule("QuestieMap")
 ---@type QuestieDBMIntegration
 local QuestieDBMIntegration = QuestieLoader:ImportModule("QuestieDBMIntegration")
 ---@type QuestieDB
 local QuestieDB = QuestieLoader:ImportModule("QuestieDB")
----@type DailyQuests
-local DailyQuests = QuestieLoader:ImportModule("DailyQuests")
 ---@type QuestieLink
 local QuestieLink = QuestieLoader:ImportModule("QuestieLink")
 ---@type QuestieQuest
 local QuestieQuest = QuestieLoader:ImportModule("QuestieQuest")
+---@type QuestieWaypoints
+local QuestieWaypoints = QuestieLoader:ImportModule("QuestieWaypoints")
 
-local HBDPins = LibStub("HereBeDragonsQuestie-Pins-2.0")
+---@type QuestieLib
+local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+---@type QuestieCombatQueue
+local QuestieCombatQueue = QuestieLoader:ImportModule("QuestieCombatQueue")
+---@type l10n
+local l10n = QuestieLoader:ImportModule("l10n")
 
-QuestieFramePool.Qframe = {}
+---@type HBDPins
+local HBDPins = QuestieLoader:ImportModule("HBDPins")
 
-local _Qframe = {}
+---@class IconData
+---@field Id QuestId
+---@field Type string
+---@field Icon number
+---@field GetIconScale fun(): number
+---@field IconScale number
+---@field QuestData Quest
+---@field Name string
+---@field IsObjectiveNote boolean
+---@field StarterType string|nil
+---@field waypointPaths WaypointPath[]? Patrol paths of the NPC, shared by all icons with this data.
+---@field DropperRank number? The cmangos rank of a monster killed for the item starting the quest: 0 normal, 1 elite, 2 rare elite, 3 boss, 4 rare.
+---@field StarterInDungeon true? The starter is inside a dungeon. On the world map, its icons stand at the dungeon's entrance.
 
+---@class IconTexture : Texture
+---@field r number
+---@field g number
+---@field b number
+---@field a number
+---@field OLDSetVertexColor function
+
+---@param frameId number
+---@param OnEnter function
 ---@return IconFrame
-function QuestieFramePool.Qframe:New(frameId, OnEnter)
+function QuestieFrame.CreateIconFrame(frameId, OnEnter)
     ---@class IconFrame : Button
     ---@field isManualIcon boolean
+    ---@field data IconData
+    ---@field minimapTwin IconFrame? A world map icon's minimap icon; its waypoint paths follow it on the minimap.
     local newFrame = CreateFrame("Button", "QuestieFrame" .. frameId)
-    newFrame.frameId = frameId;
+    newFrame.frameId = frameId
 
     -- Add the frames to the ignore list of the Minimap Button Bag (MBB) addon
     -- This is quite ugly but the only thing we can do currently from our side
@@ -32,91 +68,75 @@ function QuestieFramePool.Qframe:New(frameId, OnEnter)
     if MBB_Ignore then
         tinsert(MBB_Ignore, newFrame:GetName())
     end
-    if frameId > 5000 then
-        Questie:Debug(Questie.DEBUG_CRITICAL, "[QuestieFramePool] Over 5000 frames... maybe there is a leak?", frameId)
-    end
 
-    newFrame.glow = CreateFrame("Button", "QuestieFrame" .. frameId .. "Glow", newFrame) -- glow frame
-    newFrame.glow:SetFrameStrata("FULLSCREEN");
-    newFrame.glow:SetWidth(18)                                                           -- Set these to whatever height/width is needed
-    newFrame.glow:SetHeight(18)
+    newFrame:SetSize(16, 16) -- irrelevant as gets resized when used
 
+    -- IconFrame has 3 textures:
+    --     .texture is the main texture
+    --     .overlayTexture infront of the main one
+    --     .glowTexture behind the main one
+    --   All these textures are always in the "OVERLAY" drawlayer and each texture has sublayer set to define ordering within the IconFrame.
+    -- IconFrames itself are ordered behind/infront of each other by FrameLevel.
+    -- Frames having same FrameLevel (and Strata) show up inorder which is first :Show() (explicit or implicit).
+    --! Do not :SetDrawLayer() for these textures. Use parent frame FrameLevel for z-ordering as needed elsewhere in code.
 
-    newFrame:SetFrameStrata("FULLSCREEN");
-    newFrame:SetWidth(16)  -- Set these to whatever height/width is needed
-    newFrame:SetHeight(16) -- for your Texture
-    newFrame:SetPoint("CENTER", -8, -8)
-    newFrame:EnableMouse(true)
+    ---@type IconTexture
+    local texture = newFrame:CreateTexture(nil, "OVERLAY", nil, 0)
+    texture:SetAllPoints(newFrame) -- Always same size and location as newFrame
+    texture:SetTexelSnappingBias(0)
+    texture:SetSnapToPixelGrid(false)
+    -- .texture is shown always when newFrame is shown. No :Hide() or :Show()
 
-    local newTexture = newFrame:CreateTexture(nil, "OVERLAY", nil, 0)
-    --t:SetTexture("Interface\\Icons\\INV_Misc_Eye_02.blp")
-    --t:SetTexture("Interface\\Addons\\!Questie\\Icons\\available.blp")
-    newTexture:SetWidth(16)
-    newTexture:SetHeight(16)
-    newTexture:SetAllPoints(newFrame)
-    newTexture:SetTexelSnappingBias(0)
-    newTexture:SetSnapToPixelGrid(false)
+    local overlayTexture = newFrame:CreateTexture(nil, "OVERLAY", nil, 1)
+    overlayTexture:SetAllPoints(newFrame) -- Always same size and location as newFrame
+    overlayTexture:SetTexelSnappingBias(0)
+    overlayTexture:SetSnapToPixelGrid(false)
+    overlayTexture:Hide()
 
-    local glowt = newFrame.glow:CreateTexture(nil, "OVERLAY", nil, -1)
-    glowt:SetWidth(18)
-    glowt:SetHeight(18)
-    glowt:SetAllPoints(newFrame.glow)
+    ---@type IconTexture
+    local glowTexture = newFrame:CreateTexture(nil, "OVERLAY", nil, -1)
+    glowTexture:SetPoint("CENTER", 0, 0) -- Center of the newFrame
+    glowTexture:SetTexelSnappingBias(0)
+    glowTexture:SetSnapToPixelGrid(false)
+    glowTexture:SetSize(18, 18) -- irrelevant as gets resized when used
+    glowTexture:SetTexture(Questie.icons["glow"]) -- Always same texture
+    glowTexture:Hide()
 
-    ---@class IconTexture : Texture
-    newFrame.texture = newTexture;
-    newFrame.texture.OLDSetVertexColor = newFrame.texture.SetVertexColor;
-    function newFrame.texture:SetVertexColor(r, g, b, a)
-        self:OLDSetVertexColor(r, g, b, a);
-        --We save the colors to the texture object, this way we don't need to use GetVertexColor
-        self.r = r or 1;
-        self.g = g or 1;
-        self.b = b or 1;
-        self.a = a or 1;
-    end
+    -- Replace SetVertexColor method
+    texture.OLDSetVertexColor = texture.SetVertexColor
+    texture.SetVertexColor = _QuestieFrame.SetVertexColor
+    texture:SetVertexColor(1, 1, 1, 1)
 
-    --We save the colors to the texture object, this way we don't need to use GetVertexColor
-    newFrame.texture:SetVertexColor(1, 1, 1, 1);
+    -- Replace SetVertexColor method
+    glowTexture.OLDSetVertexColor = glowTexture.SetVertexColor
+    glowTexture.SetVertexColor = _QuestieFrame.SetVertexColor
+    glowTexture:SetVertexColor(1, 1, 1, 1)
 
-    newFrame.glowTexture = glowt
-    newFrame.glowTexture.OLDSetVertexColor = newFrame.glowTexture.SetVertexColor;
-    function newFrame.glowTexture:SetVertexColor(r, g, b, a)
-        self:OLDSetVertexColor(r, g, b, a);
-        --We save the colors to the texture object, this way we don't need to use GetVertexColor
-        self.r = r or 1;
-        self.g = g or 1;
-        self.b = b or 1;
-        self.a = a or 1;
-    end
+    newFrame.texture = texture
+    newFrame.glowTexture = glowTexture
+    newFrame.overlayTexture = overlayTexture
 
-    --We save the colors to the texture object, this way we don't need to use GetVertexColor
-    newFrame.glowTexture:SetVertexColor(1, 1, 1, 1);
+    newFrame:SetScript("OnEnter", OnEnter); --Script Toolip
+    newFrame:SetScript("OnLeave", _QuestieFrame.OnLeave) --Script Exit Tooltip
+    newFrame:RegisterForClicks("LeftButtonUp")
+    QuestieFrame.EnsureRightClickPassThrough(newFrame)
+    newFrame:SetScript("OnClick", _QuestieFrame.OnClick);
 
-    newFrame.glowTexture:SetTexture(Questie.icons["glow"])
-    newFrame.glow:Hide()
-    newFrame.glow:SetPoint("CENTER", -9, -9) -- 2 pixels bigger than normal icon
-    newFrame.glow:EnableMouse(false)
+    newFrame.GlowUpdate = _QuestieFrame.GlowUpdate
+    newFrame.BaseOnShow = _QuestieFrame.BaseOnShow
+    newFrame.BaseOnHide = _QuestieFrame.BaseOnHide
 
-    newFrame:SetScript("OnEnter", OnEnter);        --Script Toolip
-    newFrame:SetScript("OnLeave", _Qframe.OnLeave) --Script Exit Tooltip
-    newFrame:RegisterForClicks("RightButtonUp", "LeftButtonUp")
-    newFrame:SetScript("OnClick", _Qframe.OnClick);
-
-    newFrame.GlowUpdate = _Qframe.GlowUpdate
-    newFrame.BaseOnUpdate = _Qframe.BaseOnUpdate
-    newFrame.BaseOnShow = _Qframe.BaseOnShow
-    newFrame.BaseOnHide = _Qframe.BaseOnHide
-
-    newFrame.UpdateTexture = _Qframe.UpdateTexture
-    newFrame.Unload = _Qframe.Unload
+    newFrame.UpdateTexture = _QuestieFrame.UpdateTexture
+    newFrame.Unload = _QuestieFrame.Unload
 
     -- functions for fake hide/unhide
-    newFrame.FadeOut = _Qframe.FadeOut
-    newFrame.FadeIn = _Qframe.FadeIn
-    newFrame.FakeHide = _Qframe.FakeHide
-    newFrame.FakeShow = _Qframe.FakeShow
-    newFrame.OnShow = _Qframe.OnShow
-    newFrame.OnHide = _Qframe.OnHide
-    newFrame.ShouldBeHidden = _Qframe.ShouldBeHidden
+    newFrame.FadeOut = _QuestieFrame.FadeOut
+    newFrame.FadeIn = _QuestieFrame.FadeIn
+    newFrame.FakeHide = _QuestieFrame.FakeHide
+    newFrame.FakeShow = _QuestieFrame.FakeShow
+    newFrame.OnShow = _QuestieFrame.OnShow
+    newFrame.OnHide = _QuestieFrame.OnHide
+    newFrame.ShouldBeHidden = _QuestieFrame.ShouldBeHidden
 
     newFrame.data = nil
     newFrame:Hide()
@@ -124,7 +144,8 @@ function QuestieFramePool.Qframe:New(frameId, OnEnter)
     return newFrame
 end
 
-function _Qframe:OnLeave()
+---@param self IconFrame
+function _QuestieFrame.OnLeave(self)
     if WorldMapTooltip then
         WorldMapTooltip:Hide()
         WorldMapTooltip._rebuild = nil
@@ -134,56 +155,82 @@ function _Qframe:OnLeave()
         GameTooltip._Rebuild = nil
     end
 
-    --Reset highlighting if it exists.
-    if self.data.lineFrames then
-        for _, lineFrame in pairs(self.data.lineFrames) do
-            local line = lineFrame.line
-            line:SetColorTexture(line.dR, line.dG, line.dB, line.dA)
-        end
-    end
+    QuestieFrame.ResetHoverHighlights(self)
+    GameTooltip.ShownAsMapIcon = false
+end
+
+---@param self IconFrame
+function QuestieFrame.ResetHoverHighlights(self)
+    QuestieWaypoints.SetHighlighted(self.data, false)
 
     if self.data.touchedPins then
         for i = #self.data.touchedPins, 1, -1 do
             local entry = self.data.touchedPins[i]
             local icon = entry.icon;
-            icon.texture:SetVertexColor(unpack(entry.color));
+            -- A pin unloaded or recycled since was tinted for someone else: its color is not ours to restore
+            if icon.data == entry.data then
+                icon.texture:SetVertexColor(unpack(entry.color));
+            end
         end
         self.data.touchedPins = nil;
     end
-    GameTooltip.ShownAsMapIcon = false
 end
 
-function _Qframe:OnClick(button)
+---@param self IconTexture
+---@param r number
+---@param g number
+---@param b number
+---@param a number
+function _QuestieFrame.SetVertexColor(self, r, g, b, a)
+    self:OLDSetVertexColor(r, g, b, a)
+    --We save the colors to the texture object, this way we don't need to use GetVertexColor
+    self.r = r or 1
+    self.g = g or 1
+    self.b = b or 1
+    self.a = a or 1
+end
+
+-- Right clicks fall through to the map, so Blizzard zooms out/pings securely without causing taints.
+-- SetPassThroughButtons is blocked in combat, so frames acquired then retry once combat ends.
+---@param frame IconFrame
+function QuestieFrame.EnsureRightClickPassThrough(frame)
+    if frame:ShouldButtonPassThrough("RightButton") then
+        return
+    end
+    if InCombatLockdown() then
+        if (not frame.rightClickPassThroughQueued) then
+            frame.rightClickPassThroughQueued = QuestieCombatQueue:Queue(_QuestieFrame.RetryRightClickPassThrough, frame)
+        end
+        return
+    end
+    frame:SetPassThroughButtons("RightButton")
+end
+
+---@param frame IconFrame
+function _QuestieFrame.RetryRightClickPassThrough(frame)
+    frame.rightClickPassThroughQueued = nil
+    QuestieFrame.EnsureRightClickPassThrough(frame)
+end
+
+---@param self IconFrame
+function _QuestieFrame.OnClick(self, button)
     local uiMapId = self.UiMapID
 
     if uiMapId and WorldMapFrame:IsShown() and (not IsModifierKeyDown()) and (not self.miniMapIcon) then
-        local currentMapId = WorldMapFrame:GetMapID()
-        if button == "RightButton" then
-            local mapInfo = C_Map.GetMapInfo(currentMapId)
-            local currentMapParent = mapInfo.parentMapID
-
-            if currentMapParent and currentMapParent > 0 then
-                WorldMapFrame:SetMapID(currentMapParent)
-            end
-        else
-            if uiMapId ~= currentMapId then
-                WorldMapFrame:SetMapID(uiMapId);
-            end
+        if button == "LeftButton" and uiMapId ~= WorldMapFrame:GetMapID() then
+            QuestieCompat.OpenWorldMap(uiMapId)
         end
     else
         -- This will work in either the WorldMapFrame or the MiniMapFrame as long as there is an icon
         if uiMapId and button == "LeftButton" then
             local frameData = self.data
             if ChatEdit_GetActiveWindow() and frameData.QuestData then
-                if Questie.db.profile.trackerShowQuestLevel then
-                    ChatEdit_InsertLink(QuestieLink:GetQuestLinkString(frameData.QuestData.level, frameData.QuestData.name, frameData.Id))
-                else
-                    ChatEdit_InsertLink("[" .. frameData.QuestData.name .. " (" .. frameData.Id .. ")]")
-                end
+                ChatEdit_InsertLink(QuestieLink.GetQuestLinkStringById(frameData.Id))
             else
                 if frameData.Type == "available" and IsShiftKeyDown() then
-                    StaticPopupDialogs["QUESTIE_CONFIRMHIDE"]:SetQuest(frameData.Id)
-                    StaticPopup_Show("QUESTIE_CONFIRMHIDE")
+                    local questName = QuestieLib:GetColoredQuestName(frameData.Id, Questie.db.profile.enableTooltipsQuestLevel, false)
+                    local confirmText = l10n("Are you sure you want to hide the quest '%s'?\nIf this quest isn't actually available, please report it to us!", questName)
+                    Popup.Show("QUESTIE_CONFIRMHIDE", confirmText, nil, frameData.Id)
                 elseif frameData.Type == "manual" and IsShiftKeyDown() and (not frameData.ManualTooltipData.disableShiftToRemove) then
                     QuestieMap:UnloadManualFrames(frameData.id)
                 end
@@ -206,68 +253,52 @@ function _Qframe:OnClick(button)
         end
 
         -- Add waypoint
-        Questie.db.char._tom_waypoint = add and TomTom:AddWaypoint(uiMapId, x, y, { title = title, crazy = true, from = "Questie" })
-    end
-
-    -- Make sure we don't break the map ping feature - this allows us to ping our own icons.
-    if self.miniMapIcon and button == "RightButton" and (not IsModifierKeyDown()) then
-        local _, _, _, x, y = self:GetPoint()
-        Minimap:PingLocation(x, y)
+        Questie.db.char._tom_waypoint = add and TomTom:AddWaypoint(uiMapId, x, y, {title = title, crazy = true, from = "Questie"})
     end
 end
 
-function _Qframe:GlowUpdate()
-    if self.glow and self.glow.IsShown and self.glow:IsShown() then
+---@param self IconFrame
+function _QuestieFrame.GlowUpdate(self)
+    if self.glowTexture:IsShown() then
         --Due to this always being 1:1 we can assume that if one isn't correct, the other isn't either
         --We can also assume that both change at the same time so we only check one.
-        if (self.glow:GetWidth() ~= self:GetWidth() * 1.13) then ---self.glow:GetHeight() ~= self:GetHeight() * 1.13
-            self.glow:SetSize(self:GetWidth() * 1.13, self:GetHeight() * 1.13)
-            self.glow:SetPoint("CENTER", self, 0, 0)
+        if (self.glowTexture:GetWidth() ~= self:GetWidth() * 1.13) then ---self.glowTexture:GetHeight() ~= self:GetHeight() * 1.13
+            self.glowTexture:SetSize(self:GetWidth() * 1.13, self:GetHeight() * 1.13)
         end
-        if self.data and self.data.ObjectiveData and self.data.ObjectiveData.Color and self.glowTexture then
+        if self.data and self.data.ObjectiveData and self.data.ObjectiveData.Color then
             --Due to us now saving the alpha inside of the texture we don't need to check the main texture anymore.
             --The question is is it faster to get and compare or just set straight up?
             if (self.glowTexture.r ~= self.data.ObjectiveData.Color[1] or self.glowTexture.g ~= self.data.ObjectiveData.Color[2] or self.glowTexture.b ~= self.data.ObjectiveData.Color[3] or self.texture.a ~= self.glowTexture.a) then
-                self.glowTexture:SetVertexColor(self.data.ObjectiveData.Color[1], self.data.ObjectiveData.Color[2], self.data.ObjectiveData.Color[3], self.texture.a or 1)
+                self.glowTexture:SetVertexColor(self.data.ObjectiveData.Color[1], self.data.ObjectiveData.Color[2], self.data.ObjectiveData.Color[3],
+                    self.texture.a or 1)
             end
         end
     end
 end
 
-function _Qframe:BaseOnShow()
+---@param self IconFrame
+function _QuestieFrame.BaseOnShow(self)
     local data = self.data
 
-    if data and data.Type and data.Type == "complete" then
-        self:SetFrameLevel(self:GetFrameLevel() + 1)
-    end
     if ((self.miniMapIcon and Questie.db.profile.alwaysGlowMinimap) or ((not self.miniMapIcon) and Questie.db.profile.alwaysGlowMap)) and
         data and data.ObjectiveData and
         data.ObjectiveData.Color and
         (data.Type and (data.Type ~= "available" and data.Type ~= "complete")
         ) then
-        self.glow:SetWidth(self:GetWidth() * 1.13)
-        self.glow:SetHeight(self:GetHeight() * 1.13)
-        self.glow:SetPoint("CENTER", self, 0, 0)
+        self.glowTexture:SetSize(self:GetWidth() * 1.13, self:GetHeight() * 1.13)
         local _, _, _, alpha = self.texture:GetVertexColor()
         self.glowTexture:SetVertexColor(data.ObjectiveData.Color[1], data.ObjectiveData.Color[2], data.ObjectiveData.Color[3], alpha or 1)
-        self.glow:Show()
-        local frameLevel = self:GetFrameLevel()
-        if frameLevel > 0 then
-            self.glow:SetFrameLevel(frameLevel - 1)
-        end
+        self.glowTexture:Show()
     end
 end
 
-function _Qframe:BaseOnHide()
-    local data = self.data
-
-    if data and data.Type and data.Type == "complete" then
-        self:SetFrameLevel(self:GetFrameLevel() - 1)
-    end
-    self.glow:Hide()
+---@param self IconFrame
+function _QuestieFrame.BaseOnHide(self)
+    self.glowTexture:Hide()
 end
 
-function _Qframe:UpdateTexture(texture)
+---@param self IconFrame
+function _QuestieFrame.UpdateTexture(self, texture)
     --Different settings depending on noteType
     local globalScale
     local objectiveColor
@@ -285,7 +316,29 @@ function _Qframe:UpdateTexture(texture)
 
     self.texture:SetTexture(texture)
     --self.data.Icon = texture;
-    local colors = { 1, 1, 1 }
+    local colors = {1, 1, 1}
+
+    if self.data.StarterType then
+        if self.data.StarterType == "itemFromMonster" or self.data.StarterType == "itemFromObject" then
+            self.overlayTexture:SetTexture("Interface/AddOns/Questie/Icons/loot_overlay.png")
+        elseif self.data.StarterType == "Object" then
+            self.overlayTexture:SetTexture("Interface/AddOns/Questie/Icons/object_overlay.png")
+        end
+        self.overlayTexture:Show()
+    else
+        self.overlayTexture:Hide()
+        self.overlayTexture:SetTexture() -- clear the texture
+    end
+
+    --[[if self.data.FinisherType then
+        if self.data.FinisherType == "Object" then
+            self.overlayTexture:SetTexture("Interface/AddOns/Questie/Icons/object_overlay.png")
+        end
+        self.overlayTexture:Show()
+    else
+        self.overlayTexture:Hide()
+        self.overlayTexture:SetTexture()
+    end]] -- need to see why followup quest from object has no cogwheel anymore
 
     if self.data.IconColor ~= nil and objectiveColor then
         colors = self.data.IconColor
@@ -294,27 +347,34 @@ function _Qframe:UpdateTexture(texture)
 
     if self.data.IconScale then
         local scale = 16 * ((self.data:GetIconScale() or 1) * (globalScale or 0.7));
-        self:SetWidth(scale)
-        self:SetHeight(scale)
+        self:SetSize(scale, scale)
     else
-        self:SetWidth(16)
-        self:SetHeight(16)
+        self:SetSize(16, 16)
+    end
+
+    -- Party member objectives (ones the local player does not need) are dimmed so they are
+    -- visually distinct from the player's own quest icons. Frame alpha composes with the
+    -- texture/minimap fade alpha. Runs on every draw, so recycled frames reset to 1.
+    if self.data.ObjectiveData and self.data.ObjectiveData.IsPartyObjective then
+        self:SetAlpha(0.5)
+    else
+        self:SetAlpha(1)
     end
 end
 
-function _Qframe:Unload()
+---@param self IconFrame
+function _QuestieFrame.Unload(self)
     if not self._loaded then
+        -- Its paths draw without it, so they go now rather than once the draw queue reaches it.
+        QuestieWaypoints.RemoveOwner(self)
         self._needsUnload = true
         return -- icon is still in the draw queue
     end
     self._needsUnload = nil
     self._loaded = nil
-    --Questie:Debug(Questie.DEBUG_SPAM, "[_Qframe:Unload]")
-    self:SetScript("OnUpdate", nil)
+
     self:SetScript("OnShow", nil)
     self:SetScript("OnHide", nil)
-    self:SetFrameStrata("FULLSCREEN");
-    self:SetFrameLevel(0);
     self.isManualIcon = false
 
     -- Reset questIdFrames so they won't be toggled again
@@ -333,32 +393,22 @@ function _Qframe:Unload()
     end
     self.shouldBeShowing = nil
     self.faded = nil
+    self._hidden_by_flash = nil
     HBDPins:RemoveMinimapIcon(Questie, self)
     HBDPins:RemoveWorldMapIcon(Questie, self)
     QuestieDBMIntegration:UnregisterHudQuestIcon(tostring(self))
 
-    if (self.texture) then
-        self.texture:SetVertexColor(1, 1, 1, 1)
-    end
+    self.texture:SetVertexColor(1, 1, 1, 1)
     self.miniMapIcon = nil;
-    self:SetScript("OnUpdate", nil)
 
-    if self.fadeLogicTimer then
-        self.fadeLogicTimer:Cancel();
-    end
-    if self.glowLogicTimer then
-        self.glowLogicTimer:Cancel();
-    end
-    --Unload potential waypoint frames that are used for pathing.
-    if self.data and self.data.lineFrames then
-        for _, lineFrame in pairs(self.data.lineFrames) do
-            lineFrame:Unload();
-        end
-    end
+    -- Release the patrol paths this icon owns.
+    QuestieWaypoints.RemoveOwner(self)
+    self.minimapTwin = nil
 
     if self.OnHide then self:OnHide() end -- the event might trigger after OnHide=nil even if its set after self:Hide()
     self:Hide()
-    self.glow:Hide()
+    self.glowTexture:Hide()
+    self.overlayTexture:Hide()
     self.data = nil -- Just to be safe
     self.x = nil
     self.y = nil
@@ -367,55 +417,35 @@ function _Qframe:Unload()
     self.lastGlowFade = nil
     self.worldX = nil
     self.worldY = nil
-    QuestieFramePool:RecycleFrame(self)
 end
 
-function _Qframe:FadeOut()
+---@param self IconFrame
+function _QuestieFrame.FadeOut(self)
     if not self.faded then
         self.faded = true
-        if self.texture then
-            local r, g, b = self.texture:GetVertexColor()
-            self.texture:SetVertexColor(r, g, b, Questie.db.profile.iconFadeLevel)
-        end
-        if self.glowTexture then
-            local r, g, b = self.glowTexture:GetVertexColor()
-            self.glowTexture:SetVertexColor(r, g, b, Questie.db.profile.iconFadeLevel)
-        end
-        if self.data.lineFrames then
-            for _, lineFrame in pairs(self.data.lineFrames) do
-                local line = lineFrame.line
-                if line then
-                    line:SetColorTexture(line.dR, line.dG, line.dB, Questie.db.global.iconFadeLevel)
-                end
-            end
-        end
+        local r, g, b = self.texture:GetVertexColor()
+        self.texture:SetVertexColor(r, g, b, Questie.db.profile.iconFadeLevel)
+        r, g, b = self.glowTexture:GetVertexColor()
+        self.glowTexture:SetVertexColor(r, g, b, Questie.db.profile.iconFadeLevel)
+        QuestieWaypoints.OwnerChanged(self)
     end
 end
 
-function _Qframe:FadeIn()
+---@param self IconFrame
+function _QuestieFrame.FadeIn(self)
     if self.faded then
         self.faded = nil
-        if self.texture then
-            local r, g, b = self.texture:GetVertexColor()
-            self.texture:SetVertexColor(r, g, b, 1)
-        end
-        if self.glowTexture then
-            local r, g, b = self.glowTexture:GetVertexColor()
-            self.glowTexture:SetVertexColor(r, g, b, 1)
-        end
-        if self.data.lineFrames then
-            for _, lineFrame in pairs(self.data.lineFrames) do
-                local line = lineFrame.line
-                if line then
-                    line:SetColorTexture(line.dR, line.dG, line.dB, line.dA)
-                end
-            end
-        end
+        local r, g, b = self.texture:GetVertexColor()
+        self.texture:SetVertexColor(r, g, b, 1)
+        r, g, b = self.glowTexture:GetVertexColor()
+        self.glowTexture:SetVertexColor(r, g, b, 1)
+        QuestieWaypoints.OwnerChanged(self)
     end
 end
 
 --- This is needed because HBD will show the icons again after switching zones and stuff like that
-function _Qframe:FakeHide()
+---@param self IconFrame
+function _QuestieFrame.FakeHide(self)
     if not self.hidden then
         self.shouldBeShowing = self:IsShown();
         self._show = self.Show;
@@ -423,21 +453,18 @@ function _Qframe:FakeHide()
             self.shouldBeShowing = true;
         end
         self:Hide();
-        if self.data.lineFrames then
-            for _, line in pairs(self.data.lineFrames) do
-                line:Hide()
-            end
-        end
         self._hide = self.Hide;
         self.Hide = function()
             self.shouldBeShowing = false;
         end
         self.hidden = true
+        QuestieWaypoints.OwnerChanged(self)
     end
 end
 
 --- This is needed because HBD will show the icons again after switching zones and stuff like that
-function _Qframe:FakeShow()
+---@param self IconFrame
+function _QuestieFrame.FakeShow(self)
     if self.hidden then
         self.hidden = false
         self.Show = self._show;
@@ -446,18 +473,15 @@ function _Qframe:FakeShow()
         self._hide = nil
         if self.shouldBeShowing then
             self:Show();
-            if self.data.lineFrames then
-                for _, line in pairs(self.data.lineFrames) do
-                    line:Show()
-                end
-            end
         end
+        QuestieWaypoints.OwnerChanged(self)
     end
 end
 
 ---Checks wheather the frame/icon should be hidden or not. Only for quest icons/frames.
+---@param self IconFrame
 ---@return boolean @True if the frame/icon should be hidden and :FakeHide() should be called, false otherwise
-function _Qframe:ShouldBeHidden()
+function _QuestieFrame.ShouldBeHidden(self)
     local profile = Questie.db.profile
     local data = self.data
     local iconType = data.Type -- v6.5.1 values: available, complete, manual, monster, object, item, event. This function is not called with manual.
@@ -472,26 +496,29 @@ function _Qframe:ShouldBeHidden()
     local raid = QuestieDB.IsRaidQuest(questId)
     local pvp = QuestieDB.IsPvPQuest(questId)
     local normal = not (repeatable or event or dungeon or raid or pvp)
+    local itemStart = (data.StarterType ~= nil)
 
     if (not profile.enabled) -- all quest icons disabled
         or ((not profile.enableMapIcons) and (not self.miniMapIcon))
         or ((not profile.enableMiniMapIcons) and (self.miniMapIcon))
         or ((not profile.enableTurnins) and iconType == "complete")
         or ((not profile.enableObjectives) and (iconType == "monster" or iconType == "object" or iconType == "event" or iconType == "item"))
-        or (profile.hideUnexploredMapIcons and not QuestieMap.utils:IsExplored(self.UiMapID, self.x, self.y)) -- Hides unexplored map icons
-        or (profile.hideUntrackedQuestsMapIcons and not QuestieQuest:ShouldShowQuestNotes(questId))           -- Hides untracked map icons
+        or (profile.hideUnexploredMapIcons and not QuestieMap.utils.IsExplored(self.UiMapID, self.x, self.y)) -- Hides unexplored map icons
+        or (profile.hideUntrackedQuestsMapIcons and iconType ~= "available" and not QuestieQuest:ShouldShowQuestNotes(questId)) -- Hides untracked map icons
         or (data.ObjectiveData and data.ObjectiveData.HideIcons)
         or (data.QuestData and data.QuestData.HideIcons and iconType ~= "complete")
         -- Hide only available quest icons of following quests. I.e. show objectives and complete icons always (when they are in questlog).
         -- i.e. (iconType == "available")  ==  (iconType ~= "monster" and iconType ~= "object" and iconType ~= "event" and iconType ~= "item" and iconType ~= "complete"):
         or (iconType == "available"
-            and ((not DailyQuests:IsActiveDailyQuest(questId)) -- hide not-today-dailies
+            and (
+                (not profile.showAvailableQuests)
                 or ((not profile.enableAvailable) and normal)
                 or ((not profile.showRepeatableQuests) and repeatable)
                 or ((not profile.showEventQuests) and event)
                 or ((not profile.showDungeonQuests) and dungeon)
                 or ((not profile.showRaidQuests) and raid)
                 or ((not profile.showPvPQuests) and pvp)
+                or ((not profile.enableAvailableItems) and itemStart)
                 or (IsSoD and QuestieDB.IsRuneAndShouldBeHidden(questId))
             -- this quest group isn't loaded at all while disabled:
             -- or ((not questieCharDB.showAQWarEffortQuests) and QuestieQuestBlacklist.AQWarEffortQuests[questId])

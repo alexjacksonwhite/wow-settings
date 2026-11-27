@@ -15,16 +15,11 @@ local npFramesCount = 0
 local activeTargetFrame
 
 
--- Not used
-function QuestieNameplate:Initialize()
-    -- Nothing to initialize
-end
-
 ---@param token string
 function QuestieNameplate:NameplateCreated(token)
-    Questie:Debug(Questie.DEBUG_SPAM, "[QuestieNameplate:NameplateCreated]")
+    Questie.Debug(Questie.DEBUG_SPAM, "[QuestieNameplate:NameplateCreated]")
     -- if nameplates are disabled, don't create new nameplates.
-    if (not Questie.db.profile.nameplateEnabled) then
+    if (not Questie.db.profile.nameplateEnabled) or (Questie.IsForever and IsInInstance()) then
         return
     end
 
@@ -40,13 +35,13 @@ function QuestieNameplate:NameplateCreated(token)
         return
     end
 
-    local unitType, _, _, _, _, npcId, _ = strsplit("-", unitGUID)
+    local unitType, _, _, _, _, _, _ = strsplit("-", unitGUID)
     if unitType ~= "Creature" and unitType ~= "Vehicle" then
         -- We only draw name plates on NPCs/creatures and Vehicles (oddness with Chillmaw being a Vehicle?!?!) and skip players, pets, etc
         return
     end
 
-    local icon = _QuestieNameplate.GetValidIcon(QuestieTooltips.lookupByKey["m_" .. npcId])
+    local icon = QuestieNameplate.GetIcon(unitGUID)
 
     if icon then
         activeGUIDs[unitGUID] = token
@@ -60,47 +55,77 @@ end
 
 ---@param token string
 function QuestieNameplate:NameplateDestroyed(token)
-    Questie:Debug(Questie.DEBUG_SPAM, "[QuestieNameplate:NameplateDestroyed]")
+    Questie.Debug(Questie.DEBUG_SPAM, "[QuestieNameplate:NameplateDestroyed]")
 
-    if (not Questie.db.profile.nameplateEnabled) then
-        return
-    end
-
-    local unitGUID = UnitGUID(token)
-
-    if unitGUID and activeGUIDs[unitGUID] then
-        activeGUIDs[unitGUID] = nil
-        _QuestieNameplate.RemoveFrame(unitGUID)
-    end
-end
-
-function QuestieNameplate:UpdateNameplate()
-    Questie:Debug(Questie.DEBUG_SPAM, "[QuestieNameplate:UpdateNameplate]")
-
-    for guid, token in pairs(activeGUIDs) do
-
-        local unitName, _ = UnitName(token)
-        local _, _, _, _, _, npcId, _ = strsplit("-", guid)
-
-        if (not unitName) or (not npcId) then
-            return
-        end
-
-        local icon = _QuestieNameplate.GetValidIcon(QuestieTooltips.lookupByKey["m_" .. npcId])
-
-        if icon then
-            local frame = _QuestieNameplate.GetFrame(guid)
-            -- check if the texture needs to be changed
-            if frame.lastIcon ~= icon then
-                frame.lastIcon = icon
-                frame.Icon:SetTexture(icon)
-            end
-        else
-            -- tooltip removed but we still have the frame active, remove it
+    -- The removed unit's GUID may be missing or restricted. Clean up the identity we recorded at creation.
+    for guid, activeToken in pairs(activeGUIDs) do
+        if activeToken == token then
             activeGUIDs[guid] = nil
             _QuestieNameplate.RemoveFrame(guid)
         end
     end
+end
+
+function QuestieNameplate:UpdateNameplate()
+    Questie.Debug(Questie.DEBUG_SPAM, "[QuestieNameplate:UpdateNameplate]")
+
+    for guid, token in pairs(activeGUIDs) do
+        local unitName, _ = UnitName(token)
+        if unitName then
+            local icon = QuestieNameplate.GetIcon(guid)
+
+            if icon then
+                local frame = _QuestieNameplate.GetFrame(guid)
+                -- check if the texture needs to be changed
+                if frame.lastIcon ~= icon then
+                    frame.lastIcon = icon
+                    frame.Icon:SetTexture(icon)
+                end
+            else
+                -- tooltip removed but we still have the frame active, remove it
+                activeGUIDs[guid] = nil
+                _QuestieNameplate.RemoveFrame(guid)
+            end
+        end
+    end
+end
+
+---@param xPos number
+---@param yPos number
+---@param scale number
+function QuestieNameplate.SetIconPosition(xPos, yPos, scale)
+    QuestieNameplate.SetIconXPosition(xPos)
+    QuestieNameplate.SetIconYPosition(yPos)
+    QuestieNameplate.SetIconScale(scale)
+
+    QuestieNameplate:RedrawIcons()
+end
+
+---@param xPos number
+function QuestieNameplate.SetIconXPosition(xPos)
+    if (type(xPos) ~= "number") then
+        return
+    end
+
+    Questie.db.profile.nameplateX = xPos
+end
+
+---@param yPos number
+function QuestieNameplate.SetIconYPosition(yPos)
+    if (type(yPos) ~= "number") then
+        return
+    end
+
+    Questie.db.profile.nameplateY = yPos
+end
+
+---@param scale number
+function QuestieNameplate.SetIconScale(scale)
+    if (type(scale) ~= "number") then
+        return
+    end
+
+    Questie.db.profile.nameplateScale = scale
 end
 
 function QuestieNameplate:RedrawIcons()
@@ -120,10 +145,25 @@ function QuestieNameplate:HideCurrentFrames()
     end
 end
 
-function QuestieNameplate:DrawTargetFrame()
-    Questie:Debug(Questie.DEBUG_SPAM, "[QuestieNameplate:DrawTargetFrame]")
+---@param guid string
+---@return string | nil
+function QuestieNameplate.GetIcon(guid)
+    if (not guid) then
+        return nil
+    end
 
-    if (not Questie.db.profile.nameplateTargetFrameEnabled) then
+    local _, _, _, _, _, npcId, _ = strsplit("-", guid)
+    if (not npcId) then
+        return nil
+    end
+
+    return _QuestieNameplate.GetValidIcon(QuestieTooltips.lookupByKey["m_" .. npcId])
+end
+
+function QuestieNameplate:DrawTargetFrame()
+    Questie.Debug(Questie.DEBUG_SPAM, "[QuestieNameplate:DrawTargetFrame]")
+
+    if (not Questie.db.profile.nameplateTargetFrameEnabled) or (Questie.IsForever and IsInInstance()) then
         return
     end
 
@@ -141,13 +181,13 @@ function QuestieNameplate:DrawTargetFrame()
         return
     end
 
-    local unitType, _, _, _, _, npcId, _ = strsplit("-", unitGUID)
+    local unitType, _, _, _, _, _, _ = strsplit("-", unitGUID)
     if unitType ~= "Creature" and unitType ~= "Vehicle" then
         -- We only draw name plates on NPCs/creatures and Vehicles (oddness with Chillmaw being a Vehicle?!?!) and skip players, pets, etc
         return
     end
 
-    local icon = _QuestieNameplate.GetValidIcon(QuestieTooltips.lookupByKey["m_" .. npcId])
+    local icon = QuestieNameplate.GetIcon(unitGUID)
     if (not icon) then
         return
     end
@@ -181,7 +221,6 @@ function QuestieNameplate:RedrawFrameIcon()
     activeTargetFrame:SetPoint("RIGHT", Questie.db.profile.nameplateTargetFrameX, Questie.db.profile.nameplateTargetFrameY)
 end
 
-
 ---@param guid string
 function _QuestieNameplate.GetFrame(guid)
     if npFrames[guid] then
@@ -199,7 +238,7 @@ function _QuestieNameplate.GetFrame(guid)
 
     local iconScale = Questie.db.profile.nameplateScale
 
-    frame:SetFrameStrata("LOW")
+    frame:SetFrameStrata("HIGH")
     frame:SetFrameLevel(10)
     frame:SetWidth(16 * iconScale)
     frame:SetHeight(16 * iconScale)
@@ -240,6 +279,14 @@ function _QuestieNameplate.GetTargetFrameIconFrame()
     elseif SUFUnittarget then
         targetFrame = SUFUnittarget
         frame:SetFrameLevel(SUFUnittarget:GetFrameLevel() + 1)
+    elseif XPerl_Target then
+        targetFrame = XPerl_Target
+    elseif EllesmereUIUnitFrames_Target then
+        targetFrame = EllesmereUIUnitFrames_Target
+        strata = "MEDIUM"
+    elseif LUFUnittarget and LUFUnittarget:IsEnabled() then
+        targetFrame = LUFUnittarget
+        strata = LUFUnittarget:GetFrameStrata()
     end
 
     frame:SetParent(targetFrame)
@@ -281,18 +328,24 @@ function _QuestieNameplate.GetValidIcon(tooltips) -- helper function to get the 
             tooltip.objective:Update() -- get latest qlog data if its outdated
             if (not tooltip.objective.Completed) and tooltip.objective.Icon then
                 -- If the tooltip icon is Questie.ICON_TYPE_OBJECT we use Questie.ICON_TYPE_LOOT because NPCs should never show
-                -- a cogwheel icon.
+                -- a cogwheel icon (for pfquest only).
                 local iconType = tooltip.objective.Icon
-                if iconType == Questie.ICON_TYPE_OBJECT or iconType == Questie.ICON_TYPE_LOOT then
-                    return Questie.icons["loot"]
+                if iconType == Questie.ICON_TYPE_LOOT then
+                    return Questie.db.profile.iconTheme == 'pfquest' and Questie.icons["loot"] or Questie.db.profile.ICON_LOOT or Questie.icons["loot"]
+                elseif iconType == Questie.ICON_TYPE_OBJECT then
+                    return Questie.db.profile.iconTheme == 'pfquest' and Questie.icons["loot"] or Questie.db.profile.ICON_LOOT or Questie.icons["loot"]
                 elseif iconType == Questie.ICON_TYPE_SLAY then
-                    return Questie.icons["slay"]
+                    return Questie.db.profile.iconTheme == 'pfquest' and Questie.icons["slay"] or Questie.db.profile.ICON_SLAY or Questie.icons["slay"]
                 elseif iconType == Questie.ICON_TYPE_EVENT then
-                    return Questie.icons["event"]
+                    return Questie.db.profile.iconTheme == 'pfquest' and Questie.icons["event"] or Questie.db.profile.ICON_EVENT or Questie.icons["event"]
                 elseif iconType == Questie.ICON_TYPE_TALK then
-                    return Questie.icons["talk"]
+                    return Questie.db.profile.iconTheme == 'pfquest' and Questie.icons["talk"] or Questie.db.profile.ICON_TALK or Questie.icons["talk"]
                 elseif iconType == Questie.ICON_TYPE_INTERACT then
-                    return Questie.icons["interact"]
+                    return Questie.db.profile.iconTheme == 'pfquest' and Questie.icons["interact"] or Questie.db.profile.ICON_INTERACT or Questie.icons["interact"]
+                elseif iconType == Questie.ICON_TYPE_MOUNT_UP then
+                    return Questie.db.profile.iconTheme == 'pfquest' and Questie.icons["mount_up"] or Questie.db.profile.MOUNT_UP or Questie.icons["mount_up"]
+                elseif iconType == Questie.ICON_TYPE_PET_BATTLE then
+                    return Questie.db.profile.iconTheme == 'pfquest' and Questie.icons["petbattle"] or Questie.db.profile.ICON_TYPE_PET_BATTLE or Questie.icons["petbattle"]
                 --? icon types below here are never reached or just not used on nameplates ?
                 elseif iconType == Questie.ICON_TYPE_AVAILABLE or iconType == Questie.ICON_TYPE_AVAILABLE_GRAY then
                     return Questie.icons["available"]
@@ -305,5 +358,3 @@ function _QuestieNameplate.GetValidIcon(tooltips) -- helper function to get the 
         end
     end
 end
-
-return QuestieNameplate

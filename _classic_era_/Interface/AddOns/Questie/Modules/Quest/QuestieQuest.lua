@@ -1,7 +1,10 @@
+---@type QuestieCompat
+local QuestieCompat = QuestieLoader:ImportModule("QuestieCompat")
+
 ---@class QuestieQuest
 local QuestieQuest = QuestieLoader:CreateModule("QuestieQuest")
----@type QuestieQuestPrivate
 QuestieQuest.private = QuestieQuest.private or {}
+---@class QuestieQuestPrivate
 local _QuestieQuest = QuestieQuest.private
 -------------------------
 --Import modules.
@@ -18,12 +21,12 @@ local QuestieTracker = QuestieLoader:ImportModule("QuestieTracker")
 local QuestieDBMIntegration = QuestieLoader:ImportModule("QuestieDBMIntegration")
 ---@type QuestieMap
 local QuestieMap = QuestieLoader:ImportModule("QuestieMap")
+---@type QuestiePartyObjectives
+local QuestiePartyObjectives = QuestieLoader:ImportModule("QuestiePartyObjectives")
+---@type QuestieFramePool
+local QuestieFramePool = QuestieLoader:ImportModule("QuestieFramePool")
 ---@type QuestieLib
 local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
----@type QuestiePlayer
-local QuestiePlayer = QuestieLoader:ImportModule("QuestiePlayer")
----@type TaskQueue
-local TaskQueue = QuestieLoader:ImportModule("TaskQueue")
 ---@type QuestieDB
 local QuestieDB = QuestieLoader:ImportModule("QuestieDB")
 ---@type ZoneDB
@@ -38,6 +41,8 @@ local QuestieMenu = QuestieLoader:ImportModule("QuestieMenu")
 local l10n = QuestieLoader:ImportModule("l10n")
 ---@type QuestLogCache
 local QuestLogCache = QuestieLoader:ImportModule("QuestLogCache")
+---@type ActiveQuests
+local ActiveQuests = QuestieLoader:ImportModule("ActiveQuests")
 ---@type AvailableQuests
 local AvailableQuests = QuestieLoader:ImportModule("AvailableQuests")
 ---@type Phasing
@@ -46,29 +51,50 @@ local Phasing = QuestieLoader:ImportModule("Phasing")
 local QuestFinisher = QuestieLoader:ImportModule("QuestFinisher")
 ---@type DistanceUtils
 local DistanceUtils = QuestieLoader:ImportModule("DistanceUtils")
+---@type ThreadLib
+local ThreadLib = QuestieLoader:ImportModule("ThreadLib")
+---@type CommsVisibility
+local CommsVisibility = QuestieLoader:ImportModule("CommsVisibility")
 
 --We should really try and squeeze out all the performance we can, especially in this.
 local tostring = tostring;
 local tinsert = table.insert;
 local pairs = pairs;
+local coYield = coroutine.yield;
 
-local NOP_FUNCTION = function()
-end
-local ERR_FUNCTION = function(err)
-    print(err)
-    print(debugstack())
-end
+local NOP_FUNCTION = function() end
 
 -- forward declaration
 local _UnloadAlreadySpawnedIcons
 local _RegisterObjectiveTooltips, _DetermineIconsToDraw, _GetIconsSortedByDistance
 local _DrawObjectiveIcons, _DrawObjectiveWaypoints
 
-local HBD = LibStub("HereBeDragonsQuestie-2.0")
+---Whether drawing for the acceptance must stop: the quest left the quest log or was accepted again while it yielded.
+---Drawing without an acceptance (party objectives) never stops here.
+---@param acceptance Acceptance?
+---@return boolean
+local function _HasEnded(acceptance)
+    return acceptance ~= nil and (not ActiveQuests.IsCurrent(acceptance))
+end
+
+---@type HBD
+local HBD = QuestieLoader:ImportModule("HBD")
+
+-- this variable defines how many operations to run (batched at a time) before yielding for a frame.
+-- 1 would mean yielding every operation (so lower = slower but less lag)
+-- this variable is not a hard limit when invoked, but rather a guideline;
+-- each code block may put a modifier on it, for instance 10x  if the loop is lightweight
+local TICKS_PER_YIELD = 60
+
+if Questie.IsHardcore then
+    -- The addon timing restrictions from the Blizzard watchdog are much higher for HC servers.
+    -- Therefore we need a quite low tick rate to make sure we don't get bitten on less performant machines.
+    TICKS_PER_YIELD = 30
+end
 
 function QuestieQuest:Initialize()
-    Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest]: Getting all completed quests")
-    Questie.db.char.complete = GetQuestsCompleted()
+    Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest]: Getting all completed quests")
+    Questie.db.char.complete = QuestieCompat.GetQuestsCompleted()
 
     QuestieProfessions:Update()
     QuestieReputation:Update(true)
@@ -76,7 +102,7 @@ end
 
 ---@param category AutoBlacklistString
 function QuestieQuest.ResetAutoblacklistCategory(category)
-    Questie:Debug(Questie.DEBUG_SPAM, "[QuestieQuest]: Resetting autoblacklist category", category)
+    Questie.Debug(Questie.DEBUG_SPAM, "[QuestieQuest]: Resetting autoblacklist category", category)
     for questId, questCategory in pairs(QuestieDB.autoBlacklist) do
         if questCategory == category then
             QuestieDB.autoBlacklist[questId] = nil
@@ -85,128 +111,195 @@ function QuestieQuest.ResetAutoblacklistCategory(category)
 end
 
 function QuestieQuest.ToggleAvailableQuests(showIcons)
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:ToggleAvailableQuests] showIcons:", showIcons)
-    if showIcons then
-        AvailableQuests.CalculateAndDrawAll()
-    end
-    QuestieQuest:ToggleNotes(showIcons)
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:ToggleAvailableQuests] showIcons:", showIcons)
+
+    ThreadLib.ThreadCallbackInstant(
+        function()
+            QuestieQuest:GetAllQuestIds() -- add notes that weren't added from previous hidden state
+        end,
+        function()
+            AvailableQuests.CalculateAndDrawAll(function()
+                ThreadLib.ThreadInstant(function()
+                    if showIcons then
+                        QuestieQuest:ShowQuestIcons()
+                    else
+                        QuestieQuest:HideQuestIcons()
+                    end
+                end)
+            end)
+        end
+    )
 end
 
 function QuestieQuest:ToggleNotes(showIcons)
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:ToggleNotes] showIcons:", showIcons)
-    QuestieQuest:GetAllQuestIds() -- add notes that weren't added from previous hidden state
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:ToggleNotes] showIcons:", showIcons)
 
-    if showIcons then
-        _QuestieQuest:ShowQuestIcons()
-        _QuestieQuest:ShowManualIcons()
-    else
-        _QuestieQuest:HideQuestIcons()
-        _QuestieQuest:HideManualIcons()
+    ThreadLib.ThreadCallbackInstant(
+        function()
+            QuestieQuest:GetAllQuestIds() -- add notes that weren't added from previous hidden state
+        end,
+        function()
+            ThreadLib.ThreadInstant(function()
+                if showIcons then
+                    QuestieQuest:ShowQuestIcons()
+                    _QuestieQuest:ShowManualIcons()
+                else
+                    QuestieQuest:HideQuestIcons()
+                    _QuestieQuest:HideManualIcons()
+                end
+            end)
+        end
+    )
+end
+
+---Updates all quest icons to ensure they are correctly shown/hidden, e.g. after a focus change. Manual icons stay as they are.
+---Icons of hidden quests already exist, so the quest log is not rebuilt; that would redraw the finishers of complete quests.
+---@param showIcons boolean @ Whether to show or hide the icons
+function QuestieQuest.ToggleQuestNotes(showIcons)
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest.ToggleQuestNotes] showIcons:", showIcons)
+
+    ThreadLib.ThreadInstant(function()
+        if showIcons then
+            QuestieQuest:ShowQuestIcons()
+        else
+            QuestieQuest:HideQuestIcons()
+        end
+    end)
+end
+
+--- Shows all quest icons. Needs to be called from a coroutine.
+function QuestieQuest:ShowQuestIcons()
+    assert(coroutine.running(), "ShowQuestIcons must be called from a coroutine")
+
+    local trackerHiddenQuests = Questie.db.char.TrackerHiddenQuests
+    local questCount = 0
+    for questId, frameList in pairs(QuestieMap.questIdFrames) do
+        if (not trackerHiddenQuests) or (not trackerHiddenQuests[questId]) then -- Skip quests which are completely hidden from the Tracker menu
+            for _, frameName in pairs(frameList) do -- this may seem a bit expensive, but its actually really fast due to the order things are checked
+                ---@type IconFrame
+                local icon = _G[frameName];
+                local objectiveString = tostring(questId) .. " " .. tostring(icon.data.ObjectiveIndex)
+                if (not Questie.db.char.TrackerHiddenObjectives) or (not Questie.db.char.TrackerHiddenObjectives[objectiveString]) then
+                    if icon ~= nil and icon.hidden and (not icon:ShouldBeHidden()) then
+                        icon:FakeShow()
+                    end
+                    if icon.data.QuestData.FadeIcons and icon.data.Type ~= "complete" then
+                        icon:FadeOut()
+                    else
+                        icon:FadeIn()
+                    end
+                end
+            end
+        end
+
+        questCount = questCount + 1
+        if questCount >= TICKS_PER_YIELD then
+            questCount = 0
+            coYield()
+        end
     end
 end
 
-function _QuestieQuest:ShowQuestIcons()
-    local trackerHiddenQuests = Questie.db.char.TrackerHiddenQuests
-    for questId, frameList in pairs(QuestieMap.questIdFrames) do
-        if (not trackerHiddenQuests) or (not trackerHiddenQuests[questId]) then -- Skip quests which are completely hidden from the Tracker menu
-            for _, frameName in pairs(frameList) do                             -- this may seem a bit expensive, but its actually really fast due to the order things are checked
-                ---@type IconFrame
-                local icon = _G[frameName];
-                if not icon.data then
-                    error("Desync! Icon has not been removed correctly, but has already been reset. Skipping frame \"" .. frameName .. "\" for quest " .. questId)
-                else
-                    local objectiveString = tostring(questId) .. " " .. tostring(icon.data.ObjectiveIndex)
-                    if (not Questie.db.char.TrackerHiddenObjectives) or (not Questie.db.char.TrackerHiddenObjectives[objectiveString]) then
-                        if icon ~= nil and icon.hidden and (not icon:ShouldBeHidden()) then
-                            icon:FakeShow()
+-- Manual notes follow map visibility and exploration without quest-specific filters.
+---@param icon IconFrame
+---@return boolean
+local function _ShouldShowManualIcon(icon)
+    local profile = Questie.db.profile
+    if (not profile.enabled) then
+        return false
+    end
 
-                            if icon.data.lineFrames then
-                                for _, lineIcon in pairs(icon.data.lineFrames) do
-                                    lineIcon:FakeShow()
-                                end
-                            end
-                        end
-                        if (icon.data.QuestData.FadeIcons or (icon.data.ObjectiveData and icon.data.ObjectiveData.FadeIcons)) and icon.data.Type ~= "complete" then
-                            icon:FadeOut()
-                        else
-                            icon:FadeIn()
-                        end
-                    end
+    if profile.hideUnexploredMapIcons and icon.manualType ~= "any" and (not QuestieMap.utils.IsExplored(icon.UiMapID, icon.x, icon.y)) then
+        return false
+    end
+
+    if icon.miniMapIcon then
+        return profile.enableMiniMapIcons
+    end
+    return profile.enableMapIcons
+end
+
+function _QuestieQuest:ShowManualIcons()
+    for _, townsfolk in pairs(QuestieMap.manualFrames) do
+        for _, frameList in pairs(townsfolk) do
+            for _, frameName in pairs(frameList) do
+                local icon = _G[frameName];
+                if icon ~= nil and icon.hidden and _ShouldShowManualIcon(icon) then
+                    icon:FakeShow()
                 end
             end
         end
     end
 end
 
-function _QuestieQuest:ShowManualIcons()
-    for _, frameList in pairs(QuestieMap.manualFrames) do
-        for _, frameName in pairs(frameList) do
-            local icon = _G[frameName];
-            if icon ~= nil and icon.hidden and (not icon:ShouldBeHidden()) then -- check for function to make sure its a frame
-                icon:FakeShow()
-            end
-        end
-    end
-end
+--- Hides all quest icons. Needs to be called from a coroutine
+function QuestieQuest:HideQuestIcons()
+    assert(coroutine.running(), "HideQuestIcons must be called from a coroutine")
 
-function _QuestieQuest:HideQuestIcons()
+    local questCount = 0
     for _, frameList in pairs(QuestieMap.questIdFrames) do
-        for _, frameName in pairs(frameList) do                                 -- this may seem a bit expensive, but its actually really fast due to the order things are checked
+        for _, frameName in pairs(frameList) do -- this may seem a bit expensive, but its actually really fast due to the order things are checked
             local icon = _G[frameName];
             if icon ~= nil and (not icon.hidden) and icon:ShouldBeHidden() then -- check for function to make sure its a frame
                 -- Hides Objective Icons
                 icon:FakeHide()
-
-                if icon.data.lineFrames then
-                    for _, lineIcon in pairs(icon.data.lineFrames) do
-                        lineIcon:FakeHide()
-                    end
-                end
             end
-            if (icon.data.QuestData.FadeIcons or (icon.data.ObjectiveData and icon.data.ObjectiveData.FadeIcons)) and icon.data.Type ~= "complete" then
+            if icon.data.QuestData.FadeIcons and icon.data.Type ~= "complete" then
                 icon:FadeOut()
             else
                 icon:FadeIn()
             end
         end
+
+        questCount = questCount + 1
+        if questCount >= TICKS_PER_YIELD then
+            questCount = 0
+            coYield()
+        end
     end
 end
 
 function _QuestieQuest:HideManualIcons()
-    for _, frameList in pairs(QuestieMap.manualFrames) do
-        for _, frameName in pairs(frameList) do
-            local icon = _G[frameName];
-            if icon ~= nil and (not icon.hidden) and icon:ShouldBeHidden() then -- check for function to make sure its a frame
-                icon:FakeHide()
+    for _, townsfolk in pairs(QuestieMap.manualFrames) do
+        for _, frameList in pairs(townsfolk) do
+            for _, frameName in pairs(frameList) do
+                local icon = _G[frameName];
+                if icon ~= nil and (not icon.hidden) and (not _ShouldShowManualIcon(icon)) then
+                    icon:FakeHide()
+                end
             end
         end
     end
 end
 
 function QuestieQuest:ClearAllNotes()
-    for questId in pairs(QuestiePlayer.currentQuestlog) do
-        local quest = QuestieDB.GetQuest(questId)
-
-        if not quest then
-            return
-        end
-
-        for _, s in pairs(quest.Objectives) do
-            s.AlreadySpawned = {}
-        end
-
-        if next(quest.SpecialObjectives) then
-            for _, s in pairs(quest.SpecialObjectives) do
+    for _, acceptance in ActiveQuests.Iterate() do
+        local quest = acceptance.quest
+        -- A quest the database lacks has no objectives, but the other quests still need their cleanup
+        if quest then
+            for _, s in pairs(quest.Objectives) do
                 s.AlreadySpawned = {}
+            end
+
+            if next(quest.SpecialObjectives) then
+                for _, s in pairs(quest.SpecialObjectives) do
+                    s.AlreadySpawned = {}
+                end
             end
         end
     end
 
+    local yieldCount = 0
     for _, frameList in pairs(QuestieMap.questIdFrames) do
         for _, frameName in pairs(frameList) do
             local icon = _G[frameName]
             if icon and icon.Unload then
-                icon:Unload()
+                QuestieFramePool:UnloadFrame(icon)
+                yieldCount = yieldCount + 1
+                if yieldCount >= (TICKS_PER_YIELD / 6) then
+                    yieldCount = 0
+                    coYield()
+                end
             end
         end
     end
@@ -215,45 +308,43 @@ function QuestieQuest:ClearAllNotes()
 end
 
 function QuestieQuest:ClearAllToolTips()
-    for questId in pairs(QuestiePlayer.currentQuestlog) do
-        local quest = QuestieDB.GetQuest(questId)
+    for _, acceptance in ActiveQuests.Iterate() do
+        local quest = acceptance.quest
+        -- A quest the database lacks has no objectives, but the other quests still need their cleanup
+        if quest then
+            if quest.Objectives then
+                for _, objective in pairs(quest.Objectives) do
+                    if objective.hasRegisteredTooltips then
+                        objective.hasRegisteredTooltips = false
+                    end
 
-        if not quest then
-            return
-        end
-
-        if quest.Objectives then
-            for _, objective in pairs(quest.Objectives) do
-                if objective.hasRegisteredTooltips then
-                    objective.hasRegisteredTooltips = false
-                end
-
-                if objective.registeredItemTooltips then
-                    objective.registeredItemTooltips = false
+                    if objective.registeredItemTooltips then
+                        objective.registeredItemTooltips = false
+                    end
                 end
             end
-        end
 
-        if quest.ObjectiveData then
-            for _, objective in pairs(quest.ObjectiveData) do
-                if objective.hasRegisteredTooltips then
-                    objective.hasRegisteredTooltips = false
-                end
+            if quest.ObjectiveData then
+                for _, objective in pairs(quest.ObjectiveData) do
+                    if objective.hasRegisteredTooltips then
+                        objective.hasRegisteredTooltips = false
+                    end
 
-                if objective.registeredItemTooltips then
-                    objective.registeredItemTooltips = false
+                    if objective.registeredItemTooltips then
+                        objective.registeredItemTooltips = false
+                    end
                 end
             end
-        end
 
-        if next(quest.SpecialObjectives) then
-            for _, objective in pairs(quest.SpecialObjectives) do
-                if objective.hasRegisteredTooltips then
-                    objective.hasRegisteredTooltips = false
-                end
+            if next(quest.SpecialObjectives) then
+                for _, objective in pairs(quest.SpecialObjectives) do
+                    if objective.hasRegisteredTooltips then
+                        objective.hasRegisteredTooltips = false
+                    end
 
-                if objective.registeredItemTooltips then
-                    objective.registeredItemTooltips = false
+                    if objective.registeredItemTooltips then
+                        objective.registeredItemTooltips = false
+                    end
                 end
             end
         end
@@ -267,18 +358,21 @@ end
 ---@param questId number
 local function _UpdateSpecials(questId)
     local quest = QuestieDB.GetQuest(questId)
-    if quest and next(quest.SpecialObjectives) then
+    local acceptance = ActiveQuests.Get(questId)
+    if quest and acceptance and next(quest.SpecialObjectives) then
         for _, objective in pairs(quest.SpecialObjectives) do
-            local result, err = xpcall(QuestieQuest.PopulateObjective, ERR_FUNCTION, QuestieQuest, quest, 0, objective, true)
-            if not result then
-                Questie:Error("[QuestieQuest]: [SpecialObjectives] " .. l10n("There was an error populating objectives for %s %s %s %s", quest.name or "No quest name", quest.Id or "No quest id", 0 or "No objective", err or "No error"));
-            end
+            ThreadLib.ThreadInstant(function()
+                if (not ActiveQuests.IsCurrent(acceptance)) then
+                    return
+                end
+                QuestieQuest:PopulateObjective(quest, 0, objective, true, acceptance)
+            end)
         end
     end
 end
 
 function QuestieQuest:SmoothReset()
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:SmoothReset]")
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:SmoothReset]")
     if QuestieQuest._isResetting then
         QuestieQuest._resetAgain = true
         return
@@ -288,6 +382,7 @@ function QuestieQuest:SmoothReset()
 
     -- bit of a hack (there has to be a better way to do logic like this
     QuestieDBMIntegration:ClearAll()
+    local restQuestIds, restIndex
     local stepTable = {
         function()
             -- Wait until game cache has quest log okay.
@@ -297,9 +392,17 @@ function QuestieQuest:SmoothReset()
             return #QuestieMap._mapDrawQueue == 0 and #QuestieMap._minimapDrawQueue == 0 -- wait until draw queue is finished
         end,
         function()
-            QuestieQuest:ClearAllNotes()
+            QuestieQuest._clearAllNotesDone = false
+            ThreadLib.ThreadCallbackInstant(function()
+                QuestieQuest:ClearAllNotes()
+            end, function()
+                QuestieQuest._clearAllNotesDone = true
+            end)
             QuestieQuest:ClearAllToolTips()
             return true
+        end,
+        function()
+            return QuestieQuest._clearAllNotesDone == true
         end,
         function()
             QuestieMenu:OnLogin(true) -- remove icons
@@ -309,20 +412,28 @@ function QuestieQuest:SmoothReset()
             return #QuestieMap._mapDrawQueue == 0 and #QuestieMap._minimapDrawQueue == 0 -- wait until draw queue is finished
         end,
         function()
-            -- reset quest log
-            QuestiePlayer.currentQuestlog = {}
+            -- reset quest log. Derived completion goes too: UpdateQuest below rebuilds it from the quest log.
+            for _, acceptance in ActiveQuests.Iterate() do
+                if acceptance.quest then
+                    acceptance.quest.WasComplete = nil
+                    acceptance.quest.isComplete = nil
+                end
+            end
+            ActiveQuests.Reset()
 
             --- reset the blacklist
             QuestieDB.autoBlacklist = {}
 
             -- make sure complete db is correct
-            Questie.db.char.complete = GetQuestsCompleted()
+            Questie.db.char.complete = QuestieCompat.GetQuestsCompleted()
             QuestieProfessions:Update()
             QuestieReputation:Update(true)
 
-            -- populate QuestiePlayer.currentQuestlog
             QuestieQuest:GetAllQuestIdsNoObjectives()
-            QuestieQuest._nextRestQuest = next(QuestiePlayer.currentQuestlog)
+            restQuestIds, restIndex = {}, 1
+            for questId in ActiveQuests.Iterate() do
+                restQuestIds[#restQuestIds + 1] = questId
+            end
             return true
         end,
         function()
@@ -336,10 +447,16 @@ function QuestieQuest:SmoothReset()
         end,
         function()
             for _ = 1, 64 do
-                if QuestieQuest._nextRestQuest then
-                    QuestieQuest:UpdateQuest(QuestieQuest._nextRestQuest)
-                    _UpdateSpecials(QuestieQuest._nextRestQuest)
-                    QuestieQuest._nextRestQuest = next(QuestiePlayer.currentQuestlog, QuestieQuest._nextRestQuest)
+                local questId = restQuestIds[restIndex]
+                if questId then
+                    restIndex = restIndex + 1
+                    -- Spread over several ticks, so a quest can leave the quest log meanwhile
+                    if ActiveQuests.Get(questId) then
+                        -- As AddToQuestLog: a quest missing its source item gets an objective for it
+                        QuestieQuest:CheckQuestSourceItem(questId, true)
+                        QuestieQuest:UpdateQuest(questId)
+                        _UpdateSpecials(questId)
+                    end
                 else
                     QuestieCombatQueue:Queue(function()
                         C_Timer.After(2.0, function()
@@ -349,7 +466,7 @@ function QuestieQuest:SmoothReset()
                     break
                 end
             end
-            return not QuestieQuest._nextRestQuest
+            return restIndex > #restQuestIds
         end,
         function()
             return (not QuestieQuest._resetNeedsAvailables) and #QuestieMap._mapDrawQueue == 0 and #QuestieMap._minimapDrawQueue == 0
@@ -359,6 +476,9 @@ function QuestieQuest:SmoothReset()
             if QuestieQuest._resetAgain then
                 QuestieQuest._resetAgain = nil
                 QuestieQuest:SmoothReset()
+            else
+                -- The reset unloaded the icons of the party members' objectives too
+                QuestiePartyObjectives:ScheduleUpdate()
             end
             return true
         end
@@ -382,30 +502,48 @@ function QuestieQuest:SmoothReset()
 end
 
 ---@param questId number
+---@return boolean @true if the local player is tracking this quest (independent of any option)
+function QuestieQuest:IsQuestTracked(questId)
+    -- When the Questie tracker is disabled the AutoUntrackedQuests / TrackedQuests tables are
+    -- never kept in sync: the AddQuestWatch / RemoveQuestWatch hooks that maintain them live in
+    -- QuestieTracker:HookBaseTracker(), which only runs past the trackerEnabled gate in
+    -- QuestieTracker.Initialize(). With the tracker off those tables go stale (an empty
+    -- AutoUntrackedQuests reads as "everything tracked"), so the "Hide icons of untracked quests"
+    -- map filter stops following what the player is actually watching. In that case the player is
+    -- tracking through the default Blizzard tracker, so defer to the live quest-watch state.
+    if not Questie.db.profile.trackerEnabled then
+        return QuestieCompat.IsQuestWatched(QuestieCompat.GetQuestLogIndexByID(questId)) and true or false
+    end
+
+    local autoWatch = Questie.db.profile.autoTrackQuests
+    local trackedAuto = autoWatch and (not Questie.db.char.AutoUntrackedQuests or not Questie.db.char.AutoUntrackedQuests[questId])
+    local trackedManual = not autoWatch and (Questie.db.char.TrackedQuests and Questie.db.char.TrackedQuests[questId])
+    return (trackedAuto or trackedManual) and true or false
+end
+
+---@param questId number
 ---@return boolean
 function QuestieQuest:ShouldShowQuestNotes(questId)
     if not Questie.db.profile.hideUntrackedQuestsMapIcons then
         return true
     end
 
-    local autoWatch = Questie.db.profile.autoTrackQuests
-    local trackedAuto = autoWatch and (not Questie.db.char.AutoUntrackedQuests or not Questie.db.char.AutoUntrackedQuests[questId])
-    local trackedManual = not autoWatch and (Questie.db.char.TrackedQuests and Questie.db.char.TrackedQuests[questId])
-    return trackedAuto or trackedManual
+    return QuestieQuest:IsQuestTracked(questId)
 end
 
 ---@param questId QuestId
 function QuestieQuest:HideQuest(questId)
     Questie.db.char.hidden[questId] = true
-    QuestieMap:UnloadQuestFrames(questId)
-    QuestieTooltips:RemoveQuest(questId)
+    AvailableQuests.RemoveQuest(questId)
+    CommsVisibility:ScheduleSnapshot("HIDE_QUEST")
 end
 
 ---@param questId QuestId
 function QuestieQuest:UnhideQuest(questId)
     Questie.db.char.hidden[questId] = nil
+    CommsVisibility:ScheduleSnapshot("UNHIDE_QUEST")
 
-    if QuestiePlayer.currentQuestlog[questId] then
+    if ActiveQuests.Get(questId) then
         local quest = QuestieDB.GetQuest(questId)
         QuestieQuest:PopulateObjectiveNotes(quest)
     else
@@ -413,258 +551,111 @@ function QuestieQuest:UnhideQuest(questId)
     end
 end
 
-local allianceTournamentMarkerQuests = {[13684] = true, [13685] = true, [13688] = true, [13689] = true, [13690] = true, [13593] = true, [13703] = true, [13704] = true, [13705] = true, [13706] = true}
-local hordeTournamentMarkerQuests = {[13691] = true, [13693] = true, [13694] = true, [13695] = true, [13696] = true, [13707] = true, [13708] = true, [13709] = true, [13710] = true, [13711] = true}
-
----@param questId number
-function QuestieQuest:AcceptQuest(questId)
-    local quest = QuestieDB.GetQuest(questId)
-
-    if quest then
-        local complete = quest:IsComplete()
-        -- If any of these flags exsist then this quest has already once been accepted and is probobly in a failed state
-        if (quest.WasComplete or quest.isComplete or complete == 0 or complete == -1) and (QuestiePlayer.currentQuestlog[questId]) then
-            Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest] Accepted Quest:", questId, " Warning: This quest was once accepted and needs to be reset.")
-
-            -- Reset quest log
-            QuestiePlayer.currentQuestlog[questId] = nil
-
-            -- Reset quest objectives
-            quest.Objectives = {}
-
-            -- Reset quest flags
-            quest.WasComplete = nil
-            quest.isComplete = nil
-
-            -- Reset tooltips
-            QuestieTooltips:RemoveQuest(questId)
-        end
-
-        if not QuestiePlayer.currentQuestlog[questId] then
-            Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest] Accepted Quest:", questId)
-
-            QuestiePlayer.currentQuestlog[questId] = quest
-
-            if allianceTournamentMarkerQuests[questId] then
-                Questie.db.char.complete[13686] = true -- Alliance Tournament Eligibility Marker
-            elseif hordeTournamentMarkerQuests[questId] then
-                Questie.db.char.complete[13687] = true -- Horde Tournament Eligibility Marker
-            end
-
-            TaskQueue:Queue(
-            -- Get all the Frames for the quest and unload them, the available quest icon for example.
-                function() QuestieMap:UnloadQuestFrames(questId) end,
-                -- Make sure there isn't any lingering tooltip data hanging around in the quest table.
-                function() QuestieTooltips:RemoveQuest(questId) end,
-                function()
-                    -- Re-accepted quest can be collapsed. Expand it. Especially dailies.
-                    if Questie.db.char.collapsedQuests then
-                        Questie.db.char.collapsedQuests[questId] = nil
-                    end
-                    -- Re-accepted quest can be untracked. Clear it. Especially timed quests.
-                    if Questie.db.char.AutoUntrackedQuests[questId] then
-                        Questie.db.char.AutoUntrackedQuests[questId] = nil
-                    end
-                end,
-                function() QuestieQuest:PopulateQuestLogInfo(quest) end,
-                function()
-                    -- This needs to happen after QuestieQuest:PopulateQuestLogInfo because that is the place where quest.Objectives is generated
-                    Questie:SendMessage("QC_ID_BROADCAST_QUEST_UPDATE", questId)
-                end,
-                function() QuestieQuest:PopulateObjectiveNotes(quest) end,
-                function() AvailableQuests.CalculateAndDrawAll() end,
-                function()
-                    QuestieCombatQueue:Queue(function()
-                        QuestieTracker:Update()
-                    end)
-                end
-            )
-        else
-            Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest] Accepted Quest:", questId, " Warning: Quest already exists, not adding")
+---Whether the client still lists an unfinished objective, including rows the database does not map.
+---Completion inferred from mapped objectives alone must not override such a row.
+---@param objectives table<ObjectiveIndex, QuestLogCacheObjectiveData>? @The quest's cached native rows
+---@return boolean
+local function _HasUnfinishedNativeObjective(objectives)
+    for _, objective in pairs(objectives or {}) do
+        if not objective.finished then
+            return true
         end
     end
+    return false
 end
 
-local allianceChampionMarkerQuests = {[13699] = true, [13713] = true, [13723] = true, [13724] = true, [13725] = true}
-local hordeChampionMarkerQuests = {[13726] = true, [13727] = true, [13728] = true, [13729] = true, [13731] = true}
-
----@param questId number
-function QuestieQuest:CompleteQuest(questId)
-    -- Skip quests which are turn in only and are not added to the quest log in the first place
-    if QuestiePlayer.currentQuestlog[questId] then
-        -- Reset quest flags of
-        QuestiePlayer.currentQuestlog[questId].WasComplete = nil
-        QuestiePlayer.currentQuestlog[questId].isComplete = nil
-        QuestiePlayer.currentQuestlog[questId] = nil;
-    end
-
-    -- Only quests that are daily quests or aren't repeatable should be marked complete,
-    -- otherwise objectives for repeatable quests won't track correctly - #1433
-    Questie.db.char.complete[questId] = (not QuestieDB.IsRepeatable(questId)) or QuestieDB.IsDailyQuest(questId) or QuestieDB.IsWeeklyQuest(questId);
-
-    if Questie.IsWotlk or Questie.IsCata then
-        if allianceChampionMarkerQuests[questId] then
-            Questie.db.char.complete[13700] = true -- Alliance Champion Marker
-            Questie.db.char.complete[13686] = nil -- Alliance Tournament Eligibility Marker
-        elseif hordeChampionMarkerQuests[questId] then
-            Questie.db.char.complete[13701] = true -- Horde Champion Marker
-            Questie.db.char.complete[13687] = nil -- Horde Tournament Eligibility Marker
-        end
-    end
-    QuestieMap:UnloadQuestFrames(questId)
-
-    if (QuestieMap.questIdFrames[questId]) then
-        Questie:Error("Just removed all frames but the framelist seems to still be there!", questId)
-    end
-
-    QuestieTooltips:RemoveQuest(questId)
-    QuestieTracker:RemoveQuest(questId)
-    QuestieCombatQueue:Queue(function()
-        QuestieTracker:Update()
-    end)
-
-    -- TODO: Should this be done first? Because CalculateAndDrawAll looks at QuestieMap.questIdFrames[QuestId] to add available
-    AvailableQuests.CalculateAndDrawAll()
-
-    Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest] Completed Quest:", questId)
-end
-
----@param questId number
-function QuestieQuest:AbandonedQuest(questId)
-    if (QuestiePlayer.currentQuestlog[questId]) then
-        QuestiePlayer.currentQuestlog[questId] = nil
-        QuestieMap:UnloadQuestFrames(questId)
-        local quest = QuestieDB.GetQuest(questId)
-
-        if quest then
-            -- Reset quest objectives
-            quest.Objectives = {}
-
-            -- Reset quest flags
-            quest.WasComplete = nil
-            quest.isComplete = nil
-
-            if allianceTournamentMarkerQuests[questId] then
-                Questie.db.char.complete[13686] = nil -- Alliance Tournament Eligibility Marker
-            elseif hordeTournamentMarkerQuests[questId] then
-                Questie.db.char.complete[13687] = nil -- Horde Tournament Eligibility Marker
-            end
-
-            local childQuests = QuestieDB.QueryQuestSingle(questId, "childQuests")
-            if childQuests then
-                for _, childQuestId in pairs(childQuests) do
-                    Questie.db.char.complete[childQuestId] = nil
-                end
-            end
-        end
-
-        AvailableQuests.UnloadUndoable()
-
-        QuestieTracker:RemoveQuest(questId)
-        QuestieTooltips:RemoveQuest(questId)
-        QuestieCombatQueue:Queue(function()
-            QuestieTracker:Update()
-        end)
-
-        AvailableQuests.CalculateAndDrawAll()
-
-        Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest] Abandoned Quest:", questId)
-    end
-end
-
+---Draws a logged quest for its current state: its finisher once complete, as available again once failed, else its
+---objectives. Resetting a quest that is no longer complete is a lifecycle change, see QuestLifecycle:UpdateQuest.
 ---@param questId number
 function QuestieQuest:UpdateQuest(questId)
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:UpdateQuest]", questId)
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:UpdateQuest]", questId)
 
     local quest = QuestieDB.GetQuest(questId)
 
     if quest and (not Questie.db.char.complete[questId]) then
         QuestieQuest:PopulateQuestLogInfo(quest)
 
-        if QuestieQuest:ShouldShowQuestNotes(questId) then
-            QuestieQuest:UpdateObjectiveNotes(quest)
-        else
-            QuestieTooltips:RemoveQuest(questId)
-        end
-
         local isComplete = quest:IsComplete()
 
-        Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:UpdateQuest] QuestDB:IsComplete() flag is: " .. isComplete)
+        Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:UpdateQuest] QuestDB:IsComplete() flag is: " .. isComplete)
 
         if isComplete == 1 then
             -- Quest is complete
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:UpdateQuest] Quest is: Complete!")
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:UpdateQuest] Quest is: Complete!")
 
-            QuestieMap:UnloadQuestFrames(questId)
-            QuestFinisher.AddFinisher(quest)
             quest.WasComplete = true
+
+            -- Register tooltips for completed quest objectives (synchronous, avoids QuestLogCache race if the quest is abandoned shortly after)
+            QuestieQuest.RegisterObjectiveTooltips(quest)
+            -- Synchronous too: the broadcast reads QuestLogCache, which a quick turn-in empties before the unload below finishes
+            Questie:SendMessage("QC_ID_BROADCAST_QUEST_UPDATE", questId)
+
+            -- Only remove the map icons, but keep the tooltips
+            ThreadLib.ThreadCallbackInstant(function()
+                QuestieMap:UnloadQuestFrames(questId)
+            end, function()
+                -- Abandoning or accepting the quest again during the unload clears WasComplete: no finisher then
+                if quest.WasComplete then
+                    QuestFinisher.AddFinisher(quest)
+                end
+            end)
         elseif isComplete == -1 then
             -- Failed quests should be shown as available again
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:UpdateQuest] Quest has: Failed!")
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:UpdateQuest] Quest has: Failed!")
 
-            QuestieMap:UnloadQuestFrames(questId)
-            QuestieTooltips:RemoveQuest(questId)
-            AvailableQuests.DrawAvailableQuest(quest)
+            AvailableQuests.RecreateFailedQuest(quest)
 
             -- Reset any collapsed quest flags
             if Questie.db.char.collapsedQuests then
                 Questie.db.char.collapsedQuests[questId] = nil
             end
         elseif isComplete == 0 then
-            -- Quest was somehow reset back to incomplete after being completed (quest.WasComplete == true).
-            -- The "or" check looks for a sourceItemId then checks to see if it's NOT in the players bag.
-            -- Player destroyed quest items? Or some other quest mechanic removed the needed quest item.
-            if quest and (quest.WasComplete or (quest.sourceItemId > 0 and QuestieQuest:CheckQuestSourceItem(questId, false) == false)) then
-                Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:UpdateQuest] Quest was once complete or Quest Item(s) were removed. Resetting quest.")
+            -- Sometimes objective(s) are all complete but the quest doesn't get flagged as "1". So far the only
+            -- quests I've found that does this are quests involving an item(s). Checks all objective(s) and if they
+            -- are all complete, simulate a "Complete Quest" so the quest finisher appears on the map.
+            if quest.Objectives and #quest.Objectives > 0 then
+                local numCompleteObjectives = 0
+                local questLogEntry = QuestLogCache.TryGetQuest(questId) -- DO NOT MODIFY THE RETURNED TABLE
 
-                -- Reset quest objectives
-                quest.Objectives = {}
-
-                -- Reset quest flags
-                quest.WasComplete = nil
-                quest.isComplete = nil
-
-                -- Reset tooltips
-                QuestieTooltips:RemoveQuest(questId)
-
-                QuestieQuest:CheckQuestSourceItem(questId, true)
-                QuestieMap:UnloadQuestFrames(questId)
-
-                -- Reset any collapsed quest flags
-                if Questie.db.char.collapsedQuests then
-                    Questie.db.char.collapsedQuests[questId] = nil
+                for i = 1, #quest.Objectives do
+                    if quest.Objectives[i] and quest.Objectives[i].Completed and quest.Objectives[i].Completed == true then
+                        numCompleteObjectives = numCompleteObjectives + 1
+                    end
                 end
 
-                QuestieQuest:PopulateQuestLogInfo(quest)
-                QuestieQuest:PopulateObjectiveNotes(quest)
-                AvailableQuests.CalculateAndDrawAll()
-            else
-                -- Sometimes objective(s) are all complete but the quest doesn't get flagged as "1". So far the only
-                -- quests I've found that does this are quests involving an item(s). Checks all objective(s) and if they
-                -- are all complete, simulate a "Complete Quest" so the quest finisher appears on the map.
-                if quest.Objectives and #quest.Objectives > 0 then
-                    local numCompleteObjectives = 0
+                -- Sequenced quests can finish a visible stage before the next objectives appear. Only mapped
+                -- objectives are counted, so a client row the database does not map must be finished too.
+                if numCompleteObjectives == #quest.Objectives and not QuestieCompat.IsQuestSequenced(questId)
+                    and not _HasUnfinishedNativeObjective(questLogEntry and questLogEntry.objectives) then
+                    Questie.Debug(Questie.DEBUG_DEVELOP,
+                        "[QuestieQuest:UpdateQuest] All Quest Objective(s) are Complete! Manually setting quest to Complete!")
 
-                    for i = 1, #quest.Objectives do
-                        if quest.Objectives[i] and quest.Objectives[i].Completed and quest.Objectives[i].Completed == true then
-                            numCompleteObjectives = numCompleteObjectives + 1
-                        end
-                    end
+                    quest.WasComplete = true
+                    quest.isComplete = true
+                    -- Sent before the unload, as for a complete quest above
+                    Questie:SendMessage("QC_ID_BROADCAST_QUEST_UPDATE", questId)
 
-                    if numCompleteObjectives == #quest.Objectives then
-                        Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:UpdateQuest] All Quest Objective(s) are Complete! Manually setting quest to Complete!")
+                    -- Only remove the map icons, but keep the tooltips
+                    ThreadLib.ThreadCallbackInstant(function()
                         QuestieMap:UnloadQuestFrames(questId)
-                        QuestFinisher.AddFinisher(quest)
-                        quest.WasComplete = true
-                        quest.isComplete = true
-                    else
-                        Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:UpdateQuest] Quest Objective Status is: " .. numCompleteObjectives .. ", out of: " .. #quest.Objectives .. ". No updates required.")
+                    end, function()
+                        if quest.WasComplete then
+                            QuestFinisher.AddFinisher(quest)
+                        end
+                    end)
+                else
+                    Questie.Debug(Questie.DEBUG_DEVELOP,
+                        "[QuestieQuest:UpdateQuest] Quest Objective Status is: " ..
+                        numCompleteObjectives .. ", out of: " .. #quest.Objectives .. ". No updates required.")
+
+                    -- Keep in-progress notes current, including a finished stage of an incomplete sequenced quest.
+                    if QuestieQuest:ShouldShowQuestNotes(questId) then
+                        QuestieQuest:UpdateObjectiveNotes(quest)
                     end
+                    Questie:SendMessage("QC_ID_BROADCAST_QUEST_UPDATE", questId)
                 end
             end
         end
-
-        Questie:SendMessage("QC_ID_BROADCAST_QUEST_UPDATE", questId)
     end
 end
 
@@ -679,16 +670,76 @@ function QuestieQuest:SetObjectivesDirty(questId)
     end
 end
 
---Run this if you want to update the entire table
+---Adds a quest the game's quest log lists to Questie's and draws it, as at login: its objectives, or its finisher once
+---complete, with the icons the tracker hid kept hidden; a failed quest is drawn as available again. It removes no icons
+---drawn before, so a quest already drawn as available needs AvailableQuests.RemoveQuest first.
+---@param quest Quest
+function QuestieQuest:AddToQuestLog(quest)
+    local questId = quest.Id
+    local complete = quest:IsComplete()
+
+    ActiveQuests.Restore(questId, quest)
+
+    if complete == -1 then
+        QuestieQuest:UpdateQuest(questId)
+        return
+    end
+
+    QuestieQuest:CheckQuestSourceItem(questId, true)
+    QuestieQuest:PopulateQuestLogInfo(quest)
+
+    -- Restore HideIcons flags from saved tracker state before spawning icons,
+    -- so they are created in the correct hidden/visible state from the start.
+    if Questie.db.char.TrackerHiddenQuests[questId] then
+        quest.HideIcons = true
+    end
+
+    local questIdStr = tostring(questId)
+    for _, objective in pairs(quest.Objectives) do
+        if Questie.db.char.TrackerHiddenObjectives[questIdStr .. " " .. tostring(objective.Index)] then
+            objective.HideIcons = true
+        end
+    end
+    for _, objective in pairs(quest.SpecialObjectives) do
+        if Questie.db.char.TrackerHiddenObjectives[questIdStr .. " " .. tostring(objective.Index)] then
+            objective.HideIcons = true
+        end
+    end
+
+    if QuestieQuest:ShouldShowQuestNotes(questId) then
+        QuestieQuest:PopulateObjectiveNotes(quest)
+    else
+        QuestieTooltips:RemoveQuest(questId)
+    end
+end
+
+-- Run this if you want to re-create the quest log in ActiveQuests.
+-- This function needs to be called from within a coroutine.
 function QuestieQuest:GetAllQuestIds()
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest] Getting all quests")
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest] Getting all quests")
 
-    QuestiePlayer.currentQuestlog = {}
+    assert(coroutine.running(), "GetAllQuestIds must be called from a coroutine")
 
-    for questId, data in pairs(QuestLogCache.questLog_DO_NOT_MODIFY) do -- DO NOT MODIFY THE RETURNED TABLE
-        if (not QuestieDB.QuestPointers[questId]) then
-            if not Questie._sessionWarnings[questId] then
-                if not Questie.IsSoD then Questie:Error(l10n("The quest %s is missing from Questie's database. Please report this on GitHub or Discord!", tostring(questId))) end
+    ActiveQuests.Reset()
+
+    -- We store a snapshot to be save against unexpected changes to QuestLogCache.questLog_DO_NOT_MODIFY
+    -- which can cause problems because we are yielding
+    local questTitles = {}
+    for questId, data in pairs(QuestLogCache.questLog_DO_NOT_MODIFY) do
+        questTitles[questId] = data.title
+    end
+
+    local yieldCounter = 0
+    for questId, title in pairs(questTitles) do
+        if (not QuestLogCache.questLog_DO_NOT_MODIFY[questId]) then
+            -- Turned in or abandoned while the rebuild yielded; the removal already unlogged it
+            Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest] Skipping the quest which left the quest log", questId)
+        elseif (not QuestieDB.QuestPointers[questId]) then
+            if Questie.db.profile.debugEnabled and not Questie._sessionWarnings[questId] then
+                if not Questie.IsSoD then
+                    Questie.Warning(l10n("The quest %s is missing from Questie's database. Please report this on GitHub or Discord!",
+                        tostring(questId)))
+                end
                 Questie._sessionWarnings[questId] = true
             end
         else
@@ -696,28 +747,18 @@ function QuestieQuest:GetAllQuestIds()
             local quest = QuestieDB.GetQuest(questId)
 
             if quest then
-                local complete = quest:IsComplete()
-
-                QuestiePlayer.currentQuestlog[questId] = quest
-                quest.LocalizedName = data.title
-
-                if complete == -1 then
-                    QuestieQuest:UpdateQuest(questId)
-                else
-                    QuestieQuest:CheckQuestSourceItem(questId, true)
-                    QuestieQuest:PopulateQuestLogInfo(quest)
-
-                    if QuestieQuest:ShouldShowQuestNotes(questId) then
-                        QuestieQuest:PopulateObjectiveNotes(quest)
-                    else
-                        QuestieTooltips:RemoveQuest(questId)
-                    end
-                end
+                QuestieQuest:AddToQuestLog(quest)
             else
-                QuestiePlayer.currentQuestlog[questId] = questId -- TODO FIX LATER. codebase is expecting this to be "quest" not "questId"
+                ActiveQuests.Restore(questId)
             end
 
-            Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest] Adding the quest", questId, QuestiePlayer.currentQuestlog[questId])
+            Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest] Adding the quest", questId)
+        end
+
+        yieldCounter = yieldCounter + 1
+        if yieldCounter >= (TICKS_PER_YIELD / 6) then -- 5 quests processed per frame in hardcore, 10 otherwise
+            yieldCounter = 0
+            coYield()
         end
     end
 
@@ -737,7 +778,7 @@ local function _AddSourceItemObjective(quest)
             for _, itemObjectiveIndex in pairs(objectives) do
                 for _, itemObjectiveId in pairs(itemObjectiveIndex) do
                     if itemObjectiveId == quest.sourceItemId then
-                        Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:_AddSourceItemObjective] This item is already part of a quest objective.")
+                        Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:_AddSourceItemObjective] This item is already part of a quest objective.")
                         return
                     end
                 end
@@ -747,7 +788,7 @@ local function _AddSourceItemObjective(quest)
         local item = QuestieDB.QueryItemSingle(quest.sourceItemId, "name") --local item = QuestieDB:GetItem(quest.sourceItemId);
 
         if item then
-            Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:_AddSourceItemObjective] Adding Source Item Id for:", quest.sourceItemId)
+            Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:_AddSourceItemObjective] Adding Source Item Id for:", quest.sourceItemId)
 
             -- We fake an objective for the sourceItems because this allows us
             -- to simply reuse "QuestieTooltips.GetTooltip".
@@ -805,7 +846,7 @@ local function _AddRequiredSourceItemObjective(quest)
                 for _, itemObjectiveIndex in pairs(objectives) do
                     for _, itemObjectiveId in pairs(itemObjectiveIndex) do
                         if itemObjectiveId == requiredSourceItemId or quest.sourceItemId == requiredSourceItemId then
-                            Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:_AddRequiredSourceItemObjective] This item is already part of a quest objective.")
+                            Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:_AddRequiredSourceItemObjective] This item is already part of a quest objective.")
                             return
                         end
                     end
@@ -815,7 +856,7 @@ local function _AddRequiredSourceItemObjective(quest)
             local item = QuestieDB.QueryItemSingle(requiredSourceItemId, "name")
 
             if item then
-                Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:_AddRequiredSourceItemObjective] Adding Source Item Id for:", requiredSourceItemId)
+                Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:_AddRequiredSourceItemObjective] Adding Source Item Id for:", requiredSourceItemId)
 
                 -- We fake an objective for the requiredSourceItem because this allows us
                 -- to simply reuse "QuestieTooltips.GetTooltip".
@@ -836,28 +877,30 @@ local function _AddRequiredSourceItemObjective(quest)
 end
 
 function QuestieQuest:GetAllQuestIdsNoObjectives()
-    Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest] Getting all quests without objectives")
-    QuestiePlayer.currentQuestlog = {}
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest] Getting all quests without objectives")
+    ActiveQuests.Reset()
 
     for questId, data in pairs(QuestLogCache.questLog_DO_NOT_MODIFY) do -- DO NOT MODIFY THE RETURNED TABLE
         if (not QuestieDB.QuestPointers[questId]) then
-            if not Questie._sessionWarnings[questId] then
-                if not Questie.IsSoD then Questie:Error(l10n("The quest %s is missing from Questie's database. Please report this on GitHub or Discord!", tostring(questId))) end
+            if Questie.db.profile.debugEnabled and not Questie._sessionWarnings[questId] then
+                if not Questie.IsSoD then
+                    Questie.Warning(l10n("The quest %s is missing from Questie's database. Please report this on GitHub or Discord!",
+                        tostring(questId)))
+                end
                 Questie._sessionWarnings[questId] = true
             end
         else
             --Keep the object in the questlog to save searching
             local quest = QuestieDB.GetQuest(questId)
             if quest then
-                QuestiePlayer.currentQuestlog[questId] = quest
-                quest.LocalizedName = data.title
+                ActiveQuests.Restore(questId, quest)
                 _AddSourceItemObjective(quest)
                 _AddRequiredSourceItemObjective(quest)
             else
-                QuestiePlayer.currentQuestlog[questId] = questId
+                ActiveQuests.Restore(questId)
             end
 
-            Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest] Adding the quest", questId, QuestiePlayer.currentQuestlog[questId])
+            Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest] Adding the quest", questId)
         end
     end
 end
@@ -865,20 +908,72 @@ end
 -- iterate all notes, update / remove as needed
 ---@param quest Quest
 function QuestieQuest:UpdateObjectiveNotes(quest)
-    Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest] UpdateObjectiveNotes:", quest.Id)
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest] UpdateObjectiveNotes:", quest.Id)
+    local acceptance = ActiveQuests.Get(quest.Id)
+    if (not acceptance) then
+        return
+    end
+
     for objectiveIndex, objective in pairs(quest.Objectives) do
-        local result, err = xpcall(QuestieQuest.PopulateObjective, ERR_FUNCTION, QuestieQuest, quest, objectiveIndex, objective, false)
-        if (not result) then
-            Questie:Debug(Questie.DEBUG_ELEVATED, "[QuestieQuest] There was an error populating objectives for", quest.name, quest.Id, objectiveIndex, err)
-        end
+        ThreadLib.ThreadCallbackInstant(function()
+            if (not ActiveQuests.IsCurrent(acceptance)) then
+                return
+            end
+            QuestieQuest:PopulateObjective(quest, objectiveIndex, objective, false, acceptance)
+        end, function()
+            QuestieCombatQueue:Queue(function()
+                QuestieTracker:Update()
+            end)
+        end)
     end
 
     if next(quest.SpecialObjectives) then
         for _, objective in pairs(quest.SpecialObjectives) do
-            local result, err = xpcall(QuestieQuest.PopulateObjective, ERR_FUNCTION, QuestieQuest, quest, 0, objective, true)
-            if not result then
-                Questie:Error("[QuestieQuest]: [SpecialObjectives] " .. l10n("There was an error populating objectives for %s %s %s %s", quest.name or "No quest name", quest.Id or "No quest id", 0 or "No objective", err or "No error"));
+            ThreadLib.ThreadCallbackInstant(function()
+                if (not ActiveQuests.IsCurrent(acceptance)) then
+                    return
+                end
+                QuestieQuest:PopulateObjective(quest, 0, objective, true, acceptance)
+            end, function()
+                QuestieCombatQueue:Queue(function()
+                    QuestieTracker:Update()
+                end)
+            end)
+        end
+    end
+end
+
+-- Register tooltips for quest objectives synchronously without reading QuestLogCache
+-- This is used for complete quests where objectives are already populated and we only need tooltip registration
+---@param quest Quest
+function QuestieQuest.RegisterObjectiveTooltips(quest)
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest] RegisterObjectiveTooltips:", quest.Id)
+
+    for objectiveIndex, objective in pairs(quest.Objectives) do
+        -- Assign Index if not already set (e.g., for source item objectives created at line 916)
+        if (not objective.Index) then
+            objective.Index = objectiveIndex
+        end
+        local objectiveData = quest.ObjectiveData[objective.Index] or objective
+        -- Populate spawnList if needed
+        if ((not objective.spawnList) or (not next(objective.spawnList))) and _QuestieQuest.objectiveSpawnListCallTable[objectiveData.Type] then
+            objective.spawnList = _QuestieQuest.objectiveSpawnListCallTable[objectiveData.Type](objective.Id, objective, objectiveData)
+        end
+        _RegisterObjectiveTooltips(objective, quest.Id, false)
+    end
+
+    if next(quest.SpecialObjectives) then
+        for index, objective in pairs(quest.SpecialObjectives) do
+            -- Assign Index like PopulateQuestLogInfo does (line 1418) so tooltips can use it
+            if (not objective.Index) then
+                objective.Index = 64 + index
             end
+            local objectiveData = quest.ObjectiveData[objective.Index] or objective
+            -- Populate spawnList if needed
+            if ((not objective.spawnList) or (not next(objective.spawnList))) and _QuestieQuest.objectiveSpawnListCallTable[objectiveData.Type] then
+                objective.spawnList = _QuestieQuest.objectiveSpawnListCallTable[objectiveData.Type](objective.Id, objective, objectiveData)
+            end
+            _RegisterObjectiveTooltips(objective, quest.Id, true)
         end
     end
 end
@@ -892,35 +987,30 @@ end
 ---@return boolean @Returns true if quest.sourceItemId matches an item in a players bag
 function QuestieQuest:CheckQuestSourceItem(questId, makeObjective)
     local quest = QuestieDB.GetQuest(questId)
-    local sourceItem = true
     if quest and quest.sourceItemId > 0 then
-        for bag = -2, 4 do
-            for slot = 1, QuestieCompat.GetContainerNumSlots(bag) do
-                local itemId = select(10, QuestieCompat.GetContainerItemInfo(bag, slot))
-                if itemId == quest.sourceItemId then
-                    return true
-                end
-            end
-
-            sourceItem = false
+        if QuestieCompat.GetItemCount(quest.sourceItemId) > 0 then
+            return true
         end
 
         -- If we are missing the sourceItem for zero objective quests then make an objective for it so the
         -- player has a visual indication as to what item is missing and so the quest has a "tag" of some kind.
         -- Also double check the quests leaderboard and make sure an objective doesn't already exist.
-        if (not sourceItem) and makeObjective and (not QuestieQuest:GetAllLeaderBoardDetails(quest.Id)[1]) then
-            local itemName = QuestieDB.QueryItemSingle(quest.sourceItemId, "name")
-            quest.Objectives = {
-                [1] = {
-                    Description = itemName,
-                    Type = "item",
-                    Needed = 1,
-                    Collected = 0,
-                    Completed = false,
-                    Id = quest.sourceItemId,
-                    questId = quest.Id
+        if makeObjective then
+            local leaderBoard = QuestieQuest:GetAllLeaderBoardDetails(quest.Id)
+            if leaderBoard and (not leaderBoard[1]) then
+                local itemName = QuestieDB.QueryItemSingle(quest.sourceItemId, "name")
+                quest.Objectives = {
+                    [1] = {
+                        Description = itemName,
+                        Type = "item",
+                        Needed = 1,
+                        Collected = 0,
+                        Completed = false,
+                        Id = quest.sourceItemId,
+                        questId = quest.Id
+                    }
                 }
-            }
+            end
         end
     else
         return true
@@ -933,17 +1023,21 @@ end
 ---@param objectiveIndex ObjectiveIndex
 ---@param objective QuestObjective
 ---@param blockItemTooltips any
-function QuestieQuest:PopulateObjective(quest, objectiveIndex, objective, blockItemTooltips) -- must be p-called
-    Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:PopulateObjective]", objective.Description)
+---@param acceptance Acceptance? @Stops drawing after a yield once this acceptance ended
+function QuestieQuest:PopulateObjective(quest, objectiveIndex, objective, blockItemTooltips, acceptance)
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:PopulateObjective]", objective.Description)
+
+    assert(coroutine.running(), "PopulateObjective must be called from a coroutine")
 
     if (not objective.Update) then
-        Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:PopulateObjective] - Quest is already updated. --> Exiting!")
+        Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:PopulateObjective] - Quest is already updated. --> Exiting!")
         return
     end
 
     objective:Update()
     local completed = objective.Completed
-    local objectiveData = quest.ObjectiveData[objective.Index] or objective -- the reason for "or objective" is to handle "SpecialObjectives" aka non-listed objectives (demonic runestones for closing the portal)
+    local objectiveData = quest.ObjectiveData[objective.Index] or
+        objective -- the reason for "or objective" is to handle "SpecialObjectives" aka non-listed objectives (demonic runestones for closing the portal)
 
     if (not objective.spawnList or (not next(objective.spawnList))) and _QuestieQuest.objectiveSpawnListCallTable[objectiveData.Type] then
         objective.spawnList = _QuestieQuest.objectiveSpawnListCallTable[objectiveData.Type](objective.Id, objective, objectiveData);
@@ -963,11 +1057,7 @@ function QuestieQuest:PopulateObjective(quest, objectiveIndex, objective, blockI
     end
 
     if objective.spawnList and next(objective.spawnList) then
-        local maxPerType = 300
-
-        if Questie.db.profile.enableIconLimit and Questie.db.profile.iconLimit < maxPerType then
-            maxPerType = Questie.db.profile.iconLimit
-        end
+        local maxPerType = Questie.db.profile.enableIconLimit and Questie.db.profile.iconLimit or 1500
 
         local zoneCount = 0
         local zones = {}
@@ -987,7 +1077,7 @@ function QuestieQuest:PopulateObjective(quest, objectiveIndex, objective, blockI
         local objectiveCenter
         if zoneCount == 1 then -- this objective happens in 1 zone, clustering should be relative to that zone
             local x, y = HBD:GetWorldCoordinatesFromZone(0.5, 0.5, ZoneDB:GetUiMapIdByAreaId(objectiveZone))
-            objectiveCenter = { x = x, y = y }
+            objectiveCenter = {x = x, y = y}
         else
             objectiveCenter = DistanceUtils.GetNearestFinisherOrStarter(quest.Starts)
         end
@@ -996,22 +1086,28 @@ function QuestieQuest:PopulateObjective(quest, objectiveIndex, objective, blockI
             -- When an NPC doesn't have any spawns objectiveCenter will be nil.
             -- Also for some areas HBD will return nil for the world coordinates.
             -- This will create a distance of 0 but it doesn't matter.
-            objectiveCenter = { x = 0, y = 0 }
+            objectiveCenter = {x = 0, y = 0}
         end
 
-        local iconsToDraw, _ = _DetermineIconsToDraw(quest, objective, objectiveIndex, objectiveCenter)
-        local icon, iconPerZone = _DrawObjectiveIcons(quest.Id, iconsToDraw, objective, maxPerType)
-        _DrawObjectiveWaypoints(objective, icon, iconPerZone)
+        local iconsToDraw, _ = _DetermineIconsToDraw(quest, objective, objectiveIndex, objectiveCenter, acceptance)
+        if (not iconsToDraw) then
+            return
+        end
+        local icon, iconPerZone = _DrawObjectiveIcons(quest.Id, iconsToDraw, objective, maxPerType, acceptance)
+        if (not iconPerZone) then
+            return
+        end
+        _DrawObjectiveWaypoints(objective, icon, iconPerZone, acceptance)
     end
 end
 
 _RegisterObjectiveTooltips = function(objective, questId, blockItemTooltips)
-    Questie:Debug(Questie.DEBUG_INFO, "Registering objective tooltips for", objective.Description)
+    Questie.Debug(Questie.DEBUG_INFO, "Registering objective tooltips for", objective.Description)
 
     if objective.spawnList then
         if (not objective.hasRegisteredTooltips) then
-            for id, spawnData in pairs(objective.spawnList) do
-                if spawnData.TooltipKey and (not objective.AlreadySpawned[id]) then
+            for _, spawnData in pairs(objective.spawnList) do
+                if spawnData.TooltipKey then
                     QuestieTooltips:RegisterObjectiveTooltip(questId, spawnData.TooltipKey, objective)
                 end
             end
@@ -1019,7 +1115,9 @@ _RegisterObjectiveTooltips = function(objective, questId, blockItemTooltips)
             objective.hasRegisteredTooltips = true
         end
     else
-        Questie:Error("[QuestieQuest]: [Tooltips] " .. l10n("There was an error populating objectives for %s %s %s %s", objective.Description or "No objective text", questId or "No quest id", 0 or "No objective", "No error"));
+        Questie.Error("[QuestieQuest]: [Tooltips] " ..
+            l10n("There was an error populating objectives for %s %s %s %s", objective.Description or "No objective text", questId or "No quest id",
+                0 or "No objective", "No error"));
     end
 
     if (not objective.registeredItemTooltips) and objective.Type == "item" and (not blockItemTooltips) and objective.Id then
@@ -1039,10 +1137,10 @@ _UnloadAlreadySpawnedIcons = function(objective)
             local spawn = objective.AlreadySpawned[id]
             if spawn then
                 for _, mapIcon in pairs(spawn.mapRefs) do
-                    mapIcon:Unload()
+                    QuestieFramePool:UnloadFrame(mapIcon)
                 end
                 for _, minimapIcon in pairs(spawn.minimapRefs) do
-                    minimapIcon:Unload()
+                    QuestieFramePool:UnloadFrame(minimapIcon)
                 end
                 spawn.mapRefs = {}
                 spawn.minimapRefs = {}
@@ -1056,12 +1154,13 @@ end
 ---@param objective QuestObjective
 ---@param objectiveIndex ObjectiveIndex
 ---@param objectiveCenter {x:X, y:Y}
-_DetermineIconsToDraw = function(quest, objective, objectiveIndex, objectiveCenter)
-    Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:_DetermineIconsToDraw]")
+_DetermineIconsToDraw = function(quest, objective, objectiveIndex, objectiveCenter, acceptance)
+    Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:_DetermineIconsToDraw]")
 
     local iconsToDraw = {}
     local spawnItemId
 
+    local yieldCount = 0
     for id, spawnData in pairs(objective.spawnList) do
         if spawnData.ItemId then
             spawnItemId = spawnData.ItemId
@@ -1110,8 +1209,10 @@ _DetermineIconsToDraw = function(quest, objective, objectiveIndex, objectiveCent
                             touched = nil, -- TODO change. This is meant to let lua reserve memory for all keys needed for sure.
                         }
                         local x, y, _ = HBD:GetWorldCoordinatesFromZone(drawIcon.x / 100, drawIcon.y / 100, uiMapId)
-                        x = x or 0
-                        y = y or 0
+                        if (not x) or (not y) then
+                            x, y = 0, 0 -- Fallback to 0,0 if no coordinates are found
+                        end
+
                         -- Cache world coordinates for clustering calculations
                         drawIcon.worldX = x
                         drawIcon.worldY = y
@@ -1123,7 +1224,16 @@ _DetermineIconsToDraw = function(quest, objective, objectiveIndex, objectiveCent
                         if iconList then
                             iconList[#iconList + 1] = drawIcon
                         else
-                            iconsToDraw[distance] = { drawIcon }
+                            iconsToDraw[distance] = {drawIcon}
+                        end
+
+                        yieldCount = yieldCount + 1
+                        if yieldCount >= TICKS_PER_YIELD then
+                            yieldCount = 0
+                            coYield()
+                            if _HasEnded(acceptance) then
+                                return nil
+                            end
                         end
                     end
                 end
@@ -1134,76 +1244,120 @@ _DetermineIconsToDraw = function(quest, objective, objectiveIndex, objectiveCent
     return iconsToDraw, spawnItemId
 end
 
-_DrawObjectiveIcons = function(questId, iconsToDraw, objective, maxPerType)
-    Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:_DrawObjectiveIcons] Adding Icons for quest:", questId)
+---Returns true if coords are far enough from every already-placed icon in the same zone.
+---@param coords table  {x, y} in zone-local coordinates (numeric indices)
+---@param placed table  array of {x, y} coords already placed in this zone
+---@return boolean
+local function _HasProperDistanceToAlreadyPlacedObjectives(coords, placed)
+    local minDist = Questie.db.profile.objectiveFilterDistance
+    if minDist == 0 then
+        return true
+    end
+    for _, placedCoords in ipairs(placed) do
+        if QuestieLib.GetSpawnDistance(coords, placedCoords) < minDist then
+            return false
+        end
+    end
+    return true
+end
+
+_DrawObjectiveIcons = function(questId, iconsToDraw, objective, maxPerType, acceptance)
+    Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:_DrawObjectiveIcons] Adding Icons for quest:", questId)
 
     local spawnedIconCount = 0
     local icon
     local iconPerZone = {}
 
-    local range = Questie.db.profile.clusterLevelHotzone
-
     local iconCount, orderedList = _GetIconsSortedByDistance(iconsToDraw)
 
-    if orderedList[1] and orderedList[1].Icon == Questie.ICON_TYPE_OBJECT then -- new clustering / limit code should prevent problems, always show all object notes
-        range = range * 0.2;                                                   -- Only use 20% of the default range.
+    local alreadyPlacedByZone = {}
+    ---@param zoneKey number?
+    ---@param coords CoordPair
+    local function _MarkCoordsAsAlready(zoneKey, coords)
+        if (not zoneKey) then
+            return
+        end
+        if (not alreadyPlacedByZone[zoneKey]) then
+            alreadyPlacedByZone[zoneKey] = {}
+        end
+        tinsert(alreadyPlacedByZone[zoneKey], coords)
     end
 
-    local hotzones = QuestieMap.utils:CalcHotzones(orderedList, range, iconCount);
-
-    for i = 1, #hotzones do
-        local hotzone = hotzones[i]
-        if (spawnedIconCount > maxPerType) then
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest] Too many icons for quest:", questId)
-            break;
+    local yieldCount = 0
+    for i = 1, iconCount do
+        icon = orderedList[i]
+        if spawnedIconCount > maxPerType then
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest] Too many icons for quest:", questId)
+            break
         end
-
-        --Any icondata will do because they are all the same
-        icon = hotzone[1];
-
-        local spawnsMapRefs = objective.AlreadySpawned[icon.AlreadySpawnedId].mapRefs
-        local spawnsMinimapRefs = objective.AlreadySpawned[icon.AlreadySpawnedId].minimapRefs
-
-        local centerX, centerY = QuestieMap.utils.CenterPoint(hotzone)
 
         local dungeonLocation = ZoneDB:GetDungeonLocation(icon.zone)
+        local zoneKey = icon.UiMapID
+        -- A no-map dungeon uses its entrance map before UiMap-keyed indexing.
+        if not zoneKey and icon.x == -1 and icon.y == -1 then
+            local entrance = dungeonLocation and dungeonLocation[1]
+            zoneKey = entrance and ZoneDB:GetUiMapIdByAreaId(entrance[1])
+        end
+        if not zoneKey then
+            Questie.Warning("[QuestieQuest] Cannot draw quest", questId, "target", icon.data.ObjectiveTargetId,
+                "area", icon.zone, "missing dungeon entrance or UiMap mapping")
+        elseif (not alreadyPlacedByZone[zoneKey]) then
+            alreadyPlacedByZone[zoneKey] = {}
+        end
 
-        if dungeonLocation and centerX == -1 and centerY == -1 then
-            if dungeonLocation[2] then -- We have more than 1 instance entrance (e.g. Blackrock dungeons)
-                local secondDungeonLocation = dungeonLocation[2]
+        local coords = {icon.x, icon.y}
+        if zoneKey and _HasProperDistanceToAlreadyPlacedObjectives(coords, alreadyPlacedByZone[zoneKey]) then
+            local spawnsMapRefs = objective.AlreadySpawned[icon.AlreadySpawnedId].mapRefs
+            local spawnsMinimapRefs = objective.AlreadySpawned[icon.AlreadySpawnedId].minimapRefs
 
-                icon.zone = secondDungeonLocation[1]
-                centerX = secondDungeonLocation[2]
-                centerY = secondDungeonLocation[3]
+            local x, y = icon.x, icon.y
 
-                -- Phase is already checked in _DetermineIconsToDraw
-                local iconMap, iconMini = QuestieMap:DrawWorldIcon(icon.data, icon.zone, centerX, centerY) -- clustering code takes care of duplicates as long as min-dist is more than 0
+            if dungeonLocation and x == -1 and y == -1 then
+                if dungeonLocation[2] then -- We have more than 1 instance entrance (e.g. Blackrock dungeons)
+                    local secondDungeonLocation = dungeonLocation[2]
+                    icon.zone = secondDungeonLocation[1]
+                    icon.UiMapID = ZoneDB:GetUiMapIdByAreaId(icon.zone)
+                    zoneKey = icon.UiMapID
+                    local dX, dY = secondDungeonLocation[2], secondDungeonLocation[3]
 
-                if iconMap and iconMini then
-                    iconPerZone[icon.zone] = { iconMap, centerX, centerY }
-                    spawnsMapRefs[#spawnsMapRefs + 1] = iconMap
-                    spawnsMinimapRefs[#spawnsMinimapRefs + 1] = iconMini
+                    local iconMap, iconMini = QuestieMap:DrawWorldIcon(icon.data, icon.zone, dX, dY)
+                    if iconMap and iconMini then
+                        iconPerZone[icon.zone] = {iconMap, dX, dY}
+                        spawnsMapRefs[#spawnsMapRefs + 1] = iconMap
+                        spawnsMinimapRefs[#spawnsMinimapRefs + 1] = iconMini
+                    end
+
+                    _MarkCoordsAsAlready(zoneKey, {dX, dY})
+                    spawnedIconCount = spawnedIconCount + 1
                 end
 
-                spawnedIconCount = spawnedIconCount + 1;
+                local firstDungeonLocation = dungeonLocation[1]
+                icon.zone = firstDungeonLocation[1]
+                icon.UiMapID = ZoneDB:GetUiMapIdByAreaId(icon.zone)
+                zoneKey = icon.UiMapID
+                x = firstDungeonLocation[2]
+                y = firstDungeonLocation[3]
+                coords = {x, y}
             end
 
-            local firstDungeonLocation = dungeonLocation[1]
-            icon.zone = firstDungeonLocation[1]
-            centerX = firstDungeonLocation[2]
-            centerY = firstDungeonLocation[3]
+            local iconMap, iconMini = QuestieMap:DrawWorldIcon(icon.data, icon.zone, x, y)
+            if iconMap and iconMini then
+                iconPerZone[icon.zone] = {iconMap, x, y}
+                spawnsMapRefs[#spawnsMapRefs + 1] = iconMap
+                spawnsMinimapRefs[#spawnsMinimapRefs + 1] = iconMini
+            end
+
+            _MarkCoordsAsAlready(zoneKey, coords)
+            spawnedIconCount = spawnedIconCount + 1
         end
-
-        -- Phase is already checked in _DetermineIconsToDraw
-        local iconMap, iconMini = QuestieMap:DrawWorldIcon(icon.data, icon.zone, centerX, centerY) -- clustering code takes care of duplicates as long as min-dist is more than 0
-
-        if iconMap and iconMini then
-            iconPerZone[icon.zone] = { iconMap, centerX, centerY }
-            spawnsMapRefs[#spawnsMapRefs + 1] = iconMap
-            spawnsMinimapRefs[#spawnsMinimapRefs + 1] = iconMini
+        yieldCount = yieldCount + 1
+        if yieldCount >= (TICKS_PER_YIELD * 2) then
+            yieldCount = 0
+            coYield()
+            if _HasEnded(acceptance) then
+                return nil, nil
+            end
         end
-
-        spawnedIconCount = spawnedIconCount + 1;
     end
 
     return icon, iconPerZone
@@ -1238,18 +1392,32 @@ _GetIconsSortedByDistance = function(icons)
     return iconCount, orderedList
 end
 
-_DrawObjectiveWaypoints = function(objective, icon, iconPerZone)
+---@param spawnList table<number, SpawnListNPC>
+---@return boolean @True when a target that is not rare has a spawn or patrol to show
+local function _HasCommonTargetToShow(spawnList)
+    for _, spawnData in pairs(spawnList) do
+        if (not spawnData.IsRare) and (next(spawnData.Spawns or {}) or next(spawnData.Waypoints or {})) then
+            return true
+        end
+    end
+    return false
+end
+
+_DrawObjectiveWaypoints = function(objective, icon, iconPerZone, acceptance)
+    -- A rare might not be there, so its patrol shows only when no other target marks where to go. todo: option for this
+    local hideRarePatrols = _HasCommonTargetToShow(objective.spawnList)
+    local yieldCount = 0
     for _, spawnData in pairs(objective.spawnList) do -- spawnData.Name, spawnData.Spawns
-        if spawnData.Waypoints then
+        if spawnData.Waypoints and not (hideRarePatrols and spawnData.IsRare) then
             for zone, waypoints in pairs(spawnData.Waypoints) do
                 local firstWaypoint = waypoints[1][1]
 
-                if (not iconPerZone[zone]) and icon and firstWaypoint[1] ~= -1 and firstWaypoint[2] ~= -1 then              -- spawn an icon in this zone for the mob
+                if (not iconPerZone[zone]) and icon and firstWaypoint[1] ~= -1 and firstWaypoint[2] ~= -1 then -- spawn an icon in this zone for the mob
                     -- Phase is already checked in _DetermineIconsToDraw
                     local iconMap, iconMini = QuestieMap:DrawWorldIcon(icon.data, zone, firstWaypoint[1], firstWaypoint[2]) -- clustering code takes care of duplicates as long as min-dist is more than 0
 
                     if iconMap and iconMini then
-                        iconPerZone[zone] = { iconMap, firstWaypoint[1], firstWaypoint[2] }
+                        iconPerZone[zone] = {iconMap, firstWaypoint[1], firstWaypoint[2]}
                         tinsert(objective.AlreadySpawned[icon.AlreadySpawnedId].mapRefs, iconMap);
                         tinsert(objective.AlreadySpawned[icon.AlreadySpawnedId].minimapRefs, iconMini);
                     end
@@ -1258,11 +1426,19 @@ _DrawObjectiveWaypoints = function(objective, icon, iconPerZone)
                 local ipz = iconPerZone[zone]
 
                 if ipz then
-                    QuestieMap:DrawWaypoints(ipz[1], waypoints, zone, spawnData.Hostile and { 1, 0.2, 0, 0.7 } or nil)
+                    QuestieMap:DrawWaypoints(ipz[1], spawnData.TooltipKey, waypoints, zone, spawnData.Hostile)
+                end
+                yieldCount = yieldCount + 1
+                if yieldCount >= TICKS_PER_YIELD then
+                    yieldCount = 0
+                    coYield() -- We declare the yieldCount at the top level, but increment it every time we try to draw a point, because otherwise we could draw 29x 29-point paths and never call a coYield when TICKS_PER_YIELD is 30.
+                    if _HasEnded(acceptance) then
+                        return
+                    end
                 end
             end
 
-            Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:_DrawObjectiveWaypoints]")
+            Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:_DrawObjectiveWaypoints]")
         end
     end
 end
@@ -1274,7 +1450,7 @@ function QuestieQuest:PopulateObjectiveNotes(quest) -- this should be renamed to
     end
 
     if quest:IsComplete() == 1 then
-        Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:PopulateObjectiveNotes] Quest Complete! Adding Finisher for:", quest.Id)
+        Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:PopulateObjectiveNotes] Quest Complete! Adding Finisher for:", quest.Id)
 
         QuestieQuest:UpdateQuest(quest.Id)
         _AddSourceItemObjective(quest)
@@ -1288,7 +1464,7 @@ function QuestieQuest:PopulateObjectiveNotes(quest) -- this should be renamed to
         quest.Color = QuestieLib:ColorWheel()
     end
 
-    Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:PopulateObjectiveNotes] Populating objectives for:", quest.Id)
+    Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:PopulateObjectiveNotes] Populating objectives for:", quest.Id)
 
     QuestieQuest:UpdateObjectiveNotes(quest)
     _AddSourceItemObjective(quest)
@@ -1302,7 +1478,7 @@ function QuestieQuest:PopulateQuestLogInfo(quest)
         return
     end
 
-    Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:PopulateQuestLogInfo] ", quest.Id)
+    Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:PopulateQuestLogInfo] ", quest.Id)
 
     local questLogEntry = QuestLogCache.GetQuest(quest.Id) -- DO NOT MODIFY THE RETURNED TABLE
 
@@ -1316,10 +1492,15 @@ function QuestieQuest:PopulateQuestLogInfo(quest)
 
     local questObjectives = QuestieQuest:GetAllLeaderBoardDetails(quest.Id) or {} -- DO NOT MODIFY THE RETURNED TABLE
 
+    -- Keep mapped native rows, including "log", at their original indices.
+    -- Completion checks and linked special objectives depend on these rows being present.
     for objectiveIndex, objective in pairs(questObjectives) do
         if objective.type and string.len(objective.type) > 1 then
             if (not quest.ObjectiveData) or (not quest.ObjectiveData[objectiveIndex]) then
-                Questie:Error(l10n("Missing objective data for quest "), quest.Id, " ", objective.text)
+                -- Log objectives are just empty.
+                if objective.type ~= "log" then
+                    Questie.Warning(l10n("Missing objective data for quest "), quest.Id, " ", objective.text)
+                end
             else
                 if not quest.Objectives[objectiveIndex] then
                     quest.Objectives[objectiveIndex] = {
@@ -1327,7 +1508,8 @@ function QuestieQuest:PopulateQuestLogInfo(quest)
                         Index = objectiveIndex,
                         questId = quest.Id,
                         _lastUpdate = 0,
-                        Description = objective.text,
+                        -- Counter-free fallback wording for consumers that supply their own progress.
+                        Description = QuestieLib.GetFullObjectiveText(objective.text) or objective.text,
                         spawnList = {},
                         AlreadySpawned = {},
                         Update = _QuestieQuest.ObjectiveUpdate,
@@ -1342,7 +1524,8 @@ function QuestieQuest:PopulateQuestLogInfo(quest)
         end
 
         if (not quest.Objectives[objectiveIndex]) or (not quest.Objectives[objectiveIndex].Id) then
-            Questie:Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:PopulateQuestLogInfo] Error finding entry ID for objective", objectiveIndex, objective.type, objective.text, "of questId:", quest.Id)
+            Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieQuest:PopulateQuestLogInfo] Error finding entry ID for objective", objectiveIndex, objective.type,
+                objective.text, "of questId:", quest.Id)
         end
     end
 
@@ -1369,20 +1552,16 @@ function QuestieQuest:PopulateQuestLogInfo(quest)
             specialObjective.AlreadySpawned = specialObjective.AlreadySpawned or {}
         end
     end
-
-    if #quest.Objectives == 0 and #quest.SpecialObjectives == 0 and ((quest.triggerEnd and #quest.triggerEnd > 0) or (quest.Finisher and (quest.Finisher.NPC or quest.Finisher.GameObject))) then
-        -- Some quests when picked up will be flagged isComplete == 0 but the quest.Objective table or quest.SpecialObjectives table is nil. This
-        -- check assumes the Quest should have been flagged questLogEngtry.isComplete == 1. We're specifically looking for a quest.triggerEnd or
-        -- a quest.Finisher because this might throw an error if there is nothing to populate when we call QuestFinisher.AddFinisher().
-        QuestieMap:UnloadQuestFrames(quest.Id)
-        QuestFinisher.AddFinisher(quest)
-        quest.isComplete = true
-    end
 end
 
 ---@param self QuestObjective @quest.Objectives[] entry
 function _QuestieQuest.ObjectiveUpdate(self)
     if self.isUpdated then
+        return
+    end
+
+    -- Deferred work (threads, map icon tooltips) can outlive the quest in the quest log - #7730
+    if (not ActiveQuests.Get(self.questId)) then
         return
     end
 
@@ -1394,13 +1573,21 @@ function _QuestieQuest.ObjectiveUpdate(self)
             -- fixes for api bug
             local numFulfilled = obj.numFulfilled or 0
             local numRequired = obj.numRequired or 0
-            local finished = obj.finished or false -- ensure its boolean false and not nil (hack)
 
             self.Type = obj.type;
-            self.Description = obj.text
+            self.Description = QuestieLib.GetFullObjectiveText(obj.text) or obj.text
             self.Collected = tonumber(numFulfilled);
             self.Needed = tonumber(numRequired);
-            self.Completed = (self.Needed == self.Collected and self.Needed > 0) or (finished and (self.Needed == 0 or (not self.Needed))) -- some objectives get removed on PLAYER_LOGIN because isComplete is set to true at random????
+            self.Finished = obj.finished or false -- ensure its boolean false and not nil (hack)
+            -- In Forever some quest objectives can have Collected=1, Needed=1, but Finished=false.
+            -- Collected being 1 in these cases is most likely a Blizzard bug, as the Finished value
+            -- changes to true when you complete the objective.
+            -- We just turn Collected=0 in these cases to reflect the actual situation.
+            if self.Collected == 1 and self.Needed == 1 and not self.Finished then
+                self.Collected = 0
+            end
+            self.Completed = (self.Needed == self.Collected and self.Needed > 0) or
+                (self.Finished and (self.Needed == 0 or (not self.Needed))) -- some objectives get removed on PLAYER_LOGIN because isComplete is set to true at random????
             -- Mark objective updated
             self.isUpdated = true
         end
@@ -1410,15 +1597,15 @@ end
 ---@param questId number
 ---@return table<ObjectiveIndex, QuestLogCacheObjectiveData>|nil @DO NOT EDIT RETURNED TABLE
 function QuestieQuest:GetAllLeaderBoardDetails(questId)
-    Questie:Debug(Questie.DEBUG_INFO, "[QuestieQuest:GetAllLeaderBoardDetails] for questId", questId)
+    Questie.Debug(Questie.DEBUG_INFO, "[QuestieQuest:GetAllLeaderBoardDetails] for questId", questId)
 
     local questObjectives = QuestLogCache.GetQuestObjectives(questId) -- DO NOT MODIFY THE RETURNED TABLE
     if (not questObjectives) then return end
 
-    for _, objective in pairs(questObjectives) do -- DO NOT MODIFY THE RETURNED TABLE
+    for objectiveIndex, objective in pairs(questObjectives) do -- DO NOT MODIFY THE RETURNED TABLE
         -- TODO Move this to QuestEventHandler module or QuestieQuest:AcceptQuest( ) + QuestieQuest:UpdateQuest( ) (accept quest one required to register objectives without progress)
         -- TODO After ^^^ moving remove this function and use "QuestLogCache.GetQuest(questId).objectives -- DO NOT MODIFY THE RETURNED TABLE" in place of it.
-        QuestieAnnounce:ObjectiveChanged(questId, objective.text, objective.numFulfilled, objective.numRequired)
+        QuestieAnnounce:ObjectiveChanged(questId, objectiveIndex, objective.text, objective.numFulfilled, objective.numRequired)
     end
 
     return questObjectives
@@ -1430,5 +1617,3 @@ function QuestieQuest.DrawDailyQuest(questId)
         AvailableQuests.DrawAvailableQuest(quest)
     end
 end
-
-return QuestieQuest

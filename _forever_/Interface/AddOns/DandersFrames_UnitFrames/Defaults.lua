@@ -98,6 +98,7 @@ local COMMON = {
     visInstance = false, visHasTarget = false, visHasEnemyTarget = false,
     visHidePetBattle = true,
     visHideVehicle = false, visHideMounted = false, visHideSkyriding = false,
+    visParty = false, visRaid = false, visResting = false, visHideResting = false,
 }
 
 
@@ -557,6 +558,24 @@ local PER_UNIT = {
 
 
         position = { point = "CENTER", x = -365, y = -242 },
+
+
+        happinessIconEnabled = true,
+        happinessIconSize = 16,
+        happinessIconAnchor = "OUTSIDE_RIGHT",
+        happinessIconX = 2,
+        happinessIconY = 0,
+        happinessIconTooltip = true,
+
+        happinessIconTrend = "LOSING",
+
+        happinessIconHideHappy = false,
+
+
+
+        happinessColorBorder = false,
+        happinessColorName = false,
+        happinessColorOnlyUnhappy = true,
     },
     boss = {
         frameWidth = 180, frameHeight = 40,
