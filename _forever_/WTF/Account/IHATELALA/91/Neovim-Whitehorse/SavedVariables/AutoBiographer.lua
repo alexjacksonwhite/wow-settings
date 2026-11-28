@@ -298,7 +298,7 @@ AUTOBIOGRAPHER_INFO_CHAR = {
 ["CurrentZone"] = "Teldrassil",
 ["DatabaseVersion"] = 25,
 ["ForeverBetaAnnouncementShownLastLogin"] = false,
-["LastTotalTimePlayed"] = 5188,
+["LastTotalTimePlayed"] = 5211,
 ["PlayerGuid"] = "Player-6794-01C2C247",
 }
 AUTOBIOGRAPHER_LEVELS_CHAR = {
@@ -314,9 +314,10 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["DeathStatisticsByUnit"] = {
 },
 ["DistanceStatistics"] = {
-[3] = 70.80058279841944,
+[3] = 184.4027511691001,
 },
 ["ExperienceStatistics"] = {
+[4] = 1774,
 },
 ["FeatureStatistics"] = {
 },
@@ -331,7 +332,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["MessageStatistics"] = {
 },
 ["MiscellaneousStatistics"] = {
-2,
+14,
 },
 ["MoneyStatistics"] = {
 ["TotalMoneyGained"] = 0,
@@ -349,12 +350,12 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["SpellStatisticsBySpell"] = {
 [836] = {
-2,
+3,
 },
 },
 ["TimeStatisticsByArea"] = {
 ["Teldrassil-Dolanaar"] = {
-[4] = 247.1,
+[4] = 288.4,
 },
 ["nil-nil"] = {
 [4] = 2.5,
@@ -366,8 +367,16 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["UiStatistics"] = {
 [3] = {
-["OpenCount"] = 3,
-["TimeSpent"] = 9.020000000018626,
+["OpenCount"] = 4,
+["TimeSpent"] = 37.10499999998137,
+},
+[5] = {
+["OpenCount"] = 2,
+["TimeSpent"] = 15.26800000015646,
+},
+[10] = {
+["OpenCount"] = 2,
+["TimeSpent"] = 15.34500000020489,
 },
 [13] = {
 ["OpenCount"] = 1,
@@ -445,6 +454,42 @@ AUTOBIOGRAPHER_TRAVEL_CHAR = {
 ["StartTime"] = 1795089402,
 ["StartX"] = 955.5,
 ["StartY"] = 9820.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 1,
+["LevelNum"] = 6,
+["MapId"] = 1414,
+["Points"] = "",
+["StartTime"] = 1795835160,
+["StartX"] = 959,
+["StartY"] = 9824.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 1,
+["LevelNum"] = 6,
+["MapId"] = 1414,
+["Points"] = "",
+["StartTime"] = 1795835163,
+["StartX"] = 959,
+["StartY"] = 9824.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 35,
+["InstanceId"] = 1,
+["LevelNum"] = 6,
+["MapId"] = 1438,
+["Points"] = "1,-11,-17;2,-17,-23;3,-10,-23;7,0,0;8,21,18;9,3,2;10,-8,18;11,8,-1;12,4,-26;13,-10,-27;14,2,3;15,5,21;16,0,0;17,6,17;18,12,24;19,5,11;20,0,0;21,-2,-8;22,-11,-26;23,-8,-20;27,0,0;28,9,12;29,-6,-1;30,-20,0;31,6,-19;32,12,-26;33,-3,-26;34,-3,-10;",
+["StartTime"] = 1795835164,
+["StartX"] = 959,
+["StartY"] = 9824.75,
 ["TrackingType"] = 3,
 },
 },

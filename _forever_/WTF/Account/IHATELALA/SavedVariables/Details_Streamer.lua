@@ -9,6 +9,8 @@ Details_StreamerDB = {
 ["Danedrad - CAMWOW US1 Realm 9 RP PvP"] = "Bank - CAMWOW US1 Realm 1 PvE",
 ["Flexican - "] = "Bank - CAMWOW US1 Realm 1 PvE",
 ["Flexican - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
+["Multiplexer - "] = "Bank - CAMWOW US1 Realm 1 PvE",
+["Neovim - "] = "Bank - CAMWOW US1 Realm 1 PvE",
 ["Neovim - CAMWOW US1 Realm 1 PvE"] = "Bank - CAMWOW US1 Realm 1 PvE",
 ["Vince - "] = "Bank - CAMWOW US1 Realm 1 PvE",
 ["Vince - CAMWOW US1 Realm 9 RP PvP"] = "Bank - CAMWOW US1 Realm 1 PvE",
@@ -44,7 +46,7 @@ Details_StreamerDB = {
 },
 ["main_frame_locked"] = false,
 ["main_frame_size"] = {
-300,
+299.9999389648438,
 500.0000610351563,
 },
 ["main_frame_strata"] = "LOW",

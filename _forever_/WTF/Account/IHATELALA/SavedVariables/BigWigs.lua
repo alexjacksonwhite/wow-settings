@@ -53,6 +53,7 @@ BigWigs3DB = {
 ["Dane Whitehorse"] = "Default",
 ["Danedrad Whitehorse"] = "Default",
 ["Flexican Whitehorse"] = "Default",
+["Multiplexer Whitehorse"] = "Default",
 ["Neovim Bytheway"] = "Default",
 ["Neovim Whitehorse"] = "Default",
 ["Vince Whitehorse"] = "Default",

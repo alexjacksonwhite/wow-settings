@@ -185,16 +185,18 @@ end
 --- Decide whether this row may be invited, and wire the click if so.
 ---
 --- WHO IS ELIGIBLE IS BLIZZARD'S CALL. LFGBrowseUtil_GetInviteActionForResult
---- (Browse.lua:1456-1472) hands back a function only for a SOLO listing and
---- only when the player can invite -- in a group they do not lead, nobody can.
---- Reusing it keeps this icon and their right-click menu item agreeing about
---- who is invitable, instead of two rules that drift.
+--- (Browse.lua:1462-1478) hands back a function only for a SOLO listing and
+--- only when the player can invite: solo, leading the group, or a raid
+--- assistant. Reusing it keeps this icon and the right-click menu's Group
+--- Invite (AddInviteRow) agreeing about who is invitable, instead of two rules
+--- that drift. A group member who cannot invite gets the menu's Suggest Invite
+--- instead, and no icon here.
 ---
 --- OUR OWN GUARD ON TOP (CanActOnRow), and it is the one place this does
 --- better than the menu it shortcuts: a leaderName that cannot be read here
 --- would be refused, and an icon that errors when clicked is worse than no
---- icon, so it is hidden. Blizzard's menu item checks only that the name is
---- non-nil (:1016) and still offers it.
+--- icon, so it is hidden. The menu's copy of Blizzard's Group Invite greys
+--- itself for such a name too (AddInviteRow).
 ---
 --- THEN THE WHISPER (.claude/rules/invite-whisper.md):
 --- after Blizzard's invite, the click whispers the player
@@ -204,8 +206,8 @@ end
 --- worked (InviteUnit returns nothing and may wait on a confirmation,
 --- PartyInfoDocumentation.lua:361), so the whisper does not wait on the
 --- invite. Read at CLICK time, as Ask to Join's is. Only this button: the
---- whisper log's Invite link and Blizzard's right-click Group Invite never send
---- it.
+--- whisper log's Invite link and the right-click menu's Group Invite and
+--- Suggest Invite never send it.
 ---
 --- The target is the row's leaderName, readable by CanActOnRow, and checked
 --- again inside the click by LFGF.Whisper, for the reason
@@ -931,57 +933,139 @@ end
 ---------- The right-click menu
 -------------------------------------------------------
 
---- Open Blizzard's own search-entry menu on one of our rows.
+--- Whether the player can only SUGGEST an invite: in a group, and neither its
+--- leader nor a raid assistant. Blizzard's rule for its own player menus
+--- (GetDisplayedInviteType, Blizzard_LFGUtil/Mainline/LFGUtil.lua:88-95): a
+--- leader or assistant invites, anyone else in a group suggests. Not
+--- Blizzard's function itself: it tests the two answers unguarded.
 ---
---- THEIR MENU, NOT ONE OF OURS. LFGBrowseMixin:CreateSearchEntryMenu reads only
---- searchEntry.resultID (Browse.lua:1002-1034), so a row of ours satisfies it --
---- and it brings the four actions with it: Send Message, Group Invite with its
---- eligibility rules (:1456-1472), Report Group and Report Advertisement
---- (:1495-1509), each with Blizzard's own localised label. Rebuilding that
---- would be a menu that has to be kept in step with theirs forever.
+--- EVERY ANSWER IS READ THROUGH Readable, and one that cannot be read counts
+--- as NO (fails closed). UnitIsGroupLeader and UnitIsGroupAssistant are
+--- SecretWhenUnitIdentityRestricted (UnitDocumentation.lua:2023, :2039), and a
+--- wrong yes shown to a leader is an outright invite to a stranger, while a
+--- wrong no only costs a party member the entry.
+local function CanOnlySuggestInvite()
+	if Readable(IsInGroup(), false) ~= true then
+		return false
+	end
+	return Readable(UnitIsGroupLeader("player"), true) == false
+		and Readable(UnitIsGroupAssistant("player"), true) == false
+end
+
+--- Suggest Invite's click: Blizzard's TryInvite for SUGGEST_INVITE
+--- (Blizzard_UnitPopup/Mainline/UnitPopupUtils.lua:94-106). A full party
+--- gets Blizzard's own "Your party is full." line and nothing is sent;
+--- otherwise it is the plain invite call, which the server turns into a
+--- suggestion to the leader (the author's client probe, 2026-11-26). No
+--- whisper (the author's decision) and no shared action lock, like every
+--- entry of Blizzard's menu.
 ---
---- TWO THINGS THAT LOOK LIKE PROBLEMS AND ARE NOT, both checked:
+--- The name was readable when the menu was built; it is checked again here,
+--- for the reason UpdateAskToJoinButton gives.
+local function SuggestInvite(leaderName)
+	if not canaccessvalue(leaderName) then
+		return
+	end
+	if Readable(C_PartyInfo.IsPartyFull(), false) == true
+			and Readable(UnitIsGroupLeader("player"), false) ~= true then
+		ChatFrameUtil.DisplaySystemMessageInPrimary(L.PARTY_FULL)
+		return
+	end
+	C_PartyInfo.InviteUnit(leaderName)
+end
+
+--- The menu's second row: Group Invite, or Suggest Invite in its place.
 ---
----   * The menu opens at the CURSOR, not at the owner region --
----     InputUtil.AnchorRegionToCursor (Menu.lua:2602), and their comment at
----     :2581-2583 says so outright. The owner only decides when the menu
----     auto-closes.
----   * The owner they pass, LFGBrowseFrame.SearchEntryDropDown, is NIL -- the
----     name appears once in their whole addon, at that call site, and is never
----     assigned. MenuUtil substitutes GetAppropriateTopLevelParent()
----     (MenuUtil.lua:152-154). That matters: a real frame there would have been
----     on a window this one replaces and closes, and the menu polls
----     ownerRegion:IsVisible() and closes itself when that goes false
----     (Menu.lua:2504-2511).
+--- SUGGEST INVITE for a solo listing when the player can only suggest
+--- (CanOnlySuggestInvite): Blizzard's invite helper would hand back nothing
+--- and the row would be a greyed Group Invite (Browse.lua:1462-1478).
 ---
---- THE COST, stated rather than hidden: the menu is built in OUR tainted stack,
---- and their SetEnabled checks only that leaderName is non-nil (:961), not that
---- it is READABLE. So in chat-messaging lockdown -- a dungeon, a raid, a
---- restricted map -- clicking Send Message (which string.formats the name,
---- ChatFrameUtil.lua:374) or Group Invite (SecretArguments =
---- "AllowedWhenUntainted") will error. Building our own menu was the only way
---- to disable those two, and it was not worth a parallel menu to do it. If it
---- proves annoying, a canaccessvalue guard here that refuses to open is the
---- smaller fix.
+--- GROUP INVITE otherwise, by Blizzard's helper, as Blizzard's menu builds it.
+--- Built greyed WITHOUT asking the helper while the leader's name cannot be
+--- read: in chat-messaging lockdown the whole result is secret
+--- (LFGListInfoDocumentation.lua:397), InviteUnit refuses a secret name from
+--- addon code (PartyInfoDocumentation.lua:360), and the helper would compare a
+--- secret numMembers in our call.
+local function AddInviteRow(rootDescription, resultID, info)
+	local leaderName = info.leaderName
+	if not canaccessvalue(leaderName) then
+		rootDescription:CreateButton(L.GROUP_INVITE):SetEnabled(false)
+		return
+	end
+
+	if leaderName ~= nil and Readable(info.numMembers, nil) == 1 and CanOnlySuggestInvite() then
+		rootDescription:CreateButton(L.SUGGEST_INVITE, function()
+			SuggestInvite(leaderName)
+		end)
+		return
+	end
+
+	local _, inviteFunc = LFGBrowseUtil_GetInviteActionForResult(resultID)
+	rootDescription:CreateButton(L.GROUP_INVITE, inviteFunc):SetEnabled(inviteFunc ~= nil)
+end
+
+--- Open the players list's right-click menu: OUR COPY of Blizzard's.
+---
+--- WHY A COPY. Blizzard's search-entry menu (LFGBrowseMixin:CreateSearchEntryMenu,
+--- Browse.lua:1008-1040) has no tag, so Menu.ModifyMenu cannot reach it and
+--- no addon can add a row to it. This builds the same title and four rows,
+--- each with Blizzard's own action and enabled rule, with Suggest Invite in
+--- Group Invite's place for a player who cannot invite (AddInviteRow;
+--- .claude/rules/suggest-invite.md). spec/harness/suggest_invite_spec.lua
+--- pins Blizzard's menu, so a change there fails a spec before this drifts.
+---
+--- WHAT DIFFERS FROM BLIZZARD'S, on purpose:
+---   * the words are L's, Blizzard's by default, so a language pack reaches
+---     the menu;
+---   * the result ID is taken when the menu opens. Blizzard's reads
+---     searchEntry.resultID when a report is clicked (:1031, :1036), and our
+---     rows are pooled;
+---   * the invite row, as AddInviteRow says.
+---
+--- WHAT DOES NOT, checked:
+---   * Blizzard's menu was already built in OUR call, so its rows were ours
+---     to run; this copy changes nothing about taint;
+---   * the owner is nil, as Blizzard's is (LFGBrowseFrame.SearchEntryDropDown
+---     is never assigned). MenuUtil substitutes GetAppropriateTopLevelParent()
+---     (MenuUtil.lua:151-154), and the menu closes itself when its owner stops
+---     being visible (Menu.lua:2547-2554). It opens at the cursor whatever the
+---     owner (Menu.lua:2645);
+---   * Send Message keeps Blizzard's rule: enabled for any name not nil, and
+---     ChatFrameUtil.SendTell, which opens the chat box in our call
+---     (.claude/rules/chat-box-taint.md, still open).
 local function ShowRowMenu(row)
-	-- CreateSearchEntryMenu is a method on LFGBrowseFrame, which lives in the
-	-- LoadOnDemand Group Finder.
-	--
-	-- UNREACHABLE BY CONSTRUCTION, and kept anyway: a row can only exist if
-	-- LFGBrowseSearchEntryTemplate did, and that template is in the same addon
-	-- -- so by the time anything can be right-clicked, LFGBrowseFrame is there.
-	-- Removing it fails no example, and that is said here rather than left for
-	-- someone to discover. It stays because "every LFG frame access is behind
-	-- an IsAddOnLoaded guard" is a rule worth being boring about, and because
-	-- the day the list stops using their row template is the day this stops
-	-- being dead.
+	-- Blizzard's invite helper and both report functions live in the
+	-- LoadOnDemand Group Finder. Unreachable today: a row exists only if its
+	-- template, from the same addon, did.
 	if not C_AddOns.IsAddOnLoaded("Blizzard_GroupFinder_VanillaStyle") then
 		return
 	end
 
-	-- No nil-result guard here on purpose: theirs does it (Browse.lua:1004-1006),
-	-- unlike their tooltip builder, which is why that one needed wrapping.
-	LFGBrowseFrame:CreateSearchEntryMenu(row)
+	-- Blizzard's menu opens nothing for a result that is gone (Browse.lua:1009-1012).
+	local resultID = row.resultID
+	local info = C_LFGList.GetSearchResultInfo(resultID)
+	if info == nil then
+		return
+	end
+	local leaderName = info.leaderName
+
+	MenuUtil.CreateContextMenu(nil, function(_, rootDescription)
+		rootDescription:CreateTitle(leaderName)
+
+		rootDescription:CreateButton(L.SEND_MESSAGE, function()
+			ChatFrameUtil.SendTell(leaderName)
+		end):SetEnabled(leaderName ~= nil)
+
+		AddInviteRow(rootDescription, resultID, info)
+
+		rootDescription:CreateButton(L.REPORT_GROUP, function()
+			LFGBrowseUtil_ReportListing(resultID, leaderName)
+		end)
+
+		rootDescription:CreateButton(L.REPORT_ADVERTISEMENT, function()
+			LFGBrowseUtil_ReportAdvertisement(resultID, leaderName)
+		end)
+	end)
 end
 
 --- Take Blizzard's wiring off a row we borrowed the template from.
@@ -1023,7 +1107,7 @@ local function DetachBlizzardScripts(row)
 	row:SetScript("OnEvent", nil)
 
 	-- Theirs drives LFGBrowseFrame's selection (Browse.lua:522), which is their
-	-- window's state. Ours opens their MENU and nothing else -- see
+	-- window's state. Ours opens the row's menu and nothing else -- see
 	-- ShowRowMenu, and note left-click still has no behaviour of ours.
 	row:SetScript("OnClick", function(self, button)
 		-- Browse.lua:516-518, kept verbatim in effect. A delisted listing is
@@ -2127,8 +2211,8 @@ function LFGF.CreateListPanel(parent)
 		end
 		-- A REPORTED LISTING LEAVES THE FILTERED LIST, so read it again, as
 		-- Blizzard's Browse tab does on this event (Browse.lua, REPORT_PLAYER_RESULT).
-		-- The players list's right-click opens Blizzard's own menu, with its
-		-- Report entries (Browse.lua, CreateSearchEntryMenu). Only on SUCCESS:
+		-- The players list's right-click menu has Blizzard's Report entries
+		-- (ShowRowMenu, a copy of Browse.lua's CreateSearchEntryMenu). Only on SUCCESS:
 		-- the payload's first value is a SendReportResult NUMBER
 		-- (ReportSystemDocumentation.lua), so Blizzard's `if success` is true
 		-- for every result, failures included. Not while a search runs: its

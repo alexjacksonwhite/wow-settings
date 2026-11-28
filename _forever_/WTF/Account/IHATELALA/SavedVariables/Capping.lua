@@ -7,6 +7,7 @@ CappingSettings = {
 ["Brenda Whitehorse"] = "Default",
 ["Dane Whitehorse"] = "Default",
 ["Danedrad Whitehorse"] = "Default",
+["Multiplexer Whitehorse"] = "Default",
 ["Neovim Whitehorse"] = "Default",
 ["Vince Whitehorse"] = "Default",
 },

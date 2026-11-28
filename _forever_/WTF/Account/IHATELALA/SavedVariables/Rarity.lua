@@ -8,6 +8,7 @@ RarityDB = {
 ["Dane Whitehorse"] = "Default",
 ["Danedrad Whitehorse"] = "Default",
 ["Flexican Whitehorse"] = "Default",
+["Multiplexer Whitehorse"] = "Default",
 ["Neovim Bytheway"] = "Default",
 ["Neovim Whitehorse"] = "Default",
 ["Vince Whitehorse"] = "Default",
@@ -52,7 +53,14 @@ RarityDB = {
 },
 ["Player-6794-01C2C247"] = {
 ["playerName"] = "Neovim",
-["server"] = "CAMWOW US1 Realm 1 PvE",
+["server"] = "",
+["statistics"] = {
+[1097] = 0,
+},
+},
+["Player-6794-05E99BD1"] = {
+["playerName"] = "Multiplexer",
+["server"] = "",
 ["statistics"] = {
 [1097] = 0,
 },

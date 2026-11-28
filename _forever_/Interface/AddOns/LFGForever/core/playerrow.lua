@@ -396,7 +396,7 @@ local menuModifierRegistered = false
 --- Blizzard's generator (Menu.lua:2751-2764), so they come last.
 ---
 --- TAINT, stated rather than hidden: the menu is built in our tainted stack,
---- as core/listpanel.lua's reuse of Blizzard's search-entry menu is. The one
+--- as core/listpanel.lua's copy of Blizzard's search-entry menu is. The one
 --- entry that breaks is Copy Character Name, greyed out below.
 function Row.OpenMenu(row, name, fields, addEntries)
 	name = LFGF.Readable(name, nil)

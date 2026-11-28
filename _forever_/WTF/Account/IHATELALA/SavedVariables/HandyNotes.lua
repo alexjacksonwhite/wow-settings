@@ -7,6 +7,7 @@ HandyNotesDB = {
 ["Dane Whitehorse"] = "Dane Whitehorse",
 ["Danedrad Whitehorse"] = "Danedrad Whitehorse",
 ["Flexican Whitehorse"] = "Flexican Whitehorse",
+["Multiplexer Whitehorse"] = "Multiplexer Whitehorse",
 ["Neovim Whitehorse"] = "Neovim Whitehorse",
 },
 ["profiles"] = {
@@ -21,6 +22,8 @@ HandyNotesDB = {
 ["Danedrad Whitehorse"] = {
 },
 ["Flexican Whitehorse"] = {
+},
+["Multiplexer Whitehorse"] = {
 },
 ["Neovim Whitehorse"] = {
 },
@@ -34,6 +37,7 @@ HandyNotes_HandyNotesDB = {
 ["Dane Whitehorse"] = "Dane Whitehorse",
 ["Danedrad Whitehorse"] = "Danedrad Whitehorse",
 ["Flexican Whitehorse"] = "Flexican Whitehorse",
+["Multiplexer Whitehorse"] = "Multiplexer Whitehorse",
 ["Neovim Whitehorse"] = "Neovim Whitehorse",
 },
 ["profiles"] = {
@@ -48,6 +52,8 @@ HandyNotes_HandyNotesDB = {
 ["Danedrad Whitehorse"] = {
 },
 ["Flexican Whitehorse"] = {
+},
+["Multiplexer Whitehorse"] = {
 },
 ["Neovim Whitehorse"] = {
 },

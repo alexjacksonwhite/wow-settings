@@ -217,7 +217,6 @@ local function CreateCopyWindow()
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
     f:Hide()
     f:SetScript("OnHide", function(self) self.editBox:SetText("") end)
-    tinsert(UISpecialFrames, "CullChatCopyWindow")
 
     if f.TitleText then
         f.TitleText:SetText("Chat Copy")

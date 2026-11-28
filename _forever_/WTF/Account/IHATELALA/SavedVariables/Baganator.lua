@@ -18,6 +18,8 @@ BAGANATOR_CONFIG = {
 },
 ["Flexican Whitehorse-PvE"] = {
 },
+["Multiplexer Whitehorse-PvE"] = {
+},
 ["Neovim Whitehorse-PvE"] = {
 },
 ["Vince Whitehorse-PvP"] = {
@@ -155,7 +157,7 @@ BAGANATOR_CONFIG = {
 ["default_hearthstone"] = false,
 ["default_key"] = false,
 ["default_other"] = false,
-["default_projectile"] = true,
+["default_projectile"] = false,
 ["default_questitem"] = false,
 ["default_quiver"] = false,
 ["default_tradegoods"] = false,
@@ -230,6 +232,7 @@ BAGANATOR_CONFIG = {
 ["i:4470"] = true,
 ["i:4471"] = true,
 ["i:5956"] = true,
+["i:6219"] = true,
 ["i:6256"] = true,
 ["i:7005"] = true,
 },

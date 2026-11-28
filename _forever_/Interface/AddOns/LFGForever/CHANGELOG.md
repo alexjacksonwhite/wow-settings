@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.0
+
+- New: a Portuguese language pack, "LFG Forever - Language Pack Portuguese", in Portuguese as written in Brazil. It works like the other language packs: install and enable it, and LFG Forever is in Portuguese after the next reload.
+- Changed: "Show groups with..." now names the class you picked in the singular: "Has Warlock" instead of "With Warlocks", and "Has 2 classes" for more. Its tooltip is unchanged.
+- New: "Suggest Invite" in the right-click menu of a player's listing in the LFG list. In a party you do not lead, it takes the place of the greyed-out Group Invite and asks your leader to invite that player, like Blizzard's own player menus do. If your party is full, it says "Your party is full." instead.
+
 ## 2.8.0
 
 - New: "Show groups with..." under "No groups with..." in the Groups filters. Pick classes in it, and Search shows only groups that have a player of every class you picked: Mage and Warlock shows groups with both a Mage and a Warlock. A group whose members' classes have not loaded yet is left out until the next Search. Picking every class, or none, shows every group.

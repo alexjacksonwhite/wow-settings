@@ -71,6 +71,62 @@ ForeverDungeonJournalDB = {
 ["n"] = 2,
 ["name"] = "Archaedas",
 },
+[585] = {
+["dungeon"] = "Wailing Caverns",
+["last"] = 1795860956,
+["map"] = 43,
+["n"] = 1,
+["name"] = "Lady Anacondra",
+},
+[586] = {
+["dungeon"] = "Wailing Caverns",
+["last"] = 1795857759,
+["map"] = 43,
+["n"] = 1,
+["name"] = "Lord Cobrahn",
+},
+[587] = {
+["dungeon"] = "Wailing Caverns",
+["last"] = 1795857808,
+["map"] = 43,
+["n"] = 1,
+["name"] = "Kresh",
+},
+[588] = {
+["dungeon"] = "Wailing Caverns",
+["last"] = 1795860359,
+["map"] = 43,
+["n"] = 1,
+["name"] = "Lord Pythas",
+},
+[589] = {
+["dungeon"] = "Wailing Caverns",
+["last"] = 1795858930,
+["map"] = 43,
+["n"] = 1,
+["name"] = "Skum",
+},
+[590] = {
+["dungeon"] = "Wailing Caverns",
+["last"] = 1795859931,
+["map"] = 43,
+["n"] = 1,
+["name"] = "Lord Serpentis",
+},
+[591] = {
+["dungeon"] = "Wailing Caverns",
+["last"] = 1795860002,
+["map"] = 43,
+["n"] = 1,
+["name"] = "Verdan the Everliving",
+},
+[592] = {
+["dungeon"] = "Wailing Caverns",
+["last"] = 1795861748,
+["map"] = 43,
+["n"] = 1,
+["name"] = "Mutanus the Devourer",
+},
 [593] = {
 ["dungeon"] = "Zul'Farrak",
 ["last"] = 1795662978,
@@ -480,6 +536,7 @@ ForeverDungeonJournalDB = {
 ["Booty Bay, Stranglethorn>Farholde Keep, Riverglades"] = 362,
 ["Booty Bay, Stranglethorn>Thelsamar, Loch Modan"] = 534,
 ["Crossroads, The Barrens>Ratchet, The Barrens"] = 52,
+["Crossroads, The Barrens>Thunder Bluff, Mulgore"] = 182,
 ["Darkshire, Duskwood>Booty Bay, Stranglethorn"] = 171,
 ["Darkshire, Duskwood>Lakeshire, Redridge"] = 60,
 ["Darkshire, Duskwood>Sentinel Hill, Westfall"] = 93,
@@ -511,6 +568,7 @@ ForeverDungeonJournalDB = {
 ["Nethergarde Keep, Blasted Lands>Booty Bay, Stranglethorn"] = 261,
 ["Nethergarde Keep, Blasted Lands>Darkshire, Duskwood"] = 92,
 ["Nethergarde Keep, Blasted Lands>Southshore, Hillsbrad"] = 567,
+["Orgrimmar, Durotar>Crossroads, The Barrens"] = 110,
 ["Ratchet, The Barrens>Gadgetzan, Tanaris"] = 261,
 ["Ratchet, The Barrens>Talrendis Point, Azshara"] = 133,
 ["Ratchet, The Barrens>Theramore, Dustwallow Marsh"] = 106,
@@ -537,14 +595,15 @@ ForeverDungeonJournalDB = {
 ["Theramore, Dustwallow Marsh>Ratchet, The Barrens"] = 115,
 ["Thorium Point, Searing Gorge>Ironforge, Dun Morogh"] = 93,
 ["Thorium Point, Searing Gorge>Thelsamar, Loch Modan"] = 152,
+["Thunder Bluff, Mulgore>Crossroads, The Barrens"] = 159,
 ["Thunder Bluff, Mulgore>Ratchet, The Barrens"] = 217,
 },
 ["foreverOnlyReset"] = 1,
 ["lastBoss"] = 1,
-["lastDungeon"] = "Maraudon",
+["lastDungeon"] = "Wailing Caverns",
 ["lastMode"] = "bosses",
 ["lastQuest"] = 1,
-["lastView"] = "home",
+["lastView"] = "dungeon",
 ["learnedItemIDs"] = {
 ["behemoth bones"] = {
 ["id"] = 280065,
@@ -651,6 +710,7 @@ ForeverDungeonJournalDB = {
 ["The Drowned City"] = 2,
 ["The Stockade"] = 1,
 ["Uldaman"] = 1,
+["Wailing Caverns"] = 1,
 ["Zul'Farrak"] = 1,
 },
 ["minimap"] = {
@@ -661,7 +721,7 @@ ForeverDungeonJournalDB = {
 ["portraitCacheVersion"] = 4,
 ["portraitTexturesByNpcID"] = {
 },
-["questFaction"] = "Alliance",
+["questFaction"] = "Horde",
 ["questText"] = {
 ["enUS"] = {
 [5] = {
@@ -683,6 +743,10 @@ ForeverDungeonJournalDB = {
 [10] = {
 ["d"] = "Oh, this is just terrible!  I sent out my top assistant, Junior Surveyor Scrimshank, into the desert southeast of here.  That's an area we call the Gaping Chasm.  Well, he's gone missing, and his last report had more of those weird bugs where he was.  Could it be that they've infested two major regions of the desert now?\n\nI need you to head into the Gaping Chasm and look for Scrimshank, please!  That... or at least find his surveying equipment.  I fear that may be all that is left of the poor sod.",
 ["o"] = "Discover the fate of Junior Surveyor Scrimshank, and bring either him or his surveying equipment to Senior Surveyor Fizzledowser in Gadgetzan.",
+},
+[11] = {
+["d"] = "Gnolls, brutish creatures with no decent business in these lands, have been seen along the borders of Elwynn Forest.  A large pack of them, many more than we can handle alone, have infested the woods south of the guard tower yonder.  Another group has infested the areas near Stone Cairn Lake to the east.\n\nThe Stormwind Army will commend whomever helps kill them.  Bring me their painted gnoll armbands as proof of your deed.",
+["o"] = "Bring 8 Painted Gnoll Armbands to Deputy Rainer at the Barracks.",
 },
 [12] = {
 ["d"] = "The People's Militia has but one goal:  To defend the lands of Westfall and return peace to our surroundings.  Unfortunately, the price of peace is often blood. \n\nOne of my scouts has brought word of a band of Defias Trappers wreaking havoc nearby.  I have reports of Defias Trapper sightings near the Jangolode Mine to the Northwest as well as at the Molsen Farm and Furlbrow's Pumpkin Farm. If you seek to join our ranks, slay 15 Defias Trappers and 15 Defias Smugglers then return to me.",
@@ -872,6 +936,10 @@ ForeverDungeonJournalDB = {
 ["d"] = "I bet William Pestle has a potion to unite our two young lovers!\n\nHere, take this note to William.  He's staying at the Lion's Pride Inn in Goldshire.",
 ["o"] = "Take Gramma Stonefield's Note to William Pestle.",
 },
+[109] = {
+["d"] = "Looks to me you've seen quite a bit of combat in your time, rogue.  If you haven't already, you should report to Gryan Stoutmantle.  He heads up the People's Militia, aimed at protecting the farmlands of Westfall.  I bet he could use your help.  You can usually find him in the stone tower on Sentinel Hill, just off the road in the middle of Westfall.",
+["o"] = "Talk to Gryan Stoutmantle.  He usually can be found in the stone tower on Sentinel Hill, just off the road, in the middle of Westfall.",
+},
 [110] = {
 ["d"] = "I'm going to spend some time taking a look at Scrimshank's surveying gear... as well as putting his personal effects in order.  I get the sneaking feeling behind my ears that this isn't the last loss we'll be facing against these bugs.\n\nI'd like for you to check in with Alchemist Pestlezugg to see if he has had a chance to process the insect parts we sent him.  If they're ready, bring them to me.",
 ["o"] = "Check in Gadgetzan for Alchemist Pestlezugg and his analysis of the insect parts.",
@@ -915,6 +983,10 @@ ForeverDungeonJournalDB = {
 [128] = {
 ["d"] = "The Blackrock Clan must be destroyed. The Enemy has invaded our lands. These mountains fall under the sovereign right of the King of Stormwind. Our sources tell us that the leaders of each unit within the Clan are known as Champions. You'll find them in their encampment to the north, just west of the road to the Burning Steppes.\n\nMagistrate Solomon wants these foul brutes dead. Slay 15 Blackrock Champions and return to me.",
 ["o"] = "Kill 15 Blackrock Champions and Guard Howe in Lakeshire will reward you.",
+},
+[147] = {
+["d"] = "If the \"Collector\" is taking gold from our mines then he's stealing from the kingdom!  Bring the Collector to justice, and bring me the ring mentioned in the pickup schedule you gave me.  It may tell us whom the Collector is working for...\n\nThat Pickup Schedule says the Collector is hiding out at the Brackwell Pumpkin Patch.  You should search for him there.",
+["o"] = "Find and kill \"the Collector\"  then return to Marshal Dughan with The Collector's Ring.",
 },
 [148] = {
 ["d"] = "Oh, what is a poor old man to do?  I need some supplies from Darkshire, but the village is so far away and I am so old and feeble...I would never make the trip.\n\nCan you go to Darkshire and bring me back some Ghost Hair Thread?  You can get it from Madame Eva at her home on the Darkshire square.",
@@ -983,6 +1055,10 @@ ForeverDungeonJournalDB = {
 [174] = {
 ["d"] = "My Gnomish friend, Cog, has promised to help me build a device which will let me peer towards the stars.  A truth exists, beyond magic, that can explain the strange transformation in the forest.\n\nBring to me a bronze tube made by a skilled engineer.  That is the first step, according to Cog's blueprint.",
 ["o"] = "Viktori Prism'Antras of Darkshire wants you to bring him a bronze tube.",
+},
+[176] = {
+["d"] = "Wanted: Hogger\n\nA huge gnoll, Hogger, is prowling the woods in southwestern Elwynn.  He has overpowered all attempts at his capture.\n\nThe Stormwind Army has placed a generous bounty on the Gnoll.  To earn the reward, bounty hunters should bring proof of Hogger's demise to Marshal Dughan in Goldshire.",
+["o"] = "Slay the gnoll Hogger and bring his Huge Gnoll Claw to Marshal Dughan.",
 },
 [186] = {
 ["d"] = "You are learning, paladin.  Let us test your skills with the mature cats now. Kill 10 Stranglethorn Tigers this time out.",
@@ -1768,6 +1844,10 @@ ForeverDungeonJournalDB = {
 ["d"] = "Now, N, the hunt deepens.  Now you must defeat your prey, and then find your way to its lair.\n\nHunt the sunscale raptors to the south.  Slay them and remove the feathers they wear.  Place the feathers on the scytheclaw nests southwest of the Stagnant Oasis. Show their brethren you do not fear them!",
 ["o"] = "Kill Sunscale raptors and collect their feathers. Use the feathers on the 3 Scytheclaw nests. Return to Sergra Darkthorn in the Crossroads.",
 },
+[914] = {
+["d"] = "The druids in the Wailing Caverns, the Druids of the Fang, are an aberration.  They were part of an order of noble druids whose plan was to heal the Barrens, but now seek to remake that land to match their own, twisted dreams.\n\nThe Druids of the Fang have four leaders, and each possesses a dream gem.  Even now their faces haunt me!  Defeat the leaders and bring me their gems, and the Barrens may again know peace.\n\nGo, N.  You will find them lurking deep within the Wailing Caverns.",
+["o"] = "Bring the Gems of Cobrahn, Anacondra, Pythas and Serpentis to Nara Wildmane in Thunder Bluff.",
+},
 [918] = {
 ["d"] = "The timberlings of Teldrassil are elementals of nature.  In some ways they reflect the natural order of plants and animals on our great tree.\n\nSo it is disturbing to see how angry the timberlings have become.\n\nI believe it has something to do with the soil.  I have been working on different methods of nurturing plants and would like to try them on timberling seeds.  Please, can you gather seeds from timberlings around Lake Al'Ameth and bring them to me?",
 ["o"] = "Bring 8 Timberling Seeds to Denelan at Lake Al'Ameth.",
@@ -1927,6 +2007,10 @@ ForeverDungeonJournalDB = {
 [1078] = {
 ["d"] = "Travelers keep asking me about the Stonetalon Mountains. It seems to be a popular place for adventure--it doesn't matter if you're seeking wyvern, elementals, or you have business with the Venture Co.\n\nWithin the Charred Vale, deep in Stonetalon, there used to be a species of basilisks whose scales, when ground to dust, made a wonderful reagent for some spells I've created.\n\nIf those basilisks still live, I would love to have a few of their scales.\n\nTake your time, it is no rush, but I can pay well.",
 ["o"] = "Bring 8 Crystalized Scales to Collin Mauren in Stormwind.",
+},
+[1097] = {
+["d"] = "There's a dwarven weaponsmith in Stormwind, Grimand Elmore, who sent word that he needs help with a delivery.  I believe he wants a package sent to his homeland in the north.\n\nYou have a sturdy pair on you!  So if you're interested in some legwork then speak with Grimand.  We could use you down here, but we must also keep our ties strong with the dwarves.\n\nYou can find Grimand Elmore at the weapon shop in the Dwarven District of Stormwind, in the northeast section of town.",
+["o"] = "Speak with Grimand Elmore.",
 },
 [1105] = {
 ["d"] = "My brother is working on a new fuel for his rocket car.  He's brilliant, he really is.  So brilliant that... I think that new fuel he's designing is strong enough to eat right through the car's chassis!\n\nI want to reinforce its fuel tanks before that happens.\n\nThe tortoises out on the flats have very hard shells.  I want to use them to create new tanks for our rocket car.  Tanks that can hold my brother's new fuel.\n\nYou look responsible enough.  Will you get me those shells?",
@@ -2160,6 +2244,22 @@ ForeverDungeonJournalDB = {
 ["d"] = "The Venture Company stole many of the best goblin minds, but from time to time, we get the opportunity to steal some back.\n\nA while ago, the Venture Company outfit in the Stonetalon Mountains hired Gerenzo Wrenchwhistle--a gnome! Their other engineer, Ziz Fizziks, was so taken aback by this, he pleaded with me to find him new employment with the Tinkers' Union. I set him on a few tasks, but he might need help.\n\nMaybe you could look in on him for me? He's stationed at the western edge of Windshear Crag.",
 ["o"] = "Speak with Ziz Fizziks in Windshear Crag.",
 },
+[1486] = {
+["d"] = "As Naralex descended deeper into his nightmare, a strange breed of beasts arose from beneath the Barrens into the Wailing Caverns.\n\nThese deviate creatures have strange, otherworldly properties. While evil in nature, it is my opinion that some good can come from their existence here in Kalimdor. I believe their hides will be of particular use in the ways of leatherworking.\n\nIf you feel up to the task, venture into the caves below and retrieve some deviate hides.",
+["o"] = "Nalpak in the Wailing Caverns wants 20 Deviate Hides.",
+},
+[1487] = {
+["d"] = "Naralex had a noble goal.\n\nOur great leader aspired to enter the Emerald Dream and help regrow these harsh lands back into the lush forest it once was. But something went terribly wrong.\n\nNaralex's dream turned into a nightmare and corrupt creatures began to inhabit the caverns.\n\nWhile some Disciples of Naralex seek to awake our master, my concern is with ridding these caves of the evil beasts.\n\nBrave the caverns, N, and eradicate the deviate spawn.",
+["o"] = "Ebru in the Wailing Caverns wants you to kill 7 Deviate Ravagers, 7 Deviate Vipers, 7 Deviate Shamblers and 7 Deviate Dreadfangs.",
+},
+[1489] = {
+["d"] = "The shells you brought me have a taint, one I have never before seen.  I am certain the water of the Oases is the cause, and I can sense the confusion they cause this land.  It is as if the land dreams and cannot awake.\n\nThe Wailing Caverns must be the source of the taint.  But before you go there, speak with Hamuul Runetotem, the elder druid.  I sent word to him of the happenings in the Barrens.  He is wise, and can offer you counsel.\n\nYou will find him in Thunder Bluff, on the Elder Rise.",
+["o"] = "Speak with Hamuul Runetotem",
+},
+[1490] = {
+["d"] = "I entered the land of dreams, and dreamed of a cult of druids who dwell in the Wailing Caverns.  I saw that their goals were once noble, but they have lost their way.  They are now servants of the taint seeping through the Barrens.\n\nI am old and my strength fails.  I could not long dwell in that dreaming place and know little more of the tainted druids.  But Nara is young and her spirit is fierce.  She remained in the dreaming when I fled.\n\nSpeak with Nara.  She is in the tent, over yonder.",
+["o"] = "Speak with Nara Wildmane.",
+},
 [1491] = {
 ["d"] = "Ok, so the raptor horns didn't work so well.  But that's all right -- no one got rich on their first try!  And besides, I think I found something that'll work even better in my smart drinks!\n\nThere is a substance called Wailing Essence, and I think it is the cause of the strange plants and animals in the Barrens.  Get me some and I'll try it in my drink!\n\nI heard the essence gathers in ectoplasmic creatures in the Wailing Caverns to the west.  Hunt those creatures and gather the essence.",
 ["o"] = "Bring 6 portions of Wailing Essence to Mebok Mizzyrix in Ratchet.",
@@ -2231,6 +2331,10 @@ ForeverDungeonJournalDB = {
 [2204] = {
 ["d"] = "You are going to need to find some \"oomph\" for the necklace, and Uldaman is probably the best place for it, actually.  I guess there are a lot of constructs running around in there, yeah?  Well, take out the biggest, baddest construct in that place and grab its power source!  I am pretty sure I can fuse that source into the necklace.\n\nWithout that power source, fixing the necklace will be impossible.  Come back to me here to Ironforge when you have it, and we'll get it all fixed up for you!",
 ["o"] = "Obtain a power source from the most powerful construct you can find in Uldaman, and deliver it to Talvash del Kissel in Ironforge.",
+},
+[2205] = {
+["d"] = "The badge? Oh, it's nothing, fish - nothing you could handle anyhow. By the looks of you, I'd say Mathias is likely to mistake you for the cheese delivery girl instead of a proper rogue. Regardless, I've been assigned a job and I've made a promise to deliver on that job.\n\nSpeaking of which, deliver this package to Mathias and he may give you a small task or two.\n\nGet cracking. \r\n",
+["o"] = "Deliver Keryn Sylvius's package to Master Mathias Shaw at the Stormwind Barracks.",
 },
 [2240] = {
 ["d"] = "Now for the task at hand.\n\nThere is a secret chamber, the Chamber of Khaz'mul, that must be explored.  The problem is that the chamber's behind a huge, locked door!  It's a lucky thing I know how to open it.\n\nI've described everything in my journal, here on the table.  My band and I are stuck here for now... so you, N, must find the chamber of Khaz'mul for us!\n\nRead my journal, explore the chamber, then report to Prospector Stormpike at the Explorers' League in Ironforge.",
@@ -2575,6 +2679,10 @@ ForeverDungeonJournalDB = {
 [3281] = {
 ["d"] = "You may have killed the raptors, but the silver they stole must be recovered!  I have reports that the raptors have a large grouping of nests south of Ratchet, known as the Raptor Grounds.  It is likely that they brought our stolen silver there.\n\nGo to this raptor haven and search for the stolen silver.  When you find it, return it to me.",
 ["o"] = "Bring the Stolen Silver to Gazrog in the Crossroads.",
+},
+[3301] = {
+["d"] = "My clanmate, Mura Runetotem, traveled to Silverpine so that she might aid our undead allies.  Silverpine is an ailing forest, a dying forest, and it was Mura's hope to bring it new life.  Perhaps the strange life found here in the Barrens can help her work in Silverpine.\n\nTake a sample of the shells you gathered, and bring it to Mura in Silverpine.  She is staying at the Sepulcher.  With luck, studying the shell will give her the insight she needs to heal that dying place.",
+["o"] = "Speak with Mura Runetotem in the Sepulcher.",
 },
 [3362] = {
 ["d"] = "Have you ever seen Thistleshrub Valley? It's a mighty dangerous place, N.\n\nThose strange beasts there, I don't trust them for a minute! Gnarled thistleshrubs and thistleshrub rootshapers, that's what I think they were called...\n\nAnyhow, I want to get into the valley, but with so many of those thistleshrubs around, there's no way I'm going back there. But here's where you come in -- if you clear some of them out, I just might think about going back. What do you think, N? Help me out?",
@@ -2984,6 +3092,10 @@ ForeverDungeonJournalDB = {
 ["d"] = "Good day, doctor. You will be tested on your ability to triage patients accordingly this afternoon. Should you pass your examination, you will join the prestigious ranks of Alliance Trauma.\n\nNow pay attention! The critically injured must be tended to first. After the criticals come the badly injured. The injured should be tended to last. You must save 15 patients to pass this exam. You will fail should 6 of your patients die in triage.\n\nGood luck, doctor.\r\n",
 ["o"] = "Save patients by using Triage Bandages to tend to their wounds. You must save 15 patients before 6 of them die from their injuries.\n\nRemember the order of triage! Critically Injured Soldiers die the fastest followed by Badly Injured Soldiers. Injured Soldiers take the longest to die and should be saved AFTER your Critically Injured and Badly Injured Soldiers have been triaged.",
 },
+[6981] = {
+["d"] = "The shard is a brilliant green, and although solid, what looks like smoke swirls just below the surface. You can't help staring into the depths of the crystal; at the same time, you know there is something very disturbing about it.\n\nMaybe you should see if anyone in Ratchet can tell you more about this strange shard.",
+["o"] = "Travel to Ratchet to find someone that can tell you more about the glowing shard.\n\nThen, deliver the shard as you are directed.",
+},
 [7003] = {
 ["d"] = "I'm going to have to do something about the giants if I stay out here! They're certainly not good for business, now are they?\n\nI've been working on a variant of a gnomish shrinking ray, but I'm using superior GOBLIN technological advances in its construction! In an effort to avoid inconveniences for myself such as death, I'd like for you to try it out on any of the giants in Feralas. You should find miniaturization residue on them after you shrink them - bring me back some!",
 ["o"] = "Use Zorbin's Ultra-Shrinker to zap any kind of giant found in Feralas into a more manageable form. Bring 15 Miniaturization Residues found on the zapped versions of these giants to Zorbin Fandazzle at the docks of the Forgotten Coast, Feralas.",
@@ -3295,6 +3407,18 @@ ForeverDungeonJournalDB = {
 [92458] = {
 ["d"] = "Whatever disturbed the leylines, it started at the top of the Violet Citadel. A thunderous crash rang out from the parlors above, and now we are overrun with rampant arcane power. It's taking all we have just to keep the wards in place.\r\n\r\nWe cannot afford to stall any longer. We need help.\r\n\r\nThe Kirin Tor are busy inside, but you will still need a less public approach to gain entry. Take this key and meet me in the citadel once you've made your way into the city. We must put an end to this disruption.",
 ["o"] = "Collect the Arcane Mote for the Image of Archmage Modera near the City of Dalaran.",
+},
+[92460] = {
+["d"] = "Look at you, bright eyed and ready for adventure! We need all the help we can get here in Thendal Village and your arrival is most welcome. I imagine you are brimming with nerves for what is to come. After all, you only get to come of age once in a lifetime.\r\n\r\nGo, seek out our village leader Rorian the Dayseeker at the entrance to the greatfather tree just west of here. He will get you started on your journey.",
+["o"] = "Speak with Rorian the Dayseeker in Thendal Grove.",
+},
+[92461] = {
+["d"] = "We live in times of great uncertainty for our people. We face unprecedented challenges that may require bold solutions, but we also must contend with the ordinary and mundane here in Thendal Grove. Take, for example, the recent unsustainable rise in the vuldren population.\r\n\r\nThe vuldren are a vital part of our ecosystem. However, imbalances must be corrected to maintain the delicate harmony that all creatures in Thendal Grove share.\r\n\r\nHead east and cull some of the vuldren there.",
+["o"] = "Slay 8 Vuldren Juveniles in Thendal Grove.",
+},
+[92462] = {
+["d"] = "One of our rangers recently reported an infestation of cirrusflies here in Thendal Grove. \r\n\r\nCirrusflies can be dangerous if the swarm is allowed to grow too large, so please head to the eastern end of the Grove and exterminate as many as you can.",
+["o"] = "Slay 8 Pesky Cirrusflies in Thendal Grove.",
 },
 [92489] = {
 ["d"] = "The Kirin Tor have long been allies of the Alliance. With the destruction of their city at the hands of the arch demon Archimonde, the once proud city of mages has now become reclusive and distrusting of outsiders.\r\n\r\nIn recent years they have begun reconstruction efforts to bring the city of Dalaran back to its former glory. However, reports show they are struggling to contain an outbreak of wayward arcane energies.\r\n\r\nWe must help them disperse these attacks lest we lose one of our most powerful allies.",
@@ -3848,6 +3972,10 @@ ForeverDungeonJournalDB = {
 ["d"] = "We should be thankful that our foe is stupid. An army of ogres at their disposal, and the Twilight's Hammer have them working in the mines nowhere near the fight. I don't know if I chalk it up to mismanagement or an internal struggle, but either way they're in no position to defend themselves.\r\n\r\nThat's where we come in. With the cult's focus divided, we have an opportunity to strike the enemy while they're vulnerable and split them further. Go to this mine and sow some chaos among their ranks.",
 ["o"] = "Defeat 5 Ogre Miners and 5 Twilight Subjugators in the cave near the Twilight's Shroud for Sergeant Riftan.",
 },
+[96045] = {
+["d"] = "Now that you've taken up Alchemy, I can also teach you how to craft a Mana Well for your camp once you've learned a bit. Build one of these and all of the healers and spellcaster types will come running to get a refreshing taste.",
+["o"] = "Speak with Vosur Brakthel in Ironforge to learn to craft a camping item for your profession once you have shown proficiency in your skill.",
+},
 [96063] = {
 ["d"] = "The fuel of the future's not coal, or oil, it's gas, baby! Those marshy ponds to the southwest spew it out by the ton, and I've got just the invention to put it to use--a new type of engine that runs on the stuff. The gas is a real pain to collect, though.\r\n\r\nIf you feel like making a humble contribution to the future of science and industry, why don't you help me get some of that gas? You can see it coming up from vents near the water.",
 ["o"] = "Gather 8 Marsh Gas Vials for Sleebo Fizzlespout.",
@@ -4176,6 +4304,14 @@ ForeverDungeonJournalDB = {
 ["d"] = "This can only be the work of those murlocs on the other side of the lake. They're disgusting little things, with a vicious temper and teeth to match. \r\n\r\nIf we let this continue, there won't be any fish to speak of anywhere in this lake. If you could clear them out a bit, it would help me a ton.",
 ["o"] = "Kill 7 Murlocs and 4 Murloc Streamrunner at Crystal Lake, then return to Jason Mathers.",
 },
+[99129] = {
+["d"] = "Remy mentioned murlocs the other day... I'm pretty sure he hates the little buggers as much as I do. \r\n\r\nHe might have some ideas on how to keep them away from my fish in the future. I'd like to ask you to go chat with him and see if there's anything he can think of.",
+["o"] = "Speak with Remy \"Two Times\" about Jason's murloc problems.",
+},
+[99130] = {
+["d"] = "I've got a few ideas on how to deal with murlocs. And one of those also helps some others in the process.\r\n\r\nThere's a weed often found on farms in the area called duskweed, and in large quantities the petals are toxic to most animals. If we make some murloc bait with the plant, hopefully that can train those creatures to stay away.\r\n\r\nAnd some farmers get their fields cleared in the process. Truly a win-win... truly a win-win.",
+["o"] = "Collect 6 Vials of Animal Blood and 18 Duskweed Petals for murloc bait, then return to Remy \"Two Times\" in Goldshire.",
+},
 [99143] = {
 ["d"] = "Those fish men must think like actual fish, right? Which means anything they like, fish will like!\r\n\r\nIf you rummage through some of their junk and return to me with anything that seems like it would make good bait, I'll reward you.",
 ["o"] = "Collect 6 pieces of shiny junk from the nearby Murloc camp.",
@@ -4318,6 +4454,24 @@ ForeverDungeonJournalDB = {
 ["obsidian sentinel"] = true,
 ["revelosh"] = true,
 },
+["Wailing Caverns"] = {
+[3653] = true,
+[3654] = true,
+[3669] = true,
+[3670] = true,
+[3671] = true,
+[3673] = true,
+[3674] = true,
+[5775] = true,
+["kresh"] = true,
+["lady anacondra"] = true,
+["lord cobrahn"] = true,
+["lord pythas"] = true,
+["lord serpentis"] = true,
+["mutanus the devourer"] = true,
+["skum"] = true,
+["verdan the everliving"] = true,
+},
 ["Zul'Farrak"] = {
 [7267] = true,
 [7271] = true,
@@ -4356,6 +4510,7 @@ ForeverDungeonJournalDB = {
 ["The Drowned City"] = true,
 ["The Stockade"] = true,
 ["Uldaman"] = true,
+["Wailing Caverns"] = true,
 ["Zul'Farrak"] = true,
 },
 ["rpgMaps"] = {
@@ -4390,6 +4545,8 @@ ForeverDungeonJournalDB = {
 [1360] = true,
 [1446] = true,
 [1475] = true,
+[1486] = true,
+[1487] = true,
 [1491] = true,
 [1806] = true,
 [2040] = true,
@@ -4425,6 +4582,7 @@ ForeverDungeonJournalDB = {
 [5724] = true,
 [5728] = true,
 [5761] = true,
+[6981] = true,
 [7070] = true,
 [79946] = true,
 [81790] = true,
@@ -4543,6 +4701,7 @@ ForeverDungeonJournalDB = {
 ["Scarlet Monastery: Cathedral"] = 69,
 ["Scarlet Monastery: Graveyard"] = 41,
 ["Uldaman"] = 273,
+["Wailing Caverns"] = 271,
 ["Zul'Farrak"] = 375,
 },
 ["scarletDoors"] = {
@@ -4749,6 +4908,15 @@ ForeverDungeonJournalDB = {
 ["x"] = 0.261716365814209,
 ["y"] = 0.448578417301178,
 },
+[3413] = {
+2040.400024414063,
+-4739.5,
+1,
+["map"] = 1454,
+["name"] = "Sovik",
+["x"] = 0.7549278736114502,
+["y"] = 0.2496089935302734,
+},
 [3442] = {
 -898.9000244140625,
 -3757.5,
@@ -4874,6 +5042,42 @@ ForeverDungeonJournalDB = {
 ["name"] = "Gryphon Master Talonaxe",
 ["x"] = 0.09841012954711914,
 ["y"] = 0.4452518224716187,
+},
+[5767] = {
+-800,
+-2035.900024414063,
+1,
+["map"] = 1414,
+["name"] = "Nalpak",
+["x"] = 0.5190930366516113,
+["y"] = 0.5543466806411743,
+},
+[5768] = {
+-804,
+-2036.5,
+1,
+["map"] = 1414,
+["name"] = "Ebru",
+["x"] = 0.5191083550453186,
+["y"] = 0.5545083284378052,
+},
+[5769] = {
+-1049.099975585938,
+-301,
+1,
+["map"] = 1456,
+["name"] = "Arch Druid Hamuul Runetotem",
+["x"] = 0.78334641456604,
+["y"] = 0.2861688137054443,
+},
+[5770] = {
+-1066.900024414063,
+-274.2000122070313,
+1,
+["map"] = 1456,
+["name"] = "Nara Wildmane",
+["x"] = 0.7577176690101624,
+["y"] = 0.3117377758026123,
 },
 [6169] = {
 -4812.60009765625,
@@ -5090,6 +5294,15 @@ ForeverDungeonJournalDB = {
 ["name"] = "Greta Mosshoof",
 ["x"] = 0.511650562286377,
 ["y"] = 0.8206310868263245,
+},
+[11026] = {
+-8351.7001953125,
+645.2000122070312,
+0,
+["map"] = 1453,
+["name"] = "Sprite Jumpsprocket",
+["x"] = 0.6202649474143982,
+["y"] = 0.3072621822357178,
 },
 [11833] = {
 -1069.599975585938,

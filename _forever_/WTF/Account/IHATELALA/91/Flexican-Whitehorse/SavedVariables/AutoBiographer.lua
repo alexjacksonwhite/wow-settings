@@ -9153,7 +9153,7 @@ AUTOBIOGRAPHER_INFO_CHAR = {
 ["GuildName"] = "Cadia",
 ["GuildRankIndex"] = 4,
 ["GuildRankName"] = "Initiate",
-["LastTotalTimePlayed"] = 30700,
+["LastTotalTimePlayed"] = 30730,
 ["PlayerGuid"] = "Player-6794-00B74FE5",
 }
 AUTOBIOGRAPHER_LEVELS_CHAR = {
@@ -12722,7 +12722,7 @@ nil,
 },
 ["DistanceStatistics"] = {
 [0] = 2535.480229119346,
-[3] = 6435.492810843032,
+[3] = 6472.646038006443,
 },
 ["ExperienceStatistics"] = {
 [5] = 490,
@@ -12779,7 +12779,7 @@ nil,
 ["MessageStatistics"] = {
 },
 ["MiscellaneousStatistics"] = {
-143,
+145,
 2,
 },
 ["MoneyStatistics"] = {
@@ -12808,6 +12808,9 @@ nil,
 1,
 },
 [434] = {
+1,
+},
+[836] = {
 1,
 },
 [1494] = {
@@ -12864,7 +12867,7 @@ nil,
 },
 ["TimeStatisticsByArea"] = {
 ["Darkshore-Auberdine"] = {
-[4] = 178.2,
+[4] = 202.7,
 },
 ["Darnassus-Cenarion Enclave"] = {
 [3] = 3,
@@ -12898,7 +12901,7 @@ nil,
 },
 },
 ["TimeStatisticsByCompanionFamily"] = {
-[26] = 2693.101999999722,
+[26] = 2714.9029999997,
 },
 ["TimeStatisticsBySpell"] = {
 },
@@ -12909,8 +12912,8 @@ nil,
 ["TimeSpent"] = 234.0270000002347,
 },
 [3] = {
-["OpenCount"] = 54,
-["TimeSpent"] = 599.4589999997991,
+["OpenCount"] = 55,
+["TimeSpent"] = 600.8679999997842,
 },
 [4] = {
 ["OpenCount"] = 1,
@@ -12925,16 +12928,16 @@ nil,
 ["TimeSpent"] = 7.854000000283122,
 },
 [10] = {
-["OpenCount"] = 1,
-["TimeSpent"] = 5.042000000132248,
+["OpenCount"] = 2,
+["TimeSpent"] = 13.48900000005961,
 },
 [12] = {
 ["OpenCount"] = 6,
 ["TimeSpent"] = 465.9130000001751,
 },
 [13] = {
-["OpenCount"] = 4,
-["TimeSpent"] = 23.61100000026636,
+["OpenCount"] = 5,
+["TimeSpent"] = 27.3090000001248,
 },
 [14] = {
 ["OpenCount"] = 7,
@@ -12953,8 +12956,8 @@ nil,
 ["TimeSpent"] = 147.9620000002906,
 },
 [20] = {
-["OpenCount"] = 6,
-["TimeSpent"] = 8.880000000121072,
+["OpenCount"] = 7,
+["TimeSpent"] = 9.670000000158325,
 },
 [22] = {
 ["OpenCount"] = 7,
@@ -13560,7 +13563,7 @@ AUTOBIOGRAPHER_TODOS_CHAR = {
 }
 AUTOBIOGRAPHER_TALES_CHAR = {
 ["HideDuration"] = 3600,
-["HideRemaining"] = 3215.09999999986,
+["HideRemaining"] = 3190.601999999955,
 ["Items"] = {
 },
 ["NextId"] = 1,
@@ -15787,6 +15790,42 @@ AUTOBIOGRAPHER_TRAVEL_CHAR = {
 ["StartTime"] = 1795696213,
 ["StartX"] = 557.75,
 ["StartY"] = 6341.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 1,
+["LevelNum"] = 14,
+["MapId"] = 1414,
+["Points"] = "",
+["StartTime"] = 1795835125,
+["StartX"] = 512.75,
+["StartY"] = 6419.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 1,
+["LevelNum"] = 14,
+["MapId"] = 1414,
+["Points"] = "",
+["StartTime"] = 1795835127,
+["StartX"] = 512.75,
+["StartY"] = 6419.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 20,
+["InstanceId"] = 1,
+["LevelNum"] = 14,
+["MapId"] = 1439,
+["Points"] = "1,0,0;2,-1,5;3,-25,4;4,-24,3;5,-10,-3;6,-4,0;7,17,-3;8,0,-13;9,-2,-4;17,0,0;18,22,16;19,16,6;",
+["StartTime"] = 1795835128,
+["StartX"] = 512.75,
+["StartY"] = 6419.25,
 ["TrackingType"] = 3,
 },
 },

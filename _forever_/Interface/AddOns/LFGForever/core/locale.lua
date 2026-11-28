@@ -178,6 +178,15 @@ local L = {
 	-- The same button's tooltip once the group was asked this session.
 	ASK_TO_JOIN_AGAIN = "Ask to join again",
 	GROUP_INVITE = Blizzard("GROUP_INVITE", "Group Invite"),
+	-- The other rows of the players list's right-click menu, LFG Forever's copy
+	-- of Blizzard's, in Blizzard's own words. Suggest Invite takes Group
+	-- Invite's place for a group member who cannot invite.
+	SEND_MESSAGE = Blizzard("SEND_MESSAGE", "Send Message"),
+	SUGGEST_INVITE = Blizzard("SUGGEST_INVITE", "Suggest Invite"),
+	REPORT_GROUP = Blizzard("LFG_LIST_REPORT_GROUP_FOR", "Report Group"),
+	REPORT_ADVERTISEMENT = Blizzard("REPORT_GROUP_FINDER_ADVERTISEMENT", "Report Advertisement"),
+	-- The chat line Suggest Invite prints instead when the party is full.
+	PARTY_FULL = Blizzard("ERR_GROUP_FULL", "Your party is full."),
 	-- The tooltip of the x on your own listing's row, Blizzard's own word.
 	DELIST = Blizzard("LFG_LIST_UNLIST", "Delist"),
 	LEVEL_ABBR = Blizzard("LEVEL_ABBR", "Lvl"),
@@ -375,21 +384,36 @@ local L = {
 	-- The Groups section's second class filter, right under the first: "Show
 	-- groups with...", which keeps only groups with a player of EVERY class
 	-- selected in it. The same shape as the first: NONE while it narrows
-	-- nothing (no class selected, or every class), then the one class, then
-	-- the count from two on; its tooltip names the classes, each in its class
-	-- colour, joined "A, B and C" with the two separators below ("and",
-	-- because a group needs every one).
+	-- nothing (no class selected, or every class), then the one class in the
+	-- singular after "Has" ("Has Warlock"), then the count from two on ("Has
+	-- 2 classes"); its tooltip names the classes, each in its class colour,
+	-- joined "A, B and C" with the two separators below ("and", because a
+	-- group needs every one).
 	GROUP_WITH_CLASSES_NONE = "Show groups with...",
-	GROUP_WITH_CLASSES_ONE_FORMAT = "With %s",
-	GROUP_WITH_CLASSES_COUNT_FORMAT = "With %d classes",
+	GROUP_WITH_CLASSES_HAS_FORMAT = "Has %s",
+	GROUP_WITH_CLASSES_COUNT_FORMAT = "Has %d classes",
 	GROUP_WITH_CLASSES_TOOLTIP = "Show groups with chosen classes.",
 	GROUP_WITH_CLASSES_REQUIRED_TOOLTIP_FORMAT = "Show groups with %s.",
 	GROUP_WITH_CLASSES_LIST_SEPARATOR = ", ",
 	GROUP_WITH_CLASSES_LIST_LAST_SEPARATOR = " and ",
+	-- Read by token, L["CLASS_HAS_" .. classFilename]: each class as it
+	-- follows "Has" in the dropdown's text ("Has Warlock"). The singular; a
+	-- language that changes a noun there (Czech's accusative, Ukrainian's
+	-- instrumental) writes that form here. Ours, not the client's, so the
+	-- English text stays English on any client.
+	CLASS_HAS_WARRIOR = "Warrior",
+	CLASS_HAS_PALADIN = "Paladin",
+	CLASS_HAS_HUNTER = "Hunter",
+	CLASS_HAS_ROGUE = "Rogue",
+	CLASS_HAS_PRIEST = "Priest",
+	CLASS_HAS_SHAMAN = "Shaman",
+	CLASS_HAS_MAGE = "Mage",
+	CLASS_HAS_WARLOCK = "Warlock",
+	CLASS_HAS_DRUID = "Druid",
 	-- Read by token, L["CLASS_WITH_" .. classFilename]: each class as it
-	-- follows "With" in the two texts above ("With Paladins", "with Druids,
-	-- Mages and Warlocks"). The plural in English; a language that changes a
-	-- noun after "with" writes that form here.
+	-- follows "with" in the tooltip ("Show groups with Druids, Mages and
+	-- Warlocks."). The plural in English; a language that changes a noun
+	-- after "with" writes that form here.
 	CLASS_WITH_WARRIOR = "Warriors",
 	CLASS_WITH_PALADIN = "Paladins",
 	CLASS_WITH_HUNTER = "Hunters",

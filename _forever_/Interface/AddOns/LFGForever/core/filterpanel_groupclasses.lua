@@ -18,8 +18,9 @@
 -- owns the dropdowns, their menus, texts and tooltips, and the selections.
 --
 -- ONE BUILDER FOR BOTH (BuildClassDropdown), handed a KIND: what differs
--- between the two -- the words, the class names they put in a sentence, the
--- rule, the menu's tag -- so the two cannot come to behave differently.
+-- between the two -- the words, the class names they put in the text and in
+-- the tooltip, the rule, the menu's tag -- so the two cannot come to behave
+-- differently.
 -- .claude/rules/group-class-filter.md
 local _, LFGF = ...
 -- Every word this file shows, from core/locale.lua (loaded first).
@@ -56,8 +57,10 @@ local EXCLUDED = {
 	-- Where the dropdown is kept, on the section and on the panel.
 	dropdownKey = "GroupClassDropdown",
 	Rule = function(selected) return LFGF.GroupClassesToHide(selected) end,
-	--- A class in the plural, as it follows "No" in the text and the tooltip.
-	Name = function(classFilename) return L["CLASS_PLURAL_" .. classFilename] end,
+	--- A class in the plural, as it follows "No" in the text ("No Paladins")
+	--- and the tooltip.
+	TextName = function(classFilename) return L["CLASS_PLURAL_" .. classFilename] end,
+	ListName = function(classFilename) return L["CLASS_PLURAL_" .. classFilename] end,
 	Words = function()
 		return {
 			none = L.GROUP_CLASSES_NONE,
@@ -78,10 +81,14 @@ local REQUIRED = {
 	selection = "requiredClasses",
 	dropdownKey = "GroupWithClassDropdown",
 	Rule = function(selected) return LFGF.GroupClassesToRequire(selected) end,
-	--- A class as it follows "With": the plural in English, another case in
-	--- a language that changes a noun after "with" (German's dative,
-	--- Ukrainian's instrumental).
-	Name = function(classFilename) return L["CLASS_WITH_" .. classFilename] end,
+	--- A class as it follows "Has" in the text: the singular ("Has Warlock",
+	--- the author's words), another case in a language that changes a noun
+	--- there (Czech's accusative, Ukrainian's instrumental).
+	TextName = function(classFilename) return L["CLASS_HAS_" .. classFilename] end,
+	--- A class as it follows "with" in the tooltip: the plural in English
+	--- ("Show groups with Druids, Mages and Warlocks."), another case in a
+	--- language that changes a noun after "with" (German's dative).
+	ListName = function(classFilename) return L["CLASS_WITH_" .. classFilename] end,
 	Words = function()
 		return {
 			none = L.GROUP_WITH_CLASSES_NONE,
@@ -90,7 +97,7 @@ local REQUIRED = {
 			lastSeparator = L.GROUP_WITH_CLASSES_LIST_LAST_SEPARATOR,
 		}
 	end,
-	One = function(name) return L.GROUP_WITH_CLASSES_ONE_FORMAT:format(name) end,
+	One = function(name) return L.GROUP_WITH_CLASSES_HAS_FORMAT:format(name) end,
 	Count = function(count) return L.GROUP_WITH_CLASSES_COUNT_FORMAT:format(count) end,
 	Listing = function(names) return L.GROUP_WITH_CLASSES_REQUIRED_TOOLTIP_FORMAT:format(names) end,
 }
@@ -100,14 +107,14 @@ local REQUIRED = {
 -------------------------------------------------------
 
 --- What a dropdown says, by the author's rule: NONE while it narrows nothing
---- (no class selected, or every class), the one class ("No Paladins", "With
---- Paladins"), and the count from two on ("No 2 classes", "With 2 classes"),
+--- (no class selected, or every class), the one class ("No Paladins", "Has
+--- Paladin"), and the count from two on ("No 2 classes", "Has 2 classes"),
 --- in every language.
 local function TextFor(kind, classes)
 	if #classes == 0 then
 		return kind.Words().none
 	elseif #classes == 1 then
-		return kind.One(kind.Name(classes[1]))
+		return kind.One(kind.TextName(classes[1]))
 	end
 	return kind.Count(#classes)
 end
@@ -118,7 +125,7 @@ function LFGF.GroupClassFilterTexts()
 	for _, kind in ipairs({ EXCLUDED, REQUIRED }) do
 		table.insert(texts, kind.Words().none)
 		for _, classFilename in ipairs(CLASS_SORT_ORDER) do
-			table.insert(texts, kind.One(kind.Name(classFilename)))
+			table.insert(texts, kind.One(kind.TextName(classFilename)))
 		end
 		for count = 2, #CLASS_SORT_ORDER - 1 do
 			table.insert(texts, kind.Count(count))
@@ -127,14 +134,14 @@ function LFGF.GroupClassFilterTexts()
 	return texts
 end
 
---- The classes a dropdown selects, each named as its sentence needs and in
---- its class colour, joined "A, B or C" ("A, B and C") with the language's
---- own separators.
+--- The classes a dropdown selects, each named as its tooltip's sentence
+--- needs and in its class colour, joined "A, B or C" ("A, B and C") with the
+--- language's own separators.
 local function JoinColoured(kind, classes)
 	local words = kind.Words()
 	local names = {}
 	for index, classFilename in ipairs(classes) do
-		local name = kind.Name(classFilename)
+		local name = kind.ListName(classFilename)
 		local color = LFGF.ClassColor(classFilename)
 		names[index] = color and color:WrapTextInColorCode(name) or name
 	end

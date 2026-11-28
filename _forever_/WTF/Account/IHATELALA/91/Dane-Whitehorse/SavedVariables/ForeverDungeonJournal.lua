@@ -6,12 +6,18 @@ ForeverDungeonJournalCharacterDB = {
 },
 ["favouriteItems"] = {
 },
+["flightPoints"] = {
+["ironforge, dun morogh"] = true,
+["rut'theran village, teldrassil"] = true,
+["stormwind, elwynn"] = true,
+},
+["flightPointsVersion"] = 2,
 ["hearthSpot"] = {
-["mapID"] = 1429,
+["mapID"] = 1415,
 ["name"] = "Goldshire",
 ["v"] = 2,
-["x"] = 0.4372129440307617,
-["y"] = 0.6585056781768799,
+["x"] = 0.4540265798568726,
+["y"] = 0.7214645743370056,
 },
 ["hiddenDungeons"] = {
 },

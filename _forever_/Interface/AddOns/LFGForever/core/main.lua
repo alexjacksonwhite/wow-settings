@@ -1623,9 +1623,10 @@ LFGF.INVITE_ICON_ATLAS = "common-button-list-plus"
 -- PLAYER, not the button: a per-button cooldown would leave a list of thirty
 -- rows thirty clicks deep, which is the thing being prevented.
 --
--- It does NOT cover Blizzard's right-click menus, by decision -- they are
--- theirs, they are several clicks deep, and the one-click path is the one that
--- needed pacing.
+-- It does NOT cover the right-click menus, by decision -- their rows are
+-- Blizzard's actions (the players list's is a copy of Blizzard's, Suggest
+-- Invite included), they are several clicks deep, and the one-click path is
+-- the one that needed pacing.
 --
 -- PUBLISHED because it is the addon's one delay: every control that locks
 -- itself after a click waits this long, by the author's decision -- the Role

@@ -21,7 +21,9 @@ WT_Crafting = {
 },
 ["selectedProfessions"] = {
 [129] = true,
+[171] = true,
 [185] = true,
+[202] = true,
 [356] = true,
 },
 ["selectedSources"] = {

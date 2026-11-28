@@ -14,6 +14,7 @@ DandersMoverDB = {
 ["moverOpacity"] = 0.5,
 ["panelSide"] = "auto",
 ["scale"] = 1,
+["settingsSection"] = "general",
 ["showGrid"] = true,
 ["showHiddenMovers"] = true,
 ["showMeasures"] = false,
