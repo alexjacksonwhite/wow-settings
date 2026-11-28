@@ -1,0 +1,7 @@
+
+QuestieTraceCharacter = {
+["reminder"] = {
+},
+["sessions"] = {
+},
+}
