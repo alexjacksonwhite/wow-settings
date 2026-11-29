@@ -58,6 +58,7 @@
 # that differs that way is then compared by data: WoW writes table keys in a different order on every save, so a file whose
 # data is unchanged, ignoring key order inside a table and line endings, counts as unchanged and is not copied. List items
 # keep their position, so a reordered list is a change. Anything the comparison cannot parse is compared line by line.
+# Outside --dry, an unchanged file gets the source's mtime on the destination, so the next run skips the data comparison.
 # sync-ignore.txt lists lines to leave out of that comparison: TAB, then a file name and an extended regex matched against
 # "<table path><TAB><line>". A file whose only changes match a rule counts as unchanged, so those values move only when
 # something else in the file changes.
@@ -317,6 +318,7 @@ rsync_items() {
           */"$SV_DIRNAME"/*.lua)
             if [ "$NO_DIFF" = 0 ] && sv_equivalent "$ri_src/$ri_path" "$ri_dst/$ri_path"; then
               [ -z "$RI_EQUIV" ] || printf '/%s\n' "$ri_path" | sed 's/[][*?\\]/\\&/g' >>"$RI_EQUIV"
+              [ "$DRY" = 1 ] || touch -r "$ri_src/$ri_path" "$ri_dst/$ri_path" 2>/dev/null || true
               continue
             fi
             ;;
@@ -583,35 +585,58 @@ match_dir() {
   printf '%s\n' "$2"
 }
 
-# push_character_sv SRC_ACCOUNT_DIR DST_ACCOUNT_DIR REL: pushes the SavedVariables of every local character folder that has
-# any, creating the realm and character folders on the destination when missing. Refuses to run when two local folders that
+# push_character_sv SRC_ACCOUNT_DIR DST_ACCOUNT_DIR REL: pushes the SavedVariables (and AddOns.txt, except to win) of every local
+# character folder that has any, creating the realm and character folders on the destination when missing. One rsync runs per
+# realm; a character whose destination folder differs in case is pushed on its own. Refuses to run when two local folders that
 # differ only in case would land in one destination folder.
 push_character_sv() {
   pa_src="$1"
   pa_dst="$2"
-  pa_seen="$NL"
+  pa_all=""
   for pa_realm in "$pa_src"/*/; do
     [ -d "$pa_realm" ] || continue
-    pa_realm_name="$(basename "$pa_realm")"
-    pa_realm_dst="$(match_dir "$pa_dst" "$pa_realm_name")"
+    pa_realm_name="${pa_realm%/}"
+    pa_realm_name="${pa_realm_name##*/}"
+    if [ -d "$pa_dst/$pa_realm_name" ]; then pa_realm_dst="$pa_realm_name"; else pa_realm_dst="$(match_dir "$pa_dst" "$pa_realm_name")"; fi
+    pa_filter="$(mktemp)"
+    pa_apart="$(mktemp)"
+    pa_rels=""
     for pa_char in "$pa_realm"*/; do
       pa_list=""
       if [ "$PLATFORM" != win ] && [ -f "$pa_char$ADDONS_FILE" ]; then pa_list="--include=$ADDONS_FILE"; fi
-      pa_char_name="$(basename "$pa_char")"
-      pa_char_dst="$(match_dir "$pa_dst/$pa_realm_dst" "$pa_char_name")"
       if [ ! -d "$pa_char$SV_DIRNAME" ] && [ -z "$pa_list" ]; then continue; fi
-      pa_rel="$pa_realm_dst/$pa_char_dst"
-      pa_key="$NL$(printf '%s' "$pa_rel" | tr '[:upper:]' '[:lower:]')$NL"
-      case "$pa_seen" in
-        *"$pa_key"*)
-          echo "[ERROR] $3/$pa_rel: two local folders differ only in case and map to one destination folder"
-          return 1
-          ;;
-      esac
-      pa_seen="$pa_seen${pa_key#"$NL"}"
-      push_keep_newer "$pa_char" "$pa_dst/$pa_rel" --prune-empty-dirs --backup "--backup-dir=$BACKUP_DIR/$3/$pa_rel" \
-        --include="$SV_DIRNAME/" --include="$SV_DIRNAME/**" ${pa_list:+"$pa_list"} --exclude='*' || return 1
+      pa_char_name="${pa_char%/}"
+      pa_char_name="${pa_char_name##*/}"
+      if [ -d "$pa_dst/$pa_realm_dst/$pa_char_name" ]; then pa_char_dst="$pa_char_name"; else pa_char_dst="$(match_dir "$pa_dst/$pa_realm_dst" "$pa_char_name")"; fi
+      pa_rels="$pa_rels$pa_realm_dst/$pa_char_dst$NL"
+      if [ "$pa_char_dst" = "$pa_char_name" ]; then
+        case "$pa_char_name" in
+          *[][*?\\]*) pa_esc="$(printf '%s' "$pa_char_name" | sed 's/[][*?\\]/\\&/g')" ;;
+          *) pa_esc="$pa_char_name" ;;
+        esac
+        printf '/%s/\n' "$pa_esc" >>"$pa_filter"
+        if [ -d "$pa_char$SV_DIRNAME" ]; then printf '/%s/%s/\n/%s/%s/**\n' "$pa_esc" "$SV_DIRNAME" "$pa_esc" "$SV_DIRNAME" >>"$pa_filter"; fi
+        if [ -n "$pa_list" ]; then printf '/%s/%s\n' "$pa_esc" "$ADDONS_FILE" >>"$pa_filter"; fi
+      else
+        printf '%s\t%s\t%s\n' "$pa_char" "$pa_realm_dst/$pa_char_dst" "$pa_list" >>"$pa_apart"
+      fi
     done
+    pa_all="$pa_all$pa_rels"
+    pa_dup="$(printf '%s' "$pa_all" | tr '[:upper:]' '[:lower:]' | sort | uniq -d | sed -n 1p)"
+    if [ -n "$pa_dup" ]; then
+      echo "[ERROR] $3/$pa_dup: two local folders differ only in case and map to one destination folder"
+      rm -f "$pa_filter" "$pa_apart"
+      return 1
+    fi
+    while IFS="$TAB" read -r pa_char pa_rel pa_list; do
+      push_keep_newer "$pa_char" "$pa_dst/$pa_rel" --prune-empty-dirs --backup "--backup-dir=$BACKUP_DIR/$3/$pa_rel" \
+        --include="$SV_DIRNAME/" --include="$SV_DIRNAME/**" ${pa_list:+"$pa_list"} --exclude='*' || { rm -f "$pa_filter" "$pa_apart"; return 1; }
+    done <"$pa_apart"
+    if [ -s "$pa_filter" ]; then
+      push_keep_newer "$pa_realm" "$pa_dst/$pa_realm_dst" --prune-empty-dirs --backup "--backup-dir=$BACKUP_DIR/$3/$pa_realm_dst" \
+        "--include-from=$pa_filter" --exclude='*' || { rm -f "$pa_filter" "$pa_apart"; return 1; }
+    fi
+    rm -f "$pa_filter" "$pa_apart"
   done
 }
 
