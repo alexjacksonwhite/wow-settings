@@ -23,8 +23,9 @@
 # - push deck:  pushes SavedVariables + AddOns from local -> Steam Deck
 # - pull mac:   pulls SavedVariables + AddOns from the MacBook -> local
 # - push mac:   pushes SavedVariables + AddOns from local -> MacBook
-# - pull (any platform) also pulls, for every flavor, macros-*.txt (account-wide and per character) and every per-character
-#   SavedVariables folder (WTF/Account/<ACCOUNT>/<realm>/<character>/SavedVariables). --addons-only skips them.
+# - pull win:   also pulls, for every flavor, macros-*.txt (account-wide and per character). --addons-only skips them.
+# - pull (any platform) also pulls every per-character SavedVariables folder (WTF/Account/<ACCOUNT>/<realm>/<character>/SavedVariables).
+#   Macros are never pulled from deck or mac.
 # - push also pushes every per-character SavedVariables folder that has files, but never macros (the server keeps them).
 #
 # Addon folders deleted on the source are removed from the destination: pull win deletes them locally (so git sees
@@ -645,9 +646,10 @@ sync_flavor() {
       fi
     fi
     if [ "$MODE" = pull ]; then
-      echo "[$TAG] $sf_acct_rel (macros + character $SV_DIRNAME)"
+      if [ "$PLATFORM" = win ]; then sf_macros="--include=$MACROS_PATTERN"; sf_what="macros + character"; else sf_macros=""; sf_what="character"; fi
+      echo "[$TAG] $sf_acct_rel ($sf_what $SV_DIRNAME)"
       sync_dir "$sf_account_dir" "$sf_acct_dst" 1 --prune-empty-dirs --backup "--backup-dir=$BACKUP_DIR/$sf_acct_rel" \
-        --exclude="/$SV_DIRNAME/" --include='*/' --include="$MACROS_PATTERN" --include="*/*/$SV_DIRNAME/**" --exclude='*' || return 1
+        --exclude="/$SV_DIRNAME/" --include='*/' ${sf_macros:+"$sf_macros"} --include="*/*/$SV_DIRNAME/**" --exclude='*' || return 1
     else
       echo "[$TAG] $sf_acct_rel (character $SV_DIRNAME)"
       push_character_sv "$sf_account_dir" "$sf_acct_dst" "$sf_acct_rel" || return 1
