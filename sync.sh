@@ -28,8 +28,8 @@
 # - pull (any platform) also pulls every per-character SavedVariables folder (WTF/Account/<ACCOUNT>/<realm>/<character>/SavedVariables).
 #   Macros and AddOns.txt are never pulled from deck or mac.
 # - push also pushes every per-character SavedVariables folder that has files, but never macros (the server keeps them).
-# - push deck and push mac also push each character's AddOns.txt, only into character folders that already exist there or are
-#   created for SavedVariables. push win never pushes AddOns.txt. A destination AddOns.txt that is newer is kept as [NEWER].
+# - push deck and push mac also push each character's AddOns.txt, creating the realm and character folders when missing.
+#   push win never pushes AddOns.txt. A destination AddOns.txt that is newer is kept as [NEWER].
 #
 # Addon folders deleted on the source are removed from the destination: pull win deletes them locally (so git sees
 # the deletion) and every push deletes them on the target. Blizzard_* folders are never removed, and nothing is
@@ -599,7 +599,7 @@ push_character_sv() {
       if [ "$PLATFORM" != win ] && [ -f "$pa_char$ADDONS_FILE" ]; then pa_list="--include=$ADDONS_FILE"; fi
       pa_char_name="$(basename "$pa_char")"
       pa_char_dst="$(match_dir "$pa_dst/$pa_realm_dst" "$pa_char_name")"
-      if [ ! -d "$pa_char$SV_DIRNAME" ] && { [ -z "$pa_list" ] || [ ! -d "$pa_dst/$pa_realm_dst/$pa_char_dst" ]; }; then continue; fi
+      if [ ! -d "$pa_char$SV_DIRNAME" ] && [ -z "$pa_list" ]; then continue; fi
       pa_rel="$pa_realm_dst/$pa_char_dst"
       pa_key="$NL$(printf '%s' "$pa_rel" | tr '[:upper:]' '[:lower:]')$NL"
       case "$pa_seen" in
