@@ -23,10 +23,13 @@
 # - push deck:  pushes SavedVariables + AddOns from local -> Steam Deck
 # - pull mac:   pulls SavedVariables + AddOns from the MacBook -> local
 # - push mac:   pushes SavedVariables + AddOns from local -> MacBook
-# - pull win:   also pulls, for every flavor, macros-*.txt (account-wide and per character). --addons-only skips them.
+# - pull win:   also pulls, for every flavor, macros-*.txt (account-wide and per character) and each character's AddOns.txt
+#   (the addon load list). --addons-only skips them.
 # - pull (any platform) also pulls every per-character SavedVariables folder (WTF/Account/<ACCOUNT>/<realm>/<character>/SavedVariables).
-#   Macros are never pulled from deck or mac.
+#   Macros and AddOns.txt are never pulled from deck or mac.
 # - push also pushes every per-character SavedVariables folder that has files, but never macros (the server keeps them).
+# - push deck and push mac also push each character's AddOns.txt, only into character folders that already exist there or are
+#   created for SavedVariables. push win never pushes AddOns.txt. A destination AddOns.txt that is newer is kept as [NEWER].
 #
 # Addon folders deleted on the source are removed from the destination: pull win deletes them locally (so git sees
 # the deletion) and every push deletes them on the target. Blizzard_* folders are never removed, and nothing is
@@ -165,6 +168,7 @@ MTIME_WINDOW=1
 GITKEEP=".gitkeep"
 BAK_PATTERN="*.bak"
 MACROS_PATTERN="macros-*.txt"
+ADDONS_FILE="AddOns.txt"
 # shellcheck disable=SC2016
 PS_MANIFEST='Get-ChildItem -LiteralPath $r -Recurse -File -Force | ForEach-Object { "{0}|{1}|{2}" -f $_.FullName.Substring($r.Length+1).Replace("\","/"), $_.Length, ([DateTimeOffset]$_.LastWriteTimeUtc).ToUnixTimeSeconds() }'
 # shellcheck disable=SC2016
@@ -591,9 +595,11 @@ push_character_sv() {
     pa_realm_name="$(basename "$pa_realm")"
     pa_realm_dst="$(match_dir "$pa_dst" "$pa_realm_name")"
     for pa_char in "$pa_realm"*/; do
-      [ -d "$pa_char$SV_DIRNAME" ] || continue
+      pa_list=""
+      if [ "$PLATFORM" != win ] && [ -f "$pa_char$ADDONS_FILE" ]; then pa_list="--include=$ADDONS_FILE"; fi
       pa_char_name="$(basename "$pa_char")"
       pa_char_dst="$(match_dir "$pa_dst/$pa_realm_dst" "$pa_char_name")"
+      if [ ! -d "$pa_char$SV_DIRNAME" ] && { [ -z "$pa_list" ] || [ ! -d "$pa_dst/$pa_realm_dst/$pa_char_dst" ]; }; then continue; fi
       pa_rel="$pa_realm_dst/$pa_char_dst"
       pa_key="$NL$(printf '%s' "$pa_rel" | tr '[:upper:]' '[:lower:]')$NL"
       case "$pa_seen" in
@@ -604,7 +610,7 @@ push_character_sv() {
       esac
       pa_seen="$pa_seen${pa_key#"$NL"}"
       push_keep_newer "$pa_char" "$pa_dst/$pa_rel" --prune-empty-dirs --backup "--backup-dir=$BACKUP_DIR/$3/$pa_rel" \
-        --include="$SV_DIRNAME/" --include="$SV_DIRNAME/**" --exclude='*' || return 1
+        --include="$SV_DIRNAME/" --include="$SV_DIRNAME/**" ${pa_list:+"$pa_list"} --exclude='*' || return 1
     done
   done
 }
@@ -646,10 +652,18 @@ sync_flavor() {
       fi
     fi
     if [ "$MODE" = pull ]; then
-      if [ "$PLATFORM" = win ]; then sf_macros="--include=$MACROS_PATTERN"; sf_what="macros + character"; else sf_macros=""; sf_what="character"; fi
+      if [ "$PLATFORM" = win ]; then
+        sf_macros="--include=$MACROS_PATTERN"
+        sf_list="--include=*/*/$ADDONS_FILE"
+        sf_what="macros + AddOns.txt + character"
+      else
+        sf_macros=""
+        sf_list=""
+        sf_what="character"
+      fi
       echo "[$TAG] $sf_acct_rel ($sf_what $SV_DIRNAME)"
       sync_dir "$sf_account_dir" "$sf_acct_dst" 1 --prune-empty-dirs --backup "--backup-dir=$BACKUP_DIR/$sf_acct_rel" \
-        --exclude="/$SV_DIRNAME/" --include='*/' ${sf_macros:+"$sf_macros"} --include="*/*/$SV_DIRNAME/**" --exclude='*' || return 1
+        --exclude="/$SV_DIRNAME/" --include='*/' ${sf_macros:+"$sf_macros"} ${sf_list:+"$sf_list"} --include="*/*/$SV_DIRNAME/**" --exclude='*' || return 1
     else
       echo "[$TAG] $sf_acct_rel (character $SV_DIRNAME)"
       push_character_sv "$sf_account_dir" "$sf_acct_dst" "$sf_acct_rel" || return 1
