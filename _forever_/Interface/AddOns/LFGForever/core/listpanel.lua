@@ -889,6 +889,76 @@ local function WidenTooltipToFitRows(tooltip)
 	end
 end
 
+--- THE LEADER'S NOTE AT THE BOTTOM OF BLIZZARD'S TOOLTIP: the author's
+--- decisions 5 and 6 (.claude/rules/player-notes.md). A solo player's note,
+--- or a group's leader's; never another member's, never your own listing's.
+---
+--- A FRAME OF OURS, a child of Blizzard's tooltip, kept in this weak table
+--- rather than on their frame: nothing of ours is written onto it
+--- (.claude/context/patterns-taint.md). The box is grown by SetHeight, which
+--- Blizzard's builder sets afresh on every show (`local contentHeight = 40`
+--- ... `self:SetHeight(contentHeight)`, Browse.lua:842-874), so nothing
+--- grows twice and nothing reaches Blizzard's own hover.
+---
+--- 12 under the note: Blizzard's 40 is the top 10 (:607), the leader's 2
+--- (:614), the 8 above the comment (:684) and the 8 above the activities
+--- (:746), which leaves 12 under its last line. An inference from those
+--- numbers; the sources do not name it. 8 above the note is the gap between
+--- the tooltip's own parts (:845, :857, :869).
+local NOTE_BOTTOM_INSET = 12
+local NOTE_GAP = 8
+local tooltipNotes = setmetatable({}, { __mode = "k" })
+
+local function TooltipNote(tooltip)
+	local block = tooltipNotes[tooltip]
+	if block then
+		return block
+	end
+	block = CreateFrame("Frame", nil, tooltip)
+	block:SetPoint("BOTTOMLEFT", tooltip, "BOTTOMLEFT", TOOLTIP_CONTENT_INSET, NOTE_BOTTOM_INSET)
+	block.Text = block:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+	block.Text:SetPoint("TOPLEFT", block, "TOPLEFT", 0, 0)
+	block.Text:SetJustifyH("LEFT")
+	block.Text:SetWordWrap(true)
+	-- Hidden with the tooltip, so it is not there when Blizzard's own Browse
+	-- tab next shows the same frame (Browse.lua:528-535).
+	block:SetScript("OnHide", function(self)
+		self:Hide()
+	end)
+	block:Hide()
+	tooltipNotes[tooltip] = block
+	return block
+end
+
+--- Show `line` (LFGF.PlayerNoteLine's, or nil for none) at the bottom of the
+--- tooltip, wrapped at its width less both insets, and grow the box to hold
+--- it. Called after the box's width is final. A width, height or text
+--- height that cannot be read leaves the note out.
+---
+--- No note needs no Hide: the block hides itself whenever the tooltip hides,
+--- and the tooltip hides on every row's leave, so a hover with no note
+--- finds it hidden.
+local function ShowTooltipNote(tooltip, line)
+	local width, height = LFGF.ReadableNumbers(tooltip:GetWidth(), tooltip:GetHeight())
+	if line == nil or width == nil then
+		return
+	end
+	local block = TooltipNote(tooltip)
+	local textWidth = width - 2 * TOOLTIP_CONTENT_INSET
+	block.Text:SetWidth(textWidth)
+	block.Text:SetText(line)
+	-- GetStringHeight is the wrapped height, as Blizzard sizes its wrapped
+	-- texts by it (BNet.lua:363, Blizzard_EncounterJournal.lua:3205).
+	local textHeight = LFGF.ReadableNumbers(block.Text:GetStringHeight())
+	if textHeight == nil then
+		block:Hide()
+		return
+	end
+	block:SetSize(textWidth, textHeight)
+	block:Show()
+	tooltip:SetHeight(height + NOTE_GAP + textHeight)
+end
+
 local function HideRowTooltip()
 	if LFGBrowseSearchEntryTooltip then
 		LFGBrowseSearchEntryTooltip:Hide()
@@ -908,6 +978,11 @@ local function ShowRowTooltip(row)
 		LFGBrowseSearchEntryTooltip:SetPoint("TOPLEFT", row, "TOPRIGHT", 8, 38)
 		-- After BOTH, because it measures a laid-out frame.
 		WidenTooltipToFitRows(LFGBrowseSearchEntryTooltip)
+		-- After the widening: the note wraps at the final width. The leader's
+		-- name is readable on this path (the one check above settles the
+		-- whole result), and your own listing shows no note.
+		local noteName = not row.hasSelf and info.leaderName or nil
+		ShowTooltipNote(LFGBrowseSearchEntryTooltip, LFGF.PlayerNoteLine(noteName))
 		return
 	end
 
@@ -1020,7 +1095,8 @@ end
 ---   * the result ID is taken when the menu opens. Blizzard's reads
 ---     searchEntry.resultID when a report is clicked (:1031, :1036), and our
 ---     rows are pooled;
----   * the invite row, as AddInviteRow says.
+---   * the invite row, as AddInviteRow says;
+---   * a fifth row, Set Note, ours (.claude/rules/player-notes.md).
 ---
 --- WHAT DOES NOT, checked:
 ---   * Blizzard's menu was already built in OUR call, so its rows were ours
@@ -1065,6 +1141,11 @@ local function ShowRowMenu(row)
 		rootDescription:CreateButton(L.REPORT_ADVERTISEMENT, function()
 			LFGBrowseUtil_ReportAdvertisement(resultID, leaderName)
 		end)
+
+		-- Ours, last: a note on the leader, in the popup every Set Note opens.
+		-- Left out for a hidden or missing name, and while Player ratings is
+		-- off (LFGF.AddSetNoteEntry). A listing carries no GUID.
+		LFGF.AddSetNoteEntry(rootDescription, leaderName, nil)
 	end)
 end
 

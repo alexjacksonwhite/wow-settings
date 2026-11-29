@@ -77,13 +77,20 @@ ForeverDungeonJournalCharacterDB = {
 },
 ["rpgMaps"] = {
 },
+["rpgOwner"] = {
+["class"] = "WARRIOR",
+["faction"] = "Horde",
+["race"] = "Orc",
+},
 ["rpgQuests"] = {
 [914] = true,
 [959] = true,
 [962] = true,
+[1221] = true,
 [1486] = true,
 [1487] = true,
 [1491] = true,
+[1848] = true,
 [5722] = true,
 [5723] = true,
 [5724] = true,
@@ -2816,7 +2823,7 @@ ForeverDungeonJournalCharacterDB = {
 "BOTTOMRIGHT",
 "BOTTOMRIGHT",
 -364.1664733886719,
--0,
+0,
 },
 },
 ["shownDungeons"] = {

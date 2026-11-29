@@ -50,7 +50,7 @@ VER 3 0000000000000015 ".g.range" "132324"
 /cast shoot crossbow
 END
 VER 3 0000000000000001 ".g.tmp" "135614"
-/target nightsaber stalker
+/target herald moonstalker
 /cleartarget [dead]
 END
 VER 3 0000000000000008 ".g.trinket1" "134400"

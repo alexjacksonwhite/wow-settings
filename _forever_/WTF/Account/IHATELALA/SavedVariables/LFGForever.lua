@@ -1,5 +1,6 @@
 
 LFGForeverDB = {
+["askForPlayerNote"] = false,
 ["askToJoinAutoWhisper"] = true,
 ["filters"] = {
 ["groupExcludedClasses"] = {

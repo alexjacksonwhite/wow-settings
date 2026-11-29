@@ -159,6 +159,9 @@ local L = {
 	-- The window header's Report a bug, beside Blizzard's bug icon. Its
 	-- tooltip is the two sentences above.
 	REPORT_BUG = "Report a bug",
+	-- core/main.lua: the popup the Whispers tab's Copy Character Name opens.
+	-- The player's name is in the box under it, selected.
+	COPY_CHARACTER_NAME_POPUP_TEXT = "Copy the name with Ctrl+C.",
 	-- core/window.lua: Compact mode's toggle, left of the Filters tab, and the
 	-- warning beside it while a hidden filter is set (its title is
 	-- COLLAPSED_FILTERS_TITLE). The toggle's titles are Blizzard's own words.
@@ -263,6 +266,17 @@ local L = {
 	CLEAR_PLAYER_RATING_EMPTY = "Type a player's name.",
 	CLEAR_PLAYER_RATING_UNKNOWN_FORMAT = 'No rating saved for "%s".',
 	PLAYER_RATING_CLEARED_FORMAT = 'rating for "%s" cleared.',
+	-- Player notes (.claude/rules/player-notes.md): the menus' entry and the
+	-- tooltips' label, Blizzard's own words in every client language; the
+	-- popup's label above the box, its %s the player's name as the note is
+	-- saved under it; and "Ask for a note when rating", the row after Player
+	-- ratings on the settings page.
+	SET_NOTE = Blizzard("SET_NOTE", "Set Note"),
+	NOTE_COLON = Blizzard("NOTE_COLON", "Note:"),
+	PLAYER_NOTE_PROMPT_FORMAT = "Note for %s (optional):",
+	SETTINGS_ASK_FOR_PLAYER_NOTE_LABEL = "Ask for a note when rating",
+	SETTINGS_ASK_FOR_PLAYER_NOTE_TOOLTIP = "After you rate a player with the stars, open a box "
+		.. "to write a note about them.",
 
 	-- core/rateleavers.lua: the chat line posted after players leave your party,
 	-- the author's wording. %s is the link, whose words are the second key; a

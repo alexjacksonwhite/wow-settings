@@ -27,6 +27,11 @@ ForeverDungeonJournalCharacterDB = {
 },
 ["rpgKills"] = {
 },
+["rpgOwner"] = {
+["class"] = "MAGE",
+["faction"] = "Alliance",
+["race"] = "Skyborne",
+},
 ["rpgQuests"] = {
 },
 ["runLog"] = {

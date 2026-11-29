@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.10.0
+
+- New: player notes. Right-click a player on the Player ratings tab, the Whispers tab or in the LFG list and pick "Set Note" to write a private note about them (for a group's listing, about its leader). The note shows in that player's tooltip in all three places, and is saved for your whole account, like the ratings. Clearing a rating keeps the note; empty the box to delete it.
+- New: "Ask for a note when rating" under Miscellaneous in LFG Forever's settings, off by default. Turn it on, and rating a player with the stars opens the note box for them right away.
+- Changed: "Set Note" on the Player ratings tab now writes LFG Forever's own note, for every player, instead of opening Blizzard's Recent Allies note (which only pinned allies could have). A note you set in Blizzard's Friends > Recent Allies still shows in the tab's tooltip.
+- New: "Copy Character Name" in the Whispers tab's right-click menu works now. It used to be greyed out, because addons cannot write to the clipboard; now it opens a small window with the player's name already selected, so you can press Ctrl+C to copy it.
+
 ## 2.9.0
 
 - New: a Portuguese language pack, "LFG Forever - Language Pack Portuguese", in Portuguese as written in Brazil. It works like the other language packs: install and enable it, and LFG Forever is in Portuguese after the next reload.

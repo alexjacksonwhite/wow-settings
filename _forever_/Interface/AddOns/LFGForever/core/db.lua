@@ -126,6 +126,11 @@ LFGF.SAVED_KEYS = {
 	-- saved off stays off. .claude/rules/player-ratings.md
 	{ key = "showPlayerRatings", scope = ACCOUNT, variable = "LFGFOREVER_SHOW_PLAYER_RATINGS",
 		type = "boolean", default = true },
+	-- ASK FOR A NOTE WHEN RATING: a star click on the Player ratings tab opens
+	-- the note popup for that player (core/playerratings.lua). OFF by default,
+	-- by the author's decision. .claude/rules/player-notes.md
+	{ key = "askForPlayerNote", scope = ACCOUNT, variable = "LFGFOREVER_ASK_FOR_PLAYER_NOTE",
+		type = "boolean", default = false },
 
 	-- The Filters tab as last searched, reset or applied from My filters
 	-- (core/main.lua, LFGF.SavedFilters; .claude/rules/saved-filters.md). PER
@@ -154,6 +159,12 @@ LFGF.SAVED_KEYS = {
 	-- .claude/rules/player-ratings.md). Kept when the Player ratings setting is
 	-- off, and when the player is no longer a recent ally.
 	{ key = "playerRatings", scope = ACCOUNT, type = "table" },
+	-- The players' notes, up to 127 letters each, keyed like the ratings and
+	-- account-wide like them, but apart from them: a note needs no rating
+	-- (core/playernotes.lua, LFGF.PlayerNote; added in 2.10.0-dev.1,
+	-- .claude/rules/player-notes.md). A removed setting once saved a boolean
+	-- under this name; anything but a table reads as no notes.
+	{ key = "playerNotes", scope = ACCOUNT, type = "table" },
 	-- The last five players who joined your party, newest first, each with
 	-- their name, class, level, GUID, your zone and the time they joined
 	-- (core/recentparty.lua; added in 1.5.0-dev.14,

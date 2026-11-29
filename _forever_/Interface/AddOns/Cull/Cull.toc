@@ -41,6 +41,8 @@ shiny.lua
 teleport-items.lua
 cheatsheet.lua
 bulldoze.lua
+flighttimes_data.lua
+flighttimes.lua
 debug.lua
 settings.lua
 # GENERATED, edit src/lanes/forever/live/Cull.toc

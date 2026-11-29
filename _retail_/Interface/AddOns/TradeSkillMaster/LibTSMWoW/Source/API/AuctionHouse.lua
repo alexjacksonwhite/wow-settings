@@ -34,11 +34,25 @@ local private = {
 		timestamp = nil,
 	},
 }
-AuctionHouse.DURATIONS = {
-	not LibTSMWoW.IsVanillaClassic() and AUCTION_DURATION_ONE or gsub(AUCTION_DURATION_ONE, "12", "2"),
-	not LibTSMWoW.IsVanillaClassic() and AUCTION_DURATION_TWO or gsub(AUCTION_DURATION_TWO, "24", "8"),
-	not LibTSMWoW.IsVanillaClassic() and AUCTION_DURATION_THREE or gsub(AUCTION_DURATION_THREE, "48", "24"),
-}
+if LibTSMWoW.IsVanillaClassic() then
+	AuctionHouse.DURATIONS = {
+		format(D_HOURS, 2),
+		format(D_HOURS, 8),
+		format(D_HOURS, 24),
+	}
+elseif LibTSMWoW.IsForever() then
+	AuctionHouse.DURATIONS = {
+		format(D_HOURS, 12),
+		format(D_HOURS, 24),
+		format(D_HOURS, 48),
+	}
+else
+	AuctionHouse.DURATIONS = {
+		AUCTION_DURATION_ONE,
+		AUCTION_DURATION_TWO,
+		AUCTION_DURATION_THREE,
+	}
+end
 local NOTIFICATION = EnumType.New("AUCTION_NOTIFICATION", {
 	BUY = EnumType.NewValue(),
 	BID = EnumType.NewValue(),
@@ -577,7 +591,6 @@ end
 function AuctionHouse.SetSelectedTab(tabId)
 	assert(not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic())
 	Move.SetDefaultUIOffScreen(AuctionHouseFrame)
-	AuctionHouseFrame:SetScale(0.001)
 	LibAHTab:SetSelected(tabId)
 end
 
@@ -594,7 +607,6 @@ function AuctionHouse.Close()
 	if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() then
 		CloseAuctionHouse()
 	else
-		AuctionHouseFrame:SetScale(1)
 		Move.RestoreDefaultUI(AuctionHouseFrame)
 		C_AuctionHouse.CloseAuctionHouse()
 	end
@@ -603,7 +615,6 @@ end
 ---Restores the default UI after showing a custom tab.
 function AuctionHouse.RestoreDefaultUI()
 	if not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic() then
-		AuctionHouseFrame:SetScale(1)
 		Move.RestoreDefaultUI(AuctionHouseFrame)
 		AuctionHouseFrame:SetDisplayMode(AuctionHouseFrameDisplayMode.Buy)
 	end
@@ -754,7 +765,6 @@ function private.TabOnClickHelper(tabId)
 		AuctionFrame_Hide()
 		CloseAuctionHouse = origCloseAuctionHouse
 	else
-		AuctionHouseFrame:SetScale(0.001)
 		Move.SetDefaultUIOffScreen(AuctionHouseFrame)
 		LibAHTab:SetSelected(tabId)
 	end

@@ -434,7 +434,17 @@ local function HideJoinedChannels()
     end
 end
 
+local function SyncChannels()
+    HideJoinedChannels()
+    for _, tabInfo in ipairs(SPLIT_TABS) do
+        local tab = tabInfo.channels and FindChatWindow(tabInfo.name)
+        if tab then RouteJoinedChannels(tabInfo, tab) end
+    end
+end
+
+-- A secret notice or name can't be keyed or lowercased, so rebuild routing from the channel list instead.
 local function OnChannelNotice(_, _, notice, _, _, _, _, _, _, _, baseName)
+    if IsSecret(notice) or IsSecret(baseName) then return C_Timer.After(0, SyncChannels) end
     if not (JOIN_NOTICES[notice] and baseName and FindChatWindow) then return end
     if IsHiddenChannel(baseName) then HideChannel(baseName) end
     for _, tabInfo in ipairs(SPLIT_TABS) do

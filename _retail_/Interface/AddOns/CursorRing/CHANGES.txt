@@ -1,10 +1,12 @@
-lightweight tag d0ac605bfe7234294e0c50b00773ae0b32cb002b v1.7.0
+lightweight tag 0e49213623a0ca05499f6cece03dc2add2770e83 v1.7.1
 Author:	GitHub <noreply@github.com>
-Date:	Mon Nov 23 11:57:03 2026 -0500
+Date:	Sat Nov 28 13:10:48 2026 -0500
 
-commit d0ac605bfe7234294e0c50b00773ae0b32cb002b
+commit 0e49213623a0ca05499f6cece03dc2add2770e83
 Author: Alex Pierce <48069006+RedAntisocial@users.noreply.github.com>
-Date:   Mon Nov 23 11:57:03 2026 -0500
+Date:   Sat Nov 28 13:10:48 2026 -0500
 
-    Update version number to 1.7.0
+    Updated ToC version
+    
+    Updated interface and version information, and modified notes for clarity.
 

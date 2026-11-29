@@ -96,8 +96,8 @@ function private.PopulateProfessionsTemp()
 	-- Ignore archaeology and fishing which are in the 3rd and 4th slots respectively
 	if not LibTSMWoW.IsForever() then
 		private.professionsTemp[3] = nil
+		private.professionsTemp[4] = nil
 	end
-	private.professionsTemp[4] = nil
 end
 
 function private.SpellBookProfessionInfoIterator(maxIndex, index)

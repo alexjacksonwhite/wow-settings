@@ -245,7 +245,7 @@ AUTOBIOGRAPHER_INFO_CHAR = {
 ["CurrentZone"] = "Zephras Isle",
 ["DatabaseVersion"] = 25,
 ["ForeverBetaAnnouncementShownLastLogin"] = false,
-["LastTotalTimePlayed"] = 225,
+["LastTotalTimePlayed"] = 306,
 ["PlayerGuid"] = "Player-6794-05E99BD1",
 }
 AUTOBIOGRAPHER_LEVELS_CHAR = {
@@ -261,7 +261,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["DeathStatisticsByUnit"] = {
 },
 ["DistanceStatistics"] = {
-[3] = 294.9489770013312,
+[3] = 369.856714090395,
 },
 ["ExperienceStatistics"] = {
 [5] = 40,
@@ -279,7 +279,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["MessageStatistics"] = {
 },
 ["MiscellaneousStatistics"] = {
-15,
+29,
 },
 ["MoneyStatistics"] = {
 ["TotalMoneyGained"] = 0,
@@ -303,12 +303,12 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 1,
 },
 [836] = {
-1,
+2,
 },
 },
 ["TimeStatisticsByArea"] = {
 ["Zephras Isle-Thendal Village"] = {
-[4] = 227.9,
+[4] = 286.2,
 },
 ["nil-nil"] = {
 [4] = 2.3,
@@ -325,8 +325,8 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["TimeSpent"] = 20.66200000001118,
 },
 [3] = {
-["OpenCount"] = 4,
-["TimeSpent"] = 13.23799999989569,
+["OpenCount"] = 5,
+["TimeSpent"] = 14.56999999983236,
 },
 [7] = {
 ["OpenCount"] = 1,
@@ -478,6 +478,30 @@ AUTOBIOGRAPHER_TRAVEL_CHAR = {
 ["StartTime"] = 1795836234,
 ["StartX"] = 1855,
 ["StartY"] = 4095.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 2991,
+["LevelNum"] = 1,
+["MapId"] = 2521,
+["Points"] = "",
+["StartTime"] = 1795917272,
+["StartX"] = 1864.25,
+["StartY"] = 4083.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 55,
+["InstanceId"] = 2991,
+["LevelNum"] = 1,
+["MapId"] = 2521,
+["Points"] = "9,0,0;10,-21,-11;11,-6,-26;12,-16,-19;13,-22,-16;14,4,2;15,5,1;16,-1,3;19,0,0;20,1,-3;21,17,2;22,2,1;23,0,0;24,20,4;25,-3,-19;26,-1,-2;27,0,0;28,-2,9;29,-10,26;30,4,-1;31,21,2;32,-2,7;33,-28,-1;34,-25,3;",
+["StartTime"] = 1795917274,
+["StartX"] = 1864.25,
+["StartY"] = 4083.5,
 ["TrackingType"] = 3,
 },
 },

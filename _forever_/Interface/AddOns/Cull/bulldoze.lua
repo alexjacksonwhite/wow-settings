@@ -280,6 +280,7 @@ local BULLDOZE_CVARS = {
 local BULLDOZE_KEYBINDS = {
     ["MOUSEWHEELUP"] = { command = "INTERACTTARGET", desc = "Interact With Target" },
     ["`"] = { command = "TOGGLEAUTORUN", desc = "Toggle Autorun" },
+    ["SHIFT-`"] = { command = "SITORSTAND", desc = "Sit/Move Down" },
     ["SHIFT-MOUSEWHEELUP"] = { command = "CAMERAZOOMIN", desc = "Camera Zoom In" },
     ["SHIFT-MOUSEWHEELDOWN"] = { command = "CAMERAZOOMOUT", desc = "Camera Zoom Out" },
     ["H"] = { command = "TOGGLEBACKPACK", desc = "Toggle Backpack" },
@@ -428,12 +429,33 @@ local function ClearCommandBinding(command)
     if key2 then SetBinding(key2) end
 end
 
+local function KnownBindingCommands()
+    if not (GetNumBindings and GetBinding) then return nil end
+    local known = {}
+    for i = 1, GetNumBindings() do
+        local command = GetBinding(i)
+        if command then known[command] = true end
+    end
+    return known
+end
+
 local function EvaluateKeybinds(dryRun)
     local results = {}
     local counts = { CHANGED = 0, UNCHANGED = 0, FAILED = 0 }
     local changed = false
 
+    local known = KnownBindingCommands()
+    local keys = {}
     for _, key in ipairs(SortedKeys(BULLDOZE_KEYBINDS)) do
+        local command = BULLDOZE_KEYBINDS[key].command
+        if known and not known[command] then
+            CullLog("bulldoze", "skipping %s: client has no %s binding", key, command)
+        else
+            keys[#keys + 1] = key
+        end
+    end
+
+    for _, key in ipairs(keys) do
         local entry = BULLDOZE_KEYBINDS[key]
         local command, label = entry.command, entry.desc
         local r = { label = label, key = key }

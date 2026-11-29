@@ -643,9 +643,9 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 		L.SETTINGS_SHOW_LISTING_NOTES_LABEL)
 	Settings.CreateCheckbox(category, showListingNotes, L.SETTINGS_SHOW_LISTING_NOTES_TOOLTIP)
 
-	-- Miscellaneous: the header, then the key binding, Player ratings, Show
-	-- minimap button, the language packs sentence, Report a bug and Reset
-	-- window position.
+	-- Miscellaneous: the header, then the key binding, Player ratings, Ask for
+	-- a note when rating, Show minimap button, Report a bug, Reset window
+	-- position, and the language packs sentence last.
 	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L.MISCELLANEOUS))
 
 	layout:AddInitializer(KeybindingRow())
@@ -661,6 +661,17 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	Settings.SetOnValueChangedCallback(SAVED.showPlayerRatings.variable, function(_, _, value)
 		EventRegistry:TriggerEvent(LFGF.EVENT_PLAYER_RATINGS_CHANGED, value)
 	end)
+
+	-- Ask for a note when rating: one of Blizzard's checkbox rows, OFF by
+	-- default, right after Player ratings, by the author's decisions. A star
+	-- click reads it (core/playerratings.lua), so it needs no change event. A
+	-- plain row, not a child of Player ratings: tying the two would write onto
+	-- Blizzard's initializer (SetParentInitializer), which taints the settings
+	-- list (.claude/rules/settings-list-taint.md). With Player ratings off the
+	-- stars are hidden, so it does nothing then. .claude/rules/player-notes.md
+	local askForPlayerNote = RegisterSetting(category, "askForPlayerNote",
+		L.SETTINGS_ASK_FOR_PLAYER_NOTE_LABEL)
+	Settings.CreateCheckbox(category, askForPlayerNote, L.SETTINGS_ASK_FOR_PLAYER_NOTE_TOOLTIP)
 
 	-- Show minimap button. Its change is re-announced over EventRegistry, the
 	-- whisper log size's pattern above, so core/minimap.lua shows or hides the

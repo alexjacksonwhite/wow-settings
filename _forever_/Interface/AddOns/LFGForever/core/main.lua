@@ -461,6 +461,12 @@ end
 -- of the last party members (core/recentparty.lua) starts or stops recording.
 LFGF.EVENT_PLAYER_RATINGS_CHANGED = "LFGForever.PlayerRatingsChanged"
 
+--- Is "Ask for a note when rating" on? (core/playerratings.lua: a star click
+--- then opens the note popup.) Read on every click, so it needs no event.
+function LFGF.AskForPlayerNote()
+	return LFGF.SavedSetting("askForPlayerNote")
+end
+
 --- Is "Show all level activities" on? Our own setting, never Blizzard's CVar
 --- (why: core/db.lua).
 function LFGF.ShowAllLevelRanges()
@@ -552,80 +558,122 @@ function LFGF.OpenKeybindings()
 	OpenSettingsCategory(Settings.KEYBINDINGS_CATEGORY_ID, LFGF.TITLE)
 end
 
--- REPORT A BUG: the Discord invite link in a popup. Two controls open it: the
--- settings page's Discord button (core/settings.lua) and the window header's
--- Report a bug (core/window.lua). .claude/rules/report-bug-header.md
-local DISCORD_URL = "https://discord.com/invite/z6BU5Rkdsy"
-
--- THE LINK IS SHOWN TO COPY, NOT OPENED. Addon code may do neither of the
--- obvious things: LaunchURL and CopyToClipboard are both HasRestrictions
--- (URLDocumentation.lua:12, OsDocumentation.lua:12), and CopyToClipboard has
--- already been refused from this addon in the client. So the popup holds the
--- link in a text box, selected, for the player's own Ctrl+C -- what every
--- example addon that shows a link does.
-local REPORT_BUG_POPUP = "LFGFOREVER_REPORT_BUG"
-local REPORT_BUG_POPUP_TEXT = L.REPORT_BUG_POPUP_TEXT
+-------------------------------------------------------
+---------- Copy boxes: text shown to copy with Ctrl+C
+-------------------------------------------------------
+-- TEXT IS SHOWN TO COPY, NEVER COPIED FOR THE PLAYER. Addon code may not write
+-- the clipboard or open a browser: CopyToClipboard and LaunchURL are both
+-- HasRestrictions (OsDocumentation.lua:12, URLDocumentation.lua:12), and
+-- CopyToClipboard has already been refused from this addon in the client. So a
+-- popup holds the text in a box, selected, for the player's own Ctrl+C -- what
+-- every example addon that shows a link does. Two popups are built this way:
+-- Report a bug (the Discord link) and Copy Character Name (a whisper's sender).
+-- .claude/rules/report-bug-header.md, .claude/rules/copy-character-name.md
 
 -- Wide enough to show the whole link; GameDialogMixin:SetupEditBox reads it
 -- (GameDialog.lua:253). The default is 130 (GameDialog.xml:212).
-local REPORT_BUG_EDITBOX_WIDTH = 260
+local COPY_BOX_EDITBOX_WIDTH = 260
 
--- ALWAYS SET, because the text box is shared. Blizzard reuses four popup
--- frames, one edit box each (GameDialog.xml:348-367, StaticPopup.lua:389-393),
--- and SetupEditBox applies a letter limit ONLY when the dialog defines one
--- (GameDialog.lua:248-251); nothing resets it. Without this the popup inherits
--- whatever limit the previous dialog left -- 24 after Blizzard's generic input
--- box (GameDialogDefs.lua:213), 31 after a guild note -- and the link does not
--- fit. Exactly the link's length also keeps the copy box from growing. The link
--- is plain ASCII, so its byte length is its letter count.
-local REPORT_BUG_MAX_LETTERS = #DISCORD_URL
+--- A copy box's dialog: `text` above the box, a Close button, and the box
+--- holding the popup's data (the fourth argument to StaticPopup_Show, there
+--- before OnShow runs, StaticPopup.lua:309), selected and read-only.
+---
+--- maxLetters is ALWAYS SET, because the text box is shared. Blizzard reuses
+--- four popup frames, one edit box each (GameDialog.xml:348-367,
+--- StaticPopup.lua:389-393), and SetupEditBox applies a letter limit ONLY when
+--- the dialog defines one (GameDialog.lua:248-251); nothing resets it. Without
+--- it a popup inherits whatever limit the previous dialog left -- 24 after
+--- Blizzard's generic input box (GameDialogDefs.lua:213), 31 after a guild note
+--- -- and the text may not fit.
+local function CopyBoxDialog(text, maxLetters)
+	return {
+		text = text,
+		button1 = L.CLOSE,
+		hasEditBox = 1,
+		maxLetters = maxLetters,
+		editBoxWidth = COPY_BOX_EDITBOX_WIDTH,
+
+		-- Runs synchronously inside StaticPopup_Show, with the text as `data`
+		-- (StaticPopup.lua:591-596). The text box is reached through the
+		-- dialog's accessor (GameDialog.lua:242), not a field.
+		OnShow = function(dialog, copied)
+			local editBox = dialog:GetEditBox()
+			editBox:SetText(copied)
+			editBox:SetFocus()
+			editBox:HighlightText()
+		end,
+
+		-- READ-ONLY, the way a copy box should be: anything typed over the text
+		-- is put back at once. The hook is called with the dialog's data
+		-- (SharedTemplates.lua:69-74), which is the text itself.
+		EditBoxOnTextChanged = function(editBox, copied)
+			if editBox:GetText() ~= copied then
+				editBox:SetText(copied)
+				editBox:HighlightText()
+			end
+		end,
+
+		-- Escape in the box closes the popup -- Blizzard's own helper
+		-- (StaticPopup.lua:152-154).
+		EditBoxOnEscapePressed = StaticPopup_StandardEditBoxOnEscapePressed,
+
+		timeout = 0,
+		whileDead = 1,
+		hideOnEscape = 1,
+	}
+end
+
+-- REPORT A BUG: the Discord invite link. Two controls open it: the settings
+-- page's Discord button (core/settings.lua) and the window header's Report a
+-- bug (core/window.lua).
+local DISCORD_URL = "https://discord.com/invite/z6BU5Rkdsy"
+local REPORT_BUG_POPUP = "LFGFOREVER_REPORT_BUG"
 
 -- Defined once, at file scope: StaticPopupDialogs is a shared registry, and the
--- key is namespaced because every addon's dialogs live in it.
-StaticPopupDialogs[REPORT_BUG_POPUP] = {
-	text = REPORT_BUG_POPUP_TEXT,
-	button1 = L.CLOSE,
-	hasEditBox = 1,
-	maxLetters = REPORT_BUG_MAX_LETTERS,
-	editBoxWidth = REPORT_BUG_EDITBOX_WIDTH,
+-- key is namespaced because every addon's dialogs live in it. Exactly the
+-- link's length keeps the copy box from growing; the link is plain ASCII, so
+-- its byte length is its letter count.
+StaticPopupDialogs[REPORT_BUG_POPUP] = CopyBoxDialog(L.REPORT_BUG_POPUP_TEXT, #DISCORD_URL)
 
-	-- Runs synchronously inside StaticPopup_Show, with the link as `data`
-	-- (StaticPopup.lua:591-596). The text box is reached through the dialog's
-	-- accessor (GameDialog.lua:242), not a field.
-	OnShow = function(dialog, url)
-		local editBox = dialog:GetEditBox()
-		editBox:SetText(url)
-		editBox:SetFocus()
-		editBox:HighlightText()
-	end,
-
-	-- READ-ONLY, the way a copy box should be: anything typed over the link is
-	-- put back at once. The hook is called with the dialog's data
-	-- (SharedTemplates.lua:69-74), which is the link itself.
-	EditBoxOnTextChanged = function(editBox, url)
-		if editBox:GetText() ~= url then
-			editBox:SetText(url)
-			editBox:HighlightText()
-		end
-	end,
-
-	-- Escape in the box closes the popup -- Blizzard's own helper
-	-- (StaticPopup.lua:152-154).
-	EditBoxOnEscapePressed = StaticPopup_StandardEditBoxOnEscapePressed,
-
-	timeout = 0,
-	whileDead = 1,
-	hideOnEscape = 1,
-}
-
---- Open the Report a bug popup, the link passed as `data` -- the FOURTH
---- argument, so it is there before OnShow runs (StaticPopup.lua:309). Opened
---- again while it shows, Blizzard reuses that dialog instead of opening a
---- second one (StaticPopup_Show -> StaticPopup_FindVisible). Works in combat:
+--- Open the Report a bug popup, the link passed as `data`. Opened again while
+--- it shows, Blizzard reuses that dialog instead of opening a second one
+--- (StaticPopup_Show -> StaticPopup_FindVisible). Works in combat:
 --- StaticPopup_Show has no combat check, and its only issecure test is for
 --- editBoxSecureText (StaticPopup.lua:323), which this popup does not set.
 function LFGF.ShowReportBug()
 	StaticPopup_Show(REPORT_BUG_POPUP, nil, nil, DISCORD_URL)
+end
+
+-- Blizzard's own limit for typing a player's name, its Ignore popup's:
+-- `maxLetters = 12 + 1 + 64, --name space realm (77 max)`
+-- (Blizzard_StaticPopup_Game/GameDialogDefs.lua, ADD_IGNORE). Shared by every
+-- popup of ours that holds a player's name.
+LFGF.PLAYER_NAME_MAX_LETTERS = 12 + 1 + 64
+
+-- COPY CHARACTER NAME: a player's name. The Whispers tab's right-click menu
+-- opens it in place of Blizzard's own Copy Character Name, whose CopyToClipboard
+-- is refused from a menu this addon opened (core/playerrow.lua).
+local CHARACTER_NAME_POPUP = "LFGFOREVER_COPY_CHARACTER_NAME"
+
+StaticPopupDialogs[CHARACTER_NAME_POPUP] = CopyBoxDialog(L.COPY_CHARACTER_NAME_POPUP_TEXT,
+	LFGF.PLAYER_NAME_MAX_LETTERS)
+
+--- Open the Copy Character Name popup for a player. The name is shown as LFG
+--- Forever keys a player (LFGF.PlayerKey): "Firstname Surname", the form
+--- Blizzard's own entry copies (NameUtil.GetFullNameWithoutRealm,
+--- Camelot/NameUtil.lua), with the link form "Firstname-Surname" and stray
+--- spaces folded. Opened again while it shows, Blizzard reuses the dialog, so
+--- the newer name replaces the older. Works in combat, as Report a bug does.
+---
+--- Answers whether it opened: not for no name, a blank one, or one that cannot
+--- be read (LFGF.PlayerKey answers nil for each).
+function LFGF.ShowCopyCharacterName(name)
+	local key = LFGF.PlayerKey(name)
+	if key == nil then
+		return false
+	end
+	StaticPopup_Show(CHARACTER_NAME_POPUP, nil, nil, key)
+	return true
 end
 
 -------------------------------------------------------

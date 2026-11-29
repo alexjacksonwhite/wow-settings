@@ -1,57 +1,67 @@
 # Console Port
 
-## [3.3.16](https://github.com/seblindfors/ConsolePort/tree/3.3.16) (2026-11-23)
-[Full Changelog](https://github.com/seblindfors/ConsolePort/compare/3.3.15...3.3.16) [Previous Releases](https://github.com/seblindfors/ConsolePort/releases)
+## [3.3.17](https://github.com/seblindfors/ConsolePort/tree/3.3.17) (2026-11-28)
+[Full Changelog](https://github.com/seblindfors/ConsolePort/compare/3.3.16...3.3.17) [Previous Releases](https://github.com/seblindfors/ConsolePort/releases)
 
-- Merge pull request #328 from seblindfors/forever  
-    Release 3.3.16  
-- Bump version to 3.3.16  
-- Merge pull request #327 from seblindfors/forever  
-    Pass the second unit name part as a surname on Forever  
-- Merge pull request #324 from SSyl/ring-hold-to-edit  
-    Add a setting to turn off hold to edit on rings  
-- Pass the second unit name part as a surname on Forever  
-    Co-authored-by: Leo Q <LeoQuote@users.noreply.github.com>  
-- Translate the hold to edit ring setting  
-- Merge pull request #325 from seblindfors/forever  
-    Fix action bar taint from the interface cursor on the spellbook  
-- Keep spellbook hover off the action bars and the pet bar  
-- Restore config button prompts when the action placer releases a row  
-- Fade the reticle tooltip after the tooltip duration  
-- Add a setting to turn off hold to edit on rings  
-- Resolve doubled and ordered layers to their own state on cluster bars  
-- Hide the disabled game menu ring through the secure environment  
-- Condense the coding standards, lead with the binding rules  
-- Scan the Target addon when extracting locale strings  
-- Merge pull request #321 from seblindfors/forever  
-    Hard target tooltip and a priority order for target tooltips  
-- Hard target tooltip and a priority order for target tooltips  
-    Co-authored-by: blazze11 <8845639+blazze11@users.noreply.github.com>  
-- Merge pull request #319 from seblindfors/forever  
-    Target tooltips on name plates, under Targeting > Tooltips  
-- Target tooltips on name plates, grouped under Targeting > Tooltips  
-- Merge pull request #317 from seblindfors/forever  
-    Show unit tooltips while holding a target binding  
-- Re-open the action placer for a swapped out spell  
-- Show unit tooltips while holding a target binding  
-- Merge pull request #316 from seblindfors/forever  
-    Name the camp spells and items  
-- Merge pull request #315 from seblindfors/camp-named-ids  
-    Name the camp spells and items  
-- Name the camp spells and items  
-- Merge pull request #313 from seblindfors/forever  
-    Legacy system on the game menu ring, campfire utility ring  
-- Merge pull request #314 from seblindfors/campfire-sleeping-bag  
-    Add the sleeping bag to the utility ring at campfires  
-- Add the sleeping bag to the utility ring at campfires  
-- Swap adventure guide for legacy system on Forever ring  
-- Merge pull request #311 from seblindfors/campfire-ring  
-    Add sit and professions to the utility ring at campfires  
-- Keep the extra action button off the ring on Forever  
-- Add sit and professions to the utility ring at campfires  
-- Redraw an open ring when its content changes  
-- Merge pull request #310 from seblindfors/forever  
-    Native target modifier bindings and Target Any on Forever  
-- Translate the target any strings  
-- Add a hold binding that targets any unit on Forever  
-- Hold targeting through the native target modifier bindings  
+- Merge pull request #337 from seblindfors/forever  
+    Release 3.3.17  
+- Bump version to 3.3.17  
+- Merge pull request #335 from seblindfors/blizzard-bar-toggles  
+    Add switches for hiding Blizzard's action bars 2 to 8  
+- Switches for action bars 2 and 3 too, hidden by default  
+- Merge pull request #334 from seblindfors/strict-modifiers  
+    Add a strict modifier binding option  
+- Describe the layer controller  
+- Describe the row walk  
+- Apply the row in one pass over its sources  
+- Claim each strict combination once  
+- Tidy the layer environment setup  
+- Translate the strict modifier strings  
+- Bindings: add a strict modifier binding option  
+    Holding a modifier whose combination has no binding makes the game  
+    drop the modifier and fire the unmodified button instead. The layer  
+    controller now claims those combinations against an empty sink button  
+    when the new Modifiers setting is on, so a held modifier always swaps  
+    the binding set. The cluster flyout stops borrowing the main button's  
+    icon for such a slot while the option is on.  
+- Add switches for hiding Blizzard's action bars 4 to 8  
+- Merge pull request #333 from blazze11/retail-interface-version  
+    Update the Retail interface version to 120105  
+- Update the Retail interface version to 120105  
+- Reject catcher modifier taps that form no layer  
+- Merge pull request #332 from seblindfors/forever  
+    Read the global cooldown from the right spell on Forever  
+- Invert the global cooldown spell check  
+- Read the global cooldown from spell 29515 on Forever  
+- Merge pull request #331 from seblindfors/cluster-redesign  
+    Redesign cluster buttons, flyouts, and the Pet Ring  
+- Guard swipe color compares, fall back to global item cooldown, fix V1 main icon key  
+- Restore pet ring button fade as the default  
+- Keep swings across bar hides, probe the cast frame by creating it, seed the editor state on load  
+- Translate the cluster design strings in all locales  
+- Bring cluster casting and cooldowns to house standard and fix their review defects  
+- Read pet ring assets and shared constants from the model  
+- Declare cluster designs, asset paths and shared constants in the model  
+- Bring the pet ring to house standard and guard its secret reads  
+- Ship the cluster and pet ring textures as BLP  
+- Guard pet cooldown values against secrets  
+- Leave the legacy swipe color out of the cluster migration  
+- Redesign cluster buttons, flyouts, and the Pet Ring  
+    - Refresh Round Silver and add four cluster designs with matching  
+      presets: Beveled Silver, Round Gold, Hex Gold, and Squared Gold.  
+    - Update preset spacing and give the Pet Ring new textures, autocast  
+      and toggle animations, and borders that match the selected design.  
+    - Add masked spellcast, channel, empower, and attack animations.  
+      Update cooldown, GCD, and charge sweeps to fit each button shape.  
+    - Fit proc bursts and looping glows to main buttons and flyouts.  
+      Pulse the icon rim green while placing a ground-targeted spell.  
+    - On Forever, show a swing timer on Attack and Auto Shot.  
+- Merge pull request #330 from seblindfors/locale-all  
+    Translate the strings the locale extractor missed, in all locales  
+- Translate option names in all locales, drop dead zhCN keys  
+- Keep all-caps option names in the locale filter  
+- Translate the newly extracted strings in all locales  
+- Pass bullet list topics as locale literals  
+- Extract log, option, doc and composed strings for locales  
+- Route hardcoded config and bar strings through the locale  
+- zhCN: translate remaining config UI and add missing locale entries  

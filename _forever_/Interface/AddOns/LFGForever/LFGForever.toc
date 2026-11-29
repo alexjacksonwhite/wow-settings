@@ -4,7 +4,7 @@
 ## Category: Group Finder
 ## IconAtlas: friends-icon-tab-quickJoin
 ## Author: Artefius
-## Version: 2.9.0
+## Version: 2.10.0
 ## X-License: GPLv3
 ## X-Category: Chat/Communication
 ## X-Curse-Project-ID: 1707849
@@ -94,10 +94,14 @@
 # core/gamepadui.lua (the window on Blizzard's Gamepad UI list of open windows)
 # comes just before core/window.lua, whose OnShow and OnHide call it.
 # .claude/rules/gamepad-ui.md
+# core/playernotes.lua (player notes: saved, shown, and the popup every Set
+# Note opens) comes right after core/main.lua, before every list whose menus
+# and tooltips call it, at call time. .claude/rules/player-notes.md
 core\locale.lua
 core\db.lua
 core\activitynames.lua
 core\main.lua
+core\playernotes.lua
 core\relations.lua
 core\talents.lua
 core\settings.lua

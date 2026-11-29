@@ -1,6 +1,6 @@
 
 QuestieTrace = {
-["schemaVersion"] = 21,
+["schemaVersion"] = 22,
 ["settings"] = {
 ["dataCollectionConsent"] = false,
 ["debug"] = false,
@@ -9,7 +9,7 @@ QuestieTrace = {
 QuestieTraceDumps = {
 ["dumps"] = {
 ["map_hierarchy"] = {
-["capturedAt"] = "2026-11-27_12-00-06",
+["capturedAt"] = "2026-11-29_13-27-16",
 ["fallbackWorldMapID"] = 947,
 ["maps"] = {
 [947] = {
