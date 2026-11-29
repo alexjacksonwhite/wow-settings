@@ -1,3 +1,0 @@
-Blizzard_ObjectiveTracker: enabled
-Blizzard_CompactRaidFrames: enabled
-Cull: disabled
