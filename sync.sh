@@ -288,6 +288,14 @@ sv_show_diff() {
   [ "$vd_nadd" -le "$VERBOSE_LINES" ] && [ "$vd_ndel" -le "$VERBOSE_LINES" ] || echo "    (first $VERBOSE_LINES per side shown)"
 }
 
+# itemize_path LINE: sets ri_path to the file name in an rsync -i line (rsync 3 pads the code to 11 chars, openrsync to 9).
+itemize_path() {
+  case "$1" in
+    '*deleting'*) ip_rest="${1#*deleting}"; ri_path="${ip_rest#"${ip_rest%%[! ]*}"}" ;;
+    *) ri_path="${1#* }" ;;
+  esac
+}
+
 # rsync_items SRC DST [rsync opts]: dry-run compare by size and mtime; prints "new|differ|gone<TAB>relative path" per file.
 rsync_items() {
   ri_src="$1"
@@ -296,9 +304,9 @@ rsync_items() {
   ri_out="$(rsync -rni -t --modify-window="$MTIME_WINDOW" ${FORCE_OPT:+"$FORCE_OPT"} --exclude="$GITKEEP" --exclude="$BAK_PATTERN" "$@" "$ri_src"/ "$ri_dst"/)" || return 1
   [ -n "$ri_out" ] || return 0
   printf '%s\n' "$ri_out" | while IFS= read -r ri_line; do
-    ri_path="${ri_line#????????????}"
+    itemize_path "$ri_line"
     case "$ri_line" in
-      '>f+++++++++'*) printf 'new\t%s\n' "$ri_path" ;;
+      '>f+++++++'*) printf 'new\t%s\n' "$ri_path" ;;
       '>f'*)
         case "$ri_dst/$ri_path" in
           */"$SV_DIRNAME"/*.lua)
@@ -383,14 +391,15 @@ sync_dir() {
   printf '%s\n' "$sd_out" | while IFS= read -r sd_line; do
     case "$sd_line" in
       '>f'*)
-        echo "  [$sd_label] $sd_dst/${sd_line#????????????}"
+        itemize_path "$sd_line"
+        echo "  [$sd_label] $sd_dst/$ri_path"
         if [ "$MODE" = pull ]; then
-          case "$sd_dst/${sd_line#????????????}" in
-            */"$SV_DIRNAME"/*.lua) sv_sort_file "$sd_dst/${sd_line#????????????}" ;;
+          case "$sd_dst/$ri_path" in
+            */"$SV_DIRNAME"/*.lua) sv_sort_file "$sd_dst/$ri_path" ;;
           esac
         fi
         ;;
-      '*deleting'*) echo "  [REMOVED] $sd_dst/${sd_line#????????????}" ;;
+      '*deleting'*) itemize_path "$sd_line"; echo "  [REMOVED] $sd_dst/$ri_path" ;;
     esac
   done
   return "$sd_rc"
