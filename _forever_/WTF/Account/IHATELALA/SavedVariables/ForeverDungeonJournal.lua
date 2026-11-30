@@ -556,6 +556,7 @@ ForeverDungeonJournalDB = {
 ["Feathermoon, Feralas>Thalanaar, Feralas"] = 155,
 ["Gadgetzan, Tanaris>Feathermoon, Feralas"] = 354,
 ["Gadgetzan, Tanaris>Marshal's Refuge, Un'Goro Crater"] = 104,
+["Gadgetzan, Tanaris>Moonglade"] = 688,
 ["Gadgetzan, Tanaris>Rut'theran Village, Teldrassil"] = 772,
 ["Gadgetzan, Tanaris>Talrendis Point, Azshara"] = 388,
 ["Gadgetzan, Tanaris>Thalanaar, Feralas"] = 177,
@@ -570,6 +571,7 @@ ForeverDungeonJournalDB = {
 ["Marshal's Refuge, Un'Goro Crater>Gadgetzan, Tanaris"] = 104,
 ["Menethil Harbor, Wetlands>Ironforge, Dun Morogh"] = 89,
 ["Menethil Harbor, Wetlands>Stormwind, Elwynn"] = 261,
+["Moonglade>Everlook, Winterspring"] = 131,
 ["Morgan's Vigil, Burning Steppes>Stormwind, Elwynn"] = 151,
 ["Nethergarde Keep, Blasted Lands>Booty Bay, Stranglethorn"] = 261,
 ["Nethergarde Keep, Blasted Lands>Darkshire, Duskwood"] = 92,
@@ -2045,6 +2047,10 @@ ForeverDungeonJournalDB = {
 ["d"] = "My brother is working on a new fuel for his rocket car.  He's brilliant, he really is.  So brilliant that... I think that new fuel he's designing is strong enough to eat right through the car's chassis!\n\nI want to reinforce its fuel tanks before that happens.\n\nThe tortoises out on the flats have very hard shells.  I want to use them to create new tanks for our rocket car.  Tanks that can hold my brother's new fuel.\n\nYou look responsible enough.  Will you get me those shells?",
 ["o"] = "Bring 9 Hardened Tortoise Shells to Wizzle Brassbolts in the Shimmering Flats.",
 },
+[1124] = {
+["d"] = "West of Un'Goro Crater, via the northwestern ridge, is a harsh wasteland - Silithus.  Few know that an ancient war was waged there between the night elves and a malign, alien power.  The evil was sealed, but now we suspect that forces work to stir this... unspeakable horror.\n\nSeek out Layo Starstrike, one of our agents in Silithus; look for him at Valor's Rest, the final resting spot for the fallen of the wastes.  Give him this letter, and he will give you his trust accordingly.",
+["o"] = "Speak with Layo Starstrike near the Valor's Rest graveyard of Silithus, showing him Rabine's Letter.",
+},
 [1131] = {
 ["d"] = "At times we hunt for food.  At times we hunt for honor.  And at times we hunt to earn the Earthmother's teachings.\n\nBut the hunt I now set upon you is none of these things.  It is to slay a creature outside the Earthmother's blessing.\n\nThe hyena Steelsnap roams the Thousand Needles, south of the Barrens.  He is a tyrant, attracting other hyenas to him and spreading fear and bloodshed among more peaceful beasts.\n\nFind Steelsnap, N.  Find him, and defeat him.",
 ["o"] = "Bring Steelsnap's Rib to Melor Stonehoof in Thunder Bluff.",
@@ -2921,6 +2927,18 @@ ForeverDungeonJournalDB = {
 ["d"] = "Now, what's this? Linken... FORGOT?\n\nOh, I see... Lost his memory...\n\nWell, here is his sword. It's not complete, though. I know of the one that can finish it, but... speaking with him may prove difficult.\n\nListen, I know of someone that will be able to help you. It's too much to explain right now, but you must somehow acquire a Videre Elixir. The only one I know that can help you with that is Gregan Brewspewer. He's hard to track down, but last I knew he was camping in the wilds of Feralas.",
 ["o"] = "Seek out Gregan Brewspewer in northern Feralas. From him, learn how you may acquire the Videre Elixir, then return to Donova Snowden in Winterspring.",
 },
+[3912] = {
+["d"] = "This elixir will allow you to speak with one that you would not normally even see...\n\nTake the Videre elixir, along with Linken's sword, to the graveyard just outside Gadgetzan in Tanaris. Once there, drink the potion. You may be quite surprised at the results, but do not be alarmed.\n\nIn your \"other\" form, head due north until you reach the mountains. You'll find the one you need to speak with in one of the rocky crevices. His name is Gaeriyan.\n\nRemember, he will only speak to you in that form...",
+["o"] = "Go to the graveyard outside Gadgetzan, and use the Videre Elixir. Follow the rest of Donova's instructions to find Gaeriyan.",
+},
+[3913] = {
+["d"] = "If you return to the graveyard, N, you will find a gravestone there... Not just any gravestone; this one will stand out from the others. Secrets lie within it.\n\nPush on the stone, and you will learn of these secrets...",
+["o"] = "Resurrect, then look for the gravestone that Gaeriyan told you to find.",
+},
+[3914] = {
+["d"] = "After a strong flash of light, you are able to pick up the sword again. It has been transformed!",
+["o"] = "Deliver Linken's Superior Sword to Linken in Un'Goro Crater.",
+},
 [3921] = {
 ["d"] = "I think I might have broken that Samophlange.  That's not good, because I already told some colleagues in Undermine about it and they were very intrigued.  We must find a way to fix it!\n\nTake the broken samophlange to Wenikee Boltbucket, just south of Mor'shan Rampart, the horde outpost between the Barrens and Ashenvale.  She is very clever and inquisitive.  If you show her the samophlange I bet she'd jump at the chance to fix it.",
 ["o"] = "Bring the Broken Samophlange to Wenikee Boltbucket.",
@@ -2936,6 +2954,14 @@ ForeverDungeonJournalDB = {
 [3924] = {
 ["d"] = "I think I can fix the samophlange, but I'm going to need the user's manual first.  When I was in the Venture Company I had a rival, Boss Copperplug, who hoarded the secrets of the samophlange, giving out small bits of knowledge on the device to those he trusted.  I wasn't one of the trusted few...\n\nBoss Copperplug used to stay at the Boulder Lode Mine in northeastern Barrens.  Get the manual from him, and if he's given pages from it to anyone, you'll have to collect them too.",
 ["o"] = "Bring the Samophlange Manual to Rilli Greasygob in Orgrimmar.",
+},
+[3941] = {
+["d"] = "Thinking... Thinking... I know I came here for something important...\n\nI have an idea, N. In the cave over there is a gnome named J.D. that was very kind to me when I first arrived here. Perhaps in my disoriented state, I might have mentioned something to her.\n\nWhy don't you go ask her if she knows anything? Oh, but be careful -- she's always messing with those crazy glowing crystals I've seen in the crater. I'm not quite sure what she's up to in there!",
+["o"] = "Find J.D. Collie in the cave at Marshal's Refuge.",
+},
+[3942] = {
+["d"] = "Oh... Linken? Yeah, he's a funny one. When he first got here, he was mumbling about all kinds of strange things. Probably got bumped on the head pretty hard, I imagine.\n\nSomething he said kinda stuck with me though -- that he was making some sort of totem; said he had to talk to someone named Eridan Bluewind... in a place called Felwood, I think?\n\nI doubt he could tell you much now, though. If you want to know more, maybe you should look for Eridan yourself?",
+["o"] = "Find Eridan Bluewind in southern Felwood.",
 },
 [4023] = {
 ["d"] = "You seek out the Flight? Present to me proof of your worth, mortal.",
@@ -2980,6 +3006,10 @@ ForeverDungeonJournalDB = {
 [4142] = {
 ["d"] = "I'm not quite sure what to make of this, N. The plants... they seem to have some minimal intelligence.\n\nI'm no expert, though. But, I do know someone that is!\n\nHead to northern Feralas, and look for a buddy of mine named Gregan Brewspewer. He's an expert on this sort of thing.\n\nI'm sure Gregan can help us out here. You'll find him out in the wilderness; he's not the type to live in a big city.",
 ["o"] = "Take a Bloodpetal to Gregan Brewspewer in Feralas.",
+},
+[4143] = {
+["d"] = "To tell you the truth, N, I've never seen any plants like this in my travels. Perhaps I should take a trip to this crater...\n\nAt any rate, I think I know just the thing Muigin's looking for -- Atal'ai haze. It's horrid stuff, hard to collect, but it's just what he needs to control the little monsters.\n\nYou'll need to visit the temple of Atal'Hakkar in the Swamp of Sorrows. The Atal'ai Haze can be collected from the deep lurkers, murk worms, or oozes found there. Good luck, N!",
+["o"] = "Collect 5 samples of Atal'ai Haze, then return to Muigin in Un'Goro Crater.",
 },
 [4182] = {
 ["d"] = "Life in the Burning Steppes is rife with conflict.\n\nJust look at this place! We know very little of what happened to these buildings, but we do know that at one time, before the great explosion, this was all part of the Redridge mountain range.\n\nEnough lamenting! We have a problem, N. You may have noticed the dragonkin below this ridge. We need assistance in pushing them back. Kill as many as you can and return to me. Succeed and perhaps we can talk of other things.\r\n",
@@ -3129,6 +3159,10 @@ ForeverDungeonJournalDB = {
 ["d"] = "Hostile moonkin roam in ever increasing numbers to our east.  They once were thought to be gentle, almost mystical creatures.  While some continue to hold reverence for them, the safety of Auberdine forces me to keep a more realistic view.\n\nI've received reports that moonkin are being drawn to a large red crystal along Darkshore's eastern mountain range.  No one has any idea what that crystal is, or even if it really exists.  I want you to locate it over there and report back to me what you find.",
 ["o"] = "Travel east of Auberdine and look for a large, red crystal along Darkshore's eastern mountain range.  Report back what you find to Sentinel Glynda Nal'Shea in Auberdine.",
 },
+[4861] = {
+["d"] = "Hey there, lass! I was chased from my camp in southern Winterspring by some bloodthirsty wildkin! Well, I suppose I got too close to something the wildkin were guarding.\n\nI barely managed to get away safely; I fear a buddy of mine wasn't as lucky. Would you mind braving the wildkin and heading to the camp? I really need my supplies, and I'd also like to get back the amulet I unearthed yesterday at the dig site.",
+["o"] = "Locate Jaron Stoneshaper's wrecked camp and supplies in southern Winterspring.",
+},
 [4921] = {
 ["d"] = "We battled in a small tauren camp when we were separated--she held three of the Bristlebacks off by herself. But the odds began to overwhelm us. I led some away only to see her overwhelmed by newcomers. In my rage, I turned to face my enemies, but they brought me down easily with their vast numbers.\n\nI awoke to a tauren druid tending my wounds--he had come across me on the Gold Road as I fell.\n\nPlease, warrior, find some sign of my wife.",
 ["o"] = "Find Mankrik's wife and then return to him in the Crossroads.",
@@ -3156,6 +3190,14 @@ ForeverDungeonJournalDB = {
 [5156] = {
 ["d"] = "To the north, along the east of the road in what's called Shatter Scar Vale, is an area where infernals were called down during the last great war--the craters still scar the land, as do the infernals themselves.\n\nI am curious about two things. First, are there still entropic elementals roaming the area? And second, are the craters still filled with the corrupt, fetid water that gathered there years ago? Will you help me and check, N? Be careful though, the infernals destroy anything in their path.",
 ["o"] = "Seek out and destroy 2 Entropic Beasts and 2 Entropic Horrors while exploring Shatter Scar Vale. After checking to see if the craters there are still filled with corrupt fel water, return to Taronn Redfeather in Felwood.",
+},
+[5244] = {
+["d"] = "The story behind Kel'Theril is one of a cursed race, bound to the place where they attempted an unfortunate ritual...\n\nThe highborne that you will find there once stole a sacred artifact, believing that they could siphon its power for themselves, becoming even more powerful. In their efforts, the relic shattered in a huge explosion, driving the pieces below the ice of the lake...\n\nSpeak with Jaron Stoneshaper if you'd like to learn more; he has recently visited the area and can tell you more.",
+["o"] = "Speak with Jaron Stoneshaper in Starfall Village.",
+},
+[5245] = {
+["d"] = "The highborne spirits are miserable creatures, that's for sure. They are still searching for pieces of the very thing that has cursed them to Kel'Theril forever -- the stolen relic.\n\nIf you are that interested, take my pick and go south to the lake, see if you can gather the pieces of it from within the ice.\n\nNow, I can't tell you a thing about what you find, but I do know of someone who might... Aurora Skycaller; she dwells near the Northpass Tower in the northern part of Eastern Plaguelands.",
+["o"] = "Use Jaron's Pick to find the four Highborne Relic Fragments. Bring them to Aurora Skycaller in Eastern Plaguelands.",
 },
 [5250] = {
 ["d"] = "In Winterspring, to the northeast of Felwood, there are many ancient elven ruins. It's a harsh land, but it holds many secrets and places to explore.\n\nMy studies here keep me so busy that I have not had the opportunity to travel to Winterspring for some time. But there's no reason why you shouldn't travel there and study the ruins.\n\nWhile you're there, look for Wynd Nightchaser. He spends most of his time in Starfall and he knows a lot about the area.\n\nTell him that you are a student of mine...",
@@ -3304,6 +3346,14 @@ ForeverDungeonJournalDB = {
 [7383] = {
 ["d"] = "All was not well with Teldrassil, however. Staghelm's carefully made plans for the new World Tree had borne out as he had hoped, but there was one small problem, a problem to which many of the troubles on Teldrassil may be attributed.\n\nHowever, I will not get into that yet. You must visit the last moonwell, to the northwest in the Oracle Glade. Under the boughs of the Oracle Tree lies the first and most powerful of our wells. Retrieve a phial of its water and return to me.",
 ["o"] = "Fill the Amethyst Phial and bring it back to Corithras Moonrage in Dolanaar.",
+},
+[7482] = {
+["d"] = "Several years ago, a lone elven master named Telmius Dreamseeker fled the devastation of his homeland with several ancient elven artifacts in tow.\n\nOur search for this lost master lead us from the ruins of Quel'Thalas, through the Burning Steppes, across the great expanses of the sea, to Feralas.\n\nWe suspect that the elf sought sanctuary in the halls of Eldre'Thalas (what is now known as Dire Maul).\n\nYou must find him, adventurer. Whether alive or dead, the knowledge he carried must be recovered!",
+["o"] = "Search Dire Maul for Telmius Dreamseeker. Report back to Scholar Runethorn at Feathermoon with whatever information that you may find.",
+},
+[7488] = {
+["d"] = "The mage Lethtendris, a vicious blood elf whose brutality is matched only by her twisted addiction to magic, has fled into Dire Maul.  She has created a device, a web to ensnare the magical energies of that place and we fear that, if left unchecked, she will cause irreparable damage to our world!\n\nStop her, N.  Find her and retrieve her web.  She is likely near the satyrs in Warpwood Quarter of Dire Maul.  Bring the web to me so that its power may be released safely back into the wilds...",
+["o"] = "Bring Lethtendris' Web to Latronicus Moonspear at the Feathermoon Stronghold in Feralas.",
 },
 [7494] = {
 ["d"] = "N!  Your aid is needed in Feralas!\n\nAn outlaw mage, Lethtendris, has fled to the ancient elven ruins Eldre'Thalas, now called Dire Maul.  It is believed she has an item of dangerous magical energy which must be recovered.\n\nLatronicus Moonspear requests agents to enter Dire Maul and retrieve the item from Lethtendris.\n\nServe the Alliance!  Seek out Latronicus at the Feathermoon Stronghold in Feralas.",
@@ -4810,6 +4860,7 @@ ForeverDungeonJournalDB = {
 [4735] = true,
 [4771] = true,
 [4788] = true,
+[5247] = true,
 [5722] = true,
 [5723] = true,
 [5724] = true,
@@ -4818,6 +4869,8 @@ ForeverDungeonJournalDB = {
 [6502] = true,
 [6981] = true,
 [7070] = true,
+[7482] = true,
+[7488] = true,
 [79946] = true,
 [81790] = true,
 [92344] = true,
@@ -5421,6 +5474,15 @@ ForeverDungeonJournalDB = {
 ["x"] = 0.5276322364807129,
 ["y"] = 0.4591672420501709,
 },
+[7775] = {
+-3550,
+2306.699951171875,
+1,
+["map"] = 1444,
+["name"] = "Gregan Brewspewer",
+["x"] = 0.4510694146156311,
+["y"] = 0.2553909420967102,
+},
 [7804] = {
 -7194.2001953125,
 -3768.800048828125,
@@ -5619,6 +5681,15 @@ ForeverDungeonJournalDB = {
 ["x"] = 0.6523300409317017,
 ["y"] = 0.2405640482902527,
 },
+[10301] = {
+7095.2998046875,
+-4014.800048828125,
+1,
+["map"] = 1452,
+["name"] = "Jaron Stoneshaper",
+["x"] = 0.5208595395088196,
+["y"] = 0.3038082718849182,
+},
 [10838] = {
 957,
 -1420.099975585938,
@@ -5645,6 +5716,24 @@ ForeverDungeonJournalDB = {
 ["name"] = "Sprite Jumpsprocket",
 ["x"] = 0.6202649474143982,
 ["y"] = 0.3072621822357178,
+},
+[11079] = {
+7095.89990234375,
+-4005.5,
+1,
+["map"] = 1452,
+["name"] = "Wynd Nightchaser",
+["x"] = 0.5195579528808594,
+["y"] = 0.3036782741546631,
+},
+[11801] = {
+7799.60009765625,
+-2574.60009765625,
+1,
+["map"] = 1450,
+["name"] = "Rabine Saturna",
+["x"] = 0.5169799327850342,
+["y"] = 0.4495421051979065,
 },
 [11833] = {
 -1069.599975585938,
