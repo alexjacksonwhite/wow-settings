@@ -63,7 +63,12 @@ local BODLEY = Loc(1427, 0.348, 0.840, "Bodley — Blackrock Mountain (needs the
 local VOLCANIC = Loc(1428, 0.591, 0.436, "Volcanic Ash — Burning Steppes", "Ash piles near the lava across the Burning Steppes")
 local SCORCHED = Loc(1451, 0.621, 0.526, "Southwind Village — Silithus", "Tortured Druids and Sentinels: Scorched Ectoplasm")
 local BOKK = Spot(1428, 0.354, 0.578, "Magma Lord Bokk — Burning Steppes", "Magma Lord Bokk", "Magma Lord Bokk: Burning Steppes")
-local VIEL = Spot(1452, 0.589, 0.784, "Vi'el — Darkwhisper Gorge, Winterspring", "Vi'el", "Vi'el: an imp in a cave at the entrance of Darkwhisper Gorge")
+
+local VIEL = Spot(1452, 0.588, 0.784, "Vi'el — Darkwhisper Gorge, Winterspring", "Vi'el", "Vi'el: an imp in a cave at the entrance of Darkwhisper Gorge")
+
+
+FDJ.TEXT_ITEM_MAP = FDJ.TEXT_ITEM_MAP or {}
+FDJ.TEXT_ITEM_MAP[21939] = VIEL
 local ASHARELL = Loc(1428, 0.740, 0.660, "Executor Asharell — Burning Steppes", "In the cave near 74, 66")
 local HIVE = Loc(1451, 0.590, 0.861, "Hive'Regal — Silithus", "Silithid of Hive'Regal: Druidical Remains")
 local FROSTMAUL = Loc(1452, 0.618, 0.686, "Frostmaul giants — Winterspring", "Frostmaul Giants: Starbreeze Village Relic")
@@ -311,7 +316,20 @@ Step(8924, {
         { 21936, "Frozen Ectoplasm", 1, "Suffering and Anguished Highborne, Winterspring (12 needed)" },
         { 21935, "Stable Ectoplasm", 1, "Ghosts in the Eastern Plaguelands (12 needed)" },
     },
-    note = "Bring Goblin Rocket Fuel: the distiller needs it.",
+
+
+
+
+
+
+
+
+
+
+    warning = "Open Mux's Quality Goods in your bags\n\nWhen doing the Winterspring part, buy Fel Elemental Rod for the next steps.",
+
+
+    warningTop = true,
 })
 Step(8925, {
     objective = "Kill Magma Lord Bokk in the Burning Steppes and bring his Magma Core to Mux Manascrambler in Gadgetzan.",
@@ -321,7 +339,13 @@ Step(8925, {
 Step(8928, {
     objective = "Buy a Fel Elemental Rod for 40 gold from Vi'el, an imp in a cave at the entrance of Darkwhisper Gorge in southern Winterspring, and bring it to Mux Manascrambler.",
     pickup = AT_MUX, turnin = AT_MUX, map = MUX, turninMap = MUX, objectiveMap = VIEL,
-    requiredItems = { { 21939, "Fel Elemental Rod", 1, "Sold by Vi'el for 40 gold" } },
+
+
+
+
+
+    requiredItems = { { 21939, "Fel Elemental Rod", 1, "Sold by Vi'el for 40 gold", map = VIEL } },
+    itemHint = { mapItem = 21939 },
 })
 for faction, r in pairs(RETURN) do
     Step(r[1], {
@@ -466,7 +490,73 @@ do
         return (type(name) == "string" and name ~= "") and name or fallback
     end
     if base then
+
+
+
+        local ECTO_WARN = {
+
+
+            enUS = "Open {goods} in your bags\n\nWhen doing the {zone} part, buy {rod} for the next steps.",
+            deDE = "Öffne {goods} in deinen Taschen\n\nKaufe beim Teil in {zone} {rod} für die nächsten Schritte.",
+            frFR = "Ouvrez {goods} dans vos sacs\n\nPendant la partie en {zone}, achetez {rod} pour les étapes suivantes.",
+            esES = "Abre {goods} en tus bolsas\n\nDurante la parte de {zone}, compra {rod} para los siguientes pasos.",
+            itIT = "Apri {goods} nelle tue borse\n\nDurante la parte a {zone}, compra {rod} per i passi successivi.",
+            ptBR = "Abra {goods} nas suas bolsas\n\nDurante a parte em {zone}, compre {rod} para as próximas etapas.",
+            ruRU = "Откройте {goods} в сумках\n\nВо время части в локации «{zone}» купите {rod} для следующих шагов.",
+            koKR = "가방에서 {goods} 열기\n\n{zone} 단계를 진행할 때 다음 단계를 위해 {rod} 아이템을 구입하세요.",
+            zhCN = "打开背包中的{goods}\n\n进行{zone}部分时，为后续步骤购买{rod}。",
+            zhTW = "打開背包中的{goods}\n\n進行{zone}部分時，為後續步驟購買{rod}。",
+        }
+        ECTO_WARN.esMX = ECTO_WARN.esES
+
+
+
+
+        local function InlineIcon(id)
+            local icon
+            if C_Item and C_Item.GetItemIconByID then
+                local ok, v = pcall(C_Item.GetItemIconByID, id)
+                if ok and (type(v) == "number" or type(v) == "string") then icon = v end
+            end
+            if not icon and GetItemIcon then
+                local ok, v = pcall(GetItemIcon, id)
+                if ok and (type(v) == "number" or type(v) == "string") then icon = v end
+            end
+            if not icon or icon == "" then return "" end
+
+
+
+
+
+            return "|T" .. tostring(icon) .. ":28:28:0:0|t"
+        end
+        local function EctoWarning()
+            local lang = FDJ.GetLanguage and FDJ.GetLanguage() or "enUS"
+            local text = ECTO_WARN[lang] or ECTO_WARN.enUS
+            local own = FDJ.CanUseClientLocalizedText and FDJ.CanUseClientLocalizedText()
+            local goods, rod, zone = "Mux's Quality Goods", "Fel Elemental Rod", "Winterspring"
+            if own then
+                goods, rod = ItemName(22320, goods), ItemName(21939, rod)
+                if C_Map and C_Map.GetMapInfo then
+                    local ok, info = pcall(C_Map.GetMapInfo, 1452)
+                    local name = ok and type(info) == "table" and info.name
+                    if type(issecretvalue) == "function" and issecretvalue(name) then name = nil end
+                    if type(name) == "string" and name ~= "" then zone = name end
+                end
+            end
+
+
+
+
+            local function Linked(id, name)
+                local icon = InlineIcon(id)
+                return "|Hitem:" .. id .. "|h" .. (icon ~= "" and icon or name) .. "|h"
+            end
+            goods, rod = Linked(22320, goods), Linked(21939, rod)
+            return (text:gsub("{goods}", function() return goods end):gsub("{rod}", function() return rod end):gsub("{zone}", function() return zone end))
+        end
         FDJ.LocalizeQuestField = function(questID, field, fallback, ...)
+            if field == "warning" and questID == 8924 then return EctoWarning() end
             local value = base(questID, field, fallback, ...)
             if field ~= "name" or type(value) ~= "string" then return value end
             local relic, summon = RELICS[questID], SUMMONS[questID]
@@ -605,6 +695,35 @@ function FDJ.OpenTier05Chain()
     end
     local function open() FDJ.OpenQuestChain(PAGE, quest, stepID) end
     if FDJ.OpenFromTierPage then FDJ.OpenFromTierPage(PAGE, open) else open() end
+end
+
+
+
+
+
+
+
+
+
+do
+    local plea = C[8945]
+    if plea == nil then
+        plea = {}
+        C[8945] = plea
+        local function Fill()
+            local faction, class = Character()
+            if not (EP[faction] and EP[faction][class]) then class = "WARRIOR" end
+            for i = #plea, 1, -1 do plea[i] = nil end
+            for _, step in ipairs(Chain(faction, class)) do
+                if step.id == 8945 then break end
+                plea[#plea + 1] = step
+            end
+        end
+        Fill()
+        local f = CreateFrame("Frame")
+        f:RegisterEvent("PLAYER_LOGIN")
+        f:SetScript("OnEvent", function(self) Fill(); self:UnregisterAllEvents() end)
+    end
 end
 
 

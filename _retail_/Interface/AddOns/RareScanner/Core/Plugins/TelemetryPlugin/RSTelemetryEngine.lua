@@ -40,25 +40,6 @@ function RSTelemetryEngine.ParseCreatureGUID(guid)
 	return true, npcID, string.format("%s-%s-%s", serverID, instanceID, zoneUID), spawnUID
 end
 
---- Calculates when a creature was spawned using its spawnUID.
--- The low 23 bits of the spawnUID are a wrapping server time offset
-function RSTelemetryEngine.GetSpawnTime(spawnUID)
-	local spawnOffset = tonumber(string.sub(spawnUID, 5), 16)
-	if (not spawnOffset) then
-		return nil
-	end
-
-	local serverTime = GetServerTime()
-	local spawnTime = serverTime - (serverTime % 2^23) + bit.band(spawnOffset, 0x7FFFFF)
-
-	-- A creature that has just spawned can be a bit ahead of our clock, so only a bigger difference means that it is from the previous window
-	if (spawnTime > serverTime + RSConstants.TELEMETRY_CLOCK_TOLERANCE_SECONDS) then
-		spawnTime = spawnTime - 2^23
-	end
-
-	return spawnTime
-end
-
 --- A respawn much longer than the maximum known means that the NPC spawned and died again before it was seen
 function RSTelemetryEngine.IsRespawnTooLong(npcID, respawnSeconds)
 	local estimate = RSTelemetryEngine.GetEstimatedRespawn(npcID)
@@ -69,9 +50,6 @@ function RSTelemetryEngine.IsRespawnTooLong(npcID, respawnSeconds)
 	local isReliable = (estimate.hasStaticRange or estimate.respawnSamples >= RSConstants.TELEMETRY_MIN_SAMPLES_RELIABLE)
 	return isReliable and respawnSeconds > estimate.maxRespawn * RSConstants.TELEMETRY_STALE_RESPAWN_FACTOR
 end
-
--- Creatures already processed in this session (RAM only)
-local processedSampleIDs = {}
 
 -- Shard where the player is, taken from the GUID of the creatures around (RAM only)
 local currentShardID = nil
@@ -96,69 +74,8 @@ end
 -- Event Recording
 ---============================================================================
 
---- Saves a creature that has spawned. If it spawned after the last death on its shard, it is the respawn of that death
-local function RecordSpawn(npcID, shardID, spawnUID, mapID)
-	-- Every creature instance is processed only once
-	local sampleID = string.format("%s-%s", shardID, spawnUID)
-	if (processedSampleIDs[sampleID]) then
-		RSTelemetryDB.IncreaseStat("creaturesRepeated")
-		return
-	end
-	processedSampleIDs[sampleID] = true
-
-	local spawnTime = RSTelemetryEngine.GetSpawnTime(spawnUID)
-	if (not spawnTime) then
-		RSTelemetryDB.IncreaseStat("creaturesWithoutSpawnTime")
-		return
-	end
-
-	local sample = {
-		spawnTime = spawnTime,
-		mapID = mapID or C_Map.GetBestMapForUnit("player"),
-		shard = shardID,
-	}
-
-	local lastKill = RSTelemetryDB.GetKill(shardID, npcID)
-	if (lastKill and spawnTime > lastKill.timestamp) then
-		if (not RSTelemetryEngine.IsRespawnTooLong(npcID, spawnTime - lastKill.timestamp)) then
-			sample.deathTime = lastKill.timestamp
-			local isGap, offlineSeconds = RSTelemetryDB.HasOfflineGap(lastKill.timestamp, spawnTime)
-			sample.gap = isGap or nil
-			sample.offline = offlineSeconds > 0 and offlineSeconds or nil
-		else
-			RSTelemetryDB.IncreaseStat("creaturesUnpaired_tooLong")
-			RSLogger:PrintTelemetryDebugMessage(string.format("Criatura sin emparejar: NPC [%s] en Shard [%s]. Pasaron %s seg desde la muerte guardada, demasiado para el respawn conocido.", npcID, shardID, spawnTime - lastKill.timestamp))
-		end
-		RSTelemetryDB.ClearKill(shardID, npcID)
-	elseif (lastKill) then
-		RSTelemetryDB.IncreaseStat("creaturesUnpaired_beforeKill")
-		RSLogger:PrintTelemetryDebugMessage(string.format("Criatura sin emparejar: NPC [%s] en Shard [%s]. Apareció a las %s, antes de la muerte guardada (%s).", npcID, shardID, date("%H:%M:%S", spawnTime), date("%H:%M:%S", lastKill.timestamp)))
-	elseif (RSConstants.DEBUG_MODE) then
-		local killShardIDs = RSTelemetryDB.GetKillShardIDs(npcID)
-		if (#killShardIDs > 0) then
-			RSTelemetryDB.IncreaseStat("creaturesUnpaired_otherShard")
-			RSLogger:PrintTelemetryDebugMessage(string.format("Criatura sin emparejar: NPC [%s] en Shard [%s], pero las muertes guardadas son de otro shard: %s.", npcID, shardID, table.concat(killShardIDs, ", ")))
-		end
-	end
-
-	local isAdded, rejectionReason = RSTelemetryDB.AddSample(npcID, sample)
-	if (not isAdded) then
-		RSTelemetryDB.IncreaseStat("creaturesRejected")
-		RSTelemetryDB.IncreaseStat("creaturesRejected_"..rejectionReason)
-		RSLogger:PrintTelemetryDebugMessage(string.format("Criatura descartada: NPC [%s] en Shard [%s] (%s). Apareció a las %s (hace %s seg).", npcID, shardID, rejectionReason, date("%H:%M:%S", spawnTime), GetServerTime() - spawnTime))
-	else
-		RSTelemetryDB.IncreaseStat(sample.deathTime and "respawnsMeasured" or "spawnsRecorded")
-		RSTelemetryComm.SendSample(npcID, sample, shardID)
-		if (sample.deathTime) then
-			RSLogger:PrintTelemetryDebugMessage(string.format("Respawn calculado: NPC [%s] en Shard [%s]. Intervalo: %s seg. Apareció a las %s (hace %s seg).", npcID, shardID, spawnTime - sample.deathTime, date("%H:%M:%S", spawnTime), GetServerTime() - spawnTime))
-		else
-			RSLogger:PrintTelemetryDebugMessage(string.format("Aparición registrada: NPC [%s] en Shard [%s]. Apareció a las %s (hace %s seg).", npcID, shardID, date("%H:%M:%S", spawnTime), GetServerTime() - spawnTime))
-		end
-	end
-end
-
 function RSTelemetryEngine.RecordDeath(npcID, guid, mapID)
-	local isValid, parsedNpcID, shardID, spawnUID = RSTelemetryEngine.ParseCreatureGUID(guid)
+	local isValid, parsedNpcID, shardID = RSTelemetryEngine.ParseCreatureGUID(guid)
 	if (not isValid) then
 		RSLogger:PrintTelemetryDebugMessage(string.format("Muerte descartada (GUID no válido o simulado: %s)", tostring(guid)))
 		return
@@ -169,21 +86,9 @@ function RSTelemetryEngine.RecordDeath(npcID, guid, mapID)
 	mapID = mapID or C_Map.GetBestMapForUnit("player")
 
 	-- Without the spawn time in the GUID the death is only useful for this player, in this session
-	if (not RSTelemetryDB.IsGuidTimeReliable()) then
-		RSTelemetryDB.SetGuidSeen(guid)
-		RSTelemetryDB.SetKill(shardID, npcID, now, mapID, nil, RSTelemetryDB.GetSession())
-		RSLogger:PrintTelemetryDebugMessage(string.format("Muerte registrada: NPC [%s] | Hora: %s", npcID, date("%H:%M:%S", now)))
-		return
-	end
-
-	-- The creature that died tells when it spawned, even if nobody saw it alive.
-	-- This completes the respawn of the previous death before saving the new one
-	RecordSpawn(npcID, shardID, spawnUID, mapID)
-
-	RSTelemetryDB.SetKill(shardID, npcID, now, mapID, nil, RSTelemetryDB.GetSession())
-	RSTelemetryComm.SendKill(npcID, now, shardID, mapID, RSTelemetryEngine.GetSpawnTime(spawnUID))
-
-	RSLogger:PrintTelemetryDebugMessage(string.format("Muerte registrada: NPC [%s] en Shard [%s] | Hora: %s", npcID, shardID, date("%H:%M:%S", now)))
+	RSTelemetryDB.SetGuidSeen(guid)
+	RSTelemetryDB.SetKill(shardID, npcID, now, mapID, RSTelemetryDB.GetSession())
+	RSLogger:PrintTelemetryDebugMessage(string.format("Muerte registrada: NPC [%s] | Hora: %s", npcID, date("%H:%M:%S", now)))
 end
 
 -- Called for any tracking system that provides the creature GUID (vignettes, nameplates, mouseover...)
@@ -244,19 +149,14 @@ function RSTelemetryEngine.RecordSighting(npcID, guid, mapID)
 		return
 	end
 
-	local isValid, parsedNpcID, shardID, spawnUID = RSTelemetryEngine.ParseCreatureGUID(guid)
+	local isValid, parsedNpcID, shardID = RSTelemetryEngine.ParseCreatureGUID(guid)
 	if (not isValid) then
 		RSTelemetryDB.IncreaseStat("sightingsInvalidGuid")
 		return
 	end
 
 	seenGuids[guid] = true
-	if (not RSTelemetryDB.IsGuidTimeReliable()) then
-		RecordSightingLive(parsedNpcID, guid, shardID, mapID)
-		return
-	end
-
-	RecordSpawn(parsedNpcID, shardID, spawnUID, mapID)
+	RecordSightingLive(parsedNpcID, guid, shardID, mapID)
 end
 
 ---============================================================================

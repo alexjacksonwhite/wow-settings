@@ -1320,6 +1320,7 @@ PaintTabs = function()
     Light(f.tierButton, tab == "tier")
     Light(f.onyxiaButton, tab == "onyxia")
     Light(f.sleepingBagButton, tab == "sleepingbag")
+    Light(f.realsButton, tab == "reals")
     Light(f.pvpButton, tab == "pvp")
     if FDJ.PaintForeverEmblem then pcall(FDJ.PaintForeverEmblem) end
 end
@@ -1330,11 +1331,11 @@ FDJ.PaintHomeTabs = function() PaintTabs() end
 
 
 local function Icons(f)
-    return { f.foreverFilterButton, f.foreverRaidButton, f.sleepingBagButton, f.onyxiaButton, f.tierButton, f.pvpButton }
+    return { f.foreverFilterButton, f.foreverRaidButton, f.sleepingBagButton, f.onyxiaButton, f.tierButton, f.pvpButton, f.realsButton }
 end
 local function MoveIcons(f, parent)
     local icons = Icons(f)
-    for i = 1, 6 do
+    for i = 1, 7 do
         local b = icons[i]
         if b and b:GetParent() ~= parent then
             b:SetParent(parent)
@@ -1426,7 +1427,8 @@ ApplyLayout = function()
         SetContentTop(f, CONTENT_TOP)
         pcall(UpdateTierBack, f, false)
     end
-    if f.currentView == "home" and ((panel and panel:IsShown()) or (FDJ.IsPvPPageShown and FDJ.IsPvPPageShown())) then HideList(f) end
+    if f.currentView == "home" and ((panel and panel:IsShown()) or (FDJ.IsPvPPageShown and FDJ.IsPvPPageShown())
+        or (FDJ.IsRealsPageShown and FDJ.IsRealsPageShown())) then HideList(f) end
     PaintTabs()
 end
 

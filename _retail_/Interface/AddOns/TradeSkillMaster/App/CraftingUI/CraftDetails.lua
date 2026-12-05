@@ -93,7 +93,10 @@ function CraftDetails:__init()
 	self.__super:__init()
 	BagTracking.RegisterCallback(self:__closure("_HandleCraftableUpdate"))
 	if App.IsRetail() or App.IsForever() then
-		Event.Register("TRADE_SKILL_LIST_UPDATE", self:__closure("_HandleTradeSkillListUpdate"))
+		Event.Register("TRADE_SKILL_LIST_UPDATE", self:__closure("_HandleTradeSkillUpdate"))
+	else
+		Event.Register("TRADE_SKILL_UPDATE", self:__closure("_HandleTradeSkillUpdate"))
+		Event.Register("CRAFT_UPDATE", self:__closure("_HandleTradeSkillUpdate"))
 	end
 	self._childManager = self:_CreateUIManager(self:__closure("_ActionHandler"))
 		:SuppressActionLog("ACTION_SEND_CRAFT_BUTTON_ACTION_SCRIPT")
@@ -498,7 +501,7 @@ function CraftDetails.__private:_HandleCraftableUpdate()
 	self._state.hasVellum = Profession.HasVellum(self._state.recipeString)
 end
 
-function CraftDetails.__private:_HandleTradeSkillListUpdate()
+function CraftDetails.__private:_HandleTradeSkillUpdate()
 	if not self._state.acquired or not self._state.recipeString then
 		return
 	end

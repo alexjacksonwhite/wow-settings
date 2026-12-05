@@ -1896,6 +1896,7 @@ local function MakeResultRow(parent)
             GameTooltip:AddLine(self.item[5], 1.00, 0.82, 0.10, true)
         end
         GameTooltip:Show()
+        if self.item[1] and self.item[1] > 0 and FDJ.GameTooltipShiftCompare then FDJ.GameTooltipShiftCompare(self) end
     end)
     row:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
     row:SetScript("OnClick", function(self)

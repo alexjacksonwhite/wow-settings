@@ -8,16 +8,17 @@ ForeverDungeonJournalCharacterDB = {
 },
 ["flightPoints"] = {
 ["ironforge, dun morogh"] = true,
+["lakeshire, redridge"] = true,
 ["rut'theran village, teldrassil"] = true,
 ["stormwind, elwynn"] = true,
 },
 ["flightPointsVersion"] = 2,
 ["hearthSpot"] = {
-["mapID"] = 1415,
+["mapID"] = 1429,
 ["name"] = "Goldshire",
 ["v"] = 2,
-["x"] = 0.4540265798568726,
-["y"] = 0.7214645743370056,
+["x"] = 0.4371017813682556,
+["y"] = 0.6584933996200562,
 },
 ["hiddenDungeons"] = {
 },
@@ -42,6 +43,11 @@ ForeverDungeonJournalCharacterDB = {
 },
 ["rpgIntroSeen"] = true,
 ["rpgKills"] = {
+},
+["rpgOwner"] = {
+["class"] = "ROGUE",
+["faction"] = "Alliance",
+["race"] = "Human",
 },
 ["rpgQuests"] = {
 },

@@ -17,11 +17,15 @@ PLATYNATOR_CONFIG = {
 },
 ["include"] = {
 },
+["includeAllPlayers"] = {
+},
 },
 ["debuffs"] = {
 ["exclude"] = {
 },
 ["include"] = {
+},
+["includeAllPlayers"] = {
 },
 },
 },
@@ -31,11 +35,15 @@ PLATYNATOR_CONFIG = {
 },
 ["include"] = {
 },
+["includeAllPlayers"] = {
+},
 },
 ["debuffs"] = {
 ["exclude"] = {
 },
 ["include"] = {
+},
+["includeAllPlayers"] = {
 },
 },
 },
@@ -45,11 +53,15 @@ PLATYNATOR_CONFIG = {
 },
 ["include"] = {
 },
+["includeAllPlayers"] = {
+},
 },
 ["debuffs"] = {
 ["exclude"] = {
 },
 ["include"] = {
+},
+["includeAllPlayers"] = {
 },
 },
 },
@@ -73,11 +85,15 @@ PLATYNATOR_CONFIG = {
 },
 ["include"] = {
 },
+["includeAllPlayers"] = {
+},
 },
 ["debuffs"] = {
 ["exclude"] = {
 },
 ["include"] = {
+},
+["includeAllPlayers"] = {
 },
 },
 },
@@ -87,11 +103,15 @@ PLATYNATOR_CONFIG = {
 },
 ["include"] = {
 },
+["includeAllPlayers"] = {
+},
 },
 ["debuffs"] = {
 ["exclude"] = {
 },
 ["include"] = {
+},
+["includeAllPlayers"] = {
 },
 },
 },
@@ -109,13 +129,32 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
+["buffs"] = {
+["exclude"] = {
+},
+["include"] = {
+},
+["includeAllPlayers"] = {
+},
+},
 ["crowdControl"] = {
 ["exclude"] = {
 },
 ["include"] = {
 },
+["includeAllPlayers"] = {
 },
 },
+["debuffs"] = {
+["exclude"] = {
+},
+["include"] = {
+},
+["includeAllPlayers"] = {
+},
+},
+},
+["aura_filters_global"] = false,
 ["aura_highlights"] = {
 [0] = {
 ["buffs"] = {

@@ -20,7 +20,7 @@ local private = {
 ---Queries the server to update the player professions.
 function ProfessionBook.Query()
 	if LibTSMWoW.IsRetail() then
-		ProfessionsBookFrame_Update()
+		ProfessionsBookFrame:Update() ---@diagnostic disable-line: undefined-field
 	elseif LibTSMWoW.IsMistsClassic() then
 		SpellBook_UpdateProfTab()
 	elseif LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic() then

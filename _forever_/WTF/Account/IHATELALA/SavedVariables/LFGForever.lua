@@ -63,5 +63,6 @@ LFGForeverDB = {
 ["showListingNotes"] = true,
 ["showMinimapButton"] = false,
 ["showPlayerRatings"] = false,
+["showRaidManager"] = true,
 ["whisperLogSize"] = 200,
 }

@@ -414,6 +414,7 @@ app.AddEventHandler("OnSavedVariablesAvailable", function(currentCharacter, acco
 		end
 		return true
 	end, {
+		Category = "Maintenance",
 		"Usage : /att ignore-quest-print questID1 [questID2] [questID3] ...",
 		"Example : /att ignore-quest-print 12345",
 		"          Will ignore Quest 12345 flagging from being reported in chat"
@@ -436,6 +437,7 @@ app.AddEventHandler("OnSavedVariablesAvailable", function(currentCharacter, acco
 		end
 		return true
 	end, {
+		Category = "Maintenance",
 		"Usage : /att allow-quest-print questID1 [questID2] [questID3] ...",
 		"Example : /att allow-quest-print 12345",
 		"          Will allow Quest 12345 flagging to be reported in chat"
@@ -899,7 +901,7 @@ app.CheckInaccurateQuestInfo = function(questRef, questChange, forceShow)
 		local metSkill = true;
 		local requireSkill = questRef.requireSkill;
 		if requireSkill then
-			if app.IsRetail then
+			if app.IsRetail or app.IsForever then
 				-- Retail uses Professions table (professionID -> boolean known)
 				metSkill = app.CurrentCharacter.Professions and app.CurrentCharacter.Professions[requireSkill];
 			else
@@ -3223,6 +3225,7 @@ app.TryPopulateQuestRewards = TryPopulateQuestRewards;
 app.CheckFollowupQuests = CheckFollowupQuests;
 app.CollectibleAsQuest = CollectibleAsQuest;
 app.CollectibleAsQuestOrAsLocked = CollectibleAsQuestOrAsLocked;
+app.IsGroupLocked = IsGroupLocked;
 app.GetQuestIndicator = GetQuestIndicator;
 app.GetQuestName = function(questID)
 	return QuestNameFromID[questID];

@@ -1910,7 +1910,7 @@ S.BuildDebuffGroupsTab = function()
 
 
                 by = by - 10
-                by = AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
+                by = AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey, true)
 
 
                 body.dfAD_ReflowCard = function(newBy)

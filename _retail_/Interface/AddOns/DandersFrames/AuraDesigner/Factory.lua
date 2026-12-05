@@ -3317,7 +3317,7 @@ local function groupIsSquare(group)
     return groupStyle(group).shape == "square"
 end
 
-local function buildFilterGroupStyle(group, borderSpec)
+local function buildFilterGroupStyle(group, borderSpec, isDebuff)
     local s = groupStyle(group)
     local artInset = borderSpec and borderArtInset(borderSpec) or 0
 
@@ -3353,6 +3353,27 @@ local function buildFilterGroupStyle(group, borderSpec)
 
     }
     if borderSpec then style.border = { spec = borderSpec } end
+
+
+
+
+
+
+
+
+
+
+
+
+    if isDebuff and borderSpec and s.ShowBorder == true and s.BorderColorByDispel == true then
+        style.dispel = {
+            showWhenHarmful = true,
+            nativeBorder    = true,
+            style           = "Color",
+            inset           = tonumber(s.BorderDispelInset) or 0,
+            thickness       = borderArtInset(borderSpec),
+        }
+    end
     return style
 end
 
@@ -3388,6 +3409,11 @@ local function groupStyleStructSig(group)
 
 
         .. rawBorderAnimStructTok(s, s.ShowBorder == true)
+
+
+
+
+        .. ((s.ShowBorder == true and s.BorderColorByDispel == true) and "|dp" or "")
 end
 
 
@@ -3736,6 +3762,8 @@ local function filterGroupCoSig(group, wrapDefault)
         }, ","),
         "bd=" .. placedBorderRawSig(s, s.ShowBorder == true),
 
+        "dpi=" .. ((s.ShowBorder == true and s.BorderColorByDispel == true) and tostring(tonumber(s.BorderDispelInset) or 0) or ""),
+
 
 
 
@@ -3923,7 +3951,7 @@ local function buildDebuffGroupConfig(frame, records, group, defs)
         adBorderAnim = borderSpec and true or nil,
         frameLevelOffset = (defs and defs.level) or 40,
         layout = buildFilterGroupLayout(group, 4),
-        style = buildFilterGroupStyle(group, borderSpec),
+        style = buildFilterGroupStyle(group, borderSpec, true),
     }
 end
 
@@ -6403,7 +6431,7 @@ function Factory:SyncFrame(frame)
                             if entry.coSig ~= coSig then
                                 entry.coSig = coSig
                                 entry.handle:ApplyStyle(
-                                    buildFilterGroupStyle(group, buildGroupBorderSpec(frame, group)),
+                                    buildFilterGroupStyle(group, buildGroupBorderSpec(frame, group), true),
                                     buildFilterGroupLayout(group, 4))
                             end
                         end

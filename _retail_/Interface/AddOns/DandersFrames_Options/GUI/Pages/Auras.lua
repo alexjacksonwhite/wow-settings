@@ -2259,6 +2259,49 @@ function DF._SetupGUIPagesPart3(GUI, CreateCategory, CreateSubTab, BuildPage, L,
             group:AddWidget(GUI:CreateCheckbox(parent, L["DPS"], db, "resourceBarShowDPS", function() DF:UpdateAllFrames() end), 30)
             local showInSolo = group:AddWidget(GUI:CreateCheckbox(parent, L["Show in Solo Mode"], db, "resourceBarShowInSoloMode", function() DF:UpdateAllFrames() end), 30)
             showInSolo.hideOn = function() return GUI.SelectedMode == "raid" end
+
+
+
+
+
+
+
+
+
+            local function PowerSpecOptions()
+                local key = DF:GetBarPowerSpecKey()
+                local class = key == DF.BAR_POWER_FOREVER_KEY and "DRUID" or DF.BAR_POWER_SPECS[key]
+                local matchLabel = L["Match Form"]
+                if class == "PRIEST" then
+                    matchLabel = _G.INSANITY or L["Insanity"]
+                elseif class == "SHAMAN" then
+                    matchLabel = _G.MAELSTROM or L["Maelstrom"]
+                end
+                return { MATCH = matchLabel, MANA = _G.MANA or L["Mana"], _order = { "MATCH", "MANA" } }
+            end
+            local powerSpec = group:AddWidget(GUI:CreateDropdown(parent, L["Power Type"], PowerSpecOptions(), nil, nil,
+                function() DF:UpdateAllFrames() end,
+                function()
+                    local key = DF:GetBarPowerSpecKey()
+                    local t = db.resourceBarPowerBySpec
+                    return (key ~= nil and type(t) == "table" and t[key] == "MANA") and "MANA" or "MATCH"
+                end,
+                function(value)
+                    local key = DF:GetBarPowerSpecKey()
+                    if key == nil then return end
+                    if type(db.resourceBarPowerBySpec) ~= "table" then db.resourceBarPowerBySpec = {} end
+                    db.resourceBarPowerBySpec[key] = (value == "MANA") and "MANA" or nil
+                end), 55)
+            powerSpec.tooltip = L["Saved for your current specialization. Match Form follows your form: Energy in Cat Form, Rage in Bear Form. Mana keeps the bar on mana in every form."]
+            local ufUnit = rawget(self, "dfUFUnit")
+            powerSpec.hideOn = function()
+                if ufUnit and ufUnit ~= "player" then return true end
+                return DF:GetBarPowerSpecKey() == nil
+            end
+            powerSpec.refreshContent = function(w)
+                if w.RebuildOptions then w:RebuildOptions(PowerSpecOptions()) end
+            end
+            if DF.WatchBarPowerSpec then DF:WatchBarPowerSpec(powerSpec, tools2.refreshStates) end
         end
 
 
@@ -2679,17 +2722,22 @@ function DF._SetupGUIPagesPart3(GUI, CreateCategory, CreateSubTab, BuildPage, L,
                 powerColorsDB = DF.db.powerColors
             end
 
+
+
+
+
+
             local POWER_LIST = {
-                { token = "MANA",         name = L["Mana"] },
-                { token = "RAGE",         name = L["Rage"] },
-                { token = "FOCUS",        name = L["Focus"] },
-                { token = "ENERGY",       name = L["Energy"] },
-                { token = "RUNIC_POWER",  name = L["Runic Power"] },
-                { token = "INSANITY",     name = L["Insanity"] },
-                { token = "FURY",         name = L["Fury"] },
-                { token = "PAIN",         name = L["Pain"] },
-                { token = "LUNAR_POWER",  name = L["Lunar Power"] },
-                { token = "MAELSTROM",    name = L["Maelstrom"] },
+                { token = "MANA",         name = _G.MANA        or L["Mana"] },
+                { token = "RAGE",         name = _G.RAGE        or L["Rage"] },
+                { token = "FOCUS",        name = _G.FOCUS       or L["Focus"] },
+                { token = "ENERGY",       name = _G.ENERGY      or L["Energy"] },
+                { token = "RUNIC_POWER",  name = _G.RUNIC_POWER or L["Runic Power"] },
+                { token = "INSANITY",     name = _G.INSANITY    or L["Insanity"] },
+                { token = "FURY",         name = _G.FURY        or L["Fury"] },
+                { token = "PAIN",         name = _G.PAIN        or L["Pain"] },
+                { token = "LUNAR_POWER",  name = _G.LUNAR_POWER or L["Lunar Power"] },
+                { token = "MAELSTROM",    name = _G.MAELSTROM   or L["Maelstrom"] },
             }
 
             for _, info in ipairs(POWER_LIST) do
@@ -3627,4 +3675,35 @@ function DF._SetupGUIPagesPart3(GUI, CreateCategory, CreateSubTab, BuildPage, L,
 
     local pageBuffs = CreateSubTab("auras", "auras_buffs", L["Buff Bar"])
     DF._SetupGUIPagesPart4(GUI, CreateCategory, CreateSubTab, BuildPage, L, AddColorsPageLink, CreateCopyButton, pagePinnedFrames, pageBuffs, pageIcons)
+end
+
+
+
+
+
+function DF:WatchBarPowerSpec(widget, refresh)
+    if not (widget and type(refresh) == "function") then return end
+    local watch = DF._barPowerSpecWatch
+    if not watch then
+        watch = { widgets = setmetatable({}, { __mode = "k" }) }
+        DF._barPowerSpecWatch = watch
+        local f = CreateFrame("Frame")
+        f:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
+        f:SetScript("OnEvent", function(_, _, unit)
+            if unit and unit ~= "player" then return end
+            if DF.InvalidateBarPowerSpec then DF:InvalidateBarPowerSpec() end
+            if watch.pending then return end
+            watch.pending = true
+
+            C_Timer.After(0.2, function()
+                watch.pending = false
+                if DF.InvalidateBarPowerSpec then DF:InvalidateBarPowerSpec() end
+                for w, fn in pairs(watch.widgets) do
+                    local host = w.GetParent and w:GetParent()
+                    if host and host:IsVisible() then pcall(fn) end
+                end
+            end)
+        end)
+    end
+    watch.widgets[widget] = refresh
 end

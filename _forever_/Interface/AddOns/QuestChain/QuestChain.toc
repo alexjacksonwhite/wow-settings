@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: QuestChain
+## Notes: Shows the full quest chain of the quest you select: what's done, what's next, what it needs, mob levels and drop chances, and where to level.
+## Author: Tom
+## Version: 1.0.7
+## Category: Quests
+## IconTexture: Interface\Icons\INV_Misc_Book_09
+## X-License: GPL-3.0
+## X-Credits: Quest data from Questie's database via Completao (both GPL-3.0). Item data from the Blizzard API.
+## SavedVariables: QuestChainSettings
+
+Data.lua
+QuestChain.lua

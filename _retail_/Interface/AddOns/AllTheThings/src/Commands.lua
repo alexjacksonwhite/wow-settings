@@ -112,7 +112,7 @@ app.GetLinkReference = function(link)
 end
 
 -- Define Chat Commands handling
-app.ChatCommands = { Help = {}, List = {}, Slash = {} }
+app.ChatCommands = { Help = {}, List = {}, Slash = {}, Windows = {} }
 local function ChatCommand_Add(cmd, func, help)
 	cmd = cmd and cmd:lower()
 	if not cmd then return end
@@ -136,6 +136,8 @@ end
 -- cmd : The lowercase string to trigger the command handler
 -- func : The function which is run with provided 'args' from chat input when 'cmd' is used
 -- info : (optional, WIP) An Info table which defines helpful information about using the command
+--	info.Category : The group it's listed in on the Commands settings page: "Usability", "Maintenance" or "Debugging".
+--		Only "Usability" is shown without Advanced Options. Defaults to "Maintenance"
 app.ChatCommands.Add = function(cmd, func, help)
 	if not cmd or cmd == "" then error("Must supply an Add Chat Command name") end
 	if type(func) ~= "function" then error("Attempted to add a non-function handler for a Chat Command: "..cmd) end
@@ -154,6 +156,28 @@ app.ChatCommands.Remove = function(cmd)
 	app.ChatCommands[cmd:lower()] = nil
 	app.ChatCommands.Help[cmd:lower()] = nil
 end
+-- Commands are registered before the localized strings are loaded, so their Help is resolved when shown.
+-- The description is localized through a COMMANDS_<COMMAND>_HELP string, when one exists.
+app.ChatCommands.GetLocalizedHelp = function(cmd, help)
+	if not help then return end
+	local L = app.L
+	local usage = help[1]
+	if usage then
+		local args = usage:match("^Usage ?: (.*)$")
+		local usageFormat = rawget(L, "COMMANDS_USAGE_FORMAT")
+		if args and usageFormat then
+			usage = usageFormat:format(args)
+		end
+	end
+	local key = "COMMANDS_" .. cmd:gsub("[^%w]", "_"):upper() .. "_HELP"
+	local description = rawget(L, key)
+	-- Window commands share the generic "Toggles the %s window." string.
+	if not description and help.SettingsName then
+		local toggles = rawget(L, "COMMANDS_TOGGLES")
+		if toggles then description = toggles:format(help.SettingsName) end
+	end
+	return usage, description
+end
 -- Prints the Help information for a given command
 -- cmd : The command's Help to print
 app.ChatCommands.PrintHelp = function(cmd)
@@ -166,8 +190,16 @@ app.ChatCommands.PrintHelp = function(cmd)
 		local allHelp = app.ChatCommands.Help;
 		local help = allHelp[cmd]
 		if help then
-			for _,helpLine in ipairs(help) do
-				app.print(helpLine)
+			local usage, description = app.ChatCommands.GetLocalizedHelp(cmd, help)
+			if description then
+				app.print(usage)
+				for line in description:gmatch("[^\n]+") do
+					app.print(line)
+				end
+			else
+				for i,helpLine in ipairs(help) do
+					app.print(i == 1 and usage or helpLine)
+				end
 			end
 		else
 			app.print("No Help provided for Command:",cmd)
@@ -197,6 +229,7 @@ app.ChatCommands.Add("report-reset", function(args)
 	app.HandleEvent("OnReportReset")
 	return true
 end, {
+	Category = "Maintenance",
 	"Usage : /att report-reset",
 	"Allows resetting the tracking of displayed Dialog reports such that duplicate reports can be repeated in the same game session.",
 })
@@ -207,6 +240,7 @@ app.ChatCommands.Add("debug-print", function(args)
 	app.print("Debug Printing:",app.Debugging and "ACTIVE" or "OFF")
 	return true
 end, {
+	Category = "Debugging",
 	"Usage : /att debug-print",
 	"Allows toggling debug printing within ATT",
 })
@@ -219,6 +253,7 @@ app.ChatCommands.Add("debug-events", function(args)
 	app.print("Debug Printing:",app.Debugging and "ACTIVE" or "OFF")
 	return true
 end, {
+	Category = "Debugging",
 	"Usage : /att debug-events",
 	"Allows toggling the debug printing and monitoring of all game events that ATT handles.",
 })
@@ -231,6 +266,7 @@ app.ChatCommands.Add("use-progressive-loading", function(args)
 	app.print("/rl ->",RELOADUI)
 	return true
 end, {
+	Category = "Maintenance",
 	"Usage : /att use-progressive-loading",
 	"Allows changing some load behavior of ATT to spread out the load sequence across many more game frames, potentially allowing successful loading in some game environments or locations where tighter addon restrictions may temporarily exist.",
 })
@@ -264,6 +300,7 @@ app.ChatCommands.Add({"t", "target"}, function(args)
 
 	return true
 end, {
+	Category = "Usability",
 	"Usage : /att [t|target]",
 	"Allows opening a popout window for your targeted NPC",
 })
@@ -301,6 +338,9 @@ do
 	end
 	app.ParseCommandArgsAndParams = function(msg)
 		wipe(__ItemLinkCache);
+
+		-- Step 0: Plain-text quest links ("[[90] Quest Name (12345)]", used for quests outside the quest log) become "quest:12345"
+		msg = msg:gsub("%[%[%d+%] .-%((%d+)%)%]", "quest:%1")
 
 		-- Step 1: Replace links with tokens
 		msg = msg:gsub("|c[%xnIQ:]+|H[a-z]+:%d+:.-|h%[.-%]|h|r", StoreLinks)

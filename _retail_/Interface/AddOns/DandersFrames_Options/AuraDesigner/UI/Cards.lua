@@ -8779,6 +8779,9 @@ local function CreateGroupStyleProxy(group)
         ShowBorder = false,
 
 
+        BorderColorByDispel = false, BorderDispelInset = 0,
+
+
         durationBarEnabled = false, durationBarPosition = "BOTTOM",
         durationBarHeight = 4, durationBarGap = 1, durationBarColorMode = "STATIC",
         durationBarTexture = "Interface\\AddOns\\DandersFrames\\Media\\DF_Minimalist",
@@ -8859,7 +8862,9 @@ P.CreateGroupStyleProxy = CreateGroupStyleProxy
 
 
 
-local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
+
+
+local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey, isDebuffGroup)
     local proxy = CreateGroupStyleProxy(group)
 
 
@@ -8997,6 +9002,22 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey)
             end,
             sizeMin = 1, sizeMax = 5, sizeStep = 1,
         })
+
+
+
+
+
+        if isDebuffGroup then
+            local byType = GUI:CreateCheckbox(body, L["Color by Dispel Type"], proxy, "BorderColorByDispel", function()
+                g:RefreshChildStates()
+                refresh()
+            end)
+            byType.disableOn = function() return proxy.ShowBorder ~= true end
+            g:AddWidget(byType, 30)
+            local dispelInset = GUI:CreateSlider(body, L["Dispel Border Inset"], -8, 8, 1, proxy, "BorderDispelInset", refresh, refresh, true)
+            dispelInset.disableOn = function() return proxy.ShowBorder ~= true or not proxy.BorderColorByDispel end
+            g:AddWidget(dispelInset, 55)
+        end
 
 
 

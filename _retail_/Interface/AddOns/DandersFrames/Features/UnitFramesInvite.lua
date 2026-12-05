@@ -71,6 +71,9 @@ function Invite.ShouldOffer()
     local A = C_AddOns
     if not (A and A.DoesAddOnExist and A.DoesAddOnExist(Invite.ADDON)) then return false end
 
+
+
+
     if (A.IsAddOnLoaded and A.IsAddOnLoaded(Invite.ADDON))
         or (A.GetAddOnEnableState and (A.GetAddOnEnableState(Invite.ADDON, nil) or 0) > 0) then
         db[Invite.KEY] = true

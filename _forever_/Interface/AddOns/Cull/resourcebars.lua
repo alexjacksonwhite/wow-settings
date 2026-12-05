@@ -20,6 +20,7 @@ local GAMEPAD_GAP = 48
 local MANAGED_VIEWERS = { "BuffIconCooldownViewer", "EssentialCooldownViewer", "UtilityCooldownViewer" }
 local RELAYOUT_DELAY = 1
 local MIN_SYNC_WIDTH = 1
+local SHRINK_GRACE = 1
 local SAVED_POINT = "BOTTOMLEFT"
 local FLAT_TEXTURE = Style.FLAT_TEXTURE
 local UNLOCK_ALPHA = 0.35
@@ -137,6 +138,7 @@ local function ResourceColor(resource)
 end
 
 local barWidth = BAR_WIDTH
+local narrowSince
 
 local function ViewerWidth()
     local viewer = _G[VIEWER_FRAME]
@@ -340,6 +342,13 @@ end
 
 local function ApplyWidth()
     local width = max(ViewerWidth() or 0, BAR_WIDTH)
+    if width >= barWidth then
+        narrowSince = nil
+    else
+        narrowSince = narrowSince or GetTime()
+        if GetTime() - narrowSince < SHRINK_GRACE then return end
+        narrowSince = nil
+    end
     if width == barWidth then return end
     barWidth = width
     container:SetWidth(width)
@@ -669,7 +678,10 @@ CullResourceBars = {
     Refresh = Refresh,
     Tick = Tick,
     Current = function() return primaryID, secondary end,
-    Width = function() return barWidth end,
+    Width = function()
+        ApplyWidth()
+        return barWidth
+    end,
     Container = function() return container end,
     Slots = { class = SECONDARY_HEIGHT, power = PRIMARY_HEIGHT },
     SetSlotHeight = SetSlotHeight,

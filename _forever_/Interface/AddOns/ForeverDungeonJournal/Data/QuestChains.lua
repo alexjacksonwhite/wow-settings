@@ -321,6 +321,10 @@ FDJ.QUEST_PREREQ_CHAINS = {
         { id = 8416, name = "Inert Scourgestones" },
     },
     [8257] = {
+
+
+
+        { id = 8254, name = "Cenarion Aid" },
         { id = 8255, name = "Of Coursers We Know" },
         { id = 8256, name = "The Ichor of Undeath" },
     },
@@ -597,6 +601,11 @@ FDJ.QUEST_PREREQ_CHAINS = {
     [5125] = {
         { id = 5122, name = "The Medallion of Faith" },
     },
+
+    [84330] = {
+        { id = 84318, name = "Oi!" },
+        { id = 84319, name = "Oh No Ye Don't!" },
+    },
 }
 
 FDJ.QUEST_PREREQ_DETAILS = {
@@ -654,6 +663,24 @@ FDJ.QUEST_PREREQ_DETAILS = {
     [79945] = { requires = 35, objective = "Players report: speak to the fishing trainer by the docks of Menethil Harbor, take the small boat south of the docks to Aeonas's hut on the coast, inspect the fallen Scarlet Crusader, defeat the level 40 elite assassin and loot the orders. Use them and return to Katherine the Pure.",
         pickup = "Orders, looted from the assassin at Aeonas's hut, Wetlands coast", turnin = "Katherine the Pure, Cathedral of Light, Stormwind",
         turninMap = { mapID = 1453, x = 0.485, y = 0.491, label = "Katherine the Pure — Cathedral of Light, Stormwind", targetName = "Katherine the Pure" } },
+
+
+
+
+
+
+
+    [84318] = { level = 57, requires = 55,
+        objective = "Find Orthas' missing hammer in Corin's Crossing: players find it on the top floor of the easternmost two-story building. Then rub Orthas' Favorite Gold Tooth.",
+        pickup = "Orthas: kill the Slack-Jawed Ghoul north of Darrowshire, Eastern Plaguelands, and he appears (level 55 or more)",
+        turnin = "Orthas (rub Orthas' Favorite Gold Tooth to call him)",
+        providedItem = {227687, "Orthas' Favorite Gold Tooth", 1, "Given by Orthas"},
+        map = { mapID = 1423, x = 0.241, y = 0.693, label = "Slack-Jawed Ghoul — north of Darrowshire, Eastern Plaguelands", targetName = "Slack-Jawed Ghoul" },
+        objectiveMap = { mapID = 1423, x = 0.516, y = 0.579, label = "Orthas' hammer — Corin's Crossing, Eastern Plaguelands", detail = "Top floor of the easternmost two-story building" } },
+    [84319] = { level = 58, requires = 55,
+        objective = "Recover Orthas' armor, the Partially-Digested Plate Armor, from an abomination: players get it from the Stitched Horrors around Corin's Crossing.",
+        pickup = "Orthas", turnin = "Orthas (rub Orthas' Favorite Gold Tooth to call him)",
+        objectiveMap = { mapID = 1423, x = 0.516, y = 0.579, label = "Stitched Horror — Corin's Crossing, Eastern Plaguelands", detail = "Kill them until the Partially-Digested Plate Armor drops" } },
 
 
 
@@ -1066,6 +1093,13 @@ FDJ.QUEST_PREREQ_DETAILS = {
         pickup = "High Priest Thel'danis, Western Plaguelands",
         turnin = "Commander Ashlam Valorfist, Western Plaguelands",
         map = { mapID = 1422, x = 0.518, y = 0.824, label = "High Priest Thel'danis — Western Plaguelands", targetName = "High Priest Thel'danis" },
+    },
+    [8254] = {
+        level = 52, requires = 50,
+        objective = "Seek out Ogtinc in Azshara.",
+        pickup = "Priest trainers",
+        turnin = "Ogtinc, Azshara",
+        turninMap = { mapID = 1447, x = 0.424, y = 0.426, label = "Ogtinc — Azshara", targetName = "Ogtinc" },
     },
     [8255] = {
         level = 52, requires = 50,
@@ -2016,6 +2050,8 @@ FDJ.QUEST_PREREQ_DETAILS = {
 
 
         spawns = { { x = 0.307, y = 0.244 }, { x = 0.313, y = 0.281 } } },
+
+        alsoSpawn = { at = "31, 28", map = { mapID = 1441, x = 0.313, y = 0.281, label = "Lonebrow's Journal" } },
 
 
         lootItem = { 5791, "Henrig Lonebrow's Journal" } },

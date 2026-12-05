@@ -47,9 +47,9 @@ function RSTelemetry.OnLogout()
 	end
 end
 
---- The player has changed of zone (a reload doesn't count). It only matters if the respawns are measured watching
+--- The player has changed of zone (a reload doesn't count)
 function RSTelemetry.OnZoneChanged(isReloadingUi)
-	if (not isReloadingUi and RSConfigDB.IsTelemetryEnabled() and not RSTelemetryDB.IsGuidTimeReliable()) then
+	if (not isReloadingUi and RSConfigDB.IsTelemetryEnabled()) then
 		RSTelemetryDB.MarkZoneChange()
 	end
 end
@@ -60,6 +60,9 @@ function RSTelemetry.OnGroupRosterUpdate()
 		-- it, it is marked to be safe (the first call only saves the state)
 		local isInGroup = IsInGroup() or IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
 		if (wasInGroup ~= nil and wasInGroup ~= isInGroup) then
+			if (RSConstants.DEBUG_MODE) then
+				RSLogger:PrintTelemetryDebugMessage(isInGroup and "Entrada en grupo" or "Salida de grupo")
+			end
 			RSTelemetry.OnZoneChanged(false)
 		end
 		wasInGroup = isInGroup
@@ -142,21 +145,8 @@ end
 ---============================================================================
 
 ---============================================================================
--- Hooks. In debug mode the time of each hook is measured (microseconds) to know its cost
+-- Hooks
 ---============================================================================
-
-local function StartMeasure()
-	return RSConstants.DEBUG_MODE and debugprofilestop() or nil
-end
-
-local function EndMeasure(statPrefix, startTime)
-	if (startTime) then
-		local microseconds = math.floor((debugprofilestop() - startTime) * 1000)
-		RSTelemetryDB.IncreaseStat(statPrefix.."Count")
-		RSTelemetryDB.IncreaseStat(statPrefix.."TotalMicros", microseconds)
-		RSTelemetryDB.MaxStat(statPrefix.."MaxMicros", microseconds)
-	end
-end
 
 -- An error in the telemetry must never break the rest of the addon (the hooks are called in the middle of the detection
 -- of the rares), so they run protected. If one fails too many times, they stop until the next reload
@@ -197,9 +187,7 @@ end
 
 -- Called for every tracking system (vignettes, nameplates, mouseover...)
 function RSTelemetry.OnEntityFound(npcID, vignetteInfo, mapID)
-	local startTime = StartMeasure()
 	RunHook(OnEntityFound, npcID, vignetteInfo, mapID)
-	EndMeasure("found", startTime)
 end
 
 -- Called for every creature seen around the player, to know in which shard he is
@@ -208,9 +196,7 @@ function RSTelemetry.OnCreatureSeen(guid)
 		return
 	end
 
-	local startTime = StartMeasure()
 	RunHook(RSTelemetryEngine.UpdateCurrentShard, guid)
-	EndMeasure("seen", startTime)
 end
 
 local recentDeadGuids = {}
@@ -236,9 +222,7 @@ local function OnEntityDied(npcID, guid)
 end
 
 function RSTelemetry.OnEntityDied(npcID, guid)
-	local startTime = StartMeasure()
 	RunHook(OnEntityDied, npcID, guid)
-	EndMeasure("died", startTime)
 end
 
 function RSTelemetry.GetEstimatedRespawn(npcID)

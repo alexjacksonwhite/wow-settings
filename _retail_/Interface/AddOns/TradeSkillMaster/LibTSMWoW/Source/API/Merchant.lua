@@ -160,8 +160,8 @@ end
 ---@param onClickHandler fun() The "OnClick" script handler
 function Merchant.AddDefaultUITab(text, onClickHandler)
 	assert(LibTSMWoW.IsRetail())
-	local tabParent = CreateFrame("Frame", nil, MerchantFrame)
-	local tab = CreateFrame("Button", nil, tabParent, "PanelTabButtonTemplate")
+	local tabParent = CreateFrame("Frame", "TSMMerchantFrameTabParent", MerchantFrame)
+	local tab = CreateFrame("Button", "TSMMerchantFrameTab", tabParent, "PanelTabButtonTemplate")
 	tab:SetPoint("TOPLEFT", MerchantFrameTab2, "TOPRIGHT", 3, 0)
 	tab:SetText(text)
 	PanelTemplates_TabResize(tab)

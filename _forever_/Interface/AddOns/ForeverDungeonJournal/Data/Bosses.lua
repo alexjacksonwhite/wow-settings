@@ -193,6 +193,7 @@ FDJ.BOSS_LEVELS = {
         ["Hearthsinger Forresten"] = "57",
         ["The Unforgiven"] = "57",
         ["Timmy the Cruel"] = "58",
+        ["Crimson Hammersmith"] = "60",
         ["Malor the Zealous"] = "60",
         ["Postmaster Malown"] = "60",
         ["Ezra Grimm"] = "61",
@@ -205,6 +206,7 @@ FDJ.BOSS_LEVELS = {
         ["Magistrate Barthilas"] = "58",
         ["Nerub'enkan"] = "60",
         ["Baroness Anastari"] = "59",
+        ["Black Guard Swordsmith"] = "61-62",
         ["Maleki the Pallid"] = "61",
         ["Ramstein the Gorger"] = "61",
         ["Baron Rivendare"] = "62",
@@ -624,6 +626,8 @@ FDJ.STATIC_DISPLAY_IDS = {
     [14516] = 14591,
     [16118] = 16020,
     [11058] = 10475,
+    [11120] = 10637,
+    [11121] = 775,
 
 
     [13282] = 11172,

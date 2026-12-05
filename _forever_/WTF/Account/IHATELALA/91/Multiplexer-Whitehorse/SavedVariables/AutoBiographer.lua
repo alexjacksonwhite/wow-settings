@@ -64,8 +64,31 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = 836,
 ["Name"] = "LOGINEFFECT",
 },
+[6603] = {
+["Id"] = 6603,
+["Name"] = "Attack",
+},
+[1259652] = {
+["Id"] = 1259652,
+["Name"] = "Shock",
+},
 },
 ["SubZoneCatalog"] = {
+["Shen'dar Highlands"] = {
+["HasEntered"] = true,
+["Name"] = "Shen'dar Highlands",
+["ZoneName"] = "Zephras Isle",
+},
+["Shen'dar Village"] = {
+["HasEntered"] = true,
+["Name"] = "Shen'dar Village",
+["ZoneName"] = "Zephras Isle",
+},
+["Thendal Grove"] = {
+["HasEntered"] = true,
+["Name"] = "Thendal Grove",
+["ZoneName"] = "Zephras Isle",
+},
 ["Thendal Village"] = {
 ["HasEntered"] = true,
 ["Name"] = "Thendal Village",
@@ -75,6 +98,21 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["TalentCatalog"] = {
 },
 ["UnitCatalog"] = {
+[250868] = {
+["Id"] = 250868,
+["Name"] = "Vuldren",
+["UType"] = 0,
+},
+["6794-05E99BD1"] = {
+["CType"] = "Humanoid",
+["Class"] = "Mage",
+["Clsfctn"] = "normal",
+["Id"] = "6794-05E99BD1",
+["LastName"] = "Whitehorse",
+["Name"] = "Multiplexer",
+["Race"] = "High Order Skyborne",
+["UType"] = 2,
+},
 },
 ["ZoneCatalog"] = {
 ["Zephras Isle"] = {
@@ -189,6 +227,55 @@ AUTOBIOGRAPHER_EVENTS_CHAR = {
 ["Timestamp"] = 1795836317,
 ["Type"] = 6,
 },
+{
+["Coordinates"] = {
+["InstanceId"] = 2991,
+["MapId"] = 2521,
+["X"] = 42.69,
+["Y"] = 25.79,
+},
+["SubType"] = 11,
+["SubZoneName"] = "Thendal Grove",
+["Timestamp"] = 1796188695,
+["Type"] = 8,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 2991,
+["MapId"] = 2521,
+["X"] = 38.95,
+["Y"] = 34.11,
+},
+["SubType"] = 11,
+["SubZoneName"] = "Shen'dar Highlands",
+["Timestamp"] = 1796188769,
+["Type"] = 8,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 2991,
+["MapId"] = 2521,
+["X"] = 41.56,
+["Y"] = 37.7,
+},
+["KillerCuid"] = 250868,
+["KillerLevel"] = 6,
+["SubType"] = 7,
+["Timestamp"] = 1796188809,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 2991,
+["MapId"] = 2521,
+["X"] = 45.5,
+["Y"] = 41.8,
+},
+["SubType"] = 11,
+["SubZoneName"] = "Shen'dar Village",
+["Timestamp"] = 1796188826,
+["Type"] = 8,
+},
 }
 AUTOBIOGRAPHER_GEAR_CHAR = {
 ["Changes"] = {
@@ -241,11 +328,11 @@ AUTOBIOGRAPHER_INFO_CHAR = {
 },
 ["BattlegroundStatuses"] = {
 },
-["CurrentSubZone"] = "Thendal Village",
+["CurrentSubZone"] = "Shen'dar Village",
 ["CurrentZone"] = "Zephras Isle",
 ["DatabaseVersion"] = 25,
 ["ForeverBetaAnnouncementShownLastLogin"] = false,
-["LastTotalTimePlayed"] = 306,
+["LastTotalTimePlayed"] = 604,
 ["PlayerGuid"] = "Player-6794-05E99BD1",
 }
 AUTOBIOGRAPHER_LEVELS_CHAR = {
@@ -255,15 +342,37 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["BattlegroundStatistics"] = {
 },
 ["DamageStatistics"] = {
+{
+["Al'Aketh Brute"] = {
+[6603] = {
+["Amount"] = 10,
+["Over"] = 0,
+},
+[1259652] = {
+["Amount"] = 10,
+["Over"] = 0,
+},
+},
+["Vuldren"] = {
+[6603] = {
+["Amount"] = 58,
+["Over"] = 0,
+},
+},
+},
 },
 ["DeathStatistics"] = {
+[0] = 1,
 },
 ["DeathStatisticsByUnit"] = {
+[250868] = 1,
 },
 ["DistanceStatistics"] = {
-[3] = 369.856714090395,
+5.721247817574403,
+[3] = 1465.648414316639,
 },
 ["ExperienceStatistics"] = {
+[0] = 90,
 [5] = 40,
 },
 ["FeatureStatistics"] = {
@@ -279,7 +388,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["MessageStatistics"] = {
 },
 ["MiscellaneousStatistics"] = {
-29,
+48,
 },
 ["MoneyStatistics"] = {
 ["TotalMoneyGained"] = 0,
@@ -300,15 +409,28 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["SpellStatisticsBySpell"] = {
 [168] = {
-1,
+2,
 },
 [836] = {
-2,
+3,
 },
 },
 ["TimeStatisticsByArea"] = {
+["Zephras Isle-Shen'dar Highlands"] = {
+nil,
+6.1,
+19.5,
+56.8,
+},
+["Zephras Isle-Shen'dar Village"] = {
+[4] = 32.3,
+},
+["Zephras Isle-Thendal Grove"] = {
+[3] = 10,
+[4] = 73.7,
+},
 ["Zephras Isle-Thendal Village"] = {
-[4] = 286.2,
+[4] = 404.3,
 },
 ["nil-nil"] = {
 [4] = 2.3,
@@ -325,32 +447,32 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["TimeSpent"] = 20.66200000001118,
 },
 [3] = {
-["OpenCount"] = 5,
-["TimeSpent"] = 14.56999999983236,
+["OpenCount"] = 8,
+["TimeSpent"] = 23.21599999982573,
 },
 [7] = {
 ["OpenCount"] = 1,
 ["TimeSpent"] = 4.661000000080094,
 },
 [10] = {
-["OpenCount"] = 1,
-["TimeSpent"] = 6.378999999957159,
+["OpenCount"] = 2,
+["TimeSpent"] = 11.61999999995169,
 },
 [12] = {
 ["OpenCount"] = 1,
 ["TimeSpent"] = 36.31899999990128,
 },
 [17] = {
-["OpenCount"] = 1,
-["TimeSpent"] = 1.449000000022352,
+["OpenCount"] = 9,
+["TimeSpent"] = 14.53400000002148,
 },
 [19] = {
 ["OpenCount"] = 1,
 ["TimeSpent"] = 5.873999999836087,
 },
 [23] = {
-["OpenCount"] = 1,
-["TimeSpent"] = 1.449000000022352,
+["OpenCount"] = 9,
+["TimeSpent"] = 14.53400000002148,
 },
 },
 },
@@ -502,6 +624,42 @@ AUTOBIOGRAPHER_TRAVEL_CHAR = {
 ["StartTime"] = 1795917274,
 ["StartX"] = 1864.25,
 ["StartY"] = 4083.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 232,
+["InstanceId"] = 2991,
+["LevelNum"] = 1,
+["MapId"] = 2521,
+["Points"] = "105,0,0;106,14,-9;107,20,-16;108,6,-27;109,-14,-24;110,-11,-26;111,-2,-28;112,0,-27;113,1,-28;114,2,-28;115,1,-28;116,3,-28;118,12,-25;119,12,-26;120,12,-25;121,16,-23;122,19,-20;123,20,-21;124,20,-20;125,20,-20;126,4,-26;127,7,-25;128,22,-19;129,20,-19;130,22,-18;131,20,-18;132,22,-19;133,20,-19;134,22,-18;135,22,-17;136,24,-14;137,24,-14;138,25,-15;139,24,-14;140,24,-14;141,24,-14;142,25,-14;143,24,-14;144,24,-14;145,24,-14;146,24,-14;147,24,-14;148,24,-14;149,25,-15;150,24,-14;151,25,-14;152,25,-3;153,23,-16;154,23,-17;155,23,-17;156,22,-16;157,22,-17;158,23,-17;159,22,-17;160,23,-17;161,22,-16;162,23,-15;163,17,-23;164,4,-25;165,11,-24;166,1,-28;167,0,-28;168,-1,-28;169,0,-28;170,-1,-28;171,0,-28;172,0,-28;173,0,-28;174,-1,-28;175,0,-28;176,0,-28;177,-1,-28;178,0,-28;179,0,-28;180,0,-28;181,-1,-28;182,0,-28;183,-4,-13;184,-8,-4;185,-1,-22;186,0,25;187,-13,23;188,-19,20;189,-26,10;190,-28,6;191,-19,10;192,-27,6;193,-25,-3;194,-27,-9;195,-26,-9;196,-27,-10;197,-26,-9;198,-27,-10;199,-26,-10;200,-26,-10;201,-26,-10;202,-26,-10;203,-27,-10;204,-26,-10;205,-26,-10;206,-26,-10;207,-27,-10;208,-26,-10;209,-26,-9;210,-26,-10;211,-26,-10;212,-26,-10;213,-26,-10;214,-27,-10;215,-26,-10;216,-26,-10;217,-26,-10;218,-27,-10;219,-25,-11;220,-8,-27;221,-4,-27;222,20,-19;223,28,-2;224,27,-9;225,21,-15;226,11,-26;227,17,-22;228,9,-26;229,5,-28;230,4,-28;231,5,-28;232,2,-18;",
+["StartTime"] = 1796188578,
+["StartX"] = 1848.5,
+["StartY"] = 4074,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 4,
+["InstanceId"] = 2991,
+["LevelNum"] = 1,
+["MapId"] = 2521,
+["Points"] = "1,0,0;2,-4,-14;3,-4,-5;4,0,2;",
+["StartTime"] = 1796188810,
+["StartX"] = 1636.75,
+["StartY"] = 3425.5,
+["TrackingType"] = 1,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 42,
+["InstanceId"] = 2991,
+["LevelNum"] = 1,
+["MapId"] = 2521,
+["Points"] = "1,22,18;2,28,1;3,26,1;4,25,-12;5,25,-13;6,26,-12;7,24,-13;8,26,-12;9,25,-13;10,25,-12;11,14,-2;12,0,1;13,0,-1;16,0,0;17,-6,-15;18,19,-20;19,21,-19;20,20,-20;21,23,-17;22,22,-17;23,23,-17;24,25,-7;25,23,-17;26,10,-24;27,21,-17;28,18,-22;29,18,-22;30,18,-22;31,13,-23;32,15,-23;33,22,-19;34,25,-13;35,26,-6;36,28,0;37,28,-1;38,27,3;39,20,20;40,14,16;",
+["StartTime"] = 1796188815,
+["StartX"] = 1636.5,
+["StartY"] = 3423.25,
 ["TrackingType"] = 3,
 },
 },

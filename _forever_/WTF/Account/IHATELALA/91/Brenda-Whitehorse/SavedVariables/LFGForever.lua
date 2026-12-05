@@ -21,6 +21,17 @@ LFGForeverCharDB = {
 ["healerAvailable"] = false,
 ["tankAvailable"] = true,
 },
+["groupRequiredClasses"] = {
+["DRUID"] = false,
+["HUNTER"] = false,
+["MAGE"] = false,
+["PALADIN"] = false,
+["PRIEST"] = false,
+["ROGUE"] = false,
+["SHAMAN"] = false,
+["WARLOCK"] = false,
+["WARRIOR"] = false,
+},
 ["languages"] = {
 ["enUS"] = true,
 ["esMX"] = true,
@@ -54,6 +65,13 @@ LFGForeverCharDB = {
 },
 },
 ["inviteMessage"] = "Hey! Want to join %dungeon_en%?",
+["raidListingSize"] = 5,
+["raidManagerMembers"] = {
+["Brenda Whitehorse"] = {
+["guid"] = "Player-6794-0052D63C",
+["slot"] = 1,
+},
+},
 ["recentPartyMembers"] = {
 {
 ["class"] = "DRUID",
@@ -95,5 +113,11 @@ LFGForeverCharDB = {
 ["time"] = 1795420348,
 ["zone"] = "Feralas",
 },
+},
+["searchSelection"] = {
+["activities"] = {
+810,
+},
+["category"] = 2,
 },
 }

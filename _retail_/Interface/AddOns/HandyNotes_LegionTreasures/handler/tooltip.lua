@@ -1,4 +1,5 @@
 local myname, ns = ...
+local L = ns.L
 
 -- Everything that goes into a point's tooltip. This is where the fiddly
 -- retail-only handling lives -- secret values, and not re-anchoring a tooltip
@@ -7,6 +8,9 @@ local myname, ns = ...
 
 local render_string, render_string_list = ns.render_string, ns.render_string_list
 local work_out_label = ns.work_out_label
+
+local issecretvalue = _G.issecretvalue or function() return false end
+local issecrettable = _G.issecrettable or function() return false end
 
 -- Keeps the areaPoi line ticking while a tooltip is left open, instead of it
 -- staying frozen at whatever the countdown read the moment the tooltip built.
@@ -57,7 +61,7 @@ local function tooltip_criteria(tooltip, achievement, criteriaid, ignore_quantit
     else
         tooltip:AddDoubleLine(" ", criteria,
             nil, nil, nil,
-            r, g, b, r, g, b
+            r, g, b
         )
     end
 end
@@ -160,6 +164,30 @@ do
     end
 end
 
+-- Retail stand-in for the SetHyperlink unit path. SetHyperlink routes through
+-- Blizzard's tooltip data handler, which in 12.1 reads a secret unit-name
+-- colour; our comparison frame carries addon taint into that read and it errors.
+-- So build the lines here and drop any that come back secret.
+local function fill_npc_tooltip(tooltip, npcID)
+    if not C_TooltipInfo then return false end
+    local info = C_TooltipInfo.GetHyperlink(("unit:Creature-0-0-0-0-%d"):format(npcID))
+    if not (info and info.lines) then return false end
+    local shown
+    for _, line in ipairs(info.lines) do
+        local text = line.leftText
+        if text and not issecretvalue(text) then
+            local color = line.leftColor
+            if color and not issecrettable(color) and not issecretvalue(color) then
+                tooltip:AddLine(text, color:GetRGB())
+            else
+                tooltip:AddLine(text, HIGHLIGHT_FONT_COLOR:GetRGB())
+            end
+            shown = true
+        end
+    end
+    return shown
+end
+
 local function handle_tooltip(tooltip, point, skip_label)
     stopLiveAreaPoi()
     if not point then
@@ -194,13 +222,13 @@ local function handle_tooltip(tooltip, point, skip_label)
     end
     if ns.db.tooltip_sharedloot and point.loot_shared and #point.loot_shared > 0 then
         -- This is loot flagged as being from a shared pool
-        tooltip:AddLine("Shared Loot", 1, 1, 1, false)
+        tooltip:AddLine(L["Shared Loot"], 1, 1, 1, false)
         for _, item in ipairs(point.loot_shared) do
             hidden = tooltip_loot(tooltip, item, point.showallloot) or hidden
         end
     end
     if hidden then
-        tooltip:AddLine("Items for other characters hidden", 0, 1, 1)
+        tooltip:AddLine(L["Items for other characters hidden"], 0, 1, 1)
     end
     if point.hide_before then
         local summary = ns.conditions.summarize(point.hide_before)
@@ -258,7 +286,7 @@ local function handle_tooltip(tooltip, point, skip_label)
             1, 1, 1, r, g, b, true
         )
         if ns.db.tooltip_questid then
-            tooltip:AddDoubleLine("QuestID", render_string_list(point, "questid", point.quest), NORMAL_FONT_COLOR:GetRGB())
+            tooltip:AddDoubleLine(L["QuestID"], render_string_list(point, "questid", point.quest), NORMAL_FONT_COLOR:GetRGB())
         end
     end
 
@@ -308,10 +336,6 @@ local function handle_tooltip(tooltip, point, skip_label)
                 -- the measuring wants AppearanceTooltip's guards: IsRectValid
                 -- before touching geometry, issecretvalue on GetLeft/GetRight/
                 -- GetWidth rather than trusting `or 0`.
-                if ( primaryItemShown  ) then
-                    totalWidth = totalWidth + comparison:GetWidth()
-                end
-
                 if ( (side == "left") and (totalWidth > leftPos) ) then
                     tooltip:SetAnchorType(tooltip:GetAnchorType(), (totalWidth - leftPos), 0)
                 elseif ( (side == "right") and (rightPos + totalWidth) >  GetScreenWidth() ) then
@@ -333,7 +357,11 @@ local function handle_tooltip(tooltip, point, skip_label)
         if point.loot and #point.loot > 0 then
             shown = point.loot[1]:SetTooltip(comparison) ~= false
         elseif point.npc then
-            comparison:SetHyperlink(("unit:Creature-0-0-0-0-%d"):format(point.npc))
+            if ns.CLASSIC then
+                comparison:SetHyperlink(("unit:Creature-0-0-0-0-%d"):format(point.npc))
+            else
+                shown = fill_npc_tooltip(comparison, point.npc)
+            end
         elseif point.spell then
             comparison:SetSpellByID(point.spell)
         end

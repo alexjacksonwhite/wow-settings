@@ -323,7 +323,7 @@ RawCharacterFilters.Bound = nil
 -- RequireSkill
 local Professions, ActiveSkills
 DefineToggleFilter("RequireSkill", CharacterFilters,
-app.IsRetail and function(item)
+(app.IsRetail or app.IsForever) and function(item)
 	local requireSkill = item.requireSkill;
 	if requireSkill and (not item.professionID or not GetRelativeValue(item, "DontEnforceSkillRequirements") or FilterBind(item)) then
 		return Professions[requireSkill];
@@ -449,7 +449,7 @@ api.Set.Trackable = function(active)
 end
 
 -- Expansion Filters (Retail Only)
-if app.IsRetail and app.GameBuildVersion > 70000 then
+if app.IsRetail then
 	-- Cache for expansion filter settings (indexed by expansion ID for fast lookup)
 	local ExpansionFilters = {}
 
@@ -971,7 +971,7 @@ app.ChatCommands.Add("filter-order", function(args)
 		Report("All", ordered)
 	end)
 	return true
-end, { "Usage : /att filter-order" })
+end, { Category = "Debugging", "Usage : /att filter-order" })
 
 app.ChatCommands.Add("key-report", function(args)
 	local list = CollectNodes(GetRoot().g, {})
@@ -980,7 +980,7 @@ app.ChatCommands.Add("key-report", function(args)
 		KeyReport(list, k)
 	end
 	return true
-end, { "Usage : /att filter-order" })
+end, { Category = "Debugging", "Usage : /att key-report" })
 
 
 --]]--

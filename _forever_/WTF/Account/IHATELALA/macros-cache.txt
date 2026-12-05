@@ -14,11 +14,12 @@ VER 3 0000000000000005 ".g.cancel" "132110"
 END
 VER 3 0000000000000014 ".g.food" "134029"
 #showtooltip
+/use Conjured Crystal Water
 /use Conjured Sparkling Water
 /use Conjured Mineral Water
 /use Moonberry Juice
 /use Sweet Nectar
-/use ice cold milk
+/use Ice Cold Milk
 END
 VER 3 0000000000000007 ".g.healthstone" "135230"
 #showtooltip healthstone
@@ -50,7 +51,7 @@ VER 3 0000000000000015 ".g.range" "132324"
 /cast shoot crossbow
 END
 VER 3 0000000000000001 ".g.tmp" "135614"
-/target herald moonstalker
+/target toxic horror
 /cleartarget [dead]
 END
 VER 3 0000000000000008 ".g.trinket1" "134400"

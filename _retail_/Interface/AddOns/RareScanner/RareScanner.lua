@@ -764,14 +764,12 @@ local function RefreshDatabaseData(previousDbVersion)
 			function(context, npcID, _)
 				if (not RSNpcDB.GetNpcName(npcID)) then
 					RSLogger:PrintDebugMessage(string.format("NPC [%s]. Sin nombre, reintentando obtenerlo.", npcID))
-				end
-				if (not RSNpcDB.GetNpcName(npcID)) then
 					context.sync = false
 				end
 			end, 
 			function(context)			
 				RSLogger:PrintDebugMessage(string.format("Version sincronizada: [%s]", (context.sync == nil and 'true' or 'false')))
-				currentDbVersion.sync = context.sync
+				currentDbVersion.sync = context.sync == nil
 			end
 		)
 		table.insert(routines, recheckRareNamesRoutine)

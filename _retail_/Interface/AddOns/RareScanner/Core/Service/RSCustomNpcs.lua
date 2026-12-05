@@ -252,7 +252,9 @@ function RSCustomNpcs.ImportNpcs(text, options, callback)
 					RSTooltipScanners.ScanNpcName(npcID, function(npcName)
 						if (not npcName) then
 							AddLineError(npcErrorLines, s, string.format(AL["CUSTOM_NPC_ERROR3_NPCID"], npcID))
-						elseif (RSUtils.GetTableLength(npcErrorLines) == 0) then
+						end
+
+						if (RSUtils.GetTableLength(npcErrorLines) == 0) then
 							-- Deletes just in case it already exists
 							if (options) then
 								RSCustomNpcs.DeleteCustomNpc(npcID, options)

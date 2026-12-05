@@ -18,7 +18,7 @@ AceComm:Embed(RSTelemetryComm)
 ---============================================================================
 -- Messages
 -- A message groups several items separated by "|". Each item has its fields separated by ",":
---   Kill:   K,npcID,deathTime,shardID,mapID,spawnTime     (spawnTime is when the creature that died spawned, 0 if unknown)
+--   Kill:   K,...                                         (sent by the versions before 12.1.7, ignored: with the obfuscated GUIDs the kills can't be paired with the ones of other players)
 --   Sample: S,npcID,spawnTime,respawnSeconds,shardID[,1][,offlineSeconds][,L]  (respawnSeconds is empty if the death is unknown, 1 if the
 --     respawn is not reliable because the sender was offline in between, and the seconds that he was offline; the shard is 0-0-0 if unknown)
 --   Request: Q                                           (asks the guild when connecting, or the group when joining it, for recent samples)
@@ -39,11 +39,6 @@ local function IsNpcSupported(npcID)
 	return private.ImportLib("RareScannerTelemetry").IsNpcSupported(npcID)
 end
 
--- Same with the engine
-local function IsRespawnTooLong(npcID, respawnSeconds)
-	return private.ImportLib("RareScannerTelemetryEngine").IsRespawnTooLong(npcID, respawnSeconds)
-end
-
 -- An error in the communications must never reach the players, so everything runs protected.
 -- If it fails too many times, the communications are disabled until the next reload
 local errorCount = 0
@@ -58,18 +53,6 @@ local function RunProtected(func, ...)
 		errorCount = errorCount + 1
 		RSTelemetryDB.IncreaseStat("errors")
 		RSLogger:PrintTelemetryDebugMessage(string.format("Error en las comunicaciones (%s/%s): %s", errorCount, RSConstants.TELEMETRY_COMM_MAX_ERRORS, tostring(errorMessage)))
-	end
-end
-
--- Measures the time of a function (in microseconds) in debug mode, to know if the communications are expensive
-local function RunMeasured(statPrefix, func, ...)
-	local startTime = RSConstants.DEBUG_MODE and debugprofilestop()
-	func(...)
-
-	if (startTime) then
-		local microseconds = math.floor((debugprofilestop() - startTime) * 1000)
-		RSTelemetryDB.IncreaseStat(statPrefix.."TotalMicros", microseconds)
-		RSTelemetryDB.MaxStat(statPrefix.."MaxMicros", microseconds)
 	end
 end
 
@@ -233,31 +216,13 @@ end
 
 --- Sends the items that are waiting, in a message for each channel. If there are more, they will be sent in the next ones
 function RSTelemetryComm.SendPendingItems()
-	RunProtected(RunMeasured, "send", SendPendingItems)
+	RunProtected(SendPendingItems)
 end
 
 -- Identifies what an item tells, to not send it if someone else already did
-local function GetKillKey(npcID, shardID)
-	return string.format("K,%d,%s", npcID, shardID)
-end
-
 -- A sample with respawn tells more than one without it, so they have different keys
 local function GetSampleKey(npcID, spawnTime, hasRespawn)
 	return string.format("S,%d,%d,%d", npcID, spawnTime, hasRespawn and 1 or 0)
-end
-
-function RSTelemetryComm.SendKill(npcID, deathTime, shardID, mapID, spawnTime)
-	-- With the obfuscated GUIDs the shard and the spawn time mean nothing to the other players
-	if (not RSTelemetryDB.IsGuidTimeReliable()) then
-		return
-	end
-
-	QueueItem({
-		text = string.format("%s,%d,%d,%s,%d,%d", ITEM_KILL, npcID, deathTime, shardID, mapID or 0, spawnTime or 0),
-		key = GetKillKey(npcID, shardID),
-		covered = {},
-		sentTo = {},
-	})
 end
 
 --- The optional fields of a sample: the mark of the offline time and the seconds offline (the mark is empty if there is no mark)
@@ -276,12 +241,10 @@ end
 
 function RSTelemetryComm.SendSample(npcID, sample, shardID)
 	-- A creature seen for the first time doesn't tell anything, and its shard only lasts during the session
-	if (not RSTelemetryDB.IsGuidTimeReliable()) then
-		if (not sample.deathTime) then
-			return
-		end
-		shardID = UNKNOWN_SHARD
+	if (not sample.deathTime) then
+		return
 	end
+	shardID = UNKNOWN_SHARD
 
 	local respawnSeconds = sample.deathTime and (sample.spawnTime - sample.deathTime) or ""
 	QueueItem({
@@ -362,7 +325,7 @@ local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, 
 	end
 
 	-- With the obfuscated GUIDs a creature without respawn can't be paired with anything of the other players
-	if (not respawnSeconds and not RSTelemetryDB.IsGuidTimeReliable()) then
+	if (not respawnSeconds) then
 		RSTelemetryDB.IncreaseStat("ignoredLive")
 		return
 	end
@@ -383,20 +346,6 @@ local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, 
 		live = isLive or nil,
 	}
 
-	-- If the NPC has respawned in that shard, the kill that we knew is not valid anymore
-	local knownKill = RSTelemetryDB.GetKill(shardID, npcID)
-	if (knownKill and spawnTime > knownKill.timestamp) then
-		-- A creature without death completes its respawn with the death that we know
-		if (not sample.deathTime and not IsRespawnTooLong(npcID, spawnTime - knownKill.timestamp)) then
-			sample.deathTime = knownKill.timestamp
-			local isGapChain, offlineSecondsChain = RSTelemetryDB.HasOfflineGap(knownKill.timestamp, spawnTime)
-			sample.gap = isGapChain or nil
-			sample.offline = offlineSecondsChain > 0 and offlineSecondsChain or nil
-			RSTelemetryDB.IncreaseStat("chainsCompleted")
-		end
-		RSTelemetryDB.ClearKill(shardID, npcID)
-	end
-
 	local isAdded, rejectionReason = RSTelemetryDB.AddSample(npcID, sample)
 	if (isAdded) then
 		RSTelemetryDB.IncreaseStat("samplesAccepted")
@@ -405,43 +354,6 @@ local function ReceiveSample(sender, npcID, spawnTime, respawnSeconds, shardID, 
 		RSTelemetryDB.IncreaseStat("samplesNotAdded")
 		RSTelemetryDB.IncreaseStat("samplesNotAdded_"..rejectionReason)
 	end
-end
-
-local function ReceiveKill(sender, npcID, deathTime, shardID, mapID, spawnTime, context)
-	local isDryRun = context.isDryRun
-	if (not IsNpcSupported(npcID) or not RSTelemetryDB.IsValidKill(npcID, shardID, deathTime, mapID)) then
-		RSTelemetryDB.IncreaseStat(isDryRun and "loopbackInvalid" or "rejectedInvalid")
-		return
-	end
-
-	if (isDryRun) then
-		RSTelemetryDB.IncreaseStat("loopbackValid")
-		return
-	end
-
-	-- With the obfuscated GUIDs the kills of the other players can't be paired
-	if (not RSTelemetryDB.IsGuidTimeReliable()) then
-		RSTelemetryDB.IncreaseStat("ignoredLive")
-		return
-	end
-
-	MarkItemCovered(GetKillKey(npcID, shardID), context.distribution)
-
-	-- The creature that died spawned after the kill that we knew, so we can calculate its respawn
-	if (spawnTime and spawnTime < deathTime) then
-		ReceiveSample(sender, npcID, spawnTime, nil, shardID, false, nil, false, context)
-	end
-
-	-- Ignore the kills that we already know
-	local knownKill = RSTelemetryDB.GetKill(shardID, npcID)
-	if (knownKill and knownKill.timestamp >= deathTime - 5) then
-		RSTelemetryDB.IncreaseStat("killsKnown")
-		return
-	end
-
-	RSTelemetryDB.SetKill(shardID, npcID, deathTime, mapID, sender)
-	RSTelemetryDB.IncreaseStat("killsAccepted")
-	RSLogger:PrintTelemetryDebugMessage(string.format("Muerte recibida: NPC [%s] en Shard [%s] a las %s.", npcID, shardID, date("%H:%M:%S", deathTime)))
 end
 
 ---============================================================================
@@ -774,16 +686,7 @@ local function ReceiveItem(sender, text, context)
 	end
 
 	if (itemType == ITEM_KILL) then
-		local mapID = ParseNumber(field5)
-		local spawnTime = ParseNumber(field6)
-
-		-- If an optional field is not a valid number, the whole item is discarded
-		if (not IsValidOptionalNumber(field5, mapID) or not IsValidOptionalNumber(field6, spawnTime)) then
-			RSTelemetryDB.IncreaseStat("rejectedInvalid")
-			return
-		end
-
-		ReceiveKill(sender, npcID, timestamp, field4, mapID, (spawnTime and spawnTime > 0) and spawnTime or nil, context)
+		RSTelemetryDB.IncreaseStat("ignoredLive")
 	elseif (itemType == ITEM_SAMPLE) then
 		local respawnSeconds = ParseNumber(field4)
 		if (not IsValidOptionalNumber(field4, respawnSeconds)) then
@@ -864,7 +767,7 @@ function RSTelemetryComm:OnCommReceived(prefix, message, distribution, sender)
 		return
 	end
 
-	RunProtected(RunMeasured, "receive", ReceiveMessage, message, sender, isOwnMessage, distribution)
+	RunProtected(ReceiveMessage, message, sender, isOwnMessage, distribution)
 end
 
 ---============================================================================

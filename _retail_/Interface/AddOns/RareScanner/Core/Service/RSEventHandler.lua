@@ -23,6 +23,7 @@ local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
 local RareScannerBlizzardMapProvider
 local RSMacro = private.ImportLib("RareScannerMacro")
 local RSTelemetry = private.ImportLib("RareScannerTelemetry")
+local RSTelemetryExport = private.ImportLib("RareScannerTelemetryExport")
 
 -- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
@@ -1000,6 +1001,7 @@ local function HandleEvent(rareScannerButton, event, ...)
 	elseif (event == "PLAYER_ENTERING_WORLD") then
 		local _, isReloadingUi = ...
 		RSTelemetry.OnZoneChanged(isReloadingUi)
+		RSTelemetryExport.ShowInvitation()
 		OnPlayerEnteringWorld(rareScannerButton)
 	elseif (event == "PLAYER_STARTED_MOVING") then
 		OnPlayerStartedMoving()
@@ -1019,6 +1021,11 @@ local function HandleEvent(rareScannerButton, event, ...)
 		OnUnitDied(unitGUID)
 	elseif (event == "GROUP_ROSTER_UPDATE") then
 		RSTelemetry.OnGroupRosterUpdate()
+	elseif (event == "SHARD_TRANSFER") then
+		if (RSConstants.DEBUG_MODE) then
+			RSLogger:PrintTelemetryDebugMessage("Evento SHARD_TRANSFER")
+		end
+		RSTelemetry.OnZoneChanged(false)
 	elseif (event == "PLAYER_LOGOUT") then
 		RSTelemetry.OnLogout()
 	elseif (event == "UNIT_AURA") then
@@ -1032,17 +1039,26 @@ end
 
 local scannerButton
 
+-- Some regions (China) don't have this event
+local hasShardTransfer = C_EventUtils.IsEventValid("SHARD_TRANSFER")
+
 --- Registers or unregisters what the telemetry needs, depending on the option of the player
 function RSEventHandler.RefreshTelemetry()
 	if (RSConfigDB.IsTelemetryEnabled()) then
 		scannerButton:RegisterEvent("UNIT_DIED")
 		scannerButton:RegisterEvent("GROUP_ROSTER_UPDATE")
 		scannerButton:RegisterEvent("PLAYER_LOGOUT")
+		if (hasShardTransfer) then
+			scannerButton:RegisterEvent("SHARD_TRANSFER")
+		end
 		RSTelemetry.InitializeComm()
 	else
 		scannerButton:UnregisterEvent("UNIT_DIED")
 		scannerButton:UnregisterEvent("GROUP_ROSTER_UPDATE")
 		scannerButton:UnregisterEvent("PLAYER_LOGOUT")
+		if (hasShardTransfer) then
+			scannerButton:UnregisterEvent("SHARD_TRANSFER")
+		end
 		RSTelemetry.DisableComm()
 	end
 end

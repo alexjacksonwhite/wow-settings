@@ -3581,7 +3581,13 @@ end
 
 
 
-local function flowLineSlack(sx, spX, records)
+
+
+
+
+
+
+local function flowLineSlack(sx, spX, records, perLine)
     local styleExtra = 0
     if type(records) == "table" then
         for _, r in ipairs(records) do
@@ -3593,8 +3599,10 @@ local function flowLineSlack(sx, spX, records)
             end
         end
     end
+    local n = tonumber(perLine) or 1
+    if n < 1 then n = 1 end
 
-    return math.min(sx * 0.5 + styleExtra, sx + spX - 0.5)
+    return math.min(sx * 0.5 + styleExtra * n, sx + spX - 0.5)
 end
 
 local function applyContainerLayout(c, handle)
@@ -3612,7 +3620,8 @@ local function applyContainerLayout(c, handle)
 
 
 
-    local headroom = flowLineSlack(sx, spX, config.filter)
+    local headroom = flowLineSlack(sx, spX, config.filter,
+        (not G.verticalPrimary and wrap >= 1) and wrap or 1)
     local rowWidth
     if G.verticalPrimary then
         rowWidth = sx + headroom
@@ -5575,7 +5584,8 @@ local function flowSlotsIntoBox(box, anchorFrame, slots, count, config, pp)
 
 
 
-    local headroom = flowLineSlack(G.sx, G.spX, config and config.filter)
+    local headroom = flowLineSlack(G.sx, G.spX, config and config.filter,
+        (not G.verticalPrimary and wrap >= 1) and wrap or 1)
     local rowWidth
     if G.verticalPrimary then
         rowWidth = G.sx + headroom

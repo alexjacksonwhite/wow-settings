@@ -5,6 +5,7 @@ local L = app.L;
 -- Global locals
 local ipairs = ipairs;
 local GetItemCount = app.WOWAPI.GetItemCount;
+local issecretvalue = app.WOWAPI.issecretvalue;
 
 -- Module locals
 -- Every group in the DB with an 'attunement' field is listed in this window.
@@ -96,6 +97,17 @@ local function GetInstanceGroup(group)
 end
 
 local function OnUpdateForAttunement(t)
+	-- Name an NPC's row once the client has its name (the windows redraw when it arrives)
+	local npcID = t.attunementNPC;
+	if npcID then
+		local name = app.NPCNameFromID[npcID];
+		if name and not (issecretvalue and issecretvalue(name)) then
+			if t.attunementPrefix then name = t.attunementPrefix .. " - " .. name; end
+			t.name = name;
+			t.text = name;
+			t.attunementNPC = nil;
+		end
+	end
 	local requirements = t.attunementRequirements;
 	-- Respect the character/account filters (e.g. a Classic phase that isn't released yet).
 	local available;
@@ -141,6 +153,18 @@ end
 local InheritedEntryFields = { "phase", "u", "e", "awp", "rwp" };
 local GetRelativeValue = app.GetRelativeValue;
 
+-- Right Click on an attunement searches ATT for the Thing it unlocks, like /att search
+local function OnClickForAttunement(row, button)
+	if button ~= "RightButton" or IsShiftKeyDown() or IsControlKeyDown() or IsAltKeyDown() then return; end
+	local link = row.ref and row.ref.attunementSearch;
+	if not link then return; end
+	app.SetSkipLevel(2);
+	local group = app.GetCachedSearchResults(app.SearchForLink, link, nil, {IgnoreCache=true});
+	app.SetSkipLevel(0);
+	if group then app:CreateMiniListForGroup(group); end
+	return true;
+end
+
 -- Creates a fresh object for the window instead of reusing the DB group, so none of
 -- the group's contents (an instance's loot, costs or progress) can show up here.
 -- Wings are named after their instance: "Scarlet Monastery - Armory".
@@ -154,12 +178,19 @@ local function CreateAttunementEntry(group)
 		skipFill = 2,
 		attunementRequirements = GetCharacterAttunements(group),
 		OnUpdate = OnUpdateForAttunement,
+		OnClick = OnClickForAttunement,
 	};
+	-- A difficulty is searched as its instance, since every instance shares its difficultyID
+	local key = group.key;
+	if key == "difficultyID" and instance then
+		data.attunementSearch = "instanceID:" .. instance.instanceID;
+	elseif key and group[key] then
+		data.attunementSearch = key .. ":" .. group[key];
+	end
 	-- Keep the availability of the DB group (often inherited from its instance or header).
 	for _,field in ipairs(InheritedEntryFields) do
 		data[field] = GetRelativeValue(group, field);
 	end
-	local key = group.key;
 	if key == "instanceID" then
 		return app.CreateInstance(group.instanceID, data);
 	elseif key == "difficultyID" and instance then
@@ -168,9 +199,15 @@ local function CreateAttunementEntry(group)
 		data.sourceParent = app.CreateInstance(instance.instanceID, { mapID = instance.mapID });
 		return app.CreateDifficulty(group.difficultyID, data);
 	end
+	local prefix = instance and instance ~= group and instance.text;
+	-- An NPC's name may not be cached by the client yet, so its row fills it in once it is
+	if key == "npcID" then
+		data.attunementNPC = group.npcID;
+		data.attunementPrefix = prefix or nil;
+	end
 	local text = group.text;
-	if instance and instance ~= group and instance.text and text then
-		text = instance.text .. " - " .. text;
+	if prefix and text then
+		text = prefix .. " - " .. text;
 	end
 	return app.CreateRawText(text or UNKNOWN, data);
 end

@@ -2652,6 +2652,11 @@ DF.PartyDefaults = {
 
 
 
+
+    resourceBarPowerBySpec = {},
+
+
+
     resourceBarPlacement = "OVER",
 
     resourceBarStripX = 0,

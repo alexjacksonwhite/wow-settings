@@ -11,7 +11,7 @@ BuffTimers: disabled
 BugSack: enabled
 Capping: enabled
 Capping_Options: enabled
-Cull: disabled
+Cull: enabled
 DandersFrames: disabled
 DandersFrames_Options: disabled
 DandersMover: disabled

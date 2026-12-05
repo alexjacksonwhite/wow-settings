@@ -33,7 +33,7 @@ RSConstants.LOOT_ITEM_ID = nil
 -- Current versions
 ---============================================================================
 
-RSConstants.CURRENT_DB_VERSION = 233
+RSConstants.CURRENT_DB_VERSION = 234
 RSConstants.CURRENT_LOOT_DB_VERSION = 201
 
 ---============================================================================
@@ -1441,7 +1441,6 @@ RSConstants.TELEMETRY_MIN_SAMPLES_MAX_FILTER = 6 -- respawns needed to ignore th
 RSConstants.TELEMETRY_MAX_FILTER_FACTOR = 1.5 -- the maximums above the median multiplied by this are ignored
 RSConstants.TELEMETRY_MIN_FILTER_DIVISOR = 3 -- the minimums below the median divided by this are ignored
 RSConstants.TELEMETRY_IGNORED_CONTINENTS = { 9997, 9996, 9994, 9993 } -- Dungeons, raids, expedition islands and delves: their rares don't have a respawn time
-RSConstants.TELEMETRY_OBFUSCATED_GUID_BUILD = 120107 -- from this build of the game the spawn ID and the zone ID of the GUIDs are obfuscated and only last during a session of the game
 RSConstants.TELEMETRY_OBFUSCATED_GUID_TIME = 1796083200 -- 2026-12-01 00:00 UTC, before the launch of 12.1.7 in every region: the samples with a death after it and without the live mark come from an old version of the addon and their spawn time is garbage
 RSConstants.TELEMETRY_SESSION_BREAK_SECONDS = 15 -- the time offline that ends a session of the game (a reload is shorter, a restart is longer)
 RSConstants.TELEMETRY_MAX_SEEN_GUIDS = 300 -- creatures remembered in a session to know which ones are new
@@ -1449,7 +1448,8 @@ RSConstants.TELEMETRY_OFFLINE_MIN_SECONDS = 60 -- the offline time shorter than 
 RSConstants.TELEMETRY_OFFLINE_GAP_SECONDS = 1800 -- offline time between a death and a spawn that always makes the respawn unreliable (the samples are marked and not used for the estimation)
 RSConstants.TELEMETRY_OFFLINE_GAP_RATIO = 0.5 -- it is also unreliable if the player was offline at least this part of the respawn measured
 RSConstants.TELEMETRY_HEARTBEAT_SECONDS = 300 -- the last time online is saved every 5 minutes, in case the game closes badly
-RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER = 5
+RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER = 5 -- samples of a NPC in an answer of the sync (and the most that are saved from one sender if they are not live)
+RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER_SAVED = 15 -- live samples of a NPC that are saved from the same sender
 RSConstants.TELEMETRY_OVERDUE_GRACE_SECONDS = 300
 RSConstants.TELEMETRY_STALE_RESPAWN_FACTOR = 2
 RSConstants.TELEMETRY_STATIC_TOLERANCE_FACTOR = 2 -- samples must be between min / 2 and max * 2 of the database

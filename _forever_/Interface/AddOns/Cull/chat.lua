@@ -203,20 +203,160 @@ CullChat.ShowCopyBox = ShowCopyBox
 -- ============
 -- Bulk copy window (/chatcopy)
 -- ============
+local COPY_MIN_WIDTH = 500
+local COPY_MAX_WIDTH = 1100
+local COPY_HEIGHT_RATIO = 1.2
+local COPY_SCREEN_MARGIN = 40
+local COPY_HEIGHT = 400
+local COPY_CHROME_WIDTH = 56
+local DOUBLE_CLICK_SECONDS = 0.4
+local COPY_EVENTS = { "PLAYER_REGEN_DISABLED", "DISPLAY_SIZE_CHANGED", "UI_SCALE_CHANGED" }
+local UTF8_CHAR = "^[%z\1-\127\194-\244][\128-\191]*"
 local copyWindow
+local snapshot
+local cursorBeforeKey
+local clickCount, lastClickTime, lastClickPos = 0, 0, -1
+
+-- Height based like chatscale.lua so an ultrawide stays sane; the cap keeps lines readable at the fixed chat font.
+local function CopyWidth(uiWidth, uiHeight)
+    local width = math.min(COPY_MAX_WIDTH, math.max(COPY_MIN_WIDTH, uiHeight * COPY_HEIGHT_RATIO))
+    return math.min(width, uiWidth - 2 * COPY_SCREEN_MARGIN)
+end
+
+-- Splits text into units of one character each, except color codes, which are one "code" unit.
+-- Positions are character indexes, as the EditBox uses, not bytes.
+local function Units(text)
+    local units, index, pos = {}, 0, 1
+    while pos <= #text do
+        local code = text:match("^|c%x%x%x%x%x%x%x%x", pos) or text:match("^|r", pos)
+        local unit
+        if code then
+            unit = { first = index + 1, last = index + #code, kind = "code" }
+            index, pos = index + #code, pos + #code
+        else
+            local char = text:match(UTF8_CHAR, pos) or text:sub(pos, pos)
+            local kind = "punct"
+            if char == "\n" then kind = "newline"
+            elseif char:find("^%s") then kind = "space"
+            elseif char:find("^[%w_']") or char:byte() >= 128 then kind = "word" end
+            unit = { first = index + 1, last = index + 1, kind = kind }
+            index, pos = index + 1, pos + #char
+        end
+        units[#units + 1] = unit
+    end
+    return units
+end
+
+-- Returns start and end (exclusive-start, as HighlightText takes them) for a double click (word) or triple click (line)
+-- at caret position `cursor`. Color codes are transparent, so they never end up at the edge of a selection.
+local function SelectionRange(text, cursor, clicks)
+    local units = Units(text)
+    local at
+    for i, unit in ipairs(units) do
+        if unit.last >= cursor + 1 then at = i break end
+    end
+    if not at then at = #units end
+    while at > 1 and (units[at].kind == "newline" or units[at].kind == "code") do at = at - 1 end
+    if at == 0 or units[at].kind == "newline" or units[at].kind == "code" then return end
+
+    local function same(unit)
+        if unit.kind == "code" then return true end
+        if clicks >= 3 then return unit.kind ~= "newline" end
+        return unit.kind == units[at].kind
+    end
+    local lo, hi = at, at
+    while lo > 1 and same(units[lo - 1]) do lo = lo - 1 end
+    while hi < #units and same(units[hi + 1]) do hi = hi + 1 end
+    while units[lo].kind == "code" do lo = lo + 1 end
+    while units[hi].kind == "code" do hi = hi - 1 end
+    if lo > hi then return end
+    return units[lo].first - 1, units[hi].last
+end
+
+CullChat.CopyWidth = CopyWidth
+CullChat.SelectionRange = SelectionRange
+
+local userSized = false
+local COPY_MIN_HEIGHT = 200
+local COPY_GRIP_SIZE = 28
+local COPY_GRIP_INSET = 3
+local COPY_FOOTER = 14
+local GRIP_TEXTURE = "Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-"
+
+local function ApplyCopyBounds(f)
+    local maxWidth = UIParent:GetWidth() - 2 * COPY_SCREEN_MARGIN
+    local maxHeight = UIParent:GetHeight() - 2 * COPY_SCREEN_MARGIN
+    local minWidth, minHeight = math.min(COPY_MIN_WIDTH, maxWidth), math.min(COPY_MIN_HEIGHT, maxHeight)
+    if f.SetResizeBounds then
+        f:SetResizeBounds(minWidth, minHeight, maxWidth, maxHeight)
+    else
+        f:SetMinResize(minWidth, minHeight)
+        f:SetMaxResize(maxWidth, maxHeight)
+    end
+    return maxWidth, maxHeight
+end
+
+-- A size the player dragged to is kept for the session, only pulled back inside the screen.
+local function ApplyCopyWidth(f)
+    local maxWidth, maxHeight = ApplyCopyBounds(f)
+    local width = userSized and math.min(f:GetWidth(), maxWidth) or CopyWidth(UIParent:GetWidth(), UIParent:GetHeight())
+    f:SetWidth(width)
+    if userSized then f:SetHeight(math.min(f:GetHeight(), maxHeight)) end
+    f.editBox:SetWidth(width - COPY_CHROME_WIDTH)
+end
+
+local function CreateResizeGrip(f)
+    local grip = CreateFrame("Button", "CullChatCopyGrip", f)
+    grip:SetSize(COPY_GRIP_SIZE, COPY_GRIP_SIZE)
+    grip:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -COPY_GRIP_INSET, COPY_GRIP_INSET)
+    grip:SetFrameLevel(f:GetFrameLevel() + 10)
+    grip:SetNormalTexture(GRIP_TEXTURE .. "Up")
+    grip:GetNormalTexture():SetVertexColor(unpack(CullColors.gold))
+    grip:SetHighlightTexture(GRIP_TEXTURE .. "Highlight")
+    grip:SetPushedTexture(GRIP_TEXTURE .. "Down")
+    grip:GetPushedTexture():SetVertexColor(unpack(CullColors.gold))
+    grip:SetScript("OnMouseDown", function() f:StartSizing("BOTTOMRIGHT") end)
+    grip:SetScript("OnMouseUp", function()
+        f:StopMovingOrSizing()
+        userSized = true
+    end)
+end
+
+local function OnCopyMouseUp(self, button)
+    if button ~= "LeftButton" then return end
+    local now, pos = GetTime(), self:GetCursorPosition()
+    if pos == lastClickPos and now - lastClickTime <= DOUBLE_CLICK_SECONDS then
+        clickCount = math.min(clickCount + 1, 3)
+    else
+        clickCount = 1
+    end
+    lastClickTime, lastClickPos = now, pos
+    if clickCount < 2 then return end
+    local text, clicks = self:GetText(), clickCount
+    -- The engine places the caret and starts its own selection around mouse up; select on the next frame so ours wins.
+    C_Timer.After(0, function()
+        local first, last = SelectionRange(text, pos, clicks)
+        if CullLogActive("chatcopy") then CullLog("chatcopy", "click %d at %d -> %s..%s", clicks, pos, tostring(first), tostring(last)) end
+        if first then self:HighlightText(first, last) end
+    end)
+end
 
 local function CreateCopyWindow()
     local f = CreateFrame("Frame", "CullChatCopyWindow", UIParent, "BasicFrameTemplateWithInset")
-    f:SetSize(500, 400)
+    f:SetSize(COPY_MIN_WIDTH, COPY_HEIGHT)
     f:SetPoint("CENTER")
     f:SetFrameStrata("DIALOG")
     f:SetMovable(true)
+    f:SetClampedToScreen(true)
     f:EnableMouse(true)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    f:SetResizable(true)
+    f:SetScript("OnSizeChanged", function(self, width)
+        if self.editBox then self.editBox:SetWidth(width - COPY_CHROME_WIDTH) end
+    end)
     f:Hide()
-    f:SetScript("OnHide", function(self) self.editBox:SetText("") end)
 
     if f.TitleText then
         f.TitleText:SetText("Chat Copy")
@@ -224,17 +364,45 @@ local function CreateCopyWindow()
 
     local scroll = CreateFrame("ScrollFrame", "CullChatCopyScroll", f, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", f.InsetBg or f.Inset, "TOPLEFT", 6, -6)
-    scroll:SetPoint("BOTTOMRIGHT", f.InsetBg or f.Inset, "BOTTOMRIGHT", -24, 6)
+    scroll:SetPoint("BOTTOMRIGHT", f.InsetBg or f.Inset, "BOTTOMRIGHT", -24, COPY_FOOTER)
 
     local editBox = CreateFrame("EditBox", "CullChatCopyEditBox", scroll)
     editBox:SetMultiLine(true)
     editBox:SetAutoFocus(false)
     editBox:SetFontObject(ChatFontNormal)
-    editBox:SetWidth(440)
+    editBox:SetWidth(COPY_MIN_WIDTH - COPY_CHROME_WIDTH)
     editBox:SetScript("OnEscapePressed", function() f:Hide() end)
+    editBox:SetScript("OnKeyDown", function(self) cursorBeforeKey = self:GetCursorPosition() end)
+    -- Read-only: any edit the player makes is undone.
+    editBox:SetScript("OnTextChanged", function(self, userInput)
+        if userInput and snapshot then
+            self:SetText(snapshot)
+            self:SetCursorPosition(cursorBeforeKey or 0)
+        end
+    end)
+    editBox:SetScript("OnMouseUp", OnCopyMouseUp)
 
     scroll:SetScrollChild(editBox)
     f.editBox = editBox
+    CreateResizeGrip(f)
+
+    f:SetScript("OnShow", function(self)
+        for _, event in ipairs(COPY_EVENTS) do CullRegisterEvent(self, event) end
+    end)
+    f:SetScript("OnHide", function(self)
+        for _, event in ipairs(COPY_EVENTS) do self:UnregisterEvent(event) end
+        snapshot, cursorBeforeKey = nil, nil
+        clickCount, lastClickTime, lastClickPos = 0, 0, -1
+        self.editBox:SetText("")
+    end)
+    f:SetScript("OnEvent", function(self, event)
+        if event == "PLAYER_REGEN_DISABLED" then
+            self.editBox:ClearFocus()
+        else
+            -- UIParent may not have resized yet when this fires.
+            C_Timer.After(0, function() if self:IsShown() then ApplyCopyWidth(self) end end)
+        end
+    end)
 
     return f
 end
@@ -250,7 +418,7 @@ local function ShowChatCopy(chatFrame)
         return
     end
 
-    local lines = {}
+    local lines, hidden = {}, 0
     local count = chatFrame:GetNumMessages()
     for i = 1, count do
         local text, r, g, b = chatFrame:GetMessageInfo(i)
@@ -262,16 +430,22 @@ local function ShowChatCopy(chatFrame)
                 text = color .. text .. "|r"
             end
             table.insert(lines, text)
+        elseif text then
+            hidden = hidden + 1
         end
     end
 
     local content = table.concat(lines, "\n")
+    if copyWindow.TitleText then
+        copyWindow.TitleText:SetText(hidden > 0 and ("Chat Copy (%d hidden)"):format(hidden) or "Chat Copy")
+    end
+    ApplyCopyWidth(copyWindow)
+    snapshot = content
     copyWindow.editBox:SetText(content)
-    copyWindow.editBox:SetWidth(copyWindow:GetWidth() - 56)
     copyWindow:Show()
     copyWindow.editBox:SetCursorPosition(#content)
-    copyWindow.editBox:HighlightText()
-    copyWindow.editBox:SetFocus()
+    -- A focused edit box swallows keybinds, so never take focus in combat.
+    if not InCombatLockdown() then copyWindow.editBox:SetFocus() end
 end
 
 -- ============
@@ -496,7 +670,7 @@ end)
 
 -- Slash command
 SLASH_CHATCOPY1 = "/chatcopy"
-SlashCmdList["CHATCOPY"] = ShowChatCopy
+SlashCmdList["CHATCOPY"] = function() ShowChatCopy() end
 
 -- ============
 -- Feature Registry

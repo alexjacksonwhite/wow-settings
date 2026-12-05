@@ -68,6 +68,11 @@ local PROFESSION_NAME_MAP = {
 	["Ingénierie"] = "Ingénieur",
 	["Secourisme"] = "Premiers soins",
 }
+local FOREVER_GATHERING_OPEN_UI_SPELL_IDS = {
+	[2366] = 1278062,
+	[7620] = 1278067,
+	[8613] = 1278068,
+}
 local CLASSIC_SUB_NAMES = {
 	[APPRENTICE] = true,
 	[JOURNEYMAN] = true,
@@ -149,6 +154,11 @@ end
 ---@return string
 function TradeSkill.GetOpenUISpellName(profession)
 	assert(LibTSMWoW.IsForever())
+	for professionSpellId, openSpellId in pairs(FOREVER_GATHERING_OPEN_UI_SPELL_IDS) do
+		if Spell.GetInfo(professionSpellId) == profession then
+			return Spell.GetInfo(openSpellId) --[[@as string]]
+		end
+	end
 	return private.GetProfessionSpellName(profession)
 end
 
@@ -961,7 +971,7 @@ end
 function TradeSkill.AddDefaultUITab(text, onClickHandler)
 	assert(LibTSMWoW.IsRetail() and not private.defaultUITabSystem)
 	local defaultTabSystem = ProfessionsFrame.TabSystem
-	local tabSystem = CreateFrame("Frame", nil, ProfessionsFrame, "TabSystemTemplate")
+	local tabSystem = CreateFrame("Frame", "TSMProfessionsFrameTabSystem", ProfessionsFrame, "TabSystemTemplate")
 	tabSystem.minTabWidth, tabSystem.maxTabWidth = defaultTabSystem:GetTabWidthConstraints()
 	tabSystem:SetPoint("TOPLEFT", defaultTabSystem, "TOPRIGHT", defaultTabSystem.spacing, 0)
 	local tab = tabSystem:GetTabButton(tabSystem:AddTab(text))

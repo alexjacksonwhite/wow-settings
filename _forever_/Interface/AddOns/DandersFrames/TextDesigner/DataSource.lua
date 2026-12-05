@@ -328,20 +328,29 @@ function LiveSource:GetHPMaxReductionPct()
     return 0
 end
 
+
+
+
+local function barPowerType(self)
+    local frame = self.frame
+    if not (frame and DF.GetBarPowerType and DF.GetFrameDB) then return nil, nil end
+    return DF:GetBarPowerType(self.unit, DF:GetFrameDB(frame))
+end
+
 function LiveSource:GetPowerCurrent()
-    return UnitPower(self.unit)
+    return UnitPower(self.unit, (barPowerType(self)))
 end
 
 function LiveSource:GetPowerPercent()
     if _G.UnitPowerPercent then
-        return UnitPowerPercent(self.unit, nil, false, getMS().ScaleTo100)
+        return UnitPowerPercent(self.unit, (barPowerType(self)), false, getMS().ScaleTo100)
     end
     return nil
 end
 
 function LiveSource:GetPowerDeficit()
     if _G.UnitPowerMissing then
-        return UnitPowerMissing(self.unit)
+        return UnitPowerMissing(self.unit, (barPowerType(self)))
     end
     return nil
 end
@@ -357,7 +366,8 @@ local function prettyPowerToken(token)
 end
 
 function LiveSource:GetPowerTypeString()
-    local _, token = UnitPowerType(self.unit)
+    local _, token = barPowerType(self)
+    if not token then _, token = UnitPowerType(self.unit) end
     if not token then return "" end
 
 

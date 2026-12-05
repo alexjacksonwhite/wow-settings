@@ -1,4 +1,4 @@
-## Interface: 120105
+## Interface: 120107
 ## Title: RareScanner
 ## Notes: Minimap scanner. Warns you visually with a button and a miniature and plays a sound everytime a rare NPC, treasure/chest or event shows up in your minimap
 ## Notes-esES: Escaner del minimapa. Avisa con un mensaje, una miniatura y reproduce un sonido cada vez que un NPC raro, tesoro o evento aparece en tu minimapa.
@@ -23,11 +23,11 @@
 ## Category-zhCN: 战团藏品
 ## Category-zhTW: 戰隊收藏
 ## Author: maqjav, Maciza-Tyrande
-## Version: 12.1.5.8
+## Version: 12.1.7.1
 ## SavedVariables: RareScannerDB
 ## X-Category: Achievements, Map, Miscellaneous
 ## X-Credits: maqjav, Maciza-Tyrande
-## X-Date: Nov. 23, 2026
+## X-Date: Dec. 3, 2026
 ## X-Email: maqjav@gmail.com
 ## X-License: All Rights Reserved
 ## X-Localizations: enUS, deDE, esES, esMX, frFR, ruRU, itIT, ptBR, koKR, zhCN, zhTW

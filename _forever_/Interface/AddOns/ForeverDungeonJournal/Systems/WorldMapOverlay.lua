@@ -14,6 +14,7 @@ local attached = false
 local PlaceToggle
 local saved
 local wantWorld = false
+local peekName, peekWas, peekList = nil, false, nil
 local toggle, backdrop
 local RaiseOverlay
 
@@ -204,11 +205,14 @@ local function UpdateWingButtons(dungeonName)
         inScarlet = ok and value or false
     end
     local inDM = not inScarlet and InDireMaul()
+
+    local peekWings = peekName and peekList and #peekList > 1 and peekList or nil
+    if peekName then inScarlet, inDM = false, false end
     local journal = Journal()
     local panel = journal and journal.dungeonMapPanel
-    local show = (inScarlet or inDM) and dungeonName and Enabled() and not wantWorld and attached and panel
+    local show = (inScarlet or inDM or peekWings) and dungeonName and Enabled() and not wantWorld and attached and panel
     local shown = {}
-    local wings = inDM and DM_WINGS or FDJ.SCARLET_WINGS or {}
+    local wings = peekWings or (inDM and DM_WINGS) or FDJ.SCARLET_WINGS or {}
     for i = #wings + 1, #wingButtons do wingButtons[i]:Hide() end
     for i, wing in ipairs(wings) do
         local button = wingButtons[i]
@@ -218,7 +222,10 @@ local function UpdateWingButtons(dungeonName)
             button:SetSize(110, 22)
             button:SetFrameStrata("HIGH")
             button:SetScript("OnClick", function(self)
-                if IsDireMaulWing(self.fdjWing) then
+                if self.fdjPeek and peekName then
+                    peekName = self.fdjWing
+                    pcall(FDJ.RefreshWorldMapOverlay)
+                elseif IsDireMaulWing(self.fdjWing) then
                     dmView = self.fdjWing
                     ForeverDungeonJournalDB = ForeverDungeonJournalDB or {}
                     ForeverDungeonJournalDB.dmMapWing = self.fdjWing
@@ -235,6 +242,7 @@ local function UpdateWingButtons(dungeonName)
                 label = type(label) == "string" and (label:match("[:：]%s*(.+)$")
                     or label:match("%s%-%s+(.+)$") or label:match("%s\226\128\147%s+(.+)$") or label) or wing
                 button.fdjWing = wing
+                button.fdjPeek = peekWings ~= nil
                 button:SetText(label)
                 local fs = button.GetFontString and button:GetFontString()
                 button:SetSize(math.max(90, math.ceil(((fs and fs:GetStringWidth()) or 70) + 24)), 22)
@@ -538,7 +546,11 @@ local function UpdateToggle(dungeonName)
         toggle:SetPoint("TOPRIGHT", WorldMapFrame.ScrollContainer or WorldMapFrame, "TOPRIGHT", -8, -8)
         toggle:SetFrameStrata("HIGH")
         toggle:SetScript("OnClick", function()
-            wantWorld = not wantWorld
+            if peekName then
+                peekName, wantWorld, peekList = nil, peekWas, nil
+            else
+                wantWorld = not wantWorld
+            end
             local ok = pcall(FDJ.RefreshWorldMapOverlay)
             if not ok then Detach() end
         end)
@@ -578,6 +590,8 @@ function FDJ.RefreshWorldMapOverlay()
             dmGuess = true
         end
     end
+
+    if peekName and FDJ.DUNGEON_MAPS and FDJ.DUNGEON_MAPS[peekName] then dungeonName, dmGuess = peekName, false end
 
     if not dungeonName or not (FDJ.DUNGEON_MAPS and FDJ.DUNGEON_MAPS[dungeonName]) or not Enabled()
         or (FDJ.IsDungeonMapLocked and FDJ.IsDungeonMapLocked(dungeonName)) then
@@ -619,7 +633,11 @@ watcher:SetScript("OnEvent", function(_, event)
     if WorldMapFrame and WorldMapFrame.HookScript and not FDJ.worldMapHooked then
         FDJ.worldMapHooked = true
         WorldMapFrame:HookScript("OnShow", Safe)
-        WorldMapFrame:HookScript("OnHide", function() keepWithJournal = false; pcall(Detach) end)
+        WorldMapFrame:HookScript("OnHide", function()
+            keepWithJournal = false
+            if peekName then peekName, wantWorld, peekList = nil, peekWas, nil end
+            pcall(Detach)
+        end)
     end
     local journal = Journal()
     if journal and journal.HookScript and not FDJ.worldMapJournalHooked then
@@ -672,6 +690,33 @@ function FDJ.OpenQuestFromWorldMap(dungeonName, questID, stepID)
     end
     open()
     if C_Timer and C_Timer.After then C_Timer.After(0.05, open) end
+end
+
+
+
+
+function FDJ.PeekDungeonMap(dungeonName, list)
+    if not (WorldMapFrame and WorldMapFrame:IsShown()) then return false end
+    if not (dungeonName and FDJ.DUNGEON_MAPS and FDJ.DUNGEON_MAPS[dungeonName]) then return false end
+    if not peekName then peekWas = wantWorld end
+    local wings = {}
+    for _, w in ipairs(type(list) == "table" and list or {}) do
+        if FDJ.DUNGEON_MAPS[w] then wings[#wings + 1] = w end
+    end
+    local function Rank(w)
+        for i, x in ipairs(DM_WINGS) do if x == w then return i end end
+        for i, x in ipairs(FDJ.SCARLET_WINGS or {}) do if x == w then return 10 + i end end
+        return 100
+    end
+    table.sort(wings, function(a, c)
+        local ra, rc = Rank(a), Rank(c)
+        if ra ~= rc then return ra < rc end
+        return a < c
+    end)
+    peekName, wantWorld, peekList = dungeonName, false, wings
+    if GameTooltip then GameTooltip:Hide() end
+    Safe()
+    return true
 end
 
 

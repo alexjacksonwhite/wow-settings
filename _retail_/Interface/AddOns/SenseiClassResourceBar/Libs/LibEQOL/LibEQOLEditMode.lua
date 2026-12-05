@@ -1,34 +1,46 @@
-local MODULE_MAJOR, BASE_MAJOR, MINOR = "LibEQOLEditMode-1.0", "LibEQOL-1.0", 24000001
-local LibStub = _G.LibStub
-assert(LibStub, MODULE_MAJOR .. " requires LibStub")
+local MODULE_MAJOR, BASE_MAJOR, MINOR = "LibEQOLEditMode-1.0", "LibEQOL-1.0", 26000005
+local _, addon = ...
+local private = type(addon) == "table" and addon._loadPrivateLibEQOLEditMode
 local C_Timer = _G.C_Timer
+local lib
 
--- Primary sublib name; BASE_MAJOR remains as an alias for existing callers.
-local moduleLib, moduleMinor = LibStub:GetLibrary(MODULE_MAJOR, true)
-local baseLib, baseMinor = LibStub:GetLibrary(BASE_MAJOR, true)
-local lib = moduleLib or baseLib
-local oldMinor = moduleMinor or baseMinor
-
-if baseMinor and (not oldMinor or baseMinor > oldMinor) then
-	lib, oldMinor = baseLib, baseMinor
-end
-
-if oldMinor and oldMinor >= MINOR then
-	LibStub.libs[MODULE_MAJOR] = lib
-	LibStub.minors[MODULE_MAJOR] = oldMinor
-	LibStub.libs[BASE_MAJOR] = lib
-	LibStub.minors[BASE_MAJOR] = oldMinor
-	return
-end
-
-if not lib then
-	lib = LibStub:NewLibrary(MODULE_MAJOR, MINOR)
+if private then
+	addon._loadPrivateLibEQOLEditMode = nil
+	if addon.LibEQOLEditMode then
+		return
+	end
+	lib = {}
 else
-	LibStub.libs[MODULE_MAJOR] = lib
-	LibStub.minors[MODULE_MAJOR] = MINOR
+	local LibStub = _G.LibStub
+	assert(LibStub, MODULE_MAJOR .. " requires LibStub")
+
+	-- Keep both names bound to the highest public version.
+	local moduleLib, moduleMinor = LibStub:GetLibrary(MODULE_MAJOR, true)
+	local baseLib, baseMinor = LibStub:GetLibrary(BASE_MAJOR, true)
+	lib = moduleLib or baseLib
+	local oldMinor = moduleMinor or baseMinor
+
+	if baseMinor and (not oldMinor or baseMinor > oldMinor) then
+		lib, oldMinor = baseLib, baseMinor
+	end
+
+	if oldMinor and oldMinor >= MINOR then
+		LibStub.libs[MODULE_MAJOR] = lib
+		LibStub.minors[MODULE_MAJOR] = oldMinor
+		LibStub.libs[BASE_MAJOR] = lib
+		LibStub.minors[BASE_MAJOR] = oldMinor
+		return
+	end
+
+	if not lib then
+		lib = LibStub:NewLibrary(MODULE_MAJOR, MINOR)
+	else
+		LibStub.libs[MODULE_MAJOR] = lib
+		LibStub.minors[MODULE_MAJOR] = MINOR
+	end
+	LibStub.libs[BASE_MAJOR] = lib
+	LibStub.minors[BASE_MAJOR] = MINOR
 end
-LibStub.libs[BASE_MAJOR] = lib
-LibStub.minors[BASE_MAJOR] = MINOR
 
 -- Namespaces/state ----------------------------------------------------------------
 lib.internal = lib.internal or {}
@@ -267,6 +279,7 @@ end
 
 -- Blizzard frames we also toggle via the manager eye (if they exist)
 Internal.managerExtraFrames = Internal.managerExtraFrames
+	or (private and {})
 	or {
 		"PlayerFrame",
 		"TargetFrame",
@@ -444,39 +457,42 @@ local C_EditMode_ConvertLayoutInfoToString = C_EditMode and C_EditMode.ConvertLa
 local C_SpecializationInfo = _G.C_SpecializationInfo
 local GetSpecialization = C_SpecializationInfo and C_SpecializationInfo.GetSpecialization
 
--- layout names are lazily resolved and cached to avoid repeated C_EditMode.GetLayouts calls.
-local layoutNames = lib.layoutNames
-	or setmetatable({ _G.LAYOUT_STYLE_MODERN or "Modern", _G.LAYOUT_STYLE_CLASSIC or "Classic" }, {
-		__index = function(t, key)
-			if type(key) ~= "number" or key <= 2 then
-				return rawget(t, key)
-			end
-			local idx = key - 2
-			local snapshot = State.layoutSnapshot or Internal.layoutNameSnapshot
-			local cached = snapshot and snapshot[idx]
-			if cached and cached ~= "" then
-				rawset(t, key, cached)
-				return cached
-			end
-			local layouts = C_EditMode_GetLayouts and C_EditMode_GetLayouts()
-			layouts = layouts and layouts.layouts
-			if not layouts then
-				return nil
-			end
-			local name = layouts[idx] and layouts[idx].layoutName
-			if name and name ~= "" then
-				rawset(t, key, name)
-			end
-			return name
-		end,
-	})
+local hasGamepadPreset = Enum.EditModePresetLayouts and Enum.EditModePresetLayouts.Gamepad ~= nil
+local presetLayoutCount = hasGamepadPreset and 3 or 2
+
+-- Rebuild the cache so an older embedded copy cannot retain the previous index mapping.
+local layoutNames = setmetatable({
+	_G.LAYOUT_STYLE_MODERN or "Modern",
+	_G.LAYOUT_STYLE_CLASSIC or "Classic",
+	hasGamepadPreset and (_G.LAYOUT_STYLE_GAMEPAD or "Gamepad") or nil,
+}, {
+	__index = function(t, key)
+		if type(key) ~= "number" or key <= presetLayoutCount then
+			return rawget(t, key)
+		end
+		local idx = key - presetLayoutCount
+		local snapshot = State.layoutSnapshot or Internal.layoutNameSnapshot
+		local cached = snapshot and snapshot[idx]
+		if cached and cached ~= "" then
+			rawset(t, key, cached)
+			return cached
+		end
+		local layouts = C_EditMode_GetLayouts and C_EditMode_GetLayouts()
+		layouts = layouts and layouts.layouts
+		local name = layouts and layouts[idx] and layouts[idx].layoutName
+		if name and name ~= "" then
+			rawset(t, key, name)
+		end
+		return name
+	end,
+})
 lib.layoutNames = layoutNames
 
 local function syncLayoutNameCache(snapshot)
 	snapshot = snapshot or {}
 	for key in pairs(layoutNames) do
-		if type(key) == "number" and key > 2 then
-			local idx = key - 2
+		if type(key) == "number" and key > presetLayoutCount then
+			local idx = key - presetLayoutCount
 			local name = snapshot[idx]
 			if name and name ~= "" then
 				rawset(layoutNames, key, name)
@@ -486,7 +502,7 @@ local function syncLayoutNameCache(snapshot)
 		end
 	end
 	for idx, name in ipairs(snapshot) do
-		local uiIndex = idx + 2
+		local uiIndex = idx + presetLayoutCount
 		if name and name ~= "" then
 			rawset(layoutNames, uiIndex, name)
 		else
@@ -504,6 +520,8 @@ lib.SettingType.MultiDropdown = "MultiDropdown"
 lib.SettingType.Divider = "Divider"
 lib.SettingType.Collapsible = "Collapsible"
 lib.SettingType.Input = "Input"
+lib.SettingType.SoundDropdown = "SoundDropdown"
+lib.SettingType.Action = "Action"
 
 -- Debug toggle lives on internal; defaults to false
 Internal.debugEnabled = Internal.debugEnabled or false
@@ -706,6 +724,52 @@ local function updateLabelVisibility(selection, hidden)
 	end
 end
 
+local function setupSelectionAccent(selection, color)
+	if type(color) ~= "table" then return end
+	local r, g, b = color.r or color[1], color.g or color[2], color.b or color[3]
+	if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return end
+
+	local fill = selection:CreateTexture(nil, "BACKGROUND")
+	fill:SetAllPoints()
+	fill:SetColorTexture(r, g, b, 1)
+
+	local edges = {}
+	for _, anchors in ipairs({
+		{ "TOPLEFT", "TOPRIGHT", true },
+		{ "BOTTOMLEFT", "BOTTOMRIGHT", true },
+		{ "TOPLEFT", "BOTTOMLEFT", false },
+		{ "TOPRIGHT", "BOTTOMRIGHT", false },
+	}) do
+		local edge = selection:CreateTexture(nil, "BORDER")
+		edge:SetPoint(anchors[1], selection, anchors[1])
+		edge:SetPoint(anchors[2], selection, anchors[2])
+		if anchors[3] then edge:SetHeight(2) else edge:SetWidth(2) end
+		edges[#edges + 1] = edge
+	end
+
+	local nativeRegions = {
+		"TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner",
+		"TopEdge", "BottomEdge", "LeftEdge", "RightEdge", "Center",
+	}
+	local function update()
+		for _, region in ipairs(nativeRegions) do
+			if selection[region] then selection[region]:SetAlpha(0) end
+		end
+		local selected = selection.isSelected
+		local visible = not selection.overlayHidden
+		fill:SetAlpha(visible and (selected and 0.32 or 0.18) or 0)
+		for _, edge in ipairs(edges) do
+			edge:SetColorTexture(selected and 1 or r, selected and 1 or g, selected and 1 or b, 1)
+			edge:SetAlpha(visible and 1 or 0)
+		end
+	end
+
+	selection.UpdateOverlayAccent = update
+	hooksecurefunc(selection, "ShowHighlighted", update)
+	hooksecurefunc(selection, "ShowSelected", update)
+	update()
+end
+
 local function updateOverlayVisibility(selection, hidden)
 	if not selection then
 		return
@@ -727,6 +791,7 @@ local function updateOverlayVisibility(selection, hidden)
 			end
 		end
 	end
+	if selection.UpdateOverlayAccent then selection:UpdateOverlayAccent() end
 end
 
 local function updateSelectionVisuals(selection, hidden)
@@ -737,7 +802,19 @@ local function updateSelectionVisuals(selection, hidden)
 	updateOverlayVisibility(selection, hidden)
 end
 
+function Internal:IsAnchorModeActive()
+	local config = self.anchorModeConfig
+	return lib.isEditing and config and type(config.isActive) == "function" and config.isActive() == true or false
+end
+
 local function isDragAllowed(frame)
+	local anchor = Internal.anchorModeConfig
+	if Internal:IsAnchorModeActive() and type(anchor.canDrag) == "function" then
+		local allowed = anchor.canDrag(frame)
+		if allowed ~= nil then
+			return allowed == true
+		end
+	end
 	local predicate = State.dragPredicates[frame]
 	if predicate == nil then
 		return true
@@ -1039,6 +1116,9 @@ local function ensureMagnetismAPI(frame, selection)
 			if self:IsFrameAnchoredToMe(systemFrame) then
 				return nil
 			end
+			if systemFrame.HasValidSelectionRect and not systemFrame:HasValidSelectionRect() then
+				return nil
+			end
 			local myLeft, myRight, myBottom, myTop = self:GetScaledSelectionSides()
 			local otherLeft, otherRight, otherBottom, otherTop = systemFrame:GetScaledSelectionSides()
 			local horizontalEligible = (myTop >= otherBottom)
@@ -1206,6 +1286,41 @@ local function updateManagerEyeButton()
 	button.allHidden = allHidden
 end
 
+local function anchorManagerControl(control, kind)
+	local previous
+	for _, child in ipairs({ EditModeManagerFrame:GetChildren() }) do
+		if child._libEQOLPrivateManagerControl == kind
+			and (not previous or child._libEQOLPrivateManagerSlot > previous._libEQOLPrivateManagerSlot)
+		then
+			previous = child
+		end
+	end
+	control._libEQOLPrivateManagerControl = kind
+	control._libEQOLPrivateManagerSlot = previous and previous._libEQOLPrivateManagerSlot + 1 or 1
+	if kind == "eye" then
+		if previous then
+			control:SetPoint("RIGHT", previous, "LEFT", -4, 0)
+		else
+			control:SetPoint("TOPRIGHT", EditModeManagerFrame, "TOPRIGHT", -78, -6)
+		end
+	elseif kind == "anchor" then
+		if previous then
+			control:SetPoint("TOP", previous, "BOTTOM", 0, -4)
+		else
+			control:SetPoint("TOPLEFT", EditModeManagerFrame, "TOPLEFT", 6, -6)
+		end
+	elseif kind == "menu" then
+		if previous then
+			control:SetPoint("TOP", previous, "BOTTOM", 0, -4)
+		else
+			control:SetPoint("TOPRIGHT", EditModeManagerFrame, "TOPLEFT", -4, -38)
+		end
+	else
+		control:SetPoint("BOTTOMLEFT", previous or EditModeManagerFrame, "TOPLEFT", 0, 6)
+		control:SetPoint("BOTTOMRIGHT", previous or EditModeManagerFrame, "TOPRIGHT", 0, 6)
+	end
+end
+
 local function ensureManagerEyeButton()
 	if Internal.managerEyeButton or not EditModeManagerFrame then
 		return
@@ -1213,7 +1328,9 @@ local function ensureManagerEyeButton()
 	local close = EditModeManagerFrame.CloseButton
 	local button = CreateFrame("Button", nil, EditModeManagerFrame)
 	button:SetSize(32, 32)
-	if close then
+	if private then
+		anchorManagerControl(button, "eye")
+	elseif close then
 		button:SetPoint("RIGHT", close, "LEFT", -4, 0)
 	else
 		button:SetPoint("TOPRIGHT", EditModeManagerFrame, "TOPRIGHT", -42, -6)
@@ -1261,6 +1378,75 @@ local function ensureManagerEyeButton()
 	button:SetScript("OnLeave", GameTooltip_Hide)
 	Internal.managerEyeButton = button
 	updateManagerEyeButton()
+end
+
+function Internal:UpdateAnchorModeButton()
+	local button = self.managerAnchorModeButton
+	if not button then return end
+	local config = self.anchorModeConfig
+	button:SetShown(lib.isEditing == true and config ~= nil)
+	if not config then return end
+	button.Label:SetText(config.label or config.title or "")
+	button.Label:SetShown(not config.icon)
+	button.Icon:SetTexture(config.icon)
+	button.Icon:SetShown(config.icon ~= nil)
+	local active = self:IsAnchorModeActive()
+	button.Active:SetShown(active)
+	button.Label:SetTextColor(active and 1 or 0.4, active and 0.82 or 0.85, active and 0 or 1)
+	button.Icon:SetVertexColor(1, active and .82 or 1, active and .25 or 1)
+	button:SetEnabled(not ((_G.UnitAffectingCombat and _G.UnitAffectingCombat("player")) or isInCombat()))
+end
+
+function Internal:EnsureAnchorModeButton()
+	if self.managerAnchorModeButton or not EditModeManagerFrame or not self.anchorModeConfig then return end
+	local button = CreateFrame("Button", nil, EditModeManagerFrame)
+	button:SetSize(32, 32)
+	button:SetFrameStrata(EditModeManagerFrame:GetFrameStrata())
+	button:SetFrameLevel(EditModeManagerFrame:GetFrameLevel() + 1)
+	anchorManagerControl(button, "anchor")
+	local roundMask = button:CreateMaskTexture(nil, "BACKGROUND")
+	roundMask:SetAllPoints()
+	roundMask:SetTexture([[Interface\CharacterFrame\TempPortraitAlphaMask]], "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+	local background = button:CreateTexture(nil, "BACKGROUND", nil, -1)
+	background:SetAllPoints()
+	background:SetColorTexture(.045, .045, .05, 1)
+	background:AddMaskTexture(roundMask)
+	button.Background = background
+	local icon = button:CreateTexture(nil, "ARTWORK")
+	icon:SetPoint("CENTER")
+	icon:SetSize(28, 28)
+	button.Icon = icon
+	local label = button:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+	label:SetPoint("CENTER")
+	label:SetWidth(30)
+	button.Label = label
+	local active = button:CreateTexture(nil, "BACKGROUND")
+	active:SetAllPoints()
+	active:SetColorTexture(1, 0.82, 0, 0.22)
+	active:AddMaskTexture(roundMask)
+	button.Active = active
+	button:SetHighlightTexture([[Interface\Buttons\WHITE8x8]])
+	local highlight = button:GetHighlightTexture()
+	highlight:SetAllPoints()
+	highlight:SetVertexColor(1, 1, 1, .16)
+	highlight:AddMaskTexture(roundMask)
+	button:SetScript("OnClick", function()
+		if isInCombat() then return end
+		local config = Internal.anchorModeConfig
+		if config and type(config.toggle) == "function" then config.toggle() end
+		Internal:UpdateAnchorModeButton()
+	end)
+	button:SetScript("OnEnter", function(widget)
+		local config = Internal.anchorModeConfig
+		if not config or not GameTooltip then return end
+		GameTooltip:SetOwner(widget, "ANCHOR_RIGHT")
+		GameTooltip:SetText(config.title or config.label or "")
+		if config.tooltip then GameTooltip:AddLine(config.tooltip, 1, 1, 1, true) end
+		GameTooltip:Show()
+	end)
+	button:SetScript("OnLeave", GameTooltip_Hide)
+	self.managerAnchorModeButton = button
+	self:UpdateAnchorModeButton()
 end
 
 -- Manager toggle panel -----------------------------------------------------------
@@ -1452,7 +1638,9 @@ local function applyManagerToggleValue(data, value)
 			end
 		end
 	end
-	State.managerToggleState[data.id] = not not value
+	if State.managerToggleSpecs[data.id] == data then
+		State.managerToggleState[data.id] = not not value
+	end
 	return true
 end
 
@@ -1514,6 +1702,74 @@ local function createManagerToggleButton(parent)
 	return button
 end
 
+function Internal:UpdateManagerMenuButton()
+	local button = self.managerMenuButton
+	if not button then
+		return
+	end
+	local config = self.managerTogglePanelConfig
+	button:SetShown(config ~= nil and #State.managerToggleOrder > 0)
+	if not config then
+		return
+	end
+	if config.menuIconTexture then
+		button.Icon:SetTexture(config.menuIconTexture)
+		button.Icon:SetTexCoord(0, 1, 0, 1)
+		button.Icon:SetSize(32, 32)
+	else
+		button.Icon:SetAtlas("Gamepad_Ltr_Menu_32", true)
+	end
+	button.Icon:SetVertexColor(1, self.managerTogglePanelOpen and 0.82 or 1, self.managerTogglePanelOpen and 0 or 1)
+end
+
+function Internal:EnsureManagerMenuButton()
+	if self.managerMenuButton or not EditModeManagerFrame or not self.managerTogglePanelConfig then
+		return
+	end
+	local button = CreateFrame("Button", nil, EditModeManagerFrame)
+	self.managerMenuButton = button
+	button.ignoreInLayout = true
+	button:SetSize(32, 32)
+	anchorManagerControl(button, "menu")
+	button.Icon = button:CreateTexture(nil, "ARTWORK")
+	button.Icon:SetPoint("CENTER")
+	button:SetHighlightTexture([[Interface\Buttons\ButtonHilight-Square]])
+	button:SetScript("OnClick", function()
+		self.managerTogglePanelOpen = not self.managerTogglePanelOpen
+		self.managerTogglePanelConfigurationDirty = true
+		self:RefreshManagerTogglePanel()
+	end)
+	button:SetScript("OnEnter", function(widget)
+		local config = self.managerTogglePanelConfig
+		if config and GameTooltip then
+			GameTooltip:SetOwner(widget, "ANCHOR_RIGHT")
+			GameTooltip:SetText(config.menuTitle or config.title or "Frame visibility")
+			if config.menuDescription then
+				GameTooltip:AddLine(config.menuDescription, 1, 1, 1, true)
+			end
+			GameTooltip:Show()
+		end
+	end)
+	button:SetScript("OnLeave", GameTooltip_Hide)
+	self:UpdateManagerMenuButton()
+end
+
+function Internal:ApplyAllManagerToggles(value)
+	-- Snapshot IDs, since a toggle callback can register or remove entries.
+	local ids = {}
+	for index, id in ipairs(State.managerToggleOrder) do
+		ids[index] = id
+	end
+	for _, id in ipairs(ids) do
+		local row = self.managerToggleButtons and self.managerToggleButtons[id]
+		local data = State.managerToggleSpecs[id]
+		if data and row and row.data == data and row:ShouldEnable() and State.managerToggleSpecs[id] == data then
+			applyManagerToggleValue(data, value)
+		end
+	end
+	self:RefreshManagerTogglePanel()
+end
+
 local function getManagerToggleExpanderLabel(expanded)
 	if expanded then
 		return HUD_EDIT_MODE_COLLAPSE_OPTIONS or "Collapse options"
@@ -1528,13 +1784,18 @@ local function ensureManagerTogglePanel()
 
 	local panel = CreateFrame("Frame", nil, EditModeManagerFrame)
 	panel.ignoreInLayout = true
-	panel:SetPoint("TOPLEFT", EditModeManagerFrame, "BOTTOMLEFT", 0, -6)
-	panel:SetPoint("TOPRIGHT", EditModeManagerFrame, "BOTTOMRIGHT", 0, -6)
+	if private then
+		anchorManagerControl(panel, "panel")
+	else
+		panel:SetPoint("TOPLEFT", EditModeManagerFrame, "BOTTOMLEFT", 0, -6)
+		panel:SetPoint("TOPRIGHT", EditModeManagerFrame, "BOTTOMRIGHT", 0, -6)
+	end
 	panel:SetHeight(1)
 	panel:SetFrameStrata(EditModeManagerFrame:GetFrameStrata())
 	panel:SetFrameLevel(EditModeManagerFrame:GetFrameLevel())
 	panel:Hide()
 
+	local defaultPoints = { { panel:GetPoint(1) }, { panel:GetPoint(2) } }
 	local border = CreateFrame("Frame", nil, panel, "DialogBorderTranslucentTemplate")
 	border.ignoreInLayout = true
 
@@ -1616,7 +1877,7 @@ local function ensureManagerTogglePanel()
 			scroll.fixedHeight = targetHeight
 		end
 
-		local panelHeight = self.expanderHeight + (self.padding * 2)
+		local panelHeight = self.expanderHeight + (self.padding * 2) + (self.headerHeight or 0)
 		if isExpanded then
 			panelHeight = panelHeight + targetHeight + self.expanderSpacing
 		end
@@ -1645,6 +1906,127 @@ local function ensureManagerTogglePanel()
 		else
 			local maxScroll = scroll:GetVerticalScrollRange()
 			scroll:SetVerticalScroll(math.min(scroll:GetVerticalScroll(), maxScroll))
+		end
+	end
+
+	function panel:ApplyConfiguration()
+		local config = Internal.managerTogglePanelConfig
+		if not self.CustomHeader and not config then
+			return
+		end
+		if not self.CustomHeader then
+			local header = CreateFrame("Frame", nil, self)
+			self.CustomHeader = header
+			header:SetPoint("TOPLEFT", self, "TOPLEFT", self.padding, -self.padding)
+			header:SetPoint("TOPRIGHT", self, "TOPRIGHT", -self.padding, -self.padding)
+			header:SetHeight(26)
+			header.Title = header:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+			header.Title:SetPoint("LEFT", 4, 0)
+			header:EnableMouse(true)
+			header:RegisterForDrag("LeftButton")
+			header:SetScript("OnDragStart", function()
+				local current = Internal.managerTogglePanelConfig
+				if not isInCombat() and current and current.setPosition then
+					self.managerConfigDragging = {
+						config = current,
+						width = self:GetWidth(),
+						points = { { self:GetPoint(1) }, { self:GetPoint(2) } },
+					}
+					self:SetWidth(self.managerConfigDragging.width)
+					self:StartMoving()
+				end
+			end)
+			self.CancelConfigurationDrag = function(movedPanel)
+				local drag = movedPanel.managerConfigDragging
+				if not drag then
+					return
+				end
+				movedPanel.managerConfigDragging = nil
+				movedPanel:StopMovingOrSizing()
+				movedPanel:ClearAllPoints()
+				movedPanel:SetWidth(drag.points[2][1] and 0 or drag.width)
+				for _, point in ipairs(drag.points) do
+					if point[1] then
+						movedPanel:SetPoint(point[1], point[2], point[3], point[4], point[5])
+					end
+				end
+			end
+			self:HookScript("OnHide", self.CancelConfigurationDrag)
+			header:SetScript("OnDragStop", function()
+				local drag = self.managerConfigDragging
+				if not drag then
+					return
+				end
+				local current = Internal.managerTogglePanelConfig
+				local x, y = self:GetCenter()
+				local managerX, managerY = EditModeManagerFrame:GetCenter()
+				if current ~= drag.config or isInCombat() or not (x and y and managerX and managerY) then
+					self:CancelConfigurationDrag()
+					return
+				end
+				self.managerConfigDragging = nil
+				self:StopMovingOrSizing()
+				self:ClearAllPoints()
+				self:SetWidth(drag.width)
+				self:SetPoint("CENTER", EditModeManagerFrame, "CENTER", x - managerX, y - managerY)
+				self.positionConfigured = true
+				securecallfunction(current.setPosition, "CENTER", "CENTER", x - managerX, y - managerY)
+			end)
+			self:SetMovable(true)
+			self:SetClampedToScreen(true)
+
+			local actions = CreateFrame("Frame", nil, header)
+			header.Actions = actions
+			actions:SetHeight(22)
+			actions:SetPoint("TOPLEFT", header, "BOTTOMLEFT", 0, -2)
+			actions:SetPoint("TOPRIGHT", header, "BOTTOMRIGHT", 0, -2)
+			actions.ShowAll = CreateFrame("Button", nil, actions, "UIPanelButtonTemplate")
+			actions.ShowAll:SetPoint("TOPLEFT")
+			actions.ShowAll:SetPoint("BOTTOMRIGHT", actions, "BOTTOM", -3, 0)
+			actions.ShowAll:SetScript("OnClick", function() Internal:ApplyAllManagerToggles(true) end)
+			actions.HideAll = CreateFrame("Button", nil, actions, "UIPanelButtonTemplate")
+			actions.HideAll:SetPoint("TOPLEFT", actions, "TOP", 3, 0)
+			actions.HideAll:SetPoint("BOTTOMRIGHT")
+			actions.HideAll:SetScript("OnClick", function() Internal:ApplyAllManagerToggles(false) end)
+		end
+		local header = self.CustomHeader
+		header:SetShown(config ~= nil)
+		self.headerHeight = config and 54 or 0
+		scroll:ClearAllPoints()
+		scroll:SetPoint("TOPLEFT", self, "TOPLEFT", self.padding, -self.padding - self.headerHeight)
+		scroll:SetPoint("TOPRIGHT", self, "TOPRIGHT", -(self.padding + 6), -self.padding - self.headerHeight)
+		local position
+		if config then
+			header.Title:SetText(config.title or "Edit Mode frames")
+			header.Actions.ShowAll:SetText(config.showAll or "Show all")
+			header.Actions.HideAll:SetText(config.hideAll or "Hide all")
+			if config.getPosition then
+				local ok, result = pcall(config.getPosition)
+				if ok and type(result) == "table" and result.point then
+					position = result
+				end
+			end
+		end
+		if self.managerConfigDragging then
+			return
+		end
+		local changedOwner = self.positionConfigOwner ~= config
+		self.positionConfigOwner = config
+		if position then
+			local width = self:GetWidth()
+			self:ClearAllPoints()
+			self:SetWidth(width > 1 and width or EditModeManagerFrame:GetWidth())
+			self:SetPoint(position.point, EditModeManagerFrame, position.relativePoint or position.point, position.x or 0, position.y or 0)
+			self.positionConfigured = true
+		elseif self.positionConfigured and (changedOwner or (config and config.getPosition)) then
+			self:ClearAllPoints()
+			self:SetWidth(0)
+			for _, point in ipairs(defaultPoints) do
+				if point[1] then
+					self:SetPoint(point[1], point[2], point[3], point[4], point[5])
+				end
+			end
+			self.positionConfigured = nil
 		end
 	end
 
@@ -1748,8 +2130,40 @@ function Internal:UpdateManagerToggleLayout()
 	end
 end
 
+local function retireManagerToggleRow(row)
+	row:Hide()
+	row.ignoreInLayout = true
+	row.layoutIndex = nil
+	row.data = nil
+end
+
 function Internal:RefreshManagerTogglePanel()
-	local panel = ensureManagerTogglePanel()
+	self.managerToggleRefreshPending = nil
+	self:EnsureManagerMenuButton()
+	self:UpdateManagerMenuButton()
+	if self.managerTogglePanelConfig and self.managerTogglePanelOpen and self.managerTogglePanel
+		and not self.managerTogglePanel.ApplyConfiguration
+	then
+		self.managerTogglePanel:Hide()
+		for _, row in pairs(self.managerToggleButtons or {}) do
+			retireManagerToggleRow(row)
+		end
+		self.managerTogglePanel = nil
+		self.managerToggleButtons = nil
+		self.managerToggleCategoryBlocks = nil
+		self.managerTogglePanelConfigurationDirty = true
+	end
+	local panel
+	if #State.managerToggleOrder == 0 then
+		panel = self.managerTogglePanel
+	elseif self.managerTogglePanelConfig and not self.managerTogglePanelOpen then
+		if self.managerTogglePanel then
+			self.managerTogglePanel:Hide()
+		end
+		return
+	elseif EditModeManagerFrame and EditModeManagerFrame:IsShown() then
+		panel = ensureManagerTogglePanel()
+	end
 	if not panel then
 		return
 	end
@@ -1855,10 +2269,7 @@ function Internal:RefreshManagerTogglePanel()
 
 	for id, row in pairs(buttons) do
 		if not usedButtons[id] then
-			row:Hide()
-			row.ignoreInLayout = true
-			row.layoutIndex = nil
-			row.data = nil
+			retireManagerToggleRow(row)
 		end
 	end
 
@@ -1870,11 +2281,49 @@ function Internal:RefreshManagerTogglePanel()
 		end
 	end
 
-	if list.Layout then
-		list:Layout()
+	if blockIndex > 0 then
+		if self.managerTogglePanelConfigurationDirty then
+			if panel.ApplyConfiguration and not panel.managerConfigDragging then
+				self.managerTogglePanelConfigurationDirty = nil
+				panel:ApplyConfiguration()
+			end
+		end
+		if list.Layout then
+			list:Layout()
+		end
+		panel:ApplyScrollLimit()
 	end
-	panel:ApplyScrollLimit()
 	panel:SetShown(blockIndex > 0)
+end
+
+function Internal:RequestManagerToggleRefresh()
+	if not EditModeManagerFrame then
+		return
+	end
+	if not self.managerToggleShowHooked then
+		self.managerToggleShowHooked = true
+		EditModeManagerFrame:HookScript("OnShow", function()
+			if not self._dialogInfrastructureReady then
+				self:RequestManagerToggleRefresh()
+			end
+		end)
+	end
+	if not EditModeManagerFrame:IsShown() then
+		return
+	end
+	if not (C_Timer and C_Timer.After) then
+		self:RefreshManagerTogglePanel()
+		return
+	end
+	if not self.managerToggleRefreshPending then
+		local function refresh()
+			if self.managerToggleRefreshPending == refresh then
+				self:RefreshManagerTogglePanel()
+			end
+		end
+		self.managerToggleRefreshPending = refresh
+		C_Timer.After(0, refresh)
+	end
 end
 
 local function snapshotLayoutNames(layoutInfo)
@@ -1907,7 +2356,7 @@ local function recordDeletedLayouts(oldSnapshot, newSnapshot)
 	if not deletedName then
 		return
 	end
-	local uiIndex = deletedIndex + 2
+	local uiIndex = deletedIndex + presetLayoutCount
 	if not State.pendingDeletedLayouts[uiIndex] then
 		State.pendingDeletedLayouts[uiIndex] = deletedName
 	end
@@ -1918,13 +2367,13 @@ local function getCachedLayoutName(layoutIndex)
 	if not layoutIndex then
 		return nil
 	end
-	if layoutIndex > 2 then
+	if layoutIndex > presetLayoutCount then
 		local pending = State.pendingDeletedLayouts
 		if pending and pending[layoutIndex] then
 			return pending[layoutIndex]
 		end
 		local snapshot = State.layoutSnapshot or Internal.layoutNameSnapshot
-		local cached = snapshot and snapshot[layoutIndex - 2]
+		local cached = snapshot and snapshot[layoutIndex - presetLayoutCount]
 		if cached then
 			return cached
 		end
@@ -1946,16 +2395,7 @@ local function updateActiveLayoutFromAPI()
 	syncLayoutNameCache(State.layoutSnapshot)
 end
 
-if not lib.activeLayoutName and C_EditMode and C_EditMode.GetLayouts then
-	local layouts = C_EditMode.GetLayouts()
-	if layouts and layouts.activeLayout then
-		lib.activeLayoutIndex = layouts.activeLayout
-		lib.activeLayoutName = layoutNames[layouts.activeLayout]
-	end
-	State.layoutSnapshot = snapshotLayoutNames(layouts)
-	Internal.layoutNameSnapshot = State.layoutSnapshot
-	syncLayoutNameCache(State.layoutSnapshot)
-end
+updateActiveLayoutFromAPI()
 
 function Layout:HandleLayoutsChanged(_, layoutInfo)
 	-- if not lib.isEditing then return end
@@ -1975,7 +2415,7 @@ function Layout:HandleLayoutsChanged(_, layoutInfo)
 		for index, newName in ipairs(newSnapshot) do
 			local oldName = oldSnapshot[index]
 			if oldName and newName and oldName ~= newName then
-				local uiIndex = index + 2
+				local uiIndex = index + presetLayoutCount
 				for _, callback in next, lib.eventHandlersLayoutRenamed do
 					securecallfunction(callback, oldName, newName, uiIndex)
 				end
@@ -1990,6 +2430,7 @@ function Layout:HandleLayoutsChanged(_, layoutInfo)
 	syncLayoutNameCache(State.layoutSnapshot)
 
 	if layoutName and layoutIndex and (layoutName ~= lib.activeLayoutName or layoutIndex ~= lib.activeLayoutIndex) then
+		lib:InvalidateContext("layout")
 		lib.activeLayoutName = layoutName
 		lib.activeLayoutIndex = layoutIndex
 		for _, callback in next, lib.eventHandlersLayout do
@@ -1999,6 +2440,7 @@ function Layout:HandleLayoutsChanged(_, layoutInfo)
 end
 
 function Layout:HandleSpecChanged()
+	lib:InvalidateContext("spec")
 	-- if not lib.isEditing then return end
 	if C_EditMode and C_EditMode.GetLayouts then
 		local layouts = C_EditMode.GetLayouts()
@@ -2023,7 +2465,7 @@ function Layout:HandleLayoutAdded(addedLayoutIndex, activateNewLayout, isLayoutI
 	local layoutName
 	if C_EditMode_GetLayouts then
 		local info = C_EditMode_GetLayouts()
-		local entry = info and info.layouts and info.layouts[addedLayoutIndex - 2]
+		local entry = info and info.layouts and info.layouts[addedLayoutIndex - presetLayoutCount]
 		if entry and entry.layoutType then
 			layoutType = entry.layoutType
 		end
@@ -2038,7 +2480,7 @@ function Layout:HandleLayoutAdded(addedLayoutIndex, activateNewLayout, isLayoutI
 	if C_EditMode_GetLayouts and C_EditMode_ConvertLayoutInfoToString then
 		local layoutInfo = C_EditMode_GetLayouts()
 		if layoutInfo and layoutInfo.layouts then
-			local customIndex = addedLayoutIndex - 2
+			local customIndex = addedLayoutIndex - presetLayoutCount
 			local newLayout = layoutInfo.layouts[customIndex]
 			if newLayout then
 				local newString = C_EditMode_ConvertLayoutInfoToString(newLayout)
@@ -2049,7 +2491,7 @@ function Layout:HandleLayoutAdded(addedLayoutIndex, activateNewLayout, isLayoutI
 						if idx ~= customIndex then
 							local str = C_EditMode_ConvertLayoutInfoToString(info)
 							if str == newString or (newName and info.layoutName == newName) then
-								table.insert(dupes, idx + 2) -- convert to UI indices
+								table.insert(dupes, idx + presetLayoutCount) -- convert to UI indices
 							end
 						end
 					end
@@ -2064,11 +2506,240 @@ function Layout:HandleLayoutAdded(addedLayoutIndex, activateNewLayout, isLayoutI
 	end
 end
 
+-- Editor context is independent of localized layout names and preset counts.
+function lib:GetContextGeneration() return self.contextGeneration or 0 end
+
+function lib:InvalidateContext(reason)
+	self.contextGeneration = self:GetContextGeneration() + 1
+	Internal._refreshQueued = nil
+	Internal._refreshValuesQueued = nil
+	Internal._refreshValueTargets = nil
+	Internal.pendingDialogSettingsUpdate = nil
+	Internal:CloseSettingsInteractions(false)
+	Internal:CancelSelectionDrag()
+	for _, callback in next, self.eventHandlersContext or {} do
+		securecallfunction(callback, self.contextGeneration, reason)
+	end
+end
+
+-- Settings interactions belong to their pooled row and editor generation.
+function Internal:FindSettingsRow(control)
+	while control do
+		if control._eqolSettingsRow == self then return control end
+		control = control.GetParent and control:GetParent()
+	end
+end
+
+function Internal:CaptureSettingsRow(row)
+	return { row = row, version = row._eqolSettingsVersion, setting = row.setting,
+		generation = lib:GetContextGeneration() }
+end
+
+function Internal:IsSettingsRowCurrent(token, allowNewGeneration)
+	return token and token.row._eqolSettingsRow == self and token.row._eqolSettingsVersion == token.version and token.row.setting == token.setting
+		and (allowNewGeneration or token.generation == lib:GetContextGeneration())
+end
+
+function Internal:GetOwnedSettingsMenu()
+	local manager = _G.Menu and _G.Menu.GetManager and _G.Menu.GetManager()
+	local menu = manager and manager.GetOpenMenu and manager:GetOpenMenu()
+	local owner = menu and menu.GetOwnerRegion and menu:GetOwnerRegion()
+	local row = self:FindSettingsRow(owner)
+	if row and row:IsShown() then return menu, owner end
+end
+
+function Internal:IsOwnedSettingsColorPicker(token)
+	token = token or self.settingsColorOwner
+	local picker = _G.ColorPickerFrame
+	return token and picker and picker.GetExtraInfo and picker:GetExtraInfo() == token
+end
+
+function Internal:ShowSettingsColorPicker(row, info)
+	local token = self:CaptureSettingsRow(row)
+	self.settingsColorOwner = token
+	info.extraInfo = token
+	for _, key in ipairs({ "swatchFunc", "opacityFunc", "cancelFunc" }) do
+		local callback = info[key]
+		if callback then
+			info[key] = function(...)
+				if Internal.settingsColorOwner == token and Internal:IsSettingsRowCurrent(token) and Internal:IsOwnedSettingsColorPicker(token) then return callback(...) end
+			end
+		end
+	end
+	_G.ColorPickerFrame:SetupColorPickerAndShow(info)
+end
+
+function Internal:CloseSettingsInteractions(commit, onlyRow)
+	if self.settingsInteractionsClosing then return end
+	self.settingsInteractionsClosing = true
+	local ok, err = pcall(self.CloseSettingsInteractionsForRows, self, commit, onlyRow)
+	self.settingsInputDiscarding = nil
+	self.settingsInteractionsClosing = nil
+	if not ok then error(err) end
+end
+
+function Internal:ScheduleSettingsMouseCleanup()
+	if self.settingsMouseCleanupScheduled or not (C_Timer and C_Timer.After) then
+		return
+	end
+	self.settingsMouseCleanupScheduled = true
+	C_Timer.After(0.05, function()
+		self.settingsMouseCleanupScheduled = nil
+		local held
+		for button, token in pairs(self.settingsMouseOwners) do
+			if token.discard then
+				if _G.IsMouseButtonDown(button) then
+					held = true
+				else
+					self.settingsMouseOwners[button] = nil
+				end
+			end
+		end
+		if held then
+			self:ScheduleSettingsMouseCleanup()
+		end
+	end)
+end
+
+function Internal:CloseSettingsInteractionsForRows(commit, onlyRow)
+	self.settingsInputDiscarding = not commit
+	local focus = _G.GetCurrentKeyBoardFocus and _G.GetCurrentKeyBoardFocus()
+	local row = self:FindSettingsRow(focus)
+	if row and focus._eqolSettingsFocusToken and not self:IsSettingsRowCurrent(focus._eqolSettingsFocusToken) then self.settingsInputDiscarding = true end
+	if row and (not onlyRow or onlyRow == row) and focus.ClearFocus then focus:ClearFocus() end
+	self.settingsInputDiscarding = nil
+	for button, token in pairs(self.settingsMouseOwners or {}) do
+		if not onlyRow or token.row == onlyRow then
+			if _G.IsMouseButtonDown and _G.IsMouseButtonDown(button) then
+				token.discard = true
+				self:ScheduleSettingsMouseCleanup()
+			else
+				self.settingsMouseOwners[button] = nil
+			end
+		end
+	end
+	local menu, owner = self:GetOwnedSettingsMenu()
+	if menu and (not onlyRow or self:FindSettingsRow(owner) == onlyRow) then
+		if owner.CloseMenu then owner:CloseMenu() else menu:Close() end
+	end
+	local legacy = self:FindSettingsRow(_G.UIDROPDOWNMENU_OPEN_MENU)
+	if legacy and (not onlyRow or legacy == onlyRow) and _G.CloseDropDownMenus then _G.CloseDropDownMenus() end
+	local token = self.settingsColorOwner
+	if token and (not onlyRow or token.row == onlyRow) then
+		self.settingsColorOwner = nil
+		if self:IsOwnedSettingsColorPicker(token) then _G.ColorPickerFrame:Hide() end
+	end
+end
+
+function Internal:GuardSettingsMenu(root, token)
+	if not root.EnumerateElementDescriptions then return end
+	for _, description in root:EnumerateElementDescriptions() do
+		local selected = description.isSelected
+		if type(selected) == "function" then
+			description:SetIsSelected(function(...)
+				if Internal:IsSettingsRowCurrent(token) then return selected(...) end
+				return false
+			end)
+		end
+		local responder = description.responder
+		if type(responder) == "function" then
+			description:SetResponder(function(...)
+				if Internal:IsSettingsRowCurrent(token) then return responder(...) end
+			end)
+		end
+		self:GuardSettingsMenu(description, token)
+	end
+end
+
+function Internal:HookSettingsInputs(control)
+	if not control._eqolSettingsInputHooks then
+		control._eqolSettingsInputHooks = true
+		if control.HasScript and control:HasScript("OnMouseDown") then
+			control:HookScript("OnMouseDown", function(widget, button)
+				local owner = Internal:FindSettingsRow(widget)
+				if owner and button then
+					local token = Internal:CaptureSettingsRow(owner)
+					token.button = button
+					Internal.settingsMouseOwners = Internal.settingsMouseOwners or {}
+					Internal.settingsMouseOwners[button] = token
+				end
+			end)
+			control:HookScript("OnMouseUp", function(_, button)
+				local owners = Internal.settingsMouseOwners
+				local token = owners and owners[button]
+				if token and not token.discard then owners[button] = nil end
+			end)
+		end
+		if control.HasScript and control:HasScript("OnEditFocusGained") then
+			control:HookScript("OnEditFocusGained", function(widget)
+				local owner = Internal:FindSettingsRow(widget)
+				if owner then widget._eqolSettingsFocusToken = Internal:CaptureSettingsRow(owner) end
+			end)
+		end
+	end
+	for _, child in ipairs({ control:GetChildren() }) do self:HookSettingsInputs(child) end
+end
+
+function Internal:CanCommitSettingsMouse(row)
+	for button, token in pairs(self.settingsMouseOwners or {}) do
+		if token.row == row and (token.discard or not self:IsSettingsRowCurrent(token)) then
+			if self.settingsMouseCleanupScheduled or (_G.IsMouseButtonDown and _G.IsMouseButtonDown(button)) then
+				return false
+			end
+			self.settingsMouseOwners[button] = nil
+		end
+	end
+	return true
+end
+
+function Internal:CanCommitSettingsInput(control)
+	return not self.settingsInputDiscarding and (not control._eqolSettingsFocusToken or self:IsSettingsRowCurrent(control._eqolSettingsFocusToken))
+end
+
+function Internal:InitializeSettingsRow(row)
+	row._eqolSettingsRow = self
+	row._eqolSettingsVersion = 0
+	local setup = row.Setup
+	if setup then
+		row.Setup = function(widget, ...)
+			widget._eqolSettingsVersion = widget._eqolSettingsVersion + 1
+			setup(widget, ...)
+			Internal:HookSettingsInputs(widget)
+		end
+	end
+	for _, dropdown in pairs({ row.Dropdown, row.OldDropdown, row.Control and row.Control.Dropdown }) do
+		if dropdown.SetupMenu and not dropdown._eqolSettingsMenuGuard then
+			dropdown._eqolSettingsMenuGuard = true
+			local setupMenu = dropdown.SetupMenu
+			dropdown.SetupMenu = function(widget, generator, ...)
+				local token = Internal:CaptureSettingsRow(row)
+				return setupMenu(widget, function(owner, root)
+					if not Internal:IsSettingsRowCurrent(token, true) then return end
+					local menuToken = Internal:CaptureSettingsRow(row)
+					generator(owner, root)
+					Internal:GuardSettingsMenu(root, menuToken)
+				end, ...)
+			end
+		end
+	end
+	return row
+end
+
+function Internal:RetireSettingsRow(row)
+	self:CloseSettingsInteractions(false, row)
+	row._eqolSettingsVersion = (row._eqolSettingsVersion or 0) + 1
+end
+
 -- Pools ----------------------------------------------------------------------------
 local Pools = {}
 
 function Pools:Create(kind, creator, resetter)
-	local pool = CreateUnsecuredObjectPool(creator, resetter)
+	local pool = CreateUnsecuredObjectPool(function(...)
+		return Internal:InitializeSettingsRow(creator(...))
+	end, function(owner, row, ...)
+		Internal:RetireSettingsRow(row)
+		resetter(owner, row, ...)
+	end)
 	local acquire = pool.Acquire
 	pool.Acquire = function(poolObj, parent)
 		local obj, new = acquire(poolObj)
@@ -2193,6 +2864,91 @@ local function dropdownSet(data)
 	Internal:RequestRefreshSettings()
 end
 
+do
+	local function playSoundDropdownPreview(data, option)
+		if not (data and option) then return end
+		local value = option.value ~= nil and option.value or option.text
+		if value == nil or value == "" then return end
+
+		if type(data.previewSoundFunc) == "function" then
+			local ok = pcall(data.previewSoundFunc, value, option, data)
+			if ok then return end
+		end
+
+		local sound
+		if type(data.soundResolver) == "function" then
+			local ok, resolved = pcall(data.soundResolver, value, option, data)
+			if ok and resolved then sound = resolved end
+		end
+		local stub = not private and _G.LibStub
+		if not sound and stub and type(value) == "string" then
+			local lsm = stub("LibSharedMedia-3.0", true)
+			if lsm then sound = lsm:Fetch("sound", value, true) end
+		end
+		sound = sound or value
+
+		local channel = data.playbackChannel or "Master"
+		local soundID = tonumber(sound)
+		if soundID and _G.PlaySound then
+			_G.PlaySound(soundID, channel)
+		elseif type(sound) == "string" and sound ~= "" and _G.PlaySoundFile then
+			_G.PlaySoundFile(sound, channel)
+		end
+	end
+
+	function Internal:AttachSoundDropdownPreview(description, data, option, token)
+		if not (description and description.AddInitializer) then
+			return
+		end
+		description:AddInitializer(function(button)
+			local label = button.fontString
+			local value = option and (option.value ~= nil and option.value or option.text)
+			if not (label and button.AttachFrame) or value == nil or value == "" then
+				return
+			end
+			local preview = button:AttachFrame("Button")
+			preview:SetFrameStrata(button:GetFrameStrata())
+			preview:SetFrameLevel(button:GetFrameLevel() + 2)
+			preview:SetSize(18, 18)
+			-- An attached region contributes to the menu width and is recycled with the row.
+			preview:SetPoint("LEFT", label, "RIGHT", 8, 0)
+			preview:SetMouseClickEnabled(true)
+			preview:SetMouseMotionEnabled(true)
+			if preview.SetPropagateMouseClicks then
+				preview:SetPropagateMouseClicks(false)
+			end
+			local icon = preview:AttachTexture()
+			icon:SetAllPoints()
+			icon:SetTexture([[Interface\Common\VoiceChat-Speaker]])
+			icon:SetVertexColor(0.78, 0.72, 0.62, 1)
+			icon:Show()
+			preview:SetScript("OnEnter", function(widget)
+				icon:SetVertexColor(1, 0.82, 0.35, 1)
+				if GameTooltip then
+					GameTooltip:SetOwner(widget, "ANCHOR_RIGHT")
+					GameTooltip:SetText(option.text or option.label or _G.SOUND or "Sound")
+					GameTooltip:Show()
+				end
+			end)
+			preview:SetScript("OnLeave", function()
+				icon:SetVertexColor(0.78, 0.72, 0.62, 1)
+				if GameTooltip then
+					GameTooltip:Hide()
+				end
+			end)
+			preview:SetScript("OnClick", function(widget, mouseButton)
+				if mouseButton == "LeftButton" and Internal:IsSettingsRowCurrent(token) then
+					if widget.StopPropagation then
+						widget:StopPropagation()
+					end
+					playSoundDropdownPreview(data, option)
+				end
+			end)
+			preview:Show()
+		end)
+	end
+end
+
 local function buildDropdown()
 	local mixin = {}
 
@@ -2219,19 +2975,38 @@ local function buildDropdown()
 				if data.height then
 					rootDescription:SetScrollMode(data.height)
 				end
-				pcall(data.generator, owner, rootDescription, data)
+				if data.kind == lib.SettingType.SoundDropdown then
+					local token = Internal:CaptureSettingsRow(self)
+					local function attachPreview(description, value, label)
+						local option = type(value) == "table" and value or { value = value, text = label }
+						Internal:AttachSoundDropdownPreview(description, data, option, token)
+					end
+					pcall(data.generator, owner, rootDescription, data, attachPreview)
+				else
+					pcall(data.generator, owner, rootDescription, data)
+				end
 			end)
 		elseif data.values then
 			self.Dropdown:SetupMenu(function(_, rootDescription)
 				if data.height then
 					rootDescription:SetScrollMode(data.height)
 				end
-				for _, value in next, data.values do
-					rootDescription:CreateRadio(value.text, dropdownGet, dropdownSet, {
-						get = data.get,
-						set = data.set,
-						value = value.value or value.text,
-					})
+				local values = data.values
+				if type(values) == "function" then
+					values = values(lib.activeLayoutName, lib:GetActiveLayoutIndex())
+				end
+				local isSound = data.kind == lib.SettingType.SoundDropdown
+				local token = isSound and Internal:CaptureSettingsRow(self)
+				for _, value in next, values or {} do
+					local label = value.text or value.label
+					local option = { get = data.get, set = data.set, value = value.value, text = label }
+					if option.value == nil then
+						option.value = label
+					end
+					local radio = rootDescription:CreateRadio(label, dropdownGet, dropdownSet, option)
+					if isSound then
+						Internal:AttachSoundDropdownPreview(radio, data, option, token)
+					end
 				end
 			end)
 		end
@@ -2291,7 +3066,6 @@ local function buildMultiDropdown()
 		self.setting = data
 		self.ignoreInLayout = nil
 		self.summaryAnchored = nil
-		self.summaryMeasure = nil
 		self.hideSummary = data.hideSummary or data.noSummary or data.summary == false
 		local selectionParent = selection and selection.parent
 
@@ -2351,18 +3125,49 @@ local function buildMultiDropdown()
 		end
 		self.fixedHeight = targetHeight
 		self:SetHeight(targetHeight)
-		if self.hideSummary and self.Summary then
-			self.Summary:Hide()
+		if self.Summary then
+			self.Summary:SetShown(not self.hideSummary)
 		end
 
 		self.Dropdown:SetupMenu(function(_, rootDescription)
 			if data.height then
 				rootDescription:SetScrollMode(data.height)
 			end
+			local groups, sections = {}, {}
 			for _, option in ipairs(resolveOptions(data, lib.activeLayoutName)) do
 				if option.value ~= nil then
+					local menu = rootDescription
+					local groupName = option.group
+					if type(groupName) == "string" and groupName ~= "" then
+						local group = groups[groupName]
+						if not group then
+							group = { menu = rootDescription:CreateButton(groupName), values = {} }
+							groups[groupName] = group
+							local token = Internal:CaptureSettingsRow(self)
+							group.menu:AddInitializer(function(button)
+								if not Internal:IsSettingsRowCurrent(token) then return end
+								local hasSelection
+								for _, value in ipairs(group.values) do
+									if self:IsSelected(value) then
+										hasSelection = true
+										break
+									end
+								end
+								button.fontString:SetTextToFit(groupName .. (hasSelection and " |TInterface\\Buttons\\UI-CheckBox-Check:16:16|t" or ""))
+							end)
+						end
+						group.values[#group.values + 1] = option.value
+						menu = group.menu
+					end
+
+					local section = option.menuSection
+					if section ~= nil then
+						if sections[menu] ~= nil and sections[menu] ~= section then menu:CreateDivider() end
+						sections[menu] = section
+					end
+
 					local label = option.label or option.text or tostring(option.value)
-					rootDescription:CreateCheckbox(label, function()
+					menu:CreateCheckbox(label, function()
 						return self:IsSelected(option.value)
 					end, function()
 						self:ToggleOption(option.value)
@@ -2580,7 +3385,6 @@ local function buildMultiDropdown()
 		frame:Hide()
 		frame.layoutIndex = nil
 		frame.summaryAnchored = nil
-		frame.summaryMeasure = nil
 	end
 end
 
@@ -2613,7 +3417,7 @@ local function buildColor()
 
 	function mixin:OnClick()
 		local prev = { r = self.r or 1, g = self.g or 1, b = self.b or 1, a = self.a }
-		ColorPickerFrame:SetupColorPickerAndShow({
+		Internal:ShowSettingsColorPicker(self, {
 			r = prev.r,
 			g = prev.g,
 			b = prev.b,
@@ -2767,7 +3571,7 @@ local function buildCheckboxColor()
 		if not apply then
 			return
 		end
-		ColorPickerFrame:SetupColorPickerAndShow({
+		Internal:ShowSettingsColorPicker(self, {
 			r = prev.r,
 			g = prev.g,
 			b = prev.b,
@@ -2948,7 +3752,7 @@ local function buildDropdownColor()
 		if not apply then
 			return
 		end
-		ColorPickerFrame:SetupColorPickerAndShow({
+		Internal:ShowSettingsColorPicker(self, {
 			r = prev.r,
 			g = prev.g,
 			b = prev.b,
@@ -3112,6 +3916,9 @@ local function buildInput()
 	end
 
 	function mixin:CommitInput()
+		if not Internal:CanCommitSettingsInput(self.Input) then
+			return
+		end
 		if not self.setting or self.readOnly then
 			self:SetValue(self.currentValue)
 			return
@@ -3313,7 +4120,7 @@ local function buildSlider()
 	end
 
 	function mixin:OnSliderValueChanged(value)
-		if not self.initInProgress then
+		if not self.initInProgress and Internal:CanCommitSettingsMouse(self) then
 			-- Avoid redundant setter calls on identical values (helps rapid slider drags).
 			if value ~= self.currentValue then
 				self.setting.set(lib.activeLayoutName, value, lib:GetActiveLayoutIndex())
@@ -3361,6 +4168,9 @@ local function buildSlider()
 		frame.Input = input
 
 		local function commitInput(box)
+			if not Internal:CanCommitSettingsInput(box) then
+				return
+			end
 			if not box:IsEnabled() then
 				return
 			end
@@ -3447,16 +4257,58 @@ local function buildDivider()
 		tex:SetAllPoints()
 		tex:SetTexture([[Interface\FriendsFrame\UI-FriendsFrame-OnlineDivider]])
 		frame.Divider = tex
+		function frame:ApplyLayout()
+			local heading = self.Heading
+			if heading and heading:IsShown() then
+				heading:SetWidth(0)
+				heading:SetWidth(math.max(1, math.min(heading:GetStringWidth(), self:GetWidth() - 48)))
+			end
+		end
+
 		function frame:Setup(data, selection)
 			self.setting = data
-			local height = getRowHeightOverride(selection and selection.parent, "divider")
-			if height then
-				self.fixedHeight = height
-				self:SetHeight(height)
-				if self.Divider then
-					self.Divider:SetHeight(height)
+			local hasLabel = type(data.label) == "string" and data.label ~= ""
+			if hasLabel and not self.Heading then
+				local label = self:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+				local font, size, flags = label:GetFont()
+				label:SetFont(font, size + 2, flags)
+				label:SetPoint("CENTER")
+				label:SetJustifyH("CENTER")
+				label:SetWordWrap(false)
+				self.Heading = label
+
+				local faint = _G.CreateColor(1, 0.82, 0, 0.04)
+				local strong = _G.CreateColor(1, 0.82, 0, 0.65)
+				local left = self:CreateTexture(nil, "ARTWORK")
+				left:SetPoint("LEFT", self, "LEFT", 4, 0)
+				left:SetPoint("RIGHT", label, "LEFT", -8, 0)
+				left:SetHeight(2)
+				left:SetColorTexture(1, 1, 1, 1)
+				left:SetGradient("HORIZONTAL", faint, strong)
+				self.HeadingLeft = left
+
+				local right = self:CreateTexture(nil, "ARTWORK")
+				right:SetPoint("LEFT", label, "RIGHT", 8, 0)
+				right:SetPoint("RIGHT", self, "RIGHT", -4, 0)
+				right:SetHeight(2)
+				right:SetColorTexture(1, 1, 1, 1)
+				right:SetGradient("HORIZONTAL", strong, faint)
+				self.HeadingRight = right
+			end
+			self.Divider:SetShown(not hasLabel)
+			if self.Heading then
+				self.Heading:SetShown(hasLabel)
+				self.HeadingLeft:SetShown(hasLabel)
+				self.HeadingRight:SetShown(hasLabel)
+				if hasLabel then
+					self.Heading:SetText(data.label)
+					self:ApplyLayout()
 				end
 			end
+			local height = getRowHeightOverride(selection and selection.parent, "divider") or (hasLabel and 20 or 16)
+			self.fixedHeight = height
+			self:SetHeight(height)
+			self.Divider:SetHeight(height)
 		end
 		return frame
 	end, function(_, frame)
@@ -3467,6 +4319,7 @@ local function buildDivider()
 end
 
 local getDialogFrame
+local getDialogSettings
 
 local function buildCollapsible()
 	return function()
@@ -3540,7 +4393,13 @@ local function buildCollapsible()
 					Collapse:Set(selectionParent, data.id or data.name, newState)
 				end
 				if State.collapseExclusiveFlags[selectionParent] and newState == false then
-					local settings = Internal:GetFrameSettings(selectionParent)
+					local dialog = Internal.dialog
+					local settings
+					if dialog and getDialogFrame(dialog) == selectionParent then
+						settings = getDialogSettings(dialog)
+					else
+						settings = Internal:GetFrameSettings(selectionParent)
+					end
 					if settings then
 						for _, other in ipairs(settings) do
 							if other ~= data and other.kind == lib.SettingType.Collapsible then
@@ -3597,6 +4456,7 @@ end
 local builders = {
 	[lib.SettingType.Checkbox] = buildCheckbox,
 	[lib.SettingType.Dropdown] = buildDropdown,
+	[lib.SettingType.SoundDropdown] = buildDropdown,
 	[lib.SettingType.MultiDropdown] = buildMultiDropdown,
 	[lib.SettingType.Slider] = buildSlider,
 	[lib.SettingType.Input] = buildInput,
@@ -3605,12 +4465,246 @@ local builders = {
 	[lib.SettingType.DropdownColor] = buildDropdownColor,
 	[lib.SettingType.Divider] = buildDivider,
 	[lib.SettingType.Collapsible] = buildCollapsible,
+	[lib.SettingType.Action] = function()
+		return function()
+			local button = CreateFrame("Button", nil, UIParent, "UIPanelButtonTemplate")
+			button.fixedHeight = 24
+			button:SetHeight(button.fixedHeight)
+
+			function button:Setup(data, selection)
+				self.setting, self.selection = data, selection
+				self:SetText(data.name or "")
+				local token = Internal:CaptureSettingsRow(self)
+				self:SetScript("OnClick", function()
+					if isInCombat() or not self:IsVisible() or not self:IsEnabled() or not Internal:CanCommitSettingsMouse(self)
+						or not Internal:IsSettingsRowCurrent(token, true)
+					then
+						return
+					end
+					local layoutName, layoutIndex = lib.activeLayoutName, lib:GetActiveLayoutIndex()
+					local generation = lib:GetContextGeneration()
+					if not evaluateVisibility(data, layoutName, layoutIndex) then
+						return
+					end
+					if data.isEnabled then
+						local ok, enabled = pcall(data.isEnabled, layoutName, layoutIndex)
+						if not ok or enabled == false then
+							return
+						end
+					elseif data.disabled then
+						local ok, disabled = pcall(data.disabled, layoutName, layoutIndex)
+						if ok and disabled == true then
+							return
+						end
+					end
+					if isInCombat() or generation ~= lib:GetContextGeneration() or not Internal:IsSettingsRowCurrent(token, true) then
+						return
+					end
+					if data.onClick then
+						securecallfunction(data.onClick, layoutName, layoutIndex)
+					end
+					Internal:RequestRefreshSettings()
+				end)
+				Util:ApplyTooltip(self, self, data.tooltip)
+			end
+			return button
+		end, function(_, button)
+			button:Hide()
+			button:SetScript("OnClick", nil)
+			Util:ApplyTooltip(button, button, nil)
+			button.setting, button.selection = nil, nil
+			button.layoutIndex, button.fixedWidth, button.ignoreInLayout = nil, nil, nil
+		end
+	end,
 	button = buildButton,
 }
 
 for kind, maker in pairs(builders) do
 	local creator, resetter = maker()
 	Pools:Create(kind, creator, resetter)
+end
+
+-- Read caches live only for one synchronous render. Later dropdown callbacks
+-- and other events must resolve their current settings independently.
+function Internal:GetSettingsReadCache(owner)
+	local scope = self.settingsReadScope
+	if not scope then return nil end
+	local cache = scope.caches[owner]
+	if not cache then cache = {}; scope.caches[owner] = cache end
+	return cache
+end
+
+function Internal:InvalidateSettingsReadCache(owner)
+	local scope = self.settingsReadScope
+	while scope do
+		scope.caches[owner] = nil
+		scope = scope.parent
+	end
+end
+
+function Internal:WithSettingsReadScope(callback, ...)
+	local previous = self.settingsReadScope
+	self.settingsReadScope = { parent = previous, caches = {} }
+	local function finish(ok, ...)
+		self.settingsReadScope = previous
+		-- A nested render may normalize or replace settings used by its caller.
+		if previous then previous.caches = {} end
+		if not ok then error((...), 0) end
+		return ...
+	end
+	return finish(pcall(callback, ...))
+end
+
+function Internal:IsSettingShown(data)
+	return evaluateVisibility(data, lib.activeLayoutName)
+end
+
+function Internal:LayoutSettingsRow(row, data, width)
+	width = math.max(1, width)
+	local kind, types = data.kind, lib.SettingType
+	local label = row.Label
+	if not label or kind == types.Divider or kind == types.Collapsible then return end
+	local rightInset, gap = 2, 8
+	local labelWidth = math.min(180, math.max(100, math.floor((width - gap) * 0.39)))
+	if data.labelWidth then labelWidth = math.max(1, math.min(tonumber(data.labelWidth) or labelWidth, width - 108)) end
+	local controlX = labelWidth + gap
+	local controlWidth = math.max(80, width - controlX - rightInset)
+	local function labelAt(left, available)
+		label:ClearAllPoints()
+		label:SetPoint("LEFT", row, "LEFT", left, 0)
+		label:SetWidth(math.max(1, available))
+		label:SetHeight(0)
+		label:SetWordWrap(true)
+	end
+	local function rightAlign(control)
+		control:ClearAllPoints()
+		control:SetPoint("RIGHT", row, "RIGHT", -rightInset, 0)
+	end
+	if kind == types.Checkbox then
+		labelAt(32, width - 32 - rightInset)
+	elseif kind == types.Color then
+		rightAlign(row.Button)
+		labelAt(0, width - row.Button:GetWidth() - gap - rightInset)
+	elseif kind == types.CheckboxColor then
+		rightAlign(row.Button)
+		labelAt(29, width - 29 - row.Button:GetWidth() - gap - rightInset)
+	elseif kind == types.Slider then
+		labelAt(0, labelWidth)
+		local value = data.allowInput and row.Input or row.Slider.RightText
+		local valueWidth = math.min(64, math.max(38, value and value.GetStringWidth and value:GetStringWidth() + 10 or 38))
+		row.Slider:ClearAllPoints()
+		row.Slider:SetPoint("LEFT", row, "LEFT", controlX, 0)
+		row.Slider:SetWidth(math.max(40, controlWidth - valueWidth - 6))
+		if row.Input then rightAlign(row.Input); row.Input:SetWidth(valueWidth) end
+		if row.Slider.RightText then rightAlign(row.Slider.RightText); row.Slider.RightText:SetWidth(valueWidth); row.Slider.RightText:SetJustifyH("RIGHT") end
+	elseif kind == types.Dropdown or kind == types.SoundDropdown or kind == types.MultiDropdown or kind == types.DropdownColor then
+		labelAt(0, labelWidth)
+		if kind == types.DropdownColor then
+			rightAlign(row.Button)
+			controlWidth = math.max(1, controlWidth - row.Button:GetWidth() - 4)
+		end
+		if row.Control then
+			row.Control:ClearAllPoints()
+			row.Control:SetPoint("LEFT", row, "LEFT", controlX, 0)
+			row.Control:SetSize(controlWidth, 30)
+		end
+		for _, dropdown in pairs({ row.Control and row.Control.Dropdown, row.OldDropdown }) do
+			dropdown:ClearAllPoints()
+			dropdown:SetPoint("LEFT", row, "LEFT", controlX, 0)
+			dropdown:SetWidth(controlWidth)
+		end
+		if row.RefreshSummary then row.summaryAnchored = nil; row:RefreshSummary() end
+	elseif kind == types.Input then
+		labelAt(0, labelWidth)
+		rightAlign(row.Input)
+		row.Input:SetWidth(controlWidth)
+	end
+	row._navigationBaseHeight = row._navigationBaseHeight or row:GetHeight()
+	local height = math.max(row._navigationBaseHeight, label:GetStringHeight() + 4)
+	row.fixedHeight = height
+	row:SetHeight(height)
+end
+
+function Internal.CreateSettingsView(_, parent)
+	local view = { parent = parent, pools = {}, rows = {} }
+	function view:Release()
+		for _, pool in pairs(self.pools) do
+			pool:ReleaseAll()
+		end
+		self.rows = {}
+	end
+	function view:IsSettingShown(data) return evaluateVisibility(data, lib.activeLayoutName) end
+	local function render(self, settings, selection)
+		self:Release()
+		local layoutName, layoutIndex = lib.activeLayoutName, lib:GetActiveLayoutIndex()
+		local offset, pendingDivider = 0, nil
+		local function append(data)
+			local maker = builders[data.kind]
+			if not maker or data.kind == lib.SettingType.Collapsible or data.kind == "button" then return end
+			local pool = self.pools[data.kind]
+			if not pool then
+				local creator, resetter = maker()
+				pool = CreateUnsecuredObjectPool(function(...)
+					local row = Internal:InitializeSettingsRow(creator(...))
+					row._settingsViewDefaultHeight = row:GetHeight()
+					row._settingsViewDefaultFixedHeight = row.fixedHeight
+					return row
+				end, function(owner, row, ...)
+					Internal:RetireSettingsRow(row)
+					resetter(owner, row, ...)
+					row:ClearAllPoints()
+					row.setting, row.selection = nil, nil
+				end)
+				self.pools[data.kind] = pool
+			end
+			local row = pool:Acquire()
+			row:SetParent(self.parent)
+			row.fixedWidth = self.parent:GetWidth()
+			ApplySettingsRowWidth(row, self.parent)
+			row.fixedHeight = row._settingsViewDefaultFixedHeight
+			row:SetHeight(row.fixedHeight or row._settingsViewDefaultHeight)
+			row:Setup(data, selection)
+			row._navigationBaseHeight = row.fixedHeight or row:GetHeight()
+			row.setting = data
+			if row.SetEnabled then
+				local enabled = true
+				if data.isEnabled then
+					local ok, result = pcall(data.isEnabled, layoutName, layoutIndex)
+					enabled = ok and result ~= false
+				elseif data.disabled then
+					local ok, result = pcall(data.disabled, layoutName, layoutIndex)
+					enabled = not (ok and result == true)
+				end
+				row:SetEnabled(enabled)
+			end
+			Internal:LayoutSettingsRow(row, data, row.fixedWidth)
+			row:ClearAllPoints()
+			row:SetPoint("TOPLEFT", self.parent, "TOPLEFT", 0, -offset)
+			row:Show()
+			if row.Layout then row:Layout() end
+			row._settingsViewOffset = offset
+			self.rows[data] = row
+			offset = offset + row:GetHeight() + getFrameSettingsSpacing(selection and selection.parent)
+		end
+		for _, data in ipairs(settings) do
+			local visible = evaluateVisibility(data, layoutName, layoutIndex)
+			if data.kind == lib.SettingType.Divider then
+				pendingDivider = visible and data or nil
+			elseif visible then
+				if pendingDivider then
+					if offset > 0 or (pendingDivider.name and pendingDivider.name ~= "") or (type(pendingDivider.label) == "string" and pendingDivider.label ~= "") then
+						append(pendingDivider)
+					end
+					pendingDivider = nil
+				end
+				append(data)
+			end
+		end
+		self.parent:SetHeight(math.max(1, offset))
+		return self.rows
+	end
+	function view:Render(settings, selection) return Internal:WithSettingsReadScope(render, self, settings, selection) end
+	return view
 end
 
 -- Dialog ---------------------------------------------------------------------------
@@ -3684,7 +4778,7 @@ local function getDialogTitle(dialog)
 	return frame.editModeName or (frame.GetName and frame:GetName()) or ""
 end
 
-local function getDialogSettings(dialog)
+function getDialogSettings(dialog)
 	if not dialog then
 		return nil, 0
 	end
@@ -3695,6 +4789,10 @@ local function getDialogSettings(dialog)
 	end
 	local frame = getDialogFrame(dialog)
 	if frame then
+		if dialog.checkedFrameSettings then
+			local registered = State.settingSheets[frame]
+			return registered, registered and #registered or 0
+		end
 		return Internal:GetFrameSettings(frame)
 	end
 	return nil, 0
@@ -3991,12 +5089,58 @@ function Dialog:Update(selection)
 	if not context then
 		return
 	end
+	local checkedFrameSettings = context.mode == "edit" and Internal.CreateSettingsNavigation
+		and type(context.settings) ~= "table"
+	if checkedFrameSettings then
+		Internal:EnsureFrameSettings(context.frame)
+	end
+	local options = context.settingsNavigation
+	if options == nil and context.mode == "edit" then
+		options = Internal.navigationOptions and Internal.navigationOptions[context.frame]
+	end
+	local useNavigation = options and Internal.CreateSettingsNavigation
+	local previous = self.navigationActive and self.Navigation
+	local changingContext = self.context and (getDialogFrame(self) ~= context.frame or self.mode ~= context.mode
+		or ((not not previous) ~= (not not useNavigation))
+		or (previous and options and (previous.scopeKey ~= (options.scopeKey or context.mode) or previous.stateKey ~= options.stateKey)))
+	if not changingContext and self.context and not useNavigation and self:IsShown() and Internal:IsSettingsInteractionActive() then
+		Internal:RequestDialogSettingsUpdate(self, context)
+		return
+	end
+	Internal.pendingDialogSettingsUpdate = nil
+	if changingContext then
+		Internal:CloseSettingsInteractions(true)
+	end
 	self.context = context
+	self.checkedFrameSettings = checkedFrameSettings
 	self.mode = context.mode
 	self.selection = context.selection
 	local frame = getDialogFrame(self)
 	self.Title:SetText(getDialogTitle(self))
 	self:ApplyLayoutOverrides()
+	if useNavigation then
+		self.Navigation = self.Navigation or Internal:CreateSettingsNavigation(self)
+		if not previous then
+			self.legacyWidth = self.legacyWidth or self:GetWidth()
+			Pools:ReleaseAll()
+		end
+		self.navigationActive = true
+		self.SettingsScroll:Hide()
+		self.Buttons:Hide()
+		self.Navigation:Activate(frame, options, getDialogTitle(self))
+	elseif self.legacyWidth then
+		if previous then
+			previous:Deactivate()
+		end
+		self.navigationActive = nil
+		self:SetWidth(self.legacyWidth)
+		self.legacyWidth = nil
+		self.SettingsScroll:Show()
+		self.Title:ClearAllPoints()
+		self.Title:SetPoint("TOP", 0, -15)
+		self.Title:SetWidth(0)
+		self.Title:SetJustifyH("CENTER")
+	end
 	local allowOverlayToggle = self.mode == "edit" and State.overlayToggleFlags[frame] == true
 	if self.HideLabelButton then
 		if allowOverlayToggle then
@@ -4010,19 +5154,22 @@ function Dialog:Update(selection)
 			end
 		end
 	end
-	self:UpdateSettings()
-	self:UpdateButtons()
-	FixScrollBarInside(self.SettingsScroll)
-	UpdateScrollChildWidth(self)
+	if not self.navigationActive then
+		self:UpdateSettings()
+		self:UpdateButtons()
+		FixScrollBarInside(self.SettingsScroll)
+		UpdateScrollChildWidth(self)
+	end
 	local appliedPositionOverride = applyDialogPositionOverride(self)
 	if not self:IsShown() and not appliedPositionOverride then
 		applyDialogPosition(self)
 	end
 	self:Show()
 	self:Layout()
+	self.checkedFrameSettings = nil
 end
 
-function Dialog:UpdateSettings()
+local function updateDialogSettings(self)
 	Pools:ReleaseAll()
 	local settings, num = getDialogSettings(self)
 	local layoutName = lib.activeLayoutName
@@ -4090,7 +5237,18 @@ function Dialog:UpdateSettings()
 	end
 end
 
+function Dialog:UpdateSettings()
+	if self.navigationActive then
+		return self.Navigation:Queue()
+	end
+	return Internal:WithSettingsReadScope(updateDialogSettings, self)
+end
+
 function Dialog:UpdateButtons()
+	if self.navigationActive then
+		return self.Navigation:Queue()
+	end
+	self.Buttons:Show()
 	local buttonPool = Pools:Get("button")
 	if buttonPool then
 		buttonPool:ReleaseAll()
@@ -4165,6 +5323,35 @@ function Dialog:UpdateButtons()
 	applyDialogButtonWidths(self)
 end
 
+function Dialog:GetNavigationSettings()
+	return getDialogSettings(self)
+end
+
+function Dialog:GetNavigationButtons()
+	local registered = getDialogButtons(self)
+	local buttons = {}
+	for _, data in ipairs(registered or {}) do
+		buttons[#buttons + 1] = data
+	end
+	local _, count = getDialogSettings(self)
+	if count > 0 and getDialogShowSettingsReset(self) then
+		buttons[#buttons + 1] = { text = RESET_TO_DEFAULT, click = function()
+			if self.Navigation.ConfirmFrameReset then
+				self.Navigation:ConfirmFrameReset()
+			else
+				self:ResetSettings()
+			end
+		end }
+	end
+	if getDialogShowReset(self) then
+		buttons[#buttons + 1] = { text = HUD_EDIT_MODE_RESET_POSITION, click = function()
+			self:ResetPosition()
+			self:UpdateButtons()
+		end }
+	end
+	return buttons
+end
+
 function Dialog:ResetSettings()
 	local settings, num = getDialogSettings(self)
 	if num > 0 then
@@ -4198,7 +5385,7 @@ function Dialog:ResetSettings()
 				end
 			end
 		end
-		self:Update(self.selection)
+		self:Update(self.context or self.selection)
 	end
 end
 
@@ -4420,6 +5607,9 @@ function Internal.CreateDialog()
 	if not dialog._eqolOriginalLayout then
 		dialog._eqolOriginalLayout = dialog.Layout
 		dialog.Layout = function(self, ...)
+			if self.navigationActive then
+				return
+			end
 			self:ApplySettingsScrollLimit()
 			applyDialogButtonWidths(self)
 			return self:_eqolOriginalLayout(...)
@@ -4427,6 +5617,12 @@ function Internal.CreateDialog()
 	end
 
 	dialog:HookScript("OnHide", function(self)
+		Internal.pendingDialogSettingsUpdate = nil
+		Internal:CloseSettingsInteractions(true)
+		if self.navigationActive then
+			self.Navigation:Deactivate()
+			self.navigationActive = nil
+		end
 		if self.mode == "standalone" then
 			local context = self.context
 			self.context = nil
@@ -4475,10 +5671,11 @@ local function deriveAnchorAndOffset(frame)
 		return
 	end
 
-	local left = frame:GetLeft() * scale
-	local right = frame:GetRight() * scale
-	local top = frame:GetTop() * scale
-	local bottom = frame:GetBottom() * scale
+	local left, right, top, bottom = frame:GetLeft(), frame:GetRight(), frame:GetTop(), frame:GetBottom()
+	if not (left and right and top and bottom) then
+		return
+	end
+	left, right, top, bottom = left * scale, right * scale, top * scale, bottom * scale
 	local parentWidth, parentHeight = parent:GetSize()
 
 	-- Distance helpers
@@ -4515,6 +5712,16 @@ local function deriveAnchorAndOffset(frame)
 end
 
 local function adjustPosition(frame, dx, dy)
+	local anchor = Internal:IsAnchorModeActive() and Internal.anchorModeConfig
+	local generation = lib:GetContextGeneration()
+	if anchor and type(anchor.dragStart) == "function" then
+		anchor.dragStart(frame)
+		if generation ~= lib:GetContextGeneration() or anchor ~= Internal.anchorModeConfig
+			or not Internal:IsAnchorModeActive() or isInCombat()
+		then
+			return
+		end
+	end
 	local scale = frame:GetScale() or 1
 	local point, relativeTo, relativePoint, x, y = frame:GetPoint(1)
 	if not point then
@@ -4524,6 +5731,12 @@ local function adjustPosition(frame, dx, dy)
 	y = (y or 0) + dy / scale
 	frame:ClearAllPoints()
 	frame:SetPoint(point, relativeTo or UIParent, relativePoint or point, x, y)
+	if anchor then
+		if type(anchor.dragStop) == "function" then
+			anchor.dragStop(frame)
+		end
+		return
+	end
 	Internal:TriggerCallback(frame, point, roundOffset(x), roundOffset(y))
 end
 
@@ -4536,7 +5749,12 @@ local function resetSelectionIndicators(force)
 	end
 	for frame, selection in next, State.selectionRegistry do
 		if selection.isSelected then
-			frame:SetMovable(false)
+			if isInCombat() and frame.IsProtected and frame:IsProtected() then
+				Internal.pendingMovabilityReset = Internal.pendingMovabilityReset or {}
+				Internal.pendingMovabilityReset[frame] = selection
+			else
+				frame:SetMovable(false)
+			end
 		end
 		local keepHidden = selection.overlayHidden
 		if not lib.isEditing then
@@ -4563,38 +5781,132 @@ local function hideOverlapMenu()
 	end
 end
 
-local function beginSelectionDrag(self)
-	if isInCombat() then
+function Internal:ClearSelectionSnapPreview(frame)
+	local manager = EditModeManagerFrame
+	if manager and manager.snapPreviewFrame == frame and manager.ClearSnapPreviewFrame then
+		if isInCombat() then
+			self.pendingSnapPreview = frame
+		else
+			manager:ClearSnapPreviewFrame()
+		end
+	end
+end
+
+function Internal:FinishCanceledSelectionDrag()
+	local active = self.activeSelectionDrag
+	local frame, preview = self.pendingDragStop, self.pendingSnapPreview
+	self.pendingDragStop, self.pendingSnapPreview = nil, nil
+	local movable = self.pendingMovabilityReset
+	self.pendingMovabilityReset = nil
+	if movable then
+		for pendingFrame, selection in pairs(movable) do
+			if State.selectionRegistry[pendingFrame] == selection and (not active or active.frame ~= pendingFrame) then
+				pendingFrame:SetMovable(false)
+			end
+		end
+	end
+	if frame and (not active or active.frame ~= frame) then
+		frame:StopMovingOrSizing()
+	end
+	if preview and (not active or active.frame ~= preview) then
+		self:ClearSelectionSnapPreview(preview)
+	end
+end
+
+function Internal:CancelSelectionDrag()
+	local context = self.activeSelectionDrag
+	if not context then
 		return
+	end
+	self.activeSelectionDrag = nil
+	local frame = context.frame
+	if isInCombat() and frame.IsProtected and frame:IsProtected() then
+		self.pendingDragStop = frame
+	else
+		frame:StopMovingOrSizing()
+	end
+	self:ClearSelectionSnapPreview(frame)
+	if context.handler == State.frameHandlers[frame] and context.selection == State.selectionRegistry[frame] then
+		if context.anchor then
+			if type(context.anchor.dragCancel) == "function" then
+				securecallfunction(context.anchor.dragCancel, frame)
+			end
+		else
+			local defaults = State.defaultPositions[frame]
+			if defaults and type(defaults.onDragCancel) == "function" then
+				securecallfunction(defaults.onDragCancel, frame)
+			end
+		end
+	end
+end
+
+local function beginSelectionDrag(self)
+	local frame = self.parent
+	if isInCombat() or State.selectionRegistry[frame] ~= self then
+		return
+	end
+	local generation = lib:GetContextGeneration()
+	local previous = Internal.activeSelectionDrag
+	if not isDragAllowed(frame) or Internal.activeSelectionDrag ~= previous then
+		return
+	end
+	Internal:CancelSelectionDrag()
+	if isInCombat() or generation ~= lib:GetContextGeneration()
+		or State.selectionRegistry[frame] ~= self or Internal.activeSelectionDrag
+	then
+		return
+	end
+	local anchor = Internal:IsAnchorModeActive() and Internal.anchorModeConfig
+	if anchor and type(anchor.dragStart) == "function" then
+		anchor.dragStart(frame)
+		if anchor ~= Internal.anchorModeConfig or not Internal:IsAnchorModeActive() or isInCombat()
+			or generation ~= lib:GetContextGeneration() or State.selectionRegistry[frame] ~= self or Internal.activeSelectionDrag
+		then
+			return
+		end
 	end
 	hideOverlapMenu()
-	if not isDragAllowed(self.parent) then
-		return
-	end
-	self.parent:StartMoving()
-	if EditModeMagnetismManager and EditModeManagerFrame and EditModeManagerFrame.SetSnapPreviewFrame then
-		EditModeManagerFrame:SetSnapPreviewFrame(self.parent)
+	frame:SetMovable(true)
+	frame:StartMoving()
+	Internal.activeSelectionDrag = {
+		frame = frame,
+		selection = self,
+		handler = State.frameHandlers[frame],
+		generation = generation,
+		anchor = anchor,
+	}
+	if not anchor and EditModeMagnetismManager and EditModeManagerFrame and EditModeManagerFrame.SetSnapPreviewFrame then
+		EditModeManagerFrame:SetSnapPreviewFrame(frame)
 	end
 end
 
 local function finishSelectionDrag(self)
-	local parent = self.parent
-	parent:StopMovingOrSizing()
-	if EditModeManagerFrame and EditModeManagerFrame.ClearSnapPreviewFrame then
-		EditModeManagerFrame:ClearSnapPreviewFrame()
-	end
-	if isInCombat() then
+	local context = Internal.activeSelectionDrag
+	if not context or context.selection ~= self then
 		return
 	end
-	if not isDragAllowed(parent) then
+	local parent = context.frame
+	local allowed = not isInCombat() and isDragAllowed(parent)
+	if Internal.activeSelectionDrag ~= context then
 		return
 	end
-	if
-		EditModeManagerFrame
-		and EditModeManagerFrame.IsSnapEnabled
-		and EditModeManagerFrame:IsSnapEnabled()
-		and EditModeMagnetismManager
+	local anchor = Internal:IsAnchorModeActive() and Internal.anchorModeConfig
+	if not allowed or anchor ~= context.anchor or context.generation ~= lib:GetContextGeneration() or context.handler ~= State.frameHandlers[parent]
+		or State.selectionRegistry[parent] ~= self
 	then
+		Internal:CancelSelectionDrag()
+		return
+	end
+	Internal.activeSelectionDrag = nil
+	parent:StopMovingOrSizing()
+	Internal:ClearSelectionSnapPreview(parent)
+	if anchor then
+		if type(anchor.dragStop) == "function" then
+			anchor.dragStop(parent)
+		end
+		return
+	end
+	if EditModeMagnetismManager and EditModeManagerFrame and EditModeManagerFrame.IsSnapEnabled and EditModeManagerFrame:IsSnapEnabled() then
 		EditModeMagnetismManager:ApplyMagnetism(parent)
 	end
 	local point, x, y = deriveAnchorAndOffset(parent)
@@ -4683,6 +5995,13 @@ local function selectSelection(selection)
 	if isInCombat() or not selection then
 		return
 	end
+	local anchor = Internal:IsAnchorModeActive() and Internal.anchorModeConfig
+	if anchor and type(anchor.select) == "function" and anchor.select(selection.parent) == true then
+		if not isInCombat() then
+			selection.parent:SetMovable(isDragAllowed(selection.parent))
+		end
+		return
+	end
 	resetSelectionIndicators()
 	if EditModeManagerFrame and EditModeManagerFrame.ClearSelectedSystem then
 		EditModeManagerFrame:ClearSelectedSystem()
@@ -4695,6 +6014,68 @@ local function selectSelection(selection)
 			Internal.dialog:Update(selection)
 		end
 	end
+end
+
+function Internal:FocusSettingGroup(frame, groupId)
+	if not (frame and groupId) then
+		return false
+	end
+	local dialog = self.dialog
+	local current = dialog and dialog:IsShown() and getDialogFrame(dialog) == frame
+	if current and dialog.navigationActive then
+		return dialog.Navigation.FocusGroup and dialog.Navigation:FocusGroup(groupId) or false
+	end
+	self:EnsureFrameSettings(frame)
+	if not current and self.CreateSettingsNavigation and self.navigationOptions and self.navigationOptions[frame] then
+		self.pendingNavigationFocus = self.pendingNavigationFocus or setmetatable({}, { __mode = "k" })
+		self.pendingNavigationFocus[frame] = groupId
+		return true
+	end
+	local settings
+	if current then
+		settings = getDialogSettings(dialog)
+	else
+		settings = self:GetFrameSettings(frame)
+	end
+	local found
+	for _, data in ipairs(settings or {}) do
+		if data.kind == lib.SettingType.Collapsible and (data.id or data.name) == groupId then
+			found = true
+			break
+		end
+	end
+	if not found then
+		return false
+	end
+	for _, data in ipairs(settings) do
+		if data.kind == lib.SettingType.Collapsible then
+			local id = data.id or data.name
+			if id then
+				local collapsed = id ~= groupId
+				if data.setCollapsed then
+					data.setCollapsed(lib.activeLayoutName, collapsed, lib:GetActiveLayoutIndex())
+				else
+					Collapse:Set(frame, id, collapsed)
+				end
+			end
+		end
+	end
+	if current then
+		dialog:Update(dialog.context)
+	end
+	return true
+end
+
+function lib:OpenFrameSettings(frame, groupId)
+	local selection = frame and State.selectionRegistry[frame]
+	if not (lib.isEditing and selection and not isInCombat() and not Internal:IsAnchorModeActive()) then
+		return false
+	end
+	if groupId then
+		Internal:FocusSettingGroup(frame, groupId)
+	end
+	selectSelection(selection)
+	return Internal.dialog and Internal.dialog:IsShown() and getDialogFrame(Internal.dialog) == frame or false
 end
 
 local function showOverlapMenu(hits, cursorX, cursorY, primary)
@@ -4756,11 +6137,13 @@ local function handleSelectionMouseDown(self)
 	hideOverlapMenu()
 	local cx, cy = getCursorPositionUI()
 	local hits = collectOverlappingSelections(cx, cy)
-	if #hits <= 1 and self.isSelected then
+	if #hits <= 1 and self.isSelected and not Internal:IsAnchorModeActive() then
 		return
 	end
 	if #hits > 1 then
-		selectSelection(self)
+		if not Internal:IsAnchorModeActive() then
+			selectSelection(self)
+		end
 		showOverlapMenu(hits, cx, cy, self)
 		return
 	end
@@ -4788,12 +6171,15 @@ overlapGlobalFrame:RegisterEvent("GLOBAL_MOUSE_DOWN")
 overlapGlobalFrame:SetScript("OnEvent", overlapGlobalMouseDown)
 
 local function onEditModeEnter()
+	Internal:EnsureAnchorModeButton()
+	lib:InvalidateContext("enter")
 	-- GetLayouts is allocation-heavy; only refresh when cache is missing.
 	if not lib.activeLayoutIndex or not State.layoutSnapshot then
 		updateActiveLayoutFromAPI()
 	end
 	restoreManagerExtraFrames(true)
 	lib.isEditing = true
+	Internal:UpdateAnchorModeButton()
 	resetSelectionIndicators()
 	Internal:RefreshManagerTogglePanel()
 	for _, callback in next, lib.eventHandlersEnter do
@@ -4802,7 +6188,9 @@ local function onEditModeEnter()
 end
 
 local function onEditModeExit()
+	lib:InvalidateContext("exit")
 	lib.isEditing = false
+	Internal:UpdateAnchorModeButton()
 	resetSelectionIndicators(true)
 	hideOverlapMenu()
 	updateManagerEyeButton()
@@ -4819,6 +6207,7 @@ lib.eventHandlersLayoutAdded = lib.eventHandlersLayoutAdded or {}
 lib.eventHandlersLayoutDeleted = lib.eventHandlersLayoutDeleted or {}
 lib.eventHandlersLayoutRenamed = lib.eventHandlersLayoutRenamed or {}
 lib.eventHandlersSpec = lib.eventHandlersSpec or {}
+lib.eventHandlersContext = lib.eventHandlersContext or {}
 lib.eventHandlersLayoutDuplicate = lib.eventHandlersLayoutDuplicate or {}
 
 function Internal:EnsureDialog()
@@ -4839,12 +6228,18 @@ function Internal:EnsureDialog()
 		combatWatcher:RegisterUnitEvent("PLAYER_SPECIALIZATION_CHANGED", "player")
 		combatWatcher:SetScript("OnEvent", function(_, event)
 			if event == "PLAYER_REGEN_DISABLED" then
+				Internal:CancelSelectionDrag()
+				hideOverlapMenu()
 				resetSelectionIndicators()
-			elseif event == "PLAYER_REGEN_ENABLED" and lib.isEditing then
-				resetSelectionIndicators()
+			elseif event == "PLAYER_REGEN_ENABLED" then
+				Internal:FinishCanceledSelectionDrag()
+				if lib.isEditing then
+					resetSelectionIndicators()
+				end
 			elseif event == "PLAYER_SPECIALIZATION_CHANGED" then
 				Layout:HandleSpecChanged()
 			end
+			Internal:UpdateAnchorModeButton()
 			if lib.isEditing then
 				Internal:RefreshManagerTogglePanel()
 			end
@@ -4898,10 +6293,18 @@ function lib:AddFrame(frame, callback, default)
 	selection:SetScript("OnDragStart", beginSelectionDrag)
 	selection:SetScript("OnDragStop", finishSelectionDrag)
 	selection:SetScript("OnKeyDown", function(selectionFrame, key)
-		if not selectionFrame.isSelected or isInCombat() then
+		if isInCombat() then
 			return
 		end
-		if not isDragAllowed(selectionFrame.parent) then
+		if Internal:IsAnchorModeActive() then
+			local anchor = Internal.anchorModeConfig
+			local canDrag = anchor.canDrag
+			if Internal.activeSelectionDrag or type(canDrag) ~= "function" or canDrag(selectionFrame.parent) ~= true
+				or anchor ~= Internal.anchorModeConfig or not Internal:IsAnchorModeActive()
+			then
+				return
+			end
+		elseif not selectionFrame.isSelected or not isDragAllowed(selectionFrame.parent) then
 			return
 		end
 		local step = IsShiftKeyDown() and 10 or 1
@@ -4943,18 +6346,18 @@ function lib:AddFrame(frame, callback, default)
 			State.dragPredicates[frame] = (default.allowDrag ~= nil) and default.allowDrag or default.dragEnabled
 		end
 	end
-	if select(4, GetBuildInfo()) >= 110200 then
-		selection.systemBaseName = frame.editModeName or frame:GetName()
-		selection.system = {}
-		selection.system.GetSystemName = function()
-			if selection.labelHidden then
-				return ""
-			end
-			return selection.systemBaseName
-		end
+	if selection.SetSystem then
+		-- Forever uses the modern selection template with a lower interface number.
+		selection.systemBaseName = frame.editModeName or frame:GetName() or ""
+		selection:SetSystem({
+			GetSystemName = function()
+				return selection.labelHidden and "" or selection.systemBaseName
+			end,
+		})
 	else
 		selection.Label:SetText(frame.editModeName or frame:GetName())
 	end
+	if default then setupSelectionAccent(selection, default.overlayColor) end
 
 	State.selectionRegistry[frame] = selection
 	State.frameHandlers[frame] = callback
@@ -5027,11 +6430,55 @@ function lib:AddFrame(frame, callback, default)
 	updateManagerEyeButton()
 end
 
+function lib:SetFrameSettingsLoader(frame, loader)
+	assert(frame, "frame is required")
+	assert(loader == nil or type(loader) == "function", "loader must be a function")
+	if loader then
+		Internal.frameSettingsLoaders = Internal.frameSettingsLoaders or setmetatable({}, { __mode = "k" })
+	end
+	local loaders = Internal.frameSettingsLoaders
+	if loaders then
+		loaders[frame] = loader
+	end
+end
+
 function lib:AddFrameSettings(frame, settings)
 	if not State.selectionRegistry[frame] then
 		error("frame must be registered")
 	end
+	self:SetFrameSettingsLoader(frame, nil)
 	State.settingSheets[frame] = settings
+end
+
+function lib:SetSettingsNavigationFactory(factory)
+	assert(factory == nil or type(factory) == "function", "navigation factory must be a function")
+	local dialog = Internal.dialog
+	if dialog and dialog.Navigation then
+		if dialog.navigationActive then
+			dialog.Navigation:Deactivate()
+		end
+		dialog.Navigation = nil
+		dialog.navigationActive = nil
+	end
+	Internal.CreateSettingsNavigation = factory and function(_, window)
+		return factory(window)
+	end
+	if dialog and dialog:IsShown() then
+		dialog:Update(dialog.context)
+	end
+end
+
+function lib:SetFrameSettingsNavigation(frame, options)
+	assert(frame, "frame is required")
+	assert(options == nil or options == false or type(options) == "table", "navigation options must be a table")
+	Internal.navigationOptions = Internal.navigationOptions or setmetatable({}, { __mode = "k" })
+	Internal.navigationOptions[frame] = options or nil
+	local dialog = Internal.dialog
+	if not (Internal.loadingFrameSettings and Internal.loadingFrameSettings[frame])
+		and dialog and dialog.mode == "edit" and dialog:IsShown() and getDialogFrame(dialog) == frame
+	then
+		dialog:Update(dialog.context)
+	end
 end
 
 function lib:AddFrameSettingsButton(frame, data)
@@ -5049,11 +6496,14 @@ function lib:ShowStandaloneSettingsDialog(frame, options)
 	end
 
 	options = options or {}
+	local navigation = options.settingsNavigation
+	assert(navigation == nil or navigation == false or type(navigation) == "table", "navigation options must be a table")
 	local context = normalizeDialogContext({
 		mode = "standalone",
 		frame = frame,
 		title = options.title,
 		settings = options.settings,
+		settingsNavigation = options.settingsNavigation,
 		buttons = options.buttons,
 		defaultPosition = options.defaultPosition,
 		showReset = options.showReset,
@@ -5074,6 +6524,10 @@ function lib:ShowStandaloneSettingsDialog(frame, options)
 	local hasReset = options.showReset == true
 	if options.showReset ~= false and not hasReset then
 		hasReset = options.defaultPosition ~= nil or lib:GetFrameDefaultPosition(frame) ~= nil
+	end
+	if not hasSettings and not hasButtons and not hasReset and type(context.settings) ~= "table" then
+		Internal:EnsureFrameSettings(frame)
+		hasSettings = State.settingSheets[frame] ~= nil
 	end
 	if not hasSettings and not hasButtons and not hasReset then
 		return nil, "no settings, buttons, or reset position were provided for this frame"
@@ -5137,11 +6591,45 @@ function lib:AddManagerToggle(data)
 		end
 	end
 
-	Internal:RefreshManagerTogglePanel()
+	Internal:RequestManagerToggleRefresh()
 end
 
 function lib:AddManagerCheckbox(data)
 	return lib:AddManagerToggle(data)
+end
+
+function lib:ConfigureManagerTogglePanel(options)
+	assert(options == nil or type(options) == "table", "options must be a table")
+	local panel = Internal.managerTogglePanel
+	if panel and panel.CancelConfigurationDrag and options ~= Internal.managerTogglePanelConfig then
+		panel:CancelConfigurationDrag()
+	end
+	Internal.managerTogglePanelConfig = options
+	Internal.managerTogglePanelConfigurationDirty = true
+	Internal:RequestManagerToggleRefresh()
+	if not options then
+		Internal:UpdateManagerMenuButton()
+	end
+end
+
+function lib:ConfigureAnchorMode(config)
+	assert(config == nil or type(config) == "table", "config must be a table")
+	if config ~= Internal.anchorModeConfig then
+		Internal:CancelSelectionDrag()
+	end
+	Internal.anchorModeConfig = config
+	if config and EditModeManagerFrame then
+		Internal:EnsureDialog()
+		if EditModeManagerFrame:IsShown() and not lib.isEditing then
+			onEditModeEnter()
+		end
+	end
+	Internal:EnsureAnchorModeButton()
+	Internal:UpdateAnchorModeButton()
+end
+
+function lib:RefreshAnchorModeButton()
+	Internal:UpdateAnchorModeButton()
 end
 
 function lib:AddManagerCategory(data)
@@ -5150,7 +6638,7 @@ function lib:AddManagerCategory(data)
 	assert(type(label) == "string" and label ~= "", "category requires label")
 	local id = data.id or label
 	ensureManagerCategory(id, label, data.sort)
-	Internal:RefreshManagerTogglePanel()
+	Internal:RequestManagerToggleRefresh()
 end
 
 function lib:RemoveManagerToggle(id)
@@ -5159,13 +6647,21 @@ function lib:RemoveManagerToggle(id)
 	end
 	State.managerToggleSpecs[id] = nil
 	State.managerToggleState[id] = nil
+	local row = Internal.managerToggleButtons and Internal.managerToggleButtons[id]
+	if row then
+		retireManagerToggleRow(row)
+	end
 	for index, entry in ipairs(State.managerToggleOrder) do
 		if entry == id then
 			table.remove(State.managerToggleOrder, index)
 			break
 		end
 	end
-	Internal:RefreshManagerTogglePanel()
+	if #State.managerToggleOrder == 0 and Internal.managerTogglePanel then
+		Internal:RefreshManagerTogglePanel()
+	else
+		Internal:RequestManagerToggleRefresh()
+	end
 end
 
 function lib:RefreshManagerToggles()
@@ -5191,7 +6687,12 @@ end
 function lib:SetFrameSettingsResetVisible(frame, showReset)
 	State.settingsResetToggles[frame] = not not showReset
 	if Internal.dialog and getDialogFrame(Internal.dialog) == frame then
-		Internal.dialog:UpdateSettings()
+		local dialog = Internal.dialog
+		if dialog.navigationActive then
+			return dialog.Navigation:Queue()
+		end
+		dialog.Settings.ResetButton:SetShown(getDialogShowSettingsReset(dialog) == true)
+		dialog:Layout()
 	end
 end
 
@@ -5248,6 +6749,8 @@ function lib:RegisterCallback(event, callback)
 		table.insert(lib.eventHandlersLayoutDeleted, callback)
 	elseif event == "layoutrenamed" then
 		table.insert(lib.eventHandlersLayoutRenamed, callback)
+	elseif event == "context" then
+		table.insert(lib.eventHandlersContext, callback)
 	elseif event == "spec" then
 		table.insert(lib.eventHandlersSpec, callback)
 	elseif event == "layoutduplicate" then
@@ -5280,12 +6783,16 @@ function lib:GetLayouts()
 	local customLayouts = layoutInfo and layoutInfo.layouts
 	local modernType = Enum and Enum.EditModeLayoutType and Enum.EditModeLayoutType.Modern
 	local classicType = Enum and Enum.EditModeLayoutType and Enum.EditModeLayoutType.Classic
+	local gamepadType = Enum.EditModeLayoutType and Enum.EditModeLayoutType.Preset
 	local activeLayout = layoutInfo and layoutInfo.activeLayout
 	local results = {}
 	results[1] = { index = 1, name = layoutNames[1], layoutType = modernType, isActive = activeLayout == 1 and 1 or 0 }
 	results[2] = { index = 2, name = layoutNames[2], layoutType = classicType, isActive = activeLayout == 2 and 1 or 0 }
+	if hasGamepadPreset then
+		results[3] = { index = 3, name = layoutNames[3], layoutType = gamepadType, isActive = activeLayout == 3 and 1 or 0 }
+	end
 	for i, name in ipairs(State.layoutSnapshot or {}) do
-		local uiIndex = i + 2
+		local uiIndex = i + presetLayoutCount
 		local entry = customLayouts and customLayouts[i]
 		results[#results + 1] = {
 			index = uiIndex,
@@ -5308,7 +6815,28 @@ function Internal:TriggerCallback(frame, ...)
 	end
 end
 
+function Internal:EnsureFrameSettings(frame)
+	local loaders = self.frameSettingsLoaders
+	local loader = loaders and loaders[frame]
+	self.loadingFrameSettings = self.loadingFrameSettings or {}
+	if not loader or State.settingSheets[frame] ~= nil or self.loadingFrameSettings[frame] then
+		return
+	end
+	-- Remove the loader before invoking it so a nested lookup cannot run it a second time.
+	loaders[frame] = nil
+	self.loadingFrameSettings[frame] = true
+	local ok, err = pcall(loader)
+	self.loadingFrameSettings[frame] = nil
+	if not ok then
+		if State.selectionRegistry[frame] and State.settingSheets[frame] == nil and not loaders[frame] then
+			loaders[frame] = loader
+		end
+		_G.geterrorhandler()(err)
+	end
+end
+
 function Internal:GetFrameSettings(frame)
+	self:EnsureFrameSettings(frame)
 	if State.settingSheets[frame] then
 		return State.settingSheets[frame], #State.settingSheets[frame]
 	else
@@ -5324,16 +6852,29 @@ function Internal:GetFrameButtons(frame)
 	end
 end
 
-local function hasOpenDropdownMenu()
-	local menuSystem = _G.Menu
-	local menuManager = menuSystem and menuSystem.GetManager and menuSystem.GetManager()
-	if menuManager and menuManager.GetOpenMenu then
-		local ok, openMenu = pcall(menuManager.GetOpenMenu, menuManager)
-		if ok and openMenu then
-			return true
+function Internal:IsSettingsInteractionActive()
+	if self.settingsInteractionsClosing then return true end
+	if self:GetOwnedSettingsMenu() then return true end
+	local legacyOwner = self:FindSettingsRow(_G.UIDROPDOWNMENU_OPEN_MENU)
+	if legacyOwner and legacyOwner:IsShown() then return true end
+	if self:IsSettingsRowCurrent(self.settingsColorOwner) and self:IsOwnedSettingsColorPicker()
+		and _G.ColorPickerFrame:IsShown() then return true end
+	for button, mouse in pairs(self.settingsMouseOwners or {}) do
+		if _G.IsMouseButtonDown and _G.IsMouseButtonDown(button) then
+			if not mouse.discard and self:IsSettingsRowCurrent(mouse) and mouse.row:IsShown() then
+				return true
+			end
+		elseif not mouse.discard or not self.settingsMouseCleanupScheduled then
+			self.settingsMouseOwners[button] = nil
 		end
 	end
-	return _G.UIDROPDOWNMENU_OPEN_MENU ~= nil
+	local focus = _G.GetCurrentKeyBoardFocus and _G.GetCurrentKeyBoardFocus()
+	local row = self:FindSettingsRow(focus)
+	if row and focus._eqolSettingsFocusToken and not self:IsSettingsRowCurrent(focus._eqolSettingsFocusToken) then
+		self:CloseSettingsInteractions(false, row)
+		return false
+	end
+	return row and row:IsShown() or false
 end
 
 local function mergeRefreshSettingValueTargets(existing, incoming)
@@ -5372,7 +6913,9 @@ function Internal:_scheduleSettingsRefresh(delay)
 	end
 	if not (C_Timer and C_Timer.After) then
 		self._refreshRunnerScheduled = false
-		self:_runDeferredSettingsRefresh()
+		if not self:IsSettingsInteractionActive() then
+			self:_runDeferredSettingsRefresh()
+		end
 		return
 	end
 	self._refreshRunner = self._refreshRunner
@@ -5384,7 +6927,7 @@ function Internal:_scheduleSettingsRefresh(delay)
 end
 
 function Internal:_runDeferredSettingsRefresh()
-	if hasOpenDropdownMenu() then
+	if self:IsSettingsInteractionActive() then
 		self:_scheduleSettingsRefresh(0.05)
 		return
 	end
@@ -5392,17 +6935,29 @@ function Internal:_runDeferredSettingsRefresh()
 	local refreshLayout = self._refreshQueued == true
 	local refreshValues = self._refreshValuesQueued == true
 	local targets = self._refreshValueTargets
+	local pending = self.pendingDialogSettingsUpdate
 
 	self._refreshQueued = nil
 	self._refreshValuesQueued = nil
 	self._refreshValueTargets = nil
+	self.pendingDialogSettingsUpdate = nil
 
+	if pending and self.dialog == pending.dialog and pending.dialog:IsShown()
+		and pending.dialog.context == pending.previous and pending.generation == lib:GetContextGeneration()
+	then
+		pending.dialog:Update(pending.context)
+	end
 	if refreshLayout then
 		self:RefreshSettings(true)
 	end
 	if refreshValues then
 		self:RefreshSettingValues(targets, true)
 	end
+end
+
+function Internal:RequestDialogSettingsUpdate(dialog, context)
+	self.pendingDialogSettingsUpdate = { dialog = dialog, context = context, previous = dialog.context, generation = lib:GetContextGeneration() }
+	self:_scheduleSettingsRefresh(0)
 end
 
 function Internal:RequestRefreshSettings()
@@ -5416,13 +6971,12 @@ function Internal:RequestRefreshSettingValues(targetSettings)
 	self:_scheduleSettingsRefresh(0)
 end
 
-function Internal:RefreshSettings(fromDeferred)
-	if not fromDeferred and hasOpenDropdownMenu() then
-		self:RequestRefreshSettings()
-		return
-	end
+local function refreshDialogSettings()
 	if not (Internal.dialog and Internal.dialog:IsShown()) then
 		return
+	end
+	if Internal.dialog.navigationActive then
+		return Internal.dialog.Navigation:Queue()
 	end
 	local parent = Internal.dialog.Settings
 	if not parent then
@@ -5484,13 +7038,20 @@ function Internal:RefreshSettings(fromDeferred)
 	end
 end
 
-function Internal:RefreshSettingValues(targetSettings, fromDeferred)
-	if not fromDeferred and hasOpenDropdownMenu() then
-		self:RequestRefreshSettingValues(targetSettings)
+function Internal:RefreshSettings(fromDeferred)
+	if not fromDeferred and self:IsSettingsInteractionActive() then
+		self:RequestRefreshSettings()
 		return
 	end
+	return self:WithSettingsReadScope(refreshDialogSettings)
+end
+
+local function refreshDialogSettingValues(targetSettings)
 	if not (Internal.dialog and Internal.dialog:IsShown()) then
 		return
+	end
+	if Internal.dialog.navigationActive then
+		return Internal.dialog.Navigation:Queue()
 	end
 	local parent = Internal.dialog.Settings
 	if not parent then
@@ -5571,4 +7132,16 @@ function Internal:RefreshSettingValues(targetSettings, fromDeferred)
 			Internal.dialog:Layout()
 		end
 	end
+end
+
+function Internal:RefreshSettingValues(targetSettings, fromDeferred)
+	if not fromDeferred and self:IsSettingsInteractionActive() then
+		self:RequestRefreshSettingValues(targetSettings)
+		return
+	end
+	return self:WithSettingsReadScope(refreshDialogSettingValues, targetSettings)
+end
+
+if private then
+	addon.LibEQOLEditMode = lib
 end

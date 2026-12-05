@@ -20,6 +20,10 @@ WT_Crafting = {
 },
 },
 ["selectedProfessions"] = {
+[129] = true,
+[185] = true,
+[197] = true,
+[393] = true,
 },
 ["selectedSources"] = {
 ["crafted"] = false,

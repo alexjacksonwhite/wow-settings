@@ -1017,6 +1017,13 @@ function RSExplorerRareList:OnFavouriteClick(element, elementData)
 		elementData.favourite = true
 	end
 
+	-- If the filters hide it now the list and the zones change
+	if (IsHiddenByFavourite(elementData.favourite)) then
+		self:GetParent().Tooltip:Hide()
+		self:GetParent():Refresh()
+		return
+	end
+
 	SetFavouriteTexture(element.FavouriteButton, elementData.favourite)
 	self:OnFavouriteEnter(element.FavouriteButton, elementData)
 end
@@ -2725,6 +2732,15 @@ function RSExplorerMixin:UpdateLootButton()
 	end
 end
 
+-- Keeps the left side in place when the width changes
+function RSExplorerMixin:AnchorToTopLeft()
+	local left, top = self:GetLeft(), self:GetTop()
+	if (left and top) then
+		self:ClearAllPoints()
+		self:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+	end
+end
+
 -- Shrinks/expands the window keeping its left side in place and fades the loot panel
 function RSExplorerMixin:ToggleLootPanel()
 	self.lootCollapsed = not self.lootCollapsed
@@ -2738,10 +2754,9 @@ function RSExplorerMixin:ToggleLootPanel()
 	local expand = not self.lootCollapsed
 	local startProgress = self.lootProgress or 1
 	local endProgress = expand and 1 or 0
-	local startWidth = self:GetWidth()
 	local collapsedWidth = self.collapsedWidth
-	local point, relativeTo, relativePoint, x, y = self:GetPoint()
 	local elapsed = 0
+	self:AnchorToTopLeft()
 
 	if (expand and self.RareInfo:IsShown()) then
 		self.RareLoot:Show()
@@ -2756,7 +2771,6 @@ function RSExplorerMixin:ToggleLootPanel()
 		local width = collapsedWidth + LOOT_PANEL_WIDTH * progress
 		self.lootProgress = progress
 		self:SetWidth(width)
-		self:SetPoint(point, relativeTo, relativePoint, x + (width - startWidth) / 2, y)
 		self.RareLoot:SetAlpha(progress)
 
 		if (elapsed >= LOOT_PANEL_ANIMATION_DURATION) then
@@ -2794,12 +2808,10 @@ function RSExplorerMixin:RestoreLootPanelState()
 	self.lootStateRestored = true
 
 	self.lootCollapsed = RSConfigDB.IsExplorerLootCollapsed()
+	-- The saved position is kept (moving it here made the window creep to the left)
 	if (self.lootCollapsed) then
-		local startWidth = self:GetWidth()
-		local point, relativeTo, relativePoint, x, y = self:GetPoint()
 		self.lootProgress = 0
 		self:SetWidth(self.collapsedWidth)
-		self:SetPoint(point, relativeTo, relativePoint, x + (self.collapsedWidth - startWidth) / 2, y)
 		self.RareLoot:SetAlpha(0)
 		self.RareLoot:Hide()
 	end

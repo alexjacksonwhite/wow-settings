@@ -1,6 +1,6 @@
-## Interface: 120100, 120105
+## Interface: 120105, 120107
 ## Author: Keyboardturner
-## Version: 0.2.7
+## Version: 0.2.8
 ## Title: TokenTransmogs
 ## Notes: Adds a "collected" indicator on tier token tooltips associated with each class to see which appearances you can collect.
 ## IconTexture: Interface/Icons/inv_shoulder_22.blp

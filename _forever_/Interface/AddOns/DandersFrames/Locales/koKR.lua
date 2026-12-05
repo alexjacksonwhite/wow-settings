@@ -28,8 +28,7 @@ L["%d custom"] = "사용자 정의 %d개"
 L["%d filters"] = "필터 %d개"
 L["%d icons, drawn from Google Material Symbols (Apache 2.0)"] = "아이콘 %d개, Google Material Symbols (Apache 2.0)에서 가져옴"
 L["%d linked"] = "%d개 연결됨"
---[[Translation missing --]]
---[[ L["%d mirrored"] = "%d mirrored"--]] 
+L["%d mirrored"] = "%d개 좌우 반전됨"
 L["%d more"] = "%d개 이상"
 L["%d more settings"] = "설정 %d개 이상"
 L["%d of %d IDs"] = "%d / %d ID"
@@ -315,7 +314,7 @@ L["5. Under %sGroup Units%s, uncheck %sParty%s and %sRaid%s"] = "5. %s그룹별 
 L["6. Click the reload button when prompted"] = "6. 팝업 창이 나오면 리로드 버튼을 클릭합니다"
 L["A bar that drains as it expires"] = "만료 시점까지 줄어드는 바"
 L["A condition group is empty and is being ignored."] = "조건 그룹이 비어 있으므로 무시됩니다."
-L["a debuff shows if it fits any ticked Show row."] = "표시로 체크된 줄과 조건이 하나라도 맞으면 디버프를 표시합니다."
+L["a debuff shows if it fits any ticked Show row."] = "표시로 체크한 줄과 조건이 하나라도 맞으면 디버프를 표시합니다."
 L[ [=[A few things to know:
 
 - Party only — raid frames aren't supported.
@@ -537,9 +536,9 @@ L["At most %d rings."] = "링은 최대 %d개입니다."
 L["Attach the handle to the container, the first visible unit, or the last visible unit."] = "핸들을 컨테이너, 첫번째 유닛이나 마지막 유닛에 붙입니다."
 L["Attach To"] = "붙일 위치"
 L["Attached"] = "부착됨"
-L["Attached (into health)"] = "부착됨 (생명력 안쪽)"
+L["Attached (into health)"] = "부착됨 (생명력 바 안쪽)"
 L["Attached (overflows)"] = "부착됨 (넘침)"
-L["Attached (wraps back)"] = "부착됨 (뒤로 줄바꿈)"
+L["Attached (wraps back)"] = "부착됨 (뒤쪽 감싸기)"
 L["Attached + Overflow"] = "붙임 + 넘침"
 L["Attached puts each pet beside its owner's frame, so you read them together. Separate Pet Group collects every pet into one block you can place anywhere. The rest of this page changes to match your choice."] = "붙임은 각 소환수를 주인 프레임 옆에 붙여서 같이 볼 수 있게 됩니다. 소환수 파티로 분리는 모든 소환수를 하나의 블록으로 모아 원하는 곳에 배치할 수 있게 합니다. 이 페이지의 나머지 부분은 선택한 사항에 맞게 변경됩니다."
 L["Attached to Health"] = "생명력 바에 붙임"
@@ -943,9 +942,9 @@ L["Class Priority"] = "직업 우선순위"
 L["Classes"] = "직업"
 L["Classes and Cooldowns"] = "직업과 쿨기"
 L["Classic"] = "클래식"
-L["Classification"] = "분류"
-L["Classification Border"] = "분류 유형별 테두리"
-L["Classification Colors"] = "분류 유형별 색상"
+L["Classification"] = "유닛 분류"
+L["Classification Border"] = "유닛 분류별 테두리"
+L["Classification Colors"] = "유닛 분류별 색상"
 L["Clear"] = "초기화"
 L["Clear All"] = "모두 삭제"
 L["Clear All Bindings"] = "모든 단축키 초기화"
@@ -1373,7 +1372,7 @@ L["Diagonal Pattern"] = "대각선 패턴"
 L["Diagonal Pattern + Gloss"] = "대각선 패턴 + 광택"
 L["Dialog"] = "대화"
 L["Different color in pandemic window"] = "팬데믹 구간에 다른 색상 사용"
-L["Dim on Hover"] = "마우스를 올리면 흐림 처리"
+L["Dim on Hover"] = "마우스오버 시 흐림 처리"
 L["Dims a priest's frame while they are in Spirit of Redemption, since heals cannot land on them."] = "사제가 구원의 영혼 상태일 때는 힐이 들어가지 않으므로 프레임을 흐리게 표시합니다."
 L["Dims the frame underneath the wash so the dispel colour reads cleanly over a bright class colour or a busy health bar."] = "워시 효과 아래의 프레임을 어둡게 만들어서 밝은 직업 색상이나 복잡한 생명력 바 위에서도 해제 색상을 명확하게 볼 수 있도록 합니다."
 L["Direct API"] = "다이렉트 API"
@@ -1500,21 +1499,15 @@ L["Edits apply there too."] = "편집 내역이 그쪽에도 적용됩니다."
 L["Effects"] = "효과 목록"
 L["Elapsed"] = "경과 시간"
 L["Element-Specific Alpha"] = "요소별 투명도"
---[[Translation missing --]]
---[[ L["Elite"] = "Elite"--]] 
---[[Translation missing --]]
---[[ L["Elite / Rare"] = "Elite / Rare"--]] 
---[[Translation missing --]]
---[[ L["Elite and rare marks only matter on Target."] = "Elite and rare marks only matter on Target."--]] 
---[[Translation missing --]]
---[[ L["Elite Color"] = "Elite Color"--]] 
---[[Translation missing --]]
---[[ L["Elite Dragon"] = "Elite Dragon"--]] 
+L["Elite"] = "정예"
+L["Elite / Rare"] = "정예 / 희귀"
+L["Elite and rare marks only matter on Target."] = "정예와 희귀 표시는 대상 프레임에서만 작동합니다."
+L["Elite Color"] = "정예 색상"
+L["Elite Dragon"] = "정예 용 장식"
 L["Ellipsis"] = "말줄임표"
 L["Ellipsis (...)"] = "말줄임표 (...)"
 L["Empty import string"] = "빈 가져오기 문자열"
---[[Translation missing --]]
---[[ L["Empty Pip"] = "Empty Pip"--]] 
+L["Empty Pip"] = "빈 버블"
 L["Enable"] = "활성화"
 L["Enable (set to true)"] = "활성화 (true로 설정)"
 L["Enable AFK Icon"] = "자리 비움 아이콘 활성화"
@@ -1527,10 +1520,8 @@ L["Enable Boss Debuffs"] = "보스 디버프 활성화"
 L["Enable Buff Tooltips"] = "버프 툴팁 활성화"
 L["Enable Buff-Dropped Sound"] = "버프 사라짐 소리 활성화"
 L["Enable Buffs"] = "버프 활성화"
---[[Translation missing --]]
---[[ L["Enable Cast Bar"] = "Enable Cast Bar"--]] 
---[[Translation missing --]]
---[[ L["Enable Class Power"] = "Enable Class Power"--]] 
+L["Enable Cast Bar"] = "시전 바 활성화"
+L["Enable Class Power"] = "직업 자원 활성화"
 L["Enable Class Power Pips"] = "직업 자원 버블 활성화"
 L["Enable Combat Icon"] = "전투 아이콘 활성화"
 L["Enable Custom Sorting"] = "사용자 정의 정렬 활성화"
@@ -1545,8 +1536,7 @@ L["Enable Element-Specific Alpha"] = "요소마다 개별 불투명도 활성화
 L["Enable Expiring"] = "만료 임박 활성화"
 L["Enable Expiring Indicators"] = "만료 임박 표시기 활성화"
 L["Enable Frame Border Overlay"] = "프레임 테두리 오버레이 활성화"
---[[Translation missing --]]
---[[ L["Enable Frame Fade"] = "Enable Frame Fade"--]] 
+L["Enable Frame Fade"] = "프레임 흐려짐 활성화"
 L["Enable Frame Tooltips"] = "프레임 툴팁 활성화"
 L["Enable Group Labels"] = "파티 라벨 활성화"
 L["Enable Heal Prediction"] = "치유 예측 활성화"
@@ -1563,8 +1553,7 @@ L["Enable Personal Targeted Spells"] = "나를 향한 시전 알림 활성화"
 L["Enable Pet Frames"] = "소환수 프레임 활성화"
 L["Enable Phased Icon"] = "다른 위상 아이콘 활성화"
 L["Enable Ping Icon"] = "핑 아이콘 활성화"
---[[Translation missing --]]
---[[ L["Enable Power Infusion Helper"] = "Enable Power Infusion Helper"--]] 
+L["Enable Power Infusion Helper"] = "마력 주입 헬퍼 활성화"
 L["Enable Raid Auto-Switching Layouts"] = "공격대 자동 레이아웃 전환 활성화"
 L["Enable Raid Frames"] = "공격대 프레임 활성화"
 L["Enable Raid Role Icon"] = "공격대 역할 아이콘 활성화"
@@ -1579,8 +1568,7 @@ L["Enable Stack-Gained Sound"] = "중첩 쌓임 소리 활성화"
 L["Enable Status Text"] = "상태 텍스트 활성화"
 L["Enable Summon Icon"] = "소환 아이콘 활성화"
 L["Enable Target Marker Icon"] = "대상 징표 아이콘 활성화"
---[[Translation missing --]]
---[[ L["Enable Targeted List"] = "Enable Targeted List"--]] 
+L["Enable Targeted List"] = "주문 대상 목록 활성화"
 L["Enable Targeted Spells"] = "단일 대상 주문 활성화"
 L["Enable Test Mode"] = "테스트 모드 활성화"
 L["Enable Text Designer"] = "텍스트 디자이너 활성화"
@@ -1626,28 +1614,20 @@ L["Enter WoW texture paths (file extensions are stripped automatically). Leave e
 L["Equipment Slots"] = "장비 슬롯"
 L["Error: %s"] = "오류: %s"
 L["Errors Only"] = "오류만"
---[[Translation missing --]]
---[[ L["every debuff that can be dispelled, including ones you can't remove."] = "every debuff that can be dispelled, including ones you can't remove."--]] 
---[[Translation missing --]]
---[[ L["Every indicator is already in use. Remove one below to add it again."] = "Every indicator is already in use. Remove one below to add it again."--]] 
---[[Translation missing --]]
---[[ L["Every part is the same on both frames, nothing flipped."] = "Every part is the same on both frames, nothing flipped."--]] 
---[[Translation missing --]]
---[[ L["Every part shares its size and style, and its position is mirrored. %s becomes a mirror image of %s."] = "Every part shares its size and style, and its position is mirrored. %s becomes a mirror image of %s."--]] 
---[[Translation missing --]]
---[[ L["Everything else: sizes, colours, textures, fonts, borders, counts and timers."] = "Everything else: sizes, colours, textures, fonts, borders, counts and timers."--]] 
---[[Translation missing --]]
---[[ L["Everything is at its defaults."] = "Everything is at its defaults."--]] 
---[[Translation missing --]]
---[[ L["Everything on this page is saved for this character only."] = "Everything on this page is saved for this character only."--]] 
+L["every debuff that can be dispelled, including ones you can't remove."] = "모든 해제 가능 디버프로 내가 지울 수 없는 것까지 포함합니다."
+L["Every indicator is already in use. Remove one below to add it again."] = "모든 표시기가 이미 사용 중입니다. 다시 추가하려면 아래에서 하나를 제거하세요."
+L["Every part is the same on both frames, nothing flipped."] = "두 프레임의 모든 부분이 동일하며 뒤집힌 것도 없습니다."
+L["Every part shares its size and style, and its position is mirrored. %s becomes a mirror image of %s."] = "모든 부분에서 크기와 스타일을 공유하며 위치가 대칭이 됩니다. %s|1이;가; %s의 좌우 반전 모습이 됩니다."
+L["Everything else: sizes, colours, textures, fonts, borders, counts and timers."] = "그 밖의 모든 부분: 크기, 색상, 텍스처, 글꼴, 테두리, 중첩 및 타이머입니다."
+L["Everything is at its defaults."] = "모든 설정이 기본값입니다."
+L["Everything on this page is saved for this character only."] = "이 페이지의 모든 설정은 이 캐릭터에만 저장됩니다."
 L["Evoker"] = "기원사"
 L["Exact name"] = "이름 완전 일치"
 L["Exact: matches only this character. Add a realm as Name-Realm."] = "완전 일치: 이 캐릭터하고만 일치합니다. 서버는 이름-서버 형식으로 추가하세요."
 L["Exclamation Mark"] = "느낌표"
 L["Exclude Self"] = "나를 제외"
 L["Exit Editing"] = "편집 종료"
---[[Translation missing --]]
---[[ L["Expand All"] = "Expand All"--]] 
+L["Expand All"] = "모두 펼치기"
 L["Expand sections to toggle features. Click label text to jump to its settings page."] = "각 항목을 열어서 기능들을 켜고 끄세요. 라벨 텍스트를 클릭하면 해당 설정 페이지로 이동합니다."
 L["Expiration"] = "만료 임박"
 L["Expiration and Pandemic are both set to Tint. They cover the same area, so only one will ever be seen."] = "만료 임박과 팬데믹이 모두 덧칠로 설정되어 있습니다. 같은 영역을 커버하기 때문에 둘 중 하나만 표시됩니다."
@@ -1676,110 +1656,80 @@ L["Export Failed"] = "내보내기 실패"
 L["Export failed. Please try again or check for errors."] = "내보내기를 실패했습니다. 다시 시도하거나 오류를 확인하세요."
 L["Export failed: %s"] = "내보내기 실패: %s"
 L["Export Filter"] = "필터 내보내기"
-L["Export for"] = "내보내기:"
+L["Export for"] = "내보낼 것들"
 L["Export Profile"] = "프로필 내보내기"
 L["Export Settings"] = "내보내기 설정"
 L["Export Wizard"] = "내보내기 마법사"
---[[Translation missing --]]
---[[ L["Exports your active click-cast profile: %s"] = "Exports your active click-cast profile: %s"--]] 
+L["Exports your active click-cast profile: %s"] = "활성화된 클릭 시전 프로필 내보내기: %s"
 L["External"] = "외부 애드온"
 L["External API callback fires (OnFramesSorted, etc.)"] = "외부 API 콜백 발생 (OnFramesSorted 등)"
 L["External Defensives"] = "외부 생존기"
 L["Externals First"] = "외부 생존기 우선"
 L["Externals First: defensives cast on this player by others show first, their own last. Most Urgent: soonest to expire first."] = "외부 생존기 우선: 다른 사람이 이 플레이어에게 시전한 생존기가 먼저 표시되고 자신의 것이 마지막에 표시됩니다. 긴급한 순서: 가장 먼저 만료되는 것부터 표시됩니다."
 L["Faction"] = "진영"
---[[Translation missing --]]
---[[ L["Fade Color"] = "Fade Color"--]] 
+L["Fade Color"] = "흐려짐 색상"
 L["Fade frames or elements when a unit's health is above the set threshold (e.g. 100% or 80%)."] = "유닛의 생명력이 설정된 기준값(예: 100% 또는 80%) 이상일 때 프레임이나 요소를 흐림 처리합니다."
 L["Fade Out Duration"] = "페이드 아웃 지속시간"
---[[Translation missing --]]
---[[ L["Fade Spirit of Redemption"] = "Fade Spirit of Redemption"--]] 
---[[Translation missing --]]
---[[ L["Fade the portrait while the mouse is over the frame, so text shown on hover reads over it."] = "Fade the portrait while the mouse is over the frame, so text shown on hover reads over it."--]] 
---[[Translation missing --]]
---[[ L["Fade the Zs in and out. Off shows them still."] = "Fade the Zs in and out. Off shows them still."--]] 
---[[Translation missing --]]
---[[ L["Fade When Out of Range"] = "Fade When Out of Range"--]] 
+L["Fade Spirit of Redemption"] = "구원의 영혼 흐려짐 효과"
+L["Fade the portrait while the mouse is over the frame, so text shown on hover reads over it."] = "마우스를 프레임 위에 올렸을 때 초상화를 흐리게 만들어 위에 표시되는 텍스트를 읽기 편하게 만듭니다."
+L["Fade the Zs in and out. Off shows them still."] = "Zzz를 깜빡입니다. 끄면 고정으로 표시합니다."
+L["Fade When Out of Range"] = "사거리 밖일 때 흐려짐 효과"
 L["Fading"] = "흐려짐 효과"
---[[Translation missing --]]
---[[ L["Failed"] = "Failed"--]] 
+L["Failed"] = "실패"
 L["Failed to decode import data"] = "가져오기 데이터 디코딩 실패"
 L["Failed to install hook (already hooked or API not available)"] = "후크 설치 실패 (이미 후크되었거나 API를 사용할 수 없음)"
 L["Favourite"] = "즐겨찾기"
 L["FD"] = "죽척"
---[[Translation missing --]]
---[[ L["Fill and Cover Corners"] = "Fill and Cover Corners"--]] 
---[[Translation missing --]]
---[[ L["Fill and Cover Corners needs the innermost ring's Gap at 0. Until then the model is fitted inside."] = "Fill and Cover Corners needs the innermost ring's Gap at 0. Until then the model is fitted inside."--]] 
+L["Fill and Cover Corners"] = "채우고 모서리 덮기"
+L["Fill and Cover Corners needs the innermost ring's Gap at 0. Until then the model is fitted inside."] = "채우고 모서리 덮기를 쓰려면 가장 안쪽 링의 간격이 0이어야 합니다. 그전까지는 모델이 안쪽에 맞춰집니다."
 L["Fill Color"] = "채워진 부위 색상"
---[[Translation missing --]]
---[[ L["Fill counter-clockwise."] = "Fill counter-clockwise."--]] 
+L["Fill counter-clockwise."] = "반시계 방향으로 채웁니다."
 L["Fill Direction"] = "채워지는 방향"
 L["Fill Pulsate"] = "채워진 부위 맥박"
---[[Translation missing --]]
---[[ L["Fills in the layers below with a ready-made look, which you can then adjust. It does not change the bar's own texture or colour."] = "Fills in the layers below with a ready-made look, which you can then adjust. It does not change the bar's own texture or colour."--]] 
+L["Fills in the layers below with a ready-made look, which you can then adjust. It does not change the bar's own texture or colour."] = "아래 레이어에 미리 만들어진 외형을 채우고 직접 조절할 수 있습니다. 바 자체의 텍스처나 색상은 바뀌지 않습니다."
 L["Filter"] = "필터"
 L["Filter Designer"] = "필터 디자이너"
 L["Filter Group"] = "필터 그룹"
 L["Filter Groups and Debuff Groups. Their icons come from a filter rather than being placed one by one, so a tooltip is the only way to see what each one is."] = "필터 그룹 및 디버프 그룹입니다. 이곳의 아이콘은 하나씩 배치되는 것이 아니라 필터에서 가져오므로 툴팁을 통해서만 어떤건지 확인할 수 있습니다."
---[[Translation missing --]]
---[[ L["Filter imported: %s. Find it in the Filter Designer."] = "Filter imported: %s. Find it in the Filter Designer."--]] 
+L["Filter imported: %s. Find it in the Filter Designer."] = "필터 가져옴: %s. 필터 디자이너에서 찾아보세요."
 L["Filter Name"] = "필터 이름"
 L["Filter registry: custom filter import, scrub and reference rewrites"] = "필터 레지스트리: 사용자 정의 필터 가져오기, 정리 및 참조 재작성"
---[[Translation missing --]]
---[[ L["Filter: %s"] = "Filter: %s"--]] 
---[[Translation missing --]]
---[[ L["Filters"] = "Filters"--]] 
+L["Filter: %s"] = "필터: %s"
+L["Filters"] = "필터"
 L["FILTERS"] = "필터"
 L["Finish"] = "완료"
---[[Translation missing --]]
---[[ L["Finish editing the auto layout first."] = "Finish editing the auto layout first."--]] 
---[[Translation missing --]]
---[[ L["First frame"] = "First frame"--]] 
---[[Translation missing --]]
---[[ L["First Name"] = "First Name"--]] 
---[[Translation missing --]]
---[[ L["First Name + Last Initial"] = "First Name + Last Initial"--]] 
+L["Finish editing the auto layout first."] = "먼저 자동 레이아웃 편집을 마치세요."
+L["First frame"] = "첫 번째 프레임"
+L["First Name"] = "앞쪽 이름"
+L["First Name + Last Initial"] = "앞쪽 이름 + 뒤쪽 이니셜"
 L["First Party Frame"] = "첫 번째 파티 프레임"
 L["First question"] = "첫 번째 질문"
 L["First Raid Frame"] = "첫 번째 공격대 프레임"
 L["First Unit"] = "첫 번째 유닛"
---[[Translation missing --]]
---[[ L["Fit Inside"] = "Fit Inside"--]] 
---[[Translation missing --]]
---[[ L["Fit to Bar"] = "Fit to Bar"--]] 
---[[Translation missing --]]
---[[ L["FIX"] = "FIX"--]] 
+L["Fit Inside"] = "안쪽에 맞춤"
+L["Fit to Bar"] = "바에 맞춤"
+L["FIX"] = "수정"
 L["Fixed"] = "고정"
 L["Fixed at 20 players (Mythic)"] = "20인으로 고정 (신화)"
---[[Translation missing --]]
---[[ L["Fixed Health"] = "Fixed Health"--]] 
+L["Fixed Health"] = "고정 체력"
 L["Flash"] = "깜빡임"
 L["Flash Speed"] = "깜빡임 속도"
---[[Translation missing --]]
---[[ L["Flat"] = "Flat"--]] 
+L["Flat"] = "평면"
 L["Flat Grid Settings"] = "일체형 그리드 설정"
 L["Flat raid layout and sorting"] = "일체형 공격대 레이아웃 및 정렬"
---[[Translation missing --]]
---[[ L["Flipped left to right. If it sits on %s's left, it sits on %s's right, and growth directions reverse. Up and down stay the same."] = "Flipped left to right. If it sits on %s's left, it sits on %s's right, and growth directions reverse. Up and down stay the same."--]] 
+L["Flipped left to right. If it sits on %s's left, it sits on %s's right, and growth directions reverse. Up and down stay the same."] = "좌우가 반전됩니다. %s의 왼쪽에 있으면 %s의 오른쪽에 놓이고 확장도 반대로 합니다. 위아래는 그대로 유지됩니다."
 L["Floating Bar"] = "독립형 바"
 L["Floating Bar Anchor"] = "독립형 바 고정 지점"
 L["Floating Bar Position"] = "독립형 바 위치"
 L["Focus"] = "집중"
---[[Translation missing --]]
---[[ L["FOCUS"] = "FOCUS"--]] 
+L["FOCUS"] = "주시"
 L["Focus → Mouseover → Target"] = "주시 대상 → 마우스오버 → 대상"
---[[Translation missing --]]
---[[ L["Focus Target"] = "Focus Target"--]] 
---[[Translation missing --]]
---[[ L["Focus Target can only be Blizzard when Focus is."] = "Focus Target can only be Blizzard when Focus is."--]] 
+L["Focus Target"] = "주시 대상의 대상"
+L["Focus Target can only be Blizzard when Focus is."] = "주시 대상의 대상은 주시 대상이 있을때 블리자드 기본 프레임으로만 가능합니다."
 L["Follow"] = "따르기"
---[[Translation missing --]]
---[[ L["Follow the Frame"] = "Follow the Frame"--]] 
---[[Translation missing --]]
---[[ L["Follow Triggers"] = "Follow Triggers"--]] 
---[[Translation missing --]]
---[[ L["Following the Triggers tab. Changing one of these stops that."] = "Following the Triggers tab. Changing one of these stops that."--]] 
+L["Follow the Frame"] = "프레임을 따름"
+L["Follow Triggers"] = "트리거를 따름"
+L["Following the Triggers tab. Changing one of these stops that."] = "트리거 탭 설정을 따르고 있습니다. 다음 중 하나를 변경하면 따르기가 해제됩니다."
 L["Follows one of your filters"] = "필터 중 하나를 따릅니다"
 L["Font"] = "글꼴"
 L["Font Outline"] = "글꼴 외곽선"
@@ -1789,17 +1739,14 @@ L["Font Size"] = "글꼴 크기"
 L["Font sizes are not changed. Adjust sizes in each element's page."] = "글꼴 크기는 변경되지 않습니다. 각 요소의 페이지에서 크기를 조정하세요."
 L["Font used for this settings panel. Does not affect in-game frame text — use the Health Text, Name Text, and Status Text pages for those."] = "이 설정 패널에 사용되는 글꼴입니다. 게임 내 프레임의 텍스트에는 영향을 주지 않습니다 — 프레임은 생명력 텍스트, 이름 텍스트, 상태 텍스트 페이지를 사용하세요."
 L["Font used for this settings panel. Does not affect in-game frame text — use the Text Designer for those."] = "이 설정 패널에 사용되는 글꼴입니다. 게임 내 프레임 텍스트에는 영향을 주지 않습니다 — 그 부분은 텍스트 디자이너를 사용하세요."
---[[Translation missing --]]
---[[ L["Fonts"] = "Fonts"--]] 
---[[Translation missing --]]
---[[ L["Fonts, colors and integrations"] = "Fonts, colors and integrations"--]] 
+L["Fonts"] = "글꼴"
+L["Fonts, colors and integrations"] = "글꼴, 색상 및 통합"
 L["for all your loadouts."] = "모든 특성 구성에 사용됩니다."
 L["For expiry colour, set the %s in Appearance."] = "만료 색상을 지정하려면 외형에서 %s|1을;를; 설정하세요."
 L["For expiry colour, set the %s in Texture & Colors."] = "만료 색상을 지정하려면 텍스처 및 색상에서 %s|1을;를; 설정하세요."
 L["For items/macros that need @cursor, @mouseover, etc. Consumes the keybind and prevents action bar use."] = "@cursor, @mouseover 등이 필요한 아이템/매크로 용입니다. 단축키를 독점하므로 액션 바에서 같은 단축키를 사용할 수 없습니다."
 L["For nameplates & world units. %sDoes not work with action bar binds.%s"] = "이름표 및 월드 유닛용입니다. %s액션 바 단축키로는 작동하지 않습니다.%s"
---[[Translation missing --]]
---[[ L["For NPCs Use"] = "For NPCs Use"--]] 
+L["For NPCs Use"] = "NPC의 사용 기준"
 L["Format"] = "형식"
 L["Frame"] = "프레임"
 L["Frame Alpha"] = "프레임 불투명도"
@@ -1807,8 +1754,7 @@ L["Frame Alpha (Above Threshold)"] = "프레임 불투명도 (기준값 이상)"
 L["Frame Alpha (Out of Range)"] = "프레임 불투명도 (사거리 밖)"
 L["Frame Alpha (Out of Range, In Combat)"] = "프레임 불투명도 (사거리 밖, 전투 중)"
 L["Frame Alpha (Out of Range, Out of Combat)"] = "프레임 불투명도 (사거리 밖, 비전투)"
---[[Translation missing --]]
---[[ L["Frame Alpha (Spirit of Redemption)"] = "Frame Alpha (Spirit of Redemption)"--]] 
+L["Frame Alpha (Spirit of Redemption)"] = "프레임 불투명도 (구원의 영혼)"
 L["Frame Border Overlay"] = "프레임 테두리 오버레이"
 L["Frame Count"] = "프레임 수"
 L["Frame Display"] = "프레임 표시"
@@ -1826,8 +1772,7 @@ L["FRAME PREVIEW"] = "프레임 미리보기"
 L["Frame Scale"] = "프레임 크기 비율"
 L["Frame Size"] = "프레임 크기"
 L["Frame size, spacing, growth direction, container resize"] = "프레임 크기, 간격, 확장 방향, 컨테이너 크기 재조정"
---[[Translation missing --]]
---[[ L["Frame Source"] = "Frame Source"--]] 
+L["Frame Source"] = "프레임 출처"
 L["Frame Spacing"] = "프레임 간격"
 L["Frame Strata"] = "프레임 층"
 L["Frame Style"] = "프레임 스타일"
@@ -1836,11 +1781,9 @@ L["Frame Type"] = "프레임 유형"
 L["Frame Width"] = "프레임 너비"
 L["Frame-Level Effect"] = "프레임 범위 효과"
 L["FRAME-LEVEL EFFECTS"] = "프레임 단위 효과"
---[[Translation missing --]]
---[[ L["Frames"] = "Frames"--]] 
+L["Frames"] = "프레임"
 L["Frames & Layout"] = "프레임 및 레이아웃"
---[[Translation missing --]]
---[[ L["Frames are unlocked"] = "Frames are unlocked"--]] 
+L["Frames are unlocked"] = "프레임 잠금 해제됨"
 L["Frames centered on screen."] = "프레임이 화면 중앙에 배치됐습니다."
 L["Frames Grow From"] = "프레임 증가 방향"
 L["Frames locked."] = "프레임 위치 고정됨."
@@ -1858,22 +1801,18 @@ L[ [=[FrameSort addon detected. Enable to let FrameSort control frame ordering.
 %s시험용:%s 신기능으로 모든 환경에서 완벽하게 작동하지 않을 수 있습니다. 문제가 발생하면 신고해주세요.]=]
 L["FrameSort addon integration"] = "FrameSort 애드온 통합"
 L["FrameSort Integration"] = "FrameSort 통합"
---[[Translation missing --]]
---[[ L["Friendly"] = "Friendly"--]] 
+L["Friendly"] = "아군"
 L["Friendly Boss NPCs"] = "우호적 보스 NPC"
 L["Friendly Only"] = "우호적 유닛만"
 L["Friends"] = "친구"
 L["From a Filter"] = "필터에서 가져오기"
---[[Translation missing --]]
---[[ L["From Any Player"] = "From Any Player"--]] 
+L["From Any Player"] = "플레이어가 시전"
 L["From Center"] = "중앙에서부터"
 L["Full"] = "전체"
---[[Translation missing --]]
---[[ L["Full changelog"] = "Full changelog"--]] 
+L["Full changelog"] = "전체 변경 내역"
 L["Full customisation. Does not cover boss debuffs (private auras)."] = "완전한 커스터마이징. 보스 디버프(프라이빗 오라)엔 입혀지지 않습니다."
 L["Full Frame"] = "전체 프레임"
---[[Translation missing --]]
---[[ L["Full Name"] = "Full Name"--]] 
+L["Full Name"] = "전체 이름"
 L["Fully Combat Safe: Frames will update normally during combat."] = "완벽하게 안전한 전투: 전투 중에도 프레임이 정상적으로 업데이트됩니다."
 L["Fury"] = "분노"
 L["G1"] = "G1"
@@ -1893,24 +1832,20 @@ L["Gets its own independent border overlay. Multiple custom borders can be visib
 L["Ghost"] = "유령"
 L["Give this aura its own border"] = "이 오라에 자체 테두리를 넣습니다"
 L["Global"] = "전역 설정"
---[[Translation missing --]]
---[[ L["GLOBAL"] = "GLOBAL"--]] 
+L["GLOBAL"] = "전역"
 L["Global Defaults"] = "전역 기본값"
 L["Global Font Settings"] = "전역 글꼴 설정"
 L["Global Fonts"] = "전역 글꼴"
 L["Global Frame Fade"] = "전역 프레임 흐려짐 효과"
 L["Global Keybind:"] = "전역 단축키:"
 L["Global: "] = "전역: "
---[[Translation missing --]]
---[[ L["Global: %s"] = "Global: %s"--]] 
---[[Translation missing --]]
---[[ L["Gloss"] = "Gloss"--]] 
+L["Global: %s"] = "전역: %s"
+L["Gloss"] = "광택"
 L["Glow"] = "반짝임"
 L["Glow (ADD)"] = "반짝임 (ADD)"
 L["Glow Alpha"] = "반짝임 불투명도"
 L["Glow Color"] = "반짝임 색상"
---[[Translation missing --]]
---[[ L["Glow Important Spells"] = "Glow Important Spells"--]] 
+L["Glow Important Spells"] = "중요한 주문 반짝임"
 L["Glow Style"] = "반짝임 스타일"
 L["Glyph"] = "표식"
 L["Go Back"] = "뒤로 가기"
@@ -1931,8 +1866,7 @@ L["Green"] = "녹색"
 L["Grid"] = "격자"
 L["Grid Alignment"] = "그리드 정렬"
 L["Grid Layout"] = "그리드 레이아웃"
---[[Translation missing --]]
---[[ L["Grid Pattern"] = "Grid Pattern"--]] 
+L["Grid Pattern"] = "격자 패턴"
 L["Grid Size"] = "그리드 크기"
 L["Group"] = "파티"
 L["Group %d"] = "%d파티"
@@ -1976,8 +1910,7 @@ L["Group Layout Settings"] = "파티 기반 레이아웃 설정"
 L["GROUP NAME"] = "그룹 이름"
 L["Group Number"] = "파티 번호"
 L["Group Position"] = "그룹 위치"
---[[Translation missing --]]
---[[ L["Group Roles"] = "Group Roles"--]] 
+L["Group Roles"] = "그룹 내 역할"
 L["Group Roster"] = "그룹 명단"
 L["Group Settings"] = "그룹 설정"
 L["Group Spacing"] = "파티 간격"
@@ -1991,8 +1924,7 @@ L["Groups Grow From"] = "파티 증가 방향"
 L["Groups of debuffs picked by category — boss, crowd control, dispellable and so on — rather than one spell at a time."] = "주문을 하나씩 선택하는 대신 카테고리(보스, 군중 제어, 해제 가능 등)별로 여러개가 선택되어 있는 디버프 그룹입니다."
 L["Groups Per Column"] = "세로 한줄 당 파티 수"
 L["Groups Per Row"] = "가로 한줄 당 파티 수"
---[[Translation missing --]]
---[[ L["Groups without assigned roles show everyone."] = "Groups without assigned roles show everyone."--]] 
+L["Groups without assigned roles show everyone."] = "역할이 지정되지 않은 그룹에선 모든 그룹원을 표시합니다."
 L["Grow"] = "확장"
 L["GROWTH"] = "증가 방향"
 L["Growth"] = "증가 방향"
@@ -2010,10 +1942,8 @@ L["Handle Position"] = "핸들 위치"
 L["Handle Width"] = "핸들 너비"
 L["Harmful"] = "해로움"
 L["Has Aggro Text"] = "어그로 획득 텍스트"
---[[Translation missing --]]
---[[ L["Have a Hostile Target"] = "Have a Hostile Target"--]] 
---[[Translation missing --]]
---[[ L["Have a Target"] = "Have a Target"--]] 
+L["Have a Hostile Target"] = "적대적 대상 있음"
+L["Have a Target"] = "대상 있음"
 L[ [=[Having multiple click-casting addons enabled
 may cause conflicts and unexpected behavior.
 
@@ -2035,8 +1965,7 @@ L["Heal Absorb Amount"] = "치유 흡수량"
 L["Heal Prediction"] = "치유 예측"
 L["Heal Prediction Color"] = "치유 예측 색상"
 L["Healer"] = "힐러"
---[[Translation missing --]]
---[[ L["Healer Blessing"] = "Healer Blessing"--]] 
+L["Healer Blessing"] = "힐러 축복"
 L["Healer Icon Path"] = "힐러 아이콘 경로"
 L["Healers"] = "힐러"
 L["Healing"] = "치유"
@@ -2046,8 +1975,7 @@ L["Health Bar Alpha"] = "생명력 바 불투명도"
 L["Health Bar Color"] = "생명력 바 색상"
 L["Health Bar Texture"] = "생명력 바 텍스처"
 L["Health bar value writes, including Reduced Max Health"] = "생명력 바 수치를 줄어든 전체 생명력을 포함해 작성합니다"
---[[Translation missing --]]
---[[ L["Health colour mode, so Target can colour by reaction."] = "Health colour mode, so Target can colour by reaction."--]] 
+L["Health colour mode, so Target can colour by reaction."] = "생명력 색상 모드로 대상 프레임이 우호도를 기준으로 색상을 표시할 수 있습니다."
 L["Health Deficit"] = "생명력 손실"
 L["Health Format"] = "생명력 형식"
 L["Health Gradient"] = "생명력 그라데이션"
@@ -2061,29 +1989,22 @@ L["Health X Offset"] = "생명력 X 위치 조정"
 L["Health Y Offset"] = "생명력 Y 위치 조정"
 L["Height"] = "높이"
 L["Height / Thickness"] = "높이 / 두께"
---[[Translation missing --]]
---[[ L["Height, colours, texture, interrupt marker."] = "Height, colours, texture, interrupt marker."--]] 
---[[Translation missing --]]
---[[ L["Height, texture, colours, background."] = "Height, texture, colours, background."--]] 
---[[Translation missing --]]
---[[ L["Height, texture, colours."] = "Height, texture, colours."--]] 
---[[Translation missing --]]
---[[ L["Hello, %s"] = "Hello, %s"--]] 
+L["Height, colours, texture, interrupt marker."] = "높이, 색상, 텍스처, 차단 표시입니다."
+L["Height, texture, colours, background."] = "높이, 텍스처, 색상, 배경입니다."
+L["Height, texture, colours."] = "높이, 텍스처, 색상입니다."
+L["Hello, %s"] = "안녕하세요 %s"
 L["Helpful"] = "이로움"
 L["Here's what we'll set up:"] = "설정할 사항들입니다:"
 L["Hex"] = "16진수"
 L["Hidden"] = "표시 안함"
---[[Translation missing --]]
---[[ L["Hide"] = "Hide"--]] 
+L["Hide"] = "숨기기"
 L["Hide % Symbol"] = "% 기호 숨기기"
 L["Hide Above (seconds)"] = "높으면 숨김 (초)"
 L["Hide Above Threshold"] = "기준값보다 높으면 숨기기"
---[[Translation missing --]]
---[[ L["Hide and Reload"] = "Hide and Reload"--]] 
+L["Hide and Reload"] = "숨김 및 UI 재시작"
 L["Hide Auras"] = "오라 숨기기"
 L["Hide Blizzard Party Frames"] = "블리자드 파티 프레임 숨기기"
---[[Translation missing --]]
---[[ L["Hide Blizzard Player Cast Bar"] = "Hide Blizzard Player Cast Bar"--]] 
+L["Hide Blizzard Player Cast Bar"] = "블리자드 기본 플레이어 시전 바 숨기기"
 L["Hide Blizzard Player Frame"] = "블리자드 기본 내 프레임 숨기기"
 L["Hide Blizzard Raid Frames"] = "블리자드 공격대 프레임 숨기기"
 L["Hide buffs from the buff bar when they are already displayed by the Defensive Bar or Aura Designer."] = "생존기 바 또는 오라 디자이너에 이미 표시된 버프를 버프 바에서 숨깁니다."
@@ -2092,14 +2013,12 @@ L["Hide buffs with no duration, such as auras that last until cancelled. Hide Lo
 L["Hide Casts Targeting You"] = "나를 대상으로 하는 시전 숨기기"
 L["Hide Cooldown Swipe"] = "쿨타임 애니메이션 숨기기"
 L["Hide debuffs whose total duration is longer than the threshold. Debuffs with no duration (permanent auras) are also hidden while this is on."] = "전체 지속시간이 기준값보다 긴 디버프를 숨깁니다. 지속시간이 없는 디버프도 (영구 오라) 함께 숨겨집니다."
---[[Translation missing --]]
---[[ L["Hide debuffs with no duration, such as auras that last until cancelled. Hide Long Debuffs also hides these while it is on."] = "Hide debuffs with no duration, such as auras that last until cancelled. Hide Long Debuffs also hides these while it is on."--]] 
+L["Hide debuffs with no duration, such as auras that last until cancelled. Hide Long Debuffs also hides these while it is on."] = "지속시간이 없는 디버프를 숨깁니다. 취소할 때까지 유지되는 오라가 해당됩니다. 시간이 긴 디버프도 이 옵션이 켜져 있으면 같이 숨겨집니다."
 L["Hide Drag Overlay"] = "드래그용 오버레이 숨기기"
 L["Hide duplicate buffs"] = "중복 버프 숨기기"
 L["Hide Duplicate Buffs"] = "중복된 버프 숨기기"
 L["Hide Duplicate Debuffs"] = "중복된 디버프 숨기기"
---[[Translation missing --]]
---[[ L["Hide Duplicates Between Groups"] = "Hide Duplicates Between Groups"--]] 
+L["Hide Duplicates Between Groups"] = "그룹 간 중복 숨기기"
 L["Hide Duration Above Threshold"] = "기준값 이상일 때 지속시간 숨기기"
 L["Hide Duration on Permanent Auras"] = "영구 오라는 지속시간 숨김"
 L["Hide from Main Frames"] = "메인 프레임에서 숨기기"
@@ -2113,51 +2032,39 @@ L["Hide Legacy Text"] = "옛날 텍스트 숨기기"
 L["Hide Long Buffs"] = "긴 버프 숨기기"
 L["Hide Long Debuffs"] = "긴 디버프 숨기기"
 L["Hide Longer Than (minutes)"] = "이상이면 숨기기 (분)"
---[[Translation missing --]]
---[[ L["Hide Longer Than (seconds)"] = "Hide Longer Than (seconds)"--]] 
+L["Hide Longer Than (seconds)"] = "이상이면 숨기기 (초)"
 L["Hide Mover"] = "무버 숨기기"
---[[Translation missing --]]
---[[ L["Hide notice"] = "Hide notice"--]] 
+L["Hide notice"] = "알림 숨기기"
 L["Hide on Tanks"] = "탱커일 때 숨기기"
---[[Translation missing --]]
---[[ L["Hide Out of Combat"] = "Hide Out of Combat"--]] 
+L["Hide Out of Combat"] = "비전투 시 숨기기"
 L["Hide Out-of-Combat Casts"] = "비전투 시 시전 숨기기"
 L["Hide Permanent Auras"] = "영구 오라 숨기기"
 L["Hide raid buffs from buff bar"] = "버프 바에서 공격대 버프 숨기기"
 L["Hide Raid Buffs from Buff Bar"] = "버프 바에서 공격대 버프 숨기기"
---[[Translation missing --]]
---[[ L["Hide rows remove debuffs either way."] = "Hide rows remove debuffs either way."--]] 
+L["Hide rows remove debuffs either way."] = "줄 숨기기는 어느 경우든 디버프가 지워집니다."
 L["Hide Self from Party Frames"] = "파티 프레임에서 내 프레임 숨기기"
 L["Hide specific buffs and debuffs from your frames. Click a spell to toggle blacklisting. Blacklisted auras will not appear on buff bars or Aura Designer indicators."] = "프레임에서 특정 버프와 디버프를 숨깁니다. 주문을 클릭하면 블랙리스트에 넣고 뺄 수 있습니다. 블랙리스트에 들어간 오라는 버프 바나 오라 디자이너 표시기에 나타나지 않습니다."
 L["Hide Status Icons"] = "상태 아이콘 숨기기"
 L["hide test frames"] = "테스트 프레임 숨기기"
 L["Hide the built-in name / health / status text on unit frames so only Text Designer elements render. Used while testing — turn off to restore your existing text widgets."] = "유닛 프레임 자체 이름 / 생명력 / 상태 텍스트를 숨겨서 텍스트 디자이너 요소만 표시합니다. 테스트 중에만 사용됩니다 — 텍스트 위젯을 복구하려면 이 옵션을 끄세요."
---[[Translation missing --]]
---[[ L["Hide tip"] = "Hide tip"--]] 
+L["Hide tip"] = "팁 숨기기"
 L["Hide Tooltip on Mouseover"] = "마우스를 올렸을 때 툴팁 숨기기"
---[[Translation missing --]]
---[[ L["Hide warning"] = "Hide warning"--]] 
---[[Translation missing --]]
---[[ L["Hide When"] = "Hide When"--]] 
+L["Hide warning"] = "경고 숨기기"
+L["Hide When"] = "숨김 조건"
 L["Hide when 0"] = "0일 때 숨기기"
---[[Translation missing --]]
---[[ L["Hide When Empty"] = "Hide When Empty"--]] 
---[[Translation missing --]]
---[[ L["Hide When Not Casting"] = "Hide When Not Casting"--]] 
---[[Translation missing --]]
---[[ L["Hides a category from the bar when an Aura Designer group shows all of it. If a group narrows a category (with Hide ticks, Hide Long Debuffs or Hide Permanent Auras), its debuffs can appear in both places."] = "Hides a category from the bar when an Aura Designer group shows all of it. If a group narrows a category (with Hide ticks, Hide Long Debuffs or Hide Permanent Auras), its debuffs can appear in both places."--]] 
+L["Hide When Empty"] = "비어 있을 때 숨기기"
+L["Hide When Not Casting"] = "시전 중이 아닐 때 숨기기"
+L["Hides a category from the bar when an Aura Designer group shows all of it. If a group narrows a category (with Hide ticks, Hide Long Debuffs or Hide Permanent Auras), its debuffs can appear in both places."] = "오라 디자이너 그룹이 카테고리 전체를 표시할 경우 바에서는 해당 카테고리를 숨깁니다. 그룹에서 카테고리를 좁히면 (숨기기 체크, 긴 디버프 숨기기 또는 무한 오라 숨기기 옵션으로) 디버프가 양쪽 모두에 나타날 수 있습니다."
 L["Hides and unregisters all events on the default Blizzard party frames so they consume no performance."] = "기본 블리자드 파티 프레임에 등록된 모든 이벤트를 숨기고 해제해서 성능을 소모하지 않게 합니다."
 L["Hides and unregisters all events on the default Blizzard raid frames so they consume no performance."] = "기본 블리자드 공격대 프레임에 등록된 모든 이벤트를 숨기고 해제해서 성능을 소모하지 않게 합니다."
 L["Hides Blizzard frames but keeps them active for aura filtering."] = "오라 필터링을 위해 블리자드 프레임을 활성화 상태로 유지하고 프레임만 숨깁니다."
 L["Hides buffs that are already shown elsewhere — by an Aura Designer indicator, or on the Defensive Bar — so they don't appear twice."] = "다른데서 표시되고 있는 버프는 숨깁니다 — 오라 디자이너 표시기나 생존기 바 — 따라서 2번씩 표시되지 않습니다."
 L["Hides debuffs that an Aura Designer group is already showing, so they don't appear twice."] = "오라 디자이너 그룹에서 표시중인 디버프는 숨겨서 두번씩 표시되지 않습니다."
 L["Hides the ambient spells idle NPCs cast while standing around: casts with no target, from an enemy that is not in combat. Casts aimed at you or a group member always show, so the opening cast of a pull is never hidden."] = "비활동 상태인 주변 NPC가 시전하는 주문을 숨깁니다: 비전투 상태의 적들이 대상 없는 시전을 하고 있습니다. 자신 또는 그룹 구성원을 향한 주문은 항상 표시하기 때문에 풀링 후 첫 시전은 절대 숨겨지지 않습니다."
---[[Translation missing --]]
---[[ L["Hides the Blizzard player frame only while you are in a raid group. In a party or solo it shows as normal."] = "Hides the Blizzard player frame only while you are in a raid group. In a party or solo it shows as normal."--]] 
+L["Hides the Blizzard player frame only while you are in a raid group. In a party or solo it shows as normal."] = "공격대에 속해 있을 때만 블리자드 기본 플레이어 프레임을 숨깁니다. 파티나 혼자일 때는 평소대로 표시됩니다."
 L["Hides the default Blizzard player portrait and health bar."] = "기본 블리자드 내 초상화와 생명력 바를 숨깁니다."
 L["Hides the handle during combat. If disabled, the handle changes color to indicate it is locked."] = "전투 중 핸들을 숨깁니다. 비활성화하면 핸들 색상이 변경되어 전투 중에 잠금 여부를 표시합니다."
---[[Translation missing --]]
---[[ L["Hiding %d"] = "Hiding %d"--]] 
+L["Hiding %d"] = "%d개 숨김 상태"
 L["High"] = "높음"
 L["High Health (100%)"] = "높은 생명력 (100%)"
 L["High Threat (Yellow)"] = "높은 위협 수준 (노란색)"
@@ -2166,8 +2073,7 @@ L["Higher priority wins"] = "높은 우선순위가 우선함"
 L["Higher values render the bar above other elements. Frame border is at level 10."] = "값이 높을수록 바가 더 많은 요소 위에 그려집니다. 프레임 테두리는 10레벨에 있습니다."
 L["Highest Threat (Orange)"] = "가장 높은 위협 (주황색)"
 L["Highlight"] = "강조"
---[[Translation missing --]]
---[[ L["Highlight Animation"] = "Highlight Animation"--]] 
+L["Highlight Animation"] = "강조 애니메이션"
 L["Highlight Color"] = "강조 색상"
 L["Highlight Dispellable"] = "해제 가능 디버프 강조"
 L["Highlight for User"] = "사용자에게 강조 표시"
@@ -2176,8 +2082,7 @@ L["Highlight Important Debuffs"] = "중요 디버프 강조"
 L["Highlight Important Spells"] = "중요 주문 강조"
 L["Highlight Settings"] = "강조 효과 설정"
 L["Highlight Settings (comma-separated dbKeys)"] = "강조 효과 설정 (쉼표로 구분된 dbKey)"
---[[Translation missing --]]
---[[ L["Highlight Shadow"] = "Highlight Shadow"--]] 
+L["Highlight Shadow"] = "강조 그림자"
 L["Highlight Style"] = "강조 효과 스타일"
 L["Highlight the bar when the enemy is casting at you."] = "적이 나에게 시전할 때 바에 강조 효과를 줍니다."
 L["Highlighted Units"] = "강조된 유닛"
@@ -2189,62 +2094,49 @@ L["Hold Alt"] = "Alt 누르기"
 L["Hold Ctrl"] = "Ctrl 누르기"
 L["Hold Shift"] = "Shift 누르기"
 L["Holy Bulwark and Sacred Weapon share the same aura signature and cannot be tracked separately. Both buffs will trigger this single indicator."] = "신성한 보루와 신성한 무기는 같은 오라 시그니처를 공유해서 개별 추적을 할 수 없습니다. 두 버프 모두 이 단일 표시기를 발동합니다."
---[[Translation missing --]]
---[[ L["Home"] = "Home"--]] 
+L["Home"] = "홈"
 L["Horizontal"] = "가로"
 L["Horizontal anchors lay pips left-to-right. Left/Right anchors stack pips vertically along the frame side."] = "가로 고정은 버블을 왼쪽에서 오른쪽으로 나열합니다. 왼쪽/오른쪽 고정은 프레임 측면을 따라 버블을 세로로 쌓습니다."
 L["Horizontal Spacing"] = "가로 간격"
 L["Horizontal: Players stack vertically, groups grow left-to-right."] = "가로: 공대원이 세로로 쌓이고 파티는 왼쪽에서 오른쪽 방향으로 증가합니다."
---[[Translation missing --]]
---[[ L["Hostile"] = "Hostile"--]] 
+L["Hostile"] = "적대적"
 L["Hostile Only"] = "적대적 유닛만"
 L["Hover Applies To"] = "마우스오버 적용 대상"
 L["Hover Highlight"] = "마우스오버 강조"
 L["Hover Settings"] = "마우스오버 설정"
 L["Hovered Frame Only"] = "마우스오버한 프레임만"
---[[Translation missing --]]
---[[ L["How a 3D portrait sits in the round middle: fitted inside the circle, filling it with its corners covered, or drawn as the 2D portrait."] = "How a 3D portrait sits in the round middle: fitted inside the circle, filling it with its corners covered, or drawn as the 2D portrait."--]] 
---[[Translation missing --]]
---[[ L["How big one repeat of the texture is drawn. Auto uses the texture's own preset size; Fit to Bar makes one repeat as thick as the bar; Custom sets it in pixels."] = "How big one repeat of the texture is drawn. Auto uses the texture's own preset size; Fit to Bar makes one repeat as thick as the bar; Custom sets it in pixels."--]] 
---[[Translation missing --]]
---[[ L["How far incoming heals may run past the end of the health bar, as a share of the bar's length. 0 keeps them inside the bar."] = "How far incoming heals may run past the end of the health bar, as a share of the bar's length. 0 keeps them inside the bar."--]] 
+L["How a 3D portrait sits in the round middle: fitted inside the circle, filling it with its corners covered, or drawn as the 2D portrait."] = "원 가운데에 3D 초상화가 배치되는 방식입니다: 원 안쪽에 맞추거나 모서리를 덮어서 가득 채우거나 2D 초상화로 표시합니다."
+L["How big one repeat of the texture is drawn. Auto uses the texture's own preset size; Fit to Bar makes one repeat as thick as the bar; Custom sets it in pixels."] = "텍스처 1회 반복이 그려지는 크기입니다. 자동은 텍스처의 사전 설정된 크기값을 사용하고 바에 맞춤은 1회 반복 두께를 바 두께와 같게 맞추며 사용자 지정은 픽셀 단위로 설정합니다."
+L["How far incoming heals may run past the end of the health bar, as a share of the bar's length. 0 keeps them inside the bar."] = "받는 치유량이 생명력 바 끝을 넘어 표시될 수 있는 최대 길이입니다. 0으로 설정하면 바 안쪽에만 표시됩니다."
 L["How far inside the frame edge the dispel border sits. Negative values push it outward, ringing the frame rather than hugging it."] = "해제 테두리가 프레임 가장자리 안쪽으로 얼마나 들어갈지 설정합니다. 음수 값은 테두리를 바깥쪽으로 밀어내어 프레임 내부를 두르는 대신 프레임 외곽을 고리 형태로 감쌉니다."
 L["How far inside the frame edge the highlight sits. Negative values push it outward, so it rings the frame instead of hugging it — useful when the highlight would otherwise sit under auras or text."] = "강조 효과가 프레임 가장자리 안쪽으로 얼마나 들어갈지 설정합니다. 음수 값은 바깥쪽으로 밀어내어 프레임 내부를 두르는 대신 외곽을 감싸게 합니다 — 강조 효과가 오라나 텍스트에 가려질 때 유용합니다."
 L["How far inside the icon edge the highlight sits. Negative values push it outward, so it rings the icon rather than sitting on it."] = "강조 효과가 아이콘 가장자리 안쪽으로 얼마나 들어갈지 설정합니다. 음수 값은 바깥쪽으로 밀어내어 아이콘 위에 얹지 않고 아이콘 외곽을 감쌉니다."
 L["How far inside the icon edge the reveal sits. Negative values push it outward, so it rings the icon rather than sitting on it."] = "노출 효과가 아이콘 가장자리 안쪽으로 얼마나 들어갈지 설정합니다. 음수 값은 바깥쪽으로 밀어내서 아이콘 위에 얹는 대신 아이콘 외곽을 감쌉니다."
 L["How far the dispel-type ring sits inside the icon edge. Negative values push it outward into a halo around the icon instead."] = "해제 유형 고리가 아이콘 가장자리 안쪽으로 얼마나 들어갈지 설정합니다. 음수 값은 바깥쪽으로 밀어내서 아이콘 주변에 후광을 형성합니다."
 L["How far the effect runs along each edge from the corner before stopping. Small values leave four short brackets instead of a full outline."] = "모서리에서 시작된 효과가 각 가장자리를 따라 얼마나 뻗어나갈지 설정합니다. 작은 값은 전체 외곽선 대신 4개의 짧은 대괄호 형태가 됩니다."
---[[Translation missing --]]
---[[ L["How far the shield may run past the end of the health bar, as a share of the bar's length. 0 keeps it inside the bar."] = "How far the shield may run past the end of the health bar, as a share of the bar's length. 0 keeps it inside the bar."--]] 
+L["How far the shield may run past the end of the health bar, as a share of the bar's length. 0 keeps it inside the bar."] = "보호막이 생명력 바 끝을 넘어 표시될 수 있는 최대 길이입니다. 0으로 설정하면 바 안쪽에만 표시됩니다."
 L["How fast the effect runs. On DF Dash this is how quickly the dashes march around the edge, and 0 holds them still. On the others it is the pulse rate, where 0 means the effect's own default speed."] = "효과가 움직이는 속도를 설정합니다. DF 점선에서는 점선이 가장자리를 따라 얼마나 빨리 움직이는지를 설정하며 0으로 설정하면 멈춥니다. 다른 효과에선 깜빡이는 주기이며 0은 효과의 기본 속도를 사용합니다."
 L["How heavy the moving effect is. Separate from Border Thickness — the animation draws on its own layer, so it can be thicker or thinner than the border underneath."] = "이동 효과의 두께를 설정합니다. 테두리 두께와는 별개로 작동합니다 — 애니메이션은 자체 레이어에 그려지므로 테두리 밑부분보다 더 두껍거나 얇아질 수 있습니다."
 L["How it works"] = "작동 방식"
---[[Translation missing --]]
---[[ L["How large the effect draws. On %s, the size of each sparkle; on %s and %s, how far the glow reaches beyond the border."] = "How large the effect draws. On %s, the size of each sparkle; on %s and %s, how far the glow reaches beyond the border."--]] 
---[[Translation missing --]]
---[[ L["How large the mock frame is drawn here. Changes nothing in game."] = "How large the mock frame is drawn here. Changes nothing in game."--]] 
+L["How large the effect draws. On %s, the size of each sparkle; on %s and %s, how far the glow reaches beyond the border."] = "효과가 그려지는 크기입니다. %s에서는 각 섬광의 크기를, %s 및 %s에서는 광원 효과가 테두리 바깥으로 퍼지는 범위를 조절합니다."
+L["How large the mock frame is drawn here. Changes nothing in game."] = "이곳에 표시되는 미리보기 프레임의 크기입니다. 게임의 프레임은 변경되지 않습니다."
 L["How long each moving segment is. Short values read as darting sparks, long ones as a sweeping tail."] = "이동하는 각 조각의 길이를 설정합니다. 짧은 값은 빠르게 튀는 불꽃처럼 보이고 긴 값은 꼬리가 바닥을 쓸어내리는 것처럼 보입니다."
---[[Translation missing --]]
---[[ L["How many dispellable debuffs get their own symbol. 1 shows the one the overlay is showing."] = "How many dispellable debuffs get their own symbol. 1 shows the one the overlay is showing."--]] 
+L["How many dispellable debuffs get their own symbol. 1 shows the one the overlay is showing."] = "별도의 기호로 표시할 해제 가능한 디버프의 수입니다. 1이면 오버레이에 표시 중인 1개만 나옵니다."
 L["How many groups sit in a column before a new column starts. At 8, every group shares one column."] = "새로 줄 하나를 만들기 전에 세로 줄에 배치할 파티 수입니다. 8로 설정하면 모든 파티가 하나의 세로 줄을 공유합니다."
 L["How many groups sit on a row before a new row starts. At 8, every group shares one row."] = "새로 줄 하나를 만들기 전에 가로 줄에 배치할 파티 수입니다. 8로 설정하면 모든 파티가 하나의 가로 줄을 공유합니다."
 L["How many separate lights travel around the border. More reads as busier and costs a little more to draw."] = "테두리를 따라 이동하는 빛의 개수를 설정합니다. 개수가 많을수록 더 자주 읽고 그릴때 컴퓨터 자원을 좀 더 소모합니다."
 L["How much larger an important debuff renders. 1.00 keeps it the same size as the rest of the row."] = "중요 디버프를 얼마나 크게 표시할지 설정합니다. 1.00은 줄의 다른 아이콘들과 같은 크기를 유지합니다."
 L["How often aura countdown text refreshes. Smooth updates ten times a second, Performance once a second. Normal keeps the standard rate."] = "오라 카운트 텍스트의 갱신 주기입니다. 부드럽게는 초당 10회, 성능 모드는 초당 1회, 보통은 기본 갱신 빈도를 유지합니다."
 L["How often to check range (seconds). Lower = more responsive but higher CPU. Default: 0.5s"] = "거리 확인 빈도입니다. (초단위) 낮은 값 = 빠르게 반응하지만 더 많은 CPU 자원 사용. 기본값: 0.5초"
---[[Translation missing --]]
---[[ L["HOW SHOULD IT SHOW?"] = "HOW SHOULD IT SHOW?"--]] 
+L["HOW SHOULD IT SHOW?"] = "어떻게 표시할까요?"
 L["How the border colour mixes with whatever is behind it. Blend is normal. Add brightens and is what makes a colour glow. Modulate darkens. Disable ignores opacity entirely and draws the colour flat."] = "테두리 색상이 뒤에 있는 것들과 혼합되는 방식을 설정합니다. 혼합은 일반적인 방식입니다. 더하기는 밝게 만들어 색이 들어간 광원 효과를 냅니다. 변조는 어둡게 만듭니다. 비활성화는 불투명도를 완전히 무시하고 단색으로 그립니다."
---[[Translation missing --]]
---[[ L["How the effect's colour mixes with what is behind it. Add brightens whatever it crosses, so a red effect reads orange over a yellow border — it is what makes a glow glow. Blend draws the colour exactly as picked. Default keeps this effect's original look."] = "How the effect's colour mixes with what is behind it. Add brightens whatever it crosses, so a red effect reads orange over a yellow border — it is what makes a glow glow. Blend draws the colour exactly as picked. Default keeps this effect's original look."--]] 
+L["How the effect's colour mixes with what is behind it. Add brightens whatever it crosses, so a red effect reads orange over a yellow border — it is what makes a glow glow. Blend draws the colour exactly as picked. Default keeps this effect's original look."] = "효과의 색상이 배경과 섞이는 방식입니다. 더하기는 겹치는 영역을 밝게 만들어 노란 테두리 위의 빨간 효과가 주황색으로 보이면서 광원 느낌을 만듭니다. 혼합은 선택한 색상을 그대로 그립니다. 기본값은 이 효과의 원래 외형을 유지합니다."
 L["How the Filter Designer works"] = "필터 디자이너 작동 방식"
 L["How the text sits inside its own box, once Anchor has decided where that box goes. Only visible on text wide enough to have slack — Anchor is what moves it around the element."] = "고정 위치를 통해 박스 위치가 결정된 후, 텍스트가 해당 박스 내부에서 배치되는 방식입니다. 여유 공간이 확보될 만큼 넓은 텍스트에에서만 눈에 띕니다 — 고정 위치는 요소 주변에 박스를 이동시키는 역할입니다."
---[[Translation missing --]]
---[[ L["How the texture repeats. Auto uses the texture's own setting (DandersFrames' patterned textures repeat, everything else stretches); Off stretches it to fit; the others repeat it in those directions."] = "How the texture repeats. Auto uses the texture's own setting (DandersFrames' patterned textures repeat, everything else stretches); Off stretches it to fit; the others repeat it in those directions."--]] 
+L["How the texture repeats. Auto uses the texture's own setting (DandersFrames' patterned textures repeat, everything else stretches); Off stretches it to fit; the others repeat it in those directions."] = "텍스처 반복 방식입니다. 자동은 텍스처의 설정값을 사용하며 (DandersFrames 패턴 텍스처만 반복하고 그 외 텍스처는 전부 늘림) 끄기는 길이에 맞춰서 늘리고 그 밖의 옵션들은 선택한 방향으로 반복합니다."
 L["How this renders"] = "렌더링 방식"
 L["How this works"] = "작동 방식"
---[[Translation missing --]]
---[[ L["How visible the frame stays while the priest is in Spirit of Redemption."] = "How visible the frame stays while the priest is in Spirit of Redemption."--]] 
+L["How visible the frame stays while the priest is in Spirit of Redemption."] = "사제가 구원의 영혼 상태일 때 프레임을 어느 정도로 보이게 만들지 설정합니다."
 L["How would you like to configure the filters?"] = "필터를 어떻게 설정할까요?"
 L["HP"] = "생명력 텍스트"
 L["HP Deficit"] = "생명력 손실"
@@ -2262,11 +2154,9 @@ L["Icon Offset Y"] = "아이콘 위치 조정 Y"
 L["Icon Opacity"] = "아이콘 불투명도"
 L["Icon Position"] = "아이콘 위치"
 L["Icon Ratio"] = "아이콘 비율"
---[[Translation missing --]]
---[[ L["Icon side, spell name and timer sides, offsets."] = "Icon side, spell name and timer sides, offsets."--]] 
+L["Icon side, spell name and timer sides, offsets."] = "아이콘 방향, 주문 이름과 타이머 방향, 위치 조정입니다."
 L["Icon Size"] = "아이콘 크기"
---[[Translation missing --]]
---[[ L["Icon size, how many, rows, borders, timers."] = "Icon size, how many, rows, borders, timers."--]] 
+L["Icon size, how many, rows, borders, timers."] = "아이콘 크기, 표시 개수, 줄 수, 테두리, 타이머입니다."
 L["Icon size, scale & border"] = "아이콘 크기, 크기 비율 및 테두리"
 L["Icon Spacing"] = "아이콘 간격"
 L["Icon Style"] = "아이콘 스타일"
@@ -2276,8 +2166,7 @@ L["Icons"] = "아이콘"
 L["Icons Alpha"] = "아이콘 불투명도"
 L["Icons and squares you placed yourself. You already chose these, so tooltips add less here."] = "직접 배치한 아이콘과 사각형입니다. 이미 선택한 사항이기 때문에 여기선 약간의 툴팁 내용만 추가됩니다."
 L["Icons Per Row"] = "가로 한줄 당 아이콘 수"
---[[Translation missing --]]
---[[ L["Identical on both frames."] = "Identical on both frames."--]] 
+L["Identical on both frames."] = "두 프레임에 똑같이 적용됩니다."
 L["Identity & Roster"] = "구성원 정보 및 명단"
 L["Identity gate: park/hide verdicts with reasons, latches, recovery"] = "식별 게이트: 사유, 래치, 복구에 따른 대기/숨김 상태 결정"
 L["Ignore"] = "무시"
@@ -2294,7 +2183,7 @@ L["Import failed"] = "가져오기 실패"
 L["Import failed. Please try again or check for errors."] = "가져오기에 실패했습니다. 다시 시도하거나 오류를 확인해 주세요."
 L["Import failed: %s"] = "가져오기 실패: %s"
 L["Import Filter"] = "필터 가져오기"
-L["Import for"] = "가져올 대상:"
+L["Import for"] = "가져올 것들"
 L["Import from Buffs Tab"] = "버프 탭에서 가져오기"
 L["Import Profile"] = "프로필 가져오기"
 L["Import Selected"] = "선택한 항목 가져오기"
@@ -2314,49 +2203,37 @@ L["Import Wizard"] = "설정 마법사 가져오기"
 L["Import WoW Macros"] = "WoW 매크로 가져오기"
 L["Import your existing Buffs tab settings as defaults for all auras. Compatible settings will be applied automatically."] = "버프 탭 설정을 모든 오라의 기본값으로 가져옵니다. 호환 가능한 설정이 자동으로 적용됩니다."
 L["Import/Export"] = "가져오기/내보내기"
---[[Translation missing --]]
---[[ L["Important"] = "Important"--]] 
+L["Important"] = "중요"
 L["Important Debuffs"] = "중요 디버프"
---[[Translation missing --]]
---[[ L["Important Glow"] = "Important Glow"--]] 
+L["Important Glow"] = "중요 반짝임"
 L["Important Spells"] = "중요 주문"
 L["Important Spells Only"] = "중요 주문만"
 L["Imported %d macro(s). "] = "매크로를 %d개 가져왔습니다. "
 L["Imported Profile"] = "가져온 프로필"
 L["Imported profile: %s"] = "가져온 프로필: %s"
 L["Imported!"] = "가져오기 완료!"
---[[Translation missing --]]
---[[ L["IMPROVED"] = "IMPROVED"--]] 
+L["IMPROVED"] = "개선됨"
 L["Improvements"] = "개선 사항"
---[[Translation missing --]]
---[[ L["In a Group"] = "In a Group"--]] 
---[[Translation missing --]]
---[[ L["In a Pet Battle"] = "In a Pet Battle"--]] 
---[[Translation missing --]]
---[[ L["In a Vehicle"] = "In a Vehicle"--]] 
---[[Translation missing --]]
---[[ L["In an Instance"] = "In an Instance"--]] 
+L["In a Group"] = "그룹에 있음"
+L["In a Pet Battle"] = "애완동물 대전 중"
+L["In a Vehicle"] = "차량 이용 중"
+L["In an Instance"] = "인스턴스에 있음"
 L["In Any Buff"] = "모든 버프에 포함"
---[[Translation missing --]]
---[[ L["In Combat"] = "In Combat"--]] 
+L["In Combat"] = "전투 중"
 L["In Combat Frame Fade"] = "전투 중 프레임 흐려짐 효과"
 L["In Combat Only"] = "전투 중에만"
 L["In Direct mode, all active big and external defensives are shown per unit (not just one). Adjust max count and layout on the Defensive Icon page."] = "직접 모드에서는 활성화된 모든 큰 생존기와 외부 생존기가 유닛별로 표시됩니다. (하나만 나오는게 아님) 생존기 아이콘 페이지에서 최대 개수와 레이아웃을 조정하세요."
---[[Translation missing --]]
---[[ L["In Front of the Bars"] = "In Front of the Bars"--]] 
+L["In Front of the Bars"] = "바 앞쪽"
 L["in Hybrid or Blizzard mode."] = "만 작동시킵니다."
 L["In My Buffs"] = "내 버프에 포함"
 L["In Range Text"] = "사거리 내 텍스트"
 L["In Text mode the timer joins the status text and uses its font, colour and position."] = "텍스트 모드에서는 타이머가 상태 텍스트에 포함되어 동일한 글꼴, 색상, 위치를 사용합니다."
---[[Translation missing --]]
---[[ L["Include Portrait"] = "Include Portrait"--]] 
---[[Translation missing --]]
---[[ L["Include Realm Name"] = "Include Realm Name"--]] 
+L["Include Portrait"] = "초상화 포함"
+L["Include Realm Name"] = "서버 이름 포함"
 L["Incoming Heal"] = "받는 치유"
 L["Incoming Heal From Me Only"] = "내 치유만"
 L["Incompatible Bindings"] = "호환되지 않는 단축키"
---[[Translation missing --]]
---[[ L["Indexing settings..."] = "Indexing settings..."--]] 
+L["Indexing settings..."] = "설정 색인 생성 중..."
 L["Indicator Info"] = "표시기 정보"
 L["Indicators"] = "표시기"
 L["Indicators & Icons"] = "표시기 및 아이콘"
@@ -2366,56 +2243,43 @@ L["Inherit"] = "상속"
 L["Inherit (Frame)"] = "상속 (프레임)"
 L["Inherit (Global)"] = "상속 (전역)"
 L["Inherited value: %s"] = "상속된 값: %s"
---[[Translation missing --]]
---[[ L["Initials"] = "Initials"--]] 
+L["Initials"] = "이니셜"
 L["In-Range / OOR Text"] = "사거리 내 / 사거리 벗어남 텍스트"
 L["Insanity"] = "광기"
 L["Inset"] = "여백 삽입"
 L["Inside (Bottom)"] = "내부 (아래)"
 L["Inside (Top)"] = "내부 (위)"
---[[Translation missing --]]
---[[ L["Inside cards: %d per row"] = "Inside cards: %d per row"--]] 
+L["Inside cards: %d per row"] = "내부 카드: 줄당 %d개"
 L["Inside dungeons, raids, arenas and battlegrounds the frames hold the in-combat opacity the whole visit — no fading out between pulls."] = "던전, 공격대, 투기장, 전장에서는 전투 중 흐려짐 효과 설정을 항상 유지합니다 — 전투가 끝나도 흐려지지 않습니다."
---[[Translation missing --]]
---[[ L["Inside Left"] = "Inside Left"--]] 
---[[Translation missing --]]
---[[ L["Inside Right"] = "Inside Right"--]] 
+L["Inside Left"] = "안쪽 왼쪽"
+L["Inside Right"] = "안쪽 오른쪽"
 L["Instanced / PvP"] = "인스턴스 / PvP"
 L["Instanced/PvP"] = "인스턴스/PvP"
 L["instead of Command for left click modifiers."] = "(왼쪽 클릭 조합 키에 Command 대신 사용)"
 L["Integration"] = "통합"
 L["Integration (advanced):"] = "통합 (고급):"
 L["Integrations"] = "기능 통합"
---[[Translation missing --]]
---[[ L["Interface"] = "Interface"--]] 
+L["Interface"] = "인터페이스"
 L["Interrupt Settings"] = "차단 설정"
 L["Interrupt Text"] = "차단 텍스트"
 L["Interrupt Text Position"] = "차단 텍스트 위치"
---[[Translation missing --]]
---[[ L["Interrupted"] = "Interrupted"--]] 
---[[Translation missing --]]
---[[ L["Interrupted / Failed"] = "Interrupted / Failed"--]] 
+L["Interrupted"] = "차단됨"
+L["Interrupted / Failed"] = "차단됨 / 실패"
 L["Interrupted Flash Duration"] = "차단됐을 때 섬광 지속시간"
 L["Interrupted Visual"] = "차단됐을 때 시각 효과"
 L["Interrupted: %s"] = "차단: %s"
---[[Translation missing --]]
---[[ L["Interruptible"] = "Interruptible"--]] 
+L["Interruptible"] = "차단 가능"
 L["Interruptible Color"] = "차단 가능 색상"
 L["Interruptible First"] = "차단 가능 주문 우선"
 L["Invalid format (expected !DFC1! or DF01: header)"] = "올바르지 않은 형식입니다 (!DFC1! 또는 DF01: 헤더 필요)"
 L["Invalid profile data"] = "유효하지 않은 프로필 데이터입니다"
 L["is already bound to:"] = "이미 단축키로 지정됨:"
 L["is secret-tracked"] = "|1이;가; 비밀 값 추적 대상입니다"
---[[Translation missing --]]
---[[ L["It is changing %d settings on your raid frames."] = "It is changing %d settings on your raid frames."--]] 
---[[Translation missing --]]
---[[ L["it must fit every ticked Show row. Boss and Magic shows only magic boss debuffs; ticked dispel types count as one."] = "it must fit every ticked Show row. Boss and Magic shows only magic boss debuffs; ticked dispel types count as one."--]] 
---[[Translation missing --]]
---[[ L["It records extra data every session. Turn it off unless you are reporting a bug."] = "It records extra data every session. Turn it off unless you are reporting a bug."--]] 
---[[Translation missing --]]
---[[ L["It shrinks to an icon you can hover or click to bring back."] = "It shrinks to an icon you can hover or click to bring back."--]] 
---[[Translation missing --]]
---[[ L["It times every frame update. Turn it off unless you are measuring performance. Takes effect after a reload."] = "It times every frame update. Turn it off unless you are measuring performance. Takes effect after a reload."--]] 
+L["It is changing %d settings on your raid frames."] = "공격대 프레임 설정 %d개를 변경합니다."
+L["it must fit every ticked Show row. Boss and Magic shows only magic boss debuffs; ticked dispel types count as one."] = "표시로 체크한 모든 줄의 조건을 맞춥니다. 보스와 마법을 체크한 경우 마법 속성의 보스 디버프만 표시합니다. 체크한 해제 유형들은 하나로 칩니다."
+L["It records extra data every session. Turn it off unless you are reporting a bug."] = "매 세션마다 추가 데이터를 기록합니다. 버그를 제보할게 아니라면 끄세요."
+L["It shrinks to an icon you can hover or click to bring back."] = "작은 아이콘으로 축소되며 마우스를 올리거나 클릭하면 원래대로 돌아갑니다."
+L["It times every frame update. Turn it off unless you are measuring performance. Takes effect after a reload."] = "매 프레임마다 업데이트 시간을 측정합니다. 성능을 측정하는게 아니라면 끄세요. UI 재시작 후에 적용됩니다."
 L["item"] = "항목"
 L["Item already in list"] = "이미 목록에 있는 아이템입니다"
 L["items"] = "항목"
@@ -2426,24 +2290,19 @@ L["Just Reload"] = "재시작"
 L["Justify H"] = "가로 정렬"
 L["Justify V"] = "세로 정렬"
 L["Keep Buffs"] = "버프 유지"
---[[Translation missing --]]
---[[ L["Keep Health Bar Inside Border"] = "Keep Health Bar Inside Border"--]] 
---[[Translation missing --]]
---[[ L["Keep Health Bar Inside Border is on (Frame page), so the resource bar keeps inside the border too"] = "Keep Health Bar Inside Border is on (Frame page), so the resource bar keeps inside the border too"--]] 
+L["Keep Health Bar Inside Border"] = "생명력 바를 테두리 안쪽에 유지"
+L["Keep Health Bar Inside Border is on (Frame page), so the resource bar keeps inside the border too"] = "생명력 바를 테두리 안쪽에 유지 옵션이 켜져 있어서(프레임 페이지) 자원 바도 테두리 안쪽에 맞춰집니다"
 L["Keep important debuffs"] = "중요 디버프 유지"
 L["Keep when offline/left"] = "오프라인/퇴장 시 유지"
 L["Keep when offline/left Tooltip"] = "당신이 직접 추가(드래그, 역할 버튼이나 오프라인 플레이어 추가)한 플레이어는 항상 고정됩니다. 이 옵션은 역할 기준으로 자동 추가된 구성원에게만 자동으로 적용됩니다: 켜놓으면 오프라인이 되거나 그룹을 떠나도 세트에 남아있고 끄면 제거됩니다."
---[[Translation missing --]]
---[[ L["Keeps the bar inside the frame border. Leave off to keep the bar as long as the health bar, overlapping the frame border where the two meet."] = "Keeps the bar inside the frame border. Leave off to keep the bar as long as the health bar, overlapping the frame border where the two meet."--]] 
---[[Translation missing --]]
---[[ L["Keeps the link but shares nothing. Each frame keeps its current settings."] = "Keeps the link but shares nothing. Each frame keeps its current settings."--]] 
+L["Keeps the bar inside the frame border. Leave off to keep the bar as long as the health bar, overlapping the frame border where the two meet."] = "바를 프레임 테두리 안쪽에 유지합니다. 끄면 바가 생명력 바와 같은 길이를 유지하며 두 요소가 만나는 부분에서 프레임 테두리와 겹쳐집니다."
+L["Keeps the link but shares nothing. Each frame keeps its current settings."] = "연결은 유지하지만 설정은 공유하지 않습니다. 각 프레임이 현재 설정을 그대로 유지합니다."
 L["Keeps the resource bar exactly as long as the health bar, following the frame when it resizes. The matched size slider greys out while this is on; Thickness stays yours. Because the bar is pinned by its ends, the Anchor only takes effect along the other axis."] = "자원 바의 길이를 생명력 바와 동일하게 유지하며 프레임 크기가 변경될 때 함께 조절됩니다. 이 옵션이 켜져 있으면 크기 조정 슬라이더가 비활성화되며 두께는 설정값이 유지됩니다. 바의 양 끝이 고정되기 때문에 고정 지점은 다른 축 방향으로만 적용됩니다."
 L["Keeps the resource bar the same width as the health bar it sits under, so it stays lined up when you resize the frame. The Width slider below greys out while this is on."] = "자원 바의 너비를 바로 위에 있는 생명력 바와 동일하게 유지해서 프레임 크기를 변경해도 구성이 유지됩니다. 이 옵션을 켜면 아래의 너비 슬라이더가 비활성화됩니다."
 L["Keeps the wash inside the filled part of the health bar, so it shrinks as the unit takes damage instead of covering the empty section too."] = "워시 효과를 생명력 바의 채워진 영역 내부로만 유지해서 유닛이 피해를 받으면 깎인 빈 영역까지 덮지 않고 생명력에 맞춰 함께 줄어듭니다."
 L["Key Already Bound"] = "이미 지정된 키"
 L["Key Used Elsewhere"] = "다른 곳에서 사용 중인 키"
---[[Translation missing --]]
---[[ L["Kick Not Ready"] = "Kick Not Ready"--]] 
+L["Kick Not Ready"] = "차단기 준비 안됨"
 L["Label (optional)"] = "라벨 (선택 사항)"
 L["Label Color"] = "라벨 색상"
 L["Label Format"] = "라벨 형식"
@@ -2455,12 +2314,9 @@ L["Last Party Frame"] = "마지막 파티 프레임"
 L["Last Raid Frame"] = "마지막 공격대 프레임"
 L["Last Unit"] = "마지막 유닛"
 L["Later"] = "나중에"
---[[Translation missing --]]
---[[ L["Layer"] = "Layer"--]] 
---[[Translation missing --]]
---[[ L["Layer 2: Pattern"] = "Layer 2: Pattern"--]] 
---[[Translation missing --]]
---[[ L["Layer 3: Shading"] = "Layer 3: Shading"--]] 
+L["Layer"] = "레이어"
+L["Layer 2: Pattern"] = "레이어 2: 패턴"
+L["Layer 3: Shading"] = "레이어 3: 음영"
 L["Layout"] = "레이아웃"
 L["Layout (Direct Mode)"] = "레이아웃 (직접 모드)"
 L["Layout Direction"] = "레이아웃 방향"
@@ -2470,11 +2326,9 @@ L["LAYOUT GROUPS"] = "레이아웃 그룹"
 L["Layout Mode"] = "레이아웃 모드"
 L["Layout Name"] = "레이아웃 이름"
 L["Layout:"] = "레이아웃:"
---[[Translation missing --]]
---[[ L["Layout: %s"] = "Layout: %s"--]] 
+L["Layout: %s"] = "레이아웃: %s"
 L["Leader Icon"] = "공대/파티장 아이콘"
---[[Translation missing --]]
---[[ L["Leans the texture's stripes the other way."] = "Leans the texture's stripes the other way."--]] 
+L["Leans the texture's stripes the other way."] = "텍스처의 줄무늬를 다른 방향으로 기울입니다."
 L["Left"] = "왼쪽"
 L["Left Click"] = "왼쪽 버튼 클릭"
 L["Left Edge"] = "왼쪽면"
@@ -2490,42 +2344,31 @@ L["Left-click: Bind"] = "왼쪽 클릭: 등록"
 L["Let Masque Control Aura Borders"] = "Masque가 오라의 테두리를 제어하도록 허용"
 L["Let me configure it myself"] = "내가 직접 설정"
 L["Level"] = "레벨"
---[[Translation missing --]]
---[[ L["Level (Difficulty Color)"] = "Level (Difficulty Color)"--]] 
+L["Level (Difficulty Color)"] = "레벨 (난이도 색상)"
 L["Limited Options"] = "제한적 옵션"
 L["Line"] = "선"
 L["Lines below this level are not recorded at all, so raising it keeps a long capture readable and stops chatter evicting the part you need. Lowering it again only affects what is logged from that point on."] = "이 등급 미만의 줄은 전혀 기록되지 않으므로, 등급을 높이면 긴 기록을 쉽게 읽을 수 있고 필요한 정보가 밀려나는 것을 방지할 수 있습니다. 다시 낮추면 그 시점부터의 기록에만 영향을 줍니다."
---[[Translation missing --]]
---[[ L["Link"] = "Link"--]] 
---[[Translation missing --]]
---[[ L[ [=[Link %s to %s?
+L["Link"] = "연결"
+L[ [=[Link %s to %s?
 
-%s's linked settings are copied to %s now, and from then on a change on either one changes the other.]=] ] = [=[Link %s to %s?
+%s's linked settings are copied to %s now, and from then on a change on either one changes the other.]=] ] = [=[%s|1을;를; %s에 연결할까요?
 
-%s's linked settings are copied to %s now, and from then on a change on either one changes the other.]=]--]] 
---[[Translation missing --]]
---[[ L[ [=[Link %s?
+%s의 연결된 설정이 %s에 복사되고 이후 어느 한쪽을 변경하면 다른 쪽도 같이 변경됩니다.]=]
+L[ [=[Link %s?
 
-%s's %s settings are copied to %s now.]=] ] = [=[Link %s?
+%s's %s settings are copied to %s now.]=] ] = [=[%s|1을;를; 연결할까요?
 
-%s's %s settings are copied to %s now.]=]--]] 
---[[Translation missing --]]
---[[ L["Link Two Frames"] = "Link Two Frames"--]] 
---[[Translation missing --]]
---[[ L["Link two frames so that changing one also changes the other. For each part of the frame, choose what the two frames share."] = "Link two frames so that changing one also changes the other. For each part of the frame, choose what the two frames share."--]] 
+%s의 %s 설정이 %s로 복사됩니다.]=]
+L["Link Two Frames"] = "두 프레임 연결"
+L["Link two frames so that changing one also changes the other. For each part of the frame, choose what the two frames share."] = "두 프레임을 연결해서 한쪽을 변경할 때 다른 쪽도 같이 바뀌도록 만듭니다. 프레임의 각 부분별로 두 프레임간 공유할 것들을 선택하세요."
 L["Link: %s"] = "연결: %s"
---[[Translation missing --]]
---[[ L["Linked by default"] = "Linked by default"--]] 
+L["Linked by default"] = "기본값으로 연결됨"
 L["LINKED FILTERS"] = "연결된 필터"
---[[Translation missing --]]
---[[ L["Linked Frames"] = "Linked Frames"--]] 
---[[Translation missing --]]
---[[ L["Linked frames, back to just the default Player and Target link"] = "Linked frames, back to just the default Player and Target link"--]] 
+L["Linked Frames"] = "연결된 프레임"
+L["Linked frames, back to just the default Player and Target link"] = "연결된 프레임, 기본 플레이어와 대상만 연결된 상태로 돌아감"
 L["Linked Settings"] = "연결된 설정"
---[[Translation missing --]]
---[[ L["Linked to %s — %s. Linked settings changed here also change %s."] = "Linked to %s — %s. Linked settings changed here also change %s."--]] 
---[[Translation missing --]]
---[[ L["linked with"] = "linked with"--]] 
+L["Linked to %s — %s. Linked settings changed here also change %s."] = "%s — %s 연결됨. 여기서 연결된 설정을 변경하면 %s도 같이 변경됩니다."
+L["linked with"] = "연결됨:"
 L["List"] = "목록"
 L["list debug commands (on/off toggles debug logging)"] = "디버그 명령어 목록 표시 (on/off로 디버그 로그 기록 전환)"
 L["Live Log"] = "실시간 로그"
@@ -2536,16 +2379,14 @@ L["Loadout expects: %s"] = "이전 특성 구성: %s"
 L["Lock"] = "잠금"
 L["Lock Frames"] = "프레임 잠금"
 L["Lock Position"] = "위치 고정"
---[[Translation missing --]]
---[[ L["Lock them so they can't be dragged by accident."] = "Lock them so they can't be dragged by accident."--]] 
+L["Lock them so they can't be dragged by accident."] = "위치를 잠궈서 실수로 드래그되는 일이 없게 만듭니다."
 L["lock/unlock party frames"] = "파티 프레임 잠금/해제"
 L["lock/unlock raid frames"] = "공격대 프레임 잠금/해제"
 L["Locked by Auto Layout"] = "자동 레이아웃에 의해 잠김"
 L["Log entries: %d"] = "로그 항목: %d"
 L["Log Viewer"] = "로그 뷰어"
 L["Logged Categories"] = "기록된 카테고리"
---[[Translation missing --]]
---[[ L["Login Message"] = "Login Message"--]] 
+L["Login Message"] = "로그인 메시지"
 L["Look"] = "외형"
 L["Loop Interval (sec)"] = "루프 간격 (초)"
 L["Low"] = "낮음"
@@ -2561,19 +2402,16 @@ L["Macros"] = "매크로"
 L["Maelstrom"] = "소용돌이"
 L["Mage"] = "마법사"
 L["Magic"] = "마법"
---[[Translation missing --]]
---[[ L["Magic debuffs, whoever can dispel them."] = "Magic debuffs, whoever can dispel them."--]] 
+L["Magic debuffs, whoever can dispel them."] = "마법 디버프로 해제 속성이 있을 때만 해당됩니다."
 L["Major defensive cooldowns like Divine Shield, Ice Block, or Barkskin."] = "천상의 보호막, 얼음 방패, 나무 껍질과 같은 강력한 생존기입니다."
 L["Make icons click-through for external click-casting addons. Not needed for DF built-in click-casting."] = "외부 클릭 시전 애드온을 위해 아이콘을 방지로 설정합니다. DF 기본 클릭 시전을 사용할 때는 설정할 필요가 없습니다."
---[[Translation missing --]]
---[[ L["Make Own Template"] = "Make Own Template"--]] 
+L["Make Own Template"] = "자체 템플릿 만들기"
 L["Makes boss, role and priority debuffs stand out in the normal debuff row."] = "보스, 역할 전용, 최우선 디버프를 일반 디버프 줄에서 가장 먼저 나오게 만듭니다."
 L["Makes this binding work everywhere, consuming the keybind."] = "이 단축키가 어디서나 작동하게 되지만 단축키를 독점합니다."
 L["Mana"] = "마나"
 L["Manage"] = "관리"
 L["Manage Filters"] = "필터 관리"
---[[Translation missing --]]
---[[ L["Manage modules"] = "Manage modules"--]] 
+L["Manage modules"] = "모듈 관리"
 L["Manage Profiles"] = "프로필 관리"
 L["Marching Ants"] = "움직이는 점선"
 L["Mark nicknames"] = "닉네임 표시"
@@ -2586,8 +2424,7 @@ L["Marker Offset Y"] = "표식 위치 조정 Y"
 L["Marker Size"] = "표식 크기"
 L["Marker style"] = "표식 스타일"
 L["Marker Symbol Color"] = "표식 기호 색상"
---[[Translation missing --]]
---[[ L["Markers"] = "Markers"--]] 
+L["Markers"] = "바닥징"
 L[ [=[Masque addon is not installed.
 
 Masque allows you to skin buff/debuff icons with custom textures. Install Masque from CurseForge to enable.]=] ] = [=[Masque 애드온이 설치되어 있지 않습니다.
@@ -2624,8 +2461,7 @@ L["Max Length (0=off)"] = "최대 길이 (0=꺼짐)"
 L["Max Log Entries"] = "최대 로그 항목 수"
 L["Max Name Length"] = "최대 이름 길이"
 L["Max Slots"] = "최대 슬롯 수"
---[[Translation missing --]]
---[[ L["Max Symbols"] = "Max Symbols"--]] 
+L["Max Symbols"] = "최대 기호 수"
 L["Max Text Width"] = "최대 텍스트 너비"
 L["Maximum saved colors reached (%d)"] = "최대 저장 색상 수에 도달했습니다 (%d)"
 L["Medium"] = "중간"
@@ -2640,42 +2476,33 @@ L["Min Stacks to Show"] = "표시할 최소 중첩 수"
 L["Minimal"] = "최소형"
 L["Minimap"] = "미니맵"
 L["Minimum Log Level"] = "최소 로그 단계"
---[[Translation missing --]]
---[[ L["Minutes"] = "Minutes"--]] 
---[[Translation missing --]]
---[[ L["Mirror"] = "Mirror"--]] 
---[[Translation missing --]]
---[[ L["Mirror All"] = "Mirror All"--]] 
---[[Translation missing --]]
---[[ L["Mirrored"] = "Mirrored"--]] 
+L["Minutes"] = "분"
+L["Mirror"] = "대칭 처리"
+L["Mirror All"] = "모두 대칭 처리"
+L["Mirrored"] = "대칭 상태"
 L["Missing Buff"] = "누락된 버프"
 L["Missing Buff Alpha"] = "버프 누락 불투명도"
 L["Missing Buffs"] = "버프 누락"
 L["Missing Health"] = "잃은 생명력"
 L["Missing Health Alpha"] = "잃은 생명력 불투명도"
 L["Missing Health Color"] = "잃은 생명력 색상"
---[[Translation missing --]]
---[[ L["Missing Health Gradient"] = "Missing Health Gradient"--]] 
+L["Missing Health Gradient"] = "잃은 생명력 그라데이션"
 L["Missing Health Only"] = "잃은 생명력에만"
 L["Missing Health Texture"] = "잃은 생명력 텍스처"
---[[Translation missing --]]
---[[ L["Missing textures"] = "Missing textures"--]] 
+L["Missing textures"] = "텍스처 없음"
 L["Missing Trigger"] = "누락 트리거"
 L["Mod"] = "모드"
 L["Mode"] = "모드"
 L["Modified"] = "수정됨"
 L["Modulate"] = "변조"
---[[Translation missing --]]
---[[ L["Modules"] = "Modules"--]] 
---[[Translation missing --]]
---[[ L["Modules page"] = "Modules page"--]] 
+L["Modules"] = "모듈"
+L["Modules page"] = "모듈 페이지"
 L["Monk"] = "수도사"
 L["Monochrome"] = "모노크롬"
 L["Monochrome Outline"] = "모노크롬 외곽선"
 L["Monochrome Thick Outline"] = "모노크롬 두꺼운 외곽선"
 L["Most Urgent"] = "긴급한 순"
---[[Translation missing --]]
---[[ L["Mounted"] = "Mounted"--]] 
+L["Mounted"] = "탈것 탑승 중"
 L["Mouse 4"] = "마우스 버튼 4"
 L["Mouse 5"] = "마우스 버튼 5"
 L["Mouse 6"] = "마우스 버튼 6"
@@ -2686,23 +2513,18 @@ L["Mouseover → Target (Harmful)"] = "마우스오버 → 대상 (해로움)"
 L["Mouseover → Target (Helpful)"] = "마우스오버 → 대상 (이로움)"
 L["Mouseover → Target → Self (Helpful)"] = "마우스오버 → 대상 → 자신 (이로움)"
 L["Mouseover Only (Helpful)"] = "마우스오버만 (이로움)"
---[[Translation missing --]]
---[[ L["Move this ring one step in."] = "Move this ring one step in."--]] 
---[[Translation missing --]]
---[[ L["Move this ring one step out."] = "Move this ring one step out."--]] 
+L["Move this ring one step in."] = "이 링을 한 단계 안쪽으로 이동합니다."
+L["Move this ring one step out."] = "이 링을 한 단계 바깥쪽으로 이동합니다."
 L["Movement"] = "이동기"
 L["Moves the effect in or out from the edge, independently of the border. Push it outward to make a glow spill past the frame."] = "테두리와는 별개로 효과를 가장자리 안쪽이나 바깥쪽으로 이동시킵니다. 바깥쪽으로 밀어내면 반짝임 효과가 프레임 밖으로 번지게 됩니다."
 L["Moves the glow to the opposite side (no HP side instead of max HP side)."] = "반짝임을 반대편으로 이동합니다. (최대 HP 쪽 말고 HP 없는 쪽으로)"
---[[Translation missing --]]
---[[ L["Moves the lower piece (the tail) left or right on its own."] = "Moves the lower piece (the tail) left or right on its own."--]] 
---[[Translation missing --]]
---[[ L["Moving frames needs it. Enable DandersMover in the AddOns list, then reload."] = "Moving frames needs it. Enable DandersMover in the AddOns list, then reload."--]] 
+L["Moves the lower piece (the tail) left or right on its own."] = "아래쪽 조각(꼬리 부분)만 좌우로 이동합니다."
+L["Moving frames needs it. Enable DandersMover in the AddOns list, then reload."] = "프레임을 이동하려면 필요한 애드온입니다. 애드온 목록에서 DandersMover를 활성화한 뒤 UI를 재시작하세요."
 L["Multi Select"] = "다중 선택"
 L["Multiple bindings on the same key may not work as expected. Save anyway?"] = "동일한 키에 여러 단축키를 지정하면 정상적으로 작동하지 않을 수 있습니다. 그래도 저장할까요?"
 L["Multiple effects color the background. Whichever buff is active shows; if several are active at once, the highest priority draws on top and translucent tints blend together."] = "여러 효과가 배경색을 변경합니다. 어느쪽이든 활성화된 버프가 표시됩니다. 여러 버프가 동시에 활성화된 경우 가장 우선순위가 높은게 맨 위에 그려지고 반투명 색상이 함께 혼합됩니다."
 L["Multiple effects color the health bar. Whichever buff is active shows; if several are active at once, the highest priority draws on top and translucent tints blend together."] = "여러 효과가 생명력 바 색상을 변경합니다. 어느쪽이든 활성화된 버프가 표시됩니다. 여러 버프가 동시에 활성화된 경우 가장 우선순위가 높은게 맨 위에 그려지고 반투명 색상이 함께 혼합됩니다."
---[[Translation missing --]]
---[[ L["Multiply (MOD)"] = "Multiply (MOD)"--]] 
+L["Multiply (MOD)"] = "곱하기 (MOD)"
 L["Music"] = "배경음악"
 L["My added"] = "내가 추가함"
 L["My Auras First"] = "내 오라부터"
@@ -2720,8 +2542,7 @@ L["Name Alpha"] = "이름 불투명도"
 L["Name already exists"] = "이미 있는 이름입니다"
 L["Name Anchor"] = "이름 고정 지점"
 L["Name Color"] = "이름 색상"
---[[Translation missing --]]
---[[ L["Name Format"] = "Name Format"--]] 
+L["Name Format"] = "이름 형식"
 L["Name Precedence"] = "이름 우선순위"
 L["Name precedence"] = "이름 우선순위"
 L["Name Text"] = "이름 텍스트"
@@ -2738,29 +2559,19 @@ L["Name Y Offset"] = "이름 Y 위치 조정"
 L["Name:"] = "이름:"
 L["Names on frames decided by"] = "프레임 이름 결정 애드온"
 L["Need support? Join our Discord"] = "도움이 필요하신가요? 저희 Discord로 들어오세요"
---[[Translation missing --]]
---[[ L["Needs attention"] = "Needs attention"--]] 
+L["Needs attention"] = "확인 필요"
 L["Needs re-link"] = "재연결 필요"
 L["Needs the current game build — these sound triggers aren't available on this client yet."] = "최신 게임 빌드가 필요합니다 — 이 효과음 트리거들은 이 클라이언트에서는 아직 지원되지 않습니다."
---[[Translation missing --]]
---[[ L["Neutral"] = "Neutral"--]] 
+L["Neutral"] = "중립"
 L["Never"] = "안함"
---[[Translation missing --]]
---[[ L["Never checked on tanks. Off by default: on some game versions Salvation replaces your other blessing on that player."] = "Never checked on tanks. Off by default: on some game versions Salvation replaces your other blessing on that player."--]] 
---[[Translation missing --]]
---[[ L["Never light the overlay for Bleed effects, including a Dwarf's own Stoneform bleeds."] = "Never light the overlay for Bleed effects, including a Dwarf's own Stoneform bleeds."--]] 
---[[Translation missing --]]
---[[ L["Never light the overlay for Curse debuffs."] = "Never light the overlay for Curse debuffs."--]] 
---[[Translation missing --]]
---[[ L["Never light the overlay for Disease debuffs."] = "Never light the overlay for Disease debuffs."--]] 
---[[Translation missing --]]
---[[ L["Never light the overlay for Magic debuffs."] = "Never light the overlay for Magic debuffs."--]] 
---[[Translation missing --]]
---[[ L["Never light the overlay for Poison debuffs."] = "Never light the overlay for Poison debuffs."--]] 
---[[Translation missing --]]
---[[ L["Never linked: where each frame sits on screen, and whether it uses DandersFrames or Blizzard's frame."] = "Never linked: where each frame sits on screen, and whether it uses DandersFrames or Blizzard's frame."--]] 
---[[Translation missing --]]
---[[ L["NEW"] = "NEW"--]] 
+L["Never checked on tanks. Off by default: on some game versions Salvation replaces your other blessing on that player."] = "탱커일땐 절대 확인하지 않습니다. 기본값 꺼짐: 일부 게임 버전에서는 구축이 대상에게 걸어놓은 다른 축복과 교체됩니다."
+L["Never light the overlay for Bleed effects, including a Dwarf's own Stoneform bleeds."] = "출혈 효과에는 오버레이를 밝히지 않습니다. 드워프의 석화 해제도 포함됩니다."
+L["Never light the overlay for Curse debuffs."] = "저주 디버프에 오버레이를 밝히지 않습니다."
+L["Never light the overlay for Disease debuffs."] = "질병 디버프에 오버레이를 밝히지 않습니다."
+L["Never light the overlay for Magic debuffs."] = "마법 디버프에 오버레이를 밝히지 않습니다."
+L["Never light the overlay for Poison debuffs."] = "독 디버프에 오버레이를 밝히지 않습니다."
+L["Never linked: where each frame sits on screen, and whether it uses DandersFrames or Blizzard's frame."] = "절대 연결 안됨: 화면상 각 프레임의 위치와 DandersFrames이나 블리자드 기본 프레임의 사용 여부입니다."
+L["NEW"] = "신규"
 L["New"] = "신규"
 L["New Binding"] = "새 단축키"
 L["New Feature"] = "새로운 기능"
@@ -2781,13 +2592,11 @@ L["No %s effects configured."] = "%s에 설정된 효과가 없습니다."
 L["No action selected"] = "선택된 동작이 없습니다"
 L["No auto-profile is currently active or being edited."] = "현재 활성화되어 있거나 편집 중인 자동 프로필이 없습니다."
 L["No B.net friends found."] = "배틀넷 친구가 없습니다."
---[[Translation missing --]]
---[[ L["No bars"] = "No bars"--]] 
+L["No bars"] = "바 없음"
 L["No bindings to clear."] = "삭제할 단축키가 없습니다."
 L["No Boss Debuffs"] = "보스 디버프 없음"
 L["no branch"] = "분기 없음"
---[[Translation missing --]]
---[[ L["No built-in spell list on WoW Forever yet. Create a custom filter, then add spells by ID."] = "No built-in spell list on WoW Forever yet. Create a custom filter, then add spells by ID."--]] 
+L["No built-in spell list on WoW Forever yet. Create a custom filter, then add spells by ID."] = "WoW 포에버에는 아직 내장된 주문 목록이 없습니다. 사용자 지정 필터를 만든 뒤 ID로 주문을 추가하세요."
 L["No built-in wizards available yet. Check back after updates!"] = "아직 내장 설정 마법사를 사용할 수 없습니다. 업데이트 후 다시 확인하세요!"
 L["No categories selected"] = "선택한 카테고리 없음"
 L["No changelog available."] = "변경사항이 없습니다."
@@ -2796,10 +2605,9 @@ L["No custom wizards yet. Click 'New Wizard' to create one!"] = "아직 사용�
 L["No data to export"] = "내보낼 데이터가 없습니다"
 L["No default profile set"] = "기본 프로필 세트 없음"
 L["No dispel overlay is displayed."] = "해제 오버레이가 표시되지 않습니다."
---[[Translation missing --]]
---[[ L[ [=[No effects configured yet.
-Add one from a spell or a filter above.]=] ] = [=[No effects configured yet.
-Add one from a spell or a filter above.]=]--]] 
+L[ [=[No effects configured yet.
+Add one from a spell or a filter above.]=] ] = [=[설정된 효과가 없습니다.
+위에서 주문이나 필터를 선택해 추가하세요.]=]
 L[ [=[No effects configured yet.
 Click '+ Add Indicator' to get started.]=] ] = [=[설정된 효과가 없습니다.
 '+ 표시기 추가'를 클릭해서 시작하세요.]=]
@@ -2814,8 +2622,7 @@ Pick a style above to get started.]=] ] = [=[설정된 효과가 없습니다.
 위에서 스타일을 선택해서 시작하세요.]=]
 L["No filters available"] = "사용 가능한 필터가 없습니다"
 L["No filters linked yet"] = "연결된 필터가 없습니다"
---[[Translation missing --]]
---[[ L["No frames are linked. Use Link Two Frames to link two."] = "No frames are linked. Use Link Two Frames to link two."--]] 
+L["No frames are linked. Use Link Two Frames to link two."] = "연결된 프레임이 없습니다. 두 프레임 연결을 사용해 2개를 연결하세요."
 L["No group members found."] = "그룹 구성원이 없습니다."
 L["No groups yet. Click '+ Add Group' to create one."] = "그룹이 없습니다. 만들려면 '+ 그룹 추가'를 클릭하세요."
 L["No item equipped"] = "착용한 아이템 없음"
@@ -2840,8 +2647,7 @@ L["No members yet"] = "아직 그룹에 사람이 없습니다"
 L["No nickname rules yet. Add one above."] = "닉네임 규칙이 없습니다. 위에서 하나 추가하세요."
 L["No nicknames received yet."] = "수신된 닉네임이 없습니다."
 L["No override matching \"%s\" on layout \"%s\"."] = "레이아웃 \"%s\"에서 \"%s\"|1과;와; 일치하는 설정 변경 사항이 없습니다."
---[[Translation missing --]]
---[[ L["No position settings"] = "No position settings"--]] 
+L["No position settings"] = "위치 설정이 없습니다"
 L["No profile to export"] = "내보낼 프로필이 없습니다"
 L["No recent colors yet"] = "최근 사용한 색상이 없습니다"
 L["No results found"] = "검색 결과가 없습니다"
@@ -2874,37 +2680,28 @@ L["None"] = "없음"
 L["None (no clamping)"] = "없음 (고정 없음)"
 L["None / Physical"] = "없음 / 물리"
 L["None active (using global settings)"] = "활성 설정 없음 (전역 설정 사용)"
---[[Translation missing --]]
---[[ L["Non-Player"] = "Non-Player"--]] 
+L["Non-Player"] = "플레이어 이외"
 L["Non-Player Debuffs"] = "플레이어 이외 디버프"
 L["Normal"] = "일반"
 L["Normal (BLEND)"] = "일반 (BLEND)"
 L["Normal Dispels"] = "일반 해제"
 L["Northern Sky Raid Tools can also show nicknames on DandersFrames frames. Choose which one decides the names shown here."] = "Northern Sky Raid Tools도 DandersFrames 프레임에 닉네임을 표시할 수 있습니다. 어느 애드온이 이름을 표시할지 선택하세요."
 L["Not available for Debuffs. Use Layout Groups instead."] = "디버프에는 사용할 수 없습니다. 대신 레이아웃 그룹을 사용하세요."
---[[Translation missing --]]
---[[ L["Not available on a Power Infusion Helper signal."] = "Not available on a Power Infusion Helper signal."--]] 
+L["Not available on a Power Infusion Helper signal."] = "마력 주입 헬퍼 신호로는 사용할 수 없습니다."
 L["Not Available on Raid Frames"] = "공격대 프레임에서 사용 불가"
 L["Not available while this effect has more than one condition group."] = "이 효과에 두개 이상의 조건 그룹이 있을 때는 사용할 수 없습니다."
 L["Not Cancelable"] = "취소 불가"
---[[Translation missing --]]
---[[ L["Not everything is listed: a few controls and ordered lists are not tracked here."] = "Not everything is listed: a few controls and ordered lists are not tracked here."--]] 
---[[Translation missing --]]
---[[ L["Not for filters"] = "Not for filters"--]] 
+L["Not everything is listed: a few controls and ordered lists are not tracked here."] = "모든 항목이 표시되지는 않습니다: 일부 컨트롤과 순서가 있는 목록은 여기서 추적하지 않습니다."
+L["Not for filters"] = "필터엔 해당되지 않음"
 L["Not in a raid group"] = "공격대 그룹에 없을 때"
 L["not in database"] = "데이터베이스에 없음"
 L["Not in use"] = "사용되지 않음"
---[[Translation missing --]]
---[[ L["Not Interruptible"] = "Not Interruptible"--]] 
---[[Translation missing --]]
---[[ L["Not linked. Each frame has its own."] = "Not linked. Each frame has its own."--]] 
---[[Translation missing --]]
---[[ L["Not linked. Each frame keeps its own setting."] = "Not linked. Each frame keeps its own setting."--]] 
---[[Translation missing --]]
---[[ L["Not needed"] = "Not needed"--]] 
+L["Not Interruptible"] = "차단 불가"
+L["Not linked. Each frame has its own."] = "연결되지 않음. 각 프레임이 자체 설정을 가집니다."
+L["Not linked. Each frame keeps its own setting."] = "연결되지 않음. 각 프레임이 자체 설정을 유지합니다."
+L["Not needed"] = "필요하지 않음"
 L["Not Now"] = "지금은 안함"
---[[Translation missing --]]
---[[ L["Not reset: %s"] = "Not reset: %s"--]] 
+L["Not reset: %s"] = "초기화되지 않음: %s"
 L["Not Set"] = "설정 안됨"
 L["Not used yet — pick it on a page that shows auras"] = "아직 사용되지 않음 — 오라 표시 페이지에서 선택하세요"
 L["Note"] = "알림"
@@ -2917,17 +2714,12 @@ L["Notice"] = "알림"
 L["Notifications"] = "알림"
 L["Notify me when a newer version is available"] = "새 버전이 있을 때 알림"
 L["Off"] = "꺼짐"
---[[Translation missing --]]
---[[ L["Off (Stretch)"] = "Off (Stretch)"--]] 
+L["Off (Stretch)"] = "끄기 (늘이기)"
 L["Off Mode"] = "끄기 모드"
---[[Translation missing --]]
---[[ L["Off: the helper watches everyone. Your list is kept for next time."] = "Off: the helper watches everyone. Your list is kept for next time."--]] 
---[[Translation missing --]]
---[[ L["Off: the helper works wherever you are."] = "Off: the helper works wherever you are."--]] 
---[[Translation missing --]]
---[[ L["Off: the helper's effects only appear while your Power Infusion is off cooldown."] = "Off: the helper's effects only appear while your Power Infusion is off cooldown."--]] 
---[[Translation missing --]]
---[[ L["Off: the Power Infusion icon, on everyone worth infusing. On: the buff they actually used — one of them, if several are up at once."] = "Off: the Power Infusion icon, on everyone worth infusing. On: the buff they actually used — one of them, if several are up at once."--]] 
+L["Off: the helper watches everyone. Your list is kept for next time."] = "꺼짐: 헬퍼가 모든 공대원을 체크합니다. 목록은 다음번을 위해 유지됩니다."
+L["Off: the helper works wherever you are."] = "꺼짐: 어디에 있든 헬퍼가 작동합니다."
+L["Off: the helper's effects only appear while your Power Infusion is off cooldown."] = "꺼짐: 마력 주입 쿨타임이 끝났을 때만 헬퍼의 효과가 나타납니다."
+L["Off: the Power Infusion icon, on everyone worth infusing. On: the buff they actually used — one of them, if several are up at once."] = "꺼짐: 마력 주입을 걸어줘도 될만한 모든 공대원에 아이콘을 표시합니다. 켜짐: 공대원이 실제로 사용한 버프 표시 — 동시에 여러 개가 걸렸을 경우엔 하나만 표시합니다."
 L["Off: this aura shares the frame's single border. If two auras both want it, the higher Priority one shows."] = "꺼짐: 이 오라는 프레임의 단일 테두리를 공유합니다. 두 오라 모두 테두리 표시가 필요한 경우 우선순위가 더 높은 오라에 표시됩니다."
 L["Offensive Cooldowns"] = "공격 쿨기"
 L["Offline"] = "오프라인"
@@ -2936,46 +2728,31 @@ L["Offset Y"] = "위치 조정 Y"
 L["OK"] = "예"
 L["Okay"] = "확인"
 L["Oldest First"] = "오래된순"
---[[Translation missing --]]
---[[ L["On"] = "On"--]] 
---[[Translation missing --]]
---[[ L["On the Health Ring"] = "On the Health Ring"--]] 
---[[Translation missing --]]
---[[ L["On Top of Health Bar"] = "On Top of Health Bar"--]] 
---[[Translation missing --]]
---[[ L["On Top of Health Bar draws the resource bar over the health bar, wherever Anchor and the offsets put it. The other choices run it along that side of the frame and shorten the health bar to make room, so the health bar can't show through when the frame fades. Frames that don't show a resource bar keep the whole health bar."] = "On Top of Health Bar draws the resource bar over the health bar, wherever Anchor and the offsets put it. The other choices run it along that side of the frame and shorten the health bar to make room, so the health bar can't show through when the frame fades. Frames that don't show a resource bar keep the whole health bar."--]] 
+L["On"] = "켜기"
+L["On the Health Ring"] = "생명력 링 위"
+L["On Top of Health Bar"] = "생명력 바 위"
+L["On Top of Health Bar draws the resource bar over the health bar, wherever Anchor and the offsets put it. The other choices run it along that side of the frame and shorten the health bar to make room, so the health bar can't show through when the frame fades. Frames that don't show a resource bar keep the whole health bar."] = "생명력 바 위에 자원 바를 그립니다. 위치는 고정 지점 및 오프셋 값을 따릅니다. 다른 방법으로 프레임의 측면을 따라 배치하고 생명력 바를 줄여서 공간을 확보하는 것이 있습니다. 이러면 프레임이 흐려질 때 생명력 바가 비치지 않습니다. 자원 바를 표시하지 않는 프레임은 생명력 바 전체를 유지합니다."
 L["On: it draws its own border alongside the others. Give them different Insets so they nest instead of covering each other."] = "켜짐: 모든 오라들이 각자 자신의 테두리를 그립니다. 서로 겹쳐서 가려지지 않도록 여백 삽입 값을 다르게 설정하세요."
---[[Translation missing --]]
---[[ L["On: nothing shows until you are in combat. Independent of the cooldown setting above -- both have to pass."] = "On: nothing shows until you are in combat. Independent of the cooldown setting above -- both have to pass."--]] 
---[[Translation missing --]]
---[[ L["On: only the players listed below. An empty list still means everyone."] = "On: only the players listed below. An empty list still means everyone."--]] 
---[[Translation missing --]]
---[[ L["On: they appear even while it is on cooldown."] = "On: they appear even while it is on cooldown."--]] 
---[[Translation missing --]]
---[[ L["One icon per cooldown they have up, each showing its own."] = "One icon per cooldown they have up, each showing its own."--]] 
---[[Translation missing --]]
---[[ L["ones you can dispel."] = "ones you can dispel."--]] 
+L["On: nothing shows until you are in combat. Independent of the cooldown setting above -- both have to pass."] = "켜짐: 전투에 돌입하기 전까진 아무것도 표시되지 않습니다. 위의 쿨타임 설정과 독립적입니다 -- 두 조건을 모두 충족해야 합니다."
+L["On: only the players listed below. An empty list still means everyone."] = "켜짐: 아래 목록에 있는 공대원만 해당합니다. 빈 목록은 여전히 전 공대원을 의미합니다."
+L["On: they appear even while it is on cooldown."] = "켜짐: 쿨타임일때도 표시됩니다."
+L["One icon per cooldown they have up, each showing its own."] = "쿨기가 켜질때마다 아이콘을 하나씩 표시하고 아이콘은 각자 자체적으로 표시됩니다."
+L["ones you can dispel."] = "내가 해제할 수 있습니다."
 L["Only All Debuffs shows every debuff: all the categories combined still miss some debuffs."] = "모든 디버프 항목만 모든 디버프를 표시합니다: 세부 카테고리를 모두 조합해도 일부 디버프는 누락됩니다."
 L["Only changed settings will be saved"] = "변경된 설정만 저장됩니다"
 L["Only Dispellable Debuffs"] = "해제 가능 디버프만"
---[[Translation missing --]]
---[[ L["Only for position and direction."] = "Only for position and direction."--]] 
+L["Only for position and direction."] = "위치와 방향에만 쓰입니다."
 L["Only highlight threat while YOU are tanking. As a healer or damage dealer the highlight stays off entirely."] = "내가 탱커일 때만 위협 수준을 강조합니다. 힐러나 딜러일 때는 강조 효과가 완전히 꺼집니다."
---[[Translation missing --]]
---[[ L["Only in a Raid Group"] = "Only in a Raid Group"--]] 
+L["Only in a Raid Group"] = "공격대 그룹에서만"
 L["Only My Buffs"] = "내가 시전한 버프만"
---[[Translation missing --]]
---[[ L["Only on My Frame"] = "Only on My Frame"--]] 
---[[Translation missing --]]
---[[ L["Only plays while the helper is showing."] = "Only plays while the helper is showing."--]] 
+L["Only on My Frame"] = "내 프레임에만"
+L["Only plays while the helper is showing."] = "헬퍼가 표시되는 동안에만 재생됩니다."
 L["Only show buffs that you cast. Applies to all buff filters."] = "내가 시전한 버프만 표시합니다. 모든 버프 필터에 적용됩니다."
 L["Only show casts from enemies that are in combat. Filters out idle mobs casting nearby."] = "전투 중인 적의 시전만 표시합니다. 근처의 비전투 몹들 시전은 필터링합니다."
 L["Only show other players' casts of these buffs."] = "이들 중에서 다른 플레이어가 시전한 버프만 표시합니다."
 L["Only show this effect for other players' casts of the buff."] = "다른 플레이어가 시전한 버프에만 이 효과를 표시합니다."
---[[Translation missing --]]
---[[ L["Only show this effect on your own frame. Use it for self-buffs such as Inner Fire."] = "Only show this effect on your own frame. Use it for self-buffs such as Inner Fire."--]] 
---[[Translation missing --]]
---[[ L["Only show this while the mouse is over the frame, fading in and out."] = "Only show this while the mouse is over the frame, fading in and out."--]] 
+L["Only show this effect on your own frame. Use it for self-buffs such as Inner Fire."] = "이 효과를 자신의 프레임에만 표시합니다. 내면의 불꽃 같은 내 전용 버프에 사용하세요."
+L["Only show this while the mouse is over the frame, fading in and out."] = "마우스를 프레임에 올렸을 때만 표시하며 서서히 나타나고 사라집니다."
 L["Only Show When Tanking"] = "탱커 전문화일때만 표시"
 L[ [=[Only the active layout can be edited
 while auto layouts are running.]=] ] = [=[자동 레이아웃이 작동중엔 활성화된 레이아웃만
@@ -2984,27 +2761,21 @@ L[ [=[Only the active layout can be edited
 while auto layouts are running.]=] ] = [=[자동 레이아웃이 작동중엔 활성화된 레이아웃만
 편집이 가능합니다.]=]
 L["Only the aura on the caster can be blacklisted. The aura on the target cannot be blacklisted due to Blizzard limitations."] = "시전자의 오라만 블랙리스트에 추가할 수 있습니다. 대상에게 걸린 오라는 블리자드의 제한으로 블랙리스트에 넣을 수 없습니다."
---[[Translation missing --]]
---[[ L["Only the current click-casting profile, %s, is reset. Your other click-casting profiles are untouched."] = "Only the current click-casting profile, %s, is reset. Your other click-casting profiles are untouched."--]] 
---[[Translation missing --]]
---[[ L["Only the current profile, %s, is reset. Your other profiles are untouched."] = "Only the current profile, %s, is reset. Your other profiles are untouched."--]] 
---[[Translation missing --]]
---[[ L["Only used when the frames wrap into more than one row"] = "Only used when the frames wrap into more than one row"--]] 
---[[Translation missing --]]
---[[ L["Only watch these players"] = "Only watch these players"--]] 
+L["Only the current click-casting profile, %s, is reset. Your other click-casting profiles are untouched."] = "현재 클릭 시전 프로필인 %s만 초기화됩니다. 다른 클릭 시전 프로필 설정은 건드리지 않습니다."
+L["Only the current profile, %s, is reset. Your other profiles are untouched."] = "현재 프로필인 %s만 초기화됩니다. 다른 프로필은 건드리지 않습니다."
+L["Only used when the frames wrap into more than one row"] = "프레임이 두 줄 이상으로 줄바꿈될 때만 사용됩니다."
+L["Only watch these players"] = "이 공대원들만 관찰"
 L["OOC"] = "비전투"
 L["OOR"] = "사거리 밖"
 L["Opacity"] = "불투명도"
 L["Opacity of every unit frame. Multiplies with the out-of-range and health fades."] = "전체 유닛 프레임의 투명도입니다. 사거리 벗어남 및 생명력 흐려짐 효과와 중첩됩니다."
---[[Translation missing --]]
---[[ L["Open"] = "Open"--]] 
+L["Open"] = "열기"
 L["Open Aura Blacklist"] = "오라 블랙리스트 열기"
 L["Open Aura Designer"] = "오라 디자이너 열기"
 L["Open Cast History"] = "시전 기록 열기"
 L["Open Edit Mode"] = "편집 모드 열기"
 L["Open edit mode to preview the Blizzard dispel overlay."] = "편집 모드를 열어서 블리자드 기본 해제 오버레이를 미리 확인하세요."
---[[Translation missing --]]
---[[ L["Open it in the Filter Designer."] = "Open it in the Filter Designer."--]] 
+L["Open it in the Filter Designer."] = "필터 디자이너에서 엽니다."
 L["Open Menu"] = "메뉴 열기"
 L["Open Personal Targeted Spells"] = "나를 향한 시전 알림 열기"
 L["Open Settings"] = "설정 열기"
@@ -3018,8 +2789,8 @@ L["Open World"] = "야외"
 L["Opens it in the Filter Designer, where you can change which auras it holds."] = "필터 디자이너에서 이 항목을 열어서 포함할 오라 내역을 변경합니다."
 L["Opens tab: %s"] = "탭 열기: %s"
 L["Option (Alt)"] = "옵션 (대체용)"
-L["Option A"] = "옵션 A"
-L["Option B"] = "옵션 B"
+L["Option A"] = "A 옵션"
+L["Option B"] = "B 옵션"
 L["Options"] = "옵션"
 L["Options:    [S] = Link Setting    [->] = Branch    [x] = Delete"] = "옵션: [S] = 설정 연결 [->] = 분기 [x] = 삭제"
 L["or "] = "또는"
@@ -3030,9 +2801,8 @@ L["Order & Limits"] = "순서 및 제한"
 L["Order Applied"] = "걸린 순서"
 L["Orientation"] = "방향"
 L["Other"] = "기타"
-L["Other (%d)"] = "기타 (%d)"
---[[Translation missing --]]
---[[ L["Other characters using this profile switch to Default at their next login."] = "Other characters using this profile switch to Default at their next login."--]] 
+L["Other (%d)"] = "기타 (%d개)"
+L["Other characters using this profile switch to Default at their next login."] = "이 프로필을 사용하는 다른 캐릭터는 다음 로그인 때 기본값으로 전환됩니다."
 L["Other debuffs Blizzard flags for raid frames."] = "블리자드에서 공격대 프레임에 뜨도록 지정한 다른 디버프들입니다."
 L["Other Frames"] = "다른 프레임"
 L["Others' Heals"] = "다른 사람의 치유"
@@ -3044,42 +2814,34 @@ L["Out of Combat Frame Fade"] = "비전투 프레임 흐려짐 효과"
 L["Out of Combat Only"] = "비전투 시에만"
 L["Out of combat, a frame under the mouse uses the in-combat opacity so you can still read and interact with it."] = "비전투 시에도 마우스를 올린 프레임은 전투 중 투명도가 적용되서 표시가 되고 상호작용도 가능합니다."
 L["Out of Range"] = "사거리 벗어남"
---[[Translation missing --]]
---[[ L["Out of range and out of combat fading."] = "Out of range and out of combat fading."--]] 
+L["Out of range and out of combat fading."] = "사거리 벗어남 및 비전투 시에 흐려집니다."
 L["Out of Range Text"] = "사거리 벗어남 텍스트"
---[[Translation missing --]]
---[[ L["Outer"] = "Outer"--]] 
---[[Translation missing --]]
---[[ L["Outer: the portrait's side, on the edge away from the frame."] = "Outer: the portrait's side, on the edge away from the frame."--]] 
+L["Outer"] = "바깥쪽"
+L["Outer: the portrait's side, on the edge away from the frame."] = "바깥쪽: 초상화 방향의 가장자리 중 프레임에서 먼 쪽입니다."
 L["Outline"] = "외곽선"
 L["Outlines the whole frame"] = "프레임 전체에 외곽선 표시"
---[[Translation missing --]]
---[[ L["Overflow (%)"] = "Overflow (%)"--]] 
---[[Translation missing --]]
---[[ L["overlap"] = "overlap"--]] 
+L["Overflow (%)"] = "넘침 (%)"
+L["overlap"] = "겹침"
 L["Overlapping rule"] = "규칙 겹침"
 L["Overlaps with \"%s\""] = "\"%s\"|1과;와; 인원 범위 겹침"
 L["Overlaps with \"%s\" (%d-%d)"] = "\"%s\"|1과;와; 인원 범위 겹침 (%d-%d)"
 L["Overlaps with rule(s) %s. For names they share, the rule higher in the list wins."] = "%s 규칙과 겹칩니다. 같은 이름이 있을땐 목록에서 위에 있는 규칙이 우선됩니다."
-L["Overlay (on health bar)"] = "오버레이 (생명력 바)"
---[[Translation missing --]]
---[[ L["Overlay on Health"] = "Overlay on Health"--]] 
---[[Translation missing --]]
---[[ L[ [=[Overlay on Health: the heal absorb is drawn over the health bar from its start.
+L["Overlay (on health bar)"] = "덮어씌움 (생명력 바)"
+L["Overlay on Health"] = "생명력 바 위에 덮기"
+L[ [=[Overlay on Health: the heal absorb is drawn over the health bar from its start.
 Attached (into health): the heal absorb runs back from the end of the current health and never goes past zero.
-Floating Bar: a separate bar you place anywhere on the frame.]=] ] = [=[Overlay on Health: the heal absorb is drawn over the health bar from its start.
-Attached (into health): the heal absorb runs back from the end of the current health and never goes past zero.
-Floating Bar: a separate bar you place anywhere on the frame.]=]--]] 
---[[Translation missing --]]
---[[ L[ [=[Overlay on Health: the whole shield is drawn over the health bar from its empty end.
+Floating Bar: a separate bar you place anywhere on the frame.]=] ] = [=[생명력 바 위에 덮기: 치유 흡수가 생명력 바 시작 지점부터 그 위에 그려집니다.
+부착됨 (생명력 바 안쪽): 치유 흡수가 남아있는 생명력 바의 끝에서 뒤로 진행되며 0을 넘지 않습니다.
+독립형 바: 프레임 어디에나 배치할 수 있는 별도의 바입니다.]=]
+L[ [=[Overlay on Health: the whole shield is drawn over the health bar from its empty end.
 Attached (overflows): the shield fills the missing health and, with Overflow above 0, runs on past the end of the bar. Show Overshield Glow marks when it reaches the end.
 Attached (wraps back): the shield fills the missing health, and once it no longer fits the whole shield is drawn back over the health from the end of the bar.
 Floating Bar: a separate bar you place anywhere on the frame.
-Only Attached (overflows) draws past the end of the bar.]=] ] = [=[Overlay on Health: the whole shield is drawn over the health bar from its empty end.
-Attached (overflows): the shield fills the missing health and, with Overflow above 0, runs on past the end of the bar. Show Overshield Glow marks when it reaches the end.
-Attached (wraps back): the shield fills the missing health, and once it no longer fits the whole shield is drawn back over the health from the end of the bar.
-Floating Bar: a separate bar you place anywhere on the frame.
-Only Attached (overflows) draws past the end of the bar.]=]--]] 
+Only Attached (overflows) draws past the end of the bar.]=] ] = [=[생명력 바 위에 덮기: 보호막 전체가 생명력 바의 빈 부분부터 생명력 바 위에 그려집니다.
+부착됨 (넘침): 보호막이 줄어든 생명력 바 수치만큼 채우고 수치 초과량이 0보다 크면 바 끝을 넘어 계속 커집니다. 초과량 끝부분엔 초과 보호막 광원 표시가 나타납니다.
+부착됨 (뒤쪽 감싸기): 보호막이 줄어든 생명력 바 수치만큼 채우고 초과분이 바 크기에 맞지 않으면 끝에서부터 생명력 바 쪽으로 되돌아서 바를 덮습니다.
+독립형 바: 프레임 어디에나 배치할 수 있는 별도의 바입니다.
+부착됨 (넘침)만 생명력 바 끝을 넘어서 그려집니다.]=]
 L["Overlay Source"] = "오버레이 출처"
 L["Overridden"] = "설정 변경됨"
 L["Overridden by Auto Layout"] = "자동 레이아웃 설정이 적용됨"
@@ -3090,22 +2852,17 @@ L["Override Details"] = "설정 변경 내역"
 L["Override the addon's display language. Auto follows your WoW client language. Translations are community-contributed and may be incomplete."] = "애드온 표시 언어만 따로 설정합니다. WoW 클라이언트의 언어를 자동으로 따릅니다. 번역 상태는 커뮤니티의 기여로 이루어지므로 완벽하지 않을 수 있습니다."
 L["Overriding inherited value"] = "상속된 값 변경하기"
 L["Owner's Class Color"] = "소환수 주인 직업 색상"
---[[Translation missing --]]
---[[ L["Padding"] = "Padding"--]] 
---[[Translation missing --]]
---[[ L["Page Tips"] = "Page Tips"--]] 
+L["Padding"] = "안쪽 여백"
+L["Page Tips"] = "페이지 팁"
 L["Pain"] = "고통"
 L["Paladin"] = "성기사"
---[[Translation missing --]]
---[[ L["Paladin Blessing"] = "Paladin Blessing"--]] 
+L["Paladin Blessing"] = "성기사 축복"
 L["Pandemic"] = "팬데믹"
 L["Pandemic Color"] = "팬데믹 구간 색상"
 L["Parentheses  (name)"] = "괄호 (이름)"
---[[Translation missing --]]
---[[ L["Parse a string first."] = "Parse a string first."--]] 
+L["Parse a string first."] = "먼저 문자열을 분석하세요."
 L["Parse String"] = "문자열 분석"
---[[Translation missing --]]
---[[ L["Part"] = "Part"--]] 
+L["Part"] = "부분"
 L["Party"] = "파티"
 L["PARTY"] = "파티"
 L[ [=[Party & Raid %s settings are synced.
@@ -3114,8 +2871,7 @@ Click to stop syncing.]=] ] = [=[파티와 공격대의 %s 설정을 동기화�
 L[ [=[Party & Raid %s settings are synced.
 Click to stop syncing.]=] ] = [=[파티와 공격대의 %s 설정을 동기화합니다.
 클릭하면 동기화를 중단합니다.]=]
---[[Translation missing --]]
---[[ L["Party and raid frames: layout, bars, auras and indicators."] = "Party and raid frames: layout, bars, auras and indicators."--]] 
+L["Party and raid frames: layout, bars, auras and indicators."] = "파티와 공격대 프레임: 레이아웃, 바, 오라 및 표시기가 있습니다."
 L["Party Frames"] = "파티 프레임"
 L["Party frames are currently disabled. Changes here will apply after re-enabling Party in the General tab and reloading."] = "현재 파티 프레임이 비활성화된 상태입니다. 여기서 변경한 설정은 일반 탭에서 파티를 다시 활성화하고 UI를 재시작한 후 적용됩니다."
 L["Party frames are disabled. Enable them in General settings to use party test mode."] = "파티 프레임이 비활성화되었습니다. 파티 테스트 모드를 사용하려면 일반 설정에서 활성화하세요."
@@ -3130,10 +2886,8 @@ L["Party: %s"] = "파티: %s"
 L["Party-only feature"] = "파티 전용 기능"
 L["Paste a filter string to import:"] = "가져올 필터 문자열을 붙여넣기 하세요:"
 L["Paste a profile string to import:"] = "가져올 프로필 문자열을 붙여넣기 하세요:"
---[[Translation missing --]]
---[[ L["Paste a string first."] = "Paste a string first."--]] 
---[[Translation missing --]]
---[[ L["Paste any DandersFrames string: a profile, a click-cast profile or a filter."] = "Paste any DandersFrames string: a profile, a click-cast profile or a filter."--]] 
+L["Paste a string first."] = "먼저 문자열을 붙여넣으세요."
+L["Paste any DandersFrames string: a profile, a click-cast profile or a filter."] = "DandersFrames 관련 문자열을 붙여넣으세요: 프로필, 클릭 시전 프로필 또는 필터 설정 문자열이 있습니다."
 L["Paste string above, then Parse"] = "위에 문자열을 붙여넣고 분석을 하세요"
 L["Paste the wizard export string below:"] = "아래에 설정 마법사 문자열을 붙여넣기:"
 L["Paths are relative to your WoW folder and must start with Interface\\. Pasting a full path works — anything before 'Interface' is stripped. Leave empty for DF Icons."] = "경로는 WoW 폴더 기준 상대 경로이며 반드시 Interface\\로 시작해야 합니다. 전체 경로를 붙여넣어도 작동합니다 — 'Interface' 앞의 경로는 전부 삭제되기 때문입니다. DF 아이콘을 사용하려면 비워두세요."
@@ -3150,10 +2904,8 @@ L["Persist (seconds)"] = "유지 시간 (초)"
 L["Personal Targeted"] = "나를 향한 시전"
 L["Personal Targeted Spells"] = "나를 향한 시전 알림"
 L["Personal Targeted Spells: cast pickup, target changes, and why a cast was skipped"] = "나를 향한 시전 알림: 시전 감지, 대상 변경 및 시전이 취소된 이유 알림"
---[[Translation missing --]]
---[[ L["PET"] = "PET"--]] 
---[[Translation missing --]]
---[[ L["Pet"] = "Pet"--]] 
+L["PET"] = "소환수"
+L["Pet"] = "소환수"
 L["Pet Buffs"] = "소환수 버프"
 L["Pet frame lifecycle and visibility"] = "소환수 프레임 생성 주기 및 표시 상태"
 L["Pet Frame Settings"] = "소환수 프레임 설정"
@@ -3163,40 +2915,28 @@ L["Pet frames are positioned relative to their owner's frame."] = "소환수 프
 L["Pet Spacing"] = "소환수 프레임 간격 "
 L["Phased"] = "다른 위상"
 L["Phased Icon"] = "다른 위상 아이콘"
---[[Translation missing --]]
---[[ L["PI Helper"] = "PI Helper"--]] 
---[[Translation missing --]]
---[[ L["PI Helper — Already has active Power Infusion"] = "PI Helper — Already has active Power Infusion"--]] 
---[[Translation missing --]]
---[[ L["PI Helper — Icon"] = "PI Helper — Icon"--]] 
---[[Translation missing --]]
---[[ L["PI Helper — PI Icon"] = "PI Helper — PI Icon"--]] 
---[[Translation missing --]]
---[[ L["Pick a filter first."] = "Pick a filter first."--]] 
---[[Translation missing --]]
---[[ L["Pick a look above."] = "Pick a look above."--]] 
+L["PI Helper"] = "마주 헬퍼"
+L["PI Helper — Already has active Power Infusion"] = "마주 헬퍼 — 이미 마력 주입을 걸었습니다"
+L["PI Helper — Icon"] = "마주 헬퍼 — 아이콘"
+L["PI Helper — PI Icon"] = "마주 헬퍼 — 마주 아이콘"
+L["Pick a filter first."] = "먼저 필터를 선택하세요."
+L["Pick a look above."] = "위에서 외형을 선택하세요."
 L["Pick a Text Designer preset below for this layout. 'Inherit (Global)' follows your global one."] = "이 레이아웃에 사용할 텍스트 디자이너 사전 설정을 아래에서 선택하세요. '상속 (전역)'은 전역 설정을 따릅니다."
 L["Pick a Text Designer template below for this layout. 'Inherit (Global)' follows your global one."] = "이 레이아웃에 사용할 텍스트 디자이너 템플릿을 아래에서 선택하세요. '상속 (전역)'은 전역 설정을 따릅니다."
 L["Pick an Aura Designer preset below for this layout. 'Inherit (Global)' follows your global one."] = "이 레이아웃에 사용할 오라 디자이너 사전 설정을 아래에서 선택하세요. '상속 (전역)'은 전역 설정을 따릅니다."
 L["Pick an Aura Designer template below for this layout. 'Inherit (Global)' follows your global one."] = "이 레이아웃에 사용할 오라 디자이너 템플릿을 아래에서 선택하세요. '상속 (전역)'은 전역 설정을 따릅니다."
---[[Translation missing --]]
---[[ L["Pick two frames to link, like Focus and Target. A frame can be linked to one other frame at a time."] = "Pick two frames to link, like Focus and Target. A frame can be linked to one other frame at a time."--]] 
---[[Translation missing --]]
---[[ L["Pick two frames, then Link."] = "Pick two frames, then Link."--]] 
+L["Pick two frames to link, like Focus and Target. A frame can be linked to one other frame at a time."] = "주시 대상과 대상처럼 연결할 프레임 두 개를 선택하세요. 한 프레임은 한 번에 다른 프레임 한개만 연결할 수 있습니다."
+L["Pick two frames, then Link."] = "프레임 두 개를 선택한 뒤 연결하세요."
 L["Picked setting: %s%s%s from tab %s%s%s"] = "선택한 설정: %s%s%s탭에서 %s%s%s"
---[[Translation missing --]]
---[[ L["Pill"] = "Pill"--]] 
---[[Translation missing --]]
---[[ L["Pin"] = "Pin"--]] 
---[[Translation missing --]]
---[[ L["Pin settings in popout"] = "Pin settings in popout"--]] 
+L["Pill"] = "알약 모양"
+L["Pin"] = "고정"
+L["Pin settings in popout"] = "팝업 메뉴에 설정 고정하기"
 L["Ping Icon"] = "핑 아이콘"
---[[Translation missing --]]
---[[ L[ [=[Ping icons in raids need the hidden Blizzard raid frames running in the background. Reload to apply this.
+L[ [=[Ping icons in raids need the hidden Blizzard raid frames running in the background. Reload to apply this.
 
-Reload now?]=] ] = [=[Ping icons in raids need the hidden Blizzard raid frames running in the background. Reload to apply this.
+Reload now?]=] ] = [=[공격대 핑 아이콘을 사용하려면 숨겨진 블리자드 기본 공격대 프레임이 백그라운드에서 실행되어야 합니다. UI 재시작을 하면 설정이 적용됩니다.
 
-Reload now?]=]--]] 
+UI를 재시작할까요?]=]
 L[ [=[Ping icons in raids need the hidden Blizzard raid frames running in the background. Reload to apply this.
 
 Reload now?]=] ] = [=[공격대에서 핑 아이콘 기능을 사용하려면 백그라운드에서 숨겨진 블리자드 공격대 프레임이 작동해야 합니다. 적용하려면 UI를 재시작해야 합니다.
@@ -3211,38 +2951,28 @@ L["Pinned frames are based on your Party or Raid frames — choose which below. 
 L["Pinned frames init, layout changes, boss handler, test mode"] = "고정된 프레임 초기화, 레이아웃 변경, 보스 핸들러, 테스트 모드"
 L["Pinned Units"] = "고정된 유닛"
 L["Pip Color"] = "버블 색상"
---[[Translation missing --]]
---[[ L["Pip Gap"] = "Pip Gap"--]] 
+L["Pip Gap"] = "버블 간격"
 L["Pip Height"] = "버블 높이"
---[[Translation missing --]]
---[[ L["Pips"] = "Pips"--]] 
---[[Translation missing --]]
---[[ L["Pixel-Perfect"] = "Pixel-Perfect"--]] 
+L["Pips"] = "버블"
+L["Pixel-Perfect"] = "픽셀 퍼펙트"
 L["Pixel-Perfect Scaling"] = "픽셀 퍼펙트 크기 조정"
 L["Place %s at %s"] = "%s|1을;를; %s에 배치"
 L["Placed"] = "배치됨"
 L["PLACED ON FRAME"] = "프레임에 배치됨"
 L["Placed on the Frame"] = "프레임 상에 배치"
---[[Translation missing --]]
---[[ L["Placement"] = "Placement"--]] 
+L["Placement"] = "배치"
 L["PLACEMENT"] = "배치"
 L["Play Once"] = "한 번 재생"
 L["Play when the buff is applied"] = "버프가 걸렸을 때 재생"
---[[Translation missing --]]
---[[ L["Player"] = "Player"--]] 
---[[Translation missing --]]
---[[ L["PLAYER"] = "PLAYER"--]] 
---[[Translation missing --]]
---[[ L["Player (in raid)"] = "Player (in raid)"--]] 
---[[Translation missing --]]
---[[ L["Player and Target show different icons (resting, combat, leader)."] = "Player and Target show different icons (resting, combat, leader)."--]] 
+L["Player"] = "플레이어"
+L["PLAYER"] = "플레이어"
+L["Player (in raid)"] = "플레이어 (공격대 내)"
+L["Player and Target show different icons (resting, combat, leader)."] = "플레이어와 대상은 서로 다른 아이콘(휴식 중, 전투, 그룹 리더)을 표시합니다."
 L["Player Dispellable"] = "플레이어가 해제 가능"
 L["Player Frames"] = "플레이어 프레임"
 L["Player Range"] = "인원 범위"
---[[Translation missing --]]
---[[ L["Player, target, target of target, focus, pet and boss frames."] = "Player, target, target of target, focus, pet and boss frames."--]] 
---[[Translation missing --]]
---[[ L["Players"] = "Players"--]] 
+L["Player, target, target of target, focus, pet and boss frames."] = "플레이어, 대상, 대상의 대상, 주시 대상, 소환수 및 보스 프레임이 있습니다."
+L["Players"] = "플레이어"
 L["Players Grow From"] = "공대원 프레임 증가 방향"
 L["Players Per Column"] = "세로 한줄 당 공대원 수"
 L["Players Per Row"] = "가로 한줄 당 공대원 수"
@@ -3250,8 +2980,7 @@ L["Players stack horizontally, groups grow top-to-bottom."] = "플레이어는 �
 L["Players stack vertically, groups grow left-to-right."] = "플레이어는 세로로 쌓이고 파티는 왼쪽에서 오른쪽으로 늘어납니다."
 L["Players you add yourself (drag, the role buttons, or Add Offline Player) always stay pinned. This only affects members added automatically by role: leave it on to keep them after they go offline or leave the group, or off to drop them from the set."] = "직접 추가한 플레이어(드래그, 역할 버튼 또는 오프라인 플레이어 추가로)는 항상 고정 상태입니다. 이 설정은 역할별로 자동 추가된 구성원에만 적용됩니다: 켜두면 오프라인이 되거나 그룹을 떠나도 유지되며 꺼두면 세트에서 제외됩니다."
 L["Plays a sound. Nothing changes on the frame."] = "효과음을 재생합니다. 프레임에는 아무런 변화가 없습니다."
---[[Translation missing --]]
---[[ L["Plays your chosen sound when a group member's cooldown makes them worth infusing."] = "Plays your chosen sound when a group member's cooldown makes them worth infusing."--]] 
+L["Plays your chosen sound when a group member's cooldown makes them worth infusing."] = "그룹원의 쿨기가 마주를 받을만한 상태가 되면 선택한 소리를 재생합니다."
 L["Please enter a macro name"] = "매크로 이름을 입력하세요"
 L["Please enter a profile name."] = "프로필 이름을 입력하세요."
 L["Please enter a spell name"] = "주문 이름을 입력하세요"
@@ -3259,34 +2988,23 @@ L["Please enter macro text"] = "매크로 텍스트를 입력하세요"
 L["Please select an action!"] = "동작을 선택하세요!"
 L["Please set a binding key first."] = "먼저 단축키를 설정하세요."
 L["Poison"] = "독"
---[[Translation missing --]]
---[[ L["Poison debuffs, whoever can dispel them."] = "Poison debuffs, whoever can dispel them."--]] 
+L["Poison debuffs, whoever can dispel them."] = "독 디버프로 해제 속성이 있을 때만 해당됩니다."
 L["Popup and dialog config errors"] = "팝업 및 대화 상자 설정 오류"
---[[Translation missing --]]
---[[ L["Portrait"] = "Portrait"--]] 
---[[Translation missing --]]
---[[ L["Portrait Alpha"] = "Portrait Alpha"--]] 
---[[Translation missing --]]
---[[ L["Portrait: on the portrait's top and bottom edges, clear of auras and cast bars. Uses the frame when the portrait is off or sits inside the frame."] = "Portrait: on the portrait's top and bottom edges, clear of auras and cast bars. Uses the frame when the portrait is off or sits inside the frame."--]] 
+L["Portrait"] = "초상화"
+L["Portrait Alpha"] = "초상화 불투명도"
+L["Portrait: on the portrait's top and bottom edges, clear of auras and cast bars. Uses the frame when the portrait is off or sits inside the frame."] = "초상화: 초상화의 상단과 하단 가장자리에 오라와 시전 바를 겹치지 않게 배치합니다. 초상화가 꺼져 있거나 프레임 안에 있을 때는 해당 프레임을 사용합니다."
 L["Position"] = "위치"
 L["Position & anchors"] = "위치와 고정 지점"
---[[Translation missing --]]
---[[ L["Position & Direction"] = "Position & Direction"--]] 
+L["Position & Direction"] = "위치와 방향"
 L["Position managed by: %s"] = "위치 관리자: %s"
---[[Translation missing --]]
---[[ L["position mirrored"] = "position mirrored"--]] 
---[[Translation missing --]]
---[[ L["position mirrored, size and style shared"] = "position mirrored, size and style shared"--]] 
+L["position mirrored"] = "위치 대칭 상태"
+L["position mirrored, size and style shared"] = "위치 대칭 상태, 크기와 스타일 공유중"
 L["Position Overridden"] = "위치 설정 변경됨"
 L["Position reset."] = "위치가 초기화됨."
---[[Translation missing --]]
---[[ L["position shared"] = "position shared"--]] 
---[[Translation missing --]]
---[[ L["position, size and style shared"] = "position, size and style shared"--]] 
---[[Translation missing --]]
---[[ L["Positions mirror. %s keeps its own size and style."] = "Positions mirror. %s keeps its own size and style."--]] 
---[[Translation missing --]]
---[[ L["Potions"] = "Potions"--]] 
+L["position shared"] = "위치 공유중"
+L["position, size and style shared"] = "위치, 크기와 스타일 공유중"
+L["Positions mirror. %s keeps its own size and style."] = "위치가 대칭으로 놓입니다. %s|1은;는; 자체 크기와 스타일을 유지합니다."
+L["Potions"] = "물약"
 L["Power"] = "자원"
 L["Power %"] = "자원 %"
 L["Power Bar Alpha"] = "자원 바 불투명도"
@@ -3294,12 +3012,9 @@ L["Power Bar Color"] = "자원 바 색상"
 L["Power Bar Height"] = "자원 바 높이"
 L["Power Deficit"] = "자원 손실"
 L["Power Externals"] = "외부 강화 버프"
---[[Translation missing --]]
---[[ L["Power Infusion"] = "Power Infusion"--]] 
---[[Translation missing --]]
---[[ L["Power Infusion Helper"] = "Power Infusion Helper"--]] 
---[[Translation missing --]]
---[[ L["Power Infusion, their cooldown, or one per cooldown they have up."] = "Power Infusion, their cooldown, or one per cooldown they have up."--]] 
+L["Power Infusion"] = "마력 주입"
+L["Power Infusion Helper"] = "마력 주입 헬퍼"
+L["Power Infusion, their cooldown, or one per cooldown they have up."] = "마력 주입 아이콘, 대상의 쿨기 아이콘이나 켜진 쿨기마다 아이콘 하나씩 표시가 있습니다."
 L["Power Type"] = "자원 유형"
 L["Power Type gives each resource its own game colour — blue mana, yellow energy, red rage. Class colours every bar by the unit's class instead, and Custom uses one fixed colour for everyone."] = "자원 유형은 각 자원에 게임에서 설정한 색상을 부여합니다 — 파란색은 마나, 노란색은 기력, 빨간색은 분노입니다. 직업은 유닛의 직업에 맞게 모든 바에 색을 입히며 사용자 지정은 모든 직업에 단일 고정 색상을 사용합니다."
 L["Power Type String"] = "자원 유형 문자열"
@@ -3307,23 +3022,20 @@ L["Power Word: Fortitude (Priest)"] = "신의 권능: 인내 (사제)"
 L["Pre-configure players before they join the group"] = "그룹에 없는 플레이어를 미리 설정합니다"
 L["Prefix"] = "접두사"
 L["Preset:"] = "사전 설정:"
---[[Translation missing --]]
---[[ L["Preset: %s"] = "Preset: %s"--]] 
---[[Translation missing --]]
---[[ L["Presets"] = "Presets"--]] 
+L["Preset: %s"] = "사전 설정: %s"
+L["Presets"] = "사전 설정"
 L[ [=[Press any key, mouse button, or scroll wheel
 (with modifiers if desired)]=] ] = [=[키, 마우스 버튼 또는 스크롤 휠 입력
 (조합 키 사용 가능)]=]
 L[ [=[Press any key, mouse button, or scroll wheel
 (with modifiers if desired)]=] ] = [=[키, 마우스 버튼 또는 스크롤 휠 입력
 (조합 키 사용 가능)]=]
-L["Press Ctrl+A to select all, then Ctrl+C to copy"] = "Ctrl+A로 전체 선택 후 Ctrl+C로 복사"
-L["Press Ctrl+C to copy, then Escape to close"] = "Ctrl+C로 복사 후 Esc로 닫기"
+L["Press Ctrl+A to select all, then Ctrl+C to copy"] = "Ctrl+A를 눌러 전체 선택 후 Ctrl+C로 복사"
+L["Press Ctrl+C to copy, then Escape to close"] = "Ctrl+C를 눌러서 복사 후 Esc로 닫기"
 L["Press Ctrl+C to copy:"] = "Ctrl+C를 눌러 복사하세요:"
 L["Press key/click/scroll..."] = "키/클릭/스크롤 입력..."
 L["Preview"] = "미리보기"
---[[Translation missing --]]
---[[ L["Preview Frames"] = "Preview Frames"--]] 
+L["Preview Frames"] = "미리보기 프레임"
 L["Preview placeholder (visual mockup)"] = "미리보기 견본 (시각적 목업)"
 L["Preview Scale"] = "미리보기 크기"
 L["Preview Sound"] = "효과음 미리듣기"
@@ -3337,8 +3049,7 @@ L["Private Aura Dispels"] = "프라이빗 오라 해제"
 L["Private Aura Overlay Setup"] = "프라이빗 오라 오버레이 설정"
 L["Proc"] = "스킬 발동"
 L["Proc Start Flash"] = "발동 시작 반짝임"
---[[Translation missing --]]
---[[ L["Profile"] = "Profile"--]] 
+L["Profile"] = "프로필"
 L["Profile \"%s\" has no overrides."] = "프로필 \"%s\"에 변경된 설정이 없습니다."
 L["Profile '%s' already exists."] = "프로필 '%s'|1은;는; 이미 있습니다."
 L["Profile '%s' does not exist."] = "프로필 '%s'|1은;는; 존재하지 않습니다."
@@ -3349,8 +3060,7 @@ L["Profile load, save, switch, full refresh"] = "프로필 불러오기, 저장,
 L["Profile matched to loadout"] = "프로필이 특성 구성과 연결됩니다"
 L["Profile Name"] = "프로필 이름"
 L["Profile not found"] = "프로필이 없음"
---[[Translation missing --]]
---[[ L["Profile reset to defaults: %s"] = "Profile reset to defaults: %s"--]] 
+L["Profile reset to defaults: %s"] = "프로필이 기본값으로 초기화됨: %s"
 L["Profile Settings"] = "프로필 설정"
 L["Profile switch to '%s' queued (in combat)"] = "프로필을 '%s'|1으로;로; 전환하기 위해 대기 (전투 중)"
 L["Profile:"] = "프로필:"
@@ -3362,11 +3072,9 @@ L[ [=[Profile: %s%s%s
 %s%d compatible%s   %s%d incompatible%s   %s%d total%s]=] ] = [=[프로필: %s%s%s
 %s호환 %d개%s %s비호환 %d개%s %s합계 %d%s]=]
 L["Profiles"] = "프로필"
---[[Translation missing --]]
---[[ L["Profiles From Another Game Version"] = "Profiles From Another Game Version"--]] 
+L["Profiles From Another Game Version"] = "다른 게임 버전의 프로필"
 L["Profiles include both Party and Raid settings. Exporting and importing always works on the profile as a whole, no matter which mode tab is selected above. Use the 'Export for' and 'Import for' checkboxes in each column to choose which mode's settings are included."] = "프로필에는 파티와 공격대 설정이 모두 포함됩니다. 상단에서 어떤 모드 탭이 선택되어 있든 내보내기와 가져오기는 항상 프로필 전체에 적용됩니다. 각 열의 '내보내기 대상'과 '가져오기 대상' 체크박스를 사용해서 포함시킬 모드의 설정을 선택하세요."
---[[Translation missing --]]
---[[ L["Profiles include both Party and Raid settings. Use the 'Export for' and 'Import for' checkboxes to choose which mode's settings are included."] = "Profiles include both Party and Raid settings. Use the 'Export for' and 'Import for' checkboxes to choose which mode's settings are included."--]] 
+L["Profiles include both Party and Raid settings. Use the 'Export for' and 'Import for' checkboxes to choose which mode's settings are included."] = "프로필에는 파티 및 공격대 설정이 모두 포함됩니다. '내보낼 것들'과 '가져올 것들' 체크박스를 사용해 포함시킬 모드의 설정을 선택하세요."
 L["Pull Timer"] = "풀링 타이머"
 L["Pull Timer Duration"] = "풀링 타이머 지속시간"
 L["Pulls the border inward (positive) or pushes it outward (negative) from the edge. Thickness is how heavy the line is, Inset is how far in it sits, Offset slides the whole border sideways."] = "테두리를 가장자리에서 안쪽으로 밀어 넣거나(양수) 바깥쪽으로 밀어냅니다.(음수) 두께는 선의 굵기, 여백 삽입은 안쪽으로 들어간 거리, 위치 조정은 테두리 전체를 옆으로 이동시킵니다."
@@ -3377,14 +3085,11 @@ L["Pulse"] = "깜빡임 효과"
 L["Pulse Animation"] = "깜빡임 애니메이션"
 L["Pulse Overlay"] = "오버레이 깜빡임"
 L["Pulses the highlight in and out instead of holding it steady."] = "강조 효과를 일정하게 유지하지 않고 깜빡이게 만듭니다."
---[[Translation missing --]]
---[[ L["Purgeable"] = "Purgeable"--]] 
+L["Purgeable"] = "지울 수 있음"
 L["Purple"] = "보라색"
 L["Puts an icon on the party member an enemy is about to hit, so you can react to incoming danger. It works by matching the enemy's target to your group by class, role, race, and sex."] = "적이 공격하려는 파티원에게 아이콘을 표시해서 다가올 위험에 반응하게 만듭니다. 적의 대상을 직업, 역할, 종족, 성별로 파티원과 대조하는 방식으로 작동합니다."
---[[Translation missing --]]
---[[ L["PvP Icon"] = "PvP Icon"--]] 
---[[Translation missing --]]
---[[ L["Quarter"] = "Quarter"--]] 
+L["PvP Icon"] = "PvP 아이콘"
+L["Quarter"] = "부채꼴"
 L["Question"] = "질문"
 L["Question:"] = "질문:"
 L["Quick Bind"] = "빠른 등록"
@@ -3435,28 +3140,20 @@ L["Raids"] = "공격대"
 L["Raids, battlegrounds (1-40)"] = "공격대, 전장 (1-40)"
 L["Raise strata or frame level if the overlay is hidden by frame text on short/wide frames."] = "납작한 형태의 프레임에서 오버레이가 텍스트에 가려지면 프레임 층이나 레벨을 올리세요."
 L["Raise to HIGH if boss debuff icons render behind the frame on small icon sizes."] = "작은 크기의 아이콘에서 보스 디버프 아이콘이 프레임 뒤에 나타난다면 높음으로 올리세요."
---[[Translation missing --]]
---[[ L["Range"] = "Range"--]] 
+L["Range"] = "사거리"
 L["Range Check Interval"] = "거리 확인 주기"
 L["Range Check Spell"] = "거리 확인용 주문"
 L["Range fading checks and cache decisions"] = "거리 투명도 검사 및 캐시 판정"
 L["Ranged DPS"] = "원거리 딜러"
---[[Translation missing --]]
---[[ L["Rank %d"] = "Rank %d"--]] 
---[[Translation missing --]]
---[[ L["Rare"] = "Rare"--]] 
---[[Translation missing --]]
---[[ L["Rare Color"] = "Rare Color"--]] 
---[[Translation missing --]]
---[[ L["Rare Elite"] = "Rare Elite"--]] 
---[[Translation missing --]]
---[[ L["Rare Elite Color"] = "Rare Elite Color"--]] 
---[[Translation missing --]]
---[[ L["Reaction"] = "Reaction"--]] 
+L["Rank %d"] = "%d 레벨"
+L["Rare"] = "희귀"
+L["Rare Color"] = "희귀 색상"
+L["Rare Elite"] = "희귀 정예"
+L["Rare Elite Color"] = "희귀 정예 색상"
+L["Reaction"] = "우호도"
 L["Ready Check"] = "전투 준비"
 L["Ready Check Icon"] = "전투 준비 아이콘"
---[[Translation missing --]]
---[[ L["Ready to add"] = "Ready to add"--]] 
+L["Ready to add"] = "추가 준비됨"
 L["Ready to copy"] = "복사 준비됨"
 L["Rebuild the element list from your current built-in name, health, and status text. This replaces all existing Text Designer elements for this mode."] = "현재 기본 이름, 생명력, 상태 텍스트에서 요소 목록을 재구축합니다. 이 모드에선 기존 텍스트 디자이너 요소가 모두 교체됩니다."
 L["Received Nicknames"] = "수신된 닉네임"
@@ -3474,10 +3171,8 @@ L["Recommended: enable 'All Debuffs' to see all relevant debuffs, especially for
 L["Recovered %d raid settings from interrupted auto layout editing session."] = "중단된 자동 레이아웃 편집 세션에서 %d개의 공격대 설정을 복구했습니다."
 L["Red"] = "빨간색"
 L["Red X"] = "빨간색 X 표시"
---[[Translation missing --]]
---[[ L["Redid: %s"] = "Redid: %s"--]] 
---[[Translation missing --]]
---[[ L["Redo"] = "Redo"--]] 
+L["Redid: %s"] = "다시 실행함: %s"
+L["Redo"] = "다시 실행"
 L["Reduced Max Health"] = "줄어든 전체 생명력"
 L["Refresh"] = "새로고침"
 L["Reload"] = "재시작"
@@ -3489,40 +3184,31 @@ L["Reload Later"] = "나중에 재시작"
 L["Reload Now"] = "재시작"
 L["Reload Required"] = "재시작 필요"
 L["Reload separators and init confirmation"] = "구분자 재시작 및 초기화 확인"
---[[Translation missing --]]
---[[ L["Reload to finish turning on Unit Frames."] = "Reload to finish turning on Unit Frames."--]] 
+L["Reload to finish turning on Unit Frames."] = "UI를 다시 불러오면 유닛 프레임 활성화가 완료됩니다."
 L["Reload UI"] = "UI 재시작"
---[[Translation missing --]]
---[[ L["Remaining"] = "Remaining"--]] 
---[[Translation missing --]]
---[[ L["Remaining / Total"] = "Remaining / Total"--]] 
+L["Remaining"] = "남은 시간"
+L["Remaining / Total"] = "남은 시간 / 전체"
 L["Remove"] = "제거"
 L["Remove all bindings from the current profile."] = "현재 사용하는 프로필에 등록한 모든 단축키를 삭제합니다."
 L["Remove Offline"] = "오프라인 삭제"
 L["Remove Pinned Set"] = "고정 세트 제거"
---[[Translation missing --]]
---[[ L["Remove this bar."] = "Remove this bar."--]] 
+L["Remove this bar."] = "이 바를 제거합니다."
 L["Remove this condition group."] = "이 조건 그룹을 제거합니다."
 L["Remove this pinned set? Its members and settings will be lost."] = "이 고정 세트를 제거할까요? 세트 내 구성원과 설정 내역이 사라집니다."
---[[Translation missing --]]
---[[ L["Remove this ring."] = "Remove this ring."--]] 
+L["Remove this ring."] = "이 링을 제거합니다."
 L["Remove this stop"] = "이 정지 지점 제거"
 L["Removes all Aura Designer overrides from this auto layout, restoring it to match your global profile."] = "이 자동 레이아웃에서 모든 오라 디자이너 설정 변경 사항을 제거하고 전역 프로필과 일치하도록 복원합니다."
---[[Translation missing --]]
---[[ L["Removes this link. Both frames keep the settings they have now. Nothing is reset."] = "Removes this link. Both frames keep the settings they have now. Nothing is reset."--]] 
+L["Removes this link. Both frames keep the settings they have now. Nothing is reset."] = "이 연결을 해제합니다. 두 프레임 모두 현재 설정을 유지합니다. 아무것도 초기화되지 않습니다."
 L["Removes this set's pinned members from your main party/raid frames so they appear only in the pinned set. Applies out of combat. Your frame sorting setting is preserved."] = "이 세트의 고정된 구성원을 주 파티/공격대 프레임에서 제거해서 고정 세트에서만 표시되도록 합니다. 비전투 시에 적용됩니다. 프레임 정렬 설정은 유지됩니다."
---[[Translation missing --]]
---[[ L["Removes this set's pinned members from your main party/raid frames so they appear only in the pinned set. Applies out of combat. Your frame sorting setting is preserved. Players who join during combat appear on the main frames when combat ends."] = "Removes this set's pinned members from your main party/raid frames so they appear only in the pinned set. Applies out of combat. Your frame sorting setting is preserved. Players who join during combat appear on the main frames when combat ends."--]] 
+L["Removes this set's pinned members from your main party/raid frames so they appear only in the pinned set. Applies out of combat. Your frame sorting setting is preserved. Players who join during combat appear on the main frames when combat ends."] = "이 세트의 고정된 그룹원을 주 파티/공격대 프레임에서 삭제하며 삭제된 인원은 고정된 세트에서만 나타납니다. 비전투 중에만 적용됩니다. 현재 프레임 정렬 설정은 보존됩니다. 전투 중에 합류한 그룹원은 전투가 종료되면 주 프레임에 표시됩니다."
 L["Removes your player frame from the DandersFrames party display."] = "DandersFrames 파티 프레임에서 내 프레임을 제거합니다."
 L["Rename"] = "이름 변경"
---[[Translation missing --]]
---[[ L["Rename Current Profile"] = "Rename Current Profile"--]] 
+L["Rename Current Profile"] = "현재 프로필 이름 변경"
 L["Rename filter:"] = "필터 이름 변경:"
 L["Rename preset:"] = "사전 설정 이름 변경:"
 L["Rename Profile"] = "프로필 이름 변경"
 L["Rename template:"] = "템플릿 이름 변경:"
---[[Translation missing --]]
---[[ L["Renamed profile '%s' to '%s'."] = "Renamed profile '%s' to '%s'."--]] 
+L["Renamed profile '%s' to '%s'."] = "프로필 이름 '%s'|1이;가; '%s'|1으로;로; 변경됐습니다."
 L["Renamed profile: %s → %s"] = "프로필 이름 변경됨: %s → %s"
 L["Rendering"] = "렌더링"
 L["Renders text with signed-distance-field smoothing for sharper edges at any size. Applies to None and Outline styles only (not Monochrome, Thick, or Shadow)."] = "어떤 크기에서도 선명한 모서리 표현을 위해 부호 거리 필드 방식으로 매끄럽게 텍스트를 렌더링합니다. 없음과 외곽선 스타일에만 적용됩니다. (모노크롬, 두꺼운 외곽선, 그림자는 제외)"
@@ -3537,16 +3223,15 @@ L["Reset"] = "초기화"
 L["Reset %d %s settings to defaults."] = "%d개 %s 설정을 기본값으로 초기화합니다."
 L["Reset %s settings on %s mode to defaults. Other settings are not affected."] = "%2$s 모드의 %1$s 설정을 기본값으로 초기화합니다. 다른 설정은 영향을 받지 않습니다."
 L["Reset %s settings to defaults. This cannot be undone."] = "%s 설정을 기본값으로 초기화합니다. 이 작업은 되돌릴 수 없습니다."
---[[Translation missing --]]
---[[ L[ [=[Reset %s settings to defaults?
+L[ [=[Reset %s settings to defaults?
 
 %s keeps its text: this frame gets its own template, and its text look is no longer linked.
 
-This cannot be undone.]=] ] = [=[Reset %s settings to defaults?
+This cannot be undone.]=] ] = [=[%s 설정을 기본값으로 초기화할까요?
 
-%s keeps its text: this frame gets its own template, and its text look is no longer linked.
+%s|1은;는; 텍스트를 유지합니다: 이 프레임이 자체 템플릿을 갖게 되며 텍스트 외형 연결이 해제됩니다.
 
-This cannot be undone.]=]--]] 
+이 작업은 되돌릴 수 없습니다.]=]
 L[ [=[Reset %s settings to defaults?
 
 %s
@@ -3556,16 +3241,15 @@ This cannot be undone.]=] ] = [=[%s 설정을 기본값으로 초기화할까요
 %s
 
 이 작업은 되돌릴 수 없습니다.]=]
---[[Translation missing --]]
---[[ L[ [=[Reset %s settings to defaults?
+L[ [=[Reset %s settings to defaults?
 
 The linked settings on %s are reset too.
 
-This cannot be undone.]=] ] = [=[Reset %s settings to defaults?
+This cannot be undone.]=] ] = [=[%s 설정을 기본값으로 초기화할까요?
 
-The linked settings on %s are reset too.
+%s에 연결된 설정도 같이 초기화됩니다.
 
-This cannot be undone.]=]--]] 
+이 작업은 되돌릴 수 없습니다.]=]
 L[ [=[Reset %s settings to defaults?
 
 This cannot be undone.]=] ] = [=[%s 설정을 기본값으로 초기화할까요?
@@ -3595,8 +3279,7 @@ L[ [=[Reset %s settings to defaults?
 This only affects %s settings on the current %s mode. This cannot be undone.]=] ] = [=[%1$s 설정을 기본값으로 초기화할까요?
 
 현재 %3$s 모드의 %2$s 설정에만 영향을 줍니다. 이 작업은 되돌릴 수 없습니다.]=]
---[[Translation missing --]]
---[[ L["Reset %s?"] = "Reset %s?"--]] 
+L["Reset %s?"] = "%s|1을;를; 초기화할까요?"
 L["Reset All Aura Configs"] = "모든 오라 설정 초기화"
 L[ [=[Reset ALL aura configurations to defaults?
 
@@ -3649,10 +3332,9 @@ L["Reset Aura Designer to Global"] = "오라 디자이너를 전역 설정으로
 L["Reset bindings to defaults (Target + Menu). %d custom binding(s) removed."] = "단축키를 기본값(대상 선택 + 메뉴)으로 초기화했습니다. 사용자 지정 단축키 %d개가 제거되었습니다."
 L["Reset Border to Inherited"] = "테두리를 상속된 값으로 초기화"
 L["Reset Colors to Default"] = "색상을 기본값으로 초기화"
---[[Translation missing --]]
---[[ L[ [=[Reset current profile to defaults?
-Everything in it goes back to how a new profile starts, including Party, Raid, colours and auto layouts.]=] ] = [=[Reset current profile to defaults?
-Everything in it goes back to how a new profile starts, including Party, Raid, colours and auto layouts.]=]--]] 
+L[ [=[Reset current profile to defaults?
+Everything in it goes back to how a new profile starts, including Party, Raid, colours and auto layouts.]=] ] = [=[현재 프로필을 기본값으로 초기화할까요?
+모든 사항이 새 프로필 시작 상태로 돌아가며 파티, 공격대, 색상 및 자동 레이아웃이 해당됩니다.]=]
 L[ [=[Reset current profile to defaults?
 This will reset BOTH Party and Raid settings.]=] ] = [=[현재 프로필을 기본값으로 초기화 할까요?
 파티와 공격대 설정이 모두 초기화됩니다.]=]
@@ -3672,17 +3354,14 @@ L["Reset to Global"] = "전역 설정으로 초기화"
 L["Reset to Global Order"] = "전역 파티 순서로 초기화"
 L["Reset to inherited value"] = "상속된 값으로 초기화"
 L["Reset: %s"] = "초기화: %s"
---[[Translation missing --]]
---[[ L["Resolve"] = "Resolve"--]] 
+L["Resolve"] = "해결"
 L["Resource Bar"] = "자원 바"
 L["Resource Bar Settings"] = "자원 바 설정"
 L["Resource Colors"] = "자원 색상"
 L["Rested Indicator"] = "휴식 중 표시기"
---[[Translation missing --]]
---[[ L["Resting Icon"] = "Resting Icon"--]] 
+L["Resting Icon"] = "휴식 아이콘"
 L["Restore this filter's spell list to its defaults. Other filters are not affected."] = "이 필터의 주문 목록을 기본값으로 복구합니다. 다른 필터는 영향을 받지 않습니다."
---[[Translation missing --]]
---[[ L["Result"] = "Result"--]] 
+L["Result"] = "결과"
 L["Result: %s"] = "결과: %s"
 L["Resurrection"] = "부활"
 L["Resurrection Icon"] = "부활 아이콘"
@@ -3709,30 +3388,18 @@ L["Right-click to delete"] = "우클릭으로 삭제"
 L["Right-click to save"] = "우클릭으로 저장"
 L["Right-Click:"] = "우클릭"
 L["Right-click: Edit/View"] = "우클릭: 편집/보기"
---[[Translation missing --]]
---[[ L["Ring"] = "Ring"--]] 
---[[Translation missing --]]
---[[ L["Ring draws health and power as rings round a round portrait, and the frame becomes a square of Ring Size. The cast bar stays a bar."] = "Ring draws health and power as rings round a round portrait, and the frame becomes a square of Ring Size. The cast bar stays a bar."--]] 
---[[Translation missing --]]
---[[ L["Ring Size"] = "Ring Size"--]] 
---[[Translation missing --]]
---[[ L["Ring Text Template"] = "Ring Text Template"--]] 
---[[Translation missing --]]
---[[ L["Ring: Above"] = "Ring: Above"--]] 
---[[Translation missing --]]
---[[ L["Ring: Below"] = "Ring: Below"--]] 
---[[Translation missing --]]
---[[ L["Ring: Center"] = "Ring: Center"--]] 
---[[Translation missing --]]
---[[ L["Ring: Left Side"] = "Ring: Left Side"--]] 
---[[Translation missing --]]
---[[ L["Ring: Right Side"] = "Ring: Right Side"--]] 
---[[Translation missing --]]
---[[ L["Rings"] = "Rings"--]] 
---[[Translation missing --]]
---[[ L["Rings the buffs you can purge or steal from an enemy and shows them first."] = "Rings the buffs you can purge or steal from an enemy and shows them first."--]] 
---[[Translation missing --]]
---[[ L["Rings: %d"] = "Rings: %d"--]] 
+L["Ring"] = "링"
+L["Ring draws health and power as rings round a round portrait, and the frame becomes a square of Ring Size. The cast bar stays a bar."] = "링은 둥근 초상화 테두리에 생명력과 자원을 링 형태로 그리며 프레임이 링 크기만큼의 정사각형이 됩니다. 시전 바는 그대로 바로 유지됩니다."
+L["Ring Size"] = "링 크기"
+L["Ring Text Template"] = "링 텍스트 템플릿"
+L["Ring: Above"] = "링: 위쪽"
+L["Ring: Below"] = "링: 아래쪽"
+L["Ring: Center"] = "링: 중앙"
+L["Ring: Left Side"] = "링: 왼쪽"
+L["Ring: Right Side"] = "링: 오른쪽"
+L["Rings"] = "링"
+L["Rings the buffs you can purge or steal from an enemy and shows them first."] = "적에게 걸린 지우거나 훔칠 수 있는 버프에 링을 표시하고 가장 앞에 표시합니다."
+L["Rings: %d"] = "링: %d개"
 L["Ripple"] = "잔물결"
 L["Rogue"] = "도적"
 L["Role"] = "역할"
@@ -3741,12 +3408,9 @@ L["Role Debuffs"] = "역할 전용 디버프"
 L["Role Icon"] = "역할 아이콘"
 L["Role icon show/hide decisions and combat transitions"] = "역할 아이콘 표시/숨김 판정 및 전투 상태 전환"
 L["Role Priority"] = "역할 우선순위"
---[[Translation missing --]]
---[[ L["Roles"] = "Roles"--]] 
---[[Translation missing --]]
---[[ L["Rounded Box"] = "Rounded Box"--]] 
---[[Translation missing --]]
---[[ L["Rounded Corners"] = "Rounded Corners"--]] 
+L["Roles"] = "역할"
+L["Rounded Box"] = "둥근 박스"
+L["Rounded Corners"] = "둥근 모서리"
 L["Row Spacing"] = "가로 줄 간격"
 L["Rows"] = "가로 줄"
 L["Rows Grow From"] = "가로 줄 증가 방향"
@@ -3761,16 +3425,11 @@ L["Runic Power"] = "룬 마력"
 L["Runtime"] = "런타임"
 L["Runtime: %s"] = "런타임: %s"
 L["s"] = "초"
---[[Translation missing --]]
---[[ L["Same"] = "Same"--]] 
---[[Translation missing --]]
---[[ L["Same as Party Frames"] = "Same as Party Frames"--]] 
---[[Translation missing --]]
---[[ L["Same on both frames."] = "Same on both frames."--]] 
---[[Translation missing --]]
---[[ L["Same positions. %s keeps its own size and style."] = "Same positions. %s keeps its own size and style."--]] 
---[[Translation missing --]]
---[[ L["Same size and style. Each frame places it on its own."] = "Same size and style. Each frame places it on its own."--]] 
+L["Same"] = "같음"
+L["Same as Party Frames"] = "파티 프레임과 같음"
+L["Same on both frames."] = "두 프레임에 동일하게 적용됩니다."
+L["Same positions. %s keeps its own size and style."] = "위치는 같습니다. %s|1은;는; 자체 크기와 스타일을 유지합니다."
+L["Same size and style. Each frame places it on its own."] = "크기와 스타일은 같습니다. 각 프레임에서 개별적으로 배치합니다."
 L["Save"] = "저장"
 L["Save & Close"] = "저장 및 닫기"
 L["Save Anyway"] = "그래도 저장"
@@ -3779,15 +3438,13 @@ L["Saved"] = "저장됨"
 L["Saved Nicknames"] = "저장된 닉네임"
 L["Saved nicknames"] = "저장된 닉네임"
 L["Scale"] = "크기 비율"
---[[Translation missing --]]
---[[ L["Scale the settings window."] = "Scale the settings window."--]] 
+L["Scale the settings window."] = "설정 창의 크기 비율을 조정합니다."
 L["Screen (Free)"] = "화면 (자유)"
 L["Script executed successfully."] = "스크립트가 성공적으로 실행되었습니다."
 L["Script Runner"] = "스크립트 실행기"
 L["Scroll Down"] = "스크롤 아래로"
 L["Scroll Up"] = "스크롤 위로"
---[[Translation missing --]]
---[[ L["Search every setting..."] = "Search every setting..."--]] 
+L["Search every setting..."] = "모든 설정 검색..."
 L["Search fonts..."] = "글꼴 검색..."
 L["Search Results"] = "검색 결과"
 L["Search sounds..."] = "효과음 검색..."
@@ -3795,20 +3452,17 @@ L["Search spells..."] = "주문 검색..."
 L["Search textures..."] = "텍스처 검색..."
 L["Search unavailable during combat"] = "전투 중에는 검색할 수 없습니다"
 L["Search..."] = "검색..."
---[[Translation missing --]]
---[[ L["Second frame"] = "Second frame"--]] 
+L["Second frame"] = "두 번째 프레임"
 L["Seconds"] = "초"
 L["Secure header creation, attributes and re-anchoring"] = "보안 헤더 생성, 속성 및 위치 재설정"
 L["Secure position handler trigger and snippet runs"] = "보안 위치 핸들러 트리거 및 스니펫 실행"
 L["Secure sort handler, snippets and frame registration"] = "보안 정렬 핸들러, 스니펫 및 프레임 등록 작업"
 L["See Also:"] = "관련 항목:"
 L["Segment Reveal"] = "순차 등장"
---[[Translation missing --]]
---[[ L["Select"] = "Select"--]] 
+L["Select"] = "선택"
 L["Select a debuff to hide it from this bar. These are the only debuffs the game lets us hide."] = "이 바에서 숨길 디버프를 선택하세요. 게임에서 숨김을 허용하는 디버프만 해당됩니다."
 L["Select a destination"] = "목적지 선택"
---[[Translation missing --]]
---[[ L["Select a filter"] = "Select a filter"--]] 
+L["Select a filter"] = "필터 선택"
 L["Select a spell"] = "주문 선택"
 L["Select a step to edit"] = "편집할 단계 선택"
 L["Select All Text"] = "모든 텍스트 선택"
@@ -3830,44 +3484,31 @@ UI가 다시 시작됩니다.]=]
 L["Selection"] = "선택"
 L["Selection Highlight"] = "선택 강조"
 L["Selection Settings"] = "선택 설정"
---[[Translation missing --]]
---[[ L["Selection, hover, aggro and threat highlights."] = "Selection, hover, aggro and threat highlights."--]] 
+L["Selection, hover, aggro and threat highlights."] = "유닛 선택, 마우스오버, 어그로 및 위협 수준 강조 효과입니다."
 L["Self"] = "자신"
 L["Self Position"] = "내 위치"
 L["Self-Target Color"] = "내 대상 색상"
---[[Translation missing --]]
---[[ L["Separate"] = "Separate"--]] 
---[[Translation missing --]]
---[[ L["Separate All"] = "Separate All"--]] 
---[[Translation missing --]]
---[[ L["Separate by default"] = "Separate by default"--]] 
---[[Translation missing --]]
---[[ L["Separate by default because it follows the way health fills, which mirroring does not flip."] = "Separate by default because it follows the way health fills, which mirroring does not flip."--]] 
---[[Translation missing --]]
---[[ L["Separate by default for the same reason as Absorbs."] = "Separate by default for the same reason as Absorbs."--]] 
+L["Separate"] = "분리"
+L["Separate All"] = "모두 분리"
+L["Separate by default"] = "기본적으로 분리"
+L["Separate by default because it follows the way health fills, which mirroring does not flip."] = "기본적으로 분리합니다. 생명력이 채워지는 방향을 따르며 대칭 반전 기능으로 뒤집히지 않기 때문입니다."
+L["Separate by default for the same reason as Absorbs."] = "치유 흡수와 같은 이유로 기본적으로 분리됩니다."
 L["Separate Combat Fade"] = "전투 흐려짐 효과 따로 설정"
 L["Separate In-Combat Fade"] = "전투 중 흐려짐 효과 따로 설정"
 L["Separate Melee & Ranged DPS"] = "근접과 원거리 딜러를 분리"
 L["Separate Pet Group"] = "소환수 파티로 분리"
 L["Separator"] = "구분자"
---[[Translation missing --]]
---[[ L["Set 3D Portrait to 3D Model to change this."] = "Set 3D Portrait to 3D Model to change this."--]] 
+L["Set 3D Portrait to 3D Model to change this."] = "변경하려면 3D 초상화를 3D 모델로 설정하세요."
 L["Set a font and outline style, then click Apply to update ALL text elements."] = "글꼴과 외곽선 스타일을 설정한 후 적용을 클릭하면 모든 텍스트 요소가 업데이트됩니다."
---[[Translation missing --]]
---[[ L["Set by the active auto layout"] = "Set by the active auto layout"--]] 
---[[Translation missing --]]
---[[ L["Set by this auto layout"] = "Set by this auto layout"--]] 
+L["Set by the active auto layout"] = "활성화된 자동 레이아웃으로 설정됨"
+L["Set by this auto layout"] = "이 자동 레이아웃으로 설정됨"
 L["Set Focus"] = "주시 대상 설정"
---[[Translation missing --]]
---[[ L["Set for this pinned set"] = "Set for this pinned set"--]] 
---[[Translation missing --]]
---[[ L["Set Frame Style to Bars to change this."] = "Set Frame Style to Bars to change this."--]] 
---[[Translation missing --]]
---[[ L["Set Frame Style to Ring to change this."] = "Set Frame Style to Ring to change this."--]] 
+L["Set for this pinned set"] = "이 고정 세트에 대해 설정됨"
+L["Set Frame Style to Bars to change this."] = "변경하려면 프레임 스타일을 바로 설정하세요."
+L["Set Frame Style to Ring to change this."] = "변경하려면 프레임 스타일을 링으로 설정하세요."
 L["Set per indicator. Can't blend colors — always steps."] = "표시기별로 설정합니다. 색상 혼합이 불가능 — 항상 단계별로 색이 입혀집니다."
 L["Set the per-dispel-type colours on the %s."] = "%s에서 해제 유형별 색상을 설정합니다."
---[[Translation missing --]]
---[[ L["Set up its Triggers, then add effects the same way as any other pool."] = "Set up its Triggers, then add effects the same way as any other pool."--]] 
+L["Set up its Triggers, then add effects the same way as any other pool."] = "트리거를 설정한 다음 다른 풀과 같은 방식으로 효과를 추가하세요."
 L["Set up separately for each specialization."] = "전문화마다 따로 배치합니다."
 L[ [=[Setting: %s
 Current value: %s
@@ -3903,14 +3544,12 @@ L["Settings Font Outline"] = "설정용 글꼴 외곽선"
 L["Settings on this page apply globally — changes persist across both the Party and Raid sections."] = "이 페이지의 설정은 모든 영역에 적용됩니다 — 변경 사항이 파티와 공격대 항목 둘 다 유지됩니다."
 L["Settings Panel Appearance"] = "설정 패널 외형"
 L["Settings search: breadcrumb resolution and navigation failures"] = "설정 검색: 탐색 경로 분석 및 네비게이션 실패"
---[[Translation missing --]]
---[[ L["Settings that start out different on each frame."] = "Settings that start out different on each frame."--]] 
+L["Settings that start out different on each frame."] = "각 프레임에서 서로 다르게 시작하는 설정입니다."
 L["Settings to Apply"] = "적용할 설정"
 L["Settings to include"] = "포함할 설정"
 L["Settings window internals — slider drag paths, relayout"] = "설정 창 내부 요소 — 슬라이더 드래그 경로, 레이아웃 재배치"
 L["Setup"] = "설정"
---[[Translation missing --]]
---[[ L["Setup wizard strings are no longer supported."] = "Setup wizard strings are no longer supported."--]] 
+L["Setup wizard strings are no longer supported."] = "설정 마법사 문자열은 더 이상 지원되지 않습니다."
 L["Setup Wizards"] = "설정 마법사"
 L["Shadow"] = "그림자"
 L["Shadow Color"] = "그림자 색상"
@@ -3926,18 +3565,15 @@ L["Shadow X Offset"] = "그림자 X 위치 조정"
 L["Shadow Y Offset"] = "그림자 Y 위치 조정"
 L["Shaman"] = "주술사"
 L["Shape"] = "모양"
---[[Translation missing --]]
---[[ L["Shapes"] = "Shapes"--]] 
+L["Shapes"] = "모양"
 L["Share now"] = "공유하기"
 L["Share via"] = "공유 방법"
 L["Shared"] = "공유"
 L["Shared across all your specializations."] = "모든 전문화에서 공유됩니다."
 L["Shared Border"] = "공유 테두리"
 L["Shared by all duration text."] = "모든 지속시간 텍스트가 공유합니다."
---[[Translation missing --]]
---[[ L["Shared UI kit"] = "Shared UI kit"--]] 
---[[Translation missing --]]
---[[ L["Shared, but flipped left to right, so the frames face each other."] = "Shared, but flipped left to right, so the frames face each other."--]] 
+L["Shared UI kit"] = "공유 UI 키트"
+L["Shared, but flipped left to right, so the frames face each other."] = "같은 UI를 공유하지만 좌우가 뒤집혀있어서 프레임이 서로 마주 봅니다."
 L["Sharing & Sync"] = "공유 및 동기화"
 L["Shields & Heals"] = "보호막 및 치유량"
 L["Shift+Left Click"] = "Shift+왼쪽 클릭"
@@ -3945,14 +3581,11 @@ L["Shift+Right Click"] = "Shift+오른쪽 클릭"
 L["Shortens the bar so it sits inside the frame border instead of spanning its full length. Leave off to keep the bar exactly as long as the health bar, with the frame border overlapping its ends."] = "바를 줄여서 전체 길이에 맞추지 않고 프레임 테두리 안쪽에 넣습니다. 해제하면 바가 생명력 바와 동일한 길이를 유지하며 테두리가 바 끝부분과 겹치게 됩니다."
 L["Shortest Remaining"] = "남은 시간 짧은 순"
 L["Show"] = "표시"
---[[Translation missing --]]
---[[ L["SHOW"] = "SHOW"--]] 
+L["SHOW"] = "표시"
 L["Show a pulsing yellow glow around the frame."] = "프레임 주변에 깜빡이는 노란 반짝임 효과를 표시합니다."
---[[Translation missing --]]
---[[ L["Show a soft gold glow around the outside of the frame."] = "Show a soft gold glow around the outside of the frame."--]] 
+L["Show a soft gold glow around the outside of the frame."] = "프레임 바깥쪽에 은은한 금색 광원을 표시합니다."
 L["Show All Roles Out of Combat"] = "비전투시 모든 역할 표시"
---[[Translation missing --]]
---[[ L["Show All Textures"] = "Show All Textures"--]] 
+L["Show All Textures"] = "모든 텍스처 표시"
 L["Show Arrow Prefix"] = "앞쪽 화살표 표시"
 L["Show Arrow Suffix"] = "뒤쪽 화살표 표시"
 L["Show as Text"] = "텍스트로 표시"
@@ -3960,8 +3593,7 @@ L["Show Auras"] = "오라 표시"
 L["Show Background"] = "배경 표시"
 L["Show Border"] = "테두리 표시"
 L["Show Buffs"] = "버프 표시"
---[[Translation missing --]]
---[[ L["Show Caster Name"] = "Show Caster Name"--]] 
+L["Show Caster Name"] = "시전자 이름 표시"
 L["Show Cooldown Swipe"] = "쿨타임 애니메이션 표시"
 L["Show Corner Marker"] = "모서리 표식 표시"
 L["show DandersFrames users in your group"] = "그룹 내 DandersFrames 사용자 표시"
@@ -3973,12 +3605,10 @@ L["Show DPS"] = "딜러 표시"
 L["Show Duration"] = "지속시간 표시"
 L["Show Duration Numbers"] = "지속시간 텍스트 표시"
 L["Show Duration Text"] = "지속시간 텍스트 표시"
---[[Translation missing --]]
---[[ L["Show Empower Stages"] = "Show Empower Stages"--]] 
+L["Show Empower Stages"] = "강화 단계 표시"
 L["Show every buff with no filtering."] = "필터 없이 모든 버프를 표시합니다."
 L["Show every debuff with no filtering."] = "필터 없이 모든 디버프를 표시합니다."
---[[Translation missing --]]
---[[ L["Show every debuff. Tick Hide on a category to take it away."] = "Show every debuff. Tick Hide on a category to take it away."--]] 
+L["Show every debuff. Tick Hide on a category to take it away."] = "모든 디버프를 표시합니다. 카테고리별로 숨김에 체크하면 해당 디버프는 보이지 않습니다."
 L["Show Expiring Border"] = "만료 임박 테두리 표시"
 L["Show Expiring Tint"] = "만료 임박 색상 덧칠"
 L["Show for Roles"] = "표시할 역할"
@@ -3989,19 +3619,16 @@ L["Show Healer"] = "힐러 표시"
 L["Show Heals From"] = "표시할 치유 출처"
 L["Show health bars for player and party/raid member pets, anchored to their owner's frame. Pet frames hide when owner dies."] = "자신 및 파티/공격대원 소환수의 생명력 바를 표시하며, 소환수는 주인 프레임에 고정됩니다. 소환수 프레임은 주인이 죽으면 사라집니다."
 L["Show Health Percentage"] = "생명력 백분율 표시"
---[[Translation missing --]]
---[[ L["Show Hover State"] = "Show Hover State"--]] 
+L["Show Hover State"] = "마우스오버 상태 표시"
 L["Show Icon"] = "아이콘 표시"
 L["Show In Combat"] = "전투 중에 표시"
 L["Show in content types:"] = "다음 콘텐츠 유형에서 표시:"
 L["Show in Solo Mode"] = "솔로 모드에서 표시"
 L["Show In-Combat Fade When Hovering"] = "마우스오버 시 전투 중 흐려짐 효과 적용"
 L["Show Interrupted Visual"] = "차단됐을 때 시각 효과 표시"
---[[Translation missing --]]
---[[ L["Show Kick-Ready Mark"] = "Show Kick-Ready Mark"--]] 
+L["Show Kick-Ready Mark"] = "차단 가능 마크 표시"
 L["Show Label"] = "라벨 표시"
---[[Translation missing --]]
---[[ L["Show Latency"] = "Show Latency"--]] 
+L["Show Latency"] = "지연 시간 표시"
 L["Show LFG Eye for Cross-Instance"] = "다른 위상의 유닛에 눈알 아이콘 표시"
 L["Show Main Assist"] = "점사 담당 표시"
 L["Show Main Tank"] = "메인 탱커 표시"
@@ -4010,8 +3637,7 @@ L["Show Minimap Button"] = "미니맵 버튼 표시"
 L["Show Offscreen Nameplates"] = "화면 바깥 이름표 표시"
 L["Show older releases"] = "이전 버전 보기"
 L["Show On Current Health Only"] = "현재 생명력에만 표시"
---[[Translation missing --]]
---[[ L["Show on Hover"] = "Show on Hover"--]] 
+L["Show on Hover"] = "마우스오버 시 표시"
 L["Show on Hover Only"] = "마우스오버 할때만 표시"
 L["Show only friendly boss units that can be healed"] = "치유 가능한 우호적 보스 유닛만 표시"
 L["Show Out of Combat"] = "비전투 시에 표시"
@@ -4020,54 +3646,41 @@ L["Show Overlay For"] = "오버레이 표시:"
 L["Show Overshield Glow"] = "큰 보호막에 반짝임 표시"
 L["Show Party/Raid Side Menu"] = "파티/공격대 사이드 메뉴 표시"
 L["Show Pets"] = "소환수 표시"
---[[Translation missing --]]
---[[ L["Show Placeholder Frames in Test Mode"] = "Show Placeholder Frames in Test Mode"--]] 
---[[Translation missing --]]
---[[ L["Show Portrait"] = "Show Portrait"--]] 
+L["Show Placeholder Frames in Test Mode"] = "테스트 모드에서 견본 프레임 표시"
+L["Show Portrait"] = "초상화 표시"
 L["Show Power Bar"] = "자원 바 표시"
 L["Show rested indicators when in a rested area (inn, city)."] = "휴식 지역(여관, 도시)에 있을 때 휴식 중 표시기를 표시합니다."
 L["Show Shadow"] = "그림자 표시"
---[[Translation missing --]]
---[[ L["Show Spark"] = "Show Spark"--]] 
+L["Show Spark"] = "섬광 표시"
 L["Show Spell Name"] = "주문 이름 표시"
---[[Translation missing --]]
---[[ L["Show Spell Target"] = "Show Spell Target"--]] 
+L["Show Spell Target"] = "주문 대상 표시"
 L["Show Stacks"] = "중첩 표시"
---[[Translation missing --]]
---[[ L["Show Tail"] = "Show Tail"--]] 
+L["Show Tail"] = "꼬리 표시"
 L["Show Tank"] = "탱커 표시"
 L["Show Target Name"] = "대상 이름 표시"
 L["Show Text"] = "텍스트 표시"
 L["Show the animated ZZZ icon on the player frame."] = "공대원 프레임에 ZZZ 아이콘 애니메이션을 표시합니다."
 L["Show the DF color picker when any addon opens a color picker."] = "어떤 애드온이든 색상 선택기를 열 때 DF 색상 선택기가 표시됩니다."
---[[Translation missing --]]
---[[ L["Show the dragon and the border on this classification."] = "Show the dragon and the border on this classification."--]] 
+L["Show the dragon and the border on this classification."] = "이 유닛 분류에 용 장식과 테두리를 표시합니다."
 L["Show the login message"] = "로그인 메시지 표시"
---[[Translation missing --]]
---[[ L["Show the triggering cooldown's icon"] = "Show the triggering cooldown's icon"--]] 
+L["Show the triggering cooldown's icon"] = "발동중인 쿨기 아이콘 표시"
 L["Show Timer"] = "타이머 표시"
 L["Show Untargeted Casts"] = "대상 없는 시전 표시"
---[[Translation missing --]]
---[[ L["Show When"] = "Show When"--]] 
+L["Show When"] = "표시 기준"
 L["Show When Missing"] = "없을 때 표시"
---[[Translation missing --]]
---[[ L["Show when Power Infusion is on Cooldown"] = "Show when Power Infusion is on Cooldown"--]] 
+L["Show when Power Infusion is on Cooldown"] = "마력 주입이 쿨타임일 때 표시"
 L["Show X Mark"] = "X 표시"
 L["Show:"] = "표시:"
 L["Showing %d of %d effects. Untick any you don't want this indicator to show."] = "효과 %d/%d개 표시 중. 이 표시기에서 표시하지 않을 항목은 체크 해제하세요."
---[[Translation missing --]]
---[[ L["Showing %s settings in the current profile. Click a row to jump to the setting."] = "Showing %s settings in the current profile. Click a row to jump to the setting."--]] 
---[[Translation missing --]]
---[[ L["Showing the settings on the Global tab: account-wide ones, and those shared by Party and Raid. Click a row to jump to the setting."] = "Showing the settings on the Global tab: account-wide ones, and those shared by Party and Raid. Click a row to jump to the setting."--]] 
---[[Translation missing --]]
---[[ L["Shown"] = "Shown"--]] 
+L["Showing %s settings in the current profile. Click a row to jump to the setting."] = "현재 프로필에서 %s 설정을 표시 중입니다. 항목을 클릭하면 해당 설정으로 이동합니다."
+L["Showing the settings on the Global tab: account-wide ones, and those shared by Party and Raid. Click a row to jump to the setting."] = "전역 탭의 설정을 표시 중입니다: 계정 전체에 적용되며 파티와 공격대가 모두 공유합니다. 항목을 클릭하면 해당 설정으로 이동합니다."
+L["Shown"] = "표시됨"
 L["Shows a bar on each icon that drains with the aura's remaining time."] = "각 아이콘에 오라의 남은 시간에 따라 줄어드는 바를 표시합니다."
 L["Shows a bar when an enemy is casting a spell targeting a party/raid member."] = "적이 파티/공대원을 대상으로 주문을 시전할 때 바를 표시합니다."
 L["Shows a border ring around the entire frame when a boss debuff is active."] = "보스 디버프에 걸리면 프레임을 둘러싼 테두리 링을 표시합니다."
 L["Shows a colored border/glow when a dispellable debuff is present."] = "해제 가능한 디버프가 있을 때 색상 테두리/반짝임을 표시합니다."
-L["Shows a glow at max health when absorb exceeds the clamp limit."] = "흡수량이 제한 범위를 초과하면 생명력 바 끝부분에 반짝임을 표시합니다."
---[[Translation missing --]]
---[[ L["Shows a glow at the end of the health bar when the absorb is bigger than the missing health."] = "Shows a glow at the end of the health bar when the absorb is bigger than the missing health."--]] 
+L["Shows a glow at max health when absorb exceeds the clamp limit."] = "보호막이 제한 범위를 초과하면 생명력 바 끝부분에 광원 효과를 표시합니다."
+L["Shows a glow at the end of the health bar when the absorb is bigger than the missing health."] = "보호막 수치가 줄어든 생명력보다 크면 생명력 바 끝부분에 광원 효과를 표시합니다."
 L["Shows a group member's ping on the frame of the unit they pinged."] = "그룹 구성원이 핑을 찍은 유닛의 프레임에 핑 아이콘을 표시합니다."
 L["Shows a short letter code on each debuff for its dispel type — Ma for Magic, Po for Poison, and so on. Uses the game's own wording for your language."] = "각 디버프에 해제 유형별로 약자를 표시합니다 — 마법은 Ma, 독은 Po 같은 식입니다. 사용 중인 언어의 게임 내 명칭을 따릅니다."
 L["Shows an icon when an enemy is casting a spell targeting a party/raid member."] = "적이 파티/공격대원 중 대상을 잡고 주문을 시전할 때 아이콘을 표시합니다."
@@ -4079,89 +3692,65 @@ L["Shows incoming targeted spells on YOU in the center of your screen."] = "화�
 L["Shows on a friendly party/raid member carrying a battleground objective (flag, orb). Only active inside battlegrounds."] = "전장 목표물(깃발, 구슬)을 운반하는 우호적 파티/공대원에게 표시됩니다. 전장에서만 활성화됩니다."
 L["Shows the ping wheel & party management menu when Blizzard frames are disabled."] = "블리자드 프레임 비활성화 시 핑 휠 및 파티 관리 메뉴를 표시합니다."
 L["Shows the ping wheel & party management menu."] = "핑 휠 및 파티 관리 메뉴를 표시합니다."
---[[Translation missing --]]
---[[ L["Shows who is worth infusing, and goes dark while your Power Infusion is on cooldown."] = "Shows who is worth infusing, and goes dark while your Power Infusion is on cooldown."--]] 
---[[Translation missing --]]
---[[ L["Side"] = "Side"--]] 
---[[Translation missing --]]
---[[ L["Side Menu"] = "Side Menu"--]] 
+L["Shows who is worth infusing, and goes dark while your Power Infusion is on cooldown."] = "마력 주입을 줄 만한 대상을 표시하며 마력 주입이 쿨타임일 때는 어두워집니다."
+L["Side"] = "측면"
+L["Side Menu"] = "측면 메뉴"
 L["Sides Axis"] = "양면 축"
 L["Sides Only"] = "양면만"
---[[Translation missing --]]
---[[ L["Single Bar"] = "Single Bar"--]] 
+L["Single Bar"] = "단일 바"
 L["Single Select"] = "단일 선택"
 L["Size"] = "크기"
 L["Size & Orientation"] = "크기 및 방향"
---[[Translation missing --]]
---[[ L["Size & Position"] = "Size & Position"--]] 
+L["Size & Position"] = "크기 및 위치"
 L["Size & Spacing"] = "크기 및 간격"
---[[Translation missing --]]
---[[ L["Size & Spacing From"] = "Size & Spacing From"--]] 
---[[Translation missing --]]
---[[ L["Size & Style"] = "Size & Style"--]] 
---[[Translation missing --]]
---[[ L["Size (0 = bar height)"] = "Size (0 = bar height)"--]] 
---[[Translation missing --]]
---[[ L["Size (0 = frame height)"] = "Size (0 = frame height)"--]] 
---[[Translation missing --]]
---[[ L["size and style shared"] = "size and style shared"--]] 
---[[Translation missing --]]
---[[ L["Size and style."] = "Size and style."--]] 
+L["Size & Spacing From"] = "크기 및 간격 기준"
+L["Size & Style"] = "크기 및 스타일"
+L["Size (0 = bar height)"] = "크기 (0 = 바 높이)"
+L["Size (0 = frame height)"] = "크기 (0 = 프레임 높이)"
+L["size and style shared"] = "크기 및 스타일 공유중"
+L["Size and style."] = "크기와 스타일입니다."
 L["Size Step"] = "크기 비율 조정"
---[[Translation missing --]]
---[[ L["Size, colours and what it shows."] = "Size, colours and what it shows."--]] 
---[[Translation missing --]]
---[[ L["Size, style (3D, 2D, class), zoom, border."] = "Size, style (3D, 2D, class), zoom, border."--]] 
---[[Translation missing --]]
---[[ L["Sized as %s"] = "Sized as %s"--]] 
---[[Translation missing --]]
---[[ L["Sizes and positions are not copied from group frames."] = "Sizes and positions are not copied from group frames."--]] 
+L["Size, colours and what it shows."] = "크기, 색상 및 표시 내역입니다."
+L["Size, style (3D, 2D, class), zoom, border."] = "크기, 스타일 (3D, 2D, 직업), 확대, 테두리입니다."
+L["Sized as %s"] = "%s의 크기만큼 조정됨"
+L["Sizes and positions are not copied from group frames."] = "크기와 위치는 그룹 프레임에서 복사되지 않습니다."
 L["Sizes each pet frame to its owner's, so the pair stays aligned when you resize the unit frames. The Height slider below greys out while this is on."] = "소환수 프레임을 주인 프레임에 맞춥니다. 유닛 프레임 크기를 변경해도 두 프레임이 일렬로 유지됩니다. 이 옵션을 켜면 아래의 높이 슬라이더가 비활성화됩니다."
 L["Sizes each pet frame to its owner's, so the pair stays aligned when you resize the unit frames. The Width slider below greys out while this is on."] = "소환수 프레임을 주인 프레임에 맞춰서 유닛 프레임 크기를 변경해도 두 프레임이 일렬로 유지됩니다. 이 옵션을 켜면 아래의 너비 슬라이더가 비활성화됩니다."
 L["Skip for now"] = "지금 건너뛰기"
 L["Skip the highlight on tanks in your group — they are supposed to have threat, so lighting them up is noise. Everyone else still shows."] = "그룹 내 탱커의 강조 효과를 무시합니다 — 어그로를 갖고 있어야 하기 때문에 프레임을 강조하는게 정신없습니다. 탱커 외 역할에선 기존대로 표시합니다."
 L["Skyfury (Shaman)"] = "하늘의 격노 (주술사)"
---[[Translation missing --]]
---[[ L["Skyriding"] = "Skyriding"--]] 
---[[Translation missing --]]
---[[ L["Slide In"] = "Slide In"--]] 
+L["Skyriding"] = "하늘비행"
+L["Slide In"] = "슬라이드 인"
 L["Smart Res:"] = "스마트 부활:"
 L["Smart Resurrection"] = "스마트 부활"
 L["Smooth"] = "부드럽게"
 L["Smooth Bar Animation"] = "부드러운 바 애니메이션"
 L["Snap to Grid"] = "그리드에 맞춤"
 L["Snaps sizes and borders to exact pixels for crisp rendering."] = "선명한 렌더링을 위해 크기와 테두리를 정확한 픽셀에 맞춥니다."
---[[Translation missing --]]
---[[ L["Soft Edge"] = "Soft Edge"--]] 
---[[Translation missing --]]
---[[ L["Softens the end of the fill."] = "Softens the end of the fill."--]] 
+L["Soft Edge"] = "부드러운 끝처리"
+L["Softens the end of the fill."] = "채울 때 끝부분을 부드럽게 처리합니다."
 L["Solid"] = "단색"
 L["Solid (BLEND)"] = "단색 (BLEND)"
 L["Solid Border"] = "실선 테두리"
 L["Solid Square"] = "단색 사각형"
---[[Translation missing --]]
---[[ L["Solo"] = "Solo"--]] 
+L["Solo"] = "솔로"
 L["Solo Mode"] = "솔로 모드"
 L["Solo mode %s"] = "솔로 모드 %s"
 L["Solo Mode: Show your player frame when not in a group."] = "솔로 모드: 그룹에 없을 때 내 프레임을 표시합니다."
---[[Translation missing --]]
---[[ L["Some bars in this ring overlap and draw over each other."] = "Some bars in this ring overlap and draw over each other."--]] 
+L["Some bars in this ring overlap and draw over each other."] = "이 링의 일부 바가 겹쳐서 서로 위에 그려집니다."
 L[ [=[Some bindings use spells that are not available
 to your current class or specialization.]=] ] = [=[일부 단축키가 내 직업이나 전문화에
 없는 주문을 사용하고 있습니다.]=]
 L[ [=[Some bindings use spells that are not available
 to your current class or specialization.]=] ] = [=[일부 단축키가 내 직업이나 전문화에
 없는 주문을 사용하고 있습니다.]=]
---[[Translation missing --]]
---[[ L["Some changes only take effect after a reload."] = "Some changes only take effect after a reload."--]] 
---[[Translation missing --]]
---[[ L[ [=[Some of your profiles came from retail. Their Aura Designer setup has been put aside because spell IDs differ on WoW Forever, and comes back if you use them on retail again.
+L["Some changes only take effect after a reload."] = "일부 변경 사항은 UI 재시작을 해야 적용됩니다."
+L[ [=[Some of your profiles came from retail. Their Aura Designer setup has been put aside because spell IDs differ on WoW Forever, and comes back if you use them on retail again.
 
-WoW Forever has no built-in spell list yet: create a custom filter in the Filter Designer and add spells by ID.]=] ] = [=[Some of your profiles came from retail. Their Aura Designer setup has been put aside because spell IDs differ on WoW Forever, and comes back if you use them on retail again.
+WoW Forever has no built-in spell list yet: create a custom filter in the Filter Designer and add spells by ID.]=] ] = [=[일부 프로필이 본섭에서 가져온 것입니다. WoW 포에버에서는 주문 ID가 다르기 때문에 오라 디자이너 설정이 보류되었고 본섭에서 다시 사용하면 복원됩니다.
 
-WoW Forever has no built-in spell list yet: create a custom filter in the Filter Designer and add spells by ID.]=]--]] 
---[[Translation missing --]]
---[[ L["Some of your profiles came from WoW Forever. Their Aura Designer setup has been put aside because spell IDs differ on retail, and comes back if you use them on WoW Forever again."] = "Some of your profiles came from WoW Forever. Their Aura Designer setup has been put aside because spell IDs differ on retail, and comes back if you use them on WoW Forever again."--]] 
+WoW 포에버엔 아직 내장 주문 목록이 없습니다: 필터 디자이너에서 사용자 지정 필터를 만들고 ID로 주문을 추가하세요.]=]
+L["Some of your profiles came from WoW Forever. Their Aura Designer setup has been put aside because spell IDs differ on retail, and comes back if you use them on WoW Forever again."] = "일부 프로필이 WoW 포에버에서 가져온 것입니다. 주문 ID가 본섭과 다르기 때문에 오라 디자이너 설정이 보류되었으며 WoW 포에버에서 다시 사용하면 복원됩니다."
 L["Sort by Class (within role)"] = "직업별 정렬 (역할 단위)"
 L["Sort Order"] = "정렬 순서"
 L[ [=[Sort party members by role, class, and name.
@@ -4187,17 +3776,14 @@ L["Sound Effects"] = "효과음"
 L["Sound file could not be played: %s"] = "효과음 파일을 재생할 수 없습니다: %s"
 L["Source"] = "출처"
 L["Source Mode"] = "출처 방식"
---[[Translation missing --]]
---[[ L["Space inside this ring, between it and the ring or portrait within."] = "Space inside this ring, between it and the ring or portrait within."--]] 
+L["Space inside this ring, between it and the ring or portrait within."] = "이 링 안쪽에서 링이나 초상화 사이의 공간입니다."
 L["Spacing"] = "간격"
 L["Spacing X"] = "X 간격"
 L["Spacing Y"] = "Y 간격"
 L["Spark"] = "불꽃 효과"
---[[Translation missing --]]
---[[ L["Spec & Character"] = "Spec & Character"--]] 
+L["Spec & Character"] = "전문화 및 캐릭터"
 L["Spec Default"] = "전문화 기본값"
---[[Translation missing --]]
---[[ L["Spec Icon"] = "Spec Icon"--]] 
+L["Spec Icon"] = "전문화 아이콘"
 L["Spec:"] = "전문화:"
 L["Specialization"] = "전문화"
 L["Specialization data not available."] = "전문화 데이터를 사용할 수 없습니다."
@@ -4213,8 +3799,7 @@ L["Spell:"] = "주문:"
 L["Spells"] = "주문"
 L["Spells flagged as important by Blizzard."] = "블리자드에서 중요한 것으로 지정한 주문입니다."
 L["Spells you choose yourself"] = "직접 선택한 주문"
---[[Translation missing --]]
---[[ L["Spirit of Redemption Fading"] = "Spirit of Redemption Fading"--]] 
+L["Spirit of Redemption Fading"] = "구원의 영혼 흐려짐 효과"
 L["Split (Mine + Others)"] = "분할 (내것 + 다른 사람 것)"
 L["Square"] = "사각형"
 L["Square Color"] = "사각형 색상"
@@ -4271,8 +3856,7 @@ L["Step Editor"] = "단계 편집기"
 L["Step ID"] = "단계 ID"
 L["Steps"] = "단계"
 L["steps"] = "단계"
---[[Translation missing --]]
---[[ L["Stops the health bar at the inner edge of the frame border instead of running under it, so the border sits over the frame background rather than over health. The resource bar keeps inside the border too."] = "Stops the health bar at the inner edge of the frame border instead of running under it, so the border sits over the frame background rather than over health. The resource bar keeps inside the border too."--]] 
+L["Stops the health bar at the inner edge of the frame border instead of running under it, so the border sits over the frame background rather than over health. The resource bar keeps inside the border too."] = "생명력 바가 프레임 테두리 아래로 들어가지 않고 안쪽 가장자리에서 멈추도록 해서 테두리가 생명력 위가 아닌 프레임 배경 위에 놓이게 합니다. 자원 바 역시 테두리 안쪽에 유지됩니다."
 L["Stops the raid buffs tracked here from also taking up a slot in the normal buff row, so the missing-buff icon is the only place they appear."] = "여기서 추적중인 공격대 버프가 일반 버프 줄의 슬롯을 차지하지 않게 막고 누락된 버프 아이콘에서만 표시되게 합니다."
 L["Style"] = "스타일"
 L["Suffix"] = "접미사"
@@ -4285,8 +3869,7 @@ L["Support DandersFrames Development"] = "DandersFrames 개발 후원하기"
 L["Support DandersFrames on Patreon"] = "Patreon에서 DandersFrames 후원하기"
 L["Support with Patreon"] = "Patreon으로 후원하기"
 L["Support with PayPal"] = "PayPal로 후원하기"
---[[Translation missing --]]
---[[ L["Switch this on under Triggers first — the helper is not watching it."] = "Switch this on under Triggers first — the helper is not watching it."--]] 
+L["Switch this on under Triggers first — the helper is not watching it."] = "먼저 트리거에서 옵션을 켜세요 — 헬퍼가 관찰하지 않고 있습니다."
 L["Switched to profile: %s"] = "프로필 변경: %s"
 L["Switched to profile: %s (%s)"] = "프로필 전환됨: %s (%s)"
 L["Switches to a second color while the buff is inside its refresh window — the moment when recasting wastes none of the remaining time. The game sets this window per spell, so there is no threshold to choose. Buffs you cannot refresh never have one."] = "버프가 재활성 구간 — 다시 시전해도 남은 시간을 보전해 주는 타이밍 — 에 들어서면 두 번째 색상으로 변경됩니다. 게임에서 주문별로 이 구간을 설정하므로 선택할 기준값도 없습니다. 재활성이 불가능한 버프는 이 옵션이 없습니다."
@@ -4342,7 +3925,7 @@ L["Target on cast"] = "시전 시 대상 지정"
 --[[ L["Target only exists when you have a target, so its rules usually differ."] = "Target only exists when you have a target, so its rules usually differ."--]] 
 L["Target Order"] = "대상 순서"
 L["Target Type:"] = "대상 유형:"
-L["Target Unit"] = "대상 유닛"
+L["Target Unit"] = "유닛 선택"
 L["Target unit when click-casting"] = "클릭 시전 시 유닛 대상 지정"
 L["Targeted List"] = "주문 대상 목록"
 L["Targeted List cast pickup + why a cast was dropped, stop, interrupter lookup"] = "주문 대상 목록 시전 감지 + 시전 취소 및 중단 사유, 차단 현황"
@@ -4875,7 +4458,7 @@ Fixed: the first groups stay put, and extra groups appear to one side of them.]=
 L["What should '%s' do with this setting?"] = "'%s'|1을;를; 선택하면 이 설정을 어떻게 할까요?"
 --[[Translation missing --]]
 --[[ L["What the tooltip attaches to. Aura tooltips are drawn by the game and can only attach to the icon or follow the cursor."] = "What the tooltip attaches to. Aura tooltips are drawn by the game and can only attach to the icon or follow the cursor."--]] 
-L["What the tooltip attaches to. Game Default hands it back to Blizzard's own placement; Cursor follows the mouse; Unit Frame pins it to the frame you are hovering."] = "툴팁이 고정될 위치를 결정합니다. 게임 기본값은 블리자드 기본 위치를 따릅니다. 커서는 마우스 위치를 따르고, 유닛 프레임은 마우스오버 중인 프레임에 고정됩니다."
+L["What the tooltip attaches to. Game Default hands it back to Blizzard's own placement; Cursor follows the mouse; Unit Frame pins it to the frame you are hovering."] = "툴팁이 고정될 위치를 결정합니다. 게임 기본값은 블리자드 기본 위치를 따릅니다. 커서는 마우스 위치를 따르고, 유닛 프레임은 마우스를 올려놓은 프레임에 고정됩니다."
 L["What to Export"] = "내보낼 항목"
 L["What to Import"] = "가져올 항목"
 --[[Translation missing --]]
@@ -4989,7 +4572,7 @@ L["Wizard '%s' saved!"] = "설정 마법사 '%s'|1이;가; 저장됨!"
 L["Wizard Builder"] = "설정 마법사 제작기"
 L["Wizard Details"] = "설정 마법사 세부사항"
 L["Wizard Name:"] = "설정 마법사 이름:"
-L["Works when hovering frames. Action bars work when not hovering."] = "프레임에 마우스오버 시 작동합니다. 마우스오버를 안했을 땐 액션 바가 작동합니다."
+L["Works when hovering frames. Action bars work when not hovering."] = "프레임에 마우스를 올렸을 때 작동합니다. 마우스를 올리지 않았을 땐 액션 바가 작동합니다."
 L["World bosses, outdoor raids (1-40)"] = "필드 보스, 야외 공격대 (1-40)"
 L[ [=[Would you like to keep standard buff icons alongside
 Aura Designer, or let it fully replace them?]=] ] = [=[표준 버프 아이콘을 오라 디자이너와 함께

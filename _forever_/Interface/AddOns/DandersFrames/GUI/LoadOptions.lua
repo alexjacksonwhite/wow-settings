@@ -23,12 +23,23 @@ local GetAddOnEnableState = C_AddOns and C_AddOns.GetAddOnEnableState
 local DoesAddOnExist = C_AddOns and C_AddOns.DoesAddOnExist
 
 
+
+
+
+
+local function CharacterKey()
+    local guid = UnitGUID and UnitGUID("player")
+    if guid then return guid end
+    return (UnitNameUnmodified and UnitNameUnmodified("player")) or (UnitName and UnitName("player"))
+end
+
+
 local function UnavailableReason()
     if DoesAddOnExist and not DoesAddOnExist(OPTIONS_ADDON) then
         return "not installed"
     end
-    if GetAddOnEnableState and GetAddOnEnableState(OPTIONS_ADDON, nil) == 0 then
-        return "disabled in the AddOns list"
+    if GetAddOnEnableState and (GetAddOnEnableState(OPTIONS_ADDON, CharacterKey()) or 0) == 0 then
+        return "disabled for this character in the AddOns list"
     end
     return nil
 end
@@ -46,7 +57,10 @@ function DF:EnsureOptionsLoaded()
 
     local loaded, reason = LoadAddOn(OPTIONS_ADDON)
     if not loaded then
-        DF:Err(("Could not load %s (%s)."):format(OPTIONS_ADDON, tostring(reason)))
+
+
+        local text = reason and _G["ADDON_" .. tostring(reason)]
+        DF:Err(("Could not load %s (%s)."):format(OPTIONS_ADDON, tostring(type(text) == "string" and text or reason)))
         return false
     end
 

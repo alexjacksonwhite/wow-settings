@@ -1033,7 +1033,8 @@ local function UpdateNotCollectedAppearanceItemIDs(routines, routineTextOutput)
 									if (not inVisualList) then
 										local item = Item:CreateFromItemID(itemID)
 										item:ContinueOnItemLoad(function()
-											if (not RSTooltipScanners.ScanLoot(item:GetItemLink(), TRANSMOGRIFY_TOOLTIP_APPEARANCE_UNKNOWN)) then
+											local itemLink = item:GetItemLink()
+											if (itemLink and not RSTooltipScanners.ScanLoot(itemLink, TRANSMOGRIFY_TOOLTIP_APPEARANCE_UNKNOWN)) then
 												DropNotCollectedAppearance(visualID)
 											end
 										end)

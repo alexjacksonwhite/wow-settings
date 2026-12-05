@@ -4,6 +4,66 @@
 local FOLDER_NAME, private = ...
 
 private.NPC_INFO = {
+	[239190] = { zoneID = 0, displayID = 127499 }; --Skeletal Butcher
+	[239232] = { zoneID = 0, displayID = 126396 }; --Banshee
+	[241587] = { zoneID = 0, displayID = 127956 }; --Winter Treant <T2, Ranged + AOE [DNT]>
+	[245757] = { zoneID = 0, displayID = 127656 }; --Skeletal Archer
+	[246408] = { zoneID = 0, displayID = 128771 }; --Maw Fog Beast
+	[246428] = { zoneID = 0, displayID = 107859 }; --[DNT] Screams Target Bunny
+	[246540] = { zoneID = 0, displayID = 107859 }; --[DNT] Screams Checker Bunny
+	[247469] = { zoneID = 0, displayID = 129196 }; --Gnoll
+	[248484] = { zoneID = 0, displayID = 129026 }; --Wode Lurker
+	[262145] = { zoneID = 0, displayID = 129005 }; --Gatekeeper
+	[262149] = { zoneID = 0, displayID = 128998 }; --Naga Cast Boss
+	[262151] = { zoneID = 0, displayID = 128994 }; --Angler
+	[262153] = { zoneID = 0, displayID = 128963 }; --Faceless Priest
+	[262536] = { zoneID = 0, displayID = 147067 }; --Archaedas
+	[264313] = { zoneID = 0, displayID = 128994 }; --Angler
+	[264605] = { zoneID = 0, displayID = 128965 }; --Harbinger
+	[264606] = { zoneID = 0, displayID = 128967 }; --Witness
+	[264607] = { zoneID = 0, displayID = 128962 }; --Faceless One
+	[264608] = { zoneID = 0, displayID = 128985 }; --Tempest
+	[264610] = { zoneID = 0, displayID = 129006 }; --Siren
+	[266898] = { zoneID = 0, displayID = 128777 }; --Shade
+	[266900] = { zoneID = 0, displayID = 129026 }; --Wode Lurker
+	[267034] = { zoneID = 0, displayID = 128918 }; --Wicker Bear
+	[267035] = { zoneID = 0, displayID = 128929 }; --Wickerbeast
+	[267039] = { zoneID = 0, displayID = 146063 }; --Boggart
+	[267043] = { zoneID = 0, displayID = 128746 }; --Fairy Courtier
+	[267052] = { zoneID = 0, displayID = 128850 }; --Runebear
+	[267937] = { zoneID = 0, displayID = 129002 }; --Nightmare
+	[267943] = { zoneID = 0, displayID = 145259 }; --Arbalest
+	[267944] = { zoneID = 0, displayID = 145296 }; --Vestel
+	[267945] = { zoneID = 0, displayID = 145257 }; --Crusader
+	[267954] = { zoneID = 0, displayID = 128807 }; --Vampire Thrall
+	[268953] = { zoneID = 0, displayID = 128940 }; --Night Stalker
+	[269458] = { zoneID = 0, displayID = 129196 }; --Gnoll
+	[269459] = { zoneID = 0, displayID = 128929 }; --Wickerbeast
+	[269469] = { zoneID = 0, displayID = 146065 }; --Boggart
+	[269473] = { zoneID = 0, displayID = 128746 }; --Fairy Courtier
+	[269575] = { zoneID = 0, displayID = 146065 }; --Boggart
+	[270384] = { zoneID = 0, displayID = 129026 }; --Wode Lurker
+	[270385] = { zoneID = 0, displayID = 128777 }; --Shade
+	[271737] = { zoneID = 0, displayID = 136047 }; --Partially Eaten Seasworn
+	[273881] = { zoneID = 0, displayID = 126396 }; --Banshee
+	[273882] = { zoneID = 0, displayID = 128939 }; --Damned Soul
+	[273883] = { zoneID = 0, displayID = 128777 }; --Shade
+	[273884] = { zoneID = 0, displayID = 127656 }; --Skeletal Archer
+	[273885] = { zoneID = 0, displayID = 127499 }; --Skeletal Butcher
+	[273887] = { zoneID = 0, displayID = 129026 }; --Wode Lurker
+	[274058] = { zoneID = 0, displayID = 147651 }; --Seasworn
+	[275463] = { zoneID = 0, displayID = 128777 }; --Shade
+	[275464] = { zoneID = 0, displayID = 128777 }; --Shade
+	[275475] = { zoneID = 0, displayID = 128777 }; --Shade
+	[275481] = { zoneID = 0, displayID = 129026 }; --Wode Lurker
+	[275519] = { zoneID = 0, displayID = 145257 }; --Crusader
+	[275544] = { zoneID = 0, displayID = 145259 }; --Arbalest
+	[275581] = { zoneID = 0, displayID = 145296 }; --Vestel
+	[275582] = { zoneID = 0, displayID = 145259 }; --Arbalest
+	[276001] = { zoneID = 0, displayID = 94426 }; --Lost Soul
+	[276457] = { zoneID = 0, displayID = 129026 }; --Wode Lurker
+	[276458] = { zoneID = 0, displayID = 128777 }; --Shade
+	[277084] = { zoneID = 0, displayID = 145259 }; --Arbalest
 	[205490] = { zoneID = {
 				[1] = { x = 4340, y = 2040, artID = { 2 }, overlay = { "4140-2400","4180-2020","4200-1780","4220-2140","4320-1640","4320-1900","4340-1780","4340-2040","4340-2220","4440-1700","4460-1900","4460-2080","4580-1520","4600-2100" } };
 				[84] = { x = 4967, y = 8739, artID = { 89 }, overlay = { "4967-8739","4020-4340","5020-8540","5440-5340","5460-5460","6300-7040","6340-7160","6440-7020","6520-3840","6580-3980" } };

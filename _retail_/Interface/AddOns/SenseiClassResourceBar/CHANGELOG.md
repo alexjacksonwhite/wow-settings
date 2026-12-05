@@ -1,6 +1,7 @@
 # Sensei Class Resource Bar
 
-## [1.5.25](https://github.com/Snsei987/SenseiClassResourceBar/tree/1.5.25) (2026-10-13)
-[Full Changelog](https://github.com/Snsei987/SenseiClassResourceBar/compare/1.5.24...1.5.25) [Previous Releases](https://github.com/Snsei987/SenseiClassResourceBar/releases)
+## [1.6.1](https://github.com/Snsei987/SenseiClassResourceBar/tree/1.6.1) (2026-12-04)
+[Full Changelog](https://github.com/Snsei987/SenseiClassResourceBar/compare/1.6.0...1.6.1) [Previous Releases](https://github.com/Snsei987/SenseiClassResourceBar/releases)
 
-- Update TOC for 12.1.5  
+- Add Devorer Soul Fragment to Hide Custom Resources (Secondary Resource Bar), fixes #207  
+- Fix devorer soul fragment max #206  

@@ -20,6 +20,8 @@ BAGANATOR_CONFIG = {
 },
 ["Multiplexer Whitehorse-PvE"] = {
 },
+["Neovim Bytheway-PvE"] = {
+},
 ["Neovim Whitehorse-PvE"] = {
 },
 ["Vince Whitehorse-PvP"] = {
@@ -88,10 +90,10 @@ BAGANATOR_CONFIG = {
 ["bank_current_tab"] = 1,
 ["bank_view_position"] = {
 "BOTTOMLEFT",
-229.1666870117188,
-462.5002136230469,
+246.6666870117188,
+376.6669616699219,
 },
-["bank_view_show_bag_slots"] = true,
+["bank_view_show_bag_slots"] = false,
 ["bank_view_type"] = "category",
 ["bank_view_width"] = 18,
 ["buttons"] = {
@@ -215,6 +217,7 @@ BAGANATOR_CONFIG = {
 ["i:10450"] = true,
 ["i:10559"] = true,
 ["i:10561"] = true,
+["i:10575"] = true,
 ["i:10593"] = true,
 ["i:11018"] = true,
 ["i:11020"] = true,
@@ -227,13 +230,16 @@ BAGANATOR_CONFIG = {
 ["i:11186"] = true,
 ["i:11188"] = true,
 ["i:11242"] = true,
+["i:11315"] = true,
 ["i:11325"] = true,
+["i:11512"] = true,
 ["i:11818"] = true,
 ["i:11829"] = true,
 ["i:12207"] = true,
 ["i:12238"] = true,
 ["i:12445"] = true,
 ["i:1274"] = true,
+["i:12841"] = true,
 ["i:13459"] = true,
 ["i:13545"] = true,
 ["i:13546"] = true,
@@ -243,6 +249,7 @@ BAGANATOR_CONFIG = {
 ["i:1468"] = true,
 ["i:159"] = true,
 ["i:1708"] = true,
+["i:21377"] = true,
 ["i:2251"] = true,
 ["i:2309"] = true,
 ["i:2310"] = true,
@@ -336,6 +343,7 @@ BAGANATOR_CONFIG = {
 ["i:4611"] = true,
 ["i:5051"] = true,
 ["i:5075"] = true,
+["i:5117"] = true,
 ["i:5134"] = true,
 ["i:5165"] = true,
 ["i:5465"] = true,
@@ -437,6 +445,7 @@ BAGANATOR_CONFIG = {
 },
 ["default_miscellaneous"] = {
 ["addedItems"] = {
+["i:17191"] = true,
 ["i:2901"] = true,
 ["i:5956"] = true,
 ["i:6219"] = true,

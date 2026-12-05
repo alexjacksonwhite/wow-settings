@@ -5,8 +5,8 @@ local GetItemInfo = app.WOWAPI.GetItemInfo;
 local GetCoinTextureString = app.WOWAPI.GetCoinTextureString;
 
 -- Global locals
-local debugprofilestop, next, pcall, select, tinsert, tonumber, type,math_min
-	= debugprofilestop, next, pcall, select, tinsert, tonumber, type,math.min
+local debugprofilestop, next, pairs, pcall, select, tinsert, tonumber, type,math_min,math_floor
+	= debugprofilestop, next, pairs, pcall, select, tinsert, tonumber, type,math.min,math.floor
 
 -- Module locals
 local auctionData, priceA, priceB, oldLegacyFilter = {};
@@ -161,6 +161,36 @@ else
 end
 
 -- Implementation
+-- Reads an amount of money typed into a popup: a plain number is gold (0.5 = 50s), or coin
+-- amounts like "1g 50s", "1s" or "75c" (the game's own coin letters work as well). Returns copper.
+local CoinUnits = { g = 10000, s = 100, c = 1 };
+for symbol,value in pairs({ [GOLD_AMOUNT_SYMBOL or "g"] = 10000, [SILVER_AMOUNT_SYMBOL or "s"] = 100, [COPPER_AMOUNT_SYMBOL or "c"] = 1 }) do
+	CoinUnits[symbol:lower()] = value;
+end
+local function ParseMoney(text)
+	local amount = tonumber(text);
+	if amount then return math_floor(amount * 10000 + 0.5); end
+	local total, found = 0, nil;
+	local rest = text:gsub("([%d%.]+)%s*([^%d%s%.]+)", function(number, unit)
+		local value, multiplier = tonumber(number), CoinUnits[unit];
+		if value and multiplier then
+			total = total + value * multiplier;
+			found = true;
+			return "";
+		end
+	end);
+	if found and not rest:find("%S") then return math_floor(total + 0.5); end
+end
+-- Writes copper the way ParseMoney reads it, e.g. "1g 50s"
+local function FormatMoney(copper)
+	local gold, silver, rest = math_floor(copper / 10000), math_floor(copper / 100) % 100, copper % 100;
+	local parts = {};
+	if gold > 0 then parts[#parts + 1] = gold .. "g"; end
+	if silver > 0 then parts[#parts + 1] = silver .. "s"; end
+	if rest > 0 or #parts == 0 then parts[#parts + 1] = rest .. "c"; end
+	return table.concat(parts, " ");
+end
+
 local LastCmd;
 local MaximumPrice = GoldCap;
 local function ParseCommand(self, cmd, skipUpdate)
@@ -179,12 +209,7 @@ local function ParseCommand(self, cmd, skipUpdate)
 	elseif cmd == "warband" and app.GameBuildVersion >= 110000 then
 		price = C_Bank.FetchDepositedMoney(Enum.BankType.Account) + GetMoney();
 	else
-		price = tonumber(cmd);
-		if type(price) == "number" then
-			price = price * 10000;
-		else
-			price = 0;
-		end
+		price = ParseMoney(cmd) or 0;
 	end
 	if not price or price <= 0 or price > GoldCap then
 		price = GoldCap;
@@ -196,6 +221,25 @@ local function ParseCommand(self, cmd, skipUpdate)
 			self:Update(true);
 		end
 	end
+end
+
+-- How much more than its vendor sell price an auction may cost (GoldCap = no limit)
+local MaximumAboveVendor = GoldCap;
+local function ParseAboveVendorCommand(self, cmd)
+	cmd = cmd and cmd:lower() or "";
+	local price = ParseMoney(cmd);
+	if not price or price < 0 or price > GoldCap then price = GoldCap; end
+	if MaximumAboveVendor ~= price then
+		MaximumAboveVendor = price;
+		self:Update(true);
+	end
+end
+-- Returns the highest buyout allowed for an item, from both the Maximum Price and the
+-- Maximum Above Vendor Price. Items without a vendor price count their full price.
+local function GetMaximumPriceForItem(itemID)
+	if MaximumAboveVendor >= GoldCap or not itemID then return MaximumPrice; end
+	local vendorPrice = select(11, GetItemInfo(itemID)) or 0;
+	return math_min(MaximumPrice, vendorPrice + MaximumAboveVendor);
 end
 
 -- Buy All
@@ -471,7 +515,7 @@ if BuyAllBackend then
 		SetListening(false);
 		if not running or not current then return end
 		local job = current;
-		local state, nextQuery = Backend.OnResults(job, MaximumPrice);
+		local state, nextQuery = Backend.OnResults(job, GetMaximumPriceForItem(job.itemID));
 		if state == "query" then
 			return Query(nextQuery);
 		end
@@ -555,7 +599,7 @@ if BuyAllBackend then
 			local itemID, price = o.itemID, o.price;
 			-- Only things ATT tracks as collectible and still missing (some items have an appearance
 			-- but aren't collectible, e.g. profession tools like the Arclight Spanner).
-			if itemID and price and price > 0 and price <= MaximumPrice and o.collectible and not o.collected
+			if itemID and price and price > 0 and price <= GetMaximumPriceForItem(itemID) and o.collectible and not o.collected
 				and not o.saved and o.visible ~= false and not seen[itemID] then
 				seen[itemID] = true;
 				queue[#queue + 1] = { itemID = itemID, link = o.link, row = o };
@@ -579,10 +623,10 @@ end
 
 do	-- Auction Item Type
 	local KEY = "itemID"
-	-- Only update an Auction Item if it's within the MaximumPrice
+	-- Only update an Auction Item if it's within the price limits
 	local function OnUpdateAuctionItem(t, parent, UpdateGroup)
 		local price = t.price
-		if price <= MaximumPrice then return end
+		if price <= GetMaximumPriceForItem(t.itemID) then return end
 
 		return true
 	end
@@ -614,7 +658,7 @@ do	-- Auction Item Type
 		return c
 	end
 end
-if app.IsRetail then
+if app.IsRetail or app.IsForever then
 	app.AddEventHandler("OnStartup", function()
 		-- Retail now uses a Tab system which tries to share with other addons, so we don't allow auto-show here anymore
 		app.Settings:SetTooltipSetting("Auto:AuctionList", false)
@@ -700,13 +744,13 @@ app:CreateWindow("Auctions", {
 				self:SetWidth(width);
 				if app.Settings:GetTooltipSetting("Auto:AuctionList") and app.IsClassic then
 					self:Show();
-				elseif AuctionHouseFrameTabSideBar and app.IsRetail then
+				elseif AuctionHouseFrameTabSideBar and (app.IsRetail or app.IsForever) then
 					AuctionHouseFrameTabSideBar:ClearAllPoints()
 					AuctionHouseFrameTabSideBar:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT")
 					AuctionHouseFrameTabSideBar:SetPoint("BOTTOMLEFT", AuctionHouseFrame, "BOTTOMRIGHT")
 				end
 
-				if app.IsRetail and not app.Settings:GetTooltipSetting("Show:AuctionTab") then
+				if (app.IsRetail or app.IsForever) and not app.Settings:GetTooltipSetting("Show:AuctionTab") then
 					-- The player turned the Auction Module tab off: hide it (and the module) completely
 					self:Hide()
 					if app.AuctionHouseTab then
@@ -716,7 +760,7 @@ app:CreateWindow("Auctions", {
 					if AuctionHouseFrameTabSideBar and AuctionHouseFrameTabSideBar.selTab == 1 then
 						AuctionHouseFrameTabSideBar.selTab = 0
 					end
-				elseif app.IsRetail then
+				elseif app.IsRetail or app.IsForever then
 					self:SetResizable(false)
 					self:SetWidth(350)
 					self.CloseButton:Disable()	-- Hiding would be better, but it reasserts itself too often for that
@@ -956,13 +1000,30 @@ app:CreateWindow("Auctions", {
 					visible = true,
 					SortPriority = 1.5,
 					OnClick = function(row, button)
-						app:ShowPopupDialogWithEditBox(L.AUCTIONS_MAX_PRICE_POPUP, tostring(MaximumPrice * 0.0001), function(cmd)
+						app:ShowPopupDialogWithEditBox(L.AUCTIONS_MAX_PRICE_POPUP, MaximumPrice == GoldCap and "cap" or FormatMoney(MaximumPrice), function(cmd)
 							ParseCommand(self, cmd);
 						end);
 						return true;
 					end,
 					OnUpdate = function(data)
 						data.summaryText = MaximumPrice == GoldCap and L.AUCTIONS_NO_LIMIT or GetCoinTextureString(MaximumPrice);
+						return app.AlwaysShowUpdate(data);
+					end,
+				}),
+				app.CreateRawText(L.AUCTIONS_MAXIMUM_ABOVE_VENDOR, {
+					icon = 133785,
+					description = L.AUCTIONS_MAX_ABOVE_VENDOR_DESC,
+					visible = true,
+					SortPriority = 1.6,
+					OnClick = function(row, button)
+						local current = MaximumAboveVendor == GoldCap and "cap" or FormatMoney(MaximumAboveVendor);
+						app:ShowPopupDialogWithEditBox(L.AUCTIONS_MAX_ABOVE_VENDOR_POPUP, current, function(cmd)
+							ParseAboveVendorCommand(self, cmd);
+						end);
+						return true;
+					end,
+					OnUpdate = function(data)
+						data.summaryText = MaximumAboveVendor == GoldCap and L.AUCTIONS_NO_LIMIT or GetCoinTextureString(MaximumAboveVendor);
 						return app.AlwaysShowUpdate(data);
 					end,
 				}),
@@ -1189,7 +1250,7 @@ app:CreateWindow("Auctions", {
 		}));
 		self.VisibilityFilter = function(t)
 			local price = t.price
-			if not price or price <= MaximumPrice then return app.VisibilityFilter(t) end
+			if not price or price <= GetMaximumPriceForItem(t.itemID) then return app.VisibilityFilter(t) end
 		end
 		if rawget(app.HeaderConstants, "MOUNT_MODS") then
 			tinsert(self.data.options, app.CreateCustomHeader(app.HeaderConstants.MOUNT_MODS, {	-- Mount Mods

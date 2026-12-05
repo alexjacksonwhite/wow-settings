@@ -136,13 +136,31 @@ end
 -- MainMenuExpBar no longer exists; hides the two StatusTrackingBarManager
 -- containers by name instead. This also hides reputation/honor bars whenever
 -- they'd take the slot instead of XP, since the container is shared.
+local FADE_ANIMATION_KEYS = { "FadeInAnimation", "FadeOutAnimation", "MaxLevelFadeOutAnimation" }
+
+-- The containers are faded by Alpha animations that set alpha in the engine, so SetAlpha hooks never see them.
+local function PinFadeAnimationsHidden(frame)
+  for _, key in ipairs(FADE_ANIMATION_KEYS) do
+    local group = frame[key]
+    if group and group.GetAnimations then
+      for _, anim in ipairs({ group:GetAnimations() }) do
+        if anim.SetFromAlpha and anim.SetToAlpha then
+          anim:SetFromAlpha(0)
+          anim:SetToAlpha(0)
+        end
+      end
+    end
+  end
+end
+
 local function HideStatusTrackingContainer(name)
   local frame = _G[name]
-  if not frame or frame.__cullTicker then return end
+  if not frame or frame.__cullPinned then return end
+  frame.__cullPinned = true
 
-  frame.__cullTicker = C_Timer.NewTicker(0.2, function()
-    if frame then ForceAlpha0(frame) end
-  end)
+  PinFadeAnimationsHidden(frame)
+  ForceAlpha0(frame)
+  CullLog("xpbar", "pinned fade animations on %s", name)
 end
 
 local function HideDefaultXPBar()
@@ -151,6 +169,8 @@ local function HideDefaultXPBar()
   HideStatusTrackingContainer("MainStatusTrackingBarContainer")
   HideStatusTrackingContainer("SecondaryStatusTrackingBarContainer")
 end
+
+HideDefaultXPBar()
 
 -- Health-only player frame geometry in UI units: the layout where the big bar fills the whole slot on forever.
 local HEALTH_MASK_ATLAS = "UI-HUD-UnitFrame-Player-PortraitOn-Bar-Health-Mask"

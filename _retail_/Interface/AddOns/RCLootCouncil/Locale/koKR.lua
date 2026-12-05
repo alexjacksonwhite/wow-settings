@@ -1057,8 +1057,7 @@ L["Successfully received 'type' from 'player'"] = "Successfully received %s from
 --[[Translation missing --]]
 L["Sync"] = "Sync"
 --[[Translation missing --]]
-L["sync_detailed_description"] = [=[
-1. Both of you should have the sync frame open (/rc sync).
+L["sync_detailed_description"] = [=[1. Both of you should have the sync frame open (/rc sync).
 2. Select the type of data you want to send.
 3. Select the player you want to receive the data.
 4. Hit 'Sync' - you'll now see a statusbar with the data being sent.

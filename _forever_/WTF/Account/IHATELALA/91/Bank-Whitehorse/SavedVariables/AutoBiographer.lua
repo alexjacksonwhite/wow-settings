@@ -68,6 +68,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Cooking",
 ["Type"] = "Trade Goods",
 },
+["10275"] = {
+["Acquired"] = true,
+["Id"] = "10275",
+["Level"] = 60,
+["Name"] = "Emerald Breastplate",
+["Rarity"] = 2,
+["SubType"] = "Plate",
+["Type"] = "Armor",
+},
 ["10285"] = {
 ["Acquired"] = true,
 ["Id"] = "10285",
@@ -85,6 +94,24 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Elemental",
 ["Type"] = "Trade Goods",
+},
+["10380"] = {
+["Acquired"] = true,
+["Id"] = "10380",
+["Level"] = 60,
+["Name"] = "Commander's Gauntlets",
+["Rarity"] = 2,
+["SubType"] = "Plate",
+["Type"] = "Armor",
+},
+["10391"] = {
+["Acquired"] = true,
+["Id"] = "10391",
+["Level"] = 60,
+["Name"] = "Hyperion Vambraces",
+["Rarity"] = 2,
+["SubType"] = "Plate",
+["Type"] = "Armor",
 },
 ["10450"] = {
 ["Acquired"] = true,
@@ -112,6 +139,51 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Cooking",
 ["Type"] = "Trade Goods",
+},
+["11040"] = {
+["Acquired"] = true,
+["Id"] = "11040",
+["Level"] = 50,
+["Name"] = "Morrowgrain",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
+},
+["11184"] = {
+["Acquired"] = true,
+["Id"] = "11184",
+["Level"] = 1,
+["Name"] = "Blue Power Crystal",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
+},
+["11185"] = {
+["Acquired"] = true,
+["Id"] = "11185",
+["Level"] = 1,
+["Name"] = "Green Power Crystal",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
+},
+["11186"] = {
+["Acquired"] = true,
+["Id"] = "11186",
+["Level"] = 1,
+["Name"] = "Red Power Crystal",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
+},
+["11188"] = {
+["Acquired"] = true,
+["Id"] = "11188",
+["Level"] = 1,
+["Name"] = "Yellow Power Crystal",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
 },
 ["11303"] = {
 ["Acquired"] = true,
@@ -221,6 +293,24 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Cooking",
 ["Type"] = "Trade Goods",
 },
+["12223"] = {
+["Acquired"] = true,
+["Id"] = "12223",
+["Level"] = 5,
+["Name"] = "Meaty Bat Wing",
+["Rarity"] = 1,
+["SubType"] = "Cooking",
+["Type"] = "Trade Goods",
+},
+["12238"] = {
+["Acquired"] = true,
+["Id"] = "12238",
+["Level"] = 15,
+["Name"] = "Darkshore Grouper",
+["Rarity"] = 1,
+["SubType"] = "Food & Drink",
+["Type"] = "Consumable",
+},
 ["1288"] = {
 ["Acquired"] = true,
 ["Id"] = "1288",
@@ -275,6 +365,33 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Herb",
 ["Type"] = "Trade Goods",
 },
+["13466"] = {
+["Acquired"] = true,
+["Id"] = "13466",
+["Level"] = 57,
+["Name"] = "Plaguebloom",
+["Rarity"] = 1,
+["SubType"] = "Herb",
+["Type"] = "Trade Goods",
+},
+["13467"] = {
+["Acquired"] = true,
+["Id"] = "13467",
+["Level"] = 58,
+["Name"] = "Icecap",
+["Rarity"] = 1,
+["SubType"] = "Herb",
+["Type"] = "Trade Goods",
+},
+["13755"] = {
+["Acquired"] = true,
+["Id"] = "13755",
+["Level"] = 45,
+["Name"] = "Raw Winter Squid",
+["Rarity"] = 1,
+["SubType"] = "Food & Drink",
+["Type"] = "Consumable",
+},
 ["13926"] = {
 ["Acquired"] = true,
 ["Id"] = "13926",
@@ -310,6 +427,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Cloth",
 ["Type"] = "Trade Goods",
+},
+["14271"] = {
+["Acquired"] = true,
+["Id"] = "14271",
+["Level"] = 49,
+["Name"] = "Gaea's Circlet",
+["Rarity"] = 2,
+["SubType"] = "Cloth",
+["Type"] = "Armor",
 },
 ["14379"] = {
 ["Acquired"] = true,
@@ -392,6 +518,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Plate",
 ["Type"] = "Armor",
 },
+["14981"] = {
+["Acquired"] = true,
+["Id"] = "14981",
+["Level"] = 62,
+["Name"] = "Exalted Epaulets",
+["Rarity"] = 2,
+["SubType"] = "Plate",
+["Type"] = "Armor",
+},
 ["1529"] = {
 ["Acquired"] = true,
 ["Id"] = "1529",
@@ -399,6 +534,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Name"] = "Jade",
 ["Rarity"] = 2,
 ["SubType"] = "Other",
+["Type"] = "Trade Goods",
+},
+["15412"] = {
+["Acquired"] = true,
+["Id"] = "15412",
+["Level"] = 50,
+["Name"] = "Green Dragonscale",
+["Rarity"] = 1,
+["SubType"] = "Leather",
 ["Type"] = "Trade Goods",
 },
 ["15416"] = {
@@ -410,6 +554,51 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Leather",
 ["Type"] = "Trade Goods",
 },
+["15417"] = {
+["Acquired"] = true,
+["Id"] = "15417",
+["Level"] = 50,
+["Name"] = "Devilsaur Leather",
+["Rarity"] = 1,
+["SubType"] = "Leather",
+["Type"] = "Trade Goods",
+},
+["15419"] = {
+["Acquired"] = true,
+["Id"] = "15419",
+["Level"] = 50,
+["Name"] = "Warbear Leather",
+["Rarity"] = 1,
+["SubType"] = "Leather",
+["Type"] = "Trade Goods",
+},
+["15420"] = {
+["Acquired"] = true,
+["Id"] = "15420",
+["Level"] = 50,
+["Name"] = "Ironfeather",
+["Rarity"] = 1,
+["SubType"] = "Leather",
+["Type"] = "Trade Goods",
+},
+["15423"] = {
+["Acquired"] = true,
+["Id"] = "15423",
+["Level"] = 50,
+["Name"] = "Chimera Leather",
+["Rarity"] = 1,
+["SubType"] = "Leather",
+["Type"] = "Trade Goods",
+},
+["15746"] = {
+["Acquired"] = true,
+["Id"] = "15746",
+["Level"] = 56,
+["Name"] = "Pattern: Chimeric Leggings",
+["Rarity"] = 2,
+["SubType"] = "Leatherworking",
+["Type"] = "Recipe",
+},
 ["16113"] = {
 ["Acquired"] = true,
 ["Id"] = "16113",
@@ -418,6 +607,24 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "First Aid",
 ["Type"] = "Recipe",
+},
+["16218"] = {
+["Acquired"] = true,
+["Id"] = "16218",
+["Level"] = 54,
+["Name"] = "Formula: Enchant Bracer - Superior Spirit",
+["Rarity"] = 2,
+["SubType"] = "Enchanting",
+["Type"] = "Recipe",
+},
+["16723"] = {
+["Acquired"] = true,
+["Id"] = "16723",
+["Level"] = 58,
+["Name"] = "Lightforge Belt",
+["Rarity"] = 3,
+["SubType"] = "Plate",
+["Type"] = "Armor",
 },
 ["1705"] = {
 ["Acquired"] = true,
@@ -446,6 +653,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Reagent",
 ["Type"] = "Miscellaneous",
 },
+["1708"] = {
+["Acquired"] = true,
+["Id"] = "1708",
+["Level"] = 35,
+["Name"] = "Sweet Nectar",
+["Rarity"] = 1,
+["SubType"] = "Food & Drink",
+["Type"] = "Consumable",
+},
 ["1710"] = {
 ["Acquired"] = true,
 ["Id"] = "1710",
@@ -454,6 +670,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Potions",
 ["Type"] = "Consumable",
+},
+["19271"] = {
+["Acquired"] = true,
+["Id"] = "19271",
+["Level"] = 1,
+["Name"] = "Four of Elementals",
+["Rarity"] = 3,
+["SubType"] = "Quest",
+["Type"] = "Quest",
 },
 ["21099"] = {
 ["Acquired"] = true,
@@ -671,6 +896,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Other",
 ["Type"] = "Consumable",
 },
+["248697"] = {
+["Acquired"] = true,
+["Id"] = "248697",
+["Level"] = 1,
+["Name"] = "Waylaid Crate: Artisan Ore",
+["Rarity"] = 1,
+["SubType"] = "Other",
+["Type"] = "Consumable",
+},
 ["248705"] = {
 ["Acquired"] = true,
 ["Id"] = "248705",
@@ -779,6 +1013,24 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Potions",
 ["Type"] = "Consumable",
 },
+["252879"] = {
+["Acquired"] = true,
+["Id"] = "252879",
+["Level"] = 57,
+["Name"] = "Pattern: Wicked Leather Boots",
+["Rarity"] = 2,
+["SubType"] = "Leatherworking",
+["Type"] = "Recipe",
+},
+["252918"] = {
+["Acquired"] = true,
+["Id"] = "252918",
+["Level"] = 55,
+["Name"] = "Pattern: Stalker's Mail Gauntlets",
+["Rarity"] = 3,
+["SubType"] = "Leatherworking",
+["Type"] = "Recipe",
+},
 ["252932"] = {
 ["Acquired"] = true,
 ["Id"] = "252932",
@@ -787,6 +1039,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 2,
 ["SubType"] = "Leatherworking",
 ["Type"] = "Recipe",
+},
+["254035"] = {
+["Acquired"] = true,
+["Id"] = "254035",
+["Level"] = 35,
+["Name"] = "Mageweave Reagent Bag",
+["Rarity"] = 1,
+["SubType"] = "Reagent Bag",
+["Type"] = "Container",
 },
 ["254079"] = {
 ["Acquired"] = true,
@@ -814,6 +1075,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Parts",
 ["Type"] = "Trade Goods",
+},
+["2584"] = {
+["Acquired"] = true,
+["Id"] = "2584",
+["Level"] = 16,
+["Name"] = "Woolen Cape",
+["Rarity"] = 2,
+["SubType"] = "Cloth",
+["Type"] = "Armor",
 },
 ["2589"] = {
 ["Acquired"] = true,
@@ -847,6 +1117,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = "262889",
 ["Level"] = 1,
 ["Name"] = "Sealed Expert's Writ",
+["Rarity"] = 3,
+["SubType"] = "Other",
+["Type"] = "Consumable",
+},
+["262890"] = {
+["Acquired"] = true,
+["Id"] = "262890",
+["Level"] = 1,
+["Name"] = "Sealed Artisan's Writ",
 ["Rarity"] = 3,
 ["SubType"] = "Other",
 ["Type"] = "Consumable",
@@ -901,6 +1180,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = "268417",
 ["Level"] = 36,
 ["Name"] = "Unusual Herb Seeds",
+["Rarity"] = 2,
+["SubType"] = "Herb",
+["Type"] = "Trade Goods",
+},
+["268418"] = {
+["Acquired"] = true,
+["Id"] = "268418",
+["Level"] = 46,
+["Name"] = "Scarce Herb Seeds",
 ["Rarity"] = 2,
 ["SubType"] = "Herb",
 ["Type"] = "Trade Goods",
@@ -1049,6 +1337,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Metal & Stone",
 ["Type"] = "Trade Goods",
 },
+["277067"] = {
+["Acquired"] = true,
+["Id"] = "277067",
+["Level"] = 10,
+["Name"] = "Al'Aketh Boots",
+["Rarity"] = 2,
+["SubType"] = "Leather",
+["Type"] = "Armor",
+},
 ["2771"] = {
 ["Acquired"] = true,
 ["Id"] = "2771",
@@ -1075,6 +1372,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Reagent Bag",
 ["Type"] = "Container",
+},
+["2799"] = {
+["Acquired"] = true,
+["Id"] = "2799",
+["Level"] = 1,
+["Name"] = "Gorilla Fang",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
 },
 ["2807"] = {
 ["Acquired"] = true,
@@ -1228,6 +1534,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 2,
 ["SubType"] = "Daggers",
 ["Type"] = "Weapon",
+},
+["3233"] = {
+["Acquired"] = true,
+["Id"] = "3233",
+["Level"] = 15,
+["Name"] = "Gnoll Hide Sack",
+["Rarity"] = 1,
+["SubType"] = "Bag",
+["Type"] = "Container",
 },
 ["3355"] = {
 ["Acquired"] = true,
@@ -1454,6 +1769,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Leather",
 ["Type"] = "Trade Goods",
 },
+["4237"] = {
+["Acquired"] = true,
+["Id"] = "4237",
+["Level"] = 10,
+["Name"] = "Handstitched Leather Belt",
+["Rarity"] = 2,
+["SubType"] = "Leather",
+["Type"] = "Armor",
+},
 ["4238"] = {
 ["Acquired"] = true,
 ["Id"] = "4238",
@@ -1462,6 +1786,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Bag",
 ["Type"] = "Container",
+},
+["4239"] = {
+["Acquired"] = true,
+["Id"] = "4239",
+["Level"] = 13,
+["Name"] = "Embossed Leather Gloves",
+["Rarity"] = 2,
+["SubType"] = "Leather",
+["Type"] = "Armor",
 },
 ["4240"] = {
 ["Acquired"] = true,
@@ -1498,6 +1831,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Cloth",
 ["Type"] = "Trade Goods",
+},
+["4314"] = {
+["Acquired"] = true,
+["Id"] = "4314",
+["Level"] = 22,
+["Name"] = "Double-Stitched Woolen Shoulders",
+["Rarity"] = 2,
+["SubType"] = "Cloth",
+["Type"] = "Armor",
 },
 ["4338"] = {
 ["Acquired"] = true,
@@ -1688,6 +2030,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Junk",
 ["Type"] = "Miscellaneous",
 },
+["4638"] = {
+["Acquired"] = true,
+["Id"] = "4638",
+["Level"] = 45,
+["Name"] = "Reinforced Steel Lockbox",
+["Rarity"] = 2,
+["SubType"] = "Junk",
+["Type"] = "Miscellaneous",
+},
 ["5095"] = {
 ["Acquired"] = true,
 ["Id"] = "5095",
@@ -1705,6 +2056,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Leather",
 ["Type"] = "Trade Goods",
+},
+["5117"] = {
+["Acquired"] = true,
+["Id"] = "5117",
+["Level"] = 1,
+["Name"] = "Vibrant Plume",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
 },
 ["5439"] = {
 ["Acquired"] = true,
@@ -1796,6 +2156,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Other",
 ["Type"] = "Trade Goods",
 },
+["5758"] = {
+["Acquired"] = true,
+["Id"] = "5758",
+["Level"] = 50,
+["Name"] = "Mithril Lockbox",
+["Rarity"] = 2,
+["SubType"] = "Junk",
+["Type"] = "Miscellaneous",
+},
 ["5762"] = {
 ["Acquired"] = true,
 ["Id"] = "5762",
@@ -1822,6 +2191,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Leather",
 ["Type"] = "Trade Goods",
+},
+["5957"] = {
+["Acquired"] = true,
+["Id"] = "5957",
+["Level"] = 10,
+["Name"] = "Handstitched Leather Vest",
+["Rarity"] = 2,
+["SubType"] = "Leather",
+["Type"] = "Armor",
 },
 ["5972"] = {
 ["Acquired"] = true,
@@ -1850,6 +2228,24 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Metal & Stone",
 ["Type"] = "Trade Goods",
 },
+["6269"] = {
+["Acquired"] = true,
+["Id"] = "6269",
+["Level"] = 12,
+["Name"] = "Pioneer Trousers",
+["Rarity"] = 2,
+["SubType"] = "Leather",
+["Type"] = "Armor",
+},
+["6291"] = {
+["Acquired"] = true,
+["Id"] = "6291",
+["Level"] = 5,
+["Name"] = "Raw Brilliant Smallfish",
+["Rarity"] = 1,
+["SubType"] = "Cooking",
+["Type"] = "Trade Goods",
+},
 ["6308"] = {
 ["Acquired"] = true,
 ["Id"] = "6308",
@@ -1858,6 +2254,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Cooking",
 ["Type"] = "Trade Goods",
+},
+["6325"] = {
+["Acquired"] = true,
+["Id"] = "6325",
+["Level"] = 5,
+["Name"] = "Recipe: Brilliant Smallfish",
+["Rarity"] = 1,
+["SubType"] = "Cooking",
+["Type"] = "Recipe",
 },
 ["6362"] = {
 ["Acquired"] = true,
@@ -1885,6 +2290,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 2,
 ["SubType"] = "Leather",
 ["Type"] = "Armor",
+},
+["6530"] = {
+["Acquired"] = true,
+["Id"] = "6530",
+["Level"] = 20,
+["Name"] = "Nightcrawlers",
+["Rarity"] = 1,
+["SubType"] = "Other",
+["Type"] = "Consumable",
 },
 ["6552"] = {
 ["Acquired"] = true,
@@ -1922,6 +2336,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Junk",
 ["Type"] = "Miscellaneous",
 },
+["7048"] = {
+["Acquired"] = true,
+["Id"] = "7048",
+["Level"] = 29,
+["Name"] = "Azure Silk Hood",
+["Rarity"] = 2,
+["SubType"] = "Cloth",
+["Type"] = "Armor",
+},
 ["7067"] = {
 ["Acquired"] = true,
 ["Id"] = "7067",
@@ -1931,11 +2354,29 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Elemental",
 ["Type"] = "Trade Goods",
 },
+["7068"] = {
+["Acquired"] = true,
+["Id"] = "7068",
+["Level"] = 25,
+["Name"] = "Elemental Fire",
+["Rarity"] = 1,
+["SubType"] = "Elemental",
+["Type"] = "Trade Goods",
+},
 ["7070"] = {
 ["Acquired"] = true,
 ["Id"] = "7070",
 ["Level"] = 25,
 ["Name"] = "Elemental Water",
+["Rarity"] = 1,
+["SubType"] = "Elemental",
+["Type"] = "Trade Goods",
+},
+["7077"] = {
+["Acquired"] = true,
+["Id"] = "7077",
+["Level"] = 45,
+["Name"] = "Heart of Fire",
 ["Rarity"] = 1,
 ["SubType"] = "Elemental",
 ["Type"] = "Trade Goods",
@@ -2003,6 +2444,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Leather",
 ["Type"] = "Trade Goods",
 },
+["763"] = {
+["Acquired"] = true,
+["Id"] = "763",
+["Level"] = 12,
+["Name"] = "Ice-covered Bracers",
+["Rarity"] = 2,
+["SubType"] = "Leather",
+["Type"] = "Armor",
+},
 ["765"] = {
 ["Acquired"] = true,
 ["Id"] = "765",
@@ -2057,6 +2507,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "One-Handed Maces",
 ["Type"] = "Weapon",
 },
+["7910"] = {
+["Acquired"] = true,
+["Id"] = "7910",
+["Level"] = 50,
+["Name"] = "Star Ruby",
+["Rarity"] = 2,
+["SubType"] = "Other",
+["Type"] = "Trade Goods",
+},
 ["7912"] = {
 ["Acquired"] = true,
 ["Id"] = "7912",
@@ -2073,6 +2532,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Name"] = "Black Pearl",
 ["Rarity"] = 2,
 ["SubType"] = "Other",
+["Type"] = "Trade Goods",
+},
+["7972"] = {
+["Acquired"] = true,
+["Id"] = "7972",
+["Level"] = 45,
+["Name"] = "Ichor of Undeath",
+["Rarity"] = 1,
+["SubType"] = "Elemental",
 ["Type"] = "Trade Goods",
 },
 ["7974"] = {
@@ -2192,6 +2660,51 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Other",
 ["Type"] = "Trade Goods",
 },
+["8391"] = {
+["Acquired"] = true,
+["Id"] = "8391",
+["Level"] = 1,
+["Name"] = "Snickerfang Jowl",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
+},
+["8392"] = {
+["Acquired"] = true,
+["Id"] = "8392",
+["Level"] = 1,
+["Name"] = "Blasted Boar Lung",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
+},
+["8393"] = {
+["Acquired"] = true,
+["Id"] = "8393",
+["Level"] = 1,
+["Name"] = "Scorpok Pincer",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
+},
+["8394"] = {
+["Acquired"] = true,
+["Id"] = "8394",
+["Level"] = 1,
+["Name"] = "Basilisk Brain",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
+},
+["8396"] = {
+["Acquired"] = true,
+["Id"] = "8396",
+["Level"] = 1,
+["Name"] = "Vulture Gizzard",
+["Rarity"] = 1,
+["SubType"] = "Quest",
+["Type"] = "Quest",
+},
 ["8831"] = {
 ["Acquired"] = true,
 ["Id"] = "8831",
@@ -2290,6 +2803,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Rarity"] = 1,
 ["SubType"] = "Elixirs",
 ["Type"] = "Consumable",
+},
+["9296"] = {
+["Acquired"] = true,
+["Id"] = "9296",
+["Level"] = 48,
+["Name"] = "Recipe: Gift of Arthas",
+["Rarity"] = 2,
+["SubType"] = "Alchemy",
+["Type"] = "Recipe",
 },
 ["9753"] = {
 ["Acquired"] = true,
@@ -5612,6 +6134,702 @@ AUTOBIOGRAPHER_EVENTS_CHAR = {
 ["Timestamp"] = 1795976703,
 ["Type"] = 6,
 },
+{
+["CatalogItemId"] = "5758",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.9,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796036124,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "268418",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.9,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796036124,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "11184",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.9,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796036126,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "11040",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.9,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796036126,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "11188",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.9,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796036127,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "7068",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.9,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796036127,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "7077",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.9,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796036128,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "11186",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.9,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796036128,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "11185",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.9,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796036129,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "2799",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.9,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796036129,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "15417",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.9,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796036140,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "13755",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.96,
+["Y"] = 64.87,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796037166,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "12238",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.04,
+["Y"] = 65.05,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796037502,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "277067",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33,
+["Y"] = 64.65,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796176861,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "4239",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33,
+["Y"] = 64.65,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796176861,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "763",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33,
+["Y"] = 64.65,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796176862,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "4237",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33,
+["Y"] = 64.65,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796176862,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "5957",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33,
+["Y"] = 64.65,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796176862,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "6269",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33,
+["Y"] = 64.65,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796176863,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "6325",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33,
+["Y"] = 64.65,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796176863,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "6291",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33,
+["Y"] = 64.65,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796176864,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "254035",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33,
+["Y"] = 64.65,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796176865,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "14271",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.92,
+["Y"] = 65.14,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796219439,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "262890",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.92,
+["Y"] = 65.14,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796219439,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "252879",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.92,
+["Y"] = 65.14,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796219441,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "13466",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.92,
+["Y"] = 65.14,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796219444,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "13467",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.92,
+["Y"] = 65.14,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796219449,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "15420",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.92,
+["Y"] = 65.14,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796219455,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "16723",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.9,
+["Y"] = 64.94,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796220072,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "2584",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.03,
+["Y"] = 64.78,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796266050,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "4314",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.03,
+["Y"] = 64.78,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796266058,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "7048",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.03,
+["Y"] = 64.78,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796266060,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "1708",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.83,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796334797,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "3233",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.1,
+["Y"] = 64.83,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796334797,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "8396",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.15,
+["Y"] = 64.95,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796334967,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "8394",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.15,
+["Y"] = 64.95,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796334967,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "8392",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.15,
+["Y"] = 64.95,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796334968,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "8393",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.15,
+["Y"] = 64.95,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796334968,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "8391",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.15,
+["Y"] = 64.95,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796334968,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "5117",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.17,
+["Y"] = 65.06,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470117,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "15419",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.17,
+["Y"] = 65.06,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470121,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "15423",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.17,
+["Y"] = 65.06,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470121,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "4638",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.17,
+["Y"] = 65.06,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470127,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "252918",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.17,
+["Y"] = 65.06,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470129,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "16218",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.17,
+["Y"] = 65.06,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470130,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "14981",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.96,
+["Y"] = 64.77,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470821,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "10391",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.96,
+["Y"] = 64.77,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470823,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "10275",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.96,
+["Y"] = 64.77,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470826,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "10380",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.96,
+["Y"] = 64.77,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470828,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "15412",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.12,
+["Y"] = 64.27,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470863,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "248697",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.12,
+["Y"] = 64.27,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470864,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "19271",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.12,
+["Y"] = 64.27,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470865,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "7910",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.12,
+["Y"] = 64.27,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470865,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "7972",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.12,
+["Y"] = 64.27,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470866,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "6530",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.12,
+["Y"] = 64.27,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470867,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "9296",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.12,
+["Y"] = 64.27,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470867,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "15746",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.12,
+["Y"] = 64.27,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470868,
+["Type"] = 6,
+},
+{
+["CatalogItemId"] = "12223",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 33.12,
+["Y"] = 64.27,
+},
+["SubType"] = 1,
+["Timestamp"] = 1796470868,
+["Type"] = 6,
+},
 }
 AUTOBIOGRAPHER_GEAR_CHAR = {
 ["Changes"] = {
@@ -5674,11 +6892,11 @@ AUTOBIOGRAPHER_INFO_CHAR = {
 },
 ["BattlegroundStatuses"] = {
 },
-["CurrentSubZone"] = "Vault of Ironforge",
+["CurrentSubZone"] = "Ironforge",
 ["CurrentZone"] = "Ironforge",
 ["DatabaseVersion"] = 25,
 ["ForeverBetaAnnouncementShownLastLogin"] = false,
-["LastTotalTimePlayed"] = 10316,
+["LastTotalTimePlayed"] = 14159,
 ["PlayerGuid"] = "Player-6794-00A7C5BE",
 }
 AUTOBIOGRAPHER_LEVELS_CHAR = {
@@ -5694,7 +6912,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["DeathStatisticsByUnit"] = {
 },
 ["DistanceStatistics"] = {
-[3] = 10899.44968819564,
+[3] = 13590.83129688876,
 },
 ["ExperienceStatistics"] = {
 [0] = 110,
@@ -5704,16 +6922,25 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["ItemStatisticsByItem"] = {
 ["10051"] = {
-[5] = 6,
+[5] = 13,
 },
 ["1015"] = {
 [2] = 4,
+},
+["10275"] = {
+[5] = 1,
 },
 ["10285"] = {
 [6] = 1,
 },
 ["10286"] = {
-[6] = 16,
+[6] = 17,
+},
+["10380"] = {
+[5] = 1,
+},
+["10391"] = {
+[5] = 1,
 },
 ["10450"] = {
 [6] = 1,
@@ -5724,6 +6951,22 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["1081"] = {
 [2] = 4,
 [6] = 4,
+},
+["11040"] = {
+[6] = 8,
+},
+["11184"] = {
+[6] = 10,
+},
+["11185"] = {
+[6] = 15,
+},
+["11186"] = {
+[2] = 3,
+[6] = 20,
+},
+["11188"] = {
+[6] = 11,
 },
 ["11303"] = {
 [5] = 1,
@@ -5750,19 +6993,26 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["12203"] = {
 [2] = 2,
-[6] = 5,
+[6] = 11,
 },
 ["12205"] = {
-[6] = 3,
+[6] = 4,
 },
 ["12206"] = {
 [2] = 1,
 },
 ["12207"] = {
 [2] = 1,
+[6] = 15,
 },
 ["12208"] = {
-[6] = 2,
+[6] = 15,
+},
+["12223"] = {
+[6] = 1,
+},
+["12238"] = {
+[5] = 6,
 },
 ["1288"] = {
 [6] = 1,
@@ -5774,26 +7024,38 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [5] = 1,
 },
 ["13463"] = {
-[6] = 26,
+[6] = 48,
 },
 ["13464"] = {
-[6] = 18,
+[6] = 25,
 },
 ["13465"] = {
 [2] = 4,
-[6] = 4,
+[6] = 23,
+},
+["13466"] = {
+[6] = 5,
+},
+["13467"] = {
+[6] = 14,
+},
+["13755"] = {
+[5] = 10,
 },
 ["13926"] = {
 [6] = 3,
 },
 ["14047"] = {
-[6] = 3,
+[6] = 59,
 },
 ["14172"] = {
 [6] = 1,
 },
 ["14227"] = {
 [6] = 3,
+},
+["14271"] = {
+[6] = 1,
 },
 ["14379"] = {
 [6] = 1,
@@ -5824,14 +7086,41 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["14853"] = {
 [6] = 1,
 },
+["14981"] = {
+[5] = 1,
+},
 ["1529"] = {
 [2] = 1,
 [6] = 1,
 },
+["15412"] = {
+[6] = 25,
+},
 ["15416"] = {
 [6] = 1,
 },
+["15417"] = {
+[6] = 2,
+},
+["15419"] = {
+[6] = 1,
+},
+["15420"] = {
+[6] = 40,
+},
+["15423"] = {
+[6] = 4,
+},
+["15746"] = {
+[6] = 1,
+},
 ["16113"] = {
+[5] = 1,
+},
+["16218"] = {
+[6] = 1,
+},
+["16723"] = {
 [5] = 1,
 },
 ["1705"] = {
@@ -5843,8 +7132,14 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["17058"] = {
 [2] = 1,
 },
+["1708"] = {
+[6] = 12,
+},
 ["1710"] = {
 [2] = 1,
+},
+["19271"] = {
+[6] = 1,
 },
 ["21099"] = {
 [6] = 1,
@@ -5873,10 +7168,11 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["2449"] = {
 [2] = 4,
-[6] = 3,
+[6] = 4,
 },
 ["2450"] = {
 [2] = 6,
+[6] = 1,
 },
 ["2452"] = {
 [2] = 6,
@@ -5884,7 +7180,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["2453"] = {
 [2] = 11,
-[6] = 2,
+[6] = 3,
 },
 ["2459"] = {
 [6] = 1,
@@ -5928,6 +7224,9 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["248695"] = {
 [6] = 1,
 },
+["248697"] = {
+[6] = 1,
+},
 ["248705"] = {
 [2] = 1,
 },
@@ -5941,7 +7240,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [6] = 1,
 },
 ["249274"] = {
-[6] = 5,
+[6] = 8,
 },
 ["249391"] = {
 [6] = 1,
@@ -5959,16 +7258,26 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["249428"] = {
 [2] = 7,
-[6] = 6,
+[5] = 23,
+[6] = 15,
 },
 ["249429"] = {
-[6] = 3,
+[6] = 7,
 },
 ["250947"] = {
 [6] = 1,
 },
+["252879"] = {
+[6] = 1,
+},
+["252918"] = {
+[6] = 1,
+},
 ["252932"] = {
 [6] = 1,
+},
+["254035"] = {
+[5] = 1,
 },
 ["254079"] = {
 [5] = 1,
@@ -5979,17 +7288,25 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["255007"] = {
 [2] = 1,
 },
+["2584"] = {
+[6] = 20,
+},
 ["2589"] = {
 [2] = 3,
+[5] = 160,
 [6] = 3,
 },
 ["2592"] = {
 [2] = 20,
+[5] = 111,
 },
 ["262888"] = {
 [6] = 1,
 },
 ["262889"] = {
+[6] = 3,
+},
+["262890"] = {
 [6] = 3,
 },
 ["2633"] = {
@@ -6010,6 +7327,9 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["268417"] = {
 [6] = 2,
+},
+["268418"] = {
+[6] = 1,
 },
 ["2725"] = {
 [2] = 1,
@@ -6060,14 +7380,21 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [2] = 3,
 [6] = 12,
 },
+["277067"] = {
+[5] = 1,
+},
 ["2771"] = {
 [2] = 1,
 },
 ["2776"] = {
 [2] = 1,
+[6] = 3,
 },
 ["277715"] = {
 [5] = 2,
+},
+["2799"] = {
+[6] = 7,
 },
 ["2807"] = {
 [6] = 1,
@@ -6077,6 +7404,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["2836"] = {
 [2] = 2,
+[6] = 2,
 },
 ["2838"] = {
 [2] = 2,
@@ -6123,17 +7451,20 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["3184"] = {
 [6] = 1,
 },
+["3233"] = {
+[6] = 1,
+},
 ["3355"] = {
 [2] = 10,
-[6] = 10,
+[6] = 12,
 },
 ["3356"] = {
 [2] = 16,
-[6] = 7,
+[6] = 9,
 },
 ["3357"] = {
 [2] = 8,
-[6] = 7,
+[6] = 11,
 },
 ["3358"] = {
 [2] = 16,
@@ -6175,6 +7506,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["3730"] = {
 [2] = 2,
+[6] = 4,
 },
 ["3731"] = {
 [6] = 1,
@@ -6189,10 +7521,10 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["3821"] = {
 [2] = 9,
-[6] = 17,
+[6] = 20,
 },
 ["3857"] = {
-[6] = 4,
+[6] = 6,
 },
 ["3858"] = {
 [6] = 3,
@@ -6208,7 +7540,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["4234"] = {
 [2] = 29,
-[5] = 300,
+[5] = 330,
 [6] = 63,
 },
 ["4235"] = {
@@ -6216,8 +7548,14 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [5] = 25,
 [6] = 11,
 },
+["4237"] = {
+[5] = 1,
+},
 ["4238"] = {
-[6] = 1,
+[6] = 2,
+},
+["4239"] = {
+[5] = 1,
 },
 ["4240"] = {
 [5] = 3,
@@ -6228,15 +7566,20 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["4304"] = {
 [2] = 11,
-[6] = 137,
+[6] = 307,
 },
 ["4306"] = {
 [2] = 26,
-[6] = 107,
+[5] = 220,
+[6] = 129,
+},
+["4314"] = {
+[6] = 5,
 },
 ["4338"] = {
 [2] = 48,
-[6] = 261,
+[5] = 115,
+[6] = 400,
 },
 ["4363"] = {
 [6] = 1,
@@ -6276,6 +7619,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [6] = 1,
 },
 ["4566"] = {
+[5] = 1,
 [6] = 1,
 },
 ["4575"] = {
@@ -6294,13 +7638,16 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["4625"] = {
 [2] = 2,
-[6] = 26,
+[6] = 28,
 },
 ["4633"] = {
 [6] = 2,
 },
 ["4634"] = {
 [6] = 2,
+},
+["4638"] = {
+[6] = 1,
 },
 ["5095"] = {
 [2] = 4,
@@ -6309,13 +7656,18 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [2] = 2,
 [6] = 1,
 },
+["5117"] = {
+[6] = 4,
+},
 ["5439"] = {
 [5] = 1,
 },
 ["5465"] = {
 [2] = 11,
+[5] = 7,
 },
 ["5469"] = {
+[5] = 4,
 [6] = 1,
 },
 ["5471"] = {
@@ -6341,6 +7693,9 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["5637"] = {
 [6] = 7,
 },
+["5758"] = {
+[6] = 1,
+},
 ["5762"] = {
 [5] = 2,
 },
@@ -6351,6 +7706,9 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [2] = 1,
 [6] = 1,
 },
+["5957"] = {
+[5] = 1,
+},
 ["5972"] = {
 [6] = 1,
 },
@@ -6360,8 +7718,17 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["6037"] = {
 [6] = 1,
 },
+["6269"] = {
+[5] = 1,
+},
+["6291"] = {
+[5] = 55,
+},
 ["6308"] = {
 [2] = 2,
+},
+["6325"] = {
+[5] = 1,
 },
 ["6362"] = {
 [2] = 1,
@@ -6372,6 +7739,9 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["6419"] = {
 [2] = 2,
 [6] = 1,
+},
+["6530"] = {
+[6] = 4,
 },
 ["6552"] = {
 [6] = 1,
@@ -6386,11 +7756,20 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["6948"] = {
 [2] = 1,
 },
+["7048"] = {
+[6] = 5,
+},
 ["7067"] = {
 [2] = 1,
+[6] = 3,
+},
+["7068"] = {
 [6] = 1,
 },
 ["7070"] = {
+[6] = 1,
+},
+["7077"] = {
 [6] = 1,
 },
 ["7079"] = {
@@ -6416,6 +7795,9 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["7428"] = {
 [6] = 1,
 },
+["763"] = {
+[5] = 1,
+},
 ["765"] = {
 [2] = 1,
 [6] = 2,
@@ -6438,23 +7820,29 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["789"] = {
 [6] = 1,
 },
+["7910"] = {
+[6] = 1,
+},
 ["7912"] = {
 [2] = 3,
-[6] = 10,
+[6] = 27,
 },
 ["7971"] = {
 [6] = 2,
+},
+["7972"] = {
+[6] = 4,
 },
 ["7974"] = {
 [2] = 1,
 [6] = 53,
 },
 ["8146"] = {
-[6] = 8,
+[6] = 13,
 },
 ["8150"] = {
-[2] = 1,
-[6] = 4,
+[2] = 4,
+[6] = 6,
 },
 ["8151"] = {
 [2] = 1,
@@ -6469,10 +7857,10 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["8154"] = {
 [2] = 1,
-[6] = 1,
+[6] = 3,
 },
 ["8165"] = {
-[6] = 3,
+[6] = 18,
 },
 ["8167"] = {
 [2] = 1,
@@ -6480,38 +7868,54 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["8169"] = {
 [2] = 1,
-[6] = 8,
+[6] = 21,
 },
 ["8170"] = {
-[6] = 42,
+[6] = 186,
 },
 ["8171"] = {
-[6] = 3,
+[6] = 10,
 },
 ["818"] = {
 [6] = 1,
+},
+["8391"] = {
+[5] = 5,
+},
+["8392"] = {
+[5] = 6,
+},
+["8393"] = {
+[5] = 6,
+},
+["8394"] = {
+[5] = 11,
+},
+["8396"] = {
+[5] = 14,
 },
 ["8831"] = {
 [2] = 1,
 [6] = 86,
 },
 ["8836"] = {
-[6] = 3,
+[6] = 7,
 },
 ["8838"] = {
-[6] = 37,
+[6] = 38,
 },
 ["8839"] = {
 [6] = 9,
 },
 ["8845"] = {
-[6] = 5,
+[6] = 9,
 },
 ["8846"] = {
-[6] = 1,
+[6] = 9,
 },
 ["8932"] = {
 [2] = 2,
+[6] = 2,
 },
 ["8959"] = {
 [6] = 3,
@@ -6524,6 +7928,9 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["9264"] = {
 [6] = 1,
+},
+["9296"] = {
+[6] = 2,
 },
 ["9753"] = {
 [6] = 1,
@@ -6548,15 +7955,15 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [11] = 1,
 },
 ["MiscellaneousStatistics"] = {
-328,
+465,
 },
 ["MoneyStatistics"] = {
-[0] = 605947,
-[5] = 15421,
-[7] = 250000,
-[9] = 48255,
-["TotalMoneyGained"] = 1285841,
-["TotalMoneyLost"] = 936552,
+[0] = 985049,
+[5] = 20194,
+[7] = 1250000,
+[9] = 54255,
+["TotalMoneyGained"] = 2675716,
+["TotalMoneyLost"] = 2335988,
 },
 ["OtherPlayerStatisticsByOtherPlayer"] = {
 ["6796-00421B0A"] = {
@@ -6576,7 +7983,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["SpellStatisticsBySpell"] = {
 [836] = {
-24,
+36,
 },
 },
 ["TimeStatisticsByArea"] = {
@@ -6587,13 +7994,13 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [4] = 38,
 },
 ["Ironforge-Ironforge"] = {
-[4] = 8319.5,
+[4] = 11649.5,
 },
 ["Ironforge-The Great Forge"] = {
 [4] = 79.9,
 },
 ["Ironforge-Vault of Ironforge"] = {
-[4] = 984.4999999999999,
+[4] = 1053.8,
 },
 ["nil-nil"] = {
 [4] = 12.8,
@@ -6609,16 +8016,16 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["TimeSpent"] = 49.9900000001071,
 },
 {
-["OpenCount"] = 35,
-["TimeSpent"] = 3986.695000000327,
+["OpenCount"] = 51,
+["TimeSpent"] = 6324.920000000583,
 },
 {
-["OpenCount"] = 105,
-["TimeSpent"] = 6991.51100000035,
+["OpenCount"] = 143,
+["TimeSpent"] = 9652.778000000613,
 },
 {
-["OpenCount"] = 22,
-["TimeSpent"] = 662.3089999999793,
+["OpenCount"] = 26,
+["TimeSpent"] = 711.9359999999579,
 },
 {
 ["OpenCount"] = 6,
@@ -6633,12 +8040,12 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["TimeSpent"] = 27.90399999986403,
 },
 [13] = {
-["OpenCount"] = 52,
-["TimeSpent"] = 1023.933999999427,
+["OpenCount"] = 76,
+["TimeSpent"] = 1529.717999998911,
 },
 [14] = {
-["OpenCount"] = 12,
-["TimeSpent"] = 63.65300000007846,
+["OpenCount"] = 13,
+["TimeSpent"] = 66.88100000008126,
 },
 [15] = {
 ["OpenCount"] = 3,
@@ -7492,6 +8899,390 @@ AUTOBIOGRAPHER_TRAVEL_CHAR = {
 ["StartTime"] = 1795975584,
 ["StartX"] = -954,
 ["StartY"] = -4923,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796036111,
+["StartX"] = -975.25,
+["StartY"] = -4911.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796036113,
+["StartX"] = -975.25,
+["StartY"] = -4911.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 51,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "32,0,0;33,13,-4;34,26,-11;35,22,-18;36,22,-17;37,23,-17;38,22,-17;39,22,-17;40,23,-17;41,24,-16;42,23,-16;43,25,-1;44,27,0;45,26,-1;46,-3,-2;",
+["StartTime"] = 1796036114,
+["StartX"] = -975.25,
+["StartY"] = -4911.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 280,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "254,0,0;255,-13,1;256,-28,-6;257,-26,2;258,-23,16;259,-22,17;260,-23,16;261,-23,16;262,-23,17;263,-23,16;264,-24,15;265,-24,15;266,-24,15;267,-16,12;270,0,0;271,25,7;272,-15,14;273,-22,17;274,-22,18;275,-10,4;276,21,-19;277,22,-17;278,21,-19;279,1,2;280,23,2;",
+["StartTime"] = 1796036168,
+["StartX"] = -901.5,
+["StartY"] = -4950.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796037123,
+["StartX"] = -963.5,
+["StartY"] = -4910,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796037125,
+["StartX"] = -963.5,
+["StartY"] = -4910,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 47,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "1,14,-8;2,4,-28;3,16,-21;4,24,-13;5,22,-14;6,22,-17;7,23,-15;8,22,-17;9,22,-18;10,26,-9;11,26,-4;12,18,8;26,0,0;27,-17,1;28,-28,-6;29,-12,-3;30,-22,18;31,-22,17;32,-24,14;33,-22,14;34,-22,17;35,-23,17;36,-22,18;37,-22,17;38,-24,15;39,-22,11;",
+["StartTime"] = 1796037125,
+["StartX"] = -963.5,
+["StartY"] = -4910,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796037462,
+["StartX"] = -974.25,
+["StartY"] = -4911.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796037463,
+["StartX"] = -974.25,
+["StartY"] = -4911.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 46,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "1,24,-8;2,23,-12;3,23,-15;4,22,-17;5,21,-18;6,23,-18;7,21,-18;8,22,-17;9,22,-18;10,24,-14;11,27,-5;12,25,5;13,3,5;24,0,0;25,-2,-1;26,-26,-11;27,-26,3;28,-23,17;29,-22,17;30,-22,17;31,-23,18;32,-22,17;33,-23,17;34,-22,17;35,-27,1;36,-22,16;37,-22,18;",
+["StartTime"] = 1796037464,
+["StartX"] = -974.25,
+["StartY"] = -4911.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796078871,
+["StartX"] = -974.75,
+["StartY"] = -4912.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 88,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "10,0,0;11,7,-2;12,24,-16;13,25,-12;14,0,-1;15,14,-5;16,23,-14;17,26,-11;18,20,-16;19,14,-23;20,22,-15;21,24,-13;22,24,-15;23,26,-10;24,25,4;25,13,7;56,0,0;57,-7,0;58,-27,-4;59,-28,-4;60,-24,12;61,-22,18;62,-22,18;63,-22,16;64,-24,16;65,-22,16;66,-24,17;67,-23,16;68,-23,15;69,-17,12;84,0,0;85,12,-7;86,17,-11;",
+["StartTime"] = 1796078872,
+["StartX"] = -974.75,
+["StartY"] = -4912.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 1,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796103642,
+["StartX"] = -967,
+["StartY"] = -4915.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 71,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "1,0,0;2,-5,2;3,-25,13;6,0,0;7,9,-3;8,26,-10;9,23,-16;10,24,-16;11,23,-16;12,23,-15;13,23,-16;14,23,-16;15,22,-18;16,21,-19;17,21,-18;18,26,-4;19,2,2;37,0,0;38,10,10;39,8,10;40,0,0;41,2,-6;42,1,-4;56,0,0;57,-6,2;58,-26,0;59,-27,-10;60,-24,9;61,-20,17;62,-22,18;63,-21,19;64,-21,18;65,-25,7;66,-12,18;67,-19,16;68,-21,18;69,-21,18;70,-9,7;",
+["StartTime"] = 1796103643,
+["StartX"] = -967,
+["StartY"] = -4915.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 1,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796176317,
+["StartX"] = -971.25,
+["StartY"] = -4911.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 612,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "1,-4,5;2,10,-5;3,24,-12;4,21,-20;5,22,-17;6,16,-16;7,9,0;8,-25,9;9,-19,17;10,-8,-11;11,-12,22;12,-21,18;13,-22,18;14,-19,20;15,-21,18;16,-21,18;17,-21,18;18,-1,1;22,0,0;23,3,-3;37,0,0;38,4,-2;39,25,-12;40,22,-17;41,18,-21;42,7,-24;43,0,0;44,10,-4;45,25,-12;46,26,-12;47,23,-15;48,22,-18;49,22,-17;50,21,-18;51,22,-18;52,22,-18;53,22,-17;54,23,-15;55,26,-2;56,25,10;57,1,0;58,-2,-1;514,0,0;515,-19,-6;516,-28,-3;517,-25,4;518,-22,16;519,-22,18;520,-23,16;521,-23,16;522,-21,0;523,24,4;524,7,23;525,13,24;526,14,25;527,14,24;528,14,24;529,16,18;531,0,0;532,-1,0;533,-20,-16;534,-27,-6;535,-28,-6;536,-27,-6;537,-28,-4;538,-27,-5;539,-28,-5;540,-16,-3;561,0,0;562,19,-10;563,23,-16;564,22,-17;565,23,-16;566,23,-16;567,23,-17;568,23,-17;569,22,-16;570,23,-16;571,25,-12;572,26,-5;573,28,5;574,4,0;580,0,0;581,-16,-7;582,-26,-8;583,-23,16;584,-23,16;585,-23,16;586,-23,16;587,-23,16;588,-23,17;589,-23,16;590,-23,16;592,-25,13;593,-24,14;594,-13,8;603,0,0;604,6,-2;610,0,0;611,22,-7;",
+["StartTime"] = 1796176319,
+["StartX"] = -972.5,
+["StartY"] = -4910,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 1,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796177092,
+["StartX"] = -968.5,
+["StartY"] = -4913.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 13,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "1,-16,4;2,-6,2;11,0,0;12,5,-1;",
+["StartTime"] = 1796177095,
+["StartX"] = -968.5,
+["StartY"] = -4913.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796184984,
+["StartX"] = -972.75,
+["StartY"] = -4912.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796184985,
+["StartX"] = -972.75,
+["StartY"] = -4912.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 169,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "1,0,0;2,-2,3;3,0,0;4,11,6;5,-14,-8;8,0,0;9,18,-10;10,24,-14;11,24,-14;12,24,-12;13,22,-18;14,22,-17;15,22,-17;16,23,-16;17,23,-16;18,21,-18;19,28,1;20,28,5;21,4,1;127,0,0;128,-20,-8;129,-28,-4;130,-26,2;131,-22,18;132,-22,17;133,-23,16;134,-25,14;135,-23,16;136,-22,17;137,-22,17;138,-23,17;139,-22,17;140,-11,4;167,0,0;168,17,-16;169,2,6;",
+["StartTime"] = 1796184986,
+["StartX"] = -972.75,
+["StartY"] = -4912.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796219435,
+["StartX"] = -970.75,
+["StartY"] = -4915,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796219436,
+["StartX"] = -970.75,
+["StartY"] = -4915,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 645,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "1,-8,6;18,0,0;19,18,-4;20,24,-14;21,24,-11;22,22,-17;23,22,-18;24,22,-17;25,24,-13;26,22,-16;27,23,-16;28,22,-17;29,24,-3;30,28,3;31,3,1;619,0,0;620,-18,-14;621,-27,4;622,-25,14;623,-22,16;624,-22,18;625,-22,18;626,-24,14;627,-24,15;628,-23,15;629,-23,16;630,-23,16;631,-24,14;641,0,0;642,8,0;643,18,0;644,13,7;645,3,2;",
+["StartTime"] = 1796219437,
+["StartX"] = -972,
+["StartY"] = -4914.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796266031,
+["StartX"] = -963.25,
+["StartY"] = -4909.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796266032,
+["StartX"] = -963.25,
+["StartY"] = -4909.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 263,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "7,0,0;8,-15,0;9,-21,2;10,-13,-9;11,3,2;222,0,0;223,21,-5;224,23,-8;228,0,0;229,3,-2;230,-22,6;231,-14,22;232,-21,19;233,-21,18;234,-22,17;235,-22,18;236,-3,2;244,0,0;245,15,-11;246,22,-18;247,20,-20;248,21,-18;249,22,-17;250,21,-19;251,10,-10;259,0,0;260,14,-11;261,16,-23;262,4,-8;",
+["StartTime"] = 1796266033,
+["StartX"] = -963.25,
+["StartY"] = -4909.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796334776,
+["StartX"] = -953,
+["StartY"] = -4928,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796334777,
+["StartX"] = -953,
+["StartY"] = -4928,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 198,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "2,0,0;3,22,-10;4,24,-13;5,-8,16;6,-25,13;7,-25,12;8,-25,14;9,-25,12;10,-22,18;11,-5,5;23,0,0;24,8,-4;25,27,5;26,19,-19;27,20,-18;28,22,-17;29,19,-19;30,23,-17;31,22,-17;32,23,-17;33,22,-18;34,22,-16;35,26,-5;36,27,9;37,11,4;171,0,0;172,-20,-20;173,-27,1;174,-27,2;175,-23,16;176,-15,21;177,-22,17;178,-22,17;179,-23,16;180,-23,17;181,-24,13;182,-26,12;183,-23,16;184,-14,14;185,-4,4;195,0,0;196,18,0;197,11,0;",
+["StartTime"] = 1796334778,
+["StartX"] = -953,
+["StartY"] = -4928,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 1,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1796470108,
+["StartX"] = -968.5,
+["StartY"] = -4912,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 864,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "1,0,0;2,-10,4;3,-19,-4;4,0,-2;23,0,0;24,6,4;25,7,13;26,-19,17;27,-22,18;28,-20,19;29,-21,19;30,-6,6;40,0,0;41,18,-20;42,22,-14;43,21,-15;44,21,-17;45,25,-11;46,21,-18;47,14,-23;48,23,-13;49,21,-18;50,21,-19;51,22,-18;52,22,-17;53,22,-17;54,22,-18;55,26,-9;56,27,-4;57,18,13;616,0,0;617,-4,-2;618,-9,-3;619,14,4;695,0,0;696,-3,1;697,-28,-4;698,-28,-6;699,-24,14;700,-23,16;701,-23,16;702,-23,16;703,-24,15;704,-23,16;705,-24,15;706,-23,16;707,-22,18;708,-22,17;709,-1,-1;710,5,0;733,0,0;734,-5,17;735,-14,15;736,-21,19;737,-21,19;738,-21,17;746,0,0;747,1,-1;748,23,-15;749,21,-19;750,17,-22;752,15,-19;763,0,0;764,3,-2;772,0,0;773,21,-13;774,22,-15;775,23,-13;776,23,-16;777,23,-16;778,18,-20;779,22,-17;780,23,-17;781,22,-17;782,24,-13;783,26,-10;784,26,3;785,11,5;842,0,0;843,-10,-2;844,-27,-4;845,-21,5;846,20,-8;847,27,7;848,10,2;850,0,0;851,-9,1;852,-27,-8;853,-26,8;854,-24,16;855,-23,15;856,-23,16;857,-24,15;858,-23,15;859,-24,16;860,-23,16;861,-24,15;862,-23,15;863,-7,5;",
+["StartTime"] = 1796470109,
+["StartX"] = -968.5,
+["StartY"] = -4912,
 ["TrackingType"] = 3,
 },
 },

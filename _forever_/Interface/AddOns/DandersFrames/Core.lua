@@ -2302,7 +2302,72 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+DF.BAR_POWER_SPECS = {
+    [102] = "DRUID", [103] = "DRUID", [104] = "DRUID", [105] = "DRUID",
+    [258] = "PRIEST",
+    [262] = "SHAMAN",
+}
+DF.BAR_POWER_FOREVER_KEY = "FOREVER"
+
+
+
+
+function DF:GetBarPowerSpecKey()
+    local key = DF._barPowerSpecKey
+    if key ~= nil then return key or nil end
+    if DF.IS_FOREVER then
+        local _, classToken = UnitClass("player")
+        key = (classToken == "DRUID") and DF.BAR_POWER_FOREVER_KEY or false
+    else
+        local index = C_SpecializationInfo and C_SpecializationInfo.GetSpecialization
+            and C_SpecializationInfo.GetSpecialization()
+        if not index then return nil end
+        local specID = C_SpecializationInfo.GetSpecializationInfo(index)
+        if not specID then return nil end
+        key = DF.BAR_POWER_SPECS[specID] and specID or false
+    end
+    DF._barPowerSpecKey = key
+    return key or nil
+end
+
+function DF:InvalidateBarPowerSpec()
+    DF._barPowerSpecKey = nil
+end
+
+
+
+
+
+
+function DF:GetBarPowerType(unit, db)
+    if not unit or not db then return nil end
+    local bySpec = db.resourceBarPowerBySpec
+    if type(bySpec) ~= "table" or next(bySpec) == nil then return nil end
+    if not DF.UnitIsUnit(unit, "player") then return nil end
+    local key = DF:GetBarPowerSpecKey()
+    if key == nil or bySpec[key] ~= "MANA" then return nil end
+    local mana = Enum and Enum.PowerType and Enum.PowerType.Mana or 0
+    return mana, "MANA"
+end
+
 function DF:GetResourceBarColor(unit, db, classOverride, powerTokenOverride)
+
+
+    if not powerTokenOverride and unit then
+        local _, overrideToken = DF:GetBarPowerType(unit, db)
+        powerTokenOverride = overrideToken
+    end
     local mode = db.resourceBarColorMode
     if not mode then
         mode = db.resourceBarClassColor and "CLASS" or "POWER_TYPE"
@@ -8201,6 +8266,12 @@ DF._MainEventDispatcher = function(self, event, arg1)
 
 
 
+
+
+        if (event ~= "PLAYER_SPECIALIZATION_CHANGED" or not arg1 or arg1 == "player")
+            and DF.InvalidateBarPowerSpec then
+            DF:InvalidateBarPowerSpec()
+        end
         if (event ~= "PLAYER_SPECIALIZATION_CHANGED" or not arg1 or arg1 == "player")
             and not DF._specTalentRefreshScheduled then
             DF._specTalentRefreshScheduled = true

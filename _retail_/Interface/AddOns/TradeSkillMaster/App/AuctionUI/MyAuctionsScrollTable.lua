@@ -280,7 +280,7 @@ function MyAuctionsScrollTable.__protected:_HandleQueryUpdate()
 				timeLeftColor = "accent/main"
 			elseif timeLeft <= 2 * SECONDS_PER_HOUR then
 				timeLeftColor = "error/main"
-			elseif timeLeft <= ((App.IsVanillaClassic() or App.IsBCClassic()) and 8 or 24) * SECONDS_PER_HOUR then
+			elseif timeLeft <= ((App.IsVanillaClassic() or App.IsBCClassic() or App.IsForever()) and 8 or 24) * SECONDS_PER_HOUR then
 				timeLeftColor = "accent/main"
 			else
 				timeLeftColor = "positive/main"

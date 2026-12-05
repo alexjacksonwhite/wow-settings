@@ -44,7 +44,7 @@ local function OnLoad_CacheObjectNames()
 	end
 end
 local GetBestObjectIDForName;
-if app.IsRetail and not app.IsForever then
+if app.IsRetail then
 	local InGame = app.Modules.Filter.Filters.InGame
 	GetBestObjectIDForName = function(name)
 		-- Account for Blizzard Shenanigans
@@ -879,8 +879,11 @@ do
 	local MAX_CANDIDATES = 120	-- Upper bound on NPCs per map, so a huge zone can't stall the tooltip
 
 	-- The selection only works if every secret-safe helper exists on this client.
+	-- 12.1.7 only takes secret values in C_Intl.CompareStrings/IsNormalized during untainted execution, which addon code
+	-- never is, so the selection can't work there anymore.
+	local SECRET_COMPARE_ALLOWED = app.GameBuildVersion < 120107
 	local function CanSelect()
-		return Enum and Enum.CollationStrength and Enum.CollationStrength.Identical
+		return SECRET_COMPARE_ALLOWED and Enum and Enum.CollationStrength and Enum.CollationStrength.Identical
 			and Enum.NormalizationForm and Enum.NormalizationForm.Nfc
 			and C_Intl and type(C_Intl.CompareStrings) == "function" and type(C_Intl.IsNormalized) == "function"
 			and C_StringUtil and type(C_StringUtil.TruncateWhenZero) == "function" and type(C_StringUtil.WrapString) == "function"
@@ -976,15 +979,31 @@ do
 	local RetryNPCs = {}
 	local IsRetrieving = app.Modules.RetrievingData.IsRetrieving
 	local CandidatesByMapID = {}
+	-- Builds still in progress, per map. Each hover only searches NPCs for BUILD_BUDGET_MS and continues on the next
+	-- hover: the tooltip runs inside Blizzard's tooltip handler, where a full build of a large instance (e.g. right after
+	-- a boss kill refreshed the collection data) runs into the "script ran too long" limit.
+	local BuildsByMapID = {}
+	local BUILD_BUDGET_MS = 10
 	local function BuildCandidates(mapID)
-		local ids, count = {}, { 0 }
-		for _,group in ipairs(SearchForField("mapID", mapID) or app.EmptyTable) do
-			CollectNPCIDs(group, ids, count)
+		local build = BuildsByMapID[mapID]
+		if not build then
+			local ids, count = {}, { 0 }
+			for _,group in ipairs(SearchForField("mapID", mapID) or app.EmptyTable) do
+				CollectNPCIDs(group, ids, count)
+			end
+			local npcIDs = {}
+			for npcID in pairs(ids) do npcIDs[#npcIDs + 1] = npcID end
+			-- NPCs whose text is identical apart from their Creature ID (e.g. several "Mining Monkey" IDs) share one
+			-- candidate, so a shared name shows one block instead of one per ID.
+			build = { npcIDs = npcIDs, index = 1, candidates = {}, byContent = {}, byName = {}, working = false }
+			BuildsByMapID[mapID] = build
 		end
-		-- NPCs whose text is identical apart from their Creature ID (e.g. several "Mining Monkey" IDs) share one
-		-- candidate, so a shared name shows one block instead of one per ID.
-		local candidates, byContent, byName, working = {}, {}, {}, false
-		for npcID in pairs(ids) do
+		local npcIDs, index = build.npcIDs, build.index
+		local candidates, byContent, byName, working = build.candidates, build.byContent, build.byName, build.working
+		local deadline = debugprofilestop() + BUILD_BUDGET_MS
+		while index <= #npcIDs and debugprofilestop() < deadline do
+			local npcID = npcIDs[index]
+			index = index + 1
 			local name = app.NPCNameFromID[npcID]
 			-- Inside instances the client hands out NPC names as secrets too; CompareStrings accepts those, so keep them.
 			if issecretvalue(name) or (name and name ~= "") then
@@ -1068,12 +1087,16 @@ do
 				end
 			end
 		end
-		-- Only keep a finished build; an unfinished one is rebuilt on the next hover
+		build.index, build.working = index, working
+		-- Out of time: show the candidates built so far and continue on the next hover
+		if index <= #npcIDs then return candidates, true end
+		BuildsByMapID[mapID] = nil
+		-- Only keep a finished build; one with text still loading is rebuilt on the next hover
 		if not working then CandidatesByMapID[mapID] = candidates end
 		return candidates, working
 	end
 	-- Rebuild lazily after the map changes or ATT refreshes collection data.
-	local function WipeCandidates() wipe(CandidatesByMapID) end
+	local function WipeCandidates() wipe(CandidatesByMapID) wipe(BuildsByMapID) end
 	app.AddEventHandler("OnCurrentMapIDChanged", WipeCandidates)
 	app.AddEventHandler("OnRefreshComplete", WipeCandidates)
 
@@ -1096,7 +1119,10 @@ do
 		if #candidates == 0 then return end
 		local leftOutput, rightOutput, summaryOutput, anyText, anySummary = "", "", "", false, false
 		for _,candidate in ipairs(candidates) do
-			local gate = AnyNameMatches(unitName, candidate.names)
+			-- The client only compares secret values in untainted execution; when this tooltip is drawn from a tainted
+			-- path the comparison errors, so skip the block for this hover (nothing has been added to the tooltip yet).
+			local ok, gate = pcall(AnyNameMatches, unitName, candidate.names)
+			if not ok then app.PrintDebug("SecretUnitTooltip: comparison refused", gate) return end
 			if candidate.left then
 				anyText = true
 				leftOutput = leftOutput .. DisplayFragment(gate, candidate.separator .. candidate.left)
@@ -1154,8 +1180,8 @@ local function TryShowUnitTooltipInfo(self, guid, unitName)
 		end
 	elseif t == "Creature" or t == "Vehicle" then
 		if InCombatLockdown() and app.Settings:GetTooltipSetting("DisplayInCombatExceptNPCs") then return end
-		-- Forever obfuscates the spawn timestamp (since build 70425) and the layer in NPC GUIDs, so Alive/Spawned/Layer give nonsense there
-		if not app.IsForever then
+		-- Forever and retail 12.1.7+ obfuscate the spawn timestamp and the layer in NPC GUIDs, so Alive/Spawned/Layer give nonsense there
+		if not app.SpawnGUIDsObfuscated then
 			if spawn_uid then
 				local showAliveTime = app.Settings:GetTooltipSetting("Alive");
 				local showSpawnTime = app.Settings:GetTooltipSetting("Spawned");

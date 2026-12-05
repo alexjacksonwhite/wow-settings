@@ -18,7 +18,7 @@ RarityDB = {
 ["accountWideStatistics"] = {
 ["Player-6794-001347AC"] = {
 ["playerName"] = "Neovim",
-["server"] = "CAMWOW US1 Realm 1 PvE",
+["server"] = "",
 ["statistics"] = {
 [1097] = 0,
 },
@@ -95,6 +95,35 @@ RarityDB = {
 },
 },
 ["groups"] = {
+["items"] = {
+["Oozing Bag"] = {
+["attempts"] = 18,
+["dates"] = {
+[20261202] = {
+["attempts"] = 6,
+["time"] = 152.8299999999872,
+},
+[20261204] = {
+["attempts"] = 12,
+["time"] = 537.2069999999949,
+},
+},
+["finds"] = {
+{
+["attempts"] = 14,
+["num"] = 1,
+["time"] = 690.0369999999821,
+["totalAttempts"] = 14,
+["totalTime"] = 690.0369999999821,
+},
+},
+["lastAttempts"] = 14,
+["lastTime"] = 690.0369999999821,
+["realAttempts"] = 14,
+["time"] = 690.0369999999821,
+["totalFinds"] = 1,
+},
+},
 ["pets"] = {
 ["Dark Whelpling"] = {
 ["attempts"] = 14,
@@ -113,6 +142,16 @@ RarityDB = {
 },
 },
 ["time"] = 1407.057999999961,
+},
+["Disgusting Oozeling"] = {
+["attempts"] = 1,
+["dates"] = {
+[20261204] = {
+["attempts"] = 1,
+["time"] = 1,
+},
+},
+["time"] = 1,
 },
 ["Parrot Cage (Hyacinth Macaw)"] = {
 ["attempts"] = 88,
@@ -193,7 +232,8 @@ RarityDB = {
 ["hide"] = true,
 ["minimapPos"] = 243.7387150050393,
 },
-["trackedItem"] = 10822,
+["trackedGroup"] = "items",
+["trackedItem"] = 20768,
 },
 },
 }

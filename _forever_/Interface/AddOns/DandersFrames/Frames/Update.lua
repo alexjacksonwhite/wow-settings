@@ -812,8 +812,10 @@ function DF:UpdateUnitFrame(frame, source)
 
     if frame.dfPowerBar then
         if showPower then
-            local power = UnitPower(unit)
-            local maxPower = UnitPowerMax(unit)
+
+            local pt = DF:GetBarPowerType(unit, db)
+            local power = UnitPower(unit, pt)
+            local maxPower = UnitPowerMax(unit, pt)
 
 
 
@@ -1186,8 +1188,10 @@ function DF:UpdatePower(frame)
 
     if not UnitExists(unit) then return end
     
-    local power = UnitPower(unit)
-    local maxPower = UnitPowerMax(unit)
+
+    local pt = DF:GetBarPowerType(unit, db)
+    local power = UnitPower(unit, pt)
+    local maxPower = UnitPowerMax(unit, pt)
 
 
 

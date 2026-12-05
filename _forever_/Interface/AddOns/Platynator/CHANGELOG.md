@@ -1,8 +1,8 @@
 # Platynator
 
-## [550](https://github.com/TheMouseNest/Platynator/tree/550) (2026-11-21)
-[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/549...550) 
+## [552](https://github.com/TheMouseNest/Platynator/tree/552) (2026-12-01)
+[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/551...552) 
 
-- Fix "Recent Player" colour option not displaying  
-- Fix pet checks for combat status being secret  
-- Midnight/Forever Next: Update for new absorb calculator setting  
+- Update toc for 12.1.7  
+- Add class icons back  
+- Fix subtle bug with swapping sub-tabs on widgets breaking sliders  

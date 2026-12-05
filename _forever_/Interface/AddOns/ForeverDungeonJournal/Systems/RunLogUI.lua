@@ -979,7 +979,11 @@ local function BossList(run)
             elseif b.trackerOnlyIfKilled and not killed[b.name] then
 
             else
-                local e = { boss = b, kill = killed[b.name], seen = run.rareSeen and run.rareSeen[b.name] }
+
+
+                local seen = run.rareSeen and run.rareSeen[b.name]
+                if FDJ.RunLogRareLive then seen = FDJ.RunLogRareLive(run, b.name) end
+                local e = { boss = b, kill = killed[b.name], seen = seen }
 
                 if b.rare then rares[#rares + 1] = e else list[#list + 1] = e end
             end
@@ -1161,6 +1165,17 @@ local function RollSwitch(owner, line)
         b:SetBackdrop(BACKDROP)
         b:SetBackdropColor(0.16, 0.13, 0.09, 1)
         b:SetBackdropBorderColor(0.55, 0.44, 0.24, 1)
+
+
+
+
+
+
+        b:SetScript("OnSizeChanged", function(self)
+            local w, h = self:GetSize()
+            if type(issecretvalue) == "function" and (issecretvalue(w) or issecretvalue(h)) then return end
+            if self.OnBackdropSizeChanged then self:OnBackdropSizeChanged() end
+        end)
         b.label = b:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontNormalSmall")
         b.label:SetPoint("CENTER", 0, 0)
         b.label:SetTextColor(1.0, 0.82, 0.0)
@@ -1191,7 +1206,19 @@ local function RollSwitch(owner, line)
             rollTip.out = (rollTip.out or 0) + elapsed
             if rollTip.out > 0.2 then self:Hide() tip:Hide() end
         end)
-        local function Off() cover:Hide() end
+
+
+
+
+
+
+
+        local function Off()
+            cover:Hide()
+            b:ClearAllPoints()
+            b:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+            b:SetSize(1, 1)
+        end
         tip:HookScript("OnHide", Off)
         pcall(tip.HookScript, tip, "OnTooltipCleared", Off)
         rollTip.cover, rollTip.button = cover, b
@@ -2168,7 +2195,11 @@ local function CreateWindow()
         if acc < 1 then return end
         acc = 0
         local run = win.selected
-        if run and not run.closed and not run.completed then
+
+
+
+
+        if run and not win.statsOn and not run.closed and not run.completed then
             RefreshDetail(win)
         end
     end)
@@ -3501,18 +3532,28 @@ function FDJ.TrackerGroupEntry(run, d, group)
 
 
 
-    if type(group.deadWith) == "string" then
+
+
+
+    local with = {}
+    if type(group.deadWith) == "string" then with[group.deadWith] = true end
+    for _, name in ipairs(type(group.deadWithAlso) == "table" and group.deadWithAlso or {}) do
+        if type(name) == "string" then with[name] = true end
+    end
+    if next(with) then
+        local first
         for _, k in ipairs(run.kills or {}) do
-            if type(k) == "table" and k.b == group.deadWith then
-                for _, c in ipairs(e.children) do
-                    if not c.kill then
-                        c.kill = { t = k.t, m = c.boss.name, n = c.boss.npcID }
-                        e.dead = e.dead + 1
-                    end
+            if type(k) == "table" and k.b and with[k.b] and (not first or (tonumber(k.t) or 0) < (tonumber(first.t) or 0)) then first = k end
+        end
+        if first then
+            local k = first
+            for _, c in ipairs(e.children) do
+                if not c.kill then
+                    c.kill = { t = k.t, m = c.boss.name, n = c.boss.npcID }
+                    e.dead = e.dead + 1
                 end
-                if not last or (tonumber(k.t) or 0) > (tonumber(last.t) or 0) then last = k end
-                break
             end
+            if not last or (tonumber(k.t) or 0) > (tonumber(last.t) or 0) then last = k end
         end
     end
     if #e.children > 0 and e.dead == #e.children then
@@ -3600,7 +3641,10 @@ local function TrackerLists(run)
     for _, b in ipairs((d and d.bosses) or {}) do
         if type(b) == "table" and (b.rare or (test and not b.trash and not b.recipeTab))
             and type(b.name) == "string" and TrackerBossAllowed(b, faction) then
-            rares[#rares + 1] = { boss = b, kill = killed[b.name], seen = run.rareSeen and run.rareSeen[b.name],
+
+            local seen = FDJ.RunLogRareLive and FDJ.RunLogRareLive(run, b.name)
+            if not FDJ.RunLogRareLive then seen = run.rareSeen and run.rareSeen[b.name] end
+            rares[#rares + 1] = { boss = b, kill = killed[b.name], seen = seen,
                 ack = run.rareAck and run.rareAck[b.name] }
         end
     end

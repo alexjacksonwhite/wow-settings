@@ -34,17 +34,23 @@ local private = {
 		timestamp = nil,
 	},
 }
+if LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsForever() then
+	AuctionHouse.DURATION_HOURS = { 2, 8, 24 }
+else
+	AuctionHouse.DURATION_HOURS = { 12, 24, 48 }
+end
+if LibTSMWoW.IsVanillaClassic() then
+	AuctionHouse.TIME_LEFT_HOURS = { 0.5, 2, 8, 24 }
+elseif LibTSMWoW.IsForever() then
+	AuctionHouse.TIME_LEFT_HOURS = { 0.5, 2, 12, 24 }
+else
+	AuctionHouse.TIME_LEFT_HOURS = { 0.5, 2, 12, 48 }
+end
 if LibTSMWoW.IsVanillaClassic() then
 	AuctionHouse.DURATIONS = {
 		format(D_HOURS, 2),
 		format(D_HOURS, 8),
 		format(D_HOURS, 24),
-	}
-elseif LibTSMWoW.IsForever() then
-	AuctionHouse.DURATIONS = {
-		format(D_HOURS, 12),
-		format(D_HOURS, 24),
-		format(D_HOURS, 48),
 	}
 else
 	AuctionHouse.DURATIONS = {

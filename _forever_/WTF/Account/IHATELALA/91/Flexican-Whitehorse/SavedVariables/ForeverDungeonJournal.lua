@@ -14,11 +14,11 @@ ForeverDungeonJournalCharacterDB = {
 },
 ["flightPointsVersion"] = 2,
 ["hearthSpot"] = {
-["mapID"] = 1414,
+["mapID"] = 1439,
 ["name"] = "Auberdine",
 ["v"] = 2,
-["x"] = 0.4496732354164124,
-["y"] = 0.2605456113815308,
+["x"] = 0.3699167966842651,
+["y"] = 0.4409429430961609,
 },
 ["hiddenDungeons"] = {
 },
@@ -40,6 +40,11 @@ ForeverDungeonJournalCharacterDB = {
 },
 },
 ["rpgKills"] = {
+},
+["rpgOwner"] = {
+["class"] = "HUNTER",
+["faction"] = "Alliance",
+["race"] = "NightElf",
 },
 ["rpgQuests"] = {
 },

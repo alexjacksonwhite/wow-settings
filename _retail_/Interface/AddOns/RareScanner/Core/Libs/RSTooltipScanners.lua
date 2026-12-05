@@ -41,8 +41,10 @@ end
 ---============================================================================
 -- NPCs tooltip scanner
 ---============================================================================
-	
-function RSTooltipScanners.ScanNpcName(npcID, callback)
+
+local MAX_NPC_NAME_ATTEMPTS = 10
+
+function RSTooltipScanners.ScanNpcName(npcID, callback, attempt)
 	local id = tonumber(npcID)
 	if (not id) then
 		if (callback) then
@@ -68,9 +70,10 @@ function RSTooltipScanners.ScanNpcName(npcID, callback)
 		end
 	end
 
-	if (not rareNamesDB[id]) then
+	attempt = attempt or 1
+	if (not rareNamesDB[id] and attempt < MAX_NPC_NAME_ATTEMPTS) then
 		C_Timer.After(1, function()
-			RSTooltipScanners.ScanNpcName(id, callback)
+			RSTooltipScanners.ScanNpcName(id, callback, attempt + 1)
 		end)
 	elseif (callback) then
 		callback(rareNamesDB[id])
@@ -428,6 +431,10 @@ function RSTooltipScanners.ScanLootByItemID(itemID, value)
 end
 
 function RSTooltipScanners.ScanLoot(itemLink, value)
+	if (not itemLink) then
+		return false
+	end
+
 	return ScanItem(C_TooltipInfo.GetHyperlink(itemLink), value)
 end
 

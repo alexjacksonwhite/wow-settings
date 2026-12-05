@@ -69,6 +69,7 @@ local KeyMaps = setmetatable({
 	gameobject = "objectID",
 	garrbuilding = "garrisonbuildingID",
 	garrfollower = "followerID",
+	housingdecor = "decorID",
 	["journal:0"] = "instanceID",
 	["journal:1"] = "encounterID",
 	i = "modItemID",
@@ -633,6 +634,7 @@ app.ChatCommands.Add({"search","?"}, function(args)
 
 	return true
 end, {
+	Category = "Usability",
 	"Usage : /att [search|?] [link]",
 	"Allows performing a search against ATT data and navigating to the found result(s)",
 })

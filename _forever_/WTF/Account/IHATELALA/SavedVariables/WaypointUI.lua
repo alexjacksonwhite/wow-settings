@@ -1,5 +1,6 @@
 
 WaypointDB_Global = {
+["AudioWaypointSoundVolume"] = 1,
 ["CustomColor"] = false,
 ["CustomMapPinsEnabled"] = true,
 ["PathfindingEnabled"] = false,
@@ -8,7 +9,7 @@ WaypointDB_Global = {
 ["WaypointDistanceSubtextAlpha"] = 0.7000000000000001,
 ["WaypointDistanceTextAlpha"] = 0.7000000000000001,
 ["fontPath"] = "Interface/AddOns/Platynator/MouseMedia/Assets/Fonts/RobotoCondensed-Bold.ttf",
-["lastLoadedVersion"] = 10705,
+["lastLoadedVersion"] = 10706,
 }
 WaypointDB_Global_Persistent = {
 }

@@ -140,12 +140,66 @@ end
 
 
 
+
+
+
+
+function UFO.CharacterKey()
+    local guid = UnitGUID and UnitGUID("player")
+    if guid then return guid end
+    return (UnitNameUnmodified and UnitNameUnmodified("player")) or (UnitName and UnitName("player"))
+end
+
+
+
 function UFO.IsEnabled()
     local A = AddOns()
     if A.GetAddOnEnableState then
-        return (A.GetAddOnEnableState(UFO.ADDON, nil) or 0) > 0
+        return (A.GetAddOnEnableState(UFO.ADDON, UFO.CharacterKey()) or 0) > 0
     end
     return UFO.IsLoaded()
+end
+
+
+function UFO.EnabledElsewhere()
+    local A = AddOns()
+    if UFO.IsEnabled() or not A.GetAddOnEnableState then return false end
+    return (A.GetAddOnEnableState(UFO.ADDON, nil) or 0) > 0
+end
+
+
+UFO.LOADS_ANYWAY = { DEMAND_LOADED = true, DEP_DEMAND_LOADED = true }
+
+
+
+
+function UFO.LoadFailure()
+    if UFO.IsLoaded() or not UFO.IsEnabled() then return nil end
+    local A = AddOns()
+    if not A.IsAddOnLoadable then return nil end
+    local loadable, reason = A.IsAddOnLoadable(UFO.ADDON, UFO.CharacterKey())
+    if loadable or not reason or reason == "" or UFO.LOADS_ANYWAY[reason] then return nil end
+
+    local text = _G["ADDON_" .. reason]
+    if type(text) ~= "string" or text == "" then
+        text = reason:gsub("_", " "):lower()
+    end
+    return text
+end
+
+
+
+function UFO.NotLoadedReason()
+    if UFO.IsLoaded() then return nil end
+    if not UFO.IsEnabled() then
+        if UFO.EnabledElsewhere() then
+            return L["Unit Frames is turned off for this character in the AddOns list."]
+        end
+        return nil
+    end
+    local failure = UFO.LoadFailure()
+    if failure then return format(L["Unit Frames couldn't load: %s."], failure) end
+    return L["Reload to finish turning on Unit Frames."]
 end
 
 function UFO.PromptReload(message)
@@ -181,7 +235,10 @@ end
 function UFO.Status()
     if not UFO.IsEnabled() then return L["Off"] end
     local UF = DF.UnitFrames
-    if not (UFO.IsLoaded() and UF) then return L["Reload Required"] end
+    if not (UFO.IsLoaded() and UF) then
+        if UFO.LoadFailure() then return L["Failed"] end
+        return L["Reload Required"]
+    end
     local names = {}
     for _, unit in ipairs(UF.SPAWNED_UNITS or {}) do
         local db = UF:GetUnitDB(unit)
@@ -1047,6 +1104,9 @@ function UFO.BuildFromDF(self, db, Add, AddSpace, AddSyncPoint, rec, unit)
     end
 
     self.dfExtraCards = UFO.ExtraCards(self, rec, unit)
+
+
+    self.dfUFUnit = unit
 
     local function PageAdd(widget, height, col)
         local row = type(widget) == "table" and rawget(widget, "dfCopyRow")
@@ -3444,9 +3504,13 @@ function UFO.OffSource(unit)
 end
 
 function UFO.SubSwitchesDisabled()
-    if not UFO.IsEnabled() then return true, L["Turn on Unit Frames first."] end
+
+    if not UFO.IsEnabled() then
+        return true, UFO.NotLoadedReason() or L["Turn on Unit Frames first."]
+    end
+
     if not (UFO.IsLoaded() and DF.UnitFrames) then
-        return true, L["Reload to finish turning on Unit Frames."]
+        return true, UFO.NotLoadedReason() or L["Reload to finish turning on Unit Frames."]
     end
     return false
 end
@@ -3759,16 +3823,28 @@ function UFO.ApplyInstallState()
     return true
 end
 
+
+
 function UFO.WaitingForReload()
-    return UFO.IsEnabled() and not UFO.IsLoaded()
+    return UFO.IsEnabled() and not UFO.IsLoaded() and not UFO.LoadFailure()
 end
 
 function UFO.PlaceholderNote()
-    if UFO.WaitingForReload() then return L["Reload to finish turning on Unit Frames."] end
-    return nil
+    return UFO.NotLoadedReason()
+end
+
+
+
+function UFO.EnableAndReload()
+    local A = AddOns()
+    if A.EnableAddOn then A.EnableAddOn(UFO.ADDON) end
+    ReloadUI()
 end
 
 function UFO.PlaceholderAction()
+    if UFO.EnabledElsewhere() then
+        return { label = L["Turn On and Reload"], onClick = UFO.EnableAndReload }
+    end
     if not UFO.WaitingForReload() then return nil end
     return { label = L["Reload Now"], onClick = function() ReloadUI() end }
 end

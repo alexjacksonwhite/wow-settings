@@ -417,8 +417,9 @@ function DF:ApplyResourceBarLayout(frame)
 
     local unit = frame.unit
     if unit and UnitExists(unit) then
-        local power = UnitPower(unit)
-        local maxPower = UnitPowerMax(unit)
+        local pt = DF:GetBarPowerType(unit, db)
+        local power = UnitPower(unit, pt)
+        local maxPower = UnitPowerMax(unit, pt)
         bar:SetMinMaxValues(0, maxPower)
         DF.SetBarValue(bar, power, frame, db.resourceBarSmooth)
         local cr, cg, cb = DF:GetResourceBarColor(unit, db)
@@ -455,8 +456,9 @@ function DF:UpdateResourceBar(frame)
     end
     
 
-    local power = UnitPower(unit)
-    local maxPower = UnitPowerMax(unit)
+    local pt = DF:GetBarPowerType(unit, db)
+    local power = UnitPower(unit, pt)
+    local maxPower = UnitPowerMax(unit, pt)
     
     if maxPower then
         bar:SetMinMaxValues(0, maxPower)

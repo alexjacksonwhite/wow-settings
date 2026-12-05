@@ -3480,6 +3480,7 @@ MobileDB.GameObject = {
 	[574611] = true,	-- Ashwood Lumber
 	[574619] = true,	-- Rich Loamy Soil (wq:92086)
 	[574731] = true,	-- Ironwood Lumber
+	[574830] = true,	-- Heartwisp Shrub (wq:91805)
 	[574913] = true,	-- Ironwood Lumber
 	[574925] = true,	-- Mislaid Curiosity
 	[574938] = true,	-- Ironwood Lumber
@@ -3558,6 +3559,7 @@ MobileDB.GameObject = {
 	[612102] = true,	-- Transplanted Tranquility Bloom
 	[612154] = true,	-- Bee Hive (q:93401)
 	[612274] = true,	-- Portal to K'aresh (q:85002)
+	[612282] = true,	-- Stolen Meat (wq:91806)
 	[612370] = true,	-- Burning Amani Pinecone
 	[613268] = true,	-- Burning Torch
 	[613789] = true,	-- Paint Globule (q:92695)
@@ -3641,6 +3643,7 @@ MobileDB.GameObject = {
 	[644613] = true,	-- Sugar Beet (q:95825)
 	[645579] = true,	-- Congealed Bile (q:95953)
 	[649016] = true,	-- Venom-Etched Sword (q:95906)
+	[649094] = true,	-- Rock Pile (loots Bad Rock 271893)
 	[649481] = true,	-- Wood Debris (q:96111)
 	[649640] = true,	-- Soulcoiler's Cache
 	[649687] = true,	-- Soulcoiler's Cache
@@ -4266,7 +4269,10 @@ app.ChatCommands.Add("contribute", function(args)
 	Contribute(not app.Contributor and 1)
 	return true
 end, {
-	"Usage : /att contribute"
+	-- Usability, so every player sees it: these reports help the most
+	Category = "Usability",
+	"Usage : /att contribute",
+	"Turns on extra, lightweight reports which help improve ATT's data: quests, quest givers and lootable objects with missing or wrong coordinates, maps or sources. Copy a report and paste it in ATT's Discord. Use it again to turn them off.",
 })
 -- Allows a user to use /att debug-contrib to see more prints for contribute situations
 app.ChatCommands.Add("contribute-debug", function(args)
@@ -4275,6 +4281,7 @@ app.ChatCommands.Add("contribute-debug", function(args)
 	app.print("Showing",DebugPrinting and "debug" or "basic","ATT contribution information.")
 	return true
 end, {
+	Category = "Debugging",
 	"Usage : /att contribute-debug"
 })
 app.AddEventHandler("OnStartup", function()

@@ -905,6 +905,16 @@ local function PartnerDied(run, kill, dungeon, mark)
     return false
 end
 
+
+local function PartnerHere(dungeon, name)
+    if type(name) ~= "string" then return false end
+    local d = dungeon and FDJ.DB and FDJ.DB[dungeon]
+    for _, b in ipairs((d and d.bosses) or {}) do
+        if type(b) == "table" and type(b.killWith) == "table" and IsPartner(b, { m = name }) then return true end
+    end
+    return false
+end
+
 local function ClassifyKill(run, kill)
     local dungeon = run.dungeon or insideDungeon
     local boss = BossFor(dungeon, kill.n, kill.m)
@@ -940,7 +950,16 @@ local function FixBossKills(run)
     if not dungeon or type(run.kills) ~= "table" then return false end
     local changed, lastBoss = false, nil
     for _, k in ipairs(run.kills) do
-        if k.b then
+        if k.b and not BossFor(dungeon, k.n, k.b) and not (k.m and BossFor(dungeon, k.n, k.m))
+            and not FightGroup(dungeon, k.b) and PartnerHere(dungeon, k.b) then
+
+
+
+            k.m = k.m or k.b
+            k.b, k.p = nil, 1
+            PartnerDied(run, k, dungeon, true)
+            changed = true
+        elseif k.b then
             local boss = BossFor(dungeon, k.n, k.b) or (k.m and BossFor(dungeon, k.n, k.m))
             if boss and boss.name ~= k.b then
                 k.b = boss.name
@@ -1035,6 +1054,10 @@ function FDJ.RunLogEncounterName(id, name)
     end
 
 
+
+    if type(hit.partner) == "string" then return hit.partner end
+
+
     local othersName = false
     if type(name) == "string" and name ~= "" then
         for _, b in ipairs(d.bosses or {}) do
@@ -1067,6 +1090,29 @@ end
 function FDJ.RunLogEncounterAlso(id)
     local hit = tonumber(id) and FDJ.RUNLOG_ENCOUNTERS and FDJ.RUNLOG_ENCOUNTERS[tonumber(id)]
     return type(hit) == "table" and type(hit.also) == "table" and hit.also or nil
+end
+
+
+
+
+
+
+local UPPER_SURE = { [10429] = true, [10430] = true, ["Warchief Rend Blackhand"] = true, ["The Beast"] = true }
+local sureRun, sureNo, sureAt
+function FDJ.RunLogUpperSpireSure()
+    local run = current
+    if not (inside and insideMap == 229 and run) or run.closed then return false end
+    if sureRun == run then return true end
+    local now = type(GetTime) == "function" and GetTime() or 0
+    if sureNo == run and now - (sureAt or 0) < 1 then return false end
+    for _, k in ipairs(run.kills or {}) do
+        if UPPER_SURE[k.n] or UPPER_SURE[k.b] then
+            sureRun = run
+            return true
+        end
+    end
+    sureNo, sureAt = run, now
+    return false
 end
 function FDJ.RunLogKilledThisVisit(run, bossName)
     if not run or type(bossName) ~= "string" then return false end
@@ -1491,7 +1537,7 @@ local function AddKill(guid, name, how)
 
 
 
-    if how == "boss" and name and not boss and not FightGroup(dungeon, name) then
+    if how == "boss" and name and not boss and not FightGroup(dungeon, name) and not PartnerHere(dungeon, name) then
         local at = Now()
         for i = #run.kills, 1, -1 do
             local k = run.kills[i]
@@ -1579,15 +1625,21 @@ local function AddKill(guid, name, how)
 
 
 
-            if how == "boss" and not k.b and name then
-                k.b, k.wb = name, nil
+
+
+
+
+
+            if how == "boss" and not k.b and name and not k.p
+                and not (boss and boss.partnerEvents and k.wb == boss.name) then
+                k.b, k.wb = (boss and boss.name) or name, nil
                 RefineFightKill(run, dungeon, k)
                 SetKillTimes(run, k)
             elseif how == "boss" and k.b then
                 RefineFightKill(run, dungeon, k)
             end
 
-            if how == "boss" and boss and type(boss.killWith) == "table" and (k.wb == boss.name or k.b == boss.name) then
+            if how == "boss" and boss and type(boss.killWith) == "table" and not boss.partnerEvents and (k.wb == boss.name or k.b == boss.name) then
                 local waiting = k.wb == boss.name
                 EventEndsFight(run, k, boss)
                 if waiting and k.b then SetKillTimes(run, k) end
@@ -1628,7 +1680,13 @@ local function AddKill(guid, name, how)
     if how == "party" and not npc and not name then kill.a = 1 end
     ClassifyKill(run, kill)
     if how == "boss" and not kill.b and name then
-        if not boss and not FightGroup(dungeon, name) and C_Timer and C_Timer.After then
+        if kill.p then
+
+
+        elseif boss and boss.partnerEvents and kill.wb == boss.name then
+
+
+        elseif not boss and not FightGroup(dungeon, name) and C_Timer and C_Timer.After then
 
 
 
@@ -1646,7 +1704,7 @@ local function AddKill(guid, name, how)
                 end
             end)
         else
-            kill.b = name kill.wb = nil
+            kill.b = (boss and boss.name) or name kill.wb = nil
         end
     end
     if how == "boss" then kill.ev = 1 end
@@ -1809,6 +1867,40 @@ function FDJ.RunLogRareCandidates(unit, dungeon, test)
     local okL, lvl = pcall(UnitLevel, unit)
     lvl = okL and Plain(lvl)
     local d = dungeon and FDJ.DB and FDJ.DB[dungeon]
+
+
+
+
+
+
+
+    local okBM, bossMob = pcall(UnitIsBossMob, unit)
+    if okBM and Plain(bossMob) == true and type(lvl) == "number" then
+        for _, b in ipairs((d and d.bosses) or {}) do
+            local sp = type(b) == "table" and not b.rare and b.silverPortrait
+            if type(sp) == "table" and sp.level == lvl then return {} end
+        end
+    end
+
+
+
+
+
+
+    local room = RoomHere()
+    if room then
+        for _, b in ipairs((d and d.bosses) or {}) do
+            local sp = type(b) == "table" and not b.rare and b.silverPortrait
+            if type(sp) == "table" and type(sp.room) == "string" and (type(lvl) ~= "number" or sp.level == lvl) then
+                local here = room == sp.room
+                if not here and FDJ.RunLogRoomNames then
+                    local name = FDJ.RunLogRoomNames(sp.room)
+                    here = type(name) == "string" and (name:lower():gsub("\226\128\153", "'")) == room
+                end
+                if here then return {} end
+            end
+        end
+    end
     local levels = (FDJ.BOSS_LEVELS and dungeon and FDJ.BOSS_LEVELS[dungeon]) or {}
     local killed = {}
     for _, k in ipairs((current and current.kills) or {}) do
@@ -1832,6 +1924,40 @@ end
 
 
 
+
+
+local function LastRareKill(run)
+    local d = run and FDJ.DB and FDJ.DB[run.dungeon]
+    local rare = {}
+    for _, b in ipairs((d and d.bosses) or {}) do
+        if type(b) == "table" and b.rare and type(b.name) == "string" then rare[b.name] = true end
+    end
+    local last = 0
+    for _, k in ipairs((run and run.kills) or {}) do
+        if k.b and (rare[k.b] or k.r) and (k.t or 0) > last then last = k.t or 0 end
+    end
+    return last
+end
+function FDJ.RunLogRareLive(run, name)
+    local t = run and run.rareSeen and run.rareSeen[name]
+    if not t then return nil end
+    if type(t) ~= "number" then return t end
+    if t > LastRareKill(run) then return t end
+    return nil
+end
+
+
+local function SpotRare(run, name)
+    run.rareSeen = run.rareSeen or {}
+    if FDJ.RunLogRareLive(run, name) then return false end
+    run.rareSeen[name] = Now()
+    if run.rareAck then run.rareAck[name] = nil end
+    return true
+end
+
+
+
+
 function FDJ.RunLogEncounterStart(id)
     id = tonumber(Plain(id))
     local e = id and FDJ.RUNLOG_ENCOUNTERS and FDJ.RUNLOG_ENCOUNTERS[id]
@@ -1839,12 +1965,29 @@ function FDJ.RunLogEncounterStart(id)
     local dungeon = (current and current.dungeon) or insideDungeon
     if dungeon ~= e[1] then return end
     local boss = BossFor(dungeon, nil, e[2])
+
+
+
+
+    if boss and not boss.rare and type(boss.silverPortrait) == "table" then
+        local run = current
+        if run and type(run.rareSeen) == "table" then
+            local levels = (FDJ.BOSS_LEVELS and FDJ.BOSS_LEVELS[dungeon]) or {}
+            local now, cleared = Now(), false
+            for rare, at in pairs(run.rareSeen) do
+                if tonumber(levels[rare]) == boss.silverPortrait.level and type(at) == "number" and now - at <= 180 then
+                    run.rareSeen[rare] = nil
+                    cleared = true
+                end
+            end
+            if cleared then Changed() end
+        end
+        return
+    end
     if not (boss and boss.rare and not boss.trackerHidden) then return end
     local run = current or EnsureRun()
     if not run then return end
-    run.rareSeen = run.rareSeen or {}
-    if run.rareSeen[boss.name] then return end
-    run.rareSeen[boss.name] = Now()
+    if not SpotRare(run, boss.name) then return end
     if FDJ.RunLogRareSpotted then pcall(FDJ.RunLogRareSpotted, run, boss) end
     Changed()
 end
@@ -1861,14 +2004,24 @@ local function OnUnit(unit)
 
 
 
+
+
+
+
+
+
+
     local dungeon = (current and current.dungeon) or insideDungeon
     local test = FDJ.RUNLOG_TEST_RARES and FDJ.RUNLOG_TEST_RARES[dungeon]
     local found = {}
-    local boss = (npc or name) and BossFor(dungeon, npc, name)
+    local okPC, byPlayer = pcall(UnitPlayerControlled, unit)
+    local okIP, isPlayer = pcall(UnitIsPlayer, unit)
+    local players = (okPC and Plain(byPlayer)) or (okIP and Plain(isPlayer)) or false
+    local boss = (npc and not players) and BossFor(dungeon, npc, nil) or nil
 
 
 
-    if not boss and not npc and not name and current and type(UnitIsBossMob) == "function" then
+    if not boss and not npc and not players and current and type(UnitIsBossMob) == "function" then
         local okB, isBoss = pcall(UnitIsBossMob, unit)
         if okB and Plain(isBoss) == true then
             local seenGroup = {}
@@ -1892,7 +2045,7 @@ local function OnUnit(unit)
     end
     if boss and not boss.trackerHidden and (boss.rare or test) then
         found[1] = boss
-    elseif not boss and not npc and not name then
+    elseif not boss and not npc and not players then
 
 
 
@@ -1903,13 +2056,9 @@ local function OnUnit(unit)
         if not (okD and Plain(dead)) then
             local run = current or EnsureRun()
             if run then
-                run.rareSeen = run.rareSeen or {}
                 local new = false
                 for _, b in ipairs(found) do
-                    if not run.rareSeen[b.name] then
-                        run.rareSeen[b.name] = Now()
-                        new = true
-                    end
+                    if SpotRare(run, b.name) then new = true end
                 end
                 if new then
                     if FDJ.RunLogRareSpotted then pcall(FDJ.RunLogRareSpotted, run, found[1], name) end

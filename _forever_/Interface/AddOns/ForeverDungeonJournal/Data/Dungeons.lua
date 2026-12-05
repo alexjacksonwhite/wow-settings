@@ -2468,6 +2468,12 @@ FDJ.DB["Gnomeregan"] = {
         requires = 20,
         turnin = "Scooty, Booty Bay, Stranglethorn Vale",
         rewardItems = {{9173, "Goblin Transponder", 1}},
+
+
+
+
+
+        warning = "This allows you to teleport to Gnomeregan.",
     }, {
         objective = "Retrieve the Rig Blueprints and Thermaplugg's Safe Combination and bring them to Nogg in Orgrimmar.",
         rewardSummary = "",
@@ -3695,6 +3701,9 @@ FDJ.DB["Scarlet Monastery: Armory"] = {
             name = "Trash Drops",
             trash = true,
             loot = {
+
+
+                {255730, "Manual: Surgical Tourniquet", "Recipe, First Aid", 2, "Scarlet Trainee"},
                 {10329, "Scarlet Belt", "Waist, Mail", 3, "Scarlet Defender / Scarlet Myrmidon"},
                 {10332, "Scarlet Boots", "Feet, Mail", 3, "Scarlet Monastery trash (Chain of the Scarlet Crusade)"},
                 {5819, "Sunblaze Coif", "Head, Mail", 3, "Scarlet Monastery trash (very rare)"},
@@ -7407,6 +7416,10 @@ FDJ.DB["Sunken Temple"] = {
             name = "Altar Bosses",
             children = { 5713, 5715, 5714, 5717, 5712, 5716 },
             deadWith = "Atal'alarion",
+
+
+
+            deadWithAlso = { "Jammal'an the Prophet" },
             portraitNpcID = 5713,
             description = "The six Atal'ai troll guardians on the balconies round the ring: Gasher, Hukku, Loro, Mijan, Zolo and Zul'Lor. All six must die before Jammal'an the Prophet comes down. They share one loot table.",
             loot = {
@@ -7584,6 +7597,7 @@ FDJ.DB["Sunken Temple"] = {
 
             aliases = {"Dreamscythe", "Traumsense", "Fauche-rêve", "Guadañasueños", "Darquimeros", "Жнец Снов", "드림사이드", "德姆塞卡尔", "德姆塞卡爾"},
             killWith = { {"Weaver", 5720, "Wirker", "Tisserand", "Sastrón", "Tecelão", "Ткачик", "위버", "德拉维沃尔", "德拉維沃爾"} },
+            partnerEvents = true,
             description = "Two green dragons encountered after Jammal'an the Prophet. Both must be defeated to complete the encounter.",
             loot = {
 
@@ -8479,10 +8493,9 @@ FDJ.DB["Maraudon"] = {
         pickup = "Olana Brighthoof, Skywatcher Plateau, Mulgore",
         objective = "Recover the crystal known as An'she's Radiance from Maraudon and return it to Olana Brighthoof in Mulgore.",
         turnin = "Olana Brighthoof, Skywatcher Plateau, Mulgore",
-        rewardSummary = "75s",
+        rewardSummary = "75s  •  Earthen Ring +300  •  Thunder Bluff +200",
         rewardItems = {},
         liveXPFallback = 11900,
-        note = "Beyond Earth Song Falls, find the chamber of brilliant white crystals guarded by giants. Retrieve An'she's Radiance from the crystal near the highest part of the chamber. Rewards 300 Earthen Ring and 200 Thunder Bluff reputation.",
     },
     {
         objective = "Seek out Remulos in Moonglade and give him the Seed of Life.",
@@ -9673,24 +9686,7 @@ FDJ.DB["Stratholme: Living"] = {
         liveXPFallback = 6600,
     },
     {
-        objective = "Travel to Stratholme, in the north. Search the supply crates that litter the city and recover 5 Stratholme Holy Water. Return to Leonid Barthalomew the Revered when you have collected enough of the blessed fluid.",
-        rewardSummary = "1g 80s",
-        id = 5243,
-        name = "Houses of the Holy",
-        faction = "Both",
-        pickup = "Leonid Barthalomew the Revered, Light's Hope Chapel, Eastern Plaguelands",
-        level = 60,
-        requires = 55,
-        rewardChoice = true,
-        rewardItems = {{13216, "Crown of the Penitent", 3}, {13217, "Band of the Penitent", 3}},
-
-        additionalRewardItems = {{3928, "Superior Healing Potion", 1, 5}, {6149, "Greater Mana Potion", 1, 5}},
-        note = "Collect 5 Stratholme Holy Water from the supply crates in the streets; some crates spawn enemies.",
-        turnin = "Leonid Barthalomew the Revered, Light's Hope Chapel, Eastern Plaguelands",
-        liveXPFallback = 6600,
-    },
-    {
-        note = "Newer Classic records call him Ezra Grimm. Clear the smoke shop, touch the tobacco box and kill the shopkeeper.",
+        note = "Clear the smoke shop, touch the tobacco box and kill the shopkeeper.",
         objective = "Find Fras Siabi's smoke shop in Stratholme and recover a box of Siabi's Premium Tobacco. Return to Smokey LaRue when the job is done.",
         rewardSummary = "",
         id = 5214,
@@ -9787,6 +9783,32 @@ FDJ.DB["Stratholme: Living"] = {
             },
         },
         {
+
+
+
+
+
+
+
+
+
+
+            name = "Ezra Grimm",
+            npcID = 11058,
+            aliases = {"Ezra Grimm", "Fras Siabi"},
+            optional = true,
+            questLink = { id = 5214, name = "The Great Fras Siabi" },
+            description = "The smoke shop's keeper. Clear the shop and touch the box of tobacco, and he comes for it (The Great Fras Siabi).",
+            loot = {
+                {276396, "Ezra's Seal of Authenticity", "Finger", 3},
+                {276395, "Grimm's Packing Gloves", "Hands, Cloth", 3},
+                {276394, "Luxurious Smoking Jacket", "Chest, Cloth", 3},
+                {13172, "Grimm's Premium Tobacco", "Quest Item", 1},
+                {273129, "Essence of Anarchy", "Reagent", 2},
+                {273117, "Blueprint: Anarchist's Workbench", "Blueprint", 2},
+            },
+        },
+        {
             name = "The Unforgiven",
             npcID = 10516,
             aliases = {"The Unforgiven"},
@@ -9803,6 +9825,10 @@ FDJ.DB["Stratholme: Living"] = {
             name = "Timmy the Cruel",
             npcID = 10808,
             aliases = {"Timmy the Cruel"},
+
+
+
+            silverPortrait = { level = 58, room = "crusaders' square" },
             description = "Appears in Crusaders' Square once the Scourge there are cleared.",
             loot = {
                 {13400, "Vambraces of the Sadist", "Wrist, Plate", 3},
@@ -9857,20 +9883,22 @@ FDJ.DB["Stratholme: Living"] = {
 
 
 
-            name = "Ezra Grimm",
-            npcID = 11058,
-            aliases = {"Ezra Grimm", "Fras Siabi"},
+
+
+
+
+
+            name = "Crimson Hammersmith",
+            npcID = 11120,
+            aliases = {"Crimson Hammersmith"},
             optional = true,
-            trackerHidden = true,
-            questLink = { id = 5214, name = "The Great Fras Siabi" },
-            description = "The smoke shop's keeper. Clear the shop and touch the box of tobacco, and he comes for it (The Great Fras Siabi).",
+            description = "Summoned by touching the Blacksmithing Plans on the floor behind the barricade to the right at the foot of the stairs down to Cannon Master Willey.",
             loot = {
-                {276396, "Ezra's Seal of Authenticity", "Finger", 3},
-                {276395, "Grimm's Packing Gloves", "Hands, Cloth", 3},
-                {276394, "Luxurious Smoking Jacket", "Chest, Cloth", 3},
-                {13172, "Grimm's Premium Tobacco", "Quest Item", 1},
-                {273129, "Essence of Anarchy", "Reagent", 2},
-                {273117, "Blueprint: Anarchist's Workbench", "Blueprint", 2},
+                {276403, "Scarlet Bonebreaker", "Two-Hand, Mace", 3},
+                {276404, "Masterwork Crimson Hammer", "Main Hand, Mace", 3},
+                {276419, "Lightcrest Hammer", "One-Hand, Mace", 3},
+                {18781, "Bottom Half of Advanced Armorsmithing: Volume II", "Quest Item", 3},
+                {13351, "Crimson Hammersmith's Apron", "Quest Item", 1},
             },
         },
         {
@@ -10022,33 +10050,30 @@ FDJ.DB["Stratholme: Undead"] = {
         turnin = "Betina Bigglezink, Light's Hope Chapel, Eastern Plaguelands",
         liveXPFallback = 6600,
     },
+
+
+
     {
-
-
-        objective = "Find Egan. You only know that he was last seen around Stratholme.",
-        rewardSummary = "",
-        id = 5281,
-        name = "The Restless Souls",
-        hideFromMainList = true,
-        faction = "Both",
-        pickup = "Caretaker Alen, Light's Hope Chapel, Eastern Plaguelands",
-        level = 60,
-        requires = 55,
-        turnin = "Egan, Terrordale, Eastern Plaguelands",
-        liveXPFallback = 6600,
-    }, {
-        objective = "Use Egan's Blaster on the ghostly and spectral citizens of Stratholme. When the restless souls break free from their ghostly shells, use the blaster again - freedom will be theirs! Free 15 Restless Souls and return to Egan.",
+        objective = "Travel to Stratholme, in the north. Search the supply crates that litter the city and recover 5 Stratholme Holy Water. Return to Leonid Barthalomew the Revered when you have collected enough of the blessed fluid.",
         rewardSummary = "1g 80s",
-        id = 5282,
-        name = "The Restless Souls",
+        id = 5243,
+        name = "Houses of the Holy",
         faction = "Both",
-        pickup = "Egan, Terrordale, Eastern Plaguelands",
+        pickup = "Leonid Barthalomew the Revered, Light's Hope Chapel, Eastern Plaguelands",
         level = 60,
         requires = 55,
-        rewardItems = {{13315, "Testament of Hope", 2}},
-        turnin = "Egan, Terrordale, Eastern Plaguelands",
-        liveXPFallback = 8300,
+        rewardChoice = true,
+        rewardItems = {{13216, "Crown of the Penitent", 3}, {13217, "Band of the Penitent", 3}},
+
+        additionalRewardItems = {{3928, "Superior Healing Potion", 1, 5}, {6149, "Greater Mana Potion", 1, 5}},
+        note = "Collect 5 Stratholme Holy Water from the supply crates in the streets; some crates spawn enemies.",
+        turnin = "Leonid Barthalomew the Revered, Light's Hope Chapel, Eastern Plaguelands",
+        liveXPFallback = 6600,
     },
+
+
+
+
     {
         note = "Introductory step leading to Ramstein.",
         warning = "OPTIONAL, not required",
@@ -10122,6 +10147,35 @@ FDJ.DB["Stratholme: Undead"] = {
         turnin = "Menethil's Gift, Stratholme",
         liveXPFallback = 6600,
     },
+
+
+
+
+
+
+
+
+
+
+
+    {
+        classOnly = "PALADIN",
+        objective = "Obtain a Necrotic Runestone from Maleki the Pallid in Stratholme, then find the Rotting Dwarf Corpse near the Undercroft in southwestern Eastern Plaguelands.",
+        rewardSummary = "",
+        id = 84330,
+        name = "A Wee Bit O' Necromancy",
+        faction = "Both",
+        pickup = "Orthas, Eastern Plaguelands",
+        level = 59,
+        requires = 55,
+        requiredItems = {{227690, "Necrotic Runestone", 1, "Dropped by Maleki the Pallid, Stratholme"}},
+        rewardHeader = "Leads to the following item",
+        rewardItems = {{227935, "Hammer of the Fallen Thane", 3}},
+        note = "Leads to the follow-up: Send Me On Me Way, then A Thane's Gratitude.",
+        turnin = "Rotting Dwarf Corpse, near the Undercroft, Eastern Plaguelands",
+        turninMap = { mapID = 1423, x = 0.230, y = 0.735, label = "Rotting Dwarf Corpse — near the Undercroft, Eastern Plaguelands", targetName = "Rotting Dwarf Corpse" },
+        liveXPFallback = 16900,
+    },
     },
     bosses = {
         {
@@ -10173,6 +10227,29 @@ FDJ.DB["Stratholme: Undead"] = {
                 {13538, "Windshrieker Pauldrons", "Shoulder, Mail", 3},
                 {13539, "Banshee's Touch", "Hands, Plate", 3},
                 {273124, "Blueprint: Loom", "Blueprint", 2},
+            },
+        },
+        {
+
+
+
+
+
+
+
+
+
+            name = "Black Guard Swordsmith",
+            npcID = 11121,
+            aliases = {"Black Guard Swordsmith"},
+            optional = true,
+            description = "Summoned by touching the Blacksmithing Plans on the ground to the right of the stairs up to Baroness Anastari's ziggurat.",
+            loot = {
+                {276434, "Black Guard Skullcap", "Head, Mail", 3},
+                {276456, "Plague Defiled Buckler", "Off Hand, Shield", 3},
+                {276455, "Swordsmith Mitts", "Hands, Leather", 3},
+                {18783, "Bottom Half of Advanced Armorsmithing: Volume III", "Quest Item", 3},
+                {13350, "Insignia of the Black Guard", "Quest Item", 1},
             },
         },
         {
@@ -10973,8 +11050,8 @@ FDJ.DB["Blackrock Depths"] = {
                 {11745, "Fists of Phalanx", "Hands, Plate", 3},
                 {11744, "Bloodfist", "Main Hand, Fist Weapon", 3},
                 {22212, "Golem Fitted Pauldrons", "Shoulder, Mail", 3},
-                {11746, "Golem Skull Helm", "Head, Plate", 3},
-                {11743, "Rockfist", "One-Hand, Fist Weapon", 2},
+
+
 
                 {276879, "Backroom Bulwark", "Off Hand, Shield", 3},
             },
@@ -11332,6 +11409,7 @@ FDJ.DB["Upper Blackrock Spire"] = {
         rewardSummary = "",
         id = 5047,
         name = "Finkle Einhorn, At Your Service!",
+        unavailable = true,
         faction = "Both",
         pickup = "From The Beast's corpse, Upper Blackrock Spire",
         startsInDungeon = true,

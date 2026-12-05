@@ -134,6 +134,25 @@ end
 
 
 
+function PinnedFrames:IsPvPPaused()
+    return PinnedPvPDormant(GetPinnedDB()) and true or false
+end
+
+
+
+
+local function PinnedSetVisible(set)
+    if not set or not set.enabled then return false end
+    if not PinnedSoloAllowed(set) then return false end
+    return not PinnedFrames:IsPvPPaused()
+end
+
+
+
+
+
+
+
 
 local function GetSetBaselineDB(set, activeDB)
     local m = set and set.matchMode
@@ -655,6 +674,62 @@ function PinnedFrames:RequestProcessAllSets()
 end
 
 
+
+local lastPausedNotified
+local function NotifyPvPPauseChanged(paused)
+    if paused == lastPausedNotified then return end
+    lastPausedNotified = paused
+    local cb = PinnedFrames.onPvPPauseChanged
+    if cb then pcall(cb, paused) end
+end
+
+
+
+
+
+
+
+
+
+function PinnedFrames:ApplyPvPPause()
+    local paused = self:IsPvPPaused()
+    NotifyPvPPauseChanged(paused)
+    if paused == (self.pvpHidden == true) then
+        self.pendingPvPPause = nil
+        return paused
+    end
+    if InCombatLockdown() then
+        self.pendingPvPPause = true
+        return paused
+    end
+    self.pendingPvPPause = nil
+
+    local hlDB = GetPinnedDB()
+    if paused then
+        for i = 1, PinnedFrames.MAX_SETS do
+            local set = hlDB and hlDB.sets and hlDB.sets[i]
+            if set then self:SetEnabled(i, set.enabled) end
+
+            if self.containers[i] then self.containers[i]:Hide() end
+            if self.headers[i] then self.headers[i]:Hide() end
+            if self.labels[i] then self.labels[i]:Hide() end
+        end
+        self.pvpHidden = true
+
+        if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
+        DF:Debug("PINNED", "PvP pause: pinned frames hidden")
+    else
+        self.pvpHidden = nil
+        for i = 1, PinnedFrames.MAX_SETS do
+            local set = hlDB and hlDB.sets and hlDB.sets[i]
+            if set then self:SetEnabled(i, set.enabled) end
+        end
+        DF:Debug("PINNED", "PvP pause lifted: pinned frames restored")
+    end
+    return paused
+end
+
+
 function PinnedFrames:ProcessAllSets()
     local hlDB = GetPinnedDB()
     if not hlDB or not hlDB.sets then return false end
@@ -668,39 +743,12 @@ function PinnedFrames:ProcessAllSets()
 
 
 
-    if PinnedPvPDormant(hlDB) then
 
 
 
 
 
-
-        if not self.pvpHidden and not InCombatLockdown() then
-            for i = 1, PinnedFrames.MAX_SETS do
-                local c = self.containers[i]
-                if c then
-                    c:Hide()
-                end
-                if self.headers[i] then self.headers[i]:Hide() end
-                if self.labels[i] then self.labels[i]:Hide() end
-            end
-            self.pvpHidden = true
-
-            if DF.InvalidatePinnedUnitCache then DF:InvalidatePinnedUnitCache() end
-        end
-        return false
-    end
-
-
-
-
-    if self.pvpHidden and not InCombatLockdown() then
-        self.pvpHidden = nil
-        for i = 1, PinnedFrames.MAX_SETS do
-            local set = hlDB.sets and hlDB.sets[i]
-            if set then self:SetEnabled(i, set.enabled) end
-        end
-    end
+    if self:ApplyPvPPause() then return false end
 
 
     local anyEnabled = false
@@ -1654,6 +1702,12 @@ function PinnedFrames:UpdateHeaderNameList(setIndex)
     if not header or not set then return end
     
 
+
+
+
+    if self:IsPvPPaused() then return end
+
+
     local roster = GetGroupRoster()
     local validRosterNames = {}
     
@@ -2206,7 +2260,9 @@ function PinnedFrames:SetEnabled(setIndex, enabled)
 
 
 
-    local visible = enabled and PinnedSoloAllowed(set)
+
+
+    local visible = PinnedSetVisible(set)
 
     local container = self.containers[setIndex]
     local header = self.headers[setIndex]
@@ -2482,7 +2538,9 @@ function PinnedFrames:SetShowLabel(setIndex, show)
     if not set or not label then return end
     
     set.showLabel = show
-    label:SetShown(show)
+
+
+    label:SetShown(show and PinnedSetVisible(set) and not self.testModeActive)
 end
 
 
@@ -2677,7 +2735,7 @@ function PinnedFrames:PruneOrphanedSets()
         else
 
 
-            local visible = set.enabled and PinnedSoloAllowed(set)
+            local visible = PinnedSetVisible(set)
             if label and (not visible or not set.showLabel) then label:Hide() end
             if activeC and not visible then hideContainerSafe(self, activeC) end
         end
@@ -3180,6 +3238,12 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
         end
 
 
+        if PinnedFrames.pendingPvPPause then
+            DF:Debug("PINNED", "regen: replaying deferred PvP pause change")
+            PinnedFrames:ApplyPvPPause()
+        end
+
+
         if PinnedFrames.pendingNameListUpdate then
             local n = 0
             for setIndex, _ in pairs(PinnedFrames.pendingNameListUpdate) do
@@ -3263,6 +3327,9 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
 
 
 
+
+
+        NotifyPvPPauseChanged(PinnedFrames:IsPvPPaused())
         if PinnedFrames.initialized then
             if InCombatLockdown() then
 
@@ -3999,9 +4066,16 @@ function PinnedFrames:ExitTestMode()
 
 
 
-        local visible = set and set.enabled and PinnedSoloAllowed(set)
+
+
+        local visible = set and PinnedSetVisible(set)
         if set and not IsBossSet(set) and visible and self.headers[setIndex] then
             self.headers[setIndex]:Show()
+        end
+
+
+        if visible and self.containers[setIndex] then
+            self.containers[setIndex]:Show()
         end
 
 
