@@ -61,7 +61,10 @@ app.GetCachedData = function(cacheKey, method, ...)
 	local cache = searchCache[cacheKey];
 	-- app.PrintDebug("GetCachedData",cacheKey,cache and "CACHE-HIT" or "CACHE-MISS")
 	if not cache then
+		local Timing = app.Timing
+		local started = Timing and Timing.Enabled and Timing.Begin()
 		cache, working = method(...);
+		if started then Timing.End("search: build result", started) end
 		if not working then
 			-- Only cache if the tooltip if no additional work is needed.
 			-- app.PrintDebug("CACHED-DATA",cache.hash,cache.working)
@@ -72,7 +75,11 @@ app.GetCachedData = function(cacheKey, method, ...)
 	end
 	return cache;
 end
+-- (what is being built for the cache over many frames compares this to know that it has been wiped meanwhile)
+local searchCacheGeneration = 0
+app.GetSearchCacheGeneration = function() return searchCacheGeneration end
 local function WipeSearchCache()
+	searchCacheGeneration = searchCacheGeneration + 1
 	wipe(searchCache);
 	app.WipeTooltipInfoCache()
 end

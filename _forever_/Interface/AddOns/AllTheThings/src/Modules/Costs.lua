@@ -315,8 +315,8 @@ local function DoCollectibleCheckForItemRef(ref, itemID, itemUnbound)
 		for i=1,#refqss do
 			c = refqss[i]
 			if c == itemID then
-				-- add the total item cost amount from this ref to our tracker
-				CostTotals.AddItem(itemID, c, ref)
+				-- a quest is started with a single one of its starter item
+				CostTotals.AddItem(itemID, 1, ref)
 				break
 			end
 		end
@@ -519,6 +519,8 @@ local function CostCalcComplete()
 end
 
 local function UpdateCosts()
+	local Timing = app.Timing
+	if Timing and Timing.Enabled then Timing.Count("UpdateCosts (full)") end
 	CacheFilters();
 	ExtraFilters = app.Settings:GetTooltipSetting("Filter:MiniList:Timerunning") and { Timerunning = true } or nil
 	local refresh = app._SettingsRefresh;
@@ -577,6 +579,8 @@ local function QueueCostTypeUpdate(type, id, refresh, doUpdate, refs)
 		return
 	end
 	QueuedCostTypeUpdates[costkey] = true
+	local Timing = app.Timing
+	if Timing and Timing.Enabled then Timing.Count("cost update queued: " .. type) end
 	UpdateRunner.Run(UpdateCostTypeFunc[type], id, refresh, doUpdate, refs)
 end
 -- When a 'parent' receives an update, re-verify if any child costs have now become blocked, without re-evaluating the entire cost chains
@@ -599,9 +603,18 @@ local function ReVerifyBlockedParent(parent)
 	end
 end
 local function SendUpdatesToNextCostLinks(c, refresh)
-	local sentUpdates, costs, providers
+	local sentUpdates, costs, providers, qss
 	while c do
-		costs, providers = c.cost, c.providers
+		costs, providers, qss = c.cost, c.providers, c.qss
+		-- update quest starter items: they count as a cost of the quest they start (see DoCollectibleCheckForItemRef)
+		if qss and type(qss) == "table" then
+			local Timing = app.Timing
+			for i=1,#qss do
+				if Timing and Timing.Enabled then Timing.Count("cost update asked for a quest starter item") end
+				QueueCostTypeUpdate("i", qss[i], refresh, true)
+				sentUpdates = true
+			end
+		end
 		-- update cost
 		if costs and type(costs) == "table" then
 			-- app.PrintDebug("UCG:cost",#costs)
@@ -638,6 +651,8 @@ UpdateCostGroup = function(c)
 		return
 	end
 	local refresh = app._SettingsRefresh;
+	local Timing = app.Timing
+	if Timing and Timing.Enabled then Timing.Count("cost chain from a " .. tostring(c.key)) end
 	ReVerifyBlockedParent(c)
 	SendUpdatesToNextCostLinks(c, refresh)
 	-- app.PrintDebug("UCG:Done",c.hash,app._SettingsRefresh)
@@ -1217,6 +1232,9 @@ local SkipPurchases = {
 -- Also check in-instance and any skips for any scope should also remove the Cost filler automatically
 -- i.e. if filling MoH or Bronze, we would just remove the PURCHASE Filler from ActiveFillers, and not need to check this for every group
 local function ShouldFillPurchases(group, FillData)
+	-- These are skipped for how long they take to Fill in one go. What is being Filled over many frames
+	-- (a tooltip's search result built in the background) can afford its own purchases
+	if FillData.Pause and group == FillData.Root then return true end
 	local val
 	for key,values in pairs(SkipPurchases) do
 		val = group[key]
@@ -1265,6 +1283,7 @@ app.AddEventHandler("OnLoad", function()
 			-- if FillData.Debug then app.PrintDebug("DeterminePurchaseGroups",app:SearchLink(group),"-collectibles",collectibles and #collectibles) end
 			local groups = {};
 			local clone, o
+			local pause = FillData.Pause
 			for i=1,#collectibles do
 				o = collectibles[i]
 				if o.hash ~= groupHash then
@@ -1272,6 +1291,7 @@ app.AddEventHandler("OnLoad", function()
 					clone = CreateObject(o);
 					clone.filledType = "COST"
 					groups[#groups + 1] = clone
+					if pause then pause("clone") end
 				end
 			end
 			-- if FillData.Debug then app.PrintDebug("DeterminePurchaseGroups-final",groups and #groups) end

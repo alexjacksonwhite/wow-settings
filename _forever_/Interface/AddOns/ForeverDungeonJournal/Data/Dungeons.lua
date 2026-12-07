@@ -829,7 +829,9 @@ DB["The Deadmines"] = {
         }, {
             name = "Cookie",
             aliases = {"Cookie"},
-            loot = {{5198, "Cookie's Stirring Rod", "Ranged, Wand", 3}, {5197, "Cookie's Tenderizer", "One-Hand, Mace", 3}, {273298, "Lookie's Spyglass", "Trinket", 3}, {251360, "Plans: Veteran's Gloves", "Recipe, Blacksmithing", 3}, {252778, "Pattern: Trapper's Leather Gloves", "Recipe, Leatherworking", 3}, {252779, "Pattern: Defender's Leather Gloves", "Recipe, Leatherworking", 3}, {253910, "Pattern: Filigreed Pearly Gown", "Recipe, Tailoring", 3}, {253912, "Pattern: Filigreed Shining Gown", "Recipe, Tailoring", 3}, {273102, "Blueprint: Cookie's Feast", "Blueprint", 2}},
+            loot = {{5198, "Cookie's Stirring Rod", "Ranged, Wand", 3}, {5197, "Cookie's Tenderizer", "One-Hand, Mace", 3}, {273298, "Lookie's Spyglass", "Trinket", 3}, {251360, "Plans: Veteran's Gloves", "Recipe, Blacksmithing", 3}, {252778, "Pattern: Trapper's Leather Gloves", "Recipe, Leatherworking", 3}, {252779, "Pattern: Defender's Leather Gloves", "Recipe, Leatherworking", 3}, {253910, "Pattern: Filigreed Pearly Gown", "Recipe, Tailoring", 3}, {253912, "Pattern: Filigreed Shining Gown", "Recipe, Tailoring", 3}, {273102, "Blueprint: Cookie's Feast", "Blueprint", 2},
+
+                {8490, "Cat Carrier (Siamese)", "Pet", 1}},
             npcID = 645,
         }, {
 
@@ -6984,10 +6986,11 @@ FDJ.DB["Shaper's Terrace"] = {
 
 
                 {252938, "Pattern: Blue Dragonscale Helm", "Recipe, Leatherworking", 4, "Azurepetal Trapper / Emerald Flayer"},
-            },
 
 
-            probableLoot = {
+
+
+
                 {287038, "Naturopathy Footpads", "Feet, Cloth", 3},
                 {287039, "Tattered Explorer's Cuffs", "Wrist, Leather", 3},
                 {287040, "Dinosaur Hide Belt", "Waist, Leather", 3},
@@ -9634,6 +9637,19 @@ FDJ.DB["Dire Maul: North"] = {
                 {18516, "Pattern: Swift Flight Bracers", "Recipe, Leatherworking", 3},
             },
         },
+        {
+
+
+
+
+
+            name = "Trash Drops",
+            trash = true,
+            listHidden = true,
+            loot = {
+                {251452, "Plans: Martyr's Legplates", "Recipe, Blacksmithing", 4, "Gordok Brute"},
+            },
+        },
     },
 }
 
@@ -10945,12 +10961,19 @@ FDJ.DB["Blackrock Depths"] = {
                 {11842, "Lead Surveyor's Mantle", "Shoulder, Mail", 3},
                 {11839, "Chief Architect's Monocle", "Head, Cloth", 3},
                 {22223, "Foreman's Head Protector", "Head, Plate", 3},
+
+                {11840, "Master Builder's Shirt", "Shirt", 1},
             },
         },
         {
             name = "Warder Stilgiss",
             npcID = 9041,
             aliases = {"Warder Stilgiss"},
+
+
+
+
+            partnerName = "Verek",
             description = "In the vault with his pet Verek, after the six Dark Keepers.",
             loot = {
                 {11782, "Boreal Mantle", "Shoulder, Cloth", 3},
@@ -10960,6 +10983,9 @@ FDJ.DB["Blackrock Depths"] = {
 
                 {11755, "Verek's Collar", "Neck", 3, sourceTip = "Verek"},
                 {22242, "Verek's Leash", "Waist, Mail", 3, sourceTip = "Verek"},
+
+
+                {276884, "Verek's Loyal Wraps", "Wrist, Cloth", 3, sourceTip = "Verek"},
             },
         },
         {
@@ -11946,6 +11972,12 @@ FDJ.DB["Lower Blackrock Spire"] = {
             name = "Urok Doomhowl",
             npcID = 10584,
             aliases = {"Urok Doomhowl"},
+
+
+
+
+
+            silverPortrait = { level = 60, room = "hordemar city" },
             description = "Summoned at his pike with Warosh's quest items, along with waves of ogres.",
             loot = {
                 {13258, "Slaghide Gauntlets", "Hands, Leather", 3},

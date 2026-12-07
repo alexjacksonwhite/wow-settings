@@ -8,7 +8,7 @@
 ## Title-esMX: LittleWigs [|cffeda55fForever|r]
 ## Title-frFR: LittleWigs [|cffeda55fForever|r]
 ## Title-itIT: LittleWigs [|cffeda55fForever|r]
-## Title-koKR: LittleWigs [|cffeda55fForever|r]
+## Title-koKR: LittleWigs [|cffeda55f포에버|r]
 ## Title-ptBR: LittleWigs [|cffeda55fForever|r]
 ## Title-ruRU: LittleWigs [|cffeda55fForever|r]
 ## Title-zhCN: LittleWigs [|cffeda55fForever|r]
@@ -19,4 +19,8 @@
 ## Dependencies: BigWigs
 
 ## X-Category: Party
+## X-BigWigs-LoadOn-InstanceId: 229 [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot]
 
+!Locales\[TextLocale].lua [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot][AllowLoadTextLocale deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW]
+BlackrockSpire\PyroguardEmberseer.lua [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot]
+!Options.lua [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot]

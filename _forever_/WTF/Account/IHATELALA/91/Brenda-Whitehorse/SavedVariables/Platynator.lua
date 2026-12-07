@@ -5,5 +5,5 @@ PLATYNATOR_LAST_INSTANCE = {
 ["inDungeon"] = false,
 ["inInstance"] = false,
 ["inRaid"] = false,
-["level"] = 59,
+["level"] = 60,
 }

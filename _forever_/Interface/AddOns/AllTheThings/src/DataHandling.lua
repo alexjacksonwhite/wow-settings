@@ -15,6 +15,9 @@ local DelayedCallback = app.CallbackHandlers.DelayedCallback
 local Callback = app.CallbackHandlers.Callback
 local Runner = app.CreateRunner("update")
 app.UpdateRunner = Runner
+--- @type function,function,function,function,function,function
+local c_create, c_resume, c_status, c_yield, c_running, debugprofilestop
+	= coroutine.create, coroutine.resume, coroutine.status, coroutine.yield, coroutine.running, debugprofilestop
 
 -- Module Locals
 local L,Colorize
@@ -31,6 +34,12 @@ end)
 
 local DefaultGroupVisibility, DefaultThingVisibility
 local UpdateGroups
+-- Only assigned while a pausable Update is running (see StartPausableUpdate). It is called for each group
+-- and returns true when the Update is being cancelled
+local PauseCheck
+-- Whether the PauseCheck puts the BoE filter back before it pauses (then it may also pause inside of a BoE Item),
+-- and whether the Update is inside of a BoE Item right now
+local PauseRestoresFilters, InsideUnboundItem
 local RecursiveGroupRequirementsFilter, GroupFilter, GroupVisibilityFilter, ThingVisibilityFilter, TrackableFilter
 local FilterSet, FilterGet, Filters_ItemUnbound, ItemUnboundSetting
 --- @type function,function,function,function
@@ -261,7 +270,14 @@ local function UpdateGroup(group, parent)
 				FilterSet.ItemUnbound(nil, true)
 				-- app.PrintDebug("Within BoE",group.hash,group.link)
 				-- Update the subgroups recursively...
+				-- (only pause in here if the pause puts the filter back meanwhile: otherwise the changed filter would be
+				-- seen by everything else which runs until it continues)
+				local pause = PauseCheck
+				if not PauseRestoresFilters then PauseCheck = nil end
+				InsideUnboundItem = true
 				UpdateGroups(group, g)
+				InsideUnboundItem = nil
+				PauseCheck = pause
 				-- reapply the previous BoE filter
 				-- app.PrintDebug("Leaving BoE",group.hash,group.link)
 				FilterSet.ItemUnbound(true)
@@ -296,7 +312,10 @@ UpdateGroups = function(parent, g)
 	if g then
 		local group, onUpdate
 		for i=1,#g do
+			if PauseCheck and PauseCheck() then return end
 			group = g[i]
+			-- (groups can be removed while an Update is paused)
+			if not group then return end
 			onUpdate = group.OnUpdate
 			if onUpdate then
 				if not onUpdate(group, parent, UpdateGroup) then
@@ -497,6 +516,8 @@ local function TopLevelUpdateGroup(group, forceShow)
 	-- app.PrintDebugPrior("TLUG",group.hash,group.visible)
 end
 app.TopLevelUpdateGroup = TopLevelUpdateGroup
+-- The pausable Updates which are not yet complete, by the window of their group
+local PausedUpdates, PausedUpdateCount = {}, 0
 local DGUDelay = 0.5
 -- Allows changing the Delayed group update frequency between 0 - 2 seconds, mainly for testing
 app.SetDGUDelay = function(delay)
@@ -506,6 +527,24 @@ end
 -- then triggering a delayed soft-update of the Window containing the group if any. 'got' indicates that this group was 'gotten'
 -- and was the cause for the update
 local function DirectGroupUpdate(group)
+	-- A paused Update of the whole window has stale totals in the groups it has yet to reach, so a change
+	-- inside of it cannot be applied until that Update is done
+	if PausedUpdateCount > 0 then
+		local window = app.GetRelativeRawWithField(group, "window")
+		local update = window and PausedUpdates[window]
+		if update then
+			local deferred = update.deferred
+			if not deferred then
+				deferred = {}
+				update.deferred = deferred
+			end
+			if not deferred[group] then
+				deferred[group] = true
+				deferred[#deferred + 1] = group
+			end
+			return
+		end
+	end
 	-- DGU OnUpdate needs to run regardless of filtering
 	if group.DGUOnUpdate then
 		-- app.PrintDebug("DGU:OnUpdate",group.hash)
@@ -566,6 +605,129 @@ local function DirectGroupUpdate(group)
 	end
 end
 app.DirectGroupUpdate = DirectGroupUpdate
+app.AdjustParentProgress = AdjustParentProgress
+
+-- Pausable Updates
+-- A full Update of a huge group (the Main list) takes far longer than a frame, so it can be run inside a coroutine
+-- which gives control back each time it has used its share of a frame. Until it is done:
+--   * the totals and visibility inside the group are incomplete
+--   * a DirectGroupUpdate inside the group's window is kept in 'update.deferred' for the caller to run afterwards
+local SliceStarted, SliceBudget, SliceCalls, CancellingUpdate = 0, 0, 0, nil
+local function CheckPause()
+	if CancellingUpdate then return true end
+	-- only look at the clock every so often
+	SliceCalls = SliceCalls + 1
+	if SliceCalls >= 50 then
+		SliceCalls = 0
+		if debugprofilestop() - SliceStarted >= SliceBudget then
+			c_yield()
+			return CancellingUpdate
+		end
+	end
+end
+local function ResumeUpdate(update, check)
+	local co = update.co
+	-- only this coroutine may pause: whatever else runs an Update while it is paused does it in one go
+	PauseCheck = check
+	local ok, err = c_resume(co)
+	PauseCheck = nil
+	if not ok then app.PrintError(err, "PausableUpdate", co) end
+	return not ok or c_status(co) == "dead"
+end
+local function ReleaseUpdate(update)
+	update.done = true
+	if PausedUpdates[update.window] == update then
+		PausedUpdates[update.window] = nil
+		PausedUpdateCount = PausedUpdateCount - 1
+	end
+end
+-- Stops a pausable Update. The groups it was inside of are left with incomplete totals, so it has to be
+-- followed by another Update of the same group
+local function CancelPausableUpdate(update)
+	if update.done then return end
+	if c_running() ~= update.co then
+		-- let it leave every group it is inside of, so that none of them keeps a 'forceShow' meant for this Update
+		CancellingUpdate = true
+		ResumeUpdate(update, CheckPause)
+		CancellingUpdate = nil
+	end
+	update.deferred = nil
+	ReleaseUpdate(update)
+	-- (as if it was never Updated, for whoever looks at the group later, e.g. a Mini List's data which is shown again)
+	update.group.TLUG = nil
+end
+app.CancelPausableUpdate = CancelPausableUpdate
+-- Whether the Update which is running right now can pause. A group's OnUpdate which has a lot to do
+-- should then leave that for later instead (see RunAfterPausedUpdates), since it cannot be paused itself
+app.IsUpdatePausable = function() return PauseCheck ~= nil end
+-- A full Update of the group which yields the coroutine it is running in (not from inside a pcall) each time
+-- 'isDue' returns true, e.g. a search result built in the background. 'isDue' is called for each group it reaches
+app.TopLevelUpdateGroupPausable = function(group, forceShow, isDue)
+	if PauseCheck or not isDue then
+		return TopLevelUpdateGroup(group, forceShow)
+	end
+	local function check()
+		if not isDue() then return end
+		-- Nothing else which Updates while this is paused may use this pause, or see the BoE filter as it is inside of a BoE Item
+		PauseCheck, PauseRestoresFilters = nil, nil
+		local unbound = InsideUnboundItem
+		if unbound then
+			InsideUnboundItem = nil
+			FilterSet.ItemUnbound(true)
+			ItemUnboundSetting = true
+		end
+		c_yield()
+		if unbound then
+			ItemUnboundSetting = nil
+			FilterSet.ItemUnbound(nil, true)
+			InsideUnboundItem = true
+		end
+		PauseCheck, PauseRestoresFilters = check, true
+	end
+	PauseCheck, PauseRestoresFilters = check, true
+	TopLevelUpdateGroup(group, forceShow)
+	PauseCheck, PauseRestoresFilters = nil, nil
+end
+-- For whoever runs such a coroutine: when it ended with an error, what it had set is still there
+app.ClearCoroutinePauses = function()
+	PauseCheck, PauseRestoresFilters = nil, nil
+	NestPause = nil
+	if InsideUnboundItem then
+		InsideUnboundItem = nil
+		FilterSet.ItemUnbound(true)
+		ItemUnboundSetting = true
+	end
+end
+-- Prepares a pausable Update of the top-level data group of a window. Nothing runs until ContinuePausableUpdate
+app.StartPausableUpdate = function(group)
+	local window = group.window or group
+	local existing = PausedUpdates[window]
+	if existing then CancelPausableUpdate(existing) end
+	local update = {
+		window = window,
+		group = group,
+		co = c_create(function() TopLevelUpdateGroup(group) end),
+	}
+	PausedUpdates[window] = update
+	PausedUpdateCount = PausedUpdateCount + 1
+	return update
+end
+-- Runs a pausable Update for 'budgetMs' milliseconds, or to its end without a budget.
+-- Returns true once the Update is complete
+app.ContinuePausableUpdate = function(update, budgetMs)
+	if update.done then return true end
+	-- (asked to continue by something the Update itself is running)
+	if c_running() == update.co then return end
+	local check
+	if budgetMs then
+		SliceStarted, SliceBudget, SliceCalls = debugprofilestop(), budgetMs, 0
+		check = CheckPause
+	end
+	if ResumeUpdate(update, check) then
+		ReleaseUpdate(update)
+		return true
+	end
+end
 -- Trigger a soft-Update of the window containing the specific group, regardless of Filtering/Visibility of the group
 local function DirectGroupRefresh(group, immediate)
 	local isForceShown = group.forceShow
@@ -623,7 +785,9 @@ end
 app.DirectGroupRedraw = DirectGroupRedraw
 local LIMIT_UPDATE_SEARCH_RESULTS = 10
 -- Performs an individual Update pass (either by the provided updateFunc or DirectGroupUpdate) against all search results (e.g. Main list) as well as any hash-matching groups within any other visible ATT windows
-local function UpdateSearchResults(searchResults, updateFunc)
+-- 'keepSearchCache' is for changes which only alter the Update outcome of cached search results (e.g. the quest log):
+-- those results are re-updated on their next use instead of being rebuilt
+local function UpdateSearchResults(searchResults, updateFunc, keepSearchCache)
 	-- app.PrintDebug("UpdateSearchResults",searchResults and #searchResults)
 	if not searchResults or #searchResults == 0 then return end
 	-- in extreme cases of tons of search results to update all at once, we will split up the updates to remove the apparent stutter
@@ -632,11 +796,11 @@ local function UpdateSearchResults(searchResults, updateFunc)
 		for i=1,#searchResults do
 			subresults[#subresults + 1] = searchResults[i]
 			if i % LIMIT_UPDATE_SEARCH_RESULTS == 0 then
-				Runner.Run(UpdateSearchResults, subresults, updateFunc)
+				Runner.Run(UpdateSearchResults, subresults, updateFunc, keepSearchCache)
 				subresults = {}
 			end
 		end
-		Runner.Run(UpdateSearchResults, subresults, updateFunc)
+		Runner.Run(UpdateSearchResults, subresults, updateFunc, keepSearchCache)
 		return
 	end
 	-- Update all the results within visible windows
@@ -675,14 +839,20 @@ local function UpdateSearchResults(searchResults, updateFunc)
 			HandleEvent("OnSearchResultUpdate", found[i])
 		end
 		-- TODO: use event
-		app.WipeSearchCache()
+		if keepSearchCache then
+			app.MarkSearchResultsForUpdate()
+		else
+			app.WipeSearchCache()
+		end
 	end
 	-- app.PrintDebug("UpdateSearchResults Done",#searchResults,"=>",#found)
 end
 -- Pulls all cached fields for the field/id and passes the results into UpdateSearchResults
-local function UpdateRawID(field, id, updateFunc)
+local function UpdateRawID(field, id, updateFunc, keepSearchCache)
 	-- app.PrintDebug("UpdateRawID",field,id)
 	if field and id then
+		local Timing = app.Timing
+		if Timing and Timing.Enabled then Timing.Count("UpdateRawID: " .. tostring(field) .. (updateFunc and updateFunc ~= DirectGroupUpdate and " (redraw only)" or "")) end
 		local searchRefs = app.SearchForFieldInAllCaches(field, id)
 		if #searchRefs == 0 then return end
 
@@ -697,7 +867,7 @@ local function UpdateRawID(field, id, updateFunc)
 			-- else app.PrintDebug("exclude",app:SearchLink(ref))
 			end
 		end
-		UpdateSearchResults(searchObjs, updateFunc)
+		UpdateSearchResults(searchObjs, updateFunc, keepSearchCache)
 	end
 end
 app.UpdateRawID = UpdateRawID
@@ -705,6 +875,8 @@ app.UpdateRawID = UpdateRawID
 local function UpdateRawIDs(field, ids, updateFunc)
 	-- app.PrintDebug("UpdateRawIDs",field,ids and #ids)
 	if field and ids and #ids > 0 then
+		local Timing = app.Timing
+		if Timing and Timing.Enabled then Timing.Count("UpdateRawIDs: " .. tostring(field)) end
 		local searchRefs = app.SearchForManyInAllCaches(field, ids)
 		if #searchRefs == 0 then return end
 
@@ -731,6 +903,8 @@ app.UpdateRawIDs = UpdateRawIDs
 -- Pulls all cached fields for the field/ids and passes the results into UpdateSearchResults
 local function UpdateRawGroups(groups, updateFunc)
 	-- app.PrintDebug("UpdateRawGroups",groups and #groups)
+	local Timing = app.Timing
+	if Timing and Timing.Enabled then Timing.Count("UpdateRawGroups") end
 	if groups and #groups > 0 then
 		UpdateSearchResults(groups, updateFunc)
 	end
@@ -1069,6 +1243,8 @@ local function GetHash(t)
 	return hash;
 end
 local NestObjects
+-- Set while a nest of many Objects runs inside a coroutine which may pause during it (see PriorityNestObjectsPausable)
+local NestPause
 -- Merges an Object into an existing set of Objects so as to not duplicate any incoming Objects
 local function MergeObject(g, t, index, newCreate)
 	if g and t then
@@ -1127,6 +1303,7 @@ local function MergeObjects(g, g2, newCreate)
 		end
 		if newCreate then
 			for i=1,#g2 do
+				if NestPause then NestPause() end
 				o = g2[i]
 				hash = o.hash or GetHash(o);
 				-- print("_",hash);
@@ -1146,6 +1323,7 @@ local function MergeObjects(g, g2, newCreate)
 			end
 		else
 			for i=1,#g2 do
+				if NestPause then NestPause() end
 				o = g2[i]
 				hash = o.hash or GetHash(o);
 				-- print("_",hash);
@@ -1197,6 +1375,7 @@ local function PriorityNestObjects(p, g, newCreate, ...)
 		-- check each object
 		local o
 		for i=1,#g do
+			if NestPause then NestPause() end
 			o = g[i]
 			-- check each priority function
 			for i=1,#pFuncs do
@@ -1252,3 +1431,19 @@ app.MergeObjects = MergeObjects
 app.NestObject = NestObject
 app.NestObjects = NestObjects
 app.PriorityNestObjects = PriorityNestObjects
+-- PriorityNestObjects which calls 'pause' for each Object. 'pause' may yield the coroutine this is running in
+-- (it must not be called from inside a pcall), e.g. a search result built in the background
+app.PriorityNestObjectsPausable = function(pause, p, g, newCreate, ...)
+	if NestPause or not pause then
+		return PriorityNestObjects(p, g, newCreate, ...)
+	end
+	local function check()
+		-- (nothing else which nests while this is paused may use this pause)
+		NestPause = nil
+		pause("nest")
+		NestPause = check
+	end
+	NestPause = check
+	PriorityNestObjects(p, g, newCreate, ...)
+	NestPause = nil
+end

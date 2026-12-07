@@ -827,6 +827,8 @@ FDJ.TRASH_MOB_DISPLAY_IDS = {
     ["Arcane Aberration"] = 14253,
     ["Residual Monstrosity"] = 14254,
 
+    ["Gordok Brute"] = 12473,
+
 
     ["Arcane Torrent"] = 10315,
     ["Eldreth Spirit"] = 10751,

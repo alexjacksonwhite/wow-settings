@@ -460,6 +460,9 @@ local function MakeRewardRow(parent)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. self.itemID)
         GameTooltip:Show()
+
+
+        if FDJ.GameTooltipShiftCompare then FDJ.GameTooltipShiftCompare(self) end
     end)
     row:SetScript("OnLeave", function(self)
         self.fdjHover = nil
@@ -1017,3 +1020,4 @@ FDJ.PlaceSleepingBagButton = function(frame, raid, size, ...)
     pcall(Place, frame, raid, size)
     if FDJ.PaintHomeTabs then pcall(FDJ.PaintHomeTabs) end
 end
+

@@ -1035,12 +1035,18 @@ local function IsActive()
 end
 
 local function UpdateButton(frame)
-    if not frame or not frame.lootFilterButtonText then return end
+    if not frame then return end
     local text = L("LOOT_FILTER")
     if IsActive() then text = text .. " |cff40ff40*|r" end
-    frame.lootFilterButtonText:SetText(text)
-    local width = math.max(110, math.min(180, math.ceil((frame.lootFilterButtonText:GetStringWidth() or 90) + 26)))
-    frame.lootFilterButton:SetWidth(width)
+
+    for _, pair in ipairs({ { frame.lootFilterButton, frame.lootFilterButtonText }, { frame.lootFilterPageButton, frame.lootFilterPageButtonText } }) do
+        local button, label = pair[1], pair[2]
+        if button and label then
+            label:SetText(text)
+            local width = math.max(110, math.min(180, math.ceil((label:GetStringWidth() or 90) + 26)))
+            button:SetWidth(width)
+        end
+    end
 end
 
 local function Changed(frame)
@@ -1779,6 +1785,54 @@ function FDJ.CreateLootFilterButton(frame, home, anchorButton)
         if PlaySound and SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON then pcall(PlaySound, SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
         FDJ.ToggleLootFilterWindow(frame)
     end)
+
+
+
+
+
+
+    if not frame.lootFilterPageButton then
+        local pageButton = CreateFrame("Button", nil, frame, "BackdropTemplate")
+        frame.lootFilterPageButton = pageButton
+        pageButton:SetSize(118, 28)
+        pageButton:SetPoint("RIGHT", frame, "TOPRIGHT", -33, -66)
+        pageButton:SetBackdrop({
+            bgFile = "Interface\\Buttons\\WHITE8X8",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            edgeSize = 12,
+            insets = { left = 4, right = 4, top = 4, bottom = 4 },
+        })
+        pageButton:SetBackdropColor(0.12, 0.115, 0.105, 0.98)
+        pageButton:SetBackdropBorderColor(0.48, 0.40, 0.27, 1)
+        pageButton:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        local pageText = pageButton:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlight")
+        frame.lootFilterPageButtonText = pageText
+        pageText:SetPoint("CENTER", 0, 0)
+        pageText:SetTextColor(1.00, 0.82, 0.27)
+        pageButton:SetScript("OnClick", function()
+            if PlaySound and SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON then pcall(PlaySound, SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
+            FDJ.ToggleLootFilterWindow(frame)
+        end)
+        pageButton:Hide()
+        local function Place()
+            local page = FDJ.GetSelectedDungeon and FDJ.GetSelectedDungeon()
+            local dungeon = page and FDJ.DB and FDJ.DB[page]
+            local onPage = not (frame.homePanel and frame.homePanel:IsShown())
+                and not (frame.contentPanel and not frame.contentPanel:IsShown())
+            pageButton:SetShown(onPage and type(dungeon) == "table" and not dungeon.questChainPage)
+        end
+        FDJ.PlaceLootFilterPageButton = Place
+
+        local arrowsBefore = FDJ.UpdateDungeonArrows
+        FDJ.UpdateDungeonArrows = function(...)
+            if arrowsBefore then arrowsBefore(...) end
+            pcall(Place)
+        end
+        if home and home.HookScript then
+            home:HookScript("OnShow", function() pageButton:Hide() end)
+            home:HookScript("OnHide", function() pcall(Place) end)
+        end
+    end
 
     UpdateButton(frame)
 end

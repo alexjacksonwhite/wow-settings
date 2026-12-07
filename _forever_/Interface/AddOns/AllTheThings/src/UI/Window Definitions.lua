@@ -19,6 +19,7 @@ local IsRetrieving = app.Modules.RetrievingData.IsRetrieving;
 local issecretvalue = app.WOWAPI.issecretvalue
 local debugprofilestop = debugprofilestop;
 local Callback = app.CallbackHandlers.Callback
+local DelayedCallback = app.CallbackHandlers.DelayedCallback
 
 -- Some common UI functions (TBD)
 app.UI = {
@@ -1551,7 +1552,8 @@ local function RowOnEnter(self)
 	tooltip.ATT_AttachComplete = not working and tooltip.ATT_AttachComplete ~= false
 	-- app.PrintDebug("RowOnEnter.Complete",reference.hash,tooltip.ATT_AttachComplete,working)
 	if not tooltip.ATT_AttachComplete then
-		Callback(RedrawRowTooltip)
+		-- data is still loading: retry shortly instead of rebuilding the tooltip every frame
+		DelayedCallback(RedrawRowTooltip, 0.1)
 	end
 end
 local function RowOnLeave(self)
@@ -1911,6 +1913,81 @@ local function ProcessGroup(data, object)
 		ProcessGroup(data, g[i]);
 	end
 end
+-- Pausable Updates (windows with 'PausableUpdate', i.e. the Main list)
+-- The full Update of the window's data is spread over many frames, see StartPausableUpdate in DataHandling
+local PAUSED_UPDATE_BUDGET_MS, PAUSED_UPDATE_BUDGET_HIDDEN_MS = 20, 8
+local PausedUpdateRunner
+local function ReplayDeferredUpdates(deferred, from)
+	local DirectGroupUpdate = app.DirectGroupUpdate
+	for i=from,math.min(#deferred, from + 9) do
+		DirectGroupUpdate(deferred[i])
+	end
+end
+local function CompletePausedUpdate(self, update)
+	self.__pausedUpdate = nil
+	-- the remaining part of the Update (rows, events, OnUpdate of the window) happens as usual
+	self.__pausedUpdateDone = true
+	self:ForceUpdate(true)
+	self.__pausedUpdateDone = nil
+	-- then apply the changes which happened inside the window in the meantime, a few each frame
+	local deferred = update.deferred
+	if deferred then
+		update.deferred = nil
+		for i=1,#deferred,10 do
+			PausedUpdateRunner.Run(ReplayDeferredUpdates, deferred, i)
+		end
+	end
+end
+local function ContinuePausedUpdate(self, update)
+	-- replaced or finished in the meantime
+	if self.__pausedUpdate ~= update then return end
+	-- the window got other data in the meantime (a Mini List in another zone): that one has yet to be Updated
+	if update.group ~= self.data then
+		app.CancelPausableUpdate(update)
+		self.__pausedUpdate = nil
+		return
+	end
+	local budget = PAUSED_UPDATE_BUDGET_MS
+	if not self:IsShown() then
+		-- nobody is waiting for it
+		if InCombatLockdown() then
+			PausedUpdateRunner.RepeatNextFrame()
+			return
+		end
+		budget = PAUSED_UPDATE_BUDGET_HIDDEN_MS
+	end
+	-- (the rows are built in a frame of their own: together with the last part of the Update that frame would be too long)
+	if update.walked then
+		CompletePausedUpdate(self, update)
+		return
+	end
+	self:ToggleExtraFilters(true)
+	local done = app.ContinuePausableUpdate(update, budget)
+	self:ToggleExtraFilters()
+	if done then update.walked = true end
+	PausedUpdateRunner.RepeatNextFrame()
+end
+local function StartPausedUpdate(self)
+	if not PausedUpdateRunner then PausedUpdateRunner = app.CreateRunner("window-update") end
+	-- (this also cancels a previous one for the window)
+	local update = app.StartPausableUpdate(self.data)
+	self.__pausedUpdate = update
+	self.HasPendingUpdate = true
+	PausedUpdateRunner.Run(ContinuePausedUpdate, self, update)
+end
+-- Runs the function (with up to 2 parameters) in a frame of its own, once the pausable Updates which are in progress are done
+-- 'window' is who it is for: while that is hidden, the function waits until combat is over
+local function RunAfterPausedUpdatesStep(window, func, a, b)
+	if window and InCombatLockdown() and not window:IsShown() then
+		PausedUpdateRunner.RepeatNextFrame()
+		return
+	end
+	func(a, b)
+end
+app.RunAfterPausedUpdates = function(window, func, a, b)
+	if not PausedUpdateRunner then PausedUpdateRunner = app.CreateRunner("window-update") end
+	PausedUpdateRunner.Run(RunAfterPausedUpdatesStep, window, func, a, b)
+end
 local function ApplyAlphaForWindow(self)
 	if self:IsMouseOver() then
 		self:SetAlpha(1.0);
@@ -2150,10 +2227,20 @@ local FieldDefaults = {
 	AssignChildren = function(self)
 		app.AssignChildren(self.data);
 	end,
+	-- Completes the Update of the window now when it is being done over many frames
+	FinishUpdate = function(self)
+		local update = self.__pausedUpdate
+		if not update then return end
+		self:ToggleExtraFilters(true)
+		local done = app.ContinuePausableUpdate(update)
+		self:ToggleExtraFilters()
+		if done then CompletePausedUpdate(self, update) end
+	end,
 	DefaultUpdate = function(self, force)
 		local data = self.data;
 		if not data then return; end
 		local visible = self:IsShown();
+		local forced = force
 		force = force or self.HasPendingUpdate;
 		-- app.PrintDebug(app.Modules.Color.Colorize("Update:", app.DefaultColors.ATT),self.Suffix,
 		-- 	force and "FORCE" or "SOFT",
@@ -2161,6 +2248,29 @@ local FieldDefaults = {
 		-- 	self.HasPendingUpdate and "PENDING" or "")
 		if force or visible then
 			local rowData = self.rowData
+			local pausedUpdateDone = self.__pausedUpdateDone
+			if not pausedUpdateDone and not self.doesOwnUpdate and force then
+				if self.PausableUpdate and not self.__syncUpdate then
+					-- The full Update is done over many frames: start it, unless there's one in progress which is still good
+					data.expanded = true;
+					local pausedUpdate = self.__pausedUpdate
+					local otherData = pausedUpdate and pausedUpdate.group ~= data
+					if forced or not pausedUpdate or otherData then StartPausedUpdate(self) end
+					-- Keep the current rows until it is done, unless they are of other data
+					if not rowData then
+						rowData = {}
+						self.rowData = rowData
+					elseif #rowData > 0 and (otherData or rowData[1] ~= data) then
+						wipearray(rowData)
+					end
+					if #rowData < 1 then rowData[1] = data end
+					return true
+				elseif self.__pausedUpdate then
+					-- being updated in one go instead
+					app.CancelPausableUpdate(self.__pausedUpdate)
+					self.__pausedUpdate = nil
+				end
+			end
 			if not rowData then
 				rowData = {};
 				self.rowData = rowData
@@ -2168,9 +2278,16 @@ local FieldDefaults = {
 				wipearray(rowData)
 			end
 
+			local Timing = app.Timing
+			local started = Timing and Timing.Enabled and Timing.Begin()
 			local didUpdate
 			data.expanded = true;
-			if not self.doesOwnUpdate and force then
+			if pausedUpdateDone then
+				-- (a new stamp, so that what reacted to the Update when it began does so again now that it is complete)
+				data.TLUG = GetTimePreciseSec()
+				self.HasPendingUpdate = nil;
+				didUpdate = true
+			elseif not self.doesOwnUpdate and force then
 				self:ToggleExtraFilters(true)
 				-- app.PrintDebug(app.Modules.Color.Colorize("TLUG", app.Colors.Time),self.Suffix)
 				app.TopLevelUpdateGroup(data);
@@ -2215,6 +2332,9 @@ local FieldDefaults = {
 			end
 
 			-- app.PrintDebugPrior("Update:Done")
+			if started then
+				Timing.End((pausedUpdateDone and "window paused update end: " or didUpdate and "window full update: " or "window rows: ") .. self.Suffix, started)
+			end
 			app.HandleEvent("OnWindowUpdated", self, self.Suffix, didUpdate)
 			return true;
 		end
@@ -2326,6 +2446,8 @@ local FieldDefaults = {
 		local container = self.Container;
 		local rows = container.rows;
 
+		local Timing = app.Timing
+		local started = Timing and Timing.Enabled and Timing.Begin()
 		-- Ensure that the first row doesn't move out of position.
 		SetRowData(self, rows[1], rowData[1]);
 
@@ -2341,6 +2463,7 @@ local FieldDefaults = {
 			SetRowData(self, rows[i], rowData[current]);
 			current = current + 1;
 		end
+		if started then Timing.End("window redraw: " .. self.Suffix, started) end
 		-- app.PrintDebugPrior(app.Modules.Color.Colorize("Redraw:", app.DefaultColors.TooltipLore),self.Suffix)
 	end,
 	OnInactiveAlphaChanged = function(self, value)
@@ -2783,6 +2906,30 @@ local function BuildWindow(suffix)
 		end
 	end
 
+	if definition.PausableUpdate then
+		-- ForceUpdate is for callers which need the result at once
+		local forceUpdate, update = window.ForceUpdate, window.Update
+		function window:ForceUpdate(...)
+			self.__syncUpdate = true
+			local result = forceUpdate(self, ...)
+			self.__syncUpdate = nil
+			return result
+		end
+		function window:Update(force, trigger)
+			-- a forced Update of the hidden window only marks it as pending, which a paused Update already in progress wouldn't notice
+			if force and self.__pausedUpdate and not self:IsShown() then
+				StartPausedUpdate(self)
+			end
+			return update(self, force, trigger)
+		end
+		-- Does the pending Update of the window while it is hidden, so that it is ready by the time it is shown
+		function window:UpdateInBackground()
+			if self.data and self.HasPendingUpdate and not self.__pausedUpdate and not self:IsShown() then
+				self:DefaultUpdate()
+			end
+		end
+	end
+
 	local onRefresh = definition.OnRefresh;
 	if onRefresh then
 		if definition.Debugging then
@@ -2874,22 +3021,32 @@ local function BuildWindow(suffix)
 		end,
 	});
 
-	if not definition.IgnoreQuestUpdates and (app.IsClassic or app.IsForever) then
-		-- Delayed call starts two nested coroutines so that calls can chain, if necessary.
-		-- The delay is refreshed to its full duration if multiple calls are made in the same frame.
-		local delays = {};
-		window.DelayedCall = function(self, method, delay, force)
-			delays[method] = delay or 60;
-			window:StartATTCoroutine("DelayedCall::" .. method, function()
-				while delays[method] > 0 or InCombatLockdown() do
-					delays[method] = delays[method] - 1;
-					coroutine.yield();
-				end
-				window:StartATTCoroutine("DelayedCall::" .. method .. "PT2", function()
-					coroutine.yield();
+	-- Events which only matter while the window is shown. They're registered in OnShow and dropped in OnHide,
+	-- since the Update in OnShow already catches the window up on anything it missed while hidden.
+	local shownOnlyEvents
+	if not definition.IgnoreQuestUpdates and app.SupportsObjectives then
+		shownOnlyEvents = { "BAG_UPDATE_DELAYED", "QUEST_WATCH_UPDATE", "QUEST_ITEM_UPDATE", "QUEST_LOG_UPDATE" };
+		-- Delayed calls run the window method after 'delay' seconds, or once combat ends if the player is in combat then.
+		-- Further calls for the same method are merged into the pending one until it runs.
+		local AfterCombatCallback = app.CallbackHandlers.AfterCombatCallback
+		local AfterCombatOrDelayedCallback = app.CallbackHandlers.AfterCombatOrDelayedCallback
+		local delayedMethods = {};
+		local function GetDelayedMethod(method)
+			local func = delayedMethods[method]
+			if not func then
+				func = function(force)
+					if InCombatLockdown() then
+						AfterCombatCallback(func, force)
+						return
+					end
 					window[method](window, force);
-				end);
-			end);
+				end
+				delayedMethods[method] = func
+			end
+			return func
+		end
+		window.DelayedCall = function(self, method, delay, force)
+			AfterCombatOrDelayedCallback(GetDelayedMethod(method), delay or 1, force)
 		end
 		function window:DelayedRebuild()
 			self:DelayedCall("Rebuild", 0);
@@ -2898,7 +3055,7 @@ local function BuildWindow(suffix)
 			self:DelayedCall("Refresh", 0);
 		end
 		function window:DelayedUpdate(force)
-			self:DelayedCall("Update", 10, force);
+			self:DelayedCall("Update", 0.2, force);
 		end
 		local delayedRefresh = function()
 			window:DelayedRefresh();
@@ -2948,8 +3105,28 @@ local function BuildWindow(suffix)
 	end
 	-- register the default handlers for the window
 	local registerEvent = window.RegisterEvent
+	local isShownOnly = {}
+	if shownOnlyEvents then
+		for i=1,#shownOnlyEvents do
+			isShownOnly[shownOnlyEvents[i]] = true
+		end
+		local unregisterEvent = window.UnregisterEvent
+		window:HookScript("OnShow", function(self)
+			for i=1,#shownOnlyEvents do
+				pcall(registerEvent, self, shownOnlyEvents[i])
+			end
+		end)
+		window:HookScript("OnHide", function(self)
+			for i=1,#shownOnlyEvents do
+				pcall(unregisterEvent, self, shownOnlyEvents[i])
+			end
+		end)
+	end
+	local isShown = window:IsShown()
 	for event in pairs(handlers) do
-		pcall(registerEvent, window, event)
+		if isShown or not isShownOnly[event] then
+			pcall(registerEvent, window, event)
+		end
 	end
 	if definition.OnInit then
 		definition.OnInit(window, handlers);
@@ -3140,7 +3317,24 @@ function app:CreateWindow(suffix, definition)
 
 	SetupCommandsForDefinition(definition)
 end
+-- Extension addons whose window is now built into ATT, by the suffix of the built-in window.
+-- If one is still installed, its window and commands are skipped so they don't replace ATT's.
+local BuiltInAddonWindows = {
+	["ATT-Window-Battle-Pets"] = "Battle Pets",
+};
 function app:CreateWindowForAddon(addonName, definition)
+	local builtInSuffix = BuiltInAddonWindows[addonName];
+	if builtInSuffix then
+		-- Note: rawget avoids the Localization table's MISSING LOCALE fallback until the string is exported
+		local text = rawget(L, "ADDON_NOW_BUILT_IN") or "%s is now built into ATT. You can disable or uninstall it.";
+		-- wait until ATT is ready, plus a few seconds, so the other login messages don't bury it
+		app.AddEventHandler("OnReady", function()
+			C_Timer.After(3, function()
+				app.print(text:format(addonName));
+			end);
+		end);
+		return;
+	end
 	local title = GetAddOnMetadata(addonName, "Title");
 	if title then
 		local titleSplit = { (":"):split(title) };
@@ -3299,7 +3493,6 @@ app.CreatePopoutForSearch = function(search)
 	end
 end
 
-local DelayedCallback = app.CallbackHandlers.DelayedCallback
 OnInitForPopout = function(self, group)
 	if not group or type(group) ~= "table" then
 		app.PrintDebug("OnInitForPopout received invalid group",self.Suffix,tostring(group))

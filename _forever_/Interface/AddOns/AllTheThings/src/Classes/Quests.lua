@@ -15,6 +15,8 @@ local Search = app.SearchForObject
 ---@type function,function,function,function,function,function,function,function,function,function,function,function,function,function
 local ipairs, pairs, rawset, rawget, tinsert, math_floor, RETRIEVING_DATA, wipe, select, tonumber,type,unpack,tostring,next
 	= ipairs, pairs, rawset, rawget, tinsert, math.floor, RETRIEVING_DATA, wipe, select, tonumber,type,unpack,tostring,next
+---@type function
+local debugprofilestop = debugprofilestop
 ---@type function,function
 local C_QuestLog_GetAllCompletedQuestIDs, C_QuestLog_GetQuestObjectives = C_QuestLog.GetAllCompletedQuestIDs, C_QuestLog.GetQuestObjectives;
 ---@diagnostic disable-next-line: undefined-global
@@ -979,15 +981,27 @@ local function RefreshQuestCompletionState(questID)
 	else
 		-- Batch processing will ignore all the per-instance collection etc. built into CompletedQuests
 		-- because that is a huge overhead. Instead capture the values and assign them all at once
+		-- Debug: '/run AllTheThings.QuestSweepTiming = true' prints how long each sweep takes
+		local started = app.QuestSweepTiming and debugprofilestop()
 		QueryCompletedQuests();
+		if started then
+			app.print(("Quest sweep: %.2f ms"):format(debugprofilestop() - started))
+		end
 	end
 
 	Register_CRITERIA_UPDATE()
 	-- app.PrintDebugPrior("RefreshedQuestCompletionState")
 end
+-- A sweep is one C_QuestLog.GetAllCompletedQuestIDs call, a fixed cost (about 2.6 ms measured on a fast machine,
+-- with 1,200 or 9,700 completed quests alike) which is nearly the whole sweep. Looting triggers one, and Retail's
+-- CRITERIA_UPDATE (distance travelled, ...) asks for one about every second. Sweeps are kept this many seconds apart:
+-- triggers inside the cooldown fold into one sweep at its end, so every change is still found, a little later
+-- (see CallbackThrottled: the first sweep comes 1 second after a trigger, or when combat ends).
+local SWEEP_COOLDOWN = 5
+local CallbackThrottled = app.CallbackHandlers.CallbackThrottled
 local RefreshAllQuestInfo = function()
 	app:UnregisterEvent("CRITERIA_UPDATE");
-	app.CallbackHandlers.AfterCombatOrDelayedCallback(RefreshQuestCompletionState, 1);
+	CallbackThrottled(RefreshQuestCompletionState, 1, SWEEP_COOLDOWN)
 end
 local RefreshQuestInfo = function(questID)
 	app:UnregisterEvent("CRITERIA_UPDATE");
@@ -2376,16 +2390,27 @@ app.AddEventHandler("OnLoad", function()
 end);
 
 -- Game Events that trigger visual updates, but no computation updates.
+-- Quest log changes only change the Update outcome of cached search results (progress, locks), so those are re-updated
+-- on their next use instead of being rebuilt. That mark is cheap, so it doesn't wait for combat to end
 local softRefresh = function()
 	wipe(LockedQuestCache)
 	wipe(LockedBreadcrumbCache)
-	app.CallbackHandlers.AfterCombatOrDelayedCallback(app.WipeSearchCache, 1)
+	app.CallbackHandlers.DelayedCallback(app.MarkSearchResultsForUpdate, 0.25)
 end;
+-- New bag items are the same: item counts (Cost progress, quest items) are read during the Update and when the
+-- tooltip text is built. Which Costs count as owned is only recalculated with the Costs themselves, never from a bag
+-- event, so what a result is filled with doesn't change here.
 app.AddEventRegistration("CRITERIA_UPDATE", RefreshAllQuestInfo)
 app.AddEventRegistration("BAG_NEW_ITEMS_UPDATED", softRefresh)
 app.AddEventRegistration("QUEST_WATCH_UPDATE", softRefresh)
--- Classic has Objectives that need to be updated whereas Retail can just redraw the Quest group itself
-local QuestEventUpdateFunction = (app.IsClassic or app.IsForever) and app.DirectGroupUpdate or app.DirectGroupRedraw
+-- QUEST_WATCH_UPDATE can arrive before the client has the new objective counts; QUEST_LOG_UPDATE follows once the quest log
+-- data has really changed. Without this, a result re-updated in between kept the old count until the next quest event.
+local function MarkSearchResultsAfterQuestLogUpdate()
+	app.CallbackHandlers.DelayedCallback(app.MarkSearchResultsForUpdate, 0.25)
+end
+app.AddEventRegistration("QUEST_LOG_UPDATE", MarkSearchResultsAfterQuestLogUpdate)
+-- Objectives need to be updated, whereas without them the Quest group itself can just be redrawn
+local QuestEventUpdateFunction = app.SupportsObjectives and app.DirectGroupUpdate or app.DirectGroupRedraw
 app.AddEventRegistration("QUEST_ACCEPTED", function(questLogIndex, questID)
 	if not questID then questID = questLogIndex; end	-- NOTE: In Classic there's an extra parameter.
 	softRefresh();
@@ -2394,13 +2419,13 @@ app.AddEventRegistration("QUEST_ACCEPTED", function(questLogIndex, questID)
 	ResetQuestName(questID)
 	PrintQuestInfoViaCallback(questID, true);
 	CheckFollowupQuests(questID);
-	app.UpdateRawID("questID", questID, QuestEventUpdateFunction)
+	app.UpdateRawID("questID", questID, QuestEventUpdateFunction, true)
 end)
 app.AddEventRegistration("QUEST_REMOVED", function(questID)
 	if not questID then return end
 	softRefresh();
 	-- app.PrintDebug("QUEST_REMOVED",questID)
-	app.UpdateRawID("questID", questID, QuestEventUpdateFunction)
+	app.UpdateRawID("questID", questID, QuestEventUpdateFunction, true)
 end)
 app.AddEventRegistration("QUEST_TURNED_IN", function(questID)
 	if not questID then return end

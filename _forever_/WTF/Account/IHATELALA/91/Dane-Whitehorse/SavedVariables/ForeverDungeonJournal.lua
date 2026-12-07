@@ -17,8 +17,8 @@ ForeverDungeonJournalCharacterDB = {
 ["mapID"] = 1429,
 ["name"] = "Goldshire",
 ["v"] = 2,
-["x"] = 0.4371017813682556,
-["y"] = 0.6584933996200562,
+["x"] = 0.4372129440307617,
+["y"] = 0.6585056781768799,
 },
 ["hiddenDungeons"] = {
 },

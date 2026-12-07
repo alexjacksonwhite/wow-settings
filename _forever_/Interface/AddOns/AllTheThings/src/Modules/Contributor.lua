@@ -80,7 +80,7 @@ local ReportLineFormats = {
 	KeySec = ",%s#<secret>",
 	Info = "%s:%s",
 	PlayerLocation = "PlayerLocation: {%s, %s, %s},    -- %s",
-	ATT = "ATT: \"%s\"GameBuild\"%d\"UTC\"%s\"",
+	ATT = "ATT: \"%s\"GameBuild\"%d\"Locale\"%s\"UTC\"%s\"",
 }
 local function GetReportPlayerLocation()
 	local mapID, px, py, fake = app.GetPlayerPosition()
@@ -259,7 +259,7 @@ local function DoReport(reporttype, id)
 	-- 	}
 	-- 	reportData[#reportData + 1] = ReportLineFormats.Info:format("unlocks",app.TableConcat(acctUnlocks, nil, nil, "/"))
 	-- end
-	reportData[#reportData + 1] = ReportLineFormats.ATT:format(app.Version,app.GameBuildVersion,date("!%Y-%m-%dT%H:%M:%SZ", time()))
+	reportData[#reportData + 1] = ReportLineFormats.ATT:format(app.Version,app.GameBuildVersion,GetLocale(),date("!%Y-%m-%dT%H:%M:%SZ", time()))
 	reportData[#reportData + 1] = "```";	-- discord fancy box end
 
 	if app:SetupReportDialog(dialogID, "Contributor Report: " .. dialogID, reportData, allowRepeat) then
@@ -933,8 +933,10 @@ MobileDB.Creature = {
 	[263327] = true,	-- Ofi the Sly
 	[265166] = true,	-- Baraat the Longshot
 	[256674] = true,	-- Ja'bonu
+	[268185] = true,	-- Blood Knight Trainee (Keeta)
 	[269313] = true,	-- Three-Eyed Fish
 	[272109] = true,	-- Hawkeye Socho
+	[276724] = true,	-- Amara Nightwalker
 }
 -- These should be GameObjects which are mobile in that they can have completely variable coordinates in game
 -- either by following the player or having player-based decisions that cause them to have any coordinates
@@ -1178,6 +1180,7 @@ MobileDB.GameObject = {
 	[194543] = true,	-- Harpoon Gun
 	[194569] = true,	-- Cache of Toys
 	[194612] = true,	-- Ritual Gem (q:13806)
+	[194821] = true,	-- Gift of the Observer [Algalon The Observer]
 	[194822] = true,	-- Gift of the Observer [Algalon The Observer]
 	[194956] = true,	-- Cache of Innovation [Mimiron]
 	[194997] = true,	-- Thorned Bloodcup (q:13875)
@@ -2341,6 +2344,7 @@ MobileDB.GameObject = {
 	[297836] = true,	-- Obsidian Cache [Sartharion] 25 Normal
 	[297844] = true,	-- Cache of the Leviathan
 	[297850] = true,	-- Iron Cache []
+	[297851] = true,	-- Iron Cache [Assembly of Iron]
 	[297852] = true,	-- Iron Cache []
 	[297860] = true,	-- General's Cache [General Vezax]
 	[297869] = true,	-- Titan's Cache [Yogg'Saron] TW / Heroic?
@@ -2363,7 +2367,8 @@ MobileDB.GameObject = {
 	[311182] = true,	-- Crawler Mine Parts (q:54189)
 	[311183] = true,	-- Remote Mine Controls (q:54189)
 	[311206] = true,	-- Spider Ichor (q:54104)
-	[311564] = true,	-- Abandoned Tidepriest Cache [Stormwall Blockade] Normal
+	[311563] = true,	-- Proudmoore Strongbox [Lady Jaina Proudmoore]
+	[311564] = true,	-- Abandoned Tidepriest Cache [Stormwall Blockade]
 	[312293] = true,	-- Mana Crystal
 	[312348] = true,	-- Crate of Supplies
 	[315945] = true,	-- Prisoner Cage (q:54008)
@@ -3308,6 +3313,7 @@ MobileDB.GameObject = {
 	[532620] = true,	-- Technical Schematic (q:88698)
 	[532626] = true,	-- Technical Schematic (q:88698)
 	[536065] = true,	-- Nuts and Bolts
+	[536207] = true,	-- Kafa'kota Berries
 	[536867] = true,	-- Swoopwing Eggs (q:90773)
 	[536899] = true,	-- Dropped Tome (q:86739)
 	[536903] = true,	-- Dropped Tome (q:86740)
@@ -3665,6 +3671,7 @@ MobileDB.GameObject = {
 	[654250] = true,	-- Mound of Dirt (q:96543)
 	[654422] = true,	-- Energized Crystal Conductor (q:96569)
 	[654991] = true,	-- Cracked Canopic Jar
+	[655022] = true,	-- Arden Lumber
 	[655270] = true,	-- Domanaar Storage Vessel [Ritual Site: Val]
 	[655271] = true,	-- Hal'hadar Pocket-Storage [Ritual Site: Naigtal]
 	[656001] = true,	-- Cursed Refulgent Copper

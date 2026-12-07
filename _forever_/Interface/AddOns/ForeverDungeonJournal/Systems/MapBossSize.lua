@@ -155,6 +155,11 @@ function FDJ.UpdateMapBossSizer(panel, holder, floorButtons)
     local bossHidden = FDJ.IsMapButtonHidden("boss")
     c:SetShown(not bossHidden)
     if FDJ.UpdateMapQuestToggle then pcall(FDJ.UpdateMapQuestToggle, panel, holder, (not bossHidden) and c or nil) end
+
+    if FDJ.SmallMapShown and FDJ.SmallMapShown() then
+        c:Hide()
+        if panel.fdjQuestToggle then panel.fdjQuestToggle:Hide() end
+    end
 end
 
 

@@ -1099,6 +1099,7 @@ BigWigs:AddColors("Bromach", {
 	[369700] = "yellow",
 	[369703] = "orange",
 	[369754] = "red",
+	[382306] = "yellow",
 })
 
 BigWigs:AddSounds("Bromach", {
@@ -1108,54 +1109,67 @@ BigWigs:AddSounds("Bromach", {
 	[369700] = "info",
 	[369703] = "alarm",
 	[369754] = "alert",
+	[382306] = "info",
 })
 
 BigWigs:AddColors("Sentinel Talondras", {
 	[372600] = {"green","red","yellow"},
-	[372623] = {"blue","yellow"},
+	[372623] = {"blue","cyan"},
 	[372701] = "orange",
 	[372718] = {"blue","red"},
 	[372719] = {"green","orange","red"},
+	[1329756] = "green",
+	[1329758] = "yellow",
+	[1329833] = {"blue","red"},
 })
 
 BigWigs:AddSounds("Sentinel Talondras", {
 	[372600] = {"info","long"},
-	[372623] = "alert",
+	[372623] = {"alert","info"},
 	[372701] = "alarm",
 	[372718] = "alert",
 	[372719] = {"info","long","warning"},
+	[1329756] = "info",
+	[1329758] = "long",
+	[1329833] = "alarm",
 })
 
 BigWigs:AddColors("Emberon", {
-	[368990] = "cyan",
+	[368990] = {"cyan","green"},
 	[369038] = "green",
 	[369043] = "green",
-	[369061] = "purple",
+	[369061] = {"blue","purple"},
 	[369110] = "orange",
+	[1330252] = {"blue","orange"},
 })
 
 BigWigs:AddSounds("Emberon", {
-	[368990] = "long",
+	[368990] = {"info","long"},
 	[369038] = "info",
 	[369043] = "info",
 	[369061] = "alarm",
 	[369110] = "alert",
+	[1330252] = "alert",
 })
 
 BigWigs:AddColors("Chrono-Lord Deios", {
 	[375727] = "purple",
 	[376049] = "orange",
-	[376208] = "yellow",
+	[376208] = {"green","yellow"},
+	[376292] = "yellow",
 	[376325] = "blue",
 	[377405] = {"blue","red"},
+	[1330606] = "purple",
 })
 
 BigWigs:AddSounds("Chrono-Lord Deios", {
 	[375727] = "alarm",
 	[376049] = "alarm",
 	[376208] = {"info","long"},
+	[376292] = "info",
 	[376325] = "underyou",
 	[377405] = "alert",
+	[1330606] = "alarm",
 })
 
 BigWigs:AddColors("Uldaman: Legacy of Tyr Trash", {

@@ -9,6 +9,10 @@ Quest, loot, boss and map data is checked in game and against:
 - Polestar forever-db (WoW Forever client tables): https://github.com/fitzforge/polestar
 - Reports from the Dungeon Journal Discord community
 
+Waypoint arrow:
+- The walking paths the arrow follows are built from Polestar's walking maps
+  by Fitz (https://github.com/fitzforge/polestar), used with his permission.
+
 Maps:
 - Classic dungeon layouts after the Classic Dungeon Walkthrough maps by
   eintr.net: https://eintr.net/WoW/World-of-Warcraft-Classic-Dungeon-Walkthrough.html

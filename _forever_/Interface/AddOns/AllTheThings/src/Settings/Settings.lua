@@ -267,6 +267,15 @@ local Things = {
 local GeneralSettingsBase = {
 	__index = {
 		["AccountMode"] = false,
+		-- Sound Packs and types of sounds which play (Features > Audio)
+		["Audio:EnabledSoundPacks"] = { "Default" },
+		["Audio:COMPLETE"] = true,
+		["Audio:DEATH"] = false,
+		["Audio:FANFARE"] = true,
+		["Audio:MOUNTFANFARE"] = true,
+		["Audio:RAREFIND"] = true,
+		["Audio:REMOVE"] = true,
+		["Audio:REPORT"] = true,
 		["Completionist"] = true,
 		["LootMode"] = false,
 		["MainOnly"] = false,
@@ -308,7 +317,7 @@ local GeneralSettingsBase = {
 		["Thing:ProfessionNodes"] = app.GameBuildVersion >= 100000,
 		["Thing:Quests"] = true,
 		["Thing:QuestsLocked"] = false,
-		["Thing:QuestObjectives"] = app.IsClassic or app.IsForever,
+		["Thing:QuestObjectives"] = app.SupportsObjectives,
 		["Thing:QuestsHidden"] = false,
 		["Thing:Recipes"] = true,
 		["Thing:Reputations"] = true,
@@ -316,6 +325,8 @@ local GeneralSettingsBase = {
 		["Thing:Titles"] = true,
 		["Thing:Toys"] = true,
 		["Thing:Transmog"] = app.GameBuildVersion >= 40000 or app.IsForever,
+		-- Battle Pets are only 'saved' once the most copies the game allows are owned (doesn't change what counts as collected)
+		["Track:BattlePetMaxCopies"] = false,
 		["Skip:AutoRefresh"] = false,
 		["Show:CompletedGroups"] = false,
 		["Show:CollectedThings"] = false,
@@ -368,7 +379,6 @@ local TooltipSettingsBase = {
 		["Auto:ProfessionList"] = true,
 		["Show:AuctionTab"] = true,
 		["Show:ProfessionTab"] = true,
-		["Celebrate"] = true,
 		["Channel"] = "Master",
 		["Cost"] = true,
 		["Screenshot"] = false,
@@ -407,7 +417,6 @@ local TooltipSettingsBase = {
 		["Objectives"] = app.GameBuildVersion < 80000,
 		["Owned Pets"] = true,
 		["Precision"] = 2,
-		["PlayDeathSound"] = false,
 		["Progress"] = true,
 		["Repeatables"] = true,
 		["ShowIconOnly"] = false,
@@ -419,16 +428,17 @@ local TooltipSettingsBase = {
 		["Show:Percentage"] = true,
 		["Show:TooltipHelp"] = true,
 		["UseMoreColors"] = true,
+		["Feature:RareMacro"] = false,
 		["Skip:Cutscenes"] = false,
 		["Skip:Cutscenes:SeenOnly"] = false,
 		["SourceLocations"] = true,
 		["SourceLocations:Completed"] = true,
 		["SourceLocations:Creatures"] = true,
+		["SourceLocations:Gathering"] = true,
 		["SourceLocations:Things"] = true,
 		["SourceLocations:Unsorted"] = false,
 		["SpecializationRequirements"] = true,
 		["SummarizeThings"] = true,
-		["Warn:Removed"] = true,
 		["Currencies"] = true,
 		["QuestChain:Nested"] = true,
 		["Popout:AvailableFrom"] = true,
@@ -483,6 +493,7 @@ local TooltipSettingsBase = {
 		["r"] = true,
 		["u"] = true,
 		["phase"] = true,
+		["AuctionPrice"] = true,
 
 		-- TEMPORARY
 		["achID"] = true,
@@ -1350,6 +1361,8 @@ settings.GetProfileString = function(self)
 	-- The main list only knows its totals once it has been updated, which doesn't happen while it was never shown
 	local prime = app:GetWindow("Prime");
 	local data = prime and prime.data;
+	-- (or are incomplete while its Update is being done over many frames)
+	if data and prime.FinishUpdate then prime:FinishUpdate(); end
 	if data and (not data.TLUG or not data.total) and prime.ForceUpdate then
 		prime:ForceUpdate(true);
 		data = prime.data;

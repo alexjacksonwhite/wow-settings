@@ -87,7 +87,7 @@ L.expansionNames = {
 	"The War Within", -- The War Within
 	"Midnight", -- Midnight
 }
---L.forever = "Forever" -- WoW Forever
+L.forever = "Forever" -- WoW Forever
 L.littleWigsExtras = {
 	["LittleWigs_Delves"] = "Tiefen",
 	["LittleWigs_CurrentSeason"] = "Aktuelle Saison",
@@ -889,8 +889,11 @@ L.emphasize = L.EMPHASIZE
 
 L.enable = "Aktiviert"
 L.move = "Bewegen"
-L.moveDesc = "Bewegt hervorgehobene Leisten zum hervorgehobenen Anker. Ist diese Option nicht aktiv, werden hervorgehobene Leisten lediglich in Größe und Farbe geändert."
-L.emphasizedBars = "Hervorgehobene Leisten"
+L.moveDesc = "Bewegt ablaufende Leisten zum ablaufenden Anker. Ist diese Option nicht aktiv, werden ablaufende Leisten lediglich in Größe und Farbe geändert."
+L.moveAt = "Bewegen bei... (Sekunden)"
+L.normalBars = "Normale Leisten"
+L.expiringBars = "Ablaufende Leisten"
+L.expiringBarsDesc = "Wenn eine normale Leiste bald abläuft, wird diese zu einer ablaufenden Leiste. Ablaufende Leisten können an einen separaten Anker bewegt werden und Größe sowie Farbe ändern, um Aufmerksamkeit zu erregen."
 L.align = "Ausrichtung"
 L.alignText = "Textausrichtung"
 L.alignTime = "Zeitausrichtung"
@@ -909,7 +912,7 @@ L.iconWidthOffset = "Symbol Breitenversatz"
 L.barHeightOffset = "Symbol Höhenversatz"
 L.font = "Schriftart"
 L.restart = "Neu starten"
-L.restartDesc = "Startet die hervorgehobenen Leisten neu, sodass diese vom Start anfangen und von 10 herunterzählen."
+L.restartDesc = "Startet ablaufende Leisten neu, sodass sie wieder mit einer vollen Leiste beginnen."
 L.fill = "Füllen"
 L.fillDesc = "Füllt die Leisten anstatt sie zu entleeren."
 L.spacing = "Abstand"
@@ -1026,6 +1029,7 @@ L.colors = "Farben"
 L.text = "Text"
 L.textShadow = "Textschatten"
 L.expiring_normal = "Normal"
+L.expiring = "Ablaufend"
 L.emphasized = "Hervorgehoben"
 
 L.resetColorsDesc = "Setzt die obenstehenden Farben auf ihre Ausgangswerte zurück."

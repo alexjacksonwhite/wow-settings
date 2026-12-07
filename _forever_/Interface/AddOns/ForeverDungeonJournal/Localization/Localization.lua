@@ -28,6 +28,8 @@ FDJ.Locales.enUS = {
     MAP_ELEVATOR_LEVEL = "Take the elevator to Level %d",
     MAP_RAS_FROSTWHISPER = "Ras Frostwhisper",
     MAP_LIVE_POS_TBD = "Live position for this dungeon TBD",
+    MAP_LIVE_POS_UPDATING = "Live position updating",
+    MAP_LIVE_POS_INTRO = "Live position is back.\nWhen the dot fades, it means it's updating.",
     MAP_JANDICE = "Jandice",
     CAN_ALSO_SPAWN_AT = "Can also spawn at %s",
     MAP_GATE = "Gate",
@@ -163,7 +165,7 @@ FDJ.Locales.enUS = {
     OPT_HIDE_LFG = "Hide LFG Panel",
     OPT_HIDE_LFG_TIP = "Hides the eye button next to Show Location on dungeon pages, which opens Looking For Group on that dungeon. You can also right-click the eye and pick Disable.",
     OPT_HIDE_SLEEPING_BAG = "Hide Sleeping Bag quest",
-    OPT_HIDE_SLEEPING_BAG_TIP = "Hides the Sleeping Bag icon on the journal's home page (next to the WoW Forever and Raids icons). You can also right-click the icon and pick Hide.",
+    OPT_HIDE_SLEEPING_BAG_TIP = "Hides the Sleeping Bag icon on the journal's home page (next to the WoW Forever and Raids icons). You can also right-click the icon and pick Hide. A tracked Sleeping Bag chain keeps its arrow.",
     OPT_HIDE_DUNGEON_MAP = "Hide Dungeon Map inside the dungeon",
     OPT_HIDE_DUNGEON_MAP_TIP = "When ticked, pressing M inside a dungeon shows the game's normal map instead of the journal's dungeon map.",
     DESCRIPTION = "Description",
@@ -402,6 +404,8 @@ FDJ.Locales.deDE = {
     MAP_ELEVATOR_LEVEL = "Mit dem Aufzug zu Ebene %d fahren",
     MAP_RAS_FROSTWHISPER = "Ras Frostraunen",
     MAP_LIVE_POS_TBD = "Live-Position für diesen Dungeon folgt",
+    MAP_LIVE_POS_UPDATING = "Live-Position wird aktualisiert",
+    MAP_LIVE_POS_INTRO = "Die Live-Position ist zurück.\nWenn der Punkt verblasst, wird er gerade aktualisiert.",
     MAP_JANDICE = "Jandice",
     CAN_ALSO_SPAWN_AT = "Kann auch bei %s erscheinen",
     MAP_GATE = "Tor",
@@ -534,7 +538,7 @@ FDJ.Locales.deDE = {
     OPT_HIDE_LFG = "LFG-Button ausblenden",
     OPT_HIDE_LFG_TIP = "Blendet den Augen-Button neben „Ort anzeigen“ auf Dungeonseiten aus, der die Gruppensuche für diesen Dungeon öffnet. Geht auch per Rechtsklick auf das Auge → Deaktivieren.",
     OPT_HIDE_SLEEPING_BAG = "Schlafsack-Quest ausblenden",
-    OPT_HIDE_SLEEPING_BAG_TIP = "Blendet das Schlafsack-Symbol auf der Startseite des Journals aus (neben den Symbolen für WoW Forever und Schlachtzüge). Geht auch per Rechtsklick auf das Symbol → Ausblenden.",
+    OPT_HIDE_SLEEPING_BAG_TIP = "Blendet das Schlafsack-Symbol auf der Startseite des Journals aus (neben den Symbolen für WoW Forever und Schlachtzüge). Geht auch per Rechtsklick auf das Symbol → Ausblenden. Eine verfolgte Schlafsack-Questreihe behält ihren Pfeil.",
     OPT_HIDE_DUNGEON_MAP = "Dungeonkarte im Dungeon ausblenden",
     OPT_HIDE_DUNGEON_MAP_TIP = "Wenn aktiviert, zeigt M im Dungeon die normale Karte des Spiels statt der Dungeonkarte des Journals.",
     DESCRIPTION = "Beschreibung",
@@ -1109,6 +1113,17 @@ function FDJ.LocalizeSourceTip(text)
     if type(text) ~= "string" or text == "" then return text end
     local own = SOURCE_TIPS[FDJ.GetLanguage()]
     return (own and own[text]) or FDJ.LocalizeFreeText(text)
+end
+
+
+
+function FDJ.BossListName(boss)
+    if type(boss) ~= "table" then return nil end
+    local name = FDJ.LocalizeBossName(boss.name)
+    if type(boss.partnerName) == "string" and boss.partnerName ~= "" then
+        name = name .. " & " .. (FDJ.LocalizeSourceTip(boss.partnerName) or boss.partnerName)
+    end
+    return name
 end
 
 function FDJ.LocalizeItemSlot(slotText)

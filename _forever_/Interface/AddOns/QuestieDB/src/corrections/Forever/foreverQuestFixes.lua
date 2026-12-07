@@ -13,6 +13,7 @@ local QuestieCorrections = QuestieLoader:ImportModule("QuestieCorrections")
 local l10n = QuestieLoader:ImportModule("l10n")
 
 QuestieCorrections.itemObjectiveFirst[92682] = true
+QuestieCorrections.itemObjectiveFirst[93045] = true
 QuestieCorrections.itemObjectiveFirst[93404] = true
 QuestieCorrections.killCreditObjectiveFirst[94489] = true
 QuestieCorrections.objectObjectiveFirst[95885] = true
@@ -53,6 +54,45 @@ function ForeverQuestFixes:LoadDynamic()
         },
         [2945] = { -- Grime-Encrusted Ring
             [questKeys.nextQuestInChain] = 2949,
+        },
+        [8978] = { -- Return to Mokvar
+            [questKeys.nextQuestInChain] = ({
+                ["DRUID"] = 84171,
+                ["HUNTER"] = 84172,
+                ["MAGE"] = 84173,
+                ["PALADIN"] = 97412,
+                ["PRIEST"] = 84174,
+                ["ROGUE"] = 84175,
+                ["SHAMAN"] = 84176,
+                ["WARLOCK"] = 84177,
+                ["WARRIOR"] = 84178,
+            })[playerClass],
+        },
+        [8998] = { -- Back to the Beginning
+            [questKeys.nextQuestInChain] = ({
+                ["DRUID"] = 84203,
+                ["HUNTER"] = 84204,
+                ["MAGE"] = 84205,
+                ["PALADIN"] = 97414,
+                ["PRIEST"] = 84206,
+                ["ROGUE"] = 84207,
+                ["SHAMAN"] = 84208,
+                ["WARLOCK"] = 84209,
+                ["WARRIOR"] = 84210,
+            })[playerClass],
+        },
+        [9015] = { -- The Challenge
+            [questKeys.nextQuestInChain] = ({
+                ["DRUID"] = 84187,
+                ["HUNTER"] = 84188,
+                ["MAGE"] = 84189,
+                ["PALADIN"] = 97413,
+                ["PRIEST"] = 84190,
+                ["ROGUE"] = 84191,
+                ["SHAMAN"] = 84192,
+                ["WARLOCK"] = 84193,
+                ["WARRIOR"] = 84194,
+            })[playerClass],
         },
         [78124] = { -- Nar'thalas Almanac
             [questKeys.startedBy] = {{211022},{409496}},
@@ -367,6 +407,45 @@ function ForeverQuestFixes:LoadDynamic()
         },
         [2945] = { -- Grime-Encrusted Ring
             [questKeys.nextQuestInChain] = 2947,
+        },
+        [8977] = { -- Return to Deliana
+            [questKeys.nextQuestInChain] = ({
+                ["DRUID"] = 84163,
+                ["HUNTER"] = 84164,
+                ["MAGE"] = 84165,
+                ["PALADIN"] = 84166,
+                ["PRIEST"] = 84167,
+                ["ROGUE"] = 84168,
+                ["SHAMAN"] = 97448,
+                ["WARLOCK"] = 84169,
+                ["WARRIOR"] = 84170,
+            })[playerClass],
+        },
+        [8997] = { -- Back to the Beginning
+            [questKeys.nextQuestInChain] = ({
+                ["DRUID"] = 84195,
+                ["HUNTER"] = 84196,
+                ["MAGE"] = 84197,
+                ["PALADIN"] = 84198,
+                ["PRIEST"] = 84199,
+                ["ROGUE"] = 84200,
+                ["SHAMAN"] = 97450,
+                ["WARLOCK"] = 84201,
+                ["WARRIOR"] = 84202,
+            })[playerClass],
+        },
+        [9015] = { -- The Challenge
+            [questKeys.nextQuestInChain] = ({
+                ["DRUID"] = 84179,
+                ["HUNTER"] = 84180,
+                ["MAGE"] = 84181,
+                ["PALADIN"] = 84182,
+                ["PRIEST"] = 84183,
+                ["ROGUE"] = 84184,
+                ["SHAMAN"] = 97449,
+                ["WARLOCK"] = 84185,
+                ["WARRIOR"] = 84186,
+            })[playerClass],
         },
         [78124] = { -- Nar'thalas Almanac
             [questKeys.startedBy] = {{211033},{409496}},

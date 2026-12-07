@@ -644,6 +644,10 @@ local OPTIONS = {
 
 
     { header = "OPT_TRACKER" },
+
+
+
+    { keybind = true, label = "OPT_TRACK_BIND", binding = "FOREVERDUNGEONJOURNAL_TOGGLETRACKER" },
     {
 
 
@@ -702,6 +706,13 @@ local OPTIONS = {
         tip = "OPT_TRACK_HIDE_BOSSES_TIP",
         get = function() return FDJ.TrackerOption and FDJ.TrackerOption("hideBosses") or false end,
         set = function(on) if FDJ.SetTrackerOption then FDJ.SetTrackerOption("hideBosses", on) end end,
+    },
+    {
+
+        label = "OPT_TRACK_MUTE_RARE",
+        tip = "OPT_TRACK_MUTE_RARE_TIP",
+        get = function() return FDJ.TrackerOption and FDJ.TrackerOption("muteRare") or false end,
+        set = function(on) if FDJ.SetTrackerOption then FDJ.SetTrackerOption("muteRare", on) end end,
     },
 
     { header = "OPT_RPG_PAGE" },
@@ -792,9 +803,9 @@ local function PrettyKey(key)
     return table.concat(out, "-")
 end
 
-local function BindingText()
+local function BindingText(binding)
     if not GetBindingKey then return nil end
-    local key1, key2 = GetBindingKey(BINDING)
+    local key1, key2 = GetBindingKey(binding or BINDING)
     if key1 and key2 then return PrettyKey(key1) .. ", " .. PrettyKey(key2) end
     return PrettyKey(key1)
 end
@@ -803,14 +814,16 @@ local function SaveBindingSet()
     if SaveBindings and GetCurrentBindingSet then SaveBindings(GetCurrentBindingSet()) end
 end
 
-local function ClearJournalKeys()
+local function ClearJournalKeys(binding)
     if not GetBindingKey or not SetBinding then return end
-    local key1, key2 = GetBindingKey(BINDING)
+    local key1, key2 = GetBindingKey(binding or BINDING)
     if key1 then SetBinding(key1) end
     if key2 then SetBinding(key2) end
 end
 
 local function CreateKeybindRow(parent, option, y)
+
+    local binding = option.binding or BINDING
     local label = parent:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontNormal")
     label:SetPoint("TOPLEFT", 34, y - 4)
     label:SetText(L(option.label))
@@ -844,7 +857,7 @@ local function CreateKeybindRow(parent, option, y)
     local capturing = false
     local pending
     local function Refresh()
-        local bound = BindingText()
+        local bound = BindingText(binding)
         local text = capturing and L("OPT_PRESS_KEY") or bound or L("OPT_NOT_BOUND")
         button.text:SetText(text)
         if capturing then
@@ -872,7 +885,7 @@ local function CreateKeybindRow(parent, option, y)
             return
         end
         if mouse == "RightButton" then
-            ClearJournalKeys()
+            ClearJournalKeys(binding)
             SaveBindingSet()
             Stop()
             return
@@ -895,7 +908,7 @@ local function CreateKeybindRow(parent, option, y)
 
 
         local current = GetBindingAction and GetBindingAction(combo)
-        if current and current ~= "" and current ~= BINDING then
+        if current and current ~= "" and current ~= binding then
             Say(L("OPT_KEY_TAKEN", PrettyKey(combo)))
             Stop()
             return
@@ -907,8 +920,8 @@ local function CreateKeybindRow(parent, option, y)
     button:SetScript("OnKeyUp", function(_, key)
         if not capturing or not pending or key ~= pending.key then return end
         local combo = pending.combo
-        ClearJournalKeys()
-        if SetBinding then SetBinding(combo, BINDING) SaveBindingSet() end
+        ClearJournalKeys(binding)
+        if SetBinding then SetBinding(combo, binding) SaveBindingSet() end
         Stop()
     end)
     button:SetScript("OnEnter", function(self)

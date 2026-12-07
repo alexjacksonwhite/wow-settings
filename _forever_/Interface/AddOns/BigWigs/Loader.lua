@@ -14,7 +14,7 @@ local strfind = string.find
 
 local BIGWIGS_VERSION = 429
 local CONTENT_PACK_VERSIONS = {
-	["LittleWigs"] = {12, 1, 25},
+	["LittleWigs"] = {12, 1, 26},
 	["BigWigs_Classic"] = {12, 1, 3},
 	["BigWigs_BurningCrusade"] = {12, 1, 12},
 	["BigWigs_WrathOfTheLichKing"] = {12, 1, 1},
@@ -59,7 +59,7 @@ do
 	local ALPHA = "ALPHA"
 
 	local releaseType
-	local myGitHash = "4af985e" -- The ZIP packager will replace this with the Git hash.
+	local myGitHash = "fef990d" -- The ZIP packager will replace this with the Git hash.
 	local releaseString
 	--[=[@alpha@
 	-- The following code will only be present in alpha ZIPs.
@@ -183,7 +183,7 @@ public.isTestBuild = IsPublicTestClient() -- PTR/beta
 do
 	local _, _, _, build = GetBuildInfo()
 	public.isBeta = public.isTestBuild and build >= 130000
-	public.isNext = build >= 120105
+	public.isNext = build >= 120200
 end
 
 -- Version
@@ -340,7 +340,9 @@ do
 				[1592] = "BigWigs_Sporefall",
 				[2987] = "BigWigs_MidnightLairs",
 				[3004] = "BigWigs_TheVenomousAbyss",
-				[3095] = public.isNext and "BigWigs_TheUnbindingOfKithix" or nil,
+				[3095] = "BigWigs_TheUnbindingOfKithix",
+				[3051] = public.isNext and "BigWigs_TheWorldcore" or nil,
+				[3086] = public.isNext and "BigWigs_MidnightLairs" or nil,
 			}
 		}
 	else -- Retail
@@ -361,14 +363,22 @@ do
 				lw_cs,
 			},
 			currentSeason = {
-				[2813] = lw_cs, -- Murder Row
-				[2825] = lw_cs, -- Den of Nalorakk
-				[2859] = lw_cs, -- The Blinding Vale
-				[2923] = lw_cs, -- Voidscar Arena
-				[2993] = lw_cs, -- Altar of Fangs
-				[2521] = lw_cs, -- Ruby Life Pools
-				[1877] = lw_cs, -- Temple of Sethraliss
-				[1762] = lw_cs, -- Kings' Rest
+				[2813] = not public.isNext and lw_cs or nil, -- Murder Row
+				[2825] = not public.isNext and lw_cs or nil, -- Den of Nalorakk
+				[2859] = not public.isNext and lw_cs or nil, -- The Blinding Vale
+				[2923] = not public.isNext and lw_cs or nil, -- Voidscar Arena
+				[2993] = not public.isNext and lw_cs or nil, -- Altar of Fangs
+				[2521] = not public.isNext and lw_cs or nil, -- Ruby Life Pools
+				[1877] = not public.isNext and lw_cs or nil, -- Temple of Sethraliss
+				[1762] = not public.isNext and lw_cs or nil, -- Kings' Rest
+				[1195] = public.isNext and lw_cs or nil, -- Iron Docks
+				[2811] = public.isNext and lw_cs or nil, -- Magisters' Terrace
+				[2874] = public.isNext and lw_cs or nil, -- Maisara Caverns
+				[2284] = public.isNext and lw_cs or nil, -- Sanguine Depths
+				[725] = public.isNext and lw_cs or nil, -- The Stonecore
+				[1841] = public.isNext and lw_cs or nil, -- The Underrot
+				[3062] = public.isNext and lw_cs or nil, -- Thraegar's Stand
+				[2451] = public.isNext and lw_cs or nil, -- Uldaman: Legacy of Tyr
 			},
 			zones = {
 				[2939] = "BigWigs_TheDreamrift",
@@ -377,7 +387,9 @@ do
 				[1592] = "BigWigs_Sporefall",
 				[2987] = "BigWigs_MidnightLairs",
 				[3004] = "BigWigs_TheVenomousAbyss",
-				[3095] = public.isNext and "BigWigs_TheUnbindingOfKithix" or nil,
+				[3095] = "BigWigs_TheUnbindingOfKithix",
+				[3051] = public.isNext and "BigWigs_TheWorldcore" or nil,
+				[3086] = public.isNext and "BigWigs_MidnightLairs" or nil,
 			}
 		}
 	end
@@ -477,29 +489,31 @@ do
 		[1592] = mn, -- Sporefall
 		[2987] = mn, -- The Tidebound Grotto
 		[3004] = mn, -- The Venomous Abyss
-		[3095] = public.isNext and mn or nil, -- The Unbinding of Kith'ix
+		[3095] = mn, -- The Unbinding of Kith'ix
+		[3051] = public.isNext and mn or nil, -- The Worldcore
+		[3086] = public.isNext and mn or nil, -- The Gearhold
 
 
 		--[[ LittleWigs: Classic ]]--
-		[33] = not (public.isVanilla or public.isTBC or public.isWrath) and lw_cata or nil, -- Shadowfang Keep
-		--[34] = lw_c, -- The Stockade
-		[36] = (public.isVanilla or public.isTBC or public.isWrath) and lw_c or lw_cata, -- Deadmines
-		--[43] = lw_c, -- Wailing Caverns
-		--[47] = lw_c, -- Razorfen Kraul
-		--[48] = lw_c, -- Blackfathom Deeps
-		--[70] = lw_c, -- Uldaman
-		--[90] = lw_c, -- Gnomeregan
-		--[109] = lw_c, -- Sunken Temple
-		--[129] = lw_c, -- Razorfen Downs
-		--[189] = lw_c, -- Scarlet Monastery
-		[209] = lw_c, -- Zul'Farrak
-		[229] = lw_c, -- Blackrock Spire
-		--[230] = lw_c, -- Blackrock Depths
-		--[289] = lw_c, -- Scholomance
-		[329] = lw_c, -- Stratholme
-		--[349] = lw_c, -- Maraudon
-		--[389] = lw_c, -- Ragefire Chasm
-		[429] = lw_c, -- Dire Maul
+		[33] = not (public.isForever or public.isVanilla or public.isTBC or public.isWrath) and lw_cata or nil, -- Shadowfang Keep
+		--[34] = public.isForever and lw_forever or lw_c, -- The Stockade
+		[36] = (public.isVanilla or public.isTBC or public.isWrath) and lw_c or public.isForever and lw_forever or lw_cata, -- Deadmines
+		--[43] = public.isForever and lw_forever or lw_c, -- Wailing Caverns
+		--[47] = public.isForever and lw_forever or lw_c, -- Razorfen Kraul
+		--[48] = public.isForever and lw_forever or lw_c, -- Blackfathom Deeps
+		--[70] = public.isForever and lw_forever or lw_c, -- Uldaman
+		--[90] = public.isForever and lw_forever or lw_c, -- Gnomeregan
+		--[109] = public.isForever and lw_forever or lw_c, -- Sunken Temple
+		--[129] = public.isForever and lw_forever or lw_c, -- Razorfen Downs
+		--[189] = public.isForever and lw_forever or lw_c, -- Scarlet Monastery
+		[209] = public.isForever and lw_forever or lw_c, -- Zul'Farrak
+		[229] = public.isForever and lw_forever or lw_c, -- Blackrock Spire
+		--[230] = public.isForever and lw_forever or lw_c, -- Blackrock Depths
+		--[289] = public.isForever and lw_forever or lw_c, -- Scholomance
+		[329] = public.isForever and lw_forever or lw_c, -- Stratholme
+		--[349] = public.isForever and lw_forever or lw_c, -- Maraudon
+		--[389] = public.isForever and lw_forever or lw_c, -- Ragefire Chasm
+		[429] = public.isForever and lw_forever or lw_c, -- Dire Maul
 		[2784] = public.isSeasonOfDiscovery and lw_c or nil, -- Demon Fall Canyon [Classic Season of Discovery Only]
 		[2875] = public.isSeasonOfDiscovery and lw_c or nil, -- Karazhan Crypts [Classic Season of Discovery Only]
 		--[[ LittleWigs: The Burning Crusade ]]--
@@ -663,6 +677,7 @@ do
 		[2915] = lw_mn, -- Nexus-Point Xenas
 		[2923] = lw_mn, -- Voidscar Arena
 		[2993] = lw_mn, -- Altar of Fangs
+		[3062] = public.isNext and lw_mn or nil, -- Thraegar's Stand
 		--[[ LittleWigs: Midnight Delves ]]--
 		[2933] = lw_delves, -- Collegiate Calamity
 		[2952] = lw_delves, -- The Shadow Enclave
@@ -676,9 +691,11 @@ do
 		[2979] = lw_delves, -- Shadowguard Point
 		[3003] = lw_delves, -- The Darkway
 		[3038] = lw_delves, -- Gnarldor Isle
-		[3043] = public.isNext and lw_delves or nil, -- The Labyrinth of Kindo'jan
+		[3043] = lw_delves, -- The Labyrinth of Kindo'jan
 		[3077] = lw_delves, -- The Ring of Glory
 		[3079] = lw_delves, -- Venomfall Deeps
+		[3097] = public.isNext and lw_delves or nil, -- Coreway Descent
+		[3153] = public.isNext and lw_delves or nil, -- The Letting Chamber
 	}
 	public.remappedZones = {
 		[2827] = 2213, -- Horrific Vision of Stormwind (Revisited) -> Horrific Vision of Stormwind
@@ -1460,6 +1477,8 @@ do
 		BigWigs_MarchOnQuelDanas = true,
 		BigWigs_Sporefall = true,
 		BigWigs_TheVenomousAbyss = true,
+		BigWigs_TheUnbindingOfKithix = true,
+		BigWigs_TheWorldcore = true,
 	}
 	-- Try to teach people not to force load our modules.
 	for i = 1, GetNumAddOns() do
@@ -1989,7 +2008,7 @@ do
 				loadAndEnableCore()
 			end
 			loadZone(instanceID)
-			if not public.isRetail then -- Not retail, register target events in instances
+			if public.isClassic then -- Not retail/forever, register target events in instances
 				RegisterUnitTargetEvents()
 			elseif areEventsRegistered then -- Retail, make sure events weren't left registered as we enter the instance
 				UnregisterUnitTargetEvents()

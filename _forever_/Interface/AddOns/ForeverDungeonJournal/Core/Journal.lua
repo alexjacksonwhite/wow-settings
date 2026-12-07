@@ -316,11 +316,12 @@ FDJ.DUNGEON_MAPS = {
         },
         bosses = {
             { name = "Impaan the Imprisoner",  floor = 1, x = 0.424176, y = 0.700679 },
-            { name = "Moontouched Wanderer",   floor = 1, x = 0.589416, y = 0.842651 },
+            { name = "Moontouched Wanderer",   floor = 1, x = 0.743205, y = 0.906292 },
             { name = "Bonesnout the Unbroken", floor = 1, x = 0.711854, y = 0.773841 },
 
 
             { name = "Withermaw",              floor = 2, x = 0.715173, y = 0.269456 },
+            { name = "Tunnelweb Matriarch",    floor = 2, x = 0.661791, y = 0.262891 },
 
 
             { name = "Unbound Spirit",         floor = 4, x = 0.585684, y = 0.350858 },
@@ -1099,7 +1100,11 @@ FDJ.DUNGEON_MAPS = {
                     { 0.42, 0.458, 0.49, 0.52 }, { 0.42, 0.52, 0.507, 0.748 } } },
                     { floor = 3, scale = 1, from = { 0.582, 0.683 }, to = { 0.622, 0.683 }, crops = {
                     { 0.582, 0.683, 0.622, 0.742 } } } } },
-            { uiMapID = 309, tiles = "Interface\\WorldMap\\ScholomanceOLD\\ScholomanceOLD4_" },
+
+
+
+
+            { uiMapID = 309, tiles = "Interface\\WorldMap\\ScholomanceOLD\\ScholomanceOLD4_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Scholomance4_s1", x0 = 0.6493, y0 = 0.1155, x1 = 0.6932, y1 = 0.1933 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Scholomance4_s2", x0 = 0.7681, y0 = 0.2604, x1 = 0.8121, y1 = 0.3382 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Scholomance4_s3", x0 = 0.6505, y0 = 0.4453, x1 = 0.6944, y1 = 0.5231 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Scholomance4_s4", x0 = 0.3807, y0 = 0.7715, x1 = 0.4246, y1 = 0.8494 } } },
         },
         bosses = {
             { name = "Kirtonos the Herald",      floor = 2, x = 0.495287, y = 0.043744 },
@@ -1469,21 +1474,50 @@ end
 local function UpdateQuestActionButtonSizes()
     if not frame then return end
 
+
+
+
+
+    local function TurnInLayout(button, fs, textWidth, maxWidth)
+        local width = math.max(96, math.min(maxWidth, math.ceil(textWidth + 39)))
+        local extra = math.max(0, width - (textWidth + 39))
+        button:SetWidth(width)
+        if not fs then return end
+        fs:ClearAllPoints()
+        fs:SetPoint("LEFT", button, "LEFT", 12 + extra / 2, 0)
+        if button.icon then
+            button.icon:ClearAllPoints()
+            button.icon:SetPoint("CENTER", fs, "RIGHT", 10 + extra / 4, 0)
+        end
+    end
+
     if frame.questMapButton then
         local mapText = frame.questMapButton.fdjCustomLabel or L(frame.questMapButton.fdjLabelKey or "SHOW_ON_MAP") or ""
         frame.questMapButton:SetText(mapText)
         local fs = frame.questMapButton:GetFontString()
         local textWidth = fs and fs:GetStringWidth() or 0
         local iconPad = (frame.questMapButton.icon and frame.questMapButton.icon:IsShown()) and 20 or 0
-        local width = math.max(96, math.min((frame.questMapButton.fdjLabelKey or frame.questMapButton.fdjCustomLabel) and 210 or 150, math.ceil(textWidth + 24 + iconPad)))
-        frame.questMapButton:SetWidth(width)
+
+
+
+
+        if iconPad > 0 then
+            TurnInLayout(frame.questMapButton, fs, textWidth, 210)
+        else
+            local width = math.max(96, math.min((frame.questMapButton.fdjLabelKey or frame.questMapButton.fdjCustomLabel) and 210 or 150, math.ceil(textWidth + 24 + iconPad)))
+            frame.questMapButton:SetWidth(width)
+            if fs then
+                fs:ClearAllPoints()
+                fs:SetPoint("CENTER", frame.questMapButton, "CENTER", 0, 0)
+            end
+        end
     end
 
     if frame.questTurninMapButton then
         frame.questTurninMapButton:SetText(L("SHOW_TURN_IN") or "")
         local fs = frame.questTurninMapButton:GetFontString()
         local textWidth = fs and fs:GetStringWidth() or 0
-        frame.questTurninMapButton:SetWidth(math.max(96, math.min(210, math.ceil(textWidth + 24 + 20))))
+        TurnInLayout(frame.questTurninMapButton, fs, textWidth, 210)
     end
 
     if frame.questChainButton then
@@ -1709,9 +1743,14 @@ FDJ.MarkRedLevel = function(meta, text)
     mark:Show()
 end
 
+
+
+
+
+
 FDJ.StartsInsideDungeon = function(pickupText)
     if type(pickupText) ~= "string" then return false end
-    local text = string.lower(pickupText)
+    local text = string.lower(pickupText):gsub("inside blackrock mountain", "in blackrock mountain")
     return text:find("inside ", 1, true) ~= nil
 end
 
@@ -1720,7 +1759,7 @@ end
 
 FDJ.TurnInInsideDungeon = function(turninText, dungeonName)
     if type(turninText) ~= "string" or turninText == "" then return false end
-    local text = string.lower(turninText)
+    local text = string.lower(turninText):gsub("inside blackrock mountain", "in blackrock mountain")
     if text:find("outside", 1, true) then return false end
     if text:find("inside", 1, true) then return true end
     if type(dungeonName) ~= "string" then return false end
@@ -1747,7 +1786,7 @@ FDJ.ObjectiveInsideDungeonIn = function(details, dungeonName)
     name = (name:match("^(.-):") or name):gsub("^the ", "")
     local function Names(text)
         if type(text) ~= "string" then return false end
-        text = string.lower(text)
+        text = string.lower(text):gsub("inside blackrock mountain", "in blackrock mountain")
         if not text:find(name, 1, true) then return false end
         if text:find("inside", 1, true) or text:find("within", 1, true) then return true end
         return not (text:find("outside", 1, true) or text:find("near ", 1, true)
@@ -5275,6 +5314,13 @@ end
 local function HideComparisonTooltips()
     if compareTooltip1 then compareTooltip1:Hide() end
     if compareTooltip2 then compareTooltip2:Hide() end
+
+
+    if FDJ.gameCompareShown then
+        FDJ.gameCompareShown = nil
+        if ShoppingTooltip1 and ShoppingTooltip1:IsShown() then ShoppingTooltip1:Hide() end
+        if ShoppingTooltip2 and ShoppingTooltip2:IsShown() then ShoppingTooltip2:Hide() end
+    end
 end
 
 local function WantsItemComparison()
@@ -5571,6 +5617,32 @@ local function ShowComparisonTooltips(owner)
         return
     end
 
+
+
+
+
+
+
+
+
+
+    if itemTooltip == GameTooltip and type(GameTooltip_ShowCompareItem) == "function" then
+        PositionTooltipGroup(owner, {})
+        pcall(GameTooltip_ShowCompareItem, GameTooltip)
+        FDJ.gameCompareShown = true
+        if ShoppingTooltip1 and ShoppingTooltip1:IsShown() then return end
+
+
+
+
+
+
+
+        local now = (GetTime and GetTime()) or 0
+        owner.fdjGameAsked = owner.fdjGameAsked or now
+        if now - owner.fdjGameAsked < 0.5 then return end
+    end
+
     local _, newLink = ItemInfo(item[1])
     newLink = newLink or ("item:" .. item[1])
 
@@ -5590,8 +5662,22 @@ local function UpdateItemComparison(owner)
     if not itemTooltip.IsOwned or not itemTooltip:IsOwned(owner) then return end
 
     local compare = WantsItemComparison()
-    if owner.fdjComparing == compare then return end
+    if owner.fdjComparing == compare then
+
+        if compare and owner.fdjGameAsked and not (ShoppingTooltip1 and ShoppingTooltip1:IsShown())
+            and not (compareTooltip1 and compareTooltip1:IsShown()) then
+            ShowComparisonTooltips(owner)
+        end
+
+        if compare and FDJ.gameCompareShown and ShoppingTooltip1 and ShoppingTooltip1:IsShown()
+            and compareTooltip1 and compareTooltip1:IsShown() then
+            compareTooltip1:Hide()
+            if compareTooltip2 then compareTooltip2:Hide() end
+        end
+        return
+    end
     owner.fdjComparing = compare
+    owner.fdjGameAsked = nil
 
     if compare then
         ShowComparisonTooltips(owner)
@@ -5652,7 +5738,16 @@ function FDJ.GameTooltipShiftCompare(owner)
             local shift = (IsShiftKeyDown and IsShiftKeyDown())
                 or (ForeverDungeonJournalDB and ForeverDungeonJournalDB.autoCompare == true) or false
             if shift then
-                if not self.fdjShift and GameTooltip_ShowCompareItem then pcall(GameTooltip_ShowCompareItem, GameTooltip) end
+
+
+
+                local now = (GetTime and GetTime()) or 0
+                local again = self.fdjShift and not (ShoppingTooltip1 and ShoppingTooltip1:IsShown())
+                    and now - (self.fdjAsked or 0) >= 0.2
+                if (not self.fdjShift or again) and GameTooltip_ShowCompareItem then
+                    self.fdjAsked = now
+                    pcall(GameTooltip_ShowCompareItem, GameTooltip)
+                end
             elseif self.fdjShift then
                 if ShoppingTooltip1 and ShoppingTooltip1:IsShown() then ShoppingTooltip1:Hide() end
                 if ShoppingTooltip2 and ShoppingTooltip2:IsShown() then ShoppingTooltip2:Hide() end
@@ -5796,6 +5891,7 @@ local function ShowItemTooltip(row)
     end
     local _, liveLink = ItemInfo(row.item[1])
     itemTooltip:SetHyperlink(liveLink or ("item:" .. row.item[1]))
+    if row.item.noLore and FDJ.HideItemLore then pcall(FDJ.HideItemLore, itemTooltip) end
     FDJ.AddUnseenItemHint(itemTooltip)
 
 
@@ -9641,6 +9737,26 @@ end
 
 
 
+
+
+
+
+FDJ.HideItemLore = function(tip)
+    local name = tip and tip.GetName and tip:GetName()
+    if not name then return end
+    for i = 2, tip:NumLines() or 0 do
+        local line = _G[name .. "TextLeft" .. i]
+        local text = line and FDJ.TipLineText(line)
+        if type(text) == "string" and text ~= "" then
+            local ok, r, g, b = pcall(line.GetTextColor, line)
+            if ok and type(r) == "number" and type(g) == "number" and type(b) == "number"
+                and r > 0.95 and g > 0.74 and g < 0.9 and b < 0.15 then
+                line:SetText("")
+            end
+        end
+    end
+end
+
 FDJ.PlaceStepItemButtons = function(items, startIndex, cursorY, width)
     frame.questStepItemButtons = frame.questStepItemButtons or {}
     local theme = THEMES[selectedDungeon] or THEMES["Hall of Thanes"]
@@ -10222,7 +10338,10 @@ local function RefreshPrerequisiteQuestDetail(step)
 
 
 
-        if turninMap and not sameNPC and turninButton and inLog and complete then
+
+
+
+        if turninMap and not sameNPC and turninButton and ((inLog and complete) or details.turninAlways) then
             turninButton:ClearAllPoints()
             turninButton.quest = nil
             turninButton.prereqLocation = (FDJ.LocalizeMapLocation and FDJ.LocalizeMapLocation(turninMap)) or turninMap
@@ -10661,7 +10780,9 @@ RefreshQuestDetail = function()
 
 
     local crumbNote = FDJ.IsBreadcrumbQuest and FDJ.IsBreadcrumbQuest(quest.id)
-    if crumbNote or (quest.warning and quest.warning ~= "") then
+
+
+    if crumbNote or (quest.warning and quest.warning ~= "" and (not quest.warningFaction or quest.warningFaction == selectedQuestFaction)) then
         if not frame.questWarningText then
             frame.questWarningText = frame.questDetailContent:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontNormal")
             FDJ.EnableTextItemLinks(frame.questWarningText)
@@ -10708,7 +10829,7 @@ RefreshQuestDetail = function()
             warningText = L("BREADCRUMB_NOTE") .. (own and ("\n\n" .. own) or "")
         end
         frame.questWarningText:SetText(warningText)
-        FDJ.WarningFont(frame.questWarningText)
+        FDJ.WarningFont(frame.questWarningText, quest.warningSmall)
         frame.questWarningText:Show()
         cursorY = cursorY + (frame.questWarningText:GetStringHeight() or 28) + 10
     elseif frame.questWarningText then
@@ -11105,7 +11226,16 @@ RefreshQuestDetail = function()
         if noteText and noteText ~= "" then
             frame.questNotesText:ClearAllPoints()
             frame.questNotesText:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
-            frame.questNotesText:SetText(noteText == quest.note and QuestField(quest.id, "note", quest.note) or noteText)
+            do
+                local text = noteText == quest.note and QuestField(quest.id, "note", quest.note) or noteText
+                local nq = type(quest.noteQuest) == "table" and quest.noteQuest or nil
+                if nq and type(text) == "string" and text:find("{quest}", 1, true) then
+                    local c = FDJ.WARNING_COLOR or { 0, 0.129, 1 }
+                    local colored = string.format("|cff%02x%02x%02x%s|r", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5), tostring(GetLoadedQuestTitle(nq.id, nq.name)))
+                    text = text:gsub("{quest}", function() return colored end)
+                end
+                frame.questNotesText:SetText(text)
+            end
             frame.questNotesText:SetTextColor(0.10, 0.065, 0.025)
             frame.questNotesText:Show()
             cursorY = cursorY + (frame.questNotesText:GetStringHeight() or 24)
@@ -14125,7 +14255,7 @@ RefreshBossList = function()
 
                 button.name:SetText(BossName(boss.name) .. "\n|cffb8ab94" .. DungeonName(boss.fdjDungeon) .. "|r")
             else
-                button.name:SetText(BossName(boss.name))
+                button.name:SetText(FDJ.BossListName and FDJ.BossListName(boss) or BossName(boss.name))
             end
 
             local isRare = boss.rare == true
@@ -14395,6 +14525,9 @@ end
 
 
 
+
+
+
 FDJ.SortLootRange = function(list, first, last, byMobs, uniqueFirst)
     if type(list) ~= "table" or not first or not last or last - first < 1 then return end
     local slice = {}
@@ -14448,8 +14581,8 @@ FDJ.SortLootRange = function(list, first, last, byMobs, uniqueFirst)
     table.sort(slice, function(a, b)
         if a.pin ~= b.pin then return a.pin < b.pin end
         if a.material ~= b.material then return a.material < b.material end
-        if a.unique ~= b.unique then return a.unique < b.unique end
         if a.quality ~= b.quality then return a.quality > b.quality end
+        if a.unique ~= b.unique then return a.unique < b.unique end
         if byMobs then
             if a.many ~= b.many then return a.many < b.many end
             for k = 1, #a.ranks do
@@ -14595,7 +14728,7 @@ RefreshLoot = function()
     end
     if FDJ.UpdateQuestsTBD then FDJ.UpdateQuestsTBD() end
 
-    frame.selectedBossName:SetText(BossName(boss.name))
+    frame.selectedBossName:SetText(FDJ.BossListName and FDJ.BossListName(boss) or BossName(boss.name))
     if frame.selectedBossRareBorder then
         frame.selectedBossRareBorder:SetShown(boss.rare == true)
     end
@@ -15810,11 +15943,55 @@ local function CreateGlobalSearchUI()
 
     FDJ.searchNamePending = FDJ.searchNamePending or {}
     FDJ.recipeSearchMiss = FDJ.recipeSearchMiss or {}
+
+
+
+
+
+
+
+
+
+    FDJ.searchWarm = FDJ.searchWarm or { queue = {}, queued = {}, asked = {} }
+    FDJ.SearchWarmTick = function()
+        local w = FDJ.searchWarm
+        if (GetTime and GetTime() or 0) < (FDJ.lookupsResumeAt or 0) then return end
+        local n = 0
+        while n < 15 and #w.queue > 0 do
+            local id = table.remove(w.queue)
+            n = n + 1
+            local liveName = ItemInfo(id)
+            if liveName and liveName ~= "" then searchNameCache[id] = liveName else w.asked[id] = true end
+        end
+        if #w.queue == 0 and w.ticker then
+            w.ticker:Cancel()
+            w.ticker = nil
+        end
+    end
+    FDJ.SearchWarmAdd = function(id)
+        local w = FDJ.searchWarm
+        if w.off == nil then
+            local locale = type(GetLocale) == "function" and GetLocale() or "enUS"
+            w.off = locale == "enUS" or locale == "enGB"
+        end
+        id = tonumber(id)
+        if w.off or not id or w.queued[id] then return end
+        w.queued[id] = true
+        w.queue[#w.queue + 1] = id
+        if not w.ticker and C_Timer and type(C_Timer.NewTicker) == "function" then
+            w.ticker = C_Timer.NewTicker(0.3, FDJ.SearchWarmTick)
+        end
+    end
     FDJ.SearchItemArrived = function(itemID)
         itemID = tonumber(itemID)
         if not itemID then return end
         FDJ.searchNamePending[itemID] = nil
         FDJ.recipeSearchMiss[itemID] = nil
+        if FDJ.searchWarm.asked[itemID] then
+            FDJ.searchWarm.asked[itemID] = nil
+            local liveName = ItemInfo(itemID)
+            if liveName and liveName ~= "" then searchNameCache[itemID] = liveName end
+        end
     end
     local function SearchText(value)
         local raw = tostring(value or "")
@@ -15866,14 +16043,24 @@ local function CreateGlobalSearchUI()
         local id, fallback = item[1], item[2]
         local known = id and searchNameCache[id]
         if known then return known end
-        local pending = FDJ.searchNamePending
-        if id and not pending[id] then
-            local liveName = ItemInfo(id)
-            if liveName and liveName ~= "" then
-                searchNameCache[id] = liveName
-                return liveName
+
+
+
+        id = tonumber(id)
+        if id then
+            local okC, cached = false, false
+            if C_Item and type(C_Item.IsItemDataCachedByID) == "function" then
+                okC, cached = pcall(C_Item.IsItemDataCachedByID, id)
             end
-            pending[id] = true
+            if okC and cached then
+                local liveName = ItemInfo(id)
+                if liveName and liveName ~= "" then
+                    searchNameCache[id] = liveName
+                    return liveName
+                end
+            elseif FDJ.SearchWarmAdd then
+                FDJ.SearchWarmAdd(id)
+            end
         end
         return FreeText(fallback or "")
     end
@@ -19027,6 +19214,12 @@ FDJ.events:SetScript("OnEvent", function(_, event, arg1, arg2)
 
 
         if success == false then return end
+
+
+        if FDJ.searchWarm and FDJ.searchWarm.asked[questID] then
+            if FDJ.SearchItemArrived then FDJ.SearchItemArrived(questID) end
+            return
+        end
         if FDJ.SearchItemArrived then FDJ.SearchItemArrived(questID) end
 
 

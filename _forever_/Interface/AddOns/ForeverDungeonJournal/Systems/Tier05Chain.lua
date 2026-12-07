@@ -405,7 +405,10 @@ Step(8961, {
     requiredItems = {
         { 21987, "Incendicite of Incendius", 1, "Dropped by Lord Incendius, Blackrock Depths" },
         { 21988, "Ember of Emberseer", 1, "Dropped by Pyroguard Emberseer, Upper Blackrock Spire" },
-        { 279415, "Ash of Asharell", 1, "Dropped by Executor Asharell, a cave in the Burning Steppes near 74, 66" },
+
+
+
+        { 279415, "Ash of Asharell", 1, "Dropped by Executor Asharell, a cave in the Burning Steppes near 74, 66", map = ASHARELL, noRouteStop = true },
         { 22014, "Hallowed Brazier", 1, "Sold by Argent Dawn quartermasters (Honored)" },
     },
 })
@@ -420,7 +423,19 @@ for id, r in pairs(RELICS) do
     Step(id, {
         objective = "Bring Bodley the " .. r[2] .. ", from " .. r[3] .. ".",
         pickup = AT_BODLEY, turnin = AT_BODLEY, map = BODLEY, turninMap = BODLEY, objectiveMap = r[4],
-        requiredItems = { { r[1], r[2], 1, "From " .. r[3] } },
+        requiredItems = { (function()
+            local item = { r[1], r[2], 1, "From " .. r[3] }
+
+
+
+
+
+
+
+
+            item.noLore, item.map, item.noRouteStop = true, r[4], true
+            return item
+        end)() },
         note = "Bodley gives one of four relics: the one in your quest log is yours.",
     })
 end
@@ -444,7 +459,12 @@ end
 Step(8970, {
     objective = "Gather 20 Bloodkelp from the Strashaz naga on Alcaz Island in Dustwallow Marsh and bring them to Bodley.",
     pickup = AT_BODLEY, turnin = AT_BODLEY, map = BODLEY, turninMap = BODLEY, objectiveMap = ALCAZ,
-    requiredItems = { { 22094, "Bloodkelp", 1, "From the Strashaz naga on Alcaz Island (20 needed)" } },
+
+
+
+
+
+    requiredItems = { { 22094, "Bloodkelp", 1, "From the Strashaz naga, also pick up on the floor, on Alcaz Island (20 needed)", map = ALCAZ, noRouteStop = true, noLore = true } },
 })
 Step(8994, {
     objective = "Bring Bodley 40 Blackrock Bracers and 1 Flask of Supreme Power.",
@@ -530,6 +550,13 @@ do
 
             return "|T" .. tostring(icon) .. ":28:28:0:0|t"
         end
+
+
+        FDJ.InlineItemLink = function(id, name)
+            local icon = InlineIcon(id)
+            return "|Hitem:" .. id .. "|h" .. (icon ~= "" and icon or name) .. "|h"
+        end
+        FDJ.ItemNameByID = ItemName
         local function EctoWarning()
             local lang = FDJ.GetLanguage and FDJ.GetLanguage() or "enUS"
             local text = ECTO_WARN[lang] or ECTO_WARN.enUS

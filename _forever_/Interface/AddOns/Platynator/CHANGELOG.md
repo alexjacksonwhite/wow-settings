@@ -1,8 +1,9 @@
 # Platynator
 
-## [552](https://github.com/TheMouseNest/Platynator/tree/552) (2026-12-01)
-[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/551...552) 
+## [554](https://github.com/TheMouseNest/Platynator/tree/554) (2026-12-06)
+[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/553...554) 
 
-- Update toc for 12.1.7  
-- Add class icons back  
-- Fix subtle bug with swapping sub-tabs on widgets breaking sliders  
+- Fix "IsMidnightNext" check excluding current Midnight (breaks interrupt marker)  
+- Update mouse media  
+- Cleanup  
+- Remove global locales table  

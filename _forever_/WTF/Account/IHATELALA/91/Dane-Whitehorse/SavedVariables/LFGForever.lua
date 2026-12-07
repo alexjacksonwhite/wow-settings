@@ -54,4 +54,10 @@ LFGForeverCharDB = {
 },
 },
 ["inviteMessage"] = "Hey! Want to join %dungeon_en%?",
+["raidManagerMembers"] = {
+["Dane Whitehorse"] = {
+["guid"] = "Player-6794-00B7B3EB",
+["slot"] = 1,
+},
+},
 }

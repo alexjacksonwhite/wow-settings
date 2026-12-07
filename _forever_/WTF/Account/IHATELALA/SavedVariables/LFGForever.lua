@@ -60,6 +60,7 @@ LFGForeverDB = {
 ["playerSortOrder"] = "newest",
 ["showActivityLevelRanges"] = true,
 ["showAllLevelRanges"] = true,
+["showChatMessages"] = true,
 ["showListingNotes"] = true,
 ["showMinimapButton"] = false,
 ["showPlayerRatings"] = false,

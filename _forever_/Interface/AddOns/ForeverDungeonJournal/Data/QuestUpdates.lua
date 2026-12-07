@@ -3269,7 +3269,21 @@ do
                 q.requiredItem = { 258296, "Vial of Earth Song Water", 1, 1, "From the small geyser in the pools Rotgrip swims around in, Maraudon" }
                 q.rewards = "Choose: Overgrown Cuffs or Thornplated Cord\n11,100 XP"
                 q.rewardSummary = ""
-                q.note = "Back at the Forlorn Gardens, use the vial on the burning tree next to Woodwyrd, not on Woodwyrd himself. Afterwards Woodwyrd sends you to the Bristleback Retreat (Passing the Blame), which leads to Agamaggan's Blood."
+
+
+
+
+
+
+
+
+                q.note = "Back at the Forlorn Gardens, use the vial on the burning tree next to Woodwyrd, not on Woodwyrd himself. Leads to {quest}. You can just solo the quest outside of the RFD entrance."
+                q.noteQuest = { id = 93604, name = "Agamaggan's Blood" }
+
+
+
+                q.warning = "Leads to an RFD outside quest. At this level, you can just go and solo it."
+                q.warningTop = true
             end
         end
     end
@@ -5494,6 +5508,234 @@ end
 
 
 
+do
+    local page = FDJ.ONYXIA_PAGE and FDJ.DB and FDJ.DB[FDJ.ONYXIA_PAGE]
+    if page then page.noArrow = { Horde = true } end
+    local D = FDJ.QUEST_PREREQ_DETAILS
+    local function Spot(mapID, x, y, label, who, extra)
+        local t = { mapID = mapID, x = x, y = y, label = label, targetName = who }
+        for k, v in pairs(extra or {}) do t[k] = v end
+        return t
+    end
+    local function Door(dungeon, hintKey)
+        local e = FDJ.DB and FDJ.DB[dungeon] and FDJ.DB[dungeon].entrance
+        if type(e) ~= "table" then return nil end
+        local t = {}
+        for k, v in pairs(e) do t[k] = v end
+        t.questNamed = true
+        t.hintKey = hintKey
+
+
+
+
+
+        t.noteKey, t.noteArg, t.noteArgDungeon = "ONY_ENTER_DUNGEON", dungeon, true
+        return t
+    end
+    local HELENDIS = D[4182] and D[4182].map
+    local SOLOMON = Spot(1433, 0.249, 0.444, "Magistrate Solomon \226\128\148 Redridge Mountains", "Magistrate Solomon")
+    local BOLVAR = D[4185] and D[4185].map
+
+
+
+
+    local PRESTOR = Spot(1453, 0.801, 0.382, "Lady Katrana Prestor \226\128\148 Stormwind Keep", "Lady Katrana Prestor", { noteKey = "ONY_PRESTOR_WAIT" })
+    local MAXWELL = D[4224] and D[4224].map
+    local JOHN = Spot(1428, 0.650, 0.238, "Ragged John \226\128\148 cave north of the Ruins of Thaurissan, Burning Steppes", "Ragged John")
+    local DRAGONKIN = Spot(1428, 0.910, 0.520, "Black dragonkin \226\128\148 east of Morgan's Vigil, Burning Steppes", nil, { markerType = "location" })
+    local ROWE = Spot(1453, 0.742, 0.903, "Squire Rowe \226\128\148 Stormwind's gates", "Squire Rowe")
+    local REGINALD = Spot(1429, 0.320, 0.492, "Reginald Windsor \226\128\148 Elwynn Forest", "Reginald Windsor")
+
+
+
+
+
+    local KEEP = Spot(1453, 0.797, 0.388, "Stormwind Keep \226\128\148 Reginald Windsor's march", nil, { markerType = "location", noteKey = "ONY_FOLLOW_WINDSOR", noPointer = true })
+    local HALEH = (FDJ.QUEST_START_MAPS and FDJ.QUEST_START_MAPS[6502]) or Spot(1452, 0.544, 0.512, "Haleh \226\128\148 Winterspring", "Haleh")
+    local function Set(id, fields)
+        if D[id] then for k, v in pairs(fields) do if v ~= nil then D[id][k] = v end end end
+    end
+    Set(4182, { turninMap = HELENDIS, objectiveMap = DRAGONKIN })
+    Set(4183, { turninMap = SOLOMON })
+    Set(4184, { map = SOLOMON, turninMap = BOLVAR })
+    Set(4185, { turninMap = BOLVAR, objectiveMap = PRESTOR })
+    Set(4186, { turninMap = SOLOMON })
+    Set(4223, { map = SOLOMON, turninMap = MAXWELL })
+    Set(4224, { turninMap = MAXWELL, objectiveMap = JOHN })
+
+
+
+
+
+    Set(4241, { objectiveMap = Door("Blackrock Depths", "ONY_WINDSOR_PRISON"), arrowAt = Door("Blackrock Depths", "ONY_WINDSOR_PRISON") })
+    Set(4242, { arrowAt = Door("Blackrock Depths", "ONY_WINDSOR_PRISON"), turninMap = MAXWELL })
+    Set(4264, { arrowAt = Door("Blackrock Depths", "ONY_CRUMPLED_NOTE") })
+    Set(4282, { arrowAt = Door("Blackrock Depths", "ONY_WINDSOR_INFO") })
+    Set(4322, { arrowAt = Door("Blackrock Depths", "ONY_WINDSOR_PRISON"), objectiveMap = Door("Blackrock Depths", "ONY_JAIL_BREAK"), turninMap = MAXWELL })
+    Set(6402, { objectiveMap = ROWE, turninMap = REGINALD })
+    Set(6403, { objectiveMap = KEEP, turninMap = BOLVAR })
+    Set(6501, { turninMap = HALEH })
+
+
+    for _, quest in ipairs((page and page.quests) or {}) do
+        if quest.id == 6502 and quest.objectiveMap == nil then quest.objectiveMap = Door("Upper Blackrock Spire") end
+    end
+
+    FDJ.ARROW_VIAS = FDJ.ARROW_VIAS or {}
+
+
+
+    local RUNE = "Through the Mazthoril cave to the rune at its far end: step on it\nOr do the jump skip: look up the Haleh jump trick"
+    FDJ.ARROW_VIAS[string.format("%s|%.4f|%.4f", tostring(HALEH.mapID), HALEH.x, HALEH.y)] = {
+        { mapID = 1452, x = 0.528, y = 0.558, label = RUNE, labelNear = 700 },
+    }
+
+    local ids = FDJ.ARROW_NPC_IDS
+    if type(ids) == "table" then
+        if ids["Lady Katrana Prestor"] == nil then ids["Lady Katrana Prestor"] = 1749 end
+        if ids["Squire Rowe"] == nil then ids["Squire Rowe"] = 17804 end
+    end
+
+
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    local PLACES = { SOLOMON.label, PRESTOR.label, JOHN.label, DRAGONKIN.label, ROWE.label, KEEP.label, RUNE }
+    for lang, list in pairs({
+        deDE = { "Magistrat Solomon \226\128\148 Rotkammgebirge", "Lady Katrana Prestor \226\128\148 Burg Sturmwind", "Ragged John \226\128\148 Höhle nördlich der Ruinen von Thaurissan, Brennende Steppe", "Schwarze Drachkin \226\128\148 östlich von Morgans Wacht, Brennende Steppe", "Knappe Rowe \226\128\148 Tore von Sturmwind", "Burg Sturmwind \226\128\148 Reginald Windsors Marsch", "Durch die Höhle von Mazthoril zur Rune an ihrem Ende: tretet darauf\nOder nehmt die Sprung-Abkürzung: sucht nach dem Haleh-Sprungtrick" },
+        frFR = { "Magistrat Solomon \226\128\148 Les Carmines", "Dame Katrana Prestor \226\128\148 Donjon de Hurlevent", "Ragged John \226\128\148 grotte au nord des ruines de Thaurissan, Steppes ardentes", "Draconiens noirs \226\128\148 à l'est du Guet de Morgan, Steppes ardentes", "Écuyer Rowe \226\128\148 portes de Hurlevent", "Donjon de Hurlevent \226\128\148 la marche de Reginald Windsor", "Par la grotte de Mazthoril jusqu'à la rune au fond : marchez dessus\nOu prenez le raccourci en sautant : cherchez l'astuce du saut vers Haleh" },
+        esES = { "Magistrado Solomon \226\128\148 Montañas Crestagrana", "Lady Katrana Prestor \226\128\148 Castillo de Ventormenta", "Ragged John \226\128\148 cueva al norte de las Ruinas de Thaurissan, Estepas Ardientes", "Dragonantes negros \226\128\148 al este de la Vigilia de Morgan, Estepas Ardientes", "Escudero Rowe \226\128\148 puertas de Ventormenta", "Castillo de Ventormenta \226\128\148 la marcha de Reginald Windsor", "Por la cueva de Mazthoril hasta la runa del fondo: písala\nO usa el atajo saltando: busca el truco del salto a Haleh" },
+        itIT = { "Magistrate Solomon \226\128\148 Redridge Mountains", "Lady Katrana Prestor \226\128\148 Stormwind Keep", "Ragged John \226\128\148 grotta a nord delle rovine di Thaurissan, Burning Steppes", "Dragonidi neri \226\128\148 a est di Morgan's Vigil, Burning Steppes", "Squire Rowe \226\128\148 porte di Stormwind", "Stormwind Keep \226\128\148 la marcia di Reginald Windsor", "Attraverso la grotta di Mazthoril fino alla runa in fondo: calpestala\nOppure prendi la scorciatoia col salto: cerca il trucco del salto per Haleh" },
+        ptBR = { "Magistrado Solomon \226\128\148 Montanhas Cristarrubra", "Lady Katrana Prestor \226\128\148 Fortaleza de Ventobravo", "Ragged John \226\128\148 caverna ao norte das Ruínas de Thaurissan, Estepes Ardentes", "Dragonantes negros \226\128\148 a leste da Vigília de Morgan, Estepes Ardentes", "Escudeiro Rowe \226\128\148 portões de Ventobravo", "Fortaleza de Ventobravo \226\128\148 a marcha de Reginald Windsor", "Pela caverna de Mazthoril até a runa no fundo: pise nela\nOu pegue o atalho pulando: procure o truque do pulo até Haleh" },
+        ruRU = { "Судья Соломон \226\128\148 Красногорье", "Леди Катрана Престор \226\128\148 Крепость Штормграда", "Ragged John \226\128\148 пещера к северу от руин Тауриссана, Пылающие степи", "Черные драконы \226\128\148 к востоку от Дозора Моргана, Пылающие степи", "Оруженосец Роу \226\128\148 ворота Штормграда", "Крепость Штормграда \226\128\148 шествие Реджинальда Виндзора", "Через пещеру Мазторил к руне в ее конце: встаньте на нее\nИли срежьте путь прыжком: поищите трюк с прыжком к Haleh" },
+        koKR = { "Magistrate Solomon \226\128\148 붉은마루 산맥", "Lady Katrana Prestor \226\128\148 스톰윈드 왕궁", "Ragged John \226\128\148 타우릿산 폐허 북쪽 동굴, 불타는 평원", "검은 용족 \226\128\148 모건의 감시탑 동쪽, 불타는 평원", "Squire Rowe \226\128\148 스톰윈드 성문", "스톰윈드 왕궁 \226\128\148 Reginald Windsor의 행진", "마즈소릴 동굴 끝의 룬까지 가서 그 위에 서세요\n또는 점프 지름길을 이용하세요: Haleh 점프 요령을 찾아보세요" },
+        zhCN = { "Magistrate Solomon \226\128\148 赤脊山", "Lady Katrana Prestor \226\128\148 暴风要塞", "Ragged John \226\128\148 索瑞森废墟北边的山洞，燃烧平原", "黑龙 \226\128\148 摩根的岗哨东边，燃烧平原", "Squire Rowe \226\128\148 暴风城大门", "暴风要塞 \226\128\148 Reginald Windsor的行进", "穿过麦索瑞尔洞穴到尽头的符文：踩上去\n或者走跳跃捷径：搜索 Haleh 跳跃技巧" },
+        zhTW = { "Magistrate Solomon \226\128\148 赤脊山", "Lady Katrana Prestor \226\128\148 暴風要塞", "Ragged John \226\128\148 索瑞森廢墟北邊的山洞，燃燒平原", "黑龍 \226\128\148 摩根的崗哨東邊，燃燒平原", "Squire Rowe \226\128\148 暴風城大門", "暴風要塞 \226\128\148 Reginald Windsor的行進", "穿過麥索瑞爾洞穴到盡頭的符文：踩上去\n或者走跳躍捷徑：搜尋 Haleh 跳躍技巧" },
+    }) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        for i, english in ipairs(PLACES) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+    local lines = {
+        enUS = { "In the prison of Blackrock Depths (the Detention Block)", "Kill Dark Iron dwarves inside Blackrock Depths until the note drops",
+            "Inside Blackrock Depths: Golem Lord Argelmach and General Angerforge carry the information", "Inside Blackrock Depths: free his friends and get his gear back",
+            "Follow Reginald Windsor to the keep and protect him" },
+        deDE = { "Im Gefängnis der Schwarzfelstiefen (der Haftblock)", "Tötet Dunkeleisenzwerge in den Schwarzfelstiefen, bis der Zettel droppt",
+            "In den Schwarzfelstiefen: Golemlord Argelmach und General Zornesschmied tragen die Informationen", "In den Schwarzfelstiefen: befreit seine Freunde und holt seine Ausrüstung zurück",
+            "Folgt Reginald Windsor zur Burg und beschützt ihn" },
+        frFR = { "Dans la prison des Profondeurs de Blackrock (le quartier de détention)", "Tuez des nains Sombrefer dans les Profondeurs de Blackrock jusqu'à ce que la note tombe",
+            "Dans les Profondeurs de Blackrock : le Seigneur golem Argelmach et le Général Forgehargne portent les informations", "Dans les Profondeurs de Blackrock : libérez ses amis et récupérez son équipement",
+            "Suivez Reginald Windsor jusqu'au donjon et protégez-le" },
+        esES = { "En la prisión de las Profundidades de Roca Negra (el bloque de detención)", "Mata enanos Hierro Negro en las Profundidades de Roca Negra hasta que caiga la nota",
+            "En las Profundidades de Roca Negra: el Señor Gólem Argelmach y el General Forjira llevan la información", "En las Profundidades de Roca Negra: libera a sus amigos y recupera su equipo",
+            "Sigue a Reginald Windsor hasta el castillo y protégelo" },
+        itIT = { "Nella prigione di Blackrock Depths (il blocco di detenzione)", "Uccidi i nani Dark Iron dentro Blackrock Depths finché non cade il biglietto",
+            "Dentro Blackrock Depths: Golem Lord Argelmach e General Angerforge portano le informazioni", "Dentro Blackrock Depths: libera i suoi amici e recupera il suo equipaggiamento",
+            "Segui Reginald Windsor fino al castello e proteggilo" },
+        ptBR = { "Na prisão das Profundezas da Rocha Negra (o bloco de detenção)", "Mate anões Ferro Negro nas Profundezas da Rocha Negra até o bilhete cair",
+            "Nas Profundezas da Rocha Negra: o Lorde Golem Argelmach e o General Forjaversa levam as informações", "Nas Profundezas da Rocha Negra: liberte os amigos dele e recupere o equipamento",
+            "Siga Reginald Windsor até a fortaleza e proteja-o" },
+        ruRU = { "В тюрьме Глубин Черной горы (тюремный блок)", "Убивайте дворфов Черного Железа в Глубинах Черной горы, пока не выпадет записка",
+            "В Глубинах Черной горы: сведения у Повелителя големов Аргелмаха и Генерала Кузни Гнева", "В Глубинах Черной горы: освободите его друзей и верните его снаряжение",
+            "Следуйте за Реджинальдом Виндзором до крепости и защищайте его" },
+        koKR = { "검은바위 나락의 감옥(구금 구역)에 있습니다", "쪽지가 나올 때까지 검은바위 나락의 검은무쇠 드워프를 처치하세요",
+            "검은바위 나락: 골렘 군주 아젤마크와 사령관 앵거포지가 정보를 가지고 있습니다", "검은바위 나락: 그의 친구들을 풀어 주고 장비를 되찾으세요",
+            "Reginald Windsor를 따라 왕궁까지 가며 그를 보호하세요" },
+        zhCN = { "在黑石深渊的监狱里（禁闭室）", "在黑石深渊里击杀黑铁矮人，直到掉落那张纸条",
+            "在黑石深渊里：傀儡统帅阿格曼奇和安格弗将军身上有情报", "在黑石深渊里：救出他的朋友，拿回他的装备",
+            "跟随Reginald Windsor前往要塞并保护他" },
+        zhTW = { "在黑石深淵的監獄裡（禁閉室）", "在黑石深淵裡擊殺黑鐵矮人，直到掉落那張紙條",
+            "在黑石深淵裡：傀儡統帥阿格曼奇和安格弗將軍身上有情報", "在黑石深淵裡：救出他的朋友，拿回他的裝備",
+            "跟隨Reginald Windsor前往要塞並保護他" },
+    }
+    lines.esMX = lines.esES
+    local KEYS = { "ONY_WINDSOR_PRISON", "ONY_CRUMPLED_NOTE", "ONY_WINDSOR_INFO", "ONY_JAIL_BREAK", "ONY_FOLLOW_WINDSOR" }
+    for locale, list in pairs(lines) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t then
+            for i, key in ipairs(KEYS) do
+                if t[key] == nil then t[key] = list[i] end
+            end
+        end
+    end
+
+    local wait = {
+        enUS = "If someone is doing the Onyxia event, wait until\nit's over before speaking to Lady Katrana Prestor",
+        deDE = "Wenn gerade jemand das Onyxia-Event macht, wartet, bis es\nvorbei ist, bevor Ihr mit Lady Katrana Prestor sprecht",
+        frFR = "Si quelqu'un fait l'événement d'Onyxia, attendez qu'il\nsoit terminé avant de parler à Dame Katrana Prestor",
+        esES = "Si alguien está haciendo el evento de Onyxia, espera a\nque termine antes de hablar con Lady Katrana Prestor",
+        itIT = "Se qualcuno sta facendo l'evento di Onyxia, aspetta che\nfinisca prima di parlare con Lady Katrana Prestor",
+        ptBR = "Se alguém estiver fazendo o evento da Onyxia, espere\nterminar antes de falar com Lady Katrana Prestor",
+        ruRU = "Если кто-то сейчас проходит событие с Ониксией,\nдождитесь его окончания, прежде чем\nговорить с леди Катраной Престор",
+        koKR = "누군가 오닉시아 이벤트를 진행 중이면\n끝날 때까지 기다린 뒤 Lady Katrana Prestor에게 말을 거세요",
+        zhCN = "如果有人正在进行奥妮克希亚事件，\n请等它结束后再和Lady Katrana Prestor对话",
+        zhTW = "如果有人正在進行奧妮克希亞事件，\n請等它結束後再和Lady Katrana Prestor對話",
+    }
+    wait.esMX = wait.esES
+    for locale, text in pairs(wait) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t and t.ONY_PRESTOR_WAIT == nil then t.ONY_PRESTOR_WAIT = text end
+    end
+
+    local enter = {
+        enUS = "Find a group and enter %s",
+        deDE = "Such dir eine Gruppe für %s und geh hinein",
+        frFR = "Trouvez un groupe pour %s et entrez",
+        esES = "Busca un grupo para %s y entra",
+        itIT = "Trova un gruppo per %s ed entra",
+        ptBR = "Encontre um grupo para %s e entre",
+        ruRU = "Найдите группу в «%s» и войдите",
+        koKR = "%s 파티를 구하고 들어가세요",
+        zhCN = "组队前往%s并进入",
+        zhTW = "組隊前往%s並進入",
+    }
+    enter.esMX = enter.esES
+    for locale, text in pairs(enter) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t and t.ONY_ENTER_DUNGEON == nil then t.ONY_ENTER_DUNGEON = text end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    FDJ.ARROW_BEYOND = FDJ.ARROW_BEYOND or {}
+    local ROCK = { mapID = 1428, x = 0.2896, y = 0.2893 }
+    local depths = { area = 25, centre = ROCK, radius = 255,
+        { mapID = 1428, x = 0.2896, y = 0.2893, reach = 14 },
+        { mapID = 1427, x = 0.3214, y = 0.9469, reach = 22 },
+        { mapID = 1427, x = 0.2681, y = 0.7256 } }
+    local spire = { area = 25, centre = ROCK, radius = 255,
+        { mapID = 1427, x = 0.4051, y = 0.9594 } }
+    FDJ.ARROW_BEYOND[string.format("%s|%.4f|%.4f", "1427", 0.348, 0.840)] = {
+        ["Blackrock Depths"] = depths, ["Lower Blackrock Spire"] = spire, ["Upper Blackrock Spire"] = spire,
+    }
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 do
     FDJ.ARROW_VIAS = FDJ.ARROW_VIAS or {}
@@ -6161,6 +6403,63 @@ do
 
 
     if d then d.warning, d.warningTop = "You can either do the Divine Retribution chain or kill the level 54 elite drake.", true end
+end
+
+
+
+
+
+
+
+
+
+
+do
+    local d = FDJ.QUEST_PREREQ_DETAILS and FDJ.QUEST_PREREQ_DETAILS[4121]
+    if type(d) == "table" then
+        d.warning, d.warningTop = "If you lose your shackles, you can get them from the turn in NPC.", true
+        d.turninMap = { mapID = 1418, x = 0.059, y = 0.476, label = "Lexlort \226\128\148 Badlands", targetName = "Lexlort" }
+
+
+
+        d.turninAlways = true
+    end
+end
+
+
+
+
+
+
+
+
+
+do
+    local lbrs = FDJ.DB and FDJ.DB["Lower Blackrock Spire"]
+    for _, q in ipairs((lbrs and lbrs.quests) or {}) do
+        if type(q) == "table" and q.id == 4866 then
+            q.warning, q.warningFaction = "Set your Hearthstone to Kargath, and use it after getting the poison from the spider boss.", "Horde"
+        end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+do
+    local lbrs = FDJ.DB and FDJ.DB["Lower Blackrock Spire"]
+    for _, q in ipairs((lbrs and lbrs.quests) or {}) do
+        if type(q) == "table" and q.id == 4867 then
+            q.warning = "Loot the pike from the wall where the 2 orcs are sleeping. First part of the dungeon before the ogres."
+            q.warningSmall = true
+        end
+    end
 end
 
 

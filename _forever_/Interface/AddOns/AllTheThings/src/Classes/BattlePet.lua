@@ -45,22 +45,67 @@ local function CacheInfo(t, field)
 	end
 	if field then return _t[field]; end
 end
+-- The most copies of a given speciesID which can be owned at once (filled together with CollectedSpeciesHelper)
+local SpeciesLimitHelper = {}
 -- Returns how many of a given speciesID are currently collected
 local CollectedSpeciesHelper = setmetatable({}, {
 	__index = function(t, key)
 		if key and key > 0 then
-			local num = C_PetJournal_GetNumCollectedInfo(key)
-			-- app.PrintDebug("SPECIES->NUM",key,num)
+			local num, limit = C_PetJournal_GetNumCollectedInfo(key)
+			-- app.PrintDebug("SPECIES->NUM",key,num,limit)
 			if not num then
 				-- app.PrintDebug("SpeciesID " .. key .. " was not found.")
 				num = 0
 			end
 			t[key] = num
+			SpeciesLimitHelper[key] = limit
 			return num
 		end
 		return 0
 	end
 });
+-- Species whose copy limit reported by the game is wrong: [speciesID] = the real limit
+local MaxCopyExceptions = {
+	-- none known yet
+}
+-- Optional (Track:BattlePetMaxCopies): a species is only 'saved' once the most copies the game allows are owned.
+-- It still counts as one collected Thing as soon as one copy is owned.
+local MAX_COPIES_SETTING = "Track:BattlePetMaxCopies"
+local function IsTrackingMaxCopies()
+	return app.Settings:Get(MAX_COPIES_SETTING)
+end
+-- Returns the owned count and the copy limit of the species
+local function GetOwnedAndLimit(speciesID)
+	local owned = CollectedSpeciesHelper[speciesID]
+	return owned, MaxCopyExceptions[speciesID] or SpeciesLimitHelper[speciesID] or 1
+end
+-- Returns the owned count and limit only when max copies are tracked and the species allows more than one copy,
+-- or more copies are owned than the limit allows (a lowered limit or an old character can leave e.g. 3/1)
+local function GetCopyProgress(speciesID)
+	if not speciesID or not IsTrackingMaxCopies() then return end
+	local owned, limit = GetOwnedAndLimit(speciesID)
+	if limit > 1 or owned > limit then
+		return owned, limit
+	end
+end
+local function GetCopyProgressText(owned, limit)
+	local Color = app.Modules.Color
+	return Color.Colorize(owned .. "/" .. limit, Color.GetProgressColor(owned / limit))
+end
+-- With Max Copies on, any copy count change updates the windows fully: a direct update of the species only
+-- re-checks its headers by their progress, so it would leave a header behind once the last copy is owned,
+-- or hide the header (and with it the species) when its first copy is learned
+local function RefreshCopyCounts()
+	app.WipeSearchCache()
+	app.HandleEvent("OnUpdateWindows", true)
+end
+-- Keeps species which are owned, but not to their limit, visible while Collected Things are hidden
+local function OnSetVisibilityForMissingCopies(t)
+	local owned, limit = GetCopyProgress(t[KEY])
+	if owned and owned > 0 and owned < limit then
+		return 2
+	end
+end
 local PetIDSpeciesIDHelper = setmetatable({}, {
 	-- this metafunction seems to never be utilized... but guess it can stay for now
 	__index = function(t, key)
@@ -91,7 +136,13 @@ app.CreateSpecies = app.CreateClass(CLASSNAME, KEY, {
 	end,
 	saved = function(t)
 		local id = t[KEY]
-		local saved = CollectedSpeciesHelper[id] > 0
+		local saved
+		if IsTrackingMaxCopies() then
+			local owned, limit = GetOwnedAndLimit(id)
+			saved = owned > 0 and owned >= limit
+		else
+			saved = CollectedSpeciesHelper[id] > 0
+		end
 		-- weird bug where ATT fails to scan battle pets,
 		-- can manually make it collected when checking the saved state (i.e. displayed in a row)
 		-- character collected
@@ -104,7 +155,18 @@ app.CreateSpecies = app.CreateClass(CLASSNAME, KEY, {
 		end
 	end,
 	text = function(t)
-		return t.link or cache.GetCachedField(t, "text", CacheInfo);
+		local text = t.link or cache.GetCachedField(t, "text", CacheInfo);
+		-- Show the owned count (e.g. 2/3) once at least one copy is owned
+		local owned, limit = GetCopyProgress(t[KEY])
+		if owned and owned > 0 and text then
+			return text .. " (" .. GetCopyProgressText(owned, limit) .. ")"
+		end
+		return text
+	end,
+	OnSetVisibility = function(t)
+		if IsTrackingMaxCopies() then
+			return OnSetVisibilityForMissingCopies
+		end
 	end,
 	icon = function(t)
 		return cache.GetCachedField(t, "icon", CacheInfo);
@@ -142,6 +204,7 @@ function(t) return t.itemID end);
 
 app.AddEventHandler("OnRefreshCollections", function()
 	wipe(CollectedSpeciesHelper)
+	wipe(SpeciesLimitHelper)
 	local acct, char, none = {}, {}, {}
 	local num
 
@@ -202,6 +265,9 @@ app.AddEventRegistration("NEW_PET_ADDED", function(petID, speciesID)
 		if CollectedSpeciesHelper[speciesID] == 1 then
 			app.SetThingCollected(KEY, speciesID, not PerCharacterSpecies[speciesID], true)
 		end
+		if IsTrackingMaxCopies() then
+			app.CallbackHandlers.Callback(RefreshCopyCounts)
+		end
 	end
 end)
 -- at some point speciesID began to be included in the Event payload, huzzah!
@@ -215,6 +281,9 @@ app.AddEventRegistration("PET_JOURNAL_PET_DELETED", function(petID, speciesID)
 		if CollectedSpeciesHelper[speciesID] == 0 then
 			-- app.PrintDebug("Pet Missing",speciesID);
 			app.SetThingCollected(KEY, speciesID, not PerCharacterSpecies[speciesID])
+		end
+		if IsTrackingMaxCopies() then
+			app.CallbackHandlers.Callback(RefreshCopyCounts)
 		end
 	end
 end)
@@ -236,7 +305,12 @@ if C_PetJournal_GetPetStats then
 								index = index + 1;
 								if index == 1 then
 									tooltipInfo[#tooltipInfo+1] = { left = " " }
-									tooltipInfo[#tooltipInfo+1] = { left = app.L.OWNED_PETS }
+									-- with max copies tracked, show how many of the limit are owned (e.g. 2/3)
+									local owned, limit = GetCopyProgress(speciesID)
+									tooltipInfo[#tooltipInfo+1] = {
+										left = app.L.OWNED_PETS,
+										right = owned and GetCopyProgressText(owned, limit),
+									}
 								end
 								local health, maxHealth, power, speed, rarity;
 								if petID and canBattle ~= false then

@@ -541,6 +541,11 @@ local function MakeCell(parent)
             GameTooltip:AddLine(L("TIER_PIECE_TIP"), 0.35, 1.00, 0.35)
         end
         GameTooltip:Show()
+
+
+
+
+        if FDJ.GameTooltipShiftCompare then FDJ.GameTooltipShiftCompare(self) end
     end)
     cell:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
     cell:SetScript("OnClick", function(self)

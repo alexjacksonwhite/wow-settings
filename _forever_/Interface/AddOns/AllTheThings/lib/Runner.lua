@@ -10,6 +10,7 @@ local _, app = ...;
 --- @type function,function,function,function,function,function,function,function,function,function,function,
 local math_max, tonumber, unpack, coroutine, type, select, tremove, pcall,xpcall, C_Timer_After,GetTimePreciseSec
 	= math.max, tonumber, unpack, coroutine, type, select, tremove, pcall,xpcall, C_Timer.After,GetTimePreciseSec
+local debugprofilestop = debugprofilestop
 --- @type function,function,function,function,
 local c_create, c_yield, c_resume, c_status
 	= coroutine.create, coroutine.yield, coroutine.resume, coroutine.status;
@@ -186,7 +187,7 @@ local function CreateRunner(name)
 	local OnStart, OnReset
 	local Name = "Runner:"..name;
 	local QueueIndex, RunIndex = 1, 1
-	local Pushed, perFrame
+	local Pushed, perFrame, RepeatStep
 	local function SetPerFrame(count)
 		Config.PerFrame = math_max(1, tonumber(count) or 1);
 		-- app.PrintDebug("FR.PerFrame."..name,Config.PerFrame)
@@ -230,12 +231,21 @@ local function CreateRunner(name)
 				while func do
 					perFrame = perFrame - 1;
 					params = ParameterBucketQueue[RunIndex];
+					local Timing = app.Timing
+					local started = Timing and Timing.Enabled and Timing.Begin()
 					if params then
 						-- app.PrintDebug("FRC.Run.N."..name,RunIndex,unpack(params))
 						xpcall(func, err, unpack(params));
 					else
 						-- app.PrintDebug("FRC.Run.1."..name,RunIndex,ParameterSingleQueue[RunIndex])
 						xpcall(func, err, ParameterSingleQueue[RunIndex]);
+					end
+					if started then Timing.End(Timing.GetStepName(name, func), started) end
+					if RepeatStep then
+						-- the function asked to run again: stay on it and continue next frame
+						RepeatStep = nil
+						RunIndex = RunIndex - 1
+						perFrame = 0
 					end
 					-- app.PrintDebug("FRC.Done."..name,RunIndex)
 					if perFrame <= 0 then
@@ -275,7 +285,10 @@ local function CreateRunner(name)
 	local function StackRun()
 		-- app.PrintDebug("Stack.Run",Name)
 		if c_status(RunnerCoroutine) == "dead" then SetRunnerCoroutine() end
+		local Timing = app.Timing
+		local started = Timing and Timing.Enabled and Timing.Begin()
 		local ok, err = c_resume(RunnerCoroutine);
+		if started then Timing.End("runner frame: " .. name, started) end
 		if ok then
 			if err == false then
 				-- app.PrintDebug("Stack.Run.Complete",Name)
@@ -297,6 +310,8 @@ local function CreateRunner(name)
 					error("Must be a 'function' type!")
 				end
 				FunctionQueue[QueueIndex] = func;
+				local Timing = app.Timing
+				if Timing and Timing.Enabled then Timing.NameCallback(func) end
 				-- app.PrintDebug("FR.Run."..name,QueueIndex,...)
 				local arrs = select("#", ...);
 				if arrs == 1 then
@@ -317,6 +332,8 @@ local function CreateRunner(name)
 				error("Must be a 'function' type!")
 			end
 			FunctionQueue[QueueIndex] = func;
+			local Timing = app.Timing
+			if Timing and Timing.Enabled then Timing.NameCallback(func) end
 			-- app.PrintDebug("FR.Queue."..name,QueueIndex,...)
 			local arrs = select("#", ...);
 			if arrs == 1 then
@@ -340,6 +357,10 @@ local function CreateRunner(name)
 		DefaultOnReset = function(func)
 			OnReset = func
 		end,
+		-- Can be called by a function while the Runner is running it: the same function with the same parameters
+		-- runs again on the next frame, before anything else in the queue. For work which takes many frames
+		-- but has to finish before the functions queued behind it.
+		RepeatNextFrame = function() RepeatStep = true end,
 		-- Return the current PerFrame of the Runner
 		GetPerFrame = function() return Config.PerFrame end,
 		-- Return if the Runner is currently Running
@@ -356,6 +377,36 @@ local function CreateRunner(name)
 		else
 			Runner.Run(SetPerFrame, count);
 		end
+	end
+
+	-- Adds a function whose work may take many frames. It runs inside a coroutine and is called with a 'pause'
+	-- function followed by the given parameters. It should call pause() often (e.g. for each item of a loop):
+	-- once the function has used 'budgetMs' milliseconds of a frame, that call returns on the next frame.
+	-- The functions queued behind it wait until it is done.
+	Runner.RunPausable = function(func, budgetMs, ...)
+		if type(func) ~= "function" then
+			error("Must be a 'function' type!")
+		end
+		local started, calls = 0, 0
+		local function pause()
+			-- only look at the clock every so often, so that pause() is cheap to call
+			calls = calls + 1
+			if calls >= 50 then
+				calls = 0
+				if debugprofilestop() - started >= budgetMs then c_yield() end
+			end
+		end
+		local co = c_create(func)
+		Runner.Run(function(...)
+			started = debugprofilestop()
+			-- (the parameters are only received by the function the first time)
+			local ok, msg = c_resume(co, pause, ...)
+			if not ok then
+				err(msg)
+			elseif c_status(co) ~= "dead" then
+				RepeatStep = true
+			end
+		end, ...)
 	end
 
 	Runner.Reset = Reset -- for testing

@@ -4382,6 +4382,46 @@ end
 
 
 
+
+
+
+function ForeverDungeonJournal_ToggleTracker()
+    if FDJ.IsRunTrackerOn() then
+        FDJ.ToggleRunTracker(false)
+        if FDJ.trackerHint then FDJ.trackerHint:Hide() end
+        FDJ.SetTrackerHidden(true)
+        if FDJ.RefreshRunLog then FDJ.RefreshRunLog() end
+        return
+    end
+    local slash = SlashCmdList and SlashCmdList.FOREVERDUNGEONJOURNAL
+    if slash then slash("tracker") end
+end
+do
+    local strings = {
+        enUS = { OPT_TRACK_BIND = "Close/Open Tracker Bind", OPT_TRACK_MUTE_RARE = "Mute Rare Ping Sound", OPT_TRACK_MUTE_RARE_TIP = "The tracker no longer plays its ping when a rare is found. Its portrait still glows." },
+        deDE = { OPT_TRACK_BIND = "Taste: Tracker schließen/öffnen", OPT_TRACK_MUTE_RARE = "Rare-Ping-Ton stummschalten", OPT_TRACK_MUTE_RARE_TIP = "Der Tracker spielt keinen Ping mehr, wenn ein Rare gefunden wird. Sein Porträt leuchtet weiterhin." },
+        frFR = { OPT_TRACK_BIND = "Raccourci : fermer/ouvrir le suivi", OPT_TRACK_MUTE_RARE = "Couper le son du ping des rares", OPT_TRACK_MUTE_RARE_TIP = "Le suivi ne joue plus son ping quand un rare est trouvé. Son portrait brille toujours." },
+        esES = { OPT_TRACK_BIND = "Tecla: cerrar/abrir el seguimiento", OPT_TRACK_MUTE_RARE = "Silenciar el aviso sonoro de raros", OPT_TRACK_MUTE_RARE_TIP = "El seguimiento ya no reproduce su aviso cuando se encuentra un raro. Su retrato sigue brillando." },
+        itIT = { OPT_TRACK_BIND = "Tasto: chiudi/apri il tracker", OPT_TRACK_MUTE_RARE = "Silenzia il ping dei rari", OPT_TRACK_MUTE_RARE_TIP = "Il tracker non suona più il ping quando viene trovato un raro. Il suo ritratto continua a brillare." },
+        ptBR = { OPT_TRACK_BIND = "Tecla: fechar/abrir o rastreador", OPT_TRACK_MUTE_RARE = "Silenciar o ping de raros", OPT_TRACK_MUTE_RARE_TIP = "O rastreador não toca mais o ping quando um raro é encontrado. O retrato dele continua brilhando." },
+        ruRU = { OPT_TRACK_BIND = "Клавиша: закрыть/открыть трекер", OPT_TRACK_MUTE_RARE = "Отключить звук сигнала о редких", OPT_TRACK_MUTE_RARE_TIP = "Трекер больше не издаёт сигнал, когда найден редкий. Его портрет по-прежнему светится." },
+        koKR = { OPT_TRACK_BIND = "단축키: 추적기 닫기/열기", OPT_TRACK_MUTE_RARE = "희귀 몬스터 알림음 끄기", OPT_TRACK_MUTE_RARE_TIP = "희귀 몬스터를 찾아도 추적기가 알림음을 내지 않습니다. 초상화는 계속 빛납니다." },
+        zhCN = { OPT_TRACK_BIND = "快捷键：关闭/打开追踪器", OPT_TRACK_MUTE_RARE = "静音稀有提示音", OPT_TRACK_MUTE_RARE_TIP = "发现稀有怪时追踪器不再播放提示音。头像仍会发光。" },
+        zhTW = { OPT_TRACK_BIND = "快捷鍵：關閉/開啟追蹤器", OPT_TRACK_MUTE_RARE = "靜音稀有提示音", OPT_TRACK_MUTE_RARE_TIP = "發現稀有怪時追蹤器不再播放提示音。頭像仍會發光。" },
+    }
+    strings.esMX = strings.esES
+    for locale, entries in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t then
+            for key, value in pairs(entries) do
+                if t[key] == nil then t[key] = value end
+            end
+        end
+    end
+end
+
+
+
 function FDJ.ReopenDungeonTracker()
 
     if FDJ.TrackerOption("hide") then TrackerDB().hideRun = nil FDJ.SetTrackerOption("hide", false) end
@@ -4731,6 +4771,9 @@ end
 
 local nextChime, chimeGap = 0, 4
 local function Chime()
+
+
+    if FDJ.TrackerOption("muteRare") then return end
     local id = (SOUNDKIT and SOUNDKIT.MAP_PING) or 3175
     if PlaySound then pcall(PlaySound, id, "Master") end
 end

@@ -64,6 +64,36 @@ settings.CreateOptionSections(child, {
 	{ title = L.MODULES_LABEL, options = {
 		{ type = "check", key = "Skip:Cutscenes", text = L.SKIP_CUTSCENES_CHECKBOX, tooltip = L.SKIP_CUTSCENES_CHECKBOX_TOOLTIP, OnRefresh = UpdateCutsceneSkipper },
 		{ type = "check", key = "Skip:Cutscenes:SeenOnly", text = L.SKIP_SEEN_CUTSCENES_ONLY_CHECKBOX, tooltip = L.SKIP_SEEN_CUTSCENES_ONLY_CHECKBOX_TOOLTIP, indent = 1, requires = { "Skip:Cutscenes" } },
+		-- Note: rawget avoids the Localization table's MISSING LOCALE fallback until the strings are exported
+		{ type = "check", key = "Feature:RareMacro",
+			text = rawget(L, "RARE_MACRO_CHECKBOX") or "Rare Target Macro",
+			tooltip = rawget(L, "RARE_MACRO_CHECKBOX_TOOLTIP") or "Enable this option to keep an account macro named 'ATT Rares' with a /tar line for each Rare that ATT lists in your current zone. It updates when you change zones; drag it from the macro window to an action bar. Macros hold 255 characters, so names are shortened when needed and Rares you haven't finished come first. If they still don't fit, the rest go into a second macro, 'ATT Rares 2'. Turning this off leaves the macros in place.",
+			OnChanged = function()
+				if app.UpdateRareMacro then app.UpdateRareMacro(); end
+			end,
+		},
+		{ type = "buttons", indent = 1, perRow = 2, buttons = {
+			{ text = rawget(L, "RARE_MACRO_CLEAR_NAMES") or "Clear Saved Names",
+				tooltip = rawget(L, "RARE_MACRO_CLEAR_NAMES_TOOLTIP") or "The Rare Target Macro saves the names of NPCs you see in each zone, so a shortened name can't target the wrong mob, and the names of Rares inside instances, where the client hides them. Click to forget them all; they're learned again as you play with the option on.",
+				usable = function()
+					local _, seen, rares = app.Modules.RareMacro.GetNameCacheSize();
+					return seen + rares > 0;
+				end,
+				OnTooltip = function(self, tooltipInfo)
+					local zones, seen, rares, kB = app.Modules.RareMacro.GetNameCacheSize();
+					tinsert(tooltipInfo, { left = " " });
+					tinsert(tooltipInfo, { left = rawget(L, "RARE_MACRO_SEEN_NAMES") or "NPC names seen", right = seen .. " (" .. zones .. " " .. (rawget(L, "RARE_MACRO_ZONES") or "zones") .. ")" });
+					tinsert(tooltipInfo, { left = rawget(L, "RARE_MACRO_RARE_NAMES") or "Rare names", right = tostring(rares) });
+					tinsert(tooltipInfo, { left = rawget(L, "RARE_MACRO_MEMORY") or "Approximate memory", right = ("%.1f kB"):format(kB) });
+				end,
+				OnClick = function(self)
+					app.Modules.RareMacro.ClearNameCache();
+					self:OnRefresh();
+					-- update the open tooltip's counts
+					if GameTooltip:GetOwner() == self then self:GetScript("OnEnter")(self); end
+				end,
+			},
+		} },
 		HasTimerunning and { type = "check", key = "Filter:MiniList:Timerunning", advanced = true, text = L.FILTER_MINI_LIST_FOR_TIMERUNNING_CHECKBOX, tooltip = L.FILTER_MINI_LIST_FOR_TIMERUNNING_CHECKBOX_TOOLTIP,
 			usable = function() return app.Modules.Events.IsTimerunningActive; end,
 			OnChanged = function()

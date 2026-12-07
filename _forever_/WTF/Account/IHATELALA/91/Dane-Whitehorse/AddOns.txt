@@ -17,7 +17,7 @@ DandersMover: disabled
 Details: enabled
 Details_Compare2: enabled
 Details_EncounterDetails: enabled
-Details_RaidCheck: enabled
+Details_RaidCheck: disabled
 Details_DataStorage: enabled
 Details_Streamer: enabled
 Details_TinyThreat: enabled

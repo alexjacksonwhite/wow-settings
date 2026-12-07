@@ -7318,9 +7318,13 @@ do
         local content = FDJ.ContentLocales[lang]
         if content then
             content.quests = content.quests or {}
-            content.quests[93404] = content.quests[93404] or {}
             content.quests[93604] = content.quests[93604] or {}
-            if content.quests[93404].warning == nil then content.quests[93404].warning = text[1] end
+
+
+
+
+            content.places = content.places or {}
+            if content.places["Yes, this step is in MARAUDON. It's needed to unlock this Razorfen quest."] == nil then content.places["Yes, this step is in MARAUDON. It's needed to unlock this Razorfen quest."] = text[1] end
             if content.quests[93604].warning == nil then content.quests[93604].warning = text[2] end
         end
     end
@@ -8894,6 +8898,96 @@ do
             "'성스러운 복수' 연계 퀘스트를 하거나 54레벨 정예 비룡을 처치하면 됩니다.",
             "你可以完成“神圣的惩戒”任务链，或者击杀54级精英幼龙。",
             "你可以完成「神聖的懲戒」任務鏈，或者擊殺54級精英幼龍。",
+        },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.quests = content.quests or {}
+        for id, list in pairs(WARN) do
+            local q = content.quests[id] or {}
+            content.quests[id] = q
+            if list[i] then q.warning = list[i] end
+        end
+    end
+end
+
+
+
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local WARN = {
+        [4121] = {
+            "Wenn du deine Fesseln verlierst, bekommst du sie beim Abgabe-NPC wieder.",
+            "Si vous perdez vos entraves, vous pouvez en obtenir auprès du PNJ où l'on rend la quête.",
+            "Si pierdes los grilletes, puedes conseguirlos del PNJ donde se entrega la misión.",
+            "Se perdi i ceppi, puoi riaverli dal PNG a cui consegni la missione.",
+            "Se perder os grilhões, você pode obtê-los com o PNJ onde entrega a missão.",
+            "Если вы потеряете кандалы, их можно получить у NPC, которому сдаётся задание.",
+            "족쇄를 잃어버리면 퀘스트 완료 NPC에게서 다시 받을 수 있습니다.",
+            "如果弄丢了镣铐，可以找交任务的NPC再拿一副。",
+            "如果弄丟了鐐銬，可以找交任務的NPC再拿一副。",
+        },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.quests = content.quests or {}
+        for id, list in pairs(WARN) do
+            local q = content.quests[id] or {}
+            content.quests[id] = q
+            if list[i] then q.warning = list[i] end
+        end
+    end
+end
+
+
+
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local WARN = {
+        [4866] = {
+            "Setze deinen Ruhestein auf Kargath und benutze ihn, nachdem du das Gift vom Spinnenboss bekommen hast.",
+            "Liez votre pierre de foyer à Kargath et utilisez-la après avoir reçu le poison du boss araignée.",
+            "Vincula tu piedra de hogar a Kargath y úsala después de recibir el veneno del jefe araña.",
+            "Imposta la tua Pietra del Ritorno a Kargath e usala dopo aver preso il veleno dal boss ragno.",
+            "Defina sua Pedra de Regresso em Kargath e use-a depois de pegar o veneno do chefe aranha.",
+            "Привяжите камень возвращения к Каргату и используйте его, получив яд от босса-паука.",
+            "귀환석을 카르가스에 설정하고, 거미 보스에게 독을 받은 뒤에 사용하세요.",
+            "把炉石设置在卡加斯，从蜘蛛首领那里中毒后再使用炉石。",
+            "把爐石設定在卡加斯，從蜘蛛首領那裡中毒後再使用爐石。",
+        },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.quests = content.quests or {}
+        for id, list in pairs(WARN) do
+            local q = content.quests[id] or {}
+            content.quests[id] = q
+            if list[i] then q.warning = list[i] end
+        end
+    end
+end
+
+
+
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local WARN = {
+        [4867] = {
+            "Plündere die Pike von der Wand, wo die 2 Orcs schlafen. Erster Teil der Instanz, vor den Ogern.",
+            "Ramassez la pique sur le mur où dorment les 2 orcs. Première partie du donjon, avant les ogres.",
+            "Saquea la pica de la pared donde duermen los 2 orcos. Primera parte de la mazmorra, antes de los ogros.",
+            "Raccogli la picca dal muro dove dormono i 2 orchi. Prima parte della spedizione, prima degli ogre.",
+            "Saqueie o pique da parede onde os 2 orcs estão dormindo. Primeira parte da masmorra, antes dos ogros.",
+            "Заберите пику со стены, где спят 2 орка. Первая часть подземелья, до огров.",
+            "오크 2명이 자고 있는 곳의 벽에서 창을 획득하세요. 던전의 첫 구역, 오우거들이 나오기 전입니다.",
+            "从2个兽人睡觉处的墙上拾取长矛。在副本的第一部分，食人魔之前。",
+            "從2個獸人睡覺處的牆上拾取長矛。在副本的第一部分，食人魔之前。",
         },
     }
     FDJ.ContentLocales = FDJ.ContentLocales or {}
@@ -12236,6 +12330,177 @@ do
             local value = list[i]
             if value and value ~= english then content.places[english] = value end
         end
+    end
+end
+
+
+
+
+
+
+do
+    local EN = "Back at the Forlorn Gardens, use the vial on the burning tree next to Woodwyrd, not on Woodwyrd himself. Leads to {quest}. You can just solo the quest outside of the RFD entrance."
+    local NOTE = {
+        deDE = "Zurück bei den Verlassenen Gärten benutzt ihr die Phiole am brennenden Baum neben Woodwyrd, nicht an Woodwyrd selbst. Führt zu {quest}. Diese Quest könnt ihr einfach allein außerhalb des Eingangs zum Hügel der Klingenhauer erledigen.",
+        frFR = "De retour aux Jardins abandonnés, utilisez la fiole sur l’arbre en feu à côté de Woodwyrd, pas sur Woodwyrd lui-même. Mène à {quest}. Vous pouvez simplement faire cette quête seul à l’extérieur de l’entrée des Souilles de Tranchebauge.",
+        esES = "De vuelta en los Jardines Abandonados, usa el vial en el árbol en llamas junto a Woodwyrd, no en el propio Woodwyrd. Lleva a {quest}. Puedes hacer esta misión tú solo fuera de la entrada de Zahúrda Rajacieno.",
+        itIT = "Tornato ai Giardini Abbandonati, usa la fiala sull'albero in fiamme accanto a Woodwyrd, non su Woodwyrd stesso. Porta a {quest}. Puoi fare questa missione da solo fuori dall'ingresso di Razorfen Downs.",
+        ptBR = "De volta aos Jardins Abandonados, use o frasco na árvore em chamas ao lado de Woodwyrd, não no próprio Woodwyrd. Leva a {quest}. Você pode fazer essa missão sozinho do lado de fora da entrada do Urzal dos Mortos.",
+        ruRU = "Вернувшись к Опустевшим садам, примените склянку на горящем дереве рядом с Вудвирдом, а не на самом Вудвирде. Ведет к заданию «{quest}». Это задание можно просто выполнить в одиночку снаружи, у входа в Курганы Иглошкурых.",
+        koKR = "버려진 정원으로 돌아가 Woodwyrd 본인이 아니라 그 옆의 불타는 나무에 약병을 사용하세요. {quest}(으)로 이어집니다. 이 퀘스트는 가시덩굴 구릉 입구 밖에서 혼자 하셔도 됩니다.",
+        zhCN = "回到被遗忘的花园后，对Woodwyrd旁边燃烧的树使用瓶子，而不是对Woodwyrd本人使用。后续任务为{quest}。这个任务可以在剃刀高地入口外单人完成。",
+        zhTW = "回到被遺忘的花園後，對Woodwyrd旁邊燃燒的樹使用瓶子，而不是對Woodwyrd本人使用。後續任務為{quest}。這個任務可以在剃刀高地入口外單人完成。",
+    }
+    NOTE.esMX = NOTE.esES
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for lang, text in pairs(NOTE) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        content.places[EN] = text
+    end
+
+
+    local ru = FDJ.ContentLocales.ruRU
+    if ru then
+        ru.places["A Maraudon dungeon quest (see Maraudon). Use the vial on the burning tree next to Woodwyrd, not on Woodwyrd himself."] = "Задание подземелья Мародон (см. Мародон). Примените склянку на горящем дереве рядом с Вудвирдом, а не на самом Вудвирде."
+    end
+end
+
+
+
+
+
+do
+    local SLOT = {
+        Shirt = { deDE = "Hemd", frFR = "Chemise", esES = "Camisa", esMX = "Camisa", itIT = "Camicia", ptBR = "Camisa",
+            ruRU = "Рубашка", koKR = "속옷", zhCN = "衬衣", zhTW = "襯衣" },
+        Pet = { deDE = "Haustier", frFR = "Mascotte", esES = "Mascota", esMX = "Mascota", itIT = "Mascotte", ptBR = "Mascote",
+            ruRU = "Питомец", koKR = "애완동물", zhCN = "宠物", zhTW = "寵物" },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for english, list in pairs(SLOT) do
+        for lang, text in pairs(list) do
+            local content = FDJ.ContentLocales[lang] or {}
+            FDJ.ContentLocales[lang] = content
+            content.slotParts = content.slotParts or {}
+            if content.slotParts[english] == nil then content.slotParts[english] = text end
+        end
+    end
+end
+
+
+
+
+
+
+do
+    local NAME = { deDE = "Falrin Treeshaper", frFR = "Falrin Treeshaper", esES = "Falrin Tallarbol", esMX = "Falrin Tallarbol",
+        itIT = "Falrin Treeshaper", ptBR = "Falrin Arboril", ruRU = "Фалрин Садовник", koKR = "팔린 트리셰이퍼",
+        zhCN = "法尔林·树影", zhTW = "法爾林·樹影" }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for lang, text in pairs(NAME) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        if content.places["Falrin Treeshaper"] == nil then content.places["Falrin Treeshaper"] = text end
+    end
+end
+
+
+
+
+
+do
+    local EN = "Leads to an RFD outside quest. At this level, you can just go and solo it."
+    local WARN = {
+        deDE = "Führt zu einer Quest außerhalb des Hügels der Klingenhauer. Auf dieser Stufe könnt ihr einfach hingehen und sie allein erledigen.",
+        frFR = "Mène à une quête à l’extérieur des Souilles de Tranchebauge. À ce niveau, vous pouvez simplement y aller et la faire seul.",
+        esES = "Lleva a una misión fuera de Zahúrda Rajacieno. A este nivel, puedes ir y hacerla tú solo.",
+        itIT = "Porta a una missione fuori da Razorfen Downs. A questo livello puoi semplicemente andare e farla da solo.",
+        ptBR = "Leva a uma missão fora do Urzal dos Mortos. Neste nível, você pode simplesmente ir e fazê-la sozinho.",
+        ruRU = "Ведёт к заданию снаружи Курганов Иглошкурых. На этом уровне его можно просто пойти и выполнить в одиночку.",
+        koKR = "가시덩굴 구릉 바깥의 퀘스트로 이어집니다. 이 레벨이면 그냥 가서 혼자 하셔도 됩니다.",
+        zhCN = "后续任务在剃刀高地外面。以这个等级，你可以直接过去单人完成。",
+        zhTW = "後續任務在剃刀高地外面。以這個等級，你可以直接過去單人完成。",
+    }
+    WARN.esMX = WARN.esES
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for lang, text in pairs(WARN) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        content.places[EN] = text
+    end
+end
+
+
+
+
+do
+    local NAME = { deDE = "Schläger der Gordok", esES = "Tosco Gordok", esMX = "Tosco Gordok", frFR = "Brute Gordok",
+        itIT = "Gordok Brute", koKR = "고르독일족 투사", ptBR = "Brutamontes Gordok", ruRU = "Громила из клана Гордок",
+        zhCN = "戈多克蛮兵", zhTW = "戈多克蠻卒" }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for lang, text in pairs(NAME) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.bosses = content.bosses or {}
+        if content.bosses["Gordok Brute"] == nil then content.bosses["Gordok Brute"] = text end
+    end
+end
+
+
+
+
+do
+    local EN = "Central Feralas, inside the ruins of Eldre'Thalas"
+    local TEXT = {
+        deDE = "Zentral-Feralas, in den Ruinen von Eldre'Thalas",
+        frFR = "Centre de Féralas, dans les ruines d'Eldre'Thalas",
+        esES = "Centro de Feralas, dentro de las ruinas de Eldre'Thalas",
+        esMX = "Centro de Feralas, dentro de las ruinas de Eldre'Thalas",
+        itIT = "Feralas centrale, tra le rovine di Eldre'Thalas",
+        ptBR = "Centro de Feralas, dentro das ruínas de Eldre'Thalas",
+        ruRU = "Центр Фераласа, внутри руин Эльдре'Таласа",
+        koKR = "페랄라스 중앙, 엘드레탈라스 폐허 안",
+        zhCN = "菲拉斯中部，埃德雷·萨拉斯废墟内",
+        zhTW = "菲拉斯中部，埃德雷·薩拉斯廢墟內",
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for lang, text in pairs(TEXT) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        if content.places[EN] == nil then content.places[EN] = text end
+    end
+end
+
+
+
+
+
+
+do
+    local EN = "From the Strashaz naga, also pick up on the floor, on Alcaz Island (20 needed)"
+    local TEXT = {
+        deDE = "Von den Strashaz-Naga, auch vom Boden aufheben, auf der Insel Alcaz (20 benötigt)",
+        frFR = "Sur les nagas Strashaz, à ramasser aussi au sol, sur l'île d'Alcaz (20 nécessaires)",
+        esES = "De los naga Strashaz, también recógelo del suelo, en la Isla de Alcaz (se necesitan 20)",
+        esMX = "De los naga Strashaz, también recógelo del suelo, en la Isla de Alcaz (se necesitan 20)",
+        itIT = "Dai naga Strashaz, raccogli anche da terra, sull'Isola di Alcaz (ne servono 20)",
+        ptBR = "Dos nagas Strashaz, também pegue do chão, na Ilha Alcaz (20 necessários)",
+        ruRU = "С наг Страшаз, также подбирайте с земли, на острове Алькац (нужно 20)",
+        koKR = "스트라샤즈 나가에게서, 바닥에서도 주울 수 있음, 알카즈 섬 (20개 필요)",
+        zhCN = "来自斯特拉沙兹纳迦，也可从地上拾取，阿尔卡兹岛（需要20个）",
+        zhTW = "來自斯特拉沙茲納迦，也可從地上拾取，阿爾卡茲島（需要20個）",
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for lang, text in pairs(TEXT) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        if content.places[EN] == nil then content.places[EN] = text end
     end
 end
 

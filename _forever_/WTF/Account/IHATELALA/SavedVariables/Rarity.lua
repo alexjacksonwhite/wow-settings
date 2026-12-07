@@ -97,7 +97,7 @@ RarityDB = {
 ["groups"] = {
 ["items"] = {
 ["Oozing Bag"] = {
-["attempts"] = 18,
+["attempts"] = 44,
 ["dates"] = {
 [20261202] = {
 ["attempts"] = 6,
@@ -106,6 +106,10 @@ RarityDB = {
 [20261204] = {
 ["attempts"] = 12,
 ["time"] = 537.2069999999949,
+},
+[20261206] = {
+["attempts"] = 26,
+["time"] = 691.4549999999999,
 },
 },
 ["finds"] = {
@@ -120,11 +124,21 @@ RarityDB = {
 ["lastAttempts"] = 14,
 ["lastTime"] = 690.0369999999821,
 ["realAttempts"] = 14,
-["time"] = 690.0369999999821,
+["time"] = 1381.491999999982,
 ["totalFinds"] = 1,
 },
 },
 ["pets"] = {
+["Cat Carrier (Corrupted Kitten)"] = {
+["attempts"] = 28,
+["dates"] = {
+[20261206] = {
+["attempts"] = 28,
+["time"] = 1062.791,
+},
+},
+["time"] = 1062.791,
+},
 ["Dark Whelpling"] = {
 ["attempts"] = 14,
 ["dates"] = {
@@ -232,8 +246,7 @@ RarityDB = {
 ["hide"] = true,
 ["minimapPos"] = 243.7387150050393,
 },
-["trackedGroup"] = "items",
-["trackedItem"] = 20768,
+["trackedItem"] = 11903,
 },
 },
 }

@@ -49,11 +49,24 @@ local function QuestDetailsOpen()
     local d = f and f.DetailsFrame
     return d and d.IsShown and d:IsShown() and true or false
 end
+
+
+
+
+
+
+local function QuestLogBusy()
+    if QuestDetailsOpen() then return true end
+    local f = _G.QuestMapFrame
+    return f and f.IsVisible and f:IsVisible() and f.IsMouseOver and f:IsMouseOver() and true or false
+end
 local last = {}
 
 local function Available()
+
     return type(C_SuperTrack) == "table" and type(C_SuperTrack.SetSuperTrackedMapPin) == "function"
-        and type(C_Navigation) == "table" and type(C_Navigation.GetDistance) == "function"
+        and type(C_Navigation) == "table" and type(C_Navigation.GetFrame) == "function"
+        and type(C_Navigation.HasValidScreenPosition) == "function" and type(C_Navigation.WasClampedToScreen) == "function"
 end
 
 local function PinType()
@@ -170,6 +183,895 @@ local function SolveMoving(points, x, y, z, now)
     return x, y
 end
 FDJ.DungeonPosSolveMoving = SolveMoving
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local MarkStep, MarkReset, MarkInfo
+do
+local MARKS = {
+    { 10, 478.9, 1536.6, 131.1 },
+    { 11, 1568.6, 268.0, -43.3 },
+    { 26, 6341.4, 557.7, 16.3 },
+    { 27, 8643.6, 841.0, 23.4 },
+    { 28, 2827.3, -289.2, 107.0 },
+    { 30, -5407.7, -2414.3, 90.3 },
+    { 32, -3825.4, -4516.6, 10.4 },
+    { 33, 2681.1, 1461.7, 232.7 },
+    { 37, 139.2, 1325.8, 193.3 },
+    { 38, -1767.6, 3263.9, 4.9 },
+    { 41, -4373.8, 3338.6, 12.3 },
+    { 48, 5068.4, -337.2, 367.4 },
+    { 49, 7458.5, -2487.2, 462.4 },
+    { 52, 6799.2, -4742.4, 701.5 },
+    { 53, 6813.1, -4611.1, 710.7 },
+    { 58, 3374.7, 997.0, 5.1 },
+    { 62, 7793.6, -2403.5, 489.4 },
+    { 63, 7787.7, -2404.1, 489.6 },
+    { 65, 6205.9, -1949.6, 571.3 },
+    { 67, 2271.1, -5340.8, 87.1 },
+    { 69, 7470.4, -2123.4, 492.4 },
+    { 73, -6761.8, 772.0, 88.9 },
+    { 559, 5283.2, -3306.7, 1658.9 },
+
+
+    { 4, -10628.9, 1036.7, 34.07 },
+    { 5, -9429.1, -2231.4, 68.62 },
+    { 6, -4821.8, -1155.4, 502.21 },
+    { 7, -3792.3, -783.3, 9.06 },
+    { 8, -5421.9, -2930.0, 347.24 },
+    { 12, -10515.5, -1261.7, 41.29 },
+    { 13, -0.1, -859.9, 58.80 },
+    { 14, -711.5, -515.5, 25.93 },
+    { 16, -1240.5, -2515.1, 22.14 },
+    { 18, -14444.3, 509.6, 26.20 },
+    { 19, -14473.0, 464.1, 36.46 },
+    { 20, -12414.2, 146.3, 3.31 },
+    { 21, -6634.0, -2180.1, 244.13 },
+    { 22, -1197.2, 29.7, 176.83 },
+    { 23, 1677.6, -4315.7, 61.17 },
+    { 25, -441.8, -2596.1, 96.04 },
+    { 29, 966.6, 1040.3, 104.05 },
+    { 31, -4491.9, -775.9, -39.53 },
+    { 39, -7224.0, -3734.6, 8.39 },
+    { 40, -7048.9, -3780.4, 10.19 },
+    { 42, -4419.9, 199.3, 25.03 },
+    { 43, 283.7, -2002.8, 194.71 },
+    { 44, 3661.5, -4390.4, 113.06 },
+    { 45, -11112.2, -3435.7, 79.14 },
+    { 55, -3147.4, -2842.2, 34.59 },
+    { 56, -10457.0, -3279.2, 21.39 },
+    { 61, 2302.4, -2524.6, 104.38 },
+    { 64, 2722.0, -3880.6, 100.87 },
+    { 66, 931.3, -1430.1, 64.65 },
+    { 68, 2327.4, -5286.9, 81.79 },
+    { 70, -7504.0, -2187.5, 165.50 },
+    { 71, -8364.6, -2738.4, 185.46 },
+    { 72, -6811.4, 836.7, 49.81 },
+    { 74, -6552.6, -1168.3, 309.29 },
+    { 75, -6554.9, -1100.1, 309.56 },
+    { 76, -635.3, -4720.5, 5.37 },
+    { 77, -2380.7, -1882.7, 95.83 },
+    { 79, -6113.8, -1142.7, -187.64 },
+    { 80, -894.6, -3773.0, 11.47 },
+}
+local mk = { read = {}, turn = 0 }
+local MARK_WINDOW = 0.6
+
+
+
+
+
+local MARK_FIT = 0.1
+local MARK_FIT_MOVING = 0.15
+local function MarkSecret(v) return type(issecretvalue) == "function" and issecretvalue(v) end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local MARK_BACK = 1.27414
+local MARK_PACE = 16
+local function MarkBackScale(w, h, F, edge)
+    local key = string.format("%dx%d/%.1f", w, h, F)
+    if mk.backFor ~= key then
+        mk.backFor, mk.backK, mk.backS = key, nil, {}
+        local kept = type(ForeverDungeonJournalDB) == "table" and ForeverDungeonJournalDB.markBack
+        if type(kept) == "table" and kept.key == key and tonumber(kept.span) and kept.span > 0.5 and kept.span < 3 then
+            mk.backK = (w / 2 - edge) / kept.span
+        elseif math.abs(w / h - 16 / 9) < 0.01 and math.abs(F - (h / 2) / math.tan(math.rad(27))) < 0.5 then
+            mk.backK = (w / 2 - edge) / MARK_BACK
+        end
+    end
+    return mk.backK or nil
+end
+
+
+local function MarkBackLearn(r, cam, w, edge)
+    local m = r.mark
+    local cyw, syw, cp, sp = math.cos(cam[4]), math.sin(cam[4]), math.cos(cam[5]), math.sin(cam[5])
+    local dx, dy, dz = m[2] - cam[1], m[3] - cam[2], m[4] - cam[3]
+    local xc, zc = dx * syw - dy * cyw, dx * cyw * cp + dy * syw * cp + dz * sp
+    if zc >= 0 then return end
+    local th = math.atan2(xc, zc)
+    local beta = th >= 0 and (math.pi - th) or (-math.pi - th)
+    if math.abs(beta) < 0.3 or math.abs(r.x - w / 2) < 100 then return end
+    local span = (w / 2 - edge) * beta / (r.x - w / 2)
+    if not (span > 0.5 and span < 3) then return end
+    local S = mk.backS or {}
+    mk.backS = S
+    S[#S + 1] = span
+    if #S > 15 then table.remove(S, 1) end
+    if #S < 5 then return end
+    local sorted = {}
+    for i = 1, #S do sorted[i] = S[i] end
+    table.sort(sorted)
+    local mid = sorted[math.floor((#sorted + 1) / 2)]
+    local agree = 0
+    for i = 1, #sorted do if math.abs(sorted[i] - mid) <= 0.003 * mid then agree = agree + 1 end end
+    if agree >= 5 then
+        mk.backK = (w / 2 - edge) / mid
+        if type(ForeverDungeonJournalDB) == "table" then ForeverDungeonJournalDB.markBack = { key = mk.backFor, span = mid } end
+    elseif #S >= 15 then
+        mk.backK = false
+    end
+end
+
+
+
+
+
+
+
+do
+    local ev = CreateFrame and CreateFrame("Frame")
+    if ev then
+        local okA = pcall(ev.RegisterEvent, ev, "PLAYER_STARTED_MOVING")
+        local okB = pcall(ev.RegisterEvent, ev, "PLAYER_STOPPED_MOVING")
+        if okA and okB then
+            ev:SetScript("OnEvent", function(_, event)
+                mk.walk = event == "PLAYER_STARTED_MOVING"
+                mk.walkAt = (GetTime and GetTime()) or 0
+                mk.walkSeen = (mk.walkSeen or 0) + 1
+            end)
+        end
+    end
+end
+
+
+local function MarkScreen()
+    local w, h = 0, 0
+    if type(GetPhysicalScreenSize) == "function" then
+        local ok, pw, ph = pcall(GetPhysicalScreenSize)
+        if ok then w, h = tonumber(pw) or 0, tonumber(ph) or 0 end
+    end
+    if w <= 0 or h <= 0 then return nil end
+    local fov = 90
+    if C_CVar and C_CVar.GetCVar then
+        local ok, v = pcall(C_CVar.GetCVar, "cameraFov")
+        if ok and tonumber(v) and tonumber(v) > 10 and tonumber(v) < 170 then fov = tonumber(v) end
+    end
+    return w, h, (h / 2) / math.tan(math.rad(fov * 0.3))
+end
+
+
+local function MarkRead(h)
+    local N = C_Navigation
+    local okF, f = pcall(N.GetFrame)
+    if not okF or not f or not f.GetCenter then return nil end
+    local okV, valid = pcall(N.HasValidScreenPosition)
+    if not okV or MarkSecret(valid) or not valid then return nil end
+    local okC, clamped = pcall(N.WasClampedToScreen)
+    if not okC or MarkSecret(clamped) then return nil end
+    local ok, cx, cy = pcall(f.GetCenter, f)
+    if not ok or MarkSecret(cx) or MarkSecret(cy) or not cx or not cy then return nil end
+    local okS, scale = pcall(f.GetEffectiveScale, f)
+    scale = (okS and tonumber(scale) or 1) * (h / 768)
+    return cx * scale, cy * scale, clamped and true or false
+end
+
+
+local function MarkMiss(p, list, w, h, F, now)
+    local out, sum, lines = {}, 0, 0
+    for i, r in ipairs(list) do
+        local m = r.mark
+        local tau = p[6] and (r.at - now) or 0
+        local yaw, pitch = p[4] + (p[8] or 0) * tau, p[5] + (p[9] or 0) * tau
+        local cyw, syw, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch)
+        local dx, dy, dz = m[2] - (p[1] + (p[6] or 0) * tau), m[3] - (p[2] + (p[7] or 0) * tau), m[4] - p[3]
+        local xc = dx * syw - dy * cyw
+        local yc = -dx * cyw * sp - dy * syw * sp + dz * cp
+        local zc = dx * cyw * cp + dy * syw * cp + dz * sp
+        local ex, ey
+        if r.back then
+
+
+            local th = math.atan2(xc, zc)
+            ex, ey = w / 2 + (mk.backK or 0) * (th >= 0 and (math.pi - th) or (-math.pi - th)) - r.x, 0
+            lines = lines + 1
+        elseif zc < 1 then
+            ex, ey = 1e4, 1e4
+            lines = lines + 2
+        else
+            ex, ey = w / 2 + F * xc / zc - r.x, h / 2 + F * yc / zc - r.y
+            lines = lines + 2
+        end
+        out[2 * i - 1], out[2 * i] = ex, ey
+        sum = sum + ex * ex + ey * ey
+    end
+
+
+    if list.feet then
+        local e = p[3] + list.zoom * math.sin(p[5]) - 2 - list.feet
+        out[#out + 1] = e
+        sum = sum + e * e
+        lines = lines + 1
+    end
+    return out, sum, lines
+end
+
+local MARK_STEP = { 0.5, 0.5, 0.5, 1e-5, 1e-5, 0.05, 0.05, 1e-4, 1e-4 }
+local function MarkSolve(list, guess, w, h, F, now, rounds)
+    local n = #guess
+    local p = {}
+    for i = 1, n do p[i] = guess[i] end
+    local res, cost, lines = MarkMiss(p, list, w, h, F, now)
+    local damp = 1e-3
+    for _ = 1, rounds or 40 do
+
+        local J = {}
+        for j = 1, n do
+            local keep = p[j]
+            p[j] = keep + MARK_STEP[j]
+            local r2 = MarkMiss(p, list, w, h, F, now)
+            p[j] = keep
+            local col = {}
+            for i = 1, #res do col[i] = (r2[i] - res[i]) / MARK_STEP[j] end
+            J[j] = col
+        end
+        local A, g = {}, {}
+        for a = 1, n do
+            A[a] = {}
+            local s = 0
+            for i = 1, #res do s = s + J[a][i] * res[i] end
+            g[a] = -s
+            for b = 1, n do
+                local t = 0
+                for i = 1, #res do t = t + J[a][i] * J[b][i] end
+                A[a][b] = t
+            end
+        end
+        local stepped = false
+        for _ = 1, 8 do
+
+            local M = {}
+            for a = 1, n do
+                M[a] = {}
+                for b = 1, n do M[a][b] = A[a][b] end
+                M[a][a] = M[a][a] * (1 + damp) + 1e-12
+                M[a][n + 1] = g[a]
+            end
+            local okSolve = true
+            for a = 1, n do
+                local big = a
+                for b = a + 1, n do if math.abs(M[b][a]) > math.abs(M[big][a]) then big = b end end
+                M[a], M[big] = M[big], M[a]
+                if math.abs(M[a][a]) < 1e-20 then okSolve = false break end
+                for b = a + 1, n do
+                    local k = M[b][a] / M[a][a]
+                    for c = a, n + 1 do M[b][c] = M[b][c] - k * M[a][c] end
+                end
+            end
+            if okSolve then
+                local d = {}
+                for a = n, 1, -1 do
+                    local s = M[a][n + 1]
+                    for b = a + 1, n do s = s - M[a][b] * d[b] end
+                    d[a] = s / M[a][a]
+                end
+                local q = {}
+                for a = 1, n do q[a] = p[a] + d[a] end
+                local r2, c2 = MarkMiss(q, list, w, h, F, now)
+                if c2 < cost then
+                    local gain = cost - c2
+                    p, res, cost = q, r2, c2
+                    damp = math.max(damp / 4, 1e-9)
+                    stepped = gain > 1e-9 * (1 + cost)
+                    break
+                end
+            end
+            damp = damp * 6
+            if damp > 1e9 then break end
+        end
+        if not stepped then break end
+    end
+    return p, math.sqrt(cost / math.max(1, lines or #res)), res
+end
+FDJ.DungeonPosMarkSolve = MarkSolve
+
+local function MarkSee(cam, x, y, z, w, h, F)
+    local cyw, syw, cp, sp = math.cos(cam[4]), math.sin(cam[4]), math.cos(cam[5]), math.sin(cam[5])
+    local dx, dy, dz = x - cam[1], y - cam[2], z - cam[3]
+    local zc = dx * cyw * cp + dy * syw * cp + dz * sp
+    if zc < 1 then return nil end
+    return w / 2 + F * (dx * syw - dy * cyw) / zc, h / 2 + F * (-dx * cyw * sp - dy * syw * sp + dz * cp) / zc, zc
+end
+
+
+local function MarkPace(p, zoom)
+    if not p[6] then return 0 end
+    local turn, tilt = p[8] or 0, p[9] or 0
+    local cyw, syw, cp, sp = math.cos(p[4]), math.sin(p[4]), math.cos(p[5]), math.sin(p[5])
+    local vx = p[6] + zoom * (-syw * cp * turn - cyw * sp * tilt)
+    local vy = p[7] + zoom * (cyw * cp * turn - syw * sp * tilt)
+    return math.sqrt(vx * vx + vy * vy)
+end
+
+
+local function MarkBehind(cam, x, y, z)
+    local cyw, syw, cp, sp = math.cos(cam[4]), math.sin(cam[4]), math.cos(cam[5]), math.sin(cam[5])
+    local dx, dy, dz = x - cam[1], y - cam[2], z - cam[3]
+    local zc = dx * cyw * cp + dy * syw * cp + dz * sp
+    if zc >= 0 then return false end
+    local th = math.atan2(dx * syw - dy * cyw, zc)
+    return math.abs(th >= 0 and (math.pi - th) or (-math.pi - th)) < MARK_BACK - 0.1
+end
+
+
+
+local function MarkTurn(cam, r, w, h, F)
+    local a, b = (r.x - w / 2) / F, (r.y - h / 2) / F
+    local n = math.sqrt(a * a + b * b + 1)
+    local cx, cy, cz = a / n, b / n, 1 / n
+    local m = r.mark
+    local dx, dy, dz = m[2] - cam[1], m[3] - cam[2], m[4] - cam[3]
+    local len = math.sqrt(dx * dx + dy * dy + dz * dz)
+    if len < 1 then return nil end
+    dx, dy, dz = dx / len, dy / len, dz / len
+    local R = math.sqrt(cy * cy + cz * cz)
+    if math.abs(dz) > R then return nil end
+    local base, off = math.atan2(cz, cy), math.acos(dz / R)
+    local p1, p2 = base + off, base - off
+    local function Near(t) return math.abs(math.atan2(math.sin(t - cam[5]), math.cos(t - cam[5]))) end
+    local pitch = Near(p1) < Near(p2) and p1 or p2
+    pitch = math.atan2(math.sin(pitch), math.cos(pitch))
+    if math.abs(pitch) > 1.55 then return nil end
+    local ahead = cz * math.cos(pitch) - cy * math.sin(pitch)
+    return math.atan2(dy, dx) - math.atan2(-cx, ahead), pitch
+end
+
+
+
+
+
+
+
+
+
+
+
+
+local MARK_MORE = {
+    { 2, -8840.6, 489.7 },
+    { 17, -916.3, -3496.9 },
+}
+local function MarkNodes()
+    if mk.nodes then return mk.nodes end
+    local nodes = {}
+    for _, m in ipairs(MARKS) do nodes[#nodes + 1] = { m[1], m[2], m[3], m[4] } end
+    local kept = type(ForeverDungeonJournalDB) == "table" and type(ForeverDungeonJournalDB.markHeights2) == "table" and ForeverDungeonJournalDB.markHeights2 or {}
+    for _, m in ipairs(MARK_MORE) do
+        local k = kept[m[1]]
+        nodes[#nodes + 1] = { m[1], m[2], m[3], (type(k) == "table" and (tonumber(k.n) or 0) >= 3 and tonumber(k.z)) or nil }
+    end
+    mk.nodes = nodes
+    return nodes
+end
+local function MarkLearn(node, r, cam, w, h, F)
+    local cyw, syw, cp, sp = math.cos(cam[4]), math.sin(cam[4]), math.cos(cam[5]), math.sin(cam[5])
+    local dx, dy = node[2] - cam[1], node[3] - cam[2]
+    local b = (r.y - h / 2) / F
+
+    local K, L = dx * cyw * cp + dy * syw * cp, -dx * cyw * sp - dy * syw * sp
+    local den = cp - b * sp
+    if math.abs(den) < 0.05 then return end
+    local dz = (b * K - L) / den
+    local zc = K + dz * sp
+    if zc < 100 then return end
+    if math.abs(w / 2 + F * (dx * syw - dy * cyw) / zc - r.x) > 0.3 then return end
+    local z = cam[3] + dz
+    if type(ForeverDungeonJournalDB) ~= "table" then return end
+    if type(ForeverDungeonJournalDB.markHeights2) ~= "table" then ForeverDungeonJournalDB.markHeights2 = {} end
+    local k = ForeverDungeonJournalDB.markHeights2[node[1]]
+    if type(k) ~= "table" or math.abs((tonumber(k.z) or 1e9) - z) > 0.75 then
+        ForeverDungeonJournalDB.markHeights2[node[1]] = { z = z, n = 1 }
+        return
+    end
+    k.z = (k.z * k.n + z) / (k.n + 1)
+    k.n = math.min(k.n + 1, 50)
+    if k.n >= 3 then node[4] = k.z end
+end
+
+
+
+MarkStep = function(now)
+
+
+    mk.t0 = type(debugprofilestop) == "function" and debugprofilestop() or nil
+    local w, h, F = MarkScreen()
+    if not w then return nil end
+    local nodes = MarkNodes()
+    local edge = 8 * h / 768
+    local backK = MarkBackScale(w, h, F, edge)
+    local fresh
+    if mk.cur then
+        local x, y, clamped = MarkRead(h)
+        fresh = x and { x = x, y = y, clamped = clamped, at = now, mark = nodes[mk.cur] } or nil
+
+        if fresh and clamped and y <= edge + 0.5 and x > edge + 40 and x < w - edge - 40 then fresh.back = true end
+
+
+        local prev = mk.read[mk.cur]
+        if fresh and prev and not fresh.clamped and not prev.clamped and now - prev.at < 1
+            and (math.abs(fresh.x - prev.x) > 0.3 or math.abs(fresh.y - prev.y) > 0.3) then
+            mk.swungAt = now
+        end
+        if fresh and prev and fresh.back and prev.back and now - prev.at < 1 and math.abs(fresh.x - prev.x) > 0.3 then
+            mk.swungAt = now
+        end
+        mk.read[mk.cur] = fresh
+    end
+
+    local moving = true
+    local speedNow
+    if type(GetUnitSpeed) == "function" then
+        local ok, speed = pcall(GetUnitSpeed, "player")
+        if ok and not MarkSecret(speed) then speedNow = tonumber(speed) or 0 moving = speedNow > 0 end
+    end
+
+
+
+    if speedNow then
+        if mk.walk ~= nil and mk.walk ~= moving then
+            mk.walkOff = mk.walkOff or now
+            if now - mk.walkOff > 0.5 then mk.walkBad, mk.walk = now, moving end
+        else
+            mk.walkOff = nil
+            if mk.walk == nil then mk.walk = moving end
+        end
+    elseif mk.walk == false and (mk.walkSeen or 0) >= 2 and now - (mk.walkBad or -1e9) > 60 then
+        speedNow, moving = 0, false
+    end
+
+
+
+
+    local window = MARK_WINDOW
+    if moving then
+        local ages = {}
+        for i = 1, #nodes do
+            local r = mk.read[i]
+            if r and nodes[i][4] and not r.clamped and now - r.at <= 0.35 then ages[#ages + 1] = now - r.at end
+        end
+        table.sort(ages)
+        window = ages[5] or 0.35
+    end
+    local list, listLong = {}, {}
+    for i = 1, #nodes do
+        local r = mk.read[i]
+        if r and nodes[i][4] and not r.clamped and now - r.at <= MARK_WINDOW then
+            listLong[#listLong + 1] = r
+            if now - r.at <= window then list[#list + 1] = r end
+        end
+    end
+    mk.count = #list
+    local dt = math.max(0, math.min(0.25, now - (mk.stepAt or now)))
+    mk.stepAt = now
+    local limit = moving and MARK_FIT_MOVING or MARK_FIT
+    local p, rms
+
+
+
+    local zoom = 0
+    if type(GetCameraZoom) == "function" then
+        local ok, v = pcall(GetCameraZoom)
+        if ok and not MarkSecret(v) then zoom = tonumber(v) or 0 end
+    end
+    if #list >= 3 then
+        local from = mk.hold or mk.cam
+        if from then
+            local guess = { from[1], from[2], from[3], from[4], from[5] }
+            if moving and #list >= 5 then guess[6], guess[7] = mk.vx or 0, mk.vy or 0 end
+            p, rms = MarkSolve(list, guess, w, h, F, now)
+
+
+
+
+            if mk.still and mk.hold and mk.cam and rms > 0.05 and not (mk.t0 and debugprofilestop() - mk.t0 > 3) then
+                local q, e = MarkSolve(list, { mk.cam[1], mk.cam[2], mk.cam[3], mk.cam[4], mk.cam[5] }, w, h, F, now)
+                if e < rms then p, rms = q, e end
+            end
+
+
+            if rms > limit and #listLong >= (moving and 8 or 6) and not (mk.t0 and debugprofilestop() - mk.t0 > 4) then
+                local q, e = MarkSolve(listLong, { guess[1], guess[2], guess[3], guess[4], guess[5], moving and (mk.vx or 0) or 0, moving and (mk.vy or 0) or 0, 0, 0 }, w, h, F, now)
+
+
+                if e < rms and e <= MARK_FIT then p, rms = q, e end
+            end
+        end
+        if (not p or rms > limit) and ((mk.searchK or 0) > 0 or (mk.searchAt or 0) + 0.25 <= now) then
+
+
+
+
+            mk.searchAt = now
+            local k = mk.searchK or 0
+            repeat
+                local q, e = MarkSolve(list, { mk.cam and mk.cam[1] or 0, mk.cam and mk.cam[2] or 0, mk.cam and mk.cam[3] or 0, math.floor(k / 2) * math.pi / 4, (k % 2 == 0) and -0.4 or 0 }, w, h, F, now)
+                if not rms or e < rms then p, rms = q, e end
+                k = k + 1
+            until k >= 16 or (mk.t0 and debugprofilestop() - mk.t0 > 5)
+            mk.searchK = (k < 16 and rms > limit) and k or 0
+        end
+    end
+
+
+
+    if p and p[6] and not speedNow and MarkPace(p, zoom) > MARK_PACE then p, rms = nil, nil end
+
+
+
+
+
+
+
+
+
+
+
+
+    local cnt, usedBack, heldFeet = #list, false, false
+    local clock = mk.t0 and debugprofilestop
+    if backK and (not p or rms > limit) and mk.searchAt ~= now and now >= (mk.backRest or 0)
+        and not (clock and clock() - mk.t0 > 4) then
+        local both, backs = {}, 0
+        for i = 1, #list do both[i] = list[i] end
+        local fresh16 = {}
+        for i = 1, #nodes do
+            local r = mk.read[i]
+            if r and r.back and nodes[i][4] and now - r.at <= window and now - (r.out or -10) > 1 then fresh16[#fresh16 + 1] = r end
+        end
+        table.sort(fresh16, function(a, b) return a.at > b.at end)
+        for i = 1, math.min(16, #fresh16) do both[#both + 1] = fresh16[i] backs = backs + 1 end
+        local began = clock and clock()
+        local from = mk.hold or mk.cam or { 0, 0, 0, 0, -0.4 }
+        local fastest = speedNow and math.max(1.5 * speedNow, 3) or MARK_PACE
+
+        local feetOk = true
+        if #list == 0 then
+            if mk.feet then both.feet, both.zoom = mk.feet, zoom else feetOk = false backs = 0 end
+        end
+        local tried = false
+        if backs >= 4 and 2 * #list + backs >= (moving and 10 or 7) then
+            tried = true
+            local guess = { from[1], from[2], from[3], from[4], from[5] }
+            if moving then guess[6], guess[7] = mk.vx or 0, mk.vy or 0 end
+            local q, e, res = MarkSolve(both, guess, w, h, F, now, 8)
+
+
+            local tooFast = moving and MarkPace(q, zoom) > fastest
+            if e <= limit and not tooFast then
+                p, rms, usedBack = q, e, true
+                cnt = #list + math.floor(backs / 3)
+                heldFeet = both.feet ~= nil
+            elseif not tooFast and e <= 20 then
+
+                local worst, miss = nil, 2
+                for i = #list + 1, #both do
+                    local m = math.abs(res[2 * i - 1])
+                    if m > miss then worst, miss = i, m end
+                end
+                if worst then both[worst].out = now end
+            end
+        end
+
+
+
+        if not usedBack and moving and not tried then
+            local long, backsLong = {}, 0
+            for i = 1, #listLong do long[i] = listLong[i] end
+            for i = 1, #nodes do
+                local r = mk.read[i]
+                if r and r.back and nodes[i][4] and now - r.at <= MARK_WINDOW and now - (r.out or -10) > 1 and backsLong < 16 then long[#long + 1] = r backsLong = backsLong + 1 end
+            end
+            if #listLong == 0 then long.feet, long.zoom = mk.feet, zoom end
+            if feetOk and (#listLong > 0 or mk.feet) and backsLong >= 6 and 2 * #listLong + backsLong >= 14 then
+                local q, e = MarkSolve(long, { from[1], from[2], from[3], from[4], from[5], mk.vx or 0, mk.vy or 0, 0, 0 }, w, h, F, now, 8)
+                if e <= MARK_FIT and MarkPace(q, zoom) <= fastest then
+                    p, rms, usedBack = q, e, true
+                    cnt = #listLong + math.floor(backsLong / 3)
+                    heldFeet = long.feet ~= nil
+                end
+            end
+        end
+        if began and clock() - began > 6 then mk.backRest = now + 0.1 end
+    end
+    mk.rms = rms
+    local fixed = p ~= nil and rms <= limit
+
+
+
+
+
+
+    local hx, hy
+    if p then
+        local cp = math.cos(p[5])
+        hx, hy = p[1] + zoom * math.cos(p[4]) * cp, p[2] + zoom * math.sin(p[4]) * cp
+    end
+    if fixed then
+        local last = mk.fix
+        local run = speedNow and math.max(1.5 * speedNow, 3) or 10
+        local near = last ~= nil and now - last.at < 5
+            and math.sqrt((hx - last.x) ^ 2 + (hy - last.y) ^ 2) <= ((moving or not mk.still) and (4 + run * (now - last.at)) or 3)
+
+
+        local loose = rms > MARK_FIT and cnt < 6 and not (last and now - last.at < 1.5)
+        if loose then near = false end
+        if not near then
+            if not moving and (mk.still or mk.rest) and now - (mk.swungAt or -10) <= MARK_WINDOW then
+
+
+                fixed = false
+                mk.tryN = nil
+            else
+                local gap = mk.tryAt and now - mk.tryAt or 1e9
+                local agree = mk.tryX ~= nil and gap <= ((speedNow and cnt >= 6) and 0.5 or 0.1)
+                    and math.sqrt((hx - mk.tryX) ^ 2 + (hy - mk.tryY) ^ 2) <= 2 + (speedNow or 0) * gap
+                mk.tryN = agree and (mk.tryN or 0) + 1 or 1
+                mk.tryX, mk.tryY, mk.tryAt, mk.tryMany = hx, hy, now, cnt >= 6
+                if mk.tryN < ((cnt >= 6 or (loose and last and now - last.at < 5 and math.sqrt((hx - last.x) ^ 2 + (hy - last.y) ^ 2) <= 4 + run * (now - last.at))) and 3 or 6) then
+                    fixed = false
+
+
+
+                    mk.hold = { p[1], p[2], p[3], p[4], p[5] }
+                end
+            end
+        end
+    elseif not speedNow or not mk.tryMany then
+        mk.tryN = nil
+    end
+
+
+
+
+
+
+    if moving then mk.still, mk.rest = nil, nil end
+    local turned
+    if fixed then
+        mk.fix = { x = hx, y = hy, at = now }
+        mk.tryN, mk.tryX, mk.hold = nil, nil, nil
+        mk.cam = { p[1], p[2], p[3], p[4], p[5] }
+        mk.camAt = now
+        mk.vx, mk.vy = p[6], p[7]
+        if not moving then mk.still = true end
+        mk.rest = nil
+        if rms <= 0.05 then turned = true end
+
+
+        if not usedBack and not moving and rms <= 0.05 and #list >= 4 and now - (mk.swungAt or -10) > MARK_WINDOW
+            and fresh and fresh.back and fresh.mark[4] then
+            MarkBackLearn(fresh, mk.cam, w, edge)
+        end
+    elseif fresh and not fresh.clamped and fresh.mark[4] then
+
+
+        if not mk.cam then mk.cam = { 0, 0, 0, 0, -0.4 } end
+        local yaw, pitch = MarkTurn(mk.cam, fresh, w, h, F)
+        if yaw then
+            mk.cam[4], mk.cam[5] = yaw, pitch
+            mk.camAt = now
+            if (mk.still or mk.rest) and mk.out then
+
+
+                for _ = 1, 2 do
+                    local c = math.cos(mk.cam[5])
+                    mk.cam[1] = mk.out[1] - zoom * math.cos(mk.cam[4]) * c
+                    mk.cam[2] = mk.out[2] - zoom * math.sin(mk.cam[4]) * c
+                    mk.cam[3] = mk.out[3] + 2 - zoom * math.sin(mk.cam[5])
+                    local y2, p2 = MarkTurn(mk.cam, fresh, w, h, F)
+                    if not y2 then break end
+                    mk.cam[4], mk.cam[5] = y2, p2
+                end
+            end
+            if mk.still then turned = true end
+        end
+    end
+    local anchored = not fixed and (mk.still == true or mk.rest == true) and mk.cam ~= nil and mk.out ~= nil
+
+
+
+    if not moving and fixed and turned and not usedBack and #list >= 4 and now - (mk.swungAt or -10) > MARK_WINDOW
+        and fresh and not fresh.clamped and not fresh.mark[4] then
+        MarkLearn(fresh.mark, fresh, mk.cam, w, h, F)
+    end
+
+
+
+    mk.turn = mk.turn + 1
+    mk.tried = mk.tried or {}
+
+
+
+
+
+    local camFresh = mk.cam ~= nil and (not backK or (mk.camAt ~= nil and now - mk.camAt <= 0.5))
+    local on, off, new, back, onAt, offAt, newAt, backAt
+    local onCount = 0
+    for i = 1, #nodes do
+        local n = nodes[i]
+        local at = mk.tried[i] or 0
+        local seen, behind
+        if camFresh then
+            local sx, sy = MarkSee(mk.cam, n[2], n[3], n[4] or 100, w, h, F)
+            seen = sx ~= nil and sx > 30 and sx < w - 30 and sy > 30 and sy < h - 30
+            if backK and not seen and n[4] then behind = MarkBehind(mk.cam, n[2], n[3], n[4]) end
+        else
+            local r = mk.read[i]
+            seen = r ~= nil and not r.clamped and now - r.at < 3
+            behind = backK and r ~= nil and r.back == true and now - r.at < 3
+        end
+        if not n[4] then
+            if seen and (not newAt or at < newAt) then new, newAt = i, at end
+        elseif seen then
+            onCount = onCount + 1
+            if not onAt or at < onAt then on, onAt = i, at end
+        else
+            if behind and (not backAt or at < backAt) then back, backAt = i, at end
+            if not offAt or at < offAt then off, offAt = i, at end
+        end
+    end
+    local nextOne
+    if new and (fixed or anchored) and not moving and mk.turn % 4 == 2 then
+        nextOne = new
+    elseif back and onCount <= 2 and mk.turn % 8 ~= 0 and not (on and mk.turn % 4 == 2) then
+        nextOne = back
+    elseif back and onCount <= 4 and mk.turn % 2 == 1 then
+        nextOne = back
+    elseif on and (mk.turn % 4 ~= 0 or not off) then
+        nextOne = on
+    else
+        nextOne = off or on
+    end
+    mk.cur = nextOne
+    if nextOne then
+        mk.tried[nextOne] = now
+        pcall(C_SuperTrack.SetSuperTrackedMapPin, PinType(), nodes[nextOne][1])
+    end
+    if anchored then return mk.out[1], mk.out[2], mk.out[3], #list end
+
+
+
+
+
+
+
+
+
+    if not fixed then
+        local run = mk.run
+        if not (run and mk.out and now - run.at <= 1.5) then return nil end
+
+
+
+        if speedNow == 0 then mk.rest = true end
+        local speed = speedNow or run.speed
+        if not speedNow and run.speed > 10 then speed = 0 end
+        if speed > 0 and run.speed > 0.5 then
+            local heading = run.heading + (mk.cam[4] - run.yaw)
+            local sx, sy = speed * dt * math.cos(heading), speed * dt * math.sin(heading)
+            mk.out[1], mk.out[2] = mk.out[1] + sx, mk.out[2] + sy
+            mk.cam[1], mk.cam[2] = mk.cam[1] + sx, mk.cam[2] + sy
+        end
+        return mk.out[1], mk.out[2], mk.out[3], #list
+    end
+    local cp = math.cos(p[5])
+
+    mk.out = { p[1] + zoom * math.cos(p[4]) * cp, p[2] + zoom * math.sin(p[4]) * cp, p[3] + zoom * math.sin(p[5]) - 2 }
+
+
+
+
+
+
+
+    local tilt = mk.tiltWas
+    local steady = tilt ~= nil and now - tilt[2] < 0.5 and math.abs(p[5] - tilt[1]) <= 0.005
+    mk.tiltWas = { p[5], now }
+    if not heldFeet and steady then
+        local log = mk.feetLog or {}
+        mk.feetLog = log
+        if #log == 0 or now - log[#log][2] >= 0.04 or (log[#log][3] and not usedBack) then
+            log[#log + 1] = { mk.out[3], now, usedBack }
+        end
+        while log[1] and now - log[1][2] > 1 do table.remove(log, 1) end
+        local good, all = {}, {}
+        for i = #log, 1, -1 do
+            all[#all + 1] = log[i][1]
+            if not log[i][3] and #good < 5 then good[#good + 1] = log[i][1] end
+        end
+        local from = (#good > 0 and good) or (#all >= 5 and all) or nil
+        if from then
+            table.sort(from)
+            mk.feet = from[math.floor((#from + 1) / 2)]
+        end
+    end
+
+    local trail = mk.trail or {}
+    mk.trail = trail
+    trail[#trail + 1] = { mk.out[1], mk.out[2], now }
+    while trail[2] and (now - trail[2][3] >= 0.3 or now - trail[1][3] > 1) do table.remove(trail, 1) end
+    local first = trail[1]
+    if now - first[3] >= 0.25 then
+        local vx, vy = (mk.out[1] - first[1]) / (now - first[3]), (mk.out[2] - first[2]) / (now - first[3])
+        mk.run = { heading = math.atan2(vy, vx), speed = math.sqrt(vx * vx + vy * vy), yaw = p[4], at = now }
+    elseif mk.run then
+        mk.run.at = now
+        mk.run.yaw = mk.run.yaw
+    end
+    return mk.out[1], mk.out[2], mk.out[3], #list
+end
+
+
+MarkReset = function()
+    mk.read, mk.cur, mk.tried, mk.tryN, mk.tryX, mk.hold = {}, nil, nil, nil, nil, nil
+    mk.still, mk.pend, mk.ori, mk.run, mk.trail, mk.stepAt = nil, nil, nil, nil, nil, nil
+    mk.rest, mk.tryAt, mk.tryMany, mk.swungAt = nil, nil, nil, nil
+    mk.feet, mk.feetLog, mk.tiltWas, mk.camAt, mk.backSearchAt = nil, nil, nil, nil, nil
+end
+MarkInfo = function()
+    local known = 0
+    for _, n in ipairs(MarkNodes()) do if n[4] then known = known + 1 end end
+    return string.format("markers on screen %s, fit %s px, standing on the last fit %s, flight masters with a height %d of %d", tostring(mk.count), mk.rms and string.format("%.3f", mk.rms) or "-", tostring(mk.still == true), known, #MarkNodes())
+end
+FDJ.DungeonPosMarkInfo = MarkInfo
+end
 
 
 
@@ -403,9 +1305,16 @@ local MEASURED = {
 
 
 
+
+
+
+
+
+
+
     ["Upper Blackrock Spire|1"] = { parts = {
         { zMax = 85, m = { -0.238180, -0.001330239, 1.153711, -0.002366904 } },
-        { zMax = 103, m = { -0.257256, -0.001493654, 0.575944, -0.001979433 } },
+        { zMax = 98, stay = 1.5, m = { -0.257256, -0.001493654, 0.575944, -0.001979433 } },
         { m = { 0.057042, -0.001326833, 0.746561, -0.002002499 } },
     } },
 
@@ -587,6 +1496,76 @@ local MEASURED = {
 
 
 
+
+    ["Blackmaw Hold|1"] = { 5.102397, -0.001290529, 8.707928, -0.002219383, -0.000025358, -0.000142985 },
+
+
+
+
+
+
+
+    ["Blackmaw Hold|2"] = { 6.317304, -0.001655375, 9.544242, -0.002483066 },
+
+
+
+
+
+
+
+
+
+
+
+
+    ["Blackmaw Hold|6"] = { 6.080243, -0.000000400, -6.661119, -0.000000613, -0.001590076, 0.002383971 },
+
+
+
+
+
+
+
+
+
+
+    ["Blackmaw Hold|5"] = { 5.221696, 0.000049492, -5.683375, 0.000074178, -0.001341881, 0.002011815 },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ["Blackmaw Hold|4"] = { 5.627777, 0.000139123, -1.631508, -0.001189193, -0.001666558, 0.002025698 },
+
+
+
+
+
+
+    ["Blackmaw Hold|7"] = { -8.911145, 0.002452890, -9.390216, 0.003677561, 0.000629343, -0.000943593 },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     [310] = { 6.642267, -0.002807846, -0.030385, -0.004022859, 0.000100179, -0.000131858 },
 
 
@@ -620,7 +1599,12 @@ local MEASURED = {
 
 
 
-    [306] = { 0.799538, -0.003282652, 1.544097, -0.004923953 },
+
+
+
+
+
+    [306] = { 0.821628, -0.003699189, 1.472280, -0.004628847 },
 
 
 
@@ -633,7 +1617,13 @@ local MEASURED = {
 
 
 
-    [309] = { 0.727300, -0.002248385, 0.854348, -0.003372553 },
+
+
+
+
+
+
+    [309] = { 0.672629, -0.001867887, 0.832366, -0.003004944 },
 
 
 
@@ -944,9 +1934,34 @@ local LEVEL_BY_PLACE = {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     ["Scholomance"] = {
-        list = { { floor = 4, zMin = -1000, zMax = 1000, confirm = 1 }, { floor = 4, zMin = -1000, zMax = 98.6 }, { floor = 2, zMin = 89.5, zMax = 112.5, stay = 1.5 }, { floor = 1, zMin = 112.5, zMax = 160, stay = 1.5 }, { floor = 2, zMin = 98.6, zMax = 112.5, stay = 1.5 }, { floor = 3, zMin = 92, zMax = 98.6, stay = 1.5 }, { zMin = -1000, zMax = 1000 } },
-        areas = { { x = { 71.4, 79.4 }, y = { 132.1, 140.1 } }, { x = { 50, 82 }, y = { 128, 152 } }, { x = { 72, 288 }, y = { -107, 55 } } },
+        byName = true,
+        list = {
+            { floor = 2, sub = "The Coven", zMin = -1000, zMax = 1000, confirm = 1 },
+            { floor = 2, sub = "Hall of the Damned", zMin = -1000, zMax = 1000, confirm = 1 },
+            { floor = 2, sub = "Hall of Secrets", zMin = -1000, zMax = 1000, confirm = 1 },
+            { floor = 4, sub = "The Shadow Vault", zMin = -1000, zMax = 1000, confirm = 1 },
+            { floor = 4, sub = "Barov Family Vault", zMin = -1000, zMax = 1000, confirm = 1 },
+            { floor = 4, sub = "Vault of the Ravenian", zMin = -1000, zMax = 1000, confirm = 1 },
+            { floor = 4, sub = "The Laboratory", zMin = -1000, zMax = 1000, confirm = 1 },
+            { floor = 4, zMin = -1000, zMax = 1000, confirm = 1 }, { floor = 4, zMin = -1000, zMax = 98.6 }, { floor = 2, zMin = 89.5, zMax = 112.5, stay = 1.5 }, { floor = 1, zMin = 112.5, zMax = 160, stay = 1.5 }, { floor = 2, zMin = 98.6, zMax = 112.5, stay = 1.5 }, { floor = 3, zMin = 92, zMax = 98.6, stay = 1.5 }, { zMin = -1000, zMax = 1000 },
+        },
+        areas = { false, false, false, false, false, false, false, { x = { 71.4, 79.4 }, y = { 132.1, 140.1 } }, { x = { 50, 82 }, y = { 128, 152 } }, { x = { 72, 288 }, y = { -107, 55 } } },
     },
 
 
@@ -1056,6 +2071,12 @@ local LEVEL_BY_PLACE = {
             { x = { -277, -216 }, y = { 2226, 2276 }, past = { -220.5, 2250.4, -0.310, 0.951 } },
         },
     },
+
+
+
+
+
+    ["Blackmaw Hold"] = { list = { { floor = 7, zMin = -1000, zMax = 40 }, { zMin = -1000, zMax = 1000 } } },
 }
 local levelNow = {}
 
@@ -1068,6 +2089,13 @@ local levelNow = {}
 
 
 local NEAR = {
+
+
+
+
+    ["Hall of Thanes|1"] = {
+        { x = -12.3, y = 43.0, du = -0.000537244, dv = -0.012500, full = 0, r = 60 },
+    },
 
 
     [243] = {
@@ -1315,9 +2343,48 @@ local NEAR = {
 
 
 
+    ["Blackmaw Hold|1"] = {
+        { x = 3389.3, y = 3765.1, du = 0.016036, dv = 0.016894, full = 0, r = 132 },
+        { x = 3360.0, y = 3636.6, du = -0.013883, dv = -0.036532, full = 0, r = 132 },
+        { x = 3427.4, y = 3449.4, du = -0.011500, dv = 0.010756, full = 0, r = 40 },
+        { x = 3311.0, y = 3321.6, du = 0.006468388, dv = 0.016974, full = 0, r = 153 },
+        { x = 3479.0, y = 3385.5, du = 0.020483, dv = 0.020378, full = 0, r = 48 },
+        { x = 3461.9, y = 3430.0, du = -0.022268, dv = 0.001967149, full = 0, r = 40 },
+        { x = 3459.3, y = 3283.8, du = 0.004638315, dv = -0.030208, full = 0, r = 104 },
+        { x = 3570.8, y = 3325.5, du = -0.009687872, dv = 0.020378, full = 0, r = 110 },
+    },
+
+
+    ["Blackmaw Hold|2"] = {
+        { x = 3680.9, y = 3362.7, du = 0.004025512, dv = 0.009975621, full = 0, r = 49 },
+        { x = 3570.8, y = 3325.5, du = -0.007954490, dv = -0.006009931, full = 0, r = 116 },
+    },
+
+
+
+    ["Blackmaw Hold|6"] = {
+        { x = 3506.3, y = 2975.4, du = -0.010525, dv = 0.015664, full = 0, r = 44 },
+        { x = 3425.5, y = 2935.5, du = 0.003248108, dv = -0.001411820, full = 0, r = 51 },
+        { x = 3484.5, y = 3105.5, du = -0.009368964, dv = -0.004938204, full = 0, r = 16 },
+        { x = 3469.3, y = 3099.9, du = 0.005060132, dv = 0.001702268, full = 0, r = 16 },
+        { x = 3486.2, y = 3028.3, du = 0.009602114, dv = -0.008500027, full = 0, r = 57 },
+    },
+
+    ["Blackmaw Hold|4"] = {
+        { x = 3599.8, y = 3217.7, du = 0.009713037, dv = -0.001889090, full = 0, r = 35 },
+        { x = 3568.2, y = 3203.6, du = -0.011346, dv = 0.002198079, full = 0, r = 35 },
+    },
+
+
+
     ["Upper Blackrock Spire|1"] = {
         { x = 228.0, y = -301.6, z = 76.8, dz = 8, du = -0.000121185, dv = 0.008514020, full = 0, r = 21 },
         { x = 213.3, y = -286.2, z = 76.9, dz = 8, du = 0.000064402, dv = -0.009979522, full = 0, r = 21 },
+
+
+
+
+        { x = 108.3, y = -337.8, z = 99.7, dz = 3, part = 3, du = -0.029140, dv = 0.001810062, full = 0, r = 15 },
     },
 
 
@@ -1358,8 +2425,9 @@ local NEAR = {
 
 
     [306] = {
-        { x = 201.2, y = 61.5, du = -0.000354413, dv = -0.014406, full = 0, r = 39 },
-        { x = 238.2, y = 50.7, du = -0.001608132, dv = -0.001506173, full = 0, r = 39 },
+        { x = 201.2, y = 61.5, du = 0.003148099, dv = -0.001886093, full = 0, r = 39 },
+        { x = 238.2, y = 50.7, du = -0.002603015, dv = 0.000078016, full = 0, r = 39 },
+        { x = 199.6, y = 113.0, du = -0.000546098, dv = 0.001807017, full = 0, r = 51 },
     },
 
 
@@ -1404,6 +2472,10 @@ local NEAR = {
 }
 
 
+MEASURED["Blackmaw Hold|3"] = MEASURED["Blackmaw Hold|1"]
+NEAR["Blackmaw Hold|3"] = NEAR["Blackmaw Hold|1"]
+
+
 
 
 
@@ -1418,14 +2490,16 @@ local function Calibrated(name)
     return false
 end
 FDJ.DungeonPosHas = Calibrated
-local function Nudge(key, x, y, u, v, z)
+local function Nudge(key, x, y, u, v, z, part)
     local list = NEAR[key]
     if not list or not u then return u, v end
     local su, sv, sw = 0, 0, 0
     for _, n in ipairs(list) do
         local d = math.sqrt((x - n.x) ^ 2 + (y - n.y) ^ 2)
         local full = n.full or 0
-        if d < n.r then
+
+
+        if d < n.r and (n.part == nil or n.part == part) then
             local t = d <= full and 0 or (d - full) / (n.r - full)
             local w = 1 - t * t * (3 - 2 * t)
 
@@ -1512,12 +2586,14 @@ local function PathSnap(key, x, y, z, u, v)
 end
 local function OnMap(uiMapID, x, y, z)
     local m = MEASURED[uiMapID]
+    local partNo
     if m and m.parts then
         local part = ByHeight(uiMapID, m.parts, x, y, z, PART_AREA[uiMapID])
+        for i, p in ipairs(m.parts) do if p == part then partNo = i end end
         m = part and part.m
     end
     if m then
-        local u, v = Nudge(uiMapID, x, y, m[1] + m[2] * y + (m[5] or 0) * x, m[3] + m[4] * x + (m[6] or 0) * y, z)
+        local u, v = Nudge(uiMapID, x, y, m[1] + m[2] * y + (m[5] or 0) * x, m[3] + m[4] * x + (m[6] or 0) * y, z, partNo)
         return PathSnap(uiMapID, x, y, z, u, v)
     end
     if type(uiMapID) ~= "number" then return nil end
@@ -1570,10 +2646,170 @@ local function GiveBack()
     keptAlpha = nil
 end
 
+
+
+
+
+
+local function DotTip(d)
+    if not (d and GameTooltip) then return end
+    local over = d:IsShown() and d.IsMouseOver and d:IsMouseOver()
+    if over and (d:GetAlpha() or 1) < 1 then
+        if not GameTooltip:IsOwned(d) then
+            GameTooltip:SetOwner(d, "ANCHOR_RIGHT")
+            GameTooltip:SetText(FDJ.L and FDJ.L("MAP_LIVE_POS_UPDATING") or "Live position updating", 1, 1, 1)
+            GameTooltip:Show()
+        end
+    elseif GameTooltip:IsOwned(d) then
+        GameTooltip:Hide()
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local introBox
+local function IntroMapOpen()
+    local wm, j = _G.WorldMapFrame, _G.ForeverDungeonJournalFrame
+    return (wm and wm:IsShown()) or (j and j:IsShown())
+end
+local function IntroSeen()
+    return type(ForeverDungeonJournalDB) ~= "table" or ForeverDungeonJournalDB.livePosPopupSeen == true
+end
+local function LiveIntro(spot)
+    spot = spot or dot
+    if IntroSeen() or not IntroMapOpen() or not (spot and spot:IsVisible()) then return end
+    local p = introBox
+    if p and p:IsShown() then return end
+    if not p then
+        p = CreateFrame("Frame", "ForeverDungeonJournalLivePosPopup", UIParent, "BackdropTemplate")
+        introBox = p
+        p:SetFrameStrata("FULLSCREEN_DIALOG")
+        p:SetToplevel(true)
+        p:SetClampedToScreen(true)
+        p:EnableMouse(true)
+        p:SetBackdrop({
+            bgFile = "Interface\\Buttons\\WHITE8X8",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            edgeSize = 12,
+            insets = { left = 3, right = 3, top = 3, bottom = 3 },
+        })
+        p:SetBackdropColor(0, 0, 0, 0.92)
+        p:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+        p.arrow = p:CreateTexture(nil, "OVERLAY")
+        p.arrow:SetTexture("Interface\\AddOns\\ForeverDungeonJournal\\Media\\QuestPrevArrow")
+        p.arrow:SetVertexColor(1, 0.12, 0.08)
+        p.arrow:SetSize(24, 24)
+        p.ok = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+        if FDJ.OwnFonts then FDJ.OwnFonts(p.ok) end
+        p.ok:SetSize(34, 16)
+        p.ok:SetNormalFontObject("ForeverDJ_GameFontNormalSmall")
+        p.ok:SetHighlightFontObject("ForeverDJ_GameFontHighlightSmall")
+        p.ok:SetText(OKAY or "OK")
+        p.ok:SetPoint("BOTTOM", p, "BOTTOM", 0, 8)
+        p.ok:SetScript("OnClick", function()
+            if type(ForeverDungeonJournalDB) == "table" then ForeverDungeonJournalDB.livePosPopupSeen = true end
+            p:Hide()
+        end)
+        p.text = p:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlightLarge")
+        p.text:SetPoint("TOPLEFT", 14, -11)
+        p.text:SetJustifyH("LEFT")
+        p.text:SetTextColor(1, 1, 1)
+        p.text:SetShadowColor(0, 0, 0, 1)
+        p.text:SetShadowOffset(1, -1)
+        p.hint = p:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlightMedium")
+        p.hint:SetPoint("TOPLEFT", p.text, "BOTTOMLEFT", 0, -6)
+        p.hint:SetJustifyH("LEFT")
+        p.hint:SetTextColor(1, 1, 1)
+        p.hint:SetShadowColor(0, 0, 0, 1)
+        p.hint:SetShadowOffset(1, -1)
+        p:SetScript("OnUpdate", function(self, elapsed)
+            local spot = self.spot
+            if IntroSeen() or not IntroMapOpen() or not (spot and spot:IsVisible()) then
+                self:Hide()
+                return
+            end
+            self.t = (self.t or 0) + elapsed
+            self:SetAlpha(math.min(1, self.t / 0.3))
+            local wave = math.sin(self.t * 4)
+            self.arrow:SetAlpha(0.55 + 0.45 * wave)
+            self.arrow:ClearAllPoints()
+            if self.below then
+                self.arrow:SetPoint("TOP", spot, "BOTTOM", 0, -1 - 3 * math.abs(wave))
+            else
+                self.arrow:SetPoint("BOTTOM", spot, "TOP", 0, 1 + 3 * math.abs(wave))
+            end
+        end)
+        p:Hide()
+    end
+
+    local words = FDJ.L and FDJ.L("MAP_LIVE_POS_INTRO") or "Live position is back.\nWhen the dot fades, it means it's updating."
+    local first, second = tostring(words):match("^(.-)\n(.*)$")
+    p.text:SetWidth(0)
+    p.hint:SetWidth(0)
+    p.text:SetText(first or words)
+    p.hint:SetText(second or "")
+    local w = math.min(420, math.max(160, p.text:GetStringWidth() or 0, (p.hint:GetStringWidth() or 0) + 2))
+    p.text:SetWidth(w)
+    p.hint:SetWidth(w)
+    local hh = (second and second ~= "") and ((p.hint:GetStringHeight() or 0) + 6) or 0
+    local bh = 11 + (p.text:GetStringHeight() or 0) + hh + 8 + 16 + 8
+    p:SetSize(w + 28, bh)
+
+
+    p.spot = spot
+    local top, ui = spot:GetTop(), UIParent:GetTop()
+    local room = top and ui and (ui - top * spot:GetEffectiveScale() / UIParent:GetEffectiveScale()) or 999
+    p.below = room < bh + 34
+    if p.arrow.SetRotation then pcall(p.arrow.SetRotation, p.arrow, p.below and -math.pi / 2 or math.pi / 2) end
+    p:ClearAllPoints()
+    if p.below then
+        p:SetPoint("TOP", spot, "BOTTOM", 0, -30)
+    else
+        p:SetPoint("BOTTOM", spot, "TOP", 0, 30)
+    end
+    p.t = 0
+    p:SetAlpha(0)
+    p:Show()
+end
+
+
 local function Dot(holder)
     if not dot then
         dot = CreateFrame("Frame", nil, holder)
         dot:SetSize(16, 16)
+        if dot.SetMouseMotionEnabled and dot.SetMouseClickEnabled then
+            dot:SetMouseMotionEnabled(true)
+            dot:SetMouseClickEnabled(false)
+            dot:SetScript("OnEnter", DotTip)
+            dot:SetScript("OnLeave", DotTip)
+        end
         dot.edge = dot:CreateTexture(nil, "OVERLAY", nil, 1)
         dot.edge:SetAllPoints()
         dot.edge:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask")
@@ -1655,6 +2891,7 @@ local function Stop()
     GiveBack()
     if dot then dot:Hide() end
     state = { readings = {}, index = 0 }
+    MarkReset()
     shownPart, nextPart = {}, {}
     levelNow = {}
 end
@@ -1710,59 +2947,22 @@ driver:SetScript("OnUpdate", function(_, elapsed)
         dot:ClearAllPoints()
         dot:SetPoint("CENTER", view.holder, "TOPLEFT", state.du * view.w, -state.dv * view.h)
     end
-    if QuestDetailsOpen() then return end
-    local anchor = ANCHORS[state.index]
-    local nextOne = anchor == nil
-    if anchor then
-        local waited = now - (state.switched or now)
-        local ok, d = pcall(C_Navigation.GetDistance)
-        d = ok and tonumber(d) or nil
-        if type(issecretvalue) == "function" and issecretvalue(d) then d = nil end
-        if waited >= SETTLE and d and d > 0 and d ~= state.lastValue then
-            state.readings[state.index] = { d = d, at = now }
-            nextOne = true
-        elseif waited > WAIT then
-            state.readings[state.index] = nil
-            nextOne = true
-        end
-    end
-    if not nextOne then return end
-    if state.probe then state.probe.steps = state.probe.steps + 1 end
+    if QuestLogBusy() then return end
 
-
-
-
-
-
-
-    do
-        local okB, before = pcall(C_Navigation.GetDistance)
-        before = okB and tonumber(before) or nil
-        if type(issecretvalue) == "function" and issecretvalue(before) then before = nil end
-        state.lastValue = before
-    end
-    state.index = (state.index % #ANCHORS) + 1
-    state.switched = now
-    pcall(C_SuperTrack.SetSuperTrackedMapPin, PinType(), ANCHORS[state.index][1])
 
     local points = {}
-    for i, reading in pairs(state.readings) do
-        if now - reading.at <= OLD then
-            local a = ANCHORS[i]
-            points[#points + 1] = { a[2], a[3], a[4], reading.d, reading.at }
-        end
-    end
-    last = { points = #points, uiMapID = uiMapID, u = last.u, v = last.v }
-    local x, y, z, miss
-    if #points >= 4 then x, y, z, miss = Solve(points, state.x or 0, state.y or 0, state.z or 0) end
+    last = { points = 0, uiMapID = uiMapID, u = last.u, v = last.v }
+    local x, y, z, count = MarkStep(now)
+    local miss = x and 0 or nil
+    last.points = count or 0
     last.x, last.y, last.z, last.miss = x, y, z, miss
 
 
     local probe = state.probe
-    if probe and (probe.steps > #ANCHORS or now - probe.at > 15) then
+    if probe and (x or now - probe.at > 15) then
         state.probe = nil
         local done = probe.done
-        local result = { x = x, y = y, z = z, miss = miss, points = #points }
+        local result = { x = x, y = y, z = z, miss = miss, points = count or 0 }
         if not uiMapID then Stop() end
         if done then pcall(done, result) end
         if not uiMapID then return end
@@ -1771,12 +2971,43 @@ driver:SetScript("OnUpdate", function(_, elapsed)
 
 
 
-    if not x or miss > MAX_MISS or #points < MIN_SHOWN then
-        if dot and dot:IsShown() then dot:SetAlpha(0.45) end
+
+
+
+
+
+    if uiMapID ~= "both" then
+        local lv = LEVEL_BY_PLACE[view.name]
+        if lv and lv.byName and type(GetSubZoneText) == "function" then
+            local sub = GetSubZoneText()
+            for i, e in ipairs(lv.list) do
+                if e.sub and e.sub == sub and not (lv.areas and lv.areas[i]) then
+                    local lkey = tostring(view.name) .. "|level"
+                    shownPart[lkey], nextPart[lkey] = i, nil
+                    if e.floor and e.floor ~= levelNow[view.name] then
+                        levelNow[view.name] = e.floor
+                        local data = FDJ.DUNGEON_MAPS and FDJ.DUNGEON_MAPS[view.name]
+                        if e.floor ~= (view.floor or 1) and data and FDJ.RenderCustomDungeonMap then
+                            if dot then dot:Hide() end
+                            if FDJ.ResetDungeonMapView then pcall(FDJ.ResetDungeonMapView) end
+                            pcall(FDJ.RenderCustomDungeonMap, data, e.floor)
+                            return
+                        end
+                    end
+                    break
+                end
+            end
+        end
+    end
+    if not x then
+        if dot and dot:IsShown() then
+            dot:SetAlpha(0.45)
+            DotTip(dot)
+        end
         return
     end
     state.x, state.y, state.z = x, y, z
-    local lz, extra = LevelHeight(now, z, miss, #points >= #ANCHORS)
+    local lz, extra = LevelHeight(now, z, miss, true)
 
 
     local px, py = x, y
@@ -1808,7 +3039,19 @@ driver:SetScript("OnUpdate", function(_, elapsed)
             local lkey = tostring(view.name) .. "|level"
             local lx, ly = x, y
             if lv.current then lx, ly = px, py end
-            local at = lz and ByHeight(lkey, lv.list, lx, ly, lz, lv.areas, extra)
+            local at
+
+            if lv.byName and type(GetSubZoneText) == "function" then
+                local sub = GetSubZoneText()
+                for i, e in ipairs(lv.list) do
+                    if e.sub and e.sub == sub and not (lv.areas and lv.areas[i]) then
+                        at = e
+                        shownPart[lkey], nextPart[lkey] = i, nil
+                        break
+                    end
+                end
+            end
+            at = at or (lz and ByHeight(lkey, lv.list, lx, ly, lz, lv.areas, extra))
                 or (shownPart[lkey] and lv.list[shownPart[lkey]]) or ByHeight(lkey, lv.list, lx, ly, z, lv.areas)
             local level = at and at.floor
             if not level then levelNow[view.name] = nil end
@@ -1846,6 +3089,8 @@ driver:SetScript("OnUpdate", function(_, elapsed)
     d:SetPoint("CENTER", view.holder, "TOPLEFT", state.du * view.w, -state.dv * view.h)
     d:SetAlpha(1)
     d:Show()
+    DotTip(d)
+    LiveIntro()
     shownFor = uiMapID
 end)
 

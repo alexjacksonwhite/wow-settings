@@ -450,6 +450,18 @@ FDJ.MAP_QUEST_PINS = {
                 { id = 7703, name = "Unfinished Gordok Business", dungeon = "Dire Maul: West", acts = { "loot" }, item = 18336, itemName = "Gauntlet of Gordok Might" },
             } },
         } },
+
+
+
+
+
+
+
+        { floor = 3, x = 0.782100, y = 0.158300, spots = {
+            { name = "Falrin Treeshaper", quests = {
+                { id = 8948, name = "Anthion's Old Friend", dungeon = "Tier 0.5", acts = { "end" } },
+            } },
+        } },
     },
 
 

@@ -61,15 +61,7 @@ local function RefreshTests(row, soundType)
 	UpdateTestText(row, soundType);
 end
 local function CreateSoundOption(soundType, text)
-	local function SetEnabled(enabled)
-		app.Audio:SetSoundTypeMuted(soundType, not enabled);
-		settings:Refresh();
-	end
-	return { type = "check", text = text, tooltip = L.AUDIO_SOUND_TOOLTIP,
-		get = function() return not app.Audio:IsSoundTypeMuted(soundType); end,
-		set = SetEnabled,
-		isChanged = function() return app.Audio:IsSoundTypeMuted(soundType); end,
-		reset = function() SetEnabled(true); end,
+	return { type = "check", setting = "Audio:" .. soundType, text = text, tooltip = L.AUDIO_SOUND_TOOLTIP,
 		OnRefresh = function(self)
 			SoundRows[soundType] = self;
 			RefreshTests(self, soundType);
@@ -100,10 +92,7 @@ settings.CreateOptionSections(child, {
 			getText = GetSoundpackText,
 			OnRefresh = function(self) soundpackDropdown = self; end,
 		},
-		{ type = "check", key = "Celebrate", text = L.CELEBRATE_COLLECTED_CHECKBOX, tooltip = L.CELEBRATE_COLLECTED_CHECKBOX_TOOLTIP },
 		{ type = "check", key = "Screenshot", text = L.SCREENSHOT_COLLECTED_CHECKBOX, tooltip = L.SCREENSHOT_COLLECTED_CHECKBOX_TOOLTIP .. (app.IsClassic and "\n\nNOTE: Classic has little to NO support for this feature at this time!" or "") },
-		{ type = "check", key = "Warn:Removed", advanced = true, text = L.WARN_REMOVED_CHECKBOX, tooltip = L.WARN_REMOVED_CHECKBOX_TOOLTIP },
-		{ type = "check", key = "PlayDeathSound", text = L.PLAY_DEATH_SOUND_CHECKBOX, tooltip = L.PLAY_DEATH_SOUND_CHECKBOX_TOOLTIP },
 	} },
 	{ title = L.AUDIO_TEST_LABEL, options = {
 		CreateSoundOption("COMPLETE", L.AUDIO_SOUND_COMPLETE),

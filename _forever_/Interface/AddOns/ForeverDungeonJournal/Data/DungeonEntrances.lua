@@ -91,19 +91,19 @@ local entrances = {
     ["Dire Maul: East"] = {
         mapID = 1444, x = 0.590, y = 0.450,
         label = "Dire Maul Entrance",
-        detail = "Central Feralas, inside the ruins of Eldre'Thalas: the East wing is reached through the Broken Commons and the gate on the east side",
+        detail = "Central Feralas, inside the ruins of Eldre'Thalas",
         markerType = "dungeon",
     },
     ["Dire Maul: West"] = {
         mapID = 1444, x = 0.590, y = 0.450,
         label = "Dire Maul Entrance",
-        detail = "Central Feralas, inside the ruins of Eldre'Thalas: the West wing door, opened with the Crescent Key",
+        detail = "Central Feralas, inside the ruins of Eldre'Thalas",
         markerType = "dungeon",
     },
     ["Dire Maul: North"] = {
         mapID = 1444, x = 0.590, y = 0.450,
         label = "Dire Maul Entrance",
-        detail = "Central Feralas, inside the ruins of Eldre'Thalas: the North (Gordok) wing door, opened with the Crescent Key",
+        detail = "Central Feralas, inside the ruins of Eldre'Thalas",
         markerType = "dungeon",
     },
     ["Stratholme: Living"] = {

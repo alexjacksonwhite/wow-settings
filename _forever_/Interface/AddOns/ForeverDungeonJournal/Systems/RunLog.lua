@@ -1099,6 +1099,12 @@ end
 
 local UPPER_SURE = { [10429] = true, [10430] = true, ["Warchief Rend Blackhand"] = true, ["The Beast"] = true }
 local sureRun, sureNo, sureAt
+
+
+function FDJ.RunLogSpireSide()
+    if not (inside and insideMap == 229) then return nil end
+    return insideDungeon or (current and not current.closed and current.dungeon) or nil
+end
 function FDJ.RunLogUpperSpireSure()
     local run = current
     if not (inside and insideMap == 229 and run) or run.closed then return false end
@@ -3211,4 +3217,75 @@ do
     if C_Timer and C_Timer.NewTicker then
         C_Timer.NewTicker(10, function() pcall(Record) end)
     end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+function FDJ.RunLogDailyStart()
+    local left
+    if C_DateAndTime and type(C_DateAndTime.GetSecondsUntilDailyReset) == "function" then
+        local ok, v = pcall(C_DateAndTime.GetSecondsUntilDailyReset)
+        if ok then left = tonumber(Plain(v)) end
+    end
+    if not left and type(GetQuestResetTime) == "function" then
+        local ok, v = pcall(GetQuestResetTime)
+        if ok then left = tonumber(Plain(v)) end
+    end
+    if not left or left <= 0 or left > 86400 then return nil end
+    return Now() + left - 86400, left
+end
+
+
+
+function FDJ.RunLogBossesLeftToday(dungeon)
+    local since = FDJ.RunLogDailyStart()
+    local d = since and dungeon and FDJ.DB and FDJ.DB[dungeon]
+    if not d then return nil end
+    local needed, order, group, known = {}, {}, {}, {}
+    local faction = PlayerFaction()
+    for _, b in ipairs(d.bosses or {}) do
+        if type(b) == "table" and type(b.name) == "string" and not b.trash and not b.recipeTab then
+            known[b.name] = true
+            local key = type(b.fightGroup) == "string" and b.fightGroup or b.name
+            if key ~= b.name then known[key] = true group[b.name] = key group[key] = key end
+            if not b.rare and not b.spawnQuest and not b.summonItem and not b.optional
+                and not b.childOf and not b.children
+                and not (type(b.factionOnly) == "string" and faction and b.factionOnly ~= faction)
+                and needed[key] == nil then
+                needed[key] = true
+                order[#order + 1] = key
+            end
+        end
+    end
+    local unknown, seen = 0, {}
+    for _, run in ipairs(Store().runs) do
+        local kills = run.dungeon == dungeon and not run.test and run.kills
+        local last = kills and kills[#kills]
+        if last and (last.t or 0) >= since then
+            for _, k in ipairs(kills) do
+                if k.b and (k.t or 0) >= since then
+                    local key = group[k.b] or k.b
+                    if needed[key] then
+                        needed[key] = false
+                    elseif not known[k.b] and not seen[k.b] then
+                        seen[k.b] = true
+                        unknown = unknown + 1
+                    end
+                end
+            end
+        end
+    end
+    local left = {}
+    for _, key in ipairs(order) do if needed[key] then left[#left + 1] = key end end
+    if #left > 0 and unknown >= #left then return {} end
+    return left
 end

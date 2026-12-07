@@ -490,6 +490,7 @@ local SPLIT_TABS = {
 }
 local TAB_INTERACTIVE = true
 local JOIN_DELAY_SECONDS = 5
+local routedTabs = {}
 
 local function FindChatWindow(name)
     if not GetChatWindowInfo then return end
@@ -522,7 +523,6 @@ end
 -- Zone channels are left and rejoined as the player moves, and the frame drops them on leaving, so this runs on every join.
 local function RouteChannel(tab, name)
     if tab.AddChannel and not (tab.ContainsChannel and tab:ContainsChannel(name)) then tab:AddChannel(name) end
-    if ChatFrame1 and ChatFrame1.RemoveChannel then ChatFrame1:RemoveChannel(name) end
 end
 
 local function RouteJoinedChannels(tabInfo, tab)
@@ -542,7 +542,7 @@ end
 
 -- Trade is only auto-joined in cities, so elsewhere the tab would stay empty; join it once the server's own joins have settled.
 local function JoinMissingChannels()
-    if not JoinPermanentChannel then return end
+    if not JoinPermanentChannel or IsInInstance() then return end
     for _, tabInfo in ipairs(SPLIT_TABS) do
         if tabInfo.channels and FindChatWindow(tabInfo.name) and not IsChannelJoined(tabInfo) then
             CullLog("chat", "joining %s, not in channel list", tabInfo.channels[1])
@@ -571,7 +571,10 @@ local function EnsureSplitTab(tabInfo)
             if GroupExists(group) then ChatFrame_RemoveMessageGroup(ChatFrame1, group) end
         end
     end
-    if tabInfo.channels then RouteJoinedChannels(tabInfo, tab) end
+    if tabInfo.channels then
+        routedTabs[tabInfo] = true
+        RouteJoinedChannels(tabInfo, tab)
+    end
 end
 
 -- Opens each tab once, keeps its lines out of the main window, and leaves General focused.
@@ -584,6 +587,7 @@ end
 
 local HIDDEN_CHANNELS = { "Services" }
 local JOIN_NOTICES = { YOU_JOINED = true, YOU_CHANGED = true }
+local CHANNEL_EVENTS = { "CHAT_MSG_CHANNEL", "CHAT_MSG_CHANNEL_NOTICE" }
 
 local function IsHiddenChannel(name)
     local lowered = name:lower()
@@ -593,34 +597,23 @@ local function IsHiddenChannel(name)
     return false
 end
 
-local function HideChannel(name)
-    for i = 1, (NUM_CHAT_WINDOWS or 0) do
-        local frame = _G["ChatFrame" .. i]
-        if frame and frame.RemoveChannel then frame:RemoveChannel(name) end
-    end
-end
-
-local function HideJoinedChannels()
-    if not GetChannelList then return end
-    local list = { GetChannelList() }
-    for i = 2, #list, 3 do
-        if IsHiddenChannel(list[i]) then HideChannel(list[i]) end
-    end
-end
-
-local function SyncChannels()
-    HideJoinedChannels()
+local function IsRoutedChannel(name)
     for _, tabInfo in ipairs(SPLIT_TABS) do
-        local tab = tabInfo.channels and FindChatWindow(tabInfo.name)
-        if tab then RouteJoinedChannels(tabInfo, tab) end
+        if routedTabs[tabInfo] and ChannelMatches(tabInfo, name) then return true end
     end
+    return false
 end
 
--- A secret notice or name can't be keyed or lowercased, so rebuild routing from the channel list instead.
+-- Lines are dropped here; a chat frame's channel list is never edited, because Blizzard reads it while handling the line.
+local function HideChannelLines(chatFrame, _, _, _, _, _, _, _, _, _, baseName)
+    if type(baseName) ~= "string" then return end
+    if IsHiddenChannel(baseName) or (chatFrame == ChatFrame1 and IsRoutedChannel(baseName)) then return true end
+end
+
+-- A secret notice (instances) is left alone: its name can't be keyed or lowercased, and routing there is never needed.
 local function OnChannelNotice(_, _, notice, _, _, _, _, _, _, _, baseName)
-    if IsSecret(notice) or IsSecret(baseName) then return C_Timer.After(0, SyncChannels) end
+    if IsSecret(notice) or IsSecret(baseName) then return end
     if not (JOIN_NOTICES[notice] and baseName and FindChatWindow) then return end
-    if IsHiddenChannel(baseName) then HideChannel(baseName) end
     for _, tabInfo in ipairs(SPLIT_TABS) do
         if tabInfo.channels and ChannelMatches(tabInfo, baseName) then
             local tab = FindChatWindow(tabInfo.name)
@@ -632,16 +625,18 @@ end
 -- ============
 -- Init
 -- ============
-local f = CreateFrame("Frame")
-f:RegisterEvent("PLAYER_ENTERING_WORLD")
-f:SetScript("OnEvent", function(self)
-    self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+local filtersActive = false
 
-    -- Register URL filter on all chat events
-    for _, event in ipairs(CHAT_EVENTS) do
-        ChatFrame_AddMessageEventFilter(event, URLFilter)
-    end
+-- Filters taint Blizzard's handling of their event, which breaks on secret lines, so they exist only outside instances.
+local function SetFilters(active)
+    if active == filtersActive then return end
+    filtersActive = active
+    local change = active and ChatFrame_AddMessageEventFilter or ChatFrame_RemoveMessageEventFilter
+    for _, event in ipairs(CHAT_EVENTS) do change(event, URLFilter) end
+    for _, event in ipairs(CHANNEL_EVENTS) do change(event, HideChannelLines) end
+end
 
+local function Initialize()
     -- Register handler for cullurl: hyperlinks (defer to next frame to avoid focus race)
     LinkUtil.RegisterLinkHandler("cullurl", function(link, text, linkData)
         local url = linkData.options
@@ -655,17 +650,28 @@ f:SetScript("OnEvent", function(self)
     hooksecurefunc("FCF_OpenTemporaryWindow", AttachCopyButtons)
     hooksecurefunc("FCF_OpenNewWindow", AttachCopyButtons)
 
-    WrapAllChatFrames()
-    hooksecurefunc("FCF_OpenTemporaryWindow", WrapAllChatFrames)
-    hooksecurefunc("FCF_OpenNewWindow", WrapAllChatFrames)
+    if CullFlags.ShortChannelNames then
+        WrapAllChatFrames()
+        hooksecurefunc("FCF_OpenTemporaryWindow", WrapAllChatFrames)
+        hooksecurefunc("FCF_OpenNewWindow", WrapAllChatFrames)
+    end
 
     EnsureSplitTabs()
-    HideJoinedChannels()
     if GetChannelList then C_Timer.After(JOIN_DELAY_SECONDS, JoinMissingChannels) end
 
     local noticeFrame = CreateFrame("Frame")
     noticeFrame:RegisterEvent("CHAT_MSG_CHANNEL_NOTICE")
     noticeFrame:SetScript("OnEvent", OnChannelNotice)
+end
+
+local f = CreateFrame("Frame")
+local initialized = false
+f:RegisterEvent("PLAYER_ENTERING_WORLD")
+f:SetScript("OnEvent", function()
+    SetFilters(not IsInInstance())
+    if initialized then return end
+    initialized = true
+    Initialize()
 end)
 
 -- Slash command
@@ -675,8 +681,8 @@ SlashCmdList["CHATCOPY"] = function() ShowChatCopy() end
 -- ============
 -- Feature Registry
 -- ============
-table.insert(CullFeatures, { module = "Chat", label = "Clickable URLs", description = "Wraps URLs in chat as clickable links; click to copy" })
+table.insert(CullFeatures, { module = "Chat", label = "Clickable URLs", description = "Wraps URLs in chat as clickable links; click to copy. Not active inside instances, where chat filters taint Blizzard's chat handling" })
 table.insert(CullFeatures, { module = "Chat", label = "Copy Chat", description = "Copy button on chat frames + /chatcopy slash command" })
-table.insert(CullFeatures, { module = "Chat", label = "Short Channel Names", description = "Shows numbered chat channels as [1] instead of [1. General - Zone]" })
+table.insert(CullFeatures, { module = "Chat", label = "Short Channel Names", description = "Off by default (CullFlags.ShortChannelNames in main.lua). Shows numbered chat channels as [1] instead of [1. General - Zone]; replaces AddMessage, which taints chat and spams battleground join lines" })
 table.insert(CullFeatures, { module = "Chat", label = "Loot, Whispers and Trade Tabs", description = "Opens Loot (loot, money), Whispers and Trade (city trade channel) chat tabs and removes those lines from General; the Services channel is hidden from every tab" })
 -- GENERATED, edit src/modules/chat.lua

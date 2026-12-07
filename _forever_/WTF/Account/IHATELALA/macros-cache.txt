@@ -108,6 +108,10 @@ VER 3 0000000000000025 "r.bs" "132090"
 /startattack [nostealth]
 /cast backstab
 END
+VER 3 0000000000000026 "r.kick" "132219"
+#showtooltip Kick
+/cast [mod:shift,@focus,harm,nodead][@mouseover,harm,nodead][harm,nodead] Kick
+END
 VER 3 0000000000000023 "r.ss" "136189"
 #showtooltip sinister strike
 /startattack [nostealth]

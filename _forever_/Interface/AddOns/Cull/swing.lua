@@ -273,7 +273,7 @@ local function OnSwing(duration, swingType)
 end
 
 local function HasOffHandWeapon()
-    if not CanUseOffHand() then return false end
+    if not (CullFlags.OffHandBar and CanUseOffHand()) then return false end
     return OFF_HAND_WEAPONS[EquipLoc(OFF_HAND_INV)] == true
 end
 

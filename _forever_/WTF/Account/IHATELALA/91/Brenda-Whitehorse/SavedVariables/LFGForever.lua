@@ -67,9 +67,34 @@ LFGForeverCharDB = {
 ["inviteMessage"] = "Hey! Want to join %dungeon_en%?",
 ["raidListingSize"] = 5,
 ["raidManagerMembers"] = {
+["Akzill Warrior"] = {
+["guid"] = "Player-6797-0010343A",
+},
+["Banana Slamcake"] = {
+["guid"] = "Player-6924-0046B0D8",
+},
 ["Brenda Whitehorse"] = {
 ["guid"] = "Player-6794-0052D63C",
 ["slot"] = 1,
+},
+["Dexy Pumper"] = {
+["guid"] = "Player-6801-005B4629",
+},
+["Genesys Solarys"] = {
+["guid"] = "Player-7055-003E5A7F",
+},
+["Keydrayn Graves"] = {
+["guid"] = "Player-6932-00C67C40",
+["slot"] = 5,
+},
+["Ragnar Thunderforge"] = {
+["guid"] = "Player-6801-0006BA41",
+},
+["Regular Stick"] = {
+["guid"] = "Player-6930-002C2F96",
+},
+["Rocklobster Mh"] = {
+["guid"] = "Player-6926-004FBEF8",
 },
 },
 ["recentPartyMembers"] = {
