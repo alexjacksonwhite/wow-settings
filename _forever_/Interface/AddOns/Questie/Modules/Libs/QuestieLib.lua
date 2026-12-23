@@ -152,7 +152,8 @@ end
 ---@param questId number
 ---@param showLevel number @ Whether the quest level should be included
 ---@param showState boolean @ Whether to show (Complete/Failed)
-function QuestieLib:GetColoredQuestName(questId, showLevel, showState)
+---@param showId boolean @ Whether to add the quest ID
+function QuestieLib:GetColoredQuestName(questId, showLevel, showState, showId)
     local name = QuestieDB.QueryQuestSingle(questId, "name") or ("[Missing name: " .. tostring(questId) .. "]")
     local level, _ = QuestieLib.GetEffectiveQuestLevel(questId);
 
@@ -160,7 +161,7 @@ function QuestieLib:GetColoredQuestName(questId, showLevel, showState)
         name = QuestieLib:GetLevelString(questId, level) .. name
     end
 
-    if Questie.db.profile.enableTooltipsQuestID then
+    if showId then
         name = name .. " " .. l10n("(") .. questId .. l10n(")")
     end
 
@@ -452,9 +453,10 @@ function QuestieLib.IsObjectiveDataLoaded(objective)
     if text == "" then
         return false
     end
-    -- Missing names leave a leading ASCII space in Classic (" : 0/1") or trailing spaces in Forever ("0/1  ").
-    -- Do not trim whitespace: it is evidence of an incomplete client cache, even inside an optional wrapper.
-    if string.byte(text, 1) == 32 then
+    -- Missing names can leave " : 0/1" or "0/1  ". Fully loaded log instructions can also start
+    -- or end with a space (Forever quest 6030 in frFR and 1692 in enUS). Keep the original wording.
+    local checkEdgeSpaces = objective.type ~= "log"
+    if checkEdgeSpaces and string.byte(text, 1) == 32 then
         return false
     end
     -- Counters and a suffix can load before the name, leaving text such as "0/15   slain" with no edge spaces.
@@ -464,7 +466,7 @@ function QuestieLib.IsObjectiveDataLoaded(objective)
     end
     -- Diagnose only heuristic rejections with a non-empty parsed name. Quote the original row so edge spaces
     -- and optional labels remain visible when tracing possible false positives in client wording.
-    if string.byte(text, -1) == 32 then
+    if checkEdgeSpaces and string.byte(text, -1) == 32 then
         Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieLib.IsObjectiveDataLoaded] Rejected trailing ASCII space:",
             string.format("%q", objective.text))
         return false
@@ -506,7 +508,8 @@ function QuestieLib.GetLoadedQuestObjectives(questId)
 end
 
 ---Polls up to 20 times. Even cache hits are delivered asynchronously on a ticker resume.
----Calls onSuccess once when all non-empty rows are ready, or onFailure on timeout. Cancellation calls neither.
+---The ticker retains the callbacks until it stops. Cancelling before delivery calls neither success nor failure.
+---Deliver loaded rows once, or call onFailure on timeout. An exception in polling or either callback goes to onError.
 ---Empty-text rows are skipped by GetLoadedQuestObjectives, so they cannot force a timeout.
 ---Use GetLoadedQuestObjectives when the caller needs a synchronous result.
 ---@param questId QuestId
@@ -514,9 +517,10 @@ end
 ---Do not use ipairs or # on the callback's objective table; original indices can have holes.
 ---@param onFailure? fun() @Optional callback when load times out
 ---@param tickSpeed? number @Optional, defaults to 0.2 seconds
+---@param onError? fun(err: any) @Receives the coroutine error after ThreadLib logs it and cancels the ticker.
 ---@return Ticker timer @Call timer:Cancel() to stop loading
 ---@return thread thread
-function QuestieLib.ContinueOnQuestObjectivesLoad(questId, onSuccess, onFailure, tickSpeed)
+function QuestieLib.ContinueOnQuestObjectivesLoad(questId, onSuccess, onFailure, tickSpeed, onError)
     return ThreadLib.Thread(function()
         for attempt = 1, 20 do
             local objectives = QuestieLib.GetLoadedQuestObjectives(questId)
@@ -531,7 +535,7 @@ function QuestieLib.ContinueOnQuestObjectivesLoad(questId, onSuccess, onFailure,
         if onFailure then
             onFailure()
         end
-    end, tickSpeed or 0.2)
+    end, tickSpeed or 0.2, nil, nil, onError)
 end
 
 -- Name-only repair rows for Items the client loaded because the composed database lacked them.
@@ -681,9 +685,10 @@ end
 ---then by type (normal, elite, scenario, dungeon and so on), then by ID.
 ---@param quests table<QuestId, any> The quests to order, keyed by quest ID; the values are ignored.
 ---@param idsOnly boolean? Return only the quest IDs, for callers that need just the order.
+---@param onQuestLookedUp fun()? Called after each lookup, which is most of the work, so callers in a thread can yield.
 ---@return table sorted {level, questId, suffix} entries in order, a quest without a level counting as level
 ---0; with idsOnly, a QuestId[].
-function QuestieLib:SortQuestIDsByLevel(quests, idsOnly)
+function QuestieLib:SortQuestIDsByLevel(quests, idsOnly, onQuestLookedUp)
     if idsOnly then
         -- Zero or one quest, as for most NPCs, needs no levels looked up and no sorting.
         local first = next(quests)
@@ -699,6 +704,9 @@ function QuestieLib:SortQuestIDsByLevel(quests, idsOnly)
         local questLevel, _ = QuestieLib.GetEffectiveQuestLevel(questId)
         local suffix = QuestieLib:GetQuestTypeSuffix(questId)
         tinsert(sortedQuestsByLevel, {questLevel or 0, questId, suffix})
+        if onQuestLookedUp then
+            onQuestLookedUp()
+        end
     end
     table.sort(sortedQuestsByLevel, compareQuestsByLevelAndType)
 
@@ -754,7 +762,7 @@ end
 ---A row such as "0/3   slain" can have valid counters but no loaded name. IsObjectiveDataLoaded
 ---uses this parser to detect that case; displays must retain the accepted native text instead.
 --- 'FooBar slain: 0/3' --> 'FooBar'; 'EpicItem : 0/1' --> 'EpicItem'.
----@param text string @requires nil check and first character ~= " " check before call
+---@param text string @Native instruction without its optional label
 ---@param objectiveType string
 function QuestieLib.TrimObjectiveText(text, objectiveType)
     local originalText = text
@@ -921,6 +929,41 @@ function QuestieLib.UpdateLastKnownDailyReset()
     local realmName = GetRealmName()
 
     Questie.db.global.lastKnownDailyReset[realmName] = GetServerTime() + QuestieCompat.GetQuestResetTime()
+end
+
+-- The dragons of Blizzard's nameplates. Silver marks a rare or a rare elite: it might not be there. Gold marks an elite or a
+-- boss: bring friends. Both are atlases of Era, TBC, Cata (4.4.2), Mists and Forever (AtlasInfo in
+-- Ketho/BlizzardInterfaceResources), and the nameplates of Titan use them. Markup shows an atlas the client has, also one
+-- that its own UI never names, like Cata's.
+local SILVER_DRAGON = "|A:nameplates-icon-elite-silver:14:14:0:0|a"
+local GOLD_DRAGON = "|A:nameplates-icon-elite-gold:14:14:0:0|a"
+---@type table<number, string> By the rank of the NPC
+local RANK_MARKUPS = {
+    [1] = GOLD_DRAGON, -- elite
+    [2] = SILVER_DRAGON, -- rare elite
+    [3] = GOLD_DRAGON, -- boss
+    [4] = SILVER_DRAGON, -- rare
+}
+
+---@param rank number? Of an NPC, see https://github.com/cmangos/issues/wiki/creature_template#rank
+---@return string? markup The dragon of Blizzard's nameplates for it, to follow its name or level. Nil for a normal NPC.
+function QuestieLib.GetRankMarkup(rank)
+    return RANK_MARKUPS[rank]
+end
+
+---A drop rate with as many decimals as a rare drop needs to not show as 0.
+---@param rate number In percent
+---@return string text Without the percent sign
+function QuestieLib.FormatDropRate(rate)
+    if rate >= 10 then
+        return string.format("%.0f", rate)
+    elseif rate >= 2 then
+        return string.format("%.1f", rate)
+    elseif rate >= 0.01 then
+        return string.format("%.2f", rate)
+    else
+        return string.format("%.3f", rate)
+    end
 end
 
 ---@param timeStamp number

@@ -21,7 +21,7 @@ local skinners = {
     frame.QuestMarker:SetAtlas("Crosshair_Quest_64")
     frame.QuestMarker:SetPoint("BOTTOMLEFT", -3, 2)
     frame.QuestMarker:Hide()
-    S.Button(frame, {"icon", "IconBorder", "ProfessionQualityOverlay", "IconOverlay", "searchOverlay", "ItemContextOverlay", "QuestMarker"})
+    S.Button(frame, {"icon", "IconBorder", "ProfessionQualityOverlay", "IconOverlay", "searchOverlay", "ItemContextOverlay", "QuestMarker", "SlotLock"})
     if frame.icon:GetMaskTexture(1) then
       frame.icon:RemoveMaskTexture(frame.icon:GetMaskTexture(1))
     end
@@ -49,6 +49,9 @@ local skinners = {
           frame.IconBorder:SetVertexColor(1, 0.82, 0)
         end
       end)
+    end
+    if frame.SlotLock then
+      frame.SlotLock:SetDesaturated(true)
     end
   end,
   IconButton = function(frame)

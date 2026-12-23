@@ -528,6 +528,7 @@ local journalTried = {}
 
 local inside, insideMap, insideDungeon = false, nil, nil
 local current
+local provenWing
 local unitEvidence = { guid = {}, name = {} }
 local recent = {}
 local session = {}
@@ -552,6 +553,13 @@ local function InDungeon()
 
 
     if tonumber(map) == 229 then dungeon = nil end
+
+
+
+
+
+
+    if kind == "raid" and tonumber(map) ~= 229 and not dungeon then return false end
     return true, tonumber(map), dungeon, Plain(name)
 end
 
@@ -651,6 +659,9 @@ local function EnsureRun()
         seen = {}, killedG = {},
     }
     log.nextID = log.nextID + 1
+
+
+    if provenWing and provenWing == insideDungeon then run.wingConfirmed = true end
     if FDJ.RunLogIsCapped and FDJ.RunLogIsCapped() then run.capped = true end
     table.insert(log.runs, run)
     Trim(log)
@@ -1101,6 +1112,20 @@ local UPPER_SURE = { [10429] = true, [10430] = true, ["Warchief Rend Blackhand"]
 local sureRun, sureNo, sureAt
 
 
+
+
+
+
+
+
+
+function FDJ.RunLogProvenWing(map)
+    if not (inside and insideMap == map) then return nil end
+    local run = current
+    if run and not run.closed and run.wingConfirmed and run.dungeon then return run.dungeon end
+    if provenWing and provenWing == insideDungeon then return provenWing end
+    return nil
+end
 function FDJ.RunLogSpireSide()
     if not (inside and insideMap == 229) then return nil end
     return insideDungeon or (current and not current.closed and current.dungeon) or nil
@@ -1237,12 +1262,34 @@ end
 
 
 
+
+
+
+
+
+
+
+local function ZoneNames()
+    local names = {}
+    for _, getter in ipairs({ GetRealZoneText, GetZoneText, GetInstanceInfo }) do
+        if type(getter) == "function" then
+            local ok, text = pcall(getter)
+            local n = ok and Lower(text)
+            if n then names[n] = true end
+        end
+    end
+    return names
+end
 local function RoomHere()
+    local zone
     for _, getter in ipairs({ GetSubZoneText, GetMinimapZoneText }) do
         if type(getter) == "function" then
             local ok, text = pcall(getter)
             local room = ok and Lower(text)
-            if room then return room end
+            if room then
+                zone = zone or ZoneNames()
+                if not zone[room] then return room end
+            end
         end
     end
     return nil
@@ -1301,6 +1348,7 @@ local function ApplyWing(wing, confirmed)
         recent = {}
     end
     insideDungeon = wing
+    if confirmed and insideMap == 429 then provenWing = wing end
 
     if confirmed and FDJ.TrackerScarletWing then pcall(FDJ.TrackerScarletWing, wing) end
     if current then
@@ -1316,6 +1364,37 @@ local function ApplyWing(wing, confirmed)
         end
         if confirmed then current.wingConfirmed = true end
     end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+local function SwitchSide(wing)
+    local run = current
+    if run and not run.closed and run.dungeon and run.dungeon ~= wing then
+        local last = type(run.exits) == "table" and run.exits[#run.exits] or nil
+        local since = (last and (last.back or last.t)) or 0
+        local keep = run.wingConfirmed and true or false
+        for _, k in ipairs(run.kills or {}) do
+            if k.b or (k.t or 0) < since then keep = true break end
+        end
+        if keep then
+            CloseRun(run)
+            recent = {}
+        end
+    end
+    ApplyWing(wing, false)
 end
 
 local function ExcludedType(ctype)
@@ -1498,6 +1577,15 @@ local function AddKill(guid, name, how)
         if not current and not insideDungeon then
             local roomWing = RoomWing(insideMap)
             if roomWing then ApplyWing(roomWing, false) end
+        end
+
+        if insideMap == 229 then
+            local roomWing = RoomWing(insideMap)
+            local side = (current and not current.closed and current.dungeon) or insideDungeon
+            if roomWing and side and roomWing ~= side
+                and not (roomWing == "Lower Blackrock Spire" and FDJ.RunLogUpperSpireSure and FDJ.RunLogUpperSpireSure()) then
+                SwitchSide(roomWing)
+            end
         end
 
 
@@ -1929,6 +2017,34 @@ end
 
 
 
+function FDJ.RunLogRareOtherSide(unit, side)
+    local okC, cls = pcall(UnitClassification, unit)
+    cls = okC and Plain(cls)
+    if cls ~= "rare" and cls ~= "rareelite" then return nil end
+    local okL, lvl = pcall(UnitLevel, unit)
+    lvl = okL and Plain(lvl)
+    if type(lvl) ~= "number" or not side then return nil end
+    local function Has(wing)
+        local d = FDJ.DB and FDJ.DB[wing]
+        local levels = (FDJ.BOSS_LEVELS and FDJ.BOSS_LEVELS[wing]) or {}
+        for _, b in ipairs((d and d.bosses) or {}) do
+            if type(b) == "table" and b.rare and not b.trackerHidden and tonumber(levels[b.name]) == lvl then return true end
+        end
+        return false
+    end
+    if Has(side) then return nil end
+    local pick
+    for _, wing in ipairs(FDJ.RunLogWingGroups and FDJ.RunLogWingGroups[insideMap] or {}) do
+        if wing ~= side and Has(wing) then
+            if pick then return nil end
+            pick = wing
+        end
+    end
+    return pick
+end
+
+
+
 
 
 
@@ -1969,6 +2085,22 @@ function FDJ.RunLogEncounterStart(id)
     local e = id and FDJ.RUNLOG_ENCOUNTERS and FDJ.RUNLOG_ENCOUNTERS[id]
     if type(e) ~= "table" or not inside then return end
     local dungeon = (current and current.dungeon) or insideDungeon
+
+
+
+
+
+
+
+    if insideMap == 429 and dungeon ~= e[1] then
+        for _, wing in ipairs((FDJ.RunLogWingGroups and FDJ.RunLogWingGroups[429]) or {}) do
+            if wing == e[1] then
+                ApplyWing(wing, true)
+                Changed()
+                return
+            end
+        end
+    end
     if dungeon ~= e[1] then return end
     local boss = BossFor(dungeon, nil, e[2])
 
@@ -2055,6 +2187,19 @@ local function OnUnit(unit)
 
 
 
+
+
+
+        if insideMap == 229 and not test then
+            local other = FDJ.RunLogRareOtherSide and FDJ.RunLogRareOtherSide(unit, dungeon)
+            if other and not (other == "Lower Blackrock Spire" and FDJ.RunLogUpperSpireSure and FDJ.RunLogUpperSpireSure()) then
+                SwitchSide(other)
+                dungeon = (current and not current.closed and current.dungeon) or insideDungeon
+            end
+        end
+
+
+
         found = FDJ.RunLogRareCandidates and FDJ.RunLogRareCandidates(unit, dungeon, test) or {}
     end
     if #found > 0 then
@@ -2066,10 +2211,21 @@ local function OnUnit(unit)
                 for _, b in ipairs(found) do
                     if SpotRare(run, b.name) then new = true end
                 end
-                if new then
-                    if FDJ.RunLogRareSpotted then pcall(FDJ.RunLogRareSpotted, run, found[1], name) end
-                    Changed()
+
+
+
+
+
+
+                local mine, acked = unit == "target", false
+                if mine then
+                    run.rareAck = run.rareAck or {}
+                    for _, b in ipairs(found) do
+                        if not run.rareAck[b.name] then run.rareAck[b.name], acked = true, true end
+                    end
                 end
+                if new and not mine and FDJ.RunLogRareSpotted then pcall(FDJ.RunLogRareSpotted, run, found[1], name) end
+                if new or acked then Changed() end
             end
         end
     end
@@ -2345,6 +2501,26 @@ local function KillFromLoot(link)
     if not inside or not run or run.closed or not id then return nil end
     local dungeon = run.dungeon or insideDungeon
     local boss = LootOwner(dungeon, id)
+
+
+
+
+
+
+
+
+    local listedHere = dungeon and lootOwners[dungeon] and lootOwners[dungeon][id] ~= nil
+    if not boss and insideMap == 229 and not listedHere then
+        for _, wing in ipairs(FDJ.RunLogWingGroups and FDJ.RunLogWingGroups[229] or {}) do
+            if wing ~= dungeon and LootOwner(wing, id) then
+                SwitchSide(wing)
+                run = EnsureRun()
+                if not run or run.dungeon ~= wing then return nil end
+                dungeon, boss = wing, LootOwner(wing, id)
+                break
+            end
+        end
+    end
     if not boss then return nil end
     RunSets(run)
 
@@ -2453,11 +2629,80 @@ local function OnLootWindow()
         if type(link) == "string" and GetLootSourceInfo then
             local okS, guid = pcall(GetLootSourceInfo, slot)
             local npc = ParseGUID(okS and guid or nil)
+            if npc and FDJ.RunLogRealLoot then FDJ.RunLogRealLoot(link, npc) end
             if npc then AddBossLoot(link, npc) else KillFromLoot(link) end
         elseif type(link) == "string" then
             KillFromLoot(link)
         end
     end
+end
+
+
+
+
+
+
+
+
+
+function FDJ.IsRealText(text)
+    if type(text) ~= "string" then return false end
+    return text:find("item:226404[:|]") ~= nil or text:find("currency:3469[:|]") ~= nil
+end
+
+
+
+
+
+
+
+function FDJ.RunLogRealLoot(link, npc)
+    local run = current
+    if not (run and npc and FDJ.IsRealText(link)) then return end
+    FDJ.realPendingNpc, FDJ.realPendingAt = npc, Now()
+end
+function FDJ.RunLogRealChat(text)
+    text = Plain(text)
+    local run = current
+    if not (inside and run and FDJ.IsRealText(text)) then return end
+
+
+    if not (FDJ.IsMyLootLine and FDJ.IsMyLootLine(text)) then return end
+
+
+
+
+
+
+
+
+
+
+    local function CanReal(k)
+        if not (run.dungeon and FDJ.RealDungeon and FDJ.RealBossEntry and FDJ.RealDungeon(run.dungeon)) then return true end
+        return FDJ.RealBossEntry(run.dungeon, k.b) ~= nil
+    end
+    local pick
+    if FDJ.realPendingNpc and Now() - (FDJ.realPendingAt or 0) <= 120 then
+        for i = #run.kills, 1, -1 do
+            local k = run.kills[i]
+            if k.b and k.n == FDJ.realPendingNpc and CanReal(k) then pick = k break end
+        end
+    end
+    if not pick then
+        for i = #run.kills, 1, -1 do
+            local k = run.kills[i]
+            if k.b and CanReal(k) then
+                if Now() - (k.t or 0) <= 900 then pick = k end
+                break
+            end
+        end
+    end
+    if pick then
+        if not pick.real then pick.real = true Changed() end
+        if run.dungeon and FDJ.RealRecord then pcall(FDJ.RealRecord, run.dungeon, pick.b) end
+    end
+    FDJ.realPendingNpc = nil
 end
 
 local function PlayerName()
@@ -2684,12 +2929,41 @@ local function Ghost()
     return ok2 and Plain(dead) and true or false
 end
 
+
+
+
+
+
+
+
+
+local FINAL_OUT = 2 * 60
+local function FinalOut(run)
+    if not (run and run.outside) or run.outside.why == "released" then return false end
+    for _, k in ipairs(run.kills or {}) do
+        if k.f then return true end
+    end
+    return false
+end
+local function OutsideWindow(run)
+    if run.completed then return RESUME_DONE end
+    if FinalOut(run) then return FINAL_OUT end
+    return RESUME_OPEN
+end
+function FDJ.RunLogEndFinalOutside(run)
+    if run and not run.closed and run ~= current and FinalOut(run) then
+        CloseRun(run)
+        return true
+    end
+    return false
+end
+
 local function CloseStale()
     local now = Now()
     for _, run in ipairs(Store().runs) do
         if not run.closed and run ~= current then
             local since = run.outside and run.outside.t or run.lastSeen or run.created or 0
-            local window = run.completed and RESUME_DONE or RESUME_OPEN
+            local window = OutsideWindow(run)
             if now - since > window then CloseRun(run) end
         end
     end
@@ -2698,6 +2972,7 @@ end
 local function Leave()
     local run = current
     inside, insideMap, insideDungeon = false, nil, nil
+    provenWing = nil
     unitEvidence = { guid = {}, name = {} }
     current = nil
     recent = {}
@@ -2710,10 +2985,16 @@ local function Leave()
     table.insert(run.exits, exit)
     run.outside = exit
     Changed()
+
+    if FinalOut(run) and C_Timer and C_Timer.After then
+        C_Timer.After(FINAL_OUT + 1, function()
+            if not run.closed and run ~= current and run.outside == exit then CloseRun(run) end
+        end)
+    end
 end
 
 local function Enter(map, dungeon)
-    if not inside or insideMap ~= map then unitEvidence = { guid = {}, name = {} } end
+    if not inside or insideMap ~= map then unitEvidence = { guid = {}, name = {} } provenWing = nil end
     inside, insideMap, insideDungeon = true, map, dungeon
     recent = {}
     local run = OpenRunOf(map)
@@ -2726,7 +3007,7 @@ local function Enter(map, dungeon)
         end
         if run.dungeon and not run.completed then FixBossKills(run) end
         local since = run.outside and run.outside.t or run.lastSeen
-        local window = run.completed and RESUME_DONE or RESUME_OPEN
+        local window = OutsideWindow(run)
 
 
 
@@ -2753,6 +3034,7 @@ local function Enter(map, dungeon)
         end
         current = run
         if not run.dungeon and dungeon then run.dungeon = dungeon end
+        if map == 429 and run.wingConfirmed and run.dungeon then provenWing = run.dungeon end
 
 
 
@@ -2791,7 +3073,12 @@ end
 
 
 local function RefreshDungeon()
-    if not inside then return end
+
+
+    if not inside then
+        if InDungeon() then OnWorld() end
+        return
+    end
     local isIn, map, dungeon = InDungeon()
     if isIn and map == insideMap and dungeon then
         ApplyWing(dungeon, false)
@@ -2826,10 +3113,10 @@ function FDJ.RunLogRunNames(run)
 end
 
 
-function FDJ.RunLogEndReset(test)
+function FDJ.RunLogEndReset(test, evenCurrent)
     local ended = {}
     for _, run in ipairs(Store().runs) do
-        if not run.closed and run ~= current and test(run) then ended[#ended + 1] = run end
+        if not run.closed and (evenCurrent or run ~= current) and test(run) then ended[#ended + 1] = run end
     end
     for _, run in ipairs(ended) do
         run.resetAt = Now()
@@ -2848,15 +3135,70 @@ local function NamedTest(name)
     end
 end
 
+
+
+
+
+
+
+
+
+
+
+
+
+local RESET_WINDOW = 10
+local resetAskedAt
+local resetFailPatterns
+local function ResetFailedName(text)
+    if not resetFailPatterns then
+        resetFailPatterns = {}
+        for _, key in ipairs({ "INSTANCE_RESET_FAILED", "INSTANCE_RESET_FAILED_OFFLINE", "INSTANCE_RESET_FAILED_ZONING" }) do
+            local p = MakePattern(_G[key], false)
+            if p then resetFailPatterns[#resetFailPatterns + 1] = p end
+        end
+    end
+    for _, p in ipairs(resetFailPatterns) do
+        local args = Match(p, text)
+        if args and args[1] then return Lower(args[1]) end
+    end
+    return nil
+end
+if type(hooksecurefunc) == "function" and type(ResetInstances) == "function" then
+    hooksecurefunc("ResetInstances", function() resetAskedAt = Now() end)
+end
+
 local function OnInstanceReset(text)
     text = Plain(text)
     if type(text) ~= "string" then return end
+    local mine = resetAskedAt and (Now() - resetAskedAt) <= RESET_WINDOW
+    if mine then
+        local log = Store()
+        log.resetLines = type(log.resetLines) == "table" and log.resetLines or {}
+        table.insert(log.resetLines, { t = Now(), text = text, inside = inside and true or nil, run = current and current.id or nil })
+        while #log.resetLines > 10 do table.remove(log.resetLines, 1) end
+    end
     local args = Match(Patterns().reset, text)
-    local name = args and Lower(args[1])
-    if not name then return end
-    FDJ.RunLogEndReset(NamedTest(name))
+    local failedName = not args and ResetFailedName(text)
+    local name = (args and Lower(args[1])) or failedName
+    local test = name and NamedTest(name)
+    if not test and mine then
 
-    if FDJ.EndBlankRun then FDJ.EndBlankRun(NamedTest(name)) end
+        local low = Lower(text)
+        if low then
+            test = function(run)
+                for _, n in ipairs(FDJ.RunLogRunNames(run)) do
+                    if low:find(n, 1, true) then return true end
+                end
+                return false
+            end
+        end
+    end
+    if not test then return end
+
+    FDJ.RunLogEndReset(test, mine and not failedName)
+
+    if FDJ.EndBlankRun then FDJ.EndBlankRun(test) end
 end
 
 
@@ -2867,7 +3209,9 @@ for _, e in ipairs({
     "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT", "NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED",
     "ENCOUNTER_END", "BOSS_KILL", "PARTY_KILL", "UNIT_DIED", "GOSSIP_SHOW", "UNIT_TARGET",
     "ENCOUNTER_START",
+    "ZONE_CHANGED_INDOORS",
     "CHAT_MSG_COMBAT_XP_GAIN", "CHAT_MSG_COMBAT_HOSTILE_DEATH", "CHAT_MSG_LOOT",
+    "CHAT_MSG_CURRENCY",
     "START_LOOT_ROLL", "CANCEL_LOOT_ROLL", "LOOT_OPENED", "LOOT_READY", "PLAYER_MONEY", "CHAT_MSG_SYSTEM",
     "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "MERCHANT_SHOW", "MERCHANT_CLOSED",
     "CHAT_MSG_COMBAT_FACTION_CHANGE",
@@ -2963,6 +3307,14 @@ events:SetScript("OnEvent", function(_, event, ...)
         if current then current.lastSeen = Now() end
     elseif event == "ZONE_CHANGED_NEW_AREA" or event == "ZONE_CHANGED" then
         RefreshDungeon()
+    elseif event == "ZONE_CHANGED_INDOORS" then
+
+
+
+
+
+
+        if inside and insideMap == 429 then RefreshDungeon() end
     elseif event == "PLAYER_XP_UPDATE" or event == "PLAYER_LEVEL_UP" then
         OnXPUpdate()
     elseif event == "QUEST_TURNED_IN" then
@@ -3070,7 +3422,10 @@ events:SetScript("OnEvent", function(_, event, ...)
             if args and type(args[1]) == "string" then AddKill(nil, args[1], "death") end
         end
     elseif event == "CHAT_MSG_LOOT" then
+        if FDJ.RunLogRealChat then pcall(FDJ.RunLogRealChat, (...)) end
         OnLootChat((...))
+    elseif event == "CHAT_MSG_CURRENCY" then
+        if FDJ.RunLogRealChat then pcall(FDJ.RunLogRealChat, (...)) end
     elseif event == "CHAT_MSG_SYSTEM" then
         OnInstanceReset((...))
     elseif event == "CHAT_MSG_COMBAT_FACTION_CHANGE" then

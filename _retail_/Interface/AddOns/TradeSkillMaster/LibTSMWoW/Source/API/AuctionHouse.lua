@@ -90,6 +90,7 @@ AuctionHouse:OnModuleLoad(function()
 	if not LibTSMWoW.IsVanillaClassic() and not LibTSMWoW.IsBCClassic() then
 		-- Maintain our auctionId maps
 		Event.Register("ITEM_SEARCH_RESULTS_UPDATED", private.HandleItemSearchResultsUpdated)
+		Event.Register("AUCTION_HOUSE_CLOSED", private.HandleAuctionHouseClosed)
 		-- Handle auctions being created
 		Event.Register("AUCTION_HOUSE_AUCTION_CREATED", private.AuctionCreatedHandler)
 	end
@@ -642,8 +643,6 @@ end
 -- ============================================================================
 
 function private.HandleItemSearchResultsUpdated(_, itemKey)
-	wipe(private.auctionIdToLink)
-	wipe(private.auctionIdToItemBuyout)
 	for i = 1, AuctionHouse.GetNumSearchResults(itemKey) do
 		local info = AuctionHouse.GetSearchResultInfo(itemKey, i)
 		if info.buyoutAmount then
@@ -651,6 +650,11 @@ function private.HandleItemSearchResultsUpdated(_, itemKey)
 			private.auctionIdToItemBuyout[info.auctionID] = info.buyoutAmount
 		end
 	end
+end
+
+function private.HandleAuctionHouseClosed()
+	wipe(private.auctionIdToLink)
+	wipe(private.auctionIdToItemBuyout)
 end
 
 function private.PostCommodityHook(item, duration, quantity, unitPrice)

@@ -1,5 +1,7 @@
 
 LFGForeverDB = {
+["advancedMessaging"] = false,
+["armoryRegion"] = "auto",
 ["askForPlayerNote"] = false,
 ["askToJoinAutoWhisper"] = true,
 ["filters"] = {
@@ -65,5 +67,8 @@ LFGForeverDB = {
 ["showMinimapButton"] = false,
 ["showPlayerRatings"] = false,
 ["showRaidManager"] = true,
+["warnAboutOneStarPlayers"] = true,
+["whisperInPopup"] = true,
 ["whisperLogSize"] = 200,
+["windowScale"] = 1,
 }

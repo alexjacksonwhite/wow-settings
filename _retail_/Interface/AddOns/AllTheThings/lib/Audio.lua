@@ -17,16 +17,28 @@ local function SendEvent(event, soundPack)
 		pcall(handler, event, soundPack);
 	end
 end
--- The names of the enabled Sound Packs, including the ones which aren't available at the moment
+-- The enabled Sound Packs are saved per Profile in the 'Audio:EnabledSoundPacks' setting (a list of names, default
+-- { "Default" }), which is only available once the Settings are loaded. A Sound Pack activated before then (e.g. by
+-- another addon while loading) is applied once they are.
+local SettingsReady, PendingSoundPackNames;
+-- The names of the enabled Sound Packs as a set, including the ones which aren't available at the moment
 local function GetEnabledNames()
-	local saved = AllTheThingsSavedVariables;
-	local names = saved.EnabledSoundPacks;
-	if not names then
-		-- There could only be one before
-		names = { [saved.CurrentSoundPack or "Default"] = true };
-		saved.EnabledSoundPacks = names;
-	end
+	local list = SettingsReady and app.Settings:Get("Audio:EnabledSoundPacks") or PendingSoundPackNames;
+	local names = {};
+	for _,name in ipairs(list or app.EmptyTable) do names[name] = true; end
+	if next(names) == nil then names.Default = true; end
 	return names;
+end
+-- Saves the given set of Sound Pack names, always as a new list, since Profiles copied from another can share it
+local function SetEnabledNames(names)
+	local list = {};
+	for name in pairs(names) do list[#list + 1] = name; end
+	table.sort(list);
+	if SettingsReady then
+		app.Settings:Set("Audio:EnabledSoundPacks", list);
+	else
+		PendingSoundPackNames = list;
+	end
 end
 -- Activates only the given Sound Pack
 function api:ActivateSoundPack(name, noerror)
@@ -49,8 +61,7 @@ function api:ActivateSoundPack(name, noerror)
 		error("SoundPack '" .. tostring(name) .. "' is invalid!");
 	end
 	OverrideSoundPack = nil;
-	AllTheThingsSavedVariables.CurrentSoundPack = CurrentSoundPack.name;
-	AllTheThingsSavedVariables.EnabledSoundPacks = { [CurrentSoundPack.name] = true };
+	SetEnabledNames({ [CurrentSoundPack.name] = true });
 	SendEvent("Activated", CurrentSoundPack);
 	return CurrentSoundPack;
 end
@@ -69,12 +80,12 @@ function api:SetSoundPackEnabled(name, enabled)
 	names[name] = enabled and true or nil;
 	-- There is always at least one
 	if next(names) == nil then names.Default = true; end
+	SetEnabledNames(names);
 	if enabled then
 		CurrentSoundPack = soundPack;
 	elseif CurrentSoundPack == soundPack then
 		CurrentSoundPack = api:GetEnabledSoundPacks()[1];
 	end
-	AllTheThingsSavedVariables.CurrentSoundPack = CurrentSoundPack.name;
 	SendEvent("Activated", CurrentSoundPack);
 end
 function api:CreateSoundPack(name, sounds)
@@ -108,7 +119,7 @@ function api:RegisterForSoundPackEvents(handler)
 	EventHandlers[#EventHandlers+1] = handler
 end
 function api:ReloadSoundPack()
-	CurrentSoundPack = SoundPacks[AllTheThingsSavedVariables.CurrentSoundPack or "Default"] or CurrentSoundPack;
+	CurrentSoundPack = api:GetEnabledSoundPacks()[1] or CurrentSoundPack;
 	SendEvent("Activated", api:GetActiveSoundPack());
 end
 DefaultSoundPack = api:CreateSoundPack("Default", {
@@ -179,21 +190,15 @@ function api:GetActiveSounds(soundType)
 	end
 	return sounds, sources;
 end
--- Types of sounds can be turned off
+-- Types of sounds can be turned off, per Profile, with the 'Audio:<TYPE>' settings (see Settings.lua for defaults)
 function api:IsSoundTypeMuted(soundType)
-	local muted = AllTheThingsSavedVariables and AllTheThingsSavedVariables.MutedSoundTypes;
-	return muted and muted[soundType] or false;
+	return not app.Settings:Get("Audio:" .. soundType);
 end
 function api:SetSoundTypeMuted(soundType, isMuted)
 	if not DefaultSoundPack[soundType] then
 		error("Sound type '" .. tostring(soundType) .. "' is not valid");
 	end
-	local muted = AllTheThingsSavedVariables.MutedSoundTypes;
-	if not muted then
-		muted = {};
-		AllTheThingsSavedVariables.MutedSoundTypes = muted;
-	end
-	muted[soundType] = isMuted and true or nil;
+	app.Settings:Set("Audio:" .. soundType, not isMuted);
 end
 -- Plays a sound to test it, regardless of the settings, and stops the one which was tested before
 local testHandle;
@@ -232,29 +237,27 @@ local function PlayAudio(soundType, setting)
 	end
 end
 function api:PlayCompleteSound()
-	PlayAudio("COMPLETE", "Celebrate");
+	PlayAudio("COMPLETE");
 end
 function api:PlayDeathSound()
-	PlayAudio("DEATH", "PlayDeathSound");
+	PlayAudio("DEATH");
 end
 function api:PlayFanfare()
-	PlayAudio("FANFARE", "Celebrate");
+	PlayAudio("FANFARE");
 end
 function api:PlayMountFanfare()
-	if not PlayAudio("MOUNTFANFARE", "Celebrate") and not api:IsSoundTypeMuted("MOUNTFANFARE") then
-		PlayAudio("FANFARE", "Celebrate")
+	if not PlayAudio("MOUNTFANFARE") and not api:IsSoundTypeMuted("MOUNTFANFARE") then
+		PlayAudio("FANFARE")
 	end
 end
 function api:PlayRareFindSound()
 	PlayAudio("RAREFIND", "RareFind");
 end
 function api:PlayRemoveSound()
-	PlayAudio("REMOVE", "Warn:Removed");
+	PlayAudio("REMOVE");
 end
 function api:PlayReportSound()
-	if app.Settings:GetTooltipSetting("Warn:Removed") or app.Settings:GetTooltipSetting("Celebrate") or app.Contributor then
-		PlayAudio("REPORT");
-	end
+	PlayAudio("REPORT");
 end
 
 -- Deprecated functions (they will still work for now)
@@ -338,6 +341,13 @@ end
 app.AddEventHandler("OnReady", function()
 	-- Prepare the Sound Pack!
 	AllTheThingsSavedVariables.SoundPackByType = nil;	-- was only used while testing
+	SettingsReady = true;
+	if PendingSoundPackNames then
+		app.Settings:Set("Audio:EnabledSoundPacks", PendingSoundPackNames);
+		PendingSoundPackNames = nil;
+	end
 	OverrideSoundPack = StartupSpecialSoundPack;
 	api:ReloadSoundPack();
+	-- Each Profile has its own Sound Packs
+	app.AddEventHandler("Settings.OnApplyProfile", function() api:ReloadSoundPack(); end);
 end);

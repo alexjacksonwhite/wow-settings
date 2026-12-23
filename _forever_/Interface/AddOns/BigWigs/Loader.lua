@@ -12,9 +12,10 @@ local strfind = string.find
 -- Generate our version variables
 --
 
-local BIGWIGS_VERSION = 429
+local BIGWIGS_VERSION = 432
 local CONTENT_PACK_VERSIONS = {
-	["LittleWigs"] = {12, 1, 26},
+	["LittleWigs"] = {12, 1, 36},
+	["BigWigs_Forever"] = {12, 1, 17},
 	["BigWigs_Classic"] = {12, 1, 3},
 	["BigWigs_BurningCrusade"] = {12, 1, 12},
 	["BigWigs_WrathOfTheLichKing"] = {12, 1, 1},
@@ -59,7 +60,7 @@ do
 	local ALPHA = "ALPHA"
 
 	local releaseType
-	local myGitHash = "fef990d" -- The ZIP packager will replace this with the Git hash.
+	local myGitHash = "0e475cb" -- The ZIP packager will replace this with the Git hash.
 	local releaseString
 	--[=[@alpha@
 	-- The following code will only be present in alpha ZIPs.
@@ -142,6 +143,7 @@ public.Ambiguate = Ambiguate
 public.CTimerAfter = CTimerAfter
 public.CTimerNewTicker = C_Timer.NewTicker
 public.CTimerNewTimer = CTimerNewTimer
+public.CTimerNewTimedSignalMap = C_Timer.NewTimedSignalMap
 public.DoCountdown = C_PartyInfo.DoCountdown
 public.GetAreaInfo = C_Map.GetAreaInfo
 public.GetBestMapForUnit = GetBestMapForUnit
@@ -396,10 +398,13 @@ do
 
 	public.zoneTbl = {
 		[533] = (public.isVanilla or public.isTBC) and c or wotlk, -- Naxxramas
-		[249] = (public.isVanilla or public.isTBC) and c or wotlk, -- Onyxia's Lair
+		[249] = (public.isVanilla or public.isTBC) and c or public.isForever and forever or wotlk, -- Onyxia's Lair
 		[568] = (public.isTBC or public.isWrath) and bc or lw_cata, -- Zul'Aman
 		[-947] = public.isRetail and bfa or (public.isVanilla and not public.isSeasonOfDiscovery and c) or nil, -- Azeroth (Fake Menu)
 
+		--[[ BigWigs: Forever ]]--
+		[2981] = public.isForever and forever or nil, -- Hyjal Summit
+		[3052] = public.isForever and forever or nil, -- The Barrow Deeps
 		--[[ BigWigs: Classic ]]--
 		[48] = public.isSeasonOfDiscovery and c or nil, -- Blackfathom Deeps [Classic Season of Discovery Only]
 		[90] = public.isSeasonOfDiscovery and c or nil, -- Gnomeregan [Classic Season of Discovery Only]
@@ -760,7 +765,7 @@ local Popup
 do
 	local popupDelay = {}
 	local isShowingPopup = false
-	Popup = public.isRetail and function(msg, focus, height)
+	Popup = public.isModern and function(msg, focus, height)
 		local frame = CreateFrame("Frame", nil, UIParent, focus and "PortraitFrameTexturedBaseTemplate" or "PortraitFrameFlatBaseTemplate")
 		frame:SetFrameStrata("DIALOG")
 		frame:SetFrameLevel(300)
@@ -1558,7 +1563,7 @@ do
 		end
 	end
 
-	if printMissingExpansionAddon and public.isClassic then
+	if printMissingExpansionAddon and not public.isRetail then
 		delayedMessages[#delayedMessages+1] = L.missingAddOnRaidWarning:format(public.currentExpansion.name)
 		Popup(L.missingAddOnPopup:format(public.currentExpansion.name), true)
 	else
@@ -1702,12 +1707,12 @@ end
 --
 
 do
-	local DBMdotRevision = "20261127025006" -- The changing version of the local client, changes with every new zip using the project-date-integer packager replacement.
-	local DBMdotDisplayVersion = "12.1.26" -- "N.N.N" for a release and "N.N.N alpha" for the alpha duration.
-	local DBMdotReleaseRevision = "20261126000000" -- Hardcoded time, manually changed every release, they use it to track the highest release version, a new DBM release is the only time it will change.
+	local DBMdotRevision = "20261214212316" -- The changing version of the local client, changes with every new zip using the project-date-integer packager replacement.
+	local DBMdotDisplayVersion = "12.1.30" -- "N.N.N" for a release and "N.N.N alpha" for the alpha duration.
+	local DBMdotReleaseRevision = "20261214000000" -- Hardcoded time, manually changed every release, they use it to track the highest release version, a new DBM release is the only time it will change.
 	local protocol = 3
 	local versionPrefix = "V"
-	local PForceDisable = 27
+	local PForceDisable = 29
 
 	local timer = nil
 	local function sendDBMMsg()
@@ -1981,11 +1986,16 @@ do
 		[2177] = cap, -- Arathi Basin (Players vs AI Brawl)
 		[529] = cap, -- Arathi Basin (Classic)
 		[1191] = cap, -- Ashran
+		[2997] = cap, -- Darkspear Islands
+		[2656] = cap, -- Deephaul Ravine
 		[2245] = cap, -- Deepwind Gorge
+		[1105] = cap, -- Deepwind Gorge (Classic / Deepwind Dunk Brawl)
 		[566] = cap, -- Eye of the Storm
 		[968] = cap, -- Eye of the Storm (Rated BG)
 		[761] = cap, -- Gilneas
 		[628] = cap, -- Isle of Conquest
+		[2799] = cap, -- Slayer's Rise
+		[998] = cap, -- Temple of Kotmogu
 		[726] = cap, -- Twin Peaks
 		[2106] = cap, -- Warsong Gulch
 		[489] = cap, -- Warsong Gulch (Classic)
@@ -2047,7 +2057,8 @@ do
 		local zoneAddon = isInCoreZone or additionalPrintZones[instanceID]
 		if zoneAddon and instanceID > 0 and not fakeZones[instanceID] and not warnedThisZone[instanceID] then
 			if public.usingBigWigsRepo and public.currentExpansion.bigWigsBundled[zoneAddon] then return end -- If we are a BW Git user, then bundled content can't be missing, so return
-			if strfind(zoneAddon, "LittleWigs", nil, true) and public.usingLittleWigsRepo then return end -- If we are a LW Git user, then nothing can be missing, so return
+			local isLittleWigs = strfind(zoneAddon, "LittleWigs", nil, true)
+			if isLittleWigs and public.usingLittleWigsRepo then return end -- If we are a LW Git user, then nothing can be missing, so return
 			if public.currentExpansion.zones[instanceID] then
 				if guildDisableContentWarnings then return end
 				zoneAddon = public.currentExpansion.zones[instanceID] -- Current BigWigs content has individual zone specific addons
@@ -2056,6 +2067,9 @@ do
 			end
 			if public:GetAddOnState(zoneAddon) == "MISSING" then
 				warnedThisZone[instanceID] = true
+				if isLittleWigs then
+					zoneAddon = "LittleWigs" -- When missing, we state LittleWigs, when disabled, we state the full LittleWigs_X name
+				end
 				Popup(L.missingAddOnPopup:format(zoneAddon))
 				local msg = L.missingAddOnRaidWarning:format(zoneAddon)
 				sysprint(msg)

@@ -9,6 +9,7 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
 local RSTimeUtils = private.NewLib("RareScannerTimeUtils")
 local RSConstants = private.ImportLib("RareScannerConstants")
+local RSUtils = private.ImportLib("RareScannerUtils")
 
 ---============================================================================
 -- Function to calculate next covenant assault reset time
@@ -126,17 +127,24 @@ function RSTimeUtils.IsHolidayEventActive(eventID)
 	local eventTextureID = RSConstants.EVENTS[eventID]
 	if (not eventTextureID) then
 		return false;
-	elseif(type(eventTextureID) ~= "number") then
+	elseif(type(eventTextureID) == "boolean") then
 		return eventTextureID
 	end
 
+	-- Relative to the month displayed in the calendar
 	local currentCalendarTime = C_DateAndTime.GetCurrentCalendarTime()
-	local numDayEvents = C_Calendar.GetNumDayEvents(0, currentCalendarTime.monthDay)
-	
+	local monthInfo = C_Calendar.GetMonthInfo(0)
+	local monthOffset = 0
+	if (monthInfo) then
+		monthOffset = (currentCalendarTime.year - monthInfo.year) * 12 + (currentCalendarTime.month - monthInfo.month)
+	end
+
+	local numDayEvents = C_Calendar.GetNumDayEvents(monthOffset, currentCalendarTime.monthDay)
+
 	if (numDayEvents and numDayEvents > 0) then
 		for index = 1, numDayEvents do
-			local info = C_Calendar.GetHolidayInfo(0, currentCalendarTime.monthDay, index)
-			if (info and info.texture == eventTextureID) then
+			local info = C_Calendar.GetHolidayInfo(monthOffset, currentCalendarTime.monthDay, index)
+			if (info and RSUtils.Contains(eventTextureID, info.texture)) then
 	     		return true
 	      	end
 		end

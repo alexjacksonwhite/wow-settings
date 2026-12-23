@@ -90,8 +90,9 @@ function Overview:BuildHighlights(window)
   end
   window.DashboardValues.BuffsTotal, window.DashboardValues.PlayersBuffedTotal = 0, 0
   for id, stats in pairs(Controller:GetAggregatedOtherPlayerStatisticsDictionary(minLevel, maxLevel)) do
-    local buffs = (stats[Enum.OtherPlayerTrackingType.BuffsGivenToPlayerNotGrouped] or 0) +
-      (stats[Enum.OtherPlayerTrackingType.BuffsGivenToPlayerWhileGrouped] or 0)
+    local buffs = OtherPlayerStatistics.GetSum(stats, {
+      Enum.OtherPlayerTrackingType.BuffsGivenToPlayerNotGrouped, Enum.OtherPlayerTrackingType.BuffsGivenToPlayerWhileGrouped,
+    })
     window.DashboardValues.BuffsTotal = window.DashboardValues.BuffsTotal + buffs
     if (buffs > 0) then window.DashboardValues.PlayersBuffedTotal = window.DashboardValues.PlayersBuffedTotal + 1 end
     local unit = catalogs.UnitCatalog[id]

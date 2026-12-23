@@ -27,16 +27,16 @@ end
 
 do
     local strings = {
-        enUS = { "Tier 0.5 Quest Chain", "The whole Tier 0.5 questline for your class and faction, step by step." },
-        deDE = { "Tier-0.5-Questreihe", "Die ganze Tier-0.5-Questreihe für deine Klasse und Fraktion, Schritt für Schritt." },
-        frFR = { "Suite de quêtes Tier 0.5", "Toute la suite de quêtes Tier 0.5 pour votre classe et votre faction, étape par étape." },
-        esES = { "Cadena de misiones Tier 0.5", "Toda la cadena de misiones Tier 0.5 para tu clase y facción, paso a paso." },
-        itIT = { "Catena di missioni Tier 0.5", "L'intera catena di missioni Tier 0.5 per la tua classe e fazione, passo dopo passo." },
-        ptBR = { "Cadeia de missões Tier 0.5", "Toda a cadeia de missões Tier 0.5 para sua classe e facção, passo a passo." },
-        ruRU = { "Цепочка заданий Tier 0.5", "Вся цепочка заданий Tier 0.5 для вашего класса и фракции, шаг за шагом." },
-        koKR = { "티어 0.5 연계 퀘스트", "직업과 진영에 맞는 티어 0.5 연계 퀘스트 전체를 단계별로 보여 줍니다." },
-        zhCN = { "T0.5 系列任务", "按你的职业和阵营逐步列出完整的T0.5系列任务。" },
-        zhTW = { "T0.5 系列任務", "按你的職業和陣營逐步列出完整的T0.5系列任務。" },
+        enUS = { "Tier 0.5 Quest Chain", "The whole Tier 0.5 questline for your class and faction, step by step.", "You will be given 1 of the following quests:" },
+        deDE = { "Tier-0.5-Questreihe", "Die ganze Tier-0.5-Questreihe für deine Klasse und Fraktion, Schritt für Schritt.", "Du bekommst 1 der folgenden Quests:" },
+        frFR = { "Suite de quêtes Tier 0.5", "Toute la suite de quêtes Tier 0.5 pour votre classe et votre faction, étape par étape.", "Vous recevrez une des quêtes suivantes :" },
+        esES = { "Cadena de misiones Tier 0.5", "Toda la cadena de misiones Tier 0.5 para tu clase y facción, paso a paso.", "Recibirás 1 de estas misiones:" },
+        itIT = { "Catena di missioni Tier 0.5", "L'intera catena di missioni Tier 0.5 per la tua classe e fazione, passo dopo passo.", "Ti verrà data 1 delle seguenti missioni:" },
+        ptBR = { "Cadeia de missões Tier 0.5", "Toda a cadeia de missões Tier 0.5 para sua classe e facção, passo a passo.", "Você receberá 1 destas missões:" },
+        ruRU = { "Цепочка заданий Tier 0.5", "Вся цепочка заданий Tier 0.5 для вашего класса и фракции, шаг за шагом.", "Вам дадут 1 из следующих заданий:" },
+        koKR = { "티어 0.5 연계 퀘스트", "직업과 진영에 맞는 티어 0.5 연계 퀘스트 전체를 단계별로 보여 줍니다.", "다음 퀘스트 중 1개를 받게 됩니다:" },
+        zhCN = { "T0.5 系列任务", "按你的职业和阵营逐步列出完整的T0.5系列任务。", "你将获得以下任务中的1个：" },
+        zhTW = { "T0.5 系列任務", "按你的職業和陣營逐步列出完整的T0.5系列任務。", "你將獲得以下任務中的1個：" },
     }
     strings.esMX = strings.esES
     for locale, pair in pairs(strings) do
@@ -44,9 +44,15 @@ do
         if t then
             if t.TIER05_CHAIN == nil then t.TIER05_CHAIN = pair[1] end
             if t.TIER05_CHAIN_TIP == nil then t.TIER05_CHAIN_TIP = pair[2] end
+            if t.CHAIN_GIVEN_ONE == nil then t.CHAIN_GIVEN_ONE = pair[3] end
         end
     end
 end
+
+
+
+
+FDJ.CHAIN_CHOICE_GIVEN = { t05relic1 = true, t05left = true, t05relic2 = true, t05right = true }
 
 
 local function Spot(mapID, x, y, label, target, detail)
@@ -63,6 +69,35 @@ local BODLEY = Loc(1427, 0.348, 0.840, "Bodley — Blackrock Mountain (needs the
 local VOLCANIC = Loc(1428, 0.591, 0.436, "Volcanic Ash — Burning Steppes", "Ash piles near the lava across the Burning Steppes")
 local SCORCHED = Loc(1451, 0.621, 0.526, "Southwind Village — Silithus", "Tortured Druids and Sentinels: Scorched Ectoplasm")
 local BOKK = Spot(1428, 0.354, 0.578, "Magma Lord Bokk — Burning Steppes", "Magma Lord Bokk", "Magma Lord Bokk: Burning Steppes")
+
+
+
+
+
+
+
+local FROZEN = Loc(1452, 0.530, 0.433, "Lake Kel'Theril — Winterspring", "")
+local STABLE = Loc(1423, 0.525, 0.584, "Corin's Crossing — Eastern Plaguelands", "")
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local PLACES = {
+        ["Lake Kel'Theril"] = { "Kel'Theril-See", "Lac Kel'Theril", "Lago Kel'Theril", "Lake Kel'Theril", "Lago Kel'Theril",
+            "Озеро Кел'Терил", "켈테릴 호수", "凯斯利尔湖", "凱斯利爾湖" },
+        ["Corin's Crossing"] = { "Corins Kreuzung", "Croisée de Corin", "Cruce de Corin", "Corin's Crossing", "Cruzamento de Corin",
+            "Перекресток Корина", "코린 삼거리", "考林路口", "考林路口" },
+        ["Eastern Plaguelands"] = { "Östliche Pestländer", "Maleterres de l'Est", "Tierras de la Peste del Este", "Eastern Plaguelands",
+            "Terras Pestilentas Orientais", "Восточные Чумные земли", "동부 역병지대", "东瘟疫之地", "東瘟疫之地" },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        for english, list in pairs(PLACES) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
 
 local VIEL = Spot(1452, 0.588, 0.784, "Vi'el — Darkwhisper Gorge, Winterspring", "Vi'el", "Vi'el: an imp in a cave at the entrance of Darkwhisper Gorge")
 
@@ -312,10 +347,13 @@ Step(8924, {
     objective = "Use the Ectoplasmic Distiller near ghosts: 12 Scorched Ectoplasm in Silithus, 12 Frozen Ectoplasm in Winterspring and 12 Stable Ectoplasm in the Eastern Plaguelands. Bring them to Mux Manascrambler.",
     pickup = AT_MUX, turnin = AT_MUX, map = MUX, turninMap = MUX, objectiveMap = SCORCHED,
     requiredItems = {
-        { 21937, "Scorched Ectoplasm", 1, "Tortured Druids and Sentinels, Southwind Village, Silithus (12 needed)" },
-        { 21936, "Frozen Ectoplasm", 1, "Suffering and Anguished Highborne, Winterspring (12 needed)" },
-        { 21935, "Stable Ectoplasm", 1, "Ghosts in the Eastern Plaguelands (12 needed)" },
+        { 21937, "Scorched Ectoplasm", 1, "Tortured Druids and Sentinels, Southwind Village, Silithus (12 needed)", map = SCORCHED },
+        { 21936, "Frozen Ectoplasm", 1, "Suffering and Anguished Highborne, Winterspring (12 needed)", map = FROZEN },
+        { 21935, "Stable Ectoplasm", 1, "Ghosts in the Eastern Plaguelands (12 needed)", map = STABLE },
     },
+
+
+
 
 
 
@@ -334,7 +372,8 @@ Step(8924, {
 Step(8925, {
     objective = "Kill Magma Lord Bokk in the Burning Steppes and bring his Magma Core to Mux Manascrambler in Gadgetzan.",
     pickup = AT_MUX, turnin = AT_MUX, map = MUX, turninMap = MUX, objectiveMap = BOKK,
-    requiredItems = { { 21938, "Magma Core", 1, "Dropped by Magma Lord Bokk" } },
+    requiredItems = { { 21938, "Magma Core", 1, "Dropped by Magma Lord Bokk", map = BOKK } },
+    itemHint = { mapItem = 21938 },
 })
 Step(8928, {
     objective = "Buy a Fel Elemental Rod for 40 gold from Vi'el, an imp in a cave at the entrance of Darkwhisper Gorge in southern Winterspring, and bring it to Mux Manascrambler.",
@@ -454,6 +493,7 @@ for id, s in pairs(SUMMONS) do
         pickup = AT_BODLEY, turnin = AT_BODLEY, map = BODLEY, turninMap = BODLEY,
         requiredItems = { right and { 22046, "Right Piece of Lord Valthalak's Amulet", 1, "Dropped by " .. s[1] } or { 21984, "Left Piece of Lord Valthalak's Amulet", 1, "Dropped by " .. s[1] } },
         note = "Bodley names one of four summons: the one in your quest log is yours.",
+        objectiveNote = true,
     })
 end
 Step(8970, {
@@ -477,6 +517,7 @@ Step(8994, {
 Step(8995, {
     objective = "In Upper Blackrock Spire, clear The Beast's room, use the Brazier of Beckoning to summon Lord Valthalak and kill him. Use Lord Valthalak's Amulet on his corpse, then speak with his spirit before you leave.",
     pickup = AT_BODLEY, turnin = AT_VALTHALAK, map = BODLEY,
+    objectiveNote = true,
 })
 Step(8996, {
     objective = "Return to Bodley and give him the Brazier of Beckoning.",

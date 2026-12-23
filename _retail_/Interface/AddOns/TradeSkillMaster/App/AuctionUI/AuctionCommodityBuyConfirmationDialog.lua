@@ -19,10 +19,12 @@ local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 local private = {}
 local COPPER_PER_SILVER = 100
+local MAX_QUOTE_PRICE_INCREASE = 1.05
 local WARNING_TEXTS = {
 	none = "",
 	matValue = L["Contains auctions above your material value!"],
 	alert = L["Contains auctions above your alert threshold!"],
+	priceUpdated = AUCTION_HOUSE_DIALOG_PRICE_UPDATED,
 }
 
 ---@alias AuctionCommodityBuyConfirmationMarketValueFunc fun(subRow: AuctionSubRow): number?
@@ -51,8 +53,9 @@ AuctionCommodityBuyConfirmationDialog._STATE_SCHEMA = AuctionCommodityBuyConfirm
 	:AddNumberField("alertThreshold", math.huge)
 	:AddOptionalClassField("future", "Future")
 	:AddOptionalNumberField("prepareQuantity")
-	:AddOptionalNumberField("prepareTotalBuyout")
+	:AddNumberField("prepareTotalBuyout", 0)
 	:AddBooleanField("prepareSuccess", false)
+	:AddBooleanField("priceUpdated", false)
 	:AddNumberField("quoteDuration", 0)
 	:AddBooleanField("requireManualClick", false)
 	:Commit()
@@ -221,7 +224,7 @@ function AuctionCommodityBuyConfirmationDialog.__private:_GetContentFrame(_, pat
 							:SetFont("body/regular/x-small")
 							:SetJustifyH("CENTER")
 							:SetTextColor("warning/main")
-							:SetText(state:Publisher([[(not requireManualClick and "none") or (maxPrice >= marketThreshold and "matValue") or "alert"]]):Map(WARNING_TEXTS))
+							:SetText(state:Publisher([[(requireManualClick and maxPrice >= marketThreshold and "matValue") or (requireManualClick and "alert") or (prepareSuccess and priceUpdated and "priceUpdated") or "none"]]):Map(WARNING_TEXTS))
 						)
 						:AddChild(UIElements.NewNamed("MediumPrimaryActionButton", "confirmBtn", "TSMBidBuyConfirmBtn")
 							:SetText(state:PublisherForFunctionWithKeys(private.StateToBuyText, "money", "totalPrice", "quantity", "maxQuantity", "prepareSuccess", "prepareQuantity", "quoteDuration"))
@@ -382,6 +385,7 @@ function AuctionCommodityBuyConfirmationDialog.__protected:_ActionHandler(manage
 		state.quantity = quantity
 		private.UpdateStatePrices(state)
 		state.prepareSuccess = false
+		state.priceUpdated = false
 		if not result then
 			state.prepareQuantity = nil
 			return
@@ -399,12 +403,16 @@ function AuctionCommodityBuyConfirmationDialog.__protected:_ActionHandler(manage
 		end
 	elseif action == "ACTION_FUTURE_DONE" then
 		local result = ...
-		if not result or result ~= state.prepareTotalBuyout then
+		if not result or result > state.prepareTotalBuyout * MAX_QUOTE_PRICE_INCREASE then
 			-- The unit price changed
 			ChatMessage.PrintUser(L["Failed to buy auction."])
 			self:_SendActionScript("OnCommodityPriceUpdated")
 			self._closeTimer:RunForFrames(0)
 			return
+		end
+		if result > state.prepareTotalBuyout then
+			state.prepareTotalBuyout = result
+			state.priceUpdated = true
 		end
 		state.prepareSuccess = state.quantity == state.prepareQuantity
 		private.UpdateStatePrices(state)
@@ -468,6 +476,9 @@ end
 
 function private.UpdateStatePrices(state)
 	state.totalPrice, state.maxPrice = private.GetPrices(state.auctionScan, state.itemString, state.quantity)
+	if state.prepareSuccess and state.quantity == state.prepareQuantity then
+		state.totalPrice = state.prepareTotalBuyout
+	end
 end
 
 ---@param auctionScan AuctionScanManager

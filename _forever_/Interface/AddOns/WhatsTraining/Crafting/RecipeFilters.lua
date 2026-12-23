@@ -9,7 +9,8 @@ for _, recipes in pairs(wt.Recipes) do
         for _, source in ipairs(wt.GetRecipeSources(recipe)) do usedSources[source] = true end
     end
 end
-for _, source in ipairs({"trainer", "vendor", "quest", "drop", "crafted", "world_object", "discovery"}) do
+for _, source in ipairs({"trainer", "vendor", "quest", "drop", "fishing", "pickpocket", "container", "crafted",
+    "world_object", "discovery"}) do
     if usedSources[source] then tinsert(sourceTypes, source) end
 end
 local defaultSources = {trainer = true, vendor = true, quest = true}
@@ -80,7 +81,7 @@ local function buildFilterMenu(view, menu)
         return MenuResponse.Refresh
     end
     menu:CreateCheckbox(wt.L.SHOW_REPUTATION_RECIPES, selected, toggle, "showReputationRecipes")
-    if wt.gameVersion == "forever" then
+    if wt.isForever() then
         menu:CreateCheckbox(string.format(wt.L.SHOW_MERCHANTS_FAVOR_RECIPES, wt.L.MERCHANTS_FAVOR),
             selected, toggle, "showMerchantsFavorRecipes")
     end
@@ -131,6 +132,13 @@ wt.RecipeMatchesFilters = matches
 function wt.GenerateRecipeRowMenu(data, menu, setAllCollapsed)
     menu:CreateTitle(data.recipe and data.name or data.profession or wt.RecipeCategories[data.category].label)
     if data.recipe then
+        local sources = wt.RecipeSources
+        if sources and sources.CanShow(data.recipe.spell) then
+            menu:CreateButton(wt.L.FIND_SOURCE, function()
+                sources.Show(data)
+                return MenuResponse.Close
+            end)
+        end
         menu:CreateCheckbox(wt.L.IGNORED_HEADER, function() return ignoreStore:IsIgnored(data.recipe.spell) end,
             function()
                 PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)

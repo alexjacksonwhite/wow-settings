@@ -53,3 +53,5 @@ WhatsTraining: enabled
 WhereYouAt: enabled
 BetterBlizzFrames: disabled
 AllTheThings: disabled
+LittleWigs_Forever: enabled
+BigWigs_Forever: enabled

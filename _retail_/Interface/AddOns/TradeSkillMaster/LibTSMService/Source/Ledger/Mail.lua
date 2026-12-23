@@ -93,33 +93,35 @@ function private.CanLootMailIndex(index, copper)
 			return
 		end
 		local link, quantity = Inbox.GetAttachment(index, j)
-		local itemString = link and ItemString.Get(link)
-		if not itemString then
-			return
-		end
-		quantity = quantity or 0
-		local totalQuantity = BagTracking.GetTotalQuantity(ItemString.GetBaseFast(itemString)) + quantity
-		if totalQuantity > 1 then
-			local maxUnique = TooltipScanning.GetInboxMaxUnique(index, j)
-			-- Don't record unique items that we can't loot
-			if maxUnique > 0 and maxUnique < totalQuantity then
+		if link then
+			local itemString = ItemString.Get(link)
+			if not itemString then
 				return
 			end
-		end
-		for bag = 0, Container.GetNumBags() do
-			if BagTracking.ItemWillGoInBag(itemString, bag) then
-				for slotId in Container.SlotIdIterator(bag) do
-					local bagItemLink = Container.GetItemLink(slotId)
-					local bagItemString = bagItemLink and ItemString.Get(bagItemLink)
-					if bagItemString == itemString then
-						local stackSize = Container.GetStackCount(slotId)
-						assert(stackSize)
-						local maxStackSize = ItemInfo.GetMaxStack(itemString) or 1
-						if (maxStackSize - stackSize) >= quantity then
+			quantity = quantity or 0
+			local totalQuantity = BagTracking.GetTotalQuantity(ItemString.GetBaseFast(itemString)) + quantity
+			if totalQuantity > 1 then
+				local maxUnique = TooltipScanning.GetInboxMaxUnique(index, j)
+				-- Don't record unique items that we can't loot
+				if maxUnique > 0 and maxUnique < totalQuantity then
+					return
+				end
+			end
+			for bag = 0, Container.GetNumBags() do
+				if BagTracking.ItemWillGoInBag(itemString, bag) then
+					for slotId in Container.SlotIdIterator(bag) do
+						local bagItemLink = Container.GetItemLink(slotId)
+						local bagItemString = bagItemLink and ItemString.Get(bagItemLink)
+						if bagItemString == itemString then
+							local stackSize = Container.GetStackCount(slotId)
+							assert(stackSize)
+							local maxStackSize = ItemInfo.GetMaxStack(itemString) or 1
+							if (maxStackSize - stackSize) >= quantity then
+								return true
+							end
+						elseif not bagItemString then
 							return true
 						end
-					elseif not bagItemString then
-						return true
 					end
 				end
 			end

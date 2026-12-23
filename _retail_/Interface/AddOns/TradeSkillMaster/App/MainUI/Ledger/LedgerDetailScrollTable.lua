@@ -8,6 +8,7 @@ local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local Money = App:From("LibTSMUtil"):Include("UI.Money")
 local TimeFormat = App:From("LibTSMWoW"):Include("UI.TimeFormat")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ChatMessage = App:From("LibTSMService"):Include("UI.ChatMessage")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
@@ -30,19 +31,19 @@ local COL_INFO = {
 	qty = {
 		title = L["Qty"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "quantity",
 	},
 	perItem = {
 		title = L["Per Item"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "price",
 	},
 	totalPrice = {
-		title = L["Total Price"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_TOTAL_PRICE_LABEL"),
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "totalPrice",
 	},
 	time = {

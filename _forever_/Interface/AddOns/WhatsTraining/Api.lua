@@ -13,7 +13,9 @@ end
 local function copy(values)
     if not values then return nil end
     local result = {}
-    for key, value in pairs(values) do result[key] = value end
+    for key, value in pairs(values) do
+        result[key] = type(value) == "table" and copy(value) or value
+    end
     return result
 end
 
@@ -36,6 +38,7 @@ local status = readOnly({
 })
 
 ---@alias WT_API.Event "Ready"|"SpellsChanged"|"LevelChanged"|"IgnoredChanged"|"ClassReady"
+---| "CraftingPageShown"|"CraftingPageHidden"|"SpellbookOverlayShown"|"SpellbookOverlayHidden"
 ---@alias WT_API.Callback fun(event: WT_API.Event, payload?: (number|string)[]|number|string, ignored?: boolean)
 
 local events = readOnly({
@@ -44,6 +47,10 @@ local events = readOnly({
     LEVEL_CHANGED = "LevelChanged",
     IGNORED_CHANGED = "IgnoredChanged",
     CLASS_READY = "ClassReady",
+    CRAFTING_PAGE_SHOWN = "CraftingPageShown",
+    CRAFTING_PAGE_HIDDEN = "CraftingPageHidden",
+    SPELLBOOK_OVERLAY_SHOWN = "SpellbookOverlayShown",
+    SPELLBOOK_OVERLAY_HIDDEN = "SpellbookOverlayHidden",
 })
 
 local ready, enteredWorld, readyScheduled = false, false, false
@@ -72,6 +79,10 @@ local function changedSpellIds()
     return changedIds
 end
 
+---@class WT_API.SkillRequirement
+---@field skill number Skill line id.
+---@field level number Minimum skill rank.
+
 ---@class WT_API.Spell
 ---@field id number|string Strings identify separate Succubus/Incubus tomes.
 ---@field name string
@@ -81,6 +92,7 @@ end
 ---@field baseCost number Data-file cost, in copper.
 ---@field status string One of WT_API.Status's values.
 ---@field requiredIds? number[] Copied prerequisite spell ids.
+---@field skills? WT_API.SkillRequirement[]
 ---@field requiredTalentId? number
 ---@field quest boolean
 ---@field isItem boolean
@@ -96,6 +108,7 @@ local function toSpellRecord(info, key)
         id = info.id, name = info.name, subText = info.subText, level = info.level,
         cost = wt.selectedPrice(info), baseCost = info.cost, status = key,
         requiredIds = spell and copy(spell.requiredIds),
+        skills = spell and copy(spell.skills),
         requiredTalentId = spell and spell.requiredTalentId,
         quest = info.quest ~= nil, isItem = isItem, itemId = isItem and info.itemId or nil,
         link = info.link, icon = info.icon,
@@ -168,6 +181,7 @@ end
 ---@field level number Lowest variant level for quests without a race filter.
 ---@field cost number Data-file base cost in copper; quests always zero.
 ---@field requiredIds? number[]
+---@field skills? WT_API.SkillRequirement[]
 ---@field requiredTalentId? number
 ---@field faction? string The entry's own faction tag.
 ---@field races? number[] Normalized race tags.
@@ -206,6 +220,7 @@ local function buildCatalog(class, token, filter)
             tinsert(result, withSpellNames({
                 id = spell.id, kind = "trainer", level = level, cost = spell.cost,
                 requiredIds = copy(spell.requiredIds), requiredTalentId = spell.requiredTalentId,
+                skills = copy(spell.skills),
                 faction = spell.faction, races = copy(spell.races) or (spell.race and {spell.race}),
                 petAbility = petAbilityIds[spell.id] == true,
             }))
@@ -325,7 +340,7 @@ end
 ---tooltips or row clicks.
 ---@class WT_API.WaypointProvider
 ---@field name? string Label in the settings menu. Defaults to the provider's id.
----@field setWaypoint fun(self: WT_API.WaypointProvider, uiMapId: integer, x: number, y: number, title: string): boolean? Places a waypoint at `x`, `y` (0-1) for the trainer named `title`. Return `false` if nothing was placed.
+---@field setWaypoint fun(self: WT_API.WaypointProvider, uiMapId: integer, x: number, y: number, title: string): boolean? Places a waypoint at `x`, `y` (0-1) labeled `title`. Return `false` if nothing was placed.
 ---@field isAvailable? fun(self: WT_API.WaypointProvider): boolean Whether it can be used right now, e.g. its addon is loaded. Missing means always.
 ---@field canSetWaypoint? fun(self: WT_API.WaypointProvider, uiMapId: integer): boolean Whether it can place a waypoint on this map. Missing means every map.
 
@@ -339,13 +354,38 @@ end
 ---GetCatalog is synchronous for every class, independent of Ready, with no status or cache loads.
 ---LoadClass resolves a class's names, rank text, icons and links; ClassReady(classToken) fires
 ---once per class when that completes, independent of Ready, and never during the LoadClass call.
+---On Forever, CraftingPageShown/Hidden and SpellbookOverlayShown/Hidden fire on visibility
+---changes with no payload, independent of Ready. Query initial state with IsCraftingPageShown
+---or IsSpellbookOverlayShown.
 ---@class WT_API
 ---@field RegisterCallback fun(owner: table|string|thread, event: WT_API.Event, fn: WT_API.Callback)
 ---@field UnregisterCallback fun(owner: table|string|thread, event: WT_API.Event)
 ---@field UnregisterAllCallbacks fun(owner: table|string|thread)
 local api = {
     ---Raised when functions are added. Check it before calling a newer function.
-    version = 1,
+    version = 2,
+
+    ---Whether What's Training's page is visible in Forever's professions window.
+    ---@return boolean
+    IsCraftingPageShown = function()
+        return wt.isCraftingPageShown and wt.isCraftingPageShown() or false
+    end,
+
+    ---Dismiss only What's Training's crafting page. Safe before the window loads and on other clients.
+    CloseCraftingPage = function()
+        if wt.closeCraftingPage then wt.closeCraftingPage() end
+    end,
+
+    ---Whether What's Training's overlay is visible in Forever's spellbook.
+    ---@return boolean
+    IsSpellbookOverlayShown = function()
+        return wt.isSpellbookOverlayShown and wt.isSpellbookOverlayShown() or false
+    end,
+
+    ---Leave the native spellbook open. Safe before the overlay loads and on other clients.
+    CloseSpellbookOverlay = function()
+        if wt.closeSpellbookOverlay then wt.closeSpellbookOverlay() end
+    end,
 
     ---Adds a waypoint provider. When two or more are available, players pick one in the settings
     ---menu and the choice is saved account-wide. `id` must be unique, so prefix it with your addon's
@@ -436,6 +476,10 @@ local api = {
 
 local registry = CallbackHandler:New(api)
 fireClassReady = function(token) registry:Fire(events.CLASS_READY, token) end
+wt.onCraftingPageShown = function() registry:Fire(events.CRAFTING_PAGE_SHOWN) end
+wt.onCraftingPageHidden = function() registry:Fire(events.CRAFTING_PAGE_HIDDEN) end
+wt.onSpellbookOverlayShown = function() registry:Fire(events.SPELLBOOK_OVERLAY_SHOWN) end
+wt.onSpellbookOverlayHidden = function() registry:Fire(events.SPELLBOOK_OVERLAY_HIDDEN) end
 
 wt.afterRebuild = function(isLevelUp, level)
     if not ready then return end

@@ -43,7 +43,7 @@ end
 
 -- Module locals
 local AutoReset = false;
-local InviteCharacterName = "LET ME IN, LET ME INNNNN";
+local InviteCharacterName = "LetMeInLetMeInnnnn";	-- No spaces or punctuation: the game refuses invites to names with them
 local isBusy = not C_Scenario_IsInScenario and IsInInstance or function()
 	return IsInInstance() or C_Scenario_IsInScenario();
 end;
@@ -108,7 +108,7 @@ if GetLootMethod and SetLootMethod then
 		if IsInGroup() then
 			if self.ref.id == "master" then
 				---@diagnostic disable-next-line: redundant-parameter
-				SetLootMethod(self.ref.methodID, UnitName("player"));
+				SetLootMethod(self.ref.methodID, GetUnitName("player"));
 			else
 				---@diagnostic disable-next-line: redundant-parameter
 				SetLootMethod(self.ref.methodID);

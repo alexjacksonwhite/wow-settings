@@ -4,6 +4,8 @@ L["Artwork opacity"] = "Opacité de l'œuvre"
 L["Artwork style"] = "Style de l'œuvre"
 L["Button scale"] = "Échelle du bouton"
 L["Hide cooldown text"] = "Masquer le texte de temps de recharge"
+--[[Translation missing --]]
+--[[ L["Hide hotkey"] = ""--]] 
 L["Only show for quests in current zone"] = "Afficher uniquement pour les quêtes dans la zone actuelle"
 L["Only show for tracked quests"] = "Afficher uniquement pour les quêtes suivies"
 L["Tracking distance"] = "Distance de suivi"

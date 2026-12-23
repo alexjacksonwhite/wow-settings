@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Uncollected
+## Notes: Restores the Collected/Not Collected filters in the Collections journal
+## Author: Brandon Birkholz
+## Version: 1.0
+## IconTexture: Interface\AddOns\Uncollected\Textures\icon
+## X-Curse-Project-ID: 1710643
+
+Uncollected.lua

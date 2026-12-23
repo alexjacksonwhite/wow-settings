@@ -1,0 +1,14 @@
+## Interface: 16001
+## AllowLoadGameType: camelot
+## Title: Forever Appearance Browser
+## Notes: Shows uncollected appearances (greyed out) and item sets in the native Collections › Appearances tab.
+## Author: Lars
+## IconTexture: Interface\ICONS\inv_chest_cloth_21
+## Version: 1.9.2
+## SavedVariables: ForeverAppearanceBrowserDB
+## SavedVariablesPerCharacter: ForeverAppearanceBrowserCharDB
+
+Wowhead.lua
+ForeverAppearanceBrowser.lua
+SetsData.lua
+Sets.lua

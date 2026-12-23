@@ -108,6 +108,13 @@ LS_TOASTS_GLOBAL_CONFIG = {
 },
 },
 },
+["steamdeck"] = {
+["anchors"] = {
+{
+["id"] = 1,
+},
+},
+},
 },
 ["skin"] = "elv",
 ["types"] = {
@@ -129,7 +136,7 @@ LS_TOASTS_GLOBAL_CONFIG = {
 ["enabled"] = false,
 },
 },
-["version"] = 12010504,
+["version"] = 12010508,
 },
 },
 }

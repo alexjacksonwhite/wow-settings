@@ -20,6 +20,7 @@ local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 -- ============================================================================
 
 local MailItemsList = UIElements.Define("MailItemsList", "List")
+MailItemsList.ROW_HEIGHT = 24
 MailItemsList:_AddActionScripts("OnItemClick")
 
 
@@ -75,7 +76,7 @@ function MailItemsList.__private:_HandleQueryUpdate()
 			tinsert(self._text, L["Gold"]..": "..Money.ToStringExact(amount, Theme.GetColor("positive/main"):GetTextColorPrefix()))
 			tinsert(self._tooltipData, false)
 		else
-			local coloredItem = "|T"..(ItemInfo.GetTexture(itemLink) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemLink) or "?")
+			local coloredItem = "|T"..(ItemInfo.GetTexture(itemLink) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemLink) or "?")
 			if quantity > 1 then
 				coloredItem = coloredItem..Theme.GetColor("on/surface/low"):ColorText(" (x"..quantity..")")
 			end
@@ -94,7 +95,6 @@ function MailItemsList.__protected:_HandleRowAcquired(row)
 	local colSpacing = Theme.GetColSpacing()
 	local text = row:AddText("text")
 	text:SetHeight(self.ROW_HEIGHT)
-	text:TSMSetFont("display/regular/x-small")
 	text:SetJustifyH("LEFT")
 	text:SetPoint("LEFT", colSpacing / 2, 0)
 	text:SetPoint("RIGHT", -colSpacing, 0)
@@ -103,7 +103,9 @@ end
 ---@param row ListRow
 function MailItemsList.__protected:_HandleRowDraw(row)
 	local dataIndex = row:GetDataIndex()
-	row:GetText("text"):SetText(self._text[dataIndex])
+	local text = row:GetText("text")
+	text:TSMSetFont(self._itemIndex[dataIndex] == 0 and "numeric/regular/small" or "display/regular/small")
+	text:SetText(self._text[dataIndex])
 end
 
 ---@param row ListRow

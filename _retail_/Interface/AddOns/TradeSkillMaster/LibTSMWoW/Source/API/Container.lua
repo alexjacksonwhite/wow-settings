@@ -291,14 +291,24 @@ end
 ---@param slotId number The slot ID
 ---@return boolean
 function Container.IsBagSlotLocked(slotId)
-	return private.slotIdLocked[slotId] or false
+	if not private.slotIdLocked[slotId] then
+		return false
+	end
+	return private.ValidateLockedSlot(slotId) ~= nil
 end
 
----Returns the slotId of a currently locked bag slot, or nil if none is locked.
+---Returns the slotId of a currently locked bag slot which contains the specified item, or nil if none is locked.
+---@param itemLink string The item link
 ---@return number?
-function Container.GetLockedBagSlotId()
-	local slotId = next(private.slotIdLocked)
-	return slotId
+function Container.GetLockedBagSlotId(itemLink)
+	local result = nil
+	for slotId in pairs(private.slotIdLocked) do
+		local info = private.ValidateLockedSlot(slotId)
+		if not result and info and info.hyperlink == itemLink then
+			result = slotId
+		end
+	end
+	return result
 end
 
 ---Gets the total number of free bag slots.
@@ -382,6 +392,17 @@ function private.SlotIdIterator(maxSlotId, slotId)
 		return
 	end
 	return slotId
+end
+
+---@param slotId number
+---@return ContainerItemInfo?
+function private.ValidateLockedSlot(slotId)
+	local info = C_Container.GetContainerItemInfo(SlotId.Split(slotId)) --[[@as ContainerItemInfo?]]
+	if not info or not info.isLocked then
+		private.slotIdLocked[slotId] = nil
+		return nil
+	end
+	return info
 end
 
 function private.ItemLockedHandler(_, bag, slot)

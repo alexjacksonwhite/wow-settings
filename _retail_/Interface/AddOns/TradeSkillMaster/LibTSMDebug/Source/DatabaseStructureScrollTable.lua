@@ -10,7 +10,7 @@ local COL_INFO = {
 	order = {
 		title = "#",
 		justifyH = "LEFT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "order",
 	},
 	field = {

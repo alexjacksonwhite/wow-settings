@@ -2,7 +2,7 @@
 -- Module Declaration
 --
 
-local mod, CL = BigWigs:NewBoss("Common Trash", {2813, 2825, 2859, 2923, 2993, 2521, 1877, 1762}) -- S2 dungeons
+local mod, CL = BigWigs:NewBoss("Common Trash", {1762,1877,2521,2813,2825,2859,2923,2993, 725,1195,1841,2284,2451,2811,2874,3062}) -- S2 dungeons, S3 dungeons
 if not mod then return end
 mod:SetTrashModule(true)
 mod:SetUsesRangeChecks(true)
@@ -83,7 +83,6 @@ end
 
 function mod:OnBossEnable()
 	self:RegisterEvent("UNIT_SPELLCAST_START", "UNIT_SPELLCAST")
-	self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST")
 	self:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST")
 end
 
@@ -100,7 +99,7 @@ do
 		return STANDARD_FILTER_VALUES[option] or UNIT_FILTER_ALL
 	end
 
-	function mod:UNIT_SPELLCAST(event, unit, _, spellID, castBarID)
+	function mod:UNIT_SPELLCAST(event, unit, _, spellID)
 		local level = self:UnitLevel(unit)
 		local isLieutenant = level == LIEUTENANT_LEVEL or level == BOSS_LEVEL or level == QUESTION_LEVEL
 		local unitFilterOption = ResolveUnitFilter(self, isLieutenant)
@@ -109,11 +108,6 @@ do
 		else -- only nameplate units (trash mobs)
 			if not unit:find("^nameplate") then return end
 		end
-
-		-- filter UNIT_SPELLCAST_SUCCEEDED events for spells with a cast bar
-		if event == "UNIT_SPELLCAST_SUCCEEDED" and castBarID then return end
-
-		-- basic filters
 		if level ~= STANDARD_LEVEL and not isLieutenant then return end -- skip low-level mobs
 		if not UnitIsEnemy("player", unit) then return end -- skip friendly/neutral
 		if BigWigsLoader.UnitClassification(unit) ~= "elite" then return end -- elite only
@@ -123,11 +117,11 @@ do
 		local allEventsPlaySounds = unitFilterOption ~= UNIT_FILTER_TARGET_SOUND_ONLY
 		if not UnitAffectingCombat(unit) then -- don't alert if the unit isn't in combat
 			-- check again on the next frame - some mobs cast immediately on entering combat.
-			self:SimpleTimer(function()
+			self:ScheduleCallback(unit, 0.05, function()
 				if UnitAffectingCombat(unit) then
 					self:ShowAlert(unit, spellID, event, allEventsPlaySounds, isLieutenant)
 				end
-			end, 0.05)
+			end)
 			return
 		end
 

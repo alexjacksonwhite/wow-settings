@@ -226,7 +226,6 @@ end
 function OverlayApplicationFrame.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_CLOSE" then
 		self:_SendActionScript("OnClose")
-		self:Hide()
 	elseif action == "ACTION_TOGGLE_MINIMIZE" then
 		state.minimized = not state.minimized
 		self:Draw()

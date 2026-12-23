@@ -51,31 +51,16 @@ function RSTelemetryEngine.IsRespawnTooLong(npcID, respawnSeconds)
 	return isReliable and respawnSeconds > estimate.maxRespawn * RSConstants.TELEMETRY_STALE_RESPAWN_FACTOR
 end
 
--- Shard where the player is, taken from the GUID of the creatures around (RAM only)
-local currentShardID = nil
-
-local lastShardUpdateTime = 0
-
-function RSTelemetryEngine.UpdateCurrentShard(guid)
-	-- Nameplates and mouseover fire many times per second, and the shard only changes when the player changes of zone
-	local now = GetTime()
-	if (now - lastShardUpdateTime < RSConstants.TELEMETRY_SHARD_UPDATE_SECONDS) then
-		return
-	end
-	lastShardUpdateTime = now
-
-	local isValid, _, shardID = RSTelemetryEngine.ParseCreatureGUID(guid)
-	if (isValid) then
-		currentShardID = shardID
-	end
-end
+-- The obfuscated serverID and zoneUID change for every creature, so the kills are saved per NPC. The layer changes
+-- (zone, group, SHARD_TRANSFER, offline) mark the sample as not reliable
+local LIVE_SHARD = "0-0-0"
 
 ---============================================================================
 -- Event Recording
 ---============================================================================
 
 function RSTelemetryEngine.RecordDeath(npcID, guid, mapID)
-	local isValid, parsedNpcID, shardID = RSTelemetryEngine.ParseCreatureGUID(guid)
+	local isValid, parsedNpcID = RSTelemetryEngine.ParseCreatureGUID(guid)
 	if (not isValid) then
 		RSLogger:PrintTelemetryDebugMessage(string.format("Muerte descartada (GUID no válido o simulado: %s)", tostring(guid)))
 		return
@@ -87,7 +72,7 @@ function RSTelemetryEngine.RecordDeath(npcID, guid, mapID)
 
 	-- Without the spawn time in the GUID the death is only useful for this player, in this session
 	RSTelemetryDB.SetGuidSeen(guid)
-	RSTelemetryDB.SetKill(shardID, npcID, now, mapID, RSTelemetryDB.GetSession())
+	RSTelemetryDB.SetKill(LIVE_SHARD, npcID, now, mapID, RSTelemetryDB.GetSession())
 	RSLogger:PrintTelemetryDebugMessage(string.format("Muerte registrada: NPC [%s] | Hora: %s", npcID, date("%H:%M:%S", now)))
 end
 
@@ -97,7 +82,7 @@ local seenGuids = {}
 
 --- Measures the respawn watching: without the spawn time in the GUID, a creature that was not seen before the kill and is seen
 --- after it in the same session is the respawn, and the time that it took to see it is the upper limit of the respawn
-local function RecordSightingLive(npcID, guid, shardID, mapID)
+local function RecordSightingLive(npcID, guid, mapID)
 	local wasSeen = RSTelemetryDB.IsGuidSeen(guid)
 	RSTelemetryDB.SetGuidSeen(guid)
 	if (wasSeen) then
@@ -105,13 +90,13 @@ local function RecordSightingLive(npcID, guid, shardID, mapID)
 		return
 	end
 
-	local lastKill = RSTelemetryDB.GetKill(shardID, npcID)
+	local lastKill = RSTelemetryDB.GetKill(LIVE_SHARD, npcID)
 	if (not lastKill) then
 		return
 	end
 
 	local now = GetServerTime()
-	RSTelemetryDB.ClearKill(shardID, npcID)
+	RSTelemetryDB.ClearKill(LIVE_SHARD, npcID)
 	if (now <= lastKill.timestamp or RSTelemetryEngine.IsRespawnTooLong(npcID, now - lastKill.timestamp)) then
 		RSTelemetryDB.IncreaseStat("liveUnpaired")
 		return
@@ -131,7 +116,7 @@ local function RecordSightingLive(npcID, guid, shardID, mapID)
 	local isAdded, rejectionReason = RSTelemetryDB.AddSample(npcID, sample)
 	if (isAdded) then
 		RSTelemetryDB.IncreaseStat("respawnsMeasured")
-		RSTelemetryComm.SendSample(npcID, sample, shardID)
+		RSTelemetryComm.SendSample(npcID, sample)
 		RSLogger:PrintTelemetryDebugMessage(string.format("Respawn medido: NPC [%s]. Intervalo: %s seg%s.", npcID, now - lastKill.timestamp, sample.gap and " (no fiable)" or ""))
 	else
 		RSTelemetryDB.IncreaseStat("creaturesRejected")
@@ -149,14 +134,14 @@ function RSTelemetryEngine.RecordSighting(npcID, guid, mapID)
 		return
 	end
 
-	local isValid, parsedNpcID, shardID = RSTelemetryEngine.ParseCreatureGUID(guid)
+	local isValid, parsedNpcID = RSTelemetryEngine.ParseCreatureGUID(guid)
 	if (not isValid) then
 		RSTelemetryDB.IncreaseStat("sightingsInvalidGuid")
 		return
 	end
 
 	seenGuids[guid] = true
-	RecordSightingLive(parsedNpcID, guid, shardID, mapID)
+	RecordSightingLive(parsedNpcID, guid, mapID)
 end
 
 ---============================================================================
@@ -591,7 +576,7 @@ function RSTelemetryEngine.GetEstimatedRespawn(npcID)
 	end
 
 	-- Calculate the respawn window from the last death
-	local lastKill = RSTelemetryDB.GetLastKill(npcID, currentShardID, C_Map.GetBestMapForUnit("player"))
+	local lastKill = RSTelemetryDB.GetLastKill(npcID, LIVE_SHARD, C_Map.GetBestMapForUnit("player"))
 	if (lastKill and result.minRespawn and result.maxRespawn) then
 		local secondsSinceDeath = GetServerTime() - lastKill.timestamp
 		local secondsUntilWindowEnd = result.maxRespawn - secondsSinceDeath

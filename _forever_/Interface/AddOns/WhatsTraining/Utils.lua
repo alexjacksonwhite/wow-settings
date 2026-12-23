@@ -3,9 +3,103 @@ local _, wt = ...
 local tinsert = tinsert
 local ipairs = ipairs
 
+function wt.isGamepadUIEnabled()
+    return InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled() or false
+end
+
+function wt.isSmartNavigationActiveFor(frame)
+    return SmartNavigation and SmartNavigation:CanBeAccessedInContext()
+        and SmartNavigation:IsShown() and SmartNavigation:GetActiveFrame() == frame or false
+end
+
+function wt.CreatePanelDialog(name)
+    local frame = CreateFrame("Frame", name, UIParent, "UIPanelDialogTemplate")
+    local close = _G[name .. "Close"]
+    -- template calls HideUIPanel, which blocks addon calls in combat even for our own frames
+    close:SetScript("OnClick", function() frame:Hide() end)
+    if not wt.isForever() then
+        -- era/anni and forever have differently sized close buttons
+        -- blizzard nudges it the same way for GearManagerDialog
+        close:SetPoint("TOPRIGHT", 2.2, 0)
+    end
+    return frame
+end
+
+-- restores a saved {point, relativePoint, x, y} and makes the frame draggable, passing the new point to save
+function wt.MakeMovable(frame, saved, save, defaultY)
+    if type(saved) == "table" and type(saved[1]) == "string" then
+        frame:SetPoint(saved[1], UIParent, saved[2], tonumber(saved[3]) or 0, tonumber(saved[4]) or 0)
+    else
+        frame:SetPoint("CENTER", 0, defaultY or 0)
+    end
+    frame:SetMovable(true)
+    frame:SetClampedToScreen(true)
+    frame:EnableMouse(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", frame.StartMoving)
+    frame:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        local point, _, relativePoint, x, y = self:GetPoint()
+        save({point, relativePoint, x, y})
+    end)
+end
+
+wt.FrameLevel = {
+    OVERLAY = 500,
+    DIALOG = 600,
+    RECIPES = 1500,
+    SOURCES = 1600,
+    MENU = 1800,
+    TOOLTIP = 2000,
+}
+
+function wt.PrepareTooltip(owner, anchor)
+    local tooltip = wt.Tooltip
+    if tooltip:IsShown() and not tooltip:IsOwned(owner) then tooltip:Hide() end
+    tooltip:SetOwner(owner, anchor or "ANCHOR_RIGHT")
+    tooltip:SetFrameLevel(wt.FrameLevel.TOOLTIP)
+    return tooltip
+end
+
+function wt.HideTooltip(owner)
+    if owner and wt.Tooltip:IsOwned(owner) then wt.Tooltip:Hide() end
+end
+
+function wt.HideOwnedTooltip(owner)
+    if GameTooltip:IsOwned(owner) then GameTooltip:Hide() end
+end
+
+function wt.HideTooltipOnLeave(frame)
+    frame:SetScript("OnLeave", wt.HideOwnedTooltip)
+    frame:SetScript("OnHide", wt.HideOwnedTooltip)
+end
+
+local defaultSources = {
+    trainer = true, vendor = true, quest = true,
+    drop = false, crafted = false, world_object = false,
+    fishing = false, pickpocket = false, container = false
+}
+
+-- settings defaults differ per client (nil vs false matters to the filter menu), so callers fill those
+function wt.InitCraftingSettings()
+    WT_Crafting = WT_Crafting or {}
+    WT_Crafting.expandedProfessions = wt.RecipeExpansion(WT_Crafting.expandedProfessions)
+    WT_Crafting.selectedProfessions = WT_Crafting.selectedProfessions or {}
+    WT_Crafting.selectedSources = WT_Crafting.selectedSources or defaultSources
+end
+
 function wt.SetProfessionsEnabled(enabled)
     WT_EnableProfessions = enabled == true
     EventRegistry:TriggerEvent("WhatsTraining.ProfessionsChanged")
+end
+
+function wt.ShowKnownAbilities()
+    return WT_ShowKnownAbilities ~= false
+end
+
+function wt.SetShowKnownAbilities(enabled)
+    WT_ShowKnownAbilities = enabled == true
+    wt:ApplyFilter()
 end
 
 function wt.createIconSetting(variable, choices)
@@ -33,21 +127,16 @@ wt.SpellbookIcon = wt.createIconSetting("WT_SpellbookIcon", {
     {key = "scroll", texture = "Interface\\Icons\\INV_Scroll_03", name = wt.L.ADDON_ICON_SCROLL},
 })
 
-local iconTooltip
 local function iconEnter(button)
     local picker = button.picker
     picker.focusedIconIndex = button.index
     if picker.onEnter then picker.onEnter(picker) end
-    if not iconTooltip then
-        iconTooltip = CreateFrame("GameTooltip", "WhatsTrainingMenuTooltip", UIParent, "GameTooltipTemplate")
-    end
-    iconTooltip:SetOwner(button, "ANCHOR_RIGHT")
-    iconTooltip:SetFrameLevel(picker:GetParent():GetFrameLevel() + 10)
-    iconTooltip:SetText(picker.setting.choices[button.index].name)
-    iconTooltip:Show()
+    local tooltip = wt.PrepareTooltip(button)
+    tooltip:SetText(picker.setting.choices[button.index].name)
+    tooltip:Show()
 end
 local function iconLeave(button)
-    if iconTooltip and iconTooltip:IsOwned(button) then iconTooltip:Hide() end
+    wt.HideTooltip(button)
     if button.picker.onLeave then button.picker.onLeave(button.picker) end
 end
 local function iconClick(button)
@@ -254,8 +343,8 @@ function wt.priceRowLabel(row, best)
     local text = row.noRep and format(wt.L.NO_REP_ROW_FORMAT, row.name) or
         format(wt.L.REP_ROW_FORMAT, row.name, row.standingLabel, row.pct)
     local selected, isBest = row.key == wt.selectedKey(), row.price == best
-    if selected then text = text .. " · " .. wt.L.PRICE_SELECTED end
-    if isBest then text = text .. " · " .. wt.L.PRICE_BEST end
+    if selected then text = text .. wt.L.PRICE_SEPARATOR .. wt.L.PRICE_SELECTED end
+    if isBest then text = text .. wt.L.PRICE_SEPARATOR .. wt.L.PRICE_BEST end
     local color = selected and NORMAL_FONT_COLOR_CODE or isBest and GREEN_FONT_COLOR_CODE
     if color then text = color .. text .. FONT_COLOR_CODE_CLOSE end
     return text, color
@@ -366,7 +455,7 @@ function wt.isAbilityKnown(spellId)
     if wt:IsPetAbilityLearned(spellId) then return true end
     local info = wt:SpellInfo(spellId)
 
-    if info.subText == nil or wt.learnedPetAbilityMap[info.name] == nil then
+    if not info or info.subText == nil or wt.learnedPetAbilityMap[info.name] == nil then
         return false
     end
 

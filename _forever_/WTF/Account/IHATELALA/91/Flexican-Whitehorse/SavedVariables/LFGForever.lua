@@ -54,6 +54,13 @@ LFGForeverCharDB = {
 },
 },
 ["inviteMessage"] = "Hey! Want to join %dungeon_en%?",
+["raidListingSize"] = 5,
+["raidManagerMembers"] = {
+["Flexican Whitehorse"] = {
+["guid"] = "Player-6794-00B74FE5",
+["slot"] = 1,
+},
+},
 ["recentPartyMembers"] = {
 {
 ["class"] = "ROGUE",

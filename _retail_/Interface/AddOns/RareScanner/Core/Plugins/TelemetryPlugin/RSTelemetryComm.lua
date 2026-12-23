@@ -239,16 +239,15 @@ local function GetOfflineFields(sample)
 	return sample.gap and ",1" or ""
 end
 
-function RSTelemetryComm.SendSample(npcID, sample, shardID)
+function RSTelemetryComm.SendSample(npcID, sample)
 	-- A creature seen for the first time doesn't tell anything, and its shard only lasts during the session
 	if (not sample.deathTime) then
 		return
 	end
-	shardID = UNKNOWN_SHARD
 
 	local respawnSeconds = sample.deathTime and (sample.spawnTime - sample.deathTime) or ""
 	QueueItem({
-		text = string.format("%s,%d,%d,%s,%s%s", ITEM_SAMPLE, npcID, sample.spawnTime, respawnSeconds, shardID, GetOfflineFields(sample)),
+		text = string.format("%s,%d,%d,%s,%s%s", ITEM_SAMPLE, npcID, sample.spawnTime, respawnSeconds, UNKNOWN_SHARD, GetOfflineFields(sample)),
 		key = GetSampleKey(npcID, sample.spawnTime, sample.deathTime ~= nil),
 		covered = {},
 		sentTo = {},

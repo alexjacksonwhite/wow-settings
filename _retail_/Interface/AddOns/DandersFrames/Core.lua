@@ -2114,11 +2114,12 @@ end
 local DEFAULT_CLASS_COLOR = { r = 0.5, g = 0.5, b = 0.5 }
 
 function DF:GetClassColor(class)
-    if not class then return DEFAULT_CLASS_COLOR end
+
 
 
 
     if issecretvalue and issecretvalue(class) then return DEFAULT_CLASS_COLOR end
+    if not class then return DEFAULT_CLASS_COLOR end
 
     if DF.db and DF.db.classColors and DF.db.classColors[class] then
         return DF.db.classColors[class]
@@ -2402,6 +2403,55 @@ function DF:GetResourceBarColor(unit, db, classOverride, powerTokenOverride)
     if info then return info.r, info.g, info.b end
     if altR then return altR, altG, altB end
     return 0, 0, 1
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function DF:IsManaStripOwner(frame, unit)
+    if not frame or not unit then return false end
+    local ufUnit = frame.dfUFUnit
+    if ufUnit ~= nil then return ufUnit == "player" end
+    if unit == "player" then return true end
+    return DF.UnitIsUnit(unit, "player") and true or false
+end
+
+function DF:ShouldShowManaStrip(frame, db)
+    if not frame or not db or not db.resourceBarManaStripEnabled then return false end
+    local unit = frame.unit
+    if not DF:IsManaStripOwner(frame, unit) then return false end
+
+    if DF:GetBarPowerType(unit, db) ~= nil then return false end
+
+    local mana = Enum and Enum.PowerType and Enum.PowerType.Mana or 0
+    local maxMana = UnitPowerMax("player", mana)
+    local hasPool
+    if issecretvalue and issecretvalue(maxMana) then
+        hasPool = DF._manaStripHasPool
+    else
+        hasPool = (tonumber(maxMana) or 0) > 0
+        DF._manaStripHasPool = hasPool
+    end
+    if not hasPool then return false end
+
+
+    if unit ~= "player" and frame.dfUFUnit == "player" then return true end
+
+    local pType = UnitPowerType(unit)
+    if pType == nil or (issecretvalue and issecretvalue(pType)) then return false end
+    return pType ~= mana
 end
 
 
@@ -3298,6 +3348,14 @@ function DF:GetContentType()
 
 
 
+
+
+
+    if instanceType == "arena" and (GetNumGroupMembers() or 0) > 5 then
+        DF.useContentTypeFallback = nil
+        if DandersFramesCharDB then DandersFramesCharDB.lastContentType = "battleground" end
+        return "battleground"
+    end
     if instanceType == "arena" then
         DF.useContentTypeFallback = nil
         if DandersFramesCharDB then DandersFramesCharDB.lastContentType = "arena" end
@@ -4101,6 +4159,59 @@ function DF:MigrateHealthColorStops()
                         end
                     end
                 end
+            end
+        end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+function DF:MigrateDispelRingInset()
+    if not DandersFramesDB_v2 or not DandersFramesDB_v2.profiles then return end
+    local function foldMode(t)
+        if type(t) ~= "table" or t.debuffDispelBorderInset == nil then return end
+        local v = tonumber(t.debuffDispelBorderInset)
+        if v then t.debuffDispelRingInset = -v end
+        t.debuffDispelBorderInset = nil
+    end
+    local function foldAD(cfg, seen)
+        if type(cfg) ~= "table" or seen[cfg] or type(cfg.debuffGroups) ~= "table" then return end
+        seen[cfg] = true
+        for _, group in ipairs(cfg.debuffGroups) do
+            local s = type(group) == "table" and group.style
+            if type(s) == "table" and s.BorderDispelInset ~= nil then
+                local v = tonumber(s.BorderDispelInset)
+                if v then s.BorderDispelRingInset = -v end
+                s.BorderDispelInset = nil
+            end
+        end
+    end
+    for _, profile in pairs(DandersFramesDB_v2.profiles) do
+        if type(profile) == "table" then
+            local seen = {}
+            for _, modeKey in ipairs({ "party", "raid" }) do
+                local m = profile[modeKey]
+                foldMode(m)
+                if type(m) == "table" then foldAD(m.auraDesigner, seen) end
+            end
+            if type(profile.auraDesignerPresets) == "table" then
+                for _, presetCfg in pairs(profile.auraDesignerPresets) do
+                    foldAD(presetCfg, seen)
+                end
+            end
+            if DF.ForEachRaidLayoutOverride then
+                DF.ForEachRaidLayoutOverride(profile, function(layout)
+                    foldMode(layout.overrides)
+                end)
             end
         end
     end
@@ -5169,6 +5280,9 @@ DF._MainEventDispatcher = function(self, event, arg1)
 
         if DF.MigrateHealthColorStops then
             DF:MigrateHealthColorStops()
+        end
+        if DF.MigrateDispelRingInset then
+            DF:MigrateDispelRingInset()
         end
 
 

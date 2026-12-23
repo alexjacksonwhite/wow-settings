@@ -5,6 +5,7 @@
 
 local _, app = ...
 local InsertChatLink = app.WOWAPI.InsertChatLink;
+local tonumber, ReloadUI = tonumber, ReloadUI
 
 local ipairs,math_floor,type
 	= ipairs,math.floor,type
@@ -257,9 +258,66 @@ end, {
 	"Usage : /att debug-events",
 	"Allows toggling the debug printing and monitoring of all game events that ATT handles.",
 })
+-- Allows a user to use /att timing [start|stop|report|reload]
+-- to record where ATT spends its time (see lib/Timing.lua)
+app.ChatCommands.Add("timing", function(args)
+	local Timing = app.Timing
+	local action = args[1] and args[1]:lower()
+	if action == "start" then
+		Timing.Start()
+	elseif action == "stop" then
+		Timing.Stop()
+	elseif action == "report" then
+		-- A number is how many rows to show, and 'memory' sorts by memory allocated instead of time.
+		-- Anything else is text the name of a row must have in it to be shown
+		local rows, sortBy, filter
+		for i=2,#args do
+			local arg = args[i]:lower()
+			if arg == "memory" then
+				sortBy = arg
+			elseif tonumber(arg) then
+				rows = tonumber(arg)
+			else
+				filter = filter and (filter .. " " .. arg) or arg
+			end
+		end
+		Timing.Report(rows, sortBy, filter)
+	elseif action == "reload" then
+		Timing.StartOnNextLoad()
+		ReloadUI()
+	else
+		return app.ChatCommands.PrintHelp("timing")
+	end
+	return true
+end, {
+	Category = "Debugging",
+	"Usage : /att timing [start|stop|report [rows] [memory] [text]|reload]",
+	"Records where ATT spends its time, to help find what makes the game stutter.",
+	"start: starts (or restarts) a recording. stop: stops it.",
+	"report: prints the largest totals. Add a number for more rows, 'memory' to sort by memory allocated, and any other text to only see the rows with it in their name.",
+	"reload: reloads the UI and records from the start of loading.",
+})
+-- Allows a user to use /att memory [rows]
+-- to see an estimate of where ATT's memory sits (see lib/Memory.lua)
+app.ChatCommands.Add("memory", function(args)
+	if args[1] and args[1]:lower() == "reads" then
+		app.Memory.TrackReadsOnNextLoad()
+		ReloadUI()
+		return true
+	end
+	app.Memory.Report(tonumber(args[1]))
+	return true
+end, {
+	Category = "Debugging",
+	"Usage : /att memory [rows|reads]",
+	"Estimates where ATT's memory sits and shows it in a box to copy from. The game may stutter for a few seconds.",
+	"Add a number for more rows in each section.",
+	"reads: reloads the UI and records which search cache lists get asked for, which the next report then shows.",
+})
 -- Add a Command that lets players toggle how ATT loads to potentially facilitate script timeout restrictions
 app.ChatCommands.Add("use-progressive-loading", function(args)
-	local newLoadStyle = AllTheThingsSavedVariables.LoadStyle == 1 and 0 or 1
+	-- Progressive is the default, so anything other than Instant (0) switches to Instant
+	local newLoadStyle = AllTheThingsSavedVariables.LoadStyle == 0 and 1 or 0
 	AllTheThingsSavedVariables.LoadStyle = newLoadStyle
 	-- ATT Loading Style : [Progressive/Instant]
 	app.print(newLoadStyle == 1 and (UNIT_NAMEPLATES_THREAT_DISPLAY_PROGRESSIVE or "Progressive") or (SPELL_CAST_TIME_INSTANT_NO_MANA or "Instant"),(LFG_LIST_LOADING or "Loading..."))

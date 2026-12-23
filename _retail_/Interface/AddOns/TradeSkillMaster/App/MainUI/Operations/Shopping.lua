@@ -19,7 +19,7 @@ local private = {
 	manager = nil,
 }
 local OPERATION_TYPE_NAME = "Shopping"
-local RESTOCK_SOURCES = { L["Alts"], L["Auctions"], GlobalStrings.Get("BANK"), GlobalStrings.Get("GUILD") }
+local RESTOCK_SOURCES = { L["Alts"], GlobalStrings.Get("AUCTIONS"), GlobalStrings.Get("BANK"), GlobalStrings.Get("GUILD") }
 local RESTOCK_SOURCES_KEYS = { "alts", "auctions", "bank", "guild" }
 local MAX_PRICE_BAD_SOURCES = {
 	shoppingopmax = true,

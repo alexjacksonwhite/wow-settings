@@ -1607,6 +1607,8 @@ AL["LOOT_SUBCATEGORY_FILTERS"] = "Filtri sottocategoria"
 AL["LOOT_TOOLTIP_POSITION"] = "Posizione didascalia bottino"
 AL["LOOT_TOOLTIP_POSITION_DESC"] = "Definisce dove mostrare la didascalia del bottino che appare quando si porta il cursore del mouse su un'icona rispetto al pulsante"
 AL["MAIN_BUTTON_OPTIONS"] = "Opzioni pulsante principale"
+AL["MAP_MENU_FILTER_MINIEVENT"] = "Filtra icone di %s"
+AL["MAP_MENU_SHOW_MINIEVENT"] = "Mostra icone di %s"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED"] = "Entità non scoperte"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED_OLD"] = "Entità non scoperte (espansioni precedenti)"
 AL["MAP_NEVER"] = "Mai"
@@ -1663,7 +1665,13 @@ AL["SOUND_VOLUME"] = "Volume"
 AL["SOUND_VOLUME_DESC"] = "Imposta il livello del volume sonoro"
 AL["STOLEN_ANIMA_VESSEL"] = "Ricettacolo d'Animum Rubato"
 AL["TELEMETRY_INVITATION_ACCEPT"] = "Fallo ora"
-AL["TELEMETRY_INVITATION_TEXT"] = "Dalla patch 12.1.7 raccogliere i dati di respawn è diventato molto complicato, quindi i dati che hai raccolto in questi mesi sono molto preziosi.\n\nApprezzeremmo molto se li caricassi sul portale di telemetria, così da poterli usare per migliorare i tempi di respawn.\n\nSe non vuoi farlo adesso, puoi farlo più tardi con il comando /rs telemetry export.\n\nGrazie mille per la tua collaborazione!"
+AL["TELEMETRY_INVITATION_TEXT"] = [=[Dalla patch 12.1.7 raccogliere i dati di respawn è diventato molto complicato, quindi i dati che hai raccolto in questi mesi sono molto preziosi.
+
+Apprezzeremmo molto se li caricassi sul portale di telemetria, così da poterli usare per migliorare i tempi di respawn.
+
+Se non vuoi farlo adesso, puoi farlo più tardi con il comando /rs telemetry export.
+
+Grazie mille per la tua collaborazione!]=]
 AL["TELEMETRY_INVITATION_TITLE"] = "Telemetria di RareScanner"
 AL["TEST"] = "Avvia il Test"
 AL["TEST_DESC"] = "Premi il pulsante per mostrare un avviso di esempio. Puoi trascinare e rilasciare il pannello in un'altra posizione di propria preferenza."
@@ -1679,6 +1687,9 @@ AL["UNKNOWN"] = "Sconosciuto"
 AL["UNKNOWN_TARGET"] = "Bersaglio sconosciuto"
 AL["ZONES_FILTER"] = "Filtri zone"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "Digita il nome della zona da filtrare nell'elenco qui in basso"
+AL["WANTED_INTRO"] = "|cffffd100RareScanner: nuovo sistema dei rari ricercati|r\n\nStai dando la caccia a un raro da giorni? Segnalo come ricercato e altri giocatori ti avviseranno quando lo troveranno. Con un clic ti unisci al loro gruppo per ucciderlo o addomesticarlo.\n\nÈ facoltativo e rimane disattivato finché non lo attivi."
+AL["WANTED_INTRO_SETUP"] = "Configura"
+AL["WANTED_INTRO_LATER"] = "Non ora"
 
 	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {

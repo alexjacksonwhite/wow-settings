@@ -55,3 +55,4 @@ BetterBlizzFrames: disabled
 LittleWigs: enabled
 LittleWigs_Forever: enabled
 AllTheThings: disabled
+BigWigs_Forever: enabled

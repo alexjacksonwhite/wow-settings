@@ -35,6 +35,37 @@ end
 
 
 
+
+
+
+
+
+
+local function SavePos(frame)
+    frame = frame or _G.ForeverDungeonJournalFrame
+    if not (frame and UIParent) then return end
+    local x, y = frame:GetCenter()
+    local fs, us = frame:GetEffectiveScale(), UIParent:GetEffectiveScale()
+    if not (x and y and fs and us and fs > 0 and us > 0) then return end
+    ForeverDungeonJournalDB = ForeverDungeonJournalDB or {}
+    ForeverDungeonJournalDB.journalPos = { math.floor(x * fs / us * 10 + 0.5) / 10, math.floor(y * fs / us * 10 + 0.5) / 10 }
+
+    if frame.SetUserPlaced then pcall(frame.SetUserPlaced, frame, false) end
+end
+FDJ.SaveJournalPos = SavePos
+local function RestorePos(frame)
+    local p = ForeverDungeonJournalDB and ForeverDungeonJournalDB.journalPos
+    if not (frame and UIParent) or type(p) ~= "table" then return end
+    local x, y = tonumber(p[1]), tonumber(p[2])
+    local fs, us = frame:GetEffectiveScale(), UIParent:GetEffectiveScale()
+    if not (x and y and fs and us and fs > 0 and us > 0) then return end
+    frame:ClearAllPoints()
+    frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x * us / fs, y * us / fs)
+end
+FDJ.RestoreJournalPos = RestorePos
+
+
+
 function FDJ.SyncPopupScale()
     local frame = _G.ForeverDungeonJournalFrame
     local fav = _G.ForeverDungeonJournalFavourites
@@ -49,6 +80,7 @@ function FDJ.SetJournalScale(scale)
     ForeverDungeonJournalDB.scale = scale
     frame:SetScale(scale)
     FDJ.SyncPopupScale()
+    SavePos(frame)
     return scale
 end
 
@@ -156,6 +188,7 @@ local function FinishSizing(frame)
         ForeverDungeonJournalDB.journalSize = { w, h }
     end
     if FDJ.RelayoutForSize then pcall(FDJ.RelayoutForSize) end
+    SavePos(frame)
 end
 
 local function ResetSize(frame)
@@ -374,6 +407,13 @@ local function Setup()
     if type(saved) == "table" then
         frame:SetSize(ClampSize(frame, saved[1], saved[2]))
     end
+
+    RestorePos(frame)
+    local dragStop = frame:GetScript("OnDragStop")
+    frame:SetScript("OnDragStop", function(self, ...)
+        if dragStop then dragStop(self, ...) end
+        SavePos(self)
+    end)
 
     local dragStart = frame:GetScript("OnDragStart")
     if dragStart then

@@ -10,8 +10,6 @@ local Table = App:From("LibTSMUtil"):Include("Lua.Table")
 local Theme = App:From("LibTSMService"):Include("UI.Theme")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local ICON_SPACING = 4
-local CHECKED_TEXTURE = "iconPack.Misc/Checkbox/Checked"
-local UNCHECKED_TEXTURE = "iconPack.Misc/Checkbox/Unchecked"
 local RESET_TEXTURE = "iconPack.18x18/Reset"
 local RENAME_TEXTURE = "iconPack.18x18/Edit"
 local DUPLICATE_TEXTURE = "iconPack.18x18/Duplicate"
@@ -154,8 +152,7 @@ end
 function ProfilesList.__protected:_HandleRowAcquired(row)
 	local colSpacing = Theme.GetColSpacing()
 
-	local checkbox = row:AddTexture("checkbox")
-	checkbox:TSMSetTextureAndSize(CHECKED_TEXTURE)
+	local checkbox = row:AddCheckIndicator("checkbox"):GetFrame()
 	checkbox:SetPoint("LEFT", colSpacing / 2, 0)
 
 	local name = row:AddText("name")
@@ -204,7 +201,7 @@ end
 
 ---@param row ListRow
 function ProfilesList.__private:_DrawRowSelectedState(row, selected)
-	row:GetTexture("checkbox"):TSMSetTextureAndSize(selected and CHECKED_TEXTURE or UNCHECKED_TEXTURE)
+	row:GetCheckIndicator("checkbox"):SetChecked(selected)
 	local colSpacing = Theme.GetColSpacing()
 	-- Hide the delete icon if the row is selected
 	local delete = row:GetTexture("delete")

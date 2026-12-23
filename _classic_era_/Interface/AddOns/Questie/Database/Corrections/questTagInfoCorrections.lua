@@ -101,6 +101,7 @@ function _QuestieDB.InitializeQuestTagInfoCorrections()
         [762] = Expansions.Current == Expansions.Era and {1, l10n("Elite")} or nil, -- An Ambassador of Evil
         [793] = Expansions.Current == Expansions.Era and {1, l10n("Elite")} or nil, -- Broken Alliances
         [914] = {81, l10n("Dungeon")}, -- Leaders of the Fang
+        [962] = Expansions.Current < Expansions.Tbc and {81, l10n("Dungeon")} or nil, -- Serpentbloom
         [969] = {1, l10n("Elite")}, -- Luck Be With You
         [971] = {81, l10n("Dungeon")}, -- Knowledge in the Deeps
         [1013] = {81, l10n("Dungeon")}, -- The Book of Ur
@@ -2724,6 +2725,7 @@ function _QuestieDB.InitializeQuestTagInfoCorrections()
         [93422] = {1, l10n("Elite")}, -- Blackthorne Blackout
         [93444] = {1, l10n("Elite")}, -- Bait the Beast
         [93604] = {81, l10n("Dungeon")}, -- Agamaggan's Blood
+        [94401] = {1, l10n("Elite")}, -- Stomping Giants
         [94533] = {1, l10n("Elite")}, -- Snargl's Snout
         [94670] = {1, l10n("Elite")}, -- Bloodmaster's Ring
         [94679] = {1, l10n("Elite")}, -- Snargl's Snout
@@ -2817,6 +2819,7 @@ function _QuestieDB.InitializeQuestTagInfoCorrections()
         [96395] = {81, l10n("Dungeon")}, -- An Ancient Grudge
         [96403] = {81, l10n("Dungeon")}, -- Important Heirlooms
         [96558] = {1, l10n("Elite")}, -- Soldier's Solace
+        [96602] = {1, l10n("Elite")}, -- More Unstable Magic
         [96603] = {1, l10n("Elite")}, -- Unstable Magic
         [96770] = {81, l10n("Dungeon")}, -- The Witch Doctor's Head
         [96771] = {81, l10n("Dungeon")}, -- Vengeance of the Highborne
@@ -2831,6 +2834,9 @@ function _QuestieDB.InitializeQuestTagInfoCorrections()
         [96913] = {41, l10n("PvP")}, -- Field of Honor: Week 2
         [96914] = {41, l10n("PvP")}, -- Field of Honor: Week 3
         [96915] = {41, l10n("PvP")}, -- Field of Honor: Week 4
+        [96916] = {41, l10n("PvP")}, -- Field of Honor: Week 5
+        [96917] = {41, l10n("PvP")}, -- Field of Honor: Week 6
+        [96918] = {41, l10n("PvP")}, -- Field of Honor: Week 7
         [96983] = {1, l10n("Elite")}, -- Yashiro's Windwalk
         [96984] = {81, l10n("Dungeon")}, -- Heart of Disruption
         [96986] = {81, l10n("Dungeon")}, -- The Grave Knight
@@ -2850,6 +2856,7 @@ function _QuestieDB.InitializeQuestTagInfoCorrections()
         [97198] = {81, l10n("Dungeon")}, -- Blackmaw Magic
         [97250] = {1, l10n("Elite")}, -- Wrongly Blamed, Justly Corrected
         [97270] = {41, l10n("PvP")}, -- Brawl at the Maul
+        [97271] = {41, l10n("PvP")}, -- Maul or Nothing!
         [97288] = {81, l10n("Dungeon")}, -- Unending Torment
         [97327] = {81, l10n("Dungeon")}, -- Blackmaw Pouches
         [97386] = {1, l10n("Elite")}, -- The Offense of Grom'gol
@@ -2874,6 +2881,7 @@ function _QuestieDB.InitializeQuestTagInfoCorrections()
         [98325] = {81, l10n("Dungeon")}, -- Blood and Thunder
         [98403] = {1, l10n("Elite")}, -- Twisted Hatred
         [98427] = {1, l10n("Elite")}, -- Ceasing Operations
+        [98476] = {1, l10n("Elite")}, -- More Unstable Magic
         [98477] = {1, l10n("Elite")}, -- Unstable Magic
         [98685] = {81, l10n("Dungeon")}, -- Libram of Binding
         [98815] = {81, l10n("Dungeon")}, -- Highland Hides
@@ -2901,6 +2909,8 @@ function _QuestieDB.InitializeQuestTagInfoCorrections()
         [98906] = {41, l10n("PvP")}, -- The Battle for Darkspear Islands!
         [98907] = {41, l10n("PvP")}, -- The Battle for Darkspear Islands!
         [98908] = {41, l10n("PvP")}, -- The Battle for Darkspear Islands!
+        [98916] = {41, l10n("PvP")}, -- Take Full Control
+        [98917] = {41, l10n("PvP")}, -- Darkspear Island Domination
         [98918] = {41, l10n("PvP")}, -- Conquering the Isles
         [98919] = {41, l10n("PvP")}, -- Conquering the Island
         [99052] = {1, l10n("Elite")}, -- Threat from Below

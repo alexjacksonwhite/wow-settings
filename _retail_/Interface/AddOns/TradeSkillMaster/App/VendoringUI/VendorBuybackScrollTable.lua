@@ -8,6 +8,7 @@
 local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local Money = App:From("LibTSMUtil"):Include("UI.Money")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
@@ -15,13 +16,13 @@ local COL_INFO = {
 	qty = {
 		title = L["Qty"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "quantity",
 	},
 	item = {
-		title = L["Item"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_ITEM"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableTooltipLinking = true,
 		disableHiding = true,
@@ -30,7 +31,7 @@ local COL_INFO = {
 	cost = {
 		title = L["Cost"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "price",
 	},
 }
@@ -76,10 +77,10 @@ function VendorBuybackScrollTable.__protected:_HandleQueryUpdate()
 	wipe(self._createGroupsData)
 	for _, quantity, itemString, price in self._query:Iterator("quantity", "itemString", "price") do
 		tinsert(self._data.qty, quantity)
-		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
+		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
 		tinsert(self._data.item_tooltip, itemString)
 		tinsert(self._data.cost, Money.ToStringForUI(price))
-		self._createGroupsData[itemString] = L["Vendoring"].." - "..L["Buyback"]
+		self._createGroupsData[itemString] = L["Vendoring"].." - "..GlobalStrings.Get("BUYBACK")
 	end
 	self:_SetNumRows(#self._data.item)
 	self:Draw()

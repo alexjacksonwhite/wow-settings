@@ -206,7 +206,7 @@ function RSSoundOptions.GetSoundOptions()
 					name = AL["SOUND_VOLUME"],
 					desc = AL["SOUND_VOLUME_DESC"],
 					min	= 1,
-					max	= 4,
+					max	= 5,
 					step = 1,
 					bigStep = 1,
 					get = function() return RSConfigDB.GetSoundVolume() end,

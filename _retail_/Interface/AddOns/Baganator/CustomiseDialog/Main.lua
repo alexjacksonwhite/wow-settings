@@ -1,6 +1,8 @@
 ---@class addonTableBaganator
 local addonTable = select(2, ...)
 
+local SetSV, GetSV = addonTable.Utilities.SetSV, addonTable.Utilities.GetSV
+
 local IsRetailCheck = function()
   return addonTable.Constants.IsRetail
 end
@@ -177,7 +179,7 @@ local LAYOUT_BUTTON_OPTIONS = {
   GetButtonsOption(addonTable.Locales.ALL_CHARACTERS, "allCharacters"),
   GetButtonsOption(addonTable.Locales.BAG_SLOTS, "bagSlots"),
   { type = "spacing" },
-  --GetButtonsOption(addonTable.Locales.LOCK_ITEMS, "lockItems"),
+  GetButtonsOption(addonTable.Locales.LOCK_ITEMS, "lockItems"),
   GetButtonsOption(addonTable.Locales.SWAP_LAYOUT, "swap"),
   GetButtonsOption(addonTable.Locales.GROUP_IDENTICAL_ITEMS,  "toggleGrouping"),
   GetButtonsOption(addonTable.Locales.TRANSFER, "transfer"),
@@ -318,6 +320,11 @@ local OPEN_CLOSE_OPTIONS = {
     text = addonTable.Locales.CHARACTER_PANEL,
     option = "auto_open.character_panel",
   },
+  {
+    type = "checkbox",
+    text = addonTable.Locales.SPELL_TARGETING_ITEM,
+    option = "auto_open.spell_targets_item",
+  },
 }
 local SORTING_OPTIONS = {
   {
@@ -389,7 +396,7 @@ local function GenerateFrames(options, parent)
       if option.type == "checkbox" then
         frame = addonTable.CustomiseDialog.Components.GetCheckbox(parent, option.text, 20, function(checked)
           addonTable.Config.Set(option.option, checked)
-        end)
+        end, option.rightText)
         frame:SetPoint("TOP", lastFrame, "BOTTOM", 0, offsetY)
         frame:SetPoint("LEFT", parent, 40, 0)
         frame:SetPoint("RIGHT", parent, -40, 0)
@@ -728,7 +735,7 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
 
     local clone = false
     local function ValidateAndCreate(profileName)
-      if profileName ~= "" and BAGANATOR_CONFIG.Profiles[profileName] == nil then
+      if profileName ~= "" and GetSV("BAGANATOR_CONFIG").Profiles[profileName] == nil then
         addonTable.Config.MakeProfile(profileName, clone)
         profileDropdown.DropDown:GenerateMenu()
         if not clone then
@@ -743,11 +750,11 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
       table.sort(profiles, function(a, b) return a:lower() < b:lower() end)
       for _, name in ipairs(profiles) do
         local button = rootDescription:CreateRadio(name ~= "DEFAULT" and name or LIGHTBLUE_FONT_COLOR:WrapTextInColorCode(DEFAULT), function()
-          return BAGANATOR_CURRENT_PROFILE == name
+          return GetSV("BAGANATOR_CURRENT_PROFILE") == name
         end, function()
           addonTable.Config.ChangeProfile(name)
         end)
-        if name ~= "DEFAULT" and name ~= BAGANATOR_CURRENT_PROFILE then
+        if name ~= "DEFAULT" and name ~= GetSV("BAGANATOR_CURRENT_PROFILE") then
           button:AddInitializer(function(button, description, menu)
             local delete = MenuTemplates.AttachAutoHideButton(button, "transmog-icon-remove")
             delete:SetPoint("RIGHT")
@@ -839,12 +846,12 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
         elseif import.kind == "profile" then
           addonTable.Dialogs.ShowDualChoice(addonTable.Locales.OVERWRITE_CURRENT_PROFILE, addonTable.Locales.OVERWRITE, addonTable.Locales.MAKE_NEW,
             function()
-              addonTable.CustomiseDialog.ImportData(import, BAGANATOR_CURRENT_PROFILE, true)
+              addonTable.CustomiseDialog.ImportData(import, GetSV("BAGANATOR_CURRENT_PROFILE"), true)
               profileDropdown.DropDown:GenerateMenu()
             end,
             function()
               addonTable.Dialogs.ShowEditBox(addonTable.Locales.ENTER_THE_NEW_PROFILE_NAME, OKAY, CANCEL, function(value)
-                if BAGANATOR_CONFIG.Profiles[value] == nil then
+                if GetSV("BAGANATOR_CONFIG").Profiles[value] == nil then
                   addonTable.CustomiseDialog.ImportData(import, value, false)
                   profileDropdown.DropDown:GenerateMenu()
                 else
@@ -881,7 +888,7 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
     DynamicResizeButton_Resize(button)
     button:SetPoint("LEFT", tooltipButtonFrame, "CENTER", -35, 0)
     button:SetScript("OnClick", function()
-      Settings.OpenToCategory(Syndicator.OptionsCategory and Syndicator.OptionsCategory:GetID() or SYNDICATOR_L_SYNDICATOR)
+      Settings.OpenToCategory(Syndicator.OptionsCategory:GetID())
     end)
     addonTable.Skins.AddFrame("Button", button)
     table.insert(allFrames, tooltipButtonFrame)

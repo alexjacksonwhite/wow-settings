@@ -444,6 +444,11 @@ local function IsHealthFadeEnabled(db)
 end
 
 
+
+
+
+
+local secretClassColor = { r = 0.5, g = 0.5, b = 0.5 }
 local function GetClassColor(frame)
     local class = frame.dfClassToken
     if not class then
@@ -453,6 +458,11 @@ local function GetClassColor(frame)
         end
         local _
         _, class = UnitClass(unit)
+        if issecretvalue and issecretvalue(class) and DF.GetReactionHealthColor then
+            local c = secretClassColor
+            c.r, c.g, c.b = DF:GetReactionHealthColor(unit, "REACTION", frame)
+            return c
+        end
     end
     return DF:GetClassColor(class)
 end

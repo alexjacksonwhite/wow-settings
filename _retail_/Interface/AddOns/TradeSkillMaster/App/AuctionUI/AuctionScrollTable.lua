@@ -11,6 +11,7 @@ local Table = App:From("LibTSMUtil"):Include("Lua.Table")
 local Range = App:From("LibTSMUtil"):IncludeClassType("Range")
 local Money = App:From("LibTSMUtil"):Include("UI.Money")
 local ItemString = App:From("LibTSMTypes"):Include("Item.ItemString")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local TextureAtlas = App:From("LibTSMService"):Include("UI.TextureAtlas")
 local Theme = App:From("LibTSMService"):Include("UI.Theme")
@@ -46,72 +47,72 @@ local EXPANDER_TEXTURE_COLLAPSED = "iconPack.12x12/Caret/Right"
 local RUNNING_TEXTURE = "iconPack.12x12/Running"
 local COL_INFO = {
 	item = {
-		title = L["Item"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_ITEM"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 		disableReordering = true,
 	},
 	ilvl = {
-		title = L["ilvl"],
+		title = GlobalStrings.Get("ITEM_LEVEL_ABBR"),
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	qty = (not App.IsVanillaClassic() and not App.IsBCClassic()) and {
 		title = L["Qty"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	} or nil,
 	posts = (App.IsVanillaClassic() or App.IsBCClassic()) and {
 		title = L["Posts"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	} or nil,
 	stack = (App.IsVanillaClassic() or App.IsBCClassic()) and {
 		title = L["Stack"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	} or nil,
 	timeLeft = {
 		titleIcon = "iconPack.14x14/Clock",
 		justifyH = "CENTER",
-		font = "numeric/regular/x-small",
+		cellType = "TEXT",
 	},
 	seller = {
-		title = L["Seller"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_SELLER"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "TEXT",
 	},
 	itemBid = {
 		title = L["Bid (item)"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	bid = {
 		title = (App.IsVanillaClassic() or App.IsBCClassic()) and L["Bid (total)"] or L["Bid (stack)"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	itemBuyout = {
 		title = L["Buyout (item)"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	buyout = {
 		title = (App.IsVanillaClassic() or App.IsBCClassic()) and L["Buyout (total)"] or L["Buyout (stack)"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	bidPct = {
 		title = BID.." %",
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	pct = {
 		title = "%",
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 }
 
@@ -746,7 +747,7 @@ function AuctionScrollTable.__protected:_LoadDeferredRowData(dataIndex)
 	local baseItemString = self._data.baseItemString[dataIndex]
 	if row:IsSubRow() then
 		local itemLink, rawLink = row:GetLinks()
-		local itemTexturePrefix = "|T"..(ItemInfo.GetTexture(itemLink) or 0)..":0|t "
+		local itemTexturePrefix = "|T"..(ItemInfo.GetTexture(itemLink) or 0)..":14|t "
 		self._data.item[dataIndex] = itemTexturePrefix..(UIUtils.GetDisplayItemName(itemLink, not self:_IsFirstSubRow(dataIndex) and SUB_ROW_TINT_PCT or nil) or "?")
 		self._data.item_tooltip[dataIndex] = ItemString.Get(rawLink) or row:GetItemString() or baseItemString
 		self._data.ilvl[dataIndex] = ItemInfo.GetItemLevel(itemLink)
@@ -765,7 +766,7 @@ function AuctionScrollTable.__protected:_LoadDeferredRowData(dataIndex)
 		self._data.bid[dataIndex] = Money.ToStringForAH(displayedBid, bidColor)
 	else
 		local itemString = row:GetItemString() or baseItemString
-		local itemTexturePrefix = "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "
+		local itemTexturePrefix = "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "
 		self._data.item[dataIndex] = itemTexturePrefix..(UIUtils.GetDisplayItemName(itemString) or "?")
 		self._data.item_tooltip[dataIndex] = itemString
 		self._data.ilvl[dataIndex] = ItemInfo.GetItemLevel(itemString)
@@ -978,7 +979,7 @@ end
 function AuctionScrollTable.__protected:_GetSortValue(row, id, isAscending)
 	if id == "item" then
 		local baseItemString = row:GetBaseItemString()
-		return ItemInfo.GetName(baseItemString) or ""
+		return strlower(ItemInfo.GetName(baseItemString) or "")
 	elseif id == "ilvl" then
 		return ItemInfo.GetItemLevel(row:GetItemString() or row:GetBaseItemString()) or 0
 	elseif id == "posts" then

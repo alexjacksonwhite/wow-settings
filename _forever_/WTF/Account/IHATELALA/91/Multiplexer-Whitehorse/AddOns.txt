@@ -7,7 +7,7 @@ BigWigs_Plugins: enabled
 !BugGrabber: enabled
 BugSack: enabled
 Capping: disabled
-Capping_Options: disabled
+Capping_Options: enabled
 Cull: enabled
 CullDev: disabled
 DandersFrames: disabled
@@ -46,3 +46,4 @@ Blizzard_CompactRaidFrames: enabled
 !ImprovedErrorFrame: disabled
 Blizzard_CombatText: enabled
 AllTheThings: disabled
+BigWigs_Forever: enabled

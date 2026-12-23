@@ -32,6 +32,7 @@ local barSettingsToExport = {
 	"fontSizeEmph",
 	"texture",
 	"monochrome",
+	"slugRendering",
 	"outline",
 	"growup",
 	"text",
@@ -108,6 +109,7 @@ local countdownSettingsToExport = {
 	"outline",
 	"fontSize",
 	"monochrome",
+	"slugRendering",
 	"voice",
 	"countdownTime",
 	-- "bossCountdowns", -- Not exporting boss specific settings
@@ -159,6 +161,7 @@ local nameplateSettingsToExport = {
 	"iconFontColor",
 	"iconFontOutline",
 	"iconFontMonochrome",
+	"iconFontSlugRendering",
 	"iconCooldownEdge",
 	"iconCooldownSwipe",
 	"iconCooldownInverse",
@@ -201,6 +204,7 @@ local nameplateSettingsToExport = {
 	"textFontColor",
 	"textOutline",
 	"textMonochrome",
+	"textSlugRendering",
 	"textUppercase",
 }
 
@@ -216,6 +220,7 @@ local mythicPlusSettingsToExport = {
 	"instanceKeysFontName",
 	"instanceKeysFontSize",
 	"instanceKeysMonochrome",
+	"instanceKeysSlugRendering",
 	"instanceKeysGrowUpwards",
 	"instanceKeysOutline",
 	"instanceKeysAlign",
@@ -263,6 +268,7 @@ local battleResSettingsToExport = {
 	"durationAlign",
 	"chargesAlign",
 	"monochrome",
+	"slugRendering",
 	"outline",
 	"borderName",
 	"borderColor",
@@ -303,6 +309,7 @@ local aurasPositionSettingsToExport = { -- Applied to both the "player" and "oth
 local aurasUnitSettingsToExport = { -- Applied to both the "player" and "other" tables
 	"disabled",
 	"onlyActiveDuringBosses",
+	"onlyActiveInRaids",
 	"width",
 	"height",
 	"keepAspectRatio",
@@ -370,6 +377,7 @@ local combatTimerSettingsToExport = {
 	"anyCombatFontName",
 	"anyCombatFontSize",
 	"anyCombatMonochrome",
+	"anyCombatSlugRendering",
 	"anyCombatOutline",
 	"anyCombatAlign",
 	"anyCombatColor",
@@ -399,6 +407,7 @@ local combatTimerSettingsToExport = {
 	"bossCombatFontName",
 	"bossCombatFontSize",
 	"bossCombatMonochrome",
+	"bossCombatSlugRendering",
 	"bossCombatOutline",
 	"bossCombatAlign",
 	"bossCombatColor",
@@ -427,6 +436,7 @@ local combatTimerSettingsToExport = {
 	"bossStagesFontName",
 	"bossStagesFontSize",
 	"bossStagesMonochrome",
+	"bossStagesSlugRendering",
 	"bossStagesOutline",
 	"bossStagesAlign",
 	"bossStagesColor",
@@ -445,6 +455,50 @@ local combatTimerSettingsToExport = {
 	"bossStagesCustomText",
 }
 
+-- LFGTimer
+local lfgTimerSettingsToExport = {
+	"soundChannel",
+	"sound",
+
+	-- Bar
+	"width",
+	"height",
+	"texture",
+	"fill",
+	"barColor",
+	"borderName",
+	"borderColor",
+	"borderSize",
+	"borderOffset",
+	"backgroundName",
+	"backgroundColor",
+
+	-- Text
+	"time",
+	"fontName",
+	"fontSize",
+	"outline",
+	"monochrome",
+	"slugRendering",
+	"fontColor",
+	"textShadowColor",
+	"align",
+	"textOffsetX",
+	"textOffsetY",
+	"timeDecimals",
+
+	-- Emphasize
+	"emphasize",
+	"emphasizeTime",
+	"emphasizeBarColor",
+	"emphasizeFontColor",
+	"emphasizeFontSize",
+	"emphasizeSound",
+
+	-- Position
+	"position",
+}
+
 -- Default Options
 local encounterExportOptionsSettings = {}
 local sharingExportOptionsSettings = {
@@ -461,6 +515,7 @@ local sharingExportOptionsSettings = {
 	exportMythicPlusSettings = true,
 	exportAurasPositions = true,
 	exportAurasSounds = true,
+	exportLFGTimerSettings = true,
 	-- BattleRes, Auras settings, CombatTimer are deliberately left out: their default depends on whether
 	-- the plugin is currently switched off. See IsExportSectionSelected().
 }
@@ -652,6 +707,13 @@ do
 			end
 		end
 
+		if requestAll or sharingExportOptionsSettings.exportLFGTimerSettings then
+			local db = BigWigsLoader.db:GetNamespace("LFGTimer", true)
+			if db then
+				exportOptions["lfgTimerSettings"] = exportProfileSettings(lfgTimerSettingsToExport, db.profile)
+			end
+		end
+
 		local serialized = C_EncodingUtil.SerializeCBOR(exportOptions)
 		local compressed = C_EncodingUtil.CompressString(serialized, 0) -- Enum.CompressionMethod.Deflate = 0
 		local encoded = C_EncodingUtil.EncodeBase64(compressed)
@@ -834,7 +896,8 @@ local function IsOptionGroupAvailable(group)
 	end
 	if group == "other" then
 		if IsOptionInString("nameplateSettings") or IsOptionInString("mythicPlusSettings")
-		or IsOptionInString("battleResSettings") or IsOptionInString("combatTimerSettings") then
+		or IsOptionInString("battleResSettings") or IsOptionInString("combatTimerSettings")
+		or IsOptionInString("lfgTimerSettings") then
 			return true
 		end
 	end
@@ -1076,6 +1139,12 @@ do
 				importSettings("importCombatTimerSettings", "combatTimerSettings", combatTimerSettingsToExport, {db = db}, L.imported_combattimer_settings)
 			end
 		end
+		do
+			local db = BigWigsLoader.db:GetNamespace("LFGTimer", true)
+			if db then
+				importSettings("importLFGTimerSettings", "lfgTimerSettings", lfgTimerSettingsToExport, {db = db}, L.imported_lfgtimer_settings)
+			end
+		end
 
 		if #chatMessages == 0 then
 			BigWigs:Print(L.no_import_message)
@@ -1296,6 +1365,9 @@ do
 		if IsOptionInString("combatTimerSettings") then
 			sharingImportOptionsSettings.importCombatTimerSettings = true
 		end
+		if IsOptionInString("lfgTimerSettings") then
+			sharingImportOptionsSettings.importLFGTimerSettings = true
+		end
 		if IsBossImport() then
 			for instanceID in next, importedTableData.exportTable do
 				sharingImportOptionsSettings[instanceID] = true
@@ -1481,7 +1553,7 @@ local sharingOptions = {
 			},
 			otherSettings = {
 				type = "group",
-				name = L.other_settings,
+				name = L.tools,
 				inline = true,
 				order = 20,
 				hidden = function() return (not isImportStringAvailable() or not IsOptionGroupAvailable("other")) end,
@@ -1520,6 +1592,14 @@ local sharingOptions = {
 						width = 1,
 						disabled = function() return not IsOptionInString("combatTimerSettings") or not BigWigsLoader.db:GetNamespace("CombatTimer", true) end,
 						confirm = function(_, value) return confirmDisabled(L.confirm_import_disabled_plugin, L.combatTimerTitle, willImportDisableCombatTimer(), value) end,
+					},
+					importLFGTimerSettings = {
+						type = "toggle",
+						name = L.lfgTimerTitle,
+						desc = L.lfgtimer_settings_import_desc,
+						order = 6,
+						width = 1,
+						disabled = function() return not IsOptionInString("lfgTimerSettings") or not BigWigsLoader.db:GetNamespace("LFGTimer", true) end,
 					},
 				},
 			},
@@ -1736,7 +1816,7 @@ local sharingOptions = {
 			},
 			otherSettings = {
 				type = "group",
-				name = L.other_settings,
+				name = L.tools,
 				inline = true,
 				order = 20,
 				args = {
@@ -1775,6 +1855,14 @@ local sharingOptions = {
 						get = function(i) return IsExportSectionSelected(i[#i]) end,
 						hidden = function() return not BigWigsLoader.db:GetNamespace("CombatTimer", true) end,
 						confirm = function(_, value) return confirmDisabled(L.confirm_export_disabled_plugin, L.combatTimerTitle, isCombatTimerDisabled(), value) end,
+					},
+					exportLFGTimerSettings = {
+						type = "toggle",
+						name = L.lfgTimerTitle,
+						desc = L.lfgtimer_settings_export_desc,
+						order = 6,
+						width = 1,
+						hidden = function() return not BigWigsLoader.db:GetNamespace("LFGTimer", true) end,
 					},
 				},
 			},

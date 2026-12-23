@@ -270,30 +270,19 @@ app:CreateWindow("ItemFinder", {
 	end,
 	--[[
 	OnRefresh = function(self, ...)
-		self:DelayedCall("Update", 5);
+		self:DelayedCall("Update", 0.1);
 		return true;
 
 	end,
 	]]--
 	OnLoad = function(self, settings)
-		self.HarvestedItemDatabase = AllTheThingsAD.HarvestedItemDatabase or {};
-		for itemID,data in pairs(self.HarvestedItemDatabase) do
-			if data.races then
-				local clear = false;
-				for i,race in ipairs(data.races) do
-					if type(race) ~= 'number' then
-						clear = true;
-						break;
-					end
-				end
-				if clear then
-					self.HarvestedItemDatabase[itemID] = nil;
-				end
-			end
-		end
+		-- Each session starts with an empty harvest: the saved copy is cleared at login (AllTheThings.lua),
+		-- since it only exists to be read out of the SavedVariables file.
+		self.HarvestedItemDatabase = {};
 	end,
 	OnSave = function(self, settings)
-		if self.HarvestedItemDatabase then
+		-- Only write a harvest made this session, so an empty table doesn't replace nothing.
+		if self.HarvestedItemDatabase and next(self.HarvestedItemDatabase) then
 			AllTheThingsAD.HarvestedItemDatabase = self.HarvestedItemDatabase;
 		end
 	end,
@@ -373,7 +362,7 @@ app:CreateWindow("QuestFinder", {
 		return true
 	end,
 	OnRefresh = function(self, ...)
-		self:DelayedCall("Update", 5);
+		self:DelayedCall("Update", 0.1);
 		return true;
 	end,
 });
@@ -451,7 +440,7 @@ app:CreateWindow("SpellFinder", {
 		return true
 	end,
 	OnRefresh = function(self, ...)
-		self:DelayedCall("Update", 5);
+		self:DelayedCall("Update", 0.1);
 		return true;
 	end,
 });

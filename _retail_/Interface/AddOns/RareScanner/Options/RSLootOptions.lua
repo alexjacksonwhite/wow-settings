@@ -213,8 +213,25 @@ function RSLootOptions.GetLootOptions()
 							width = "double",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
-						itemsToShow = {
+						lootOrder = {
 							order = 1,
+							type = "select",
+							name = AL["LOOT_ORDER"],
+							desc = AL["LOOT_ORDER_DESC"],
+							values = {
+								[RSConstants.LOOT_ORDER_UPGRADE] = AL["LOOT_ORDER_UPGRADE"],
+								[RSConstants.LOOT_ORDER_QUALITY] = AL["LOOT_ORDER_QUALITY"],
+								[RSConstants.LOOT_ORDER_DROP_CHANCE] = AL["LOOT_ORDER_DROP_CHANCE"],
+							},
+							get = function() return RSConfigDB.GetLootOrder() end,
+							set = function(_, value)
+								RSConfigDB.SetLootOrder(value)
+							end,
+							width = "double",
+							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
+						},
+						itemsToShow = {
+							order = 2,
 							type = "range",
 							name = AL["LOOT_MAX_ITEMS"],
 							desc = AL["LOOT_MAX_ITEMS_DESC"],
@@ -230,7 +247,7 @@ function RSLootOptions.GetLootOptions()
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
 						itemsPerRow = {
-							order = 2,
+							order = 3,
 							type = "range",
 							name = AL["LOOT_ITEMS_PER_ROW"],
 							desc = AL["LOOT_ITEMS_PER_ROW_DESC"],

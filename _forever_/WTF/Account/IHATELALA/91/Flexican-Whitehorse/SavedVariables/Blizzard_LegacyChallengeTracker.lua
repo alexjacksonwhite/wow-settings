@@ -1,4 +1,4 @@
 
 LegacyChallengesUnviewed = {
-[62024] = 15591,
+[844] = 14778,
 }

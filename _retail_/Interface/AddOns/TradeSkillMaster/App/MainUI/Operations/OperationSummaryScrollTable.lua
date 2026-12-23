@@ -16,13 +16,13 @@ local COL_INFO = {
 	selected = {
 		titleIcon = "iconPack.14x14/Checkmark/Default",
 		justifyH = "CENTER",
-		font = "display/regular/x-small",
+		cellType = "TEXT",
 		disableHiding = true,
 	},
 	name = {
 		title = L["Operation"],
 		justifyH = "LEFT",
-		font = "numeric/regular/x-small",
+		cellType = "TEXT",
 		hasTooltip = true,
 		disableHiding = true,
 		sortField = "operationName",
@@ -30,13 +30,13 @@ local COL_INFO = {
 	groups = {
 		title = L["Groups Using"],
 		justifyH = "LEFT",
-		font = "numeric/regular/x-small",
+		cellType = "TEXT",
 		sortField = "numGroups",
 	},
 	items = {
 		title = L["Items Using"],
 		justifyH = "LEFT",
-		font = "numeric/regular/x-small",
+		cellType = "TEXT",
 		hasTooltip = true,
 		sortField = "numItems",
 	},

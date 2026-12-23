@@ -8,10 +8,6 @@ local SKILL_HEIGHT = 42
 local CONTENT_RISE = 16
 local HEADER_CAP_FRACTION = 8 / 1024
 
-local tooltip = CreateFrame("GameTooltip", "WhatsTrainingForeverTooltip", UIParent, "GameTooltipTemplate")
-tooltip:HookScript("OnHide", wt.HideRankComparison)
-Forever.tooltip = tooltip
-
 local function label(parent, text, font, x, y)
     local value = parent:CreateFontString(nil, "OVERLAY", font)
     value:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
@@ -21,27 +17,48 @@ local function label(parent, text, font, x, y)
     return value
 end
 
-local function hideTooltip(self)
-    if tooltip:IsOwned(self) then
-        tooltip:Hide()
+local TOGGLE_INSET, TOGGLE_WIDTH, TOGGLE_GAP = 4, 17, 1
+local PLUS_SIZE = 16
+Forever.COLLAPSE_LABEL_INSET = TOGGLE_INSET + TOGGLE_WIDTH + TOGGLE_GAP
+
+function Forever.setCollapseIcon(frame, anchor, text, collapsed)
+    if not frame.toggle then
+        frame.toggle = frame:CreateTexture(nil, "OVERLAY")
     end
+    frame.toggle:SetAtlas(collapsed and "ui-hud-minimap-zoom-in" or "ui-hud-minimap-zoom-out")
+    frame.toggle:SetSize(collapsed and PLUS_SIZE or TOGGLE_WIDTH, collapsed and PLUS_SIZE or 9)
+    frame.toggle:SetDesaturated(true)
+    frame.toggle:SetVertexColor(text:GetTextColor())
+    frame.toggle:ClearAllPoints()
+    local centerX, centerY = TOGGLE_INSET + TOGGLE_WIDTH / 2, -1
+    if anchor == text then centerX, centerY = centerX - Forever.COLLAPSE_LABEL_INSET, 0 end
+    frame.toggle:SetPoint("CENTER", anchor, "LEFT", centerX, centerY)
+    frame.toggle:Show()
 end
 
 local function showTooltip(self)
     local row = self.spell
     if not row then return end
     if row.isHeader and not row.npc and not (row.cost and row.cost > 0) then return end
-    tooltip:SetOwner(self, "ANCHOR_RIGHT")
-    wt.SetTooltip(tooltip, row, wt.Theme)
+    wt.SetTooltip(self, row, wt.Theme)
 end
 
 local function categoryScripts(header)
     header:EnableMouse(true)
-    header:RegisterForClicks("RightButtonUp")
+    header:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     header:SetScript("OnEnter", showTooltip)
-    header:SetScript("OnLeave", hideTooltip)
-    header:SetScript("OnHide", hideTooltip)
-    header:SetScript("OnClick", function(self, button) wt.RowClick(self, self.spell, button) end)
+    header:SetScript("OnLeave", wt.HideTooltip)
+    header:SetScript("OnHide", wt.HideTooltip)
+    header:SetScript("OnClick", function(self, button)
+        -- left click folds the section, except in search results, which show everything
+        if button == "LeftButton" and self.collapsible and wt.filter == "" then
+            PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
+            Forever.toggleCollapsed(self.collapseSection, self.collapseLevel)
+            wt.RefreshUI()
+            return
+        end
+        wt.RowClick(self, self.spell, button)
+    end)
 end
 
 local function createRow(page, parent)
@@ -110,8 +127,8 @@ local function createRow(page, parent)
     row:SetHighlightTexture(highlight)
     row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     row:SetScript("OnEnter", showTooltip)
-    row:SetScript("OnLeave", hideTooltip)
-    row:SetScript("OnHide", hideTooltip)
+    row:SetScript("OnLeave", wt.HideTooltip)
+    row:SetScript("OnHide", wt.HideTooltip)
     row:SetScript("OnClick", function(self, button)
         local target = self
         local plainLeft = button == "LeftButton" and not IsShiftKeyDown()
@@ -338,7 +355,7 @@ local function createCityIcon(parent)
     frame.border:SetPoint("CENTER")
     frame.border:SetSize(40, 40)
     frame:SetScript("OnEnter", function(self)
-        tooltip:SetOwner(self, "ANCHOR_RIGHT")
+        local tooltip = wt.PrepareTooltip(self)
         tooltip:SetText(self.city.name)
         if self.spell then
             for _, trainer in ipairs(wt.WeaponSkills[self.spell.id].trainers[wt.playerFaction]) do
@@ -350,13 +367,13 @@ local function createCityIcon(parent)
         end
         tooltip:Show()
     end)
-    frame:SetScript("OnLeave", hideTooltip)
-    frame:SetScript("OnHide", hideTooltip)
+    frame:SetScript("OnLeave", wt.HideTooltip)
+    frame:SetScript("OnHide", wt.HideTooltip)
     return frame
 end
 
 local function setCityIcon(frame, city, spell, available)
-    hideTooltip(frame)
+    wt.HideTooltip(frame)
     frame.city, frame.spell = city, spell
     frame.icon:SetTexture(city.icon)
     frame.icon:SetShown(available)
@@ -382,7 +399,7 @@ local function createPage(page, headerX)
         header.Border:SetBlendMode("ADD")
     end
 
-    local rankX = page:GetWidth() - (InputUtil.IsGamepadUIEnabled() and 217 or 199)
+    local rankX = page:GetWidth() - (wt.isGamepadUIEnabled() and 217 or 199)
     local levelX = page:GetWidth() - 120
     page.rankX, page.levelX = rankX, levelX
     local footer = label(page, wt.L.LEDGER_HINT, "GameFontNormal", 0, 0)
@@ -429,7 +446,7 @@ local function resizePage(page, viewWidth, columns)
     page:SetWidth(viewWidth + 16)
     page.numColumns = columns
     page.header:SetWidth(viewWidth)
-    page.rankX = page:GetWidth() - (InputUtil.IsGamepadUIEnabled() and 217 or 199)
+    page.rankX = page:GetWidth() - (wt.isGamepadUIEnabled() and 217 or 199)
     page.levelX = page:GetWidth() - 120
     page.footer:SetWidth(page:GetWidth() - 28)
     page.content:SetWidth(page:GetWidth() - 20)
@@ -444,7 +461,6 @@ Forever.TRAINER_ROW_HEIGHT = TRAINER_ROW_HEIGHT
 Forever.SKILL_HEIGHT = SKILL_HEIGHT
 Forever.CONTENT_RISE = CONTENT_RISE
 Forever.label = label
-Forever.hideTooltip = hideTooltip
 Forever.createCityIcon = createCityIcon
 Forever.setCityIcon = setCityIcon
 Forever.createPage = createPage

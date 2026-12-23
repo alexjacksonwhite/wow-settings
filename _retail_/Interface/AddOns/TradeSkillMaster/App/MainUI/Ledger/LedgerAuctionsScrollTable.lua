@@ -7,14 +7,15 @@
 local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local TimeFormat = App:From("LibTSMWoW"):Include("UI.TimeFormat")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 local COL_INFO = {
 	item = {
-		title = L["Item"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_ITEM"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 		sortField = "name",
@@ -27,13 +28,13 @@ local COL_INFO = {
 	stackSize = {
 		title = L["Stack"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "stackSize",
 	},
 	quantity = {
-		title = L["Auctions"],
+		title = GlobalStrings.Get("AUCTIONS"),
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "auctions",
 	},
 	time = {
@@ -130,7 +131,7 @@ function LedgerAuctionsScrollTable.__protected:_HandleQueryUpdate()
 	assert(self._createdGroupName)
 	wipe(self._createGroupsData)
 	for _, itemString, player, stackSize, auctions, recordTime in self._query:Iterator("filteredItemString", "player", "stackSize", "auctions", "time") do
-		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
+		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
 		tinsert(self._data.item_tooltip, itemString)
 		tinsert(self._data.player, player)
 		tinsert(self._data.stackSize, stackSize)

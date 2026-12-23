@@ -882,10 +882,14 @@ local function cacheMultipleItemAwardHistory(items)
 	if not items or #items == 0 then return end
 
 	local itemIDs = TempTable:Acquire()
-	local ret = TempTable:Acquire()
+    local ret = TempTable:Acquire()
+	local itemId = nil
 	for _, item in ipairs(items) do
-		ret[item] = {}
-		itemIDs[ItemUtils:GetItemIDFromLink(item)] = item
+        ret[item] = {}
+		itemId = ItemUtils:GetItemIDFromLink(item)
+		if itemId then
+			itemIDs[itemId] = item
+		end
 	end
 
 	local his = addon:GetHistoryDB()
@@ -893,7 +897,7 @@ local function cacheMultipleItemAwardHistory(items)
 		if his[name] then -- might not have a history
 			for _, loot in ipairs(his[name]) do
 				local id = ItemUtils:GetItemIDFromLink(loot.lootWon)
-				if itemIDs[id] then
+				if id and itemIDs[id] then
 					-- addon.Log:D("Found winner of ", loot.lootWon, name)
 					if not ret[itemIDs[id]][name] then ret[itemIDs[id]][name] = {} end
 					tinsert(ret[itemIDs[id]][name], loot)
@@ -2599,7 +2603,7 @@ function RCVotingFrame:GetItemStatus(item)
 	-- addon.Log:D("GetitemStatus", item)
 	if not item then return "" end
 	-- Retail has C_TooltipInfo
-	if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
+	if C_TooltipInfo and C_TooltipInfo.GetHyperlink then
 		local tip = C_TooltipInfo.GetHyperlink(item)
 		return tip and tip.lines and tip.lines[2] and tip.lines[2].type == Enum.TooltipDataLineType.None and tip.lines[2].leftText or ""
 	end

@@ -10,9 +10,10 @@ local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local Theme = App:From("LibTSMService"):Include("UI.Theme")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
-local HEADER_HEIGHT = 20
+local HEADER_HEIGHT = 24
 local HEADER_LINE_HEIGHT = 1
 local HEADER_LINE_WIDTH = 1
+local CONTENT_TOP_PADDING = 2
 local QUANTITY_COL_WIDTH = 60
 
 
@@ -22,6 +23,7 @@ local QUANTITY_COL_WIDTH = 60
 -- ============================================================================
 
 local SendItemsList = UIElements.Define("SendItemsList", "List")
+SendItemsList.ROW_HEIGHT = 24
 SendItemsList:_AddActionScripts("OnRemoveItem")
 
 
@@ -63,8 +65,8 @@ function SendItemsList:__init()
 	lineBottom:SetHeight(HEADER_LINE_HEIGHT)
 	lineBottom:TSMSubscribeColorTexture(outlinePublisher)
 
-	self._vScrollFrame:SetPoint("TOPLEFT", lineBottom, "BOTTOMLEFT")
-	self._vScrollbar:SetPoint("TOPRIGHT", -Theme.GetScrollbarMargin(), -Theme.GetScrollbarMargin() - HEADER_HEIGHT - HEADER_LINE_HEIGHT)
+	self._vScrollFrame:SetPoint("TOPLEFT", lineBottom, "BOTTOMLEFT", 0, -CONTENT_TOP_PADDING)
+	self._vScrollbar:SetPoint("TOPRIGHT", -Theme.GetScrollbarMargin(), -Theme.GetScrollbarMargin() - HEADER_HEIGHT - HEADER_LINE_HEIGHT - CONTENT_TOP_PADDING)
 
 	local colSpacing = Theme.GetColSpacing()
 
@@ -112,7 +114,7 @@ function SendItemsList.__private:_HandleQueryUpdate()
 		wipe(tbl)
 	end
 	for _, itemString, quantity in self._query:Iterator("itemString", "quantity") do
-		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
+		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
 		tinsert(self._data.itemTooltip, itemString)
 		tinsert(self._data.quantity, quantity)
 	end
@@ -135,7 +137,7 @@ function SendItemsList.__private:_CreateHeaderCell(title, justifyH)
 	local text = self:_CreateFontString(cell)
 	cell.titleText = text ---@diagnostic disable-line: inject-field
 	text:SetAllPoints(cell)
-	text:TSMSetFont("body/regular/x-small")
+	text:TSMSetFont("body/medium/small")
 	text:SetJustifyH(justifyH)
 	text:SetText(title)
 
@@ -146,13 +148,13 @@ end
 function SendItemsList.__protected:_HandleRowAcquired(row)
 	local item = row:AddText("item")
 	item:SetHeight(self.ROW_HEIGHT)
-	item:TSMSetFont("display/regular/x-small")
+	item:TSMSetFont("display/regular/small")
 	item:SetJustifyH("LEFT")
 	row:AddTooltipRegion("itemTooltip", item, self:__closure("_GetRowTooltip"))
 
 	local quantity = row:AddText("quantity")
 	quantity:SetHeight(self.ROW_HEIGHT)
-	quantity:TSMSetFont("body/regular/x-small")
+	quantity:TSMSetFont("numeric/regular/small")
 	quantity:SetJustifyH("RIGHT")
 
 	local colSpacing = Theme.GetColSpacing()

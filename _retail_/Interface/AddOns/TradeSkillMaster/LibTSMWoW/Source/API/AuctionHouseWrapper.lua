@@ -164,7 +164,7 @@ local API_EVENT_INFO = (LibTSMWoW.IsVanillaClassic() or LibTSMWoW.IsBCClassic())
 			["UI_ERROR_MESSAGE"..GENERIC_EVENT_SEP..ERR_AUCTION_DATABASE_ERROR] = { result = false },
 		},
 		StartCommoditiesPurchase = {
-			COMMODITY_PRICE_UPDATED = { result = function(apiArgs, _, totalPrice) return Math.Ceil((totalPrice / apiArgs[2]), LibTSMWoW.IsRetail() and COPPER_PER_SILVER or 1) == apiArgs[3] and totalPrice or nil end },
+			COMMODITY_PRICE_UPDATED = { result = 2 },
 			COMMODITY_PRICE_UNAVAILABLE = { result = false },
 		},
 		ConfirmCommoditiesPurchase = {

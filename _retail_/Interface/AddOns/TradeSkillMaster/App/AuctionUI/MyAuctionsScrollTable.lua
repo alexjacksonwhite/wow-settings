@@ -22,7 +22,7 @@ local COL_INFO = {
 	item = {
 		title = L["Item Name"],
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 		sortField = "itemName",
@@ -30,7 +30,7 @@ local COL_INFO = {
 	stackSize = {
 		title = L["Qty"],
 		justifyH = "CENTER",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "stackSize",
 	},
 	timeLeft = {
@@ -50,13 +50,13 @@ local COL_INFO = {
 	currentBid = {
 		title = BID,
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "currentBid",
 	},
 	buyout = {
 		title = BUYOUT,
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "buyout",
 	},
 }
@@ -244,7 +244,7 @@ function MyAuctionsScrollTable.__protected:_HandleQueryUpdate()
 	local sortAscending = self:_GetSettingsValue().sortAscending
 	local hasExistingSelection, nextSelectionAuctionId, isSelectionPending = false, nil, false
 	for _, isSold, itemName, itemQuality, itemString, stackSize, duration, isPending, group, currentBid, highBidder, buyout, auctionId, sortValue in self._query:Iterator("isSold", "itemName", "itemQuality", "itemString", "stackSize", "duration", "isPending", "group", "currentBid", "highBidder", "buyout", "auctionId", self:_GetSortField()) do
-		local itemTexturePrefix = "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "
+		local itemTexturePrefix = "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "
 		if isSold then
 			local color = Theme.GetColor("accent/main")
 			tinsert(self._data.item, itemTexturePrefix..color:ColorText(itemName))

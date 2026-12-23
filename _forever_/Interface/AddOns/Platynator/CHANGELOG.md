@@ -1,9 +1,8 @@
 # Platynator
 
-## [554](https://github.com/TheMouseNest/Platynator/tree/554) (2026-12-06)
-[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/553...554) 
+## [557](https://github.com/TheMouseNest/Platynator/tree/557) (2026-12-18)
+[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/556...557) 
 
-- Fix "IsMidnightNext" check excluding current Midnight (breaks interrupt marker)  
-- Update mouse media  
 - Cleanup  
-- Remove global locales table  
+- Private SVs fix  
+- Limit auras to 10, and apply related optimisation to load times  

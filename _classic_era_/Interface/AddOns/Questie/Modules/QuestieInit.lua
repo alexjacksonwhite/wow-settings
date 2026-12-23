@@ -65,6 +65,8 @@ local QuestieOptionsEngine = QuestieLoader:ImportModule("QuestieOptionsEngine")
 local QuestieCoords = QuestieLoader:ImportModule("QuestieCoords");
 ---@type QuestieTooltips
 local QuestieTooltips = QuestieLoader:ImportModule("QuestieTooltips");
+---@type SecretUnitTooltip
+local SecretUnitTooltip = QuestieLoader:ImportModule("SecretUnitTooltip")
 ---@type QuestieLink
 local QuestieLink = QuestieLoader:ImportModule("QuestieLink");
 ---@type QuestieDBMIntegration
@@ -83,6 +85,8 @@ local QuestXP = QuestieLoader:ImportModule("QuestXP")
 local Tutorial = QuestieLoader:ImportModule("Tutorial")
 ---@type Phasing
 local Phasing = QuestieLoader:ImportModule("Phasing")
+---@type JourneyHints
+local JourneyHints = QuestieLoader:ImportModule("JourneyHints")
 ---@type WorldMapButton
 local WorldMapButton = QuestieLoader:ImportModule("WorldMapButton")
 ---@type AvailableQuests
@@ -118,6 +122,8 @@ local QuestieEvent = QuestieLoader:ImportModule("QuestieEvent")
 local QuestieStatus = QuestieLoader:ImportModule("QuestieStatus")
 ---@type SourceModeStatus
 local SourceModeStatus = QuestieLoader:ImportModule("SourceModeStatus")
+---@type LibQuestieDB
+local LibQuestieDB = QuestieLoader:ImportModule("LibQuestieDB")
 
 local coYield = coroutine.yield
 local startupFailed = false
@@ -267,6 +273,7 @@ QuestieInit.Stages[3] = function() -- run as a coroutine
 
     Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieInit:Stage3] QuestieTooltips initializing.")
     QuestieTooltips:Initialize()
+    SecretUnitTooltip.Initialize()
 
     Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieInit:Stage3] QuestieLink initializing.")
     QuestieLink.Initialize()
@@ -374,6 +381,7 @@ QuestieInit.Stages[3] = function() -- run as a coroutine
 
     if startupFailed then return false end
     Questie.started = true
+    JourneyHints.Update()
 
     -- We only update this if Questie fully loads to make sure we don't update it on crashes/fast reloads
     QuestieLib.UpdateLastKnownDailyReset()

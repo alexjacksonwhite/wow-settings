@@ -1027,7 +1027,11 @@ end
 ---Loads the default UI addon.
 function TradeSkill.LoadAddon()
 	if not C_AddOns.IsAddOnLoaded("Blizzard_Professions") then
-		C_AddOns.LoadAddOn("Blizzard_Professions")
+		local loaded = C_AddOns.LoadAddOn("Blizzard_Professions")
+		if loaded and LibTSMWoW.IsRetail() then
+			ProfessionsFrame.CraftingPage.RankBar.ExpansionDropdownButton:Show()
+			ProfessionsFrame.OrdersPage.OrderView.RankBar.ExpansionDropdownButton:Show()
+		end
 	end
 	if (LibTSMWoW.IsRetail() or LibTSMWoW.IsForever()) and not C_AddOns.IsAddOnLoaded("Blizzard_ProfessionsBook") then
 		C_AddOns.LoadAddOn("Blizzard_ProfessionsBook")

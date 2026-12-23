@@ -221,21 +221,33 @@ BigWigs:AddSounds("Grimrail Depot Trash", {
 
 BigWigs:AddColors("Fleshrender Nok'gar", {
 	[164426] = {"green","orange"},
-	[164632] = "red",
+	[164632] = "yellow",
+	[164635] = "yellow",
 	[164734] = "yellow",
 	[164835] = "yellow",
 	[164837] = {"blue","red"},
 	[166923] = "yellow",
-	["stages"] = {"cyan","yellow"},
+	[175755] = "cyan",
+	[1321875] = "purple",
+	[1321891] = "purple",
+	[1321893] = "orange",
+	[1321898] = "red",
+	["stages"] = "cyan",
 })
 
 BigWigs:AddSounds("Fleshrender Nok'gar", {
 	[164426] = {"info","warning"},
 	[164632] = "long",
+	[164635] = "info",
 	[164734] = "alarm",
 	[164835] = {"alert","warning"},
 	[164837] = "alert",
 	[166923] = "alert",
+	[175755] = "long",
+	[1321875] = "alarm",
+	[1321891] = "alert",
+	[1321893] = "alarm",
+	[1321898] = "alert",
 	["stages"] = {"info","long"},
 })
 
@@ -248,6 +260,11 @@ BigWigs:AddColors("Grimrail Enforcers", {
 	[163705] = "yellow",
 	[163740] = {"blue","yellow"},
 	[165152] = "red",
+	[1321947] = "purple",
+	[1321957] = "orange",
+	[1322002] = "cyan",
+	[1322108] = "red",
+	[1327301] = "yellow",
 })
 
 BigWigs:AddSounds("Grimrail Enforcers", {
@@ -259,32 +276,53 @@ BigWigs:AddSounds("Grimrail Enforcers", {
 	[163705] = "warning",
 	[163740] = "alert",
 	[165152] = "alarm",
+	[1321947] = "alert",
+	[1321957] = "alarm",
+	[1322002] = "long",
+	[1322108] = "alert",
+	[1327301] = "info",
 })
 
 BigWigs:AddColors("Oshir", {
 	[161256] = "orange",
 	[162415] = {"blue","green","red"},
 	[178124] = "yellow",
+	[1322330] = "yellow",
+	[1322377] = "cyan",
+	[1327307] = {"blue","red"},
+	[1327315] = "orange",
 })
 
 BigWigs:AddSounds("Oshir", {
 	[161256] = "alarm",
 	[162415] = {"info","long"},
 	[178124] = "alert",
+	[1322330] = "alert",
+	[1322377] = "info",
+	[1327307] = "alarm",
+	[1327315] = "alarm",
 })
 
 BigWigs:AddColors("Skulloc", {
 	[168227] = "orange",
 	[168348] = {"blue","red"},
+	[168927] = {"cyan","green"},
 	[168929] = {"green","yellow"},
 	[168965] = "orange",
+	[1322510] = "blue",
+	[1322566] = "purple",
+	[1327396] = "orange",
 })
 
 BigWigs:AddSounds("Skulloc", {
 	[168227] = "long",
 	[168348] = {"alert","warning"},
+	[168927] = {"info","long"},
 	[168929] = {"alert","info"},
 	[168965] = "alert",
+	[1322510] = "info",
+	[1322566] = "alert",
+	[1327396] = "alarm",
 })
 
 BigWigs:AddColors("Iron Docks Trash", {

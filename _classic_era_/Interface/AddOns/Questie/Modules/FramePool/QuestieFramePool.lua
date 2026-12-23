@@ -47,6 +47,7 @@ Popup.Dialogs["QUESTIE_CONFIRMHIDE"] = {
 }
 
 -- Global Functions --
+---Borrow a button until UnloadFrame releases it. Save its generation before yielding if the work must target this checkout.
 ---@return IconFrame
 function QuestieFramePool:GetFrame()
     ---@type IconFrame
@@ -62,6 +63,7 @@ function QuestieFramePool:GetFrame()
     end
 
     _ReinitFrame(frame)
+    frame.poolGeneration = (frame.poolGeneration or 0) + 1
     QuestieFrame.EnsureRightClickPassThrough(frame)
 
     usedFrames[frame.frameId] = frame
@@ -114,10 +116,10 @@ function QuestieFramePool:UnloadFrame(frame)
 
     frame:Unload()
 
-    -- If the frame was queued for drawing but not yet processed by QuestieMap.ProcessQueue, Unload() defers and sets _needsUnload=true
+    -- If the frame was queued for drawing but not yet drawn by MapDrawQueue, Unload() defers and sets _needsUnload=true
     -- instead of doing a full cleanup. In that case we must not recycle yet: the draw call still holds a reference to this frame,
-    -- and recycling now would allow GetFrame() to hand it out again before ProcessQueue consumes the stale draw call, causing it
-    -- to draw the wrong frame. ProcessQueue detects _needsUnload after the HBDPins add and calls Unload() + recycles directly once it
+    -- and recycling now would allow GetFrame() to hand it out again before the queue consumes the stale draw call, causing it
+    -- to draw the wrong frame. The queued draw detects _needsUnload after the HBDPins add and calls Unload() + recycles directly once it
     -- is safe to do so.
     if (not frame._needsUnload) then
         usedFrames[frame.frameId] = nil

@@ -18,6 +18,8 @@ local TrackerUtils = QuestieLoader:ImportModule("TrackerUtils")
 local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
 ---@type l10n
 local l10n = QuestieLoader:ImportModule("l10n")
+---@type QuestieLink
+local QuestieLink = QuestieLoader:ImportModule("QuestieLink")
 
 ---@class TrackerQuest
 ---@field Id QuestId
@@ -55,14 +57,15 @@ end
 ---Settings and UI state are not included: changing them calls QuestieTracker:Update() directly.
 ---Quest timers are not included either. Legacy timers carry no quest ID, so TrackerData.Refresh counts them instead.
 ---@param displayQuest TrackerQuest
+---@param questLogIndex number? Saves looking the index up again, see TrackerData.Refresh
 ---@return string
-local function _GetLayoutSignature(displayQuest)
+local function _GetLayoutSignature(displayQuest, questLogIndex)
     -- Tags, completion text and item buttons can change without a quest event. Layout reads them from the same sources.
-    local itemIds = TrackerUtils.GetQuestItemIds(displayQuest, displayQuest:IsComplete())
+    local itemIds = TrackerUtils.GetQuestItemIds(displayQuest, displayQuest:IsComplete(), questLogIndex)
     local parts = {}
     _AppendStrings(parts, displayQuest.name, displayQuest.level, displayQuest.zoneName, displayQuest.zoneOrSort,
         displayQuest.completionState, displayQuest.isComplete, displayQuest.objectivesLoaded, displayQuest.enrichment ~= nil,
-        QuestieLib:GetQuestTypeSuffix(displayQuest.Id), TrackerUtils:GetCompletionText(displayQuest), table.concat(itemIds, ","))
+        QuestieLib:GetQuestTypeSuffix(displayQuest.Id), TrackerUtils:GetCompletionText(displayQuest, questLogIndex), table.concat(itemIds, ","))
     for _, objective in ipairs(displayQuest.Objectives) do
         _AppendStrings(parts, objective.Type, objective.Description, objective.Collected, objective.Needed, objective.Completed)
     end
@@ -78,7 +81,7 @@ local function _ForgetQuest(questId)
 end
 
 -- Both bulk rendering and single-quest progress updates retain record identity so existing rows see new state.
-local function _RefreshQuest(questId, title, level, header, nativeComplete)
+local function _RefreshQuest(questId, title, level, header, nativeComplete, questLogIndex)
     local displayQuest = quests[questId]
     if not displayQuest then
         displayQuest = {
@@ -129,7 +132,7 @@ local function _RefreshQuest(questId, title, level, header, nativeComplete)
     -- This step never replaces the native title, objective wording or live progress with database values.
     TrackerQuestieBehavior.Apply(displayQuest, cached, nativeComplete)
 
-    local signature = _GetLayoutSignature(displayQuest)
+    local signature = _GetLayoutSignature(displayQuest, questLogIndex)
     if signature ~= displayQuest.layoutSignature then
         displayQuest.layoutSignature = signature
         revision = revision + 1
@@ -163,13 +166,16 @@ function TrackerData.Refresh()
             headers[#headers + 1] = title
         elseif questId and questId > 0 then
             local header = headers[#headers]
+            -- Legacy index lookups by quest ID only find visible entries, so pass the index for those alone.
+            local questLogIndex = index
             if not modernLog and index > numEntries then
+                questLogIndex = nil
                 -- GetQuestSortIndex is a header ordinal, not a log index. Hidden quests have no preceding-header fallback.
                 local headerOrdinal = GetQuestSortIndex and GetQuestSortIndex(index)
                 header = headers[headerOrdinal] or (quests[questId] and quests[questId].zoneName)
             end
             present[questId] = true
-            _RefreshQuest(questId, title, level, header, complete)
+            _RefreshQuest(questId, title, level, header, complete, questLogIndex)
         end
         index = index + 1
     end
@@ -260,13 +266,14 @@ end
 ---@param displayQuest TrackerQuest
 ---@param showLevel boolean
 ---@param showState boolean
+---@param showId boolean Whether to add the quest ID
 ---@return string
-function TrackerData.GetColoredQuestName(displayQuest, showLevel, showState)
+function TrackerData.GetColoredQuestName(displayQuest, showLevel, showState, showId)
     local name = displayQuest.name
     if showLevel then
         name = QuestieLib:GetLevelString(displayQuest.Id, displayQuest.level) .. name
     end
-    if Questie.db.profile.enableTooltipsQuestID then
+    if showId then
         name = name .. " " .. l10n("(") .. displayQuest.Id .. l10n(")")
     end
     if showState then
@@ -280,15 +287,11 @@ function TrackerData.GetColoredQuestName(displayQuest, showLevel, showState)
     return QuestieLib:PrintDifficultyColor(displayQuest.level, name, isRepeatable, isEvent, isPvP)
 end
 
----Keep Questie's chat-safe bracket format without requiring a database title.
+---Builds the any-channel quest link from the live name and level, so it works without a database title.
 ---@param displayQuest TrackerQuest
 ---@return string
 function TrackerData.GetQuestLink(displayQuest)
-    local name = displayQuest.name .. " (" .. displayQuest.Id .. ")]"
-    if Questie.db.profile.trackerShowQuestLevel then
-        return "[[" .. displayQuest.level .. "] " .. name
-    end
-    return "[" .. name
+    return QuestieLink.BuildAnyChannelLink(displayQuest.Id, displayQuest.name, displayQuest.level)
 end
 
 ---@param objective table

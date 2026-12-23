@@ -1,13 +1,13 @@
 
 BigWigs3DB = {
 ["myKeystones"] = {
-["Player-57-0DD822BA"] = {
+["Player-76-0A2FBD1C"] = {
 ["keyLevel"] = 0,
 ["keyMap"] = 0,
-["name"] = "Daneyellsun",
-["playerRating"] = 2753,
-["realm"] = "Illidan",
-["specId"] = 250,
+["name"] = "Danedrad",
+["playerRating"] = 2700,
+["realm"] = "Sargeras",
+["specId"] = 261,
 },
 },
 ["namespaces"] = {
@@ -250,7 +250,7 @@ nil,
 },
 },
 },
-["prevWeeklyReset"] = 1793718000,
+["prevWeeklyReset"] = 1796742000,
 ["profileKeys"] = {
 ["Alderson - Turalyon"] = "Default",
 ["Anakin - Sargeras"] = "Default",

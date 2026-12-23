@@ -92,6 +92,11 @@ for i=2,MaxLayer do
 end
 local ContainsTypesIndicators
 app.AddEventHandler("OnStartup", function() ContainsTypesIndicators = app.Modules.Fill.Settings.Icons end)
+-- Quest Objectives which the 'Objectives' Information Type already showed in this tooltip (on the quest's own
+-- objective lines), keyed by the Objective group. The Contains list skips them (their children still show), and
+-- the table is cleared once the Contains list is built so nothing carries over to the next tooltip.
+local MergedObjectives = setmetatable({}, { __mode = "k" })
+app.TooltipMergedObjectives = MergedObjectives
 local function BuildContainsInfo(root, entries, indent, layer)
 	local subgroups = root and root.g
 	if not subgroups or #subgroups == 0 then return end
@@ -100,7 +105,8 @@ local function BuildContainsInfo(root, entries, indent, layer)
 		-- If there's progress to display for a non-sourceIgnored group, then let's summarize a bit better.
 		if group.visible and not group.sourceIgnored and not group.skipContains then
 			-- Special case to ignore 'container' layers where the container is a Header which matches the ItemID of the parent
-			if group.headerID and group.headerID == root.itemID then
+			-- (and Objectives already shown on the quest's objective lines)
+			if (group.headerID and group.headerID == root.itemID) or MergedObjectives[group] then
 				BuildContainsInfo(group, entries, indent, layer)
 			else
 				-- Count it, but don't actually add it to entries if it meets the limit
@@ -164,6 +170,24 @@ local function GenerateSourcePath(group, l)
 	end
 	return group.text or RETRIEVING_DATA;
 end
+-- Tooltips whose content has more than this many entries are shown without sorting (sorting tens of thousands of
+-- entries, e.g. all the Things a currency buys, stalls the game for many seconds)
+local MaxSortedContainsEntries = 250
+-- Counts the entries within the groups (as deep as the Contains lines go), stopping once the limit is passed
+local function CountContainsEntries(g, limit, count, layer)
+	if not g then return count end
+	for i=1,#g do
+		count = count + 1
+		if count > limit then return count end
+		if layer < MaxLayer then
+			count = CountContainsEntries(g[i].g, limit, count, layer + 1)
+			if count > limit then return count end
+		end
+	end
+	return count
+end
+app.CountContainsEntries = function(g) return CountContainsEntries(g, MaxSortedContainsEntries, 0, 1) end
+app.MaxSortedContainsEntries = MaxSortedContainsEntries
 local function AddContainsData(group, tooltipInfo)
 	local key = group.key
 	local thingCheck = app.ThingKeys[key]
@@ -173,7 +197,9 @@ local function AddContainsData(group, tooltipInfo)
 	local working = group.working
 	-- Sort by the hierarchy of the group if not the raw group of an ATT list
 	-- (a search result which was built in the background has been sorted there)
-	if not working and not app.ActiveRowReference and not group.sortedForTooltip then
+	-- (a very large one is shown as it is: only the first few entries are shown anyway)
+	if not working and not app.ActiveRowReference and not group.sortedForTooltip
+		and CountContainsEntries(group.g, MaxSortedContainsEntries, 0, 1) <= MaxSortedContainsEntries then
 		app.Sort(group.g, app.SortDefaults.Hierarchy, true);
 	end
 	-- app.PrintDebug("SummarizeThings",app:SearchLink(group),group.g and #group.g,working)
@@ -182,6 +208,7 @@ local function AddContainsData(group, tooltipInfo)
 	ContainsLimit = app.Settings:GetTooltipSetting("ContainsCount") or 25;
 	ContainsExceeded = 0;
 	BuildContainsInfo(group, entries, 1, 1)
+	wipe(MergedObjectives)
 	-- app.Debugging = nil;
 	-- app.PrintDebug(entries and #entries,"contains entries")
 	if #entries > 0 then
@@ -614,6 +641,8 @@ local UpdatedAtGeneration = setmetatable({}, { __mode = "k" })
 app.MarkSearchResultsForUpdate = function()
 	SearchUpdateGeneration = SearchUpdateGeneration + 1
 	app.WipeTooltipInfoCache()
+	local WipeSecretTooltipCandidates = app.WipeSecretTooltipCandidates
+	if WipeSecretTooltipCandidates then WipeSecretTooltipCandidates() end
 end
 local function EnsureCurrentUpdate(group, working)
 	if group and UpdatedAtGeneration[group] ~= SearchUpdateGeneration then
@@ -626,6 +655,57 @@ local function EnsureCurrentUpdate(group, working)
 	end
 	return group, working
 end
+-- An Object which is only listed as a provider (e.g. { "o", id } on a quest objective) has no group of its own,
+-- so its search root is built from the groups which use it: their coords and maps, the icon of an Item they provide
+-- with it, and their parent as its source. The Items themselves are not listed: the groups using the Object are, and
+-- an Item would list them a second time under itself (they use it as a cost)
+local function CreateObjectFromProviderReferences(objectID, refs)
+	if not refs then return end
+	local root, coords, maps, itemID, sourceParent
+	local o, providers, p, refCoords, refMaps
+	for i=1,#refs do
+		o = refs[i]
+		providers = o.providers
+		if providers then
+			for k=1,#providers do
+				p = providers[k]
+				if p[1] == "o" and p[2] == objectID then
+					if not root then
+						root = CreateObject({ objectID = objectID })
+						coords, maps = {}, {}
+						sourceParent = o.sourceParent or o.parent
+					elseif sourceParent ~= (o.sourceParent or o.parent) then
+						-- used in more than one place: no single source to show
+						sourceParent = false
+					end
+					refCoords = o.coords
+					if refCoords then app.AppendCoords(coords, refCoords) end
+					refMaps = o.maps
+					if refMaps then app.ArrayAppend(maps, refMaps) end
+					if not itemID then
+						for m=1,#providers do
+							p = providers[m]
+							if p[1] == "i" then
+								itemID = p[2]
+								break
+							end
+						end
+					end
+					break
+				end
+			end
+		end
+	end
+	if not root then return end
+	if #coords > 0 then root.coords = coords end
+	if #maps > 0 then root.maps = maps end
+	if itemID and not app.ObjectIcons[objectID] then
+		root.icon = app.WOWAPI.GetItemIcon(itemID)
+	end
+	if sourceParent then root.sourceParent = sourceParent end
+	return root
+end
+app.CreateObjectFromProviderReferences = CreateObjectFromProviderReferences
 -- 'background' is only given when this runs inside a coroutine (see the Background Search Results): its functions
 -- let the parts which take long yield
 local function GetSearchResults(method, paramA, paramB, options, background)
@@ -876,6 +956,9 @@ local function GetSearchResults(method, paramA, paramB, options, background)
 				end
 			end
 		end
+		if not root and paramA == "objectID" then
+			root = CreateObjectFromProviderReferences(paramB, nested)
+		end
 		if not root then
 			-- app.PrintDebug("Create New Root",paramA,paramB)
 			if paramA == "criteriaID" then
@@ -971,24 +1054,6 @@ local function GetSearchResults(method, paramA, paramB, options, background)
 		-- app.PrintDebug(group.g and #group.g,"Merge total");
 		-- app.PrintDebug("Final Group",group.key,group[group.key],group.collectible,group.collected,app:SearchLink(group.sourceParent),options and options.SkipFill and "SKIPFILL" or "FILL");
 		-- app.PrintDebug("Group Type",group.__type)
-
-		-- Special cases
-		-- This was added in https://github.com/ATTWoWAddon/AllTheThings/commit/97dfc7dd9d228f149635e7fcbccd1c22549316a4
-		-- in Dec 2020. I'm trying to figure out why other than forcibly reducing some Achievement tooltip size...
-		-- Going to remove this and see if any complaints since showing more accurate Achievement information than Blizz
-		-- default tooltip is probably a nicety - Runaway 2025-10-18
-		-- Don't show nested criteria of achievements (unless loading popout/row content)
-		-- if group.g and group.key == "achievementID" and app.GetSkipLevel() < 2 then
-		-- 	local noCrits = {};
-		-- 	-- print("achieve group",#group.g)
-		-- 	for i=1,#group.g do
-		-- 		if group.g[i].key ~= "criteriaID" then
-		-- 			noCrits[#noCrits+1] = group.g[i]
-		-- 		end
-		-- 	end
-		-- 	group.g = noCrits;
-		-- 	-- print("achieve nocrits",#group.g)
-		-- end
 
 		-- Fill the search result but not if the search itself was skipped (Mark of Honor) or indicated to skip
 		if not options or not options.SkipFill then
@@ -1185,7 +1250,10 @@ local function BuildSearchResultsInBackground(method, paramA, paramB, options)
 	if group then
 		group.builtInBackground = true
 		if group.g then
-			SortForTooltipPausable(group.g, app.SortDefaults.Hierarchy)
+			-- (a very large result is shown as it is, see AddContainsData)
+			if app.CountContainsEntries(group.g) <= app.MaxSortedContainsEntries then
+				SortForTooltipPausable(group.g, app.SortDefaults.Hierarchy)
+			end
 			group.sortedForTooltip = true
 		end
 	end
@@ -1378,7 +1446,7 @@ local function GetCraftingOutputRecipes(thing)
 	local itemID = thing.itemID
 	for reagent,recipes in pairs(app.ReagentsDB) do
 		for recipeID,info in pairs(recipes) do
-			if info[1] == itemID then
+			if app.UnpackReagent(info) == itemID then
 				if recipeIDs then recipeIDs[#recipeIDs + 1] = recipeID
 				else recipeIDs = { recipeID } end
 			end
@@ -1387,6 +1455,16 @@ local function GetCraftingOutputRecipes(thing)
 	return recipeIDs
 end
 
+-- Whether the group lists the given Object as one of its providers
+local function IsObjectProvider(group, objectID)
+	local providers = group.providers
+	if not providers then return end
+	local p
+	for i=1,#providers do
+		p = providers[i]
+		if p[1] == "o" and p[2] == objectID then return true end
+	end
+end
 -- Builds a 'Source' group from the parent of the group (or other listings of this group) and lists it under the group itself for
 local function BuildSourceParent(group)
 	-- only show sources for Things or specific of other types
@@ -1399,7 +1477,7 @@ local function BuildSourceParent(group)
 	end
 	-- group with some Source-able data can be treated as specific Source
 	if not specificSource and (
-		group.npcID or group.crs or group.providers
+		group.npcID or group.cr or group.crs or group.providers
 	) then
 		specificSource = true;
 	end
@@ -1430,7 +1508,31 @@ local function BuildSourceParent(group)
 		-- collect all possible parent groups for all instances of this Thing
 		for _,thing in ipairs(things) do
 			if isDirectSources then
-				parents[#parents + 1] = CreateObject(thing)
+				-- a quest objective is shown inside its quest, so both are listed
+				local questRef = thing.objectiveID and thing.parent
+				while questRef and not questRef.questID do questRef = questRef.parent end
+				if questRef then
+					local pRef = CreateObject(questRef, true)
+					local objectiveRef = CreateObject(thing)
+					objectiveRef.OnSetVisibility = app.AlwaysShowUpdate
+					pRef._showAsSource = true
+					NestObject(pRef, objectiveRef)
+					parents[#parents + 1] = pRef
+				else
+					parents[#parents + 1] = CreateObject(thing)
+				end
+			elseif groupKey == "objectID" and thing.objectiveID and IsObjectProvider(thing, keyValue) then
+				-- an Object which is only a provider on a quest objective is Sourced by that objective's quest
+				-- (only the quest: the objective's own providers are this Object and what it gives)
+				parent = thing.parent
+				while parent do
+					parentKey = parent.key
+					if parentKey and parent[parentKey] and parent.hash ~= groupHash and thingKeys[parentKey] then
+						parents[#parents + 1] = CreateObject(parent, true)
+						break
+					end
+					parent = parent.parent
+				end
 			elseif isAchievement or GroupMatchesParams(thing, groupKey, keyValue) then
 				--- Ancestor object inspected when building a list of sources for a collectible.
 				---@class ATTTempParentObject
@@ -1470,10 +1572,9 @@ local function BuildSourceParent(group)
 							end
 							break
 						-- or a header with tagged NCPs
-						elseif parent.headerID and parent.crs then
-							local npcs = parent.crs
-							for i=1,#npcs do
-								parents[#parents + 1] = CreateObject(SearchForObject("npcID", npcs[i], "field") or {["npcID"] = npcs[i]}, true)
+						elseif parent.headerID and (parent.cr or parent.crs) then
+							for _,npcID in app.EachID(parent.cr, parent.crs) do
+								parents[#parents + 1] = CreateObject(SearchForObject("npcID", npcID, "field") or {["npcID"] = npcID}, true)
 							end
 							break
 						end
@@ -1491,10 +1592,9 @@ local function BuildSourceParent(group)
 					end
 				end
 				-- Things tagged with many npcIDs should show all those NPCs as a Source
-				if thing.crs then
-					-- app.PrintDebug("thing.crs",#thing.crs)
+				if thing.cr or thing.crs then
 					local parentNPC;
-					for _,npcID in ipairs(thing.crs) do
+					for _,npcID in app.EachID(thing.cr, thing.crs) do
 						parentNPC = CreateObject(SearchForObject("npcID", npcID, "field") or {["npcID"] = npcID}, true)
 						parents[#parents + 1] = parentNPC
 						-- achievement criteria can nest inside their Source for clarity
@@ -1530,9 +1630,9 @@ local function BuildSourceParent(group)
 						end
 					end
 				end
-				-- Things tagged with qgs should show the quest givers as a Source
-				if thing.qgs then
-					for _,id in ipairs(thing.qgs) do
+				-- Things tagged with qg/qgs should show the quest givers as a Source
+				if thing.qg or thing.qgs then
+					for _,id in app.EachID(thing.qg, thing.qgs) do
 						-- app.PrintDebug("Root Provider",type,id);
 						local pRef = SearchForObject("npcID", id, "field");
 						if pRef then
@@ -1544,11 +1644,11 @@ local function BuildSourceParent(group)
 						end
 					end
 				end
-				-- Things tagged with qss should show where the quest starters are obtained as a Source
+				-- Things tagged with qs/qss should show where the quest starters are obtained as a Source
 				-- (e.g. the object a book is looted from, with the book nested inside),
 				-- or the quest starter itself when it has no known source
-				if thing.qss then
-					for _,id in ipairs(thing.qss) do
+				if thing.qs or thing.qss then
+					for _,id in app.EachID(thing.qs, thing.qss) do
 						local found
 						local items = SearchForField("itemID", id)
 						if items then
@@ -1659,13 +1759,22 @@ end)
 -- Caching the whole database at once freezes the game for a second or more, so it runs inside a coroutine which
 -- pauses whenever it has used the time budget of a frame. One step on the Event Runner resumes it each frame.
 -- 'OnDataCached' fires once everything is cached.
+-- 'instant' (the Instant load style, see /att use-progressive-loading): all of it right here instead, in the frame
+-- of PLAYER_LOGIN. That frame is inside of the loading screen, so its length shows as a longer loading screen and
+-- not as a frozen game, and ATT is complete by the time the player (and any other addon) can ask it for anything.
 local CACHE_FRAME_BUDGET_MS = 20
-local function CacheRootCategories(categories, rootData)
+local function CacheRootCategories(categories, rootData, instant)
 	-- the categories are only complete once the 'OnBuildDataCache' handlers have run
 	for key,category in pairs(categories) do
 		--print("Found Category:", key);
 		category.RootCategory = key;
 		NestObject(rootData, category)
+	end
+	if instant then
+		app.AssignChildren(rootData)
+		app.CacheFields(rootData)
+		app.HandleEvent("OnDataCached", categories, rootData)
+		return
 	end
 
 	local debugprofilestop, yield = debugprofilestop, coroutine.yield
@@ -1821,6 +1930,9 @@ app:RegisterFuncEvent("PLAYER_LOGIN", function(addonName)
 
 	-- clear harvest data on load in case someone forgets
 	AllTheThingsHarvestItems = {};
+	-- The Item Finder's harvest is only kept to be read out of the SavedVariables file after a reload or logout,
+	-- so it doesn't need to stay in memory for the following sessions.
+	AllTheThingsAD.HarvestedItemDatabase = nil;
 
 	-- Character Data Storage
 	local characterData = app.LocalizeGlobalIfAllowed("ATTCharacterData", true);
@@ -1867,21 +1979,19 @@ app:RegisterFuncEvent("PLAYER_LOGIN", function(addonName)
 	app.AddEventHandler("OnLoad", function()
 		local myGUID = app.GUID;
 		local myName, myRealm = currentCharacter.name, currentCharacter.realm;
-		local myRegex = "%|cff[A-z0-9][A-z0-9][A-z0-9][A-z0-9][A-z0-9][A-z0-9]"..myName.."%-"..myRealm.."%|r";
-		local otherName, otherRealm, otherText;
 		local toClean;
-		for guid,character in pairs(characterData) do
-			-- simple check on name/realm first
-			otherName = character.name;
-			otherRealm = character.realm;
-			otherText = character.text;
-			if guid ~= myGUID then
-				if otherName == myName and otherRealm == myRealm then
-					if toClean then toClean[#toClean+1] = guid
-					else toClean = { guid } end
-				elseif otherText and otherText:match(myRegex) then
-					if toClean then toClean[#toClean+1] = guid
-					else toClean = { guid } end
+		-- Names can repeat across regions. Without a realm only the current GUID is reliable.
+		if myName and myName ~= "" and myRealm and myRealm ~= "" then
+			local fullName = myName .. "-" .. myRealm;
+			for guid,character in pairs(characterData) do
+				local matches = character.name == myName and character.realm == myRealm;
+				-- A stale label can outlive a transfer. Use it only if both saved fields are missing.
+				if not character.name and not character.realm and character.text then
+					matches = character.text:match("^|cff%x%x%x%x%x%x(.*)|r$") == fullName;
+				end
+				if matches and guid ~= myGUID then
+					toClean = toClean or {};
+					toClean[#toClean+1] = guid;
 				end
 			end
 		end
@@ -1987,7 +2097,12 @@ app:RegisterFuncEvent("PLAYER_LOGIN", function(addonName)
 	app.HandleEvent("OnBuildDataCache", AllCategories)
 	-- Cache the data for the first time
 	app.HandleEvent("OnHiddenDataCached", AllHiddenCategories)
-	app.Runners.events.Run(CacheRootCategories, AllCategories, app:GetDatabaseRoot())
+	if loadStyle == 0 then
+		-- Instant: the handlers above have run already, and the caching does so now (see CacheRootCategories)
+		CacheRootCategories(AllCategories, app:GetDatabaseRoot(), true)
+	else
+		app.Runners.events.Run(CacheRootCategories, AllCategories, app:GetDatabaseRoot())
+	end
 	AllHiddenCategories = nil
 	AllCategories = nil
 

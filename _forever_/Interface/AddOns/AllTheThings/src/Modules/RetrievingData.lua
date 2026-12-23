@@ -7,8 +7,8 @@ local _, app = ...;
 -- Encapsulates the functionality for determining whether a value is to be considered 'retrieving'
 
 -- Global locals
-local wipe,RETRIEVING_DATA
-	= wipe,RETRIEVING_DATA
+local wipe,RETRIEVING_DATA,tostring,debugprofilestop
+	= wipe,RETRIEVING_DATA,tostring,debugprofilestop
 
 -- App locals
 local issecretvalue = app.WOWAPI.issecretvalue
@@ -56,6 +56,9 @@ end
 
 -- Search Results Lib
 local searchCache, working = {}, nil;
+-- (for '/att memory': each result is a copy of part of the list, kept until the cache is wiped below, and nothing
+-- but this file holds the cache, so the report could not see what tooltips and searches add up to while playing)
+app.Memory.AddRoot("search results", searchCache)
 app.GetCachedData = function(cacheKey, method, ...)
 	if IsRetrieving(cacheKey) then return; end
 	local cache = searchCache[cacheKey];
@@ -64,7 +67,12 @@ app.GetCachedData = function(cacheKey, method, ...)
 		local Timing = app.Timing
 		local started = Timing and Timing.Enabled and Timing.Begin()
 		cache, working = method(...);
-		if started then Timing.End("search: build result", started) end
+		if started then
+			Timing.End("search: build result", started)
+			-- (a long one gets a row of its own which says what was searched for)
+			local ms = debugprofilestop() - started
+			if ms >= 50 then Timing.Add("search: slow build: " .. tostring(cacheKey):sub(1, 60), ms) end
+		end
 		if not working then
 			-- Only cache if the tooltip if no additional work is needed.
 			-- app.PrintDebug("CACHED-DATA",cache.hash,cache.working)

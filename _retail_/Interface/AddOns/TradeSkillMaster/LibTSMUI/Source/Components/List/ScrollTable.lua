@@ -27,17 +27,26 @@ local private = {
 	headerInfoCellTemp = {},
 	existingSourcesTemp = {},
 }
-local HEADER_HEIGHT = 20
+local HEADER_HEIGHT = 24
+local CONTENT_TOP_PADDING = 2
 local HEADER_LINE_HEIGHT = 1
 local HEADER_LINE_WIDTH = 1
 local MORE_COL_WIDTH = 8
 local MIN_TEXT_WIDTH = 12
 local RESIZER_WIDTH = 4
+local SORT_COLOR_ASCENDING = "on/surface"
+local SORT_COLOR_DESCENDING = "accent/main"
 local PRICE_SOURCE_ID_PREFIX = "_priceSource_"
 local CUSTOM_SOURCE_ID_PREFIX = "_customSource_"
 local EXTRA_SOURCE_TEXT_INFO = {
 	justifyH = "RIGHT",
-	font = "numeric/regular/x-small",
+	cellType = "NUMERIC",
+}
+---@type table<ScrollTable.CellType,string>
+local CELL_TYPE_FONT = {
+	TEXT = "body/regular/small",
+	NUMERIC = "numeric/regular/small",
+	ITEM = "display/regular/small",
 }
 local EXTRA_SOURCE_DEFAULT_WIDTH = 100
 
@@ -47,11 +56,13 @@ local EXTRA_SOURCE_DEFAULT_WIDTH = 100
 ---@field sortCol string
 ---@field sortAscending boolean
 
+---@alias ScrollTable.CellType "TEXT"|"NUMERIC"|"ITEM"
+
 ---@class ScrollTable.ColInfoBase
 ---@field title string?
 ---@field titleIcon string?
 ---@field justifyH JustifyHorizontal
----@field font string?
+---@field cellType ScrollTable.CellType?
 ---@field hasTooltip boolean?
 ---@field disableTooltipLinking boolean?
 ---@field disableHiding boolean?
@@ -73,6 +84,7 @@ local EXTRA_SOURCE_DEFAULT_WIDTH = 100
 -- ============================================================================
 
 local ScrollTable = ComponentRegistry.Define("ScrollTable", "List", "ABSTRACT")
+ScrollTable.ROW_HEIGHT = 24
 ScrollTable.DEFERRED_DATA = newproxy(false)
 
 
@@ -88,6 +100,7 @@ function ScrollTable:__init(colInfo)
 		assert(type(id) == "string" and type(info) == "table")
 		assert((info.title == nil and info.titleIcon) or (info.titleIcon == nil and info.title))
 		assert(info.justifyH)
+		assert(info.cellType == nil or CELL_TYPE_FONT[info.cellType])
 	end
 
 	self.__super:__init()
@@ -110,9 +123,7 @@ function ScrollTable:__init(colInfo)
 
 	header.sortBackground = self:_CreateTexture(header, "ARTWORK", -2) ---@diagnostic disable-line: inject-field
 	header.sortBackground:Hide()
-	header.sortFlag = self:_CreateTexture(header, "ARTWORK", -1) ---@diagnostic disable-line: inject-field
-	header.sortFlag:SetHeight(3)
-	header.sortFlag:Hide()
+	header.sortedCell = nil ---@diagnostic disable-line: inject-field
 
 	local lineTop = self:_CreateTexture(self._hContent)
 	self._lineTop = lineTop
@@ -143,6 +154,7 @@ function ScrollTable:__init(colInfo)
 
 	self._colMoveId = nil
 	self._colMoveStartX = nil
+	self._lastHeaderCell = nil
 
 	self._colMoveLine = self:_CreateTexture(self._colMoveFrame)
 	self._colMoveLine:SetSnapToPixelGrid(false)
@@ -250,7 +262,7 @@ end
 function ScrollTable.__private:_LayoutHeaderLines(headerCornerRadius)
 	local hasTopLine = headerCornerRadius == 0
 	local topLineHeight = hasTopLine and HEADER_LINE_HEIGHT or 0
-	local contentOffset = topLineHeight + HEADER_HEIGHT + HEADER_LINE_HEIGHT
+	local contentOffset = topLineHeight + HEADER_HEIGHT + HEADER_LINE_HEIGHT + CONTENT_TOP_PADDING
 	self._lineTop:SetShown(hasTopLine)
 	self._header:SetPoint("TOPLEFT", 0, -topLineHeight)
 	self._header:SetPoint("TOPRIGHT", 0, -topLineHeight)
@@ -387,6 +399,8 @@ function ScrollTable.__protected:_CreateHeaderCell(info)
 	cell:SetResizable(true)
 	cell:RegisterForDrag("LeftButton")
 	cell:TSMSetScript("OnClick", self:__closure("_HandleHeaderCellClick"))
+	cell:TSMSetScript("OnEnter", self:__closure("_UpdateHeaderCellSep"))
+	cell:TSMSetScript("OnLeave", self:__closure("_UpdateHeaderCellSep"))
 	if not info.disableReordering then
 		cell:TSMSetScript("OnMouseDown", self:__closure("_HandleHeaderCellMouseDown"))
 		cell:TSMSetScript("OnDragStart", self:__closure("_HandleHeaderCellDragStart"))
@@ -431,8 +445,8 @@ function ScrollTable.__protected:_CreateHeaderCell(info)
 		cell.titleText = text ---@diagnostic disable-line: inject-field
 		text:SetPoint("TOPLEFT", cell, colSpacing / 2, 0)
 		text:SetPoint("BOTTOMRIGHT", cell, -colSpacing / 2, 0)
-		text:TSMSetFont("body/regular/x-small")
-		text:SetJustifyH("LEFT")
+		text:TSMSetFont("body/medium/small")
+		text:SetJustifyH(info.cellType == "NUMERIC" and info.justifyH or "LEFT")
 		text:SetText(info.title)
 	else
 		local icon = self:_CreateTexture(cell, "ARTWORK", 1)
@@ -440,6 +454,7 @@ function ScrollTable.__protected:_CreateHeaderCell(info)
 		icon:TSMSetTextureAndSize(info.titleIcon)
 		icon:SetPoint(info.justifyH, cell)
 	end
+	private.SetHeaderCellColor(cell, SORT_COLOR_ASCENDING)
 
 	cell.resizerHighlight:TSMSubscribeColorTexture(self:_GetOneShotPublisher("outline/variant+HOVER"))
 	cell.sepIcon:TSMSubscribeColorTexture(self:_GetOneShotPublisher("outline/variant"))
@@ -448,11 +463,13 @@ end
 
 function ScrollTable.__protected:_DrawSortFlag()
 	local sortBackground = self._header.sortBackground
-	local sortFlag = self._header.sortFlag
 	sortBackground:Hide()
 	sortBackground:ClearAllPoints()
-	sortFlag:Hide()
-	sortFlag:ClearAllPoints()
+	local prevSortedCell = self._header.sortedCell
+	self._header.sortedCell = nil
+	if prevSortedCell then
+		private.SetHeaderCellColor(prevSortedCell, SORT_COLOR_ASCENDING)
+	end
 	local settings = self:_GetSettingsValue()
 	for _, data in ipairs(settings.cols) do
 		if settings.sortCol == data.id then
@@ -465,10 +482,8 @@ function ScrollTable.__protected:_DrawSortFlag()
 			sortBackground:SetPoint("BOTTOMRIGHT", cell, colSpacing / 2, 0)
 			sortBackground:SetColorTexture(Theme.GetColor("container/highest"):GetFractionalRGBA())
 			sortBackground:Show()
-			sortFlag:SetPoint("TOPLEFT", cell, -colSpacing / 2, 2)
-			sortFlag:SetPoint("TOPRIGHT", cell, colSpacing / 2, 2)
-			sortFlag:TSMSetColorTexture(settings.sortAscending and "accent/main" or "secondary/main")
-			sortFlag:Show()
+			self._header.sortedCell = cell
+			private.SetHeaderCellColor(cell, settings.sortAscending and SORT_COLOR_ASCENDING or SORT_COLOR_DESCENDING)
 			break
 		end
 	end
@@ -477,6 +492,7 @@ end
 function ScrollTable.__protected:_DrawHeader()
 	local colSpacing = Theme.GetColSpacing()
 	local prevCellButton = self._header.moreButton
+	local lastCell = nil
 	local settings = self:_GetSettingsValue()
 	assert(not next(private.colsTemp))
 	for _, colSettings in ipairs(settings.cols) do
@@ -488,6 +504,7 @@ function ScrollTable.__protected:_DrawHeader()
 			assert(not next(private.headerInfoCellTemp))
 			private.headerInfoCellTemp.title = CustomString.GetSourceInfo(sourceKey) or sourceKey
 			private.headerInfoCellTemp.justifyH = EXTRA_SOURCE_TEXT_INFO.justifyH
+			private.headerInfoCellTemp.cellType = EXTRA_SOURCE_TEXT_INFO.cellType
 			cell = self:_CreateHeaderCell(private.headerInfoCellTemp --[[@as ScrollTable.ColInfo]])
 			wipe(private.headerInfoCellTemp)
 			self._header.cells[colSettings.id] = cell
@@ -499,7 +516,9 @@ function ScrollTable.__protected:_DrawHeader()
 			cell:SetWidth(colSettings.width)
 			cell:ClearAllPoints()
 			cell:SetPoint("LEFT", prevCellButton, "RIGHT", colSpacing, 0)
+			cell.sepIcon:Show()
 			prevCellButton = cell
+			lastCell = cell
 			local resizerButton = cell.resizerButton
 			if settings.colWidthLocked then
 				resizerButton:Disable()
@@ -511,6 +530,10 @@ function ScrollTable.__protected:_DrawHeader()
 				resizerButton:SetMouseClickEnabled(true)
 			end
 		end
+	end
+	self._lastHeaderCell = lastCell
+	if lastCell then
+		self:_UpdateHeaderCellSep(lastCell)
 	end
 	-- Hide extra cols that were added by previous users of this element
 	for id, cell in pairs(self._header.cells) do
@@ -572,7 +595,7 @@ function ScrollTable.__protected:_HandleRowAcquired(row)
 		local info = self._customSourceItemStringDataCol and self:_GetCustomStringSourceKey(id) and EXTRA_SOURCE_TEXT_INFO or self._colInfo[id]
 		local text = row:AddText(id)
 		text:SetHeight(self.ROW_HEIGHT)
-		text:TSMSetFont(info.font or "body/regular/x-small")
+		text:TSMSetFont(CELL_TYPE_FONT[info.cellType or "TEXT"])
 		text:SetJustifyH(info.justifyH)
 		if info.hasTooltip then
 			row:AddMouseRegion(id.."_tooltip", text, self:__closure("_GetRowData"), not info.disableTooltipLinking and self:__closure("_LinkRowTooltip") or nil)
@@ -748,8 +771,12 @@ function ScrollTable.__protected:_HandleHeaderCellClick(button, mouseButton)
 		return false
 	end
 	local settingsValue = self:_GetSettingsValue()
-	if id == settingsValue.sortCol then
+	local defaultSettings = self:_GetSettingsDefaultReadOnly()
+	if id == settingsValue.sortCol and (id == defaultSettings.sortCol or settingsValue.sortAscending) then
 		settingsValue.sortAscending = not settingsValue.sortAscending
+	elseif id == settingsValue.sortCol then
+		settingsValue.sortCol = defaultSettings.sortCol
+		settingsValue.sortAscending = defaultSettings.sortAscending
 	else
 		settingsValue.sortCol = id
 		settingsValue.sortAscending = true
@@ -818,11 +845,20 @@ end
 function ScrollTable.__private:_HandleResizerEnter(button)
 	local cell = button:GetParent()
 	cell.resizerHighlight:Show()
+	self:_UpdateHeaderCellSep(cell)
 end
 
 function ScrollTable.__private:_HandleResizerLeave(button)
 	local cell = button:GetParent()
 	cell.resizerHighlight:Hide()
+	self:_UpdateHeaderCellSep(cell)
+end
+
+function ScrollTable.__private:_UpdateHeaderCellSep(cell)
+	if cell ~= self._lastHeaderCell then
+		return
+	end
+	cell.sepIcon:SetShown(cell:IsMouseOver() or cell.resizerButton:IsMouseOver())
 end
 
 function ScrollTable.__private:_HandleResizerMouseDown(button, mouseButton)
@@ -960,7 +996,7 @@ function ScrollTable.__protected:_HandleMoreDialogClick(menuDialog, id1, id2, id
 			for _, row in ipairs(self._rowElements) do
 				local text = row:AddText(id3)
 				text:SetHeight(self.ROW_HEIGHT)
-				text:TSMSetFont(EXTRA_SOURCE_TEXT_INFO.font)
+				text:TSMSetFont(CELL_TYPE_FONT[EXTRA_SOURCE_TEXT_INFO.cellType])
 				text:SetJustifyH(EXTRA_SOURCE_TEXT_INFO.justifyH)
 			end
 			self:_DrawHeader()
@@ -1064,6 +1100,14 @@ end
 -- ============================================================================
 -- Private Helper Functions
 -- ============================================================================
+
+function private.SetHeaderCellColor(cell, color)
+	if cell.titleText then
+		cell.titleText:TSMSetTextColor(color)
+	else
+		cell.titleIcon:TSMSetVertexColor(color)
+	end
+end
 
 function private.GroupItemsIteratorFilter(itemString)
 	return not Group.IsItemInGroup(itemString) and not ItemInfo.IsSoulbound(itemString)

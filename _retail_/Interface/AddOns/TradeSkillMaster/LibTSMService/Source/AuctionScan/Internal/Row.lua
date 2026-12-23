@@ -370,36 +370,24 @@ function AuctionRow:PopulateSubRows(browseId, index, itemLink)
 		local itemKey = self._items[self._searchIndex] --[[@as ItemKeyExtended]]
 		local searchItem = self:IsCommodity() and itemKey.itemID or itemKey
 		local numAuctions = AuctionHouse.GetNumSearchResults(searchItem)
-		if itemKey._numAuctions and numAuctions ~= itemKey._numAuctions then
-			-- The results changed so clear out our existing data
-			assert(not next(private.subRowByAuctionIdTemp))
-			for i = 1, itemKey._numAuctions do
-				local subRow = self._subRows[subRowOffset + i]
-				local _, auctionId = subRow:GetListingInfo()
-				private.subRowByAuctionIdTemp[auctionId] = subRow
-				self._subRows[subRowOffset + i] = nil
-			end
-			for i = 1, numAuctions do
-				local result = AuctionHouse.GetSearchResultInfo(searchItem, i)
-				local subRow = private.subRowByAuctionIdTemp[result.auctionID] or AuctionSubRow.Get(self)
-				private.subRowByAuctionIdTemp[result.auctionID] = nil
-				subRow:_SetRawData(result, browseId)
-				self._subRows[subRowOffset + i] = subRow
-			end
-			for _, subRow in pairs(private.subRowByAuctionIdTemp) do
-				subRow:Release()
-			end
-			wipe(private.subRowByAuctionIdTemp)
-		else
-			for i = 1, numAuctions do
-				self._subRows[subRowOffset + i] = self._subRows[subRowOffset + i] or AuctionSubRow.Get(self)
-				local subRow = self._subRows[subRowOffset + i]
-				if not subRow:HasRawData() or not subRow:HasOwners() then
-					local result = AuctionHouse.GetSearchResultInfo(searchItem, i)
-					subRow:_SetRawData(result, browseId)
-				end
-			end
+		assert(not next(private.subRowByAuctionIdTemp))
+		for i = 1, itemKey._numAuctions or 0 do
+			local subRow = self._subRows[subRowOffset + i]
+			local _, auctionId = subRow:GetListingInfo()
+			private.subRowByAuctionIdTemp[auctionId] = subRow
+			self._subRows[subRowOffset + i] = nil
 		end
+		for i = 1, numAuctions do
+			local result = AuctionHouse.GetSearchResultInfo(searchItem, i)
+			local subRow = private.subRowByAuctionIdTemp[result.auctionID] or AuctionSubRow.Get(self)
+			private.subRowByAuctionIdTemp[result.auctionID] = nil
+			subRow:_SetRawData(result, browseId)
+			self._subRows[subRowOffset + i] = subRow
+		end
+		for _, subRow in pairs(private.subRowByAuctionIdTemp) do
+			subRow:Release()
+		end
+		wipe(private.subRowByAuctionIdTemp)
 		itemKey._numAuctions = numAuctions
 	end
 	self._minBrowseId = min(self._minBrowseId or math.huge, browseId)

@@ -25,6 +25,7 @@ local RSAchievementDB = private.ImportLib("RareScannerAchievementDB")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSIcons = private.ImportLib("RareScannerIcons")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 
 -- RareScanner service libraries
@@ -81,7 +82,7 @@ function cellPrototype:SetupCell(cell, args)
 	end)
 	self.pin.POI = POI
 	self.pin.groupPin = parentPin
-	self.pin.Texture:SetTexture(POI.Texture)
+	RSIcons.SetTexture(self.pin.Texture, POI)
 	self.pin.IconTexture:SetAtlas(POI.iconAtlas)
 	self.pin.Texture:SetScale(0.7)
 	--MapPinHighlight_CheckHighlightPin(self.pin:GetHighlightType(), self.pin, self.pin.Texture, AREAPOI_HIGHLIGHT_PARAMS);
@@ -432,7 +433,7 @@ local function AddLootTooltip(tooltip, pin, isLink)
 		end
 	end
 		
-	-- Sort loot by upgrades first, then by quality, then by drop chance and finally by name
+	-- Sort loot by the order chosen in the options
 	table.sort(itemsIDsFiltered, function(a, b)
 		return RSLoot.CompareItems(chances, a[1], a[3], a[8], b[1], b[3], b[8])
 	end)

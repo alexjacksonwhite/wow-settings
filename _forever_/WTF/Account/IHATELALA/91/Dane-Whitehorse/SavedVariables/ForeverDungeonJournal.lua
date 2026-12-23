@@ -10,15 +10,16 @@ ForeverDungeonJournalCharacterDB = {
 ["ironforge, dun morogh"] = true,
 ["lakeshire, redridge"] = true,
 ["rut'theran village, teldrassil"] = true,
+["sentinel hill, westfall"] = true,
 ["stormwind, elwynn"] = true,
 },
 ["flightPointsVersion"] = 2,
 ["hearthSpot"] = {
-["mapID"] = 1429,
-["name"] = "Goldshire",
+["mapID"] = 1415,
+["name"] = "Sentinel Hill",
 ["v"] = 2,
-["x"] = 0.4372129440307617,
-["y"] = 0.6585056781768799,
+["x"] = 0.4214489459991455,
+["y"] = 0.7720551490783691,
 },
 ["hiddenDungeons"] = {
 },
@@ -38,7 +39,10 @@ ForeverDungeonJournalCharacterDB = {
 },
 ["weaponTypes"] = {
 },
+["wskills"] = {
 },
+},
+["realLastCount"] = 0,
 ["rpgBosses"] = {
 },
 ["rpgIntroSeen"] = true,
@@ -50,6 +54,9 @@ ForeverDungeonJournalCharacterDB = {
 ["race"] = "Human",
 },
 ["rpgQuests"] = {
+[166] = true,
+[214] = true,
+[92753] = true,
 },
 ["runLog"] = {
 ["nextID"] = 1,

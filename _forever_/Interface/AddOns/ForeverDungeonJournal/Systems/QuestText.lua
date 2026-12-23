@@ -1062,14 +1062,16 @@ do
 
                 local own = FDJ.LocalizeObjectives and FDJ.LocalizeObjectives(id, list, goal)
                 if own then
-                    for _, line in ipairs(own) do lines[#lines + 1] = { CountFirst(line[1]), line[2] } end
+
+                    local kinds = #own == #list
+                    for i, line in ipairs(own) do lines[#lines + 1] = { CountFirst(line[1]), line[2], kinds and type(list[i]) == "table" and list[i].type or nil } end
                     return lines
                 end
                 for i, objective in ipairs(list) do
                     local text = type(objective) == "table" and Plain(objective.text) or nil
                     if type(text) == "string" and text ~= "" then
                         local named, done = FDJ.ObjectiveLineOverride(id, text, FDJ.ObjectiveDone(id, i, objective))
-                        lines[#lines + 1] = { FDJ.ObjectiveDoneText(named ~= text and named or CountFirst(text), done), done }
+                        lines[#lines + 1] = { FDJ.ObjectiveDoneText(named ~= text and named or CountFirst(text), done), done, objective.type }
                     end
                 end
                 if #lines == 0 and #list == 0 and LogIndex(id) then
@@ -1097,7 +1099,16 @@ do
 
 
 
-    local function ObjectiveText(id, indent, goal)
+
+
+
+
+
+
+
+
+    FDJ.LOOT_LINE_ICON = "|TInterface\\AddOns\\ForeverDungeonJournal\\Media\\TrashDropsIcon:14|t "
+    local function ObjectiveText(id, indent, goal, lootIcon)
         local parts = {}
         local twin = FDJ.QUEST_TWINS and FDJ.QUEST_TWINS[id]
         if twin and FDJ.IsQuestInLog and FDJ.IsQuestInLog(twin) then id = twin end
@@ -1107,7 +1118,7 @@ do
             if finished then
                 color = text:find("%d+%s*/%s*%d+") and Hex(GREY) or "|cffffffff"
             end
-            parts[#parts + 1] = (indent or "") .. color .. text .. "|r"
+            parts[#parts + 1] = (indent or "") .. color .. ((lootIcon and line[3] == "item") and FDJ.LOOT_LINE_ICON or "") .. text .. "|r"
         end
         return parts
     end
@@ -1211,6 +1222,12 @@ do
         local ok, n = pcall(count, id)
         n = ok and Plain(n) or nil
         if type(n) == "number" and n > 0 then return id end
+        local alt = tonumber(quest.startItemAlt)
+        if alt and alt > 0 then
+            ok, n = pcall(count, alt)
+            n = ok and Plain(n) or nil
+            if type(n) == "number" and n > 0 then return alt end
+        end
         return nil
     end
 
@@ -1606,7 +1623,20 @@ do
             if type(step) == "table" then
                 local id = step.id
                 local details = (id and FDJ.QUEST_PREREQ_DETAILS and FDJ.QUEST_PREREQ_DETAILS[id]) or {}
-                local entry = { step = step, index = index, details = details, name = combined and T("CHAIN_PICK_ONE") or Field(id, "name", step.name or ""), combined = combined ~= nil }
+
+
+
+
+                if type(step.details) == "table" then
+                    if not step.fdjDetails or step.fdjDetailsOf ~= details then
+                        local merged = {}
+                        for k, v in pairs(details) do merged[k] = v end
+                        for k, v in pairs(step.details) do merged[k] = v end
+                        step.fdjDetails, step.fdjDetailsOf = merged, details
+                    end
+                    details = step.fdjDetails
+                end
+                local entry = { step = step, index = index, details = details, name = combined and T((FDJ.CHAIN_CHOICE_GIVEN and type(chain[index]) == "table" and FDJ.CHAIN_CHOICE_GIVEN[chain[index].choice]) and "CHAIN_GIVEN_ONE" or "CHAIN_PICK_ONE") or Field(id, "name", step.name or ""), combined = combined ~= nil }
                 if combined then entry.arrowName = combined[1] end
                 entry.label = ((FDJ.ChainStepNumber and FDJ.ChainStepNumber(chain, index)) or index) .. ". "
                 if step.itemStep or type(id) ~= "number" then
@@ -3252,6 +3282,38 @@ do
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+    FDJ.ChainHoldTurnIn = function(steps, i)
+        local ready = steps[i]
+        local who = ready and ready.details and ready.details.turnin
+        if type(who) ~= "string" or who == "" then return nil end
+        local function YardsTo(spot)
+            if not (FDJ.YardsToSpot and type(spot) == "table") then return nil end
+            local ok, yards = pcall(FDJ.YardsToSpot, spot)
+            return ok and tonumber(yards) or nil
+        end
+        local near = YardsTo(ready.turnin)
+        if near and near <= 400 then return nil end
+        local best, bestYards
+        for k = i + 1, #steps do
+            local e = steps[k]
+            if e.state == "log" and e.goTo and e.details and e.details.turnin == who then
+                local yards = YardsTo(e.turnin)
+                if not best or (yards and (not bestYards or yards < bestYards)) then best, bestYards = e, yards end
+            end
+        end
+        return best
+    end
     local followed = {}
     local function ArrowChains()
         local db = CharDB()
@@ -3283,11 +3345,13 @@ do
                         spot, title, turnIn, goTo = info.turnin, info.name, not info.goTo, info.goTo
                     elseif info.state == "todo" then
                         local pending = false
-                        for _, entry in ipairs(ChainSteps(info)) do
+                        local steps = ChainSteps(info)
+                        for i, entry in ipairs(steps) do
                             if entry.state == "next" then
                                 pending, spot, title, goTo = true, entry.start, (entry.arrowName or entry.name), entry.goTo
                                 break
                             elseif entry.state == "log" or entry.state == "ready" then
+                                if entry.state == "ready" then entry = FDJ.ChainHoldTurnIn(steps, i) or entry end
                                 pending, spot, title, turnIn, goTo = true, entry.turnin, (entry.arrowName or entry.name), not entry.goTo, entry.goTo
                                 break
                             end
@@ -3464,6 +3528,9 @@ do
         local on = not IsTracked(name)
         if on then
             list[#list + 1] = name
+
+
+            if FDJ.ResetWaypointDone then FDJ.ResetWaypointDone(name) end
 
 
             if FDJ.DB[name].questChainPage then

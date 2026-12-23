@@ -53,3 +53,5 @@ OPie_Classic: disabled
 Blizzard_CombatText: enabled
 BetterBlizzFrames: disabled
 AllTheThings: disabled
+LittleWigs_Forever: enabled
+BigWigs_Forever: enabled

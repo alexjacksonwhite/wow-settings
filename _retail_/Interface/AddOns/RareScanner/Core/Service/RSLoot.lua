@@ -81,19 +81,28 @@ function RSLoot.IsUpgrade(itemID, itemLink)
 	return lowestEquippedLevel ~= nil and itemLevel > lowestEquippedLevel
 end
 
--- Sort criteria of the loot: upgrades first, then quality, then drop chance and finally name
+-- Sort criteria of the loot depending on the order chosen in the options:
+--   upgrade: upgrades, quality, drop chance and name
+--   quality: quality, drop chance and name
+--   drop chance: drop chance, quality and name
 function RSLoot.CompareItems(chances, itemIDA, qualityA, isUpgradeA, itemIDB, qualityB, isUpgradeB)
-	if (isUpgradeA ~= isUpgradeB) then
+	local lootOrder = RSConfigDB.GetLootOrder()
+	if (lootOrder == RSConstants.LOOT_ORDER_UPGRADE and isUpgradeA ~= isUpgradeB) then
 		return isUpgradeA
 	end
 
 	qualityA, qualityB = qualityA or 1, qualityB or 1
+	local chanceA = tonumber(chances[itemIDA]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE
+	local chanceB = tonumber(chances[itemIDB]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE
+
+	if (lootOrder == RSConstants.LOOT_ORDER_DROP_CHANCE and chanceA ~= chanceB) then
+		return chanceA > chanceB
+	end
+
 	if (qualityA ~= qualityB) then
 		return qualityA > qualityB
 	end
 
-	local chanceA = tonumber(chances[itemIDA]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE
-	local chanceB = tonumber(chances[itemIDB]) or RSConstants.LOOT_DEFAULT_DROP_CHANCE
 	if (chanceA ~= chanceB) then
 		return chanceA > chanceB
 	end

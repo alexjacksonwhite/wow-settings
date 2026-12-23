@@ -30,6 +30,7 @@ local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSRoutines = private.ImportLib("RareScannerRoutines")
+local RSProvider = private.ImportLib("RareScannerProvider")
 
 
 ---============================================================================
@@ -48,7 +49,6 @@ local function HandleEntityWithoutVignette(rareScannerButton, unitID, trackingSy
 	
 	local unitType, _, _, _, _, entityID = strsplit("-", unitGuid)
 	if (unitType == "Creature" or unitType == "Vehicle") then
-		RSTelemetry.OnCreatureSeen(unitGuid)
 		local npcID = entityID and tonumber(entityID) or nil
 		
 		-- Ignore if friendly
@@ -698,8 +698,24 @@ local function OnPlayerLogin(rareScannerButton)
 	if (RSConfigDB.IsScanningSoftInteract()) then
 		RSEventHandler.UpdateSoftInteractCVars(true)
 	end
-	
+
+	-- The holidays are not available until the calendar is loaded
+	local currentCalendarTime = C_DateAndTime.GetCurrentCalendarTime()
+	C_Calendar.SetAbsMonth(currentCalendarTime.month, currentCalendarTime.year)
+	rareScannerButton:RegisterEvent("CALENDAR_UPDATE_EVENT_LIST")
+	C_Calendar.OpenCalendar()
+
 	rareScannerButton:UnregisterEvent("PLAYER_LOGIN")
+end
+
+---============================================================================
+-- Event: CALENDAR_UPDATE_EVENT_LIST
+-- Fired when the calendar events are loaded
+---============================================================================
+
+local function OnCalendarUpdateEventList(rareScannerButton)
+	RSProvider.RefreshAllDataProviders()
+	rareScannerButton:UnregisterEvent("CALENDAR_UPDATE_EVENT_LIST")
 end
 
 function RSEventHandler.UpdateSoftInteractCVars(enable)
@@ -944,6 +960,8 @@ local vignetteUpdatedDelay
 local function HandleEvent(rareScannerButton, event, ...) 
 	if (event == "PLAYER_LOGIN") then
 		OnPlayerLogin(rareScannerButton)
+	elseif (event == "CALENDAR_UPDATE_EVENT_LIST") then
+		OnCalendarUpdateEventList(rareScannerButton)
 	elseif (event == "VIGNETTE_MINIMAP_UPDATED") then
 		OnVignetteMinimapUpdated(rareScannerButton, ...)
 	elseif (event == "VIGNETTES_UPDATED") then

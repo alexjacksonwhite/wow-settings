@@ -2,13 +2,18 @@
 --
 -- The addon's page under Options -> AddOns, and the saved tables behind it
 -- (LFGForeverDB account-wide; LFGForeverCharDB per character, for the Ask to
--- Join and Invite messages): the whisper log size, Auto-whisper on Ask to Join
--- and on Invite, each with its message; a Search section (Show all level
--- activities, Show suggested level ranges, the two guild / friend mark
--- options, Sort players by); and a Miscellaneous section (the Open LFG Forever
--- key binding, Player ratings, Show minimap button, a sentence about the
--- language packs, a Report a bug button, a Reset window position and size
--- button).
+-- Join and Invite messages), in five sections: Whispers (the whisper log size,
+-- Auto-whisper on Ask to Join and on Invite, each with its message, Enable
+-- advanced messaging); Search
+-- (Show all level activities, Show suggested level ranges, the two guild /
+-- friend mark options, Sort players by, Show listing notes); Raid manager
+-- (Enable Raid manager); Player ratings (Enable player ratings, Ask for a
+-- note when rating, a Reset player ratings and notes button); and
+-- Miscellaneous (the Open LFG Forever key binding, Show minimap button,
+-- Enable chat messages, Show character links, Character link region, Window
+-- scale, a Report a bug button, a Reset window position and size button, a
+-- sentence about the language packs).
+-- .claude/rules/settings-page-sections.md
 --
 -- BLIZZARD'S OWN SETTINGS PANEL, BUILT FROM ITS OWN CONTROLS -- the pattern
 -- BugSack uses on this very client (examples/BugSack/config.lua, whose Forever
@@ -54,6 +59,11 @@ end
 -- 50 to 500 in steps of 50, around the default of 200 -- a slider rather than a
 -- text box, so no value outside the range can be entered at all.
 local WHISPER_LOG_SIZE_MIN, WHISPER_LOG_SIZE_MAX, WHISPER_LOG_SIZE_STEP = 50, 500, 50
+
+-- Window scale moves in steps of 5%, Edit Mode's step for the Group Finder
+-- icon's Size over the same 50% to 150% (EditModeSettingDisplayInfo.lua:1487-1499).
+-- Its range is the saved key's (core/db.lua).
+local WINDOW_SCALE_STEP = 0.05
 
 local WHISPER_LOG_SIZE_LABEL = L.SETTINGS_WHISPER_LOG_SIZE_LABEL
 local WHISPER_LOG_SIZE_TOOLTIP = L.SETTINGS_WHISPER_LOG_SIZE_TOOLTIP
@@ -369,11 +379,81 @@ local function PlayerSortOptions()
 end
 
 -------------------------------------------------------
+---------- Character link region (Miscellaneous)
+-------------------------------------------------------
+-- Which region View character armory and View Warcraft Logs link to
+-- (core/main.lua): Auto, the game's own region, or one of the four.
+-- Blizzard's dropdown row, built as Sort players by is; the names alone say what each option is, so no option
+-- has a tooltip line. Read when a link is built, so it needs no change event.
+-- .claude/rules/armory-link.md
+
+--- The options, in LFGF.ARMORY_REGIONS' order. A FUNCTION, as Blizzard's
+--- menu calls it every time it is built (:524-526); each option is saved by
+--- its name.
+local function ArmoryRegionOptions()
+	local words = {
+		auto = L.ARMORY_REGION_AUTO,
+		us = L.ARMORY_REGION_US,
+		eu = L.ARMORY_REGION_EU,
+		kr = L.ARMORY_REGION_KR,
+		tw = L.ARMORY_REGION_TW,
+	}
+	local container = Settings.CreateControlTextContainer()                 -- :261
+	for _, region in ipairs(LFGF.ARMORY_REGIONS) do
+		container:Add(region, words[region])
+	end
+	return container:GetData()
+end
+
+-------------------------------------------------------
+---------- Player ratings
+-------------------------------------------------------
+-- A section of its own, right after Raid manager, by the author's decisions
+-- (settings-page-sections.md): Enable player ratings, Ask for a note when
+-- rating, Warn about 1-star players, Export and Import ratings and notes,
+-- then Reset player ratings and notes. Headed with the Player ratings
+-- tab's own title (L.PLAYER_RATINGS), as Whispers and Raid manager are with
+-- theirs; the checkbox has words of its own, worded like Enable Raid manager.
+
+-- Reset player ratings and notes: one of Blizzard's own button rows, the
+-- section's last, by the author's decisions: the label names what is reset,
+-- the button is Blizzard's RESET, the window row's shape. Unlike that row it
+-- does not act at once: the click only opens a popup that counts what will go
+-- (core/playerratings.lua), and Okay there deletes every rating and note of
+-- the account. Blizzard's Defaults never deletes them (ResetOnDefaults
+-- below). .claude/rules/reset-player-ratings.md
+
+--- The Reset button's click. LFGF.ShowResetPlayerRatings is looked up when
+--- the button is clicked: core/playerratings.lua loads after this file.
+local function ShowResetPlayerRatings()
+	LFGF.ShowResetPlayerRatings()
+end
+
+-- Export and Import ratings and notes: two of Blizzard's button rows, right
+-- before the Reset row, by the author's decisions: the label names what
+-- moves, the button the action (Import is Blizzard's own word). Each click
+-- only opens its popup (core/ratingsexport.lua); the Import popup adds what
+-- you do not have, and nothing is ever replaced. Blizzard's Defaults opens
+-- neither. .claude/rules/ratings-export-import.md
+
+--- The Export button's click. LFGF.ShowExportRatings is looked up when the
+--- button is clicked: core/ratingsexport.lua loads after this file.
+local function ShowExportRatings()
+	LFGF.ShowExportRatings()
+end
+
+--- The Import button's click, looked up the same way.
+local function ShowImportRatings()
+	LFGF.ShowImportRatings()
+end
+
+-------------------------------------------------------
 ---------- Miscellaneous
 -------------------------------------------------------
--- The last section, six rows in the author's order: the key binding, Player
--- ratings, Show minimap button, the language packs sentence, Report a bug,
--- Reset window position. Headed with Blizzard's own string by
+-- The last section, nine rows in the author's order: the key binding, Show
+-- minimap button, Enable chat messages, Show character links, Character link
+-- region, Window scale, Report a bug, Reset window position and size, the
+-- language packs sentence. Headed with Blizzard's own string by
 -- default (MISCELLANEOUS, GlobalStrings/enUS.lua:14324, through core/locale.lua),
 -- so it is translated with the client unless a language pack replaces it.
 -- Until 0.8.0-dev.3 the first two had headers of their own, Minimap and
@@ -453,9 +533,10 @@ end
 -- (GlobalStrings/enUS.lua:18662), the action -- the Report a bug row's shape.
 -- It resets AT ONCE, with no popup, by the author's decision: it is harmless,
 -- and a drag undoes it. LFGF.ResetWindowPosition (core/window.lua) forgets the
--- saved position and size and, if the window exists, gives it the default
--- size and moves it to where it first opens (centred across, top level with
--- Blizzard's Group Finder); it is resolved at CALL time because window.lua
+-- saved position and size and this character's Compact mode and, if the
+-- window exists, ends Compact mode, gives it the default size and moves it
+-- to where it first opens (centred across, top level with Blizzard's Group
+-- Finder); it is resolved at CALL time because window.lua
 -- loads after this file. "Window position" until the window could be resized.
 local RESET_WINDOW_LABEL = L.SETTINGS_RESET_WINDOW_LABEL
 local RESET_WINDOW_TOOLTIP = L.SETTINGS_RESET_WINDOW_TOOLTIP
@@ -504,8 +585,8 @@ local function ResetOnDefaults()
 	-- forgotten, above. Before the new plan below, so it is placed by the
 	-- Auto size, not the one chosen before.
 	LFGF.SaveValue("raidLootRules", nil)
-	-- And a new plan by those cells: everyone placed again, a bench by hand
-	-- forgotten (decision G61). The seats are kept from the load whether or
+	-- And a new plan by those cells: everyone placed again, whatever was
+	-- moved by hand (decision G61). The seats are kept from the load whether or
 	-- not the window was built (core/raidmanager_placement.lua). A built Raid
 	-- manager re-seated them through its cells part when the templates were
 	-- forgotten, above, so only a window not built yet is re-seated here:
@@ -531,6 +612,15 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	-- headers and button rows below (Blizzard_ImplementationReadme.lua:13).
 	local category, layout = Settings.RegisterVerticalLayoutCategory(LFGF.TITLE) -- :154
 
+	-- Whispers: the page's first section, a header, then the whisper log size,
+	-- Whisper in a popup, and both auto-whispers with their messages. Named
+	-- with the Whispers tab's own title, as Raid manager's header is its
+	-- tab's, so every language pack already has the word. Blizzard's own
+	-- header element (Blizzard_SettingControls.lua:112), as the other three
+	-- sections are.
+	-- .claude/rules/settings-page-sections.md
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L.WHISPERS_TAB_TITLE))
+
 	local setting = RegisterSetting(category, "whisperLogSize", WHISPER_LOG_SIZE_LABEL)
 
 	local options = Settings.CreateSliderOptions(                           -- :309
@@ -548,6 +638,13 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	Settings.SetOnValueChangedCallback(SAVED.whisperLogSize.variable, function(_, _, value) -- :665
 		EventRegistry:TriggerEvent(LFGF.EVENT_WHISPER_LOG_SIZE_CHANGED, value)
 	end)
+
+	-- Whisper in a popup: Blizzard's own checkbox row. No change event:
+	-- LFGF.OpenWhisper and the menus' Whisper read it on every click, and
+	-- Blizzard's Defaults puts it back on as a registered setting.
+	-- .claude/rules/whisper-popup.md
+	local whisperInPopup = RegisterSetting(category, "whisperInPopup", L.SETTINGS_WHISPER_IN_POPUP_LABEL)
+	Settings.CreateCheckbox(category, whisperInPopup, L.SETTINGS_WHISPER_IN_POPUP_TOOLTIP)
 
 	-- Auto-whisper on Ask to Join: Blizzard's own checkbox row (:388), then the
 	-- message row under it, indented and usable only while it is ticked. The
@@ -617,6 +714,18 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	inviteMessageData.parentSetting = inviteAutoWhisper
 	layout:AddInitializer(Settings.CreateSettingInitializer(MESSAGE_ROW_TEMPLATE, inviteMessageData))
 
+	-- Enable advanced messaging: the last row of Whispers, off by default.
+	-- While it is on, the Filters tab shows its two Add to whispers boxes and
+	-- their text is added to the whispers; its change is announced, so the
+	-- boxes and the window's height follow at once.
+	-- .claude/rules/whisper-addition.md
+	local advancedMessaging = RegisterSetting(category, "advancedMessaging",
+		L.SETTINGS_ENABLE_ADVANCED_MESSAGING_LABEL)
+	Settings.CreateCheckbox(category, advancedMessaging, L.SETTINGS_ADVANCED_MESSAGING_TOOLTIP)
+	Settings.SetOnValueChangedCallback(SAVED.advancedMessaging.variable, function(_, _, value)
+		EventRegistry:TriggerEvent(LFGF.EVENT_ADVANCED_MESSAGING_CHANGED, value)
+	end)
+
 	-- Search: a header, then Show all level activities (Blizzard's Group Finder
 	-- has the same option), Show suggested level ranges (which it has not), the
 	-- two marks, Sort players by and Show listing notes.
@@ -674,35 +783,67 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 		EventRegistry:TriggerEvent(LFGF.EVENT_RAID_MANAGER_CHANGED, value)
 	end)
 
-	-- Miscellaneous: the header, then the key binding, Player ratings, Ask for
-	-- a note when rating, Show minimap button, Enable chat messages, Report
-	-- a bug, Reset window position, and the language packs sentence last.
-	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L.MISCELLANEOUS))
+	-- Player ratings: a section of its own, right after Raid manager, headed
+	-- with the tab's own title. Enable player ratings, Ask for a note when
+	-- rating, Warn about 1-star players, Export and Import ratings and notes,
+	-- then Reset player ratings and notes.
+	-- .claude/rules/settings-page-sections.md
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L.PLAYER_RATINGS))
 
-	layout:AddInitializer(KeybindingRow())
-
-	-- Player ratings: one of Blizzard's checkbox rows, on by default. While it
-	-- is on, the window has a third tab where recent allies are rated
+	-- Enable player ratings: one of Blizzard's checkbox rows, on by default.
+	-- While it is on, the window has a third tab where recent allies are rated
 	-- (core/playerratings.lua); its change is announced, the minimap button's
-	-- way, so the tab comes and goes at once. The label is the tab's own title,
-	-- and the tooltip one sentence on what the feature is for.
-	-- .claude/rules/player-ratings.md
-	local showPlayerRatings = RegisterSetting(category, "showPlayerRatings", L.PLAYER_RATINGS)
+	-- way, so the tab comes and goes at once. Worded like Enable Raid manager,
+	-- under a header with the tab's title; the tooltip is one sentence on what
+	-- the feature is for. .claude/rules/player-ratings.md
+	local showPlayerRatings = RegisterSetting(category, "showPlayerRatings",
+		L.SETTINGS_ENABLE_PLAYER_RATINGS_LABEL)
 	Settings.CreateCheckbox(category, showPlayerRatings, L.SETTINGS_PLAYER_RATINGS_TOOLTIP)
 	Settings.SetOnValueChangedCallback(SAVED.showPlayerRatings.variable, function(_, _, value)
 		EventRegistry:TriggerEvent(LFGF.EVENT_PLAYER_RATINGS_CHANGED, value)
 	end)
 
-	-- Ask for a note when rating: one of Blizzard's checkbox rows, OFF by
-	-- default, right after Player ratings, by the author's decisions. A star
-	-- click reads it (core/playerratings.lua), so it needs no change event. A
-	-- plain row, not a child of Player ratings: tying the two would write onto
-	-- Blizzard's initializer (SetParentInitializer), which taints the settings
-	-- list (.claude/rules/settings-list-taint.md). With Player ratings off the
-	-- stars are hidden, so it does nothing then. .claude/rules/player-notes.md
+	-- Ask for a note when rating: one of Blizzard's checkbox rows, ON by
+	-- default, right after Enable player ratings, by the author's decisions. A
+	-- star click reads it (core/playerratings.lua), so it needs no change
+	-- event. A plain row, not a child of Enable player ratings: tying the two
+	-- would write onto Blizzard's initializer (SetParentInitializer), which
+	-- taints the settings list (.claude/rules/settings-list-taint.md). With
+	-- Player ratings off the stars are hidden, so it does nothing then.
+	-- .claude/rules/player-notes.md
 	local askForPlayerNote = RegisterSetting(category, "askForPlayerNote",
 		L.SETTINGS_ASK_FOR_PLAYER_NOTE_LABEL)
 	Settings.CreateCheckbox(category, askForPlayerNote, L.SETTINGS_ASK_FOR_PLAYER_NOTE_TOOLTIP)
+
+	-- Warn about 1-star players: one of Blizzard's checkbox rows, ON by
+	-- default, by the author's decisions. The popup reads it on every join
+	-- (core/onestarwarning.lua), and its own "Don't show this again" box
+	-- writes it, so it needs no change event. A plain row for the same reason
+	-- as the one above. .claude/rules/one-star-warning-popup.md
+	local warnAboutOneStarPlayers = RegisterSetting(category, "warnAboutOneStarPlayers",
+		L.SETTINGS_WARN_ABOUT_ONE_STAR_LABEL)
+	Settings.CreateCheckbox(category, warnAboutOneStarPlayers, L.SETTINGS_WARN_ABOUT_ONE_STAR_TOOLTIP)
+
+	-- Export, then Import ratings and notes: Blizzard's button rows, FALSE for
+	-- search tags, as every button row on this page (the reason is at Report
+	-- a bug below).
+	layout:AddInitializer(CreateSettingsButtonInitializer(L.SETTINGS_EXPORT_RATINGS_LABEL,
+		L.EXPORT, ShowExportRatings, L.SETTINGS_EXPORT_RATINGS_TOOLTIP, false))
+	layout:AddInitializer(CreateSettingsButtonInitializer(L.SETTINGS_IMPORT_RATINGS_LABEL,
+		L.IMPORT, ShowImportRatings, L.SETTINGS_IMPORT_RATINGS_TOOLTIP, false))
+
+	-- Reset player ratings and notes, the section's last row: Blizzard's
+	-- button row, FALSE for search tags, as every button row on this page
+	-- (the reason is at Report a bug below).
+	layout:AddInitializer(CreateSettingsButtonInitializer(L.SETTINGS_RESET_PLAYER_RATINGS_LABEL,
+		L.RESET, ShowResetPlayerRatings, L.SETTINGS_RESET_PLAYER_RATINGS_TOOLTIP, false))
+
+	-- Miscellaneous: the header, then the key binding, Show minimap button,
+	-- Enable chat messages, Show character links, Character link region, Window
+	-- scale, Report a bug, Reset window position, and the language packs sentence last.
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L.MISCELLANEOUS))
+
+	layout:AddInitializer(KeybindingRow())
 
 	-- Show minimap button. Its change is re-announced over EventRegistry, the
 	-- whisper log size's pattern above, so core/minimap.lua shows or hides the
@@ -724,6 +865,39 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 		L.SETTINGS_ENABLE_CHAT_MESSAGES_LABEL)
 	Settings.CreateCheckbox(category, showChatMessages, L.SETTINGS_CHAT_MESSAGES_TOOLTIP)
 
+	-- Show character links: one checkbox for View character armory and View
+	-- Warcraft Logs, ON by default, right above their region, by the author's
+	-- decisions. Read when a menu is built (core/main.lua), so it needs no
+	-- change event. .claude/rules/warcraft-logs-link.md
+	local showCharacterLinks = RegisterSetting(category, "showCharacterLinks",
+		L.SETTINGS_SHOW_CHARACTER_LINKS_LABEL)
+	Settings.CreateCheckbox(category, showCharacterLinks, L.SETTINGS_SHOW_CHARACTER_LINKS_TOOLTIP)
+
+	-- Character link region: right after Show character links, Auto by default,
+	-- account-wide, by the author's decisions. .claude/rules/armory-link.md
+	local armoryRegion = RegisterSetting(category, "armoryRegion",
+		L.SETTINGS_CHARACTER_LINK_REGION_LABEL)
+	Settings.CreateDropdown(category, armoryRegion, ArmoryRegionOptions,      -- :410
+		L.SETTINGS_CHARACTER_LINK_REGION_TOOLTIP)
+
+	-- Window scale: one of Blizzard's slider rows, right after Character link
+	-- region and right before Report a bug, 50% to 150% (the saved key's
+	-- min and max, which its reader checks) in steps of 5%, 100% by default,
+	-- account-wide, by the author's decisions. The value reads as a percent
+	-- by Blizzard's own formatter, the one its guide hands a slider
+	-- (Blizzard_ImplementationReadme.lua:139), rounded so a step's float
+	-- reads whole (FormattingUtil.lua:123-136). The window takes a change at
+	-- once through LFGF.EVENT_WINDOW_SCALE_CHANGED (core/window.lua); Reset
+	-- window position and size writes 100% back. .claude/rules/window-scale.md
+	local windowScale = RegisterSetting(category, "windowScale", L.SETTINGS_WINDOW_SCALE_LABEL)
+	local scaleOptions = Settings.CreateSliderOptions(SAVED.windowScale.min, SAVED.windowScale.max,
+		WINDOW_SCALE_STEP)
+	scaleOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, FormatPercentageRounded)
+	Settings.CreateSlider(category, windowScale, scaleOptions, L.SETTINGS_WINDOW_SCALE_TOOLTIP)
+	Settings.SetOnValueChangedCallback(SAVED.windowScale.variable, function(_, _, value)
+		EventRegistry:TriggerEvent(LFGF.EVENT_WINDOW_SCALE_CHANGED, value)
+	end)
+
 	-- Report a bug, then Reset window position: Blizzard's own button rows
 	-- (Blizzard_SettingControls.lua:1014), added the way BugSack adds its Wipe
 	-- button on this client. The fifth argument must not be nil (:1019).
@@ -735,6 +909,7 @@ EventUtil.ContinueOnAddOnLoaded(addonName, function()
 	-- Blizzard adds its own (Mainline/AudioOverrides.lua:5).
 	layout:AddInitializer(CreateSettingsButtonInitializer(REPORT_BUG_LABEL,
 		REPORT_BUG_BUTTON, ShowReportBug, REPORT_BUG_TOOLTIP, false))
+
 	layout:AddInitializer(CreateSettingsButtonInitializer(RESET_WINDOW_LABEL,
 		L.RESET, ResetWindowPosition, RESET_WINDOW_TOOLTIP, false))
 

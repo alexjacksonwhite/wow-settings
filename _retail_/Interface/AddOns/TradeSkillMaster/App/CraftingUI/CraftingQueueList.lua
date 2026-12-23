@@ -34,7 +34,7 @@ local EXPANDER_TEXTURE_COLLAPSED = "iconPack.12x12/Caret/Right"
 local EDIT_TEXTURE = "iconPack.12x12/Edit"
 local DELETE_TEXTURE = "iconPack.12x12/Close/Default"
 local ATTENTION_TEXTURE = "iconPack.12x12/Attention"
-local ICON_SIZE = 12
+local ICON_SIZE = 14
 
 ---@alias CraftingQueueListMatIterFunc fun(recipeString: string): function, any, any
 
@@ -45,6 +45,7 @@ local ICON_SIZE = 12
 -- ============================================================================
 
 local CraftingQueueList = UIElements.Define("CraftingQueueList", "List")
+CraftingQueueList.ROW_HEIGHT = 24
 CraftingQueueList:_AddActionScripts("OnNextCraftChanged", "OnNumUpdated", "OnRowMouseDown", "OnRowClick")
 
 
@@ -247,7 +248,7 @@ function CraftingQueueList.__protected:_HandleRowAcquired(row)
 	local name = row:AddText("name")
 	name:SetHeight(self.ROW_HEIGHT)
 	name:SetJustifyH("LEFT")
-	name:TSMSetFont("display/regular/x-small")
+	name:TSMSetFont("display/regular/small")
 	row:AddTooltipRegion("nameTooltip", name, self:__closure("_GetNameTooltip"))
 
 	-- Edit icon
@@ -259,7 +260,7 @@ function CraftingQueueList.__protected:_HandleRowAcquired(row)
 	local qty = row:AddText("qty")
 	qty:SetHeight(self.ROW_HEIGHT)
 	qty:SetJustifyH("RIGHT")
-	qty:TSMSetFont("numeric/regular/x-small")
+	qty:TSMSetFont("numeric/regular/small")
 
 	-- Layout the row
 	local colSpacing = Theme.GetColSpacing()

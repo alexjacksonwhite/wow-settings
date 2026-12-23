@@ -6,6 +6,7 @@
 
 local App = select(2, ...).App
 local L = App.Locale.GetTable()
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 
@@ -77,7 +78,7 @@ function MailSendTextDialog:Acquire()
 			:AddChild(UIElements.New("SmallTertiaryActionButton", "clearAll")
 				:SetWidth("AUTO")
 				:SetPadding(8, 8, 0, 0)
-				:SetText(L["Clear All"])
+				:SetText(GlobalStrings.Get("CLEAR_ALL"))
 				:SetDisabled(textEmptyPublisher)
 				:SetAction("OnClick", "ACTION_CLEAR_ALL")
 			)

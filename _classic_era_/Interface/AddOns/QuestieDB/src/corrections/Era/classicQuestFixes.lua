@@ -51,6 +51,7 @@ function QuestieQuestFixes:LoadFactionFixes()
         },
         [1198] = { -- In Search of Thaelrid
             [questKeys.nextQuestInChain] = 0,
+            [questKeys.reputationReward] = {{factionIDs.ARGENT_DAWN,150}},
         },
         [1393] = { -- Galen's Escape
             [questKeys.reputationReward] = {{factionIDs.HORDE, 50}},
@@ -63,6 +64,24 @@ function QuestieQuestFixes:LoadFactionFixes()
         },
         [1953] = { -- Return to the Marsh
             [questKeys.startedBy] = {{3048, 4568, 5885}},
+        },
+        [2278] = { -- The Platinum Discs
+            [questKeys.nextQuestInChain] = 2280,
+        },
+        [2741] = { -- The Super Egg-O-Matic
+            [questKeys.reputationReward] = {{factionIDs.THUNDER_BLUFF, 100}},
+        },
+        [2747] = { -- An Extraordinary Egg
+            [questKeys.reputationReward] = {{factionIDs.THUNDER_BLUFF, 10}},
+        },
+        [2748] = { -- A Fine Egg
+            [questKeys.reputationReward] = {{factionIDs.THUNDER_BLUFF, 10}},
+        },
+        [2749] = { -- An Ordinary Egg
+            [questKeys.reputationReward] = {{factionIDs.THUNDER_BLUFF, 10}},
+        },
+        [2750] = { -- A Bad Egg
+            [questKeys.reputationReward] = {{factionIDs.THUNDER_BLUFF, 10}},
         },
         [2861] = { -- Tabetha's Task
             [questKeys.startedBy] = {{4568, 5885}},
@@ -360,6 +379,24 @@ function QuestieQuestFixes:LoadFactionFixes()
         },
         [1953] = { -- Return to the Marsh
             [questKeys.startedBy] = {{5144, 5497}},
+        },
+        [2278] = { -- The Platinum Discs
+            [questKeys.nextQuestInChain] = 2279,
+        },
+        [2741] = { -- The Super Egg-O-Matic
+            [questKeys.reputationReward] = {{factionIDs.DARNASSUS, 100}},
+        },
+        [2747] = { -- An Extraordinary Egg
+            [questKeys.reputationReward] = {{factionIDs.DARNASSUS, 10}},
+        },
+        [2748] = { -- A Fine Egg
+            [questKeys.reputationReward] = {{factionIDs.DARNASSUS, 10}},
+        },
+        [2749] = { -- An Ordinary Egg
+            [questKeys.reputationReward] = {{factionIDs.DARNASSUS, 10}},
+        },
+        [2750] = { -- A Bad Egg
+            [questKeys.reputationReward] = {{factionIDs.DARNASSUS, 10}},
         },
         [2861] = { -- Tabetha's Task
             [questKeys.startedBy] = {{5144, 5497}},

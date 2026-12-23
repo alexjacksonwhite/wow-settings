@@ -28,7 +28,7 @@ local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 local private = {
 	optionalMatTemp = {},
 }
-local ICON_SIZE = 12
+local ICON_SIZE = 14
 local ICON_SPACING = 4
 local DIALOG_ICON_SIZE = 32
 local DIALOG_OPTION_SPACING = 10
@@ -43,6 +43,7 @@ local TIER_SELECTOR_HEIGHT = 16
 -- ============================================================================
 
 local CraftingMatList = UIElements.Define("CraftingMatList", "List")
+CraftingMatList.ROW_HEIGHT = 24
 CraftingMatList._STATE_SCHEMA = CraftingMatList._STATE_SCHEMA:Extend("CraftingMatListState")
 	:AddOptionalStringField("dialogMatString")
 	:AddNumberField("dialogTotalQuantity", 0)
@@ -344,13 +345,13 @@ function CraftingMatList.__protected:_HandleRowAcquired(row)
 	-- Add the item text
 	local item = row:AddText("item")
 	item:SetHeight(self.ROW_HEIGHT)
-	item:TSMSetFont("display/regular/x-small")
+	item:TSMSetFont("display/regular/small")
 	item:SetJustifyH("LEFT")
 
 	-- Add the quantity text
 	local qty = row:AddText("qty")
 	qty:SetHeight(self.ROW_HEIGHT)
-	qty:TSMSetFont("numeric/regular/x-small")
+	qty:TSMSetFont("numeric/regular/small")
 	qty:SetJustifyH("RIGHT")
 
 	-- Layout the elements

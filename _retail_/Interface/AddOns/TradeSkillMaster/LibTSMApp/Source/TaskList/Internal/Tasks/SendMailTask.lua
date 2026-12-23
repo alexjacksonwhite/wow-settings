@@ -11,6 +11,7 @@ local SendMailTask = LibTSMApp:DefineInternalClassType("SendMailTask", ItemTask)
 local UpdateManager = LibTSMApp:Include("TaskList.UpdateManager")
 local Mailing = LibTSMApp:Include("Mailing")
 local DefaultUI = LibTSMApp:From("LibTSMWoW"):Include("UI.DefaultUI")
+local GlobalStrings = LibTSMApp:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local Mail = LibTSMApp:From("LibTSMService"):Include("Mail")
 local private = {
 	currentlySending = nil,
@@ -88,7 +89,7 @@ function SendMailTask:_UpdateState()
 	elseif private.currentlySending then
 		return self:_SetButtonState(false, L["BUSY"])
 	else
-		return self:_SetButtonState(true, strupper(L["Send"]))
+		return self:_SetButtonState(true, strupper(GlobalStrings.Get("SEND_LABEL")))
 	end
 end
 

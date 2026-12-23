@@ -125,10 +125,38 @@ local DCS_ILvl_Class_Color_Check = CreateFrame("CheckButton", "DCS_ILvl_Class_Co
 ----------------------------
 -- DCS Functions & Arrays --
 ----------------------------
+local classicStats = {
+	["RUNE_REGEN"] = true,
+	["ATTACK_ATTACKSPEED"] = true,
+	["POWER"] = true,
+	["ALTERNATEMANA"] = true,
+	["SPIRIT"] = true,
+	["RANGED_ATTACK_AP"] = true,
+	["ATTACK_DAMAGE"] = true,
+	["MAINHAND_DAMAGE"] = true,
+	["OFFHAND_DAMAGE"] = true,
+	["RANGED_DAMAGE"] = true,
+	["EXPERTISE"] = true,
+	["HITCHANCE"] = true,
+	["HITCHANCE_MELEE"] = true,
+	["HITCHANCE_RANGED"] = true,
+	["HITCHANCE_SPELL"] = true,
+	["SPELLHEALING"] = true,
+	["SPELLPENETRATION"] = true,
+	["DEFENSE"] = true,
+	["HOLY_RESIST"] = true,
+	["FIRE_RESIST"] = true,
+	["NATURE_RESIST"] = true,
+	["FROST_RESIST"] = true,
+	["SHADOW_RESIST"] = true,
+	["ARCANE_RESIST"] = true,
+	["WEAPON_SKILL"] = true,
+}
+
 function DCS_TableData:CopyTable(tab)
 	local copy = {}
 	for k, v in pairs(tab) do
-		if k == "RUNE_REGEN" or k == "ATTACK_ATTACKSPEED" or k == "POWER" or k == "ALTERNATEMANA" then
+		if classicStats[k] then
 			-- sinba/ culprit  
 			tab [k] = nil
 		else
@@ -459,6 +487,28 @@ DCS_TableData.StatData.DCS_ALTERNATEMANA = {
 	end
 }
 
+DCS_TableData.StatData.ATTACK_DAMAGE = {
+	updateFunc = function(statFrame, unit)
+		local valueString, displayMin, displayMax, damageTooltip, speed = PaperDollFrame_GetDamage(unit, UnitDamage, INVTYPE_WEAPONMAINHAND);
+		PaperDollFrame_SetLabelAndText(statFrame, DAMAGE, valueString, false, displayMax);
+		statFrame.damage = damageTooltip;
+		statFrame.attackSpeed = speed;
+		statFrame.tooltipLabel = DAMAGE;
+		statFrame.unit = unit;
+
+		-- If there's an offhand speed then add the offhand info to the tooltip
+		-- local offhandDamageString, offhandSpeed = PaperDollFrame_GetOffhandDamage(unit, UnitDamage, INVTYPE_WEAPONOFFHAND);
+		-- if offhandDamageString then
+		-- 	statFrame.offhandDamage = offhandDamageString;
+		-- 	statFrame.offhandAttackSpeed = offhandSpeed;
+		-- end
+
+		statFrame.onEnterFunc = CharacterDamageFrame_OnEnter;
+
+		statFrame:Show();
+	end
+}
+
 DCS_TableData.StatData.ATTACK_AP = {
 	updateFunc = function(statFrame, unit)
 		local base, posBuff, negBuff;
@@ -561,16 +611,8 @@ local offhand_string = "/"..L["Off Hand"]
 local white_damage_string = " "..L["weapon auto attack (white) DPS."]
 DCS_TableData.StatData.WEAPON_DPS = {
     updateFunc = function(statFrame, unit)
-		local function JustGetDamage(unit)
-			if IsRangedWeapon() then
-				local attackTime, minDamage, maxDamage = UnitRangedDamage(unit);
-				return minDamage, maxDamage, nil, nil;
-			else
-				return UnitDamage(unit);
-			end
-		end
 		local speed, offhandSpeed = UnitAttackSpeed(unit);
-		local minDamage, maxDamage, minOffHandDamage, maxOffHandDamage = JustGetDamage(unit);
+		local minDamage, maxDamage, minOffHandDamage, maxOffHandDamage = UnitDamage(unit);
 		local fullDamage = (minDamage + maxDamage)/2;
 		local white_dps = fullDamage/speed
 		local main_oh_dps = dcs_format("%.2f", white_dps)

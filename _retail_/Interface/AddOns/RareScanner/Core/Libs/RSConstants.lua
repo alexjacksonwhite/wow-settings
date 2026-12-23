@@ -75,14 +75,14 @@ RSConstants.MIDNIGHT_PRE_PATCH_EVENT = 9
 RSConstants.OLD_DELVE_NPCS = 10
 
 RSConstants.EVENTS = {
-	-- [RareScanner_EVENTID] = true|false|holidayTextureID;
+	-- [RareScanner_EVENTID] = true|false|holidayTextureID|{ holidayTextureIDs };	
 	[RSConstants.SHADOWLANDS_PRE_PATCH_EVENT] = false;
 	[RSConstants.GREEDY_EMISSARY_EVENT] = 5212619;
 	[RSConstants.WARCRAFT_RUMBLE_CROSSOVER_EVENT] = true;
 	[RSConstants.HEARTHSTONE_10TH_EVENT] = false;
 	[RSConstants.NOBLEGARDEN_EVENT] = 235477;
 	[RSConstants.WARWITHIN_PRE_PATCH_EVENT] = false;
-	[RSConstants.WOW_ANNIVERSARY_EVENT] = 6238552;
+	[RSConstants.WOW_ANNIVERSARY_EVENT] = { 6238552, 6238551 };
 	[RSConstants.LEGION_REMIX_EVENT] = 5788368;
 	[RSConstants.MIDNIGHT_PRE_PATCH_EVENT] = false;
 	[RSConstants.OLD_DELVE_NPCS] = false;
@@ -157,69 +157,69 @@ RSConstants.MIDNIGHT_HONORED_DEAD_MINIEVENT = 62
 
 -- Minievents that will have an option to filter/unfilter the icons from the worldmap
 RSConstants.MINIEVENTS_WORLDMAP_FILTERS = {
-	[RSConstants.LEGION_HIGHMOUNTAIN_MINIEVENT] = { active = true, containers = true, mapIDs = { 650, 651, 652, 654, 655, 657, 658, 659, 750 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_HIGHMOUNTAIN_CONTAINERS"] };
-	[RSConstants.LEGION_VALSHARAH_MINIEVENT] = { active = true, containers = true, mapIDs = { 641, 642 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_VALSHARAH_CONTAINERS"] };
-	[RSConstants.LEGION_STORMHEIM_MINIEVENT] = { active = true, containers = true, mapIDs = { 634, 636, 649 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_STORMHEIM_CONTAINERS"] };
-	[RSConstants.LEGION_SURAMAR_MINIEVENT] = { active = true, containers = true, mapIDs = { 680, 682, 683, 684, 685, 686 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_SURAMAR_CONTAINERS"] };
-	[RSConstants.LEGION_AZSUNA_MINIEVENT] = { active = true, containers = true, mapIDs = { 630, 631 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_AZSUNA_CONTAINERS"] };
-	[RSConstants.LEGION_SHOOT_FIRST_LOOT_LATER_MINIEVENT] = { active = true, containers = true, mapIDs = { 830, 882, 885 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_SHOOT_FIRST_LOOT_LATER_CONTAINERS"] };
-	[RSConstants.DRAGONFLIGHT_DREAMSURGE_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "dreamsurge_hub-icon", text = AL["MAP_MENU_SHOW_DREAMSURGE_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_FIRE_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Fire", text = AL["MAP_MENU_SHOW_FIRE_PRIMALSTORM_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_WATER_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Water", text = AL["MAP_MENU_SHOW_WATER_PRIMALSTORM_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_EARTH_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Earth", text = AL["MAP_MENU_SHOW_EARTH_PRIMALSTORM_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_AIR_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Air", text = AL["MAP_MENU_SHOW_AIR_PRIMALSTORM_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_HUNTING_PARTY_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "Vehicle-Trap-Gold", text = AL["MAP_MENU_SHOW_HUNTING_PARTY_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_FYRAKK_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2023, 2024}, atlas = "Fyrakk-Head-Icon-Grey", text = AL["MAP_MENU_SHOW_FYRAKK_RARE_NPCS"] };
-	[RSConstants.WARWITHIN_RARES_WORLDSOUL_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2248, 2214, 2215, 2255, 2213, 2346 }, atlas = "echoes-icon", text = AL["MAP_MENU_SHOW_WORLDSOUL_RARE_NPCS"] };
-	[RSConstants.WARWITHIN_FIGHTER_NIGHTMAN_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2215, 2255, 2256, 2213, 2256 }, atlas = "renown-flame", text = AL["MAP_MENU_SHOW_FIGHTER_NIGHTMAN_RARE_NPCS"] };
+	[RSConstants.LEGION_HIGHMOUNTAIN_MINIEVENT] = { active = true, containers = true, mapIDs = { 650, 651, 652, 654, 655, 657, 658, 659, 750 }, atlas = "Auctioneer", text = "{achievement:11257}" };
+	[RSConstants.LEGION_VALSHARAH_MINIEVENT] = { active = true, containers = true, mapIDs = { 641, 642 }, atlas = "Auctioneer", text = "{achievement:11258}" };
+	[RSConstants.LEGION_STORMHEIM_MINIEVENT] = { active = true, containers = true, mapIDs = { 634, 636, 649 }, atlas = "Auctioneer", text = "{achievement:11259}" };
+	[RSConstants.LEGION_SURAMAR_MINIEVENT] = { active = true, containers = true, mapIDs = { 680, 682, 683, 684, 685, 686 }, atlas = "Auctioneer", text = "{achievement:11260}" };
+	[RSConstants.LEGION_AZSUNA_MINIEVENT] = { active = true, containers = true, mapIDs = { 630, 631 }, atlas = "Auctioneer", text = "{achievement:11256}" };
+	[RSConstants.LEGION_SHOOT_FIRST_LOOT_LATER_MINIEVENT] = { active = true, containers = true, mapIDs = { 830, 882, 885 }, atlas = "Auctioneer", text = "{achievement:12074}" };
+	[RSConstants.DRAGONFLIGHT_DREAMSURGE_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "dreamsurge_hub-icon", text = AL["MAP_MENU_MINIEVENT_DREAMSURGE"] };
+	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_FIRE_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Fire", text = AL["MAP_MENU_MINIEVENT_FIRE_PRIMALSTORM"] };
+	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_WATER_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Water", text = AL["MAP_MENU_MINIEVENT_WATER_PRIMALSTORM"] };
+	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_EARTH_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Earth", text = AL["MAP_MENU_MINIEVENT_EARTH_PRIMALSTORM"] };
+	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_AIR_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Air", text = AL["MAP_MENU_MINIEVENT_AIR_PRIMALSTORM"] };
+	[RSConstants.DRAGONFLIGHT_HUNTING_PARTY_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "Vehicle-Trap-Gold", text = AL["MAP_MENU_MINIEVENT_HUNTING_PARTY"] };
+	[RSConstants.DRAGONFLIGHT_FYRAKK_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2023, 2024}, atlas = "Fyrakk-Head-Icon-Grey", text = AL["MAP_MENU_MINIEVENT_FYRAKK"] };
+	[RSConstants.WARWITHIN_RARES_WORLDSOUL_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2248, 2214, 2215, 2255, 2213, 2346 }, atlas = "echoes-icon", text = AL["MAP_MENU_MINIEVENT_WORLDSOUL"] };
+	[RSConstants.WARWITHIN_FIGHTER_NIGHTMAN_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2215, 2255, 2256, 2213, 2256 }, atlas = "renown-flame", text = "{achievement:41999}" };
 
-	[RSConstants.DRAGONFLIGHT_WARCRAFT_RUMBLE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2025, 2024, 2023, 2022, 2199, 2112, 1, 84, 85 }, atlas = "Battlenet-ClientIcon-GRY", text = AL["MAP_MENU_SHOW_WARCRAFT_RUMBLE_CONTAINERS"] };
-	[RSConstants.DRAGONFLIGHT_DREAMSEED_MINIEVENT] = { active = true, containers = true, mapIDs = { 2200 }, atlas = "SeedPlanting-Full", text = AL["MAP_MENU_SHOW_DREAMSEED_CONTAINERS"] };
-	[RSConstants.WARWITHIN_ROCKED_SLEEP_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "Class", text = AL["MAP_MENU_SHOW_ROCKED_SLEEP_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_ISLE_DORN_MINIEVENT] = { active = true, containers = true, mapIDs = { 2248, 2339 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_ISLE_DORN_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_RINGING_DEEPS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_RINGING_DEEPS_CONTAINERS"] };
-	[RSConstants.WARWITHIN_NOTABLE_MACHINES_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "mechagon-projects", text = AL["MAP_MENU_SHOW_NOTABLE_MACHINE_CONTAINERS"] };
-	[RSConstants.WARWITHIN_BIBLO_ARCHIVIST_MINIEVENT] = { active = true, containers = true, mapIDs = { 2215 }, atlas = "Class", text = AL["MAP_MENU_SHOW_BIBLO_ARCHIVIST_CONTAINERS"] };
-	[RSConstants.WARWITHIN_KHAZALGAR_LORE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2248, 2214, 2215, 2255, 2213 }, atlas = "loreobject-32x32", text = AL["MAP_MENU_SHOW_KHAZALGAR_LORE_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_HALLOWFALL_MINIEVENT] = { active = true, containers = true, mapIDs = { 2215 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_HALLOWFALL_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_AZJKAHET_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255, 2213, 2256 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_AZJKAHET_CONTAINERS"] };
-	[RSConstants.WARWITHIN_BOOKWORM_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255 }, atlas = "Class", text = AL["MAP_MENU_SHOW_BOOKWORM_CONTAINERS"] };
-	[RSConstants.WARWITHIN_NO_SO_QUICK_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "poi-scrapper", text = AL["MAP_MENU_SHOW_NO_SO_QUICK_CONTAINERS"] };
-	[RSConstants.WARWITHIN_SMELLING_HISTORY_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255, 2256, 2213, 2216 }, atlas = "Profession", text = AL["MAP_MENU_SMELLING_HISTORY_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_UNDERMINE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2346 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_UNDERMINE_CONTAINERS"] };
-	[RSConstants.WARWITHIN_READ_BETWEEN_LINES_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214, 2346 }, atlas = "Profession", text = AL["MAP_MENU_SHOW_READ_BETWEEN_LINES_CONTAINERS"] };
-	[RSConstants.WARWITHIN_NINE_TENTHS_LAW_MINIEVENT] = { active = true, containers = true, mapIDs = { 2346 }, atlas = "Soulbind-32x32", text = AL["MAP_MENU_SHOW_NINE_TENTHS_LAW_CONTAINERS"] };
-	[RSConstants.PANDARIA_IS_ANOTHER_MANS_TREASURE_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 422, 418, 376, 388 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_IS_ANOTHER_MANS_TREASURE_CONTAINERS"] };
-	[RSConstants.PANDARIA_RICHES_OF_PANDARIA_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418, 376, 388 }, atlas = "Banker", text = AL["MAP_MENU_SHOW_RICHES_OF_PANDARIA_CONTAINERS"] };
-	[RSConstants.PANDARIA_HOZEN_IN_THE_MIST_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418, 376 }, atlas = "Vehicle-TempleofKotmogu-CyanBall", text = AL["MAP_MENU_SHOW_HOZEN_IN_THE_MIST_CONTAINERS"] };
-	[RSConstants.PANDARIA_WHAT_WORTH_FIGHITING_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 418, 376 }, atlas = "Vehicle-TempleofKotmogu-GreenBall", text = AL["MAP_MENU_SHOW_WHAT_WORTH_FIGHITING_CONTAINERS"] };
-	[RSConstants.PANDARIA_LEGEND_BREWFATHERS_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418 }, atlas = "Class", text = AL["MAP_MENU_SHOW_LEGEND_BREWFATHERS_CONTAINERS"] };
-	[RSConstants.PANDARIA_DARK_HEART_MOGU_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 418 }, atlas = "Vehicle-TempleofKotmogu-PurpleBall", text = AL["MAP_MENU_SHOW_DARK_HEART_MOGU_CONTAINERS"] };
-	[RSConstants.PANDARIA_BETWEEN_SAUROK_HARD_PLACE_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 418, 422, 433 }, atlas = "Profession", text = AL["MAP_MENU_SHOW_BETWEEN_SAUROK_HARD_PLACE_CONTAINERS"] };
-	[RSConstants.PANDARIA_SEVEN_BUDENS_SHAOHAO_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 376, 388, 418 }, atlas = "poi-workorders", text = AL["MAP_MENU_SHOW_SEVEN_BUDENS_SHAOHAO_CONTAINERS"] };
-	[RSConstants.PANDARIA_FISH_TALES_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 376, 418 }, atlas = "Fishing-Hole", text = AL["MAP_MENU_SHOW_FISH_TALES_CONTAINERS"] };
-	[RSConstants.PANDARIA_BALLAD_LIU_LANG_MINIEVENT] = { active = true, containers = true, mapIDs = { 376, 418 }, atlas = "PathofAscension-32x32", text = AL["MAP_MENU_SHOW_BALLAD_LIU_LANG_CONTAINERS"] };
-	[RSConstants.PANDARIA_SONG_YAUNGOL_MINIEVENT] = { active = true, containers = true, mapIDs = { 379, 388 }, atlas = "dragon-rostrum", text = AL["MAP_MENU_SHOW_SONG_YAUNGOL_CONTAINERS"] };
-	[RSConstants.PANDARIA_HEART_MANTID_SWARM_MINIEVENT] = { active = true, containers = true, mapIDs = { 422 }, atlas = "nazjatar-nagaevent", text = AL["MAP_MENU_SHOW_HEART_MANTID_SWARM_CONTAINERS"] };
-	[RSConstants.PANDARIA_ZANDALARI_PROFECY_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Profession", text = AL["MAP_MENU_SHOW_ZANDALARI_PROFECY_CONTAINERS"] };
-	[RSConstants.PANDARIA_RUMBLES_THUNDER_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Class", text = AL["MAP_MENU_SHOW_RUMBLES_THUNDER_CONTAINERS"] };
-	[RSConstants.PANDARIA_GODS_MONSTERS_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Vehicle-Mogu", text = AL["MAP_MENU_SHOW_GODS_MONSTERS_CONTAINERS"] };
-	[RSConstants.WARWITHIN_SECRETS_KARESHI_MINIEVENT] = { active = true, containers = true, mapIDs = { 2371, 2472 }, atlas = "Profession", text = AL["MAP_MENU_SHOW_SECRETS_KARESHI_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_KARESH_MINIEVENT] = { active = true, containers = true, mapIDs = { 2371, 2472 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_KARESH_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_TREASURES_EVERSONG_WOODS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_EVERSONG_WOODS_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_LORE_HUNTER_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395, 2405, 2437, 2413 }, atlas = "Class", text = AL["MAP_MENU_SHOW_MIDNIGHT_LORE_HUNTER_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_TREASURES_ZUL_AMAN_MINIEVENT] = { active = true, containers = true, mapIDs = { 2437 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_ZUL_AMAN_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_TREASURES_VOIDSTORM_MINIEVENT] = { active = true, containers = true, mapIDs = { 2405 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_VOIDSTORM_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_TREASURES_HARANDAR_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_HARANDAR_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_EVERSONG_WOODS_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = AL["MAP_MENU_SHOW_HIGH_PEAKS_EVERSONG_WOODS_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_DUST_EM_OFF_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413, 2576 }, atlas = "AncientMana", text = AL["MAP_MENU_SHOW_DUST_EM_OFF_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_CHRONICLER_HARANIR_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "housing-map-deed", text = AL["MAP_MENU_SHOW_CHRONICLER_HARANIR_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_ZUL_AMAN_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2437, 2536, 2395 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = AL["MAP_MENU_SHOW_HIGH_PEAKS_ZUL_AMAN_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_HARANDAR_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = AL["MAP_MENU_SHOW_HIGH_PEAKS_HARANDAR_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_VOIDSTORM_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2405 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = AL["MAP_MENU_SHOW_HIGH_PEAKS_VOIDSTORM_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_STUDENT_HISSTORY_MINIEVENT] = { active = true, containers = true, mapIDs = { 2512, 2509 }, atlas = "Class", text = AL["MAP_MENU_SHOW_STUDENT_HISSTORY_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_TREASURES_COILED_ISLE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2512 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_COILED_ISLE_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_HONORED_DEAD_MINIEVENT] = { active = true, containers = true, mapIDs = { 2509, 2636 }, atlas = "TeleportationNetwork-Revendreth-32x32", text = AL["MAP_MENU_SHOW_HONORED_DEAD_CONTAINERS"] };
+	[RSConstants.DRAGONFLIGHT_WARCRAFT_RUMBLE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2025, 2024, 2023, 2022, 2199, 2112, 1, 84, 85 }, atlas = "Battlenet-ClientIcon-GRY", text = AL["MAP_MENU_MINIEVENT_WARCRAFT_RUMBLE"] };
+	[RSConstants.DRAGONFLIGHT_DREAMSEED_MINIEVENT] = { active = true, containers = true, mapIDs = { 2200 }, atlas = "SeedPlanting-Full", text = AL["MAP_MENU_MINIEVENT_DREAMSEED"] };
+	[RSConstants.WARWITHIN_ROCKED_SLEEP_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "Class", text = "{achievement:40504}" };
+	[RSConstants.WARWITHIN_TREASURES_ISLE_DORN_MINIEVENT] = { active = true, containers = true, mapIDs = { 2248, 2339 }, atlas = "Auctioneer", text = "{achievement:40434}" };
+	[RSConstants.WARWITHIN_TREASURES_RINGING_DEEPS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "Auctioneer", text = "{achievement:40724}" };
+	[RSConstants.WARWITHIN_NOTABLE_MACHINES_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "mechagon-projects", text = "{achievement:40628}" };
+	[RSConstants.WARWITHIN_BIBLO_ARCHIVIST_MINIEVENT] = { active = true, containers = true, mapIDs = { 2215 }, atlas = "Class", text = "{achievement:40622}" };
+	[RSConstants.WARWITHIN_KHAZALGAR_LORE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2248, 2214, 2215, 2255, 2213 }, atlas = "loreobject-32x32", text = "{achievement:40762}" };
+	[RSConstants.WARWITHIN_TREASURES_HALLOWFALL_MINIEVENT] = { active = true, containers = true, mapIDs = { 2215 }, atlas = "Auctioneer", text = "{achievement:40848}" };
+	[RSConstants.WARWITHIN_TREASURES_AZJKAHET_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255, 2213, 2256 }, atlas = "Auctioneer", text = "{achievement:40828}" };
+	[RSConstants.WARWITHIN_BOOKWORM_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255 }, atlas = "Class", text = "{achievement:40629}" };
+	[RSConstants.WARWITHIN_NO_SO_QUICK_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "poi-scrapper", text = "{achievement:40473}" };
+	[RSConstants.WARWITHIN_SMELLING_HISTORY_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255, 2256, 2213, 2216 }, atlas = "Profession", text = "{achievement:40542}" };
+	[RSConstants.WARWITHIN_TREASURES_UNDERMINE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2346 }, atlas = "Auctioneer", text = "{achievement:41217}" };
+	[RSConstants.WARWITHIN_READ_BETWEEN_LINES_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214, 2346 }, atlas = "Profession", text = "{achievement:41588}" };
+	[RSConstants.WARWITHIN_NINE_TENTHS_LAW_MINIEVENT] = { active = true, containers = true, mapIDs = { 2346 }, atlas = "Soulbind-32x32", text = "{achievement:40948}" };
+	[RSConstants.PANDARIA_IS_ANOTHER_MANS_TREASURE_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 422, 418, 376, 388 }, atlas = "Auctioneer", text = "{achievement:7284}" };
+	[RSConstants.PANDARIA_RICHES_OF_PANDARIA_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418, 376, 388 }, atlas = "Banker", text = "{achievement:7997}" };
+	[RSConstants.PANDARIA_HOZEN_IN_THE_MIST_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418, 376 }, atlas = "Vehicle-TempleofKotmogu-CyanBall", text = "{achievement:6850}" };
+	[RSConstants.PANDARIA_WHAT_WORTH_FIGHITING_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 418, 376 }, atlas = "Vehicle-TempleofKotmogu-GreenBall", text = "{achievement:6858}" };
+	[RSConstants.PANDARIA_LEGEND_BREWFATHERS_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418 }, atlas = "Class", text = "{achievement:7230}" };
+	[RSConstants.PANDARIA_DARK_HEART_MOGU_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 418 }, atlas = "Vehicle-TempleofKotmogu-PurpleBall", text = "{achievement:6754}" };
+	[RSConstants.PANDARIA_BETWEEN_SAUROK_HARD_PLACE_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 418, 422, 433 }, atlas = "Profession", text = "{achievement:6716}" };
+	[RSConstants.PANDARIA_SEVEN_BUDENS_SHAOHAO_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 376, 388, 418 }, atlas = "poi-workorders", text = "{achievement:6855}" };
+	[RSConstants.PANDARIA_FISH_TALES_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 376, 418 }, atlas = "Fishing-Hole", text = "{achievement:6846}" };
+	[RSConstants.PANDARIA_BALLAD_LIU_LANG_MINIEVENT] = { active = true, containers = true, mapIDs = { 376, 418 }, atlas = "PathofAscension-32x32", text = "{achievement:6856}" };
+	[RSConstants.PANDARIA_SONG_YAUNGOL_MINIEVENT] = { active = true, containers = true, mapIDs = { 379, 388 }, atlas = "dragon-rostrum", text = "{achievement:6847}" };
+	[RSConstants.PANDARIA_HEART_MANTID_SWARM_MINIEVENT] = { active = true, containers = true, mapIDs = { 422 }, atlas = "nazjatar-nagaevent", text = "{achievement:6857}" };
+	[RSConstants.PANDARIA_ZANDALARI_PROFECY_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Profession", text = "{achievement:8049}" };
+	[RSConstants.PANDARIA_RUMBLES_THUNDER_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Class", text = "{achievement:8050}" };
+	[RSConstants.PANDARIA_GODS_MONSTERS_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Vehicle-Mogu", text = "{achievement:8051}" };
+	[RSConstants.WARWITHIN_SECRETS_KARESHI_MINIEVENT] = { active = true, containers = true, mapIDs = { 2371, 2472 }, atlas = "Profession", text = "{achievement:60890}" };
+	[RSConstants.WARWITHIN_TREASURES_KARESH_MINIEVENT] = { active = true, containers = true, mapIDs = { 2371, 2472 }, atlas = "Auctioneer", text = "{achievement:42741}" };
+	[RSConstants.MIDNIGHT_TREASURES_EVERSONG_WOODS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395 }, atlas = "Auctioneer", text = "{achievement:61960}" };
+	[RSConstants.MIDNIGHT_LORE_HUNTER_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395, 2405, 2437, 2413 }, atlas = "Class", text = "{achievement:62104}" };
+	[RSConstants.MIDNIGHT_TREASURES_ZUL_AMAN_MINIEVENT] = { active = true, containers = true, mapIDs = { 2437 }, atlas = "Auctioneer", text = "{achievement:62125}" };
+	[RSConstants.MIDNIGHT_TREASURES_VOIDSTORM_MINIEVENT] = { active = true, containers = true, mapIDs = { 2405 }, atlas = "Auctioneer", text = "{achievement:62126}" };
+	[RSConstants.MIDNIGHT_TREASURES_HARANDAR_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "Auctioneer", text = "{achievement:61263}" };
+	[RSConstants.MIDNIGHT_EVERSONG_WOODS_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = "{achievement:62288}" };
+	[RSConstants.MIDNIGHT_DUST_EM_OFF_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413, 2576 }, atlas = "AncientMana", text = "{achievement:61052}" };
+	[RSConstants.MIDNIGHT_CHRONICLER_HARANIR_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "housing-map-deed", text = "{achievement:61344}" };
+	[RSConstants.MIDNIGHT_ZUL_AMAN_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2437, 2536, 2395 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = "{achievement:62289}" };
+	[RSConstants.MIDNIGHT_HARANDAR_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = "{achievement:62290}" };
+	[RSConstants.MIDNIGHT_VOIDSTORM_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2405 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = "{achievement:62291}" };
+	[RSConstants.MIDNIGHT_STUDENT_HISSTORY_MINIEVENT] = { active = true, containers = true, mapIDs = { 2512, 2509 }, atlas = "Class", text = "{achievement:63662}" };
+	[RSConstants.MIDNIGHT_TREASURES_COILED_ISLE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2512 }, atlas = "Auctioneer", text = "{achievement:63359}" };
+	[RSConstants.MIDNIGHT_HONORED_DEAD_MINIEVENT] = { active = true, containers = true, mapIDs = { 2509, 2636 }, atlas = "TeleportationNetwork-Revendreth-32x32", text = "{achievement:63610}" };
 }
 
 if (RSTextTags) then
@@ -299,6 +299,14 @@ RSConstants.MAP_ANIMATIONS_ON_CLICK = 2
 RSConstants.MAP_ANIMATIONS_ON_BOTH = 3
 
 ---============================================================================
+-- Order of the loot in the tooltips and the loot bar
+---============================================================================
+
+RSConstants.LOOT_ORDER_UPGRADE = 1
+RSConstants.LOOT_ORDER_QUALITY = 2
+RSConstants.LOOT_ORDER_DROP_CHANCE = 3
+
+---============================================================================
 -- Tracking systems
 ---============================================================================
 
@@ -355,7 +363,7 @@ RSConstants.PROFILE_DEFAULTS = {
 			soundDisabled = false,
 			soundObjectDisabled = false,
 			soundChannel = "Master",
-			soundVolume = 4,
+			soundVolumeLevel = 5,
 			soundPlayed = "Horn",
 			soundObjectPlayed = "PVP Horde",
 			soundCustomFolder = "RareScannerSounds"
@@ -381,12 +389,14 @@ RSConstants.PROFILE_DEFAULTS = {
 		},
 		rareFilters = {
 			defaultNpcFilterType = RSConstants.ENTITY_FILTER_ALL,
-			filterWeeklyRep = false
+			filterWeeklyRep = false,
+			filteredMinievents = {}
 		},
 		containerFilters = {
 			defaultContainerFilterType = RSConstants.ENTITY_FILTER_ALL,
 			filterAchievements = false,
-			filterRepeatable = false
+			filterRepeatable = false,
+			filteredMinievents = {}
 		},
 		eventFilters = {
 			defaultEventFilterType = RSConstants.ENTITY_FILTER_ALL
@@ -457,6 +467,9 @@ RSConstants.PROFILE_DEFAULTS = {
 			maxSeenTimeEvent = 5,
 			scale = 0.8,
 			minimapscale = 0.7,
+			npcIconStyle = 0,
+			containerIconStyle = 0,
+			eventIconStyle = 0,
 			showingWorldMapSearcher = true,
 			cleanWorldMapSearcherOnChange = true,
 			displayMinimapIcons = true,
@@ -478,6 +491,7 @@ RSConstants.PROFILE_DEFAULTS = {
 			lootAchievTooltipsScale = 0.7,
 			lootAchievementsPosition = "ANCHOR_LEFT",
 			overlayMaxColours = 10,
+			overlayBorderThickness = 1.5,
 			overlayColour1 = { 1, 0.2, 1 },
 			overlayColour2 = { 0.23, 0.943, 1 },
 			overlayColour3 = { 0.98, 0.99, 0.19 },
@@ -523,6 +537,7 @@ RSConstants.PROFILE_DEFAULTS = {
 			showingMissingDecors = true,
 			numItems = 10,
 			numItemsPerRow = 10,
+			lootOrder = RSConstants.LOOT_ORDER_UPGRADE,
 			tooltipsCommands = true,
 			tooltipsCanImogit = false,
 			tooltipsTSM = true,
@@ -568,16 +583,16 @@ RSConstants.RS_BUTTON_NAME = "RARESCANNER_BUTTON"
 ---============================================================================
 
 RSConstants.DEFAULT_SOUNDS = {
-	["Achievement Sound"] = "Interface\\AddOns\\RareScanner\\Media\\achievmentsound1-4.ogg",
-	["Alarm Clock"] = "Interface\\AddOns\\RareScanner\\Media\\alarmclockwarning2-4.ogg",
-	["Boat Docking"] = "Interface\\AddOns\\RareScanner\\Media\\boatdockedwarning-4.ogg",
-	["Siege Engineer Weapon"] = "Interface\\AddOns\\RareScanner\\Media\\fx_ograid_siege_weaponmachine_warning-4.ogg",
-	["PVP Alliance"] = "Interface\\AddOns\\RareScanner\\Media\\pvpwarningalliance-4.ogg",
-	["PVP Horde"] = "Interface\\AddOns\\RareScanner\\Media\\pvpwarninghorde-4.ogg",
-	["Ready Check"] = "Interface\\AddOns\\RareScanner\\Media\\readycheck-4.ogg",
-	["Horn"] = "Interface\\AddOns\\RareScanner\\Media\\gruntling_horn_bb-4.ogg",
-	["Event Wardrum Ogre"] = "Interface\\AddOns\\RareScanner\\Media\\Event_wardrum_ogre-4.ogg",
-	["Level Up"] = "Interface\\AddOns\\RareScanner\\Media\\levelup2-4.ogg",
+	["Achievement Sound"] = "Interface\\AddOns\\RareScanner\\Media\\achievmentsound1-5.ogg",
+	["Alarm Clock"] = "Interface\\AddOns\\RareScanner\\Media\\alarmclockwarning2-5.ogg",
+	["Boat Docking"] = "Interface\\AddOns\\RareScanner\\Media\\boatdockedwarning-5.ogg",
+	["Siege Engineer Weapon"] = "Interface\\AddOns\\RareScanner\\Media\\fx_ograid_siege_weaponmachine_warning-5.ogg",
+	["PVP Alliance"] = "Interface\\AddOns\\RareScanner\\Media\\pvpwarningalliance-5.ogg",
+	["PVP Horde"] = "Interface\\AddOns\\RareScanner\\Media\\pvpwarninghorde-5.ogg",
+	["Ready Check"] = "Interface\\AddOns\\RareScanner\\Media\\readycheck-5.ogg",
+	["Horn"] = "Interface\\AddOns\\RareScanner\\Media\\gruntling_horn_bb-5.ogg",
+	["Event Wardrum Ogre"] = "Interface\\AddOns\\RareScanner\\Media\\Event_wardrum_ogre-5.ogg",
+	["Level Up"] = "Interface\\AddOns\\RareScanner\\Media\\levelup2-5.ogg",
 }
 
 RSConstants.EXTERNAL_SOUND_FOLDER = "Interface\\AddOns\\%s\\%s"
@@ -1223,25 +1238,8 @@ RSConstants.ETERNAL_COLLECTED = -1
 ---============================================================================
 
 RSConstants.TEXTURE_PATH = "Interface\\AddOns\\RareScanner\\Media\\Icons\\%s.blp"
-RSConstants.GROUP_TOP_TEXTURE_FILE = "GroupT"
-RSConstants.GROUP_RIGHT_TEXTURE_FILE = "GroupR"
-RSConstants.GROUP_LEFT_TEXTURE_FILE = "GroupL"
-RSConstants.NORMAL_NPC_TEXTURE_FILE = "OriginalSkull"
-RSConstants.RED_NPC_TEXTURE_FILE = "RedSkullDark"
-RSConstants.PINK_NPC_TEXTURE_FILE = "PinkSkullDark"
-RSConstants.BLUE_NPC_TEXTURE_FILE = "BlueSkullDark"
-RSConstants.PURPLE_NPC_TEXTURE_FILE = "CustomSkull"
-RSConstants.LIGHT_BLUE_NPC_TEXTURE_FILE = "BlueSkullLight"
-RSConstants.NORMAL_CONTAINER_TEXTURE_FILE = "OriginalChest"
-RSConstants.RED_CONTAINER_TEXTURE_FILE = "RedChest"
-RSConstants.PINK_CONTAINER_TEXTURE_FILE = "PinkChest"
-RSConstants.BLUE_CONTAINER_TEXTURE_FILE = "BlueChest"
-RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE_FILE = "LightGreenChest"
-RSConstants.NORMAL_EVENT_TEXTURE_FILE = "OriginalStar"
-RSConstants.RED_EVENT_TEXTURE_FILE = "RedStar"
-RSConstants.PINK_EVENT_TEXTURE_FILE = "PinkStar"
-RSConstants.BLUE_EVENT_TEXTURE_FILE = "BlueStar"
-RSConstants.OVERLAY_SPOT_TEXTURE_FILE = "Overlay"
+RSConstants.ADDON_ICON_TEXTURE_FILE = "OriginalSkull"
+RSConstants.ICONS_ATLAS_FILE = "MapIcons"
 RSConstants.GUIDE_TRANSPORT_FILE = "Transport"
 RSConstants.GUIDE_ENTRANCE_FILE = "Entrance"
 RSConstants.GUIDE_FLAG_FILE = "Flag"
@@ -1261,67 +1259,41 @@ RSConstants.ACHIEVEMENT_ICON_ATLAS = "UI-Achievement-Shield-2"
 RSConstants.PRIMAL_STORM_ICON_ATLAS = "ElementalStorm-Lesser-Water"
 RSConstants.NOT_TRACKABLE_ICON_ATLAS = "Islands-MarkedArea"
 
-RSConstants.NORMAL_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.NORMAL_NPC_TEXTURE_FILE);
-RSConstants.GROUP_NORMAL_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.RED_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.RED_NPC_TEXTURE_FILE);
-RSConstants.GROUP_RED_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_RED_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_RED_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.PINK_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.PINK_NPC_TEXTURE_FILE);
-RSConstants.GROUP_PINK_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_PINK_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_PINK_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.BLUE_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.BLUE_NPC_TEXTURE_FILE);
-RSConstants.GROUP_BLUE_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.LIGHT_BLUE_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.LIGHT_BLUE_NPC_TEXTURE_FILE);
-RSConstants.GROUP_LIGHT_BLUE_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_LIGHT_BLUE_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_LIGHT_BLUE_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_BLUE_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.PURPLE_NPC_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.PURPLE_NPC_TEXTURE_FILE);
-RSConstants.GROUP_PURPLE_NPC_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PURPLE_NPC_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_PURPLE_NPC_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PURPLE_NPC_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_PURPLE_NPC_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PURPLE_NPC_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.NORMAL_CONTAINER_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.NORMAL_CONTAINER_TEXTURE_FILE);
-RSConstants.GROUP_NORMAL_CONTAINER_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_CONTAINER_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_CONTAINER_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.RED_CONTAINER_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.RED_CONTAINER_TEXTURE_FILE);
-RSConstants.GROUP_RED_CONTAINER_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_RED_CONTAINER_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_RED_CONTAINER_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.PINK_CONTAINER_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.PINK_CONTAINER_TEXTURE_FILE);
-RSConstants.GROUP_PINK_CONTAINER_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_PINK_CONTAINER_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_PINK_CONTAINER_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.BLUE_CONTAINER_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.BLUE_CONTAINER_TEXTURE_FILE);
-RSConstants.GROUP_BLUE_CONTAINER_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_CONTAINER_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_CONTAINER_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE_FILE);
-RSConstants.GROUP_LIGHT_GREEN_CONTAINER_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_LIGHT_GREEN_CONTAINER_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_LIGHT_GREEN_CONTAINER_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.NORMAL_EVENT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.NORMAL_EVENT_TEXTURE_FILE);
-RSConstants.GROUP_NORMAL_EVENT_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_EVENT_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_EVENT_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_EVENT_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_NORMAL_EVENT_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.NORMAL_EVENT_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.RED_EVENT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.RED_EVENT_TEXTURE_FILE);
-RSConstants.GROUP_RED_EVENT_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_EVENT_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_RED_EVENT_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_EVENT_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_RED_EVENT_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.RED_EVENT_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.PINK_EVENT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.PINK_EVENT_TEXTURE_FILE);
-RSConstants.GROUP_PINK_EVENT_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_EVENT_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_PINK_EVENT_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_EVENT_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_PINK_EVENT_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.PINK_EVENT_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.BLUE_EVENT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.BLUE_EVENT_TEXTURE_FILE);
-RSConstants.GROUP_BLUE_EVENT_T_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_EVENT_TEXTURE_FILE, RSConstants.GROUP_TOP_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_EVENT_L_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_EVENT_TEXTURE_FILE, RSConstants.GROUP_LEFT_TEXTURE_FILE));
-RSConstants.GROUP_BLUE_EVENT_R_TEXTURE = string.format(RSConstants.TEXTURE_PATH, string.format("%s%s", RSConstants.BLUE_EVENT_TEXTURE_FILE, RSConstants.GROUP_RIGHT_TEXTURE_FILE));
-RSConstants.OVERLAY_SPOT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.OVERLAY_SPOT_TEXTURE_FILE);
+RSConstants.ADDON_ICON_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.ADDON_ICON_TEXTURE_FILE);
+RSConstants.ICONS_ATLAS = string.format(RSConstants.TEXTURE_PATH, RSConstants.ICONS_ATLAS_FILE);
+RSConstants.ICONS_ATLAS_SIZE = 1024
+RSConstants.ICONS_ATLAS_CELL_SIZE = 64
+RSConstants.ICON_STYLE_ORIGINAL = 0
+RSConstants.NUM_ICON_STYLES = 11
+
+-- Columns of the atlas (each row is a style)
+RSConstants.NORMAL_NPC_ICON = 0
+RSConstants.RED_NPC_ICON = 1
+RSConstants.PINK_NPC_ICON = 2
+RSConstants.BLUE_NPC_ICON = 3
+RSConstants.LIGHT_BLUE_NPC_ICON = 4
+RSConstants.PURPLE_NPC_ICON = 5
+RSConstants.NORMAL_CONTAINER_ICON = 6
+RSConstants.RED_CONTAINER_ICON = 7
+RSConstants.PINK_CONTAINER_ICON = 8
+RSConstants.BLUE_CONTAINER_ICON = 9
+RSConstants.LIGHT_GREEN_CONTAINER_ICON = 10
+RSConstants.NORMAL_EVENT_ICON = 11
+RSConstants.RED_EVENT_ICON = 12
+RSConstants.PINK_EVENT_ICON = 13
+RSConstants.BLUE_EVENT_ICON = 14
+
+RSConstants.OVERLAY_ZONE_JOIN_DISTANCE = 0.025 -- spots closer than this (part of the map width) are joined in a zone
+RSConstants.OVERLAY_ZONE_PADDING = 0.0055 -- distance from the outer spots to the border
+RSConstants.OVERLAY_ZONE_CELL = 0.0015 -- precision of the zone
+RSConstants.OVERLAY_ZONE_FILL_ALPHA = 0.25
+RSConstants.OVERLAY_ZONE_BORDER_ALPHA = 0.6
+RSConstants.OVERLAY_ZONE_BORDER_MAP_WIDTH = 1000 -- width of the map in the screen with the whole border, thinner in smaller maps
+RSConstants.OVERLAY_ZONE_BORDER_MAX_ZOOM_SCALE = 2 -- the border grows with the zoom like the icons, up to this scale
+RSConstants.OVERLAY_ZONE_MINIMAP_BORDER_SCALE = 1.5 -- the border of the minimap looks like the one of the big world map
+RSConstants.OVERLAY_ZONE_EXPLORER_COLOUR = { 0.2, 1, 1 } -- cyan, visible over the colours of the maps
+RSConstants.OVERLAY_ZONE_GLOW_WIDTH = 0.003 -- glow outside of the border (part of the map width)
+RSConstants.OVERLAY_ZONE_GLOW_ALPHA = 0.2
 RSConstants.GUIDE_TRANSPORT_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.GUIDE_TRANSPORT_FILE);
 RSConstants.GUIDE_ENTRANCE_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.GUIDE_ENTRANCE_FILE);
 RSConstants.GUIDE_FLAG_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.GUIDE_FLAG_FILE);
@@ -1455,7 +1427,6 @@ RSConstants.TELEMETRY_STALE_RESPAWN_FACTOR = 2
 RSConstants.TELEMETRY_STATIC_TOLERANCE_FACTOR = 2 -- samples must be between min / 2 and max * 2 of the database
 RSConstants.TELEMETRY_MIN_SAMPLES_PROPOSAL = 5
 RSConstants.TELEMETRY_CLOCK_TOLERANCE_SECONDS = 60 -- a creature that just spawned can be a bit ahead of the clock of the player
-RSConstants.TELEMETRY_SHARD_UPDATE_SECONDS = 1
 
 -- Telemetry communications
 RSConstants.TELEMETRY_COMM_PREFIX = "RSTelemetry2"

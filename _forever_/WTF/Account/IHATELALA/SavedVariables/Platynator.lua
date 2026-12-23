@@ -71,11 +71,15 @@ PLATYNATOR_CONFIG = {
 },
 ["include"] = {
 },
+["includeAllPlayers"] = {
+},
 },
 ["debuffs"] = {
 ["exclude"] = {
 },
 ["include"] = {
+},
+["includeAllPlayers"] = {
 },
 },
 },
@@ -556,7 +560,7 @@ PLATYNATOR_CONFIG = {
 ["height"] = 1,
 ["kind"] = "debuffs",
 ["layer"] = 1,
-["limit"] = 30,
+["limit"] = 10,
 ["padding"] = 0.1,
 ["pandemic"] = {
 ["color"] = {
@@ -624,7 +628,7 @@ PLATYNATOR_CONFIG = {
 ["height"] = 1,
 ["kind"] = "buffs",
 ["layer"] = 1,
-["limit"] = 30,
+["limit"] = 3,
 ["padding"] = 0.1,
 ["purgeable"] = {
 ["color"] = {
@@ -687,7 +691,7 @@ PLATYNATOR_CONFIG = {
 ["height"] = 1,
 ["kind"] = "crowdControl",
 ["layer"] = 1,
-["limit"] = 30,
+["limit"] = 2,
 ["padding"] = 0.1,
 ["scale"] = 1,
 ["showCountdown"] = true,
@@ -1412,7 +1416,7 @@ PLATYNATOR_CONFIG = {
 ["value"] = "raw",
 },
 },
-["version"] = 34,
+["version"] = 38,
 },
 },
 ["designs_assigned"] = {

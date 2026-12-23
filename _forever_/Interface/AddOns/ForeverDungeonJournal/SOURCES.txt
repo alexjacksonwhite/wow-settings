@@ -1,7 +1,6 @@
 Dungeon Journal: sources and credits
 
 Quest, loot, boss and map data is checked in game and against:
-- Wowhead (WoW Forever): https://www.wowhead.com/forever
 - Icy Veins: https://www.icy-veins.com , https://db.icy-veins.com
 - Warcraft Wiki: https://warcraft.wiki.gg
 - foreverchanges.pro, wowforevertalents.com, forever-tool.com, classicdb.ch

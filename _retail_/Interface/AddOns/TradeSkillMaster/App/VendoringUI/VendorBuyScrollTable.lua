@@ -8,6 +8,7 @@ local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local Util = App:Include("VendoringUI.Util")
 local String = App:From("LibTSMUtil"):Include("Lua.String")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local Theme = App:From("LibTSMService"):Include("UI.Theme")
 local Vendor = App:From("LibTSMService"):Include("Vendor")
@@ -17,28 +18,28 @@ local COL_INFO = {
 	qty = {
 		title = L["Qty"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "stackSize",
 	},
 	item = {
-		title = L["Item"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_ITEM"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableTooltipLinking = true,
 		disableHiding = true,
 		sortField = "name",
 	},
 	ilvl = {
-		title = L["ilvl"],
+		title = GlobalStrings.Get("ITEM_LEVEL_ABBR"),
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "itemLevel",
 	},
 	cost = {
 		title = L["Cost"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		hasTooltip = true,
 		disableTooltipLinking = true,
 		sortField = "price",
@@ -105,7 +106,7 @@ function VendorBuyScrollTable.__protected:_HandleQueryUpdate()
 	wipe(self._createGroupsData)
 	for _, stackSize, itemString, numAvailable, itemLevel, index, costItemsIter in self._query:Iterator("stackSize", "itemString", "numAvailable", "itemLevel", "index", "costItems") do
 		tinsert(self._data.qty, stackSize)
-		local itemText = "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or "?")
+		local itemText = "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or "?")
 		if numAvailable > 0 then
 			itemText = itemText..Theme.GetColor("error/main"):ColorText(" ("..numAvailable..")")
 		elseif numAvailable ~= -1 then

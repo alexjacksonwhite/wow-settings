@@ -420,6 +420,10 @@ FDJ.DB = {
         rewardChoice = true,
         name = "A Frightened Request",
         faction = "Horde",
+
+
+
+        note = "Edward Heartweaver's body lies in the walled in graveyard beside Rath'mael, the last boss. Stand next to it to get credit. If it doesn't count, kill the mobs still in the graveyard and walk up to the body again. Then go back to Tabitha.",
         pickup = "Tabitha Heartweaver, Silverpine Forest / The Sepulcher",
         level = 22,
         requires = 15,
@@ -453,6 +457,7 @@ FDJ.DB = {
         pickup = "Item start: Crest of Lordaeron, inside Ruins of Lordaeron",
         level = 22,
         startItem = {268579, "Crest of Lordaeron", 1, "Reported random spawn inside Ruins of Lordaeron; check towers, side rooms and the Bjork area"},
+        startItemAlt = 275521,
         turnin = "Lady Dena Kennedy, Stormwind City",
     }, {
         note = "Community reports indicate the Crest can spawn at one of several locations inside the dungeon. Reported spots include upper floors of towers, side/crypt rooms near The Baron, and the area around Bjork.",
@@ -467,7 +472,8 @@ FDJ.DB = {
         faction = "Horde",
         pickup = "Item start: Crest of Lordaeron, inside Ruins of Lordaeron",
         level = 22,
-        startItem = {268579, "Crest of Lordaeron", 1, "Reported random spawn inside Ruins of Lordaeron; check towers, side rooms and the Bjork area"},
+        startItem = {275521, "Crest of Lordaeron", 1, "Reported random spawn inside Ruins of Lordaeron; check towers, side rooms and the Bjork area"},
+        startItemAlt = 268579,
         turnin = "Oran Snakewrithe, Undercity",
     }, {
         objective = "Collect 25 Intact Limbs within Ruins of Lordaeron.",
@@ -1035,6 +1041,10 @@ DB["Blackfathom Deeps"] = {
         objective = "Recover the Fathom Core from the Fathom Stone in Blackfathom Deeps.",
         rewardSummary = "45s  •  Darkspear Trolls +150  •  Earthen Ring +150",
         id = 6921,
+
+
+
+        requiredItem = {16762, "Fathom Core", 1, 1, "From the Fathom Stone underwater, below the walkway. Baron Aquanis spawns when you click it"},
         liveXPFallback = 6550,
         rewardItems = {
         },
@@ -1365,6 +1375,10 @@ DB["Shadowfang Keep"] = {
         objective = "Bring the Book of Ur from Shadowfang Keep to Keeper Bel'dugur.",
         rewardSummary = "Undercity +100",
         id = 1013,
+
+
+
+        requiredItem = {6283, "The Book of Ur", 1, 1, "On Level 3, in the round room to the left of Fenrus, against the wall"},
         rewards = "Choose: Grizzled Boots, Steel-clasped Bracers or Tattered Mittens\n9,135 XP • Undercity +100",
         liveXPFallback = 2100,
         rewardItems = {{6335, "Grizzled Boots", 3}, {4534, "Steel-clasped Bracers", 3}, {270030, "Tattered Mittens", 3}},
@@ -1555,6 +1569,17 @@ DB["Shadowfang Keep"] = {
             name = "Arugal's Voidwalker",
             npcID = 4627,
             aliases = {"Arugal's Voidwalker", "Arugal’s Voidwalker"},
+
+
+
+
+
+
+
+
+
+            optional = true,
+            runLogHidden = true,
             loot = {
                 {5943, "Rift Bracers", "Wrist, Mail", 3},
             },
@@ -2126,6 +2151,7 @@ FDJ.DB["City of Dalaran"] = {
     quests = {{
         id = 92456,
         name = "A Green Sample",
+        requiredItem = {251983, "Fel Infused Blossom", 1, 1, "Loot it after killing the Fel Ancient"},
         level = 33,
         requires = 24,
         faction = "Alliance",
@@ -2175,7 +2201,11 @@ FDJ.DB["City of Dalaran"] = {
         pickup = "Image of Archmage Modera, Lordamere Lake near Dalaran",
         objective = "Collect the Arcane Mote for the Image of Archmage Modera near the City of Dalaran.",
         turnin = "Image of Archmage Modera, Lordamere Lake near Dalaran",
-        requiredItem = {251961, "Arcane Mote", 1, 1},
+
+
+
+
+        requiredItem = {251961, "Arcane Mote", 1, 1, "Dropped by the Shade of the Archmage"},
         providedItem = {277507, "Dalaran Sewer Key", 2, "Provided when Heart of Disruption is accepted"},
         liveXPFallback = 9400,
         rewardSummary = "Kirin Tor +100",
@@ -2191,7 +2221,11 @@ FDJ.DB["City of Dalaran"] = {
         pickup = "Image of Archmage Modera, Lordamere Lake near Dalaran",
         objective = "Collect the Arcane Mote in the City of Dalaran for Magus Wordeen Voidglare in Tarren Mill.",
         turnin = "Magus Wordeen Voidglare, Tarren Mill, Hillsbrad Foothills",
-        requiredItem = {251961, "Arcane Mote", 1, 1},
+
+
+
+
+        requiredItem = {251961, "Arcane Mote", 1, 1, "Dropped by the Shade of the Archmage"},
         providedItem = {277507, "Dalaran Sewer Key", 2, "Provided when Heart of Disruption is accepted"},
         liveXPFallback = 9400,
         rewardSummary = "",
@@ -2209,6 +2243,14 @@ FDJ.DB["City of Dalaran"] = {
         pickup = "Rexxie Copperclutch, inside the dungeon, near the sewer entrance",
         objective = "Recover The Founding of Dalaran and deliver it to Rexxie Copperclutch.",
         turnin = "Rexxie Copperclutch, inside the dungeon, near the sewer entrance",
+
+
+
+
+
+
+
+        requiredItem = {275996, "The Founding of Dalaran", 1, 1, "On the big round bookcase in the library, in the north-west of the city"},
         liveXPFallback = 3950,
         rewardSummary = "",
         rewardChoice = true,
@@ -2480,6 +2522,10 @@ FDJ.DB["Gnomeregan"] = {
         objective = "Retrieve the Rig Blueprints and Thermaplugg's Safe Combination and bring them to Nogg in Orgrimmar.",
         rewardSummary = "",
         id = 2841,
+
+
+
+        requiredItem = {9153, "Rig Blueprints", 1, 1, "In Thermaplugg's Safe, on a pillar in Mekgineer Thermaplugg's room; open it with the combination he drops"},
         rewardChoice = true,
         rewardItems = {{9623, "Civinad Robes", 2}, {9624, "Triprunner Dungarees", 2}, {9625, "Dual Reinforced Leggings", 2}},
         name = "Rig Wars",
@@ -2715,7 +2761,9 @@ FDJ.DB["Gnomeregan"] = {
             description = "Rare spawn among the Dark Iron agents.",
             rare = true,
             loot = {
-                {9455, "Emissary Cuffs", "Wrist, Mail", 3},
+
+
+                {9455, "Emissary Cuffs", "Wrist, Leather", 3, "", "RANDOM_ENCHANT"},
                 {9456, "Glass Shooter", "Ranged, Gun", 3},
                 {9457, "Royal Diplomatic Scepter", "Main Hand, Mace", 3},
 
@@ -3344,6 +3392,10 @@ FDJ.DB["Scarlet Monastery: Library"] = {
         objective = "Retrieve Mythology of the Titans from the Monastery and bring it to Librarian Mae Paledust in Ironforge.",
         rewardSummary = "",
         id = 1050,
+
+
+
+        requiredItem = {5536, "Mythology of the Titans", 1, 1, "A green book standing on the floor of the library"},
         startMap = { mapID = 1455, x = 0.744, y = 0.128, label = "Librarian Mae Paledust — Hall of Explorers", targetName = "Librarian Mae Paledust" },
         name = "Mythology of the Titans",
         faction = "Alliance",
@@ -3357,6 +3409,12 @@ FDJ.DB["Scarlet Monastery: Library"] = {
         objective = "Retrieve The Lost Magic of the Runemasters from the Scarlet Monastery.",
         rewardSummary = "45s  •  Kirin Tor +100",
         id = 96800,
+
+
+
+
+
+        requiredItem = {273169, "The Lost Magic of the Runemasters", 1, 1, "On a table on the right side of Arcanist Doan's room"},
         name = "Past Due",
         faction = "Alliance",
         pickup = "Magus Olvek, Dalaran, Alterac Mountains",
@@ -3372,6 +3430,10 @@ FDJ.DB["Scarlet Monastery: Library"] = {
         objective = "Retrieve the Compendium of the Fallen from the Monastery and return to Sage Truthseeker in Thunder Bluff.",
         rewardSummary = "",
         id = 1049,
+
+
+
+        requiredItem = {5535, "Compendium of the Fallen", 1, 1, "On a bookshelf on the left wall, just before the last turn to Arcanist Doan"},
         startMap = { mapID = 1456, x = 0.346, y = 0.476, label = "Sage Truthseeker — Thunder Bluff", targetName = "Sage Truthseeker" },
         name = "Compendium of the Fallen",
         faction = "Horde",
@@ -5141,6 +5203,11 @@ FDJ.DB["Zul'Farrak"] = {
                     "Quest Item",
                     "Unique",
                 }},
+
+
+                {9512, "Blackmetal Cape", "Back", 3, dropNote = "RARE_DROP"},
+                {6440, "Brainlash", "Finger", 3, dropNote = "RARE_DROP"},
+                {9480, "Eyegouger", "Two-Hand, Polearm", 3, dropNote = "RARE_DROP"},
                 {252896, "Pattern: Stalker's Mail Boots", "Recipe, Leatherworking", 3},
 
                 {251399, "Plans: Sentinel's Boots", "Recipe, Blacksmithing", 3},
@@ -5242,6 +5309,7 @@ FDJ.DB["Zul'Farrak"] = {
 
                 {274660, "Sandarr's Shoulders", "Shoulder, Mail", 3},
                 {274659, "Bloodsand Belt", "Waist, Plate", 3},
+                {9512, "Blackmetal Cape", "Back", 3, dropNote = "RARE_DROP"},
             },
         },
         {
@@ -5253,6 +5321,8 @@ FDJ.DB["Zul'Farrak"] = {
             loot = {
                 {12471, "Desertwalker Cane", "Held In Off-hand", 3},
                 {12469, "Mutilator", "Two-Hand, Sword", 3},
+                {2040, "Troll Protector", "Off Hand, Shield", 3, dropNote = "RARE_DROP"},
+                {5616, "Gutwrencher", "One-Hand, Dagger", 3, dropNote = "RARE_DROP"},
 
                 {251399, "Plans: Sentinel's Boots", "Recipe, Blacksmithing", 3},
             },
@@ -5336,10 +5406,10 @@ FDJ.DB["The Drowned City"] = {
         liveXPFallback = 8450,
         rewardSummary = "",
         requiredItems = {
-            {270308, "The First Tablet of I'lalai", 1, "Down the stairs after the first boss, on the left"},
-            {270309, "The Second Tablet of I'lalai", 1, "Next to the boss Var'Taka"},
-            {270310, "The Third Tablet of I'lalai", 1, "In Captain Dreadrise's area"},
-            {270311, "The Fourth Tablet of I'lalai", 1, "Next to the last boss, Min'loth the Serpent"},
+            {270308, "The First Tablet of I'lalai", 1, "Down the stairs after the first boss, on the left", map = { dungeon = "The Drowned City", floor = 1, x = 0.635, y = 0.624, questID = 95775, label = "The First Tablet of I'lalai" }},
+            {270309, "The Second Tablet of I'lalai", 1, "Next to the boss Var'Taka", map = { dungeon = "The Drowned City", floor = 1, x = 0.503, y = 0.672, questID = 95775, label = "The Second Tablet of I'lalai" }},
+            {270310, "The Third Tablet of I'lalai", 1, "In Captain Dreadrise's area", map = { dungeon = "The Drowned City", floor = 1, x = 0.559, y = 0.392, questID = 95775, label = "The Third Tablet of I'lalai" }},
+            {270311, "The Fourth Tablet of I'lalai", 1, "Next to the last boss, Min'loth the Serpent", map = { dungeon = "The Drowned City", floor = 1, x = 0.177, y = 0.540, questID = 95775, label = "The Fourth Tablet of I'lalai" }},
         },
     }, {
 
@@ -6908,7 +6978,7 @@ FDJ.DB["Shaper's Terrace"] = {
 
             name = "Izha'Rel and Tor'Rel",
             npcID = 253218,
-            aliases = {"Izha'Rel and Tor'Rel", "Izha'Rel", "Tor'Rel"},
+            aliases = {"Izha'Rel and Tor'Rel", "Izha'Rel", "Tor'Rel", "Ravasaur Hunters"},
             description = "Two raptors, fought together. Not elite.",
             loot = {
 
@@ -7418,11 +7488,14 @@ FDJ.DB["Sunken Temple"] = {
         {
             name = "Altar Bosses",
             children = { 5713, 5715, 5714, 5717, 5712, 5716 },
-            deadWith = "Atal'alarion",
 
 
 
-            deadWithAlso = { "Jammal'an the Prophet" },
+
+
+
+
+            deadWithAlso = { "Morphaz & Hazzas", "Jammal'an the Prophet", "Ogom the Wretched", "Dreamscythe & Weaver", "Shade of Eranikus", "Avatar of Hakkar" },
             portraitNpcID = 5713,
             description = "The six Atal'ai troll guardians on the balconies round the ring: Gasher, Hukku, Loro, Mijan, Zolo and Zul'Lor. All six must die before Jammal'an the Prophet comes down. They share one loot table.",
             loot = {
@@ -7701,9 +7774,53 @@ FDJ.DB["Scholomance"] = {
     fullItemsTBD = true,
     level = "58-60",
     location = "Western Plaguelands",
-    description = "The Barov family crypt on Caer Darrow, turned into the Cult of the Damned's school of necromancy. Darkmaster Gandling rules the halls; the Skeleton Key from the Barov quests opens the doors.",
+    description = "The Barov family crypt on Caer Darrow, turned into the Cult of the Damned's school of necromancy. Darkmaster Gandling rules the halls; the Skeleton Key from The Key to Scholomance quest chain opens the doors.",
     icon = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
     quests = {
+
+
+
+
+
+
+    {
+        objective = "Speak with Alchemist Arbington at Chillwind Camp, Western Plaguelands, to receive the completed Skeleton Key.",
+        rewardSummary = "Stormwind +200",
+        id = 5505,
+        name = "The Key to Scholomance",
+        faction = "Alliance",
+
+        routeNoRun = true,
+        routeGate = true,
+        pickup = "Alchemist Arbington, Chillwind Camp, Western Plaguelands",
+        level = 60,
+        requires = 55,
+        rewardItems = {{13704, "Skeleton Key", 1}},
+
+        warning = "The Key is not a requirement to enter, just to open the door. Most of the time it will be open and you can even die nearby and res through.",
+        note = "The Skeleton Key opens the Scholomance gate.",
+        turnin = "Alchemist Arbington, Chillwind Camp, Western Plaguelands",
+        liveXPFallback = 9950,
+    },
+    {
+        objective = "Speak with Apothecary Dithers at the Bulwark, Western Plaguelands, to receive the completed Skeleton Key.",
+        rewardSummary = "Undercity +200",
+        id = 5511,
+        name = "The Key to Scholomance",
+        faction = "Horde",
+
+        routeNoRun = true,
+        routeGate = true,
+        pickup = "Apothecary Dithers, The Bulwark, Tirisfal Glades",
+        level = 60,
+        requires = 55,
+        rewardItems = {{13704, "Skeleton Key", 1}},
+
+        warning = "The Key is not a requirement to enter, just to open the door. Most of the time it will be open and you can even die nearby and res through.",
+        note = "The Skeleton Key opens the Scholomance gate.",
+        turnin = "Apothecary Dithers, The Bulwark, Tirisfal Glades",
+        liveXPFallback = 9950,
+    },
     {
         objective = "Return to the Scholomance with the Blood of Innocents. Find the porch and place the Blood of Innocents in the brazier. Kirtonos will come to feast upon your soul. Fight valiantly, do not give an inch! Destroy Kirtonos and return to Eva Sarkhoff.",
         rewardSummary = "",
@@ -7775,6 +7892,15 @@ FDJ.DB["Scholomance"] = {
         note = "The four deeds: Southshore in the first large chamber, Tarren Mill before the hatchlings, Brill by Ras Frostwhisper, Caer Darrow by Lord Alexei Barov. The follow-up The Last Barov sends you to kill the rival brother.",
         turnin = "Weldon Barov, Chillwind Camp, Western Plaguelands",
         liveXPFallback = 6600,
+
+
+
+        requiredItems = {
+            {13450, "The Deed to Southshore", 1, "In the first large chamber", map = { dungeon = "Scholomance", floor = 1, x = 0.854560, y = 0.438136, questID = 5343, label = "The Deed to Southshore" }},
+            {13451, "The Deed to Tarren Mill", 1, "In the room before the hatchlings", map = { dungeon = "Scholomance", floor = 2, x = 0.314698, y = 0.553428, questID = 5343, label = "The Deed to Tarren Mill" }},
+            {13448, "The Deed to Caer Darrow", 1, "By Lord Alexei Barov", map = { dungeon = "Scholomance", floor = 4, x = 0.838122, y = 0.262294, questID = 5343, label = "The Deed to Caer Darrow" }},
+            {13471, "The Deed to Brill", 1, "By Ras Frostwhisper", map = { dungeon = "Scholomance", floor = 4, x = 0.373142, y = 0.882625, questID = 5343, label = "The Deed to Brill" }},
+        },
     },
     {
         objective = "Venture to the Scholomance and recover the Barov family fortune. Four deeds make up this fortune: The Deed to Caer Darrow; The Deed to Brill; The Deed to Tarren Mill; and The Deed to Southshore. Return to Alexi Barov when you have completed this task.",
@@ -7788,6 +7914,15 @@ FDJ.DB["Scholomance"] = {
         note = "The four deeds: Southshore in the first large chamber, Tarren Mill before the hatchlings, Brill by Ras Frostwhisper, Caer Darrow by Lord Alexei Barov. The follow-up The Last Barov sends you to kill the rival brother.",
         turnin = "Alexi Barov, The Bulwark, Tirisfal Glades",
         liveXPFallback = 6600,
+
+
+
+        requiredItems = {
+            {13450, "The Deed to Southshore", 1, "In the first large chamber", map = { dungeon = "Scholomance", floor = 1, x = 0.854560, y = 0.438136, questID = 5341, label = "The Deed to Southshore" }},
+            {13451, "The Deed to Tarren Mill", 1, "In the room before the hatchlings", map = { dungeon = "Scholomance", floor = 2, x = 0.314698, y = 0.553428, questID = 5341, label = "The Deed to Tarren Mill" }},
+            {13448, "The Deed to Caer Darrow", 1, "By Lord Alexei Barov", map = { dungeon = "Scholomance", floor = 4, x = 0.838122, y = 0.262294, questID = 5341, label = "The Deed to Caer Darrow" }},
+            {13471, "The Deed to Brill", 1, "By Ras Frostwhisper", map = { dungeon = "Scholomance", floor = 4, x = 0.373142, y = 0.882625, questID = 5341, label = "The Deed to Brill" }},
+        },
     },
     {
         note = "Use Dawn's Gambit in the Viewing Room and defeat Vectus.",
@@ -7818,6 +7953,28 @@ FDJ.DB["Scholomance"] = {
         liveXPFallback = 6200,
     },
     {
+
+
+
+
+
+
+        objective = "Bring the Healthy Dragon Scale to Betina Bigglezink at the Light's Hope Chapel in Eastern Plaguelands.",
+        rewardSummary = "Argent Dawn +50",
+        id = 5582,
+        repeatable = true,
+        name = "Healthy Dragon Scale",
+        faction = "Both",
+        pickup = "Item start: Healthy Dragon Scale, dropped by Plagued Hatchlings",
+        startItem = {13920, "Healthy Dragon Scale", 1, "Dropped by Plagued Hatchlings in Rattlegore's room, once Plagued Hatchlings is turned in"},
+        startsInDungeon = true,
+        level = 58,
+        requires = 55,
+        note = "Repeatable. Turn in Plagued Hatchlings first; after that, the hatchlings can drop the scale. Hand one in every time you loot it.",
+        turnin = "Betina Bigglezink, Light's Hope Chapel, Eastern Plaguelands",
+        liveXPFallback = 0,
+    },
+    {
         classOnly = "WARLOCK",
         objective = "Bring the Imp in a Jar to the alchemy lab in the Scholomance. After the parchment is created, return the jar to Gorzeeki Wildeyes.",
         rewardSummary = "",
@@ -7828,6 +7985,7 @@ FDJ.DB["Scholomance"] = {
         level = 60,
         requires = 60,
         note = "Warlock dreadsteed quest. Release the Imp in a Jar at the alchemy lab in Ras Frostwhisper's room and wait for the parchment.",
+        rewardLeadsTo = { id = 7630, name = "Arcanite", dungeon = "Dire Maul: West", chain = 7631 },
         turnin = "Gorzeeki Wildeyes, Altar of Storms, Burning Steppes",
         liveXPFallback = 6600,
     },
@@ -7836,11 +7994,27 @@ FDJ.DB["Scholomance"] = {
         objective = "Use the Divination Scryer in the heart of the Great Ossuary's basement in the Scholomance. Doing so will bring forth the spirits you must judge. Defeating these spirits will summon forth Death Knight Darkreaver. Defeat him and reclaim the lost soul of the fallen charger. Give the Charger's Redeemed Soul and the Blessed Enchanted Barding to Darkreaver's Fallen Charger.",
         rewardSummary = "",
         id = 7647,
+        rewardSpell = { 23214, "Summon Charger", "Interface\\Icons\\Ability_Mount_Charger" },
         name = "Judgment and Redemption",
         faction = "Alliance",
         pickup = "Lord Grayson Shadowbreaker, Cathedral of Light, Stormwind",
         level = 60,
         requires = 60,
+        note = "Paladin charger quest. Clear Rattlegore's basement in the Great Ossuary, use the Divination Scryer and defeat the spirits and Death Knight Darkreaver.",
+        turnin = "Darkreaver's Fallen Charger, Scholomance",
+        liveXPFallback = 9950,
+    },
+    {
+        classOnly = "PALADIN",
+        objective = "Use the Divination Scryer in the heart of the Great Ossuary's basement in the Scholomance. Doing so will bring forth the spirits you must judge. Defeating these spirits will summon forth Death Knight Darkreaver. Defeat him and reclaim the lost soul of the fallen charger. Give the Spirit of Retribution and the Blessed Enchanted Barding to Darkreaver's Fallen Charger.",
+        rewardSummary = "Undercity +200",
+        id = 97185,
+        name = "Justice and Retribution",
+        faction = "Horde",
+        pickup = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+        level = 60,
+        requires = 60,
+        rewardSpell = { 1296534, "Summon Forsaken Charger", "Interface\\Icons\\Ability_Mount_Charger" },
         note = "Paladin charger quest. Clear Rattlegore's basement in the Great Ossuary, use the Divination Scryer and defeat the spirits and Death Knight Darkreaver.",
         turnin = "Darkreaver's Fallen Charger, Scholomance",
         liveXPFallback = 9950,
@@ -8788,6 +8962,62 @@ FDJ.DB["Dire Maul: East"] = {
         turnin = "Lorekeeper Lydros, Dire Maul",
         liveXPFallback = 6600,
     },
+
+
+
+
+    {
+        classOnly = "WARLOCK",
+        objective = "Travel to Dire Maul in Feralas and recover 15 Satyr Blood from the Wildspawn Satyr that inhabit the Warpwood Quarter. Return to Daio in the Tainted Scar when this is done.",
+        rewardSummary = "1g 98s",
+        id = 7581,
+        name = "The Prison's Bindings",
+        faction = "Both",
+        pickup = "Daio the Decrepit, The Tainted Scar, Blasted Lands",
+        level = 60,
+        requires = 60,
+
+
+        note = "This is part of the quests that unlock the spell:",
+        noteSpell = { 18540, "Ritual of Doom", "Interface\\Icons\\Spell_Shadow_AntiMagicShell" },
+        turnin = "Daio the Decrepit, The Tainted Scar, Blasted Lands",
+        liveXPFallback = 13200,
+    },
+    {
+        note = "Introductory step leading to Fragments of the Past.",
+        warning = "OPTIONAL, not required",
+        objective = "Find Starfall in Winterspring and speak with Wynd Nightchaser.",
+        rewardSummary = "",
+        id = 5250,
+        name = "Starfall",
+        hideFromMainList = true,
+        faction = "Alliance",
+        pickup = "Daryn Lightwind, Rut'theran Village, Teldrassil",
+        level = 56,
+        requires = 53,
+        turnin = "Wynd Nightchaser, Starfall Village, Winterspring",
+        liveXPFallback = 580,
+    }, {
+        objective = "Bring an Enchanted Thorium Bar, 5 Crystal Restore, and a Vial of Dire Water to Aurora Skycaller near the Northpass Tower in Eastern Plaguelands.",
+        rewardSummary = "1g 57s 50c",
+        id = 5247,
+        name = "Fragments of the Past",
+        faction = "Alliance",
+        pickup = "Aurora Skycaller, Northpass Tower, Eastern Plaguelands",
+        level = 57,
+        requires = 53,
+        warning = "This is completed in the area outside the dungeon.",
+        note = "To get to the Dire Pool: once you enter the Dire Maul area, instead of going through the passage to the big garden where the instance portals are, just keep going left and you'll find the Dire Pool.\n\nOptional introductory quest:",
+        noteImage = { file = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DireMaulDirePool", size = 300, height = 150, aboveLinks = true, noHint = true },
+        noteQuestLink = { id = 5250, name = "Starfall" },
+        turnin = "Aurora Skycaller, Northpass Tower, Eastern Plaguelands",
+        liveXPFallback = 6000,
+        requiredItems = {
+            {11562, "Crystal Restore", 1, "Made at the Northern Crystal Pylon in Un'Goro Crater from 10 Yellow Power Crystals and 10 Green Power Crystals", count = 5},
+            {12655, "Enchanted Thorium Bar", 1, "Buy it at the Auction House"},
+            {16973, "Vial of Dire Water", 1, "Use the Empty Water Vial at the Dire Pool in Eldreth Row", map = { mapID = 1444, x = 0.589023, y = 0.360018, label = "Dire Pool \226\128\148 Eldreth Row, Dire Maul", detail = "Use the Empty Water Vial at the Dire Pool in Eldreth Row" }},
+        },
+    },
     },
     bosses = {
         {
@@ -8977,17 +9207,24 @@ FDJ.DB["Dire Maul: West"] = {
         liveXPFallback = 580,
     }, {
         objective = "Bring an Enchanted Thorium Bar, 5 Crystal Restore, and a Vial of Dire Water to Aurora Skycaller near the Northpass Tower in Eastern Plaguelands.",
-        rewardSummary = "",
+        rewardSummary = "1g 57s 50c",
         id = 5247,
         name = "Fragments of the Past",
         faction = "Alliance",
         pickup = "Aurora Skycaller, Northpass Tower, Eastern Plaguelands",
         level = 57,
         requires = 53,
-        note = "Fill her vial at the dire pool along Eldreth Row in Dire Maul West; also bring 1 Enchanted Thorium Bar and 5 Crystal Restore.\n\nOptional introductory quest:",
+        warning = "This is completed in the area outside the dungeon.",
+        note = "To get to the Dire Pool: once you enter the Dire Maul area, instead of going through the passage to the big garden where the instance portals are, just keep going left and you'll find the Dire Pool.\n\nOptional introductory quest:",
+        noteImage = { file = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DireMaulDirePool", size = 300, height = 150, aboveLinks = true, noHint = true },
         noteQuestLink = { id = 5250, name = "Starfall" },
         turnin = "Aurora Skycaller, Northpass Tower, Eastern Plaguelands",
         liveXPFallback = 6000,
+        requiredItems = {
+            {11562, "Crystal Restore", 1, "Made at the Northern Crystal Pylon in Un'Goro Crater from 10 Yellow Power Crystals and 10 Green Power Crystals", count = 5},
+            {12655, "Enchanted Thorium Bar", 1, "Buy it at the Auction House"},
+            {16973, "Vial of Dire Water", 1, "Use the Empty Water Vial at the Dire Pool in Eldreth Row", map = { mapID = 1444, x = 0.589023, y = 0.360018, label = "Dire Pool \226\128\148 Eldreth Row, Dire Maul", detail = "Use the Empty Water Vial at the Dire Pool in Eldreth Row" }},
+        },
     },
     {
         classOnly = "PALADIN",
@@ -9007,6 +9244,10 @@ FDJ.DB["Dire Maul: West"] = {
         objective = "Find the Gauntlet of Gordok Might and return it to Captain Kromcrush in Dire Maul. According to Kromcrush, the \"old timey story\" says that Tortheldrin - a \"creepy\" elf who called himself a prince - stole it from one of the Gordok kings.",
         rewardSummary = "",
         id = 7703,
+
+
+
+        requiredItem = {18336, "Gauntlet of Gordok Might", 1, 1, "In the Prince's Chest, near Prince Tortheldrin in Dire Maul West"},
         name = "Unfinished Gordok Business",
         faction = "Both",
         pickup = "Captain Kromcrush, Dire Maul",
@@ -9031,6 +9272,7 @@ FDJ.DB["Dire Maul: West"] = {
         requires = 60,
         note = "Warlock dreadsteed quest. After Immol'thar dies, run the ritual in his prison with J'eevee's Jar, the Black Lodestone and the Xorothian Glyphs. Bring Soul Shards.",
         turnin = "Dreadsteed Spirit, Dire Maul",
+        rewardSpell = { 23161, "Summon Dreadsteed", "Interface\\Icons\\Ability_Mount_Dreadsteed" },
         liveXPFallback = 6600,
     },
     },
@@ -9174,6 +9416,10 @@ FDJ.DB["Dire Maul: North"] = {
         objective = "Find the Gauntlet of Gordok Might and return it to Captain Kromcrush in Dire Maul. According to Kromcrush, the \"old timey story\" says that Tortheldrin - a \"creepy\" elf who called himself a prince - stole it from one of the Gordok kings.",
         rewardSummary = "",
         id = 7703,
+
+
+
+        requiredItem = {18336, "Gauntlet of Gordok Might", 1, 1, "In the Prince's Chest, near Prince Tortheldrin in Dire Maul West"},
         name = "Unfinished Gordok Business",
         faction = "Both",
         pickup = "Captain Kromcrush, Dire Maul",
@@ -9199,11 +9445,29 @@ FDJ.DB["Dire Maul: North"] = {
         note = "Get a Gordok Shackle Key from the North ogres and free Knot; his cache has loot.",
         turnin = "Knot Thimblejack, Dire Maul",
         liveXPFallback = 6600,
+
+
+        requiredItem = {18250, "Gordok Shackle Key", 1, 1, "Drops from ogres"},
+
+
+        rewardCache = {0, "Knot Thimblejack's Cache", 1, nil, "Interface\\Icons\\INV_Box_01", page = "recipes"},
     },
     {
         objective = "Bring 4 Bolts of Runecloth, 8 Rugged Leather, 2 Rune Threads, and Ogre Tannin to Knot Thimblejack. He is currently chained inside the Gordok wing of Dire Maul.",
         rewardSummary = "",
         id = 5518,
+
+
+
+
+
+
+        requiredItems = {
+            {14048, "Bolt of Runecloth", 1, "Tailoring material: woven from Runecloth; trade or the auction house (4 needed)"},
+            {8170, "Rugged Leather", 1, "Leatherworking material: skinning, trade or the auction house (8 needed)"},
+            {14341, "Rune Thread", 1, "Sold by tailoring supply vendors (2 needed)"},
+            {18240, "Ogre Tannin", 1, "In a basket on the upper level, beyond Knot Thimblejack", map = { dungeon = "Dire Maul: North", floor = 1, x = 0.21711, y = 0.52664, questID = 5518, label = "Ogre Tannin Basket" }},
+        },
         name = "The Gordok Ogre Suit",
         faction = "Both",
         pickup = "Knot Thimblejack, Dire Maul",
@@ -9399,13 +9663,18 @@ FDJ.DB["Dire Maul: North"] = {
         objective = "Return Nostro's Compendium of Dragon Slaying to the Athenaeum.",
         rewardSummary = "",
         id = 7507,
+        startItem = {18401, "Nostro's Compendium of Dragon Slaying", 4, "Rare drop in Dire Maul; also tradeable"},
         name = "Nostro's Compendium",
         faction = "Both",
         pickup = "Nostro's Compendium of Dragon Slaying (rare Dire Maul drop)",
         startsInDungeon = true,
         level = 60,
         requires = 60,
-        note = "Warriors and Paladins. Lydros then gives The Forging of Quel'Serrar, which is finished in Onyxia's Lair.",
+
+
+
+        noRewards = true,
+        leadsToQuestLink = { id = 7509, name = "The Forging of Quel'Serrar", dungeon = "Onyxia's Lair" },
         turnin = "Lorekeeper Lydros, Athenaeum, Dire Maul",
         liveXPFallback = 0,
     },
@@ -9456,6 +9725,41 @@ FDJ.DB["Dire Maul: North"] = {
         note = "Repeatable. Needs your faction's Elven Legends turned in first.",
         turnin = "Lorekeeper Lydros, Athenaeum, Dire Maul",
         liveXPFallback = 0,
+    },
+    {
+        note = "Introductory step leading to Fragments of the Past.",
+        warning = "OPTIONAL, not required",
+        objective = "Find Starfall in Winterspring and speak with Wynd Nightchaser.",
+        rewardSummary = "",
+        id = 5250,
+        name = "Starfall",
+        hideFromMainList = true,
+        faction = "Alliance",
+        pickup = "Daryn Lightwind, Rut'theran Village, Teldrassil",
+        level = 56,
+        requires = 53,
+        turnin = "Wynd Nightchaser, Starfall Village, Winterspring",
+        liveXPFallback = 580,
+    }, {
+        objective = "Bring an Enchanted Thorium Bar, 5 Crystal Restore, and a Vial of Dire Water to Aurora Skycaller near the Northpass Tower in Eastern Plaguelands.",
+        rewardSummary = "1g 57s 50c",
+        id = 5247,
+        name = "Fragments of the Past",
+        faction = "Alliance",
+        pickup = "Aurora Skycaller, Northpass Tower, Eastern Plaguelands",
+        level = 57,
+        requires = 53,
+        warning = "This is completed in the area outside the dungeon.",
+        note = "To get to the Dire Pool: once you enter the Dire Maul area, instead of going through the passage to the big garden where the instance portals are, just keep going left and you'll find the Dire Pool.\n\nOptional introductory quest:",
+        noteImage = { file = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DireMaulDirePool", size = 300, height = 150, aboveLinks = true, noHint = true },
+        noteQuestLink = { id = 5250, name = "Starfall" },
+        turnin = "Aurora Skycaller, Northpass Tower, Eastern Plaguelands",
+        liveXPFallback = 6000,
+        requiredItems = {
+            {11562, "Crystal Restore", 1, "Made at the Northern Crystal Pylon in Un'Goro Crater from 10 Yellow Power Crystals and 10 Green Power Crystals", count = 5},
+            {12655, "Enchanted Thorium Bar", 1, "Buy it at the Auction House"},
+            {16973, "Vial of Dire Water", 1, "Use the Empty Water Vial at the Dire Pool in Eldreth Row", map = { mapID = 1444, x = 0.589023, y = 0.360018, label = "Dire Pool \226\128\148 Eldreth Row, Dire Maul", detail = "Use the Empty Water Vial at the Dire Pool in Eldreth Row" }},
+        },
     },
     },
     bosses = {
@@ -9732,6 +10036,10 @@ FDJ.DB["Stratholme: Living"] = {
         objective = "Retrieve the Medallion of Faith from Malor the Zealous in the Scarlet Bastion and bring it back to Aurius.",
         rewardSummary = "",
         id = 5122,
+
+
+
+        requiredItem = {12845, "Medallion of Faith", 1, 1, "In Malor's Strongbox in the Scarlet Bastion"},
         name = "The Medallion of Faith",
         faction = "Both",
         pickup = "Aurius, Stratholme",
@@ -10391,6 +10699,7 @@ FDJ.DB["Stratholme: Undead"] = {
                 {16248, "Formula: Enchant Weapon - Unholy Weapon", "Recipe, Enchanting", 2, "Thuzadin Shadowcaster"},
                 {14495, "Pattern: Ghostweave Pants", "Recipe, Tailoring", 2, "Spectral Citizen"},
                 {15768, "Pattern: Wicked Leather Belt", "Recipe, Leatherworking", 2, "Ghoul Ravener"},
+                {254140, "Pattern: Bottomless Reagent Bag", "Recipe, Tailoring", 3, "Venom Belcher"},
 
 
                 {12830, "Plans: Corruption", "Recipe, Blacksmithing", 1, "Blacksmithing Plans"},
@@ -11228,6 +11537,9 @@ FDJ.DB["Blackrock Depths"] = {
                 {18654, "Schematic: Gnomish Alarm-O-Bot", "Recipe, Engineering", 2, "Weapon Technician"},
                 {16053, "Schematic: Master Engineer's Goggles", "Recipe, Engineering", 2, "Doomforge Arcanasmith"},
                 {18661, "Schematic: World Enlarger", "Recipe, Engineering", 2, "Weapon Technician"},
+
+                {15781, "Pattern: Black Dragonscale Leggings", "Recipe, Leatherworking", 3, "Anvilrage Captain"},
+                {15770, "Pattern: Black Dragonscale Shoulders", "Recipe, Leatherworking", 3, "Anvilrage Marshal"},
             },
         },
     },
@@ -11435,13 +11747,18 @@ FDJ.DB["Upper Blackrock Spire"] = {
         rewardSummary = "",
         id = 5047,
         name = "Finkle Einhorn, At Your Service!",
-        unavailable = true,
+
+
+
+
+
+
         faction = "Both",
         pickup = "From The Beast's corpse, Upper Blackrock Spire",
         startsInDungeon = true,
         level = 60,
         requires = 57,
-        note = "He appears from The Beast's corpse after the fight. Malyfous then offers the Pristine Hide of the Beast exchanges.",
+        note = "He only appears once someone skins The Beast's corpse. Malyfous then offers the Pristine Hide of the Beast exchanges.",
         turnin = "Malyfous Darkhammer, Everlook, Winterspring",
         liveXPFallback = 6600,
     },
@@ -11522,7 +11839,7 @@ FDJ.DB["Upper Blackrock Spire"] = {
             aliases = {"Gyth"},
             description = "Blackrock Stadium: Rend's black dragon, released after the arena waves.",
             loot = {
-                {12952, "Gyth's Skull", "Head, Plate", 3},
+                {12952, "Gyth's Skull", "Head, Plate", 3, "", "RANDOM_ENCHANT"},
                 {12953, "Dragoneye Coif", "Head, Mail", 3},
                 {12960, "Tribal War Feathers", "Head, Leather", 3},
                 {16669, "Pauldrons of Elements", "Shoulder, Mail", 3},
@@ -11665,6 +11982,8 @@ FDJ.DB["Lower Blackrock Spire"] = {
         startsInDungeon = true,
         level = 60,
         requires = 57,
+        rewardsNote = "Leads to a follow-up, which will grant you the UBRS key",
+        leadsToItem = {12344, "Seal of Ascension", 3},
         turnin = "Vaelan (Scarshield Infiltrator), Lower Blackrock Spire",
         liveXPFallback = 8300,
     },
@@ -11941,6 +12260,7 @@ FDJ.DB["Lower Blackrock Spire"] = {
                 {22322, "The Jaw Breaker", "One-Hand, Mace", 3},
                 {22325, "Belt of the Trickster", "Waist, Leather", 3},
                 {22398, "Idol of Rejuvenation", "Relic, Idol", 3},
+                {249519, "Formula: Frozen Heart of the Mountain", "Recipe, Enchanting", 3},
             },
         },
         {
@@ -12103,6 +12423,9 @@ FDJ.DB["Lower Blackrock Spire"] = {
                 {15775, "Pattern: Volcanic Shoulders", "Recipe, Leatherworking", 2, "Firebrand Legionnaire"},
                 {16250, "Formula: Enchant Weapon - Superior Striking", "Recipe, Enchanting", 2, "Spirestone Warlord"},
                 {16244, "Formula: Enchant Gloves - Greater Strength", "Recipe, Enchanting", 2, "Spirestone Mystic"},
+
+                {15749, "Pattern: Volcanic Breastplate", "Recipe, Leatherworking", 2, "Firebrand Grunt"},
+                {13494, "Recipe: Greater Fire Protection Potion", "Recipe, Alchemy", 2, "Firebrand Invoker / Firebrand Pyromancer"},
             },
         },
     },

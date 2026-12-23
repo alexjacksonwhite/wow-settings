@@ -7,7 +7,13 @@ WT_IgnoredSpells = {
 WT_PriceFaction = "auto"
 WT_HideWeaponSkillSwitcher = false
 WT_Crafting = {
+["collapsedSections"] = {
+},
 ["expandedProfessions"] = {
+{
+},
+{
+},
 {
 },
 {
@@ -39,3 +45,4 @@ WT_Crafting = {
 ["showReputationRecipes"] = false,
 },
 }
+WT_Collapsed = nil

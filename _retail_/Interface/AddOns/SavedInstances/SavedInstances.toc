@@ -3,9 +3,9 @@
 ## Notes: Tracks Raid, Instance, World Boss lockouts for all your characters, daily/weekly quests, currencies, trade cooldowns, and more!
 ## Notes-ruRU: Отслеживает прогресс в рейдах и подземельях, также блокировки мировых боссов для всех Ваших персонажей, а также ежедневные/еженедельные задания, валюту и многое другое!
 ## Author: oscarucb and the Saved Instances Community
-## Version: 12.1.0
+## Version: 12.1.0-6-g02ede31
 ## IconTexTure: Interface\AddOns\SavedInstances\Media\Icon.tga
-## X-ReleaseDate: 2026-08-31T19:17:19Z
+## X-ReleaseDate: 2026-12-12T15:05:22Z
 ## X-License: All Rights Reserved
 ## X-Category: Raid
 ## X-LoadOn-Always: delayed

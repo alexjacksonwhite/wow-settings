@@ -108,6 +108,20 @@ BigWigs:AddColors("Kindo'jan", {
 BigWigs:AddSounds("Kindo'jan", {
 })
 
+BigWigs:AddColors("Astalor's Anguish", {
+	[1315394] = "orange",
+	[1318626] = "yellow",
+	[1319794] = "cyan",
+	[1329525] = "red",
+})
+
+BigWigs:AddSounds("Astalor's Anguish", {
+	[1315394] = "alarm",
+	[1318626] = "long",
+	[1319794] = "info",
+	[1329525] = "alert",
+})
+
 BigWigs:AddColors("Gladius Slaurna", {
 })
 
@@ -321,15 +335,17 @@ BigWigs:AddSounds("Gemellus", {
 })
 
 BigWigs:AddColors("Degentrius", {
-	[1215087] = "red",
-	[1215897] = "blue",
-	[1280113] = "purple",
+	[1215067] = "red",
+	[1215893] = "blue",
+	[1280106] = "orange",
+	[1332555] = "yellow",
 })
 
 BigWigs:AddSounds("Degentrius", {
-	[1215087] = "info",
-	[1215897] = "warning",
-	[1280113] = "alarm",
+	[1215067] = "info",
+	[1215893] = "warning",
+	[1280106] = "alarm",
+	[1332555] = "alert",
 })
 
 BigWigs:AddColors("Muro'jin and Nekraxx", {
@@ -562,6 +578,51 @@ BigWigs:AddColors("The Blinding Vale Trash", {
 })
 
 BigWigs:AddSounds("The Blinding Vale Trash", {
+})
+
+BigWigs:AddColors("Deepskar Foremen", {
+	[1310995] = {"blue","yellow"},
+	[1319664] = "orange",
+	[1320215] = "cyan",
+	[1320648] = "orange",
+	[1324932] = "red",
+})
+
+BigWigs:AddSounds("Deepskar Foremen", {
+	[1310995] = "alert",
+	[1319664] = "alarm",
+	[1320215] = "long",
+	[1324932] = "info",
+})
+
+BigWigs:AddColors("Monokk", {
+	[1323219] = "orange",
+	[1323499] = "purple",
+	[1323664] = {"blue","red"},
+	[1330194] = "cyan",
+})
+
+BigWigs:AddSounds("Monokk", {
+	[1323219] = "alarm",
+	[1323499] = "alert",
+	[1323664] = "info",
+	[1330194] = "long",
+})
+
+BigWigs:AddColors("Stenvarg", {
+	[1321321] = {"blue","red"},
+	[1321403] = "orange",
+	[1321503] = "purple",
+	[1321866] = "yellow",
+	[1331567] = "orange",
+})
+
+BigWigs:AddSounds("Stenvarg", {
+	[1321321] = "alert",
+	[1321403] = "info",
+	[1321503] = "alert",
+	[1321866] = "info",
+	[1331567] = "alarm",
 })
 
 BigWigs:AddColors("Taz'Rah", {

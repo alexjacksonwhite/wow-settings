@@ -1,4 +1,4 @@
-﻿---@diagnostic disable: deprecated
+---@diagnostic disable: deprecated
 if not (not C_Seasons or C_Seasons.GetActiveSeason() ~= 2) then return end
 -----------------------------------------------------------------
 --           N A M E   D A T A B A S E   M O D U L E           --
@@ -209,6 +209,7 @@ localize(L.HEADER_NAMES, {
 	[-588] = "Stranglethorn Fishing Extravaganza",
 	[-610] = "Crieve's Never Implemented List",
 	[-611] = "Silithid Royalty",
+	[-647] = "Gathering",
 	[-698] = TRANSMOG_SOURCE_4,
 	[-721] = TRACKER_FILTER_REMOTE_ZONES,
 	[-723] = "Elemental Invasions",
@@ -365,6 +366,7 @@ localize(L.HEADER_ICONS, {
 	[-588] = _.asset("holiday_stv_fishing"),
 	[-610] = 132738,
 	[-611] = 133575,
+	[-647] = 131025,
 	[-698] = _.asset("category_worlddrops"),
 	[-721] = 237382,
 	[-723] = 135793,
@@ -1008,6 +1010,7 @@ local ObjectNames = {
 	[93192] = "Heartswood",
 	[102984] = "Bink's Toolbox",
 	[102985] = "Balnir Snapdragons",
+	[102986] = "Ju-Ju Heap",
 	[103574] = "Filled Containment Coffer",
 	[103628] = "Ur's Treatise on Shadow Magic",
 	[103711] = "Tin Vein",
@@ -1091,6 +1094,18 @@ local ObjectNames = {
 	[142487] = "The Sparklematic 5200",
 	[142696] = "Matrix Punchograph 3005-D",
 	[142702] = "Venom Bottle",
+	[142703] = "Venom Bottle",
+	[142704] = "Venom Bottle",
+	[142705] = "Venom Bottle",
+	[142706] = "Venom Bottle",
+	[142707] = "Venom Bottle",
+	[142708] = "Venom Bottle",
+	[142709] = "Venom Bottle",
+	[142710] = "Venom Bottle",
+	[142711] = "Venom Bottle",
+	[142712] = "Venom Bottle",
+	[142713] = "Venom Bottle",
+	[142714] = "Venom Bottle",
 	[142715] = "Tablet of Theka",
 	[142958] = "Feralas: A History",
 	[143980] = "Gordunni Scroll",
@@ -1337,12 +1352,12 @@ local ObjectNames = {
 	[176636] = "Sungrass",
 	[176637] = "Gromsblood",
 	[176638] = "Golden Sansam",
+	[176639] = "Dreamfoil",
 	[176640] = "Mountain Silversage",
 	[176641] = "Sorrowmoss",
 	[176642] = "Arthas' Tears",
 	[176643] = "Small Thorium Vein",
 	[176645] = "Mithril Deposit",
-	[176693] = "Dreamfoil",
 	[176751] = "Kodo Bones",
 	[176785] = "Ammo Crate",
 	[176793] = "Bundle of Wood",
@@ -1370,9 +1385,13 @@ local ObjectNames = {
 	[177786] = "Rackmore's Chest",
 	[177787] = "Rackmore's Log",
 	[177789] = "Augustus' Receipt Book",
+	[177790] = "Strange Lockbox",
+	[177792] = "Strange Lockbox",
+	[177794] = "Strange Lockbox",
 	[177804] = "Mangled Human Remains",
 	[177805] = "Mangled Human Remains",
 	[177806] = "Mangled Human Remains",
+	[177844] = "Strange Lockbox",
 	[177904] = "Wanted Poster: Besseleth",
 	[177926] = "Gaea Seed",
 	[177929] = "Gaea Dirt Mound",
@@ -1431,6 +1450,8 @@ local ObjectNames = {
 	[179832] = "Pillaclencher's Ornate Pillow",
 	[179879] = "Orb of Command",
 	[179880] = "Drakkisath's Brand",
+	[179908] = "Slagtree's Lost Tools",
+	[179910] = "Lard's Picnic Basket",
 	[179913] = "Call to Arms!",
 	[179914] = "Pile of Bones",
 	[179915] = "Pile of Skulls",
@@ -1521,7 +1542,6 @@ local ObjectNames = {
 	[190484] = "Document Chest",
 	[201579] = "Keystone Shard",
 	[207724] = "Shipwreck Debris",
-	[253069] = "Blacker Lotus",
 	[375544] = "Wooden Figurine",
 	[100000000] = "Sentinax Portal",
 	[100000001] = "Unlit Torch",
@@ -2147,6 +2167,7 @@ local ObjectModels = {
 	[93192] = 203691,
 	[102984] = 196976,
 	[102985] = 203732,
+	[102986] = 200638,
 	[103574] = 201015,
 	[103628] = 198022,
 	[103711] = 219568,
@@ -2230,6 +2251,18 @@ local ObjectModels = {
 	[142487] = 201020,
 	[142696] = 201022,
 	[142702] = 198061,
+	[142703] = 198061,
+	[142704] = 198061,
+	[142705] = 198061,
+	[142706] = 198061,
+	[142707] = 198061,
+	[142708] = 198061,
+	[142709] = 198061,
+	[142710] = 198061,
+	[142711] = 198061,
+	[142712] = 198061,
+	[142713] = 198061,
+	[142714] = 198061,
 	[142715] = 200640,
 	[142958] = 200913,
 	[143980] = 198455,
@@ -2471,6 +2504,7 @@ local ObjectModels = {
 	[176636] = 219496,
 	[176637] = 219464,
 	[176638] = 219486,
+	[176639] = 219444,
 	[176640] = 219473,
 	[176641] = 219482,
 	[176642] = 219436,
@@ -2501,9 +2535,13 @@ local ObjectModels = {
 	[177786] = 196987,
 	[177787] = 200910,
 	[177789] = 198030,
+	[177790] = 196976,
+	[177792] = 196976,
+	[177794] = 196976,
 	[177804] = 199671,
 	[177805] = 199671,
 	[177806] = 199671,
+	[177844] = 196976,
 	[177904] = 191094,
 	[177926] = 202297,
 	[177929] = 202605,
@@ -2560,6 +2598,8 @@ local ObjectModels = {
 	[179832] = 190595,
 	[179879] = 203892,
 	[179880] = 219250,
+	[179908] = 197640,
+	[179910] = 200375,
 	[179913] = 199475,
 	[179914] = 200638,
 	[179915] = 200638,
@@ -2649,7 +2689,6 @@ local ObjectModels = {
 	[190484] = 196976,
 	[201579] = 125452,
 	[207724] = 219411,
-	[253069] = 219437,
 	[375544] = 201094,
 	[100000001] = 201129,
 } _.ObjectModels = ObjectModels
@@ -2681,7 +2720,7 @@ local phases = {
 	},
 	[4] = {
 		name = "PvP Elite/Gladiator",
-		description = "|cFFFFAAAAThis can no longer be purchased or unlocked as Transmog unless you have the required PvP Title, required PvP Rating or were in the Top % of that season.|r",
+		description = "|cFFFFAAAAThis can no longer be purchased or unlocked as Transmog unless you have the required PvP title or rating, or met that season's ranking cutoff.|r",
 		state = 2,
 	},
 	[5] = {
@@ -2750,16 +2789,16 @@ local phases = {
 		state = 2,
 	},
 	[1502] = {
-		name = "Gates Unopened",
-		description = "|cFFAAFFAAThis was only available up until the Scarab Lords on your server have rung the gong.|r",
-		lore = "|cFFFFAAAAIf the Gates of Anh'Qiraj have been opened on your server, simply turn this off.|r",
+		name = "Bang a Gong!",
+		description = "|cFFAAFFAAThis quest and its mount reward remained available until 10 hours after the gong was first rung on your realm.|r",
+		lore = "|cFFFFAAAAIf the Ten-Hour War has ended on your realm, turn this off.|r",
 		minimumBuildVersion = 11301,
 		state = 2,
 	},
 	[1503] = {
 		name = "10-Hour War",
 		description = "|cFFAAFFAAThis was only available during the 10 Hour War after the Scarab Lord(s) bang the gong.|r",
-		lore = "|cFFFFAAAAIf the Gates of Anh'Qiraj have been opened on your server, simply turn this off.|r",
+		lore = "|cFFFFAAAAIf the Ten-Hour War has ended on your realm, turn this off.|r",
 		minimumBuildVersion = 11301,
 		state = 2,
 	},
@@ -10497,20 +10536,20 @@ L.QUEST_NAMES = {
 end
 -- Add a Header & Filter debugger
 setmetatable(_.FilterConstants, {
-    __index = function(t, key)
-	    if key == "ToDebugString" then return end
-        _.print("MISSING FilterConstant:", key);
-        rawset(t, key, -9999999999);
-        return -9999999999;
-    end
+	__index = function(t, key)
+		if key == "ToDebugString" then return end
+		_.print("MISSING FilterConstant:", key);
+		rawset(t, key, -9999999999);
+		return -9999999999;
+	end
 })
 setmetatable(_.HeaderConstants, {
-    __index = function(t, key)
-	    if key == "ToDebugString" then return end
-        _.print("MISSING HeaderConstant:", key);
-        rawset(t, key, -9999999999);
-        return -9999999999;
-    end
+	__index = function(t, key)
+		if key == "ToDebugString" then return end
+		_.print("MISSING HeaderConstant:", key);
+		rawset(t, key, -9999999999);
+		return -9999999999;
+	end
 })
 -- Tables which the language files (Locales) add their translations to
 _.LocalizationTables = { ObjectNames = ObjectNames, phases = phases, achievements = achievements, achievementCategories = achievementCategories, achievementCriterias = achievementCriterias }

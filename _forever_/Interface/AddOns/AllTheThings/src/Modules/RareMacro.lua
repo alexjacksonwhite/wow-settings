@@ -37,11 +37,7 @@ local PendingAfterCombat, RetryQueued, UpdateQueued, LastMapID, WarnedFull, Warn
 -- Collect the npcIDs of every Rare listed under a RARES header of this map,
 -- plus every other NPC of the map (others) so shortened names don't target them
 local function AddCreatures(o, others)
-	if o.cr then others[o.cr] = true; end
-	local crs = o.crs;
-	if crs then
-		for _,id in ipairs(crs) do others[id] = true; end
-	end
+	for _,id in app.EachID(o.cr, o.crs) do others[id] = true; end
 	if o.qg then others[o.qg] = true; end
 end
 local function CollectRares(group, mapID, out, seen, others, underRares)
@@ -238,6 +234,16 @@ local function PrefetchInstanceRareNames()
 	Step();
 end
 
+-- Whether the NPC is listed under a RARES header (of whichever zone it belongs to)
+local function IsListedAsRare(o)
+	local parent = o.parent;
+	while parent do
+		if parent.headerID == RARES then return true end
+		parent = parent.parent;
+	end
+	return false;
+end
+
 local function GetRaresForMap(mapID)
 	RARES = RARES or app.HeaderConstants.RARES;
 	local rares, seen, others = {}, {}, {};
@@ -246,6 +252,16 @@ local function GetRaresForMap(mapID)
 	for _,result in ipairs(results) do
 		if CoversMap(result, mapID) then
 			CollectRares(result, mapID, rares, seen, others, false);
+		end
+	end
+	-- Rares sourced in another zone which also appear here (their maps or coords list this map),
+	-- e.g. Ghost Howl, a Mulgore Rare which can also spawn in Thunder Bluff
+	for _,result in ipairs(results) do
+		local npcID = result.key == "npcID" and result.npcID;
+		if npcID and npcID > 0 and not seen[npcID] and IsListedAsRare(result) then
+			seen[npcID] = true;
+			tinsert(rares, result);
+			AddCreatures(result, others);
 		end
 	end
 	-- skip Rares hidden by the Unobtainable / Phase / Event filters
@@ -273,7 +289,7 @@ local function BuildMacroBody(mapID)
 	-- the other NPCs ATT lists in the zone whose names are already cached (looking up every NPC would be too slow)
 	local knownNames = {};
 	for id in pairs(others) do
-		local name = rawget(NPCNameFromID, id);
+		local name = app.GetKnownNPCName(id);
 		if name and not IsRetrievingData(name) then tinsert(knownNames, name); end
 	end
 	local seenNames = GetSeenNames(mapID);
@@ -520,7 +536,7 @@ app.AddEventHandler("OnReady", function()
 end);
 app.AddEventHandler("OnCurrentMapIDChanged", OnMapChanged);
 -- Rares that become complete move behind the ones still to do
-app.AddEventHandler("OnRefreshCollectionsDone", UpdateMacro);
+app.AddEventHandler("OnRefreshComplete", UpdateMacro);
 
 app.UpdateRareMacro = function()
 	LastMapID = nil;

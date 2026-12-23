@@ -1,7 +1,7 @@
 # BigWigs
 
-## [v429.3](https://github.com/BigWigsMods/BigWigs/tree/v429.3) (2026-12-07)
-[Full Changelog](https://github.com/BigWigsMods/BigWigs/compare/v429.2...v429.3) [Previous Releases](https://github.com/BigWigsMods/BigWigs/releases)
+## [v432.1](https://github.com/BigWigsMods/BigWigs/tree/v432.1) (2026-12-23)
+[Full Changelog](https://github.com/BigWigsMods/BigWigs/compare/v432...v432.1) [Previous Releases](https://github.com/BigWigsMods/BigWigs/releases)
 
-- Loader: Fix unit events incorrectly getting registered on WoW Forever, closes #2846  
-- Locales: Fix typo  
+- Fix media validation issues  
+- Core/Constants: Don't validate spell descriptions when custom overwrites exist  

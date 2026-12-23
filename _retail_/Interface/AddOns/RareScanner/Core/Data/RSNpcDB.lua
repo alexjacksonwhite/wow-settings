@@ -13,6 +13,7 @@ local RSProfessionDB = private.ImportLib("RareScannerProfessionDB")
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSGeneralDB
 local RSTooltipScanners = private.ImportLib("RareScannerTooltipScanners")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 
@@ -619,7 +620,11 @@ function RSNpcDB.GetInternalNpcOverlay(npcID, mapID)
 	if (npcID and mapID) then
 		local npcInfo = RSNpcDB.GetInternalNpcInfoByMapID(npcID, mapID)
 		if (npcInfo) then
-			return npcInfo.overlay
+			-- RSGeneralDB is loaded after this library
+			if (not RSGeneralDB) then
+				RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
+			end
+			return RSGeneralDB.GetOverlayWithCoordinates(npcInfo)
 		end
 	end
 

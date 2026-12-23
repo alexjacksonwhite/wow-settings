@@ -23,6 +23,7 @@ local WARNING_TEXTURE = "iconPack.12x12/Attention"
 -- ============================================================================
 
 local CommodityList = UIElements.Define("CommodityList", "List")
+CommodityList.ROW_HEIGHT = 24
 CommodityList:_AddActionScripts("OnRowClick")
 
 
@@ -135,18 +136,18 @@ function CommodityList.__protected:_HandleRowAcquired(row)
 	-- Buyout text
 	local buyout = row:AddText("buyout")
 	buyout:SetHeight(self.ROW_HEIGHT)
-	buyout:TSMSetFont("numeric/regular/x-small")
+	buyout:TSMSetFont("numeric/regular/small")
 
 	-- Quantity text
 	local quantity = row:AddText("quantity")
 	quantity:TSMSetSize(60, self.ROW_HEIGHT)
-	quantity:TSMSetFont("numeric/regular/x-small")
+	quantity:TSMSetFont("numeric/regular/small")
 	quantity:SetJustifyH("RIGHT")
 
 	-- Percent text
 	local percent = row:AddText("percent")
 	percent:TSMSetSize(50, self.ROW_HEIGHT)
-	percent:TSMSetFont("numeric/regular/x-small")
+	percent:TSMSetFont("numeric/regular/small")
 	percent:SetJustifyH("RIGHT")
 
 	-- Layout the elements

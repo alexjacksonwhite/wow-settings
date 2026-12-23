@@ -91,6 +91,34 @@ function WeaponGrouping.buildSkeleton(weaponSkills, faction, zoneNames)
     return zones
 end
 
+local TOP_LEVEL_INDENT = 0
+local TRAINER_INDENT = 1
+local NESTED_SKILL_INDENT = 2
+
+local function skillRow(wrapper, indent)
+    return setmetatable({skill = wrapper, indent = indent}, {__index = wrapper})
+end
+
+-- wrapper.id is the weapon spell id key (spellInfoCache[id].id == id), so this tiebreak matches both callers
+local function appendIgnored(rows, ignoredList, ignoredHeaderText, indent)
+    if #ignoredList == 0 then return end
+    sort(ignoredList, function(a, b)
+        local orderA = a.sortOrder or 0
+        local orderB = b.sortOrder or 0
+        if orderA == orderB then return (a.id or 0) < (b.id or 0) end
+        return orderA < orderB
+    end)
+    tinsert(rows, {
+        isHeader = true,
+        indent = TOP_LEVEL_INDENT,
+        name = ignoredHeaderText,
+        key = wt.WEAPON_IGNORED_KEY,
+    })
+    for _, wrapper in ipairs(ignoredList) do
+        tinsert(rows, skillRow(wrapper, indent))
+    end
+end
+
 -- Flattens the skeleton into ordered rows:
 -- zone header (indent 0) ->
 --   Master subheader (indent 1) ->
@@ -99,7 +127,7 @@ function WeaponGrouping.assembleList(skeleton, wrapperByWeaponId, ignoredIds, ig
     local ignored = ignoredIds or {}
     local rows = {}
 
-    local ignoredIdList = {}
+    local ignoredList = {}
     local seenIgnored = {}
 
     for _, zone in ipairs(skeleton) do
@@ -113,7 +141,7 @@ function WeaponGrouping.assembleList(skeleton, wrapperByWeaponId, ignoredIds, ig
                     if ignored[weaponId] then
                         if not seenIgnored[weaponId] then
                             seenIgnored[weaponId] = true
-                            tinsert(ignoredIdList, weaponId)
+                            tinsert(ignoredList, wrapper)
                         end
                     else
                         tinsert(visibleIds, weaponId)
@@ -131,7 +159,7 @@ function WeaponGrouping.assembleList(skeleton, wrapperByWeaponId, ignoredIds, ig
 
                 tinsert(zoneRows, {
                     isHeader = true,
-                    indent = 1,
+                    indent = TRAINER_INDENT,
                     name = master.name,
                     masterName = master.name,
                     npc = master.npc,
@@ -141,9 +169,7 @@ function WeaponGrouping.assembleList(skeleton, wrapperByWeaponId, ignoredIds, ig
                     y = master.y,
                 })
                 for _, weaponId in ipairs(visibleIds) do
-                    local wrapper = wrapperByWeaponId[weaponId]
-                    wrapper.indent = 2
-                    tinsert(zoneRows, wrapper)
+                    tinsert(zoneRows, skillRow(wrapperByWeaponId[weaponId], NESTED_SKILL_INDENT))
                 end
             end
         end
@@ -151,7 +177,7 @@ function WeaponGrouping.assembleList(skeleton, wrapperByWeaponId, ignoredIds, ig
         if #zoneRows > 0 then
             tinsert(rows, {
                 isHeader = true,
-                indent = 0,
+                indent = TOP_LEVEL_INDENT,
                 name = zone.name,
                 zoneId = zone.id,
                 zoneIcon = zone.icon,
@@ -162,25 +188,7 @@ function WeaponGrouping.assembleList(skeleton, wrapperByWeaponId, ignoredIds, ig
         end
     end
 
-    if #ignoredIdList > 0 then
-        sort(ignoredIdList, function(a, b)
-            local orderA = wrapperByWeaponId[a].sortOrder or 0
-            local orderB = wrapperByWeaponId[b].sortOrder or 0
-            if orderA == orderB then return a < b end
-            return orderA < orderB
-        end)
-
-        tinsert(rows, {
-            isHeader = true,
-            indent = 0,
-            name = ignoredHeaderText,
-        })
-        for _, weaponId in ipairs(ignoredIdList) do
-            local wrapper = wrapperByWeaponId[weaponId]
-            wrapper.indent = 2
-            tinsert(rows, wrapper)
-        end
-    end
+    appendIgnored(rows, ignoredList, ignoredHeaderText, NESTED_SKILL_INDENT)
 
     return rows
 end
@@ -234,7 +242,7 @@ function WeaponGrouping.buildSkillSkeleton(weaponSkills, faction, zoneNames, dis
 end
 
 -- Flattens the skill skeleton into ordered rows:
---   rich skill row (indent 0, the shared wrapper) ->
+--   rich skill row (indent 0) ->
 --     "Zone — Master" child rows (indent 1)
 -- then a single deduped Ignored section (indent 0 rich rows, no children).
 -- filter: lowercased search string ("" or nil = no filter). Behavior B:
@@ -275,12 +283,11 @@ function WeaponGrouping.assembleSkillList(skillSkeleton, wrapperByWeaponId, igno
     end)
 
     for _, entry in ipairs(visible) do
-        entry.wrapper.indent = 0
-        tinsert(rows, entry.wrapper)
+        tinsert(rows, skillRow(entry.wrapper, TOP_LEVEL_INDENT))
         for _, r in ipairs(entry.children) do
             tinsert(rows, {
                 isHeader = true,
-                indent = 1,
+                indent = TRAINER_INDENT,
                 name = r.zoneName .. " \226\128\148 " .. r.masterName, -- em-dash U+2014
                 masterName = r.masterName,
                 npc = r.npc,
@@ -301,23 +308,7 @@ function WeaponGrouping.assembleSkillList(skillSkeleton, wrapperByWeaponId, igno
             end
         end
     end
-    if #ignoredList > 0 then
-        sort(ignoredList, function(a, b)
-            local orderA = a.sortOrder or 0
-            local orderB = b.sortOrder or 0
-            if orderA == orderB then return (a.id or 0) < (b.id or 0) end
-            return orderA < orderB
-        end)
-        tinsert(rows, {
-            isHeader = true,
-            indent = 0,
-            name = ignoredHeaderText,
-        })
-        for _, wrapper in ipairs(ignoredList) do
-            wrapper.indent = 0
-            tinsert(rows, wrapper)
-        end
-    end
+    appendIgnored(rows, ignoredList, ignoredHeaderText, TOP_LEVEL_INDENT)
 
     return rows
 end

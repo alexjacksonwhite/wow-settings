@@ -1,6 +1,6 @@
 # Capping
 
-## [v12.1.18](https://github.com/BigWigsMods/Capping/tree/v12.1.18) (2026-11-27)
-[Full Changelog](https://github.com/BigWigsMods/Capping/compare/v12.1.17...v12.1.18) [Previous Releases](https://github.com/BigWigsMods/Capping/releases)
+## [v12.1.38](https://github.com/BigWigsMods/Capping/tree/v12.1.38) (2026-12-23)
+[Full Changelog](https://github.com/BigWigsMods/Capping/compare/v12.1.37...v12.1.38) [Previous Releases](https://github.com/BigWigsMods/Capping/releases)
 
-- Modules/AlteracValley: Add buff bar #191  
+- Enemies: Add position settings for indicators, closes #197  

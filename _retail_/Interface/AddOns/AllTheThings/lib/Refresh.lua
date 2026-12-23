@@ -254,12 +254,10 @@ local function MergeProfileWindowSettings(windowSettings, oldSuffix, newSuffix)
 	end
 	windowSettings[oldSuffix] = nil
 end
---- Runs once from the SavedVariables-available handler, before Settings initialization and window OnInit.
---- The runner records its persistent one-time marker before calling this migration.
---- The callback ignores the runner's character and account arguments.
-OneTimeFixFunctions.RenameWhiteAndGrayTransmogWindow = function()
-	local oldSuffix = "White Collectible Transmog"
-	local newSuffix = "White and Gray Transmog"
+--- Move a window's saved global and profile settings (and anchors to its frame) from an old suffix to a new one.
+---@param oldSuffix string # Previously persisted window suffix.
+---@param newSuffix string # Canonical window suffix.
+local function RenameSavedWindow(oldSuffix, newSuffix)
 	local oldFrameName = "ATTWindow" .. oldSuffix
 	local newFrameName = "ATTWindow" .. newSuffix
 	---@type table<string, ATTWhiteGrayTransmogGlobalWindowSettings>?
@@ -283,7 +281,16 @@ OneTimeFixFunctions.RenameWhiteAndGrayTransmogWindow = function()
 			end
 		end
 	end
-
+end
+--- Runs once from the SavedVariables-available handler, before Settings initialization and window OnInit.
+--- The runner records its persistent one-time marker before calling this migration.
+--- The callback ignores the runner's character and account arguments.
+OneTimeFixFunctions.RenameWhiteAndGrayTransmogWindow = function()
+	RenameSavedWindow("White Collectible Transmog", "White and Gray Transmog")
+end
+--- The Battle Pets window came from the ATT-Window-Battle-Pets extension, which saved it under its X-Suffix.
+OneTimeFixFunctions.MoveBattlePetsExtensionWindow = function()
+	RenameSavedWindow("/attbattlepets", "Battle Pets")
 end
 --- Run on every login after saved settings load; prebuild the lazy target before dependent windows apply anchors.
 --- GetWindow constructs the frame without showing it; this also covers logins after the one-time migration marker is set.
@@ -300,7 +307,118 @@ app.AddEventHandler("OnAfterSavedVariablesAvailable", function()
 		end
 	end
 end)
+-- ref. the Celebrate, Warn:Removed and PlayDeathSound settings were replaced by the per-type sound settings
+-- ('Audio:<TYPE>', Features > Audio). For a few days those types were toggled account-wide (MutedSoundTypes).
+-- Copies both onto each Profile's 'Audio:<TYPE>' settings which have no value yet (a type played only when both
+-- allowed it), then removes the old settings.
+local OldSoundSettings = {
+	COMPLETE = "Celebrate",
+	FANFARE = "Celebrate",
+	MOUNTFANFARE = "Celebrate",
+	REMOVE = "Warn:Removed",
+	DEATH = "PlayDeathSound",
+	RAREFIND = false,
+	REPORT = false,
+}
+local function ConvertSoundSettings(raw, muted)
+	if type(raw) ~= "table" then return end
+	local tooltips = type(raw.Tooltips) == "table" and raw.Tooltips or {}
+	local general = raw.General
+	local key, old, isMuted, enabled
+	for soundType,oldKey in pairs(OldSoundSettings) do
+		key = "Audio:" .. soundType
+		if not general or general[key] == nil then
+			old = nil
+			if oldKey then old = tooltips[oldKey] end
+			isMuted = muted[soundType]
+			if soundType == "DEATH" then
+				-- the death sound was off unless turned on, which is still its default
+				enabled = (old == true or isMuted == false) and isMuted ~= true
+				if enabled then
+					if not general then general = {}; raw.General = general end
+					general[key] = true
+				end
+			elseif old == false or isMuted == true then
+				if not general then general = {}; raw.General = general end
+				general[key] = false
+			end
+		end
+	end
+	tooltips.Celebrate = nil
+	tooltips["Warn:Removed"] = nil
+	tooltips.PlayDeathSound = nil
+end
+OneTimeFixFunctions.ConvertSoundSettingsToProfiles = function()
+	local savedVariables = AllTheThingsSavedVariables
+	local muted = type(savedVariables) == "table" and type(savedVariables.MutedSoundTypes) == "table"
+		and savedVariables.MutedSoundTypes or {}
+	ConvertSoundSettings(AllTheThingsSettings, muted)
+	local profiles = AllTheThingsProfiles and AllTheThingsProfiles.Profiles
+	if type(profiles) == "table" then
+		for _,profile in pairs(profiles) do
+			ConvertSoundSettings(profile, muted)
+		end
+	end
+	if type(savedVariables) == "table" then savedVariables.MutedSoundTypes = nil end
+end
+-- ref. the enabled Sound Packs were saved account-wide (EnabledSoundPacks, or CurrentSoundPack before several could be
+-- combined) and are now the Profile setting 'Audio:EnabledSoundPacks' (a list of names, default { "Default" }).
+-- Copies them onto each Profile which has no value yet, then removes the account-wide ones.
+OneTimeFixFunctions.MoveSoundPacksToProfiles = function()
+	local savedVariables = AllTheThingsSavedVariables
+	if type(savedVariables) ~= "table" then return end
+	local list = {}
+	if type(savedVariables.EnabledSoundPacks) == "table" then
+		for name,enabled in pairs(savedVariables.EnabledSoundPacks) do
+			if enabled and type(name) == "string" then list[#list + 1] = name end
+		end
+	elseif type(savedVariables.CurrentSoundPack) == "string" then
+		list[1] = savedVariables.CurrentSoundPack
+	end
+	table.sort(list)
+	savedVariables.EnabledSoundPacks = nil
+	savedVariables.CurrentSoundPack = nil
+	-- the default needs no value
+	if #list == 0 or (#list == 1 and list[1] == "Default") then return end
+
+	local function CopySoundPacks(raw)
+		if type(raw) ~= "table" then return end
+		local general = raw.General
+		if type(general) ~= "table" then
+			general = {}
+			raw.General = general
+		end
+		if general["Audio:EnabledSoundPacks"] == nil then
+			-- each Profile gets its own list
+			local copy = {}
+			for i,name in ipairs(list) do copy[i] = name end
+			general["Audio:EnabledSoundPacks"] = copy
+		end
+	end
+	CopySoundPacks(AllTheThingsSettings)
+	local profiles = AllTheThingsProfiles and AllTheThingsProfiles.Profiles
+	if type(profiles) == "table" then
+		for _,profile in pairs(profiles) do
+			CopySoundPacks(profile)
+		end
+	end
+end
+--- Read the saved links before Account Management builds its window and replaces old identifiers.
+---@param currentCharacter ATTAccountCharacter # Current player, already refreshed by GUID.
+---@param accountWideData table # Account data containing the fix markers.
+---@param characterData table<string, ATTAccountCharacter> # Saved characters by GUID.
+local function MigrateForeverCharacterLinks(currentCharacter, accountWideData, characterData)
+	local windows = AllTheThingsSavedVariables and AllTheThingsSavedVariables.Windows
+	local settings = windows and windows["Account Management"]
+	local links = settings and settings.LinkedCharacters
+	if type(links) == "table" then app.MigrateForeverCharacterLinks(characterData, links) end
+end
+
 local function OneTimeFixes(currentCharacter, accountWideData, characterData)
+	-- Registration marks a fix as applied, so wait for the first login with hidden realms.
+	if app.IsForever and app.HasRegionalUniqueNames and currentCharacter.realm == "" then
+		OneTimeFixFunctions.MigrateForeverCharacterLinks = MigrateForeverCharacterLinks
+	end
 	if not accountWideData.OneTimeFixes then accountWideData.OneTimeFixes = {} end
 	local appliedFixes = accountWideData.OneTimeFixes
 
@@ -323,12 +441,15 @@ local print = app.EmptyFunction;
 app.__FirstRefresh = true;
 local IsRefreshing
 
--- [Event]Done is called automatically when processed by a Runner and it completes the set of functions
-app.AddEventHandler("OnRefreshCollectionsDone", function()
+-- OnRefreshComplete ends every Recalculate, a change of settings included: only one which follows a refresh of the
+-- collections (app.RefreshCollections) reports it
+app.AddEventHandler("OnRefreshComplete", function()
+	if not IsRefreshing then return end
 	-- Report success once refresh is done
 	print(app.L.DONE_REFRESHING);
 	if app.__FirstRefresh then
 		app.__FirstRefresh = nil;
+		-- app.PrintDebug("First Refresh Complete")
 		print = app.print;
 	end
 	IsRefreshing = nil

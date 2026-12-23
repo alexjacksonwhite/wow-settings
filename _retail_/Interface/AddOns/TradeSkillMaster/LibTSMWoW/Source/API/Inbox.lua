@@ -241,6 +241,15 @@ function Inbox.GetSendAttachment(index)
 	return itemLink, quantity, name
 end
 
+---Gets whether or not mail can be sent with CoD.
+---@return boolean
+function Inbox.IsCODEnabled()
+	if not LibTSMWoW.IsRetail() and not LibTSMWoW.IsForever() then
+		return true
+	end
+	return C_Mail.IsCODEnabled()
+end
+
 ---Gets the gold information for the mail being sent.
 ---@return number moneyAmount
 ---@return number codAmount
@@ -404,7 +413,7 @@ function Inbox.ProcessSendCursor(hasMaxAttachments)
 	end
 	local _, _, item = GetCursorInfo()
 	item = type(item) == "string" and item or nil
-	local lockedSlotId = Container.GetLockedBagSlotId()
+	local lockedSlotId = item and Container.GetLockedBagSlotId(item) or nil
 	ClearCursor()
 	return item, lockedSlotId
 end

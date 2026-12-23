@@ -368,8 +368,8 @@ scanner_button.LootBar.itemFramesPool.InitItemList = function(self, atlasName, e
 	updateCacheItemRoutine:Init(function() return lootTable end)
 	
 	scanner_button.LootBar:SetScript("OnUpdate", function()
-		-- If loot bar is full or a new request arrived, stop OnUpdate
-		if (currentQueryID ~= lootQueryID or parent.totalLoaded >= RSConfigDB.GetMaxNumItemsToShow()) then
+		-- If a new request arrived, stop OnUpdate
+		if (currentQueryID ~= lootQueryID) then
 			scanner_button.LootBar:SetScript("OnUpdate", nil)
 			return
 		end
@@ -389,16 +389,18 @@ scanner_button.LootBar.itemFramesPool.InitItemList = function(self, atlasName, e
 
 		if (finished) then
 			scanner_button.LootBar:SetScript("OnUpdate", nil)
+
+			-- Items that never load don't block the loot bar
+			C_Timer.After(1, function()
+				if (currentQueryID == lootQueryID and parent.totalLoaded > 0 and not parent.isScheduledForRender and parent:GetNumActive() == 0) then
+					parent:ShowIfReady()
+				end
+			end)
 		end
 	end)
 end
 scanner_button.LootBar.itemFramesPool.UpdateCacheItem = function(self, itemID, entityID, queryID)
 	if (not itemID or not self.items or queryID ~= lootQueryID) then
-		return
-	end
-	
-	-- If loot bar is already full
-	if (self.totalLoaded >= RSConfigDB.GetMaxNumItemsToShow()) then
 		return
 	end
 	
@@ -419,12 +421,6 @@ scanner_button.LootBar.itemFramesPool.UpdateCacheItem = function(self, itemID, e
 
 		self.totalProcessed = self.totalProcessed + 1
 
-		-- If loot bar reached max capacity while loading, discard without evaluating filters
-		if (self.totalLoaded >= RSConfigDB.GetMaxNumItemsToShow()) then
-			self.items[itemID] = nil
-			return
-		end
-		
 		local actualItemID = item:GetItemID()
 		if (not actualItemID) then
 			self.items[itemID] = nil
@@ -445,11 +441,8 @@ scanner_button.LootBar.itemFramesPool.UpdateCacheItem = function(self, itemID, e
 			self.totalLoaded = self.totalLoaded + 1
 		end
 		
-		-- Show loot bar only once ready (either max reached or all items evaluated)
-		local isMaxReached = (self.totalLoaded >= RSConfigDB.GetMaxNumItemsToShow())
-		local isAllFinished = (self.totalProcessed >= self.totalToProcess)
-
-		if ((isMaxReached or isAllFinished) and self.totalLoaded > 0 and self:GetNumActive() == 0 and not self.isScheduledForRender) then
+		-- Show loot bar once all items are evaluated, so the sort includes all of them
+		if (self.totalProcessed >= self.totalToProcess and self.totalLoaded > 0 and self:GetNumActive() == 0 and not self.isScheduledForRender) then
 			self.isScheduledForRender = true
 			
 			-- Avoids FPS drop and bundles render into next cycle

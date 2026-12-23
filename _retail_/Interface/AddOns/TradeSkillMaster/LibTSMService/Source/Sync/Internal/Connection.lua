@@ -122,6 +122,14 @@ function Connection.IsCharacterConnected(character)
 	return Table.KeyByValue(private.connectedCharacter, character) ~= nil
 end
 
+---Returns if a character is the one being connected to (or already connected to) for an account.
+---@param account string The account key
+---@param character string The character
+---@return boolean
+function Connection.IsTargetCharacter(account, character)
+	return private.threadTarget[account] == character
+end
+
 ---Iterates over the connected accounts.
 ---@return fun(): string, string @Iterator with fields: `accountKey`, `character`
 ---@return table

@@ -234,7 +234,15 @@ function Units.OnEvent(self, event, unit)
     end
 
 
-    if unit and unit ~= self.unit then return end
+
+    if unit and unit ~= self.unit then
+        if unit == "player" and self.dfUFUnit == "player"
+            and (event == "UNIT_POWER_UPDATE" or event == "UNIT_MAXPOWER")
+            and DF.UpdateManaStrip then
+            DF:UpdateManaStrip(self)
+        end
+        return
+    end
     local h = HANDLERS[event]
     if h then h(self, unit) end
     Elements("OnUnitEvent", self, event, unit)

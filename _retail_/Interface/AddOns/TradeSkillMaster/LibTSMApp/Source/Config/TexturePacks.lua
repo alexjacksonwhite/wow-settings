@@ -234,12 +234,8 @@ local TEXTURE_FILE_INFO = {
 			["18x18/Visible"] = { 160, 178, 40, 58 },
 			["18x18/WoW"] = { 180, 198, 40, 58 },
 			["24x24/Close/Default"] = { 0, 24, 0, 24 },
-			["Misc/Checkbox/Checked"] = { 200, 218, 40, 58 },
-			["Misc/Checkbox/Unchecked"] = { 220, 238, 40, 58 },
 			["Misc/Crafting"] = { 240, 256, 20, 36 },
 			["Misc/Normal Search"] = { 240, 256, 38, 54 },
-			["Misc/Radio/Checked"] = { 40, 58, 72, 90 },
-			["Misc/Radio/Unchecked"] = { 40, 58, 92, 110 },
 		},
 	},
 }

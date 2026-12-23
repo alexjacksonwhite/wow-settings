@@ -507,7 +507,7 @@ FDJ.ContentLocales.ruRU.bosses = {
 FDJ.ContentLocales.ruRU.slotParts = {
 
     ["Relic"] = "Реликвия",
-    ["Libram"] = "Манускрипт",
+    ["Libram"] = "Манускрипт", ["Idol"] = "Идол",
     ["Totem"] = "Тотем",
     ["Chest"] = "Грудь",
     ["Leather"] = "Кожа",
@@ -516,6 +516,8 @@ FDJ.ContentLocales.ruRU.slotParts = {
     ["Back"] = "Спина",
     ["Waist"] = "Пояс",
     ["Mail"] = "Кольчуга",
+    ["Plate"] = "Латы",
+    ["Recipe"] = "Рецепт", ["Leatherworking"] = "Кожевничество", ["Blacksmithing"] = "Кузнечное дело", ["Tailoring"] = "Портняжное дело", ["Enchanting"] = "Наложение чар", ["Alchemy"] = "Алхимия", ["First Aid"] = "Первая помощь", ["Cooking"] = "Кулинария",
     ["Hands"] = "Кисти рук",
     ["Feet"] = "Ступни",
     ["Legs"] = "Ноги",

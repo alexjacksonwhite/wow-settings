@@ -573,4 +573,173 @@ private.NPC_SPAWN_INFO = {
 	[264870] = { min = 3900, max = 7020 }, -- The Horror Below <The Living Whisper>
 	[265698] = { min = 3720, max = 7920 }, -- Voidwarped Sporebat
 	[267422] = { min = 3720, max = 7020 }, -- Warbringer Thal'kuur <The Mutinied>
+	[472] = { min = 1020, max = 1800 }, -- Fedfennel
+	[506] = { min = 2040, max = 3600 }, -- Sergeant Brashclaw
+	[596] = { min = 2220, max = 3600 }, -- Brainwashed Noble
+	[599] = { min = 2040, max = 3600 }, -- Marisa du'Paige
+	[1552] = { min = 4860, max = 7200 }, -- Scale Belly
+	[1910] = { min = 1020, max = 1800 }, -- Muad
+	[1911] = { min = 1140, max = 1800 }, -- Deeb
+	[3398] = { min = 1920, max = 3600 }, -- Gesharahan
+	[7017] = { min = 300, max = 480 }, -- Lord Sinslayer
+	[8503] = { min = 1020, max = 1800 }, -- Gibblewilt
+	[10357] = { min = 960, max = 1800 }, -- Ressan the Needler
+	[14490] = { min = 3660, max = 7200 }, -- Rippa
+	[50331] = { exact = 1200 }, -- Go-Kan
+	[50356] = { exact = 1200 }, -- Krol the Blade
+	[50752] = { min = 1020, max = 1800 }, -- Tarantis
+	[50817] = { exact = 1200 }, -- Ahone the Wanderer
+	[51077] = { min = 960, max = 1800 }, -- Bushtail
+	[63978] = { exact = 1200 }, -- Kri'chon <The Corpse-Reaver>
+	[70000] = { exact = 1200 }, -- Al'tabim the All-Seeing
+	[77519] = { min = 300, max = 480 }, -- Giantbane
+	[86571] = { min = 1800, max = 3600 }, -- Durp the Hated
+	[86743] = { min = 1800, max = 3420 }, -- Dekorhan
+	[86835] = { min = 1800, max = 3600 }, -- Xelganak
+	[87026] = { exact = 900 }, -- Mecha Plunderer
+	[89675] = { min = 900, max = 1740 }, -- Commander Org'mok
+	[90777] = { min = 900, max = 1800 }, -- High Priest Ikzan <Shadow Council>
+	[90782] = { min = 900, max = 1800 }, -- Rasthe <Son of Sethe>
+	[90888] = { min = 900, max = 1740 }, -- Drivnul <Master of Rituals>
+	[91098] = { min = 900, max = 1800 }, -- Felspark
+	[92517] = { exact = 1800 }, -- Krell the Serene <Blademaster of the Blackfang>
+	[92887] = { min = 900, max = 1800 }, -- Steelsnout
+	[92951] = { exact = 60 }, -- Houndmaster Ely
+	[94413] = { exact = 60 }, -- Isel the Hammer <Forger of Shields>
+	[95044] = { min = 3600, max = 7200 }, -- Terrorfist <Son of Kormrok>
+	[97345] = { exact = 60 }, -- Crawshuk the Hungry
+	[102303] = { exact = 60 }, -- Lieutenant Strathmar
+	[106351] = { exact = 30 }, -- Artificer Lothaire
+	[107269] = { exact = 60 }, -- Inquisitor Tivos
+	[107846] = { exact = 60 }, -- Pinchshank <Evil Death Crab>
+	[109281] = { exact = 60 }, -- Malisandra
+	[109504] = { exact = 60 }, -- Ragemaw
+	[111573] = { min = 300, max = 480 }, -- Kosumoth the Hungering
+	[111653] = { exact = 60 }, -- Miasu <Fel Aspirant>
+	[121242] = { exact = 60 }, -- Glompmaw
+	[124722] = { exact = 60 }, -- Commodore Calhoun <Ashvane Trading Co.>
+	[125250] = { exact = 60 }, -- Ancient Jawbreaker
+	[125388] = { min = 60, max = 240 }, -- Vagath the Betrayed
+	[125824] = { exact = 60 }, -- Khazaduum
+	[126142] = { exact = 60 }, -- Bajiatha <The Scavenger Matriarch>
+	[126889] = { exact = 60 }, -- Sorolis the Ill-Fated
+	[126907] = { exact = 60 }, -- Wardrummer Zurula
+	[126926] = { exact = 60 }, -- Venomjaw
+	[127001] = { exact = 60 }, -- Gwugnug the Cursed
+	[127090] = { exact = 60 }, -- Admiral Rel'var
+	[127288] = { exact = 60 }, -- Houndmaster Kerrax
+	[127291] = { exact = 60 }, -- Watcher Aival
+	[128553] = { exact = 60 }, -- Azer'tor
+	[128930] = { min = 41, max = 120 }, -- Rohnkor
+	[131687] = { exact = 60 }, -- Tambano <The Clawed Horror>
+	[131735] = { exact = 60 }, -- Idej the Wise
+	[132068] = { exact = 60 }, -- Bashmu
+	[132076] = { exact = 60 }, -- Totes
+	[132179] = { exact = 60 }, -- Raging Swell
+	[133163] = { exact = 60 }, -- Tia'Kawan <The Ill-Tempered>
+	[134002] = { exact = 60 }, -- Underlord Xerxiz
+	[134147] = { exact = 60 }, -- Beehemoth
+	[134213] = { exact = 60 }, -- Executioner Blackwell
+	[134298] = { exact = 60 }, -- Azerite-Infused Elemental
+	[134694] = { exact = 60 }, -- Mor'fani the Exile
+	[134754] = { exact = 60 }, -- Hyo'gi
+	[134760] = { exact = 60 }, -- Darkspeaker Jo'la <Adherent of Zul>
+	[136183] = { exact = 60 }, -- Crushtacean
+	[136189] = { exact = 60 }, -- The Lichen King
+	[136304] = { exact = 60 }, -- Songstress Nahjeen
+	[136341] = { exact = 60 }, -- Jungleweb Hunter
+	[137025] = { exact = 60 }, -- Broodmother
+	[137708] = { exact = 60 }, -- Stone Golem
+	[137825] = { exact = 60 }, -- Avalanche
+	[138667] = { exact = 60 }, -- Blighted Monstrosity
+	[138938] = { exact = 60 }, -- Seabreaker Skoloth
+	[139322] = { exact = 60 }, -- Whitney "Steelclaw" Ramsay
+	[141175] = { exact = 60 }, -- Song Mistress Dadalea
+	[142088] = { exact = 60 }, -- Whirlwing
+	[142716] = { exact = 60 }, -- Man-Hunter Rog
+	[151702] = { min = 1860, max = 3600 }, -- Paol Pondwader
+	[154330] = { min = 1860, max = 3600 }, -- Eternas the Tormentor
+	[157291] = { min = 600, max = 900 }, -- Spymaster Hul'ach
+	[158025] = { min = 1800, max = 3420 }, -- Darklord Taraxis
+	[158594] = { min = 480, max = 900 }, -- Doomsayer Vathiris
+	[158595] = { min = 600, max = 900 }, -- Thoughtstealer Vos
+	[159886] = { min = 1800, max = 3540 }, -- Sister Chelicerae
+	[162140] = { min = 540, max = 900 }, -- Skikx'traz
+	[162141] = { min = 600, max = 900 }, -- Zuythiz
+	[162711] = { min = 600, max = 1200 }, -- Deadly Dapperling
+	[162767] = { min = 600, max = 1200 }, -- Pesticide
+	[164388] = { min = 1200, max = 1800 }, -- Amalgamation of Light
+	[166140] = { min = 35, max = 120 }, -- Senthii, As Gul'dan <From an Alternate Timeline>
+	[166146] = { min = 35, max = 120 }, -- Niya, As Xavius <Some Kind of Evil Sylvar>
+	[166710] = { min = 600, max = 1200 }, -- Executioner Aatron
+	[167464] = { exact = 60 }, -- Grand Arcanist Dimitri
+	[167851] = { min = 35, max = 120 }, -- Egg-Tender Leh'go
+	[170711] = { min = 1800, max = 3600 }, -- Dolos <Death's Knife>
+	[170932] = { min = 900, max = 1800 }, -- Cloudfeather Guardian
+	[177336] = { min = 600, max = 1200 }, -- Zelnithop
+	[177444] = { exact = 3600 }, -- Ylva <Mate of Guarm>
+	[179931] = { min = 600, max = 1200 }, -- Relic Breaker Krelva
+	[193688] = { min = 1800, max = 2700 }, -- Phenran
+	[196535] = { min = 120, max = 180 }, -- Nezascar the Sightless
+	[201181] = { exact = 3853 }, -- Mad-Eye Carrey <Irontide Captain>
+	[201557] = { min = 1800, max = 2700 }, -- Graniteclaw
+	[201558] = { min = 2040, max = 2700 }, -- Malgain Rockknell
+	[201559] = { min = 1860, max = 2700 }, -- Shiobhan Waterborn
+	[203468] = { min = 2880, max = 5160 }, -- Aquifon
+	[206203] = { min = 1080, max = 2160 }, -- Moth'ethk
+	[209898] = { min = 1920, max = 2760 }, -- Reefbreaker Moruud
+	[210046] = { min = 3900, max = 7200 }, -- Keen-Eyed Cian
+	[220266] = { min = 600, max = 1200 }, -- Coalesced Monstrosity
+	[221128] = { min = 1800, max = 3540 }, -- Clawbreaker K'zithix
+	[221217] = { min = 600, max = 1200 }, -- Spore-Infused Shalewing
+	[228901] = { min = 120, max = 240 }, -- Dark Prophet Grshol
+	[232098] = { min = 600, max = 1200 }, -- "Chowdar" <Escaped Auction Parcel #8675308>
+	[232129] = { min = 600, max = 1200 }, -- Shadowhowl
+	[1936] = { min = 1080, max = 1800 }, -- Farmer Solliden
+	[5835] = { min = 1980, max = 3600 }, -- Foreman Grills
+	[50763] = { min = 900, max = 1800 }, -- Shadowstalker
+	[50830] = { exact = 1200 }, -- Spriggin
+	[82930] = { min = 1800, max = 3600 }, -- Shadowflame Terrorwalker
+	[86579] = { min = 1860, max = 3600 }, -- Blademaster Ro'gor
+	[86582] = { min = 1860, max = 3480 }, -- Morgo Kain <Emissary of Highmaul>
+	[91727] = { min = 900, max = 1800 }, -- Executor Riloth
+	[97057] = { exact = 60 }, -- Overseer Brutarg
+	[97093] = { exact = 60 }, -- Shara Felbreath <Feltotem Warlock>
+	[98299] = { exact = 60 }, -- Bodash the Hoarder
+	[106526] = { exact = 60 }, -- Lady Rivantas
+	[107327] = { exact = 60 }, -- Bilebrain
+	[118993] = { exact = 60 }, -- Dreadeye
+	[126254] = { exact = 60 }, -- Lieutenant Xakaar <Hand of Svirax>
+	[128699] = { exact = 60 }, -- Bloodbulge
+	[136323] = { exact = 60 }, -- Fangcaller Xorreth
+	[136336] = { exact = 60 }, -- Scorpox
+	[136428] = { exact = 60 }, -- Dark Chronicler <Voice of the Bones>
+	[138288] = { exact = 60 }, -- Ghost of the Deep
+	[139145] = { exact = 60 }, -- Blackthorne
+	[141942] = { exact = 60 }, -- Molok the Crusher
+	[152555] = { min = 1800, max = 3420 }, -- Elderspawn Nalaada <The Writhing>
+	[201563] = { min = 1920, max = 2940 }, -- Rugren
+	[202309] = { min = 3300, max = 3840 }, -- Cavern Flayer Matriarch
+	[210051] = { min = 3600, max = 7080 }, -- Matriarch Keevah
+	[214757] = { min = 300, max = 480 }, -- Croakit
+	[216044] = { min = 600, max = 1200 }, -- Maddened Siegebomber
+	[221534] = { min = 600, max = 1200 }, -- Lytfang the Lost
+	[232195] = { min = 600, max = 1200 }, -- Urmag <The Terror Below>
+	[573] = { min = 2100, max = 3600 }, -- Foe Reaper 4000
+	[50789] = { exact = 1200 }, -- Nessos the Oracle
+	[82942] = { min = 1800, max = 3540 }, -- Lady Demlash <Shadow Council>
+	[92606] = { exact = 1800 }, -- Sylissa <Marshwater Queen>
+	[93264] = { min = 900, max = 1740 }, -- Captain Grok'mar
+	[97370] = { exact = 60 }, -- General Volroth
+	[97933] = { exact = 60 }, -- Crab Rider Grmlrml
+	[124375] = { exact = 60 }, -- Overstuffed Saurolisk
+	[130643] = { exact = 60 }, -- Twisted Child of Rezan
+	[132580] = { exact = 60 }, -- Ssinkrix
+	[136338] = { exact = 60 }, -- Sirokar
+	[141286] = { exact = 60 }, -- Poacher Zane
+	[152465] = { min = 2460, max = 3480 }, -- Needlespine
+	[154087] = { min = 1800, max = 3540 }, -- Zror'um the Infinite
+	[158491] = { min = 600, max = 900 }, -- Falconer Amenophis
+	[162669] = { min = 900, max = 1680 }, -- Devour'us
+	[232189] = { min = 600, max = 1200 }, -- Revenant of the Wasteland
 }

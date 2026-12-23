@@ -30,6 +30,8 @@ local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker"
 local RSRoute = private.ImportLib("RareScannerRoute")
 
 local activeVignettePins = setmetatable({}, { __mode = "k" })
+local gameTooltipInvisible
+local rsTooltipPin
 
 local function PlayPinAnimation(pin, entityID, mapID, x, y, forced)
 	local shouldPlay = forced or RSRecentlySeenTracker.ShouldPlayAnimation(entityID, mapID, x, y)
@@ -151,12 +153,57 @@ local function HidePin(pin)
 	if (pin.RSPingAnim) then
         pin.RSPingAnim:Stop()
     end
-    
+
 	pin:SetAlpha(0)
+
+	if (pin.RSMouseMotion == nil) then
+		pin.RSMouseMotion = pin:IsMouseMotionEnabled()
+	end
+	pin:EnableMouseMotion(false)
+end
+
+local function RestorePinMouseMotion(pin)
+	if (pin.RSMouseMotion ~= nil) then
+		pin:EnableMouseMotion(pin.RSMouseMotion)
+		pin.RSMouseMotion = nil
+	end
+end
+
+-- Our overlays are in the HIGH strata, the game pins in MEDIUM
+local function RaisePinStrata(pin)
+	if (not pin.RSFrameStrata) then
+		pin.RSFrameStrata = pin:GetFrameStrata()
+		pin:SetFrameStrata("HIGH")
+	end
+end
+
+local function RestorePinStrata(pin)
+	if (pin.RSFrameStrata) then
+		pin:SetFrameStrata(pin.RSFrameStrata)
+		pin.RSFrameStrata = nil
+	end
 end
 
 local function ShowPin(pin)
 	pin:SetAlpha(1)
+	RestorePinMouseMotion(pin)
+end
+
+local function RestoreGameTooltip()
+	if (gameTooltipInvisible) then
+		GameTooltip:SetAlpha(1)
+		gameTooltipInvisible = nil
+	end
+end
+
+-- GameTooltip:Hide() from our hooks taints it
+local function UpdateGameTooltipAlpha()
+	if (rsTooltipPin and GameTooltip:GetOwner() == rsTooltipPin) then
+		GameTooltip:SetAlpha(0)
+		gameTooltipInvisible = true
+	else
+		RestoreGameTooltip()
+	end
 end
 
 local function OnPinMouseEnter(pin)
@@ -167,10 +214,11 @@ local function OnPinMouseEnter(pin)
 
 	pin.tooltipShown = true
 	if (pin:GetAlpha() == 0) then
-		GameTooltip:Hide()
+		return
 	elseif (pin.POI and RSConfigDB.IsShowingTooltipsOnIngameIcons()) then
-        GameTooltip:Hide()
        	RSTooltip.ShowSimpleBlizzardPinTooltip(pin)
+       	rsTooltipPin = pin
+       	UpdateGameTooltipAlpha()
     end
 end
 
@@ -181,11 +229,13 @@ local function OnPinMouseLeave(pin)
 	end
 
 	pin.tooltipShown = nil
-    if (pin.POI and RSConfigDB.IsShowingTooltipsOnIngameIcons()) then
-		if (RSTooltip.HideTooltip(pin.tooltip)) then
-			pin.tooltip = nil
-		end
-    end
+	if (rsTooltipPin == pin) then
+		rsTooltipPin = nil
+	end
+	RestoreGameTooltip()
+	if (pin.tooltip and RSTooltip.HideTooltip(pin.tooltip)) then
+		pin.tooltip = nil
+	end
 end
 
 local function OnPinMouseDown(pin, button)
@@ -251,6 +301,11 @@ local function OnPinReleased(pin)
 	end
 
 	pin:SetAlpha(1)
+	RestorePinMouseMotion(pin)
+	RestorePinStrata(pin)
+	if (rsTooltipPin == pin) then
+		rsTooltipPin = nil
+	end
     pin.POI = nil
 
     if (pin.RSPingAnim) then
@@ -308,11 +363,15 @@ local function AcquirePin(pin)
     if (filtered) then
         activeVignettePins[pin] = mapID or true
         HidePin(pin)
+    elseif (not POI and pin.RSMouseMotion ~= nil) then
+        ShowPin(pin)
+        RestorePinStrata(pin)
     elseif (POI) then
         pin.POI = POI
         activeVignettePins[pin] = mapID or true
 
         ShowPin(pin)
+        RaisePinStrata(pin)
 
         local forceAnimation = pin.POI.name and RSGeneralDB.GetWorldMapTextFilter() and RSUtils.Contains(pin.POI.name, RSGeneralDB.GetWorldMapTextFilter())
         PlayPinAnimation(pin, entityID, mapID, x, y, forceAnimation)
@@ -342,7 +401,11 @@ function RSBlizzardMapProvider:AddHooks()
 		hooksecurefunc(mixin, "OnAcquired", OnVignettePinAcquired)
 		hooksecurefunc(mixin, "OnReleased", OnPinReleased)
 	end
-	
+
+	hooksecurefunc(GameTooltip, "SetOwner", UpdateGameTooltipAlpha)
+	hooksecurefunc(GameTooltip, "Show", UpdateGameTooltipAlpha)
+	GameTooltip:HookScript("OnHide", RestoreGameTooltip)
+
 	hooksecurefunc(WorldMapFrame, "Show", function()
         RSBlizzardMapProvider:RefreshAllData()
     end)
@@ -359,6 +422,7 @@ function RSBlizzardMapProvider:RefreshAllData()
 	        else
 		        local entityID = GetEntityID(pin)
 		        if (not entityID) then
+		            RestorePinStrata(pin)
 		            activeVignettePins[pin] = nil
 		        else
 		        	AcquirePin(pin)

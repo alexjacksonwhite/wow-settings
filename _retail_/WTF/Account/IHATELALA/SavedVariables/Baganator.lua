@@ -299,6 +299,7 @@ BAGANATOR_CONFIG = {
 ["merchant"] = true,
 ["scrapping_machine"] = true,
 ["sockets"] = false,
+["spell_targets_item"] = true,
 ["trade_partner"] = false,
 ["tradeskill"] = false,
 ["void_storage"] = false,
@@ -349,6 +350,18 @@ BAGANATOR_CONFIG = {
 ["bank_view_show_bag_slots"] = false,
 ["bank_view_type"] = "category",
 ["bank_view_width"] = 24,
+["buttons"] = {
+["allCharacters"] = "default",
+["bagSlots"] = "default",
+["bank"] = "default",
+["customise"] = "default",
+["guild"] = "hide",
+["lockItems"] = "hide",
+["sort"] = "default",
+["swap"] = "hide",
+["toggleGrouping"] = "hide",
+["transfer"] = "default",
+},
 ["category_default_import"] = 3,
 ["category_display_order"] = {
 "29",
@@ -1188,4 +1201,3 @@ BAGANATOR_CONFIG = {
 },
 ["Version"] = 1,
 }
-BAGANATOR_DATA = nil

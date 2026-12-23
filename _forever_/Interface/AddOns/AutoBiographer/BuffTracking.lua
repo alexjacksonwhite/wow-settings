@@ -114,7 +114,7 @@ function Tracking:OnCastSucceeded(castGUID, spellId)
   local credit = record.Credits[pending.Family]
   if (credit and credit.Kind == "Aura" and credit.At >= pending.At - 2) then return end
   if (Controller:CatalogUnitIsIncomplete(record.Catalog.Id)) then Controller:UpdateCatalogUnit(record.Catalog) end
-  Controller:OnBuffedOtherPlayer(record.Catalog.Id, record.Name, false)
+  Controller:OnBuffedOtherPlayer(record.Catalog.Id, record.Name, false, spellId)
   record.Credits[pending.Family] = { Kind = "Cast", At = GetTime(), Baseline = pending.Baseline, Previous = pending.Previous }
 end
 

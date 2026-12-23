@@ -7,6 +7,7 @@
 local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local AuctioningSavedSearches = App:From("LibTSMTypes"):Include("SavedSearches.AuctioningSavedSearches")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 
 ---@class AuctioningSelectionSettings: SettingsView
@@ -133,7 +134,7 @@ function AuctioningSelection:Acquire()
 					:AddChild(UIElements.New("MediumTertiaryActionButton", "clearAll")
 						:SetWidth("AUTO")
 						:SetPadding(16, 16, 0, 0)
-						:SetText(L["Clear All"])
+						:SetText(GlobalStrings.Get("CLEAR_ALL"))
 						:SetDisabled(bagNoneSelectedPublisher)
 						:SetAction("OnClick", "ACTION_BAG_CLEAR_ALL")
 					)

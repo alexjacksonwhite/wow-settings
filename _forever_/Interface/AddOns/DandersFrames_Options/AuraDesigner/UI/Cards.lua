@@ -8779,7 +8779,7 @@ local function CreateGroupStyleProxy(group)
         ShowBorder = false,
 
 
-        BorderColorByDispel = false, BorderDispelInset = 0,
+        BorderColorByDispel = false, BorderDispelRingInset = 0,
 
 
         durationBarEnabled = false, durationBarPosition = "BOTTOM",
@@ -9014,7 +9014,7 @@ local function AddGroupAppearanceSection(body, group, bodyWidth, by, cardKey, is
             end)
             byType.disableOn = function() return proxy.ShowBorder ~= true end
             g:AddWidget(byType, 30)
-            local dispelInset = GUI:CreateSlider(body, L["Dispel Border Inset"], -8, 8, 1, proxy, "BorderDispelInset", refresh, refresh, true)
+            local dispelInset = GUI:CreateSlider(body, L["Dispel Border Inset"], -8, 8, 1, proxy, "BorderDispelRingInset", refresh, refresh, true)
             dispelInset.disableOn = function() return proxy.ShowBorder ~= true or not proxy.BorderColorByDispel end
             g:AddWidget(dispelInset, 55)
         end

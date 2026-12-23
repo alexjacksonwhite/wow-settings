@@ -100,8 +100,6 @@
     <Script file="MainUI\Dashboard\DashboardSummary.lua" />
     <Script file="MainUI\Dashboard\DashboardTimeButton.lua" />
     <Script file="MainUI\Dashboard\DashboardNewsDialog.lua" />
-    <Script file="MainUI\Dashboard\DashboardActivityEntry.lua" />
-    <Script file="MainUI\Dashboard\DashboardNewsEntry.lua" />
     <Script file="MainUI\Dashboard\DashboardFeed.lua" />
     <Script file="MainUI\Dashboard\Core.lua" />
 
@@ -168,6 +166,7 @@
     <Script file="MainUI\Settings\AccountSyncsList.lua" />
     <Script file="MainUI\Settings\General.lua" />
     <Script file="MainUI\Settings\TooltipLineCheckbox.lua" />
+    <Script file="MainUI\Settings\TooltipExample.lua" />
     <Script file="MainUI\Settings\Tooltip.lua" />
     <Script file="MainUI\Settings\Accounting.lua" />
     <Script file="MainUI\Settings\RampColorPicker.lua" />
@@ -179,7 +178,7 @@
     <Script file="MainUI\Settings\Auctioning.lua" />
     <Script file="MainUI\Settings\Destroying.lua" />
     <Script file="MainUI\Settings\Mailing.lua" />
-    <Script file="MainUI\Settings\CustomSourcesList.lua" />
+    <Script file="MainUI\Settings\CustomSourcesScrollTable.lua" />
     <Script file="MainUI\Settings\CustomSourceEditDialog.lua" />
     <Script file="MainUI\Settings\CustomSources.lua" />
     <Script file="MainUI\Settings\IgnoredCooldownList.lua" />

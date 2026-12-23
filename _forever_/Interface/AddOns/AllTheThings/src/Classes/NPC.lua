@@ -38,6 +38,85 @@ end})
 app.NPCDisplayIDFromID = NPCDisplayIDFromID
 
 local NPCNameFromID, NPCTitlesFromID = {},{}
+
+-- Saved NPC Names
+-- NPC names and titles read from the creature tooltips are saved in AllTheThingsAD (NPCNames, NPCTitles), so later
+-- sessions show them right away without loading a tooltip per NPC or waiting on the server. Inside instances the
+-- client hides NPC names (secret values), so a name saved earlier is also the only readable one there.
+-- They're kept for one client locale and game version (NPCNamesVersion): a new patch can rename NPCs, so it
+-- starts over then. Secret values are never saved. The settings can clear them (app.ClearSavedNPCNames).
+-- A saved name or title is read straight from these tables and not copied into NPCNameFromID / NPCTitlesFromID,
+-- so it only takes one table entry. NPCNameFromID itself only holds what couldn't be saved (placeholders).
+local SavedNPCNames, SavedNPCTitles
+local issecretvalue = app.WOWAPI.issecretvalue
+local function IsSaveableText(text)
+	-- check for a secret first, before the text is compared or stored anywhere
+	return not issecretvalue(text) and type(text) == "string" and text ~= ""
+end
+-- These return true when the text is saved, so the caller doesn't need to keep it as well
+local function SaveNPCName(id, name)
+	if SavedNPCNames and IsSaveableText(name) then
+		SavedNPCNames[id] = name
+		return true
+	end
+end
+local function SaveNPCTitle(id, title)
+	if SavedNPCTitles and IsSaveableText(title) then
+		SavedNPCTitles[id] = title
+		return true
+	end
+end
+-- Returns the saved name of the NPC, if there is one
+local function GetSavedNPCName(id)
+	return SavedNPCNames and SavedNPCNames[id]
+end
+-- Returns the name of the NPC if it's already known (saved, or kept for this session), without looking it up
+local function GetKnownNPCName(id)
+	return rawget(NPCNameFromID, id) or GetSavedNPCName(id)
+end
+app.GetKnownNPCName = GetKnownNPCName
+-- Titles which aren't kept for this session come from the saved ones
+setmetatable(NPCTitlesFromID, { __index = function(t, id)
+	return SavedNPCTitles and SavedNPCTitles[id]
+end })
+app.AddEventHandler("OnSavedVariablesAvailable", function()
+	local savedData = app.LocalizeGlobalIfAllowed("AllTheThingsAD", true)
+	local version = GetLocale() .. " " .. (GetBuildInfo())
+	if savedData.NPCNamesVersion ~= version then
+		savedData.NPCNames = nil
+		savedData.NPCTitles = nil
+		savedData.NPCNamesVersion = version
+	end
+	SavedNPCNames = savedData.NPCNames
+	if not SavedNPCNames then
+		SavedNPCNames = {}
+		savedData.NPCNames = SavedNPCNames
+	end
+	SavedNPCTitles = savedData.NPCTitles
+	if not SavedNPCTitles then
+		SavedNPCTitles = {}
+		savedData.NPCTitles = SavedNPCTitles
+	end
+end)
+-- How many NPC names and titles are saved and roughly how many kB they take
+app.GetSavedNPCNamesSize = function()
+	local names, titles, bytes = 0, 0, 0
+	-- (a rough guess for the table entry and the string's header, on top of its text)
+	local ENTRY = 80
+	if SavedNPCNames then
+		for _,name in pairs(SavedNPCNames) do
+			names = names + 1
+			bytes = bytes + ENTRY + #name
+		end
+	end
+	if SavedNPCTitles then
+		for _,title in pairs(SavedNPCTitles) do
+			titles = titles + 1
+			bytes = bytes + ENTRY + #title
+		end
+	end
+	return names, titles, bytes / 1024
+end
 local C_TooltipInfo_GetHyperlink = C_TooltipInfo and C_TooltipInfo.GetHyperlink
 local blacklisted = {
 	[TOOLTIP_UNIT_LEVEL:format("??")] = true,
@@ -74,7 +153,7 @@ CheckPendingNames = function()
 	for id,checks in pairs(PendingNames) do
 		RetryNameAt[id] = nil
 		local _ = NPCNameFromID[id]
-		if rawget(NPCNameFromID, id) then
+		if GetKnownNPCName(id) then
 			resolved = true
 			PendingNames[id] = nil
 		elseif checks >= PENDING_CHECKS then
@@ -109,6 +188,8 @@ if C_TooltipInfo_GetHyperlink then
 		if not id then return end
 
 		if id > 0 then
+			local saved = GetSavedNPCName(id)
+			if saved then return saved end
 			if IsWaitingToRetry(id) then return end
 			local tooltipData = C_TooltipInfo_GetHyperlink(("unit:Creature-0-0-0-0-%d-0000000000"):format(id))
 			if tooltipData then
@@ -120,7 +201,7 @@ if C_TooltipInfo_GetHyperlink then
 						and not issecretvalue(leftText)
 						and not blacklisted[leftText]
 					then
-						NPCTitlesFromID[id] = leftText
+						if not SaveNPCTitle(id, leftText) then NPCTitlesFromID[id] = leftText end
 					end
 				end
 				-- return a secret name but don't cache it for re-use
@@ -129,7 +210,7 @@ if C_TooltipInfo_GetHyperlink then
 					return title
 				end
 				if not IsRetrievingData(title) then
-					t[id] = title
+					if not SaveNPCName(id, title) then t[id] = title end
 					RetryNames[id] = nil
 					FirstNameFailAt[id] = nil
 					return title
@@ -171,6 +252,8 @@ else
 		id = id and tonumber(id)
 		if not id then return end
 		if id > 0 then
+			local saved = GetSavedNPCName(id)
+			if saved then return saved end
 			if IsWaitingToRetry(id) then return end
 			ATTCNPCHarvester:SetOwner(UIParent,"ANCHOR_NONE")
 			ATTCNPCHarvester:SetHyperlink(("unit:Creature-0-0-0-0-%d-0000000000"):format(id))
@@ -178,12 +261,12 @@ else
 			if title and ATTCNPCHarvester:NumLines() > 2 then
 				local leftText = ATTCNPCHarvesterTextLeft2:GetText()
 				if leftText and not blacklisted[leftText] then
-					NPCTitlesFromID[id] = leftText
+					if not SaveNPCTitle(id, leftText) then NPCTitlesFromID[id] = leftText end
 				end
 			end
 			ATTCNPCHarvester:Hide()
 			if not IsRetrievingData(title) then
-				t[id] = title
+				if not SaveNPCName(id, title) then t[id] = title end
 				return title
 			end
 			RetryNames[id] = RetryNames[id] + 1
@@ -200,6 +283,13 @@ app.AddEventHandler("OnCurrentMapIDChanged", function()
 end)
 app.NPCNameFromID = NPCNameFromID
 app.NPCTitlesFromID = NPCTitlesFromID
+-- Forgets every saved NPC name and title, and the ones read this session, so they're looked up again
+app.ClearSavedNPCNames = function()
+	if SavedNPCNames then wipe(SavedNPCNames) end
+	if SavedNPCTitles then wipe(SavedNPCTitles) end
+	wipe(NPCNameFromID)
+	wipe(NPCTitlesFromID)
+end
 
 -- NPC Lib
 local CreateNPC
@@ -304,6 +394,10 @@ do
 		lore = function(t)
 			return L.HEADER_LORE[t[KEY]]
 		end,
+		-- the header's OnTooltip from createHeader (e.g. the Decor Storage of the Decor header)
+		OnTooltip = function(t)
+			return L.HEADER_TOOLTIPS[t[KEY]]
+		end,
 	},
 	"WithQuest", {
 		trackable = function(t)
@@ -367,8 +461,8 @@ local function GetDisplayID(data)
 	local npcID = data.npcID
 	if npcID then return NPCDisplayIDFromID[npcID] end
 
-	local qgs = data.qgs
-	if qgs and #qgs > 0 then return NPCDisplayIDFromID[qgs[1]] end
+	local qg = app.FirstID(data.qg, data.qgs)
+	if qg then return NPCDisplayIDFromID[qg] end
 
 	local providers = data.providers
 	if providers and #providers > 0 then

@@ -97,8 +97,8 @@ end
 -- Message Handlers
 -- ============================================================================
 
-function private.HandleCall(_, sourcePlayer, data)
-	if type(data) ~= "table" or type(data.name) ~= "string" or type(data.seq) ~= "number" or type(data.args) ~= "table" then
+function private.HandleCall(sourceAccount, sourcePlayer, data)
+	if not Connection.IsTargetCharacter(sourceAccount, sourcePlayer) or type(data) ~= "table" or type(data.name) ~= "string" or type(data.seq) ~= "number" or type(data.args) ~= "table" then
 		return
 	end
 	if not private.rpcFunctions[data.name] then
@@ -128,8 +128,8 @@ function private.HandleCall(_, sourcePlayer, data)
 	end
 end
 
-function private.HandleReturn(_, character, data)
-	if type(data.seq) ~= "number" or type(data.result) ~= "table" then
+function private.HandleReturn(sourceAccount, character, data)
+	if not Connection.IsTargetCharacter(sourceAccount, character) or type(data.seq) ~= "number" or type(data.result) ~= "table" then
 		return
 	end
 	local context = private.pendingRPC[data.seq]
@@ -144,8 +144,8 @@ function private.HandleReturn(_, character, data)
 	private.pendingRPC[data.seq] = nil
 end
 
-function private.HandlePreamble(_, _, data)
-	if type(data.seq) ~= "number" or type(data.transferTime) ~= "number" then
+function private.HandlePreamble(sourceAccount, sourcePlayer, data)
+	if not Connection.IsTargetCharacter(sourceAccount, sourcePlayer) or type(data.seq) ~= "number" or type(data.transferTime) ~= "number" then
 		return
 	elseif not private.pendingRPC[data.seq] then
 		return

@@ -4,6 +4,8 @@ L["Artwork opacity"] = "Непрозрачность изображения"
 L["Artwork style"] = "Стиль изображения"
 L["Button scale"] = "Масштаб кнопки"
 L["Hide cooldown text"] = "Скрыть текст перезарядки"
+--[[Translation missing --]]
+--[[ L["Hide hotkey"] = ""--]] 
 L["Only show for quests in current zone"] = "Показывать только для заданий в текущей зоне"
 L["Only show for tracked quests"] = "Показывать только для отслеживаемых заданий"
 L["Tracking distance"] = "Расстояние отслеживания"

@@ -146,8 +146,8 @@ FDJ.THEMES["Scarlet Monastery: Graveyard"] = FDJ.THEMES["Ruins of Lordaeron"]
 
 FDJ.DUNGEON_HOME_ART = {
     ["Ragefire Chasm"] = "Interface\\Glues\\LoadingScreens\\LoadScreenRagefireChasm",
-    ["Hall of Thanes"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HallOfThanes.tga",
-    ["Ruins of Lordaeron"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\RuinsOfLordaeron.tga",
+    ["Hall of Thanes"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HallOfThanes.blp",
+    ["Ruins of Lordaeron"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\RuinsOfLordaeron.blp",
     ["Wailing Caverns"] = "Interface\\Glues\\LoadingScreens\\LoadScreenWailingCaverns",
     ["Shadowfang Keep"] = "Interface\\Glues\\LoadingScreens\\LoadScreenShadowFangKeep",
     ["The Deadmines"] = "Interface\\Glues\\LoadingScreens\\LoadScreenDeadmines",
@@ -178,8 +178,8 @@ FDJ.DUNGEON_HOME_TEXCOORD = {
 
 FDJ.DUNGEON_PAGE_ART = {
     ["Ragefire Chasm"] = "Interface\\Glues\\LoadingScreens\\LoadScreenRagefireChasm",
-    ["Hall of Thanes"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HallOfThanes.tga",
-    ["Ruins of Lordaeron"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\RuinsOfLordaeron.tga",
+    ["Hall of Thanes"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HallOfThanes.blp",
+    ["Ruins of Lordaeron"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\RuinsOfLordaeron.blp",
     ["Wailing Caverns"] = "Interface\\Glues\\LoadingScreens\\LoadScreenWailingCaverns",
     ["Shadowfang Keep"] = "Interface\\Glues\\LoadingScreens\\LoadScreenShadowFangKeep",
     ["The Deadmines"] = "Interface\\Glues\\LoadingScreens\\LoadScreenDeadmines",
@@ -197,9 +197,9 @@ FDJ.DUNGEON_PAGE_TEXCOORD = {
 }
 
 
-FDJ.DUNGEON_HOME_ART["Scarlet Monastery: Library"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ScarletMonasteryLibraryHome"
+FDJ.DUNGEON_HOME_ART["Scarlet Monastery: Library"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ScarletMonasteryLibraryHome.blp"
 FDJ.DUNGEON_HOME_TEXCOORD["Scarlet Monastery: Library"] = { 0, 1, 0.06, 0.94 }
-FDJ.DUNGEON_HOME_ART["Scarlet Monastery: Graveyard"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ScarletMonasteryGraveyardHome"
+FDJ.DUNGEON_HOME_ART["Scarlet Monastery: Graveyard"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ScarletMonasteryGraveyardHome.blp"
 FDJ.DUNGEON_HOME_TEXCOORD["Scarlet Monastery: Graveyard"] = { 0, 1, 0.06, 0.94 }
 
 
@@ -245,10 +245,10 @@ do
 end
 
 
-FDJ.DUNGEON_HOME_ART["Scarlet Monastery: Cathedral"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ScarletMonasteryCathedralHome"
+FDJ.DUNGEON_HOME_ART["Scarlet Monastery: Cathedral"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ScarletMonasteryCathedralHome.blp"
 FDJ.DUNGEON_HOME_TEXCOORD["Scarlet Monastery: Cathedral"] = { 0, 1, 0.06, 0.94 }
 
-FDJ.DUNGEON_HOME_ART["Scarlet Monastery: Armory"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ScarletMonasteryArmoryHome"
+FDJ.DUNGEON_HOME_ART["Scarlet Monastery: Armory"] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ScarletMonasteryArmoryHome.blp"
 FDJ.DUNGEON_HOME_TEXCOORD["Scarlet Monastery: Armory"] = { 0, 1, 0.06, 0.94 }
 
 
@@ -273,14 +273,14 @@ do
 end
 
 
-for name, file in pairs({ ["Uldaman"] = "UldamanHome", ["Zul'Farrak"] = "ZulFarrakHome", ["Razorfen Downs"] = "RazorfenDownsHome",
-    ["Sunken Temple"] = "SunkenTempleHome", ["Scholomance"] = "ScholomanceHome", ["Maraudon"] = "MaraudonHome",
-    ["Blackrock Depths"] = "BlackrockDepthsHome", ["Upper Blackrock Spire"] = "UpperBlackrockSpireHome", ["Lower Blackrock Spire"] = "BlackrockSpireHome",
-    ["Dire Maul: East"] = "DireMaulHome", ["Dire Maul: West"] = "DireMaulWestHome", ["Dire Maul: North"] = "DireMaulNorthHome",
-    ["Stratholme: Living"] = "StratholmeHome", ["Stratholme: Undead"] = "StratholmeUndeadHome",
+for name, file in pairs({ ["Uldaman"] = "UldamanHome.blp", ["Zul'Farrak"] = "ZulFarrakHome.blp", ["Razorfen Downs"] = "RazorfenDownsHome.blp",
+    ["Sunken Temple"] = "SunkenTempleHome.blp", ["Scholomance"] = "ScholomanceHome.blp", ["Maraudon"] = "MaraudonHome.blp",
+    ["Blackrock Depths"] = "BlackrockDepthsHome.blp", ["Upper Blackrock Spire"] = "UpperBlackrockSpireHome.blp", ["Lower Blackrock Spire"] = "BlackrockSpireHome.blp",
+    ["Dire Maul: East"] = "DireMaulHome.blp", ["Dire Maul: West"] = "DireMaulWestHome.blp", ["Dire Maul: North"] = "DireMaulNorthHome.blp",
+    ["Stratholme: Living"] = "StratholmeHome.blp", ["Stratholme: Undead"] = "StratholmeUndeadHome.blp",
 
-    ["The Drowned City"] = "DrownedCityHome", ["Krol'dok Stronghold"] = "KroldokHome", ["Alcaz Prison"] = "AlcazPrisonHome",
-    ["Blackmaw Hold"] = "BlackmawHoldHome", ["Shaper's Terrace"] = "ShapersTerraceHome" }) do
+    ["The Drowned City"] = "DrownedCityHome.blp", ["Krol'dok Stronghold"] = "KroldokHome.blp", ["Alcaz Prison"] = "AlcazPrisonHome.blp",
+    ["Blackmaw Hold"] = "BlackmawHoldHome.blp", ["Shaper's Terrace"] = "ShapersTerraceHome.blp" }) do
     FDJ.DUNGEON_HOME_ART[name] = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\" .. file
     FDJ.DUNGEON_HOME_TEXCOORD[name] = { 0, 1, 0.06, 0.94 }
 end

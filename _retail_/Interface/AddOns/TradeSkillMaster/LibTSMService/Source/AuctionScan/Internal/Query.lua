@@ -495,7 +495,9 @@ function AuctionQuery:_IsFiltered(row, isSubRow, itemKey)
 	end
 	if self._str ~= "" and name then
 		name = strlower(name)
-		if not strmatch(name, self._strMatch) or (self._exact and name ~= self._strLower) then
+		if self._exact and name ~= self._strLower then
+			return true
+		elseif (LibTSMService.IsVanillaClassic() or LibTSMService.IsBCClassic()) and not strmatch(name, self._strMatch) then
 			return true
 		end
 	end

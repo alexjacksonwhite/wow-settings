@@ -295,12 +295,7 @@ function Controller:GetAggregatedOtherPlayerStatisticsByCatalogUnitId(catalogUni
     if (levelNum >= minLevel and levelNum <= maxLevel) then
       local otherPlayerStatistics = levelStatistics.OtherPlayerStatisticsByOtherPlayer[catalogUnitId]
       if (otherPlayerStatistics) then
-        for k, otherPlayerTrackingType in pairs(AutoBiographerEnum.OtherPlayerTrackingType) do
-          if (otherPlayerStatistics[otherPlayerTrackingType]) then
-            if (otherPlayerStatisticsByCatalogUnitId[otherPlayerTrackingType] == nil) then otherPlayerStatisticsByCatalogUnitId[otherPlayerTrackingType] = 0 end
-            otherPlayerStatisticsByCatalogUnitId[otherPlayerTrackingType] = otherPlayerStatisticsByCatalogUnitId[otherPlayerTrackingType] + otherPlayerStatistics[otherPlayerTrackingType]
-          end
-        end
+        OtherPlayerStatistics.Merge(otherPlayerStatisticsByCatalogUnitId, otherPlayerStatistics)
       end
     end
   end
@@ -317,12 +312,7 @@ function Controller:GetAggregatedOtherPlayerStatisticsDictionary(minLevel, maxLe
           otherPlayerStatisticsDictionary[catalogUnitId] = OtherPlayerStatistics.New()
         end
 
-        for k, otherPlayerTrackingType in pairs(AutoBiographerEnum.OtherPlayerTrackingType) do
-          if (otherPlayerStatistics[otherPlayerTrackingType]) then
-            if (otherPlayerStatisticsDictionary[catalogUnitId][otherPlayerTrackingType] == nil) then otherPlayerStatisticsDictionary[catalogUnitId][otherPlayerTrackingType] = 0 end
-            otherPlayerStatisticsDictionary[catalogUnitId][otherPlayerTrackingType] = otherPlayerStatisticsDictionary[catalogUnitId][otherPlayerTrackingType] + otherPlayerStatistics[otherPlayerTrackingType]
-          end
-        end
+        OtherPlayerStatistics.Merge(otherPlayerStatisticsDictionary[catalogUnitId], otherPlayerStatistics)
       end
     end
   end
@@ -690,9 +680,7 @@ function Controller:GetOtherPlayerStatByOtherPlayerTrackingType(otherPlayerTrack
   for k,v in pairs(self.CharacterData.Levels) do
     if (k >= minLevel and k <= maxLevel) then
       for k2,v2 in pairs(v.OtherPlayerStatisticsByOtherPlayer) do
-        if (v2[otherPlayerTrackingType]) then
-          sum = sum + v2[otherPlayerTrackingType]
-        end
+        sum = sum + OtherPlayerStatistics.GetSum(v2, { otherPlayerTrackingType })
       end
     end
   end
@@ -835,7 +823,7 @@ function Controller:OnBattlegroundJoined(timestamp, battlegroundId)
   BattlegroundStatistics.IncrementJoined(self:GetCurrentLevelStatistics().BattlegroundStatistics, battlegroundId)
 end
 
-function Controller:OnBuffedOtherPlayer(otherPlayerCatalogUnitId, otherPlayerName, isGroupedWithPlayer)
+function Controller:OnBuffedOtherPlayer(otherPlayerCatalogUnitId, otherPlayerName, isGroupedWithPlayer, spellId)
   if (AutoBiographer_Settings.Options["EnableDebugLogging"]) then Controller:AddLog("Buffed other player: #" .. tostring(otherPlayerCatalogUnitId) .. " (" .. tostring(otherPlayerName) .. ").", AutoBiographerEnum.LogLevel.Debug) end
   if (not otherPlayerCatalogUnitId) then
     Controller:AddLog("otherPlayerCatalogUnitId was nil.", AutoBiographerEnum.LogLevel.Error)
@@ -845,7 +833,22 @@ function Controller:OnBuffedOtherPlayer(otherPlayerCatalogUnitId, otherPlayerNam
   local otherPlayerStatisticsByOtherPlayer = self:GetCurrentLevelStatistics().OtherPlayerStatisticsByOtherPlayer
   if (not otherPlayerStatisticsByOtherPlayer[otherPlayerCatalogUnitId]) then otherPlayerStatisticsByOtherPlayer[otherPlayerCatalogUnitId] = OtherPlayerStatistics.New() end
   local trackingType = isGroupedWithPlayer and AutoBiographerEnum.OtherPlayerTrackingType.BuffsGivenToPlayerWhileGrouped or AutoBiographerEnum.OtherPlayerTrackingType.BuffsGivenToPlayerNotGrouped
-  OtherPlayerStatistics.Add(otherPlayerStatisticsByOtherPlayer[otherPlayerCatalogUnitId], trackingType, 1)
+  if (issecretvalue and issecretvalue(spellId)) then spellId = nil end
+  if (type(spellId) ~= "number" or spellId <= 0) then spellId = nil end
+  OtherPlayerStatistics.Add(otherPlayerStatisticsByOtherPlayer[otherPlayerCatalogUnitId], trackingType, 1, spellId)
+  if (spellId) then
+    local catalog = self.CharacterData.Catalogs.SpellCatalog
+    if (not catalog[spellId] or not catalog[spellId].Name) then
+      local name = Api.GetSpellInfo(spellId)
+      if ((issecretvalue and issecretvalue(name)) or type(name) ~= "string") then name = nil end
+      if (not catalog[spellId]) then
+        catalog[spellId] = CatalogSpell.New(spellId, name, Api.GetSpellRank(spellId))
+      elseif (name) then
+        catalog[spellId].Name = name
+        catalog[spellId].Rank = catalog[spellId].Rank or Api.GetSpellRank(spellId)
+      end
+    end
+  end
   AutoBiographer_Milestones:OnStatChanged("Buffs")
 end
 

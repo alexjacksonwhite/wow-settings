@@ -1769,6 +1769,18 @@ function DF:UpdateTestPowerBar(frame, testData)
 
 
     bar:Show()
+
+
+
+    if DF.UpdateTestManaStrip then
+        local isSelf
+        if frame.dfUFUnit then
+            isSelf = frame.dfUFUnit == "player"
+        else
+            isSelf = not frame.isPinnedFrame and testData.index == (frame.isRaidFrame and 1 or 0)
+        end
+        DF:UpdateTestManaStrip(frame, db, isSelf)
+    end
 end
 
 

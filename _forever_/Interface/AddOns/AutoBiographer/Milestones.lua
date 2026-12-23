@@ -136,10 +136,8 @@ function Milestones:Check(key)
     local amount = math.max(major or 0, minor or 0)
     print("\124cFFFFD700[AutoBiographer] You have " .. definition.Phrase(amount) .. "!\124r")
   end
-  if (major and rule.Shareable) then
-    if (options.ShareMilestonesInGuild or options.ShareMilestonesAsEmotes or not options.MilestoneSharingPrompted) then
-      self.SharingQueue[key] = { Phrase = definition.Phrase(major) }
-    end
+  if (major and rule.Shareable and options.OfferToShareMajorMilestones) then
+    self.SharingQueue[key] = { Phrase = definition.Phrase(major) }
   end
 end
 
@@ -306,14 +304,19 @@ function Milestones:CreateDefinitions()
   end
 end
 
-function Milestones:FinishEmote(key, share)
+function Milestones:FinishSharing(key, share, guild, emote)
   if (InCombatLockdown()) then return end
   local entry = self.SharingQueue[key]
-  if (entry and not entry.EmoteHandled) then
-    if (share) then
-      AutoBiographer_Api.SendMilestoneMessage("has " .. entry.Phrase:gsub("your group", "their group") .. "!", "EMOTE")
+  if (entry) then
+    if (share and AutoBiographer_Settings.Options.OfferToShareMajorMilestones) then
+      if (guild and IsInGuild()) then
+        AutoBiographer_Api.SendMilestoneMessage("[AutoBiographer] I have " .. entry.Phrase:gsub("your group", "my group") .. "!", "GUILD")
+      end
+      if (emote) then
+        AutoBiographer_Api.SendMilestoneMessage("has " .. entry.Phrase:gsub("your group", "their group") .. "!", "EMOTE")
+      end
     end
-    entry.EmoteHandled = true
+    self.SharingQueue[key] = nil
   end
   self:PauseSharing()
   self:ResumeSharing()
@@ -430,66 +433,26 @@ function Milestones:PauseSharing()
 end
 
 function Milestones:ResumeSharing()
-  if (not self.Started or InCombatLockdown()) then return end
-  if (not next(self.SharingQueue)) then self:PauseSharing(); return end
-  local options = AutoBiographer_Settings.Options
-  if (not options.MilestoneSharingPrompted) then
-    self:ShowSharingPrompt(true)
-    return
-  end
-  if (not options.ShareMilestonesInGuild and not options.ShareMilestonesAsEmotes) then
+  if (not self.Started) then return end
+  if (not AutoBiographer_Settings.Options.OfferToShareMajorMilestones) then
     self.SharingQueue = {}
     self:PauseSharing()
     return
   end
-  local inGuild = IsInGuild()
-  for key, entry in pairs(self.SharingQueue) do
-    -- Each channel consumes its own part of the entry. Neither one cancels
-    -- the other, including when the player skips an emote or is unguilded.
-    if (not options.ShareMilestonesInGuild or not inGuild) then entry.GuildHandled = true end
-    if (not options.ShareMilestonesAsEmotes) then entry.EmoteHandled = true end
-    if (not entry.GuildHandled and not self.SharingPending) then
-      local delay = math.max(0, 10 - (GetTime() - (self.LastSharedAt or -10)))
-      if (delay > 0) then
-        self.SharingPending = true
-        C_Timer.After(delay, function() self.SharingPending = false; self:ResumeSharing() end)
-      else
-        entry.GuildHandled = true
-        if (AutoBiographer_Api.SendMilestoneMessage("[AutoBiographer] I have " .. entry.Phrase:gsub("your group", "my group") .. "!", "GUILD")) then
-          self.LastSharedAt = GetTime()
-        end
-      end
-    end
-    if (entry.GuildHandled and entry.EmoteHandled) then self.SharingQueue[key] = nil end
-  end
-  if (options.ShareMilestonesAsEmotes) then
-    -- Guild delivery does not remove the click-to-send emote offer.
-    self:ShowSharingPrompt(false)
-  else
+  if (InCombatLockdown() or not next(self.SharingQueue)) then
     self:PauseSharing()
+    return
   end
+  self:ShowSharingPrompt()
 end
 
-function Milestones:SetSharingOptions(guild, emote)
-  local options = AutoBiographer_Settings.Options
-  options.MilestoneSharingPrompted = true
-  options.ShareMilestonesInGuild = not not guild
-  options.ShareMilestonesAsEmotes = not not emote
-  local window = AutoBiographer_OptionWindow
-  if (window and window.cbShareMilestonesInGuild) then
-    window.cbShareMilestonesInGuild:SetChecked(options.ShareMilestonesInGuild)
-    window.cbShareMilestonesAsEmotes:SetChecked(options.ShareMilestonesAsEmotes)
-  end
-  self:PauseSharing()
-  self:ResumeSharing()
-end
-
-function Milestones:ShowSharingPrompt(firstTime)
+function Milestones:ShowSharingPrompt()
   if (not self.Prompt) then
     local window = CreateFrame("Frame", "AutoBiographerMilestoneSharing", UIParent, "BasicFrameTemplate")
     self.Prompt = window
     window:SetPoint("TOP", UIParent, "TOP", 0, -4)
     window:SetFrameStrata("DIALOG")
+    window:SetSize(320, 190)
     window:Hide()
     window.TitleText:SetText("AutoBiographer milestones")
     window.Message = window:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -500,68 +463,57 @@ function Milestones:ShowSharingPrompt(firstTime)
     window.Guild:SetPoint("TOPLEFT", 12, -91)
     window.GuildLabel = window:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     window.GuildLabel:SetPoint("LEFT", window.Guild, "RIGHT", 2, 0)
-    window.GuildLabel:SetText("Automatically share in guild chat")
+    window.GuildLabel:SetText("Share with guild")
     window.Emote = CreateFrame("CheckButton", nil, window, "UICheckButtonTemplate")
     window.Emote:SetPoint("TOPLEFT", 12, -117)
     window.EmoteLabel = window:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     window.EmoteLabel:SetPoint("LEFT", window.Emote, "RIGHT", 2, 0)
-    window.EmoteLabel:SetText("Offer emotes (click to send)")
+    window.EmoteLabel:SetText("Share as emote")
+    window.Guild:SetChecked(IsInGuild())
+    window.Emote:SetChecked(true)
+    local function UpdateShareButton()
+      window.Buttons[1]:SetEnabled(window.Emote:GetChecked() or (IsInGuild() and window.Guild:GetChecked()))
+    end
+    window.Guild:SetScript("OnClick", UpdateShareButton)
+    window.Emote:SetScript("OnClick", UpdateShareButton)
     window.Buttons = {}
     for index = 1, 2 do
       local button = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
       button:SetSize(142, 24)
       button:SetPoint("BOTTOMLEFT", 12 + (index - 1) * 154, 12)
       button:SetScript("OnClick", function()
-        if (window.FirstTime) then
-          self:SetSharingOptions(index == 1 and window.Guild:GetChecked(), index == 1 and window.Emote:GetChecked())
-        else
-          self:FinishEmote(window.MilestoneKey, index == 1)
-        end
+        self:FinishSharing(window.MilestoneKey, index == 1, window.Guild:GetChecked(), window.Emote:GetChecked())
       end)
       window.Buttons[index] = button
     end
+    window.Buttons[1]:SetText("Share")
+    window.Buttons[2]:SetText("Skip")
     window.CloseButton:SetScript("OnClick", function()
-      if (window.FirstTime) then self:SetSharingOptions(false, false)
-      else
-        for _, entry in pairs(self.SharingQueue) do entry.EmoteHandled = true end
-        self:PauseSharing()
-        self:ResumeSharing()
-      end
+      self.SharingQueue = {}
+      self:PauseSharing()
     end)
   end
   local window = self.Prompt
   local key = window.MilestoneKey
   local entry = key and self.SharingQueue[key]
-  if (not entry or (not firstTime and entry.EmoteHandled)) then
-    key = nil
-    for candidate, queued in pairs(self.SharingQueue) do
-      if (firstTime or not queued.EmoteHandled) then key, entry = candidate, queued; break end
-    end
+  if (not entry) then
+    key, entry = next(self.SharingQueue)
   end
   if (not key) then window:Hide(); return end
-  -- Rechecking stats must not reset choices the player is editing.
-  local initializeChoices = firstTime and (not window:IsShown() or not window.FirstTime)
-  window.FirstTime = firstTime
   window.MilestoneKey = key
-  window:SetSize(320, firstTime and 190 or 140)
-  window.Message:SetText("You have " .. entry.Phrase .. "!\n" .. (firstTime and
-    "Choose either or both sharing options." or "Share this milestone as an emote?"))
-  window.Guild:SetShown(firstTime)
-  window.GuildLabel:SetShown(firstTime)
-  window.Emote:SetShown(firstTime)
-  window.EmoteLabel:SetShown(firstTime)
-  if (initializeChoices) then
-    window.Guild:SetChecked(true)
-    window.Emote:SetChecked(true)
-  end
-  window.Buttons[1]:SetText(firstTime and "Save" or "Share")
-  window.Buttons[2]:SetText(firstTime and "Keep private" or "Skip")
+  window.Message:SetText("You have " .. entry.Phrase .. "!\nShare this milestone?")
+  local inGuild = IsInGuild()
+  window.Guild:SetEnabled(inGuild)
+  if (not inGuild) then window.Guild:SetChecked(false) end
+  local brightness = inGuild and 1 or 0.5
+  window.GuildLabel:SetTextColor(brightness, brightness, brightness)
+  window.Buttons[1]:SetEnabled(window.Emote:GetChecked() or (inGuild and window.Guild:GetChecked()))
   window:Show()
 end
 
 function Milestones:Start()
   self.Definitions, self.Totals, self.Dirty, self.SharingQueue = {}, {}, {}, {}
-  self.CheckPending, self.SharingPending = false, false
+  self.CheckPending = false
   self:CreateDefinitions()
   self.Started = true
 end

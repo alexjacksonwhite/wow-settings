@@ -23,7 +23,7 @@ local private = {
 	prevSelectedTemp = {},
 	uuidsTemp = {},
 }
-local ICON_SIZE = 12
+local ICON_SIZE = 14
 local ICON_SPACING = 4
 local INDENT_WIDTH = 8
 local MOVE_FRAME_PADDING = 8
@@ -38,6 +38,7 @@ local CHECK_TEXTURE = "iconPack.14x14/Checkmark/Default"
 -- ============================================================================
 
 local ItemList = ComponentRegistry.Define("ItemList", "List")
+ItemList.ROW_HEIGHT = 24
 ItemList._STATE_SCHEMA = ItemList._STATE_SCHEMA:Extend("ItemListState")
 	:AddDeferredUIElementField("moveText", "Text")
 	:Commit()
@@ -357,7 +358,7 @@ function ItemList.__protected:_HandleRowAcquired(row)
 
 	-- Add the text
 	local text = row:AddText("text")
-	text:TSMSetFont("display/regular/x-small")
+	text:TSMSetFont("display/regular/small")
 	text:SetJustifyH("LEFT")
 
 	-- Add the expander texture and its button

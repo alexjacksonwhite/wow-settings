@@ -38,6 +38,13 @@ local BAD_CRAFTING_PRICE_SOURCES = {
 -- Module Loading
 -- ============================================================================
 
+Crafting:OnModuleLoad(function()
+	-- Register custom string sources
+	CustomString.RegisterSource("Crafting", "Destroy", L["Destroy Value"], private.GetDestroyValue, CustomString.SOURCE_TYPE.NORMAL)
+	CustomString.RegisterSource("Crafting", "Crafting", L["Crafting Cost"], CraftingService.GetLowestCostByItem, CustomString.SOURCE_TYPE.VOLATILE)
+	CustomString.RegisterSource("Crafting", "MatPrice", L["Crafting Material Cost"], CraftingService.GetMatCost, CustomString.SOURCE_TYPE.VOLATILE)
+end)
+
 AddonSettings.RegisterOnLoad(Crafting, function(db)
 	private.settings = db:NewView("CraftingSettings")
 		:AddKey("sync", "internalData", "playerProfessions")
@@ -66,14 +73,6 @@ AddonSettings.RegisterOnLoad(Crafting, function(db)
 	private.settings:RegisterCallback("defaultMatCostMethod", function()
 		CraftingService.SetDefaultMatPriceMethod(private.settings.defaultMatCostMethod)
 	end)
-
-	-- Register custom string sources
-	local function GetDestroyValue(itemString)
-		return CraftingService.GetConversionsValue(itemString, private.settings.destroyValueSource)
-	end
-	CustomString.RegisterSource("Crafting", "Destroy", L["Destroy Value"], GetDestroyValue, CustomString.SOURCE_TYPE.NORMAL)
-	CustomString.RegisterSource("Crafting", "Crafting", L["Crafting Cost"], CraftingService.GetLowestCostByItem, CustomString.SOURCE_TYPE.VOLATILE)
-	CustomString.RegisterSource("Crafting", "MatPrice", L["Crafting Material Cost"], CraftingService.GetMatCost, CustomString.SOURCE_TYPE.VOLATILE)
 
 	-- Make sure the default craft price method is valid
 	local isValid, err = CustomPrice.Validate(private.settings.defaultCraftPriceMethod, BAD_CRAFTING_PRICE_SOURCES)
@@ -219,6 +218,10 @@ end
 -- ============================================================================
 -- Private Helper Functions
 -- ============================================================================
+
+function private.GetDestroyValue(itemString)
+	return CraftingService.GetConversionsValue(itemString, private.settings.destroyValueSource)
+end
 
 function private.ClearCraftDB()
 	private.settings.crafts = {}

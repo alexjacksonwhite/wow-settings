@@ -21,10 +21,10 @@ DandersFrames: disabled
 DandersFrames_Options: disabled
 DandersMover: disabled
 Details: enabled
-Details_Compare2: enabled
+Details_Compare2: disabled
 Details_EncounterDetails: disabled
 Details_RaidCheck: disabled
-Details_DataStorage: enabled
+Details_DataStorage: disabled
 Details_Streamer: disabled
 Details_TinyThreat: disabled
 Details_Vanguard: disabled
@@ -77,3 +77,7 @@ QuestieTrace: enabled
 NodeSightSparkles: disabled
 AllTheThings: disabled
 InFlight: disabled
+LittleWigs_Forever: enabled
+MountJournalEnhanced: disabled
+ForeverAppearanceBrowser: disabled
+BigWigs_Forever: enabled

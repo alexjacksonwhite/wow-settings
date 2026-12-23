@@ -43,6 +43,7 @@ local LINE_VALUE_INDEX = {
 	[LINE.SOLD] = 4,
 }
 local NUM_LINES = #LINE_TYPES
+Activity.MAX_LINES = NUM_LINES
 local SECONDS_PER_DAY = 24 * 60 * 60
 local MAX_ACTIVITY_AGE = 7 * SECONDS_PER_DAY
 
@@ -62,6 +63,7 @@ Activity:OnModuleLoad(function()
 		:AddNumberField("dayStart")
 		:AddBooleanField("isCurrentSession")
 		:AddNumberField("net")
+		:AddNumberField("numLines")
 		:AddIndex("time")
 		:Commit()
 	private.lineDB = Database.NewSchema("ACTIVITY_LOG_LINE")
@@ -90,10 +92,9 @@ function Activity.CreateQuery()
 		:OrderBy("time", false)
 end
 
----Creates a query over the lines which make up a single activity, with the activity id as a bound parameter.
+---Creates a query over the lines which make up a single activity from the last `Activity.CreateQuery()`, with the activity id as a bound parameter.
 ---@return DatabaseQuery
 function Activity.CreateLineQuery()
-	private.UpdateIfNeeded()
 	return private.lineDB:NewOwnedQuery()
 		:Equal("activityId", Database.BoundQueryParam())
 		:OrderBy("order", true)
@@ -201,17 +202,19 @@ function private.EmitActivities()
 	private.lineDB:TruncateAndBulkInsertStart()
 	for index = 1, private.activityTemp.num do
 		local net = 0
+		local numLines = 0
 		for i, lineType in ipairs(LINE_TYPES) do
 			local offset = (index - 1) * NUM_LINES + i
 			local quantity = private.activityTemp.quantity[offset]
 			if quantity > 0 then
 				local amount = private.activityTemp.amount[offset]
 				net = net + amount
+				numLines = numLines + 1
 				private.lineDB:BulkInsertNewRow(index, lineType, i, quantity, amount)
 			end
 		end
 		local timestamp = private.activityTemp.time[index]
-		private.db:BulkInsertNewRow(index, private.activityTemp.player[index], timestamp, TimeUtil.Floor(timestamp, "DAY"), private.activityTemp.isCurrentSession[index], net)
+		private.db:BulkInsertNewRow(index, private.activityTemp.player[index], timestamp, TimeUtil.Floor(timestamp, "DAY"), private.activityTemp.isCurrentSession[index], net, numLines)
 	end
 	private.lineDB:BulkInsertEnd()
 	private.db:BulkInsertEnd()

@@ -26,6 +26,7 @@ local ClearImportState
 --
 
 do
+	local ICON_COORDS = { 0.07, 0.93, 0.07, 0.93 }
 	local function IsBorderSetToNone() return cap.db.profile.borderName == "None" end
 	local function IsBackgroundSetToNone() return cap.db.profile.backgroundName == "None" end
 	local function IsTextDisabled() return not cap.db.profile.text end
@@ -34,6 +35,16 @@ do
 	local function IsDetachedIconDisabled() return not cap.db.profile.icon or not cap.db.profile.detachedIcon end
 	local function IsAnchorPointDefault() return cap.db.profile.position[5] == defaultProfile.position[5] end
 	local function IsCopyCustomAnchorWidthEnabled() return cap.db.profile.copyCustomAnchorWidth end
+	local function IsFlagCarriersDisabled() return not cap.db.profile.flagCarriers end
+	local function IsEnemiesDisabled() return not cap.db.profile.enemiesEnabled end
+	local function IsEnemiesBorderNone() return not cap.db.profile.enemiesEnabled or cap.db.profile.enemiesBorderName == "None" end
+	local function IsEnemiesBackgroundNone() return not cap.db.profile.enemiesEnabled or cap.db.profile.enemiesBackgroundName == "None" end
+	local function IsEnemiesTargetCountDisabled() return not cap.db.profile.enemiesEnabled or not cap.db.profile.enemiesShowTargetCount end
+	local function IsEnemiesCarrierIconDisabled() return not cap.db.profile.enemiesEnabled or not cap.db.profile.enemiesShowCarrierIcon end
+	local function IsInBattleground()
+		local _, instanceType = GetInstanceInfo()
+		return instanceType == "pvp"
+	end
 
 	local function GetColor(info)
 		local color = cap.db.profile[info[#info]]
@@ -41,6 +52,17 @@ do
 	end
 	local function SetColor(info, r, g, b, a)
 		cap.db.profile[info[#info]] = {r, g, b, a}
+		cap.UpdateProfile()
+	end
+	local function GetMedia(info)
+		local current = cap.db.profile[info[#info]]
+		for i, v in next, LibSharedMedia:List(info.arg) do
+			if v == current then return i end
+		end
+	end
+	local function SetMedia(info, value)
+		local list = LibSharedMedia:List(info.arg)
+		cap.db.profile[info[#info]] = list[value]
 		cap.UpdateProfile()
 	end
 	local function CopyTable(settingsTable)
@@ -54,14 +76,68 @@ do
 		end
 		return copy
 	end
+	local function ResetSettings(info)
+		for i = 1, #info.arg do
+			local key = info.arg[i]
+			local defaultValue = defaultProfile[key]
+			cap.db.profile[key] = type(defaultValue) == "table" and CopyTable(defaultValue) or defaultValue
+		end
+		cap.UpdateProfile()
+	end
+	local function SetTextAlign(info, value)
+		cap.db.profile[info[#info]] = value
+		cap.db.profile[info.arg] = defaultProfile[info.arg]
+		cap.UpdateProfile()
+	end
+	local function GetPosition(info)
+		return cap.db.profile.position[info.arg]
+	end
+	local function SetPosition(info, value)
+		local idx = info.arg
+		if idx <= 2 and not cap.IsValidFramePoint(value) then
+			return
+		end
+		cap.db.profile.position[idx] = value
+		cap.RefixPosition()
+	end
+	local function GetEnemiesPosition(info)
+		return cap.db.profile.enemiesPosition[info.arg]
+	end
+	local function SetEnemiesPosition(info, value)
+		cap.db.profile.enemiesPosition[info.arg] = value
+		cap.RefixEnemiesPosition()
+	end
+	local function SetEnemiesOption(info, value)
+		cap.db.profile[info[#info]] = value
+		cap.UpdateEnemiesProfile()
+	end
+	local function SetEnemiesColor(info, r, g, b, a)
+		local minAlpha = info.arg
+		if minAlpha and a < minAlpha then
+			a = minAlpha
+		end
+		cap.db.profile[info[#info]] = {r, g, b, a}
+		cap.UpdateEnemiesProfile()
+	end
+	local function SetEnemiesMedia(info, value)
+		local list = LibSharedMedia:List(info.arg)
+		cap.db.profile[info[#info]] = list[value]
+		cap.UpdateEnemiesProfile()
+	end
 
 	local sharingVersion = "CAP1"
+	local excludedFromExport = {
+		targetFriendlyCarrierKeybind = true,
+		targetEnemyCarrierKeybind = true,
+	}
 	local importString = ""
 	local importedProfile = nil
+	local importTargetProfile = nil
 
 	function ClearImportState()
 		importString = ""
 		importedProfile = nil
+		importTargetProfile = nil
 	end
 
 	local function GetExportString()
@@ -70,11 +146,8 @@ do
 			profile = {},
 		}
 		for k in next, defaultProfile do
-			local value = cap.db.profile[k]
-			if type(value) == "table" then
-				exportData.profile[k] = CopyTable(value)
-			else
-				exportData.profile[k] = value
+			if not excludedFromExport[k] then
+				exportData.profile[k] = cap.db.profile[k]
 			end
 		end
 		local serialized = C_EncodingUtil.SerializeCBOR(exportData)
@@ -85,47 +158,55 @@ do
 
 	local function DecodeImportString(str)
 		importedProfile = nil
-		if type(str) ~= "string" then return false end
+		importTargetProfile = nil
+		if type(str) ~= "string" then return end
 		str = str:match("^%s*(.-)%s*$")
-		if str == "" then return false end
+		if str == "" then return end
 
 		local versionPlain, importData = str:match("^(%w+):(%S+)$")
-		if versionPlain ~= sharingVersion then return false end
+		if versionPlain ~= sharingVersion then return end
 
 		local okDecode, decoded = pcall(C_EncodingUtil.DecodeBase64, importData)
-		if not okDecode or not decoded then return false end
+		if not okDecode or not decoded then return end
 
 		local okDecompress, decompressed = pcall(C_EncodingUtil.DecompressString, decoded, 0) -- Enum.CompressionMethod.Deflate = 0
-		if not okDecompress or not decompressed then return false end
+		if not okDecompress or not decompressed then return end
 
 		local okDeserialize, data = pcall(C_EncodingUtil.DeserializeCBOR, decompressed)
-		if not okDeserialize or type(data) ~= "table" then return false end
-		if data.version ~= sharingVersion or type(data.profile) ~= "table" then return false end
+		if not okDeserialize or type(data) ~= "table" then return end
+		if data.version ~= sharingVersion or type(data.profile) ~= "table" then return end
 
 		for k in next, defaultProfile do
-			if type(data.profile[k]) ~= "nil" then
+			if not excludedFromExport[k] and type(data.profile[k]) ~= "nil" then
 				importedProfile = data.profile
-				return true
+				return
 			end
 		end
-		return false
 	end
 
 	local function ImportProfile()
-		if not importedProfile then return end
+		local profileName = cap.db:GetCurrentProfile()
+		if not importTargetProfile then
+			return
+		end
+		if not importedProfile or importTargetProfile ~= profileName then
+			ClearImportState()
+			return
+		end
 		for k, defaultValue in next, defaultProfile do
-			local value = importedProfile[k]
-			if type(value) ~= "nil" then
-				cap.db.profile[k] = type(value) == "table" and CopyTable(value) or value
-			elseif type(defaultValue) == "table" then
-				cap.db.profile[k] = CopyTable(defaultValue)
-			else
-				cap.db.profile[k] = defaultValue
+			if not excludedFromExport[k] then
+				local value = importedProfile[k]
+				if type(value) ~= "nil" then
+					cap.db.profile[k] = type(value) == "table" and CopyTable(value) or value
+				elseif type(defaultValue) == "table" then
+					cap.db.profile[k] = CopyTable(defaultValue)
+				else
+					cap.db.profile[k] = defaultValue
+				end
 			end
 		end
 		ClearImportState()
 		cap.UpdateProfile()
-		local profileName = cap.db:GetCurrentProfile()
 		print("|cFF33FF99Capping|r: " .. L.importSuccess:format(profileName))
 	end
 
@@ -146,6 +227,15 @@ do
 		BOTTOM = L.BOTTOM,
 		BOTTOMRIGHT = L.BOTTOMRIGHT,
 	}
+	local horizontalAlignValues = {
+		LEFT = L.left,
+		CENTER = L.center,
+		RIGHT = L.right,
+	}
+	local sidePositionValues = {
+		LEFT = L.left,
+		RIGHT = L.right,
+	}
 
 	local barClickOptions = {
 		NONE = L.none,
@@ -156,11 +246,26 @@ do
 		cap.db.profile[info[#info]] = value
 		cap.UpdateBarClickState()
 	end
+	local function SetSimpleOption(info, value)
+		cap.db.profile[info[#info]] = value
+	end
+	local function SetFlagCarrierKeybind(info, key)
+		local optionKey = info[#info]
+		key = key:upper()
+		cap.db.profile[optionKey] = key
+		if key ~= "" then
+			local otherKey = optionKey == "targetFriendlyCarrierKeybind" and "targetEnemyCarrierKeybind" or "targetFriendlyCarrierKeybind"
+			if cap.db.profile[otherKey] == key then
+				cap.db.profile[otherKey] = ""
+			end
+		end
+		cap.UpdateProfile()
+	end
 
 	local acOptions = {
 		name = "Capping",
 		type = "group",
-		childGroups = "tab",
+		childGroups = "tree",
 		get = function(info)
 			return cap.db.profile[info[#info]]
 		end,
@@ -178,804 +283,786 @@ do
 			},
 			test = {
 				type = "execute",
-				name = L.test,
-				order = 0.2,
-				width = 1,
-				func = function()
-					cap:Test(L)
+				name = function()
+					if cap:IsTesting() then
+						return L.stopTest
+					else
+						return L.startTest
+					end
 				end,
-			},
-			lock = {
-				type = "toggle",
-				name = L.lock,
-				desc = L.lockDesc,
-				order = 0.4,
-				width = 1,
+				order = 0.2,
+				width = 1.5,
+				disabled = IsInBattleground,
+				func = function()
+					if cap:IsTesting() then
+						cap:StopTest()
+					else
+						cap:Test(L)
+					end
+				end,
 			},
 			discord = {
 				type = "input",
 				get = function() return "discord.gg/gtDxWKvXE8" end,
 				set = false,
 				name = "Discord",
-				order = 0.6,
-				width = 1,
-			},
-			general = {
-				name = L.general,
-				order = 1,
-				type = "group",
-				args = {
-					spacing = {
-						type = "range",
-						name = L.spacing,
-						desc = L.spacingDesc,
-						order = 1,
-						min = 0,
-						max = 20,
-						step = 1,
-						width = 1,
-					},
-					fill = {
-						type = "toggle",
-						name = L.fill,
-						desc = L.fillDesc,
-						order = 2,
-						width = 1,
-					},
-					barTexture = {
-						type = "select",
-						name = L.texture,
-						order = 3,
-						width = 2,
-						values = LibSharedMedia:List(STATUSBAR),
-						itemControl = "DDI-Statusbar",
-						get = function()
-							for i, v in next, LibSharedMedia:List(STATUSBAR) do
-								if v == cap.db.profile.barTexture then return i end
-							end
-						end,
-						set = function(_, value)
-							local list = LibSharedMedia:List(STATUSBAR)
-							cap.db.profile.barTexture = list[value]
-							cap.UpdateProfile()
-						end,
-					},
-					borderSpacer = {
-						type = "description",
-						name = "\n\n",
-						order = 4,
-						width = "full",
-					},
-					borderHeader = {
-						type = "header",
-						name = L.border,
-						order = 5,
-					},
-					borderName = {
-						type = "select",
-						name = L.borderName,
-						order = 6,
-						width = 1.5,
-						values = LibSharedMedia:List(BORDER),
-						get = function()
-							for i, v in next, LibSharedMedia:List(BORDER) do
-								if v == cap.db.profile.borderName then return i end
-							end
-						end,
-						set = function(_, value)
-							local list = LibSharedMedia:List(BORDER)
-							cap.db.profile.borderName = list[value]
-							cap.UpdateProfile()
-						end,
-					},
-					borderColor = {
-						type = "color",
-						name = L.borderColor,
-						order = 7,
-						hasAlpha = true,
-						width = 1.5,
-						get = GetColor,
-						set = SetColor,
-						disabled = IsBorderSetToNone,
-					},
-					borderSize = {
-						type = "range",
-						name = L.borderSize,
-						order = 8,
-						min = 1,
-						max = 32,
-						step = 1,
-						width = 1.5,
-						disabled = IsBorderSetToNone,
-					},
-					borderOffset = {
-						type = "range",
-						name = L.borderOffset,
-						order = 9,
-						min = 0,
-						max = 32,
-						step = 1,
-						width = 1.5,
-						disabled = IsBorderSetToNone,
-					},
-					backgroundSpacer = {
-						type = "description",
-						name = "\n\n",
-						order = 10,
-						width = "full",
-					},
-					backgroundHeader = {
-						type = "header",
-						name = L.background,
-						order = 11,
-					},
-					backgroundName = {
-						type = "select",
-						name = L.background,
-						order = 12,
-						width = 1.5,
-						values = LibSharedMedia:List(BACKGROUND),
-						get = function()
-							for i, v in next, LibSharedMedia:List(BACKGROUND) do
-								if v == cap.db.profile.backgroundName then return i end
-							end
-						end,
-						set = function(_, value)
-							local list = LibSharedMedia:List(BACKGROUND)
-							cap.db.profile.backgroundName = list[value]
-							cap.UpdateProfile()
-						end,
-					},
-					backgroundColor = {
-						type = "color",
-						name = L.backgroundColor,
-						order = 13,
-						hasAlpha = true,
-						width = 1.5,
-						get = GetColor,
-						set = SetColor,
-						disabled = IsBackgroundSetToNone,
-					},
-					resetSpacer = {
-						type = "description",
-						name = "\n\n",
-						order = 14,
-						width = "full",
-					},
-					resetHeader = {
-						type = "header",
-						name = "",
-						order = 15,
-					},
-					reset = {
-						type = "execute",
-						name = L.reset,
-						desc = L.resetDesc,
-						order = 16,
-						func = function()
-							cap.db.profile.spacing = defaultProfile.spacing
-							cap.db.profile.fill = defaultProfile.fill
-							cap.db.profile.barTexture = defaultProfile.barTexture
-							cap.db.profile.borderName = defaultProfile.borderName
-							cap.db.profile.borderColor = CopyTable(defaultProfile.borderColor)
-							cap.db.profile.borderSize = defaultProfile.borderSize
-							cap.db.profile.borderOffset = defaultProfile.borderOffset
-							cap.db.profile.backgroundName = defaultProfile.backgroundName
-							cap.db.profile.backgroundColor = CopyTable(defaultProfile.backgroundColor)
-							cap.UpdateProfile()
-						end,
-					},
-				},
-			},
-			text = {
-				name = L.text,
-				order = 2,
-				type = "group",
-				args = {
-					font = {
-						type = "select",
-						name = L.font,
-						order = 1,
-						width = 1,
-						values = LibSharedMedia:List(FONT),
-						itemControl = "DDI-Font",
-						get = function()
-							for i, v in next, LibSharedMedia:List(FONT) do
-								if v == cap.db.profile.font then return i end
-							end
-						end,
-						set = function(_, value)
-							local list = LibSharedMedia:List(FONT)
-							cap.db.profile.font = list[value]
-							cap.UpdateProfile()
-						end,
-					},
-					outline = {
-						type = "select",
-						name = L.outline,
-						order = 2,
-						width = 1,
-						values = {
-							NONE = L.none,
-							OUTLINE = L.thin,
-							THICKOUTLINE = L.thick,
-						},
-					},
-					monochrome = {
-						type = "toggle",
-						name = L.monochrome,
-						desc = L.monochromeDesc,
-						order = 3,
-						width = 1,
-					},
-					textSpacer = {
-						type = "description",
-						name = "\n\n",
-						order = 4,
-						width = "full",
-					},
-					textHeader = {
-						type = "header",
-						name = L.text,
-						order = 5,
-					},
-					text = {
-						type = "toggle",
-						name = L.text,
-						desc = L.textDesc,
-						order = 6,
-						width = 1.5,
-					},
-					alignText = {
-						type = "select",
-						name = L.alignText,
-						order = 7,
-						width = 1.5,
-						values = {
-							LEFT = L.left,
-							CENTER = L.center,
-							RIGHT = L.right,
-						},
-						set = function(_, value)
-							cap.db.profile.alignText = value
-							cap.db.profile.textOffsetX = defaultProfile.textOffsetX
-							cap.UpdateProfile()
-						end,
-						disabled = IsTextDisabled,
-					},
-					textOffsetX = {
-						type = "range",
-						name = L.positionX,
-						desc = L.positionDesc,
-						order = 8,
-						width = 1.5,
-						min = -100,
-						max = 100,
-						step = 1,
-						disabled = IsTextDisabled,
-					},
-					textOffsetY = {
-						type = "range",
-						name = L.positionY,
-						desc = L.positionDesc,
-						order = 9,
-						width = 1.5,
-						min = -100,
-						max = 100,
-						step = 1,
-						disabled = IsTextDisabled,
-					},
-					timeSpacer = {
-						type = "description",
-						name = "\n\n",
-						order = 10,
-						width = "full",
-					},
-					timeHeader = {
-						type = "header",
-						name = L.time,
-						order = 11,
-					},
-					timeText = {
-						type = "toggle",
-						name = L.time,
-						desc = L.timeDesc,
-						order = 12,
-						width = 1.5,
-					},
-					alignTime = {
-						type = "select",
-						name = L.alignTime,
-						order = 13,
-						width = 1.5,
-						values = {
-							LEFT = L.left,
-							CENTER = L.center,
-							RIGHT = L.right,
-						},
-						set = function(_, value)
-							cap.db.profile.alignTime = value
-							cap.db.profile.timeOffsetX = defaultProfile.timeOffsetX
-							cap.UpdateProfile()
-						end,
-						disabled = IsTimeDisabled,
-					},
-					timeOffsetX = {
-						type = "range",
-						name = L.positionX,
-						desc = L.positionDesc,
-						order = 14,
-						width = 1.5,
-						min = -100,
-						max = 100,
-						step = 1,
-						disabled = IsTimeDisabled,
-					},
-					timeOffsetY = {
-						type = "range",
-						name = L.positionY,
-						desc = L.positionDesc,
-						order = 15,
-						width = 1.5,
-						min = -100,
-						max = 100,
-						step = 1,
-						disabled = IsTimeDisabled,
-					},
-					timeDecimals = {
-						type = "range",
-						name = L.cooldownDecimalsThreshold,
-						desc = L.cooldownDecimalsThresholdDesc,
-						order = 16,
-						width = 3,
-						min = 0,
-						max = 60,
-						step = 1,
-						disabled = IsTimeDisabled,
-					},
-					resetSpacer = {
-						type = "description",
-						name = "\n\n",
-						order = 17,
-						width = "full",
-					},
-					resetHeader = {
-						type = "header",
-						name = "",
-						order = 18,
-					},
-					reset = {
-						type = "execute",
-						name = L.reset,
-						desc = L.resetDesc,
-						order = 19,
-						func = function()
-							cap.db.profile.font = defaultProfile.font
-							cap.db.profile.outline = defaultProfile.outline
-							cap.db.profile.monochrome = defaultProfile.monochrome
-							cap.db.profile.text = defaultProfile.text
-							cap.db.profile.alignText = defaultProfile.alignText
-							cap.db.profile.textOffsetX = defaultProfile.textOffsetX
-							cap.db.profile.textOffsetY = defaultProfile.textOffsetY
-							cap.db.profile.timeText = defaultProfile.timeText
-							cap.db.profile.alignTime = defaultProfile.alignTime
-							cap.db.profile.timeOffsetX = defaultProfile.timeOffsetX
-							cap.db.profile.timeOffsetY = defaultProfile.timeOffsetY
-							cap.db.profile.timeDecimals = defaultProfile.timeDecimals
-							cap.UpdateProfile()
-						end,
-					},
-				},
-			},
-			icon = {
-				name = L.icon,
-				order = 3,
-				type = "group",
-				args = {
-					icon = {
-						type = "toggle",
-						name = L.icon,
-						desc = L.iconDesc,
-						order = 1,
-						width = 1,
-					},
-					iconKeepAspectRatio = {
-						type = "toggle",
-						name = L.keepAspectRatio,
-						desc = L.keepAspectRatioDesc,
-						order = 2,
-						width = 1,
-						disabled = IsIconDisabled,
-					},
-					alignIcon = {
-						type = "select",
-						name = L.iconPosition,
-						desc = L.iconPositionDesc,
-						order = 3,
-						width = 1,
-						values = {
-							LEFT = L.left,
-							RIGHT = L.right,
-						},
-						disabled = IsIconDisabled,
-					},
-					iconWidthOffset = {
-						type = "range",
-						name = L.iconWidthOffset,
-						order = 4,
-						width = 1.5,
-						min = -50,
-						max = 50,
-						step = 1,
-						disabled = IsIconDisabled,
-					},
-					iconZoom = {
-						type = "range",
-						name = L.zoom,
-						desc = L.zoomDesc,
-						order = 5,
-						width = 1.5,
-						min = 0,
-						max = 0.5,
-						step = 0.01,
-						isPercent = true,
-						disabled = IsIconDisabled,
-					},
-					detachedIcon = {
-						type = "toggle",
-						name = L.detachedIcon,
-						order = 6,
-						width = 1.5,
-						disabled = IsIconDisabled,
-					},
-					iconOffset = {
-						type = "range",
-						name = L.iconOffset,
-						desc = L.positionDesc,
-						order = 7,
-						width = 1.5,
-						min = 1,
-						max = 100,
-						step = 1,
-						disabled = IsDetachedIconDisabled,
-					},
-					resetSpacer = {
-						type = "description",
-						name = "\n\n",
-						order = 8,
-						width = "full",
-					},
-					resetHeader = {
-						type = "header",
-						name = "",
-						order = 9,
-					},
-					reset = {
-						type = "execute",
-						name = L.reset,
-						desc = L.resetDesc,
-						order = 10,
-						func = function()
-							cap.db.profile.icon = defaultProfile.icon
-							cap.db.profile.iconKeepAspectRatio = defaultProfile.iconKeepAspectRatio
-							cap.db.profile.alignIcon = defaultProfile.alignIcon
-							cap.db.profile.iconWidthOffset = defaultProfile.iconWidthOffset
-							cap.db.profile.iconZoom = defaultProfile.iconZoom
-							cap.db.profile.detachedIcon = defaultProfile.detachedIcon
-							cap.db.profile.iconOffset = defaultProfile.iconOffset
-							cap.UpdateProfile()
-						end,
-					},
-				},
+				order = 0.4,
+				width = 1.5,
 			},
 			bars = {
 				name = L.bars,
-				order = 4,
+				icon = 134376,
+				iconCoords = ICON_COORDS,
+				order = 1,
 				type = "group",
+				childGroups = "tab",
 				args = {
-					growUp = {
+					lock = {
 						type = "toggle",
-						name = L.growUpwards,
-						desc = L.growingUpwardsDesc,
-						order = 1,
-						width = 1.5,
-					},
-					fontSize = {
-						type = "range",
-						name = L.fontSize,
-						desc = L.fontSizeDesc,
-						order = 2,
-						width = 1.5,
-						softMax = 100,
-						max = 200,
-						min = 10,
-						step = 1,
-					},
-					sizeSpacer = {
-						type = "description",
-						name = "\n\n",
-						order = 3,
+						name = L.lock,
+						desc = L.lockDesc,
+						order = 0.2,
 						width = "full",
 					},
-					sizeHeader = {
-						type = "header",
+					general = {
+						name = L.general,
+						order = 1,
+						type = "group",
+						args = {
+							spacing = {
+								type = "range",
+								name = L.spacing,
+								desc = L.spacingDesc,
+								order = 1,
+								min = 0,
+								max = 20,
+								step = 1,
+								width = 1,
+							},
+							fill = {
+								type = "toggle",
+								name = L.fill,
+								desc = L.fillDesc,
+								order = 2,
+								width = 1,
+							},
+							growUp = {
+								type = "toggle",
+								name = L.growUpwards,
+								desc = L.growingUpwardsDesc,
+								order = 3,
+								width = 1,
+							},
+							barTexture = {
+								type = "select",
+								name = L.texture,
+								order = 4,
+								width = 2,
+								values = LibSharedMedia:List(STATUSBAR),
+								itemControl = "DDI-Statusbar",
+								arg = STATUSBAR,
+								get = GetMedia,
+								set = SetMedia,
+							},
+							borderSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 5,
+								width = "full",
+							},
+							borderHeader = {
+								type = "header",
+								name = L.border,
+								order = 6,
+							},
+							borderName = {
+								type = "select",
+								name = L.borderName,
+								order = 7,
+								width = 1.5,
+								values = LibSharedMedia:List(BORDER),
+								arg = BORDER,
+								get = GetMedia,
+								set = SetMedia,
+							},
+							borderColor = {
+								type = "color",
+								name = L.borderColor,
+								order = 8,
+								hasAlpha = true,
+								width = 1.5,
+								get = GetColor,
+								set = SetColor,
+								disabled = IsBorderSetToNone,
+							},
+							borderSize = {
+								type = "range",
+								name = L.borderSize,
+								order = 9,
+								min = 1,
+								max = 32,
+								step = 1,
+								width = 1.5,
+								disabled = IsBorderSetToNone,
+							},
+							borderOffset = {
+								type = "range",
+								name = L.borderOffset,
+								order = 10,
+								min = 0,
+								max = 32,
+								step = 1,
+								width = 1.5,
+								disabled = IsBorderSetToNone,
+							},
+							backgroundSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 11,
+								width = "full",
+							},
+							backgroundHeader = {
+								type = "header",
+								name = L.background,
+								order = 12,
+							},
+							backgroundName = {
+								type = "select",
+								name = L.background,
+								order = 13,
+								width = 1.5,
+								values = LibSharedMedia:List(BACKGROUND),
+								arg = BACKGROUND,
+								get = GetMedia,
+								set = SetMedia,
+							},
+							backgroundColor = {
+								type = "color",
+								name = L.backgroundColor,
+								order = 14,
+								hasAlpha = true,
+								width = 1.5,
+								get = GetColor,
+								set = SetColor,
+								disabled = IsBackgroundSetToNone,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 15,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 16,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 17,
+								arg = {"spacing", "fill", "growUp", "barTexture", "borderName", "borderColor", "borderSize", "borderOffset", "backgroundName", "backgroundColor"},
+								func = ResetSettings,
+							},
+						},
+					},
+					text = {
+						name = L.text,
+						order = 2,
+						type = "group",
+						args = {
+							font = {
+								type = "select",
+								name = L.font,
+								order = 1,
+								width = 1.5,
+								values = LibSharedMedia:List(FONT),
+								itemControl = "DDI-Font",
+								arg = FONT,
+								get = GetMedia,
+								set = SetMedia,
+							},
+							fontSize = {
+								type = "range",
+								name = L.fontSize,
+								desc = L.fontSizeDesc,
+								order = 2,
+								width = 1.5,
+								softMax = 100,
+								max = 200,
+								min = 10,
+								step = 1,
+							},
+							outline = {
+								type = "select",
+								name = L.outline,
+								order = 3,
+								width = 1,
+								values = {
+									NONE = L.none,
+									OUTLINE = L.thin,
+									THICKOUTLINE = L.thick,
+								},
+							},
+							monochrome = {
+								type = "toggle",
+								name = L.monochrome,
+								desc = L.monochromeDesc,
+								order = 4,
+								width = 1,
+							},
+							slugRendering = {
+								type = "toggle",
+								name = L.slugRendering,
+								desc = L.slugRenderingDesc,
+								order = 5,
+								width = 1,
+							},
+							textSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 6,
+								width = "full",
+							},
+							textHeader = {
+								type = "header",
+								name = L.text,
+								order = 7,
+							},
+							text = {
+								type = "toggle",
+								name = L.text,
+								desc = L.textDesc,
+								order = 8,
+								width = 1.5,
+							},
+							alignText = {
+								type = "select",
+								name = L.alignText,
+								order = 9,
+								width = 1.5,
+								values = horizontalAlignValues,
+								arg = "textOffsetX",
+								set = SetTextAlign,
+								disabled = IsTextDisabled,
+							},
+							textOffsetX = {
+								type = "range",
+								name = L.positionX,
+								desc = L.positionDesc,
+								order = 10,
+								width = 1.5,
+								min = -100,
+								max = 100,
+								step = 1,
+								disabled = IsTextDisabled,
+							},
+							textOffsetY = {
+								type = "range",
+								name = L.positionY,
+								desc = L.positionDesc,
+								order = 11,
+								width = 1.5,
+								min = -100,
+								max = 100,
+								step = 1,
+								disabled = IsTextDisabled,
+							},
+							timeSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 12,
+								width = "full",
+							},
+							timeHeader = {
+								type = "header",
+								name = L.time,
+								order = 13,
+							},
+							timeText = {
+								type = "toggle",
+								name = L.time,
+								desc = L.timeDesc,
+								order = 14,
+								width = 1.5,
+							},
+							alignTime = {
+								type = "select",
+								name = L.alignTime,
+								order = 15,
+								width = 1.5,
+								values = horizontalAlignValues,
+								arg = "timeOffsetX",
+								set = SetTextAlign,
+								disabled = IsTimeDisabled,
+							},
+							timeOffsetX = {
+								type = "range",
+								name = L.positionX,
+								desc = L.positionDesc,
+								order = 16,
+								width = 1.5,
+								min = -100,
+								max = 100,
+								step = 1,
+								disabled = IsTimeDisabled,
+							},
+							timeOffsetY = {
+								type = "range",
+								name = L.positionY,
+								desc = L.positionDesc,
+								order = 17,
+								width = 1.5,
+								min = -100,
+								max = 100,
+								step = 1,
+								disabled = IsTimeDisabled,
+							},
+							timeDecimals = {
+								type = "range",
+								name = L.cooldownDecimalsThreshold,
+								desc = L.cooldownDecimalsThresholdDesc,
+								order = 18,
+								width = 3,
+								min = 0,
+								max = 60,
+								step = 1,
+								disabled = IsTimeDisabled,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 19,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 20,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 21,
+								arg = {"font", "fontSize", "outline", "monochrome", "slugRendering", "text", "alignText", "textOffsetX", "textOffsetY", "timeText", "alignTime", "timeOffsetX", "timeOffsetY", "timeDecimals"},
+								func = ResetSettings,
+							},
+						},
+					},
+					icon = {
+						name = L.icon,
+						order = 3,
+						type = "group",
+						args = {
+							icon = {
+								type = "toggle",
+								name = L.icon,
+								desc = L.iconDesc,
+								order = 1,
+								width = 1,
+							},
+							iconKeepAspectRatio = {
+								type = "toggle",
+								name = L.keepAspectRatio,
+								desc = L.keepAspectRatioDesc,
+								order = 2,
+								width = 1,
+								disabled = IsIconDisabled,
+							},
+							alignIcon = {
+								type = "select",
+								name = L.iconPosition,
+								desc = L.iconPositionDesc,
+								order = 3,
+								width = 1,
+								values = {
+									LEFT = L.left,
+									RIGHT = L.right,
+								},
+								disabled = IsIconDisabled,
+							},
+							iconWidthOffset = {
+								type = "range",
+								name = L.iconWidthOffset,
+								order = 4,
+								width = 1.5,
+								min = -50,
+								max = 50,
+								step = 1,
+								disabled = IsIconDisabled,
+							},
+							iconZoom = {
+								type = "range",
+								name = L.zoom,
+								desc = L.zoomDesc,
+								order = 5,
+								width = 1.5,
+								min = 0,
+								max = 0.5,
+								step = 0.01,
+								isPercent = true,
+								disabled = IsIconDisabled,
+							},
+							detachedIcon = {
+								type = "toggle",
+								name = L.detachedIcon,
+								order = 6,
+								width = 1.5,
+								disabled = IsIconDisabled,
+							},
+							iconOffset = {
+								type = "range",
+								name = L.iconOffset,
+								desc = L.positionDesc,
+								order = 7,
+								width = 1.5,
+								min = 1,
+								max = 100,
+								step = 1,
+								disabled = IsDetachedIconDisabled,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 8,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 9,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 10,
+								arg = {"icon", "iconKeepAspectRatio", "alignIcon", "iconWidthOffset", "iconZoom", "detachedIcon", "iconOffset"},
+								func = ResetSettings,
+							},
+						},
+					},
+					colors = {
+						name = L.colors,
+						order = 4,
+						type = "group",
+						args = {
+							colorText = {
+								name = L.textColor,
+								type = "color",
+								hasAlpha = true,
+								order = 1,
+								width = 1.5,
+								get = GetColor,
+								set = SetColor,
+							},
+							colorTextShadow = {
+								name = L.textShadow,
+								type = "color",
+								hasAlpha = true,
+								order = 2,
+								width = 1.5,
+								get = GetColor,
+								set = SetColor,
+							},
+							colorAlliance = {
+								name = L.allianceBars,
+								type = "color",
+								hasAlpha = true,
+								order = 3,
+								width = 1.5,
+								get = GetColor,
+								set = SetColor,
+							},
+							colorHorde = {
+								name = L.hordeBars,
+								type = "color",
+								hasAlpha = true,
+								order = 4,
+								width = 1.5,
+								get = GetColor,
+								set = SetColor,
+							},
+							colorQueue = {
+								name = L.queueBars,
+								type = "color",
+								hasAlpha = true,
+								order = 5,
+								width = 1.5,
+								get = GetColor,
+								set = SetColor,
+							},
+							colorOther = {
+								name = L.otherBars,
+								type = "color",
+								hasAlpha = true,
+								order = 6,
+								width = 1.5,
+								get = GetColor,
+								set = SetColor,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 7,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 8,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 9,
+								arg = {"colorText", "colorTextShadow", "colorAlliance", "colorHorde", "colorQueue", "colorOther"},
+								func = ResetSettings,
+							},
+						},
+					},
+					size = {
 						name = L.size,
-						order = 4,
-					},
-					width = {
-						type = "range",
-						name = L.width,
-						min = cap.minBarWidth,
-						max = cap.maxBarWidth,
-						step = 1,
 						order = 5,
-						width = 1,
-						disabled = IsCopyCustomAnchorWidthEnabled,
+						type = "group",
+						args = {
+							width = {
+								type = "range",
+								name = L.width,
+								min = cap.minBarWidth,
+								max = cap.maxBarWidth,
+								step = 1,
+								order = 1,
+								width = 1,
+								disabled = IsCopyCustomAnchorWidthEnabled,
+							},
+							height = {
+								type = "range",
+								name = L.height,
+								min = cap.minBarHeight,
+								max = cap.maxBarHeight,
+								step = 1,
+								order = 2,
+								width = 1,
+							},
+							barHeightOffset = {
+								type = "range",
+								name = L.barHeightOffset,
+								min = -100,
+								max = 0,
+								step = 1,
+								order = 3,
+								width = 1,
+								disabled = IsDetachedIconDisabled,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 4,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 5,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 6,
+								arg = {"width", "height", "barHeightOffset"},
+								func = ResetSettings,
+							},
+						},
 					},
-					height = {
-						type = "range",
-						name = L.height,
-						min = cap.minBarHeight,
-						max = cap.maxBarHeight,
-						step = 1,
+					clickableBars = {
+						name = L.clickableBars,
 						order = 6,
-						width = 1,
+						type = "group",
+						args = {
+							barOnShift = {
+								type = "select",
+								name = L.shiftClick,
+								desc = L.barClickDesc,
+								order = 1,
+								width = 1,
+								values = barClickOptions,
+								set = SetBarClickOption,
+							},
+							barOnControl = {
+								type = "select",
+								name = L.controlClick,
+								desc = L.barClickDesc,
+								order = 2,
+								width = 1,
+								values = barClickOptions,
+								set = SetBarClickOption,
+							},
+							barOnAlt = {
+								type = "select",
+								name = L.altClick,
+								desc = L.barClickDesc,
+								order = 3,
+								width = 1,
+								values = barClickOptions,
+								set = SetBarClickOption,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 4,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 5,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 6,
+								arg = {"barOnShift", "barOnControl", "barOnAlt"},
+								func = ResetSettings,
+							},
+						},
 					},
-					barHeightOffset = {
-						type = "range",
-						name = L.barHeightOffset,
-						min = -100,
-						max = 0,
-						step = 1,
-						order = 7,
-						width = 1,
-						disabled = IsDetachedIconDisabled,
-					},
-					positionSpacer = {
-						type = "description",
-						name = "\n\n",
-						order = 8,
-						width = "full",
-					},
-					positionHeader = {
-						type = "header",
+					position = {
 						name = L.positionExact,
-						order = 9,
-					},
-					posx = {
-						type = "range",
-						name = L.positionX,
-						desc = L.positionDesc,
-						min = -10000,
-						max = 10000,
-						softMin = -2048,
-						softMax = 2048,
-						step = 1,
-						order = 10,
-						width = 1.5,
-						get = function()
-							return cap.db.profile.position[3]
-						end,
-						set = function(_, value)
-							cap.db.profile.position[3] = value
-							cap.RefixPosition()
-						end,
-					},
-					posy = {
-						type = "range",
-						name = L.positionY,
-						desc = L.positionDesc,
-						min = -10000,
-						max = 10000,
-						softMin = -2048,
-						softMax = 2048,
-						step = 1,
-						order = 11,
-						width = 1.5,
-						get = function()
-							return cap.db.profile.position[4]
-						end,
-						set = function(_, value)
-							cap.db.profile.position[4] = value
-							cap.RefixPosition()
-						end,
-					},
-					customAnchorPoint = {
-						type = "input",
-						get = function()
-							return cap.db.profile.position[5]
-						end,
-						set = function(_, value)
-							if value ~= defaultProfile.position[5] then
-								cap.db.profile.position[1] = "CENTER"
-								cap.db.profile.position[2] = "CENTER"
-								cap.db.profile.position[3] = 0
-								cap.db.profile.position[4] = 0
-								cap.db.profile.position[5] = value
-							else
-								cap.db.profile.position = CopyTable(defaultProfile.position)
-								if cap.db.profile.copyCustomAnchorWidth then
-									cap.db.profile.copyCustomAnchorWidth = defaultProfile.copyCustomAnchorWidth
-									cap.db.profile.width = defaultProfile.width
-								end
-							end
-							cap.UpdateProfile()
-						end,
-						validate = function(_, frameName)
-							return cap.IsValidFrame(frameName)
-						end,
-						name = L.customAnchorPoint,
-						order = 12,
-						width = 1,
-					},
-					customAnchorPointSource = {
-						type = "select",
-						get = function()
-							return cap.db.profile.position[1]
-						end,
-						set = function(_, value)
-							if cap.IsValidFramePoint(value) then
-								cap.db.profile.position[1] = value
-								cap.UpdateProfile()
-							end
-						end,
-						values = anchorPointValues,
-						name = L.sourcePoint,
-						order = 13,
-						width = 1,
-						disabled = IsAnchorPointDefault,
-					},
-					customAnchorPointDestination = {
-						type = "select",
-						get = function()
-							return cap.db.profile.position[2]
-						end,
-						set = function(_, value)
-							if cap.IsValidFramePoint(value) then
-								cap.db.profile.position[2] = value
-								cap.UpdateProfile()
-							end
-						end,
-						values = anchorPointValues,
-						name = L.destinationPoint,
-						order = 14,
-						width = 1,
-						disabled = IsAnchorPointDefault,
-					},
-					copyCustomAnchorWidth = {
-						type = "toggle",
-						name = L.copyCustomAnchorWidth,
-						desc = L.copyCustomAnchorWidthDesc,
-						order = 15,
-						width = "full",
-						set = function(_, value)
-							if not value then
-								cap.db.profile.width = defaultProfile.width
-							end
-							cap.db.profile.copyCustomAnchorWidth = value
-							cap.UpdateProfile()
-						end,
-						disabled = IsAnchorPointDefault,
-					},
-					resetSpacer = {
-						type = "description",
-						name = "\n\n",
-						order = 16,
-						width = "full",
-					},
-					resetHeader = {
-						type = "header",
-						name = "",
-						order = 17,
-					},
-					reset = {
-						type = "execute",
-						name = L.reset,
-						desc = L.resetDesc,
-						order = 18,
-						func = function()
-							cap.db.profile.growUp = defaultProfile.growUp
-							cap.db.profile.fontSize = defaultProfile.fontSize
-							cap.db.profile.width = defaultProfile.width
-							cap.db.profile.height = defaultProfile.height
-							cap.db.profile.barHeightOffset = defaultProfile.barHeightOffset
-							cap.db.profile.position = CopyTable(defaultProfile.position)
-							cap.db.profile.copyCustomAnchorWidth = defaultProfile.copyCustomAnchorWidth
-							cap.UpdateProfile()
-						end,
-					},
-				},
-			},
-			colors = {
-				name = L.colors,
-				order = 5,
-				type = "group",
-				args = {
-					colorText = {
-						name = L.textColor,
-						type = "color",
-						hasAlpha = true,
-						order = 1,
-						width = 1.5,
-						get = GetColor,
-						set = SetColor,
-					},
-					colorTextShadow = {
-						name = L.textShadow,
-						type = "color",
-						hasAlpha = true,
-						order = 2,
-						width = 1.5,
-						get = GetColor,
-						set = SetColor,
-					},
-					colorAlliance = {
-						name = L.allianceBars,
-						type = "color",
-						hasAlpha = true,
-						order = 3,
-						width = 1.5,
-						get = GetColor,
-						set = SetColor,
-					},
-					colorHorde = {
-						name = L.hordeBars,
-						type = "color",
-						hasAlpha = true,
-						order = 4,
-						width = 1.5,
-						get = GetColor,
-						set = SetColor,
-					},
-					colorQueue = {
-						name = L.queueBars,
-						type = "color",
-						hasAlpha = true,
-						order = 5,
-						width = 1.5,
-						get = GetColor,
-						set = SetColor,
-					},
-					colorOther = {
-						name = L.otherBars,
-						type = "color",
-						hasAlpha = true,
-						order = 6,
-						width = 1.5,
-						get = GetColor,
-						set = SetColor,
-					},
-					resetSpacer = {
-						type = "description",
-						name = "\n\n",
 						order = 7,
-						width = "full",
-					},
-					resetHeader = {
-						type = "header",
-						name = "",
-						order = 8,
-					},
-					reset = {
-						type = "execute",
-						name = L.reset,
-						desc = L.resetDesc,
-						order = 9,
-						func = function()
-							cap.db.profile.colorText = CopyTable(defaultProfile.colorText)
-							cap.db.profile.colorTextShadow = CopyTable(defaultProfile.colorTextShadow)
-							cap.db.profile.colorAlliance = CopyTable(defaultProfile.colorAlliance)
-							cap.db.profile.colorHorde = CopyTable(defaultProfile.colorHorde)
-							cap.db.profile.colorQueue = CopyTable(defaultProfile.colorQueue)
-							cap.db.profile.colorOther = CopyTable(defaultProfile.colorOther)
-							cap.UpdateProfile()
-						end,
+						type = "group",
+						args = {
+							posx = {
+								type = "range",
+								name = L.positionX,
+								desc = L.positionDesc,
+								min = -10000,
+								max = 10000,
+								softMin = -2048,
+								softMax = 2048,
+								step = 1,
+								order = 1,
+								width = 1.5,
+								arg = 3,
+								get = GetPosition,
+								set = SetPosition,
+							},
+							posy = {
+								type = "range",
+								name = L.positionY,
+								desc = L.positionDesc,
+								min = -10000,
+								max = 10000,
+								softMin = -2048,
+								softMax = 2048,
+								step = 1,
+								order = 2,
+								width = 1.5,
+								arg = 4,
+								get = GetPosition,
+								set = SetPosition,
+							},
+							customAnchorPoint = {
+								type = "input",
+								arg = 5,
+								get = GetPosition,
+								set = function(_, value)
+									if value == cap.db.profile.position[5] then return end
+									if value ~= defaultProfile.position[5] then
+										cap.db.profile.position[1] = "CENTER"
+										cap.db.profile.position[2] = "CENTER"
+										cap.db.profile.position[3] = 0
+										cap.db.profile.position[4] = 0
+										cap.db.profile.position[5] = value
+									else
+										cap.db.profile.position = CopyTable(defaultProfile.position)
+										cap.db.profile.copyCustomAnchorWidth = defaultProfile.copyCustomAnchorWidth
+										cap.db.profile.width = defaultProfile.width
+									end
+									cap.UpdateProfile()
+								end,
+								validate = function(_, frameName)
+									return cap.IsValidFrame(frameName)
+								end,
+								name = L.customAnchorPoint,
+								order = 3,
+								width = 1,
+							},
+							customAnchorPointSource = {
+								type = "select",
+								arg = 1,
+								get = GetPosition,
+								set = SetPosition,
+								values = anchorPointValues,
+								name = L.sourcePoint,
+								order = 4,
+								width = 1,
+								disabled = IsAnchorPointDefault,
+							},
+							customAnchorPointDestination = {
+								type = "select",
+								arg = 2,
+								get = GetPosition,
+								set = SetPosition,
+								values = anchorPointValues,
+								name = L.destinationPoint,
+								order = 5,
+								width = 1,
+								disabled = IsAnchorPointDefault,
+							},
+							copyCustomAnchorWidth = {
+								type = "toggle",
+								name = L.copyCustomAnchorWidth,
+								desc = L.copyCustomAnchorWidthDesc,
+								order = 6,
+								width = "full",
+								set = function(_, value)
+									if not value then
+										cap.db.profile.width = defaultProfile.width
+									end
+									cap.db.profile.copyCustomAnchorWidth = value
+									cap.UpdateProfile()
+								end,
+								disabled = IsAnchorPointDefault,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 7,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 8,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 9,
+								arg = {"position", "copyCustomAnchorWidth"},
+								func = function(info)
+									if cap.db.profile.copyCustomAnchorWidth then
+										cap.db.profile.width = defaultProfile.width
+									end
+									ResetSettings(info)
+								end,
+							},
+						},
 					},
 				},
 			},
 			features = {
 				name = L.features,
-				order = 6,
+				icon = 136243,
+				iconCoords = ICON_COORDS,
+				order = 2,
 				type = "group",
 				args = {
 					queueBars = {
@@ -989,82 +1076,575 @@ do
 						name = L.loudQueue,
 						desc = L.loudQueueDesc,
 						order = 2,
-					},
-					clickBarsHeader = {
-						type = "header",
-						name = L.clickableBars,
-						order = 3,
-					},
-					barOnShift = {
-						type = "select",
-						name = L.shiftClick,
-						desc = L.barClickDesc,
-						order = 4,
-						values = barClickOptions,
-						set = SetBarClickOption,
-					},
-					barOnControl = {
-						type = "select",
-						name = L.controlClick,
-						desc = L.barClickDesc,
-						order = 5,
-						values = barClickOptions,
-						set = SetBarClickOption,
-					},
-					barOnAlt = {
-						type = "select",
-						name = L.altClick,
-						desc = L.barClickDesc,
-						order = 6,
-						values = barClickOptions,
-						set = SetBarClickOption,
-					},
-					autoTurnInHeader = {
-						type = "header",
-						name = "",
-						order = 7,
+						set = SetSimpleOption,
 					},
 					autoTurnIn = {
 						type = "toggle",
 						name = L.autoTurnIn,
 						desc = L.autoTurnInDesc,
-						order = 8,
+						order = 3,
 						width = "full",
+						set = SetSimpleOption,
+					},
+					autoRelease = {
+						type = "toggle",
+						name = L.autoRelease,
+						desc = L.autoReleaseDesc,
+						order = 4,
+						width = "full",
+					},
+					timeElapsed = {
+						type = "toggle",
+						name = L.timeElapsed,
+						desc = L.timeElapsedDesc,
+						order = 5,
+						width = "full",
+						hidden = not C_PvP.GetActiveMatchDuration,
+					},
+					graveyardTimer = {
+						type = "toggle",
+						name = L.graveyardTimer,
+						desc = L.graveyardTimerDesc,
+						order = 6,
+						width = "full",
+						hidden = cap.isRetail,
+					},
+					flagCarriers = {
+						type = "toggle",
+						name = L.flagCarriers,
+						desc = L.flagCarriersDesc,
+						order = 7,
+						width = "full",
+					},
+					targetFriendlyCarrierKeybind = {
+						type = "keybinding",
+						name = L.targetFriendlyCarrier,
+						desc = L.targetFriendlyCarrierDesc,
+						order = 8,
+						width = 1.5,
+						disabled = IsFlagCarriersDisabled,
+						set = SetFlagCarrierKeybind,
+					},
+					targetEnemyCarrierKeybind = {
+						type = "keybinding",
+						name = L.targetEnemyCarrier,
+						desc = L.targetEnemyCarrierDesc,
+						order = 9,
+						width = 1.5,
+						disabled = IsFlagCarriersDisabled,
+						set = SetFlagCarrierKeybind,
 					},
 					resetSpacer = {
 						type = "description",
 						name = "\n\n",
-						order = 9,
+						order = 10,
 						width = "full",
 					},
 					resetHeader = {
 						type = "header",
 						name = "",
-						order = 10,
+						order = 11,
 					},
 					reset = {
 						type = "execute",
 						name = L.reset,
 						desc = L.resetDesc,
-						order = 11,
-						func = function()
-							cap.db.profile.queueBars = defaultProfile.queueBars
-							cap.db.profile.useMasterForQueue = defaultProfile.useMasterForQueue
-							cap.db.profile.barOnShift = defaultProfile.barOnShift
-							cap.db.profile.barOnControl = defaultProfile.barOnControl
-							cap.db.profile.barOnAlt = defaultProfile.barOnAlt
-							cap.db.profile.autoTurnIn = defaultProfile.autoTurnIn
-							cap.UpdateProfile()
-						end,
+						order = 12,
+						arg = {"queueBars", "useMasterForQueue", "autoTurnIn", "autoRelease", "timeElapsed", "graveyardTimer", "flagCarriers", "targetFriendlyCarrierKeybind", "targetEnemyCarrierKeybind"},
+						func = ResetSettings,
+					},
+				},
+			},
+			enemies = {
+				name = L.enemies,
+				icon = 132147,
+				iconCoords = ICON_COORDS,
+				order = 3,
+				type = "group",
+				childGroups = "tab",
+				hidden = not cap.UpdateEnemiesProfile,
+				set = SetEnemiesOption,
+				args = {
+					enemiesEnabled = {
+						type = "toggle",
+						name = L.enemiesEnabled,
+						desc = L.enemiesEnabledDesc,
+						order = 0.2,
+						width = 1.5,
+					},
+					enemiesLock = {
+						type = "toggle",
+						name = L.lock,
+						desc = L.enemiesLockDesc,
+						order = 0.4,
+						width = 1.5,
+						disabled = IsEnemiesDisabled,
+					},
+					general = {
+						name = L.general,
+						order = 1,
+						type = "group",
+						args = {
+							enemiesSpacing = {
+								type = "range",
+								name = L.spacing,
+								desc = L.spacingDesc,
+								order = 1,
+								min = 0,
+								max = 20,
+								step = 1,
+								width = 1,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesPowerHeight = {
+								type = "range",
+								name = L.enemiesPowerHeight,
+								desc = L.enemiesPowerHeightDesc,
+								order = 2,
+								min = 0,
+								max = 12,
+								step = 1,
+								width = 1,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesGrowUp = {
+								type = "toggle",
+								name = L.growUpwards,
+								desc = L.growingUpwardsDesc,
+								order = 3,
+								width = 1,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesBarTexture = {
+								type = "select",
+								name = L.texture,
+								order = 4,
+								width = 2,
+								values = LibSharedMedia:List(STATUSBAR),
+								itemControl = "DDI-Statusbar",
+								arg = STATUSBAR,
+								get = GetMedia,
+								set = SetEnemiesMedia,
+								disabled = IsEnemiesDisabled,
+							},
+							borderSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 5,
+								width = "full",
+							},
+							borderHeader = {
+								type = "header",
+								name = L.border,
+								order = 6,
+							},
+							enemiesBorderName = {
+								type = "select",
+								name = L.borderName,
+								order = 7,
+								width = 1.5,
+								values = LibSharedMedia:List(BORDER),
+								arg = BORDER,
+								get = GetMedia,
+								set = SetEnemiesMedia,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesBorderColor = {
+								type = "color",
+								name = L.borderColor,
+								order = 8,
+								hasAlpha = true,
+								width = 1.5,
+								arg = 0.3,
+								get = GetColor,
+								set = SetEnemiesColor,
+								disabled = IsEnemiesBorderNone,
+							},
+							enemiesBorderSize = {
+								type = "range",
+								name = L.borderSize,
+								order = 9,
+								min = 1,
+								max = 32,
+								step = 1,
+								width = 1.5,
+								disabled = IsEnemiesBorderNone,
+							},
+							enemiesBorderOffset = {
+								type = "range",
+								name = L.borderOffset,
+								order = 10,
+								min = 0,
+								max = 32,
+								step = 1,
+								width = 1.5,
+								disabled = IsEnemiesBorderNone,
+							},
+							backgroundSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 11,
+								width = "full",
+							},
+							backgroundHeader = {
+								type = "header",
+								name = L.background,
+								order = 12,
+							},
+							enemiesBackgroundName = {
+								type = "select",
+								name = L.background,
+								order = 13,
+								width = 1.5,
+								values = LibSharedMedia:List(BACKGROUND),
+								arg = BACKGROUND,
+								get = GetMedia,
+								set = SetEnemiesMedia,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesBackgroundColor = {
+								type = "color",
+								name = L.backgroundColor,
+								order = 14,
+								hasAlpha = true,
+								width = 1.5,
+								arg = 0.3,
+								get = GetColor,
+								set = SetEnemiesColor,
+								disabled = IsEnemiesBackgroundNone,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 15,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 16,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 17,
+								disabled = IsEnemiesDisabled,
+								arg = {"enemiesSpacing", "enemiesPowerHeight", "enemiesGrowUp", "enemiesBarTexture", "enemiesBorderName", "enemiesBorderColor", "enemiesBorderSize", "enemiesBorderOffset", "enemiesBackgroundName", "enemiesBackgroundColor"},
+								func = ResetSettings,
+							},
+						},
+					},
+					text = {
+						name = L.text,
+						order = 2,
+						type = "group",
+						args = {
+							enemiesFont = {
+								type = "select",
+								name = L.font,
+								order = 1,
+								width = 1.5,
+								values = LibSharedMedia:List(FONT),
+								itemControl = "DDI-Font",
+								arg = FONT,
+								get = GetMedia,
+								set = SetEnemiesMedia,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesFontSize = {
+								type = "range",
+								name = L.fontSize,
+								order = 2,
+								min = 8,
+								max = 32,
+								step = 1,
+								width = 1.5,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesOutline = {
+								type = "select",
+								name = L.outline,
+								order = 3,
+								width = 1,
+								values = {
+									NONE = L.none,
+									OUTLINE = L.thin,
+									THICKOUTLINE = L.thick,
+								},
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesMonochrome = {
+								type = "toggle",
+								name = L.monochrome,
+								desc = L.monochromeDesc,
+								order = 4,
+								width = 1,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesSlugRendering = {
+								type = "toggle",
+								name = L.slugRendering,
+								desc = L.slugRenderingDesc,
+								order = 5,
+								width = 1,
+								disabled = IsEnemiesDisabled,
+							},
+							colorsSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 6,
+								width = "full",
+							},
+							colorsHeader = {
+								type = "header",
+								name = L.colors,
+								order = 7,
+							},
+							enemiesColorText = {
+								type = "color",
+								name = L.textColor,
+								order = 8,
+								hasAlpha = true,
+								width = 1.5,
+								arg = 0.3,
+								get = GetColor,
+								set = SetEnemiesColor,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesColorTextShadow = {
+								type = "color",
+								name = L.textShadow,
+								order = 9,
+								hasAlpha = true,
+								width = 1.5,
+								get = GetColor,
+								set = SetEnemiesColor,
+								disabled = IsEnemiesDisabled,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 10,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 11,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 12,
+								disabled = IsEnemiesDisabled,
+								arg = {"enemiesFont", "enemiesFontSize", "enemiesOutline", "enemiesMonochrome", "enemiesSlugRendering", "enemiesColorText", "enemiesColorTextShadow"},
+								func = ResetSettings,
+							},
+						},
+					},
+					indicators = {
+						name = L.enemiesIndicators,
+						order = 3,
+						type = "group",
+						args = {
+							enemiesShowClassIcon = {
+								type = "toggle",
+								name = L.enemiesShowClassIcon,
+								order = 1,
+								width = 1.5,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesShowHealthText = {
+								type = "toggle",
+								name = L.enemiesShowHealthText,
+								desc = L.enemiesShowHealthTextDesc,
+								order = 2,
+								width = 1.5,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesShowCarrierIcon = {
+								type = "toggle",
+								name = L.enemiesShowCarrierIcon,
+								desc = L.enemiesShowCarrierIconDesc,
+								order = 3,
+								width = 1.5,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesCarrierIconPosition = {
+								type = "select",
+								name = L.enemiesCarrierIconPosition,
+								order = 4,
+								width = 1.5,
+								values = sidePositionValues,
+								disabled = IsEnemiesCarrierIconDisabled,
+							},
+							enemiesShowTargetCount = {
+								type = "toggle",
+								name = L.enemiesShowTargetCount,
+								desc = L.enemiesShowTargetCountDesc,
+								order = 5,
+								width = 1.5,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesTargetCountPosition = {
+								type = "select",
+								name = L.enemiesTargetCountPosition,
+								order = 6,
+								width = 1.5,
+								values = sidePositionValues,
+								disabled = IsEnemiesTargetCountDisabled,
+							},
+							enemiesColorTargetCount = {
+								type = "color",
+								name = L.enemiesTargetCountColor,
+								order = 7,
+								hasAlpha = true,
+								width = 1.5,
+								arg = 0.3,
+								get = GetColor,
+								set = SetEnemiesColor,
+								disabled = IsEnemiesTargetCountDisabled,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 8,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 9,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 10,
+								disabled = IsEnemiesDisabled,
+								arg = {"enemiesShowClassIcon", "enemiesShowHealthText", "enemiesShowCarrierIcon", "enemiesCarrierIconPosition", "enemiesShowTargetCount", "enemiesTargetCountPosition", "enemiesColorTargetCount"},
+								func = ResetSettings,
+							},
+						},
+					},
+					size = {
+						name = L.size,
+						order = 4,
+						type = "group",
+						args = {
+							enemiesWidth = {
+								type = "range",
+								name = L.width,
+								order = 1,
+								min = 100,
+								max = 400,
+								step = 1,
+								width = 1.5,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesHeight = {
+								type = "range",
+								name = L.height,
+								order = 2,
+								min = 14,
+								max = 60,
+								step = 1,
+								width = 1.5,
+								disabled = IsEnemiesDisabled,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 3,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 4,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 5,
+								disabled = IsEnemiesDisabled,
+								arg = {"enemiesWidth", "enemiesHeight"},
+								func = ResetSettings,
+							},
+						},
+					},
+					position = {
+						name = L.positionExact,
+						order = 5,
+						type = "group",
+						args = {
+							enemiesPosX = {
+								type = "range",
+								name = L.positionX,
+								desc = L.positionDesc,
+								order = 1,
+								min = -10000,
+								max = 10000,
+								softMin = -1000,
+								softMax = 1000,
+								step = 1,
+								width = 1.5,
+								arg = 3,
+								get = GetEnemiesPosition,
+								set = SetEnemiesPosition,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesPosY = {
+								type = "range",
+								name = L.positionY,
+								desc = L.positionDesc,
+								order = 2,
+								min = -10000,
+								max = 10000,
+								softMin = -1000,
+								softMax = 1000,
+								step = 1,
+								width = 1.5,
+								arg = 4,
+								get = GetEnemiesPosition,
+								set = SetEnemiesPosition,
+								disabled = IsEnemiesDisabled,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 3,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 4,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 5,
+								disabled = IsEnemiesDisabled,
+								arg = {"enemiesPosition"},
+								func = ResetSettings,
+							},
+						},
 					},
 				},
 			},
 			profiles = {
 				name = profilesName,
 				desc = profilesDesc,
+				icon = 133741,
+				iconCoords = ICON_COORDS,
 				type = "group",
 				childGroups = "tab",
-				order = 7,
+				order = 4,
 				args = {
 					general = profileOptions,
 					import = {
@@ -1113,6 +1693,7 @@ do
 								end,
 								confirm = function()
 									local profileName = cap.db:GetCurrentProfile()
+									importTargetProfile = profileName
 									return L.confirmImport:format(profileName)
 								end,
 								func = ImportProfile,
@@ -1176,7 +1757,7 @@ do
 		end)
 	end
 
-	function cap.OpenOptions()
+	function cap.OpenOptions(tab)
 		if not configFrame then
 			local f = AceGUI:Create("Frame")
 			configFrame = f
@@ -1184,15 +1765,21 @@ do
 			if version then
 				f:SetStatusText(" " .. version)
 			end
-			f:SetWidth(640)
-			f:SetHeight(660)
+			f:SetWidth(858)
+			f:SetHeight(760)
 			f:EnableResize(false)
 			f:SetLayout("Fill")
 			f:SetCallback("OnClose", function(widget)
+				if acd.popup and acd.popup:IsShown() then
+					if acd.popup.cancel:IsShown() then
+						acd.popup.cancel:Click()
+					else
+						acd.popup:Hide()
+					end
+				end
 				ClearImportState()
 				currentlyOpenContainer = nil
 				configFrame = nil
-				widget:ReleaseChildren()
 				AceGUI:Release(widget)
 			end)
 
@@ -1202,9 +1789,13 @@ do
 			container:SetAutoAdjustHeight(false)
 			f:AddChild(container)
 
+			if tab then
+				acd:SelectGroup("Capping", tab)
+			end
 			currentlyOpenContainer = container
 			acd:Open("Capping", container)
-			f:Show()
+		elseif tab then
+			acd:SelectGroup("Capping", tab)
 		end
 	end
 end

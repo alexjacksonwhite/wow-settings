@@ -19,6 +19,7 @@ local RSGuidePOI = private.ImportLib("RareScannerGuidePOI")
 
 -- RareScanner general libraries
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSIcons = private.ImportLib("RareScannerIcons")
 
 RSGroupPinMixin = CreateFromMixins(RSPinMixin);
 
@@ -30,20 +31,20 @@ end
 function RSGroupPinMixin:OnAcquired(POI, dataProvider)
 	RSPinMixin.OnAcquired(self, POI, dataProvider)
 	self:SetFrameLevel(self:GetParent():GetFrameLevel() + 100)
-	if (POI.TopTexture) then
-		self.TopTexture:SetTexture(POI.TopTexture)
+	if (POI.TopPOI) then
+		RSIcons.SetTexture(self.TopTexture, POI.TopPOI)
 		self.TopTexture:SetScale(RSConfigDB.GetIconsWorldMapScale())
 	else
 		self.TopTexture:SetTexture(nil)
 	end
-	if (POI.LeftTexture) then
-		self.LeftTexture:SetTexture(POI.LeftTexture)
+	if (POI.LeftPOI) then
+		RSIcons.SetTexture(self.LeftTexture, POI.LeftPOI)
 		self.LeftTexture:SetScale(RSConfigDB.GetIconsWorldMapScale())
 	else
 		self.LeftTexture:SetTexture(nil)
 	end
-	if (POI.RightTexture) then
-		self.RightTexture:SetTexture(POI.RightTexture)
+	if (POI.RightPOI) then
+		RSIcons.SetTexture(self.RightTexture, POI.RightPOI)
 		self.RightTexture:SetScale(RSConfigDB.GetIconsWorldMapScale())
 	else
 		self.RightTexture:SetTexture(nil)
@@ -136,10 +137,7 @@ function RSGroupPinMixin:ShowOverlay(childPOI)
 		end
 		
 		-- Adds the new one
-		for _, coordinates in ipairs (overlay) do
-			local x, y = strsplit("-", coordinates)
-			self:GetMap():AcquirePin("RSOverlayTemplate", tonumber(x), tonumber(y), r, g, b, childPOI, self);
-		end
+		self:GetMap():AcquirePin("RSOverlayTemplate", overlay, r, g, b, childPOI, self);
 		
 		-- Adds the new one to the minimap
 		if (not hasOverlayActive) then

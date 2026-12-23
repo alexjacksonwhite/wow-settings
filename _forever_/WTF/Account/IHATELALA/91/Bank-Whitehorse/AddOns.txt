@@ -7,7 +7,7 @@ BigWigs_Options: enabled
 BigWigs_Plugins: enabled
 OPie_Classic: disabled
 Blizzard_CombatText: enabled
-Capping_Options: disabled
+Capping_Options: enabled
 AdvancedInterfaceOptions: disabled
 AutoBiographer: enabled
 Baganator: enabled
@@ -54,5 +54,6 @@ WhereYouAt: disabled
 BetterBlizzFrames: disabled
 QuestieTrace: disabled
 LittleWigs: disabled
-LittleWigs_Forever: disabled
+LittleWigs_Forever: enabled
 AllTheThings: disabled
+BigWigs_Forever: enabled

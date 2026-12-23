@@ -80,7 +80,8 @@ function Schema.Get()
 	-- [153] reset global.coreOptions.regionWide on forever
 	-- [154] added global.appearanceOptions.lockWindows
 	-- [155] moved RP PvP characters' gold logs and accounting data off the Roleplay realm on forever
-	return Settings.NewSchema(155, 102)
+	-- [156] added global.mainUIContext.customSourcesScrollingTable
+	return Settings.NewSchema(156, 102)
 		:EnterScope("global")
 			:EnterNamespace("debug")
 				:AddBoolean("chatLoggingEnabled", false, 102)
@@ -164,6 +165,7 @@ function Schema.Get()
 				:AddTable("operationsDividedContainer", { leftWidth = 306 }, 102)
 				:AddTable("importExportDividedContainer", { leftWidth = 300 }, 102)
 				:AddTable("operationsSummaryScrollingTable", { cols = { { id = "selected", width = 16, hidden = nil }, { id = "name", width = 231, hidden = nil }, { id = "groups", width = 130, hidden = nil }, { id = "items", width = 130, hidden = nil } }, colWidthLocked = nil, sortCol = "name", sortAscending = true }, 142)
+				:AddTable("customSourcesScrollingTable", { cols = { { id = "name", width = 220, hidden = nil }, { id = "format", width = 60, hidden = nil }, { id = "value", width = 373, hidden = nil } }, colWidthLocked = nil, sortCol = "name", sortAscending = true }, 156)
 			:LeaveNamespace()
 			:EnterNamespace("taskListUIContext")
 				:AddTable("frame", { topRightX = -220, topRightY = -10, minimized = false, isOpen = true }, 102)

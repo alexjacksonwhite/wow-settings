@@ -852,8 +852,10 @@ function DF:CommitAllClickCastRegistrations()
     end
 
 
-    if DF.petFrames then
-        for _, frame in pairs(DF.petFrames) do
+
+
+    for _, petTable in ipairs({ DF.petFrames, DF.partyPetFrames, DF.raidPetFrames, DF.arenaPetFrames }) do
+        for _, frame in pairs(petTable or {}) do
             commitFrame(frame)
         end
     end

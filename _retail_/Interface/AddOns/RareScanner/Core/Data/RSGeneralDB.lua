@@ -444,6 +444,22 @@ end
 -- Overlay database
 ---============================================================================
 
+-- Overlay of the database with the coordinates of the entity (added once), so its icon is always inside the zone
+function RSGeneralDB.GetOverlayWithCoordinates(entityInfo)
+	if (not entityInfo or not entityInfo.overlay or not entityInfo.x or not entityInfo.y or entityInfo.custom) then
+		return entityInfo and entityInfo.overlay
+	end
+
+	local coordinates = string.format("%s-%s", RSUtils.Lpad(entityInfo.x, 4, '0'), RSUtils.Lpad(entityInfo.y, 4, '0'))
+	for _, spot in ipairs(entityInfo.overlay) do
+		if (spot == coordinates) then
+			return entityInfo.overlay
+		end
+	end
+	tinsert(entityInfo.overlay, coordinates)
+	return entityInfo.overlay
+end
+
 function RSGeneralDB.HasOverlayActive(entityID)
 	if (private.dbchar.overlayActive and entityID and private.dbchar.overlayActive[entityID]) then
 		return true

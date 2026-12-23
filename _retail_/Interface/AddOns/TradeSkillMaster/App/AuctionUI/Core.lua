@@ -20,6 +20,7 @@ local AuctionHouse = App:From("LibTSMWoW"):Include("API.AuctionHouse")
 local DelayTimer = App:From("LibTSMWoW"):IncludeClassType("DelayTimer")
 local DefaultUI = App:From("LibTSMWoW"):Include("UI.DefaultUI")
 local SoundAlert = App:From("LibTSMWoW"):Include("UI.SoundAlert")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local SessionInfo = App:From("LibTSMWoW"):Include("Util.SessionInfo")
 local ItemLinked = App:From("LibTSMUI"):Include("Util.ItemLinked")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
@@ -37,7 +38,7 @@ local MIN_FRAME_SIZE = { width = 750, height = 450 }
 local AH_TAB_ID = "TSM_AH_TAB"
 ---@type {name: string, callback: (fun(): Container), itemLinkedHandler: (fun(name: string, itemLink: string): boolean, string?)}[]
 local PAGE_INFO = {
-	{ name = L["Browse"], callback = Shopping.GetFrame, itemLinkedHandler = Shopping.HandleItemLinked },
+	{ name = GlobalStrings.Get("BROWSE"), callback = Shopping.GetFrame, itemLinkedHandler = Shopping.HandleItemLinked },
 	{ name = L["Auctioning"], callback = Auctioning.GetFrame, itemLinkedHandler = Auctioning.HandleItemLinked },
 	{ name = L["Sniper"], callback = Sniper.GetFrame, itemLinkedHandler = Sniper.HandleItemLinked },
 	{ name = L["My Auctions"], callback = MyAuctions.GetFrame, itemLinkedHandler = MyAuctions.HandleItemLinked },

@@ -66,6 +66,12 @@ local L = {
 	SETTINGS_WHISPER_LOG_SIZE_LABEL = "Whisper log size",
 	SETTINGS_WHISPER_LOG_SIZE_TOOLTIP =
 		"How many received whispers the Whispers tab keeps. When there are more, the oldest are removed.",
+	-- The row right after Whisper log size; the tooltip is the author's, word
+	-- for word (.claude/rules/whisper-popup.md).
+	SETTINGS_WHISPER_IN_POPUP_LABEL = "Whisper in a popup",
+	SETTINGS_WHISPER_IN_POPUP_TOOLTIP = "When on, Ask to Join, Send Message and Whisper open a small "
+		.. "popup to type your whisper in. When off, they open Blizzard's chat box, which can cause "
+		.. "Lua errors in chat until you /reload.",
 	SETTINGS_ASK_TO_JOIN_AUTO_WHISPER_LABEL = "Auto-whisper on Ask to Join",
 	SETTINGS_ASK_TO_JOIN_AUTO_WHISPER_TOOLTIP = "When on, Ask to Join whispers the group leader your message. "
 		.. "When off, it opens a whisper so you can type your own.",
@@ -100,6 +106,12 @@ local L = {
 		.. "%dungeon_en% becomes the dungeons of your listing in English, "
 		.. "or with no listing, the activities selected in the activity filter. "
 		.. "Up to 200 characters. Saved for this character.",
+	-- The last row of Whispers (.claude/rules/whisper-addition.md, decisions
+	-- W12-W16): shows the Filters tab's two Add to whispers boxes.
+	SETTINGS_ENABLE_ADVANCED_MESSAGING_LABEL = "Enable advanced messaging",
+	SETTINGS_ADVANCED_MESSAGING_TOOLTIP = "Adds two boxes under Playstyle and Languages on the "
+		.. "Filters tab. Text you type there is added to the end of your Ask to Join and Invite "
+		.. "whispers.",
 	SETTINGS_SEARCH_HEADER = "Search",
 	SETTINGS_SHOW_ALL_LEVELS_LABEL = "Show all level activities",
 	SETTINGS_SHOW_ALL_LEVELS_TOOLTIP = "Show activities for every dungeon and raid, not only the "
@@ -208,11 +220,6 @@ local L = {
 	RAID_NOTE_HELP_SR_NUMBER = "how many items each player may soft reserve, while Soft reserve is ticked",
 	RAID_NOTE_HELP_SR_LINK = "the soft reserve link, while Soft reserve is ticked",
 	RAID_NOTE_HELP_HR_ITEMS = "the hard reserved items, while Hard reserve is ticked",
-	-- The Raid manager tab's first line, above its sections
-	-- (core/raidmanager.lua), the author's words (2026-12-01); %s is the
-	-- window header's Report a bug button, named as the header shows it.
-	RAID_MANAGER_EXPERIMENTAL_NOTICE_FORMAT = "Raid manager is an experimental feature under active "
-		.. "development. Please report bugs and request features with the %s button at the top right.",
 	-- The Raid controls section's ON / OFF button, which answers whispers
 	-- with the Auto-response and adds the loot rules to invites
 	-- (core/raidmanager.lua, core/raidautorespond.lua, which call it
@@ -245,6 +252,21 @@ local L = {
 		.. "or fill in its text.",
 	RAID_SEND_LOOT_RULES_SOLO = "Join a party or raid to send your loot rules.",
 	RAID_SEND_LOOT_RULES_LOCKED = "Your loot rules can't be sent during a boss fight or while the game hides chat.",
+	-- Apply groups, the Raid controls section's third button (core/raidmanager.lua,
+	-- core/raidapplygroups.lua): its label, its tooltip's line, why it is
+	-- greyed (in red in the tooltip; IN_COMBAT is followed by the players'
+	-- names), and the chat line when it stops before everyone is moved, with
+	-- the button's label for %s.
+	RAID_APPLY_GROUPS = "Apply groups",
+	RAID_APPLY_GROUPS_TOOLTIP = "Move everyone in your raid into the group the Raid groups grid shows them in.",
+	RAID_APPLY_GROUPS_NOT_RAID = "Join a raid to move its players into groups.",
+	RAID_APPLY_GROUPS_NOT_LEADER = "Only the raid leader or an assistant can move players into groups.",
+	RAID_APPLY_GROUPS_MOVING = "Moving players into their groups...",
+	RAID_APPLY_GROUPS_UNREAD = "Some players in your raid can't be read yet. Try again in a moment.",
+	RAID_APPLY_GROUPS_IN_PLACE = "Everyone is already in their group.",
+	RAID_APPLY_GROUPS_COMBAT = "Groups can't be changed during combat or a boss fight.",
+	RAID_APPLY_GROUPS_IN_COMBAT = "Groups can't be changed while these players are in combat:",
+	RAID_APPLY_GROUPS_STOPPED_FORMAT = "%s stopped before everyone was in their group.",
 	-- My templates, the Raid manager's named setups, on the Raid controls title
 	-- line: "My templates | Save new template | Reset raid" (core/raidmanager.lua),
 	-- the author's words, mirroring My filters'. The rest are My filters'
@@ -268,11 +290,15 @@ local L = {
 	RESET_RAID_CONFIRM = "Reset Raid settings and Raid groups to their defaults?",
 	-- The Raid groups grid (core/raidmanager_grid.lua, core/raidmanager_cells.lua,
 	-- .claude/rules/raid-manager.md): a group's header, the game's "Group %d";
-	-- the bench under the groups; what an empty cell wants, in its tooltip
-	-- ("Tank", "Warrior (Tank)", "Mage or Warlock", "Any"); the cell's menu;
-	-- and a filled box's tooltip.
+	-- the line under the groups counting the players the grid has no cell for,
+	-- one key for exactly 1 and one for any other count, and its tooltip's
+	-- last line; what an empty cell wants, in its tooltip ("Tank", "Warrior
+	-- (Tank)", "Mage or Warlock", "Any"); the cell's menu; and a filled box's
+	-- tooltip.
 	RAID_GROUP_NUMBER_FORMAT = Blizzard("GROUP_NUMBER", "Group %d"),
-	RAID_BENCH = "Bench",
+	RAID_NOT_VISIBLE_ONE = "1 player is not visible due to the raid size.",
+	RAID_NOT_VISIBLE_FORMAT = "%d players are not visible due to the raid size.",
+	RAID_NOT_VISIBLE_TOOLTIP = "Choose a bigger Raid size in Raid settings to see them.",
 	RAID_CELL_ANY = "Any",
 	RAID_CELL_CLASS_ROLE_FORMAT = "%s (%s)",
 	-- A role cell's words: the role once, then its picks joined with the
@@ -331,9 +357,12 @@ local L = {
 	BINDING_OPEN_WINDOW = "Open LFG Forever",
 	KEYBINDINGS = Blizzard("SETTINGS_KEYBINDINGS_LABEL", "Keybindings"),
 	SETTINGS_KEYBINDING_TOOLTIP = "Set the key on Blizzard's Keybindings page.",
-	-- "Player ratings", the second row of Miscellaneous: one key for the row's
-	-- label and the tab's title (core/playerratings.lua), so the two read alike.
+	-- Player ratings: one key for the tab's title (core/playerratings.lua) and
+	-- the settings page's section header, so the two read alike; the
+	-- section's first row, its on/off checkbox, worded like Enable Raid
+	-- manager, and that row's tooltip.
 	PLAYER_RATINGS = "Player ratings",
+	SETTINGS_ENABLE_PLAYER_RATINGS_LABEL = "Enable player ratings",
 	SETTINGS_PLAYER_RATINGS_TOOLTIP = "Rate recent allies on how they behaved and played, "
 		.. "so next time you know who to invite and who to avoid.",
 	SETTINGS_MINIMAP_BUTTON_LABEL = "Show minimap button",
@@ -344,6 +373,24 @@ local L = {
 	SETTINGS_ENABLE_CHAT_MESSAGES_LABEL = "Enable chat messages",
 	SETTINGS_CHAT_MESSAGES_TOOLTIP = "Shows LFG Forever's messages in your chat, "
 		.. "including the load message. Whispers you send are not affected.",
+	-- The row after Enable chat messages (.claude/rules/warcraft-logs-link.md):
+	-- whether the right-click menus offer VIEW_ARMORY and VIEW_WARCRAFT_LOGS.
+	SETTINGS_SHOW_CHARACTER_LINKS_LABEL = "Show character links",
+	SETTINGS_SHOW_CHARACTER_LINKS_TOOLTIP = "Shows View character armory and View Warcraft Logs "
+		.. "in the right-click menus.",
+	-- The row after Show character links (.claude/rules/armory-link.md): which
+	-- region View character armory and View Warcraft Logs link to
+	-- (.claude/rules/warcraft-logs-link.md), and its five options. Europe,
+	-- Korea and Taiwan are Blizzard's own words; Blizzard has none for the
+	-- Americas and Oceania region.
+	SETTINGS_CHARACTER_LINK_REGION_LABEL = "Character link region",
+	SETTINGS_CHARACTER_LINK_REGION_TOOLTIP = "Which region View character armory and View Warcraft Logs link to. "
+		.. "Auto uses your game's region.",
+	ARMORY_REGION_AUTO = "Auto",
+	ARMORY_REGION_US = "Americas",
+	ARMORY_REGION_EU = Blizzard("EUROPE", "Europe"),
+	ARMORY_REGION_KR = Blizzard("KOREA", "Korea"),
+	ARMORY_REGION_TW = Blizzard("TAIWAN", "Taiwan"),
 	-- The settings page's sentence above Report a bug. %s is a language
 	-- pack's exact title, which stays English; the quote marks around it are
 	-- the translation's.
@@ -358,6 +405,20 @@ local L = {
 	-- core/main.lua: the popup the Whispers tab's Copy Character Name opens.
 	-- The player's name is in the box under it, selected.
 	COPY_CHARACTER_NAME_POPUP_TEXT = "Copy the name with Ctrl+C.",
+	-- core/main.lua: the three lists' right-click menu entry that opens a
+	-- popup with the player's armory link to copy; the popup says
+	-- REPORT_BUG_POPUP_TEXT.
+	VIEW_ARMORY = "View character armory",
+	-- The entry under it, the same popup with the player's Warcraft Logs
+	-- link. "Warcraft Logs" is the site's name: a translation keeps it.
+	VIEW_WARCRAFT_LOGS = "View Warcraft Logs",
+	-- core/whisperpopup.lua: the whisper popup, in the chat box's own words.
+	-- Its prompt is the chat box's "Tell <name>: " (its trailing space is
+	-- dropped on the popup), its button Blizzard's Send. The chat line, after
+	-- "LFG Forever: ", when the whisper cannot be sent now.
+	WHISPER_POPUP_PROMPT_FORMAT = Blizzard("CHAT_WHISPER_SEND", "Tell %s: "),
+	WHISPER_POPUP_SEND = Blizzard("SEND_LABEL", "Send"),
+	WHISPER_POPUP_SEND_LOCKED = "Your whisper can't be sent during a boss fight or while the game hides chat.",
 	-- core/window.lua: Compact mode's toggle, left of the Filters tab, and the
 	-- warning beside it while a hidden filter is set (its title is
 	-- COLLAPSED_FILTERS_TITLE). The toggle's titles are Blizzard's own words.
@@ -366,6 +427,28 @@ local L = {
 	COMPACT_EXPAND = Blizzard("CONTEXT_ACTION_LABEL_EXPAND", "Expand"),
 	COMPACT_EXPAND_TOOLTIP = "Show the filters, whispers and player ratings again.",
 	COMPACT_FILTERS_TOOLTIP = "The filters are hidden, but they are still used in your search.",
+	-- The settings page's Export and Import ratings and notes rows, right
+	-- before the Reset row (core/settings.lua,
+	-- .claude/rules/ratings-export-import.md). Import's button is Blizzard's
+	-- own word, from Edit Mode's Import.
+	SETTINGS_EXPORT_RATINGS_LABEL = "Export ratings and notes",
+	SETTINGS_EXPORT_RATINGS_TOOLTIP = "Puts all your ratings and notes into one string to copy and share. "
+		.. "Other players can add it with the Import button below.",
+	EXPORT = "Export",
+	SETTINGS_IMPORT_RATINGS_LABEL = "Import ratings and notes",
+	SETTINGS_IMPORT_RATINGS_TOOLTIP = "Paste a string from another player to add their ratings and notes. "
+		.. "Your own ratings and notes will not change.",
+	IMPORT = Blizzard("HUD_EDIT_MODE_IMPORT_LAYOUT", "Import"),
+	-- The settings page's Reset player ratings and notes row, the last of the
+	-- Player ratings section (core/settings.lua); its button is RESET.
+	SETTINGS_RESET_PLAYER_RATINGS_LABEL = "Player ratings and notes",
+	SETTINGS_RESET_PLAYER_RATINGS_TOOLTIP = "Delete every rating and note you gave to other players, on all your characters.",
+	-- The settings page's Window scale slider, in Miscellaneous right before
+	-- Window position and size (core/settings.lua); its value is Blizzard's
+	-- percent (FormatPercentageRounded).
+	SETTINGS_WINDOW_SCALE_LABEL = "Window scale",
+	SETTINGS_WINDOW_SCALE_TOOLTIP = "Makes the LFG Forever window and its text bigger or smaller. "
+		.. "Tooltips, menus and popups keep the game's size.",
 	SETTINGS_RESET_WINDOW_LABEL = "Window position and size",
 	SETTINGS_RESET_WINDOW_TOOLTIP = "Move the LFG Forever window back to where it first opened, at its original size.",
 	MISCELLANEOUS = Blizzard("MISCELLANEOUS", "Miscellaneous"),
@@ -382,12 +465,19 @@ local L = {
 	-- Invite's place for a group member who cannot invite.
 	SEND_MESSAGE = Blizzard("SEND_MESSAGE", "Send Message"),
 	SUGGEST_INVITE = Blizzard("SUGGEST_INVITE", "Suggest Invite"),
-	REPORT_GROUP = Blizzard("LFG_LIST_REPORT_GROUP_FOR", "Report Group"),
 	REPORT_ADVERTISEMENT = Blizzard("REPORT_GROUP_FINDER_ADVERTISEMENT", "Report Advertisement"),
 	-- The chat line Suggest Invite prints instead when the party is full.
 	PARTY_FULL = Blizzard("ERR_GROUP_FULL", "Your party is full."),
+	-- The menu's last row, LFG Forever's own (.claude/rules/hide-listing.md):
+	-- on a player's listing, then on a group's.
+	HIDE_PLAYER = "Hide this player",
+	HIDE_GROUP = "Hide this group",
 	-- The tooltip of the x on your own listing's row, Blizzard's own word.
 	DELIST = Blizzard("LFG_LIST_UNLIST", "Delist"),
+	-- The header of the bosses-defeated triangle's tooltip, over the names of
+	-- the bosses a listing's group has killed: Blizzard's own, as its Group
+	-- Finder tooltips show it.
+	BOSSES_DEFEATED = Blizzard("LFG_LIST_BOSSES_DEFEATED", "Bosses Defeated:"),
 	LEVEL_ABBR = Blizzard("LEVEL_ABBR", "Lvl"),
 	ACTIVITY_COUNT_FORMAT = Blizzard("LFGBROWSE_ACTIVITY_COUNT", "%d |4activity:activities;"),
 	SEARCHING = Blizzard("SEARCHING", "Searching..."),
@@ -465,17 +555,63 @@ local L = {
 	CLEAR_PLAYER_RATING_EMPTY = "Type a player's name.",
 	CLEAR_PLAYER_RATING_UNKNOWN_FORMAT = 'No rating saved for "%s".',
 	PLAYER_RATING_CLEARED_FORMAT = 'rating for "%s" cleared.',
-	-- Player notes (.claude/rules/player-notes.md): the menus' entry and the
-	-- tooltips' label, Blizzard's own words in every client language; the
-	-- popup's label above the box, its %s the player's name as the note is
-	-- saved under it; and "Ask for a note when rating", the row after Player
-	-- ratings on the settings page.
-	SET_NOTE = Blizzard("SET_NOTE", "Set Note"),
+	-- Reset player ratings and notes (.claude/rules/reset-player-ratings.md):
+	-- the popup the settings page's Reset button opens, the question on its
+	-- first line, then how many ratings (the first %d) and notes (the second)
+	-- it will delete; and the chat line printed after "LFG Forever: " once
+	-- they are deleted.
+	RESET_PLAYER_RATINGS_CONFIRM_FORMAT = "Delete all player ratings and notes?\nRatings: %d. Notes: %d. This can't be undone.",
+	PLAYER_RATINGS_DELETED = "all player ratings and notes deleted.",
+	-- Export and Import ratings and notes (core/ratingsexport.lua,
+	-- .claude/rules/ratings-export-import.md). The Export popup's text, above
+	-- the box holding the string: how to copy it, then how many ratings (the
+	-- first %d) and notes (the second) it holds; and what it says instead,
+	-- with an empty box, when they do not fit in one string.
+	EXPORT_RATINGS_POPUP_FORMAT = "Copy the string with Ctrl+C.\nRatings: %d. Notes: %d. "
+		.. "Anyone who imports it sees your notes too.",
+	EXPORT_RATINGS_TOO_MANY = "Your ratings and notes are too many to fit in one string.",
+	-- The Import popup (its first line is SETTINGS_IMPORT_RATINGS_LABEL): the
+	-- grey hint in its empty box; the line above the box while a string is
+	-- pasted, saying how many ratings (the first %d) and notes (the second)
+	-- are new, then on a second line, only when some are, how many are kept
+	-- as yours; or, in red, why nothing can be added. |4singular:plural; is
+	-- the client's plural escape, after the number before it.
+	IMPORT_RATINGS_HINT = "Paste the string with Ctrl+V",
+	IMPORT_RATINGS_NEW_FORMAT = "New: %d |4rating:ratings;, %d |4note:notes;.",
+	IMPORT_RATINGS_KEPT_FORMAT = "Kept as yours: %d |4rating:ratings;, %d |4note:notes;.",
+	IMPORT_RATINGS_NOT_OURS = "This is not a ratings string from LFG Forever.",
+	IMPORT_RATINGS_NEWER = "This string is from a newer LFG Forever. Update the addon to import it.",
+	IMPORT_RATINGS_NOTHING_NEW = "Nothing new: you already have all of it.",
+	-- The chat line printed after "LFG Forever: " once an import is added.
+	RATINGS_IMPORTED_FORMAT = "imported %d |4rating:ratings; and %d |4note:notes;.",
+	-- Player notes (.claude/rules/player-notes.md): the tooltips' label,
+	-- Blizzard's own words in every client language; and "Ask for a note when
+	-- rating", the row after Enable player ratings on the settings page.
 	NOTE_COLON = Blizzard("NOTE_COLON", "Note:"),
-	PLAYER_NOTE_PROMPT_FORMAT = "Note for %s (optional):",
+	-- Rate a player (.claude/rules/rate-a-player.md): the menus' entry; the
+	-- popup's first line, above the three stars, its %s the player's name as
+	-- the rating is saved under it; and the small label over the note box.
+	RATE_PLAYER = "Rate a player",
+	RATE_PLAYER_PROMPT_FORMAT = "Rate %s",
+	PLAYER_NOTE_OPTIONAL = "Note (optional):",
 	SETTINGS_ASK_FOR_PLAYER_NOTE_LABEL = "Ask for a note when rating",
 	SETTINGS_ASK_FOR_PLAYER_NOTE_TOOLTIP = "After you rate a player with the stars, open a box "
 		.. "to write a note about them.",
+	-- The 1-star warning popup (.claude/rules/one-star-warning-popup.md): its
+	-- sentence, %s the player's name (in red) as the rating is saved under it;
+	-- its checkbox, Blizzard's own words; its Send to chat button; the three
+	-- chat lines printed after "LFG Forever: " when Send to chat sends nothing
+	-- (%s the player's name); and the settings row that turns it off. The
+	-- message Send to chat writes stays English (core/onestarwarning.lua).
+	ONE_STAR_WARNING_TEXT_FORMAT = "%s has a 1-star rating and is in your group.",
+	ONE_STAR_WARNING_DONT_SHOW = Blizzard("CONFIRM_POPUP_DONT_SHOW_AGAIN", "Don't show this again"),
+	ONE_STAR_WARNING_SEND = "Send to chat",
+	ONE_STAR_WARNING_NOT_ONE_STAR_FORMAT = "%s is no longer rated 1 star, so nothing was sent.",
+	ONE_STAR_WARNING_SEND_SOLO = "Join a party or raid to send your rating.",
+	ONE_STAR_WARNING_SEND_LOCKED = "Your rating can't be sent during a boss fight or while the game hides chat.",
+	SETTINGS_WARN_ABOUT_ONE_STAR_LABEL = "Warn about 1-star players",
+	SETTINGS_WARN_ABOUT_ONE_STAR_TOOLTIP = "Shows a popup when a player you rated 1 star is in your group, "
+		.. "whether they join you or you join them. Not shown during combat.",
 
 	-- core/rateleavers.lua: the chat line posted after players leave your party,
 	-- the author's wording. %s is the link, whose words are the second key; a
@@ -487,21 +623,34 @@ local L = {
 	RATE_LEAVERS_TURNED_OFF_FORMAT = "turn on %s in the settings to rate players.",
 
 	-- core/filterpanel.lua
-	ROLE_SECTION_TITLE = "Find players by role and level",
+	ROLE_SECTION_TITLE = "Find players",
+	GROUP_SECTION_TITLE = "Find groups",
+	-- core/filterpanel_playerclass.lua: the class boxes' section, under Find
+	-- players.
 	CLASS_SECTION_TITLE = "Find players by class",
-	GROUP_SECTION_TITLE = "Find groups by role",
 	-- core/filterpanel_shared.lua: the tooltip of the warning a collapsed
 	-- section shows while its filters are not at their defaults.
 	COLLAPSED_FILTERS_TITLE = "Filters still apply",
 	COLLAPSED_FILTERS_TOOLTIP = "This section is collapsed, but its filters are still used in your search.",
 	FILTERS_TAB_TITLE = "Filters",
 	RESET_FILTERS = "Reset filters",
-	-- The class filter's two links, and the Languages menu's first two rows
-	-- (core/filterpanel_miscellaneous.lua), so the panel says it one way.
+	-- The first two rows of every multi-select menu on the Filters tab (the
+	-- Languages and group class menus) and the class section's two links
+	-- (core/filterpanel_playerclass.lua), so the panel says it one way.
 	UNSELECT_ALL = "Unselect all",
 	SELECT_ALL = "Select all",
 	CLEAR_CHAT = "Clear chat",
 	LEVEL_RANGE_LABEL = "Player level range",
+	-- core/filterpanel.lua: the Dungeon distance row, the third of Find
+	-- players, and its four choices, Anywhere first, then closest first
+	-- (.claude/rules/dungeon-distance-filter.md).
+	DUNGEON_DISTANCE = "Dungeon distance",
+	DUNGEON_DISTANCE_NEAR = "Near the dungeon",
+	DUNGEON_DISTANCE_WITHIN_3 = "Within 3 zones",
+	DUNGEON_DISTANCE_CONTINENT = "Same continent",
+	DUNGEON_DISTANCE_ANYWHERE = "Anywhere",
+	DUNGEON_DISTANCE_TOOLTIP = "How many zones players are from the dungeon's entrance. "
+		.. "Players whose location is unknown stay shown.",
 	MY_FILTERS = "My filters",
 	SAVE_NEW_FILTER = "Save new filter",
 	-- core/filterpanel_miscellaneous.lua: the Playstyle row. Its label is
@@ -516,7 +665,7 @@ local L = {
 	-- core/filterpanel_miscellaneous.lua: the Languages row, flush right on the
 	-- Playstyle row. The label is Blizzard's own over its retail language menu
 	-- (Blizzard_GroupFinder/Mainline/LFGList.lua:2686); its two bulk rows are
-	-- the class filter's Select all and Unselect all, above. The dropdown names
+	-- Select all and Unselect all, above. The dropdown names
 	-- the one language ticked (by default, the player's own), says ALL when
 	-- every one is, and the count otherwise.
 	LANGUAGES_ROW_LABEL = Blizzard("LANGUAGES_LABEL", "Languages"),
@@ -577,8 +726,19 @@ local L = {
 	GROUP_DAMAGE_AVAILABLE = "Damage role available",
 	GROUP_HAS_TANK = "Has tank",
 	GROUP_HAS_HEALER = "Has healer",
-	-- core/filterpanel_groupclasses.lua: the Groups section's class filter, a
-	-- dropdown with no label of its own, so its text says what it does. NONE
+	-- core/filterpanel.lua: the Groups section's sixth box, under "Has tank",
+	-- which hides the groups whose players-list row shows the
+	-- bosses-defeated skull; its tooltip says so.
+	GROUP_NO_BOSSES_DEFEATED = "No bosses defeated",
+	GROUP_NO_BOSSES_DEFEATED_TOOLTIP = "Show groups without defeated bosses.",
+	-- core/filterpanel.lua: the Find players section's box right of Damage,
+	-- which hides the players whose row shows the same skull. The same words
+	-- as the group box, under keys of its own: the tooltip names players.
+	PLAYER_NO_BOSSES_DEFEATED = "No bosses defeated",
+	PLAYER_NO_BOSSES_DEFEATED_TOOLTIP = "Show players without defeated bosses.",
+	-- core/filterpanel_groupclasses.lua: "No groups with...", the Groups
+	-- section's second class filter, in the third row under "Has class":
+	-- a dropdown with no label of its own, so its text says what it does. NONE
 	-- while it hides nothing (no class selected, or every class), then the one
 	-- class in the plural, then the count from two on. Three dots, never the
 	-- one-character ellipsis: Blizzard's English strings use "..." and never
@@ -608,15 +768,17 @@ local L = {
 	CLASS_PLURAL_MAGE = "Mages",
 	CLASS_PLURAL_WARLOCK = "Warlocks",
 	CLASS_PLURAL_DRUID = "Druids",
-	-- The Groups section's second class filter, right under the first: "Show
-	-- groups with...", which keeps only groups with a player of EVERY class
-	-- selected in it. The same shape as the first: NONE while it narrows
-	-- nothing (no class selected, or every class), then the one class in the
+	-- The Groups section's first class filter, in the cell after Has healer:
+	-- "Has class", which keeps only groups with a player of EVERY class
+	-- selected in it. The same shape as "No groups with...": NONE while it
+	-- narrows nothing (no class selected, or every class), then the one class in the
 	-- singular after "Has" ("Has Warlock"), then the count from two on ("Has
 	-- 2 classes"); its tooltip names the classes, each in its class colour,
 	-- joined "A, B and C" with the two separators below ("and", because a
-	-- group needs every one).
-	GROUP_WITH_CLASSES_NONE = "Show groups with...",
+	-- group needs every one). NONE is singular with no dots, so it reads
+	-- like the Has tank and Has healer boxes beside it, though more than one
+	-- class can be selected.
+	GROUP_WITH_CLASSES_NONE = "Has class",
 	GROUP_WITH_CLASSES_HAS_FORMAT = "Has %s",
 	GROUP_WITH_CLASSES_COUNT_FORMAT = "Has %d classes",
 	GROUP_WITH_CLASSES_TOOLTIP = "Show groups with chosen classes.",
@@ -677,6 +839,9 @@ local L = {
 	SETTINGS = Blizzard("SETTINGS", "Settings"),
 	ACTIVITY_HEADER_DEFAULT = Blizzard("LFGBROWSE_ACTIVITY_HEADER_DEFAULT", "Filter by activity"),
 	ACTIVITY_HEADER_FORMAT = Blizzard("LFGBROWSE_ACTIVITY_HEADER", "%d |4activity:activities; selected"),
+	-- The activity menu's one row while its search box finds nothing: the
+	-- quest log's words for its own search.
+	ACTIVITY_SEARCH_NO_RESULTS = Blizzard("QUEST_LOG_NO_RESULTS", "No results found"),
 	-- The favorite star's tooltip on an activity row: the words of the
 	-- Auction House's own favorite menu.
 	SET_FAVORITE = Blizzard("AUCTION_HOUSE_DROPDOWN_SET_FAVORITE", "Set Favorite"),

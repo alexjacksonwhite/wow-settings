@@ -1,21 +1,18 @@
 
-local mod, L
+-- WoW Forever BG only: 4-base domination + central flag capture
+local mod, L, core
 do
-	local _, core = ...
+	local _, tbl = ...
+	core = tbl
 	mod, L = core:NewMod()
 end
 
 do
-	local strmatch = string.match
-	local icon = {136441, C_Minimap.GetPOITextureCoords(45)}
-	function mod:CHAT_MSG(msg)
-		if strmatch(msg, L.capturedTheTrigger) then -- flag was captured
-			self:StartBar(L.flagRespawns, 23, icon, "colorOther") -- White flag
-		end
+	local icon = {136441, C_Minimap.GetPOITextureCoords(45)} -- White flag
+	local function OnFlagCapture()
+		local bar = mod:StartBar(L.flagRespawns, 23, icon, "colorOther")
+		bar:Set("capping:englishname", "Flag respawns")
 	end
-end
-
-do
 	local poiEnglishNames = {
 		-- Darkspear Islands (map 2997)
 		[8768] = "Camp",
@@ -23,19 +20,62 @@ do
 		[8772] = "Abandoned Tower",
 		[8773] = "Shipwreck Cove",
 	}
+	-- Minimap POI for contested bases.
+	local conflictIcons = {
+		-- Camp
+		[32] = "colorAlliance",
+		[34] = "colorHorde",
+		-- Shipwreck Cove
+		[147] = "colorAlliance",
+		[149] = "colorHorde",
+		-- Abandoned Tower
+		[152] = "colorAlliance",
+		[154] = "colorHorde",
+		-- Ruins
+		[218] = "colorAlliance",
+		[219] = "colorHorde",
+	}
+	-- WoW Forever (map 2997)
+	local zoneConfig = {
+		conflictIcons = conflictIcons,
+		englishNames = poiEnglishNames,
+		widgetID = 7467,
+		basesWidgetID = 7860,
+		totalNumberOfBases = 4,
+		hasFlagCaps = true,
+		onFlagCapture = OnFlagCapture,
+		normal = {
+			baseCaptureTimeSeconds = 60,
+			tickIntervalSeconds = 2,
+			pointsPerBasePerTick = { -- Points gained per tick
+				2, -- 1 base: +2 every 2s
+				3, -- 2 bases: +3 every 2s
+				4, -- 3 bases: +4 every 2s
+				50, -- 4 bases: +50 every 2s
+			},
+			baseAssaultFlagCastTimeSeconds = 10,
+			flagCapPointsPerBase = {
+				75, -- 1 base: +75
+				85, -- 2 bases: +85
+				100, -- 3 bases: +100
+				200, -- 4 bases: +200
+			},
+		},
+	}
 	function mod:EnterZone()
-		self:StartFlagCaptures(60, nil, poiEnglishNames)
-		self:StartScoreEstimator()
-		self:RegisterEvent("CHAT_MSG_BG_SYSTEM_HORDE", "CHAT_MSG")
-		self:RegisterEvent("CHAT_MSG_BG_SYSTEM_ALLIANCE", "CHAT_MSG")
+		self:StartZone(zoneConfig)
+		self:StartGraveyardTimer()
+		self:StartFlagCarriers(zoneConfig)
+		if core.SetDefaultCarrierIcon then
+			core.SetDefaultCarrierIcon(icon, L.enemiesFlagCarrierTooltip)
+		end
 	end
 end
 
 function mod:ExitZone()
-	self:UnregisterEvent("CHAT_MSG_BG_SYSTEM_HORDE")
-	self:UnregisterEvent("CHAT_MSG_BG_SYSTEM_ALLIANCE")
-	self:StopScoreEstimator()
-	self:StopFlagCaptures()
+	self:StopZone()
+	self:StopGraveyardTimer()
+	self:StopFlagCarriers()
 end
 
 mod:RegisterZone(2997) -- Darkspear Islands

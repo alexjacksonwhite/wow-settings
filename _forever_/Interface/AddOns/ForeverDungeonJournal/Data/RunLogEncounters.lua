@@ -218,6 +218,12 @@ FDJ.RUNLOG_ENCOUNTERS = {
     [2755] = { "Shadowfang Keep", "Archmage Arugal" },
 
     [3498] = { "Shaper's Terrace", "Titanosaur" },
+
+
+
+
+
+    [3499] = { "Shaper's Terrace", "Izha'Rel and Tor'Rel" },
     [3500] = { "Shaper's Terrace", "Thunderhoof" },
     [3501] = { "Shaper's Terrace", "Venomridge" },
     [3502] = { "Shaper's Terrace", "Nanaya" },

@@ -54,4 +54,10 @@ LFGForeverCharDB = {
 },
 },
 ["inviteMessage"] = "Hey! Want to join %dungeon_en%?",
+["raidManagerMembers"] = {
+["Neovim Whitehorse"] = {
+["guid"] = "Player-6794-01C2C247",
+["slot"] = 1,
+},
+},
 }

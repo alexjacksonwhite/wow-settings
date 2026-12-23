@@ -10,6 +10,7 @@ local Sniper = App:Init("AuctionUI.Sniper")
 local AuctionBuyScan = App:IncludeClassType("AuctionBuyScan")
 local Reactive = App:From("LibTSMReactive"):Include("Reactive")
 local UIManager = App:From("LibTSMReactive"):IncludeClassType("UIManager")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 local AddonSettings = App:From("LibTSMApp"):Include("Service.AddonSettings")
@@ -89,7 +90,7 @@ function Sniper.HandleItemLinked(name, itemLink)
 		return false, nil
 	end
 	private.manager:ProcessAction("ACTION_BACK_BUTTON_CLICKED")
-	return true, L["Browse"]
+	return true, GlobalStrings.Get("BROWSE")
 end
 
 

@@ -6,6 +6,7 @@
 
 local App = select(2, ...).App
 local L = App.Locale.GetTable()
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
@@ -96,7 +97,7 @@ function AuctioningEditDialog:Acquire()
 			:AddChild(UIElements.New("Text", "desc")
 				:SetWidth("AUTO")
 				:SetFont("body/medium/small")
-				:SetText(L["Duration"]..":")
+				:SetText(GlobalStrings.Get("AUCTION_HOUSE_DURATION_LABEL")..":")
 			)
 			:AddChild(UIElements.New("AuctionDurationToggle", "toggle")
 				:SetMargin(0, 48, 0, 0)

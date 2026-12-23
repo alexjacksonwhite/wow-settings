@@ -17,11 +17,15 @@ PLATYNATOR_CONFIG = {
 },
 ["include"] = {
 },
+["includeAllPlayers"] = {
+},
 },
 ["debuffs"] = {
 ["exclude"] = {
 },
 ["include"] = {
+},
+["includeAllPlayers"] = {
 },
 },
 },
@@ -157,11 +161,15 @@ PLATYNATOR_CONFIG = {
 },
 ["include"] = {
 },
+["includeAllPlayers"] = {
+},
 },
 ["debuffs"] = {
 ["exclude"] = {
 },
 ["include"] = {
+},
+["includeAllPlayers"] = {
 },
 },
 },
@@ -235,13 +243,32 @@ PLATYNATOR_CONFIG = {
 },
 },
 },
+["buffs"] = {
+["exclude"] = {
+},
+["include"] = {
+},
+["includeAllPlayers"] = {
+},
+},
 ["crowdControl"] = {
 ["exclude"] = {
 },
 ["include"] = {
 },
+["includeAllPlayers"] = {
 },
 },
+["debuffs"] = {
+["exclude"] = {
+},
+["include"] = {
+},
+["includeAllPlayers"] = {
+},
+},
+},
+["aura_filters_global"] = false,
 ["aura_highlights"] = {
 [0] = {
 ["buffs"] = {
@@ -290,6 +317,52 @@ PLATYNATOR_CONFIG = {
 },
 },
 [250] = {
+["buffs"] = {
+["auras"] = {
+},
+["mode"] = "health",
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["showIndividualColors"] = true,
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+},
+["debuffs"] = {
+["auras"] = {
+},
+["mode"] = "health",
+["showAll"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 0,
+["r"] = 1,
+},
+["enabled"] = false,
+},
+["showIndividualColors"] = true,
+["showNone"] = {
+["color"] = {
+["b"] = 0,
+["g"] = 1,
+["r"] = 0,
+},
+["enabled"] = false,
+},
+},
+},
+[261] = {
 ["buffs"] = {
 ["auras"] = {
 },
@@ -1115,6 +1188,7 @@ PLATYNATOR_CONFIG = {
 ["layer"] = 2,
 ["maxWidth"] = 0.99,
 ["scale"] = 1.1,
+["showFirstNameOnly"] = false,
 ["showWhenWowDoes"] = false,
 ["truncate"] = false,
 },
@@ -1223,7 +1297,7 @@ PLATYNATOR_CONFIG = {
 ["truncate"] = true,
 },
 },
-["version"] = 32,
+["version"] = 37,
 },
 },
 ["designs_assigned"] = {
@@ -1243,7 +1317,7 @@ PLATYNATOR_CONFIG = {
 },
 ["global_scale"] = 1,
 ["instances_name_only_size"] = 2,
-["migration"] = 13,
+["migration"] = 14,
 ["mouseover_alpha"] = 1,
 ["nameplate_position"] = "top",
 ["not_in_combat_alpha"] = 1,

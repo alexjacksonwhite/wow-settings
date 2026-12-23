@@ -836,6 +836,8 @@ function DF:UpdateUnitFrame(frame, source)
                     DF:UpdatePowerBarAppearance(frame)
                 end
             end
+
+            if DF.UpdateManaStrip then DF:UpdateManaStrip(frame, db) end
         else
             frame.dfPowerBar:Hide()
         end
@@ -1209,6 +1211,9 @@ function DF:UpdatePower(frame)
     local cr, cg, cb = DF:GetResourceBarColor(unit, db)
     frame.dfPowerBar:SetStatusBarColor(cr, cg, cb, 1)
     frame.dfPowerBar:Show()
+
+
+    if DF.UpdateManaStrip then DF:UpdateManaStrip(frame, db) end
 end
 
 

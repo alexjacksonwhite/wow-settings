@@ -864,6 +864,19 @@ local function UniqueCheck(details)
   return false
 end
 
+local function LibraryBookCheck(details)
+  local isUnique = UniqueCheck(details)
+  if isUnique ~= true then
+    return isUnique
+  end
+  local isSoulbound = SoulboundCheck(details)
+  if isSoulbound ~= true then
+    return isSoulbound
+  end
+  GetClassSubClass(details)
+  return details.classID == Enum.ItemClass.Reagent and details.subClassID == Enum.ItemReagentSubclass.Reagent
+end
+
 -- Additional check for quest items because some are tagged wrong
 local function QuestCheck(details)
   GetTooltipInfoSpell(details)
@@ -1076,8 +1089,8 @@ end
 
 local function AddKeywordLocalised(key, check, group)
   local keyword = AddKeywordInternal(addonTable.Locales[key], check)
-  if keyword ~= SYNDICATOR_LOCALES.enUS[key] then
-    local englishKeyword = AddKeywordInternal(SYNDICATOR_LOCALES.enUS[key], check)
+  if keyword ~= addonTable.AllLocales.enUS[key] then
+    local englishKeyword = AddKeywordInternal(addonTable.AllLocales.enUS[key], check)
     table.insert(KEYWORD_AND_CATEGORY_ENGLISH, {keyword = englishKeyword, group = group or ""})
   end
 
@@ -1111,6 +1124,7 @@ AddKeywordLocalised("KEYWORD_STAFF", StaffCheck, addonTable.Locales.GROUP_WEAPON
 AddKeywordLocalised("KEYWORD_RING", RingCheck, addonTable.Locales.GROUP_ARMOR_TYPE)
 AddKeywordLocalised("KEYWORD_REAGENT", ReagentCheck, addonTable.Locales.GROUP_ITEM_TYPE)
 AddKeywordLocalised("KEYWORD_SPELL_REAGENT", SpellReagentCheck, addonTable.Locales.GROUP_ITEM_TYPE)
+AddKeywordLocalised("KEYWORD_LIBRARY_BOOK", LibraryBookCheck, addonTable.Locales.GROUP_ITEM_DETAIL)
 AddKeywordLocalised("KEYWORD_FOOD", FoodCheck, addonTable.Locales.GROUP_ITEM_TYPE)
 AddKeywordLocalised("KEYWORD_DRINK", FoodCheck, addonTable.Locales.GROUP_ITEM_TYPE)
 AddKeywordLocalised("KEYWORD_POTION", PotionCheck, addonTable.Locales.GROUP_ITEM_TYPE)
@@ -1384,7 +1398,7 @@ end
 
 if C_TradeSkillUI and C_TradeSkillUI.GetItemReagentQualityByItemInfo then
   for tier = 1, 5 do
-    AddKeywordManual(addonTable.Locales.KEYWORD_RX:format(tier), SYNDICATOR_LOCALES.enUS["KEYWORD_RX"]:format(tier), function(details)
+    AddKeywordManual(addonTable.Locales.KEYWORD_RX:format(tier), addonTable.AllLocales.enUS["KEYWORD_RX"]:format(tier), function(details)
       if not C_Item.IsItemDataCachedByID(details.itemID) then
         C_Item.RequestLoadItemDataByID(details.itemID)
         return nil
@@ -1401,7 +1415,7 @@ local function GetGemStatCheck(statKey)
   return function(details)
     GetClassSubClass(details)
 
-    if not details.classID == Enum.ItemClass.Gem then
+    if details.classID ~= Enum.ItemClass.Gem then
       return false
     end
 
@@ -1575,6 +1589,63 @@ if addonTable.Constants.IsClassic or addonTable.Constants.IsForever then
       AddKeywordManual(keyword:lower(), english, GetResistanceStatCheck(keyword), addonTable.Locales.GROUP_STAT)
     end
   end
+end
+
+local DAMAGE_PATTERN1 = "^%+? ?" .. (DAMAGE_TEMPLATE_WITH_SCHOOL:gsub("%%s", "\a"):gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1"):gsub("\a", "(%%S+)")) .. "$"
+local DAMAGE_PATTERN2 = "^%+? ?" .. (SINGLE_DAMAGE_TEMPLATE_WITH_SCHOOL:gsub("%%s", "\a"):gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1"):gsub("\a", "(%%S+)")) .. "$"
+local DAMAGE_PATTERN3 = "^%+? ?" .. (DAMAGE_TEMPLATE:gsub("%%s", "\a"):gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1"):gsub("\a", "(%%S+)")) .. "$"
+local DAMAGE_PATTERN4 = "^%+? ?" .. (SINGLE_DAMAGE_TEMPLATE:gsub("%%s", "\a"):gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1"):gsub("\a", "(%%S+)")) .. "$"
+local spellSchools = {
+  [STRING_SCHOOL_PHYSICAL] = "physical",
+  [DAMAGE_SCHOOL2] = "holy",
+  [DAMAGE_SCHOOL3] = "fire",
+  [DAMAGE_SCHOOL4] = "nature",
+  [DAMAGE_SCHOOL5] = "frost",
+  [DAMAGE_SCHOOL6] = "shadow",
+  [DAMAGE_SCHOOL7] = "arcane",
+}
+
+local function GetDamageType(details)
+  GetTooltipInfoSpell(details)
+
+  if not details.tooltipInfoSpell then
+    return
+  end
+
+  details.damageTypes = {}
+
+  for _, line in ipairs(details.tooltipInfoSpell.lines) do
+    local _, _, match = line.leftText:match(DAMAGE_PATTERN1)
+    local _, match2 = line.leftText:match(DAMAGE_PATTERN2)
+
+    if spellSchools[match] then
+      details.damageTypes[spellSchools[match]] = true
+    end
+    if spellSchools[match2] then
+      details.damageTypes[spellSchools[match2]] = true
+    end
+    local match3 = line.leftText:match(DAMAGE_PATTERN3)
+    local match4 = line.leftText:match(DAMAGE_PATTERN4)
+    if match3 or match4 then
+      details.damageTypes["physical"] = true
+    end
+  end
+end
+
+for localised, english in pairs(spellSchools) do
+  AddKeywordManual(localised:lower(), english, function(details)
+    if not addonTable.Utilities.IsEquipment(details.itemID) then
+      return false
+    end
+
+    GetDamageType(details)
+
+    if not details.damageTypes then
+      return
+    end
+
+    return details.damageTypes[english] ~= nil
+  end, addonTable.Locales.GROUP_DAMAGE_TYPE)
 end
 
 -- Sorted in initialize function later
@@ -1758,9 +1829,9 @@ local patterns = {
 -- tooltip data
 local EXCLUSIVE_KEYWORDS_NO_TOOLTIP_TEXT = {
   [addonTable.Locales.KEYWORD_USE] = true,
-  [SYNDICATOR_LOCALES.enUS["KEYWORD_USE"]] = true,
+  [addonTable.AllLocales.enUS["KEYWORD_USE"]] = true,
   [addonTable.Locales.KEYWORD_EQUIPMENT] = true,
-  [SYNDICATOR_LOCALES.enUS["KEYWORD_EQUIPMENT"]] = true,
+  [addonTable.AllLocales.enUS["KEYWORD_EQUIPMENT"]] = true,
 }
 
 local REQUIRES_PATTERN = ITEM_REQ_SKILL:gsub("%s", "(.*)")

@@ -20,6 +20,7 @@ local Inbox = App:From("LibTSMWoW"):Include("API.Inbox")
 local DelayTimer = App:From("LibTSMWoW"):IncludeClassType("DelayTimer")
 local Event = App:From("LibTSMWoW"):Include("Service.Event")
 local DefaultUI = App:From("LibTSMWoW"):Include("UI.DefaultUI")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local BagTracking = App:From("LibTSMService"):Include("Inventory.BagTracking")
 local Mail = App:From("LibTSMService"):Include("Mail")
 local TextureAtlas = App:From("LibTSMService"):Include("UI.TextureAtlas")
@@ -149,10 +150,6 @@ end
 ---@param state MailingSendUIState
 function private.GetSendFrame(state)
 	UIUtils.AnalyticsRecordPathChange("mailing", "send")
-	assert(not state.queryCancellable)
-	state.queryCancellable = private.query:Publisher()
-		:CallFunction(private.manager:CallbackToProcessAction("ACTION_HANDLE_QUERY_UPDATE"))
-		:Stored()
 	local hasItemsPublisher = state:Publisher("numItems")
 		:ToBooleanGreaterThanOrEquals(1)
 		:IgnoreDuplicates()
@@ -191,7 +188,7 @@ function private.GetSendFrame(state)
 					:AddMenuCategory(L["Recents"], Mail.RecentContactsIterator)
 					:AddMenuCategory(L["Alts"], Mail.AltContactsIterator, private.settings.regionWide)
 					:AddMenuCategory(L["Friends"], Mail.FriendContactsIterator)
-					:AddMenuCategory(L["Guild"], Mail.GuildContactsIterator)
+					:AddMenuCategory(GlobalStrings.Get("GUILD"), Mail.GuildContactsIterator)
 					:MirrorValueState(state, "recipient")
 				)
 			)
@@ -212,7 +209,7 @@ function private.GetSendFrame(state)
 						:SetShown(textEmptyPublisher:InvertBoolean())
 						:SetWidth("AUTO")
 						:SetPadding(8, 8, 0, 0)
-						:SetText(L["Edit"])
+						:SetText(GlobalStrings.Get("EDIT"))
 						:SetAction("OnClick", "ACTION_SHOW_TEXT_DIALOG")
 					)
 					:AddChild(UIElements.New("Spacer", "spacer"))
@@ -283,7 +280,7 @@ function private.GetSendFrame(state)
 				:SetSize("AUTO", 20)
 				:SetMargin(16, 0, 0, 0)
 				:SetText(L["Make COD"])
-				:SetDisabled(hasItemsPublisher:InvertBoolean())
+				:SetDisabled(hasItemsPublisher:Map(private.HasItemsToCODDisabled))
 				:MirrorIsCheckedState(state, "isCod")
 			)
 			:AddChild(UIElements.New("Spacer", "spacer"))
@@ -301,7 +298,7 @@ function private.GetSendFrame(state)
 			)
 			:AddChild(UIElements.New("MediumTertiaryActionButton", "clear")
 				:SetWidth(96)
-				:SetText(L["Clear All"])
+				:SetText(GlobalStrings.Get("CLEAR_ALL"))
 				:SetAction("OnClick", "ACTION_HANDLE_CLEAR_CLICK")
 				:SetTooltip(L["Hold SHIFT to keep the recipient populated."])
 			)
@@ -324,6 +321,10 @@ end
 ---@param ... params<MailingSendAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_FRAME_SHOW" then
+		assert(state.frame and not state.queryCancellable)
+		state.queryCancellable = private.query:Publisher()
+			:CallFunction(manager:CallbackToProcessAction("ACTION_HANDLE_QUERY_UPDATE"))
+			:Stored()
 		private.mailShowingTimer:RunForFrames(2)
 	elseif action == "ACTION_RESET_STATE" then
 		assert(state.queryCancellable)
@@ -384,15 +385,9 @@ function private.ActionHandler(manager, state, action, ...)
 				local itemLink, stackCount, itemName = Inbox.GetSendAttachment(i)
 				if itemLink and stackCount and itemName then
 					local itemString = ItemString.Get(itemLink)
-					local slotId = BagTracking.CreateQueryBagsMailable()
-						:AutoRelease()
-						:OrderBy("slotId", true)
-						:Equal("itemString", itemString)
-						:Equal("quantity", stackCount)
-						:Function("slotId", private.IsSlotIdUntracked)
-						:GetFirstResult("slotId")
+					local slotId = itemString and private.GetUntrackedSlotId(itemString, stackCount)
 					if slotId then
-						private.db:InsertRow(itemString, stackCount, slotId)
+						private.db:InsertRow(itemString, BagTracking.GetQuantityBySlotId(slotId), slotId)
 					end
 					break
 				end
@@ -467,10 +462,34 @@ function private.IsSlotIdUntracked(slotId)
 	return not private.db:HasUniqueRow("slotId", slotId)
 end
 
+---@param itemString string
+---@param stackCount number
+---@return number?
+function private.GetUntrackedSlotId(itemString, stackCount)
+	local query = BagTracking.CreateQueryBagsMailable()
+		:AutoRelease()
+		:OrderBy("slotId", true)
+		:Equal("itemString", itemString)
+		:Function("slotId", private.IsSlotIdUntracked)
+	local firstSlotId = nil
+	local matchingSlotId = nil
+	for _, slotId, quantity in query:Iterator("slotId", "quantity") do
+		firstSlotId = firstSlotId or slotId
+		if quantity == stackCount then
+			matchingSlotId = matchingSlotId or slotId
+		end
+	end
+	return matchingSlotId or firstSlotId
+end
+
 function private.TextEmptyToSubjectButtonText(textEmpty)
 	local iconKey = textEmpty and "iconPack.14x14/Add/Default" or "iconPack.14x14/Checkmark/Default"
 	local text = textEmpty and L["Add subject & description (optional)"] or L["Subject & description added"]
 	return TextureAtlas.GetTextureLink(TextureAtlas.GetColoredKey(iconKey, "accent/main")).." "..text
+end
+
+function private.HasItemsToCODDisabled(hasItems)
+	return not hasItems or not Inbox.IsCODEnabled()
 end
 
 function private.NumItemsToItemsText(numItems)

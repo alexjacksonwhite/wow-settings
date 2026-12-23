@@ -129,16 +129,17 @@ addonTable.Designer.DesignWidgets = {
         CopyTable(addonTable.Designer.ColorsConfig["energy"].default),
       },
       powerTypes = {
-        mana = false,
+        mana = true,
         rage = true,
         energy = true,
+        focus = true,
       },
       mobTypes = {
-        boss = true,
-        miniboss = true,
+        boss = false,
+        miniboss = false,
       },
       marker = {
-        asset = "none",
+        asset = "MM: Transparency",
         applyColor = true,
         color = GetColor("FFFFFF"),
       },
@@ -374,6 +375,10 @@ addonTable.Designer.DesignWidgets = {
       showType = false,
       showSwipe = true,
       showTooltips = true,
+      pandemic = {
+        show = true,
+        color = GetColor("FFFFFF", 1),
+      },
       texts = {
         countdown = {
           anchor = {},
@@ -418,6 +423,10 @@ addonTable.Designer.DesignWidgets = {
       showType = true,
       showSwipe = true,
       showTooltips = true,
+      purgeable = {
+        show = false,
+        color = GetColor("FFFFFF", 1),
+      },
       texts = {
         countdown = {
           anchor = {},
@@ -563,13 +572,14 @@ addonTable.Designer.DesignWidgets = {
 
       showPercentSymbol = true,
       powerTypes = {
-        mana = false,
+        mana = true,
         rage = true,
         energy = true,
+        focus = true,
       },
       mobTypes = {
-        boss = true,
-        miniboss = true,
+        boss = false,
+        miniboss = false,
       },
     },
   },

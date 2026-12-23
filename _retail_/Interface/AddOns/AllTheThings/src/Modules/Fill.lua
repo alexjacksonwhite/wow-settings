@@ -78,7 +78,7 @@ local function DetermineRecipeOutputGroups(group, FillData)
 	local craftedItems = FillData.CraftedItems
 
 	local recipeMod = recipeID / RECIPEMOD_THRESHOLD
-	local craftedItemID = info[1];
+	local craftedItemID = app.UnpackReagent(info);
 	if craftedItemID and not craftedItems[craftedItemID]
 		and not craftedItems[craftedItemID + recipeMod] and skipLevel > 1 then
 		craftedItems[craftedItemID + recipeMod] = true
@@ -106,6 +106,8 @@ local FillSettings = {
 	SettingsDefaults = {
 		["LIST:REAGENT"] = false,
 	},
+	-- Sub-Fillers and the Filler each belongs to: a Sub-Filler only fills where its parent Filler is enabled too
+	Parents = {},
 }
 local ActiveFillFunctions = {}
 local ScopeFillPriority = {}
@@ -144,8 +146,8 @@ local FillFunctions = {
 		local groups = {};
 		-- find recipe(s) which creates this item
 		for recipeID,info in pairs(itemRecipes) do
-			craftedItemID = info[1];
-			-- app.PrintDebug(app:RawSearchLink("itemID",itemID),"x",info[2],"=>",app:RawSearchLink("itemID",craftedItemID),"via",app:RawSearchLink("spellID",recipeID));
+			craftedItemID = app.UnpackReagent(info);
+			-- app.PrintDebug(app:RawSearchLink("itemID",itemID),"x",info % 10000,"=>",app:RawSearchLink("itemID",craftedItemID),"via",app:RawSearchLink("spellID",recipeID));
 			if craftedItemID and not craftableItemIDs[craftedItemID] and (expandedNesting or not craftedItems[craftedItemID]) then
 				-- app.PrintDebug("recipeID",recipeID);
 				recipe = SearchForObject("recipeID",recipeID,"key") or app.CreateRecipe(recipeID)
@@ -212,8 +214,24 @@ end
 app.AddEventHandler("OnStartup", function()
 	FillSettings.Col = ArrayAppend({NAME}, Scopes)
 	local names = {"[]"}
+	-- Sub-Fillers are listed right after their parent Filler
+	local parents, children, parent = FillSettings.Parents, {}
 	for name,_ in pairs(FillFunctions) do
-		names[#names + 1] = name
+		parent = parents[name]
+		if parent and FillFunctions[parent] then
+			children[parent] = children[parent] or {}
+			children[parent][#children[parent] + 1] = name
+		else
+			names[#names + 1] = name
+		end
+	end
+	for i=#names,2,-1 do
+		parent = children[names[i]]
+		if parent then
+			for j=#parent,1,-1 do
+				tinsert(names, i + 1, parent[j])
+			end
+		end
 	end
 	FillSettings.Row = names
 	api.Settings = FillSettings
@@ -241,7 +259,13 @@ local function ToggleFiller(scope, name, active)
 	end
 end
 local function ToggleFillerBySetting(scope, name)
-	local value = app.Settings:GetValue(FillSettings.Container, scope..":"..name)
+	local settings, container = app.Settings, FillSettings.Container
+	local value = settings:GetValue(container, scope..":"..name)
+	-- Sub-Fillers only fill when their parent Filler is enabled too
+	local parent = FillSettings.Parents[name]
+	if value and parent then
+		value = settings:GetValue(container, scope..":"..parent)
+	end
 	ToggleFiller(scope, name, value)
 end
 local function SyncFillPriorityFromSettings()
@@ -260,7 +284,13 @@ app.AddEventHandler("OnStartup", function()
 		if container ~= FillSettings.Container then return end
 
 		local scope, name = (":"):split(key)
-		ToggleFiller(scope, name, value)
+		ToggleFillerBySetting(scope, name)
+		-- the Sub-Fillers of this Filler follow it
+		for child,parent in pairs(FillSettings.Parents) do
+			if parent == name then
+				ToggleFillerBySetting(scope, child)
+			end
+		end
 	end)
 
 	-- add a refresh fillers event
@@ -296,6 +326,7 @@ end)
 -- * ScopesIgnored -> [*scopes*] (used to disable Settings UI checkboxes entirely)
 -- * SettingsTooltip -> str (displayed in Settings UI tooltips)
 -- * SettingsIcon -> str (represents the icon asset appended to the filler name in Settings UI)
+-- * SettingsParent -> str (makes this a Sub-Filler of the named Filler: listed under it, and only fills where it is enabled)
 api.AddFiller = function(name, func, options)
 	if not name then error("Fill.AddFiller - Requires a 'name'") end
 	if not func or type(func) ~= "function" then error("Fill.AddFillter - Requires a 'func' provided as a function which accepts a 'group' and 'FillData'") end
@@ -321,6 +352,9 @@ api.AddFiller = function(name, func, options)
 			for k, v in pairs(options.SettingsDefaults) do
 				FillSettings.SettingsDefaults[k] = v
 			end
+		end
+		if options.SettingsParent then
+			FillSettings.Parents[name] = options.SettingsParent:upper()
 		end
 	end
 
@@ -463,7 +497,11 @@ local function FillGroupDirect(group, FillData, doDGU)
 	end
 
 	-- Adding the groups normally based on available-source priority
-	PriorityNestObjects(group, groups, nil, RecursiveCharacterRequirementsFilter, RecursiveGroupRequirementsFilter);
+	if FillData.Pause then
+		app.PriorityNestObjectsPausable(FillData.Pause, group, groups, nil, RecursiveCharacterRequirementsFilter, RecursiveGroupRequirementsFilter);
+	else
+		PriorityNestObjects(group, groups, nil, RecursiveCharacterRequirementsFilter, RecursiveGroupRequirementsFilter);
+	end
 
 	-- if FillData.Debug then
 	-- 	app.PrintDebug("FG-MergeResults",app:SearchLink(group),#groups,"=>",#group.g)
@@ -485,9 +523,41 @@ local function FillGroupDirect(group, FillData, doDGU)
 		end
 	end
 end
+-- Things the player chose to never fill in tooltips (the 'Fill:TooltipIgnore' setting), as "key:value" text such as
+-- "item:12345, currency:1166": each becomes [keyID..":"..value] = true, e.g. ["itemID:12345"] = true
+local TooltipIgnored
+local function ParseTooltipIgnore(text)
+	local ignored = {}
+	if type(text) == "string" then
+		for prefix, value in text:gmatch("([%a_]+)%s*:%s*(%d+)") do
+			prefix = prefix:lower():gsub("id$", "")
+			ignored[prefix .. "ID:" .. value] = true
+		end
+	end
+	return ignored
+end
+local function IsTooltipIgnored(group)
+	local key = group.key
+	if not key then return end
+	local value = group[key]
+	return value and TooltipIgnored[key .. ":" .. value]
+end
+app.AddEventHandler("OnStartup", function()
+	local settings = app.Settings
+	TooltipIgnored = ParseTooltipIgnore(settings and settings.GetTooltipSetting and settings:GetTooltipSetting("Fill:TooltipIgnore"))
+	app.AddEventHandler("Settings.OnSet", function(container, key, value)
+		if key == "Fill:TooltipIgnore" then
+			TooltipIgnored = ParseTooltipIgnore(value)
+		end
+	end)
+end)
+api.ParseTooltipIgnore = ParseTooltipIgnore
 local function SkipFillingGroup(group, FillData)
 	local skipFill = group.skipFull
 	if skipFill then return true end
+
+	-- the player chose to never fill this Thing in tooltips
+	if FillData.InTooltip and TooltipIgnored and IsTooltipIgnored(group) then return true end
 
 	skipFill = group.skipFill
 	if (skipFill and FillData.InMinilist) or skipFill == 2 then return true; end
@@ -495,6 +565,16 @@ local function SkipFillingGroup(group, FillData)
 	-- do not fill the same object twice in multiple Locations
 	local groupHash, included = group.hash, FillData.Included;
 	if included[groupHash] then return true; end
+
+	-- do not fill a group nested inside a copy of itself (i.e. cost/reward cycles like
+	-- Restored Artifact -> Crate -> Fragments -> Pristine Item -> Quest -> Restored Artifact)
+	if groupHash then
+		local parent = rawget(group, "parent");
+		while parent do
+			if parent.hash == groupHash then return true; end
+			parent = rawget(parent, "parent");
+		end
+	end
 
 	-- do not fill 'saved' groups in ATT tooltips
 	-- or groups directly under saved groups unless in Debug mode
@@ -644,11 +724,14 @@ local function FillGroups(group, options)
 		-- CurrentLayer = 0,	-- debugging
 		InWindow = groupWindow and true or nil,
 		InMinilist = groupWindow and groupWindow.Suffix == "MiniList" and true or nil,
+		InTooltip = not groupWindow and not (options and options.Fillers) or nil,
 		-- TODO: Fillers can provide context requirements for themselves to be utilized for a given
 		-- fill operation.
 		-- i.e. provided the Root/Window/Instance/Combat -- the Filler may return that it should not be included
 		Fillers = fillers,
 		SkipLevel = app.GetSkipLevel(),
+		-- (a Fill inside a coroutine can give this function, which is called often and may yield. Not for Fills in a window)
+		Pause = options and options.Pause,
 		Root = group,
 		FillRecipes = group.recipeID or app.ReagentsDB[group.itemID or 0],
 		-- Debug = group.itemID == 24368
@@ -674,6 +757,8 @@ local function FillGroups(group, options)
 		end
 		-- 1 is way too low as it then takes 1 frame per individual row in the minilist... i.e. Valdrakken took 14,000 frames
 		Runner.SetPerFrame(25);
+		-- ...and some rows take milliseconds to fill: 25 of those in a row made frames of 70 ms and more
+		Runner.SetFrameBudget(8)
 
 		-- Layered Fill
 		Runner.Run(FillGroupsLayeredAsync, group, FillData)
@@ -685,6 +770,7 @@ local function FillGroups(group, options)
 		-- which should ideally have less nesting in total
 		local FillLayer = {group}
 		local NextLayer
+		local pause = FillData.Pause
 		while #FillLayer > 0 do
 			NextLayer = {}
 			-- for i=1,#FillLayer do
@@ -692,6 +778,7 @@ local function FillGroups(group, options)
 			-- end
 			for i=1,#FillLayer do
 				NextLayer[#NextLayer + 1] = FillGroupsLayered(FillLayer[i], FillData)
+				if pause then pause("layer") end
 			end
 			wipearray(FillLayer)
 			FillLayer = app.ArrayAppend(FillLayer, unpack(NextLayer))

@@ -10,6 +10,7 @@ local Other = App:Init("MainUI.Ledger.Other")
 local Table = App:From("LibTSMUtil"):Include("Lua.Table")
 local Reactive = App:From("LibTSMReactive"):Include("Reactive")
 local UIManager = App:From("LibTSMReactive"):IncludeClassType("UIManager")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local Money = App:From("LibTSMService"):Include("Ledger.Money")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
@@ -26,7 +27,7 @@ local TIME_LIST = { L["All Time"], L["Last 3 Days"], L["Last 7 Days"], L["Last 1
 local TIME_KEYS = { 0, 3 * SECONDS_PER_DAY, 7 * SECONDS_PER_DAY, 14 * SECONDS_PER_DAY, 30 * SECONDS_PER_DAY, 60 * SECONDS_PER_DAY }
 local TYPE_LIST = {
 	expense = { L["Money Transfer"], L["Postage"], L["Repair Bill"], L["Crafting Order"] },
-	income = { L["Money Transfer"], L["Garrison"], L["Crafting Order"] },
+	income = { L["Money Transfer"], GlobalStrings.Get("GARRISON_LOCATION_TOOLTIP"), L["Crafting Order"] },
 }
 local TYPE_KEYS = {
 	expense = { "Money Transfer", "Postage", "Repair Bill", "Crafting Order" },

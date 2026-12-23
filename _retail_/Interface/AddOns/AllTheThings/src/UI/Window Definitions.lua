@@ -6,8 +6,8 @@ local InsertChatLink = app.WOWAPI.InsertChatLink;
 -- Global locals
 local coroutine,ipairs,pairs,pcall,math,rawget,select,tostring,type,tremove,wipe,tonumber
 	= coroutine,ipairs,pairs,pcall,math,rawget,select,tostring,type,tremove,wipe,tonumber
-local CreateFrame,GetCursorPosition,IsModifierKeyDown
-	= CreateFrame,GetCursorPosition,IsModifierKeyDown;
+local CreateFrame,GetCursorPosition,IsModifierKeyDown,GetTimePreciseSec
+	= CreateFrame,GetCursorPosition,IsModifierKeyDown,GetTimePreciseSec;
 local GetAddOnMetadata = app.WOWAPI.GetAddOnMetadata;
 local wipearray = app.wipearray
 
@@ -19,6 +19,7 @@ local IsRetrieving = app.Modules.RetrievingData.IsRetrieving;
 local issecretvalue = app.WOWAPI.issecretvalue
 local debugprofilestop = debugprofilestop;
 local Callback = app.CallbackHandlers.Callback
+local DelayedCallback = app.CallbackHandlers.DelayedCallback
 
 -- Some common UI functions (TBD)
 app.UI = {
@@ -36,6 +37,78 @@ app.UI = {
 		end,
 	}
 }
+
+-- Expand States
+-- What 'expanded' of a group in a window means:
+--   nil: collapsed, unless the group above it passes its state down (see 2): then as that one
+--   false: collapsed, whatever the group above it is
+--   1 (or true): expanded, and nothing more: the groups in it are as expanded as they are themselves
+--   2: expanded along with everything below it. A group below it which is left at nil takes on this state (and passes
+--      it on in turn), so content which is added or copied anew later on shows expanded as well, and expanding
+--      everything is no walk through every group.
+-- A group which is given 2 (or everything in it collapsed) has the states of the groups below it cleared first, so
+-- that all of them take on its state again (see SetExpandedAll).
+-- A group marked 'collapsedByDefault' and left at nil doesn't take on a 2 from above it.
+local EXPAND_ALL = 2
+app.EXPAND_ALL = EXPAND_ALL
+-- Whether the group takes on a 2 from the groups above it
+local function InheritsExpandAll(group)
+	local parent = group.parent
+	local e
+	while parent do
+		e = parent.expanded
+		if e == EXPAND_ALL then return true end
+		-- (anything else stops it: 1 passes nothing down, and a collapsed one shows nothing below it)
+		if e ~= nil or parent.collapsedByDefault then return false end
+		parent = parent.parent
+	end
+	return false
+end
+-- The state of a group as it shows: nil (collapsed), 1 or true (expanded), or 2 (expanded, as is all of its content).
+-- 'inherited': whether the group above it passes down a 2, when the caller knows that already.
+local function GetExpandedState(group, inherited)
+	local e = group.expanded
+	if e == nil then
+		if group.collapsedByDefault then return end
+		if inherited == nil then inherited = InheritsExpandAll(group) end
+		return inherited and EXPAND_ALL or nil
+	end
+	return e or nil
+end
+app.GetExpandedState = GetExpandedState
+-- Clears the states of what is in the group, so that it takes on the group's state again.
+-- 'expanding': a group marked 'collapsedByDefault' stays collapsed through the first time everything around it is
+-- expanded (e.g. in a new popout), and takes it on from then on.
+local function ClearExpandedBelow(group, expanding, visited)
+	local g = group.g
+	if not g then return end
+	local o
+	for i=1,#g do
+		o = g[i]
+		-- (a group which is listed in more than one place is cleared once)
+		if not visited[o] then
+			visited[o] = true
+			if expanding and o.collapsedByDefault then
+				o.collapsedByDefault = nil
+				-- (one which was opened by itself stays open, as does what is in it)
+				if not o.expanded then o.expanded = false end
+			else
+				o.expanded = nil
+				ClearExpandedBelow(o, expanding, visited)
+			end
+		end
+	end
+end
+-- Expands the group along with everything in it (2), or collapses it and everything in it
+local function SetExpandedAll(group, expanded)
+	if expanded then
+		group.expanded = EXPAND_ALL
+	else
+		group.expanded = false
+	end
+	ClearExpandedBelow(group, expanded, {})
+end
+app.SetExpandedAll = SetExpandedAll
 
 local GetProgressColorText = app.Modules.Color.GetProgressColorText;
 local function GetPhaseTexture(group, id)
@@ -88,7 +161,7 @@ local function GetCollectibleIcon(data, iconOnly)
 end
 local function GetCostIconForRow(data, iconOnly)
 	-- cost only if itself is a cost
-	if data.isCost or data.isOwnedCost or (data.progress == data.total and data.costTotal > 0) then
+	if data.isCost or data.isOwnedCost or (data.progress == data.total and (data.costTotal or 0) > 0) then
 		return L[iconOnly and "COST_ICON" or "COST_TEXT"];
 	end
 end
@@ -114,6 +187,18 @@ local function GetIndicatorIcon(group)
 	end
 	return GetUnobtainableTexture(group);
 end
+-- Bounty (marks a Thing which players are asked to report on; uses the Bounty window's icon)
+local BountyIcon, BountyText
+local function GetBountyIcon(data, iconOnly)
+	if data.isBounty then
+		if not BountyIcon then
+			local header = app.CreateCustomHeader(app.HeaderConstants.UI_BOUNTY_WINDOW)
+			BountyIcon = "|T" .. (header and header.icon or 236188) .. ":0|t"
+			BountyText = BountyIcon .. " |cffdedade" .. (L.BOUNTY or "Bounty") .. "|r"
+		end
+		return iconOnly and BountyIcon or BountyText
+	end
+end
 local function GetReagentIcon(data, iconOnly)
 	if data.filledReagent then
 		return L[iconOnly and "REAGENT_ICON" or "REAGENT_TEXT"];
@@ -121,7 +206,7 @@ local function GetReagentIcon(data, iconOnly)
 end
 local function GetUpgradeIconForRow(data, iconOnly)
 	-- upgrade only for filled groups, or if itself is an upgrade
-	if data.isUpgrade or (data.progress == data.total and data.upgradeTotal > 0) then
+	if data.isUpgrade or (data.progress == data.total and (data.upgradeTotal or 0) > 0) then
 		return L[iconOnly and "UPGRADE_ICON" or "UPGRADE_TEXT"];
 	end
 end
@@ -195,7 +280,7 @@ local function GetProgressTextForRow(data, forceTracking)
 		local g = data.g;
 		if g and #g > 0 then
 			local headerText;
-			if data.expanded then
+			if GetExpandedState(data) then
 				headerText = "---";
 			else
 				headerText = "+++";
@@ -210,6 +295,12 @@ local function GetProgressTextForRow(data, forceTracking)
 		if stateIcon then
 			__Text[#__Text + 1] = stateIcon
 		end
+	end
+
+	-- Bounty
+	icon = GetBountyIcon(data, true)
+	if icon then
+		__Text[#__Text + 1] = icon
 	end
 
 	return app.TableConcat(__Text, nil, "", " ");
@@ -263,6 +354,12 @@ local function GetProgressTextForTooltip(data)
 		if stateIcon then
 			__Text[#__Text + 1] = stateIcon
 		end
+	end
+
+	-- Bounty
+	icon = GetBountyIcon(data, iconOnly)
+	if icon then
+		__Text[#__Text + 1] = icon
 	end
 
 	return app.TableConcat(__Text, nil, "", " ");
@@ -574,11 +671,41 @@ app.AddEventHandler("OnRefreshComplete", function()
 end, true)
 
 -- Expand / Collapse Functions
-local HeaderSkipKeys = {
-	[app.HeaderConstants.ZONE_DROPS] = true,
-	[app.HeaderConstants.COMMON_BOSS_DROPS] = true,
-	[app.HeaderConstants.HOLIDAYS] = true,
+-- Headers which stay collapsed when a list expands, unless their own setting says to expand them too
+local HeaderSkipSettings = {};
+for name,setting in pairs({
+	ACHIEVEMENTS = "Expand:Achievements",
+	COMMON_BOSS_DROPS = "Expand:CommonBossDrops",
+	EXPLORATION = "Expand:Exploration",
+	FACTIONS = "Expand:Factions",
+	HOLIDAYS = "Expand:Holidays",
+	PROFESSIONS = "Expand:Professions",
+	PET_BATTLES = "Expand:BattlePets",
+	QUESTS = "Expand:Quests",
+	RARES = "Expand:Rares",
+	VENDORS = "Expand:Vendors",
+	ZONE_DROPS = "Expand:ZoneDrops",
+}) do
+	local headerID = rawget(app.HeaderConstants, name)
+	if headerID then HeaderSkipSettings[headerID] = setting end
+end
+-- (zones list their Battle Pets under the Battle Pets filter as well)
+local FilterSkipSettings = {
+	[101] = "Expand:BattlePets",
 };
+local ExpandHeaderSettings = {};
+for _,setting in pairs(HeaderSkipSettings) do ExpandHeaderSettings[setting] = true end
+for _,setting in pairs(FilterSkipSettings) do ExpandHeaderSettings[setting] = true end
+local HeaderSkipKeys, FilterSkipKeys = {}, {};
+local function UpdateHeaderSkipKeys()
+	local GetTooltipSetting = app.Settings.GetTooltipSetting
+	for id,setting in pairs(HeaderSkipSettings) do
+		HeaderSkipKeys[id] = not GetTooltipSetting(app.Settings, setting) or nil
+	end
+	for id,setting in pairs(FilterSkipSettings) do
+		FilterSkipKeys[id] = not GetTooltipSetting(app.Settings, setting) or nil
+	end
+end
 local ObjectSkipKeys = {
 	[375368] = true,	-- Creation Catalyst Console
 	[382621] = true,	-- Revival Catalyst Console
@@ -594,6 +721,7 @@ end
 local ShouldSkipAutoExpandForKey = setmetatable({
 	def_headerID = function(group) return HeaderSkipKeys[group.headerID]; end,
 	def_objectID = function(group) return ObjectSkipKeys[group.objectID]; end,
+	def_filterID = function(group) return FilterSkipKeys[group.filterID]; end,
 	-- Item/Difficulty as Headers should not expand
 	itemID = app.ReturnTrue,
 	def_difficultyID = function(group)
@@ -635,17 +763,23 @@ app.AddEventHandler("Settings.OnSet", function(container,key,val)
 	if key == "Expand:Difficulty" then
 		ShouldSkipAutoExpandForKey.difficultyID = val and ShouldSkipAutoExpandForKey.def_difficultyID or nil
 	elseif key == "Expand:MiniList" then
+		DoExpansion = val
 		ShouldSkipAutoExpandForKey.headerID = val and ShouldSkipAutoExpandForKey.def_headerID or nil
 		ShouldSkipAutoExpandForKey.objectID = val and ShouldSkipAutoExpandForKey.def_objectID or nil
+		ShouldSkipAutoExpandForKey.filterID = val and ShouldSkipAutoExpandForKey.def_filterID or nil
+	elseif ExpandHeaderSettings[key] then
+		UpdateHeaderSkipKeys()
 	end
 end)
 app.AddEventHandler("OnLoad", function()
+	UpdateHeaderSkipKeys()
 	local doDiffExpand = app.Settings:GetTooltipSetting("Expand:Difficulty")
 	ShouldSkipAutoExpandForKey.difficultyID = doDiffExpand and ShouldSkipAutoExpandForKey.def_difficultyID or nil
 
 	DoExpansion = app.Settings:GetTooltipSetting("Expand:MiniList")
 	ShouldSkipAutoExpandForKey.headerID = DoExpansion and ShouldSkipAutoExpandForKey.def_headerID or nil
 	ShouldSkipAutoExpandForKey.objectID = DoExpansion and ShouldSkipAutoExpandForKey.def_objectID or nil
+	ShouldSkipAutoExpandForKey.filterID = DoExpansion and ShouldSkipAutoExpandForKey.def_filterID or nil
 end)
 -- Returns true if any subgroup of the provided group is currently expanded, otherwise nil
 local function HasExpandedSubgroup(group)
@@ -654,42 +788,34 @@ local function HasExpandedSubgroup(group)
 	local g = group.g
 	if not g then return end
 
+	-- (all of them take on a 2 of the group itself)
+	if GetExpandedState(group) == EXPAND_ALL then return true end
 	for i=1,#g do
 		-- dont need recursion since a group has to be expanded for a subgroup to be visible within it
-		if g[i].expanded then
+		if GetExpandedState(g[i], false) then
 			return true;
 		end
 	end
 end
-local function HandleExpandSelfAndMatchingSubGroups(group, expanded, remaining)
+-- Expands the sub-group which has all of what the expanded group is missing, and so on inside of it
+local function HandleExpandSelfAndMatchingSubGroups(group, remaining)
 	local g = group.g
-	local expanded = expanded or group.expanded
-	if not g or not expanded or app.IsComplete(group) then return end
+	if not g or app.IsComplete(group) then return end
+	local state = GetExpandedState(group)
+	-- (one which expands everything below it shows those already)
+	if not state or state == EXPAND_ALL then return end
 
 	remaining = remaining or (group.total - group.progress)
 	local o
 	for i=1,#g do
 		o = g[i]
-		if remaining == (o.total - o.progress) then
-			o.expanded = expanded
-			HandleExpandSelfAndMatchingSubGroups(o, expanded, remaining)
+		-- (not one which is only opened by itself: a Dynamic Category lists again what is next to it, e.g. All Recipes)
+		if remaining == (o.total - o.progress) and not o.collapsedByDefault then
+			-- (one which is expanded already keeps how it is)
+			if not o.expanded then o.expanded = 1 end
+			HandleExpandSelfAndMatchingSubGroups(o, remaining)
 			break
 		end
-	end
-end
-local function ForceExpandGroupsRecursively(group, expanded)
-	local g = group.g
-	-- app.PrintDebug("EGR.F",app:SearchLink(group),expanded)
-	if not g then return end
-	-- groups marked 'collapsedByDefault' stay collapsed through the first forced expansion only (e.g. a new popout)
-	if expanded and group.collapsedByDefault then
-		group.collapsedByDefault = nil
-		group.expanded = nil
-		return
-	end
-	group.expanded = expanded
-	for i=1,#g do
-		ForceExpandGroupsRecursively(g[i], expanded);
 	end
 end
 local IgnoreSavedExpansionTypes = {
@@ -747,7 +873,7 @@ local function ExpandGroupsRecursively(group, expanded, force)
 	expanded = expanded and true or nil
 	-- app.PrintDebug("EGR",app:SearchLink(group),expanded,force)
 	if force then
-		ForceExpandGroupsRecursively(group, expanded);
+		SetExpandedAll(group, expanded);
 	else
 		ConditionallyExpandGroupsRecursively(group, expanded);
 	end
@@ -762,7 +888,7 @@ local PortaitSettingsCache = setmetatable({}, {__index = app.ReturnTrue });
 local function SetPortraitIcon(self, data)
 	local icon = data.icon;
 	-- Quests started by an item show that item's icon rather than the quest giver's portrait
-	if PortaitSettingsCache.ALL and (not icon or PortaitSettingsCache[data.key]) and not (icon and data.qss) then
+	if PortaitSettingsCache.ALL and (not icon or PortaitSettingsCache[data.key]) and not (icon and (data.qs or data.qss)) then
 		local displayID = app.GetDisplayID(data);
 		if displayID then
 			if self.context ~= "displayID" or self.texture ~= displayID then
@@ -850,11 +976,15 @@ local function SetPortraitIcon(self, data)
 	end
 	return true
 end
-app.AddEventHandler("OnSettingsRefreshed", function()
+-- Caches the settings used to draw the rows. Filled on OnStartup as well: the settings are first refreshed
+-- (OnSettingsRefreshed) only once one changes, so the rows drawn after login would go without them until then
+local function CacheWindowSettings()
 	AdjustRowIndents = app.Settings:GetTooltipSetting("Adjust:RowIndents");
 	PortaitSettingsCache.ALL = app.Settings:GetTooltipSetting("IconPortraits");
 	PortaitSettingsCache.questID = app.Settings:GetTooltipSetting("IconPortraitsForQuests");
-end);
+end
+app.AddEventHandler("OnStartup", CacheWindowSettings)
+app.AddEventHandler("OnSettingsRefreshed", CacheWindowSettings)
 
 -- Row & Group Processing Functions
 local function CalculateRowBack(data)
@@ -1004,8 +1134,10 @@ local function RedrawRowTooltip()
 			-- force tooltip to refresh since the scroll has changed but the tooltip is still visible
 			local OnLeave = row:GetScript("OnLeave")
 			local OnEnter = row:GetScript("OnEnter")
-			OnLeave(row)
+			-- rebuild in place: hiding the tooltip would blank its model preview for a frame
+			OnLeave(row, "redraw")
 			OnEnter(row)
+			GameTooltip.ATT_RedrawReference = nil
 		end
 	end
 end
@@ -1090,13 +1222,22 @@ end
 
 local function HandleLeftClickDefault(self, reference, window)
 	if self.index > 0 then
-		reference.expanded = not reference.expanded;
-		HandleExpandSelfAndMatchingSubGroups(reference, reference.expanded)
+		if GetExpandedState(reference) then
+			reference.expanded = false;
+		else
+			-- One in a group which expands everything below it takes that on again, otherwise it is expanded by itself
+			if InheritsExpandAll(reference) and not reference.collapsedByDefault then
+				reference.expanded = nil;
+			else
+				reference.expanded = 1;
+			end
+			HandleExpandSelfAndMatchingSubGroups(reference)
+		end
 		window:Update();
 	else
-		if not reference.expanded then
-			reference.expanded = true;
-			HandleExpandSelfAndMatchingSubGroups(reference, reference.expanded)
+		if not GetExpandedState(reference) then
+			reference.expanded = 1;
+			HandleExpandSelfAndMatchingSubGroups(reference)
 			window:Update();
 		end
 		if window:IsMovable() then
@@ -1243,8 +1384,15 @@ local function HandleLeftClickControl(self, reference, window)
 		if self.index < 1 then
 			window.fullCollapsed = HasExpandedSubgroup(reference);
 		end
-		-- always expand if collapsed or if clicked the header and all immediate subgroups are collapsed, otherwise collapse
-		ExpandGroupsRecursively(reference, not reference.expanded or (self.index < 1 and not window.fullCollapsed), true);
+		-- the header: expand if all immediate subgroups are collapsed, otherwise collapse.
+		-- any other group: expand everything unless that is what it does already, otherwise collapse
+		local expand
+		if self.index < 1 then
+			expand = not window.fullCollapsed
+		else
+			expand = GetExpandedState(reference) ~= EXPAND_ALL
+		end
+		ExpandGroupsRecursively(reference, expand, true);
 		window:Update();
 		return true;
 	end
@@ -1270,11 +1418,17 @@ end
 local function HandleRightClickAlt(self, reference, window)
 	app.AddTomTomWaypoint(reference)
 end
+local function HandleRightClickControl(self, reference, window)
+	-- Ctrl Right Click on a data row adds it to (or removes it from) the Shortcuts at the top of the Main list
+	if self.index > 0 and app.ToggleShortcut then
+		return app.ToggleShortcut(reference)
+	end
+end
 
 ClickHandlers = {
 	RightButton = {
 		{handler = HandleRightClickDefault},
-		-- {ctrl = 1, handler = nil},
+		{ctrl = 1, handler = HandleRightClickControl},
 		-- {shift = 1, ctrl = 1, handler = nil},
 		{shift = 1, handler = HandleRightClickShift},
 		{alt = 1, handler = HandleRightClickAlt},
@@ -1344,6 +1498,8 @@ local function AddQuestInfoToTooltip(info, quests, reference)
 end
 local function RowOnEnter(self)
 	local reference = self.ref;
+	-- Lets a click on an Objective use its quest item (see Quest Items.lua)
+	local questItemID = app.UpdateQuestItemButton(self);
 	-- app.PrintDebug("RowOnEnter",app:SearchLink(reference),reference and reference.working,GameTooltip.ATT_IsRefreshing,GameTooltip.ATT_AttachComplete,GameTooltip.ATT_IsModifierKeyDown)
 	if not reference then return; end
 	reference.working = nil;
@@ -1361,7 +1517,7 @@ local function RowOnEnter(self)
 	else
 		tooltip.ATT_IsModifierKeyDown = modifier;
 		tooltip.ATT_IsRefreshing = true;
-		tooltip:ClearATTReferenceTexture();
+		tooltip:ClearATTReferenceTexture(tooltip.ATT_RedrawReference == reference);
 	end
 
 	-- Always display tooltip data when viewing information from our windows.
@@ -1427,7 +1583,7 @@ local function RowOnEnter(self)
 	-- Further conditional texts that can be displayed
 
 	if app.Settings:GetTooltipSetting("Show:TooltipHelp") then
-		if reference.g then
+		if reference.g and not reference.HideRowInstructions then
 			-- If we're at the Auction House
 			if (AuctionFrame and AuctionFrame:IsShown()) or (AuctionHouseFrame and AuctionHouseFrame:IsShown()) then
 				tooltipInfo[#tooltipInfo + 1] = {
@@ -1442,6 +1598,12 @@ local function RowOnEnter(self)
 		if reference.questID then
 			tooltipInfo[#tooltipInfo + 1] = {
 				left = L.QUEST_ROW_INSTRUCTIONS,
+			}
+		end
+		if questItemID then
+			-- (rawget: databases which aren't rebuilt yet don't have this text)
+			tooltipInfo[#tooltipInfo + 1] = {
+				left = (rawget(L, "QUEST_ITEM_ROW_INSTRUCTIONS") or "Left Click to use %s"):format(select(2, app.WOWAPI.GetItemInfo(questItemID)) or ("item:" .. questItemID)),
 			}
 		end
 	end
@@ -1551,16 +1713,26 @@ local function RowOnEnter(self)
 	tooltip.ATT_AttachComplete = not working and tooltip.ATT_AttachComplete ~= false
 	-- app.PrintDebug("RowOnEnter.Complete",reference.hash,tooltip.ATT_AttachComplete,working)
 	if not tooltip.ATT_AttachComplete then
-		Callback(RedrawRowTooltip)
+		-- data is still loading: retry shortly instead of rebuilding the tooltip every frame
+		DelayedCallback(RedrawRowTooltip, 0.1)
 	end
 end
-local function RowOnLeave(self)
+local function RowOnLeave(self, redraw)
+	-- The mouse is still on the row, only the button for its quest item is in between (see Quest Items.lua)
+	if redraw ~= "redraw" and app.IsQuestItemButtonOver(self) then return; end
 	local reference = self.ref;
 	if reference then reference.working = nil; end
 	app.ActiveRowReference = nil;
 	GameTooltip.ATT_AttachComplete = nil;
 	GameTooltip.ATT_IsRefreshing = nil;
 	GameTooltip.ATT_IsModifierKeyDown = nil;
+	-- RedrawRowTooltip enters the row again right away, so leave the tooltip shown
+	if redraw == "redraw" then
+		GameTooltip.ATT_RedrawReference = reference;
+		return;
+	end
+	app.HideQuestItemButton();
+	GameTooltip.ATT_RedrawReference = nil;
 	GameTooltip:ClearATTReferenceTexture();
 	GameTooltip:ClearLines();
 	GameTooltip:Hide();
@@ -1818,10 +1990,22 @@ function app:BuildFlatSearchResponseForField(groups, field, t)
 	end, t);
 end
 
+-- A search through every group for the data of a window pauses along with an Update of that window which is spread
+-- over many frames (see app.PauseUpdateIfDue). When that Update is cancelled while it is paused, nothing is returned
+local SearchCalls, SearchCancelled = 0, nil
 local function InternalBuildSearchFilteredResponse(groups, filter)
 	if groups then
 		local t;
 		for i,group in ipairs(groups) do
+			if SearchCancelled then return; end
+			SearchCalls = SearchCalls + 1;
+			if SearchCalls >= 64 then
+				SearchCalls = 0;
+				if app.PauseUpdateIfDue() then
+					SearchCancelled = true;
+					return;
+				end
+			end
 			if not group.IgnoreBuildRequests then
 				if filter(group) then
 					if not t then t = {}; end
@@ -1840,23 +2024,32 @@ local function InternalBuildSearchFilteredResponse(groups, filter)
 		return t;
 	end
 end
+local function BuildSearchFilteredResponse(groups, filter)
+	SearchCancelled = nil;
+	local t = InternalBuildSearchFilteredResponse(groups, filter);
+	if SearchCancelled then
+		SearchCancelled = nil;
+		return;
+	end
+	return t;
+end
 function app:BuildSearchFilteredResponse(...)
-	return InternalBuildSearchFilteredResponse(...);
+	return BuildSearchFilteredResponse(...);
 end
 function app:BuildSearchResponse(groups, field, value)
 	if field == "requireSkill" then
-		return InternalBuildSearchFilteredResponse(groups, function(group)
+		return BuildSearchFilteredResponse(groups, function(group)
 			local v = group[field];
 			return v and (v == value or app.SkillDB.SpellToSkill[app.SkillDB.SpecializationSpells[v] or 0] == value);
 		end);
 	else
-		return InternalBuildSearchFilteredResponse(groups, function(group)
+		return BuildSearchFilteredResponse(groups, function(group)
 			return group[field] == value;
 		end);
 	end
 end
 function app:BuildSearchResponseForField(groups, field)
-	return InternalBuildSearchFilteredResponse(groups, function(group)
+	return BuildSearchFilteredResponse(groups, function(group)
 		return group[field];
 	end);
 end
@@ -1888,6 +2081,8 @@ local function OnMouseWheelForWindow(self, delta)
 		delta = delta * (self.ScrollBar.VisibleRows or 1)
 	end
 	-- app.PrintDebug("MouseScroll",delta,"from",self.ScrollBar.CurrentIndex)
+	-- (scrolling by hand wins over a row which was to be kept in place, see PinRow)
+	self.PinInfo = nil
 	self.ScrollBar:SetValue(self.ScrollBar.CurrentIndex - delta);
 end
 local function OnScrollBarValueChanged(self, value)
@@ -1899,17 +2094,275 @@ local function OnScrollBarValueChanged(self, value)
 	end
 end
 local VisibilityFilter, SortGroup
-local function ProcessGroup(data, object)
+-- 'inherited': whether the group above it passes down a 2 (see Expand States), when that is known already
+local function ProcessGroup(data, object, inherited)
 	if not VisibilityFilter(object) then return end
 	data[#data + 1] = object;
-	local g = object.expanded and object.g
+	local state = GetExpandedState(object, inherited)
+	local g = state and object.g
 	if not g then return; end
 	-- Delayed sort operation for this group prior to being shown
 	local sortType = object.SortType;
 	if sortType then SortGroup(object, sortType); end
+	inherited = state == EXPAND_ALL
 	for i=1,#g do
-		ProcessGroup(data, g[i]);
+		ProcessGroup(data, g[i], inherited);
 	end
+end
+-- Pausable Updates (windows with 'PausableUpdate', i.e. the Main list)
+-- The full Update of the window's data is spread over many frames, see StartPausableUpdate in DataHandling
+local PAUSED_UPDATE_BUDGET_MS, PAUSED_UPDATE_BUDGET_HIDDEN_MS = 20, 8
+-- (while a window which is shown has nothing but early rows to show: whoever opened it is waiting for it)
+local PAUSED_UPDATE_BUDGET_EARLY_MS = 40
+-- Early Rows (windows with 'GetEarlyRow', i.e. the Main list)
+-- A window whose full Update is spread over many frames has no rows to show until that is done the first time.
+-- Such a window can show its top-level groups right away instead: each as a stand-in row the window provides
+-- (GetEarlyRow(group): a row of its own with what it remembers of the group, or false to leave it out) until the
+-- Update is done with that group, and as the group itself from then on.
+-- The Update goes through the groups in order, and a group it has yet to start is marked: its 'visible' is this
+-- value, which the Update replaces when it starts on the group. The last group which isn't marked is the one being
+-- Updated, and everything ahead of it is done. (A group which Updates itself without touching 'visible' keeps the
+-- mark, and gets back what it had once the Update is over.)
+local EARLY_ROW_PENDING = {}
+local function GetLastStartedEarlyRow(g)
+	for i=#g,1,-1 do
+		if g[i].visible ~= EARLY_ROW_PENDING then return i end
+	end
+	return 0
+end
+local function MarkEarlyRows(self)
+	local prior = self.__earlyRowsPrior
+	if not prior then
+		prior = {}
+		self.__earlyRowsPrior = prior
+	end
+	self.__earlyRows = self.__earlyRows or {}
+	self.__earlyRowsLast = nil
+	local g = self.data.g
+	if not g then return end
+	local o, visible
+	for i=1,#g do
+		o = g[i]
+		visible = o.visible
+		if visible ~= EARLY_ROW_PENDING then
+			-- (false for nothing: a group which is new here has none to get back either)
+			prior[o] = visible or false
+			o.visible = EARLY_ROW_PENDING
+		end
+	end
+end
+local function EndEarlyRows(self)
+	self.__earlyRows = nil
+	local prior = self.__earlyRowsPrior
+	if not prior then return end
+	self.__earlyRowsPrior = nil
+	for o,visible in pairs(prior) do
+		if o.visible == EARLY_ROW_PENDING then o.visible = visible or nil end
+	end
+end
+local function BuildEarlyRows(self, rowData, data)
+	wipearray(rowData)
+	rowData[1] = data
+	local g = data.g
+	if not g then return end
+	local standIns = self.__earlyRows
+	local last = GetLastStartedEarlyRow(g)
+	self.__earlyRowsLast = last
+	VisibilityFilter, SortGroup = self.VisibilityFilter or app.VisibilityFilter, app.SortGroup
+	local o, row
+	local inherited = GetExpandedState(data) == EXPAND_ALL
+	for i=1,#g do
+		o = g[i]
+		if i < last then
+			ProcessGroup(rowData, o, inherited)
+		else
+			row = standIns[o]
+			if row == nil then
+				row = self:GetEarlyRow(o) or false
+				standIns[o] = row
+			end
+			if row then rowData[#rowData + 1] = row end
+		end
+	end
+end
+local PausedUpdateRunner
+-- While the Update of a window is spread over many frames, the totals of its root group are incomplete. Until it is
+-- done, that group has a 'summaryText' of its own instead, which says how far along the Update is once that is known
+-- (see GetPausableUpdatePercent in DataHandling).
+-- Called for each step of the Update. The row is only drawn anew when the text changes.
+local function ShowPausedUpdateProgress(self, update)
+	-- (replaced by another one during its own step: nothing would give the group its text back)
+	if self.__pausedUpdate ~= update then return end
+	local percent = app.GetPausableUpdatePercent(update)
+	-- (the game's own localized "Processing...")
+	local text = "|TInterface\\Icons\\INV_Misc_PocketWatch_01:0|t " .. (BLIZZARD_STORE_PROCESSING or "...")
+	if percent then text = text .. " " .. percent .. "%" end
+	local group = update.group
+	local current = rawget(group, "summaryText")
+	if current == text then return end
+	-- (a text the group had by itself, or was given by its OnUpdate meanwhile, is kept for afterwards)
+	if current ~= update.progressText then update.priorSummaryText = current end
+	update.progressText = text
+	group.summaryText = text
+	if self:IsShown() then
+		local row = self.Container.rows[1]
+		if row.ref == group then SetRowData(self, row, group) end
+	end
+end
+-- Forgets the Update of the window which is spread over many frames, if any, and gives its root group back the
+-- 'summaryText' it had (usually none of its own, so that the one of its Class shows again).
+-- Has to be used wherever such an Update ends, is cancelled or is replaced by another
+local function ClearPausedUpdate(self)
+	local update = self.__pausedUpdate
+	if not update then return end
+	self.__pausedUpdate = nil
+	local text = update.progressText
+	if text and rawget(update.group, "summaryText") == text then
+		update.group.summaryText = update.priorSummaryText
+	end
+end
+local function ReplayDeferredUpdates(deferred, from)
+	local DirectGroupUpdate = app.DirectGroupUpdate
+	for i=from,math.min(#deferred, from + 9) do
+		DirectGroupUpdate(deferred[i])
+	end
+end
+local function CompletePausedUpdate(self, update)
+	ClearPausedUpdate(self)
+	EndEarlyRows(self)
+	-- the remaining part of the Update (rows, events, OnUpdate of the window) happens as usual
+	self.__pausedUpdateDone = true
+	self:ForceUpdate(true)
+	self.__pausedUpdateDone = nil
+	-- then apply the changes which happened inside the window in the meantime, a few each frame
+	local deferred = update.deferred
+	if deferred then
+		update.deferred = nil
+		for i=1,#deferred,10 do
+			PausedUpdateRunner.Run(ReplayDeferredUpdates, deferred, i)
+		end
+	end
+end
+-- The Awaited Window
+-- The pausable Updates of the windows run one after the other, and the one of a hidden window with a small budget:
+-- nobody is waiting for it. Unless somebody is: a Dynamic Category which was just clicked shows what its window
+-- lists, and without this that click did nothing until every window ahead of it was done. The window which is
+-- awaited goes first, whoever's turn it is, with the budget of a window which is shown.
+local AwaitedWindow, AwaitedUntil = nil, 0
+local AWAITED_SECONDS = 15
+-- (each window has these as window:IsAwaited() and window:AwaitUpdate(), see FieldDefaults)
+local function IsWindowAwaited(window)
+	return AwaitedWindow == window and GetTimePreciseSec() < AwaitedUntil
+end
+-- Says that someone is waiting for the Update of the window, and starts the one it has pending
+local function AwaitWindowUpdate(window)
+	AwaitedWindow, AwaitedUntil = window, GetTimePreciseSec() + AWAITED_SECONDS
+	if window.UpdateInBackground then window:UpdateInBackground() end
+end
+-- The last window other than the Main list which started such an Update while it was shown. The Main list takes far
+-- longer than any of them, so it lets that one go first instead of keeping it waiting (the Mini List, usually)
+local ShownWindow
+local function ContinuePausedUpdate(self, update)
+	-- replaced or finished in the meantime
+	if self.__pausedUpdate ~= update then return end
+	-- the window got other data in the meantime (a Mini List in another zone): that one has yet to be Updated
+	if update.group ~= self.data then
+		app.CancelPausableUpdate(update)
+		ClearPausedUpdate(self)
+		EndEarlyRows(self)
+		return
+	end
+	-- Is someone waiting for another window? Then this frame goes to that one, and this one keeps its turn
+	local awaited = AwaitedWindow
+	if awaited and awaited ~= self then
+		local awaitedUpdate = awaited.__pausedUpdate
+		if awaitedUpdate and IsWindowAwaited(awaited) then
+			ContinuePausedUpdate(awaited, awaitedUpdate)
+			PausedUpdateRunner.RepeatNextFrame()
+			return
+		end
+	end
+	if self.IsTopLevel and ShownWindow and not IsWindowAwaited(self) then
+		local shownUpdate = ShownWindow.__pausedUpdate
+		if shownUpdate and ShownWindow:IsShown() then
+			ContinuePausedUpdate(ShownWindow, shownUpdate)
+			PausedUpdateRunner.RepeatNextFrame()
+			return
+		end
+	end
+	local budget = self.__earlyRows and PAUSED_UPDATE_BUDGET_EARLY_MS or PAUSED_UPDATE_BUDGET_MS
+	if not self:IsShown() and not IsWindowAwaited(self) then
+		-- nobody is waiting for it
+		if InCombatLockdown() then
+			-- (to the back of the queue: there can be many hidden windows waiting, and a window which is shown
+			-- must not wait behind them until combat is over)
+			PausedUpdateRunner.Run(ContinuePausedUpdate, self, update)
+			return
+		end
+		budget = PAUSED_UPDATE_BUDGET_HIDDEN_MS
+	end
+	-- (the rows are built in a frame of their own: together with the last part of the Update that frame would be too long)
+	if update.walked then
+		-- app.PrintDebug("PU:Complete",self.Suffix,"after",GetTimePreciseSec() - update.dbgStart)
+		CompletePausedUpdate(self, update)
+		return
+	end
+	local Timing = app.Timing
+	local started = Timing and Timing.Enabled and Timing.Begin()
+	-- if not update.dbgSteps then
+	-- 	update.dbgSteps = 0
+	-- 	app.PrintDebug("PU:FirstStep",self.Suffix,"waited",GetTimePreciseSec() - update.dbgStart)
+	-- end
+	-- update.dbgSteps = update.dbgSteps + 1
+	self:ToggleExtraFilters(true)
+	local done = app.ContinuePausableUpdate(update, budget)
+	self:ToggleExtraFilters()
+	-- (which window a long step belongs to: one which builds what it lists in one go shows up here)
+	if started then Timing.End("window sliced update: " .. tostring(self.Suffix), started) end
+	if done then
+		-- app.PrintDebug("PU:Walked",self.Suffix,"steps",update.dbgSteps,"groups",update.count,"after",GetTimePreciseSec() - update.dbgStart)
+		update.walked = true
+	elseif self.__earlyRows and self:IsShown() then
+		-- the Update is done with another of the groups which are shown as early rows: show that group itself now
+		local g = update.group.g
+		if g and GetLastStartedEarlyRow(g) ~= self.__earlyRowsLast then self:Update() end
+	end
+	ShowPausedUpdateProgress(self, update)
+	PausedUpdateRunner.RepeatNextFrame()
+end
+local function StartPausedUpdate(self)
+	if not PausedUpdateRunner then PausedUpdateRunner = app.CreateRunner("window-update") end
+	-- (this also cancels a previous one for the window)
+	local update = app.StartPausableUpdate(self.data)
+	-- (for debugging how long these Updates wait and take: enable all of the 'dbg' and 'PU:' lines together)
+	-- update.dbgStart = GetTimePreciseSec()
+	-- app.PrintDebug("PU:Start",self.Suffix,self.__pausedUpdate and "RESTARTED" or "NEW")
+	ClearPausedUpdate(self)
+	self.__pausedUpdate = update
+	if not self.IsTopLevel and self:IsShown() then ShownWindow = self end
+	self.HasPendingUpdate = true
+	ShowPausedUpdateProgress(self, update)
+	-- Early rows, where the window has them and no rows of an earlier Update to keep showing meanwhile
+	local rowData = self.rowData
+	if self.GetEarlyRow and (self.__earlyRows or not rowData or #rowData <= 1) then
+		MarkEarlyRows(self)
+	else
+		EndEarlyRows(self)
+	end
+	PausedUpdateRunner.Run(ContinuePausedUpdate, self, update)
+end
+-- Runs the function (with up to 2 parameters) in a frame of its own, once the pausable Updates which are in progress are done
+-- 'window' is who it is for: while that is hidden, the function waits until combat is over
+local function RunAfterPausedUpdatesStep(window, func, a, b)
+	if window and InCombatLockdown() and not window:IsShown() then
+		PausedUpdateRunner.RepeatNextFrame()
+		return
+	end
+	func(a, b)
+end
+app.RunAfterPausedUpdates = function(window, func, a, b)
+	if not PausedUpdateRunner then PausedUpdateRunner = app.CreateRunner("window-update") end
+	PausedUpdateRunner.Run(RunAfterPausedUpdatesStep, window, func, a, b)
 end
 local function ApplyAlphaForWindow(self)
 	if self:IsMouseOver() then
@@ -2117,6 +2570,30 @@ local FieldDefaults = {
 			self.ScrollBar.VisibleRows = rowCount - 1
 		end
 	end,
+	-- Keeps the row of 'ref' where it is on screen through the next Update of the list, by scrolling to wherever
+	-- that Update moved it. With 'at': puts it where the row of 'at' is now (the row which takes the place of one
+	-- that is about to move away). Nothing happens when that place isn't on screen or the row is gone afterwards.
+	PinRow = function(self, ref, at)
+		local pin = self.PinInfo
+		-- (pinned again before the Update came: where it was pinned first is where it stays)
+		if pin and pin.ref == ref then
+			pin.time = GetTimePreciseSec()
+			return
+		end
+		local rowData = self.rowData
+		if not rowData then return end
+		at = at or ref
+		local current = self.ScrollBar.CurrentIndex
+		for i=2,#rowData do
+			if rowData[i] == at then
+				local row = i - current + 1
+				if row >= 2 and row <= (self.rowCount or 0) then
+					self.PinInfo = { ref = ref, row = row, time = GetTimePreciseSec() }
+				end
+				return
+			end
+		end
+	end,
 	ScrollTo = function(self, field, value)
 		self.ScrollInfo = { field, value }
 	end,
@@ -2150,10 +2627,20 @@ local FieldDefaults = {
 	AssignChildren = function(self)
 		app.AssignChildren(self.data);
 	end,
+	-- Completes the Update of the window now when it is being done over many frames
+	FinishUpdate = function(self)
+		local update = self.__pausedUpdate
+		if not update then return end
+		self:ToggleExtraFilters(true)
+		local done = app.ContinuePausableUpdate(update)
+		self:ToggleExtraFilters()
+		if done then CompletePausedUpdate(self, update) end
+	end,
 	DefaultUpdate = function(self, force)
 		local data = self.data;
 		if not data then return; end
 		local visible = self:IsShown();
+		local forced = force
 		force = force or self.HasPendingUpdate;
 		-- app.PrintDebug(app.Modules.Color.Colorize("Update:", app.DefaultColors.ATT),self.Suffix,
 		-- 	force and "FORCE" or "SOFT",
@@ -2161,6 +2648,36 @@ local FieldDefaults = {
 		-- 	self.HasPendingUpdate and "PENDING" or "")
 		if force or visible then
 			local rowData = self.rowData
+			local pausedUpdateDone = self.__pausedUpdateDone
+			if not pausedUpdateDone and not self.doesOwnUpdate and force then
+				if self.PausableUpdate and not self.__syncUpdate then
+					-- The full Update is done over many frames: start it, unless there's one in progress which is still good
+					-- (the root of a window is always expanded, as everything in it is when it was given a 2)
+					if not data.expanded then data.expanded = true; end
+					local pausedUpdate = self.__pausedUpdate
+					local otherData = pausedUpdate and pausedUpdate.group ~= data
+					if forced or not pausedUpdate or otherData then StartPausedUpdate(self) end
+					-- Keep the current rows until it is done, unless they are of other data
+					if not rowData then
+						rowData = {}
+						self.rowData = rowData
+					elseif #rowData > 0 and (otherData or rowData[1] ~= data) then
+						wipearray(rowData)
+					end
+					if self.__earlyRows and visible then
+						-- nothing to keep: its top-level groups, as far as the Update is with them (see Early Rows)
+						BuildEarlyRows(self, rowData, data)
+					elseif #rowData < 1 then
+						rowData[1] = data
+					end
+					return true
+				elseif self.__pausedUpdate then
+					-- being updated in one go instead
+					app.CancelPausableUpdate(self.__pausedUpdate)
+					ClearPausedUpdate(self)
+					EndEarlyRows(self)
+				end
+			end
 			if not rowData then
 				rowData = {};
 				self.rowData = rowData
@@ -2168,9 +2685,16 @@ local FieldDefaults = {
 				wipearray(rowData)
 			end
 
+			local Timing = app.Timing
+			local started = Timing and Timing.Enabled and Timing.Begin()
 			local didUpdate
-			data.expanded = true;
-			if not self.doesOwnUpdate and force then
+			if not data.expanded then data.expanded = true; end
+			if pausedUpdateDone then
+				-- (a new stamp, so that what reacted to the Update when it began does so again now that it is complete)
+				data.TLUG = GetTimePreciseSec()
+				self.HasPendingUpdate = nil;
+				didUpdate = true
+			elseif not self.doesOwnUpdate and force then
 				self:ToggleExtraFilters(true)
 				-- app.PrintDebug(app.Modules.Color.Colorize("TLUG", app.Colors.Time),self.Suffix)
 				app.TopLevelUpdateGroup(data);
@@ -2215,6 +2739,11 @@ local FieldDefaults = {
 			end
 
 			-- app.PrintDebugPrior("Update:Done")
+			if started then
+				Timing.End((pausedUpdateDone and "window paused update end: " or didUpdate and "window full update: " or "window rows: ") .. self.Suffix, started)
+			end
+			-- (the rows are what they will be: a row which was to be kept in place can be, see DefaultRefresh)
+			if self.PinInfo then self.PinInfo.ready = true end
 			app.HandleEvent("OnWindowUpdated", self, self.Suffix, didUpdate)
 			return true;
 		end
@@ -2279,6 +2808,27 @@ local FieldDefaults = {
 				end
 			end
 
+			-- Is there a row to keep where it was on screen? (see PinRow)
+			local pin = self.PinInfo
+			if pin and pin.ready then
+				self.PinInfo = nil
+				-- (not one from long ago whose Update never came)
+				if GetTimePreciseSec() - pin.time < 5 then
+					local pinned = pin.ref
+					for i=2,totalRowCount do
+						if rowData[i] == pinned then
+							local _, maxValue = self.ScrollBar:GetMinMaxValues()
+							local scrollIndex = math.max(1, math.min(i - pin.row + 1, maxValue or 1))
+							if self.ScrollBar.CurrentIndex ~= scrollIndex then
+								self.ScrollBar:SetValue(scrollIndex)
+								return
+							end
+							break
+						end
+					end
+				end
+			end
+
 			-- Redraw the data into the rows
 			self:Redraw()
 
@@ -2326,6 +2876,8 @@ local FieldDefaults = {
 		local container = self.Container;
 		local rows = container.rows;
 
+		local Timing = app.Timing
+		local started = Timing and Timing.Enabled and Timing.Begin()
 		-- Ensure that the first row doesn't move out of position.
 		SetRowData(self, rows[1], rowData[1]);
 
@@ -2341,6 +2893,7 @@ local FieldDefaults = {
 			SetRowData(self, rows[i], rowData[current]);
 			current = current + 1;
 		end
+		if started then Timing.End("window redraw: " .. self.Suffix, started) end
 		-- app.PrintDebugPrior(app.Modules.Color.Colorize("Redraw:", app.DefaultColors.TooltipLore),self.Suffix)
 	end,
 	OnInactiveAlphaChanged = function(self, value)
@@ -2415,9 +2968,15 @@ local FieldDefaults = {
 local function CheckOpenWindowsForCompletion()
 	for suffix,window in pairs(app.Windows) do
 		-- app.PrintDebug("check window complete",suffix,window:IsVisible(),window.AllowCompleteSound,window.PlayCompleteSound,window.data.total,app.IsComplete(window.data))
-		if not window.PlayCompleteSound and window:IsVisible() and window.data.total > 0 and app.IsComplete(window.data) then
+		-- a window can be shown before it has data (e.g. a popout still being built)
+		local data = window.data
+		if data and not window.PlayCompleteSound and window:IsVisible() and (data.total or 0) > 0 and app.IsComplete(data) then
 			if window.AllowCompleteSound then
 				app.Audio:PlayCompleteSound()
+				if app.Settings:GetTooltipSetting("Report:CompletedCategories") then
+					local text = data.text or window.Suffix
+					app.print((rawget(app.L, "REPORT_COMPLETED_CATEGORY") or "%s is now complete!"):format(tostring(text)))
+				end
 			end
 			window.PlayCompleteSound = true
 		end
@@ -2486,6 +3045,32 @@ local function SetupCommandsForDefinition(definition)
 		if not definition.HelpText then help.SettingsName = definition.SettingsName or suffix end
 		for i=1,#commands do
 			app.ChatCommands.Add(commands[i], windowCmdHandler, help)
+		end
+	end
+	-- Whatever works as /att[name] also works as /att [name]: for each direct command which no command of
+	-- /att has the name of yet (one which is added later takes its place)
+	if definition.Commands then
+		local toggleHandler = function(args, params)
+			local window = app:GetWindow(suffix)
+			if args and #args > 0 then
+				window:ProcessCommand(args, params)
+			else
+				window:Toggle()
+			end
+		end
+		local commands = definition.Commands
+		local command, name
+		for i=1,#commands do
+			command = commands[i]
+			name = type(command) == "string" and command:lower():match("^att(.+)$")
+			if name and not app.ChatCommands[name] then
+				local help = {
+					"Usage: /att " .. name,
+					definition.HelpText or ("Toggles the " .. (definition.SettingsName or suffix) .. " Window"),
+				}
+				if not definition.HelpText then help.SettingsName = definition.SettingsName or suffix end
+				app.ChatCommands.Add(name, toggleHandler, help)
+			end
 		end
 	end
 end
@@ -2783,6 +3368,30 @@ local function BuildWindow(suffix)
 		end
 	end
 
+	if definition.PausableUpdate then
+		-- ForceUpdate is for callers which need the result at once
+		local forceUpdate, update = window.ForceUpdate, window.Update
+		function window:ForceUpdate(...)
+			self.__syncUpdate = true
+			local result = forceUpdate(self, ...)
+			self.__syncUpdate = nil
+			return result
+		end
+		function window:Update(force, trigger)
+			-- a forced Update of the hidden window only marks it as pending, which a paused Update already in progress wouldn't notice
+			if force and self.__pausedUpdate and not self:IsShown() then
+				StartPausedUpdate(self)
+			end
+			return update(self, force, trigger)
+		end
+		-- Does the pending Update of the window while it is hidden, so that it is ready by the time it is shown
+		function window:UpdateInBackground()
+			if self.data and self.HasPendingUpdate and not self.__pausedUpdate and not self:IsShown() then
+				self:DefaultUpdate()
+			end
+		end
+	end
+
 	local onRefresh = definition.OnRefresh;
 	if onRefresh then
 		if definition.Debugging then
@@ -2874,22 +3483,32 @@ local function BuildWindow(suffix)
 		end,
 	});
 
-	if not definition.IgnoreQuestUpdates and (app.IsClassic or app.IsForever) then
-		-- Delayed call starts two nested coroutines so that calls can chain, if necessary.
-		-- The delay is refreshed to its full duration if multiple calls are made in the same frame.
-		local delays = {};
-		window.DelayedCall = function(self, method, delay, force)
-			delays[method] = delay or 60;
-			window:StartATTCoroutine("DelayedCall::" .. method, function()
-				while delays[method] > 0 or InCombatLockdown() do
-					delays[method] = delays[method] - 1;
-					coroutine.yield();
-				end
-				window:StartATTCoroutine("DelayedCall::" .. method .. "PT2", function()
-					coroutine.yield();
+	-- Events which only matter while the window is shown. They're registered in OnShow and dropped in OnHide,
+	-- since the Update in OnShow already catches the window up on anything it missed while hidden.
+	local shownOnlyEvents
+	if not definition.IgnoreQuestUpdates and app.SupportsObjectives then
+		shownOnlyEvents = { "BAG_UPDATE_DELAYED", "QUEST_WATCH_UPDATE", "QUEST_ITEM_UPDATE", "QUEST_LOG_UPDATE" };
+		-- Delayed calls run the window method after 'delay' seconds, or once combat ends if the player is in combat then.
+		-- Further calls for the same method are merged into the pending one until it runs.
+		local AfterCombatCallback = app.CallbackHandlers.AfterCombatCallback
+		local AfterCombatOrDelayedCallback = app.CallbackHandlers.AfterCombatOrDelayedCallback
+		local delayedMethods = {};
+		local function GetDelayedMethod(method)
+			local func = delayedMethods[method]
+			if not func then
+				func = function(force)
+					if InCombatLockdown() then
+						AfterCombatCallback(func, force)
+						return
+					end
 					window[method](window, force);
-				end);
-			end);
+				end
+				delayedMethods[method] = func
+			end
+			return func
+		end
+		window.DelayedCall = function(self, method, delay, force)
+			AfterCombatOrDelayedCallback(GetDelayedMethod(method), delay or 1, force)
 		end
 		function window:DelayedRebuild()
 			self:DelayedCall("Rebuild", 0);
@@ -2898,7 +3517,7 @@ local function BuildWindow(suffix)
 			self:DelayedCall("Refresh", 0);
 		end
 		function window:DelayedUpdate(force)
-			self:DelayedCall("Update", 10, force);
+			self:DelayedCall("Update", 0.2, force);
 		end
 		local delayedRefresh = function()
 			window:DelayedRefresh();
@@ -2907,14 +3526,11 @@ local function BuildWindow(suffix)
 		handlers.QUEST_WATCH_UPDATE = delayedRefresh;
 		handlers.QUEST_ITEM_UPDATE = delayedRefresh;
 
-		-- this is horrid, essentially ANY interaction with the quest log (clicking a quest, etc.) causes a
-		-- spam of coroutine creation across many ATT windows
-		-- in order to simply perform updates against the windows to ensure we update Objective groups for active Quests
-		-- since QUEST_LOG_UPDATE does not specify any payload
-		local delayedUpdate = function()
-			window:DelayedUpdate();
-		end;
-		handlers.QUEST_LOG_UPDATE = delayedUpdate;
+		-- QUEST_LOG_UPDATE does not specify any payload and comes with ANY interaction with the quest log (clicking a
+		-- quest, etc.). Objectives are not counted by the list (see OnSetVisibilityForObjective in Classes/Quests), so
+		-- what a row shows of one only has to be drawn anew. The quests whose Objectives were finished meanwhile have
+		-- their groups Updated from there (CheckObjectiveStates), once for all windows.
+		handlers.QUEST_LOG_UPDATE = delayedRefresh;
 	end
 	if not definition.IgnorePetBattleEvents and (app.GameBuildVersion >= 50004 or app.IsForever) then
 		-- Pet Battles were added with MOP and we want all of our windows to hide when participating.
@@ -2948,8 +3564,28 @@ local function BuildWindow(suffix)
 	end
 	-- register the default handlers for the window
 	local registerEvent = window.RegisterEvent
+	local isShownOnly = {}
+	if shownOnlyEvents then
+		for i=1,#shownOnlyEvents do
+			isShownOnly[shownOnlyEvents[i]] = true
+		end
+		local unregisterEvent = window.UnregisterEvent
+		window:HookScript("OnShow", function(self)
+			for i=1,#shownOnlyEvents do
+				pcall(registerEvent, self, shownOnlyEvents[i])
+			end
+		end)
+		window:HookScript("OnHide", function(self)
+			for i=1,#shownOnlyEvents do
+				pcall(unregisterEvent, self, shownOnlyEvents[i])
+			end
+		end)
+	end
+	local isShown = window:IsShown()
 	for event in pairs(handlers) do
-		pcall(registerEvent, window, event)
+		if isShown or not isShownOnly[event] then
+			pcall(registerEvent, window, event)
+		end
 	end
 	if definition.OnInit then
 		definition.OnInit(window, handlers);
@@ -3065,15 +3701,29 @@ local function GetSavedWindowSettings(suffix, create)
 	end
 	return windowSettings;
 end
+-- Whether the window's Dynamic Category is activated: a category of the Main list which is built and kept up to date.
+-- One which isn't activated is a 'lazy' row, which does nothing until it is clicked; that click activates it.
+-- Where these lists are small (Classic, Forever) the windows made to be one ('IsDynamicCategory') are activated unless
+-- turned off. Everything else starts out lazy: all of them in Retail, and other windows which are offered as one.
+local function IsDynamicCategoryActivatedByDefault(suffix)
+	if not (app.IsClassic or app.IsForever) then return false; end
+	-- (a window which has been created is no longer among the definitions, and has the fields of its own)
+	local definition = app.WindowDefinitions[suffix] or app.Windows[suffix];
+	-- ('DynamicCategoryLazy': one made to be a Dynamic Category which still waits to be asked for)
+	return definition and definition.IsDynamicCategory and not definition.DynamicCategoryLazy and true or false;
+end
 local function IsDynamicCategoryEnabled(suffix)
 	local windowSettings = GetSavedWindowSettings(suffix);
-	return not (windowSettings and windowSettings.DynamicCategory == false);
+	local value = windowSettings and windowSettings.DynamicCategory;
+	if value == nil then return IsDynamicCategoryActivatedByDefault(suffix); end
+	return value and true or false;
 end
 app.IsDynamicCategoryEnabled = IsDynamicCategoryEnabled;
 app.SetDynamicCategoryEnabled = function(suffix, enabled)
 	-- only store the non-default value (note: 'x and false or nil' would always give nil)
 	local value;
-	if not enabled then value = false; end
+	enabled = enabled and true or false;
+	if enabled ~= IsDynamicCategoryActivatedByDefault(suffix) then value = enabled; end
 	local windowSettings = GetSavedWindowSettings(suffix, true);
 	if windowSettings then
 		windowSettings.DynamicCategory = value;
@@ -3082,6 +3732,24 @@ app.SetDynamicCategoryEnabled = function(suffix, enabled)
 	local window = app.Windows[suffix];
 	if window and window.Settings and window.Settings ~= windowSettings then
 		window.Settings.DynamicCategory = value;
+	end
+end
+-- How the window lists its content, where the user chose that for this window (Settings > Features > Windows):
+-- "simple", "nested", "categorized" or "flat". Without one it follows the 'Dynamic:Style' setting.
+-- (what each means and which windows have which: see Modules/DynamicCategories)
+app.GetWindowLayout = function(suffix)
+	local windowSettings = GetSavedWindowSettings(suffix);
+	return windowSettings and windowSettings.Layout or nil;
+end
+app.SaveWindowLayout = function(suffix, layout)
+	local windowSettings = GetSavedWindowSettings(suffix, true);
+	if windowSettings then
+		windowSettings.Layout = layout;
+	end
+	-- keep the window's own Settings table in step, in case it isn't the saved one
+	local window = app.Windows[suffix];
+	if window and window.Settings and window.Settings ~= windowSettings then
+		window.Settings.Layout = layout;
 	end
 end
 function app:CreateWindow(suffix, definition)
@@ -3095,17 +3763,23 @@ function app:CreateWindow(suffix, definition)
 		app.report("Window re-using Definition from another Window",suffix,"==>",definition.Suffix)
 	end
 	definition.Suffix = suffix
+	-- A window which can be a Dynamic Category of the Main list is Updated for it while hidden, and there can be
+	-- many of them: their full Update is spread over many frames, like the one of the Main list itself
+	if definition.IsDynamicCategory then definition.PausableUpdate = true; end
 	-- Dynamic Categories are neat, but currently only a Classic Feature (for now?)
 	if definition.IsDynamicCategory and (app.IsClassic or app.IsForever) then
 		definition.SupportsDynamicCategory = true;
 		if definition.DynamicCategoryHeader then
 			app.AddEventHandler("OnDataCached", function(categories)
-				if not IsDynamicCategoryEnabled(suffix) then return; end
+				-- (one which isn't activated is a lazy row in the same place)
+				local lazy = not IsDynamicCategoryEnabled(suffix) or nil;
 				local category = categories.Professions;
 				if category then
 					for i,group in ipairs(category.g) do
 						if group.requireSkill == definition.DynamicProfessionID then
 							local recipesList = app.CreateDynamicCategory(suffix);
+							recipesList.lazy = lazy;
+							recipesList.ownName = true;
 							recipesList.requireSkill = group.requireSkill;
 							recipesList.IgnoreBuildRequests = true;
 							recipesList.name = L.ALL_RECIPES;
@@ -3123,6 +3797,7 @@ function app:CreateWindow(suffix, definition)
 			end);
 		else
 			app.AddEventHandler("OnBuildDataCache", function(categories)
+				-- (one which isn't activated is a lazy row instead, see Modules/DynamicCategories)
 				if not IsDynamicCategoryEnabled(suffix) then return; end
 				categories["Dynamic" .. suffix] = app.CreateDynamicCategory(suffix, {
 					SortPriority = 100,
@@ -3140,7 +3815,24 @@ function app:CreateWindow(suffix, definition)
 
 	SetupCommandsForDefinition(definition)
 end
+-- Extension addons whose window is now built into ATT, by the suffix of the built-in window.
+-- If one is still installed, its window and commands are skipped so they don't replace ATT's.
+local BuiltInAddonWindows = {
+	["ATT-Window-Battle-Pets"] = "Battle Pets",
+};
 function app:CreateWindowForAddon(addonName, definition)
+	local builtInSuffix = BuiltInAddonWindows[addonName];
+	if builtInSuffix then
+		-- Note: rawget avoids the Localization table's MISSING LOCALE fallback until the string is exported
+		local text = rawget(L, "ADDON_NOW_BUILT_IN") or "%s is now built into ATT. You can disable or uninstall it.";
+		-- wait until ATT is ready, plus a few seconds, so the other login messages don't bury it
+		app.AddEventHandler("OnReady", function()
+			C_Timer.After(3, function()
+				app.print(text:format(addonName));
+			end);
+		end);
+		return;
+	end
 	local title = GetAddOnMetadata(addonName, "Title");
 	if title then
 		local titleSplit = { (":"):split(title) };
@@ -3179,6 +3871,9 @@ function app:CreateMiniListForGroup(group)
 	local questID, parent = group.questID, group.parent;
 	if questID and parent and parent.questID == questID then
 		group = parent;
+	elseif questID and group.key == "objectiveID" then
+		-- an Objective listed under something else (e.g. under the creature it asks you to kill)
+		group = app.SearchForObject("questID", questID, "key") or group;
 	end
 
 	-- Pop Out Functionality! :O
@@ -3299,7 +3994,6 @@ app.CreatePopoutForSearch = function(search)
 	end
 end
 
-local DelayedCallback = app.CallbackHandlers.DelayedCallback
 OnInitForPopout = function(self, group)
 	if not group or type(group) ~= "table" then
 		app.PrintDebug("OnInitForPopout received invalid group",self.Suffix,tostring(group))
@@ -3331,36 +4025,31 @@ OnInitForPopout = function(self, group)
 
 	app.HandleEvent("OnNewPopoutGroup", self.data)
 	-- Sort any content added to the Popout data by the Global sort (not for popped out difficulty groups)
-	if not (self.data.difficultyID or self.data.instanceID) then
+	-- 'skipPopoutSort': the group's content is already in the order it should show (sorting very large lists lags)
+	if not (self.data.difficultyID or self.data.instanceID or self.data.skipPopoutSort) then
 		app.Sort(self.data.g, app.SortDefaults.Global)
 	end
 
-	-- Adjust some update/refresh logic if this is a Quest Chain window
+	-- Adjust some update/redraw logic if this is a Quest Chain window
 	if self.isQuestChain then
-		local oldUpdate = self.Update;
-		self.Update = function(self, ...)
-			-- app.PrintDebug("Update.isQuestChain", self.Suffix, ...)
-			local oldQuestAccountWide = app.Settings.AccountWide.Quests;
-			local oldQuestCollection = app.Settings.Collectibles.Quests;
-			app.Settings.Collectibles.Quests = true;
-			app.Settings.AccountWide.Quests = false;
-			local result = oldUpdate(self, ...);
-			app.Settings.Collectibles.Quests = oldQuestCollection;
-			app.Settings.AccountWide.Quests = oldQuestAccountWide;
-			return result;
-		end;
-		local oldRefresh = self.Refresh;
-		self.Refresh = function(self, ...)
-			-- app.PrintDebug("Refresh.isQuestChain", self.Suffix, ...)
-			local oldQuestAccountWide = app.Settings.AccountWide.Quests;
-			local oldQuestCollection = app.Settings.Collectibles.Quests;
-			app.Settings.Collectibles.Quests = true;
-			app.Settings.AccountWide.Quests = false;
-			local result = oldRefresh(self, ...);
-			app.Settings.Collectibles.Quests = oldQuestCollection;
-			app.Settings.AccountWide.Quests = oldQuestAccountWide;
-			return result;
-		end;
+		-- A Quest Chain shows what this character has done, whatever the Account-Wide Quests and Quests settings are.
+		-- The settings are swapped while the window works out its groups (Update) and while it draws its rows (Redraw).
+		-- A Refresh draws its rows through Redraw, so it needs no swap of its own.
+		local function WithQuestChainSettings(method)
+			return function(self, ...)
+				local Settings = app.Settings
+				local oldQuestAccountWide = Settings.AccountWide.Quests;
+				local oldQuestCollection = Settings.Collectibles.Quests;
+				Settings.Collectibles.Quests = true;
+				Settings.AccountWide.Quests = false;
+				local result = method(self, ...);
+				Settings.Collectibles.Quests = oldQuestCollection;
+				Settings.AccountWide.Quests = oldQuestAccountWide;
+				return result;
+			end
+		end
+		self.Update = WithQuestChainSettings(self.Update);
+		self.Redraw = WithQuestChainSettings(self.Redraw);
 		-- Populate the Quest Rewards
 		-- think this causes quest popouts to somehow break...
 		-- app.TryPopulateQuestRewards(group)
@@ -3381,6 +4070,9 @@ local table_concat
 	= table.concat
 local api = {};
 FieldDefaults.SearchAPI = api;
+-- The Awaited Window (see there)
+FieldDefaults.IsAwaited = IsWindowAwaited;
+FieldDefaults.AwaitUpdate = AwaitWindowUpdate;
 
 -- Search Filter Function Templates
 -- This table stores uniquely keyed filter functions and allows users
@@ -3668,6 +4360,118 @@ api.BuildFlatSearchFunctionForClassTypes = BuildFlatSearchFunctionForClassTypes;
 api.BuildCategorizedAndFlatSearchFunctionsForClassTypes = function(self, key, fallbackText, ...)
 	self.OnUpdateCategorized = BuildCategorizedSearchFunctionForClassTypes(key, fallbackText, ...);
 	self.OnUpdateFlat = BuildFlatSearchFunctionForClassTypes(key, fallbackText, ...);
+end
+
+-- Field Search Function Templates
+-- The same two lists as above for the Things which have the field 'key', taken from the field cache instead of a
+-- search through the whole database for class types. One row for each ID, or for each value 'groupBy' returns for a
+-- source (the ranks of an Azerite Essence are Things of their own with the same ID)
+-- Only what is in the database itself: not what is in Never Implemented, Unsorted or the other hidden lists, which
+-- are cached as well
+local function CollectSourcesForField(key, groupBy)
+	local sourcesByID = {};
+	local container = app.GetRawFieldContainer(key);
+	if not container then return sourcesByID; end
+	local IsInDatabase = app.IsInDatabase;
+	local source, id, list, things
+	for cacheID,sources in pairs(container) do
+		-- The Things themselves, where there are any among what is cached for the ID
+		things = nil;
+		for i=1,#sources do
+			source = sources[i];
+			if source.key == key and IsInDatabase(source) then
+				if things then things[#things + 1] = source; else things = { source }; end
+			end
+		end
+		if not things then
+			-- (a copy: the lists of the cache aren't ours to sort)
+			things = {};
+			for i=1,#sources do
+				source = sources[i];
+				if IsInDatabase(source) then things[#things + 1] = source; end
+			end
+		end
+		for i=1,#things do
+			source = things[i];
+			id = groupBy and groupBy(source) or cacheID;
+			if id ~= nil then
+				list = sourcesByID[id];
+				if list then list[#list + 1] = source; else sourcesByID[id] = { source }; end
+			end
+		end
+	end
+	return sourcesByID;
+end
+-- A copy of the most accessible of the sources, for the list
+local function CloneMostAccessibleSource(sources)
+	if #sources > 1 then app.Sort(sources, app.SortDefaults.Accessibility); end
+	local __o = sources[1];	-- This will be marked as the original source object for future popouts
+	local o = app.CloneClassInstance(__o);
+	o.sourceParent = __o.parent;
+	o.__o = __o;
+	return o;
+end
+local function AddFallbackRow(g, fallbackText)
+	if #g < 1 then
+		tinsert(g, app.CreateRawText(fallbackText or UNKNOWN, {
+			OnUpdate = app.AlwaysShowUpdate,
+			IgnorePopouts = true
+		}));
+	end
+end
+api.BuildCategorizedAndFlatSearchFunctionsForField = function(self, key, fallbackText, groupBy)
+	self.OnUpdateCategorized = function(data)
+		local g = data.g;
+		if #g < 1 then
+			-- If this object previously had categories, clear them out for reuse.
+			local categories = data.categories;
+			if categories then
+				for _,category in pairs(categories) do
+					wipe(category.g);
+				end
+			else
+				categories = {};
+				data.categories = categories;
+			end
+			-- (during an Update which is spread over many frames this pauses along with it, see PauseUpdateIfDue.
+			-- Nothing is in the list before the end: one which is cancelled meanwhile starts over the next time)
+			local PauseIfDue, sincePause = app.PauseUpdateIfDue, 0;
+			for _,sources in pairs(CollectSourcesForField(key, groupBy)) do
+				AssignCategoryForResult(data, categories, CloneMostAccessibleSource(sources));
+				sincePause = sincePause + 1;
+				if sincePause >= 16 then
+					sincePause = 0;
+					if PauseIfDue() then return; end
+				end
+			end
+			for _,category in pairs(categories) do
+				g[#g + 1] = category;
+				category.SortType = "name";
+				category.parent = data;
+			end
+			data.SortType = "name";
+			AddFallbackRow(g, fallbackText);
+			app.AssignChildren(data);
+		end
+	end
+	self.OnUpdateFlat = function(data)
+		if #data.g < 1 then
+			local g = {};
+			local PauseIfDue, sincePause = app.PauseUpdateIfDue, 0;
+			for _,sources in pairs(CollectSourcesForField(key, groupBy)) do
+				g[#g + 1] = CloneMostAccessibleSource(sources);
+				sincePause = sincePause + 1;
+				if sincePause >= 16 then
+					sincePause = 0;
+					if PauseIfDue() then return; end
+				end
+			end
+			data.g = g;
+			AddFallbackRow(g, fallbackText);
+			app.AssignChildren(data);
+			data.SortType = "name";
+		end
+	end
 end
 
 

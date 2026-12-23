@@ -39,6 +39,8 @@ FDJ.BOSS_LEVELS = {
         ["Moontouched Wanderer"] = "55",
         ["Gortek the Apprentice"] = "55",
         ["Tunnelweb Matriarch"] = "55",
+        ["Sabella No-Eyes"] = "55",
+        ["Mopes"] = "55",
     },
     ["Alcaz Prison"] = {
         ["Overseer Wrex"] = "50",
@@ -730,6 +732,36 @@ FDJ.STATIC_DISPLAY_IDS = {
     [262297] = 143122,
     [261993] = 143129,
     [247412] = 130499,
+
+    [249790] = 136071,
+    [250081] = 136165,
+    [250070] = 140148,
+    [250077] = 136184,
+    [253861] = 138023,
+    [256409] = 139553,
+    [250076] = 137771,
+    [257638] = 140306,
+    [250075] = 138177,
+    [249787] = 136065,
+    [250074] = 136167,
+    [250078] = 137726,
+
+    [250082] = 136168,
+    [250083] = 136169,
+    [250084] = 136171,
+    [250085] = 136170,
+    [10184] = 8570,
+    [272679] = 147133,
+    [259866] = 144287,
+    [278397] = 142071,
+    [259867] = 141938,
+    [259902] = 144154,
+    [259904] = 145087,
+    [259905] = 105317,
+    [259907] = 144670,
+    [259911] = 142070,
+    [259906] = 2834,
+    [259913] = 144614,
 }
 
 
@@ -807,6 +839,10 @@ FDJ.TRASH_MOB_DISPLAY_IDS = {
     ["Firebrand Legionnaire"] = 9660,
     ["Spirestone Warlord"] = 11582,
     ["Spirestone Mystic"] = 11579,
+    ["Firebrand Grunt"] = 9665,
+    ["Firebrand Invoker"] = 9649,
+    ["Anvilrage Captain"] = 8749,
+    ["Anvilrage Marshal"] = 8751,
 
     ["Blackhand Elite"] = 9734,
 
@@ -953,6 +989,12 @@ FDJ.TRASH_MOB_NPC_IDS = {
 
     ["Legashi Summoner"] = 247248,
     ["Blackmaw Druid"] = 258516,
+
+
+    ["Anvilrage Captain"] = 8903,
+    ["Anvilrage Marshal"] = 8898,
+    ["Firebrand Grunt"] = 9259,
+    ["Firebrand Invoker"] = 9262,
 
     ["Scholomance Adept"] = 10469,
     ["Scholomance Necromancer"] = 10477,

@@ -21,6 +21,7 @@ local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSIcons = private.ImportLib("RareScannerIcons")
 
 -- RareScanner services
 local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker")
@@ -59,15 +60,15 @@ function RSContainerPOI.GetContainerPOI(containerID, mapID, containerInfo, alrea
 
 	-- Textures
 	if (POI.isOpened) then
-		POI.Texture = RSConstants.BLUE_CONTAINER_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetContainerIcon(RSConstants.BLUE_CONTAINER_ICON)
 	elseif (RSRecentlySeenTracker.IsRecentlySeen(containerID, POI.x, POI.y)) then
-		POI.Texture = RSConstants.PINK_CONTAINER_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetContainerIcon(RSConstants.PINK_CONTAINER_ICON)
 	elseif (not POI.isDiscovered) then
-		POI.Texture = RSConstants.RED_CONTAINER_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetContainerIcon(RSConstants.RED_CONTAINER_ICON)
 	elseif (containerInfo and containerInfo.repeatable and not containerInfo.prof) then
-		POI.Texture = RSConstants.LIGHT_GREEN_CONTAINER_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetContainerIcon(RSConstants.LIGHT_GREEN_CONTAINER_ICON)
 	else
-		POI.Texture = RSConstants.NORMAL_CONTAINER_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetContainerIcon(RSConstants.NORMAL_CONTAINER_ICON)
 	end
 	
 	-- Mini icons

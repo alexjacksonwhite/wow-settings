@@ -9,12 +9,17 @@ function addonTable.Display.EnergyTextMixin:PostInit()
   else
     self.pattern = "%d"
   end
+
+  self.forceShow = true
+  for _, value in pairs(self.details.mobTypes) do
+    self.forceShow = self.forceShow and not value
+  end
 end
 
 function addonTable.Display.EnergyTextMixin:SetUnit(unit)
   self.unit = unit
   if self.unit then
-    if UnitIsPlayer(unit) or UnitTreatAsPlayerForDisplay and UnitTreatAsPlayerForDisplay(unit) then
+    if not self.forceShow and (UnitIsPlayer(unit) or UnitTreatAsPlayerForDisplay and UnitTreatAsPlayerForDisplay(unit)) then
       self:Hide()
       return
     end
@@ -24,10 +29,11 @@ function addonTable.Display.EnergyTextMixin:SetUnit(unit)
     local isDelveRelevant = addonTable.Display.Utilities.IsInRelevantInstance({delve = true}) and self.details.mobTypes[addonTable.Display.Utilities.GetDelveType(self.unit)]
     local isDungeonOrRaidRelevant = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true}) and self.details.mobTypes[addonTable.Display.Utilities.GetEliteType(self.unit)]
 
-    if self.details.powerTypes[addonTable.Constants.PowerMap[numKind]] and (isDelveRelevant or isDungeonOrRaidRelevant) then
+    if self.details.powerTypes[addonTable.Constants.PowerMap[numKind]] and (self.forceShow or isDelveRelevant or isDungeonOrRaidRelevant) then
       self.powerKind = numKind
 
       self:RegisterUnitEvent("UNIT_POWER_UPDATE", self.unit)
+      self:RegisterUnitEvent("UNIT_POWER_FREQUENT", self.unit)
       self:RegisterUnitEvent("UNIT_MAXPOWER", self.unit)
       self:UpdateValue()
 
@@ -55,12 +61,11 @@ function addonTable.Display.EnergyTextMixin:Strip()
 end
 
 function addonTable.Display.EnergyTextMixin:UpdateValue()
+  self:SetScript("OnUpdate", nil)
   local percent = UnitPowerPercent(self.unit, self.powerKind, nil, CurveConstants.ScaleTo100)
   self.text:SetText(string.format(self.pattern, percent))
 end
 
 function addonTable.Display.EnergyTextMixin:OnEvent()
-  if self.unit then
-    self:UpdateValue()
-  end
+  self:SetScript("OnUpdate", self.UpdateValue)
 end

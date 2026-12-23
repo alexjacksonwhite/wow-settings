@@ -15,6 +15,7 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 -- RareScanner libraries
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSGeneralDB
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 
@@ -245,7 +246,11 @@ function RSContainerDB.GetInternalContainerOverlay(containerID, mapID)
 	if (containerID and mapID) then
 		local containerInfo = RSContainerDB.GetInternalContainerInfoByMapID(containerID, mapID)
 		if (containerInfo) then
-			return containerInfo.overlay
+			-- RSGeneralDB is loaded after this library
+			if (not RSGeneralDB) then
+				RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
+			end
+			return RSGeneralDB.GetOverlayWithCoordinates(containerInfo)
 		end
 	end
 

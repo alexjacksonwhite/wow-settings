@@ -4,6 +4,8 @@ L["Artwork opacity"] = "艺术品不透明度"
 L["Artwork style"] = "艺术品风格"
 L["Button scale"] = "按钮缩放"
 L["Hide cooldown text"] = "隐藏冷却文本"
+--[[Translation missing --]]
+--[[ L["Hide hotkey"] = ""--]] 
 L["Only show for quests in current zone"] = "仅在当前区域显示任务"
 L["Only show for tracked quests"] = "仅显示已追踪任务"
 L["Tracking distance"] = "追踪距离"

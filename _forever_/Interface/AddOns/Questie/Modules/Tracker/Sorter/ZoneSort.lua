@@ -8,7 +8,8 @@
 --
 -- To add a zone sort:
 -- 1. Add an entry to `sorts` below with a `forward` and a `reversed` order function. Break ties by group name, so equal
---    groups keep their places between tracker updates.
+--    groups keep their places between tracker updates. A sort with only one order gives the same function for both;
+--    the options then offer no "Reverse" for it.
 -- 2. Add its label to `_GetZoneSortOptions` and its name to the zone sort `sortOrder` in NativeOptionsTracker.lua,
 --    and translate the label in Localization/Translations/Options/Tracker.lua.
 -- 3. Test both directions in ZoneSort.test.lua and update the expected dropdown in NativeOptionsTracker.test.lua.
@@ -71,6 +72,43 @@ local function _OrderByProximity(groups, questDetails, farthestFirst)
     end)
 end
 
+---Each group's level, picked from the levels of its quests: its lowest with math.min, its highest with math.max.
+---@param groups QuestGroup[]
+---@param questDetails table<QuestId, QuestSortDetails>
+---@param pick fun(a: number, b: number): number
+---@return table<string, number> groupLevels By group name.
+local function _GetGroupLevels(groups, questDetails, pick)
+    local groupLevels = {}
+    for _, group in ipairs(groups) do
+        for _, questId in ipairs(group.questIds) do
+            local level = questDetails[questId].quest.level
+            groupLevels[group.name] = groupLevels[group.name] and pick(groupLevels[group.name], level) or level
+        end
+    end
+    return groupLevels
+end
+
+---Lowest level first ranks each group by its lowest-level quest, highest level first by its highest-level quest, so the
+---first group holds the lowest or the highest quest the tracker shows.
+---@param groups QuestGroup[]
+---@param questDetails table<QuestId, QuestSortDetails>
+---@param highestFirst boolean
+local function _OrderByLevel(groups, questDetails, highestFirst)
+    local groupLevels = _GetGroupLevels(groups, questDetails, highestFirst and math.max or math.min)
+
+    table.sort(groups, function(a, b)
+        local levelA, levelB = groupLevels[a.name], groupLevels[b.name]
+        if levelA == levelB then
+            return a.name < b.name
+        end
+
+        if highestFirst then
+            return levelA > levelB
+        end
+        return levelA < levelB
+    end)
+end
+
 ---A sort in both directions. Every field besides `forward` and `reversed` is set once for the sort and reaches both
 ---directions; a new one also belongs on ZoneSortDefinition.
 ---@class ZoneSortEntry
@@ -91,6 +129,18 @@ local sorts = {
             table.sort(groups, function(a, b)
                 return a.name > b.name
             end)
+        end,
+    },
+
+    level = {
+        -- The group with the lowest-level quest first
+        forward = function(groups, questDetails)
+            _OrderByLevel(groups, questDetails, false)
+        end,
+        -- The group with the highest-level quest first. Not the mirror of forward: a group with quests of levels 12
+        -- and 20 comes before a level 15 group in both directions.
+        reversed = function(groups, questDetails)
+            _OrderByLevel(groups, questDetails, true)
         end,
     },
 
@@ -139,6 +189,14 @@ function ZoneSort.Get(sortName, reversed)
     end
 
     return reversed and definition.reversed or definition.forward
+end
+
+---Whether the sort has a reversed order of its own. The options only offer to reverse such a sort.
+---@param sortName string Value of the trackerZoneSort setting.
+---@return boolean
+function ZoneSort.IsReversible(sortName)
+    local sort = sorts[sortName]
+    return sort ~= nil and sort.forward ~= sort.reversed
 end
 
 ---@return string[] sortNames Every value the trackerZoneSort setting can take besides "none", in no particular order.

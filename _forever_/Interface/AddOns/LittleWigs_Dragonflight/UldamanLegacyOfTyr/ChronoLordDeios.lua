@@ -153,19 +153,19 @@ end
 
 function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
 	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
-	local duration = self:RoundNumber(eventInfo.duration, 0)
+	local duration = self:RoundNumber(eventInfo.duration, 1)
 	local barInfo
 	-- initial: EO 6s->7s, TI 20s, SB 30s, RT 40s
-	-- repeating cycle (after RT): WB 22s, TI 34s, EO 46s->7s, SB 60s, RT 70s
+	-- repeating cycle (after RT): WB 25.5s, TI 34s, EO 46s->7s, SB 60s, RT 70s
 	if duration == 6 or duration == 7 or duration == 46 then -- Eternity Orb
 		barInfo = self:EternityOrbTimeline(eventInfo)
 	elseif duration == 20 or duration == 34 then -- Temporal Implosion
 		barInfo = self:TemporalImplosionTimeline(eventInfo)
-	elseif duration == 30 or duration == 60 then -- Sand Breath
+	elseif (not self:IsWiping() and duration == 30) or duration == 60 then -- Sand Breath
 		barInfo = self:SandBreathTimeline(eventInfo)
 	elseif duration == 40 or duration == 70 then -- Rewind Timeflow
 		barInfo = self:RewindTimeflowTimeline(eventInfo)
-	elseif duration == 22 then -- Wing Buffet
+	elseif duration == 25.5 then -- Wing Buffet
 		barInfo = self:WingBuffetTimeline(eventInfo)
 	elseif not self:IsWiping() then
 		self:ErrorForTimelineEvent(eventInfo)
@@ -252,9 +252,9 @@ function mod:RewindTimeflowTimeline(eventInfo) -- Rewind Timeflow
 			self:Message(376208, "green", barText)
 			-- 4s cast into a 12s channel
 			self:CastBar(376208, 4, 2)
-			self:ScheduleTimer(function()
+			self:ScheduleCallback(376208, 4, function()
 				self:Bar(376208, 12, self:GetRename(376208, 3))
-			end, 4)
+			end)
 			self:PlaySound(376208, "long")
 		end
 	}

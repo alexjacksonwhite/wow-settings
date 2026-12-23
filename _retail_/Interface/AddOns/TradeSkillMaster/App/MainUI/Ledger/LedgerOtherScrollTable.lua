@@ -28,7 +28,7 @@ local COL_INFO = {
 	amount = {
 		title = L["Amount"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "amount",
 	},
 	time = {

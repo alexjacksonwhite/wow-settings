@@ -1,7 +1,7 @@
 
 SavedInstancesDB = {
 ["DBVersion"] = 12,
-["DailyResetTime"] = 1793977199,
+["DailyResetTime"] = 1797346799,
 ["Emissary"] = {
 ["Cache"] = {
 [42170] = "The Dreamweavers",
@@ -30,15 +30,15 @@ SavedInstancesDB = {
 ["Expansion"] = {
 [6] = {
 {
-["expiredTime"] = 1793977282,
+["expiredTime"] = 1797346888,
 ["questID"] = {
-["Alliance"] = 42422,
-["Horde"] = 42422,
+["Alliance"] = 48641,
+["Horde"] = 48641,
 },
 ["questNeed"] = 4,
 },
 {
-["expiredTime"] = 1794063682,
+["expiredTime"] = 1797433288,
 ["questID"] = {
 ["Alliance"] = 43179,
 ["Horde"] = 43179,
@@ -46,36 +46,36 @@ SavedInstancesDB = {
 ["questNeed"] = 3,
 },
 {
-["expiredTime"] = 1794150082,
+["expiredTime"] = 1797519688,
 ["questID"] = {
-["Alliance"] = 48639,
-["Horde"] = 48639,
+["Alliance"] = 42422,
+["Horde"] = 42422,
 },
 ["questNeed"] = 4,
 },
 },
 [7] = {
 {
-["expiredTime"] = 1793977282,
+["expiredTime"] = 1797346888,
 ["questID"] = {
-["Alliance"] = 50599,
-["Horde"] = 50598,
+["Alliance"] = 50604,
+["Horde"] = 50604,
+},
+["questNeed"] = 3,
+},
+{
+["expiredTime"] = 1797433288,
+["questID"] = {
+["Alliance"] = 50600,
+["Horde"] = 50603,
 },
 ["questNeed"] = 4,
 },
 {
-["expiredTime"] = 1794063682,
+["expiredTime"] = 1797519688,
 ["questID"] = {
-["Alliance"] = 50601,
-["Horde"] = 50602,
-},
-["questNeed"] = 4,
-},
-{
-["expiredTime"] = 1794150082,
-["questID"] = {
-["Alliance"] = 56119,
-["Horde"] = 56120,
+["Alliance"] = 50605,
+["Horde"] = 50606,
 },
 ["questNeed"] = 4,
 },
@@ -233,15 +233,6 @@ SavedInstancesDB = {
 ["Show"] = "never",
 },
 ["Altar of Fangs"] = {
-["Danedrad - Sargeras"] = {
-[23] = {
-["Expires"] = 0,
-["Extended"] = false,
-["ID"] = 409499345,
-["Link"] = "|cffff8000|Hinstancelock:Player-76-0A2FBD1C:2993:23:7|h[Altar of Fangs]|h|r",
-["Locked"] = false,
-},
-},
 ["Expansion"] = 11,
 ["LFDID"] = 3231,
 ["Raid"] = false,
@@ -264,7 +255,7 @@ SavedInstancesDB = {
 },
 ["Antorus, the Burning Throne"] = {
 ["Expansion"] = 6,
-["LFDID"] = 2839,
+["LFDID"] = 3236,
 ["Raid"] = true,
 ["RecLevel"] = 10,
 ["Show"] = "saved",
@@ -613,8 +604,6 @@ SavedInstancesDB = {
 ["Show"] = "never",
 },
 ["Coren Direbrew"] = {
-["Danedrad - Sargeras"] = {
-},
 ["Expansion"] = 0,
 ["Holiday"] = true,
 ["LFDID"] = 287,
@@ -864,15 +853,6 @@ SavedInstancesDB = {
 ["Locked"] = false,
 },
 },
-["Danedrad - Sargeras"] = {
-[33] = {
-["Expires"] = 0,
-["Extended"] = false,
-["ID"] = 2099544696,
-["Link"] = "|cffff8000|Hinstancelock:Player-76-0A2FBD1C:720:33:8|h[Firelands]|h|r",
-["Locked"] = false,
-},
-},
 ["Daneirin - Turalyon"] = {
 [33] = {
 ["Expires"] = 0,
@@ -1034,8 +1014,8 @@ SavedInstancesDB = {
 ["Show"] = "never",
 },
 ["Halls of Stone"] = {
-["Expansion"] = 2,
-["LFDID"] = 213,
+["Expansion"] = 0,
+["LFDID"] = 3220,
 ["Raid"] = false,
 ["RecLevel"] = 10,
 ["Show"] = "never",
@@ -1120,15 +1100,6 @@ SavedInstancesDB = {
 ["Show"] = "never",
 },
 ["Icecrown Citadel"] = {
-["Danedrad - Sargeras"] = {
-[4] = {
-["Expires"] = 0,
-["Extended"] = false,
-["ID"] = 410861413,
-["Link"] = "|cffff8000|Hinstancelock:Player-76-0A2FBD1C:631:4:96|h[Icecrown Citadel]|h|r",
-["Locked"] = false,
-},
-},
 ["Daneyellsun - Sargeras"] = {
 [5] = {
 ["Expires"] = 0,
@@ -1487,15 +1458,6 @@ SavedInstancesDB = {
 ["WorldBoss"] = 2431,
 },
 ["Murder Row"] = {
-["Danedrad - Sargeras"] = {
-[23] = {
-["Expires"] = 0,
-["Extended"] = false,
-["ID"] = 409489561,
-["Link"] = "|cffff8000|Hinstancelock:Player-76-0A2FBD1C:2813:23:15|h[Murder Row]|h|r",
-["Locked"] = false,
-},
-},
 ["Expansion"] = 11,
 ["LFDID"] = 3233,
 ["Raid"] = false,
@@ -3059,22 +3021,6 @@ SavedInstancesDB = {
 ["Locked"] = false,
 },
 },
-["Danedrad - Sargeras"] = {
-[15] = {
-["Expires"] = 0,
-["Extended"] = false,
-["ID"] = 416291898,
-["Link"] = "|cffff8000|Hinstancelock:Player-76-0A2FBD1C:2987:15:1|h[The Tidebound Grotto]|h|r",
-["Locked"] = false,
-},
-[250] = {
-["Expires"] = 0,
-["Extended"] = false,
-["ID"] = 2096705594,
-["Link"] = "|cffff8000|Hinstancelock:Player-76-0A2FBD1C:2987:250:1|h[The Tidebound Grotto]|h|r",
-["Locked"] = false,
-},
-},
 ["Expansion"] = 11,
 ["Forkebomb - Sargeras"] = {
 [250] = {
@@ -3114,15 +3060,6 @@ SavedInstancesDB = {
 ["Show"] = "never",
 },
 ["The Venomous Abyss"] = {
-["Danedrad - Sargeras"] = {
-[17] = {
-["Expires"] = 0,
-["Extended"] = false,
-["ID"] = 2104477091,
-["Link"] = "|cffff8000|Hinstancelock:Player-76-0A2FBD1C:3004:17:34|h[The Venomous Abyss]|h|r",
-["Locked"] = false,
-},
-},
 ["Expansion"] = 11,
 ["LFDID"] = 3313,
 ["Raid"] = true,
@@ -3176,15 +3113,6 @@ SavedInstancesDB = {
 ["WorldBoss"] = 2829,
 },
 ["Throne of Thunder"] = {
-["Danedrad - Sargeras"] = {
-[4] = {
-["Expires"] = 0,
-["Extended"] = false,
-["ID"] = 410150304,
-["Link"] = "|cffff8000|Hinstancelock:Player-76-0A2FBD1C:1098:4:648|h[Throne of Thunder]|h|r",
-["Locked"] = false,
-},
-},
 ["Expansion"] = 4,
 ["LFDID"] = 634,
 ["Raid"] = true,
@@ -3339,7 +3267,7 @@ SavedInstancesDB = {
 },
 ["Uldaman"] = {
 ["Expansion"] = 0,
-["LFDID"] = 22,
+["LFDID"] = 3216,
 ["Raid"] = false,
 ["RecLevel"] = 10,
 ["Show"] = "saved",
@@ -3368,15 +3296,6 @@ SavedInstancesDB = {
 ["Locked"] = false,
 },
 },
-["Danedrad - Sargeras"] = {
-[33] = {
-["Expires"] = 0,
-["Extended"] = false,
-["ID"] = 2079688012,
-["Link"] = "|cffff8000|Hinstancelock:Player-76-0A2FBD1C:603:33:16382|h[Ulduar]|h|r",
-["Locked"] = false,
-},
-},
 ["Expansion"] = 2,
 ["Helkeira - Sargeras"] = {
 [33] = {
@@ -3387,7 +3306,7 @@ SavedInstancesDB = {
 ["Locked"] = false,
 },
 },
-["LFDID"] = 244,
+["LFDID"] = 3221,
 ["Raid"] = true,
 ["RecLevel"] = 10,
 ["Show"] = "saved",
@@ -3727,6 +3646,7 @@ SavedInstancesDB = {
 ["mn-special-assignments"] = false,
 ["mn-stormarion-assault"] = false,
 ["mn-thalassian-treatise"] = true,
+["mn-trailing-xalatath"] = true,
 ["mn-turn-back-the-surge"] = true,
 ["mn-void-assaults"] = true,
 ["sl-covenant-assault"] = false,
@@ -3837,6 +3757,7 @@ SavedInstancesDB = {
 ["mn-special-assignments"] = 50,
 ["mn-stormarion-assault"] = 50,
 ["mn-thalassian-treatise"] = 50,
+["mn-trailing-xalatath"] = 50,
 ["mn-turn-back-the-surge"] = 50,
 ["mn-void-assaults"] = 50,
 ["sl-covenant-assault"] = 50,
@@ -4035,7 +3956,7 @@ SavedInstancesDB = {
 [95438] = 2352,
 [98204] = 2352,
 [98406] = 2352,
-["expires"] = 1794322799,
+["expires"] = 1797346799,
 },
 ["Daily"] = {
 [6983] = 85,
@@ -4524,7 +4445,7 @@ SavedInstancesDB = {
 [29511] = 407,
 [29520] = 407,
 [47767] = -1,
-["expires"] = 1794203940,
+["expires"] = 1797227940,
 },
 ["Weekly"] = {
 [32640] = -1,
@@ -5035,8 +4956,10 @@ SavedInstancesDB = {
 [95520] = 2509,
 [95842] = -1,
 [95843] = -1,
+[96808] = -1,
 [96995] = 2512,
-["expires"] = 1794322799,
+[98172] = -1,
+["expires"] = 1797346799,
 },
 },
 ["Quests"] = {
@@ -5184,7 +5107,7 @@ SavedInstancesDB = {
 },
 ["Class"] = "DRUID",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -5199,7 +5122,7 @@ SavedInstancesDB = {
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -5838,7 +5761,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 40955,
 ["Zone"] = "Howling Fjord",
 ["currency"] = {
@@ -5886,17 +5809,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -5904,7 +5827,7 @@ false,
 },
 ["Class"] = "PALADIN",
 ["Covenant"] = 1,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -5940,7 +5863,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -7349,7 +7272,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 314863,
 ["Zone"] = "Silvermoon City",
 ["currency"] = {
@@ -7436,10 +7359,6 @@ false,
 ["amount"] = 0,
 ["totalMax"] = 4800,
 },
-[2245] = {
-["amount"] = 0,
-["totalMax"] = 2000,
-},
 [2533] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -7449,9 +7368,6 @@ false,
 ["totalMax"] = 8,
 },
 [2803] = {
-["amount"] = 0,
-},
-[2807] = {
 ["amount"] = 0,
 },
 [2813] = {
@@ -7464,22 +7380,6 @@ false,
 [2912] = {
 ["amount"] = 9,
 ["totalMax"] = 9,
-},
-[2914] = {
-["amount"] = 0,
-},
-[2915] = {
-["amount"] = 0,
-},
-[2916] = {
-["amount"] = 0,
-},
-[2917] = {
-["amount"] = 0,
-},
-[3008] = {
-["amount"] = 0,
-["totalMax"] = 2000,
 },
 [3023] = {
 ["amount"] = 10,
@@ -7500,18 +7400,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -7548,18 +7436,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 0,
-},
-[3286] = {
-["amount"] = 0,
-},
-[3288] = {
-["amount"] = 0,
-},
-[3290] = {
-["amount"] = 0,
-},
 [3356] = {
 ["amount"] = 0,
 ["totalMax"] = 1000,
@@ -7587,7 +7463,7 @@ false,
 },
 ["Class"] = "WARLOCK",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -7602,7 +7478,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -8266,7 +8142,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 7085,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -8325,17 +8201,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -8343,7 +8219,7 @@ false,
 },
 ["Class"] = "WARRIOR",
 ["Covenant"] = 2,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -8379,7 +8255,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -9781,7 +9657,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Silvermoon City",
 ["currency"] = {
 [824] = {
@@ -9852,10 +9728,6 @@ false,
 ["amount"] = 0,
 ["totalMax"] = 5600,
 },
-[2245] = {
-["amount"] = 0,
-["totalMax"] = 2000,
-},
 [2533] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -9867,9 +9739,6 @@ false,
 [2803] = {
 ["amount"] = 2831,
 },
-[2807] = {
-["amount"] = 0,
-},
 [2813] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -9880,10 +9749,6 @@ false,
 [2912] = {
 ["amount"] = 9,
 ["totalMax"] = 9,
-},
-[3008] = {
-["amount"] = 0,
-["totalMax"] = 2000,
 },
 [3028] = {
 ["amount"] = 2,
@@ -9899,18 +9764,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -9958,36 +9811,12 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 0,
-},
-[3286] = {
-["amount"] = 0,
-},
-[3288] = {
-["amount"] = 0,
-},
-[3290] = {
-["amount"] = 0,
-},
 [3310] = {
 ["amount"] = 228,
 ["earnedThisWeek"] = 0,
 ["weeklyMax"] = 600,
 },
 [3316] = {
-["amount"] = 0,
-},
-[3341] = {
-["amount"] = 0,
-},
-[3343] = {
-["amount"] = 0,
-},
-[3345] = {
-["amount"] = 0,
-},
-[3347] = {
 ["amount"] = 0,
 },
 [3356] = {
@@ -10013,9 +9842,6 @@ false,
 },
 [3379] = {
 ["amount"] = 800,
-},
-[3383] = {
-["amount"] = 0,
 },
 [3392] = {
 ["amount"] = 0,
@@ -10089,7 +9915,7 @@ false,
 },
 ["Class"] = "WARRIOR",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -10104,7 +9930,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -10768,7 +10594,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 11532,
 ["Zone"] = "Darkshore",
 ["currency"] = {
@@ -10818,7 +10644,7 @@ false,
 },
 ["Class"] = "MAGE",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -10833,7 +10659,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -11344,7 +11170,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 405,
 ["Zone"] = "Orgrimmar",
 ["currency"] = {
@@ -11387,17 +11213,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -11405,7 +11231,7 @@ false,
 },
 ["Class"] = "PRIEST",
 ["Covenant"] = 1,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -11441,7 +11267,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -12167,7 +11993,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Dornogal",
 ["currency"] = {
@@ -12226,10 +12052,6 @@ false,
 [2009] = {
 ["amount"] = 0,
 },
-[2245] = {
-["amount"] = 0,
-["totalMax"] = 2000,
-},
 [2533] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -12239,9 +12061,6 @@ false,
 ["totalMax"] = 8,
 },
 [2803] = {
-["amount"] = 0,
-},
-[2807] = {
 ["amount"] = 0,
 },
 [2813] = {
@@ -12255,10 +12074,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 1,
-["totalMax"] = 2000,
-},
 [3028] = {
 ["amount"] = 1,
 ["relatedItemCount"] = 0,
@@ -12270,18 +12085,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -12315,22 +12118,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 21,
-["totalEarned"] = 101,
-},
-[3286] = {
-["amount"] = 27,
-["totalEarned"] = 117,
-},
-[3288] = {
-["amount"] = 20,
-["totalEarned"] = 240,
-},
-[3290] = {
-["amount"] = 17,
-["totalEarned"] = 202,
-},
 [3356] = {
 ["amount"] = 33,
 ["totalMax"] = 1000,
@@ -12355,7 +12142,7 @@ false,
 },
 ["Class"] = "PRIEST",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -12370,7 +12157,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -13004,7 +12791,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 26994,
 ["Zone"] = "Uldum",
 ["currency"] = {
@@ -13054,7 +12841,7 @@ false,
 },
 ["Class"] = "DRUID",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -13070,7 +12857,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -13765,7 +13552,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Harandar",
 ["currency"] = {
@@ -13822,7 +13609,7 @@ false,
 },
 ["Class"] = "HUNTER",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [7] = {
 ["days"] = {
@@ -13857,7 +13644,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -14490,7 +14277,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 17231,
 ["Zone"] = "Howling Fjord",
 ["currency"] = {
@@ -14562,7 +14349,7 @@ false,
 },
 ["Class"] = "HUNTER",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -14577,7 +14364,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -15240,7 +15027,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -15290,7 +15077,7 @@ false,
 },
 ["Class"] = "MAGE",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -15306,7 +15093,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -15972,7 +15759,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 125,
 ["Zone"] = "City of Ironforge",
 ["currency"] = {
@@ -16025,7 +15812,7 @@ false,
 },
 ["Class"] = "ROGUE",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -16041,7 +15828,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -16708,7 +16495,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 625,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -16758,7 +16545,7 @@ false,
 },
 ["Class"] = "WARRIOR",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -16773,7 +16560,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -17437,7 +17224,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 1375,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -17602,25 +17389,31 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
+["questID"] = 60431,
+["title"] = "A Call to Maldraxxus",
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
+["questID"] = 60441,
+["title"] = "Challenges in Ardenweald",
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
+["questID"] = 60397,
+["title"] = "Aiding Maldraxxus",
 },
 ["unlocked"] = true,
 },
 ["Class"] = "ROGUE",
 ["Covenant"] = 2,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1797346799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -17628,16 +17421,25 @@ false,
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
+["questReward"] = {
+["money"] = 606600,
+},
 },
 {
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
+["questReward"] = {
+["money"] = 606600,
+},
 },
 {
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
+["questReward"] = {
+["money"] = 606600,
+},
 },
 },
 ["unlocked"] = true,
@@ -17648,16 +17450,27 @@ false,
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
+["questReward"] = {
+["money"] = 2000000,
+},
 },
 {
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
+["questReward"] = {
+["money"] = 2000000,
+},
 },
 {
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
+["questReward"] = {
+["itemLvl"] = 26,
+["itemName"] = "7th Legion Equipment Cache",
+["quality"] = 4,
+},
 },
 },
 ["unlocked"] = true,
@@ -17669,14 +17482,14 @@ false,
 ["ILPvp"] = 317.1875,
 ["ILe"] = 315.5625,
 ["LClass"] = "Rogue",
-["LastSeen"] = 1790512826,
+["LastSeen"] = 1797304975,
 ["Level"] = 90,
-["MaxXP"] = 100000000,
+["MaxXP"] = 99999999,
 ["Money"] = 556621667,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["rewardWaiting"] = true,
 ["threshold"] = {
 1,
@@ -17688,8 +17501,8 @@ false,
 ["Order"] = 2,
 ["Paragon"] = {
 },
-["PlayedLevel"] = 430530,
-["PlayedTotal"] = 50129263,
+["PlayedLevel"] = 432401,
+["PlayedTotal"] = 50131134,
 ["Progress"] = {
 ["The Severed Threads"] = {
 ["show"] = false,
@@ -17733,17 +17546,41 @@ false,
 ["text"] = "18013/36000",
 },
 ["bfa-lesser-vision"] = {
-["show"] = false,
+"0/20 Minions of N'Zoth slain",
+["isComplete"] = false,
+["isFinish"] = false,
+["leaderboardCount"] = 1,
+["numFulfilled"] = 0,
+["numRequired"] = 20,
+["objectiveType"] = "monster",
+["show"] = true,
+["text"] = "0/20",
 },
 ["bfa-nzoth-assault"] = {
 [55350] = {
 ["show"] = false,
 },
 [56064] = {
-["show"] = false,
+"Cleanse N'Zoth's corruption (0%)",
+["isComplete"] = false,
+["isFinish"] = false,
+["leaderboardCount"] = 1,
+["numFulfilled"] = 0,
+["numRequired"] = 100,
+["objectiveType"] = "progressbar",
+["show"] = true,
+["text"] = "0%",
 },
 [56308] = {
-["show"] = false,
+"Drive back the Aqir (0%)",
+["isComplete"] = false,
+["isFinish"] = false,
+["leaderboardCount"] = 1,
+["numFulfilled"] = 0,
+["numRequired"] = 100,
+["objectiveType"] = "progressbar",
+["show"] = true,
+["text"] = "0%",
 },
 [57008] = {
 ["show"] = false,
@@ -18339,10 +18176,26 @@ false,
 ["show"] = true,
 },
 ["mn-purging-the-vaults"] = {
-["show"] = false,
+"Complete activities in the Vaults of Atal'Utek (0%)",
+["isComplete"] = false,
+["isFinish"] = false,
+["leaderboardCount"] = 1,
+["numFulfilled"] = 0,
+["numRequired"] = 100,
+["objectiveType"] = "progressbar",
+["show"] = true,
+["text"] = "0%",
 },
 ["mn-research-console-exploring-the-void"] = {
-["show"] = false,
+"0/3 Complete World Quests in Voidstorm",
+["isComplete"] = false,
+["isFinish"] = false,
+["leaderboardCount"] = 1,
+["numFulfilled"] = 0,
+["numRequired"] = 3,
+["objectiveType"] = "object",
+["show"] = true,
+["text"] = "0/3",
 },
 ["mn-saltherils-haven"] = {
 [89276] = {
@@ -18486,6 +18339,15 @@ false,
 [93438] = {
 ["show"] = false,
 },
+[95921] = {
+["show"] = false,
+},
+[95922] = {
+["show"] = false,
+},
+[96307] = {
+["show"] = false,
+},
 ["show"] = true,
 },
 ["mn-stormarion-assault"] = {
@@ -18527,14 +18389,42 @@ false,
 },
 ["show"] = true,
 },
-["mn-turn-back-the-surge"] = {
+["mn-trailing-xalatath"] = {
 ["show"] = false,
+},
+["mn-turn-back-the-surge"] = {
+"0/3 Curse Surge defeated",
+["isComplete"] = false,
+["isFinish"] = false,
+["leaderboardCount"] = 1,
+["numFulfilled"] = 0,
+["numRequired"] = 3,
+["objectiveType"] = "monster",
+["show"] = true,
+["text"] = "0/3",
 },
 ["mn-void-assaults"] = {
-["show"] = false,
+"Strikes disrupted (0%)",
+["isComplete"] = false,
+["isFinish"] = false,
+["leaderboardCount"] = 1,
+["numFulfilled"] = 0,
+["numRequired"] = 100,
+["objectiveType"] = "progressbar",
+["show"] = true,
+["text"] = "0%",
 },
 ["sl-covenant-assault"] = {
-["show"] = false,
+"0/1 Ask Burly Hurly to throw you (Optional)",
+"0/1 Report to Prince Renathal on top of the Tremaculum wall",
+["isComplete"] = false,
+["isFinish"] = false,
+["leaderboardCount"] = 2,
+["numFulfilled"] = 0,
+["numRequired"] = 1,
+["objectiveType"] = "monster",
+["show"] = true,
+["text"] = "0/1 0/1",
 },
 ["sl-patterns-within-patterns"] = {
 "Allies assisted (0%)",
@@ -18617,7 +18507,8 @@ false,
 },
 ["tww-chett-list"] = {
 [86915] = {
-["show"] = false,
+["isComplete"] = true,
+["show"] = true,
 },
 [86917] = {
 "",
@@ -18940,7 +18831,15 @@ false,
 ["show"] = false,
 },
 [84850] = {
-["show"] = false,
+"Complete activities and secure the Siren Isle (0%)",
+["isComplete"] = false,
+["isFinish"] = false,
+["leaderboardCount"] = 1,
+["numFulfilled"] = 0,
+["numRequired"] = 100,
+["objectiveType"] = "progressbar",
+["show"] = true,
+["text"] = "0%",
 },
 [84851] = {
 ["show"] = false,
@@ -18949,7 +18848,16 @@ false,
 ["show"] = false,
 },
 [85051] = {
-["show"] = false,
+"Escort Kerchunk as he searches the beach (0%)",
+"0/24 Salvageable Scrap",
+["isComplete"] = false,
+["isFinish"] = false,
+["leaderboardCount"] = 2,
+["numFulfilled"] = 0,
+["numRequired"] = 100,
+["objectiveType"] = "progressbar",
+["show"] = true,
+["text"] = "0% 0/24",
 },
 [85589] = {
 ["show"] = false,
@@ -19002,7 +18910,16 @@ false,
 ["show"] = true,
 },
 ["tww-spreading-the-light"] = {
-["show"] = false,
+"0/4 Lesser Keyflames Activated",
+"Radiant Remnant collected from creatures (Optional)",
+["isComplete"] = false,
+["isFinish"] = false,
+["leaderboardCount"] = 2,
+["numFulfilled"] = 0,
+["numRequired"] = 4,
+["objectiveType"] = "monster",
+["show"] = true,
+["text"] = "0/4",
 },
 ["tww-the-call-of-the-worldsoul"] = {
 ["show"] = false,
@@ -19098,11 +19015,13 @@ false,
 {
 ["boss"] = false,
 ["scenario"] = {
+false,
+false,
 },
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Silvermoon City",
 ["currency"] = {
 [81] = {
@@ -19222,7 +19141,6 @@ false,
 },
 [1602] = {
 ["amount"] = 0,
-["totalMax"] = 5600,
 },
 [1710] = {
 ["amount"] = 0,
@@ -19340,27 +19258,6 @@ false,
 [2123] = {
 ["amount"] = 20,
 ["totalEarned"] = 20,
-["totalMax"] = 5600,
-},
-[2245] = {
-["amount"] = 0,
-["totalMax"] = 2000,
-},
-[2409] = {
-["amount"] = 353,
-["totalEarned"] = 353,
-},
-[2410] = {
-["amount"] = 292,
-["totalEarned"] = 292,
-},
-[2411] = {
-["amount"] = 380,
-["totalEarned"] = 380,
-},
-[2412] = {
-["amount"] = 340,
-["totalEarned"] = 340,
 },
 [2413] = {
 ["amount"] = 28,
@@ -19396,12 +19293,6 @@ false,
 [2803] = {
 ["amount"] = 4297,
 },
-[2806] = {
-["amount"] = 0,
-},
-[2807] = {
-["amount"] = 0,
-},
 [2813] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -19412,22 +19303,6 @@ false,
 [2912] = {
 ["amount"] = 9,
 ["totalMax"] = 9,
-},
-[2914] = {
-["amount"] = 0,
-},
-[2915] = {
-["amount"] = 0,
-},
-[2916] = {
-["amount"] = 0,
-},
-[2917] = {
-["amount"] = 0,
-},
-[3008] = {
-["amount"] = 0,
-["totalMax"] = 2000,
 },
 [3010] = {
 ["amount"] = 17,
@@ -19455,18 +19330,6 @@ false,
 [3100] = {
 ["amount"] = 0,
 },
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
-["amount"] = 0,
-},
 [3116] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -19486,7 +19349,7 @@ false,
 [3212] = {
 ["amount"] = 9,
 ["totalEarned"] = 9,
-["totalMax"] = 30,
+["totalMax"] = 40,
 },
 [3218] = {
 ["amount"] = 90,
@@ -19512,40 +19375,15 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 0,
-},
-[3286] = {
-["amount"] = 0,
-},
-[3288] = {
-["amount"] = 0,
-},
-[3290] = {
-["amount"] = 0,
-},
 [3303] = {
 ["amount"] = 1,
 },
 [3310] = {
 ["amount"] = 648,
-["earnedThisWeek"] = 0,
 ["weeklyMax"] = 600,
 },
 [3316] = {
 ["amount"] = 2844,
-},
-[3341] = {
-["amount"] = 0,
-},
-[3343] = {
-["amount"] = 0,
-},
-[3345] = {
-["amount"] = 0,
-},
-[3347] = {
-["amount"] = 0,
 },
 [3356] = {
 ["amount"] = 215,
@@ -19573,9 +19411,6 @@ false,
 [3379] = {
 ["amount"] = 0,
 },
-[3383] = {
-["amount"] = 0,
-},
 [3385] = {
 ["amount"] = 0,
 },
@@ -19591,43 +19426,39 @@ false,
 },
 [3418] = {
 ["amount"] = 0,
+["totalMax"] = 10,
 },
 [3442] = {
 ["amount"] = 80,
 ["totalEarned"] = 510,
-["totalMax"] = 700,
 },
 [3443] = {
 ["amount"] = 105,
 ["totalEarned"] = 455,
-["totalMax"] = 700,
 },
 [3444] = {
 ["amount"] = 31,
 ["totalEarned"] = 331,
-["totalMax"] = 700,
 },
 [3445] = {
 ["amount"] = 55,
 ["totalEarned"] = 515,
-["totalMax"] = 600,
 },
 [3446] = {
 ["amount"] = 8,
 ["totalEarned"] = 268,
-["totalMax"] = 600,
 },
 [3448] = {
 ["amount"] = 0,
 },
 [3465] = {
-["amount"] = 0,
+["amount"] = 6,
 ["totalMax"] = 8,
 },
 [3509] = {
 ["amount"] = 9,
 ["totalEarned"] = 9,
-["totalMax"] = 9,
+["totalMax"] = 20,
 },
 },
 ["isResting"] = true,
@@ -19662,7 +19493,7 @@ false,
 },
 ["Class"] = "ROGUE",
 ["Covenant"] = 1,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -19698,7 +19529,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -20446,7 +20277,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Dalaran",
 ["currency"] = {
 [515] = {
@@ -20507,22 +20338,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[2914] = {
-["amount"] = 0,
-},
-[2915] = {
-["amount"] = 0,
-},
-[2916] = {
-["amount"] = 0,
-},
-[2917] = {
-["amount"] = 0,
-},
-[3008] = {
-["amount"] = 0,
-["totalMax"] = 2000,
-},
 [3023] = {
 ["amount"] = 14,
 ["totalEarned"] = 14,
@@ -20539,18 +20354,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -20581,22 +20384,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 41,
-["totalEarned"] = 26,
-},
-[3286] = {
-["amount"] = 70,
-["totalEarned"] = 25,
-},
-[3288] = {
-["amount"] = 24,
-["totalEarned"] = 64,
-},
-[3290] = {
-["amount"] = 61,
-["totalEarned"] = 76,
-},
 },
 ["isResting"] = true,
 ["lastboss"] = "Levantus",
@@ -20615,17 +20402,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -20633,7 +20420,7 @@ false,
 },
 ["Class"] = "PALADIN",
 ["Covenant"] = 1,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -20688,7 +20475,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -21377,7 +21164,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Dornogal",
 ["currency"] = {
 [81] = {
@@ -21500,10 +21287,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 100,
-["totalMax"] = 2000,
-},
 [3028] = {
 ["amount"] = 3,
 ["relatedItemCount"] = 0,
@@ -21524,13 +21307,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 180,
-["totalEarned"] = 35,
-},
-[3286] = {
-["amount"] = 15,
-},
 },
 ["isResting"] = true,
 ["lastboss"] = "Warp Splinter: Timewalking",
@@ -21550,7 +21326,7 @@ false,
 },
 ["Class"] = "SHAMAN",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -21565,7 +21341,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -22253,7 +22029,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 4105,
 ["Zone"] = "Orgrimmar",
 ["currency"] = {
@@ -22332,7 +22108,7 @@ false,
 },
 ["Class"] = "ROGUE",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -22347,7 +22123,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -23011,7 +22787,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 1219,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -23174,31 +22950,25 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
-["questID"] = 60426,
-["title"] = "A Call to Bastion",
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
-["questID"] = 60445,
-["title"] = "Challenges in Maldraxxus",
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
-["questID"] = 60398,
-["title"] = "Aiding Revendreth",
 },
 ["unlocked"] = true,
 },
 ["Class"] = "DEATHKNIGHT",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793977199,
+["DailyResetTime"] = 1794668399,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -23206,25 +22976,16 @@ false,
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
-["questReward"] = {
-["money"] = 606600,
-},
 },
 {
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
-["questReward"] = {
-["money"] = 606600,
-},
 },
 {
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
-["questReward"] = {
-["money"] = 606600,
-},
 },
 },
 ["unlocked"] = true,
@@ -23235,28 +22996,16 @@ false,
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
-["questReward"] = {
-["itemLvl"] = 26,
-["itemName"] = "Azerite Armor Cache",
-["quality"] = 4,
-},
 },
 {
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
-["questReward"] = {
-["money"] = 2000000,
-},
 },
 {
 ["isComplete"] = false,
 ["isFinish"] = false,
 ["questDone"] = 0,
-["questReward"] = {
-["currencyID"] = 1553,
-["quantity"] = 600,
-},
 },
 },
 ["unlocked"] = true,
@@ -23275,8 +23024,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
-["rewardWaiting"] = false,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -23561,34 +23309,16 @@ false,
 ["show"] = false,
 },
 ["mn-harandar-daily-wanted"] = {
-"0/1 Gelatonius slain",
-["isComplete"] = false,
-["isFinish"] = false,
-["leaderboardCount"] = 1,
-["numFulfilled"] = 0,
-["numRequired"] = 1,
-["objectiveType"] = "monster",
-["show"] = true,
-["text"] = "0/1",
+["show"] = false,
 },
 ["mn-legends-of-the-haranir"] = {
-["isComplete"] = true,
-["show"] = true,
+["show"] = false,
 },
 ["mn-meta-quest"] = {
 ["show"] = false,
 },
 ["mn-preparing-for-battle"] = {
-"0/20 Kill Void Creatures",
-"0/5 Shoot Void Creatures with Turrets (Optional)",
-["isComplete"] = false,
-["isFinish"] = false,
-["leaderboardCount"] = 2,
-["numFulfilled"] = 0,
-["numRequired"] = 20,
-["objectiveType"] = "monster",
-["show"] = true,
-["text"] = "0/20 0/5",
+["show"] = false,
 },
 ["mn-prey-hard"] = {
 [91210] = {
@@ -23956,26 +23686,10 @@ false,
 ["show"] = true,
 },
 ["mn-purging-the-vaults"] = {
-"Complete activities in the Vaults of Atal'Utek (0%)",
-["isComplete"] = false,
-["isFinish"] = false,
-["leaderboardCount"] = 1,
-["numFulfilled"] = 0,
-["numRequired"] = 100,
-["objectiveType"] = "progressbar",
-["show"] = true,
-["text"] = "0%",
+["show"] = false,
 },
 ["mn-research-console-exploring-the-void"] = {
-"2/3 Complete World Quests in Voidstorm",
-["isComplete"] = false,
-["isFinish"] = false,
-["leaderboardCount"] = 1,
-["numFulfilled"] = 2,
-["numRequired"] = 3,
-["objectiveType"] = "object",
-["show"] = true,
-["text"] = "2/3",
+["show"] = false,
 },
 ["mn-saltherils-haven"] = {
 [89276] = {
@@ -24161,26 +23875,10 @@ false,
 ["show"] = true,
 },
 ["mn-turn-back-the-surge"] = {
-"0/3 Curse Surge defeated",
-["isComplete"] = false,
-["isFinish"] = false,
-["leaderboardCount"] = 1,
-["numFulfilled"] = 0,
-["numRequired"] = 3,
-["objectiveType"] = "monster",
-["show"] = true,
-["text"] = "0/3",
+["show"] = false,
 },
 ["mn-void-assaults"] = {
-"Void Assaults disrupted (0%)",
-["isComplete"] = false,
-["isFinish"] = false,
-["leaderboardCount"] = 1,
-["numFulfilled"] = 0,
-["numRequired"] = 100,
-["objectiveType"] = "progressbar",
-["show"] = true,
-["text"] = "0%",
+["show"] = false,
 },
 ["sl-covenant-assault"] = {
 ["show"] = false,
@@ -24266,15 +23964,13 @@ false,
 },
 ["tww-chett-list"] = {
 [86915] = {
-["isComplete"] = true,
-["show"] = true,
+["show"] = false,
 },
 [86917] = {
 ["show"] = false,
 },
 [86918] = {
-["isComplete"] = true,
-["show"] = true,
+["show"] = false,
 },
 [86919] = {
 ["show"] = false,
@@ -24298,12 +23994,10 @@ false,
 ["show"] = false,
 },
 [87305] = {
-["isComplete"] = true,
-["show"] = true,
+["show"] = false,
 },
 [87306] = {
-["isComplete"] = true,
-["show"] = true,
+["show"] = false,
 },
 [87307] = {
 ["show"] = false,
@@ -24534,32 +24228,13 @@ false,
 ["show"] = false,
 },
 [83827] = {
-"0/1 Macabea The Sea Banshee slain",
-"0/7 Charmed Troops dispelled",
-["isComplete"] = false,
-["isFinish"] = false,
-["leaderboardCount"] = 2,
-["numFulfilled"] = 0,
-["numRequired"] = 1,
-["objectiveType"] = "monster",
-["show"] = true,
-["text"] = "0/1 0/7",
+["show"] = false,
 },
 [83932] = {
 ["show"] = false,
 },
 [84001] = {
-"0/2 Mine Tracks repaired",
-"0/5 Crashed Mine Carts cleared",
-"0/12 Ore Sample",
-["isComplete"] = false,
-["isFinish"] = false,
-["leaderboardCount"] = 3,
-["numFulfilled"] = 0,
-["numRequired"] = 2,
-["objectiveType"] = "monster",
-["show"] = true,
-["text"] = "0/2 0/5 0/12",
+["show"] = false,
 },
 [84222] = {
 ["show"] = false,
@@ -24589,15 +24264,7 @@ false,
 ["show"] = false,
 },
 [84851] = {
-"Complete activities and secure the Siren Isle (0%)",
-["isComplete"] = false,
-["isFinish"] = false,
-["leaderboardCount"] = 1,
-["numFulfilled"] = 0,
-["numRequired"] = 100,
-["objectiveType"] = "progressbar",
-["show"] = true,
-["text"] = "0%",
+["show"] = false,
 },
 [84852] = {
 ["show"] = false,
@@ -24656,16 +24323,7 @@ false,
 ["show"] = true,
 },
 ["tww-spreading-the-light"] = {
-"0/4 Lesser Keyflames Activated",
-"Radiant Remnant collected from creatures (Optional)",
-["isComplete"] = false,
-["isFinish"] = false,
-["leaderboardCount"] = 2,
-["numFulfilled"] = 0,
-["numRequired"] = 4,
-["objectiveType"] = "monster",
-["show"] = true,
-["text"] = "0/4",
+["show"] = false,
 },
 ["tww-the-call-of-the-worldsoul"] = {
 ["show"] = false,
@@ -24767,7 +24425,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Silvermoon City",
 ["currency"] = {
 [402] = {
@@ -24926,22 +24584,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[2914] = {
-["amount"] = 0,
-},
-[2915] = {
-["amount"] = 0,
-},
-[2916] = {
-["amount"] = 0,
-},
-[2917] = {
-["amount"] = 0,
-},
-[3008] = {
-["amount"] = 0,
-["totalMax"] = 2000,
-},
 [3023] = {
 ["amount"] = 6,
 ["totalEarned"] = 6,
@@ -24961,18 +24603,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -25020,18 +24650,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 0,
-},
-[3286] = {
-["amount"] = 0,
-},
-[3288] = {
-["amount"] = 0,
-},
-[3290] = {
-["amount"] = 0,
-},
 [3310] = {
 ["amount"] = 137,
 ["weeklyMax"] = 600,
@@ -25040,18 +24658,6 @@ false,
 ["amount"] = 0,
 },
 [3319] = {
-["amount"] = 0,
-},
-[3341] = {
-["amount"] = 0,
-},
-[3343] = {
-["amount"] = 0,
-},
-[3345] = {
-["amount"] = 0,
-},
-[3347] = {
 ["amount"] = 0,
 },
 [3356] = {
@@ -25076,9 +24682,6 @@ false,
 },
 [3379] = {
 ["amount"] = 3188,
-},
-[3383] = {
-["amount"] = 0,
 },
 [3385] = {
 ["amount"] = 18,
@@ -25146,7 +24749,7 @@ false,
 },
 ["Class"] = "DEATHKNIGHT",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -25161,7 +24764,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -25797,7 +25400,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 76670,
 ["Zone"] = "City of Ironforge",
 ["currency"] = {
@@ -25858,7 +25461,7 @@ false,
 },
 ["Class"] = "PALADIN",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -25873,7 +25476,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -26475,7 +26078,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Exile's Reach",
 ["currency"] = {
@@ -26513,17 +26116,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -26531,7 +26134,7 @@ false,
 },
 ["Class"] = "MAGE",
 ["Covenant"] = 3,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -26587,7 +26190,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -27999,7 +27602,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 6690,
 ["Zone"] = "Silvermoon City",
 ["currency"] = {
@@ -28091,10 +27694,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 0,
-["totalMax"] = 2000,
-},
 [3028] = {
 ["amount"] = 0,
 ["relatedItemCount"] = 0,
@@ -28106,18 +27705,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -28148,18 +27735,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 0,
-},
-[3286] = {
-["amount"] = 0,
-},
-[3288] = {
-["amount"] = 0,
-},
-[3290] = {
-["amount"] = 0,
-},
 [3356] = {
 ["amount"] = 0,
 ["totalMax"] = 1000,
@@ -28186,17 +27761,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -28204,7 +27779,7 @@ false,
 },
 ["Class"] = "WARLOCK",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -28260,7 +27835,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -28968,7 +28543,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Stonelight Rest",
 ["currency"] = {
@@ -29063,10 +28638,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 20,
-["totalMax"] = 2000,
-},
 [3028] = {
 ["amount"] = 1,
 ["relatedItemCount"] = 48,
@@ -29078,18 +28649,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -29126,22 +28685,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 44,
-["totalEarned"] = 49,
-},
-[3286] = {
-["amount"] = 36,
-["totalEarned"] = 96,
-},
-[3288] = {
-["amount"] = 25,
-["totalEarned"] = 395,
-},
-[3290] = {
-["amount"] = 10,
-["totalEarned"] = 510,
-},
 [3356] = {
 ["amount"] = 51,
 ["totalMax"] = 1000,
@@ -29165,7 +28708,7 @@ false,
 },
 ["Class"] = "WARLOCK",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -29180,7 +28723,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -29843,7 +29386,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 3000,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -29915,17 +29458,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -29933,7 +29476,7 @@ false,
 },
 ["Class"] = "EVOKER",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -29969,7 +29512,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -30710,7 +30253,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Dornogal",
 ["currency"] = {
@@ -30775,9 +30318,6 @@ false,
 [2803] = {
 ["amount"] = 0,
 },
-[2806] = {
-["amount"] = 0,
-},
 [2813] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -30788,16 +30328,6 @@ false,
 [2912] = {
 ["amount"] = 9,
 ["totalMax"] = 9,
-},
-[2914] = {
-["amount"] = 0,
-},
-[2915] = {
-["amount"] = 0,
-},
-[3008] = {
-["amount"] = 100,
-["totalMax"] = 2000,
 },
 [3023] = {
 ["amount"] = 1,
@@ -30815,18 +30345,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -30860,21 +30378,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 20,
-["totalEarned"] = 35,
-},
-[3286] = {
-["amount"] = 40,
-},
-[3288] = {
-["amount"] = 27,
-["totalEarned"] = 377,
-},
-[3290] = {
-["amount"] = 8,
-["totalEarned"] = 243,
-},
 [3356] = {
 ["amount"] = 58,
 ["totalMax"] = 1000,
@@ -30899,7 +30402,7 @@ false,
 },
 ["Class"] = "PRIEST",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -30914,7 +30417,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -31551,7 +31054,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 20184,
 ["Zone"] = "Howling Fjord",
 ["currency"] = {
@@ -31615,7 +31118,7 @@ false,
 },
 ["Class"] = "ROGUE",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -31631,7 +31134,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -32394,7 +31897,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
 [515] = {
@@ -32452,16 +31955,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[2914] = {
-["amount"] = 0,
-},
-[2915] = {
-["amount"] = 0,
-},
-[3008] = {
-["amount"] = 1,
-["totalMax"] = 2000,
-},
 [3023] = {
 ["amount"] = 5,
 ["totalEarned"] = 5,
@@ -32475,18 +31968,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -32520,21 +32001,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 4,
-["totalEarned"] = 19,
-},
-[3286] = {
-["amount"] = 15,
-},
-[3288] = {
-["amount"] = 41,
-["totalEarned"] = 51,
-},
-[3290] = {
-["amount"] = 44,
-["totalEarned"] = 59,
-},
 },
 ["isResting"] = true,
 ["lastboss"] = "Speaker Halven: Delves",
@@ -32553,7 +32019,7 @@ false,
 },
 ["Class"] = "DEMONHUNTER",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -32568,7 +32034,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -33170,7 +32636,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 31653,
 ["Zone"] = "Orgrimmar",
 ["currency"] = {
@@ -33221,17 +32687,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -33239,7 +32705,7 @@ false,
 },
 ["Class"] = "DEMONHUNTER",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -33295,7 +32761,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -34695,7 +34161,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Silvermoon City",
 ["currency"] = {
 [738] = {
@@ -34794,10 +34260,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 0,
-["totalMax"] = 2000,
-},
 [3028] = {
 ["amount"] = 2,
 ["relatedItemCount"] = 0,
@@ -34809,18 +34271,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -34874,18 +34324,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 0,
-},
-[3286] = {
-["amount"] = 0,
-},
-[3288] = {
-["amount"] = 0,
-},
-[3290] = {
-["amount"] = 0,
-},
 [3310] = {
 ["amount"] = 25,
 ["weeklyMax"] = 600,
@@ -34895,26 +34333,6 @@ false,
 },
 [3319] = {
 ["amount"] = 0,
-},
-[3341] = {
-["amount"] = 50,
-["totalEarned"] = 60,
-["totalMax"] = 900,
-},
-[3343] = {
-["amount"] = 8,
-["totalEarned"] = 128,
-["totalMax"] = 900,
-},
-[3345] = {
-["amount"] = 89,
-["totalEarned"] = 269,
-["totalMax"] = 600,
-},
-[3347] = {
-["amount"] = 87,
-["totalEarned"] = 67,
-["totalMax"] = 600,
 },
 [3356] = {
 ["amount"] = 90,
@@ -34935,11 +34353,6 @@ false,
 },
 [3379] = {
 ["amount"] = 0,
-},
-[3383] = {
-["amount"] = 24,
-["totalEarned"] = 24,
-["totalMax"] = 900,
 },
 [3385] = {
 ["amount"] = 0,
@@ -34968,17 +34381,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -34986,7 +34399,7 @@ false,
 },
 ["Class"] = "SHAMAN",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -35022,7 +34435,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -35758,7 +35171,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Dornogal",
 ["currency"] = {
@@ -35819,10 +35232,6 @@ false,
 [2118] = {
 ["amount"] = 0,
 },
-[2245] = {
-["amount"] = 0,
-["totalMax"] = 2000,
-},
 [2533] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -35832,9 +35241,6 @@ false,
 ["totalMax"] = 8,
 },
 [2803] = {
-["amount"] = 0,
-},
-[2807] = {
 ["amount"] = 0,
 },
 [2813] = {
@@ -35848,10 +35254,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 1,
-["totalMax"] = 2000,
-},
 [3028] = {
 ["amount"] = 2,
 ["relatedItemCount"] = 0,
@@ -35863,18 +35265,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -35911,22 +35301,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 39,
-["totalEarned"] = 99,
-},
-[3286] = {
-["amount"] = 1,
-["totalEarned"] = 166,
-},
-[3288] = {
-["amount"] = 26,
-["totalEarned"] = 291,
-},
-[3290] = {
-["amount"] = 6,
-["totalEarned"] = 226,
-},
 [3303] = {
 ["amount"] = 0,
 },
@@ -35953,7 +35327,7 @@ false,
 },
 ["Class"] = "HUNTER",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -35968,7 +35342,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -36631,7 +36005,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 35144,
 ["Zone"] = "Orgrimmar",
 ["currency"] = {
@@ -36711,17 +36085,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -36729,7 +36103,7 @@ false,
 },
 ["Class"] = "HUNTER",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -36785,7 +36159,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -38179,7 +37553,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 46617,
 ["Zone"] = "Silvermoon City",
 ["currency"] = {
@@ -38265,9 +37639,6 @@ false,
 [2803] = {
 ["amount"] = 0,
 },
-[2806] = {
-["amount"] = 0,
-},
 [2813] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -38278,10 +37649,6 @@ false,
 [2912] = {
 ["amount"] = 9,
 ["totalMax"] = 9,
-},
-[3008] = {
-["amount"] = 0,
-["totalMax"] = 2000,
 },
 [3028] = {
 ["amount"] = 0,
@@ -38297,18 +37664,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -38352,18 +37707,6 @@ false,
 ["amount"] = 15,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
-},
-[3284] = {
-["amount"] = 0,
-},
-[3286] = {
-["amount"] = 0,
-},
-[3288] = {
-["amount"] = 0,
-},
-[3290] = {
-["amount"] = 0,
 },
 [3303] = {
 ["amount"] = 0,
@@ -38411,17 +37754,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -38429,7 +37772,7 @@ false,
 },
 ["Class"] = "DRUID",
 ["Covenant"] = 3,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -38485,7 +37828,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -39918,7 +39261,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Silvermoon City",
 ["currency"] = {
 [515] = {
@@ -40050,10 +39393,6 @@ false,
 ["amount"] = 0,
 ["totalMax"] = 5600,
 },
-[2245] = {
-["amount"] = 0,
-["totalMax"] = 2000,
-},
 [2533] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -40070,12 +39409,6 @@ false,
 [2803] = {
 ["amount"] = 0,
 },
-[2806] = {
-["amount"] = 0,
-},
-[2807] = {
-["amount"] = 0,
-},
 [2813] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -40086,22 +39419,6 @@ false,
 [2912] = {
 ["amount"] = 9,
 ["totalMax"] = 9,
-},
-[2914] = {
-["amount"] = 0,
-},
-[2915] = {
-["amount"] = 0,
-},
-[2916] = {
-["amount"] = 0,
-},
-[2917] = {
-["amount"] = 0,
-},
-[3008] = {
-["amount"] = 0,
-["totalMax"] = 2000,
 },
 [3010] = {
 ["amount"] = 6,
@@ -40127,18 +39444,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -40183,18 +39488,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 0,
-},
-[3286] = {
-["amount"] = 0,
-},
-[3288] = {
-["amount"] = 0,
-},
-[3290] = {
-["amount"] = 0,
-},
 [3303] = {
 ["amount"] = 0,
 },
@@ -40206,18 +39499,6 @@ false,
 ["amount"] = 0,
 },
 [3319] = {
-["amount"] = 0,
-},
-[3341] = {
-["amount"] = 0,
-},
-[3343] = {
-["amount"] = 0,
-},
-[3345] = {
-["amount"] = 0,
-},
-[3347] = {
 ["amount"] = 0,
 },
 [3356] = {
@@ -40241,9 +39522,6 @@ false,
 ["totalMax"] = 8,
 },
 [3379] = {
-["amount"] = 0,
-},
-[3383] = {
 ["amount"] = 0,
 },
 [3385] = {
@@ -40312,7 +39590,7 @@ false,
 },
 ["Class"] = "DRUID",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -40347,7 +39625,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -41037,7 +40315,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 2608,
 ["Zone"] = "Dalaran",
 ["currency"] = {
@@ -41095,7 +40373,7 @@ false,
 },
 ["Class"] = "PALADIN",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -41110,7 +40388,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -41737,7 +41015,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -41773,17 +41051,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -41791,7 +41069,7 @@ false,
 },
 ["Class"] = "SHAMAN",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -41806,7 +41084,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -42493,7 +41771,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 9078,
 ["Zone"] = "Orgrimmar",
 ["currency"] = {
@@ -42559,17 +41837,17 @@ false,
 },
 ["Calling"] = {
 {
-["expiredTime"] = 1793977199,
+["expiredTime"] = 1797346799,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794063599,
+["expiredTime"] = 1797433199,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
 {
-["expiredTime"] = 1794149999,
+["expiredTime"] = 1797519599,
 ["isCompleted"] = false,
 ["isOnQuest"] = false,
 },
@@ -42577,7 +41855,7 @@ false,
 },
 ["Class"] = "MONK",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -42633,7 +41911,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -44026,7 +43304,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Silvermoon City",
 ["currency"] = {
 [515] = {
@@ -44127,10 +43405,6 @@ false,
 ["amount"] = 0,
 ["totalMax"] = 5600,
 },
-[2245] = {
-["amount"] = 0,
-["totalMax"] = 2000,
-},
 [2533] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -44145,9 +43419,6 @@ false,
 [2803] = {
 ["amount"] = 2405,
 },
-[2807] = {
-["amount"] = 0,
-},
 [2813] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -44158,10 +43429,6 @@ false,
 [2912] = {
 ["amount"] = 9,
 ["totalMax"] = 9,
-},
-[3008] = {
-["amount"] = 0,
-["totalMax"] = 2000,
 },
 [3028] = {
 ["amount"] = 3,
@@ -44177,18 +43444,6 @@ false,
 ["amount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
-["amount"] = 0,
-},
-[3109] = {
-["amount"] = 0,
-},
-[3110] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -44233,35 +43488,11 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 0,
-},
-[3286] = {
-["amount"] = 0,
-},
-[3288] = {
-["amount"] = 0,
-},
-[3290] = {
-["amount"] = 0,
-},
 [3310] = {
 ["amount"] = 226,
 ["weeklyMax"] = 600,
 },
 [3316] = {
-["amount"] = 0,
-},
-[3341] = {
-["amount"] = 0,
-},
-[3343] = {
-["amount"] = 0,
-},
-[3345] = {
-["amount"] = 0,
-},
-[3347] = {
 ["amount"] = 0,
 },
 [3356] = {
@@ -44283,9 +43514,6 @@ false,
 },
 [3379] = {
 ["amount"] = 645,
-},
-[3383] = {
-["amount"] = 0,
 },
 [3392] = {
 ["amount"] = 0,
@@ -44356,7 +43584,7 @@ false,
 },
 ["Class"] = "SHAMAN",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -44371,7 +43599,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -45009,7 +44237,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 25781,
 ["Zone"] = "Howling Fjord",
 ["currency"] = {
@@ -45066,7 +44294,7 @@ false,
 },
 ["Class"] = "WARRIOR",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -45081,7 +44309,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -45768,7 +44996,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 1697,
 ["Zone"] = "Dornogal",
 ["currency"] = {
@@ -45826,7 +45054,7 @@ false,
 },
 ["Class"] = "MONK",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -45841,7 +45069,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -46454,7 +45682,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 9627,
 ["Zone"] = "Orgrimmar",
 ["currency"] = {
@@ -46495,7 +45723,7 @@ false,
 },
 ["Class"] = "WARLOCK",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -46510,7 +45738,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -47123,7 +46351,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 25904,
 ["Zone"] = "Orgrimmar",
 ["currency"] = {
@@ -47169,7 +46397,7 @@ false,
 },
 ["Class"] = "HUNTER",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -47184,7 +46412,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -47719,7 +46947,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 408,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -47767,7 +46995,7 @@ false,
 },
 ["Class"] = "WARRIOR",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -47782,7 +47010,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -48292,7 +47520,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 633,
 ["Zone"] = "Orgrimmar",
 ["currency"] = {
@@ -48330,7 +47558,7 @@ false,
 },
 ["Class"] = "ROGUE",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -48345,7 +47573,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -49032,7 +48260,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 24501,
 ["Zone"] = "City of Ironforge",
 ["currency"] = {
@@ -49136,7 +48364,7 @@ false,
 },
 ["Class"] = "SHAMAN",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -49151,7 +48379,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -49839,7 +49067,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 46583,
 ["Zone"] = "Dornogal",
 ["currency"] = {
@@ -49894,7 +49122,7 @@ false,
 },
 ["Class"] = "MAGE",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -49949,7 +49177,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -50637,7 +49865,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 6335,
 ["Zone"] = "Dalaran",
 ["currency"] = {
@@ -50749,7 +49977,7 @@ false,
 },
 ["Class"] = "MONK",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -50805,7 +50033,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -51528,7 +50756,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Beastcaller Inn",
 ["currency"] = {
 [1155] = {
@@ -51594,21 +50822,11 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 215,
-["totalMax"] = 2000,
-},
 [3028] = {
 ["amount"] = 0,
 ["relatedItemCount"] = 0,
 },
 [3100] = {
-["amount"] = 0,
-},
-[3107] = {
-["amount"] = 0,
-},
-[3108] = {
 ["amount"] = 0,
 },
 [3116] = {
@@ -51628,14 +50846,6 @@ false,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
 },
-[3284] = {
-["amount"] = 59,
-["totalEarned"] = 59,
-},
-[3286] = {
-["amount"] = 30,
-["totalEarned"] = 30,
-},
 },
 ["isResting"] = true,
 ["lastboss"] = "Ji'arak",
@@ -51654,7 +50864,7 @@ false,
 },
 ["Class"] = "WARLOCK",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -51669,7 +50879,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -52332,7 +51542,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 227,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -52384,7 +51594,7 @@ false,
 },
 ["Class"] = "DEMONHUNTER",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -52400,7 +51610,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -53067,7 +52277,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 767,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -53128,7 +52338,7 @@ false,
 },
 ["Class"] = "MAGE",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -53143,7 +52353,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -53806,7 +53016,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 2571,
 ["Zone"] = "Ghostlands",
 ["currency"] = {
@@ -53859,7 +53069,7 @@ false,
 },
 ["Class"] = "ROGUE",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -53874,7 +53084,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -54556,7 +53766,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 24361,
 ["Zone"] = "Dornogal",
 ["currency"] = {
@@ -54624,7 +53834,7 @@ false,
 },
 ["Class"] = "PRIEST",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -54659,7 +53869,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -55347,7 +54557,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 11931,
 ["Zone"] = "Frostwall",
 ["currency"] = {
@@ -55430,7 +54640,7 @@ false,
 },
 ["Class"] = "DEATHKNIGHT",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -55445,7 +54655,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -55954,7 +55164,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Icecrown Citadel",
 ["currency"] = {
@@ -55993,7 +55203,7 @@ false,
 },
 ["Class"] = "DRUID",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -56008,7 +55218,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -56680,7 +55890,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Dalaran",
 ["currency"] = {
@@ -56728,7 +55938,7 @@ false,
 },
 ["Class"] = "DRUID",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -56743,7 +55953,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -57415,7 +56625,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Dalaran",
 ["currency"] = {
@@ -57476,7 +56686,7 @@ false,
 },
 ["Class"] = "PALADIN",
 ["Covenant"] = 1,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -57511,7 +56721,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -58202,7 +57412,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Dalaran",
 ["currency"] = {
 [1155] = {
@@ -58297,7 +57507,7 @@ false,
 },
 ["Class"] = "DEMONHUNTER",
 ["Covenant"] = 2,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -58332,7 +57542,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -59018,7 +58228,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Oribos",
 ["currency"] = {
 [1155] = {
@@ -59102,7 +58312,7 @@ false,
 },
 ["Class"] = "ROGUE",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -59137,7 +58347,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -59825,7 +59035,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Broken Shore",
 ["currency"] = {
 [1220] = {
@@ -59898,7 +59108,7 @@ false,
 },
 ["Class"] = "DEATHKNIGHT",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -59934,7 +59144,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -60625,7 +59835,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Dalaran",
 ["currency"] = {
 [1155] = {
@@ -60678,10 +59888,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 1,
-["totalMax"] = 2000,
-},
 [3116] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -60730,7 +59936,7 @@ false,
 },
 ["Class"] = "WARLOCK",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -60766,7 +59972,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -62152,7 +61358,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Dalaran",
 ["currency"] = {
@@ -62260,7 +61466,7 @@ false,
 },
 ["Class"] = "HUNTER",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -62295,7 +61501,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -62986,7 +62192,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Dalaran",
 ["currency"] = {
 [1155] = {
@@ -63071,7 +62277,7 @@ false,
 },
 ["Class"] = "HUNTER",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -63086,7 +62292,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -63756,7 +62962,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Dalaran",
 ["currency"] = {
@@ -63819,7 +63025,7 @@ false,
 },
 ["Class"] = "DRUID",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -63854,7 +63060,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -64547,7 +63753,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Dalaran",
 ["currency"] = {
 [1155] = {
@@ -64641,7 +63847,7 @@ false,
 },
 ["Class"] = "MONK",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -64676,7 +63882,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -65367,7 +64573,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Dalaran",
 ["currency"] = {
 [1155] = {
@@ -65420,10 +64626,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 20,
-["totalMax"] = 2000,
-},
 [3116] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -65436,10 +64638,6 @@ false,
 ["amount"] = 15,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
-},
-[3284] = {
-["amount"] = 5,
-["totalEarned"] = 5,
 },
 },
 ["isResting"] = true,
@@ -65473,7 +64671,7 @@ false,
 },
 ["Class"] = "SHAMAN",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -65508,7 +64706,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -66199,7 +65397,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Dalaran",
 ["currency"] = {
 [1155] = {
@@ -66255,10 +65453,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 165,
-["totalMax"] = 2000,
-},
 [3116] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -66271,14 +65465,6 @@ false,
 ["amount"] = 15,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
-},
-[3284] = {
-["amount"] = 40,
-["totalEarned"] = 40,
-},
-[3286] = {
-["amount"] = 40,
-["totalEarned"] = 40,
 },
 },
 ["isResting"] = true,
@@ -66315,7 +65501,7 @@ false,
 },
 ["Class"] = "MAGE",
 ["Covenant"] = 1,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -66350,7 +65536,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -67041,7 +66227,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Council's Treasury",
 ["currency"] = {
 [1155] = {
@@ -67098,10 +66284,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 20,
-["totalMax"] = 2000,
-},
 [3116] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -67114,10 +66296,6 @@ false,
 ["amount"] = 15,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
-},
-[3284] = {
-["amount"] = 5,
-["totalEarned"] = 5,
 },
 },
 ["isResting"] = true,
@@ -67151,7 +66329,7 @@ false,
 },
 ["Class"] = "PRIEST",
 ["Covenant"] = 2,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -67186,7 +66364,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -67877,7 +67055,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Oribos",
 ["currency"] = {
 [1155] = {
@@ -67926,10 +67104,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 165,
-["totalMax"] = 2000,
-},
 [3116] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -67942,14 +67116,6 @@ false,
 ["amount"] = 15,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
-},
-[3284] = {
-["amount"] = 40,
-["totalEarned"] = 40,
-},
-[3286] = {
-["amount"] = 40,
-["totalEarned"] = 40,
 },
 },
 ["isResting"] = true,
@@ -67986,7 +67152,7 @@ false,
 },
 ["Class"] = "WARRIOR",
 ["Covenant"] = 4,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -68021,7 +67187,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -68712,7 +67878,7 @@ false,
 },
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["Zone"] = "Dalaran",
 ["currency"] = {
 [1155] = {
@@ -68764,10 +67930,6 @@ false,
 ["amount"] = 9,
 ["totalMax"] = 9,
 },
-[3008] = {
-["amount"] = 20,
-["totalMax"] = 2000,
-},
 [3116] = {
 ["amount"] = 8,
 ["totalMax"] = 8,
@@ -68780,10 +67942,6 @@ false,
 ["amount"] = 15,
 ["totalEarned"] = 15,
 ["totalMax"] = 15,
-},
-[3284] = {
-["amount"] = 5,
-["totalEarned"] = 5,
 },
 },
 ["isResting"] = true,
@@ -68804,7 +67962,7 @@ false,
 },
 ["Class"] = "WARRIOR",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -68819,7 +67977,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -69330,7 +68488,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 355,
 ["Zone"] = "Orgrimmar",
 ["currency"] = {
@@ -69370,7 +68528,7 @@ false,
 },
 ["Class"] = "DRUID",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -69385,7 +68543,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -69998,7 +69156,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = true,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -70059,7 +69217,7 @@ false,
 },
 ["Class"] = "ROGUE",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -70074,7 +69232,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -70751,7 +69909,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 14752,
 ["Zone"] = "Dornogal",
 ["currency"] = {
@@ -70804,7 +69962,7 @@ false,
 },
 ["Class"] = "PALADIN",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -70819,7 +69977,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -71422,7 +70580,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 18185,
 ["Zone"] = "Orgrimmar",
 ["currency"] = {
@@ -71466,7 +70624,7 @@ false,
 },
 ["Class"] = "ROGUE",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Alliance",
@@ -71482,7 +70640,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -72801,7 +71959,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 0,
 ["Zone"] = "Stormwind City",
 ["currency"] = {
@@ -72858,7 +72016,7 @@ false,
 },
 ["Class"] = "SHAMAN",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -72873,7 +72031,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -73511,7 +72669,7 @@ false,
 },
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 37911,
 ["Zone"] = "Burning Steppes",
 ["currency"] = {
@@ -73557,7 +72715,7 @@ false,
 },
 ["Class"] = "EVOKER",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 },
 ["Faction"] = "Horde",
@@ -73572,7 +72730,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -74185,7 +73343,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 9873,
 ["Zone"] = "Orgrimmar",
 ["currency"] = {
@@ -74225,7 +73383,7 @@ false,
 },
 ["Class"] = "WARRIOR",
 ["Covenant"] = 0,
-["DailyResetTime"] = 1793199599,
+["DailyResetTime"] = 1793890799,
 ["Emissary"] = {
 [6] = {
 ["days"] = {
@@ -74260,7 +73418,7 @@ false,
 ["MythicKey"] = {
 },
 ["MythicKeyBest"] = {
-["ResetTime"] = 1794322799,
+["ResetTime"] = 1797346799,
 ["threshold"] = {
 1,
 4,
@@ -74869,7 +74027,7 @@ false,
 ["TimewornMythicKey"] = {
 },
 ["Warmode"] = false,
-["WeeklyResetTime"] = 1794322799,
+["WeeklyResetTime"] = 1797346799,
 ["XP"] = 24380,
 ["Zone"] = "Howling Fjord",
 ["currency"] = {
@@ -74924,14 +74082,12 @@ false,
 },
 ["Warfront"] = {
 {
-["captureSide"] = "Alliance",
-["contributing"] = false,
-["restTime"] = 1794094951,
+["captureSide"] = "Horde",
+["contributing"] = true,
 },
 {
 ["captureSide"] = "Horde",
-["contributing"] = false,
-["restTime"] = 1794216286,
+["contributing"] = true,
 },
 },
 ["histGeneration"] = 9711,

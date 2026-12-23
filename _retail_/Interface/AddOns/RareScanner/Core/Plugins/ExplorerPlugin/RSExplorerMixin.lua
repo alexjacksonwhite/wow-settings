@@ -20,9 +20,11 @@ local RSAchievementDB = private.ImportLib("RareScannerAchievementDB")
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSIcons = private.ImportLib("RareScannerIcons")
 
 -- RareScanner service libraries
 local RSMap = private.ImportLib("RareScannerMap")
+local RSOverlayZone = private.ImportLib("RareScannerOverlayZone")
 local RSNpcPOI = private.ImportLib("RareScannerNpcPOI")
 local RSContainerPOI = private.ImportLib("RareScannerContainerPOI")
 local RSLootTooltip = private.ImportLib("RareScannerLootTooltip")
@@ -219,6 +221,7 @@ local function PopulateContinentDropDown(mainFrame, continentDropDown, callback)
         mainFrame:HideContentPanels()
         mainFrame.ScanRequired.ScanRequiredText:SetText(AL["EXPLORER_NO_RESULTS"])
         mainFrame.ScanRequired.StartScanningButton:Hide()
+        mainFrame.ScanRequired.BackButton:Hide()
         mainFrame.ScanRequired:Show()
         mainFrame.Filters:Show()
         
@@ -366,6 +369,7 @@ local function PopulateContinentDropDown(mainFrame, continentDropDown, callback)
             mainFrame:HideContentPanels()
             mainFrame.ScanRequired.ScanRequiredText:SetText(AL["EXPLORER_NO_RESULTS"])
             mainFrame.ScanRequired.StartScanningButton:Hide()
+            mainFrame.ScanRequired.BackButton:Hide()
             mainFrame.ScanRequired:Show()
             mainFrame.Filters:Show()
         end
@@ -848,6 +852,9 @@ end
 
 function RSExplorerFilters:RestartScanning(self, button)
 	local mainFrame = self:GetParent().mainFrame
+	mainFrame.noResultsBeforeScan = mainFrame.ScanRequired:IsShown()
+	mainFrame.ScanRequired.BackButton:SetText(BACK)
+	mainFrame.ScanRequired.BackButton:Show()
 	mainFrame.ScanRequired.ScanRequiredText:SetText(AL["EXPLORER_SCAN_MANUAL"])
 	mainFrame.ScanRequired.StartScanningButton:SetText(AL["EXPLORER_START_SCAN"])
 	mainFrame.ScanRequired.StartScanningButton:Show()
@@ -1147,8 +1154,13 @@ local function RSExplorerLoadMap(mapID, mapFrame)
 	-- Initialize variables
 	if (not mapFrame.detailLayerPool) then
 		mapFrame.detailLayerPool = CreateFramePool("FRAME", mapFrame, "RSMapCanvasDetailLayerTemplate");
-		mapFrame.iconsPool = CreateFramePool("FRAME", mapFrame, "RSMapCanvasDetailIconsTemplate");
-		mapFrame.overlayIconsPool = CreateFramePool("FRAME", mapFrame, "RSMapCanvasDetailIconsTemplate");
+		-- The icons are children of the spawning zone, so they are always above it
+		mapFrame.zoneFrame = CreateFrame("Frame", nil, mapFrame)
+		mapFrame.zoneFrame:SetAllPoints(mapFrame)
+		mapFrame.zoneRegions = { fill = {}, glow = {}, border = {} }
+		mapFrame.iconsFrame = CreateFrame("Frame", nil, mapFrame.zoneFrame)
+		mapFrame.iconsFrame:SetAllPoints(mapFrame)
+		mapFrame.iconsPool = CreateFramePool("FRAME", mapFrame.iconsFrame, "RSMapCanvasDetailIconsTemplate");
 	end
 	
 	-- Load map frame
@@ -1163,31 +1175,54 @@ local function RSExplorerLoadMap(mapID, mapFrame)
 	end
 end
 
-local function AddIcon(icon, texture, x, y, r, g, b)
+local function AddIcon(mapFrame, icon, texture, x, y)
 	if (not x or not y) then
 		return
 	end
 	
 	icon.Texture:SetTexture(texture)
-	if (r and g and b) then
-		icon.Texture:SetVertexColor(r, g, b, 0.4)
-		icon.Texture:SetDrawLayer("ARTWORK");
-	else
-		icon.Texture:SetDrawLayer("OVERLAY");
-	end
+	icon.Texture:SetDrawLayer("OVERLAY");
 	
 	local xOffset = 0
 	local yOffset = 0
 	if (x > 1) then
-		xOffset = ((x / 100) * icon:GetParent():GetWidth()) / 100
-		yOffset = ((y / 100) * icon:GetParent():GetHeight()) / 100
+		xOffset = ((x / 100) * mapFrame:GetWidth()) / 100
+		yOffset = ((y / 100) * mapFrame:GetHeight()) / 100
 	else
-		xOffset = x * icon:GetParent():GetWidth()
-		yOffset = y * icon:GetParent():GetHeight()
+		xOffset = x * mapFrame:GetWidth()
+		yOffset = y * mapFrame:GetHeight()
 	end
 	
 	icon:SetPoint("CENTER", icon:GetParent(), "TOPLEFT", xOffset, -yOffset)
 	icon:Show()
+end
+
+-- Spawning zone of the entity, like in the world map
+local function ShowSpawnZone(mapFrame, overlay)
+	-- Only its textures are hidden, its frame has the icons
+	if (not overlay) then
+		RSOverlayZone.HideZone(mapFrame.zoneRegions)
+		return
+	end
+
+	local frame = mapFrame.zoneFrame
+	local width, height = mapFrame:GetWidth(), mapFrame:GetHeight()
+	local zone = RSOverlayZone.GetZone(overlay)
+	local function GetX(x)
+		return x * width
+	end
+	local function GetY(y)
+		return -y * height
+	end
+
+	-- The width of the border like in a world map of this size
+	local mapWidth = width * frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	local thickness = RSConfigDB.GetWorldMapOverlayBorderThickness() * math.max(0.5, math.min(mapWidth / RSConstants.OVERLAY_ZONE_BORDER_MAP_WIDTH, 1.5))
+
+	local r, g, b = unpack(RSConstants.OVERLAY_ZONE_EXPLORER_COLOUR)
+	RSOverlayZone.ShowZone(frame, mapFrame.zoneRegions, zone, r, g, b)
+	RSOverlayZone.PlaceZone(frame, mapFrame.zoneRegions, zone, GetX, GetY)
+	RSOverlayZone.PlaceBorder(frame, mapFrame.zoneRegions, zone, GetX, GetY, thickness)
 end
 
 -- Information of the entity in the map, or in the subzone of the map where it is (if it has only one zone)
@@ -1230,17 +1265,8 @@ function RSExplorerRareList:OnElementSelectionChanged(elementData, selected)
 	local mapFrame = mainFrame.RareInfo.Map
 	RSExplorerLoadMap(entityMapID, mapFrame)
 	
-	-- Icons / Spawning points
-	mapFrame.overlayIconsPool:ReleaseAll()
-	if (internalInfo.overlay) then
-		local r, g, b = RSConfigDB.GetWorldMapOverlayColour(1)
-		
-		for _, coordinates in ipairs (internalInfo.overlay) do
-			local x, y = strsplit("-", coordinates)
-			local overlayIcon = mapFrame.overlayIconsPool:Acquire();
-			AddIcon(overlayIcon, RSConstants.OVERLAY_SPOT_TEXTURE, tonumber(x), tonumber(y), r, g, b)
-		end
-	end
+	-- Spawning zone
+	ShowSpawnZone(mapFrame, RSGeneralDB.GetOverlayWithCoordinates(internalInfo))
 		
 	-- Icons / Skull
 	mapFrame.iconsPool:ReleaseAll()
@@ -1253,7 +1279,8 @@ function RSExplorerRareList:OnElementSelectionChanged(elementData, selected)
 	
 	if (entityPOI) then
 		local mainIcon = mapFrame.iconsPool:Acquire();
-		AddIcon(mainIcon, entityPOI.Texture, tonumber(internalInfo.x), tonumber(internalInfo.y))
+		AddIcon(mapFrame, mainIcon, entityPOI.Texture, tonumber(internalInfo.x), tonumber(internalInfo.y))
+		RSIcons.SetTexture(mainIcon.Texture, entityPOI)
 	
 		-- Achievement
 		if (RSUtils.GetTableLength(entityPOI.achievementIDs) > 0) then
@@ -2536,6 +2563,23 @@ function RSExplorerLoot:Initialize(mainFrame)
 	self.mainFrame.Tooltip.minimumWidth = 150
 	self.ControlFrame.mainFrame = mainFrame
 	
+	-- Help
+	self.Header.Title:SetText(AL["EXPLORER_HELP_TITLE"])
+	self.Header.Subtitle:SetText(AL["EXPLORER_HELP_SUBTITLE"])
+	self.Header.Mounts.Icon:SetTexture("Interface\\Icons\\MountJournalPortrait")
+	self.Header.Mounts.Name:SetText(AL["EXPLORER_MOUNTS"])
+	self.Header.Pets.Icon:SetTexture("Interface\\Icons\\INV_Pet_BabyMurlocs_White")
+	self.Header.Pets.Name:SetText(AL["EXPLORER_PETS"])
+	self.Header.Toys.Icon:SetTexture("Interface\\Icons\\INV_Misc_Toy_02")
+	self.Header.Toys.Name:SetText(AL["EXPLORER_TOYS"])
+	self.Header.Appearances.Icon:SetTexture("Interface\\Icons\\INV_Chest_Cloth_17")
+	self.Header.Appearances.Name:SetText(AL["EXPLORER_APPEARANCES"])
+	self.Header.Drakewatcher.Icon:SetTexture("Interface\\Icons\\INV_Glyph_MajorHunter")
+	self.Header.Drakewatcher.Name:SetText(AL["EXPLORER_DRAKEWATCHER"])
+	self.Header.Decor.Icon:SetTexture("Interface\\Icons\\Spell_Housing")
+	self.Header.Decor.Name:SetText(AL["EXPLORER_DECOR"])
+	self.CustomHelpText:SetText(AL["EXPLORER_HELP_CUSTOM"])
+	
 	-- Control panel
 	self.ControlFrame.LootGroupLabel:SetText(AL["EXPLORER_CUSTOM_ITEMS_GROUP"])
 	self.ControlFrame.LootNewGroupLabel:SetText(AL["EXPLORER_CUSTOM_ITEMS_ADD_GROUP"])
@@ -2612,7 +2656,7 @@ function RSExplorerLoot:OnElementSelectionChanged(elementData, selected)
 		local yOffset = -2
 		local numColumn = 0
 		local numRow = 0
-		local maxLines = 8
+		local maxLines = 7
 		local maxItemsPerRow = 17
     	for _, itemID in ipairs(itemIDs) do
     		local _, _, _, _, icon, _, _ = C_Item.GetItemInfoInstant(itemID)
@@ -2703,6 +2747,8 @@ end
 
 function RSExplorerMixin:HideCustomLootPanels()
 	self.CustomLoot:Hide()
+	self.ScanRequired.BackButton:Hide()
+	self.ScanRequired.ScanRequiredText:SetAlpha(1)
 	
 	-- Move to the center
 	self.ScanRequired:SetPoint("TOPLEFT")
@@ -2710,13 +2756,31 @@ function RSExplorerMixin:HideCustomLootPanels()
 	self.ScanRequired.moved = false
 end
 
+-- Returns to the screen shown before pressing the rescan button
+function RSExplorerMixin:CancelManualScan()
+	self:HideCustomLootPanels()
+	
+	if (self.noResultsBeforeScan) then
+		self.ScanRequired.ScanRequiredText:SetText(AL["EXPLORER_NO_RESULTS"])
+		self.ScanRequired.StartScanningButton:Hide()
+		self.Filters:Show()
+	else
+		self.ScanRequired:Hide()
+		self:ShowContentPanels()
+	end
+end
+
 function RSExplorerMixin:ShowCustomLootPanels()
 	self.CustomLoot:Show()
+	
+	-- The header already explains the manual scan (the text is still used to identify it)
+	local isManualScan = self.ScanRequired.ScanRequiredText:GetText() == AL["EXPLORER_SCAN_MANUAL"]
+	self.ScanRequired.ScanRequiredText:SetAlpha(isManualScan and 0 or 1)
 	
 	-- Move to the bottom
 	if (not self.ScanRequired.moved) then
 		local pointte, relativeTote, relativePointte, xOfste, yOfste = self.ScanRequired:GetPoint()
-		self.ScanRequired:SetPoint(pointte, relativeTote, relativePointte, xOfste, yOfste - 300)
+		self.ScanRequired:SetPoint(pointte, relativeTote, relativePointte, xOfste, yOfste - 450)
 		self.ScanRequired.moved = true
 	end
 end

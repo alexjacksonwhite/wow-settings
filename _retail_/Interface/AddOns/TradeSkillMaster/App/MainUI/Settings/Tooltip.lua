@@ -17,7 +17,6 @@ local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 local CustomPrice = App:From("LibTSMApp"):Include("Price.CustomPrice")
 local AddonSettings = App:From("LibTSMApp"):Include("Service.AddonSettings")
-local TooltipApp = App:From("LibTSMApp"):Include("TooltipApp")
 local private = {
 	settings = nil,
 	manager = nil,
@@ -106,6 +105,7 @@ local SETTING_TOOLTIPS = {
 }
 local STATE_SCHEMA = Reactive.CreateStateSchema("TooltipSettingsUIState")
 	:AddDeferredUIElementField("tooltipFrame", "BaseFrame")
+	:AddDeferredUIElementField("tooltipExample", "TooltipExample")
 	:AddDeferredUIElementField("settingsFrame", "BaseFrame")
 	:Commit()
 
@@ -268,7 +268,9 @@ function private.GetTooltipSettingsFrame(state)
 						:SetPadding(4)
 						:SetBackgroundColor("container/lowest")
 						:BindElement(state, "tooltipFrame")
-						:AddChildrenWithFunction(private.AddExampleTooltip)
+						:AddChild(UIElements.New("TooltipExample", "lines")
+							:BindElement(state, "tooltipExample")
+						)
 					)
 					:AddChild(UIElements.New("Spacer", "spacer"))
 				)
@@ -339,32 +341,6 @@ function private.AddCustomSourceSettings(frame)
 	end
 end
 
----@param frame BaseFrame
-function private.AddExampleTooltip(frame)
-	for i, left, right, lineColor in TooltipApp.SettingsLineIterator() do
-		frame:AddChild(UIElements.New("BaseFrame", "row_"..i)
-			:SetLayout("HORIZONTAL")
-			:SetHeight(20)
-			:AddChild(UIElements.New("Text", "left_"..i)
-				:SetWidth("AUTO")
-				:SetFont("display/regular/x-small")
-				:SetTextColor(lineColor)
-				:SetText(left)
-			)
-			:AddChild(UIElements.New("Spacer", "spacer"))
-			:AddChildIf(right ~= nil, UIElements.New("Text", "right_"..i)
-				:SetWidth("AUTO")
-				:SetFont("display/regular/x-small")
-				:SetTextColor(lineColor)
-				:SetJustifyH("RIGHT")
-				:SetText(right or "")
-			)
-		)
-	end
-end
-
-
-
 -- ============================================================================
 -- Action Handler
 -- ============================================================================
@@ -389,8 +365,7 @@ function private.ActionHandler(manager, state, action, ...)
 		end
 		private.manager:ProcessAction("ACTION_REBUILD_EXAMPLE_TOOLTIP")
 	elseif action == "ACTION_REBUILD_EXAMPLE_TOOLTIP" then
-		state.tooltipFrame:ReleaseAllChildren()
-		state.tooltipFrame:AddChildrenWithFunction(private.AddExampleTooltip)
+		state.tooltipExample:Update()
 		state.tooltipFrame:Draw()
 	else
 		error("Unknown action: "..tostring(action))

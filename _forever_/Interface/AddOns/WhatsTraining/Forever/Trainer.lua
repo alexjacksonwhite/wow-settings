@@ -184,7 +184,7 @@ local function createConfirmation()
     local frame = CreateFrame("Frame", "WhatsTrainingTrainAllConfirmation", UIParent)
     frame:Hide()
     frame:SetFrameStrata("DIALOG")
-    frame:SetFrameLevel(600)
+    frame:SetFrameLevel(wt.FrameLevel.DIALOG)
     frame:SetPoint("TOP", UIParent, "TOP", 0, -135)
     frame:SetWidth(320)
     frame:SetClampedToScreen(true)
@@ -229,7 +229,7 @@ local function createConfirmation()
     local acceptIcon = GamepadMode.AddGamepadIconToButton(accept, GAMEPAD_FACE_BOTTOM)
     local cancelIcon = GamepadMode.AddGamepadIconToButton(cancel, GAMEPAD_FACE_RIGHT)
     local function updateIcons()
-        local shown = InputUtil.IsGamepadUIEnabled()
+        local shown = wt.isGamepadUIEnabled()
         GamepadMode.SetGamepadIconShown(acceptIcon, shown)
         GamepadMode.SetGamepadIconShown(cancelIcon, shown)
     end
@@ -257,7 +257,7 @@ end
 local function createController(observer)
     local root = CreateFrame("Frame", "WhatsTrainingTrainerController", UIParent)
     root:SetFrameStrata("DIALOG")
-    root:SetFrameLevel(500)
+    root:SetFrameLevel(wt.FrameLevel.OVERLAY)
     root:SetClampedToScreen(true)
     root:EnableMouse(true)
     root:Hide()
@@ -292,9 +292,8 @@ local function createController(observer)
     local held, draining, bindingMode, holdTimer, selected = {}, false, 0
     local suspended = InCombatLockdown()
     local function focused()
-        return connected and not suspended and button:IsVisible() and InputUtil.IsGamepadUIEnabled() and not InCombatLockdown()
-            and SmartNavigation and SmartNavigation:CanBeAccessedInContext()
-            and SmartNavigation:IsShown() and SmartNavigation:GetActiveFrame() == ClassTrainerFrame
+        return connected and not suspended and button:IsVisible() and wt.isGamepadUIEnabled() and not InCombatLockdown()
+            and wt.isSmartNavigationActiveFor(ClassTrainerFrame)
     end
     local function bind(mode)
         if mode == bindingMode or InCombatLockdown() then return end
@@ -367,7 +366,7 @@ local function createController(observer)
     local function sync()
         if not focused() then
             -- only on losing focus, so a mouse-opened dialog survives while unfocused
-            if wasFocused and InputUtil.IsGamepadUIEnabled() then confirmation:Hide() end
+            if wasFocused and wt.isGamepadUIEnabled() then confirmation:Hide() end
             wasFocused = false
             if button.controllerActive or holdTimer then dismiss() end
             held, draining = {}, false
@@ -493,7 +492,7 @@ EventUtil.ContinueOnAddOnLoaded("Blizzard_TrainerUI", function()
     ignoreStore:AddSubscription(refresh)
     local syncController
     observer:HookScript("OnUpdate", function()
-        if not syncController and InputUtil.IsGamepadUIEnabled() then syncController = createController(observer) end
+        if not syncController and wt.isGamepadUIEnabled() then syncController = createController(observer) end
         if syncController then syncController() end
     end)
     refresh()

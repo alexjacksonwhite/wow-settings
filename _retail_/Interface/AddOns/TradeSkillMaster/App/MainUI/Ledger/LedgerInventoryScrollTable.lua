@@ -8,64 +8,65 @@ local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local Math = App:From("LibTSMUtil"):Include("Lua.Math")
 local Money = App:From("LibTSMUtil"):Include("UI.Money")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 local COL_INFO = {
 	item = {
-		title = L["Item"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_ITEM"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 		sortField = "name",
 	},
 	totalItems = {
-		title = L["Total"],
+		title = GlobalStrings.Get("TOTAL"),
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "totalQuantity",
 	},
 	bags = {
 		title = L["Bags"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "bagQuantity",
 	},
 	banks = {
 		title = L["Banks"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "totalBankQuantity",
 	},
 	mail = {
 		title = L["Mail"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "mailQuantity",
 	},
 	alts = {
 		title = L["Alts"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "altQuantity",
 	},
 	guildVault = {
 		title = GUILD,
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "guildQuantity",
 	},
 	auctionHouse = {
 		title = L["AH"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "auctionQuantity",
 	},
 	totalValue = {
 		title = L["Value"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "totalValue",
 	},
 }
@@ -131,7 +132,7 @@ end
 
 function LedgerInventoryScrollTable.__protected:_LoadDeferredRowData(dataIndex)
 	local levelItemString, totalQuantity, bagQuantity, totalBankQuantity, mailQuantity, altQuantity, guildQuantity, auctionQuantity, totalValue = self._query:GetNthResult(dataIndex, "levelItemString", "totalQuantity", "bagQuantity", "totalBankQuantity", "mailQuantity", "altQuantity", "guildQuantity", "auctionQuantity", "totalValue")
-	self._data.item[dataIndex] = "|T"..(ItemInfo.GetTexture(levelItemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(levelItemString) or "?")
+	self._data.item[dataIndex] = "|T"..(ItemInfo.GetTexture(levelItemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(levelItemString) or "?")
 	self._data.item_tooltip[dataIndex] = levelItemString
 	self._data.totalItems[dataIndex] = totalQuantity
 	self._data.bags[dataIndex] = bagQuantity

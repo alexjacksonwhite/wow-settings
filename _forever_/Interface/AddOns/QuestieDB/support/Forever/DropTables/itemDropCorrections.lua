@@ -390,6 +390,15 @@ QuestieItemDropCorrections.Era = {
         [5278] = 95,
         [7997] = 95,
     },
+    [9371] = { -- Gordunni Orb
+        [5239] = DropKeys.WOWHEAD,
+    },
+    [9530] = { -- Horn of Hatetalon
+        [5362] = DropKeys.WOWHEAD,
+        [5363] = DropKeys.WOWHEAD,
+        [5364] = DropKeys.WOWHEAD,
+        [5366] = DropKeys.WOWHEAD,
+    },
     [10458] = { -- Prayer to Elune
         [5860] = 20, -- empyrical value
         [5861] = 20, -- empyrical value
@@ -465,6 +474,14 @@ QuestieItemDropCorrections.Era = {
         [7432] = 10,
         [7433] = 10,
         [7434] = 10,
+    },
+    [14619] = { -- Skeletal Fragments
+        [1783] = DropKeys.WOWHEAD,
+        [1784] = DropKeys.WOWHEAD,
+        [1785] = DropKeys.WOWHEAD,
+        [1787] = DropKeys.WOWHEAD,
+        [1788] = DropKeys.WOWHEAD,
+        [1789] = DropKeys.WOWHEAD,
     },
     [15849] = { -- Ghost-o-plasm
         [11560] = 100,

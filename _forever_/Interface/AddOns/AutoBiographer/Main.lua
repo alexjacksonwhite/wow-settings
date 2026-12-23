@@ -278,8 +278,7 @@ function EM.EventHandlers.ADDON_LOADED(self, addonName, ...)
         EnableDebugLogging = false,
         EnableMilestoneMessages = true,
         RecommendCampfireMessages = true,
-        ShareMilestonesAsEmotes = false,
-        ShareMilestonesInGuild = false,
+        OfferToShareMajorMilestones = false,
         ShowDiscoveryInfoOnToolTips = true,
         ShowFriendlyPlayerToolTips = true,
         ShowKillCountOnUnitToolTips = true,
@@ -1789,9 +1788,8 @@ Api.RegisterTooltipHandler("OnTooltipSetItem", "Item", function(self, data)
 
   if (AutoBiographer_Settings.Options["ShowDiscoveryInfoOnToolTips"] and AutoBiographer_Databases.ItemDatabase and not AutoBiographer_Databases.ItemDatabase[itemId]) then
     self:AddLine("Added in Forever")
+    self:Show()
   end
-  
-  self:Show()
 end)
 
 local unitTooltipStates = setmetatable({}, { __mode = "k" })
@@ -1819,6 +1817,7 @@ Api.RegisterTooltipHandler("OnTooltipSetUnit", "Unit", function(self)
   if (state.UnitGuid == unitGuid) then return end
   -- Mark before adding lines or showing the tooltip, which can trigger callbacks.
   state.UnitGuid = unitGuid
+  local addedLine = false
 
 	if (AutoBiographer_Settings.Options["ShowKillCountOnUnitToolTips"] and canAttack) then
     local killStatistics = Controller:GetAggregatedKillStatisticsByCatalogUnitId(catalogUnitId, 1, 9999)
@@ -1827,6 +1826,7 @@ Api.RegisterTooltipHandler("OnTooltipSetUnit", "Unit", function(self)
     else
       self:AddLine("Killed " .. tostring(KillStatistics.GetSum(killStatistics, { AutoBiographerEnum.KillTrackingType.TaggedAssist, AutoBiographerEnum.KillTrackingType.TaggedGroupAssistOrKillingBlow, AutoBiographerEnum.KillTrackingType.TaggedKillingBlow })) .. " times.")
     end
+    addedLine = true
   end
 
   if (AutoBiographer_Settings.Options["ShowFriendlyPlayerToolTips"] and not canAttack and isPlayer) then
@@ -1852,15 +1852,17 @@ Api.RegisterTooltipHandler("OnTooltipSetUnit", "Unit", function(self)
 
     if (tooltipString ~= "") then
       self:AddLine(tooltipString)
+      addedLine = true
     end
 	end
 
   if (AutoBiographer_Settings.Options["ShowDiscoveryInfoOnToolTips"] and HelperFunctions.GetUnitTypeFromCatalogUnitId(catalogUnitId) == AutoBiographerEnum.UnitType.Creature and
       AutoBiographer_Databases.NpcDatabase and not AutoBiographer_Databases.NpcDatabase[catalogUnitId]) then
     self:AddLine("Added in Forever")
+    addedLine = true
   end
 
-	self:Show()
+  if (addedLine) then self:Show() end
 end)
 
 -- *** Miscellaneous Member Functions ***
@@ -2238,7 +2240,7 @@ function EM:ShouldTrackOtherPlayerBuff(previousAura)
   return previousAura.ExpirationTime - GetTime() < previousAura.Duration / 2
 end
 
-function EM:TrackOtherPlayerBuff(unitId)
+function EM:TrackOtherPlayerBuff(unitId, spellId)
   -- Check current group membership even when the recipient is target or mouseover.
   local inParty = UnitInParty(unitId)
   local raidIndex = UnitInRaid(unitId)
@@ -2267,7 +2269,7 @@ function EM:TrackOtherPlayerBuff(unitId)
     ))
   end
 
-  Controller:OnBuffedOtherPlayer(catalogUnitId, UnitName(unitId), isGroupedWithPlayer)
+  Controller:OnBuffedOtherPlayer(catalogUnitId, UnitName(unitId), isGroupedWithPlayer, spellId)
   return true
 end
 
@@ -2324,7 +2326,7 @@ function EM:TryTrackOtherPlayerBuff(unitId, auraData, previousAura, isRefresh)
   if (not self:ShouldTrackOtherPlayerBuff(previousAura)) then return end
 
   if (AutoBiographer_BuffTracking:WasCastCounted(unitId, auraData)) then return end
-  if (self:TrackOtherPlayerBuff(unitId)) then AutoBiographer_BuffTracking:OnAuraCounted(unitId, auraData) end
+  if (self:TrackOtherPlayerBuff(unitId, auraData.spellId)) then AutoBiographer_BuffTracking:OnAuraCounted(unitId, auraData) end
 end
 
 function EM:OnUnitAura(unitId, updateInfo)
@@ -3190,10 +3192,40 @@ function EM:GetPosition()
 end
 
 function EM:Test()
-  local sharing = AutoBiographer_CampfireSharing
-  sharing:Reset()
-  sharing.TestMode, sharing.Pending = true, true
-  if (AutoBiographer_CampfireTalesPanel:IsVisible()) then AutoBiographer_MainWindow:Hide() end
-  if (InCombatLockdown()) then print("[AutoBiographer] Campfire tales will open when combat ends.") end
-  sharing:Resume()
+  local guid, isPlayer = UnitGUID("target"), UnitIsPlayer("target")
+  if (self:IsSecretValue(guid) or type(guid) ~= "string" or guid == "" or self:IsSecretValue(isPlayer) or not isPlayer) then
+    print("[AutoBiographer] Target a player with a readable identity to view buffs given.")
+    return
+  end
+  local success, catalogUnitId = pcall(HelperFunctions.GetCatalogIdFromGuid, guid)
+  if (not success or not catalogUnitId) then return end
+
+  local name = UnitName("target")
+  if (self:IsSecretValue(name) or type(name) ~= "string") then name = catalogUnitId end
+  local statistics = Controller:GetAggregatedOtherPlayerStatisticsByCatalogUnitId(catalogUnitId, 1, 9999)
+  local spellCatalog = Controller.CharacterData.Catalogs.SpellCatalog
+  print("[AutoBiographer] Buffs given to " .. name .. " (all recorded levels):")
+  for _, group in ipairs({
+    { "In group", AutoBiographerEnum.OtherPlayerTrackingType.BuffsGivenToPlayerWhileGrouped },
+    { "Out of group", AutoBiographerEnum.OtherPlayerTrackingType.BuffsGivenToPlayerNotGrouped },
+  }) do
+    print(group[1] .. ": " .. HelperFunctions.CommaValue(OtherPlayerStatistics.GetSum(statistics, { group[2] })) .. " total")
+    local spells = {}
+    for spellId, count in pairs(statistics[group[2]] or {}) do
+      if (count > 0) then
+        local spellName = "Unknown buff (historical/unidentified)"
+        if (spellId ~= 0) then
+          local spell = spellCatalog[spellId]
+          spellName = spell and spell.Name or Api.GetSpellInfo(spellId)
+          if (self:IsSecretValue(spellName) or type(spellName) ~= "string") then spellName = "Unknown spell" end
+          if (spell and spell.Rank) then spellName = spellName .. " (Rank " .. tostring(spell.Rank) .. ")" end
+          spellName = spellName .. " (#" .. spellId .. ")"
+        end
+        spells[#spells + 1] = { Name = spellName, Count = count }
+      end
+    end
+    table.sort(spells, function(a, b) return a.Name < b.Name end)
+    for _, spell in ipairs(spells) do print("  " .. spell.Name .. ": " .. HelperFunctions.CommaValue(spell.Count)) end
+    if (#spells == 0) then print("  None recorded.") end
+  end
 end

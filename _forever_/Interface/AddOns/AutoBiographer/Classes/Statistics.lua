@@ -358,17 +358,41 @@ function OtherPlayerStatistics.New()
   return {}
 end
 
-function OtherPlayerStatistics.Add(ops, otherPlayerTrackingType, sum)
-  if (not ops[otherPlayerTrackingType]) then ops[otherPlayerTrackingType] = 0 end
-  
-  ops[otherPlayerTrackingType] = ops[otherPlayerTrackingType] + sum
+function OtherPlayerStatistics.Add(ops, otherPlayerTrackingType, sum, spellId)
+  local types = AutoBiographerEnum.OtherPlayerTrackingType
+  if (otherPlayerTrackingType == types.BuffsGivenToPlayerNotGrouped or otherPlayerTrackingType == types.BuffsGivenToPlayerWhileGrouped) then
+    -- Buff counters are Dict<SpellId, count>; 0 holds unidentified/historical buffs.
+    if (type(ops[otherPlayerTrackingType]) == "number") then
+      ops[otherPlayerTrackingType] = { [0] = ops[otherPlayerTrackingType] }
+    end
+    if (not ops[otherPlayerTrackingType]) then ops[otherPlayerTrackingType] = {} end
+    local counts = ops[otherPlayerTrackingType]
+    spellId = spellId or 0
+    counts[spellId] = (counts[spellId] or 0) + sum
+  else
+    ops[otherPlayerTrackingType] = (ops[otherPlayerTrackingType] or 0) + sum
+  end
+end
+
+function OtherPlayerStatistics.Merge(target, source)
+  for _, trackingType in pairs(AutoBiographerEnum.OtherPlayerTrackingType) do
+    local value = source[trackingType]
+    if (type(value) == "table") then
+      for spellId, count in pairs(value) do OtherPlayerStatistics.Add(target, trackingType, count, spellId) end
+    elseif (value) then
+      OtherPlayerStatistics.Add(target, trackingType, value)
+    end
+  end
 end
 
 function OtherPlayerStatistics.GetSum(ops, otherPlayerTrackingTypes)
   local sum = 0
   for k, otherPlayerTrackingType in pairs(otherPlayerTrackingTypes) do
-    if (ops[otherPlayerTrackingType]) then
-      sum = sum + ops[otherPlayerTrackingType]
+    local value = ops[otherPlayerTrackingType]
+    if (type(value) == "table") then
+      for _, count in pairs(value) do sum = sum + count end
+    elseif (value) then
+      sum = sum + value
     end
   end
 

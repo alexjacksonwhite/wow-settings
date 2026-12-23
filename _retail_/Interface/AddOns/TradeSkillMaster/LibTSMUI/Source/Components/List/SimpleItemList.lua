@@ -18,6 +18,7 @@ local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 -- ============================================================================
 
 local SimpleItemList = ComponentRegistry.Define("SimpleItemList", "List")
+SimpleItemList.ROW_HEIGHT = 24
 SimpleItemList:_AddActionScripts("OnItemClick")
 
 
@@ -67,7 +68,7 @@ function SimpleItemList.__private:_HandleQueryUpdate()
 	wipe(self._text)
 	wipe(self._itemString)
 	for _, itemString in self._query:Iterator("itemString") do
-		tinsert(self._text, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
+		tinsert(self._text, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
 		tinsert(self._itemString, itemString)
 	end
 	self:_SetNumRows(#self._text)
@@ -79,7 +80,7 @@ function SimpleItemList.__protected:_HandleRowAcquired(row)
 	local colSpacing = Theme.GetColSpacing()
 	local text = row:AddText("text")
 	text:SetHeight(self.ROW_HEIGHT)
-	text:TSMSetFont("display/regular/x-small")
+	text:TSMSetFont("display/regular/small")
 	text:SetJustifyH("LEFT")
 	text:SetPoint("LEFT", colSpacing / 2, 0)
 	text:SetPoint("RIGHT", -colSpacing, 0)

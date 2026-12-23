@@ -495,6 +495,7 @@ local function WingBlockers(buttons, panel)
     if panel then
         list[#list + 1] = panel.fdjBossSizer
         list[#list + 1] = panel.fdjQuestToggle
+        list[#list + 1] = panel.fdjKillToggle
     end
     local lowest, lowestBottom
     for _, btn in ipairs(buttons) do
@@ -665,6 +666,14 @@ local function MapDungeon()
     end
     local dungeonName = FDJ.CurrentDungeon and FDJ.CurrentDungeon()
 
+
+
+
+    if not dungeonName and FDJ.CurrentRaidPage then
+        local okR, page = pcall(FDJ.CurrentRaidPage)
+        if okR and page then dungeonName = page end
+    end
+
     do
         local view = FDJ.ScarletMapView and FDJ.ScarletMapView()
         if view and FDJ.DUNGEON_MAPS and FDJ.DUNGEON_MAPS[view] then dungeonName = view end
@@ -770,6 +779,59 @@ local function Tip(owner, text)
     GameTooltip:SetOwner(owner, "ANCHOR_TOP")
     GameTooltip:SetText(text, 1, 0.82, 0)
     GameTooltip:Show()
+end
+
+
+
+
+function FDJ.SetFrameLevelKeepingChildren(f, level)
+    if not f or not f.GetFrameLevel then return end
+    local base = f:GetFrameLevel()
+    local parts = {}
+    local function Collect(frame)
+        for _, child in ipairs({ frame:GetChildren() }) do
+            parts[#parts + 1] = { child, child:GetFrameLevel() - base }
+            Collect(child)
+        end
+    end
+    Collect(f)
+    level = math.max(0, math.min(level, 9000))
+    f:SetFrameLevel(level)
+    for _, p in ipairs(parts) do p[1]:SetFrameLevel(math.max(0, math.min(level + p[2], 9500))) end
+end
+
+
+
+
+
+
+local function TrackerTopLevel()
+    local tr = _G.ForeverDungeonJournalRunTracker
+    if not tr or not tr.GetFrameLevel then return 0 end
+    local top = tr:GetFrameLevel() or 0
+    local function Walk(frame, depth)
+        if depth > 8 then return end
+        for _, child in ipairs({ frame:GetChildren() }) do
+            local level = child.GetFrameLevel and child:GetFrameLevel()
+            if type(level) == "number" and level > top then top = level end
+            Walk(child, depth + 1)
+        end
+    end
+    pcall(Walk, tr, 0)
+    for i = 1, 40 do
+        local b = _G["ForeverDungeonJournalRareTarget" .. i]
+        if not b then break end
+        local level = b:GetFrameLevel()
+        if type(level) == "number" and level > top then top = level end
+    end
+    return top
+end
+
+local function KeepSmallAboveTracker()
+    if not small then return end
+    local tr = _G.ForeverDungeonJournalRunTracker
+    local target = math.max(((tr and tr:GetFrameLevel()) or 1) + 100, TrackerTopLevel() + 20)
+    if small:GetFrameLevel() < target then FDJ.SetFrameLevelKeepingChildren(small, target) end
 end
 
 local function MakeSmall()
@@ -903,7 +965,7 @@ SmallRelease = function()
         panel:ClearAllPoints()
         for _, p in ipairs(smallSaved.points) do panel:SetPoint(p[1], p[2], p[3], p[4], p[5]) end
         if smallSaved.strata then panel:SetFrameStrata(smallSaved.strata) end
-        if smallSaved.level then panel:SetFrameLevel(smallSaved.level) end
+        if smallSaved.level then FDJ.SetFrameLevelKeepingChildren(panel, smallSaved.level) end
     end
     smallSaved = nil
     smallName = nil
@@ -927,11 +989,18 @@ local function SmallTake(dungeonName)
     end
     if FDJ.SetMapDungeon then FDJ.SetMapDungeon(dungeonName) end
     small:Show()
+
+
+
+
+
+
+    KeepSmallAboveTracker()
     panel:SetParent(small.body)
     panel:ClearAllPoints()
     panel:SetAllPoints(small.body)
     panel:SetFrameStrata(small:GetFrameStrata())
-    panel:SetFrameLevel(small.body:GetFrameLevel() + 1)
+    FDJ.SetFrameLevelKeepingChildren(panel, small.body:GetFrameLevel() + 1)
     panel:Show()
     small.grip:SetFrameLevel(math.min(small:GetFrameLevel() + 400, 9000))
 
@@ -979,6 +1048,7 @@ SmallUpdate = function()
     if on and not busy and not name and IsInInstance and not IsInInstance() then SmallOff() return end
     if not name then SmallRelease() return end
     if not small then MakeSmall(); smallTick:SetShown(on) end
+    if smallHolds and small:IsShown() then pcall(KeepSmallAboveTracker) end
     if smallHolds and smallName == name and small:IsShown() then return end
     if not SmallTake(name) then SmallRelease() end
 end

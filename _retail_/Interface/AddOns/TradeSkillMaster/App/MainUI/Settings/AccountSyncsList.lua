@@ -7,6 +7,7 @@
 local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local Table = App:From("LibTSMUtil"):Include("Lua.Table")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local Crafting = App:From("LibTSMService"):Include("Crafting")
 local TransactionSync = App:From("LibTSMService"):Include("Ledger.TransactionSync")
 local Sync = App:From("LibTSMService"):Include("Sync")
@@ -163,7 +164,7 @@ function AccountSyncsList.__private:_DrawRowStatus(row)
 		local isConnected, connectedCharacter = Sync.GetConnectionStatus(account)
 		assert(isConnected == (connectedCharacter ~= nil))
 		local color = Theme.GetColor(connectedCharacter and "positive/main" or "error/main")
-		local statusText = color:ColorText(connectedCharacter and format(L["Connected to %s"], connectedCharacter) or L["Offline"])
+		local statusText = color:ColorText(connectedCharacter and format(L["Connected to %s"], connectedCharacter) or GlobalStrings.Get("PLAYER_OFFLINE"))
 		row:GetText("status"):SetText(statusText.." | "..characterStr)
 	end
 end

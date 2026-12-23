@@ -679,6 +679,35 @@ local function RepStandingLabel(n)
     return (type(g) == "string" and g ~= "") and g or REP_STANDING_EN[n] or "?"
 end
 
+
+
+
+
+
+
+
+local function LogRep(run)
+    if not ShowsGold(run) then return nil end
+    local best, gain
+    for name, n in pairs((type(run.rep) == "table" and run.rep) or {}) do
+        n = tonumber(n)
+        if type(name) == "string" and n and n > 0 and (not gain or n > gain) then best, gain = name, n end
+    end
+    return best, gain
+end
+local function LogRepLines(run, name, gain)
+    local lines = {}
+    local standing, low, high, value = FDJ.RunLogRepStanding(run, name)
+    if standing then
+        local line = RepStandingLabel(standing)
+        if high and low and high > low then line = line .. "  " .. Thousands(value - low) .. " / " .. Thousands(high - low) end
+        lines[#lines + 1] = { line, 1, 1, 1 }
+    end
+    lines[#lines + 1] = { L("RUNLOG_REP_RUN", Thousands(gain)), 0.35, 1.00, 0.35 }
+    lines[#lines + 1] = { L("RUNLOG_REP_TIP"), 0.8, 0.8, 0.8 }
+    return lines
+end
+
 local function TrashText(run)
     local api = FDJ.RunLog
     if not api then return "-" end
@@ -1400,6 +1429,7 @@ local function RefreshDetail(win)
     else
         win.money:SetPoint("TOPRIGHT", content, "TOPRIGHT", -4, -12)
     end
+    local repName, repGain = LogRep(run)
     if run.money ~= nil or run.itemValue ~= nil then
         win.money:SetText("|cffa59b8b" .. (GoldName()) .. "|r  " .. GoldText(RunGold(run)))
         win.money:Show()
@@ -1447,13 +1477,18 @@ local function RefreshDetail(win)
         { L("RUNLOG_TIME"), secs and Duration(secs) or "-", running and L("RUNLOG_RUNNING") or nil, L("RUNLOG_TIME"), { L("RUNLOG_TIME_TIP") } },
         { L("RUNLOG_DEATHS"), tostring(run.deaths or 0), nil, nil, nil },
         { L("RUNLOG_TRASH"), trashPct or "-", trashOf, L("RUNLOG_TRASH"), { L("RUNLOG_TRASH_TIP") } },
-        ShowsGold(run) and { (GoldName()), GoldText(RunGold(run)), nil, GoldName(),
+        (repName and { L("RUNLOG_REP"), "+" .. Thousands(repGain), nil, repName, LogRepLines(run, repName, repGain) })
+            or ShowsGold(run) and { (GoldName()), GoldText(RunGold(run)), nil, GoldName(),
             { (select(2, GoldName())), L("RUNLOG_GOLD_LOOTED", GoldText(tonumber(run.money) or 0)) } }
             or { L("RUNLOG_XP"), Thousands(MobXP(run)), nil, nil, nil, "xp" },
     }
 
 
 
+    if repName and (run.money ~= nil or run.itemValue ~= nil) then
+        tiles[#tiles + 1] = { (GoldName()), GoldText(RunGold(run)), nil, GoldName(),
+            { (select(2, GoldName())), L("RUNLOG_GOLD_LOOTED", GoldText(tonumber(run.money) or 0)) } }
+    end
     local xp = MobXP(run)
     local perHour = (secs and secs >= 60 and xp > 0) and math.floor(xp * 3600 / secs + 0.5) or nil
     local isBest = win.best and win.best[run] or false
@@ -1501,7 +1536,7 @@ local function RefreshDetail(win)
             t.rate:Hide()
         end
     end
-    y = y + 2 * 58 + 6
+    y = y + math.ceil(#tiles / 2) * 58 + 6
 
     local function Section(title)
         local d = Pool(win, "divider", Divider, content)
@@ -2257,7 +2292,7 @@ end
 
 local queued = false
 function FDJ.RunLogChanged()
-    if FDJ.UpdateRunTracker then FDJ.UpdateRunTracker() end
+    if FDJ.RunTrackerChanged then FDJ.RunTrackerChanged() elseif FDJ.UpdateRunTracker then FDJ.UpdateRunTracker() end
     if queued or not window or not window:IsShown() then return end
     queued = true
     C_Timer.After(0.25, function()
@@ -2717,14 +2752,14 @@ local function TrackedRun()
         return cur
     end
     local blank = BlankRun()
-    if blank then return blank end
+    if blank and api.InsideMap and api.InsideMap() then return blank end
 
 
 
     local map = api.InsideMap and api.InsideMap()
     local runs = api.Runs()
     for i = #runs, 1, -1 do
-        if RunInProgress(runs[i]) and (not map or runs[i].map == map) then return runs[i] end
+        if RunInProgress(runs[i]) and (not map or runs[i].map == map) and (map or RunStart(runs[i])) then return runs[i] end
     end
 end
 
@@ -3290,7 +3325,15 @@ local function BuildTracker()
     local close = CreateFrame("Button", nil, t, "UIPanelCloseButton")
     close:SetSize(22, 22)
     close:SetPoint("TOPRIGHT", -2, -2)
+
+
+
+    close:SetFrameLevel(t:GetFrameLevel() + 5)
     close:SetScript("OnClick", function()
+
+
+        local run = TrackedRun()
+        if run and FDJ.RunLogEndFinalOutside then pcall(FDJ.RunLogEndFinalOutside, run) end
         FDJ.ToggleRunTracker(false)
         if FDJ.trackerHint then FDJ.trackerHint:Hide() end
 
@@ -3450,7 +3493,7 @@ local function BuildTracker()
         acc = acc + elapsed
         if acc < 1 then return end
         acc = 0
-        FDJ.UpdateRunTracker()
+        FDJ.RunTrackerTick()
         if FDJ.RunLogChimeTick then pcall(FDJ.RunLogChimeTick) end
     end)
     t:Hide()
@@ -3979,6 +4022,90 @@ function FDJ.TrackerGroupRow(t, run, frames, y)
     return (tonumber(y) or 0) + 2 + h + GAP
 end
 
+
+
+
+
+
+
+
+
+
+
+FDJ.TRACKER_REAL = { x = -1, y = 35, size = 14 }
+
+
+
+function FDJ.TrackerRealLooted(kill)
+    return type(kill) == "table" and kill.real == true
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function FDJ.TrackerRealWaiting(dungeon, boss)
+    if not (FDJ.RealTrackOn and FDJ.RealTrackOn()) then return false end
+    local name = type(boss) == "table" and rawget(boss, "name")
+    if type(dungeon) ~= "string" or type(name) ~= "string" then return false end
+    if not (FDJ.RealDungeon and FDJ.RealBossEntry and FDJ.RealLooted) then return false end
+    if not FDJ.RealDungeon(dungeon) or FDJ.RealBossEntry(dungeon, name) == nil then return false end
+    return not FDJ.RealLooted(dungeon, name)
+end
+function FDJ.TrackerRealMark(f, kill, dungeon, boss)
+    local c = f.fdjReal
+    local looted = FDJ.TrackerRealLooted(kill)
+    local waiting = not looted and FDJ.TrackerRealWaiting(dungeon, boss)
+    if not (looted or waiting) then
+        if c then c:Hide() end
+        return
+    end
+    if not c then
+        c = CreateFrame("Frame", nil, f)
+        c.rim = c:CreateTexture(nil, "BACKGROUND")
+        c.rim:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask")
+        c.rim:SetVertexColor(0, 0, 0, 0.9)
+        c.rim:SetPoint("TOPLEFT", -2, 2)
+        c.rim:SetPoint("BOTTOMRIGHT", 2, -2)
+        c.icon = c:CreateTexture(nil, "ARTWORK")
+        c.icon:SetTexture("Interface\\Icons\\INV_Misc_Coin_16")
+        c.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        c.icon:SetAllPoints()
+        if c.CreateMaskTexture then
+            local ok, mask = pcall(c.CreateMaskTexture, c)
+            if ok and mask then
+                mask:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+                mask:SetAllPoints(c.icon)
+                pcall(c.icon.AddMaskTexture, c.icon, mask)
+            end
+        end
+        c:EnableMouse(false)
+        f.fdjReal = c
+        if FDJ.TrackerRealDev then FDJ.TrackerRealDev(c) end
+    end
+    local p = (FDJ.TrackerRealPlace and FDJ.TrackerRealPlace()) or FDJ.TRACKER_REAL
+    c:SetFrameLevel(f:GetFrameLevel() + 10)
+    if not c.fdjDragging then
+        c:SetSize(p.size, p.size)
+        c:ClearAllPoints()
+        c:SetPoint("CENTER", f, "BOTTOM", p.x, p.y)
+    end
+
+    c.icon:SetDesaturated(waiting and true or false)
+    c:SetAlpha(waiting and 0.75 or 1)
+    c:Show()
+end
+
 local function PortraitButton(parent)
     local f = Portrait(parent, SIZE)
     f:EnableMouse(true)
@@ -4181,6 +4308,15 @@ local function ShouldShow(run)
         if FDJ.RefreshSettingsChecks then pcall(FDJ.RefreshSettingsChecks) end
     end
     if db.dismissedRun == run.id then return false end
+
+
+
+
+
+    if type(IsInInstance) == "function" then
+        local ok, inInstance, kind = pcall(IsInInstance)
+        if ok and inInstance and kind == "raid" and not (FDJ.RunLog.IsInside and FDJ.RunLog.IsInside()) then return false end
+    end
     if db.on then return true end
 
     if not (InGroup() or FDJ.TrackerOption("solo")) or not FDJ.RunLog then return false end
@@ -4191,11 +4327,46 @@ local function ShouldShow(run)
     return RunInProgress(run) and Now() - (run.lastSeen or run.created or 0) < 90 * 60
 end
 
+
+
+
+
+
+
+
+
+local trackerDirty, trackerQueued, trackerSinceFull = true, false, 0
+
+function FDJ.RunTrackerChanged()
+    trackerDirty = true
+    if trackerQueued then return end
+    if not (C_Timer and C_Timer.After) then FDJ.UpdateRunTracker() return end
+    trackerQueued = true
+    C_Timer.After(0.2, function()
+        trackerQueued = false
+        if trackerDirty then FDJ.UpdateRunTracker() end
+    end)
+end
+
+function FDJ.RunTrackerTick()
+    trackerSinceFull = trackerSinceFull + 1
+    local t = tracker
+    if trackerDirty or trackerSinceFull >= 5 or not t or not t:IsShown() or not t.run or not t.time then
+        FDJ.UpdateRunTracker()
+        return
+    end
+    local run = t.run
+    local secs = Speed(run)
+    t.time:SetText(secs and Duration(secs) or "0:00")
+    if run.completed then t.time:SetTextColor(0.25, 1.0, 0.35) else t.time:SetTextColor(1, 1, 1) end
+end
+
 function FDJ.IsRunTrackerOn()
     return tracker ~= nil and tracker:IsShown()
 end
 
 function FDJ.UpdateRunTracker()
+    trackerDirty, trackerSinceFull = false, 0
     local run = TrackedRun()
     if not ShouldShow(run) then
         if tracker and tracker.lootRow then tracker.lootRow:Hide() end
@@ -4308,6 +4479,7 @@ function FDJ.UpdateRunTracker()
                 f.glowAnim:Stop()
             end
             f:Show()
+            if FDJ.TrackerRealMark then FDJ.TrackerRealMark(f, e.kill, run.dungeon, e.boss) end
             frames[#frames + 1] = f
         end
         if #list > 0 then y = y + math.ceil(#list / PER_ROW) * (SIZE + GAP) end

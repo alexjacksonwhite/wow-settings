@@ -17,7 +17,7 @@ local COL_INFO = {
 	name = {
 		title = NAME,
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 		sortField = "name",
@@ -25,7 +25,7 @@ local COL_INFO = {
 	price = {
 		title = L["Material Cost"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "matCost",
 	},
 	professions = {
@@ -36,7 +36,7 @@ local COL_INFO = {
 	num = {
 		title = L["Number Owned"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "totalQuantity",
 	},
 }
@@ -108,7 +108,7 @@ function MatsScrollTable.__protected:_HandleQueryUpdate()
 	end
 	wipe(self._createGroupsData)
 	for _, itemString, name, professions, totalQuantity in self._query:Iterator("itemString", "name", "professionsStr", "totalQuantity") do
-		tinsert(self._data.name, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or name))
+		tinsert(self._data.name, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or name))
 		tinsert(self._data.name_tooltip, itemString)
 		tinsert(self._data.price, self.DEFERRED_DATA)
 		tinsert(self._data.professions, professions)

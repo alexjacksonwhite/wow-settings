@@ -568,7 +568,7 @@ if GetAchievementNumCriteria then
 					criteriaObject = nil;
 				elseif assetID and assetID > 0 then
 					app.print("'achievement_criteria' NPC type missing NPC Source group!","NPC",assetID,app:Linkify("Achievement #"..achievementID,app.Colors.ChatLink,"search:achievementID:"..achievementID))
-					criteriaObject.crs = { assetID };
+					criteriaObject.cr = assetID;
 				end
 			-- Items
 			elseif criteriaType == 36	-- Acquiring items (soulbound)
@@ -799,6 +799,9 @@ end
 -- 		SubroutineCache[name] = method(ResolveFunctions)
 -- 	end
 -- end);
+-- A 'select' used by gathering nodes (see gather() in the DB shortcuts), so the Things it selects list the node as
+-- a Source (cached in Cache.lua)
+ResolveFunctions.gather = ResolveFunctions.select
 -- Instruction to perform a specific subroutine using provided input values
 ResolveFunctions.sub = function(finalized, searchResults, o, cmd, sub, ...)
 	local subroutine = SubroutineCache[sub];
@@ -949,9 +952,9 @@ local function GetRelativeFieldInSet(group, field, set)
 	end
 end
 local function GetNpcIDForDrops(group)
-	-- assuming for any 'crs' references on an encounter/header group that all crs are linked to the same resulting content
+	-- assuming for any 'cr'/'crs' references on an encounter/header group that all crs are linked to the same resulting content
 	-- Fyrakk Assaults uses two headers with 'crs' test that when changing this check
-	return group.npcID or ((group.encounterID or group.isWorldQuest) and group.crs and group.crs[1])
+	return group.npcID or ((group.encounterID or group.isWorldQuest) and app.FirstID(group.cr, group.crs))
 end
 -- A search result for an NPC/Object (tooltip or popout) already lists every reference to it directly, so the NPC/OBJECT
 -- Fillers would add the same groups a second time (e.g. a Zone Drop listed once plainly and again under its 'Zone Drop' header)
@@ -1010,28 +1013,53 @@ app.AddEventHandler("OnLoad", function()
 	if not Fill then return end
 	local ZONE_DROPS = app.HeaderConstants.ZONE_DROPS
 
+	local function FillSymlink(group)
+		-- app.PrintDebug("DSG-Now",app:SearchLink(group));
+		local groups = ResolveSymbolicLink(group);
+		-- make sure this group doesn't waste time getting resolved again somehow
+		group.sym = nil;
+		if groups and #groups > 0 then
+			-- flag all nested symlinked content so that any NPC groups do not nest NPC data
+			local results = {}
+			app.GetAllNestedGroupsByFunc(results, groups, GetNpcIDForDrops)
+			for i=1,#results do
+				results[i].NestNPCDataSkip = true
+			end
+		end
+		-- app.PrintDebug("DSG",groups and #groups);
+		return groups;
+	end
+	-- Whether the sym is a gathering node's (see gather() in the DB shortcuts)
+	local function IsGatherSym(sym)
+		local cmd
+		for i=1,#sym do
+			cmd = sym[i]
+			if type(cmd) == "table" and cmd[1] == "gather" then return true end
+		end
+	end
+
 	Fill.AddFiller("SYMLINK",
 	function(group, FillData)
-		if group.sym then
-			-- app.PrintDebug("DSG-Now",app:SearchLink(group));
-			local groups = ResolveSymbolicLink(group);
-			-- make sure this group doesn't waste time getting resolved again somehow
-			group.sym = nil;
-			if groups and #groups > 0 then
-				-- flag all nested symlinked content so that any NPC groups do not nest NPC data
-				local results = {}
-				app.GetAllNestedGroupsByFunc(results, groups, GetNpcIDForDrops)
-				for i=1,#results do
-					results[i].NestNPCDataSkip = true
-				end
-			end
-			-- app.PrintDebug("DSG",groups and #groups);
-			return groups;
+		local sym = group.sym
+		if sym and not IsGatherSym(sym) then
+			return FillSymlink(group)
 		end
 	end,
 	{
 		-- SettingsIcon = ,
 		SettingsTooltip = app.L.FILL_SYMLINK_DATA_CHECKBOX_TOOLTIP:format(app.Modules.Color.Colorize(app.L.SYM_ROW_INFORMATION, app.Colors.SymLink)),
+	})
+	-- Gathering nodes fill what they give through their own Filler, apart from Sym-Link (it only shares how the
+	-- filling is done)
+	Fill.AddFiller("GATHERING_NODES",
+	function(group, FillData)
+		local sym = group.sym
+		if sym and IsGatherSym(sym) then
+			return FillSymlink(group)
+		end
+	end,
+	{
+		SettingsTooltip = app.L.FILL_GATHERING_NODES_CHECKBOX_TOOLTIP,
 	})
 
 	local NPCFillThings = app.CloneDictionary(app.ThingKeys)
@@ -1148,8 +1176,9 @@ app.AddEventHandler("OnLoad", function()
 		}
 	})
 
-	-- Pulls in Common drop content for specific Objects if any exists (e.g. mining/herbing/fishing nodes)
-	-- This allows Object providers on Items to show as Sources when Filled
+	-- Pulls in content which names a specific Object as its provider (e.g. chests, wanted posters, quest objects)
+	-- This allows Object providers on Items, Quests and objectives to show as Sources when Filled
+	-- (gathering nodes fill what they give through the GATHERING_NODES Filler instead)
 	Fill.AddFiller("OBJECT",
 	function(group, FillData)
 
@@ -1219,10 +1248,29 @@ do
 	end
 	api.GetSymSelectorReferences = GetSymSelectorReferences
 
-	-- Returns the unique groups which select a symselector on the given group, its Sourced copies, or their parents (or nil)
+	-- Returns the unique groups which select a symselector on the given group, its Sourced copies, or their parents,
+	-- or whose sym is a lone 'select' of the group itself, or which are gathering nodes of it (or nil)
 	local function GetReferencesForGroup(group)
 		local objects = { group }
 		local key = group.key
+		-- Headers share their ID with many unrelated headers, so only Things use the lone-'select' and gathering
+		-- node references
+		local refKey, refID
+		if key and app.ThingKeys[key] and group[key] then
+			refKey, refID = key, group[key]
+		end
+		local rawRefs = refKey and GetRawField(refKey .. "Ref", refID)
+		if not rawRefs and key ~= "itemID" and group.itemID then
+			refKey, refID = "itemID", group.itemID
+			rawRefs = GetRawField("itemIDRef", refID)
+		end
+		local gatherRefs = refKey and GetRawField(refKey .. "GatherRef", refID)
+		if not gatherRefs and key ~= "itemID" and group.itemID then
+			gatherRefs = GetRawField("itemIDGatherRef", group.itemID)
+		end
+		if gatherRefs and #gatherRefs > 0 then
+			rawRefs = rawRefs and #rawRefs > 0 and app.ArrayAppend({}, rawRefs, gatherRefs) or gatherRefs
+		end
 		-- Headers (e.g. 'Weapons') share their ID with many unrelated headers, so only Things use their other Sources
 		if key and app.ThingKeys[key] and group[key] then
 			app.ArrayAppend(objects, GetRawField(key, group[key]))
@@ -1232,6 +1280,16 @@ do
 			app.ArrayAppend(objects, GetRawField("itemID", group.itemID))
 		end
 		local refs, seen, o, depth, selected
+		if rawRefs then
+			refs, seen = {}, {}
+			for j=1,#rawRefs do
+				local ref = rawRefs[j]
+				if not seen[ref] then
+					seen[ref] = true
+					refs[#refs + 1] = ref
+				end
+			end
+		end
 		for i=1,#objects do
 			o, depth = objects[i], 0
 			while o and depth <= MAX_SELECTOR_DEPTH do

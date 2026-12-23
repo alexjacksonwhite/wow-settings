@@ -1756,7 +1756,7 @@ DF.PartyDefaults = {
     debuffBorderColorMagic = {r = 0.2, g = 0.6, b = 1},
     debuffBorderColorPoison = {r = 0, g = 0.6, b = 0},
     debuffShowBorder = true,
-    debuffDispelBorderInset = 0,
+    debuffDispelRingInset = 0,
 
 
 
@@ -2654,6 +2654,14 @@ DF.PartyDefaults = {
 
 
     resourceBarPowerBySpec = {},
+
+
+
+
+
+    resourceBarManaStripEnabled = false,
+    resourceBarManaStripHeight = 2,
+    resourceBarManaStripPosition = "ABOVE",
 
 
 

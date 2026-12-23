@@ -12,6 +12,7 @@
     <Script file="Source\Util\WidgetsDebug.lua" />
     <Script file="Source\Util\Widgets.lua" />
     <Script file="Source\Util\Rectangle.lua" />
+    <Script file="Source\Util\CheckIndicator.lua" />
     <Script file="Source\Util\Scrollbar.lua" />
     <Script file="Source\Util\ItemLinked.lua" />
     <Script file="Source\Util\Errors.lua" />
@@ -64,6 +65,7 @@
 
     <Script file="Source\Components\List\ListRow.lua" />
     <Script file="Source\Components\List\List.lua" />
+    <Script file="Source\Components\List\FlexList.lua" />
     <Script file="Source\Components\List\StaticList.lua" />
     <Script file="Source\Components\List\SelectionList.lua" />
     <Script file="Source\Components\List\ItemList.lua" />

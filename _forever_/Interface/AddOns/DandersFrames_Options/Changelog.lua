@@ -5,18 +5,21 @@ local DF = DandersFrames
 DF.CHANGELOG_TEXT = [===[
 # DandersFrames Changelog
 
-## [6.2.0]
+## [6.3.0]
 
 ### New Features
 
-- (Aura Designer) Debuff groups can now color their icon border by dispel type (Magic, Curse, Poison, Disease, Bleed), like the Debuffs bar. Turn on **Color by Dispel Type** in a debuff group's **Border** section; the colors come from **Display > Colors**.
-- (Resource Bar) New **Power Type** option for druids, Shadow priests and Elemental shamans: keep your own power bar on mana in every form. It's saved per specialization, under **Resource Bar > Settings**, and the power text follows the bar.
+- (Resource Bar) New **Show Mana in Forms** option adds a thin mana bar to your own power bar while it shows another power, such as druid forms, Shadow, Elemental or a vehicle. It's on by default for the unit frames player frame and off for party and raid frames. Find it in **Bars > Resource Bar > Settings**, with its own Height and Position (Above/Below).
 
 ### Bug Fixes
 
-- (General) Updated for patch 12.1.7.
-- (Unit Frames) Fix the Units page asking you to reload again and again when Unit Frames was unticked for that character in the AddOns list. It now says it's off for this character, with a button to turn it on and reload. If the game can't load it (for example out of date), the page shows why instead of asking for a reload.
-- (Localization) The resource colour list (**Resource Colors**) now uses WoW's own names for each resource. Focus was sharing a translation with the Focus frame, so one of them was always wrong in some languages (Spanish "Enfoque" vs "Foco"). Druid Lunar Power now shows as **Astral Power**, as it does in game.
-- (Pinned Frames) With **Disable in PvP** on (the default), pinned frames now stay hidden for the whole arena or battleground. Before, toggling a set, a profile or auto layout change, adding a player or leaving test mode could bring them back. Unticking **Disable in PvP** brings them back straight away, no reload needed, and the Pinned Frames page now tells you when they're paused.
-- (Debuffs) With **Highlight Important Debuffs** making important debuffs bigger (**Size Step**), a row where every debuff is important now holds your **Icons Per Row** instead of wrapping one early. Raid frames set to 3 per row showed bigger debuffs 2 per row on players whose debuffs were all boss or role debuffs. (by Krathe)
+- (Unit Frames) Fix the cast bar sometimes continuing after a cast was interrupted or finished, especially after releasing an empowered spell.
+- (Click Casting) Fix Smart Resurrection and resurrection bindings not working on WoW Forever, including higher spell ranks. Druids use Revive out of combat and Rebirth in combat.
+- (Frames) Fix your own health, power or name sometimes freezing on the party frame after leaving an arena.
+- (Missing Buffs) Missing buff icons now line up and centre properly when several buffs are tracked and only some are missing. The layout updates out of combat.
+- (Unit Frames) Health bars in Class colour mode now show the reaction colour for bosses and enemies whose class can't be read, instead of plain grey.
+- (Click Casting) Fix click casting not working on party and raid pet frames.
+- (Frames) Fix Brawl: Packed House and other large arena-style brawls showing only 5 frames.
+- (Buffs/Debuffs) Fix **Hide Cooldown Swipe** being ignored in test mode.
+- (Debuffs) **Dispel Border Inset** now works the same way as **Border Inset**: positive values push the ring outward. Existing settings are converted, so nothing moves.
 ]===]

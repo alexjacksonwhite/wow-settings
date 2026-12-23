@@ -6,8 +6,10 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local ListRow = LibTSMUI:DefineInternalClassType("ListRow")
+local Rectangle = LibTSMUI:IncludeClassType("Rectangle")
 local TooltipUI = LibTSMUI:Include("TooltipUI")
 local Widgets = LibTSMUI:Include("Util.Widgets")
+local CheckIndicator = LibTSMUI:IncludeClassType("CheckIndicator")
 local Table = LibTSMUI:From("LibTSMUtil"):Include("Lua.Table")
 local ObjectPool = LibTSMUI:From("LibTSMUtil"):IncludeClassType("ObjectPool")
 local Reactive = LibTSMUI:From("LibTSMReactive"):Include("Reactive")
@@ -20,6 +22,7 @@ local private = {
 	tooltipValue = nil,
 }
 local LONG_TEXT_TOOLTIP_DELAY = 1
+local CORNER_RADIUS = 4
 
 ---@class RotatingTexture: TextureExtended
 ---@field ag AnimationGroupExtended
@@ -84,15 +87,18 @@ function ListRow:__init()
 		textures = {}, ---@type table<string,TextureExtended>
 		rotatingTextures = {}, ---@type table<string,RotatingTexture>
 		buttons = {}, ---@type table<string,ButtonExtended>
+		checkIndicators = {}, ---@type table<string,CheckIndicator>
 	}
 	self._recycled = {
 		texts = {}, ---@type FontStringExtended[]
 		textures = {}, ---@type TextureExtended[]
 		rotatingTextures = {}, ---@type RotatingTexture[]
 		buttons = {}, ---@type ButtonExtended[]
+		checkIndicators = {}, ---@type CheckIndicator[]
 	}
 	self._tooltipDataFunc = {}
 	self._clickFunc = {}
+	self._roundedBackground = nil ---@type Rectangle?
 
 	local frame = Widgets.CreateButton(self)
 	self._frame = frame
@@ -135,9 +141,8 @@ end
 
 function ListRow.__private:_Acquire(parentFrame, height, frameEventHandler)
 	self._frameEventHandler = frameEventHandler
-	local frame = self._frame
-	frame:SetParent(parentFrame)
-	frame:SetHeight(height)
+	self._frame:SetParent(parentFrame)
+	self:SetHeight(height)
 	self._state
 		:SetAutoStore(self._cancellables)
 		:SetAutoDisable(false)
@@ -161,6 +166,7 @@ function ListRow:Release()
 	self._dataIndex = nil
 	wipe(self._tooltipDataFunc)
 	wipe(self._clickFunc)
+	self:SetRoundedBackgroundColor(nil)
 
 	for key in pairs(self._used.texts) do
 		self:RemoveText(key)
@@ -181,6 +187,11 @@ function ListRow:Release()
 		self:RemoveButton(key)
 	end
 	assert(not next(self._used.buttons))
+
+	for key in pairs(self._used.checkIndicators) do
+		self:RemoveCheckIndicator(key)
+	end
+	assert(not next(self._used.checkIndicators))
 
 	frame:RegisterForDrag()
 	frame:TSMSetScript("OnDragStart", nil)
@@ -206,16 +217,44 @@ end
 ---Sets the vertical offset of the row within the list.
 ---@param offset number
 function ListRow:SetOffset(offset)
+	self:SetTop(self._frame:GetHeight() * offset)
+end
+
+---Sets the distance from the top of the list to the top of the row.
+---@param top number
+function ListRow:SetTop(top)
 	local frame = self._frame
-	local height = self._frame:GetHeight()
-	frame:SetPoint("TOPLEFT", 0, -height * offset)
-	frame:SetPoint("TOPRIGHT", 0, -height * offset)
+	frame:SetPoint("TOPLEFT", 0, -top)
+	frame:SetPoint("TOPRIGHT", 0, -top)
+end
+
+---Sets the height of the row.
+---@param height number
+function ListRow:SetHeight(height)
+	self._frame:SetHeight(height)
 end
 
 ---Sets the background color.
 ---@param color ThemeColorKey The background color as a theme color key
 function ListRow:SetBackgroundColor(color)
 	self._state.backgroundColor = color
+end
+
+---Sets the color of a rounded background drawn over the regular background.
+---@param color? ThemeColorKey The background color as a theme color key or nil to hide it
+function ListRow:SetRoundedBackgroundColor(color)
+	if not color then
+		if self._roundedBackground then
+			self._roundedBackground:Hide()
+		end
+		return
+	end
+	if not self._roundedBackground then
+		self._roundedBackground = Rectangle.New(self._frame, 1)
+		self._roundedBackground:SetCornerRadius(CORNER_RADIUS)
+	end
+	self._roundedBackground:SetColor(color)
+	self._roundedBackground:Show()
 end
 
 ---Sets the row's data index.
@@ -282,6 +321,7 @@ function ListRow:RemoveText(key)
 	text:SetTextColor(1, 1, 1, 1)
 	text:SetJustifyH("LEFT")
 	text:SetJustifyV("MIDDLE")
+	text:SetSpacing(0)
 	tinsert(self._recycled.texts, text)
 end
 
@@ -368,6 +408,38 @@ function ListRow:RemoveRotatingTexture(key)
 	texture:SetWidth(0)
 	texture:SetHeight(0)
 	tinsert(self._recycled.rotatingTextures, texture)
+end
+
+---Adds a check indicator element to the row.
+---@param key string A key to identify the check indicator element
+---@return CheckIndicator
+function ListRow:AddCheckIndicator(key)
+	assert(not self._used.checkIndicators[key])
+	local indicator = tremove(self._recycled.checkIndicators) or CheckIndicator.New(self._frame)
+	indicator:SetShown(true)
+	self._used.checkIndicators[key] = indicator
+	return indicator
+end
+
+---Gets an existing check indicator element.
+---@param key string The key which identifies the check indicator element
+---@return CheckIndicator
+function ListRow:GetCheckIndicator(key)
+	local indicator = self._used.checkIndicators[key]
+	assert(indicator)
+	return indicator
+end
+
+---Removes a check indicator element from the row.
+---@param key string The key which identifies the check indicator element
+function ListRow:RemoveCheckIndicator(key)
+	local indicator = self._used.checkIndicators[key]
+	self._used.checkIndicators[key] = nil
+	indicator:SetShown(false)
+	indicator:SetType("CHECK")
+	indicator:SetChecked(false)
+	indicator:GetFrame():ClearAllPoints()
+	tinsert(self._recycled.checkIndicators, indicator)
 end
 
 ---Adds a button element to the row.

@@ -2,9 +2,11 @@
 --
 -- What the filter panel's files share: the section builders and the grid
 -- they lay their checkboxes out on. core/filterpanel.lua builds the search row,
--- the tabs and the first three sections; core/filterpanel_miscellaneous.lua
--- builds the fourth. Both read this file's one table, LFGF.FilterShared, at
--- FILE scope, which is why it loads before either of them (the TOC, and
+-- the tabs and the first two sections; core/filterpanel_playerclass.lua builds
+-- the third (Find players by class), core/filterpanel_miscellaneous.lua the
+-- fourth, and core/filterpanel_groupclasses.lua builds rows inside the first.
+-- All read this file's one table, LFGF.FilterShared,
+-- at FILE scope, which is why it loads before any of them (the TOC, and
 -- window_spec's "every file reads at load only what an earlier file defined").
 --
 -- Moved here unchanged from core/filterpanel.lua in 0.22.0-dev.1, when the
@@ -48,8 +50,9 @@ local SECTION_RULE_TO_CONTENT_GAP = 8
 
 -- ONE gap, used both above the first section and between sections, so "the
 -- same offset" is a property of the layout rather than two constants that
--- happen to agree. Every later section inherits it (Miscellaneous, the
--- fourth, in core/filterpanel_miscellaneous.lua).
+-- happen to agree. Every later section inherits it (the class section, the
+-- third, in core/filterpanel_playerclass.lua; Miscellaneous, the fourth, in
+-- core/filterpanel_miscellaneous.lua).
 --
 -- A chosen number, not a derived one, and in the neighbourhood of Blizzard's:
 -- SettingsListSectionHeaderTemplate leads its own title by 16
@@ -93,12 +96,13 @@ local TITLE_TO_WARNING_GAP = 2
 
 -- A WORD THAT STARTS A GRID ROW, before a control of its own: the Level row
 -- (core/filterpanel.lua) and the Playstyle row
--- (core/filterpanel_miscellaneous.lua). One inset, so every word in the grids
--- starts at the same place: 6 is the class section's bulk links' nudge, by eye
--- (at the cell edge a label read as shifted left of the checkbox above it,
--- whose art is drawn inside its 32-wide frame; reported from the client,
--- 0.10.0-dev.2). The gap is the Level row's, from its label to Blizzard's
--- LevelRangeFrameTemplate.
+-- (core/filterpanel_miscellaneous.lua); the class section's Unselect all and
+-- Select all take the same inset in their cells
+-- (core/filterpanel_playerclass.lua). One inset, so every word in the grids
+-- starts at the same place: 6 is a nudge by eye (at the cell edge a label
+-- read as shifted left of the checkbox above it, whose art is drawn inside its
+-- 32-wide frame; reported from the client). The gap is the Level row's, from
+-- its label to Blizzard's LevelRangeFrameTemplate.
 local ROW_LABEL_INSET_X = 6
 local ROW_LABEL_TO_CONTROL_GAP = 4
 
@@ -376,7 +380,38 @@ local function BuildSection(panel, titleText, collapseKey, width)
 	return section
 end
 
---- One role: checkbox, icon, label.
+--- A box's tooltip, for a box whose label does not say all it does: one gold
+--- wrapped line, on the box and on its words alike, to the right of the
+--- words, as the Groups section's class dropdowns show theirs
+--- (MenuUtil.ShowTooltipEx, Blizzard_Menu/MenuUtil.lua:98-106).
+---
+--- UICheckButtonTemplate gives no hover script (CheckButtonTemplates.xml:50-64),
+--- and its words are only a font string, so they get a hover-only frame over
+--- them, `check.TooltipArea`: it takes the mouse's movement and not its
+--- clicks (CooldownViewer.lua:326-328, as LFGF.CreateTooltipIcon), so a click
+--- on the words still does nothing, as on every other box of the tab. A child
+--- of the box, so it hides with the box's section.
+local function AddRoleCheckTooltip(check, text)
+	local area = CreateFrame("Frame", nil, check)
+	area:SetPoint("TOPLEFT", check.Text, "TOPLEFT")
+	area:SetPoint("BOTTOMRIGHT", check.Text, "BOTTOMRIGHT")
+	area:SetMouseMotionEnabled(true)
+	area:SetMouseClickEnabled(false)
+	check.TooltipArea = area
+
+	local function Show()
+		GameTooltip:SetOwner(area, "ANCHOR_RIGHT")
+		GameTooltip_AddNormalLine(GameTooltip, text, true)
+		GameTooltip:Show()
+	end
+	check:SetScript("OnEnter", Show)
+	check:SetScript("OnLeave", GameTooltip_Hide)
+	area:SetScript("OnEnter", Show)
+	area:SetScript("OnLeave", GameTooltip_Hide)
+end
+
+--- One role: checkbox, icon, label, and the tooltip when `role.tooltip` says
+--- one.
 ---
 --- UICheckButtonTemplate (CheckButtonTemplates.xml:50) rather than Blizzard's
 --- own LFGListingRoleButtonTemplate, which looks like the obvious reuse and is
@@ -393,10 +428,9 @@ local function BuildRoleCheck(parent, role, checked)
 	check.roleField = role.field
 	check:SetChecked(checked)
 	-- REMEMBERED ON THE BOX, so resetting does not have to know which section a
-	-- box came from. The three sections do not agree on a default -- roles and
-	-- classes start ON, group filters OFF -- so a reset that ticked everything,
-	-- or untied everything, would be right about one section and wrong about
-	-- another.
+	-- box came from. The sections do not agree on a default -- roles start
+	-- ON, group filters OFF -- so a reset that ticked everything, or unticked
+	-- everything, would be right about one section and wrong about another.
 	check.defaultChecked = checked
 
 	local icon = check:CreateTexture(nil, "ARTWORK")
@@ -411,15 +445,20 @@ local function BuildRoleCheck(parent, role, checked)
 	check.Text:SetText(role.label)
 	check.Text:SetPoint("LEFT", icon, "RIGHT", ROLE_ICON_TO_LABEL_GAP, 0)
 
+	if role.tooltip then
+		AddRoleCheckTooltip(check, role.tooltip)
+	end
+
 	return check
 end
 
 --- Where one cell of a section's grid sits, relative to section.Content.
 ---
---- SHARED BY THE CHECKBOXES AND THE CLASS SECTION'S BULK BUTTONS, which is the
---- whole point of pulling it out: "the cell right of Hunter" has to mean the
---- same thing to both, and two copies of this arithmetic would drift the first
---- time a gap changed.
+--- SHARED BY EVERY ROW OF THE FILTERS TAB (the checkboxes, the group class
+--- dropdowns, the Level row, Miscellaneous), which is the
+--- whole point of pulling it out: "the cell right of Has healer" has to mean
+--- the same thing to all of them, and copies of this arithmetic would drift the
+--- first time a gap changed.
 local function GridCell(column, rowIndex, columnWidth)
 	return (column - 1) * columnWidth,
 		-(rowIndex - 1) * (ROLE_ROW_HEIGHT + ROLE_ROW_TO_ROW_GAP)
@@ -451,11 +490,14 @@ local function SizeSection(section, rowCount)
 	SetSectionHeight(section)
 end
 
---- A section whose content is one row of role checkboxes, all checked.
+--- A section whose content is a grid of checkboxes, each ticked or not as
+--- `checkedByDefault` says, unless its cell names a `defaultChecked` of its
+--- own (the Find players section's No bosses defeated box, unticked among
+--- ticked role boxes).
 ---
---- Returns the section and the checks, so the caller names them -- the two
---- sections differ only in their title and their labels, and nothing about
---- building them should know which is which.
+--- Returns the section and the checks, grouped by each cell's `set`, so the
+--- caller names them -- the sections differ only in their title and their
+--- labels, and nothing about building them should know which is which.
 local function BuildRoleCheckSection(panel, title, rows, checkedByDefault, columnWidth, collapseKey)
 	local section = BuildSection(panel, title, collapseKey)
 
@@ -464,7 +506,11 @@ local function BuildRoleCheckSection(panel, title, rows, checkedByDefault, colum
 
 	for rowIndex, row in ipairs(rows) do
 		for column, role in ipairs(row) do
-			local check = BuildRoleCheck(section.Content, role, checkedByDefault)
+			local checked = checkedByDefault
+			if role.defaultChecked ~= nil then
+				checked = role.defaultChecked
+			end
+			local check = BuildRoleCheck(section.Content, role, checked)
 
 			-- A GRID: every box at its own cell, so nothing depends on how long
 			-- its neighbour's label happens to be. That is what keeps "Has
@@ -502,7 +548,7 @@ local HEADER_LINK_GAP = 4
 
 --- A text link at the right end of a section's title line.
 ---
---- THE LOOK OF "Select all" / "Unselect all": LFGF.CreateRowLink (core/main.lua),
+--- THE LOOK OF EVERY TEXT LINK: LFGF.CreateRowLink (core/main.lua),
 --- GameFontNormalSmall, white on hover, sized to its words.
 ---
 --- OWNED BY THE SECTION, so it is shown and hidden with it: the tab system
@@ -534,7 +580,7 @@ end
 -- link, left of a reset link on the same line. Two features use it, one
 -- shape, by the author's decision (2026-11-29):
 --
---   Find groups by role    [My filters v] | Save new filter | Reset filters
+--   Find groups    [My filters v] | Save new filter | Reset filters
 --   Raid settings      [My templates v] | Save new template | Reset raid
 --
 -- My filters' rules, which My templates follows (.claude/rules/my-filters.md,
@@ -607,11 +653,14 @@ end
 -- before counting. After a change, Resize again, as Blizzard does after
 -- changing a shown dialog's second line (StaticPopup_OnUpdate, StaticPopup.lua).
 --
--- TAINT: nothing new. StaticPopup_Show runs from our click, so Blizzard's Init
--- and Resize already run in our call for this popup; Blizzard's SetupText puts
--- the line right for the next dialog in the frame (its own text, or hidden).
--- Nothing is written onto Blizzard's frame: what we remember about it is kept
--- in weak tables of ours, and on the kind, which is ours.
+-- TAINT: nothing new. With Gamepad UI off, StaticPopup_Show runs from our
+-- click, so Blizzard's Init and Resize already run in our call for this popup;
+-- Blizzard's SetupText puts the line right for the next dialog in the frame
+-- (its own text, or hidden). With Gamepad UI on, LFGF.ShowPopup shows LFG
+-- Forever's own popup instead, with the same SubText and Resize
+-- (core/popup.lua, .claude/rules/gamepad-popup.md). Nothing is written onto
+-- Blizzard's frame: what we remember about it is kept in weak tables of ours,
+-- and on the kind, which is ours.
 local warningLines = setmetatable({}, { __mode = "k" })   -- dialog -> lines kept
 local shownWarning = setmetatable({}, { __mode = "k" })   -- dialog -> the text last shown
 
@@ -708,8 +757,8 @@ end
 
 --- Define a kind's name popup in Blizzard's shared registry, once, at the
 --- feature's file scope. The data -- the controls and the snapshot taken when
---- "Save new" was clicked -- is StaticPopup_Show's FOURTH argument, so OnShow
---- already has it (StaticPopup.lua:309).
+--- "Save new" was clicked -- is LFGF.ShowPopup's FOURTH argument, as it is
+--- StaticPopup_Show's, so OnShow already has it (StaticPopup.lua:309).
 ---
 --- maxLetters IS REQUIRED, not decoration: the edit box belongs to the reused
 --- frame and keeps the last dialog's limit unless this one sets its own
@@ -789,6 +838,9 @@ end
 --- rebuilt without the row -- GenerateMenu on an open dropdown hands the menu
 --- its new description without closing it (DropdownButton.lua:195-200). With
 --- nothing left, the menu closes and the dropdown goes.
+-- Blizzard's row buttons are 16 square (MenuTemplates.lua, AttachUtilityButton).
+local SAVED_NAME_DELETE_SIZE = 16
+
 local function DeleteSavedName(kind, controls, name)
 	if not kind.Delete(name) then
 		return
@@ -816,6 +868,9 @@ end
 --- is given -- the gear, in Blizzard's rows -- which here would be outside the
 --- menu. The menu sizes each row to everything attached to it
 --- (MeasureExtents, Menu.lua:988-1050), so the x gets room of its own.
+---
+--- In our own list (Gamepad UI, core/dropdown.lua) the x is a button of that
+--- list, the same art and tooltip, always shown: the pad has no hover.
 local function SetupSavedNamesMenu(kind, controls)
 	controls.Dropdown:SetupMenu(function(_, rootDescription)
 		rootDescription:SetTag(kind.menuTag)
@@ -824,6 +879,17 @@ local function SetupSavedNamesMenu(kind, controls)
 			local row = rootDescription:CreateButton(ShownName(name), function()
 				ApplySavedName(kind, controls, name)
 			end)
+			LFGF.AddMenuRowButton(row, {
+				texture = MenuVariants.CancelButtonTexture,
+				width = SAVED_NAME_DELETE_SIZE,
+				height = SAVED_NAME_DELETE_SIZE,
+				tooltip = function(tooltip)
+					GameTooltip_SetTitle(tooltip, L.DELETE)
+				end,
+				onClick = function()
+					DeleteSavedName(kind, controls, name)
+				end,
+			})
 			row:AddInitializer(function(button)
 				local delete = MenuTemplates.AttachAutoHideCancelButton(button)
 				MenuTemplates.SetUtilityButtonTooltipText(delete, L.DELETE)
@@ -870,7 +936,7 @@ local function BuildSavedNames(section, rightOf, kind, Snapshot, Apply)
 		LFGF.PlayClick()
 		-- What the host holds NOW: a change while the popup is open does not
 		-- change what this click saves.
-		StaticPopup_Show(kind.popup, nil, nil, { controls = controls, payload = Snapshot() })
+		LFGF.ShowPopup(kind.popup, nil, nil, { controls = controls, payload = Snapshot() })
 	end)
 	-- Never off, not even when full: a name already saved overwrites, which
 	-- adds none (the author's decision). A new name when full is refused by the
@@ -892,7 +958,7 @@ local function BuildSavedNames(section, rightOf, kind, Snapshot, Apply)
 	-- exactly as wide as what it shows and a link's height, and the words turn
 	-- white on hover. HookScript, not SetScript: the intrinsic's own scripts
 	-- must stay.
-	local dropdown = CreateFrame("DropdownButton", nil, section)
+	local dropdown = LFGF.CreateDropdown(section)
 	dropdown:SetPoint("RIGHT", leftSeparator, "LEFT", -HEADER_LINK_GAP, 0)
 
 	local label = dropdown:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -939,8 +1005,53 @@ local function BuildSavedNames(section, rightOf, kind, Snapshot, Apply)
 	return controls
 end
 
--- Published as one table, read by core/filterpanel.lua and
--- core/filterpanel_miscellaneous.lua: only what another file reads. The rest
+-------------------------------------------------------
+---------- Class dropdowns
+-------------------------------------------------------
+-- What the Groups section's two class dropdowns share
+-- (core/filterpanel_groupclasses.lua).
+
+-- The template's text runs from 8 in to the left of its 27-wide arrow, which
+-- sits 1 past the right edge (Mainline/MenuTemplates.xml:14-24): 34 of a
+-- WowStyle1DropdownTemplate's width is never text. For the panel's width
+-- measure (MeasureLayout, core/filterpanel.lua).
+local DROPDOWN_TEXT_INSETS = 34
+
+-- The class icon written into each menu row's text, the size Blizzard gives an
+-- icon on a menu row (WorldMapBountyBoard.lua:668, RaidFinder.lua:261).
+local MENU_ICON_SIZE = 16
+
+--- A class's menu row: its icon, then its name, written into the row's own
+--- text as Blizzard's menus write an icon (Blizzard_GuildControlUI.lua:74-75,
+--- WorldMapBountyBoard.lua:668-671). The same name in all three menus. A class
+--- with no icon is its name alone.
+local function ClassMenuText(classFilename)
+	local name = L["CLASS_" .. classFilename]
+	local atlas = LFGF.ClassIconAtlas(classFilename)
+	if atlas then
+		return CreateAtlasMarkup(atlas, MENU_ICON_SIZE, MENU_ICON_SIZE) .. " " .. name
+	end
+	return name
+end
+
+--- `classes` (a list of class files) named by `NameOf` and joined "A, B or C"
+--- with the language's own `separator` and `lastSeparator`; each name in its
+--- class colour when `coloured`, plain where it has none. "" for no class.
+local function JoinClassNames(classes, NameOf, separator, lastSeparator, coloured)
+	local names = {}
+	for index, classFilename in ipairs(classes) do
+		local name = NameOf(classFilename)
+		local color = coloured and LFGF.ClassColor(classFilename)
+		names[index] = color and color:WrapTextInColorCode(name) or name
+	end
+	if #names <= 1 then
+		return names[1] or ""
+	end
+	return table.concat(names, separator, 1, #names - 1) .. lastSeparator .. names[#names]
+end
+
+-- Published as one table, read by the filter panel's files: only what another
+-- file reads. The rest
 -- (BuildRoleCheck, ChecksAtDefaults, the +/- atlases, the warning file, the
 -- row gap) stays local until a second file needs it.
 Shared.ROW_PADDING = ROW_PADDING
@@ -978,3 +1089,9 @@ Shared.SAVED_NAMES_CARET_WIDTH = SAVED_NAMES_CARET_WIDTH
 Shared.AddHeaderLink = AddHeaderLink
 Shared.DefineSavedNamesPopup = DefineSavedNamesPopup
 Shared.BuildSavedNames = BuildSavedNames
+
+-- The class dropdowns: core/filterpanel_groupclasses.lua, and MeasureLayout
+-- for the insets.
+Shared.DROPDOWN_TEXT_INSETS = DROPDOWN_TEXT_INSETS
+Shared.ClassMenuText = ClassMenuText
+Shared.JoinClassNames = JoinClassNames

@@ -8,14 +8,15 @@ local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local String = App:From("LibTSMUtil"):Include("Lua.String")
 local Money = App:From("LibTSMUtil"):Include("UI.Money")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 local COL_INFO = {
 	item = {
-		title = L["Item"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_ITEM"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableTooltipLinking = true,
 		disableHiding = true,
@@ -24,13 +25,13 @@ local COL_INFO = {
 	vendorSell = {
 		title = L["Vendor Sell"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "vendorSell",
 	},
 	potential = {
 		title = L["Potential"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "potentialValue",
 	},
 }
@@ -102,7 +103,7 @@ function VendorSellScrollTable.__protected:_HandleQueryUpdate()
 	wipe(self._createGroupsData)
 	wipe(self._actionIcon)
 	for _, itemString, vendorSell, potentialValue in self._query:Iterator("itemString", "vendorSell", "potentialValue") do
-		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
+		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
 		tinsert(self._data.item_tooltip, itemString)
 		tinsert(self._data.vendorSell, vendorSell > 0 and Money.ToStringForUI(vendorSell) or "")
 		tinsert(self._data.potential, (potentialValue or 0) > 0 and Money.ToStringForUI(potentialValue) or "")

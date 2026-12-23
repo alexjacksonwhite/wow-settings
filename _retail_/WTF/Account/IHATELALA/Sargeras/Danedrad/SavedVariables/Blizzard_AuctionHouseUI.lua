@@ -1,7 +1,7 @@
 
 g_auctionHouseFilters = {
 ["filters"] = {
-false,
+true,
 false,
 false,
 false,

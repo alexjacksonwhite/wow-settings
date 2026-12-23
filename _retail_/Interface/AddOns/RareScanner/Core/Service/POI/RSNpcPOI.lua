@@ -18,6 +18,7 @@ local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSIcons = private.ImportLib("RareScannerIcons")
 
 -- RareScanner services
 local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker")
@@ -167,17 +168,17 @@ function RSNpcPOI.GetNpcPOI(npcID, mapID, npcInfo, alreadyFoundInfo)
 	
 	-- Textures
 	if (POI.isDead) then
-		POI.Texture = RSConstants.BLUE_NPC_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetNpcIcon(RSConstants.BLUE_NPC_ICON)
 	elseif (POI.isFriendly) then
-		POI.Texture = RSConstants.LIGHT_BLUE_NPC_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetNpcIcon(RSConstants.LIGHT_BLUE_NPC_ICON)
 	elseif (RSRecentlySeenTracker.IsRecentlySeen(npcID, POI.x, POI.y)) then
-		POI.Texture = RSConstants.PINK_NPC_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetNpcIcon(RSConstants.PINK_NPC_ICON)
 	elseif (POI.custom) then
-		POI.Texture = RSConstants.PURPLE_NPC_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetNpcIcon(RSConstants.PURPLE_NPC_ICON)
 	elseif (not POI.isDiscovered) then
-		POI.Texture = RSConstants.RED_NPC_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetNpcIcon(RSConstants.RED_NPC_ICON)
 	else
-		POI.Texture = RSConstants.NORMAL_NPC_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetNpcIcon(RSConstants.NORMAL_NPC_ICON)
 	end
 	
 	-- Mini icons

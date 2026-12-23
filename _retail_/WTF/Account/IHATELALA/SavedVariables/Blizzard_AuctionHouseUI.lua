@@ -3,11 +3,11 @@ g_auctionHouseSortsBySearchContext = {
 {
 {
 ["reverseSort"] = true,
-["sortOrder"] = 2,
+["sortOrder"] = 0,
 },
 {
 ["reverseSort"] = true,
-["sortOrder"] = 0,
+["sortOrder"] = 2,
 },
 },
 {
@@ -22,12 +22,12 @@ g_auctionHouseSortsBySearchContext = {
 },
 {
 {
-["reverseSort"] = true,
-["sortOrder"] = 2,
-},
-{
 ["reverseSort"] = false,
 ["sortOrder"] = 0,
+},
+{
+["reverseSort"] = true,
+["sortOrder"] = 2,
 },
 },
 {

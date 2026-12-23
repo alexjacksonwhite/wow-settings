@@ -646,6 +646,7 @@ function FDJ.StyleHomeCard(card, view, width, height)
 
     if reorder then card:RegisterForDrag("LeftButton") else card:RegisterForDrag() end
     if not (drag and drag.card == card) then card:SetAlpha(1) end
+    if FDJ.PlaceRealCardMark then pcall(FDJ.PlaceRealCardMark, card) end
 end
 
 

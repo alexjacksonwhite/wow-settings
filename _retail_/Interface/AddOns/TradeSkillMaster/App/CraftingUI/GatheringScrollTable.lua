@@ -13,7 +13,7 @@ local COL_INFO = {
 	name = {
 		title = NAME,
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 		sortField = "name",
@@ -26,13 +26,13 @@ local COL_INFO = {
 	have = {
 		title = L["Have"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "numHave",
 	},
 	need = {
 		title = NEED,
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "numNeed",
 	},
 }
@@ -75,7 +75,7 @@ function GatheringScrollTable.__protected:_HandleQueryUpdate()
 		wipe(tbl)
 	end
 	for _, itemString, name, sourcesDisplayStr, numHave, numNeed in self._query:Iterator("itemString", "name", "sourcesDisplayStr", "numHave", "numNeed") do
-		tinsert(self._data.name, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or name))
+		tinsert(self._data.name, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or name))
 		tinsert(self._data.name_tooltip, itemString)
 		tinsert(self._data.sources, sourcesDisplayStr)
 		tinsert(self._data.have, numHave)

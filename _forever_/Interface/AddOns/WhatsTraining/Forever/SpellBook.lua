@@ -1,7 +1,6 @@
 local _, wt = ...
 local Forever = wt.Forever
-local tooltip = Forever.tooltip
-local label, hideTooltip, createPage = Forever.label, Forever.hideTooltip, Forever.createPage
+local label, createPage = Forever.label, Forever.createPage
 local views, updatePage, endsSplit = Forever.views, Forever.updatePage, Forever.endsSplit
 local createCategoryBanner, updateBanner = Forever.createCategoryBanner, Forever.updateBanner
 
@@ -27,7 +26,7 @@ local function sizePages(nativeBook)
     if not view or view:GetWidth() <= 0 then return false end
     local mainFrame = wt.MainFrame
     local width, columns = view:GetWidth(), paged.columnsPerRow or Forever.COLS
-    if InputUtil.IsGamepadUIEnabled() then
+    if wt.isGamepadUIEnabled() then
         -- Controller windows leave extra space around the native spell grid.
         local pages = nativeBook.isMinimized and 1 or 2
         width = nativeBook:GetWidth() / pages - PAGE_LEFT - PAGE_RIGHT - 16
@@ -98,7 +97,18 @@ local function invertTab(button, inverted)
     end
 end
 
-local function refresh(mainFrame)
+local function hasSection(half, key)
+    if not half then return false end
+    for _, item in ipairs(half) do
+        local group = item.group
+        if (group and Forever.collapseKey(group.category, group.level) == key)
+            or (item.isHeader and Forever.collapseKey(item) == key) then return true end
+    end
+    return false
+end
+
+local jumping -- a fold's page jump renders once, in the outer refresh
+local function refresh(mainFrame, foldKey)
     updateBanner(mainFrame)
     local expanded, weaponPage = mainFrame.expanded, mainFrame.weaponPage
     local dual = expanded and not mainFrame.sideBySide
@@ -131,6 +141,20 @@ local function refresh(mainFrame)
     controls:SetMaxPages(twoPages and math.ceil(#halves / 2) or math.max(1, #halves - 1))
     local page = controls:GetCurrentPage()
     local offset = twoPages and page * 2 - 1 or page
+    -- A folded continuation can move back to the page where its section starts.
+    if type(foldKey) == "string" and not hasSection(halves[offset], foldKey)
+        and not hasSection(halves[offset + 1], foldKey) then
+        for index, half in ipairs(halves) do
+            if hasSection(half, foldKey) then
+                jumping = true
+                controls:SetCurrentPage(twoPages and math.ceil(index / 2) or index)
+                jumping = false
+                page = controls:GetCurrentPage()
+                offset = twoPages and page * 2 - 1 or page
+                break
+            end
+        end
+    end
     local left, right = halves[offset] or {}, halves[offset + 1] or {}
     updatePage(mainFrame, spells, left, true)
     updatePage(weaponPage, spells, right, true)
@@ -193,7 +217,7 @@ end
 
 local function sync()
     local tabs = book.CategoryTabSystem
-    local gamepad = InputUtil.IsGamepadUIEnabled()
+    local gamepad = wt.isGamepadUIEnabled()
     if gamepad or tabs.selectedTabID ~= shownTab or book.SearchBox:HasFocus()
         or book.SearchPreviewContainer:IsShown() then
         active = false
@@ -262,6 +286,7 @@ local function sync()
     end
     mainFrame:Show()
     root:Show()
+    if not root:IsShown() then return end -- SpellbookOverlayShown callback closed it
     placeToolbar(book)
     if relayout or opening then wt.RefreshUI() end
 end
@@ -293,13 +318,13 @@ local function createLedger(mainFrame)
     local function showBreakdown()
         local spells, header = wt.availableSpells()
         if not header then return end
-        tooltip:SetOwner(totalHover, "ANCHOR_RIGHT")
+        local tooltip = wt.PrepareTooltip(totalHover)
         wt.addPricingBlock(tooltip, header, spells)
         tooltip:Show()
     end
     totalHover:SetScript("OnEnter", showBreakdown)
-    totalHover:SetScript("OnLeave", hideTooltip)
-    totalHover:SetScript("OnHide", hideTooltip)
+    totalHover:SetScript("OnLeave", wt.HideTooltip)
+    totalHover:SetScript("OnHide", wt.HideTooltip)
     totalHover:SetScript("OnMouseUp", function(_, button)
         if button == "RightButton" then Forever.openContextMenu(totalHover, wt.priceMenuGenerator) end
     end)
@@ -320,7 +345,7 @@ local function createLedger(mainFrame)
     mainFrame.total:SetPoint("RIGHT", arrow, "LEFT", -2, 4)
     arrow:SetupMenu(wt.priceMenuGenerator)
     arrow:HookScript("OnEnter", showBreakdown)
-    arrow:HookScript("OnLeave", function() hideTooltip(totalHover) end)
+    arrow:HookScript("OnLeave", function() wt.HideTooltip(totalHover) end)
     totalHover:RegisterEvent("UPDATE_FACTION")
     totalHover:RegisterEvent("PLAYER_PVP_RANK_CHANGED")
     totalHover:SetScript("OnEvent", wt.RefreshUI)
@@ -349,7 +374,7 @@ local function createLedger(mainFrame)
     weaponPage.continues:SetPoint("RIGHT", controls, "LEFT", -12, 0)
     controls.prevPageSound, controls.nextPageSound = SOUNDKIT.IG_ABILITY_PAGE_TURN, SOUNDKIT.IG_ABILITY_PAGE_TURN
     function controls:GetPageDelta() return WT_ScrollTwoPages ~= false and 1 or 2 end
-    function weaponPage:OnPageChanged() mainFrame:Refresh() end
+    function weaponPage:OnPageChanged() if not jumping then mainFrame:Refresh() end end
 
     local function selectView(weapons)
         if mainFrame.expanded then
@@ -394,6 +419,9 @@ local function createLedger(mainFrame)
         rootDescription:CreateTitle(wt.L.LEDGER_OPT_CLASS_HEADER)
         rootDescription:CreateRadio(wt.L.DISPLAY_LEVELS, isStyle, wt.SetSpellDisplay, "levels")
         rootDescription:CreateRadio(wt.L.GROUP_LIST, isStyle, wt.SetSpellDisplay, "ledger")
+        rootDescription:CreateCheckbox(wt.L.SHOW_KNOWN_ABILITIES, wt.ShowKnownAbilities, function()
+            wt.SetShowKnownAbilities(not wt.ShowKnownAbilities())
+        end)
         rootDescription:CreateDivider()
         rootDescription:CreateTitle(wt.L.GROUPING_OPTIONS_TITLE)
         rootDescription:CreateRadio(wt.L.GROUP_BY_ZONE, isGrouping, wt.SetWeaponGrouping, "zone")
@@ -437,16 +465,22 @@ local function createLedger(mainFrame)
     end)
 end
 
+local function watchOverlay()
+    root:HookScript("OnShow", wt.onSpellbookOverlayShown)
+    root:HookScript("OnHide", wt.onSpellbookOverlayHidden)
+end
+
 local function attachForeverSpellBook()
-    if InputUtil.IsGamepadUIEnabled() then return end
+    if wt.isGamepadUIEnabled() then return end
     EventUtil.ContinueOnAddOnLoaded("Blizzard_PlayerSpells", function()
-        if InputUtil.IsGamepadUIEnabled() then return end
+        if wt.isGamepadUIEnabled() then return end
         book = PlayerSpellsFrame.SpellBookFrame
         root:SetParent(PlayerSpellsFrame)
         launcher:SetParent(PlayerSpellsFrame)
         root:SetAllPoints(book)
         wt.ApplyTheme()
         createLedger(wt.MainFrame)
+        watchOverlay()
         -- use events: hooksecurefunc misbehaves with taintLog enabled
         for _, event in ipairs({"SpellBookFrame.Show", "SpellBookFrame.Hide", "SpellBookFrame.DisplayedSpellsChanged"}) do
             EventRegistry:RegisterCallback("PlayerSpellsFrame." .. event, request, root)
@@ -489,15 +523,7 @@ local function copyControllerBorder(left, bottom)
             if native and native:IsShown() then x, y, width, height = native:GetRect() end
             texture:SetShown(x ~= nil and y ~= nil and width ~= nil and height ~= nil)
             if x and y and width and height then
-                local atlas = native:GetAtlas()
-                if atlas then texture:SetAtlas(atlas) else texture:SetTexture(native:GetTexture()) end
-                texture:SetTexCoord(native:GetTexCoord())
-                texture:SetHorizTile(native:GetHorizTile())
-                texture:SetVertTile(native:GetVertTile())
-                texture:SetVertexColor(native:GetVertexColor())
-                texture:SetAlpha(native:GetAlpha())
-                texture:SetTexelSnappingBias(0)
-                texture:SetSnapToPixelGrid(false)
+                wt.CopyHeaderTexture(texture, native)
                 texture:ClearAllPoints()
                 texture:SetPoint("BOTTOMLEFT", root, "BOTTOMLEFT", x - left, y - bottom)
                 texture:SetSize(width, height)
@@ -592,7 +618,7 @@ end
 
 function wt.CreateFrame()
     if wt.MainFrame then return end
-    local controller = InputUtil.IsGamepadUIEnabled()
+    local controller = wt.isGamepadUIEnabled()
     root = CreateFrame("Frame", "WhatsTrainingOverlay", UIParent)
     root:Hide()
     content = cover()
@@ -610,12 +636,12 @@ function wt.CreateFrame()
         sync()
     end)
     launcher:SetScript("OnEnter", function(self)
-        tooltip:SetOwner(self, "ANCHOR_RIGHT")
+        local tooltip = wt.PrepareTooltip(self)
         tooltip:SetText(wt.L.TAB_TEXT)
         tooltip:Show()
     end)
-    launcher:SetScript("OnLeave", hideTooltip)
-    launcher:SetScript("OnHide", hideTooltip)
+    launcher:SetScript("OnLeave", wt.HideTooltip)
+    launcher:SetScript("OnHide", wt.HideTooltip)
 
     -- cover the toolbar, having sync set the left edge
     attic = cover()
@@ -628,10 +654,18 @@ function wt.CreateFrame()
     root.returnTab = returnTab
     selectTab(returnTab, false)
     cover():SetAllPoints(returnTab)
-    returnTab:SetScript("OnClick", function()
-        active = false
-        sync()
-    end)
+    function wt.isSpellbookOverlayShown()
+        return root:IsVisible()
+    end
+    function wt.closeSpellbookOverlay()
+        if controller then
+            root:Hide()
+        elseif active then
+            active = false
+            sync()
+        end
+    end
+    returnTab:SetScript("OnClick", wt.closeSpellbookOverlay)
 
     local mainFrame = CreateFrame("Frame", "WhatsTrainingFrame", root)
     wt.MainFrame = mainFrame
@@ -644,30 +678,30 @@ function wt.CreateFrame()
     if controller then
         wt.ApplyTheme()
         root:SetFrameStrata("TOOLTIP")
-        root:SetFrameLevel(500)
-        mainFrame:SetFrameLevel(502)
+        root:SetFrameLevel(wt.FrameLevel.OVERLAY)
+        mainFrame:SetFrameLevel(root:GetFrameLevel() + 2)
         EventUtil.ContinueOnAddOnLoaded("Blizzard_PlayerSpells", function()
             createLedger(mainFrame)
+            local tabLevel = root:GetFrameLevel() + 5
             launcher:SetParent(root)
-            launcher:SetFrameLevel(505)
+            launcher:SetFrameLevel(tabLevel)
             selectTab(launcher, true)
             launcher:Show()
-            returnTab:SetFrameLevel(505)
-            launcher:SetScript("OnClick", function() root:Hide() end)
-            returnTab:SetScript("OnClick", function() root:Hide() end)
+            returnTab:SetFrameLevel(tabLevel)
+            launcher:SetScript("OnClick", wt.closeSpellbookOverlay)
             local rbIcon = CreateFrame("Frame", nil, root, "InputIconTextureFrameTemplate")
             root.controllerRBIcon = rbIcon
             rbIcon.useDropShadow = true
             rbIcon:SetInputKey(GAMEPAD_SHOULDER_RIGHT)
             rbIcon:SetPressable()
             rbIcon:EnableMouse(false)
-            rbIcon:SetFrameLevel(505)
+            rbIcon:SetFrameLevel(tabLevel)
             previewTab = makeTab("WhatsTrainingControllerPreview", UIParent)
             root.previewTab = previewTab
             previewTab:Hide()
             previewTab:EnableMouse(true)
             previewTab:SetFrameStrata("HIGH")
-            previewTab:SetFrameLevel(505)
+            previewTab:SetFrameLevel(tabLevel)
             selectTab(previewTab, false)
             local cornerRB = CreateFrame("Frame", nil, previewTab, "InputIconTextureFrameTemplate")
             previewTab.rbIcon = cornerRB
@@ -680,6 +714,7 @@ function wt.CreateFrame()
             cornerRB:Hide()
             mainFrame:Show()
             wt.EnableControllerBook(root, mainFrame, placeControllerBook, updateControllerPreview)
+            watchOverlay()
         end)
     else
         attachForeverSpellBook()

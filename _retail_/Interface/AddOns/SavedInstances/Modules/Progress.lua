@@ -1445,10 +1445,13 @@ local presets = {
       93013, -- Special Assignment: Push Back the Light
       93244, -- Special Assignment: Agents of the Shield
       93438, -- Special Assignment: Precision Excision
+      95921, -- Special Assignment: Demand and Supply (Coiled Isle)
+      95922, -- Special Assignment: Face the Swarm (Coiled Isle)
+      96307, -- Special Assignment: Wraith Wrath (Coiled Isle)
     },
     reset = "weekly",
     persists = false,
-    threshold = 2,
+    threshold = 3,
     progress = true,
     onlyOnOrCompleted = true,
   },
@@ -1637,13 +1640,13 @@ local presets = {
     index = 9,
     name = L["Legends of the Haranir"],
     questID = {
-      88993, -- Wey'nan's Ward
-      88994, -- The Cauldron of Echoes
-      88995, -- Aln'hara's Bloom
-      88996, -- The Echoless Flame
-      88997, -- Russula's Outreach
-      88998, -- Root of the World
-      88999, -- Sky's Hope
+      92716, -- The Story of Wey'nan's Ward
+      92719, -- The Story of the Cauldron of Echoes
+      92720, -- The Story of Aln'hara's Bloom
+      92721, -- The Story of the Echoless Flame
+      92722, -- The Story of Russula's Outreach
+      92724, -- The Story of the Root of the World
+      92725, -- The Story of Sky's Hope
     },
     unlockQuest = 89268, -- Lost Legends
     reset = "weekly",
@@ -1780,6 +1783,7 @@ local presets = {
       93424, -- Sparks of War: Zul'Aman
       93425, -- Sparks of War: Harandar
       93426, -- Sparks of War: Voidstorm
+      96808, -- Sparks of War: The Coiled Isle
     },
     reset = "weekly",
     persists = false,
@@ -1923,6 +1927,17 @@ local presets = {
     index = 23,
     name = L["Turn Back the Surge"],
     questID = 96995, -- The Coiled Isle: Turn Back the Surge
+    reset = "weekly",
+    persists = false,
+    fullObjective = false,
+  },
+  -- Trailing Xal'atath
+  ["mn-trailing-xalatath"] = {
+    type = "single",
+    expansion = 11,
+    index = 24,
+    name = L["Trailing Xal'atath"],
+    questID = 98172,
     reset = "weekly",
     persists = false,
     fullObjective = false,

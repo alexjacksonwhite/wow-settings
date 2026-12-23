@@ -228,11 +228,17 @@ local function SetMissingHealthBarValue(bar, unit, frame)
 
         local class = frame and frame.dfClassToken
         if not class then class = select(2, UnitClass(unit)) end
-        local classColor = DF:GetClassColor(class)
-        if classColor then
-            r, g, b = classColor.r, classColor.g, classColor.b
+        if issecretvalue and issecretvalue(class) and DF.GetReactionHealthColor then
+
+
+            r, g, b = DF:GetReactionHealthColor(unit, "REACTION", frame)
         else
-            r, g, b = 0.5, 0, 0
+            local classColor = DF:GetClassColor(class)
+            if classColor then
+                r, g, b = classColor.r, classColor.g, classColor.b
+            else
+                r, g, b = 0.5, 0, 0
+            end
         end
         a = db and db.missingHealthClassAlpha or 0.8
     else

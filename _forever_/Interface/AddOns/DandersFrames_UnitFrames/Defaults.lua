@@ -427,6 +427,10 @@ local PER_UNIT = {
         frameWidth = 220, frameHeight = 46,
         healthColorMode = "CLASS",
         resourceBarEnabled = true, resourceBarHeight = 6,
+
+
+
+        resourceBarManaStripEnabled = true,
         showBuffs = false, showDebuffs = true,
 
 

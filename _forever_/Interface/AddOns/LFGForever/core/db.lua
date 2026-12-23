@@ -34,17 +34,26 @@ local GLOBAL_NAMES = {
 --- the state the addon keeps by itself. Fields:
 ---   key       the name in the saved table
 ---   scope     "account" (LFGForeverDB) or "character" (LFGForeverCharDB)
----   variable  the Blizzard Settings variable, for the eleven that are settings
+---   variable  the Blizzard Settings variable, for the keys that are settings
 ---             (prefixed with the addon's name: variables share one registry
 ---             across every addon, Blizzard_Setting.lua:390-395)
 ---   type      the Lua type a usable value has
 ---   default   what a reader answers when nothing usable is saved, and what
 ---             Settings.RegisterAddOnSetting writes for a missing setting
----   min       (whisperLogSize only) the smallest usable number
+---   min, max  (numbers) the smallest and the largest usable number; past
+---             either, a reader answers the default
 LFGF.SAVED_KEYS = {
 	-- How many received whispers the Whispers tab keeps.
 	{ key = "whisperLogSize", scope = ACCOUNT, variable = "LFGFOREVER_WHISPER_LOG_SIZE",
 		type = "number", default = 200, min = 1 },
+	-- WHISPER IN A POPUP: Ask to Join (when it does not whisper by itself),
+	-- the players list's Send Message and the Whisper entry of the Whispers
+	-- and Player ratings tabs' menus open LFG Forever's own popup to type the
+	-- whisper in, not Blizzard's chat box, which a click of ours leaves
+	-- tainted (LFGF.WhisperInPopup, core/main.lua). On by default,
+	-- account-wide, by the author's decisions. .claude/rules/whisper-popup.md
+	{ key = "whisperInPopup", scope = ACCOUNT, variable = "LFGFOREVER_WHISPER_IN_POPUP",
+		type = "boolean", default = true },
 
 	-- Ask to Join: whisper the leader with the message, or open a whisper box.
 	{ key = "askToJoinAutoWhisper", scope = ACCOUNT, variable = "LFGFOREVER_ASK_TO_JOIN_AUTO_WHISPER",
@@ -75,6 +84,13 @@ LFGF.SAVED_KEYS = {
 	-- (.claude/rules/dungeon-en-placeholder.md).
 	{ key = "inviteMessage", scope = CHARACTER, variable = "LFGFOREVER_INVITE_MESSAGE",
 		type = "string", default = "Hey! Want to join %dungeon_en%?" },
+	-- ENABLE ADVANCED MESSAGING: shows the Filters tab's two Add to whispers
+	-- boxes, under Playstyle and Languages, and lets their text reach the Ask
+	-- to Join and Invite whispers (LFGF.AdvancedMessaging, core/main.lua).
+	-- Off by default, account-wide, by the author's decisions.
+	-- .claude/rules/whisper-addition.md
+	{ key = "advancedMessaging", scope = ACCOUNT, variable = "LFGFOREVER_ADVANCED_MESSAGING",
+		type = "boolean", default = false },
 
 	-- SHOW ALL LEVEL ACTIVITIES: when on, the filter panel offers and searches
 	-- every activity, not only those whose suggested level range holds the
@@ -126,6 +142,27 @@ LFGF.SAVED_KEYS = {
 	-- author's decisions. .claude/rules/enable-chat-messages.md
 	{ key = "showChatMessages", scope = ACCOUNT, variable = "LFGFOREVER_SHOW_CHAT_MESSAGES",
 		type = "boolean", default = true },
+	-- SHOW CHARACTER LINKS: whether the right-click menus offer View character
+	-- armory and View Warcraft Logs, both or neither (LFGF.AddArmoryEntry,
+	-- LFGF.AddWarcraftLogsEntry, core/main.lua). On by default, account-wide,
+	-- by the author's decisions. .claude/rules/warcraft-logs-link.md
+	{ key = "showCharacterLinks", scope = ACCOUNT, variable = "LFGFOREVER_SHOW_CHARACTER_LINKS",
+		type = "boolean", default = true },
+	-- CHARACTER LINK REGION: which region View character armory and View
+	-- Warcraft Logs link to, "auto" (the game's own region) or one of
+	-- us / eu / kr / tw, saved by name (LFGF.ARMORY_REGIONS,
+	-- LFGF.ArmoryRegion, core/main.lua). Auto by default, account-wide, by the
+	-- author's decisions.
+	-- .claude/rules/armory-link.md
+	{ key = "armoryRegion", scope = ACCOUNT, variable = "LFGFOREVER_ARMORY_REGION",
+		type = "string", default = "auto" },
+	-- WINDOW SCALE: how big the LFG Forever window and its text are drawn,
+	-- 0.5 to 1.5 (50% to 150%), the settings page's slider range; 1 by
+	-- default, account-wide, by the author's decisions. The window's fit to
+	-- the screen can still make it smaller (core/window.lua). Reset window
+	-- position and size writes the default back. .claude/rules/window-scale.md
+	{ key = "windowScale", scope = ACCOUNT, variable = "LFGFOREVER_WINDOW_SCALE",
+		type = "number", default = 1, min = 0.5, max = 1.5 },
 	-- PLAYER RATINGS: the window's third tab, listing Blizzard's Recent Allies
 	-- with one to three stars each (core/playerratings.lua), the marks in the
 	-- lists, the rating order, the "Do you want to rate them?" chat line and
@@ -138,6 +175,12 @@ LFGF.SAVED_KEYS = {
 	-- by the author's decision; a saved off stays off.
 	-- .claude/rules/player-notes.md
 	{ key = "askForPlayerNote", scope = ACCOUNT, variable = "LFGFOREVER_ASK_FOR_PLAYER_NOTE",
+		type = "boolean", default = true },
+	-- WARN ABOUT 1-STAR PLAYERS: the popup when a player you rated 1 star is in
+	-- your group (core/onestarwarning.lua); its "Don't show this again" box
+	-- writes this same key. ON by default, account-wide, by the author's
+	-- decisions. .claude/rules/one-star-warning-popup.md
+	{ key = "warnAboutOneStarPlayers", scope = ACCOUNT, variable = "LFGFOREVER_WARN_ABOUT_ONE_STAR_PLAYERS",
 		type = "boolean", default = true },
 	-- ENABLE RAID MANAGER: the window's fourth tab, where a player plans the
 	-- raid, leader or not (core/raidmanager.lua). ON by default, account-wide, in a
@@ -163,8 +206,8 @@ LFGF.SAVED_KEYS = {
 	-- had it account-wide).
 	{ key = "raidLootRules", scope = CHARACTER, type = "table" },
 	-- Where each member sits in this character's plan (core/raidmanager_placement.lua):
-	-- player key -> { slot, bench, guid }. Per character: it is this
-	-- character's own raid.
+	-- player key -> { slot, guid }, slot nil for a member with no cell. Per
+	-- character: it is this character's own raid.
 	{ key = "raidManagerMembers", scope = CHARACTER, type = "table" },
 	-- The size of this character's last Group Finder listing (5, 10, 20 or
 	-- 40), which Raid size's Auto keeps once the listing ends
@@ -212,9 +255,9 @@ LFGF.SAVED_KEYS = {
 	-- .claude/rules/player-notes.md). A removed setting once saved a boolean
 	-- under this name; anything but a table reads as no notes.
 	{ key = "playerNotes", scope = ACCOUNT, type = "table" },
-	-- The last five players who joined your party, newest first, each with
-	-- their name, class, level, GUID, your zone and the time they joined
-	-- (core/recentparty.lua; added in 1.5.0-dev.14,
+	-- The last forty players who joined your party or raid, newest first,
+	-- each with their name, class, level, GUID, your zone and the time they
+	-- joined (core/recentparty.lua; added in 1.5.0-dev.14,
 	-- .claude/rules/player-ratings.md). Per character, by the author's
 	-- decision: Blizzard's Recent Allies are each character's own.
 	{ key = "recentPartyMembers", scope = CHARACTER, type = "table" },
@@ -228,10 +271,15 @@ LFGF.SAVED_KEYS = {
 	{ key = "windowHeight", scope = ACCOUNT, type = "number" },
 	-- The window's size in Compact mode, saved apart from the full window's
 	-- by the author's decision (core/window.lua; .claude/rules/compact-mode.md).
-	-- Compact mode itself is never saved. With nothing saved, Compact mode is
-	-- the full size less the filter column.
+	-- With nothing saved, Compact mode is the full size less the filter column.
 	{ key = "compactWindowWidth", scope = ACCOUNT, type = "number" },
 	{ key = "compactWindowHeight", scope = ACCOUNT, type = "number" },
+	-- Compact mode itself: true while this character left the window compact,
+	-- nil otherwise; anything else reads as the full window. Written on every
+	-- switch and read when the window is built (core/window.lua). PER
+	-- CHARACTER, by the author's decision; Reset window position and size,
+	-- and so Blizzard's Defaults, forget it.
+	{ key = "compactMode", scope = CHARACTER, type = "boolean" },
 
 	-- Where on the minimap's rim the button sits, in degrees counter-clockwise
 	-- from the right (core/minimap.lua). 225 -- bottom left -- is LibDBIcon's
@@ -300,7 +348,9 @@ function LFGF.SaveValue(key, value)
 end
 
 --- The saved value when it has the key's type (and, for a number with a
---- `min`, is not below it); the default otherwise.
+--- `min` or a `max`, is not past it); the default otherwise. A NaN passes
+--- both range checks: a reader that must refuse it checks it itself
+--- (LFGF.IsFiniteNumber, core/main.lua).
 ---
 --- NOT `value or default`: that would read a saved false as missing and turn
 --- an option the player switched off back on.
@@ -313,7 +363,17 @@ function LFGF.SavedSetting(key)
 	if entry.min and value < entry.min then
 		return entry.default
 	end
+	if entry.max and value > entry.max then
+		return entry.default
+	end
 	return value
+end
+
+--- A key's default, as LFGF.SAVED_KEYS gives it: what LFGF.SavedSetting
+--- answers when nothing usable is saved, and what a reset writes back. Nil
+--- for a key with none; an unknown key is an error, as for every helper here.
+function LFGF.SavedDefault(key)
+	return EntryFor(key).default
 end
 
 -- THE OLD DEFAULT CONSTANTS, kept as names (settings.lua and the specs read

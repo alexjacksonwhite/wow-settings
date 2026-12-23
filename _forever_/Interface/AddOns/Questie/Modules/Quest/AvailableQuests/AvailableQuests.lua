@@ -26,6 +26,8 @@ local QuestieQuestBlacklist = QuestieLoader:ImportModule("QuestieQuestBlacklist"
 local IsleOfQuelDanas = QuestieLoader:ImportModule("IsleOfQuelDanas")
 ---@type QuestieLib
 local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
+---@type JourneyWindow
+local JourneyWindow = QuestieLoader:ImportModule("JourneyWindow")
 ---@type DailyQuestComms
 local DailyQuestComms = QuestieLoader:ImportModule("DailyQuestComms")
 ---@type DailyQuestCommsBlacklist
@@ -184,6 +186,8 @@ local function _StartPass()
         -- If another CalculateAndDrawAll arrived while this pass was running, start it now.
         if passQueued then
             _StartPass()
+        elseif not passRunning then -- A callback can have started the next pass already
+            JourneyWindow.Refresh()
         end
     end, function()
         -- The coroutine errored: reset state and start any queued pass.
@@ -238,6 +242,18 @@ function AvailableQuests.DrawAvailableQuest(quest) -- prevent recursion
                         added = added + _AddStarter(no, quest, "im_" .. npc, (limit == 0 and 0) or (limit - added))
                     else
                         QuestieTooltips:RegisterQuestStartTooltip(quest.Id, no.name, npc, "m_" .. npc, "itemFromMonster")
+                    end
+                end
+            end
+            if item.vendors then
+                for _, vendor in ipairs(item.vendors) do
+                    local npc = QuestieDB:GetNPC(vendor)
+                    if npc and QuestieDB.IsFriendlyToPlayer(npc.friendlyToFaction) then
+                        if limit == 0 or added < limit then
+                            added = added + _AddStarter(npc, quest, "im_" .. vendor, (limit == 0 and 0) or (limit - added))
+                        else
+                            QuestieTooltips:RegisterQuestStartTooltip(quest.Id, npc.name, vendor, "m_" .. vendor, "itemFromMonster")
+                        end
                     end
                 end
             end
@@ -308,15 +324,12 @@ end
 
 ---@param questId QuestId
 ---@param onComplete function? Optional callback invoked after the starter/finisher frames are unloaded.
-function AvailableQuests.RemoveQuest(questId, onComplete)
+---@param onError function? Called if the unload fails instead of reaching onComplete.
+function AvailableQuests.RemoveQuest(questId, onComplete, onError)
     availableQuests[questId] = nil
-    ThreadLib.ThreadCallbackInstant(function()
+    ThreadLib.Thread(function()
         QuestieMap:UnloadQuestFrames(questId)
-    end, function()
-        if onComplete then
-            onComplete()
-        end
-    end)
+    end, 0, nil, onComplete, onError)
     QuestieTooltips:RemoveQuest(questId)
 end
 
@@ -682,8 +695,6 @@ _CalculateAndDrawAvailableQuests = function()
 end
 
 --- Mark all child quests as active when the parent quest is in the quest log
---- Reused this logic in QuestsByZone.lua/QuestsByFaction.lua -- TO DO: copy logic to QBF
---- if this is modified, also make sure the changes are reflected in the other file
 ---@param questId number
 ---@param activeQuests table<QuestId, Acceptance>
 ---@param completedQuests table<number, boolean>

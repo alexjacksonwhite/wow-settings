@@ -13,13 +13,22 @@ CappingSettings = {
 },
 ["profiles"] = {
 ["Default"] = {
+["enemiesGrowUp"] = true,
+["enemiesLock"] = true,
+["enemiesPosition"] = {
+"TOPLEFT",
+"TOPLEFT",
+466,
+-292,
+},
 ["font"] = "Roboto Condensed Bold",
+["growUp"] = true,
 ["lock"] = true,
 ["position"] = {
-"TOP",
-"TOP",
--8,
--78,
+"TOPLEFT",
+"TOPLEFT",
+261,
+-293,
 },
 },
 },

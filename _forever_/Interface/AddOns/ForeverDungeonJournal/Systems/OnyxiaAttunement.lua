@@ -107,7 +107,7 @@ do
             ONYXIA_POPUP = "你现在可以开始奥妮克希亚钥匙任务了", ONYXIA_POPUP_CLICK = "点击在日志中打开。",
             ONYXIA_HIDE = "隐藏", ONYXIA_HIDE_TIP = "右键点击隐藏",
             OPT_HIDE_ONYXIA = "隐藏奥妮克希亚钥匙任务", OPT_HIDE_ONYXIA_TIP = "隐藏日志首页上的奥妮克希亚图标（位于睡袋图标旁）。在你可以开始系列任务之前（联盟48级，部落55级）会保持勾选，之后自动取消勾选并显示图标。取消勾选可提前显示。也可以右键点击图标并选择隐藏。" },
-        zhTW = { ATTUNE_ONYXIA = "奧妮克希亞鑰匙任務", ONYXIA_ICON_TIP = "進入奧妮克希亞的巢穴所需的系列任務。",
+        zhTW = { ATTUNE_ONYXIA = "奧妮克希亞鑰匙任務", ONYXIA_ICON_TIP = "進入奧妮克希亞巢穴所需的系列任務。",
             ONYXIA_POPUP = "你現在可以開始奧妮克希亞鑰匙任務了", ONYXIA_POPUP_CLICK = "點擊在日誌中開啟。",
             ONYXIA_HIDE = "隱藏", ONYXIA_HIDE_TIP = "右鍵點擊隱藏",
             OPT_HIDE_ONYXIA = "隱藏奧妮克希亞鑰匙任務", OPT_HIDE_ONYXIA_TIP = "隱藏日誌首頁上的奧妮克希亞圖示（位於睡袋圖示旁）。在你可以開始系列任務之前（聯盟48級，部落55級）會保持勾選，之後自動取消勾選並顯示圖示。取消勾選可提前顯示。也可以右鍵點擊圖示並選擇隱藏。" },

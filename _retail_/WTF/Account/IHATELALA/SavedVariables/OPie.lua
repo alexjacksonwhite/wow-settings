@@ -121,6 +121,9 @@ OPie_SavedData = {
 ["Turalyon-Releyna-3"] = "myprofile",
 ["Turalyon-Yojimbosun"] = "myprofile",
 },
+["GlobalStore"] = {
+["news-lv"] = 810030,
+},
 ["PersistentStorage"] = {
 ["RingKeeper"] = {
 ["API"] = {
@@ -644,7 +647,7 @@ OPie_SavedData = {
 ["hotkey"] = "ALT-T",
 ["name"] = "Trade Skills",
 ["save"] = true,
-["v"] = 7,
+["v"] = 8,
 ["vm"] = 127,
 },
 ["Inventory"] = {
@@ -1442,8 +1445,8 @@ OPie_SavedData = {
 },
 },
 ["_GameLocale"] = "enUS",
-["_GameVersion"] = "12.1.5",
-["_OPieVersion"] = "8.10.1 (4.144)",
-["_StoreVersion"] = 122,
-["_StoreVersion2"] = 122,
+["_GameVersion"] = "12.1.7",
+["_OPieVersion"] = "8.10.6 (4.150)",
+["_StoreVersion"] = 148,
+["_StoreVersion2"] = 148,
 }

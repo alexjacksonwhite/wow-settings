@@ -1814,6 +1814,8 @@ AL["LOOT_EXPLORER_SHOW_MISSING_TOYS"] = "누락된 장난감 보이기"
 AL["LOOT_EXPLORER_SHOW_MISSING_TOYS_DESC"] = "활성화되면, 전리품 바 및 세계 지도 툴팁에서 탐색기를 통해 찾아낸 누락된 장난감을 볼 수 있습니다."
 AL["LOOT_FILTER_ANIMA_ITEMS"] = "령을 증가시키는 아이템 필터링"
 AL["LOOT_FILTER_ANIMA_ITEMS_DESC"] = "활성화되면 령을 증가시키는 아이템은 전리품 바에 나오지 않습니다."
+AL["LOOT_FILTER_COMPLETED_QUEST"] = "새 퀘스트를 시작하지 않는 퀘스트 아이템들 필터"
+AL["LOOT_FILTER_COMPLETED_QUEST_DESC"] = "활성화되면 퀘스트에 필요한 아이템이거나 이미 완료된 퀘스트를 시작하는 아이템은 전리품 바에 나오지 않습니다."
 AL["LOOT_FILTER_CONDUIT_ITEMS"] = "사용할 수 없는 도관 필터링"
 AL["LOOT_FILTER_CONDUIT_ITEMS_DESC"] = "활성화되면 사용할 수 없거나 이미 수집한 도관은 전리품 바에 나오지 않습니다."
 AL["LOOT_FILTER_ITEM_LIST"] = "필터링된 아이템"
@@ -1883,6 +1885,12 @@ AL["MAP_MENU_DISABLE_LAST_SEEN_CONTAINER_FILTER"] = "오래전에 보았지만 �
 AL["MAP_MENU_DISABLE_LAST_SEEN_EVENT_FILTER"] = "오래전에 보았지만 재출현할 수 있는 이벤트 보이기"
 AL["MAP_MENU_DISABLE_LAST_SEEN_FILTER"] = "오래전에 보았지만 재출현할 수 있는 희귀 NPC들을 보이기"
 AL["MAP_MENU_EVENTS"] = "이벤트 아이콘"
+AL["MAP_MENU_FILTER_MINIEVENT"] = "%s 아이콘들 필터링"
+AL["MAP_MENU_MINIEVENT_DREAMSEED"] = "꿈씨앗 컨테이너(가방;상자;용기)"
+AL["MAP_MENU_MINIEVENT_DREAMSURGE"] = "꿈결쇄도 희귀 NPC"
+AL["MAP_MENU_MINIEVENT_FYRAKK"] = "피락의 습격 희귀 NPC"
+AL["MAP_MENU_MINIEVENT_HUNTING_PARTY"] = "사냥 파티 희귀 NPC"
+AL["MAP_MENU_MINIEVENT_WARCRAFT_RUMBLE"] = "워크래프트 럼블 크로스오버 컨테이너"
 AL["MAP_MENU_OTHERS"] = "기타 아이콘"
 AL["MAP_MENU_RARE_NPCS"] = "희귀 NPC 아이콘"
 AL["MAP_MENU_SHOW_ACHIEVEMENT_CONTAINERS"] = "지도 위에 완료되지 않은 업적 컨테이너(가방;상자;용기) 아이콘들 보이기"
@@ -1892,12 +1900,9 @@ AL["MAP_MENU_SHOW_CONTAINERS"] = "지도 위에 컨테이너(가방;상자;용�
 AL["MAP_MENU_SHOW_CUSTOM_NPC_GROUP"] = "사용자 지정 '%s' NPC 그룹 아이콘을 지도에 보여줍니다."
 AL["MAP_MENU_SHOW_DEAD_RARE_NPCS"] = "지도 위에 이미 죽인 희귀 NPC 아이콘들 보이기"
 AL["MAP_MENU_SHOW_DRAGON_GLYPHS"] = "지도 위에 용조련술 문양 아이콘 보이기"
-AL["MAP_MENU_SHOW_DREAMSEED_CONTAINERS"] = "용군단: 지도 위에 꿈씨앗 컨테이너(가방;상자;용기) 아이콘들 보이기"
-AL["MAP_MENU_SHOW_DREAMSURGE_RARE_NPCS"] = "용군단: 지도 위에 꿈결쇄도 희귀 NPC 아이콘들 보이기"
 AL["MAP_MENU_SHOW_EVENTS"] = "지도 위에 이벤트 아이콘 보이기"
 AL["MAP_MENU_SHOW_FRIENDLY_RARE_NPCS"] = "지도 위에 아군 희귀 NPC 아이콘들 보이기"
-AL["MAP_MENU_SHOW_FYRAKK_RARE_NPCS"] = "용군단: 지도 위에 피락의 습격 희귀 NPC 아이콘들 보이기"
-AL["MAP_MENU_SHOW_HUNTING_PARTY_RARE_NPCS"] = "용군단: 지도 위에 사냥 파티 희귀 NPC 아이콘들 보이기"
+AL["MAP_MENU_SHOW_MINIEVENT"] = "지도 위에 %s 아이콘들 보이기"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED"] = "발굴되지 않은 실재물(실체)"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED_CONTAINERS"] = "지도 위에 발굴되지 않은 컨테이너(가방;상자;용기) 아이콘들 보이기"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED_EVENTS"] = "지도 위에 발굴되지 않은 이벤트 아이콘들 보이기"
@@ -1910,7 +1915,6 @@ AL["MAP_MENU_SHOW_OTHER_RARE_NPCS"] = "지도 위에 기타 희귀 NPC 아이콘
 AL["MAP_MENU_SHOW_PROFESSION_CONTAINERS"] = "지도 위에 전문 기술 컨테이너(가방;상자;용기) 아이콘들 보이기"
 AL["MAP_MENU_SHOW_PROFESSION_RARE_NPCS"] = "지도 위에 전문 기술 희귀 NPC 아이콘 보이기"
 AL["MAP_MENU_SHOW_RARE_NPCS"] = "지도 위에 희귀 NPC 아이콘 보이기"
-AL["MAP_MENU_SHOW_WARCRAFT_RUMBLE_CONTAINERS"] = "용군단: 지도 위에 워크래프트 럼블 크로스오버 컨테이너 아이콘들 보이기"
 AL["MAP_NEVER"] = "절대로 안 함"
 AL["MAP_NOT_DISCOVERED_ICONS"] = "발굴되지 않은 실재물(실체)"
 AL["MAP_NPCS_ICONS"] = "NPCs"
@@ -2841,7 +2845,13 @@ AL["SOUND_VOLUME_DESC"] = "사운드 음량 수준을 세트합니다. 사용자
 AL["STOLEN_ANIMA_VESSEL"] = "도둑맞은 령 용기"
 AL["TARGET_UNIT_WARNING"] = "경고문!! 주의 깊게 읽으십시오.\n\n이 추적기는 애드온들이 사용할 수 없는 보호된 기능을 사용하므로 애드온이 이 시스템을 사용하여 NPC를 감지할 때마다 게임에서 LUA 오류를 내보냅니다. \n\n|cffFF00001. 이 오류를 피할 수는 없으므로 특정 희귀 NPC를 집중적으로 찾을 때만 이 추적기를 사용하십시오.|r\n2. 이 시스템으로 감지된 희귀 NPC의 경우 세계 지도에서 분홍색 해골로 표시된 지점은 대부분의 경우 정확하지 않습니다. 애드온은 NPC가 어디에 있는지 알 수 없으므로 표시된 위치는 NPC가 있을 수 있는 가능한 지점 중 하나입니다.\n3. 지속적인 오류를 피하기 위해 이 추적기를 활성화하면 판다리아 이전 확장팩에서만 작동하거나 사용자 지정 NPC들을 감지하는 경우에만 작동합니다.|r.\n\n정말로 활성화하시겠습니까?"
 AL["TELEMETRY_INVITATION_ACCEPT"] = "지금 하기"
-AL["TELEMETRY_INVITATION_TEXT"] = "12.1.7 패치 이후 리스폰 데이터를 수집하는 것이 매우 어려워졌기 때문에, 지난 몇 달간 수집하신 데이터는 매우 소중합니다.\n\n수집한 데이터를 텔레메트리 포털에 업로드해 주시면 리스폰 시간을 개선하는 데 활용할 수 있어 매우 감사하겠습니다.\n\n지금 하고 싶지 않으시다면 나중에 /rs telemetry export 명령어로 할 수 있습니다.\n\n협조해 주셔서 대단히 감사합니다!"
+AL["TELEMETRY_INVITATION_TEXT"] = [=[12.1.7 패치 이후 리스폰 데이터를 수집하는 것이 매우 어려워졌기 때문에, 지난 몇 달간 수집하신 데이터는 매우 소중합니다.
+
+수집한 데이터를 텔레메트리 포털에 업로드해 주시면 리스폰 시간을 개선하는 데 활용할 수 있어 매우 감사하겠습니다.
+
+지금 하고 싶지 않으시다면 나중에 /rs telemetry export 명령어로 할 수 있습니다.
+
+협조해 주셔서 대단히 감사합니다!]=]
 AL["TELEMETRY_INVITATION_TITLE"] = "RareScanner 텔레메트리"
 AL["TEST"] = "테스트 시작"
 AL["TEST_DESC"] = "버튼을 눌러 경보 예제를 보여줍니다. 지금부터 패널이 보여질 다른 위치로 끌어 놓을 수 있습니다."
@@ -2872,6 +2882,9 @@ AL["ZONE_318"] = "%s (언데드 측)"
 AL["ZONE_943"] = "%s (격전지)"
 AL["ZONES_FILTER"] = "지역 필터"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "아래 목록에 필터할 지역 이름을 입력합니다."
+AL["WANTED_INTRO"] = "|cffffd100RareScanner: 새로운 찾는 희귀 몬스터 시스템|r\n\n며칠째 쫓고 있는 희귀 몬스터가 있나요? 찾는 대상으로 표시하면 다른 플레이어가 발견했을 때 알려 줍니다. 클릭 한 번으로 그 파티에 참여해 처치하거나 길들일 수 있습니다.\n\n선택 사항이며, 직접 켜기 전까지는 비활성화되어 있습니다."
+AL["WANTED_INTRO_SETUP"] = "설정하기"
+AL["WANTED_INTRO_LATER"] = "나중에"
 
 	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {

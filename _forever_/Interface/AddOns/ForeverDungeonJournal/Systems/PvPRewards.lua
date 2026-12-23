@@ -328,6 +328,7 @@ local CLASS_ORDER = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN
 local ROW_H, ROW_GAP, COL_GAP = 46, 6, 10
 local ROW_H_C = 28
 local page
+local factionBuild
 
 
 
@@ -491,6 +492,11 @@ local used = { rows = 0, heads = 0, texts = 0, buttons = 0, classes = 0, icons =
 local function SourceName()
     if not page then return "PvP" end
     if page.key == "HONOR" then return L("PVP_HONOR_TITLE") end
+    if page.factionMode then
+        local fp = FDJ.FACTION_PAGES and FDJ.FACTION_PAGES[page.key]
+        local where = fp and fp.source
+        if where then return (FDJ.LocalizeDungeonName and FDJ.LocalizeDungeonName(where)) or where end
+    end
     return FDJ.PvPBattlegroundName and FDJ.PvPBattlegroundName(page.key) or tostring(page.key)
 end
 local function FavMenu(owner, quest)
@@ -1073,7 +1079,7 @@ end
 
 
 local function FillBattleground(key)
-    local bg = FDJ.PVP_REWARDS and FDJ.PVP_REWARDS[key]
+    local bg = (FDJ.PVP_REWARDS and FDJ.PVP_REWARDS[key]) or (page.factionMode and FDJ.FACTION_PAGES and FDJ.FACTION_PAGES[key])
     local side = bg and bg[page.side]
     if not side then return end
     local name, standing, value, size = Reputation(side.faction, side.factionName)
@@ -1764,7 +1770,93 @@ local function Refresh()
         end
     end
     SetPortrait(page.portrait, page.mapLoc)
-    pcall(PlaceJumps)
+
+
+
+
+
+
+
+    local fp = page.factionMode == true
+    page.arrow:SetShown(not fp)
+    page.title:SetShown(not fp)
+    for _, b in pairs(page.crests) do b:SetShown(not fp) end
+    page.portrait:ClearAllPoints()
+    page.portrait:SetPoint("TOPLEFT", page, "TOPLEFT", 8, fp and -8 or -34)
+    page.scroll:ClearAllPoints()
+    page.scroll:SetPoint("TOPLEFT", 4, fp and -64 or -90)
+    page.scroll:SetPoint("BOTTOMRIGHT", -22, 2)
+
+
+    do
+        local fpData = fp and FDJ.FACTION_PAGES and FDJ.FACTION_PAGES[page.key]
+        local q = fpData and fpData.questLink
+        local qName
+        if q then
+            local d = FDJ.DB and FDJ.DB[q.page]
+            for _, quest in ipairs((d and d.quests) or {}) do
+                if quest.id == q.id then qName = quest.name break end
+            end
+        end
+        if qName then
+            page.questLink.link = q
+            page.questLink.text:SetText(L("FACTION_QUEST_DO", qName))
+
+
+
+
+
+
+            do
+                local box = page.questLink
+                local done = FDJ.QuestTurnedIn and FDJ.QuestTurnedIn(q.id) or false
+                box.icon:SetTexture(done and "Interface\\RaidFrame\\ReadyCheck-Ready" or "Interface\\GossipFrame\\AvailableQuestIcon")
+                if done then
+                    box.text:SetTextColor(0.25, 1.00, 0.30)
+                    box:SetBackdropColor(0.05, 0.22, 0.07, 0.95)
+                    box:SetBackdropBorderColor(0.12, 1.00, 0.25, 0.90)
+                else
+                    local c = box.fdjTextColor
+                    if c then box.text:SetTextColor(c[1], c[2], c[3]) end
+                    box:SetBackdropColor(0.12, 0.10, 0.08, 0.95)
+                    box:SetBackdropBorderColor(0.52, 0.33, 0.11, 1)
+                end
+            end
+            page.questLink:SetWidth(math.max(120, math.ceil((page.questLink.text:GetStringWidth() or 150) + 24 + 21)))
+            page.questLink:SetFrameLevel((page:GetFrameLevel() or 1) + 20)
+            page.questLink:ClearAllPoints()
+
+
+
+            local function Place()
+                local rep = FDJ.RepTabButton
+                local journal = _G.ForeverDungeonJournalFrame
+                local map = journal and journal.mapTab
+                local rr, ml = rep and rep.GetRight and rep:GetRight(), map and map.GetLeft and map:GetLeft()
+                local ry = rep and rep.GetCenter and select(2, rep:GetCenter())
+                local pt = page.GetTop and page:GetTop()
+                page.questLink:ClearAllPoints()
+                if rep and rep:IsShown() and rr and ml and ry and pt and ml > rr then
+                    page.questLink:SetPoint("CENTER", rep, "RIGHT", (ml - rr) / 2, (pt - 30) - ry)
+                    return true
+                end
+                page.questLink:SetPoint("CENTER", page, "TOP", 0, -30)
+                return false
+            end
+            if not Place() and C_Timer and C_Timer.After then
+                C_Timer.After(0, function() if page.questLink:IsShown() then Place() end end)
+            end
+            page.questLink:Show()
+        else
+            page.questLink.link = nil
+            page.questLink:Hide()
+        end
+    end
+    if fp then
+        for _, b in ipairs(page.jumps or {}) do b:Hide() end
+    else
+        pcall(PlaceJumps)
+    end
 
     local menuButton = page.classMenu
     if menuButton then
@@ -1927,6 +2019,34 @@ local function Build(panel)
 
 
 
+    page.questLink = CreateFrame("Button", nil, page, "BackdropTemplate")
+    page.questLink:SetSize(180, 24)
+    page.questLink:SetBackdrop({ bgFile = WHITE, edgeFile = EDGE, tile = true, tileSize = 16, edgeSize = 9,
+        insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+    page.questLink:SetBackdropColor(0.12, 0.10, 0.08, 0.95)
+    page.questLink:SetBackdropBorderColor(0.52, 0.33, 0.11, 1)
+    page.questLink.text = page.questLink:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontNormal")
+    page.questLink.text:SetPoint("CENTER", 9, 0)
+    page.questLink.fdjTextColor = { page.questLink.text:GetTextColor() }
+
+
+
+
+
+    page.questLink.icon = page.questLink:CreateTexture(nil, "OVERLAY")
+    page.questLink.icon:SetSize(18, 18)
+    page.questLink.icon:SetPoint("RIGHT", page.questLink.text, "LEFT", -3, 0)
+    page.questLink.icon:SetTexture("Interface\\GossipFrame\\AvailableQuestIcon")
+    page.questLink:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    page.questLink:SetScript("OnClick", function(self)
+        local q = self.link
+        if FDJ.CloseSetStrip then FDJ.CloseSetStrip(nil, true) end
+        if q and FDJ.OpenFactionQuest then FDJ.OpenFactionQuest(q.page, q.id) end
+    end)
+    page.questLink:Hide()
+
+
+
     do
         local b = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
         if FDJ.OwnFonts then FDJ.OwnFonts(b) end
@@ -2057,11 +2177,14 @@ local function Build(panel)
     page.Refresh = Refresh
     page:SetScript("OnSizeChanged", function(self) if self:IsShown() then Refresh() end end)
     page:SetScript("OnHide", function()
+        if page.factionMode or factionBuild then return end
         ShowCards(true)
         if FDJ.PvPLayout then pcall(FDJ.PvPLayout) end
     end)
 
-    panel:HookScript("OnHide", function() page:Hide() end)
+
+    panel:HookScript("OnHide", function() if page:GetParent() == panel then page:Hide() end end)
+    page.fdjHooked = { [panel] = true }
 
     local pending
     for _, event in ipairs({ "GET_ITEM_INFO_RECEIVED", "UPDATE_FACTION", "QUEST_TURNED_IN", "QUEST_DATA_LOAD_RESULT", "PLAYER_LEVEL_UP", "QUEST_ACCEPTED", "QUEST_REMOVED", "QUEST_LOG_UPDATE", "MAJOR_FACTION_RENOWN_LEVEL_CHANGED" }) do
@@ -2082,10 +2205,26 @@ end
 
 
 
+
+local function Host(parent)
+    if page:GetParent() ~= parent then
+        page:Hide()
+        page:SetParent(parent)
+        page:ClearAllPoints()
+        page:SetAllPoints(parent)
+        page:SetFrameLevel((tonumber(parent:GetFrameLevel()) or 1) + 4)
+    end
+    if not page.fdjHooked[parent] then
+        page.fdjHooked[parent] = true
+        parent:HookScript("OnHide", function() if page:GetParent() == parent then page:Hide() end end)
+    end
+end
 function FDJ.OpenPvPRewards(key, side)
     local panel = _G.ForeverDungeonJournalPvPPanel
     if not (panel and key) then return end
     Build(panel)
+    page.factionMode = nil
+    Host(panel)
     page.key = key
     page.side = (side == "Alliance" or side == "Horde") and side or OwnSide()
     page.mapLoc = nil
@@ -2096,12 +2235,30 @@ function FDJ.OpenPvPRewards(key, side)
 end
 
 function FDJ.IsPvPRewardsShown()
-    return page ~= nil and page:IsShown()
+    return page ~= nil and page:IsShown() and not page.factionMode
+end
+
+
+function FDJ.OpenFactionRewards(key, host)
+    if not (key and host and FDJ.FACTION_PAGES and FDJ.FACTION_PAGES[key]) then return end
+    if not page then
+        factionBuild = true
+        Build(host)
+        factionBuild = nil
+    end
+    page.factionMode = true
+    Host(host)
+    page.key = key
+    page.side = OwnSide()
+    page.mapLoc = nil
+    page:Show()
+    if page.scroll.SetVerticalScroll then page.scroll:SetVerticalScroll(0) end
+    Refresh()
 end
 
 
 function FDJ.ClosePvPRewards()
-    if page and page:IsShown() then page:Hide() end
+    if page and page:IsShown() and not page.factionMode then page:Hide() end
 end
 
 

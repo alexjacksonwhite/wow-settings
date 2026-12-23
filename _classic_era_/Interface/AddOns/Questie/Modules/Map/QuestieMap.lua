@@ -26,6 +26,8 @@ local WeaponMasterSkills = QuestieLoader:ImportModule("WeaponMasterSkills")
 local Phasing = QuestieLoader:ImportModule("Phasing")
 ---@type QuestieWaypoints
 local QuestieWaypoints = QuestieLoader:ImportModule("QuestieWaypoints")
+---@type MapDrawQueue
+local MapDrawQueue = QuestieLoader:ImportModule("MapDrawQueue")
 
 QuestieMap.ICON_MAP_TYPE = "MAP";
 QuestieMap.ICON_MINIMAP_TYPE = "MINIMAP";
@@ -37,8 +39,8 @@ QuestieMap.ICON_MINIMAP_TYPE = "MINIMAP";
 -- https://www.townlong-yak.com/framexml/27101/Blizzard_MapCanvas/MapCanvas_PinFrameLevelsManager.lua
 
 -- List of frames sorted by quest ID (automatic notes)
--- E.g. {[questId] = {[frameName] = frame, ...}, ...}
 -- For details about frame.data see calls to QuestieMap.DrawWorldIcon
+---@type table<QuestId, table<string, string>> @Both map and minimap buttons are stored by name, as [name] = name.
 QuestieMap.questIdFrames = {}
 -- List of frames sorted by NPC/object ID (manual notes)
 -- id > 0: NPC
@@ -75,8 +77,7 @@ if Questie.IsHardcore then
 end
 
 
-local drawTimer
-local drawQueueTickRate
+local fadeTicker
 local fadeLogicCoroutine
 
 local _MinimapIconSetFade, _MinimapIconFadeLogic
@@ -97,61 +98,94 @@ function QuestieMap:GetFramesForQuest(questId)
     return frames
 end
 
-function QuestieMap:UnloadQuestFrames(questId, iconType)
+---@param questId QuestId
+---@param iconType number?
+---@param deferPartyUpdate boolean @Completion schedules its own update after checking the quest is still logged.
+local function _UnloadQuestFrames(questId, iconType, deferPartyUpdate)
     assert(coroutine.running(), "UnloadQuestFrames must be called from a coroutine")
 
-    if QuestieMap.questIdFrames[questId] then
-        Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieMap] Unloading quest frames for questid:", questId)
-        local yieldCount = 0
-        if not iconType then
-            -- Registrations without a frame are stale
-            for key, name in pairs(QuestieMap.questIdFrames[questId]) do
-                if not _G[name] then
-                    QuestieMap.questIdFrames[questId][key] = nil
-                end
+    local names = QuestieMap.questIdFrames[questId]
+    if not names then return end
+
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieMap] Unloading quest frames for questid:", questId)
+
+    -- Snapshot each checkout. A button can be reused for the same quest while this unload yields.
+    ---@type table<string, number> @Frame name to pool generation at the start of this unload.
+    local pending = {}
+    for key, name in pairs(names) do
+        local frame = _G[name]
+        -- Drop stale names without unloading a button that now belongs to a different quest.
+        if not frame or not frame.data or frame.data.Id ~= questId then
+            names[key] = nil
+        elseif iconType then
+            if frame.data.Icon == iconType then
+                pending[name] = frame.poolGeneration
             end
-
-            for name, frame in pairs(QuestieMap:GetFramesForQuest(questId)) do
-                -- Capture this before Unload() because it clears frame.data.
-                local objective = frame.data and frame.data.ObjectiveData
-
-                QuestieFramePool:UnloadFrame(frame)
-                -- Not all at the end: frames drawn again while this yields are registered under their pooled names
-                if QuestieMap.questIdFrames[questId] then
-                    QuestieMap.questIdFrames[questId][name] = nil
-                end
-
-                if objective then
-                    objective.AlreadySpawned = {}
-                end
-
-                yieldCount = yieldCount + 1
-                if yieldCount >= TICKS_PER_YIELD then
-                    yieldCount = 0
-                    coYield()
-                end
-            end
-
-            if QuestieMap.questIdFrames[questId] and not next(QuestieMap.questIdFrames[questId]) then
-                QuestieMap.questIdFrames[questId] = nil
-            end
-            -- The icons of the party's objectives were part of it, and could only be drawn again once it is done
-            QuestiePartyObjectives:ScheduleUpdate(questId)
-        else
-            for name, frame in pairs(QuestieMap:GetFramesForQuest(questId)) do
-                if frame and frame.data and frame.data.Icon == iconType then
-                    QuestieFramePool:UnloadFrame(frame)
-                    QuestieMap.questIdFrames[questId][name] = nil
-
-                    yieldCount = yieldCount + 1
-                    if yieldCount >= TICKS_PER_YIELD then
-                        yieldCount = 0
-                        coYield()
-                    end
-                end
+        elseif not (frame.data.ObjectiveData and frame.data.ObjectiveData.IsPartyObjective) then
+            -- A party draw can still be appending buttons to the same spawn. Only the party renderer
+            -- can retire that draw safely when it rechecks the quest after local cleanup.
+            pending[name] = frame.poolGeneration
+        elseif not deferPartyUpdate and Questie.db.profile.hideUntrackedQuestsMapIcons then
+            -- Turn-in or abandonment clears local tracking. Unchanged party pins keep their buttons
+            -- through the scheduled update, so recheck their visibility here.
+            if frame:ShouldBeHidden() then
+                frame:FakeHide()
+            else
+                frame:FakeShow()
             end
         end
     end
+
+    local yieldCount = 0
+    for name, generation in pairs(pending) do
+        -- A reset can replace the whole registry. A redraw can replace just one checkout under the same name.
+        if QuestieMap.questIdFrames[questId] ~= names then break end
+        local frame = _G[name]
+        if names[name] and frame and frame.poolGeneration == generation then
+            -- Unload clears frame.data. A special objective can already have a new draw for this same key.
+            local data = frame.data
+            QuestieFramePool:UnloadFrame(frame)
+            -- Remove each name before yielding. Clearing the entire set later would also erase new registrations.
+            names[name] = nil
+            if not iconType and data and data.AlreadySpawnedId then
+                local spawns = data.ObjectiveData.AlreadySpawned
+                local spawn = spawns[data.AlreadySpawnedId]
+                if spawn and spawn.data == data then
+                    spawns[data.AlreadySpawnedId] = nil
+                end
+            end
+
+            yieldCount = yieldCount + 1
+            if yieldCount >= TICKS_PER_YIELD then
+                yieldCount = 0
+                coYield()
+            end
+        end
+    end
+
+    if not iconType then
+        if QuestieMap.questIdFrames[questId] == names and not next(names) then
+            QuestieMap.questIdFrames[questId] = nil
+        end
+        if not deferPartyUpdate then
+            QuestiePartyObjectives:ScheduleUpdate(questId)
+        end
+    end
+end
+
+---Release local map and minimap buttons in batches, then let the party renderer recheck which objectives are needed.
+---Must run in a coroutine. An explicit icon type still selects matching buttons from either owner and skips the recheck.
+---@param questId QuestId
+---@param iconType? number @Limit removal to one IconData.Icon value and leave shared spawn records intact.
+function QuestieMap:UnloadQuestFrames(questId, iconType)
+    _UnloadQuestFrames(questId, iconType, false)
+end
+
+---Unload local map and minimap icons in a coroutine. Party objectives share this quest ID and stay visible.
+---The completion callback schedules the party update, even if there were no local frames to remove.
+---@param questId QuestId
+function QuestieMap.UnloadLocalQuestFrames(questId)
+    _UnloadQuestFrames(questId, nil, true)
 end
 
 --Get the frames for manual note, this returns all of the frames/spawns
@@ -217,26 +251,77 @@ function QuestieMap:RescaleTownsfolkIcons()
     end
 end
 
-local mapDrawQueue = {};
-local minimapDrawQueue = {};
+---@type number?
+local worldMapIconBaseFrameLevel
+---@type number?
+local manualIconBaseFrameLevel
 
-QuestieMap._mapDrawQueue = mapDrawQueue
-QuestieMap._minimapDrawQueue = minimapDrawQueue
+---Apply both bases to registered buttons now and keep them for future world map draws. Minimap draws use the default.
+---@param level number? @Nil restores the default draw order.
+---@param manualLevel? number @Omit to move townsfolk and other manual icons with the quest range.
+---@return boolean @False only when asked to clear an override that was already absent.
+function QuestieMap.SetWorldMapIconBaseFrameLevel(level, manualLevel)
+    manualLevel = manualLevel or level
+    if worldMapIconBaseFrameLevel == level and manualIconBaseFrameLevel == manualLevel then return level ~= nil end
+
+    -- Include off-map buttons. A later projection can show them without another queue draw.
+    for frame in HBDPins.EnumerateRegisteredWorldMapIcons() do
+        QuestieMap.utils.SetDrawOrder(frame, level, manualLevel)
+    end
+    worldMapIconBaseFrameLevel = level
+    manualIconBaseFrameLevel = manualLevel
+    return true
+end
+
+-- What drawing one queued icon means. Handed to MapDrawQueue rather than written inside it: the queue's
+-- business is ordering and budget, while this is HereBeDragons, icon scale and frame lifecycle, which is
+-- QuestieMap's. Named to pair with QueueDraw above - queued on the way in, drawn on the way out. File-scope
+-- rather than closures rebuilt per cycle, so a cycle allocates nothing.
+
+---@param drawCall table
+---@param scaleValue number
+local function DrawQueuedWorldIcon(drawCall, scaleValue)
+    local frame = drawCall[2];
+    HBDPins:AddWorldMapIconMap(tunpack(drawCall));
+
+    --? If you ever chanage this logic, make sure you change the logic in QuestieMap.utils:RescaleIcon function too!
+    -- Use globalTownsfolkScale for townsfolk icons, globalScale for quest icons
+    local scaleProfile = frame.isManualIcon and Questie.db.profile.globalTownsfolkScale or Questie.db.profile.globalScale
+    local size = (16 * (frame.data.IconScale or 1) * (scaleProfile or 0.7)) * scaleValue;
+    frame:SetSize(size, size)
+    frame:GlowUpdate()
+
+    QuestieMap.utils.SetDrawOrder(frame, worldMapIconBaseFrameLevel, manualIconBaseFrameLevel)
+
+    frame._loaded = true
+    if frame._needsUnload then
+        QuestieFramePool:UnloadFrame(frame)
+    end
+end
+
+---@param drawCall table
+local function DrawQueuedMinimapIcon(drawCall)
+    local frame = drawCall[2];
+    HBDPins:AddMinimapIconMap(tunpack(drawCall));
+
+    QuestieMap.utils.SetDrawOrder(frame);
+
+    frame._loaded = true
+    if frame._needsUnload then
+        QuestieFramePool:UnloadFrame(frame)
+    end
+end
 
 function QuestieMap:InitializeQueue() -- now called on every loading screen
     Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieMap] Starting draw queue timer!")
-    local isInInstance, instanceType = IsInInstance()
+    -- GetScaleValue rather than its result: it reaches through HBD into C_Map and is read once per cycle.
+    MapDrawQueue.Start(DrawQueuedWorldIcon, DrawQueuedMinimapIcon, QuestieMap.GetScaleValue)
 
-    if isInInstance and instanceType == "raid" then
-        drawQueueTickRate = 0.4 -- slower update rate in raids
-    else
-        drawQueueTickRate = 0.2
-    end
-
-    if not drawTimer then
-        drawTimer = C_Timer.NewTicker(drawQueueTickRate, QuestieMap.ProcessQueue)
+    -- Minimap fading is a separate subsystem that merely starts in the same place. It has nothing to do with
+    -- the draw queue beyond both being work this addon spreads over time.
+    if not fadeTicker then
         -- ! Remember to update the distance variable in ProcessShownMinimapIcons if you change the timer
-        C_Timer.NewTicker(0.1, function()
+        fadeTicker = C_Timer.NewTicker(0.1, function()
             if fadeLogicCoroutine and coroutine.status(fadeLogicCoroutine) == "suspended" then
                 local success, errorMsg = coroutine.resume(fadeLogicCoroutine)
                 if (not success) then
@@ -348,52 +433,9 @@ end
 
 function QuestieMap:QueueDraw(drawType, ...)
     if (drawType == QuestieMap.ICON_MAP_TYPE) then
-        tinsert(mapDrawQueue, {...});
+        MapDrawQueue.PushWorld({...});
     elseif (drawType == QuestieMap.ICON_MINIMAP_TYPE) then
-        tinsert(minimapDrawQueue, {...});
-    end
-end
-
-function QuestieMap.ProcessQueue()
-    if (not next(mapDrawQueue) and (not next(minimapDrawQueue))) then
-        -- Nothing to process
-        return
-    end
-
-    local scaleValue = QuestieMap.GetScaleValue()
-    for _ = 1, math.min(24, math.max(#mapDrawQueue, #minimapDrawQueue)) do
-        local mapDrawCall = tremove(mapDrawQueue, 1);
-        if mapDrawCall then
-            local frame = mapDrawCall[2];
-            HBDPins:AddWorldMapIconMap(tunpack(mapDrawCall));
-
-            --? If you ever chanage this logic, make sure you change the logic in QuestieMap.utils:RescaleIcon function too!
-            -- Use globalTownsfolkScale for townsfolk icons, globalScale for quest icons
-            local scaleProfile = frame.isManualIcon and Questie.db.profile.globalTownsfolkScale or Questie.db.profile.globalScale
-            local size = (16 * (frame.data.IconScale or 1) * (scaleProfile or 0.7)) * scaleValue;
-            frame:SetSize(size, size)
-            frame:GlowUpdate()
-
-            QuestieMap.utils.SetDrawOrder(frame)
-
-            mapDrawCall[2]._loaded = true
-            if mapDrawCall[2]._needsUnload then
-                QuestieFramePool:UnloadFrame(mapDrawCall[2])
-            end
-        end
-
-        local minimapDrawCall = tremove(minimapDrawQueue, 1);
-        if minimapDrawCall then
-            local frame = minimapDrawCall[2];
-            HBDPins:AddMinimapIconMap(tunpack(minimapDrawCall));
-
-            QuestieMap.utils.SetDrawOrder(frame)
-
-            minimapDrawCall[2]._loaded = true
-            if minimapDrawCall[2]._needsUnload then
-                QuestieFramePool:UnloadFrame(minimapDrawCall[2])
-            end
-        end
+        MapDrawQueue.PushMinimap({...});
     end
 end
 
@@ -426,16 +468,17 @@ function QuestieMap:ShowNPC(npcID, icon, scale, title, body, disableShiftToRemov
     local baseTitle = title or (npc.name .. " " .. l10n("(") .. l10n("NPC") .. l10n(")"))
     data.ManualTooltipData.Title = WeaponMasterSkills.AppendSkillsToTitle(baseTitle, data.id)
     local level = tostring(npc.minLevel)
-    local health = tostring(npc.minLevelHealth)
     if npc.minLevel ~= npc.maxLevel then
         level = level .. "-" .. tostring(npc.maxLevel)
-        health = health .. "-" .. tostring(npc.maxLevelHealth)
     end
-    data.ManualTooltipData.Body = body or {
-        {l10n("ID") .. l10n(": "), tostring(npc.id)},
-        {l10n("Level") .. l10n(": "), level},
-        {l10n("Health") .. l10n(": "), health},
-    }
+    if not body then
+        -- Without health, which the database no longer has
+        body = {{l10n("Level") .. l10n(": "), level}}
+        if Questie.db.profile.showNPCIDs.journey then
+            table.insert(body, 1, {l10n("ID") .. l10n(": "), tostring(npc.id)})
+        end
+    end
+    data.ManualTooltipData.Body = body
     data.ManualTooltipData.disableShiftToRemove = disableShiftToRemove
 
     local manualIcons = {}
@@ -449,7 +492,10 @@ function QuestieMap:ShowNPC(npcID, icon, scale, title, body, disableShiftToRemov
                     for _, value in ipairs(dungeonLocation) do
                         QuestieMap:DrawManualIcon(data, value[1], value[2], value[3], typ)
                     end
-                    manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, coords[1], coords[2], typ)
+                    -- {-1, -1} only says the spawn is somewhere inside, so the entrance is its only icon
+                    if coords[1] ~= -1 and coords[2] ~= -1 then
+                        manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, coords[1], coords[2], typ)
+                    end
                     -- world spawn
                 else
                     manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, coords[1], coords[2], typ)
@@ -499,9 +545,13 @@ function QuestieMap:ShowObject(objectID, icon, scale, title, body, disableShiftT
     data.IsObjectiveNote = false
     data.ManualTooltipData = {}
     data.ManualTooltipData.Title = title or (object.name .. " " .. l10n("(") .. l10n("Object") .. l10n(")"))
-    data.ManualTooltipData.Body = body or {
-        {"ID:", tostring(object.id)},
-    }
+    if not body then
+        body = {}
+        if Questie.db.profile.showObjectIDs.journey then
+            table.insert(body, {"ID:", tostring(object.id)})
+        end
+    end
+    data.ManualTooltipData.Body = body
     data.ManualTooltipData.disableShiftToRemove = disableShiftToRemove
 
     local manualIcons = {}
@@ -515,7 +565,10 @@ function QuestieMap:ShowObject(objectID, icon, scale, title, body, disableShiftT
                     for _, value in ipairs(dungeonLocation) do
                         QuestieMap:DrawManualIcon(data, value[1], value[2], value[3], typ)
                     end
-                    manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, coords[1], coords[2], typ)
+                    -- {-1, -1} only says the spawn is somewhere inside, so the entrance is its only icon
+                    if coords[1] ~= -1 and coords[2] ~= -1 then
+                        manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, coords[1], coords[2], typ)
+                    end
                     -- world spawn
                 else
                     manualIcons[zone] = QuestieMap:DrawManualIcon(data, zone, coords[1], coords[2], typ)
@@ -642,11 +695,17 @@ function QuestieMap:DrawManualIcon(data, areaID, x, y, typ)
     return icon, iconMinimap;
 end
 
---A layer to keep the area convertion away from the other parts of the code
---coordinates need to be 0-1 instead of 0-100
---showFlag isn't required but may want to be Modified -- TODO: Can this be removed?
----@param data IconData
----@return IconFrame, IconFrame
+---Queue both buttons for drawing. Keep zone percentages on the frames and convert to 0–1 only for HBD.
+---Register ordinary HUD markers here. Party draws must first confirm that the whole objective fits.
+---Invalid data or an unmappable parent raises an error. A hidden phase or missing map and parent returns two nils.
+---@param data IconData @Shared by the map and minimap buttons for this spawn.
+---@param areaID AreaId @Source area resolved through ZoneDB.
+---@param x number @Horizontal zone percentage from the left.
+---@param y number @Vertical zone percentage from the top.
+---@param phase? number @Spawn phase checked before borrowing either button.
+---@param showFlag? HereBeDragons-Pins-2.0.WorldMapShowFlag @Defaults to showing on continent and world maps.
+---@return IconFrame? mapIcon @World map button when the spawn can be drawn.
+---@return IconFrame? minimapIcon @Minimap twin returned with mapIcon.
 function QuestieMap:DrawWorldIcon(data, areaID, x, y, phase, showFlag)
     if type(data) ~= "table" then
         error("Questie" .. ": AddWorldMapIconMap: must have some data")
@@ -719,8 +778,10 @@ function QuestieMap:DrawWorldIcon(data, areaID, x, y, phase, showFlag)
 
     QuestieMap:QueueDraw(QuestieMap.ICON_MINIMAP_TYPE, Questie, iconMinimap, uiMapId, x / 100, y / 100, true, floatOnEdge)
     QuestieMap:QueueDraw(QuestieMap.ICON_MAP_TYPE, Questie, iconMap, uiMapId, x / 100, y / 100, showFlag)
-    local r, g, b = iconMinimap.texture:GetVertexColor()
-    QuestieDBMIntegration:RegisterHudQuestIcon(tostring(iconMap), data.Icon, uiMapId, x, y, r, g, b)
+    -- Check the HUD setting before reading the tint. A rejected party draw must never create a transient marker.
+    if QuestieDBMIntegration.private.hudEnabled and not (data.ObjectiveData and data.ObjectiveData.IsPartyObjective) then
+        QuestieDBMIntegration.RegisterMapIcon(iconMap, iconMinimap)
+    end
 
     if (not QuestieMap.questIdFrames[data.Id]) then
         QuestieMap.questIdFrames[data.Id] = {}

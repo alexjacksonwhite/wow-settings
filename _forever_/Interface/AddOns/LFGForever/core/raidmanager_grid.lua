@@ -2,8 +2,8 @@
 --
 -- The Raid groups grid, drawn in the Raid manager tab's Raid groups section:
 -- the plan's groups, each "Group N" over five boxes, four columns across, and
--- under them the bench. The author's decisions (.claude/rules/raid-manager.md,
--- "The Raid groups grid"):
+-- under them one line counting the members the grid has no cell for. The
+-- author's decisions (.claude/rules/raid-manager.md, "The Raid groups grid"):
 --   * boxes of Blizzard's raid art, 36 tall: a filled box takes the class
 --     colour under the member's first name in white at the players list's
 --     name size, the full name in its tooltip; an offline member turns grey
@@ -14,8 +14,10 @@
 --     colour, or the dim word "Any"; its tooltip says what it wants in words
 --     (G7, G7a, G15, G44, G46);
 --   * groups fill columns from the left, every size with its headers (G8);
---   * the bench shows every benched member in rows of 4, while someone sits
---     on it, and while a drag is held so a member can be dropped there (G9);
+--   * no bench (RS9): the members with no cell are counted on one line under
+--     the groups, "3 players are not visible due to the raid size.", named in
+--     its tooltip with how to see them; it takes no click, so nobody is
+--     dragged from it or onto it (RS12);
 --   * a left or a right click opens the cell's menu (G39): first, on a member
 --     whose role is all that keeps them from fitting, "Set role to <role>"
 --     (G74-G78); every class, then
@@ -167,7 +169,7 @@ end
 --- (LFGF.RaidCellFit), so only their class can make them a misfit (the
 --- author's decision G53).
 local function Misfits(box)
-	return box.kind == "cell" and box.member ~= nil and not LFGF.RaidCellFit(box.cell, box.member)
+	return box.member ~= nil and not LFGF.RaidCellFit(box.cell, box.member)
 end
 
 --- Why a filled box's member does not fit, as lines, or an empty list: said
@@ -190,7 +192,6 @@ end
 local function ShowBoxTooltip(box)
 	local member = box.member
 	if member == nil then
-		if box.kind ~= "cell" then return end
 		LFGF.ShowTooltip(box, LFGF.RaidCellWords(box.cell), L.RAID_CELL_CLICK_TO_CHANGE)
 		return
 	end
@@ -207,9 +208,7 @@ local function ShowBoxTooltip(box)
 	for _, line in ipairs(WarningLines(box)) do
 		GameTooltip_AddColoredLine(GameTooltip, line, RED_FONT_COLOR, true)
 	end
-	if box.kind == "cell" then
-		GameTooltip_AddNormalLine(GameTooltip, L.RAID_CELL_CLICK_TO_CHANGE, true)
-	end
+	GameTooltip_AddNormalLine(GameTooltip, L.RAID_CELL_CLICK_TO_CHANGE, true)
 	-- With no handle, the tooltip is where a drag is offered (G45).
 	GameTooltip_AddNormalLine(GameTooltip, L.RAID_MEMBER_DRAG_HINT, true)
 	GameTooltip:Show()
@@ -267,8 +266,8 @@ local function DressMember(box, member)
 end
 
 --- Every property written on every fill: boxes are reused as the plan changes.
-local function FillBox(box, kind, slot, member, cell)
-	box.kind, box.slot, box.member, box.cell = kind, slot, member, cell
+local function FillBox(box, slot, member, cell)
+	box.slot, box.member, box.cell = slot, member, cell
 	box.Misfit:SetShown(Misfits(box))
 	for _, icon in ipairs(box.Icons) do icon:Hide() end
 	box.Any:Hide()
@@ -279,9 +278,6 @@ local function FillBox(box, kind, slot, member, cell)
 	box.Fill:Hide()
 	box.Name:SetText("")
 	box.Role:Hide()
-	if cell == nil then
-		return
-	end
 	if cell.role == "ANY" and #cell.picks == 0 then
 		box.Any:Show()
 		return
@@ -523,6 +519,32 @@ local function CellMenu(size, slot)
 end
 
 -------------------------------------------------------
+---------- The line for members with no cell
+-------------------------------------------------------
+--- The line's words for `count` members with no cell (RS12): a key of its
+--- own for exactly one.
+local function NotVisibleText(count)
+	if count == 1 then
+		return L.RAID_NOT_VISIBLE_ONE
+	end
+	return L.RAID_NOT_VISIBLE_FORMAT:format(count)
+end
+
+--- The line's tooltip: its words again as the white title, each member it
+--- counts by full name in class colour (white when the class cannot be
+--- read), then how to see them, in gold.
+local function ShowNotVisibleTooltip(line)
+	GameTooltip:SetOwner(line, "ANCHOR_RIGHT")
+	GameTooltip_SetTitle(GameTooltip, line.Text:GetText())
+	for _, member in ipairs(line.members) do
+		GameTooltip_AddColoredLine(GameTooltip, member.key,
+			LFGF.ClassColor(member.class) or HIGHLIGHT_FONT_COLOR, false)
+	end
+	GameTooltip_AddNormalLine(GameTooltip, L.RAID_NOT_VISIBLE_TOOLTIP, true)
+	GameTooltip:Show()
+end
+
+-------------------------------------------------------
 ---------- The grid
 -------------------------------------------------------
 local Grid = {}
@@ -547,17 +569,12 @@ function Grid:Header(index)
 	return header
 end
 
---- Where `key` sits in `plan`: their cell's slot, false on the bench, nil
---- when the plan does not have them (they left).
+--- Where `key` sits in `plan`: their cell's slot, or nil when they have no
+--- cell or the plan does not have them (they left).
 local function SeatOf(plan, key)
 	for slot, member in pairs(plan.cells) do
 		if member.key == key then
 			return slot
-		end
-	end
-	for _, member in ipairs(plan.bench) do
-		if member.key == key then
-			return false
 		end
 	end
 	return nil
@@ -597,7 +614,7 @@ function Grid:Draw()
 			box:ClearAllPoints()
 			box:SetPoint("TOPLEFT", self, "TOPLEFT", x,
 				y - HEADER_HEIGHT - HEADER_GAP - (position - 1) * (BOX_HEIGHT + BOX_GAP))
-			FillBox(box, "cell", slot, plan.cells[slot], LFGF.RaidCell(size, slot))
+			FillBox(box, slot, plan.cells[slot], LFGF.RaidCell(size, slot))
 			box:Show()
 		end
 	end
@@ -605,37 +622,26 @@ function Grid:Draw()
 	local bands = math.ceil(groups / COLUMNS)
 	local height = bands * GROUP_HEIGHT + (bands - 1) * BAND_GAP
 
-	-- The bench: every benched member, and while the member dragged sits in a
-	-- cell one empty box to drop them on. Read from the plan: a drag outlives
-	-- redraws, and the plan can bench them meanwhile.
-	local benched = {}
-	for _, member in ipairs(plan.bench) do
-		table.insert(benched, member)
-	end
-	local dropBox = self.dragging ~= nil and SeatOf(plan, self.dragging.key)
-	local count = #benched + (dropBox and 1 or 0)
-	for _, box in ipairs(self.BenchBoxes) do
-		box:Hide()
-	end
-	if count > 0 then
-		local top = -(height + BAND_GAP)
-		self.BenchHeader:ClearAllPoints()
-		self.BenchHeader:SetPoint("TOPLEFT", self, "TOPLEFT", 0, top)
-		self.BenchHeader:Show()
-		top = top - HEADER_HEIGHT - HEADER_GAP
-		for index = 1, count do
-			local box = self:Box(self.BenchBoxes, index)
-			local column, row = (index - 1) % COLUMNS, math.floor((index - 1) / COLUMNS)
-			box:ClearAllPoints()
-			box:SetPoint("TOPLEFT", self, "TOPLEFT", column * step, top - row * (BOX_HEIGHT + BOX_GAP))
-			FillBox(box, "bench", nil, benched[index], nil)
-			box.index = index
-			box:Show()
+	-- The members with no cell (RS12): counted on one line under the groups,
+	-- named in its tooltip, which is drawn again while the line owns it.
+	local line = self.NotVisibleLine
+	line.members = plan.hidden
+	if #plan.hidden > 0 then
+		line.Text:SetText(NotVisibleText(#plan.hidden))
+		-- Measured after SetText: our own string, never secret.
+		line:SetSize(line.Text:GetStringWidth(), HEADER_HEIGHT)
+		line:ClearAllPoints()
+		line:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -(height + BAND_GAP))
+		line:Show()
+		if GameTooltip:IsOwned(line) then
+			ShowNotVisibleTooltip(line)
 		end
-		local rows = math.ceil(count / COLUMNS)
-		height = height + BAND_GAP + HEADER_HEIGHT + HEADER_GAP + rows * BOX_HEIGHT + (rows - 1) * BOX_GAP
+		height = height + BAND_GAP + HEADER_HEIGHT
 	else
-		self.BenchHeader:Hide()
+		if GameTooltip:IsOwned(line) then
+			GameTooltip:Hide()
+		end
+		line:Hide()
 	end
 
 	self:SetHeight(height)
@@ -645,7 +651,7 @@ function Grid:Draw()
 end
 
 function Grid:OnBoxClick(box, button)
-	if (button ~= "LeftButton" and button ~= "RightButton") or box.kind ~= "cell" then
+	if button ~= "LeftButton" and button ~= "RightButton" then
 		return
 	end
 	-- Whether the client hands a box a click while another drag is held is
@@ -660,8 +666,10 @@ function Grid:OnBoxClick(box, button)
 	local size, cellMenu = self.size, CellMenu(self.size, box.slot)
 	-- Kept until it closes, and forgotten then: Blizzard hands a closed
 	-- menu's frame to the next menu opened (Menu.lua, RemoveMenu's
-	-- frameFactory:Release), so a kept one's Close would close that one.
-	local menu = MenuUtil.CreateContextMenu(box, function(owner, root)
+	-- frameFactory:Release), so a kept one's Close would close that one. In
+	-- Gamepad UI the menu is our list (LFGF.OpenContextMenu), whose handle is
+	-- never released and does nothing once its list has closed.
+	local menu = LFGF.OpenContextMenu(box, function(owner, root)
 		cellMenu(owner, root)
 		root:AddMenuReleasedCallback(function(released)
 			if self.menu == released then
@@ -677,19 +685,37 @@ function Grid:TargetUnderCursor()
 	if Readable(self.scrollFrame:IsMouseOver(), false) ~= true then
 		return nil
 	end
-	for _, list in ipairs({ self.CellBoxes, self.BenchBoxes }) do
-		for _, box in ipairs(list) do
-			if box:IsShown() and Readable(box:IsMouseOver(), false) == true then
-				return box
-			end
+	for _, box in ipairs(self.CellBoxes) do
+		if box:IsShown() and Readable(box:IsMouseOver(), false) == true then
+			return box
 		end
 	end
 	return nil
 end
 
+--- The dragged box hangs off UIParent, above everything, so it does not
+--- inherit the window's Window scale: give it the grid's, the ratio of the two
+--- effective scales, as Blizzard sizes a frame drawn for another
+--- (Blizzard_Transmog.lua, RefreshHelpPlate). Unreadable (GetEffectiveScale
+--- is SecretReturnsForAspect Scale), the UI's own size.
+--- .claude/rules/window-scale.md
+local function ScaleProxy(grid, proxy)
+	local gridScale = LFGF.ReadableNumbers(grid:GetEffectiveScale())
+	local uiScale = LFGF.ReadableNumbers(UIParent:GetEffectiveScale())
+	if gridScale == nil or uiScale == nil then
+		proxy:SetScale(1)
+		return
+	end
+	proxy:SetScale(gridScale / uiScale)
+end
+
+--- The cursor is in screen pixels; a point on the box is in its own units, so
+--- the cursor is divided by the box's own effective scale
+--- (MapCanvas_ScrollContainerMixin.lua:818-819). Unreadable, the UI's.
 local function FollowCursor(proxy)
 	local x, y = GetCursorPosition()
-	local scale = LFGF.ReadableNumbers(UIParent:GetEffectiveScale()) or 1
+	local scale = LFGF.ReadableNumbers(proxy:GetEffectiveScale())
+		or LFGF.ReadableNumbers(UIParent:GetEffectiveScale()) or 1
 	proxy:ClearAllPoints()
 	proxy:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / scale, y / scale)
 end
@@ -725,6 +751,7 @@ function Grid:StartDrag(box)
 	self.dragging = { key = box.member.key }
 	local proxy = self.Proxy
 	DressMember(proxy, box.member)
+	ScaleProxy(self, proxy)
 	FollowCursor(proxy)
 	proxy:Show()
 	proxy:SetScript("OnUpdate", function()
@@ -747,12 +774,11 @@ local function EndDrag(grid)
 	return drag
 end
 
---- Let go: on an empty cell a move, on a member a swap, on the bench a bench
---- (with a benched member a swap), on nothing back where it was. Both stay
---- where they are put (LFGF.MoveRaidMember); nothing locks them. Whoever a
---- drop seats in a cell takes the cell's role (the author's request,
---- decision G55; LFGF.MatchRaidRoleToCell), a drop back on the member's own
---- cell included, which moves nobody (decision G63). Where the dragged member
+--- Let go: on an empty cell a move, on a member a swap, on nothing back where
+--- it was. Both stay where they are put (LFGF.MoveRaidMember); nothing locks
+--- them. Whoever a drop seats in a cell takes the cell's role (the author's
+--- request, decision G55; LFGF.MatchRaidRoleToCell), a drop back on the
+--- member's own cell included, which moves nobody (decision G63). Where the dragged member
 --- sits and who sits in the target are read from the plan at the drop, not
 --- from the boxes (G70). A member who left meanwhile moves nobody:
 --- LFGF.MoveRaidMember and LFGF.MatchRaidRoleToCell refuse anyone the plan
@@ -766,30 +792,19 @@ function Grid:FinishDrag()
 	self.droppedAt = GetTime()
 	local plan = LFGF.RaidPlan()
 	local from = SeatOf(plan, key)
-	local other
-	if target and target.kind == "cell" then
-		other = plan.cells[target.slot]
-	elseif target and target.kind == "bench" then
-		other = plan.bench[target.index]
-	end
+	local other = target and plan.cells[target.slot]
 	other = other and other.key
 	local seated = {}
 	if other == key then
-		-- Back on their own box: nobody moves, and a member in a cell takes
-		-- its role (one on the bench takes none, LFGF.MatchRaidRoleToCell).
+		-- Back on their own box: nobody moves, and they take its role.
 		target = nil
 		seated = { key }
 	end
-	if target and target.kind == "cell" then
+	if target then
 		LFGF.MoveRaidMember(key, target.slot)
+		-- The one swapped out takes the dragged member's cell, and its role,
+		-- unless the dragged member had none (a new size mid-drag, G70).
 		seated = { key, from and other or nil }
-	elseif target and target.kind == "bench" then
-		if other and from then
-			LFGF.MoveRaidMember(other, from)
-			seated = { other }
-		elseif other == nil then
-			LFGF.MoveRaidMember(key, "bench")
-		end
 	end
 	for _, seatedKey in ipairs(seated) do
 		LFGF.MatchRaidRoleToCell(seatedKey)
@@ -813,7 +828,7 @@ function LFGF.BuildRaidGrid(manager, section, width)
 	grid:SetSize(width, GROUP_HEIGHT)
 	grid.section, grid.child, grid.scrollFrame = section, manager.ScrollChild, manager.ScrollFrame
 	grid.boxWidth = math.floor((width - (COLUMNS - 1) * COLUMN_GAP) / COLUMNS)
-	grid.CellBoxes, grid.BenchBoxes, grid.Headers = {}, {}, {}
+	grid.CellBoxes, grid.Headers = {}, {}
 
 	-- The section's collapsed warning (decision W3): shown while a seated
 	-- member has the red border, read from the drawn cells. Draw ends in
@@ -831,12 +846,21 @@ function LFGF.BuildRaidGrid(manager, section, width)
 		return true
 	end
 
-	local bench = grid:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-	bench:SetHeight(HEADER_HEIGHT)
-	bench:SetJustifyH("LEFT")
-	bench:SetText(L.RAID_BENCH)
-	bench:Hide()
-	grid.BenchHeader = bench
+	-- The line for the members with no cell (RS12): hover only, as the shared
+	-- tooltip icon is (LFGF.CreateTooltipIcon), so no click or drag starts
+	-- on it and a drag held over it finds no box.
+	local line = CreateFrame("Frame", nil, grid)
+	line:SetMouseMotionEnabled(true)
+	line:SetMouseClickEnabled(false)
+	local text = line:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+	text:SetPoint("LEFT", line, "LEFT", 0, 0)
+	text:SetJustifyH("LEFT")
+	line.Text = text
+	line.members = {}
+	line:SetScript("OnEnter", ShowNotVisibleTooltip)
+	line:SetScript("OnLeave", GameTooltip_Hide)
+	line:Hide()
+	grid.NotVisibleLine = line
 
 	-- The dragged member, following the cursor above everything, taking no
 	-- mouse so the boxes under it are found (Blizzard's ScrollBox drag uses the

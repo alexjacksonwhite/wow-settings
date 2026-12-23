@@ -6,16 +6,18 @@
 
 local LibTSMUI = select(2, ...).LibTSMUI
 local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
-local TextureAtlas = LibTSMUI:From("LibTSMService"):Include("UI.TextureAtlas")
+local CheckIndicator = LibTSMUI:IncludeClassType("CheckIndicator")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 local private = {}
-local THEME_TEXTURES = {
-	RADIO_CHECKED = "iconPack.Misc/Radio/Checked",
-	RADIO_UNCHECKED = "iconPack.Misc/Radio/Unchecked",
-	CHECK_CHECKED = "iconPack.Misc/Checkbox/Checked",
-	CHECK_UNCHECKED = "iconPack.Misc/Checkbox/Unchecked",
+local THEMES = {
+	CHECK = true,
+	RADIO = true,
 }
-local CHECKBOX_SPACING = 4
+local CHECKBOX_SPACING = 8
+local HOVER_CORNER_RADIUS = 8
+local HOVER_OUTSET_HORIZONTAL = 8
+local HOVER_OUTSET_VERTICAL = 4
+local DISABLED_ALPHA = 0.4
 
 
 
@@ -29,6 +31,7 @@ Checkbox._STATE_SCHEMA = Checkbox._STATE_SCHEMA:Extend("CheckboxState")
 	:AddStringField("theme", "CHECK", private.ValidateTheme)
 	:AddBooleanField("checked", false)
 	:AddBooleanField("disabled", false)
+	:AddBooleanField("mouseOver", false)
 	:AddStringField("enabledColor", "on/surface", Theme.IsValidColor)
 	:Commit()
 Checkbox:_AddActionScripts("OnValueChanged")
@@ -52,25 +55,39 @@ function Checkbox:__init()
 
 	self._frame:TSMSetDisabled(disabledPublisher)
 	self._frame:TSMSetScript("OnClick", self:__closure("_HandleClick"))
+	self._frame:TSMHookScript("OnEnter", self:__closure("_HandleFrameEnter"))
+	self._frame:TSMHookScript("OnLeave", self:__closure("_HandleFrameLeave"))
+	self._frame:SetHitRectInsets(-HOVER_OUTSET_HORIZONTAL, -HOVER_OUTSET_HORIZONTAL, -HOVER_OUTSET_VERTICAL, -HOVER_OUTSET_VERTICAL)
+	disabledPublisher
+		:ReplaceBooleanWith(DISABLED_ALPHA, 1)
+		:CallMethod(self._frame, "SetAlpha")
 
-	-- Create the check texture
-	self._check = self:_CreateTexture()
-	self._check:TSMSetTextureAndSize(self._state:Publisher([[theme .. (checked and "_CHECKED" or "_UNCHECKED")]]):Map(THEME_TEXTURES))
-	self._check:TSMSetAlpha(disabledPublisher:ReplaceBooleanWith(0.3, 1))
-
-	-- Layout the text and check
-	self._text:ClearAllPoints()
-	self._check:ClearAllPoints()
-	self._check:SetPoint("LEFT")
-	self._text:SetJustifyH("LEFT")
-	self._text:SetPoint("LEFT", self._check, "RIGHT", CHECKBOX_SPACING, 0)
-	self._text:SetPoint("TOPRIGHT")
-	self._text:SetPoint("BOTTOMRIGHT")
+	-- Create the hover background
+	self._hover = self:_CreateRectangle()
+	self._hover:SetCornerRadius(HOVER_CORNER_RADIUS)
+	self._hover:SetOutset(HOVER_OUTSET_HORIZONTAL, HOVER_OUTSET_VERTICAL)
+	self._hover:SubscribeColor(self:_GetOneShotPublisher("container/low"))
+	self._hover:SetShown(self._state:Publisher([[mouseOver and not disabled]]))
 
 	disabledPublisher:EndShare()
 
-	-- Computed color
-	self._state:Publisher([[disabled and "on/surface%40" or enabledColor]])
+	-- Create the check indicator
+	self._indicator = CheckIndicator.New(frame)
+	self._state:Publisher("theme")
+		:CallMethod(self._indicator, "SetType")
+	self._state:Publisher("checked")
+		:CallMethod(self._indicator, "SetChecked")
+
+	-- Layout the text and check indicator
+	local indicatorFrame = self._indicator:GetFrame()
+	self._text:ClearAllPoints()
+	indicatorFrame:SetPoint("LEFT")
+	self._text:SetJustifyH("LEFT")
+	self._text:SetPoint("LEFT", indicatorFrame, "RIGHT", CHECKBOX_SPACING, 0)
+	self._text:SetPoint("TOPRIGHT")
+	self._text:SetPoint("BOTTOMRIGHT")
+
+	self._state:Publisher("enabledColor")
 		:AssignToTableKey(self._state, "color")
 end
 
@@ -177,12 +194,19 @@ function Checkbox.__private:_HandleClick()
 	self:SetChecked(value)
 end
 
+function Checkbox.__private:_HandleFrameEnter()
+	self._state.mouseOver = true
+end
+
+function Checkbox.__private:_HandleFrameLeave()
+	self._state.mouseOver = false
+end
+
 function Checkbox:_GetMinimumDimension(dimension)
 	if dimension == "WIDTH" and self._state.autoWidth then
-		local texture = THEME_TEXTURES[self._state.theme.."_CHECKED"]
-		assert(texture)
-		local checkboxWidth = TextureAtlas.GetWidth(texture)
-		return self:GetStringWidth() + CHECKBOX_SPACING + checkboxWidth, nil
+		local textWidth = self:GetStringWidth()
+		local width = CheckIndicator.GetSize() + (textWidth > 0 and (CHECKBOX_SPACING + textWidth) or 0)
+		return width, nil
 	else
 		return self.__super:_GetMinimumDimension(dimension)
 	end
@@ -195,5 +219,5 @@ end
 -- ============================================================================
 
 function private.ValidateTheme(theme)
-	return THEME_TEXTURES[theme.."_CHECKED"] and true or false
+	return THEMES[theme] or false
 end

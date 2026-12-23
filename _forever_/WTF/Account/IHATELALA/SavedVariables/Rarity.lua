@@ -27,7 +27,7 @@ RarityDB = {
 ["playerName"] = "Brenda",
 ["server"] = "",
 ["statistics"] = {
-[1097] = 0,
+[1097] = 5,
 },
 },
 ["Player-6794-00A7C5BE"] = {
@@ -97,7 +97,7 @@ RarityDB = {
 ["groups"] = {
 ["items"] = {
 ["Oozing Bag"] = {
-["attempts"] = 44,
+["attempts"] = 46,
 ["dates"] = {
 [20261202] = {
 ["attempts"] = 6,
@@ -110,6 +110,10 @@ RarityDB = {
 [20261206] = {
 ["attempts"] = 26,
 ["time"] = 691.4549999999999,
+},
+[20261209] = {
+["attempts"] = 2,
+["time"] = 17.87099999999919,
 },
 },
 ["finds"] = {
@@ -124,8 +128,23 @@ RarityDB = {
 ["lastAttempts"] = 14,
 ["lastTime"] = 690.0369999999821,
 ["realAttempts"] = 14,
-["time"] = 1381.491999999982,
+["time"] = 1399.362999999981,
 ["totalFinds"] = 1,
+},
+["Piccolo of the Flaming Fire"] = {
+["attempts"] = 1,
+["dates"] = {
+[20261211] = {
+["attempts"] = 1,
+["time"] = 1,
+},
+},
+["time"] = 1,
+},
+},
+["mounts"] = {
+["Deathcharger's Reins"] = {
+["attempts"] = 5,
 },
 },
 ["pets"] = {
@@ -176,6 +195,14 @@ RarityDB = {
 },
 },
 ["time"] = 2945.141000000062,
+},
+["Wilted Lashling Bud"] = {
+["attempts"] = 1,
+["dates"] = {
+[20261208] = {
+["attempts"] = 1,
+},
+},
 },
 },
 },
@@ -246,7 +273,8 @@ RarityDB = {
 ["hide"] = true,
 ["minimapPos"] = 243.7387150050393,
 },
-["trackedItem"] = 11903,
+["trackedGroup"] = "mounts",
+["trackedItem"] = 13335,
 },
 },
 }

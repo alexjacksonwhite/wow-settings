@@ -141,6 +141,8 @@ EditModeExpandedADB = {
 ["1-global"] = {
 ["settings"] = {
 [10] = 1,
+[12] = {
+},
 },
 },
 ["1-myui"] = {
@@ -153,6 +155,8 @@ EditModeExpandedADB = {
 },
 ["1-steamdeck"] = {
 ["settings"] = {
+[12] = {
+},
 },
 },
 ["1-test"] = {
@@ -551,6 +555,15 @@ EditModeExpandedADB = {
 },
 },
 },
+["1-steamdeck"] = {
+["clamped"] = 1,
+["defaultScale"] = 1,
+["enabled"] = true,
+["settings"] = {
+[12] = {
+},
+},
+},
 },
 },
 ["CompactArenaFrame"] = {
@@ -934,7 +947,7 @@ EditModeExpandedADB = {
 ["1-steamdeck"] = {
 ["clamped"] = 1,
 ["defaultScale"] = 1,
-["defaultX"] = 1912.833129882813,
+["defaultX"] = 1911.3330078125,
 ["defaultY"] = 966.9999389648438,
 ["enabled"] = true,
 ["settings"] = {
@@ -1140,11 +1153,13 @@ EditModeExpandedADB = {
 },
 ["1-steamdeck"] = {
 ["clamped"] = 1,
-["defaultScale"] = 1.33299994468689,
-["defaultX"] = 1290.179931640625,
-["defaultY"] = 52.01477432250977,
+["defaultScale"] = 1,
+["defaultX"] = 1256.866821289063,
+["defaultY"] = -10.99999046325684,
 ["enabled"] = true,
 ["settings"] = {
+[12] = {
+},
 [16] = 100,
 [17] = {
 ["AnchorToDropdown"] = {
@@ -1528,8 +1543,12 @@ EditModeExpandedADB = {
 },
 },
 },
-},
+["1-steamdeck"] = {
 ["settings"] = {
+[12] = {
+},
+},
+},
 },
 },
 ["MainActionBar"] = {
@@ -2242,6 +2261,8 @@ EditModeExpandedADB = {
 },
 ["1-steamdeck"] = {
 ["settings"] = {
+[18] = {
+},
 },
 },
 ["1-test"] = {
@@ -2413,6 +2434,8 @@ EditModeExpandedADB = {
 ["y"] = 1914,
 },
 },
+["settings"] = {
+},
 },
 ["QuickJoinToastButton"] = {
 ["profiles"] = {
@@ -2490,8 +2513,10 @@ EditModeExpandedADB = {
 ["settings"] = {
 },
 },
-},
+["1-steamdeck"] = {
 ["settings"] = {
+},
+},
 },
 },
 ["Runes"] = {
@@ -2795,10 +2820,12 @@ EditModeExpandedADB = {
 ["1-steamdeck"] = {
 ["clamped"] = 1,
 ["defaultScale"] = 1,
-["defaultX"] = 1303.666748046875,
-["defaultY"] = 424,
+["defaultX"] = 1265.666748046875,
+["defaultY"] = 358.9999694824219,
 ["enabled"] = true,
 ["settings"] = {
+[12] = {
+},
 [17] = {
 ["AnchorToDropdown"] = {
 },

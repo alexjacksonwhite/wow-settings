@@ -1,5 +1,5 @@
-## Interface: 120105
-## Version: R120105r1
+## Interface: 120107
+## Version: R120107r1
 ## Title: |cff00c0ffDejaCharacterStats|r
 ## Author: Dejablue, Kakjens, loudsoul
 ## Notes: Dejablue's improved character stats panel.

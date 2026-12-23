@@ -38,7 +38,6 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("TaskListUIState")
 ---| "ACTION_SHOW_FRAME"
 ---| "ACTION_HIDE_FRAME"
 ---| "ACTION_TOGGLE"
----| "ACTION_HANDLE_FRAME_HIDE"
 ---| "ACTION_HANDLE_CLOSE"
 ---| "ACTION_UPDATE_FRAME"
 ---| "ACTION_UPDATE_TASKS"
@@ -136,7 +135,6 @@ function private.CreateMainFrame(state)
 			:AddChildrenWithFunction(private.CreateTaskListElements)
 		)
 		:SetAction("OnClose", "ACTION_HANDLE_CLOSE")
-		:SetScript("OnHide", private.manager:CallbackToProcessAction("ACTION_HANDLE_FRAME_HIDE"))
 end
 
 function private.CreateTaskListElements(frame)
@@ -195,16 +193,15 @@ function private.ActionHandler(manager, state, action, ...)
 		if not state.frame then
 			return
 		end
-		state.frame:Hide()
+		state.frame:Release()
 		assert(not state.frame)
+		UIUtils.AnalyticsRecordClose("task_list")
 	elseif action == "ACTION_TOGGLE" then
 		return manager:ProcessAction(state.frame and "ACTION_HIDE_FRAME" or "ACTION_SHOW_FRAME")
-	elseif action == "ACTION_HANDLE_FRAME_HIDE" then
-		state.frame:Release()
-		UIUtils.AnalyticsRecordClose("task_list")
 	elseif action == "ACTION_HANDLE_CLOSE" then
 		ChatMessage.PrintUser(L["Hiding the TSM Task List UI. Type '/tsm tasklist' to reopen it."])
 		state.isOpen = false
+		return manager:ProcessAction("ACTION_HIDE_FRAME")
 	elseif action == "ACTION_UPDATE_FRAME" then
 		state.frame:Draw()
 	elseif action == "ACTION_UPDATE_TASKS" then

@@ -30,6 +30,38 @@ end
 
 
 
+local rpgOrder, rpgSig = {}, nil
+local function RPGOrder()
+    local order, raids = FDJ.ORDER or {}, FDJ.RAIDS or {}
+    local sig = #order .. ":" .. #raids .. ":" .. tostring(order[1]) .. ":" .. tostring(order[#order]) .. ":" .. tostring(FDJ.DB ~= nil)
+    if sig == rpgSig then return rpgOrder end
+    rpgSig = sig
+    rpgOrder = {}
+    for _, name in ipairs(order) do rpgOrder[#rpgOrder + 1] = name end
+    for _, raid in ipairs(raids) do
+        if type(raid) == "table" and raid.page and FDJ.DB and FDJ.DB[raid.page] then rpgOrder[#rpgOrder + 1] = raid.page end
+    end
+    return rpgOrder
+end
+FDJ.RPGOrder = RPGOrder
+
+
+local function RPGHere()
+    local here = FDJ.CurrentDungeon and FDJ.CurrentDungeon() or nil
+    if not here and FDJ.CurrentRaidPage then here = FDJ.CurrentRaidPage() end
+    return here
+end
+
+local function PageKey(name, key)
+    if type(name) == "string" and FDJ.DB and FDJ.DB[name] and FDJ.DB[name].raidPage then return key .. "_RAID" end
+    return key
+end
+
+
+
+
+
+
 
 
 local RPG_DEFAULT_VOLUME = 85
@@ -225,7 +257,7 @@ do
         local unlocked = type(db.rpgQuests) == "table" and db.rpgQuests or nil
         if not unlocked or next(unlocked) == nil then return false end
         local byID = {}
-        for _, name in ipairs(FDJ.ORDER or {}) do
+        for _, name in ipairs(RPGOrder()) do
             local d = FDJ.DB and FDJ.DB[name]
             for _, q in ipairs((d and d.quests) or {}) do
                 if type(q) == "table" and q.id then
@@ -403,6 +435,12 @@ local FINAL = {
     ["Ruins of Lordaeron"] = { 250657 },
     ["Ragefire Chasm"] = { 11519 },
     ["Sunken Temple"] = { 5709 },
+
+
+
+    ["Hyjal Summit"] = { 256409, 256411, 256412, 256466 },
+    ["Barrow Deeps"] = { 278397 },
+    ["Onyxia's Lair"] = { 10184 },
 }
 
 local finalByNpc, finalNames
@@ -412,7 +450,7 @@ local nameFinal = {}
 local function Build()
     if finalByNpc then return end
     finalByNpc, finalNames = {}, {}
-    for _, name in ipairs(FDJ.ORDER or {}) do
+    for _, name in ipairs(RPGOrder()) do
         local d = FDJ.DB and FDJ.DB[name]
         if d and not d.previewOnly then
             local ids = FINAL[name]
@@ -491,7 +529,7 @@ function FDJ.SetJournalMode(mode)
 end
 
 local function InOrder(name)
-    for _, n in ipairs(FDJ.ORDER or {}) do if n == name then return true end end
+    for _, n in ipairs(RPGOrder()) do if n == name then return true end end
     return false
 end
 
@@ -504,7 +542,7 @@ end
 
 function FDJ.RPGLockedNotice(name)
 
-    FDJ.ChatLine("|cffd8a83cDungeon Journal:|r " .. L("RPG_LOCKED_MSG"))
+    FDJ.ChatLine("|cffd8a83cDungeon Journal:|r " .. L(PageKey(name, "RPG_LOCKED_MSG")))
 end
 
 local ShowUnlockToast
@@ -537,7 +575,7 @@ local function Progress()
     class = Plain(class)
     local total, done = 0, 0
     local seen = {}
-    for _, name in ipairs(FDJ.ORDER or {}) do
+    for _, name in ipairs(RPGOrder()) do
         local d = FDJ.DB and FDJ.DB[name]
         for _, q in ipairs((d and not d.previewOnly and d.quests) or {}) do
             local forFaction = q.faction == nil or q.faction == "Both" or q.faction == "Neutral" or q.faction == faction
@@ -564,6 +602,71 @@ end
 FDJ.RPGJourney = Progress
 
 
+do
+    local strings = {
+        enUS = { RPG_LOCKED_MSG_RAID = "This raid is locked. Defeat its final boss to unlock it.",
+            RPG_LOCKED_TIP2_RAID = "Kill the final boss of the raid to unlock this page.",
+            RPG_TRASH_HIDDEN_RAID = "Clear about 20% of the raid's trash to reveal it.",
+            RPG_DONE_BUTTON_RAID = "I already did this raid before installing",
+            RPG_DONE_CONFIRM_RAID = "This page is %s.\n\nMark it as done? The whole page opens, as if you had killed its final boss. Only for raids you did before installing the journal." },
+        deDE = { RPG_LOCKED_MSG_RAID = "Dieser Schlachtzug ist gesperrt. Besiege seinen Endboss, um ihn freizuschalten.",
+            RPG_LOCKED_TIP2_RAID = "Besiege den Endboss des Schlachtzugs, um diese Seite freizuschalten.",
+            RPG_TRASH_HIDDEN_RAID = "Besiege etwa 20 % der Gegner im Schlachtzug, um es aufzudecken.",
+            RPG_DONE_BUTTON_RAID = "Diesen Schlachtzug schon vor der Installation gemacht",
+            RPG_DONE_CONFIRM_RAID = "Diese Seite ist %s.\n\nAls erledigt markieren? Die ganze Seite wird freigeschaltet, als hättest du den Endboss besiegt. Nur für Schlachtzüge, die du vor dem Journal gemacht hast." },
+        frFR = { RPG_LOCKED_MSG_RAID = "Ce raid est verrouillé. Battez son boss final pour le débloquer.",
+            RPG_LOCKED_TIP2_RAID = "Tuez le boss final du raid pour débloquer cette page.",
+            RPG_TRASH_HIDDEN_RAID = "Éliminez environ 20 % des monstres du raid pour le révéler.",
+            RPG_DONE_BUTTON_RAID = "J'ai déjà fait ce raid avant l'installation",
+            RPG_DONE_CONFIRM_RAID = "Cette page est %s.\n\nLa marquer comme faite ? Toute la page se débloque, comme si vous aviez tué son boss final. Uniquement pour les raids faits avant d'installer le journal." },
+        esES = { RPG_LOCKED_MSG_RAID = "Esta banda está bloqueada. Derrota a su jefe final para desbloquearla.",
+            RPG_LOCKED_TIP2_RAID = "Mata al jefe final de la banda para desbloquear esta página.",
+            RPG_TRASH_HIDDEN_RAID = "Acaba con un 20 % de los enemigos de la banda para revelarlo.",
+            RPG_DONE_BUTTON_RAID = "Ya hice esta banda antes de la instalación",
+            RPG_DONE_CONFIRM_RAID = "Esta página es %s.\n\n¿Marcarla como hecha? Se desbloquea toda la página, como si hubieras matado a su jefe final. Solo para bandas que hiciste antes de instalar el diario." },
+        itIT = { RPG_LOCKED_MSG_RAID = "Questa incursione è bloccata. Sconfiggi il boss finale per sbloccarla.",
+            RPG_LOCKED_TIP2_RAID = "Uccidi il boss finale dell'incursione per sbloccare questa pagina.",
+            RPG_TRASH_HIDDEN_RAID = "Elimina circa il 20% dei nemici dell'incursione per svelarlo.",
+            RPG_DONE_BUTTON_RAID = "Ho già fatto questa incursione prima dell'installazione",
+            RPG_DONE_CONFIRM_RAID = "Questa pagina è %s.\n\nSegnarla come fatta? Si sblocca tutta la pagina, come se avessi ucciso il boss finale. Solo per le incursioni fatte prima di installare il diario." },
+        ptBR = { RPG_LOCKED_MSG_RAID = "Este raide está bloqueado. Derrote o chefe final para desbloqueá-lo.",
+            RPG_LOCKED_TIP2_RAID = "Mate o chefe final do raide para desbloquear esta página.",
+            RPG_TRASH_HIDDEN_RAID = "Derrote cerca de 20% dos inimigos do raide para revelá-lo.",
+            RPG_DONE_BUTTON_RAID = "Já fiz este raide antes da instalação",
+            RPG_DONE_CONFIRM_RAID = "Esta página é %s.\n\nMarcar como feita? A página inteira é desbloqueada, como se você tivesse matado o chefe final. Só para raides que você fez antes de instalar o diário." },
+        ruRU = { RPG_LOCKED_MSG_RAID = "Этот рейд закрыт. Победите его финального босса, чтобы открыть его.",
+            RPG_LOCKED_TIP2_RAID = "Убейте финального босса рейда, чтобы открыть эту страницу.",
+            RPG_TRASH_HIDDEN_RAID = "Убейте около 20% противников рейда, чтобы открыть это.",
+            RPG_DONE_BUTTON_RAID = "Я прошёл этот рейд до установки",
+            RPG_DONE_CONFIRM_RAID = "Это страница: %s.\n\nОтметить как пройденное? Откроется вся страница, как после убийства финального босса. Только для рейдов, пройденных до установки журнала." },
+        koKR = { RPG_LOCKED_MSG_RAID = "이 공격대는 잠겨 있습니다. 최종 우두머리를 처치하면 열립니다.",
+            RPG_LOCKED_TIP2_RAID = "공격대의 최종 우두머리를 처치하면 이 페이지가 열립니다.",
+            RPG_TRASH_HIDDEN_RAID = "공격대의 일반 몹을 약 20% 처치하면 공개됩니다.",
+            RPG_DONE_BUTTON_RAID = "설치 전에 이미 이 공격대를 마쳤습니다",
+            RPG_DONE_CONFIRM_RAID = "이 페이지는 %s입니다.\n\n완료로 표시할까요? 최종 우두머리를 처치한 것처럼 페이지 전체가 열립니다. 일지를 설치하기 전에 마친 공격대에만 사용하세요." },
+        zhCN = { RPG_LOCKED_MSG_RAID = "此团队副本已锁定。击败其最终首领即可解锁。",
+            RPG_LOCKED_TIP2_RAID = "击杀该团队副本的最终首领即可解锁此页面。",
+            RPG_TRASH_HIDDEN_RAID = "清理约20%的团队副本小怪即可揭示。",
+            RPG_DONE_BUTTON_RAID = "安装前我已完成过这个团队副本",
+            RPG_DONE_CONFIRM_RAID = "这一页是%s。\n\n标记为已完成？整页将会解锁，如同击杀了最终首领。仅用于安装日志之前完成的团队副本。" },
+        zhTW = { RPG_LOCKED_MSG_RAID = "此團隊副本已鎖定。擊敗其最終首領即可解鎖。",
+            RPG_LOCKED_TIP2_RAID = "擊殺該團隊副本的最終首領即可解鎖此頁面。",
+            RPG_TRASH_HIDDEN_RAID = "清理約20%的團隊副本小怪即可揭示。",
+            RPG_DONE_BUTTON_RAID = "安裝前我已完成過這個團隊副本",
+            RPG_DONE_CONFIRM_RAID = "這一頁是%s。\n\n標記為已完成？整頁將會解鎖，如同擊殺了最終首領。僅用於安裝日誌之前完成的團隊副本。" },
+    }
+    strings.esMX = strings.esES
+    for locale, entries in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t then
+            for key, value in pairs(entries) do
+                if t[key] == nil then t[key] = value end
+            end
+        end
+    end
+end
+
+
 
 local COVER_PARTS = { "art", "topShade", "previewIcon", "innerGlow", "title", "meta", "counts",
     "doneRing", "doneTick", "doneGlow", "fdjBand", "fdjBandFade", "favStar", "comingSoon" }
@@ -583,6 +686,9 @@ local SKETCHES = {
 
 
     [142322] = true, [141218] = true, [6374] = true, [8053] = true, [130447] = true, [143832] = true,
+
+
+    [8570] = true, [142071] = true, [139553] = true,
 }
 local function SketchFor(name)
     Build()
@@ -609,7 +715,7 @@ local function JournalPage(card)
     page:EnableMouse(false)
     page.paper = page:CreateTexture(nil, "BACKGROUND")
     page.paper:SetAllPoints()
-    page.paper:SetTexture(MEDIA .. "Parchment")
+    page.paper:SetTexture(MEDIA .. "Parchment.blp")
     page.paper:SetTexCoord(0, 1, 0, 176 / 256)
     page.sketch = page:CreateTexture(nil, "ARTWORK")
     page.sketch:SetPoint("TOP", 0, -4)
@@ -718,7 +824,7 @@ local function BuildPlainToast()
     local page = t:CreateTexture(nil, "ARTWORK", nil, 1)
     page:SetSize(132, 88)
     page:SetPoint("LEFT", 14, 0)
-    page:SetTexture(MEDIA .. "Parchment")
+    page:SetTexture(MEDIA .. "Parchment.blp")
     page:SetTexCoord(0.12, 0.88, 0.02, 0.66)
     t.sketch = t:CreateTexture(nil, "ARTWORK", nil, 2)
     t.sketch:SetSize(160, 80)
@@ -864,7 +970,7 @@ local function BuildAchievementToast()
     local paper = icon:CreateTexture(nil, "ARTWORK", nil, 1)
     paper:SetSize(52, 52)
     paper:SetPoint("CENTER", -1, -2)
-    paper:SetTexture(MEDIA .. "Parchment")
+    paper:SetTexture(MEDIA .. "Parchment.blp")
     paper:SetTexCoord(0.36, 0.64, 0.12, 0.56)
     t.sketch = icon:CreateTexture(nil, "ARTWORK", nil, 2)
     t.sketch:SetSize(52, 52)
@@ -976,7 +1082,7 @@ end
 function FDJ.RPGLockedTooltip(owner, name)
     GameTooltip:SetOwner(owner, "ANCHOR_TOP")
     GameTooltip:SetText(L("RPG_LOCKED_TIP_TITLE"), 1, 0.82, 0)
-    GameTooltip:AddLine(L("RPG_LOCKED_TIP2"), 1, 1, 1, true)
+    GameTooltip:AddLine(L(PageKey(name, "RPG_LOCKED_TIP2")), 1, 1, 1, true)
     GameTooltip:Show()
 end
 
@@ -1095,13 +1201,16 @@ local function BuildSkillBar(home)
     return bar
 end
 
+
+
+local BuildOldBar
 local function BuildBar(home)
     local ok, bar = pcall(BuildSkillBar, home)
     if ok and bar then return bar end
     return BuildOldBar(home)
 end
 
-local function BuildOldBar(home)
+function BuildOldBar(home)
     local W, H = 360, 22
     local k = H / 16
     local bar = CreateFrame("StatusBar", nil, home)
@@ -1250,7 +1359,7 @@ local function NameFinalHere(who)
     local lower = string.lower(who)
     local name = finalNames[lower] or finalNames[(lower:gsub("\226\128\153", "'"))]
     if not name then return nil end
-    local okH, here = pcall(function() return FDJ.CurrentDungeon and FDJ.CurrentDungeon() end)
+    local okH, here = pcall(RPGHere)
     if okH and here == name then return name end
 end
 
@@ -1594,7 +1703,7 @@ local function BuildIntro(frame)
     local paper = note:CreateTexture(nil, "BACKGROUND", nil, 1)
     paper:SetPoint("TOPLEFT", 6, -6)
     paper:SetPoint("BOTTOMRIGHT", -6, 6)
-    paper:SetTexture(MEDIA .. "Parchment")
+    paper:SetTexture(MEDIA .. "Parchment.blp")
     paper:SetTexCoord(0, 1, 0, 176 / 256)
     shade.note = note
 
@@ -1814,7 +1923,7 @@ do
         local _, class = UnitClass("player")
         class = Plain(class)
         local list = {}
-        for _, name in ipairs(FDJ.ORDER or {}) do
+        for _, name in ipairs(RPGOrder()) do
             local d = FDJ.DB and FDJ.DB[name]
             local seen = {}
             for _, q in ipairs((d and not d.previewOnly and not d.questChainPage and d.quests) or {}) do
@@ -1898,7 +2007,7 @@ do
         if entry.kind == "map" then
             return L(FDJ.IsDungeonLocked(entry.dungeon) and "RPG_MAP_TOAST_HINT_M" or "RPG_MAP_TOAST_HINT")
         end
-        if FDJ.IsDungeonLocked(entry.dungeon) then return L("RPG_LOCKED_MSG") end
+        if FDJ.IsDungeonLocked(entry.dungeon) then return L(PageKey(entry.dungeon, "RPG_LOCKED_MSG")) end
         return L("RPG_QUEST_TOAST_HINT")
     end
 
@@ -2312,7 +2421,7 @@ do
     local function Owner(boss)
         local found = owner[boss]
         if found == nil then
-            for _, name in ipairs(FDJ.ORDER or {}) do
+            for _, name in ipairs(RPGOrder()) do
                 local d = FDJ.DB and FDJ.DB[name]
                 for _, b in ipairs((d and d.bosses) or {}) do owner[b] = name end
             end
@@ -2384,18 +2493,18 @@ do
 
 
     local stubs = setmetatable({}, { __mode = "k" })
-    local function Stub(real)
+    local function Stub(real, dungeon)
         local s = stubs[real]
         if not s then
             s = { name = "???", loot = {} }
             stubs[real] = s
         end
-        s.fdjRPGHint = L((real.trash or real.recipeTab) and "RPG_TRASH_HIDDEN" or "RPG_BOSS_HIDDEN")
+        s.fdjRPGHint = L((real.trash or real.recipeTab) and PageKey(dungeon, "RPG_TRASH_HIDDEN") or "RPG_BOSS_HIDDEN")
         return s
     end
 
     function FDJ.RPGBossView(name, boss)
-        if FDJ.RPGBossHidden(name, boss) then return Stub((Real(boss, name))) end
+        if FDJ.RPGBossHidden(name, boss) then return Stub(Real(boss, name)) end
         return boss
     end
 
@@ -2416,7 +2525,7 @@ do
             if FDJ.RPGBossHidden(nil, boss) then
                 FDJ.lootFilterDimmed, FDJ.lootFilterHidden = {}, 0
                 FDJ.lootRecipeCount, FDJ.lootRecipeSplit = 0, nil
-                return Stub((Real(boss)))
+                return Stub(Real(boss))
             end
             return ForPagePlain(boss, ...)
         end
@@ -2504,7 +2613,7 @@ do
     local here
     local Listen
     local function Where()
-        here = FDJ.CurrentDungeon and FDJ.CurrentDungeon() or nil
+        here = RPGHere()
         if here and not InOrder(here) then here = nil end
         if Listen then Listen() end
     end
@@ -2519,7 +2628,7 @@ do
             map[key] = map[key] or {}
             table.insert(map[key], { name, b })
         end
-        for _, name in ipairs(FDJ.ORDER or {}) do
+        for _, name in ipairs(RPGOrder()) do
             local d = FDJ.DB and FDJ.DB[name]
             if d and not d.previewOnly then
                 for _, b in ipairs(d.bosses or {}) do
@@ -3296,7 +3405,7 @@ do
 
     local Confirm
     local function Locked(name)
-        local text = L("RPG_LOCKED_TIP2")
+        local text = L(PageKey(name, "RPG_LOCKED_TIP2"))
         local _, total = 0, 0
         if FDJ.RPGQuestsUnlocked then _, total = FDJ.RPGQuestsUnlocked(name) end
         if (total or 0) > 0 then text = text .. "\n" .. L("RPG_LOCKED_TIP_QUEST") end
@@ -3307,7 +3416,7 @@ do
         local legacy = FDJ.RPGLegacyCovers and FDJ.RPGLegacyCovers(name)
         if legacy then text = text .. "\n\n" .. L("RPG_LEGACY_WAIT") end
         box.ok:SetShown(not legacy)
-        FitButton(box.ok, L("RPG_DONE_BUTTON"))
+        FitButton(box.ok, L(PageKey(name, "RPG_DONE_BUTTON")))
         FitButton(box.back, L("RPG_DONE_CLOSE"))
         box.ok:SetScript("OnClick", function() Confirm(name, true) end)
         box.back:SetScript("OnClick", function() box:Hide() end)
@@ -3327,7 +3436,7 @@ do
         box.back:SetScript("OnClick", function()
             if fromLocked then Locked(name) else box:Hide() end
         end)
-        Layout(L("RPG_LOCKED_TIP_TITLE"), L("RPG_DONE_CONFIRM", "|cffffd100" .. DungeonName(name) .. "|r"))
+        Layout(L("RPG_LOCKED_TIP_TITLE"), L(PageKey(name, "RPG_DONE_CONFIRM"), "|cffffd100" .. DungeonName(name) .. "|r"))
     end
 
 
@@ -3383,7 +3492,7 @@ do
             b:SetHeight(22)
             journal.fdjRPGDoneButton = b
         end
-        FitButton(b, L("RPG_DONE_BUTTON"))
+        FitButton(b, L(PageKey(name, "RPG_DONE_BUTTON")))
 
 
         local shift = 0
@@ -3480,10 +3589,10 @@ do
         t.art = page:CreateTexture(nil, "ARTWORK", nil, -1)
         t.art:SetAllPoints(page)
         t.mask = page:CreateMaskTexture()
-        t.mask:SetTexture(MEDIA .. "TornMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        t.mask:SetTexture(MEDIA .. "TornMask.blp", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
         t.art:AddMaskTexture(t.mask)
         t.edge = page:CreateTexture(nil, "ARTWORK", nil, 0)
-        t.edge:SetTexture(MEDIA .. "TornEdge")
+        t.edge:SetTexture(MEDIA .. "TornEdge.blp")
         t.edge:SetAllPoints(page)
         page.torn = t
         page:HookScript("OnSizeChanged", function(self)
@@ -3692,7 +3801,7 @@ do
 
     local function Pages()
         local out = {}
-        for _, name in ipairs(FDJ.ORDER or {}) do
+        for _, name in ipairs(RPGOrder()) do
             local d = FDJ.DB and FDJ.DB[name]
             if d and not d.previewOnly and not d.questChainPage then out[#out + 1] = name end
         end

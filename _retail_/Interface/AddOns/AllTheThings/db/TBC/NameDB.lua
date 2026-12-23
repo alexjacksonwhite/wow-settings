@@ -1,4 +1,4 @@
-﻿---@diagnostic disable: deprecated
+---@diagnostic disable: deprecated
 -----------------------------------------------------------------
 --           N A M E   D A T A B A S E   M O D U L E           --
 -----------------------------------------------------------------
@@ -248,6 +248,7 @@ localize(L.HEADER_NAMES, {
 	[-588] = "Stranglethorn Fishing Extravaganza",
 	[-610] = "Crieve's Never Implemented List",
 	[-611] = "Silithid Royalty",
+	[-647] = "Gathering",
 	[-694] = "TBC Classic Anniversary Edition - Outland Upgrade",
 	[-698] = TRANSMOG_SOURCE_4,
 	[-721] = TRACKER_FILTER_REMOTE_ZONES,
@@ -379,6 +380,7 @@ localize(L.HEADER_ICONS, {
 	[-318] = 132738,
 	[-341] = 132874,
 	[-342] = 132873,
+	[-343] = 132212,
 	[-350] = 132264,
 	[-354] = 134153,
 	[-357] = 134162,
@@ -416,6 +418,7 @@ localize(L.HEADER_ICONS, {
 	[-588] = _.asset("holiday_stv_fishing"),
 	[-610] = 132738,
 	[-611] = 133575,
+	[-647] = 131025,
 	[-694] = _.asset("expansion_tbc"),
 	[-698] = _.asset("category_worlddrops"),
 	[-723] = 135793,
@@ -1185,6 +1188,7 @@ local ObjectNames = {
 	[93192] = "Heartswood",
 	[102984] = "Bink's Toolbox",
 	[102985] = "Balnir Snapdragons",
+	[102986] = "Ju-Ju Heap",
 	[103574] = "Filled Containment Coffer",
 	[103628] = "Ur's Treatise on Shadow Magic",
 	[103711] = "Tin Vein",
@@ -1268,6 +1272,18 @@ local ObjectNames = {
 	[142487] = "The Sparklematic 5200",
 	[142696] = "Matrix Punchograph 3005-D",
 	[142702] = "Venom Bottle",
+	[142703] = "Venom Bottle",
+	[142704] = "Venom Bottle",
+	[142705] = "Venom Bottle",
+	[142706] = "Venom Bottle",
+	[142707] = "Venom Bottle",
+	[142708] = "Venom Bottle",
+	[142709] = "Venom Bottle",
+	[142710] = "Venom Bottle",
+	[142711] = "Venom Bottle",
+	[142712] = "Venom Bottle",
+	[142713] = "Venom Bottle",
+	[142714] = "Venom Bottle",
 	[142715] = "Tablet of Theka",
 	[142958] = "Feralas: A History",
 	[143980] = "Gordunni Scroll",
@@ -1514,12 +1530,12 @@ local ObjectNames = {
 	[176636] = "Sungrass",
 	[176637] = "Gromsblood",
 	[176638] = "Golden Sansam",
+	[176639] = "Dreamfoil",
 	[176640] = "Mountain Silversage",
 	[176641] = "Sorrowmoss",
 	[176642] = "Arthas' Tears",
 	[176643] = "Small Thorium Vein",
 	[176645] = "Mithril Deposit",
-	[176693] = "Dreamfoil",
 	[176751] = "Kodo Bones",
 	[176785] = "Ammo Crate",
 	[176793] = "Bundle of Wood",
@@ -1547,9 +1563,13 @@ local ObjectNames = {
 	[177786] = "Rackmore's Chest",
 	[177787] = "Rackmore's Log",
 	[177789] = "Augustus' Receipt Book",
+	[177790] = "Strange Lockbox",
+	[177792] = "Strange Lockbox",
+	[177794] = "Strange Lockbox",
 	[177804] = "Mangled Human Remains",
 	[177805] = "Mangled Human Remains",
 	[177806] = "Mangled Human Remains",
+	[177844] = "Strange Lockbox",
 	[177904] = "Wanted Poster: Besseleth",
 	[177926] = "Gaea Seed",
 	[177929] = "Gaea Dirt Mound",
@@ -1608,6 +1628,8 @@ local ObjectNames = {
 	[179832] = "Pillaclencher's Ornate Pillow",
 	[179879] = "Orb of Command",
 	[179880] = "Drakkisath's Brand",
+	[179908] = "Slagtree's Lost Tools",
+	[179910] = "Lard's Picnic Basket",
 	[179913] = "Call to Arms!",
 	[179914] = "Pile of Bones",
 	[179915] = "Pile of Skulls",
@@ -1732,6 +1754,7 @@ local ObjectNames = {
 	[181335] = "Flame of the Undercity",
 	[181336] = "Flame of Orgrimmar",
 	[181337] = "Flame of Thunder Bluff",
+	[181359] = "Night Elf Moon Crystal",
 	[181366] = "Four Horsemen Chest",
 	[181372] = "Hellfire Spineleaf",
 	[181385] = "Ravager Egg",
@@ -1775,8 +1798,15 @@ local ObjectNames = {
 	[181748] = "Blood Crystal",
 	[181756] = "Battered Ancient Book",
 	[181757] = "Stillpine Grain",
+	[181770] = "Corrupted Crystal",
+	[181771] = "Corrupted Crystal",
 	[181779] = "Impact Site Crystal",
 	[181780] = "Altered Bloodmyst Crystal",
+	[181802] = "Adamantite Bound Chest",
+	[181845] = "Sealed Tome",
+	[181846] = "Sealed Tome",
+	[181847] = "Sealed Tome",
+	[181848] = "Sealed Tome",
 	[181854] = "Sand Pear",
 	[181871] = "Steam Pump Part",
 	[181872] = "Steam Pump Part",
@@ -1821,6 +1851,7 @@ local ObjectNames = {
 	[182198] = "Arcane Container",
 	[182199] = "Keanna's Log",
 	[182256] = "Discarded Nutriment",
+	[182258] = "Oshu'gun Crystal Fragment",
 	[182265] = "Bleeding Hollow Supply Crate",
 	[182349] = "Corki's Prison",
 	[182350] = "Corki's Prison",
@@ -1879,6 +1910,10 @@ local ObjectNames = {
 	[182957] = "Highland Mixed School",
 	[182958] = "Mudfish School",
 	[182959] = "Bluefish School",
+	[183043] = "Ragveil",
+	[183044] = "Felweed",
+	[183045] = "Dreaming Glory",
+	[183046] = "Blindweed",
 	[183266] = "Footlocker",
 	[183267] = "Dresser",
 	[183268] = "Bookshelf",
@@ -1966,6 +2001,7 @@ local ObjectNames = {
 	[185119] = "Dust Covered Chest",
 	[185124] = "Fertile Volcanic Soil",
 	[185126] = "Crystal Prison",
+	[185128] = "Lianthe's Strongbox",
 	[185130] = "Sketh'lon Feather",
 	[185147] = "Fertile Volcanic Soil",
 	[185148] = "Fertile Volcanic Soil",
@@ -2046,7 +2082,6 @@ local ObjectNames = {
 	[194092] = "Blackened Urn",
 	[201579] = "Keystone Shard",
 	[207724] = "Shipwreck Debris",
-	[253069] = "Blacker Lotus",
 	[375544] = "Wooden Figurine",
 	[100000000] = "Sentinax Portal",
 	[100000001] = "Unlit Torch",
@@ -2715,6 +2750,7 @@ local ObjectModels = {
 	[93192] = 203691,
 	[102984] = 196976,
 	[102985] = 203732,
+	[102986] = 200638,
 	[103574] = 201015,
 	[103628] = 198022,
 	[103711] = 219568,
@@ -2798,6 +2834,18 @@ local ObjectModels = {
 	[142487] = 201020,
 	[142696] = 201022,
 	[142702] = 198061,
+	[142703] = 198061,
+	[142704] = 198061,
+	[142705] = 198061,
+	[142706] = 198061,
+	[142707] = 198061,
+	[142708] = 198061,
+	[142709] = 198061,
+	[142710] = 198061,
+	[142711] = 198061,
+	[142712] = 198061,
+	[142713] = 198061,
+	[142714] = 198061,
 	[142715] = 200640,
 	[142958] = 200913,
 	[143980] = 198455,
@@ -3039,6 +3087,7 @@ local ObjectModels = {
 	[176636] = 219496,
 	[176637] = 219464,
 	[176638] = 219486,
+	[176639] = 219444,
 	[176640] = 219473,
 	[176641] = 219482,
 	[176642] = 219436,
@@ -3069,9 +3118,13 @@ local ObjectModels = {
 	[177786] = 196987,
 	[177787] = 200910,
 	[177789] = 198030,
+	[177790] = 196976,
+	[177792] = 196976,
+	[177794] = 196976,
 	[177804] = 199671,
 	[177805] = 199671,
 	[177806] = 199671,
+	[177844] = 196976,
 	[177904] = 191094,
 	[177926] = 202297,
 	[177929] = 202605,
@@ -3128,6 +3181,8 @@ local ObjectModels = {
 	[179832] = 190595,
 	[179879] = 203892,
 	[179880] = 219250,
+	[179908] = 197640,
+	[179910] = 200375,
 	[179913] = 199475,
 	[179914] = 200638,
 	[179915] = 200638,
@@ -3251,6 +3306,7 @@ local ObjectModels = {
 	[181335] = 200081,
 	[181336] = 200081,
 	[181337] = 200081,
+	[181359] = 192734,
 	[181366] = 200953,
 	[181372] = 219491,
 	[181385] = 201375,
@@ -3293,8 +3349,15 @@ local ObjectModels = {
 	[181748] = 191579,
 	[181756] = 198027,
 	[181757] = 190300,
+	[181770] = 191580,
+	[181771] = 191581,
 	[181779] = 201845,
 	[181780] = 201845,
+	[181802] = 196989,
+	[181845] = 200905,
+	[181846] = 200901,
+	[181847] = 200908,
+	[181848] = 200909,
 	[181854] = 199732,
 	[181871] = 197755,
 	[181872] = 197756,
@@ -3339,6 +3402,7 @@ local ObjectModels = {
 	[182198] = 199744,
 	[182199] = 198028,
 	[182256] = 193909,
+	[182258] = 202130,
 	[182265] = 199099,
 	[182349] = 200938,
 	[182350] = 200938,
@@ -3397,6 +3461,10 @@ local ObjectModels = {
 	[182957] = 219405,
 	[182958] = 219405,
 	[182959] = 219405,
+	[183043] = 219485,
+	[183044] = 219451,
+	[183045] = 219446,
+	[183046] = 219438,
 	[183266] = 198238,
 	[183267] = 198634,
 	[183268] = 198053,
@@ -3480,6 +3548,7 @@ local ObjectModels = {
 	[185119] = 199748,
 	[185124] = 202606,
 	[185126] = 192011,
+	[185128] = 196982,
 	[185130] = 199708,
 	[185147] = 202606,
 	[185148] = 202606,
@@ -3555,7 +3624,6 @@ local ObjectModels = {
 	[190484] = 196976,
 	[201579] = 125452,
 	[207724] = 219411,
-	[253069] = 219437,
 	[375544] = 201094,
 	[100000001] = 201129,
 } _.ObjectModels = ObjectModels
@@ -3605,7 +3673,7 @@ local phases = {
 	},
 	[4] = {
 		name = "PvP Elite/Gladiator",
-		description = "|cFFFFAAAAThis can no longer be purchased or unlocked as Transmog unless you have the required PvP Title, required PvP Rating or were in the Top % of that season.|r",
+		description = "|cFFFFAAAAThis can no longer be purchased or unlocked as Transmog unless you have the required PvP title or rating, or met that season's ranking cutoff.|r",
 		state = 2,
 	},
 	[5] = {
@@ -3674,16 +3742,16 @@ local phases = {
 		state = 2,
 	},
 	[1502] = {
-		name = "Gates Unopened",
-		description = "|cFFAAFFAAThis was only available up until the Scarab Lords on your server have rung the gong.|r",
-		lore = "|cFFFFAAAAIf the Gates of Anh'Qiraj have been opened on your server, simply turn this off.|r",
+		name = "Bang a Gong!",
+		description = "|cFFAAFFAAThis quest and its mount reward remained available until 10 hours after the gong was first rung on your realm.|r",
+		lore = "|cFFFFAAAAIf the Ten-Hour War has ended on your realm, turn this off.|r",
 		minimumBuildVersion = 11301,
 		state = 2,
 	},
 	[1503] = {
 		name = "10-Hour War",
 		description = "|cFFAAFFAAThis was only available during the 10 Hour War after the Scarab Lord(s) bang the gong.|r",
-		lore = "|cFFFFAAAAIf the Gates of Anh'Qiraj have been opened on your server, simply turn this off.|r",
+		lore = "|cFFFFAAAAIf the Ten-Hour War has ended on your realm, turn this off.|r",
 		minimumBuildVersion = 11301,
 		state = 2,
 	},
@@ -3735,7 +3803,7 @@ local phases = {
 	},
 	[17] = {
 		name = "Phase 1",
-		description = "|cFFAAFFAAThis was not available until Phase 1 of TBC Classic.|r",
+		description = "|cFFAAFFAAThis was not available until Phase 1 of Burning Crusade Classic.|r",
 		lore = "|cFFFFAAAAIncluded Karazhan, Magtheridon's Lair, and Gruul's Lair.|r",
 		minimumBuildVersion = 20501,
 		buildVersion = 20505,
@@ -3750,7 +3818,7 @@ local phases = {
 	},
 	[18] = {
 		name = "Phase 2",
-		description = "|cFFAAFFAAThis was not available until Phase 2 of TBC Classic.|r",
+		description = "|cFFAAFFAAThis was not available until Phase 2 of Burning Crusade Classic.|r",
 		lore = "|cFFFFAAAAIncluded Serpentshrine Cavern, Tempest Keep: The Eye, and Swift Druid Flight Forms.|r",
 		minimumBuildVersion = 20501,
 		buildVersion = 20505,
@@ -3774,7 +3842,7 @@ local phases = {
 	},
 	[19] = {
 		name = "Phase 3",
-		description = "|cFFAAFFAAThis was not available until Phase 3 of TBC Classic.|r",
+		description = "|cFFAAFFAAThis was not available until Phase 3 of Burning Crusade Classic.|r",
 		lore = "|cFFFFAAAAIncluded Hyjal Summit and the Black Temple in addition to the vast majority of end game daily / faction content.|r",
 		minimumBuildVersion = 20501,
 		buildVersion = 20506,
@@ -3798,7 +3866,7 @@ local phases = {
 	},
 	[20] = {
 		name = "Phase 4",
-		description = "|cFFAAFFAAThis was not available until Phase 4 of TBC Classic.|r",
+		description = "|cFFAAFFAAThis was not available until Phase 4 of Burning Crusade Classic.|r",
 		lore = "|cFFFFAAAAIncluded Zul'Aman.|r",
 		minimumBuildVersion = 20501,
 		buildVersion = 20506,
@@ -3806,7 +3874,7 @@ local phases = {
 	},
 	[21] = {
 		name = "Phase 5",
-		description = "|cFFAAFFAAThis was not available until Phase 5 of TBC Classic.|r",
+		description = "|cFFAAFFAAThis was not available until Phase 5 of Burning Crusade Classic.|r",
 		lore = "|cFFFFAAAAIncluded Sunwell Plateau and the Isle of Quel'Danas daily content.|r",
 		minimumBuildVersion = 20501,
 		buildVersion = 20508,
@@ -3814,8 +3882,8 @@ local phases = {
 	},
 	[2101] = {
 		name = "Sanctum",
-		description = "|cFFAAFFAAThis was not available until the Sanctum on the Isle of Quel'Danas was completed.|r",
-		lore = "|cFFFFAAAAIf the Shattered Sun Offensive has already unlocked the Sanctum and has begun working on the Armory and Portal on your server, simply turn this on.|r",
+		description = "|cFFAAFFAAThis became available after the Shattered Sun Offensive retook the Sanctum on the Isle of Quel'Danas.|r",
+		lore = "|cFFFFAAAAIf the Shattered Sun Offensive has retaken the Sanctum and begun retaking the Armory and setting up the Portal on your realm, turn this on.|r",
 		minimumBuildVersion = 20501,
 		buildVersion = 30400,
 		state = 2,
@@ -3830,8 +3898,8 @@ local phases = {
 	},
 	[2103] = {
 		name = "Armory",
-		description = "|cFFAAFFAAThis was not available until the Armory on the Isle of Quel'Danas was completed.|r",
-		lore = "|cFFFFAAAAIf the Shattered Sun Offensive has already unlocked the Armory and has begun working on the Harbor and Anvil on your server, simply turn this on.|r",
+		description = "|cFFAAFFAAThis became available after the Shattered Sun Offensive retook the Armory on the Isle of Quel'Danas.|r",
+		lore = "|cFFFFAAAAIf the Shattered Sun Offensive has retaken the Armory and begun retaking the Harbor and building the Anvil on your realm, turn this on.|r",
 		minimumBuildVersion = 20501,
 		buildVersion = 30400,
 		state = 2,
@@ -3846,7 +3914,7 @@ local phases = {
 	},
 	[2105] = {
 		name = "Harbor",
-		description = "|cFFAAFFAAThis was not available until the Harbor on the Isle of Quel'Danas was completed.|r",
+		description = "|cFFAAFFAAThis became available after the Shattered Sun Offensive retook the Harbor on the Isle of Quel'Danas.|r",
 		lore = "|cFFFFAAAAIf the Shattered Sun Offensive has already unlocked the Harbor and has begun working on the Alch Lab and Monument on your server, simply turn this on.|r",
 		minimumBuildVersion = 20501,
 		buildVersion = 30400,
@@ -16249,20 +16317,20 @@ L.QUEST_NAMES = {
 }
 -- Add a Header & Filter debugger
 setmetatable(_.FilterConstants, {
-    __index = function(t, key)
-	    if key == "ToDebugString" then return end
-        _.print("MISSING FilterConstant:", key);
-        rawset(t, key, -9999999999);
-        return -9999999999;
-    end
+	__index = function(t, key)
+		if key == "ToDebugString" then return end
+		_.print("MISSING FilterConstant:", key);
+		rawset(t, key, -9999999999);
+		return -9999999999;
+	end
 })
 setmetatable(_.HeaderConstants, {
-    __index = function(t, key)
-	    if key == "ToDebugString" then return end
-        _.print("MISSING HeaderConstant:", key);
-        rawset(t, key, -9999999999);
-        return -9999999999;
-    end
+	__index = function(t, key)
+		if key == "ToDebugString" then return end
+		_.print("MISSING HeaderConstant:", key);
+		rawset(t, key, -9999999999);
+		return -9999999999;
+	end
 })
 -- Tables which the language files (Locales) add their translations to
 _.LocalizationTables = { ObjectNames = ObjectNames, phases = phases, achievements = achievements, achievementCategories = achievementCategories, achievementCriterias = achievementCriterias, ALLIANCE_BONFIRES = ALLIANCE_BONFIRES, CANDY_BUCKETS = CANDY_BUCKETS, HORDE_BONFIRES = HORDE_BONFIRES }

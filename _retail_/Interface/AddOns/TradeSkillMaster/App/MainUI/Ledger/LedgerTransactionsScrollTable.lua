@@ -8,14 +8,15 @@ local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local Money = App:From("LibTSMUtil"):Include("UI.Money")
 local TimeFormat = App:From("LibTSMWoW"):Include("UI.TimeFormat")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 local COL_INFO = {
 	item = {
-		title = L["Item"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_ITEM"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 		sortField = "name",
@@ -33,25 +34,25 @@ local COL_INFO = {
 	stack = {
 		title = L["Stack"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "stackSize",
 	},
 	auctions = {
-		title = L["Auctions"],
+		title = GlobalStrings.Get("AUCTIONS"),
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "auctions",
 	},
 	perItem = {
 		title = L["Per Item"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "price",
 	},
 	total = {
-		title = L["Total"],
+		title = GlobalStrings.Get("TOTAL"),
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "total",
 	},
 	time = {
@@ -156,7 +157,7 @@ end
 
 function LedgerTransactionsScrollTable.__protected:_LoadDeferredRowData(dataIndex)
 	local itemString, otherPlayer, source, stackSize, auctions, price, total, recordTime = self._query:GetNthResult(dataIndex, "filteredItemString", "otherPlayer", "source", "stackSize", "auctions", "price", "total", "time")
-	self._data.item[dataIndex] = "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or "?")
+	self._data.item[dataIndex] = "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or "?")
 	self._data.item_tooltip[dataIndex] = itemString
 	self._data.player[dataIndex] = otherPlayer
 	self._data.type[dataIndex] = source

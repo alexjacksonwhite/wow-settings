@@ -5,6 +5,7 @@ idTipConfig = {
 ["areapoiEnabled"] = true,
 ["artifactpowerEnabled"] = true,
 ["bonusEnabled"] = true,
+["compact"] = false,
 ["companionEnabled"] = true,
 ["criteriaEnabled"] = true,
 ["currencyEnabled"] = true,

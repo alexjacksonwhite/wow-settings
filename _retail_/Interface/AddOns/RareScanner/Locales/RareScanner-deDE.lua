@@ -1874,6 +1874,7 @@ AL["MAP_MENU_FILTER_ALL_GROUP"] = "Alle in der Gruppe '%s' auswählen/abwählen.
 AL["MAP_MENU_FILTER_DESELECT"] = "Auswahl aufheben, um zu filtern:"
 AL["MAP_MENU_FILTER_EVENTS"] = "Ereignisse auf dieser Karte"
 AL["MAP_MENU_FILTER_MAPS"] = "Karten in dieser Karte"
+AL["MAP_MENU_FILTER_MINIEVENT"] = "Symbole von %s filtern"
 AL["MAP_MENU_FILTER_NPCS"] = "NPCs auf dieser Karte"
 AL["MAP_MENU_FILTER_WEEKLY_REP_FILTER"] = "Filtere seltene NPCs, die derzeit keinen Ruf gewähren"
 AL["MAP_MENU_RARE_NPCS"] = "Seltene NPC Icons"
@@ -1881,6 +1882,7 @@ AL["MAP_MENU_SHOW"] = "Zeige:"
 AL["MAP_MENU_SHOW_ACHIEVEMENT_CONTAINERS"] = "Symbole für nicht abgeschlossene Erfolge auf der Karte anzeigen"
 AL["MAP_MENU_SHOW_CONTAINERS"] = "Zeige Icons von Kisten auf der Karte"
 AL["MAP_MENU_SHOW_EVENTS"] = "Zeige Icons von Ereignissen auf der Karte"
+AL["MAP_MENU_SHOW_MINIEVENT"] = "Symbole von %s anzeigen"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED"] = "Unentdeckte Objekte"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED_OLD"] = "Unentdeckte Objekte (ältere Erweiterungen)"
 AL["MAP_MENU_SHOW_RARE_NPCS"] = "Zeige Icons von seltenen NPC auf der Karte"
@@ -2010,7 +2012,13 @@ AL["SOUND_VOLUME_DESC"] = "Stellt die Lautstärke von Alarmen ein."
 AL["STOLEN_ANIMA_VESSEL"] = "Gestohlenes Animagefäß"
 AL["TARGET_UNIT_WARNING"] = "WARNUNG!! Bitte sorgfältig lesen.\n\nDieser Tracker verwendet eine geschützte Funktion, die Addons nicht nutzen dürfen. Daher löst das Spiel jedes Mal einen LUA-Fehler aus, wenn das Addon mithilfe dieses Systems einen NPC erkennt.\n\n1. Dieser Fehler lässt sich nicht vermeiden. Verwenden Sie diesen Tracker daher NUR, wenn Sie gezielt nach einem bestimmten seltenen NPC suchen.|r\n2. Die Position auf der Weltkarte mit dem pinken Totenkopf für seltene NPCs, die mit diesem System erkannt wurden, ist in den meisten Fällen ungenau. Das Addon kann den genauen Standort des NPCs nicht bestimmen; die angezeigte Position ist nur einer der möglichen Standorte.\n3. Um ständige Fehler zu vermeiden, funktioniert dieser Tracker nur in Erweiterungen vor Pandaria oder zur Erkennung benutzerdefinierter NPCs.\n\nMöchten Sie ihn wirklich aktivieren?"
 AL["TELEMETRY_INVITATION_ACCEPT"] = "Jetzt erledigen"
-AL["TELEMETRY_INVITATION_TEXT"] = "Seit Patch 12.1.7 ist das Sammeln von Respawn-Daten sehr kompliziert geworden. Deshalb sind die Daten, die du in den letzten Monaten gesammelt hast, sehr wertvoll.\n\nWir würden uns sehr freuen, wenn du sie im Telemetrie-Portal hochladen würdest, damit sie zur Verbesserung der Respawn-Zeiten genutzt werden können.\n\nWenn du es jetzt nicht tun möchtest, kannst du es später mit dem Befehl /rs telemetry export erledigen.\n\nVielen Dank für deine Mitarbeit!"
+AL["TELEMETRY_INVITATION_TEXT"] = [=[Seit Patch 12.1.7 ist das Sammeln von Respawn-Daten sehr kompliziert geworden. Deshalb sind die Daten, die du in den letzten Monaten gesammelt hast, sehr wertvoll.
+
+Wir würden uns sehr freuen, wenn du sie im Telemetrie-Portal hochladen würdest, damit sie zur Verbesserung der Respawn-Zeiten genutzt werden können.
+
+Wenn du es jetzt nicht tun möchtest, kannst du es später mit dem Befehl /rs telemetry export erledigen.
+
+Vielen Dank für deine Mitarbeit!]=]
 AL["TELEMETRY_INVITATION_TITLE"] = "RareScanner-Telemetrie"
 AL["TEST"] = "Test starten"
 AL["TEST_DESC"] = "Drücke die Taste, um eine Beispielwarnung zu zeigen. Du kannst die Anzeige anklicken und auf eine andere Position ziehen, wo sie von nun an angezeigt wird. "
@@ -2037,6 +2045,9 @@ AL["ZONE_2151"] = "%s (10.0.7)"
 AL["ZONE_943"] = "%s (Kriegsfront)"
 AL["ZONES_FILTER"] = "Zonenfilter"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "Gib den Namen der Zone ein, um die untenstehende Liste zu filtern"
+AL["WANTED_INTRO"] = "|cffffd100RareScanner: neues System für gesuchte Rares|r\n\nJagst du schon seit Tagen einem Rare hinterher? Markiere es als gesucht, und andere Spieler benachrichtigen dich, wenn sie es finden. Mit einem Klick trittst du ihrer Gruppe bei, um es zu töten oder zu zähmen.\n\nEs ist optional und bleibt deaktiviert, bis du es einschaltest."
+AL["WANTED_INTRO_SETUP"] = "Einrichten"
+AL["WANTED_INTRO_LATER"] = "Nicht jetzt"
 
 	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {

@@ -178,7 +178,10 @@ local entrances = {
         markerType = "dungeon",
     },
     ["Hall of Thanes"] = {
-        mapID = 1455, x = 0.435, y = 0.520,
+
+
+
+        mapID = 1455, x = 0.322, y = 0.445,
         label = "Hall of Thanes Entrance",
         detail = "Dungeon entrance beneath Ironforge",
         markerType = "dungeon",

@@ -1,7 +1,7 @@
-## Interface: 120107
+## Interface: 120107, 120200
 
 ## Title: MPlusTimer
-## Version: 1.0.47
+## Version: 1.0.48
 ## Notes-ruRU: MPlusTimer - таймер для М+ подземелий с гибкими настройками
 ## Author: Reloe
 ## IconTexture: Interface\Icons\inv_relics_hourglass

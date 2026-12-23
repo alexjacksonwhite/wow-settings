@@ -16,6 +16,7 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSGeneralDB
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 
 ---============================================================================
@@ -117,7 +118,11 @@ function RSEventDB.GetInternalEventOverlay(eventID, mapID)
 	if (eventID and mapID) then
 		local eventInfo = RSEventDB.GetInternalEventInfoByMapID(eventID, mapID)
 		if (eventInfo) then
-			return eventInfo.overlay
+			-- RSGeneralDB is loaded after this library
+			if (not RSGeneralDB) then
+				RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
+			end
+			return RSGeneralDB.GetOverlayWithCoordinates(eventInfo)
 		end
 	end
 

@@ -89,6 +89,8 @@ CB.KICK_INTERVAL = 0.1
 
 CB.TEXT_INTERVAL = 0.1
 
+CB.CHECK_INTERVAL = 0.1
+
 
 
 
@@ -497,6 +499,63 @@ function CB:Resync(f)
     if (cb.eventsOn or false) ~= want then CB:SetActive(f, want) end
 end
 
+
+local function Plain(v)
+    if IsSecret(v) or v == nil then return nil end
+    return v
+end
+
+
+local function Match(a, b)
+    a, b = Plain(a), Plain(b)
+    if a == nil or b == nil then return nil end
+    return a == b
+end
+
+
+
+
+local function AboutBar(cb, castGUID, spellID)
+    local m = Match(cb.castGUID, castGUID)
+    if m ~= nil then return m end
+    return Match(cb.spellID, spellID)
+end
+
+
+
+
+function CB:OnCastStop(cb, castGUID, spellID)
+    local kind, _, _, _, curSpell, _, curGUID = CB:QueryCast(cb.owner.unit)
+    if not kind then CB:Finish(cb); return end
+    local same = Match(castGUID, curGUID)
+    if same == nil then same = Match(spellID, curSpell) end
+
+    if same == nil and kind ~= "cast" then same = false end
+
+    if same == true then CB:Finish(cb); return end
+
+
+    if not cb.active then return end
+
+    CB:Start(cb)
+end
+
+
+
+
+function CB:OnChannelStop(cb, spellID, interrupted)
+    if not cb.active then return end
+    if cb.kind == "cast" then
+
+
+        if not CB:QueryCast(cb.owner.unit) then CB:Finish(cb) end
+        return
+    end
+
+    if Match(cb.spellID, spellID) == false then return end
+    if interrupted then CB:Flash(cb, "interrupted") else CB:Finish(cb) end
+end
+
 function CB:OnEvent(cb, event, unit, ...)
     local f = cb.owner
     if not f or not f:IsVisible() then return end
@@ -509,10 +568,16 @@ function CB:OnEvent(cb, event, unit, ...)
         if cb.active then CB:Start(cb, true) end
     elseif event == "UNIT_SPELLCAST_INTERRUPTED" or event == "UNIT_SPELLCAST_FAILED" then
 
+        local castGUID, spellID = ...
 
 
 
-        if CB:QueryCast(f.unit) then return end
+
+
+        local about = nil
+        if cb.active then about = AboutBar(cb, castGUID, spellID) end
+        if about == false then return end
+        if about == nil and CB:QueryCast(f.unit) then return end
         if event == "UNIT_SPELLCAST_INTERRUPTED" then
             CB:Flash(cb, "interrupted")
 
@@ -520,11 +585,20 @@ function CB:OnEvent(cb, event, unit, ...)
         elseif cb.active and not cb.channel then
             CB:Flash(cb, "failed")
         end
-    elseif event == "UNIT_SPELLCAST_STOP" or event == "UNIT_SPELLCAST_CHANNEL_STOP"
-        or event == "UNIT_SPELLCAST_EMPOWER_STOP" then
+    elseif event == "UNIT_SPELLCAST_STOP" then
+        if cb.holding then return end
+        local castGUID, spellID = ...
+        CB:OnCastStop(cb, castGUID, spellID)
+    elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" then
         if cb.holding then return end
 
-        if CB:QueryCast(f.unit) then CB:Start(cb) else CB:Finish(cb) end
+        local _, spellID, interruptedBy = ...
+        CB:OnChannelStop(cb, spellID, Plain(interruptedBy) ~= nil)
+    elseif event == "UNIT_SPELLCAST_EMPOWER_STOP" then
+        if cb.holding then return end
+
+        local _, spellID, complete = ...
+        CB:OnChannelStop(cb, spellID, Plain(complete) == false)
     elseif event == "UNIT_SPELLCAST_INTERRUPTIBLE" then
         CB:SetInterruptible(cb, false)
     elseif event == "UNIT_SPELLCAST_NOT_INTERRUPTIBLE" then
@@ -552,10 +626,10 @@ function CB:OnUnitChanged(f) CB:Refresh(f) end
 function CB:QueryCast(unit)
     if not unit then return nil end
     if UnitCastingInfo then
-        local name, _, texture, _, _, _, _, ni, spellID = UnitCastingInfo(unit)
+        local name, _, texture, _, _, _, castID, ni, spellID = UnitCastingInfo(unit)
         if name then
             local dur = UnitCastingDuration and UnitCastingDuration(unit)
-            return "cast", name, texture, ni, spellID, dur
+            return "cast", name, texture, ni, spellID, dur, castID
         end
     end
     if UnitChannelInfo then
@@ -615,13 +689,19 @@ function CB:Start(cb, isUpdate)
     local f = cb.owner
     local db = K.DB(f)
     if not Enabled(db) then return end
-    local kind, name, texture, ni, spellID, dur = CB:QueryCast(f.unit)
+    local kind, name, texture, ni, spellID, dur, castID = CB:QueryCast(f.unit)
     if not kind then CB:Finish(cb); return end
     if IsNil(dur) then
 
+
+
         cb.retries = (cb.retries or 0) + 1
         if cb.retries <= CB.RETRIES and C_Timer then
-            C_Timer.After(CB.RETRY_DELAY, function() if cb.owner:IsVisible() then CB:Start(cb, isUpdate) end end)
+            local gen = cb.haltGen
+            C_Timer.After(CB.RETRY_DELAY, function()
+                if cb.haltGen ~= gen then return end
+                if cb.owner:IsVisible() then CB:Start(cb, isUpdate) end
+            end)
         end
         if cb.unit ~= "player" then return end
     end
@@ -631,6 +711,9 @@ function CB:Start(cb, isUpdate)
     cb.channel = (kind == "channel")
     cb.dur = dur
     cb.spellID = spellID
+
+    cb.castGUID = (kind == "cast") and Plain(castID) or nil
+    cb.checkElapsed = 0
     cb.token = (cb.token or 0) + 1
     if IsNil(ni) then cb.ni = false else cb.ni = ni end
 
@@ -700,7 +783,9 @@ end
 function CB:Halt(cb)
     cb.active, cb.holding, cb.dur, cb.fallback = false, false, nil, nil
     cb.kickReady, cb.kickOn = nil, nil
+    cb.castGUID = nil
     cb.token = (cb.token or 0) + 1
+    cb.haltGen = (cb.haltGen or 0) + 1
     if cb.binding then pcall(cb.binding.SetEnabled, cb.binding, false) end
     cb.timer:SetText("")
     cb.kickHost:SetAlpha(0)
@@ -933,8 +1018,29 @@ end
 
 
 
+
+
+function CB:Expired(cb)
+    if cb.fallback then return CB.PlayerFallbackExpired(cb) end
+    local d = cb.dur
+    if not (d and d.GetRemainingDuration) then return false end
+    local ok, rem = pcall(d.GetRemainingDuration, d)
+    if not ok or IsSecret(rem) or type(rem) ~= "number" then return false end
+    return rem <= 0
+end
+
 function CB:OnUpdate(cb, elapsed)
     if not cb.active then return end
+
+
+    cb.checkElapsed = (cb.checkElapsed or 0) + elapsed
+    if cb.checkElapsed >= CB.CHECK_INTERVAL and not cb.owner.dfUFPreview then
+        cb.checkElapsed = 0
+        if CB:Expired(cb) and not CB:QueryCast(cb.owner.unit) then
+            CB:Finish(cb)
+            return
+        end
+    end
     if cb.kickOn and cb.dur then
 
         pcall(function() cb.positioner:SetValue(cb.dur:GetElapsedDuration()) end)
@@ -979,6 +1085,13 @@ function CB.PlayerFallbackStart(cb)
     if not s then return nil end
     cb.bar:SetMinMaxValues(s, e)
     return { s = s, e = e }
+end
+
+
+function CB.PlayerFallbackExpired(cb)
+    local fb = cb.fallback
+    if not fb then return false end
+    return GetTime() * 1000 >= fb.e
 end
 
 function CB.PlayerFallbackTick(cb)

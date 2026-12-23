@@ -504,7 +504,7 @@ FDJ.ContentLocales.deDE.bosses = {
 FDJ.ContentLocales.deDE.slotParts = {
 
     ["Relic"] = "Relikt",
-    ["Libram"] = "Buchband",
+    ["Libram"] = "Buchband", ["Idol"] = "Götze",
     ["Totem"] = "Totem",
     ["Chest"] = "Brust",
     ["Leather"] = "Leder",
@@ -513,6 +513,8 @@ FDJ.ContentLocales.deDE.slotParts = {
     ["Back"] = "Rücken",
     ["Waist"] = "Taille",
     ["Mail"] = "Kette",
+    ["Plate"] = "Platte",
+    ["Recipe"] = "Rezept", ["Leatherworking"] = "Lederverarbeitung", ["Blacksmithing"] = "Schmiedekunst", ["Tailoring"] = "Schneiderei", ["Enchanting"] = "Verzauberkunst", ["Alchemy"] = "Alchimie", ["First Aid"] = "Erste Hilfe", ["Cooking"] = "Kochkunst",
     ["Hands"] = "Hände",
     ["Feet"] = "Füße",
     ["Legs"] = "Beine",

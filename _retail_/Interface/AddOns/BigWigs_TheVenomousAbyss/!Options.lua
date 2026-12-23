@@ -43,7 +43,7 @@ BigWigs:AddSounds("Entombed Sentinels", {
 
 BigWigs:AddColors("The Lost Explorers", {
 	[1286921] = "yellow",
-	[1290711] = "blue",
+	[1290711] = {"blue","yellow"},
 	[1291390] = "red",
 	[1291759] = "orange",
 	[1291933] = "yellow",

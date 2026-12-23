@@ -17,13 +17,13 @@ local COL_INFO = {
 	queued = {
 		titleIcon = "iconPack.18x18/Queue",
 		justifyH = "CENTER",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "num",
 	},
 	craftName = {
 		title = NAME,
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 		sortField = "itemName",
@@ -36,43 +36,43 @@ local COL_INFO = {
 	bags = {
 		title = L["Bag"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "bagQuantity",
 	},
 	ah = {
 		title = L["AH"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "auctionQuantity",
 	},
 	craftingCost = {
 		title = L["Crafting Cost"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "craftingCost",
 	},
 	itemValue = {
 		title = L["Item Value"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "itemValue",
 	},
 	profit = {
 		title = L["Profit"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "profit",
 	},
 	profitPct = {
 		title = "%",
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "profitPct",
 	},
 	saleRate = {
 		titleIcon = "iconPack.18x18/SaleRate",
 		justifyH = "CENTER",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "saleRate",
 	},
 }
@@ -142,7 +142,7 @@ function CraftsScrollTable.__protected:_HandleQueryUpdate()
 	wipe(self._createGroupsData)
 	for _, num, itemString, name, firstOperation, bagQuantity, auctionQuantity, profession in self._query:Iterator("num", "itemString", "name", "firstOperation", "bagQuantity", "auctionQuantity", "profession") do
 		tinsert(self._data.queued, num)
-		tinsert(self._data.craftName, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or name))
+		tinsert(self._data.craftName, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or name))
 		tinsert(self._data.craftName_tooltip, itemString)
 		tinsert(self._data.operation, firstOperation)
 		tinsert(self._data.bags, bagQuantity or "0")

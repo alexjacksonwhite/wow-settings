@@ -383,6 +383,16 @@ local energyTypes = {
       return details.powerTypes.rage
     end,
   },
+  {
+    label = addonTable.Locales.FOCUS,
+    kind = "checkbox",
+    setter = function(details, value)
+      details.powerTypes.focus = value
+    end,
+    getter = function(details)
+      return details.powerTypes.focus
+    end,
+  },
 }
 local energyMobs = {
   {
@@ -737,6 +747,7 @@ addonTable.Designer.WidgetsConfig = {
             getter = function(details)
               return details.interruptMarker.asset ~= "MM: Transparency"
             end,
+            hide = addonTable.Constants.IsMidnightNext,
           },
           {
             label = addonTable.Locales.INTERRUPT_POINT_COLOR,
@@ -747,6 +758,7 @@ addonTable.Designer.WidgetsConfig = {
             getter = function(details)
               return details.interruptMarker.color
             end,
+            hide = addonTable.Constants.IsMidnightNext,
           },
         },
       },
@@ -1574,7 +1586,7 @@ addonTable.Designer.WidgetsConfig = {
           {
             label = addonTable.Locales.LIMIT_TO,
             kind = "slider",
-            min = 1, max = 30,
+            min = 1, max = 10,
             valuePattern = addonTable.Locales.X_AURAS,
             setter = function(details, value)
               details.limit = value

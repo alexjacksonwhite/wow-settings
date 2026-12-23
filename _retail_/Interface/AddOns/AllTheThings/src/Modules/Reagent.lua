@@ -69,30 +69,41 @@ do
 	-- RecipeDB => [RecipeID][ReagentID]=ReagentCount
 	-- local RecipeReagentDB = setmetatable({}, app.MetaTable.AutoTable)
 	-- TODO: probably have parser generate CraftedItemDB for simpler use
-	local function GetFirstCraftingOutputRecipe(thing)
-		local itemID = type(thing) == "table" and thing.itemID or tonumber(thing)
-		if not itemID then end
-
+	-- Reading all of the ReagentsDB for every scanned group takes milliseconds per group, so it is read once per scan
+	-- into these lookups: CraftedItemRecipes[itemID] = recipeID, RecipeReagents[recipeID][reagentID] = count
+	local CraftedItemRecipes, RecipeReagents
+	local function BuildRecipeLookups()
+		CraftedItemRecipes, RecipeReagents = {}, {}
+		local UnpackReagent = app.UnpackReagent
+		local itemID, count, reagents
 		for reagent,recipes in pairs(app.ReagentsDB) do
 			for recipeID,info in pairs(recipes) do
-				if info[1] == itemID then
-					-- TODO: some potential to prioritize recipes known by the current character
-					return recipeID
+				itemID, count = UnpackReagent(info)
+				-- TODO: some potential to prioritize recipes known by the current character
+				if itemID and not CraftedItemRecipes[itemID] then
+					CraftedItemRecipes[itemID] = recipeID
 				end
+				reagents = RecipeReagents[recipeID]
+				if not reagents then
+					reagents = {}
+					RecipeReagents[recipeID] = reagents
+				end
+				reagents[reagent] = count
 			end
 		end
 	end
+	local function GetFirstCraftingOutputRecipe(thing)
+		local itemID = type(thing) == "table" and thing.itemID or tonumber(thing)
+		if not itemID then return end
+
+		if not CraftedItemRecipes then BuildRecipeLookups() end
+		return CraftedItemRecipes[itemID]
+	end
 	-- TODO: probably have parser generate RecipeDB for simpler use
+	local EmptyReagents = {}
 	local function GetRecipeReagents(findRecipeID)
-		local recipeInfo = {}
-		for reagent,recipes in pairs(app.ReagentsDB) do
-			for recipeID,info in pairs(recipes) do
-				if recipeID == findRecipeID then
-					recipeInfo[reagent] = info[2]
-				end
-			end
-		end
-		return recipeInfo
+		if not RecipeReagents then BuildRecipeLookups() end
+		return RecipeReagents[findRecipeID] or EmptyReagents
 	end
 
 	local function AddGroupRecipe(o, Collector)
@@ -166,6 +177,18 @@ do
 	local function EndUpdating(Collector)
 		local group = Collector.InfoGroup
 		group.text = group.__text
+		-- Estimate the cost of all reagents from the last Auction House scan
+		local GetAuctionPrice = app.GetAuctionPrice
+		if GetAuctionPrice then
+			local total, price = 0
+			for id,amount in pairs(Collector.Data.Reagents) do
+				price = GetAuctionPrice(tonumber(id))
+				if price then total = total + price * amount end
+			end
+			if total > 0 then
+				group.text = group.__text.."  "..app.WOWAPI.GetCoinTextureString(total)
+			end
+		end
 		-- app.PrintDebug("AGC:End",Collector,Collector.WindowGroup.text)
 		-- app.PrintTable(Collector.Data)
 
@@ -251,6 +274,8 @@ do
 		if not Collector:CheckStatusForScan() then return end
 
 		Collector:UpdateStatus()
+		-- the ReagentsDB may have changed since the last scan (/att harvest-reagents)
+		CraftedItemRecipes, RecipeReagents = nil, nil
 		wipe(Collector.InfoGroup.g)
 		local runner = Collector.Runner
 		runner.Run(StartUpdating, Collector)
@@ -306,3 +331,30 @@ do
 end	-- Reagent Collector Handling
 
 app.AddEventHandler("OnNewPopoutGroup", BuildReagents)
+
+-- Information Types
+app.AddEventHandler("OnLoad", function()
+	app.Settings.CreateInformationType("AuctionPrice", {
+		text = rawget(app.L, "AUCTION_PRICE") or "Auction Price",
+		priority = 2.92,
+		SettingsGroup = "Details",
+		Process = function(t, reference, tooltipInfo)
+			local itemID = reference.itemID
+			-- any item seen in the last Auction House scan (not every flavour has a ReagentsDB to limit this to reagents)
+			if not itemID or not app.GetAuctionPrice then return end
+
+			local price = app.GetAuctionPrice(itemID)
+			if not price then return end
+
+			local GetCoinTextureString = app.WOWAPI.GetCoinTextureString
+			local text = GetCoinTextureString(price)
+			-- reagent rows with an amount (e.g. Total Reagents) also show the price of that amount
+			local row = app.ActiveRowReference
+			local count = row and row.itemID == itemID and tonumber(row.count)
+			if count and count > 1 then
+				text = text.." (x"..count..": "..GetCoinTextureString(price * count)..")"
+			end
+			tooltipInfo[#tooltipInfo + 1] = { left = t.text, right = text }
+		end
+	})
+end)

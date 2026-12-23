@@ -1,3 +1,22 @@
+# 3.26.4
+
+## Bugfixes
+
+- *Forever: Fixed issue related to secrets in tooltips in the voting frame.*
+
+# 3.26.3
+
+## Bugfixes
+
+- *"Manual Trade" no longer errors with manually added items.*
+
+# 3.26.2
+
+## Bugfixes
+
+- *Fixed issue with detecting changing item links when start ML session.*
+- *Fixed issue with boss names being secrets - thanks `velipekkaosterman` (#284).*
+
 # 3.26.1
 
 Updated for patch 12.1.7

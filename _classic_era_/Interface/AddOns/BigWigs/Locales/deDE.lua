@@ -87,7 +87,7 @@ L.expansionNames = {
 	"The War Within", -- The War Within
 	"Midnight", -- Midnight
 }
---L.forever = "Forever" -- WoW Forever
+L.forever = "Forever" -- WoW Forever
 L.littleWigsExtras = {
 	["LittleWigs_Delves"] = "Tiefen",
 	["LittleWigs_CurrentSeason"] = "Aktuelle Saison",
@@ -349,6 +349,9 @@ L.auras_custom_sounds_export_desc = "Benutzerdefinierte Auren Sounds exportieren
 L.imported_combattimer_settings = "Kampf-Timer Einstellungen"
 L.combattimer_settings_import_desc = "Alle Kampf-Timer Einstellungen importieren."
 L.combattimer_settings_export_desc = "Alle Kampf-Timer Einstellungen exportieren."
+--L.imported_lfgtimer_settings = "LFG Timer Settings"
+--L.lfgtimer_settings_import_desc = "Import all LFG Timer settings."
+--L.lfgtimer_settings_export_desc = "Export all LFG Timer settings."
 L.confirm_export_disabled_plugin = "|cFF33FF99\"%s\"|r ist deaktiviert.\n\nDas Exportieren wird dieses Feature bei jedem Import des Strings deaktivieren, |cffff8000auch wenn jemand es nutzen möchte|r.\n\nBist Du sicher, dass Du dies tun willst?"
 L.confirm_import_disabled_plugin = "Die zu importierenden Einstellungen für |cFF33FF99\"%s\"|r haben dieses deaktiviert.\n\nDas Importieren wird es auch bei Dir deaktivieren.\n\nBist Du sicher, dass Du dies tun willst?"
 L.export_bosses = "Bosse exportieren"
@@ -409,6 +412,7 @@ L.level1 = "Stufe 1"
 L.level2 = "Stufe 2"
 L.level3 = "Stufe 3"
 L.N10 = "Normal 10"
+L.N20 = "Normal 20"
 L.N25 = "Normal 25"
 L.H10 = "Heroisch 10"
 L.H25 = "Heroisch 25"
@@ -705,8 +709,9 @@ L.settingsForOtherTargets = "Einstellungen für alle anderen Ziele"
 
 L.lfgTimerTitle = "Dungeonbrowser Timer"
 L.lfgTimerExplainer = "Immer wenn ein Dungeonbrowser Popup für eine Warteschlange erscheint, erstellt BigWigs einen Timer mit der verbleibenden Zeit zum Akzeptieren.\n\n"
-L.lfgUseMaster = "Dungeonbrowser Bereitschaftssound auf 'Master' Audiokanal wiedergeben"
-L.lfgUseMasterDesc = "Wenn diese Option aktiviert ist, wird der Bereitschaftssound des Dungeonbrowsers auf dem 'Master' Audiokanal wiedergegeben. Wenn diese Option deaktiviert ist, wird dieser stattdessen auf dem '%s' Audiokanal wiedergegeben."
+--L.soundChannel = "Sound Channel"
+L.masterVolume = "Gesamtlautstärke"
+L.dialog = "Dialoge"
 
 -----------------------------------------------------------------------
 -- PLUGINS
@@ -791,6 +796,8 @@ L.auras = "Auren" -- Buffs/Debuffs
 L.aurasDesc = "BigWigs kann helfen, Boss Debuffs bei Anwendung auf Dich zu verfolgen, indem diese als Symbole angezeigt werden.\n|cFF33FF99Dies kann helfen, da diese kritischen Debuffs separat von den übrigen Debuffs angezeigt werden.|r\n\n"
 L.onlyActiveDuringBosses = "Nur bei Bossen aktiv"
 L.onlyActiveDuringBossesDesc = "Durch diese Option werden Debuffs nur während Bossbegegnungen und nicht bei Trashkämpfen angezeigt."
+L.onlyActiveInRaids = "Nur in Schlachtzügen aktiv"
+L.onlyActiveInRaidsDesc = "Durch die Aktivierung dieser Option werden Debuffs nur in Schlachtzügen und nicht in Dungeons oder anderen Zonen angezeigt."
 
 L.createTestAura = "Testaura erstellen"
 L.showDispelType = "Bannhinweise anzeigen"
@@ -837,6 +844,8 @@ L.remove = "Entfernen"
 L.throttle = "Drosseln"
 L.throttleDesc = "Legt fest, wie regelmäßig (in Sekunden) dieser Sound zwischen dem Auslösen der Aura gespielt werden darf. Bei Eingabe von 0 wird der Sound bei jedem Auslösen der Aura gespielt."
 L.auraSoundTankDesc = "Erkennt Auren auf dem ersten Spieler in der Gruppe neben Dir mit der Tank-Rolle. (Aktuell: %s)"
+L.onlyPlayWhenYouAreTank = "Nur abspielen wenn Du ebenfalls ein Tank bist"
+L.onlyPlayWhenYouAreTankDesc = "Durch die Aktivierung dieser Option wird der Sound nur abgespielt, wenn Du und das Ziel die Rolle \"Schutz\" haben."
 L.boss = "Boss"
 L.auraSoundBossDesc = "Erkennt Auren auf jeglichen Einheiten, welche im Bossfenster im Kampf angezeigt werden."
 L.enemy = "Gegner"
@@ -889,8 +898,11 @@ L.emphasize = L.EMPHASIZE
 
 L.enable = "Aktiviert"
 L.move = "Bewegen"
-L.moveDesc = "Bewegt hervorgehobene Leisten zum hervorgehobenen Anker. Ist diese Option nicht aktiv, werden hervorgehobene Leisten lediglich in Größe und Farbe geändert."
-L.emphasizedBars = "Hervorgehobene Leisten"
+L.moveDesc = "Bewegt ablaufende Leisten zum ablaufenden Anker. Ist diese Option nicht aktiv, werden ablaufende Leisten lediglich in Größe und Farbe geändert."
+L.moveAt = "Bewegen bei... (Sekunden)"
+L.normalBars = "Normale Leisten"
+L.expiringBars = "Ablaufende Leisten"
+L.expiringBarsDesc = "Wenn eine normale Leiste bald abläuft, wird diese zu einer ablaufenden Leiste. Ablaufende Leisten können an einen separaten Anker bewegt werden und Größe sowie Farbe ändern, um Aufmerksamkeit zu erregen."
 L.align = "Ausrichtung"
 L.alignText = "Textausrichtung"
 L.alignTime = "Zeitausrichtung"
@@ -909,7 +921,7 @@ L.iconWidthOffset = "Symbol Breitenversatz"
 L.barHeightOffset = "Symbol Höhenversatz"
 L.font = "Schriftart"
 L.restart = "Neu starten"
-L.restartDesc = "Startet die hervorgehobenen Leisten neu, sodass diese vom Start anfangen und von 10 herunterzählen."
+L.restartDesc = "Startet ablaufende Leisten neu, sodass sie wieder mit einer vollen Leiste beginnen."
 L.fill = "Füllen"
 L.fillDesc = "Füllt die Leisten anstatt sie zu entleeren."
 L.spacing = "Abstand"
@@ -1026,6 +1038,7 @@ L.colors = "Farben"
 L.text = "Text"
 L.textShadow = "Textschatten"
 L.expiring_normal = "Normal"
+L.expiring = "Ablaufend"
 L.emphasized = "Hervorgehoben"
 
 L.resetColorsDesc = "Setzt die obenstehenden Farben auf ihre Ausgangswerte zurück."

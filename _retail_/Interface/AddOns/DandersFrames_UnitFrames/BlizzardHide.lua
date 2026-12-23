@@ -79,6 +79,14 @@ end
 
 
 
+
+
+
+
+
+
+
+
 BH.PLAYER_CLASS_BARS = {
     DemonHunterSoulFragmentsBar = "DEMONHUNTER",
     EvokerEbonMightBar = "EVOKER",

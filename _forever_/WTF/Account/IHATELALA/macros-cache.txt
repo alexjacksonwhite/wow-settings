@@ -43,6 +43,11 @@ END
 VER 3 0000000000000022 ".g.petattack" "132152"
 /petattack
 END
+VER 3 0000000000000027 ".g.prio" "136187"
+/tar healing
+/tar earthgrab
+/startattack
+END
 VER 3 0000000000000015 ".g.range" "132324"
 #showtooltip
 /cast throw
@@ -51,7 +56,7 @@ VER 3 0000000000000015 ".g.range" "132324"
 /cast shoot crossbow
 END
 VER 3 0000000000000001 ".g.tmp" "135614"
-/target toxic horror
+/target healing
 /cleartarget [dead]
 END
 VER 3 0000000000000008 ".g.trinket1" "134400"
@@ -102,6 +107,10 @@ END
 VER 3 0000000000000013 "pl.tu" "135983"
 #showtooltip Turn Undead
 /cast [@mouseover,harm,nodead][] Turn Undead
+END
+VER 3 0000000000000028 "pl.wis" "135970"
+#showtooltip blessing of wisdom
+/cast [nomod]blessing of wisdom;[mod:shift]oath of light
 END
 VER 3 0000000000000025 "r.bs" "132090"
 #showtooltip backstab

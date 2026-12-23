@@ -5,7 +5,6 @@ CullAddonPath = "Interface\\AddOns\\" .. ADDON_NAME .. "\\"
 -- Feature flags, flipped by editing this table. XPBar is the old bar under the portrait, being sunset.
 -- TargetComboPoints true keeps Blizzard's combo points on the target frame, false (default) hides them.
 -- XPOnName and XPOnPortrait are alternatives: at most one is on, and if both are set the portrait ring wins.
--- ShortChannelNames true shortens chat prefixes to [1] and [P] by replacing AddMessage, which taints chat (docs/chat-taint.md).
 -- OffHandBar true shows an off hand swing timer row next to the main hand one on forever, false (default) hides it.
 -- A table already in CullFlags (the tests and scripts/fakewow.py set one) replaces this one whole.
 CullFlags = CullFlags or {
@@ -17,7 +16,6 @@ CullFlags = CullFlags or {
   PlayerName = false,
   HealthText = false,
   CastFlash = true,
-  ShortChannelNames = false,
   OffHandBar = false,
 }
 if CullFlags.XPOnName and CullFlags.XPOnPortrait then CullFlags.XPOnName = false end

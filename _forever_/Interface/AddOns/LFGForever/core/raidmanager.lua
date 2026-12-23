@@ -1,11 +1,10 @@
 -- LFGForever -- core/raidmanager.lua
 --
 -- The Raid manager tab's content, where a player plans and manages a raid,
--- the same for everyone, leader or not: the frame, the experimental notice
--- and three sections, "Raid controls" (the Raid manager: ON / OFF and Send
--- loot rules buttons, the template controls on its title line), "Raid
--- settings" (the Raid size, the loot rules and the Auto-response) and "Raid
--- groups" (the raid grid).
+-- the same for everyone, leader or not: the frame and three sections, "Raid
+-- controls" (the Raid manager: ON / OFF and Send loot rules buttons, the
+-- template controls on its title line), "Raid settings" (the Raid size, the
+-- loot rules and the Auto-response) and "Raid groups" (the raid grid).
 --
 -- A FACTORY, like the filter panel's other files: LFGF.CreateRaidManager
 -- returns its frame UNANCHORED. core/filterpanel.lua places it where the
@@ -39,9 +38,6 @@
 -- anything, so neither is a template part. Raid settings holds the Raid size,
 -- the loot rules and the Auto-response (core/raidmanager_config.lua), Raid
 -- groups the grid (core/raidmanager_grid.lua): the two template parts.
---
--- ABOVE THE SECTIONS, the experimental notice (below): a line saying the tab
--- is still being built, asking for bug reports and feature requests.
 -- .claude/rules/raid-manager.md
 local _, LFGF = ...
 -- Every word this file shows, from core/locale.lua (loaded first).
@@ -72,68 +68,6 @@ local GROUPS_KEY = "raidGroups"
 -- height is not rectangle-valid, nothing anchored to it resolves, and the next
 -- section hangs off it (filterpanel_shared.lua, BuildSection).
 local EMPTY_CONTENT_HEIGHT = 1
-
--------------------------------------------------------
----------- The experimental notice
--------------------------------------------------------
--- The tab's first row, above Raid controls, the author's decisions
--- (2026-12-01):
---
---   (!) Raid manager is an experimental feature under active development.
---       Please report bugs and request features with the Report a bug button
---       at the top right.
---
--- In the scroll child, so it scrolls away with the sections, and always shown:
--- nothing hides it. Blizzard's warning icon, the one on a collapsed filter
--- section (Shared.WARNING_ICON_FILE, 16 x 16); the sentence in the normal
--- gold font, wrapped at the room the icon leaves. No link of its own: it
--- points to the window header's Report a bug (core/window.lua), named in the
--- header's own words (L.REPORT_BUG), so a language pack's sentence and its
--- button always agree.
-local NOTICE_ICON_SIZE = Shared.WARNING_ICON_SIZE
-local NOTICE_ICON_TO_TEXT_GAP = 4
--- The first line on the icon's middle: GameFontNormal is FRIZQT at 12
--- (SystemFont_Shadow_Med1, Fonts.xml), so (16 - 12) / 2. By eye in the
--- client.
-local NOTICE_TEXT_DROP = 2
--- Between the notice and Raid controls: the filter panel's row padding, less
--- than the 20 between sections, so the notice reads as the tab's own line.
-local NOTICE_TO_SECTION_GAP = ROW_PADDING
-
---- The notice's height: its wrapped text below the drop, or the icon when
---- that is shorter. GetStringHeight is the wrapped height once the font
---- string has its width (Blizzard sizes its wrapped texts by it,
---- Blizzard_BNet/Mainline/BNet.lua:363), and readable: the text is our own
---- string, never a secret. Measured on every layout, so a font that arrived
---- late is caught on the next one.
-local function FitNotice(notice)
-	notice:SetHeight(math.max(NOTICE_ICON_SIZE, NOTICE_TEXT_DROP + notice.Text:GetStringHeight()))
-end
-
---- The notice row, `width` wide, a child of the scroll child, unanchored and
---- with no height yet. Holds Icon and Text.
-local function BuildNotice(child, width)
-	local notice = CreateFrame("Frame", nil, child)
-	notice:SetWidth(width)
-
-	local icon = notice:CreateTexture(nil, "ARTWORK")
-	icon:SetTexture(Shared.WARNING_ICON_FILE)
-	icon:SetSize(NOTICE_ICON_SIZE, NOTICE_ICON_SIZE)
-	icon:SetPoint("TOPLEFT", notice, "TOPLEFT", 0, 0)
-	notice.Icon = icon
-
-	-- A width of its own, so it wraps: two anchors would leave the wrap to a
-	-- layout pass that has not run when the height is measured.
-	local text = notice:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-	text:SetPoint("TOPLEFT", icon, "TOPRIGHT", NOTICE_ICON_TO_TEXT_GAP, -NOTICE_TEXT_DROP)
-	text:SetWidth(width - NOTICE_ICON_SIZE - NOTICE_ICON_TO_TEXT_GAP)
-	text:SetJustifyH("LEFT")
-	text:SetWordWrap(true)
-	text:SetText(L.RAID_MANAGER_EXPERIMENTAL_NOTICE_FORMAT:format(L.REPORT_BUG))
-	notice.Text = text
-	-- Its height comes from child:LayOutSections (FitNotice), run at build.
-	return notice
-end
 
 -------------------------------------------------------
 ---------- My templates and Reset raid
@@ -206,10 +140,11 @@ Shared.DefineSavedNamesPopup(MY_TEMPLATES)
 
 -- Reset raid's question: Okay puts every part back to its default, Cancel
 -- and Escape change nothing, and the saved templates are kept. No chat line,
--- as Reset filters prints none. The data, StaticPopup_Show's fourth argument,
--- is the Raid manager to reset (StaticPopup.lua:309). A popup of this kind
--- already showing is reused, Blizzard's StaticPopup_Show, so a second click
--- shows one.
+-- as Reset filters prints none. The data, LFGF.ShowPopup's fourth argument
+-- (StaticPopup_Show's, StaticPopup.lua:309), is the Raid manager to reset. A
+-- popup of this kind already showing is reused by Blizzard's StaticPopup_Show,
+-- and LFG Forever's own popup in Gamepad UI shows one at a time, so a second
+-- click shows one.
 StaticPopupDialogs[LFGF.RESET_RAID_POPUP] = {
 	text = L.RESET_RAID_CONFIRM,
 	button1 = L.OKAY,
@@ -269,7 +204,7 @@ local function BuildTemplateControls(manager, section)
 	end
 
 	manager.ResetRaidLink = Shared.AddHeaderLink(section, L.RESET_RAID, function()
-		StaticPopup_Show(LFGF.RESET_RAID_POPUP, nil, nil, manager)
+		LFGF.ShowPopup(LFGF.RESET_RAID_POPUP, nil, nil, manager)
 	end)
 
 	local controls = Shared.BuildSavedNames(section, manager.ResetRaidLink, MY_TEMPLATES,
@@ -483,27 +418,83 @@ local function BuildSendLootRules(manager, section, autoRespond)
 	manager.SendLootRulesButton = button
 end
 
+--- The title, what it does, and in red why it is greyed, then the raid
+--- members in combat when that is why, each in white. Shown on a greyed
+--- button too (SetMotionScriptsWhileDisabled); the template's own OnLeave
+--- hides it.
+local function ShowApplyGroupsTooltip(button)
+	local can, reason, names = LFGF.RaidApplyGroupsState()
+	LFGF.ShowTooltip(button, L.RAID_APPLY_GROUPS, L.RAID_APPLY_GROUPS_TOOLTIP)
+	if not can then
+		AddRedLine(reason)
+		for _, name in ipairs(names or {}) do
+			GameTooltip_AddHighlightLine(GameTooltip, name)
+		end
+	end
+	GameTooltip:Show()
+end
+
+--- The Apply groups button, right of `sendLootRules`, the search row's gap
+--- apart: it moves the raid's players into the groups the grid plans for
+--- them (core/raidapplygroups.lua), lit only while that can run.
+local function BuildApplyGroups(manager, section, sendLootRules)
+	local button = CreateFrame("Button", nil, section.Content, "UIPanelButtonTemplate")
+	button:SetHeight(AUTO_RESPOND_HEIGHT)
+	button.fitTextWidthPadding = AUTO_RESPOND_LABEL_PADDING
+	button:SetTextToFit(L.RAID_APPLY_GROUPS)
+	button:SetPoint("LEFT", sendLootRules, "RIGHT", LFGF.SEARCH_ROW_GAP, 0)
+	button:SetMotionScriptsWhileDisabled(true)
+	button:SetScript("OnEnter", ShowApplyGroupsTooltip)
+
+	--- Lit while Apply groups can run, and the tooltip drawn again when this
+	--- button owns it. While hidden it waits for its OnShow: a raid's
+	--- UNIT_FLAGS come often.
+	local function Update(self)
+		self:SetEnabled((LFGF.RaidApplyGroupsState()))
+		if GameTooltip:IsOwned(self) then
+			ShowApplyGroupsTooltip(self)
+		end
+	end
+	button:SetScript("OnShow", Update)
+	EventRegistry:RegisterCallback(LFGF.EVENT_RAID_APPLY_GROUPS_CHANGED, function()
+		if button:IsVisible() then
+			Update(button)
+		end
+	end, button)
+
+	-- A greyed button fires no OnClick. Starting a run raises
+	-- EVENT_RAID_APPLY_GROUPS_CHANGED, which greys it.
+	button:SetScript("OnClick", function()
+		LFGF.PlayClick()
+		LFGF.ApplyRaidGroups()
+	end)
+	Update(button)
+	manager.ApplyGroupsButton = button
+end
+
 --- How wide Raid controls' row of buttons is, for the filter panel's width
 --- measure (MeasureLayout, core/filterpanel.lua), which hands over its own way
 --- of measuring a text in a font: the labels' inset, Auto-respond at its
---- longer label, the gap, Send loot rules, each label with the 16 beside it,
---- in the template's own font, GameFontNormal (Blizzard's FitToText measures
---- Auto-respond's label before its white font is set; both are the same face
---- and size).
---- So a language pack's longer words widen the panel instead of running Send
---- loot rules past the section's edge.
+--- longer label, the gap, Send loot rules, the gap, Apply groups, each label
+--- with the 16 beside it, in the template's own font, GameFontNormal
+--- (Blizzard's FitToText measures Auto-respond's label before its white font
+--- is set; both are the same face and size).
+--- So a language pack's longer words widen the panel instead of running Apply
+--- groups past the section's edge.
 function LFGF.RaidControlsRowWidth(Width)
 	local autoRespond = math.max(Width(L.RAID_AUTO_RESPOND_OFF, "GameFontNormal"),
 		Width(L.RAID_AUTO_RESPOND_ON, "GameFontNormal"))
 	return Shared.ROW_LABEL_INSET_X + autoRespond + AUTO_RESPOND_LABEL_PADDING
 		+ LFGF.SEARCH_ROW_GAP + Width(L.RAID_SEND_LOOT_RULES, "GameFontNormal")
 		+ AUTO_RESPOND_LABEL_PADDING
+		+ LFGF.SEARCH_ROW_GAP + Width(L.RAID_APPLY_GROUPS, "GameFontNormal")
+		+ AUTO_RESPOND_LABEL_PADDING
 end
 
 --- Build the Raid manager tab's content for `panel`, the filter panel, whose
 --- measured width decides the sections'. Returns the frame, unanchored, with
---- ScrollFrame, ScrollBar, ScrollChild, ExperimentalNotice, ControlsSection,
---- SettingsSection and GroupsSection; on
+--- ScrollFrame, ScrollBar, ScrollChild, ControlsSection, SettingsSection and
+--- GroupsSection; on
 --- the Raid controls title line, ResetRaidLink, TemplatesDropdown,
 --- SaveNewTemplateLink and TemplatesSeparators; in its body,
 --- AutoRespondButton and SendLootRulesButton; and the methods
@@ -534,11 +525,6 @@ function LFGF.CreateRaidManager(panel)
 	scrollFrame:SetScrollChild(child)
 	manager.ScrollChild = child
 
-	local notice = BuildNotice(child, width)
-	notice:SetPoint("TOPLEFT", child, "TOPLEFT", 0, 0)
-	manager.ExperimentalNotice = notice
-	child.Notice = notice
-
 	-- Raid controls first, the author's request: its title line holds My
 	-- templates and Reset raid, its body the Auto-respond button (below).
 	local controlsSection = Shared.BuildSection(child, L.RAID_CONTROLS_SECTION_TITLE,
@@ -552,10 +538,9 @@ function LFGF.CreateRaidManager(panel)
 	manager.GroupsSection = groupsSection
 	child.Sections = { controlsSection, settingsSection, groupsSection }
 
-	--- Fit the notice to its text, stack the sections under it, the first at
-	--- NOTICE_TO_SECTION_GAP, each later one off the one above's StackAnchor
-	--- (its content, or its rule while collapsed) at SECTION_TOP_GAP, and
-	--- make the child exactly as tall as the notice and the stack, so
+	--- Stack the sections from the child's top, each later one off the one
+	--- above's StackAnchor (its content, or its rule while collapsed) at
+	--- SECTION_TOP_GAP, and make the child exactly as tall as the stack, so
 	--- the scroll frame scrolls just that far. Run at build, by every section
 	--- header's click (filterpanel_shared.lua, ToggleSection) and by the grid
 	--- whenever the plan changes.
@@ -565,14 +550,17 @@ function LFGF.CreateRaidManager(panel)
 	--- and pinning the child to its last section would be the cycle the
 	--- client refuses (filterpanel_shared.lua, BuildSection).
 	function child:LayOutSections()
-		FitNotice(self.Notice)
-		local above, gap = self.Notice, NOTICE_TO_SECTION_GAP
-		local height = self.Notice:GetHeight()
+		local above, height = nil, 0
 		for _, section in ipairs(self.Sections) do
 			section:ClearAllPoints()
-			section:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -gap)
-			height = height + gap + section:GetHeight()
-			above, gap = section.StackAnchor, SECTION_TOP_GAP
+			if above then
+				section:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -SECTION_TOP_GAP)
+				height = height + SECTION_TOP_GAP
+			else
+				section:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
+			end
+			height = height + section:GetHeight()
+			above = section.StackAnchor
 		end
 		self:SetHeight(height)
 	end
@@ -591,6 +579,7 @@ function LFGF.CreateRaidManager(panel)
 	BuildTemplateControls(manager, controlsSection)
 	BuildAutoRespond(manager, controlsSection)
 	BuildSendLootRules(manager, controlsSection, manager.AutoRespondButton)
+	BuildApplyGroups(manager, controlsSection, manager.SendLootRulesButton)
 
 	-- The loot rules (core/raidmanager_config.lua): they give Raid settings
 	-- its height and lay the stack out again whenever a row comes or goes.

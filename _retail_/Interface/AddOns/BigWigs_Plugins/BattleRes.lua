@@ -81,6 +81,7 @@ do
 		durationAlign = "LEFT",
 		chargesAlign = "RIGHT",
 		monochrome = false,
+		slugRendering = false,
 		outline = "OUTLINE",
 		borderName = "Solid",
 		borderColor = {0, 0, 0, 1},
@@ -269,8 +270,11 @@ do
 			plugin.db.profile.borderSize = defaultDB.borderSize
 			plugin.db.profile.borderOffset = defaultDB.borderOffset
 		end
-		if not LibSharedMedia:IsValid("sound", plugin.db.profile.newResAvailableSound) then
-			plugin.db.profile.newResAvailableSound = defaultDB.newResAvailableSound
+		if plugin.db.profile.newResAvailableSound ~= "None" then
+			local newResAvailableSoundPath = LibSharedMedia:IsValid("sound", plugin.db.profile.newResAvailableSound) and LibSharedMedia:Fetch("sound", plugin.db.profile.newResAvailableSound)
+			if not newResAvailableSoundPath or not BigWigsAPI.IsValidMediaPath(newResAvailableSoundPath) then
+				plugin.db.profile.newResAvailableSound = defaultDB.newResAvailableSound
+			end
 		end
 	end
 	ProfileUtils.SetPreset = function(mode)
@@ -318,6 +322,7 @@ do
 		plugin.db.profile.fontName = defaultDB.fontName
 		plugin.db.profile.outline = defaultDB.outline
 		plugin.db.profile.monochrome = defaultDB.monochrome
+		plugin.db.profile.slugRendering = defaultDB.slugRendering
 		ResetColor(plugin.db.profile.borderColor, defaultDB.borderColor)
 		plugin.db.profile.borderName = defaultDB.borderName
 		plugin.db.profile.borderOffset = defaultDB.borderOffset
@@ -405,6 +410,13 @@ do
 			fontFlags = "MONOCHROME"
 		elseif plugin.db.profile.outline ~= "NONE" then
 			fontFlags = plugin.db.profile.outline
+		end
+		if plugin.db.profile.slugRendering then
+			if not fontFlags then
+				fontFlags = "SLUG"
+			else
+				fontFlags = fontFlags .. ",SLUG"
+			end
 		end
 
 		battleResFrame.cdText:SetJustifyH(plugin.db.profile.durationAlign)
@@ -705,13 +717,21 @@ do
 						name = L.monochrome,
 						desc = L.monochromeDesc,
 						order = 6,
-						width = 2,
+						width = 1,
+						disabled = IsDisabled,
+					},
+					slugRendering = {
+						type = "toggle",
+						name = L.slugRendering,
+						desc = L.slugRenderingDesc,
+						order = 7,
+						width = 1,
 						disabled = IsDisabled,
 					},
 					borderColor = {
 						type = "color",
 						name = L.borderColor,
-						order = 7,
+						order = 8,
 						hasAlpha = true,
 						width = 1,
 						get = function()
@@ -723,7 +743,7 @@ do
 					borderSize = {
 						type = "range",
 						name = L.borderSize,
-						order = 8,
+						order = 9,
 						min = 1,
 						max = 32,
 						step = 1,
@@ -733,7 +753,7 @@ do
 					borderOffset = {
 						type = "range",
 						name = L.borderOffset,
-						order = 9,
+						order = 10,
 						min = 0,
 						max = 32,
 						step = 1,
@@ -743,7 +763,7 @@ do
 					borderName = {
 						type = "select",
 						name = L.borderName,
-						order = 10,
+						order = 11,
 						values = LibSharedMedia:List("border"),
 						get = function()
 							for i, v in next, LibSharedMedia:List("border") do
@@ -761,12 +781,12 @@ do
 					soundHeader = {
 						type = "header",
 						name = L.battleResPlaySound,
-						order = 11,
+						order = 12,
 					},
 					newResAvailableSound = {
 						type = "select",
 						name = L.sound,
-						order = 12,
+						order = 13,
 						get = soundGet,
 						set = soundSet,
 						values = LibSharedMedia:List("sound"),
@@ -778,7 +798,7 @@ do
 					resetHeader = {
 						type = "header",
 						name = "",
-						order = 13,
+						order = 14,
 					},
 					reset = {
 						type = "execute",
@@ -788,7 +808,7 @@ do
 							ProfileUtils.ResetGeneralSettings()
 							UpdateWidgets()
 						end,
-						order = 14,
+						order = 15,
 						disabled = IsDisabled,
 					},
 					resetAll = {
@@ -799,7 +819,7 @@ do
 							ProfileUtils.ResetSettings()
 							UpdateWidgets()
 						end,
-						order = 15,
+						order = 16,
 						disabled = IsDisabled,
 					},
 				},

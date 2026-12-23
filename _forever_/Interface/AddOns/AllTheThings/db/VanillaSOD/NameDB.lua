@@ -1,4 +1,4 @@
-﻿---@diagnostic disable: deprecated
+---@diagnostic disable: deprecated
 if not (C_Seasons and C_Seasons.GetActiveSeason() == 2) then return end
 -----------------------------------------------------------------
 --           N A M E   D A T A B A S E   M O D U L E           --
@@ -529,7 +529,6 @@ _.Modules.Events.SetEventInformation(13, {
 	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=5,monthDay=1,weekday=7,year=2027},{hour=23,minute=59,month=5,monthDay=7,weekday=6,year=2027})
 })
 _.Modules.Events.SetEventInformation(1, {
-	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=11,monthDay=30,weekday=2,year=2026},{hour=0,minute=0,month=12,monthDay=7,weekday=2,year=2026},{remappedID=375}),
 	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=12,monthDay=14,weekday=2,year=2026},{hour=0,minute=0,month=12,monthDay=21,weekday=2,year=2026},{remappedID=374}),
 	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=12,monthDay=28,weekday=2,year=2026},{hour=0,minute=0,month=1,monthDay=4,weekday=2,year=2027},{remappedID=375}),
 	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=1,monthDay=11,weekday=2,year=2027},{hour=0,minute=0,month=1,monthDay=18,weekday=2,year=2027},{remappedID=374}),
@@ -555,7 +554,8 @@ _.Modules.Events.SetEventInformation(1, {
 	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=10,monthDay=18,weekday=2,year=2027},{hour=0,minute=0,month=10,monthDay=25,weekday=2,year=2027},{remappedID=374}),
 	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=11,monthDay=1,weekday=2,year=2027},{hour=0,minute=0,month=11,monthDay=8,weekday=2,year=2027},{remappedID=375}),
 	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=11,monthDay=15,weekday=2,year=2027},{hour=0,minute=0,month=11,monthDay=22,weekday=2,year=2027},{remappedID=374}),
-	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=11,monthDay=29,weekday=2,year=2027},{hour=0,minute=0,month=12,monthDay=6,weekday=2,year=2027},{remappedID=375})
+	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=11,monthDay=29,weekday=2,year=2027},{hour=0,minute=0,month=12,monthDay=6,weekday=2,year=2027},{remappedID=375}),
+	_.Modules.Events.CreateSchedule({hour=0,minute=0,month=12,monthDay=13,weekday=2,year=2027},{hour=0,minute=0,month=12,monthDay=20,weekday=2,year=2027},{remappedID=374})
 })
 -- Filter Database Module
 _.FilterConstants = {
@@ -1184,6 +1184,18 @@ local ObjectNames = {
 	[142487] = "The Sparklematic 5200",
 	[142696] = "Matrix Punchograph 3005-D",
 	[142702] = "Venom Bottle",
+	[142703] = "Venom Bottle",
+	[142704] = "Venom Bottle",
+	[142705] = "Venom Bottle",
+	[142706] = "Venom Bottle",
+	[142707] = "Venom Bottle",
+	[142708] = "Venom Bottle",
+	[142709] = "Venom Bottle",
+	[142710] = "Venom Bottle",
+	[142711] = "Venom Bottle",
+	[142712] = "Venom Bottle",
+	[142713] = "Venom Bottle",
+	[142714] = "Venom Bottle",
 	[142715] = "Tablet of Theka",
 	[142958] = "Feralas: A History",
 	[143980] = "Gordunni Scroll",
@@ -1466,9 +1478,13 @@ local ObjectNames = {
 	[177786] = "Rackmore's Chest",
 	[177787] = "Rackmore's Log",
 	[177789] = "Augustus' Receipt Book",
+	[177790] = "Strange Lockbox",
+	[177792] = "Strange Lockbox",
+	[177794] = "Strange Lockbox",
 	[177804] = "Mangled Human Remains",
 	[177805] = "Mangled Human Remains",
 	[177806] = "Mangled Human Remains",
+	[177844] = "Strange Lockbox",
 	[177904] = "Wanted Poster: Besseleth",
 	[177926] = "Gaea Seed",
 	[177929] = "Gaea Dirt Mound",
@@ -1525,6 +1541,8 @@ local ObjectNames = {
 	[179827] = "Wanted/Missing/Lost & Found",
 	[179879] = "Orb of Command",
 	[179880] = "Drakkisath's Brand",
+	[179908] = "Slagtree's Lost Tools",
+	[179910] = "Lard's Picnic Basket",
 	[179913] = "Call to Arms!",
 	[179914] = "Pile of Bones",
 	[179915] = "Pile of Skulls",
@@ -1728,6 +1746,11 @@ local ObjectNames = {
 	[424075] = "Quadrangulation Beacon 002",
 	[424076] = "Quadrangulation Beacon 003",
 	[424077] = "Quadrangulation Beacon 004",
+	[424264] = "Grave",
+	[424265] = "Grave",
+	[424266] = "Grave",
+	[424267] = "Grave",
+	[424373] = "Scarlet Banner",
 	[433596] = "Spellbound War Chest",
 	[439557] = "Nightmare Moss",
 	[439558] = "Cold Iron Deposit",
@@ -2484,6 +2507,18 @@ local ObjectModels = {
 	[142487] = 201020,
 	[142696] = 201022,
 	[142702] = 198061,
+	[142703] = 198061,
+	[142704] = 198061,
+	[142705] = 198061,
+	[142706] = 198061,
+	[142707] = 198061,
+	[142708] = 198061,
+	[142709] = 198061,
+	[142710] = 198061,
+	[142711] = 198061,
+	[142712] = 198061,
+	[142713] = 198061,
+	[142714] = 198061,
 	[142715] = 200640,
 	[142958] = 200913,
 	[143980] = 198455,
@@ -2759,9 +2794,13 @@ local ObjectModels = {
 	[177786] = 196987,
 	[177787] = 200910,
 	[177789] = 198030,
+	[177790] = 196976,
+	[177792] = 196976,
+	[177794] = 196976,
 	[177804] = 199671,
 	[177805] = 199671,
 	[177806] = 199671,
+	[177844] = 196976,
 	[177904] = 191094,
 	[177926] = 202297,
 	[177929] = 202605,
@@ -2816,6 +2855,8 @@ local ObjectModels = {
 	[179827] = 199473,
 	[179879] = 203892,
 	[179880] = 219250,
+	[179908] = 197640,
+	[179910] = 200375,
 	[179913] = 199475,
 	[179914] = 200638,
 	[179915] = 200638,
@@ -3010,6 +3051,11 @@ local ObjectModels = {
 	[424075] = 197768,
 	[424076] = 197768,
 	[424077] = 197768,
+	[424264] = 190635,
+	[424265] = 189541,
+	[424266] = 189534,
+	[424267] = 189541,
+	[424373] = 197982,
 	[433596] = 196987,
 	[439557] = 219463,
 	[439558] = 219532,
@@ -3089,7 +3135,7 @@ local phases = {
 	},
 	[4] = {
 		name = "PvP Elite/Gladiator",
-		description = "|cFFFFAAAAThis can no longer be purchased or unlocked as Transmog unless you have the required PvP Title, required PvP Rating or were in the Top % of that season.|r",
+		description = "|cFFFFAAAAThis can no longer be purchased or unlocked as Transmog unless you have the required PvP title or rating, or met that season's ranking cutoff.|r",
 		state = 2,
 	},
 	[5] = {
@@ -11075,20 +11121,20 @@ L.QUEST_NAMES = {
 end
 -- Add a Header & Filter debugger
 setmetatable(_.FilterConstants, {
-    __index = function(t, key)
-	    if key == "ToDebugString" then return end
-        _.print("MISSING FilterConstant:", key);
-        rawset(t, key, -9999999999);
-        return -9999999999;
-    end
+	__index = function(t, key)
+		if key == "ToDebugString" then return end
+		_.print("MISSING FilterConstant:", key);
+		rawset(t, key, -9999999999);
+		return -9999999999;
+	end
 })
 setmetatable(_.HeaderConstants, {
-    __index = function(t, key)
-	    if key == "ToDebugString" then return end
-        _.print("MISSING HeaderConstant:", key);
-        rawset(t, key, -9999999999);
-        return -9999999999;
-    end
+	__index = function(t, key)
+		if key == "ToDebugString" then return end
+		_.print("MISSING HeaderConstant:", key);
+		rawset(t, key, -9999999999);
+		return -9999999999;
+	end
 })
 -- Tables which the language files (Locales) add their translations to
 _.LocalizationTables = { ObjectNames = ObjectNames, phases = phases, achievements = achievements, achievementCategories = achievementCategories, achievementCriterias = achievementCriterias }

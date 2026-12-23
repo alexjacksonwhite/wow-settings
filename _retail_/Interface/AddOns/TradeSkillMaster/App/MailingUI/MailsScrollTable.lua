@@ -23,7 +23,7 @@ local COL_INFO = {
 	items = {
 		title = L["Items"],
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableTooltipLinking = true,
 		disableHiding = true,
@@ -31,16 +31,17 @@ local COL_INFO = {
 	sender = {
 		title = L["Sender"],
 		justifyH = "LEFT",
+		cellType = "TEXT",
 	},
 	expires = {
 		title = L["Expires"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "TEXT",
 	},
 	money = {
 		title = L["Gold"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 }
 
@@ -169,7 +170,6 @@ end
 
 function MailsScrollTable.__protected:_CreateHeaderCell(info)
 	local cell = self.__super:_CreateHeaderCell(info)
-	cell.titleText:TSMSetFont("body/regular/x-small")
 	cell.titleText:SetJustifyH(info.justifyH)
 	return cell
 end
@@ -245,7 +245,7 @@ function MailsScrollTable.__protected:_GetItemsText(index, subject)
 
 	local texture = iconItem and ItemInfo.GetTexture(iconItem)
 	if texture then
-		items = "|T"..texture..":12|t "..items
+		items = "|T"..texture..":14|t "..items
 	end
 	return items
 end

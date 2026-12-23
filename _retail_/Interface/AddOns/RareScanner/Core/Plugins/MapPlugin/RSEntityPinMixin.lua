@@ -25,6 +25,7 @@ local RSEntityStateHandler = private.ImportLib("RareScannerEntityStateHandler")
 
 -- RareScanner general libraries
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSIcons = private.ImportLib("RareScannerIcons")
 local RSConstants = private.ImportLib("RareScannerConstants")
 
 RSEntityPinMixin = CreateFromMixins(RSPinMixin);
@@ -37,7 +38,7 @@ end
 function RSEntityPinMixin:OnAcquired(POI, dataProvider)
 	RSPinMixin.OnAcquired(self, POI, dataProvider)
 	self:SetFrameLevel(self:GetParent():GetFrameLevel() + 100)
-	self.Texture:SetTexture(POI.Texture)
+	RSIcons.SetTexture(self.Texture, POI)
 	local scale = RSConfigDB.GetIconsWorldMapScale()
 	self.Texture:SetScale(scale)
 	self.IconTexture:SetAtlas(POI.iconAtlas)
@@ -171,10 +172,7 @@ function RSEntityPinMixin:ShowOverlay()
 		end
 		
 		-- Adds the new one
-		for _, coordinates in ipairs (overlay) do
-			local x, y = strsplit("-", coordinates)
-			self:GetMap():AcquirePin("RSOverlayTemplate", RSUtils.FixCoord(x), RSUtils.FixCoord(y), r, g, b, self.groupPin and self.POI or self, self.groupPin);
-		end
+		self:GetMap():AcquirePin("RSOverlayTemplate", overlay, r, g, b, self.groupPin and self.POI or self, self.groupPin);
 		
 		-- Adds the new one to the minimap
 		if (not hasOverlayActive) then

@@ -1562,57 +1562,73 @@ BigWigs:AddSounds("Tol Dagor Trash", {
 
 BigWigs:AddColors("Elder Leaxa", {
 	[260879] = "red",
-	[260894] = "orange",
+	[260894] = "yellow",
 	[264603] = "cyan",
-	[264757] = "yellow",
+	[264747] = "orange",
+	[264757] = "orange",
+	[1328533] = {"blue","yellow"},
 })
 
 BigWigs:AddSounds("Elder Leaxa", {
 	[260879] = "alert",
 	[260894] = "alarm",
 	[264603] = "long",
+	[264747] = "alarm",
 	[264757] = "alarm",
+	[1328533] = "info",
 })
 
 BigWigs:AddColors("Cragmaw the Infested", {
+	[260290] = "yellow",
 	[260292] = "yellow",
 	[260333] = "orange",
 	[260793] = "purple",
 })
 
 BigWigs:AddSounds("Cragmaw the Infested", {
+	[260290] = "alert",
 	[260292] = "alert",
 	[260333] = "long",
 	[260793] = "alarm",
 })
 
 BigWigs:AddColors("Sporecaller Zancha", {
+	[259717] = {"blue","orange"},
 	[259718] = {"blue","orange"},
 	[259732] = "red",
 	[259830] = "cyan",
 	[272457] = "purple",
+	[273271] = "yellow",
 	[273285] = "yellow",
 })
 
 BigWigs:AddSounds("Sporecaller Zancha", {
+	[259717] = "alarm",
 	[259718] = {"alarm","warning"},
-	[259732] = "alarm",
+	[259732] = {"alarm","long"},
 	[259830] = "info",
 	[272457] = "alert",
+	[273271] = "info",
 	[273285] = "long",
 })
 
 BigWigs:AddColors("Unbound Abomination", {
 	[269301] = {"blue","orange"},
 	[269310] = "green",
+	[269842] = "red",
 	[269843] = "red",
+	[1331874] = "green",
+	[1331889] = "yellow",
 	["stages"] = {"cyan","yellow"},
 })
 
 BigWigs:AddSounds("Unbound Abomination", {
 	[269301] = {"alarm","warning"},
 	[269310] = "long",
+	[269842] = "warning",
 	[269843] = "warning",
+	[1331874] = "long",
+	[1331889] = "info",
 	["stages"] = "info",
 })
 

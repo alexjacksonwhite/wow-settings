@@ -168,11 +168,11 @@ function RSConfigDB.SetSoundPlayedWithNpcs(value)
 end
 
 function RSConfigDB.GetSoundVolume()
-	return private.db.sound.soundVolume
+	return private.db.sound.soundVolumeLevel
 end
 
 function RSConfigDB.SetSoundVolume(value)
-	private.db.sound.soundVolume = value
+	private.db.sound.soundVolumeLevel = value
 end
 
 function RSConfigDB.GetSoundChannel()
@@ -480,9 +480,14 @@ function RSConfigDB.IsNpcFiltered(npcID)
 	if (filterType and filterType == RSConstants.ENTITY_FILTER_ALL) then
 		return true
 	end
-	
-	-- If filtering by reputation
+
+	-- If filtering by minievent
 	local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
+	if (npcInfo and RSConfigDB.IsMinieventNpcFilterEnabled(npcInfo.minieventID)) then
+		return true
+	end
+
+	-- If filtering by reputation
 	if (npcInfo and RSConfigDB.IsWeeklyRepNpcFilterEnabled()) then
 		-- Monozone
 		if (RSNpcDB.IsInternalNpcMonoZone(npcID) and not RSUtils.Contains(RSConstants.IGNORE_NPCS_REPUTATION, npcID) and not RSUtils.Contains(RSConstants.MAPS_WITHOUT_WARBAND_REPUTATION, npcInfo.zoneID) and RSUtils.Contains(RSConstants.CONTINENTS_WARBAND_REPUTATION, RSMapDB.GetContinentOfMap(npcInfo.zoneID))) then
@@ -654,6 +659,16 @@ function RSConfigDB.SetWeeklyRepNpcFilterEnabled(value)
 	private.db.rareFilters.filterWeeklyRep = value
 end
 
+function RSConfigDB.IsMinieventNpcFilterEnabled(minieventID)
+	return minieventID ~= nil and private.db.rareFilters.filteredMinievents[minieventID] == true
+end
+
+function RSConfigDB.SetMinieventNpcFilterEnabled(minieventID, value)
+	if (minieventID) then
+		private.db.rareFilters.filteredMinievents[minieventID] = value
+	end
+end
+
 function RSConfigDB.IsShowingFriendlyNpcs()
 	return private.db.map.displayFriendlyNpcIcons
 end
@@ -814,8 +829,13 @@ function RSConfigDB.IsContainerFiltered(containerID)
 	if (not containerInfo) then
 		return false
 	end
-	
-	-- If filtering by repeatable 
+
+	-- If filtering by minievent
+	if (RSConfigDB.IsMinieventContainerFilterEnabled(containerInfo.minieventID)) then
+		return true
+	end
+
+	-- If filtering by repeatable
 	if (RSConfigDB.IsRepeatableContainerFilterEnabled() and containerInfo.repeatable and not containerInfo.prof) then
 		return true
 	end
@@ -1034,6 +1054,16 @@ end
 
 function RSConfigDB.SetRepeatableContainerFilterEnabled(value)
 	private.db.containerFilters.filterRepeatable = value
+end
+
+function RSConfigDB.IsMinieventContainerFilterEnabled(minieventID)
+	return minieventID ~= nil and private.db.containerFilters.filteredMinievents[minieventID] == true
+end
+
+function RSConfigDB.SetMinieventContainerFilterEnabled(minieventID, value)
+	if (minieventID) then
+		private.db.containerFilters.filteredMinievents[minieventID] = value
+	end
 end
 
 ---============================================================================
@@ -1404,6 +1434,14 @@ end
 
 function RSConfigDB.SetNumItemsPerRow(value)
 	private.db.loot.numItemsPerRow = value
+end
+
+function RSConfigDB.GetLootOrder()
+	return private.db.loot.lootOrder
+end
+
+function RSConfigDB.SetLootOrder(value)
+	private.db.loot.lootOrder = value
 end
 
 function RSConfigDB:GetLootTooltipPosition()
@@ -2066,6 +2104,34 @@ function RSConfigDB.SetIconsWorldMapScale(value)
 end
 
 ---============================================================================
+-- Icon styles
+---============================================================================
+
+function RSConfigDB.GetNpcIconStyle()
+	return private.db.map.npcIconStyle
+end
+
+function RSConfigDB.SetNpcIconStyle(value)
+	private.db.map.npcIconStyle = value
+end
+
+function RSConfigDB.GetContainerIconStyle()
+	return private.db.map.containerIconStyle
+end
+
+function RSConfigDB.SetContainerIconStyle(value)
+	private.db.map.containerIconStyle = value
+end
+
+function RSConfigDB.GetEventIconStyle()
+	return private.db.map.eventIconStyle
+end
+
+function RSConfigDB.SetEventIconStyle(value)
+	private.db.map.eventIconStyle = value
+end
+
+---============================================================================
 -- Worldmap tooltips
 ---============================================================================
 
@@ -2214,6 +2280,14 @@ function RSConfigDB.GetWorldMapOverlayColour(id)
 	end
 	
 	return nil
+end
+
+function RSConfigDB.GetWorldMapOverlayBorderThickness()
+	return private.db.map.overlayBorderThickness
+end
+
+function RSConfigDB.SetWorldMapOverlayBorderThickness(value)
+	private.db.map.overlayBorderThickness = value
 end
 
 ---============================================================================

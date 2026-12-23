@@ -653,6 +653,24 @@ table.insert(MM.CharacterMigrations,
   )
 )
 
+table.insert(MM.CharacterMigrations,
+  AutoBiographer_Migration:New(
+    26,
+    function(eventManager, controller)
+      local types = AutoBiographerEnum.OtherPlayerTrackingType
+      for _, level in pairs(controller.CharacterData.Levels) do
+        for _, statistics in pairs(level.OtherPlayerStatisticsByOtherPlayer or {}) do
+          for _, trackingType in ipairs({ types.BuffsGivenToPlayerNotGrouped, types.BuffsGivenToPlayerWhileGrouped }) do
+            if (type(statistics[trackingType]) == "number") then
+              statistics[trackingType] = { [0] = statistics[trackingType] }
+            end
+          end
+        end
+      end
+    end
+  )
+)
+
 -- *** Account Migrations ***
 -- Released account settings have no independent version; nil starts at 0.
 table.insert(MM.AccountMigrations,
@@ -713,6 +731,22 @@ table.insert(MM.AccountMigrations,
     4,
     function(eventManager, controller)
       AddMissing(AutoBiographer_Settings.Options, { ShowWorldMapEventButton = true })
+    end,
+    "Account"
+  )
+)
+
+table.insert(MM.AccountMigrations,
+  AutoBiographer_Migration:New(
+    5,
+    function(eventManager, controller)
+      local options = AutoBiographer_Settings.Options
+      if (options.OfferToShareMajorMilestones == nil) then
+        options.OfferToShareMajorMilestones = not not (options.ShareMilestonesInGuild or options.ShareMilestonesAsEmotes)
+      end
+      options.ShareMilestonesInGuild = nil
+      options.ShareMilestonesAsEmotes = nil
+      options.MilestoneSharingPrompted = nil
     end,
     "Account"
   )

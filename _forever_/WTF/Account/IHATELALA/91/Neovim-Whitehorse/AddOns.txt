@@ -52,3 +52,5 @@ Blizzard_CompactRaidFrames: enabled
 !ImprovedErrorFrame: disabled
 Blizzard_CombatText: enabled
 AllTheThings: disabled
+LittleWigs_Forever: enabled
+BigWigs_Forever: enabled

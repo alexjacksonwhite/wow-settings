@@ -22,6 +22,64 @@ local function CopyTable(t)
     for k, v in pairs(t) do out[k] = type(v) == "table" and CopyTable(v) or v end
     return out
 end
+
+
+
+
+
+
+
+
+
+
+
+local WSKILL_ORDER = { "DAGGER", "FIST", "AXE", "MACE", "SWORD", "AXE2", "MACE2", "SWORD2", "POLEARM", "BOW", "FERAL" }
+local WSKILL_ONEHAND = { AXE = true, MACE = true, SWORD = true }
+local WSKILL_WORDS = {
+    enUS = { two = "two-handed",
+        DAGGER = { { "increased daggers +" } }, FIST = { { "increased fist weapons +" } }, AXE = { { "increased axes +" } },
+        MACE = { { "increased maces +" } }, SWORD = { { "increased swords +" } }, AXE2 = { { "increased two-handed axes +" } },
+        MACE2 = { { "increased two-handed maces +" } }, SWORD2 = { { "increased two-handed swords +" } },
+        POLEARM = { { "increased polearms +" } }, BOW = { { "increased bows +" } }, FERAL = { { "increased feral combat +" } } },
+    deDE = { two = "zweihand",
+        DAGGER = { { "dolche +" } }, FIST = { { "faustwaffen +" } }, AXE = { { "äxte +" }, { "Äxte +" } }, MACE = { { "streitkolben +" } },
+        SWORD = { { "schwerter +" } }, AXE2 = { { "zweihandäxte +" } }, MACE2 = { { "zweihandstreitkolben +" } },
+        SWORD2 = { { "zweihandschwerter +" } }, POLEARM = { { "stangenwaffen +" } }, BOW = { { "bögen +" } }, FERAL = { { "wilder kampf +" } } },
+    frFR = { two = "deux mains",
+        DAGGER = { { "dagues augment" } }, FIST = { { "pugilat augment" } }, AXE = { { "haches augment" } }, MACE = { { "masses augment" } },
+        SWORD = { { "épées augment" }, { "Épées augment" } }, AXE2 = { { "haches à deux mains" } }, MACE2 = { { "masses à deux mains" } },
+        SWORD2 = { { "épées à deux mains" }, { "Épées à deux mains" } }, POLEARM = { { "hast augment" } }, BOW = { { "arcs augment" } }, FERAL = { { "combat farouche" } } },
+    esES = { two = "dos manos",
+        DAGGER = { { "dagas +" } }, FIST = { { "armas de puño +" } }, AXE = { { "hachas +" } }, MACE = { { "mazas +" } },
+        SWORD = { { "espadas +" } }, AXE2 = { { "hachas de dos manos" } }, MACE2 = { { "mazas de dos manos" } },
+        SWORD2 = { { "espadas de dos manos" } }, POLEARM = { { "armas de asta" } }, BOW = { { "arcos +" } }, FERAL = { { "combate feral" } } },
+    ptBR = { two = "duas mãos",
+        DAGGER = { { "perícia em adagas" } }, FIST = { { "perícia em armas de punho" } }, AXE = { { "perícia em machados" } },
+        MACE = { { "perícia em maças" } }, SWORD = { { "perícia em espadas" } }, AXE2 = { { "perícia em machados de duas mãos" } },
+        MACE2 = { { "perícia em maças de duas mãos" } }, SWORD2 = { { "perícia em espadas de duas mãos" } },
+        POLEARM = { { "perícia em armas de haste" } }, BOW = { { "perícia em arcos" } }, FERAL = { { "combate feral" } } },
+    ruRU = { two = "двуручн",
+        DAGGER = { { "владени", "кинжал" } }, FIST = { { "владени", "кистев" } }, AXE = { { "владени", "топор" } },
+        MACE = { { "владени", "палиц" }, { "владени", "дробящ" } }, SWORD = { { "владени", "меч" } },
+        AXE2 = { { "владени", "двуручн", "топор" } }, MACE2 = { { "владени", "двуручн", "палиц" }, { "владени", "двуручн", "дробящ" } },
+        SWORD2 = { { "владени", "двуручн", "меч" } }, POLEARM = { { "владени", "древков" } }, BOW = { { "владени", "лук" } },
+        FERAL = { { "силу зверя" } } },
+    koKR = { two = "양손",
+        DAGGER = { { "단검류 숙련도" } }, FIST = { { "장착 무기류 숙련도" } }, AXE = { { "도끼류 숙련도" } }, MACE = { { "둔기류 숙련도" } },
+        SWORD = { { "도검류 숙련도" } }, AXE2 = { { "양손 도끼류 숙련도" } }, MACE2 = { { "양손 둔기류 숙련도" } },
+        SWORD2 = { { "양손 도검류 숙련도" } }, POLEARM = { { "장창류 숙련도" } }, BOW = { { "활류 숙련도" } }, FERAL = { { "야성이" } } },
+    zhCN = { two = "双手",
+        DAGGER = { { "匕首", "技能" } }, FIST = { { "拳套", "技能" } }, AXE = { { "斧", "技能" } }, MACE = { { "锤", "技能" } },
+        SWORD = { { "剑", "技能" } }, AXE2 = { { "双手斧", "技能" } }, MACE2 = { { "双手锤", "技能" } }, SWORD2 = { { "双手剑", "技能" } },
+        POLEARM = { { "长柄", "技能" } }, BOW = { { "弓", "技能" } }, FERAL = { { "野性战斗" } } },
+    zhTW = { two = "雙手",
+        DAGGER = { { "匕首", "技能" } }, FIST = { { "拳套", "技能" } }, AXE = { { "斧", "技能" } }, MACE = { { "錘", "技能" } },
+        SWORD = { { "劍", "技能" } }, AXE2 = { { "雙手斧", "技能" } }, MACE2 = { { "雙手錘", "技能" } }, SWORD2 = { { "雙手劍", "技能" } },
+        POLEARM = { { "長柄", "技能" } }, BOW = { { "弓", "技能" } }, FERAL = { { "野性戰鬥" } } },
+}
+local WSKILL_SET = {}
+for _, key in ipairs(WSKILL_ORDER) do WSKILL_SET[key] = true end
+
 local function Settings()
     ForeverDungeonJournalCharacterDB = ForeverDungeonJournalCharacterDB or {}
     local char = ForeverDungeonJournalCharacterDB
@@ -52,6 +110,7 @@ local function Settings()
     for key in pairs(db.armorTypes) do
         if key ~= "Cloth" and key ~= "Leather" and key ~= "Mail" and key ~= "Plate"
             and key ~= "Cloak" and key ~= "Ring" and key ~= "Neck" and key ~= "Trinket"
+            and key ~= "Idol" and key ~= "Libram" and key ~= "Totem"
             and key ~= "Head" and key ~= "Shoulder" and key ~= "Chest" and key ~= "Wrist"
             and key ~= "Hands" and key ~= "Waist" and key ~= "Legs" and key ~= "Feet" then db.armorTypes[key] = nil end
     end
@@ -69,6 +128,11 @@ local function Settings()
     if type(db.schools) ~= "table" then db.schools = {} end
     for key in pairs(db.schools) do
         if key ~= "FIRE" and key ~= "FROST" and key ~= "NATURE" and key ~= "SHADOW" and key ~= "ARCANE" and key ~= "HOLY" then db.schools[key] = nil end
+    end
+
+    if type(db.wskills) ~= "table" then db.wskills = {} end
+    for key in pairs(db.wskills) do
+        if not WSKILL_SET[key] then db.wskills[key] = nil end
     end
 
     if type(db.resists) ~= "table" then db.resists = {} end
@@ -137,16 +201,28 @@ end
 
 
 
-local JEWELRY_TYPES = { "Cloak", "Ring", "Neck", "Trinket" }
+
+
+
+
+
+
+local JEWELRY_TYPES = { "Cloak", "Ring", "Neck", "Trinket", "Idol", "Libram", "Totem" }
 local JEWELRY_SLOT = { Back = "Cloak", Finger = "Ring", Neck = "Neck", Trinket = "Trinket" }
-local ARMOR_CHOICES = { "Cloth", "Leather", "Mail", "Plate", "Cloak", "Ring", "Neck", "Trinket" }
+local RELIC_KIND = { Idol = "Idol", Libram = "Libram", Totem = "Totem" }
+local ARMOR_CHOICES = { "Cloth", "Leather", "Mail", "Plate", "Cloak", "Ring", "Neck", "Trinket", "Idol", "Libram", "Totem" }
 local ARMOR_LABEL_KEY = { Cloak = "LF_CLOAK", Ring = "LF_RING", Neck = "LF_NECK", Trinket = "LF_TRINKET" }
 local function JewelryType(item)
     local slot = type(item) == "table" and item[3]
     if type(slot) ~= "string" then return nil end
     local first = slot:match("^%s*([^,]+)")
     if not first then return nil end
-    return JEWELRY_SLOT[(first:gsub("%s+$", ""))]
+    first = first:gsub("%s+$", "")
+    if first == "Relic" then
+        local kind = slot:match(",%s*(.-)%s*$")
+        return kind and RELIC_KIND[kind] or nil
+    end
+    return JEWELRY_SLOT[first]
 end
 local function AnyJewelryTicked(t)
     for _, key in ipairs(JEWELRY_TYPES) do if t[key] then return true end end
@@ -276,6 +352,12 @@ local ARMOR = {
     Mail = { WARRIOR = 1, PALADIN = 1, HUNTER = 40, SHAMAN = 40 },
     Plate = { WARRIOR = 40, PALADIN = 40 },
     Shield = { WARRIOR = 1, PALADIN = 1, SHAMAN = 1 },
+
+
+
+    Idol = { DRUID = 1 },
+    Libram = { PALADIN = 1 },
+    Totem = { SHAMAN = 1 },
 }
 local ONE_HAND = {
 
@@ -340,7 +422,45 @@ local function ItemRequiredLevel(item)
     return nil
 end
 
+
+
+
+
+
+
+
+local EN_CLASS = { WARRIOR = "Warrior", PALADIN = "Paladin", HUNTER = "Hunter", ROGUE = "Rogue", PRIEST = "Priest",
+    SHAMAN = "Shaman", MAGE = "Mage", WARLOCK = "Warlock", DRUID = "Druid" }
+local function ClassLocked(item, class)
+    local id = item and item[1]
+    if type(id) == "number" and type(FDJ.TIER1_TOKENS) == "table" and type(FDJ.TIER1_GROUP) == "table" then
+        for _, slotTokens in ipairs(FDJ.TIER1_TOKENS) do
+            for group, tokenID in ipairs(slotTokens) do
+                if tokenID == id then return true, FDJ.TIER1_GROUP[class] == group end
+            end
+        end
+    end
+    for _, line in ipairs(type(item) == "table" and type(item.tip) == "table" and item.tip or {}) do
+        local list = type(line) == "string" and line:match("^Classes:%s*(.+)$")
+        if list and EN_CLASS[class] then
+            for name in list:gmatch("[^,]+") do
+                if name:match("^%s*(.-)%s*$") == EN_CLASS[class] then return true, true end
+            end
+            return true, false
+        end
+    end
+    return false
+end
+FDJ.LootFilterClassLocked = ClassLocked
+
 local function ClassCanUse(item)
+    do
+        local _, cls = UnitClass("player")
+        if cls then
+            local locked, ok = ClassLocked(item, cls)
+            if locked then return ok end
+        end
+    end
     local slotText = item and item[3]
     if type(slotText) ~= "string" or slotText == "" then return true end
     if IsRecipe(item) then return true end
@@ -384,6 +504,94 @@ local function SpellDamageLine(l)
 
     return lineSchool ~= nil and schoolsWanted[lineSchool] == true
 end
+local dodgedWords
+function FDJ.LootFilterDodgedLine(l)
+    if Has(l, "dodged or parried") or Has(l, "be dodged") or Has(l, "be parried") then return true end
+    if dodgedWords == nil then
+        dodgedWords = false
+        local locale = GetLocale and GetLocale() or "enUS"
+        if locale == "esMX" then locale = "esES" elseif locale == "ptPT" then locale = "ptBR" end
+        for _, row in pairs(FDJ.ITEM_PREVIEW_TEXTS or {}) do
+            if type(row) == "table" and type(row.enUS) == "string" and row.enUS:find("Reduces chance to be Dodged or Parried", 1, true) then
+                local t = type(row[locale]) == "string" and row[locale] or nil
+                local a, b
+                if t then a, b = t:match("^(.-){1}(.*)$") end
+                if a then
+                    local part = (#b > #a) and b or a
+                    part = part:gsub("^%%", ""):gsub("^%s+", ""):gsub("[%s%.]+$", "")
+                    part = part:gsub("\227\128\130$", "")
+                    if #part >= 8 then dodgedWords = part:lower() end
+                end
+                break
+            end
+        end
+    end
+    return dodgedWords and Has(l, dodgedWords) or false
+end
+
+
+
+
+
+
+
+
+local REFLECT_WORDS = {
+    enUS = { attacker = { "attacker" }, damage = { "damage" }, block = { "you block", "blocking" }, reflect = { "reflect" }, spell = { "spell" } },
+    deDE = { attacker = { "angreifer" }, damage = { "schaden" }, block = { "blockt", "blocken" }, reflect = { "reflekt" }, spell = { "zauber" } },
+    frFR = { attacker = { "assaillant", "attaquant" }, damage = { "dégâts" }, block = { "bloquez" }, reflect = { "renvoie", "réfléchi" }, spell = { "sort" } },
+    esES = { attacker = { "atacante" }, damage = { "daño" }, block = { "bloqueas" }, reflect = { "refleja" }, spell = { "hechizo" } },
+    ptBR = { attacker = { "atacante" }, damage = { "dano" }, block = { "bloqueia" }, reflect = { "reflet" }, spell = { "feitiço" } },
+    itIT = { attacker = { "attaccante", "aggressore" }, damage = { "danni", "danno" }, block = { "blocchi", "bloccare" }, reflect = { "riflett" }, spell = { "incantesim" } },
+    ruRU = { attacker = { "атакующ", "нападающ" }, damage = { "урон" }, block = { "блок" }, reflect = { "отраж" }, spell = { "заклинан" } },
+    koKR = { attacker = { "공격자" }, damage = { "피해" }, block = { "방패 막기" }, reflect = { "반사" }, spell = { "주문" } },
+    zhCN = { attacker = { "攻击者" }, damage = { "伤害" }, block = { "格挡" }, reflect = { "反射" }, spell = { "法术" } },
+    zhTW = { attacker = { "攻擊者" }, damage = { "傷害" }, block = { "格擋" }, reflect = { "反射" }, spell = { "法術" } },
+}
+local reflectSets
+local function AnyOf(line, list)
+    for _, w in ipairs(list or {}) do
+        if line:find(w, 1, true) then return true end
+    end
+    return false
+end
+function FDJ.LootFilterReflectLine(l)
+    if type(l) ~= "string" then return false end
+    if not reflectSets then
+        reflectSets = { REFLECT_WORDS.enUS }
+        local locale = GetLocale and GetLocale() or "enUS"
+        if locale == "esMX" then locale = "esES" elseif locale == "ptPT" then locale = "ptBR" end
+        if REFLECT_WORDS[locale] and locale ~= "enUS" then reflectSets[2] = REFLECT_WORDS[locale] end
+    end
+    for _, w in ipairs(reflectSets) do
+        local damage = AnyOf(l, w.damage)
+        if damage and (AnyOf(l, w.attacker) or AnyOf(l, w.block)) then return true end
+        if AnyOf(l, w.reflect) and (damage or AnyOf(l, w.spell)) then return true end
+    end
+    return false
+end
+do
+    local strings = {
+        enUS = { "Reflect Damage", "Damage back to attackers, when hit or when you block" },
+        deDE = { "Schadensreflexion", "Schaden zurück an Angreifer, bei Treffern oder beim Blocken" },
+        frFR = { "Renvoi de dégâts", "Dégâts renvoyés aux attaquants, quand vous êtes touché ou bloquez" },
+        esES = { "Reflejo de daño", "Daño devuelto a los atacantes, al recibir golpes o al bloquear" },
+        itIT = { "Riflessione danni", "Danni restituiti agli attaccanti, quando vieni colpito o blocchi" },
+        ptBR = { "Reflexão de dano", "Dano devolvido aos atacantes, ao ser atingido ou ao bloquear" },
+        ruRU = { "Отражение урона", "Урон атакующим при ударе по вам или при блоке" },
+        koKR = { "피해 반사", "공격받거나 방패 막기 시 공격자에게 피해" },
+        zhCN = { "反射伤害", "受到攻击或格挡时对攻击者造成伤害" },
+        zhTW = { "反射傷害", "受到攻擊或格擋時對攻擊者造成傷害" },
+    }
+    strings.esMX = strings.esES
+    for locale, pair in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t then
+            if t.LF_STAT_REFLECT == nil then t.LF_STAT_REFLECT = pair[1] end
+            if t.LF_STAT_REFLECT_TIP == nil then t.LF_STAT_REFLECT_TIP = pair[2] end
+        end
+    end
+end
 local STATS = {
     { key = "STR", global = "SPELL_STAT1_NAME", label = "Strength" },
     { key = "AGI", global = "SPELL_STAT2_NAME", label = "Agility" },
@@ -403,15 +611,75 @@ local STATS = {
     { key = "MP5", tip = "LF_STAT_MP5_TIP", test = function(l) return Has(l, "mana per 5") or Has(l, "mana every 5") end },
 
     { key = "HP5", tip = "LF_STAT_HP5_TIP", test = function(l) return Has(l, "health per 5") or Has(l, "health every 5") end },
+
+
+
+
+    { key = "DODGE", test = function(l)
+        if FDJ.LootFilterDodgedLine(l) then return true end
+        return Has(l, "chance to dodge") or Has(l, "chance to parry") or Has(l, "dodge rating") or Has(l, "parry rating")
+    end },
+
+    { key = "WSKILL", test = function(l) return FDJ.LootFilterWeaponSkillLine(l) end },
+    { key = "REFLECT", tip = "LF_STAT_REFLECT_TIP", test = function(l) return FDJ.LootFilterReflectLine(l) end },
 }
 FDJ.LOOT_FILTER_STATS = STATS
+
+
+
+local wskillsWanted
+local clientWords
+local function WSkillWords()
+    if clientWords == nil then
+        local locale = GetLocale and GetLocale() or "enUS"
+        if locale == "esMX" then locale = "esES" elseif locale == "ptPT" then locale = "ptBR" end
+        clientWords = WSKILL_WORDS[locale] or false
+    end
+    return clientWords or nil
+end
+local function LineHasSkill(words, key, line)
+    if not words or not words[key] then return false end
+    if WSKILL_ONEHAND[key] and words.two and Has(line, words.two) then return false end
+    for _, alt in ipairs(words[key]) do
+        local all = true
+        for _, w in ipairs(alt) do
+            if not Has(line, w) then all = false break end
+        end
+        if all then return true end
+    end
+    return false
+end
+local lineSkills = {}
+local function SkillsOfLine(line)
+    local known = lineSkills[line]
+    if known ~= nil then return known end
+    local client = WSkillWords()
+    local found = false
+    for _, key in ipairs(WSKILL_ORDER) do
+        if LineHasSkill(WSKILL_WORDS.enUS, key, line) or (client and client ~= WSKILL_WORDS.enUS and LineHasSkill(client, key, line)) then
+            found = found or {}
+            found[key] = true
+        end
+    end
+    lineSkills[line] = found
+    return found
+end
+function FDJ.LootFilterWeaponSkillLine(line)
+    local skills = SkillsOfLine(line)
+    if not skills then return false end
+    if not wskillsWanted then return true end
+    for key in pairs(skills) do
+        if wskillsWanted[key] then return true end
+    end
+    return false
+end
 
 local function StatLabel(stat)
 
     local text = L("LF_STAT_" .. stat.key)
-    if stat.key == "SPELL" then
+    if stat.key == "SPELL" or stat.key == "WSKILL" then
         local n = 0
-        for _ in pairs(Settings().schools or {}) do n = n + 1 end
+        for _ in pairs((stat.key == "SPELL" and Settings().schools or Settings().wskills) or {}) do n = n + 1 end
         if n > 0 then text = text .. " (" .. n .. ")" end
     end
     return text
@@ -419,6 +687,7 @@ end
 
 local scanTip
 local textCache = {}
+local staleText = {}
 
 
 
@@ -431,7 +700,8 @@ local function PendingLine(text)
     return string.lower(text):find("retrieving item information", 1, true) ~= nil
 end
 local function TooltipText(itemID, cacheOnly)
-    if textCache[itemID] then return textCache[itemID] end
+    local cached = textCache[itemID]
+    if cached and (cacheOnly or not staleText[itemID]) then return cached end
     if cacheOnly then return nil end
     if not CreateFrame then return nil end
     if not scanTip then
@@ -452,16 +722,17 @@ local function TooltipText(itemID, cacheOnly)
         local text = line and line.GetText and line:GetText()
         if type(issecretvalue) == "function" and issecretvalue(text) then text = nil end
         if type(text) == "string" and text ~= "" then
-            if PendingLine(text) then return nil end
+            if PendingLine(text) then return cached end
 
 
             if text:find("%(%d+/%d+%)%s*$") then break end
             if not text:find("^%(%d+%)") then parts[#parts + 1] = text end
         end
     end
-    if #parts < 2 then return nil end
+    if #parts < 2 then return cached end
     for i = 1, #parts do parts[i] = string.lower(parts[i]) end
     textCache[itemID] = parts
+    staleText[itemID] = nil
     return parts
 end
 
@@ -549,6 +820,7 @@ local STAT_FROM_GAME = {
     HIT = function(s) return StatSum(s, "_HIT_") > 0 end,
     DEF = function(s) return StatSum(s, "DEFENSE") > 0 end,
     MP5 = function(s) return StatSum(s, "MANA_REGEN", "POWER_REGEN0") > 0 end,
+    DODGE = function(s) return StatSum(s, "DODGE", "PARRY") > 0 end,
     HP5 = function(s) return StatSum(s, "HEALTH_REGEN") > 0 end,
 }
 
@@ -562,18 +834,18 @@ local PRIMARY_FROM_GAME = {
     INT = GameStat("ITEM_MOD_INTELLECT_SHORT"),
     SPI = GameStat("ITEM_MOD_SPIRIT_SHORT"),
 }
+local filterWaiting = {}
 
 local arrivalWatcher = CreateFrame and CreateFrame("Frame")
 if arrivalWatcher then
     for _, event in ipairs({ "GET_ITEM_INFO_RECEIVED", "ITEM_DATA_LOAD_RESULT" }) do
         pcall(arrivalWatcher.RegisterEvent, arrivalWatcher, event)
     end
-    arrivalWatcher:SetScript("OnEvent", function(_, _, itemID)
+    arrivalWatcher:SetScript("OnEvent", function(_, event, itemID)
         itemID = tonumber(itemID)
-        if itemID then
-            textCache[itemID] = nil
-            statCache[itemID] = nil
-        end
+        if not itemID or event ~= "GET_ITEM_INFO_RECEIVED" then return end
+        if textCache[itemID] then staleText[itemID] = true end
+        statCache[itemID] = nil
     end)
 end
 
@@ -655,6 +927,8 @@ local function HasAnyStat(item, wanted, matchAll)
     end
     local schools = Settings().schools
     schoolsWanted = (schools and next(schools)) and schools or nil
+    local wskills = Settings().wskills
+    wskillsWanted = (wskills and next(wskills)) and wskills or nil
 
 
     local english = EnglishClient()
@@ -815,8 +1089,12 @@ function FDJ.RecipeTabProfessions(tab)
 end
 
 FDJ.RECIPE_TAB_NAME = "Recipes & Patterns"
-do
-    for dungeonName, dungeon in pairs(FDJ.DB or {}) do
+
+
+
+
+function FDJ.BuildRecipeTab(dungeon)
+    do
         if type(dungeon) == "table" and type(dungeon.bosses) == "table" and not dungeon.fdjRecipeTabBuilt then
             dungeon.fdjRecipeTabBuilt = true
             local order, byID = {}, {}
@@ -878,6 +1156,7 @@ do
         end
     end
 end
+for _, dungeon in pairs(FDJ.DB or {}) do FDJ.BuildRecipeTab(dungeon) end
 
 function FDJ.FilterBossLoot(boss)
     FDJ.lootFilterHidden = 0
@@ -1029,9 +1308,54 @@ function FDJ.UpdateLootFilterNote(frame)
 end
 
 
+
+
+
+
+
+local RAID_SKULL = "|TInterface\\AddOns\\ForeverDungeonJournal\\Media\\RaidSkullIcon:16:16:0:0|t "
+do
+    local strings = {
+        enUS = { LF_RAID_ONLY = "Show only raid items", LF_RAID_ITEMS = "Show raid items too" },
+        deDE = { LF_RAID_ONLY = "Nur Schlachtzugsgegenstände zeigen", LF_RAID_ITEMS = "Auch Schlachtzugsgegenstände zeigen" },
+        frFR = { LF_RAID_ONLY = "Afficher uniquement les objets de raid", LF_RAID_ITEMS = "Afficher aussi les objets de raid" },
+        esES = { LF_RAID_ONLY = "Mostrar solo objetos de banda", LF_RAID_ITEMS = "Mostrar también objetos de banda" },
+        itIT = { LF_RAID_ONLY = "Mostra solo gli oggetti delle incursioni", LF_RAID_ITEMS = "Mostra anche gli oggetti delle incursioni" },
+        ptBR = { LF_RAID_ONLY = "Mostrar apenas itens de raide", LF_RAID_ITEMS = "Mostrar também itens de raide" },
+        ruRU = { LF_RAID_ONLY = "Показывать только рейдовые предметы", LF_RAID_ITEMS = "Показывать и рейдовые предметы" },
+        koKR = { LF_RAID_ONLY = "공격대 아이템만 표시", LF_RAID_ITEMS = "공격대 아이템도 표시" },
+        zhCN = { LF_RAID_ONLY = "只显示团队副本物品", LF_RAID_ITEMS = "同时显示团队副本物品" },
+        zhTW = { LF_RAID_ONLY = "只顯示團隊副本物品", LF_RAID_ITEMS = "同時顯示團隊副本物品" },
+    }
+    strings.esMX = strings.esES
+    for locale, entries in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t then
+            for key, value in pairs(entries) do
+                if t[key] == nil then t[key] = value end
+            end
+        end
+    end
+end
+local function FilterPages()
+    local db = Settings()
+    local raids = {}
+    for _, raid in ipairs(FDJ.RAIDS or {}) do
+        if type(raid) == "table" and raid.page and FDJ.DB and FDJ.DB[raid.page] then raids[#raids + 1] = raid.page end
+    end
+    if db.enabled and db.raidOnly then return raids end
+    if not (db.enabled and db.raidItems) then return FDJ.ORDER or {} end
+    local out = {}
+    for _, name in ipairs(FDJ.ORDER or {}) do out[#out + 1] = name end
+    for _, name in ipairs(raids) do out[#out + 1] = name end
+    return out
+end
+FDJ.LootFilterPages = FilterPages
+
+
 local function IsActive()
     local db = Settings()
-    return db.enabled and (db.recipes or db.classOnly or db.minLevel ~= nil or db.maxLevel ~= nil or AnyArmorTicked(db) or AnyWeaponTicked(db) or AnyResistTicked(db) or AnyStatWanted(db))
+    return db.enabled and (db.recipes or db.classOnly or db.raidOnly or db.minLevel ~= nil or db.maxLevel ~= nil or AnyArmorTicked(db) or AnyWeaponTicked(db) or AnyResistTicked(db) or AnyStatWanted(db))
 end
 
 local function UpdateButton(frame)
@@ -1107,6 +1431,8 @@ local function RefreshWindow(frame)
     if win.questRewards then
         win.questRewards.fdjLabel:SetText("|TInterface\\GossipFrame\\AvailableQuestIcon:16:16:0:0|t " .. L("LF_QUEST_REWARDS"))
     end
+    if win.raidOnly then win.raidOnly.fdjLabel:SetText(RAID_SKULL .. L("LF_RAID_ONLY")) end
+    if win.raidItems then win.raidItems.fdjLabel:SetText(RAID_SKULL .. L("LF_RAID_ITEMS")) end
     win.minLabel:SetText(L("LF_LEVEL_RANGE"))
     local on = Settings().enabled and true or false
     win.toggle:SetText(on and L("LF_DISABLE") or L("LF_ENABLE"))
@@ -1166,6 +1492,16 @@ local function RefreshWindow(frame)
         win.schoolArrow:SetAlpha(on and 1 or 0.45)
         if not on then win.schoolArrow.menu:Hide() end
     end
+    if win.wskillArrow then
+        local ticked = Settings().wskills or {}
+        for _, option in ipairs(win.wskillArrow.options) do
+            option.text:SetText(L("LF_WS_" .. option.fdjSkill))
+            option.check:SetShown(ticked[option.fdjSkill] and true or false)
+        end
+        win.wskillArrow:SetEnabled(on)
+        win.wskillArrow:SetAlpha(on and 1 or 0.45)
+        if not on then win.wskillArrow.menu:Hide() end
+    end
     if win.resist then
         local ticked = Settings().resists or {}
         local names = {}
@@ -1200,6 +1536,14 @@ local function CreateWindow(frame)
     win:SetFrameLevel(200)
     if win.SetToplevel then win:SetToplevel(true) end
     win:EnableMouse(true)
+    win:SetMovable(true)
+    win:SetClampedToScreen(true)
+    win:RegisterForDrag("LeftButton")
+    win:SetScript("OnDragStart", function(self) self:StartMoving() end)
+    win:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        if self.SetUserPlaced then self:SetUserPlaced(false) end
+    end)
     win:SetBackdrop({
         bgFile = "Interface\\Buttons\\WHITE8X8",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -1226,8 +1570,12 @@ local function CreateWindow(frame)
     win.classOnly:SetPoint("TOPLEFT", 14, -44)
     win.checks[#win.checks + 1] = win.classOnly
 
+    win.raidOnly = MakeCheck(win, frame, function() return Settings().raidOnly end, function(v) Settings().raidOnly = v or nil end)
+    win.raidOnly:SetPoint("TOPLEFT", win.classOnly, "BOTTOMLEFT", 0, -4)
+    win.checks[#win.checks + 1] = win.raidOnly
+
     win.statsHeader = win:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontNormal")
-    win.statsHeader:SetPoint("TOPLEFT", win.classOnly, "BOTTOMLEFT", 2, -14)
+    win.statsHeader:SetPoint("TOPLEFT", win.raidOnly, "BOTTOMLEFT", 2, -14)
     win.statsHeader:SetTextColor(1.00, 0.82, 0.27)
 
     win.statsHint = win:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlightSmall")
@@ -1522,6 +1870,7 @@ local function CreateWindow(frame)
         end
         win.checks[#win.checks + 1] = check
         if key == "SPELL" then win.spellCheck = check end
+        if key == "WSKILL" then win.wskillCheck = check end
         win.statChecks[#win.statChecks + 1] = check
     end
 
@@ -1585,6 +1934,7 @@ local function CreateWindow(frame)
             if win.armor and win.armor.menu then win.armor.menu:Hide() end
             if win.resist and win.resist.menu then win.resist.menu:Hide() end
             if win.weapon and win.weapon.menu then win.weapon.menu:Hide() end
+            if win.wskillArrow and win.wskillArrow.menu then win.wskillArrow.menu:Hide() end
             smenu:SetShown(not smenu:IsShown())
         end)
         arrow:SetScript("OnHide", function() smenu:Hide() end)
@@ -1598,6 +1948,80 @@ local function CreateWindow(frame)
         arrow:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
     end
 
+
+
+    if win.wskillCheck then
+        local check = win.wskillCheck
+        local arrow = CreateFrame("Button", nil, win)
+        win.wskillArrow = arrow
+        arrow:SetSize(18, 18)
+        arrow:SetPoint("LEFT", check.fdjLabel, "RIGHT", 3, -1)
+        local tex = arrow:CreateTexture(nil, "ARTWORK")
+        tex:SetTexture("Interface\\Buttons\\Arrow-Down-Up")
+        tex:SetSize(13, 13)
+        tex:SetPoint("CENTER", 0, -2)
+        arrow:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+        local wmenu = CreateFrame("Frame", nil, arrow, "BackdropTemplate")
+        arrow.menu = wmenu
+        wmenu:SetSize(190, #WSKILL_ORDER * 22 + 10)
+        wmenu:SetPoint("TOPLEFT", arrow, "BOTTOMLEFT", -4, -2)
+        wmenu:SetFrameStrata("TOOLTIP")
+        wmenu:SetFrameLevel(win:GetFrameLevel() + 30)
+        wmenu:SetBackdrop({
+            bgFile = "Interface\\Buttons\\WHITE8X8",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            edgeSize = 12,
+            insets = { left = 3, right = 3, top = 3, bottom = 3 },
+        })
+        wmenu:SetBackdropColor(0.055, 0.05, 0.043, 0.99)
+        wmenu:SetBackdropBorderColor(0.57, 0.43, 0.20, 1)
+        wmenu:Hide()
+        arrow.options = {}
+        for i, value in ipairs(WSKILL_ORDER) do
+            local option = CreateFrame("Button", nil, wmenu)
+            option:SetPoint("TOPLEFT", 6, -5 - (i - 1) * 22)
+            option:SetPoint("TOPRIGHT", -6, -5 - (i - 1) * 22)
+            option:SetHeight(21)
+            option:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+            option.fdjSkill = value
+            option.box = option:CreateTexture(nil, "ARTWORK")
+            option.box:SetTexture("Interface\\Buttons\\UI-CheckBox-Up")
+            option.box:SetSize(18, 18)
+            option.box:SetPoint("LEFT", 4, 0)
+            option.check = option:CreateTexture(nil, "OVERLAY")
+            option.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+            option.check:SetAllPoints(option.box)
+            option.check:Hide()
+            option.text = option:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlight")
+            option.text:SetPoint("LEFT", option.box, "RIGHT", 4, 0)
+            option.text:SetTextColor(0.95, 0.83, 0.53)
+            option:SetScript("OnClick", function(self)
+                local db = Settings()
+                db.wskills[self.fdjSkill] = not db.wskills[self.fdjSkill] or nil
+                if next(db.wskills) then db.stats.WSKILL = true end
+                RefreshWindow(frame)
+                Changed(frame)
+            end)
+            arrow.options[#arrow.options + 1] = option
+        end
+        arrow:SetScript("OnClick", function()
+            if win.armor and win.armor.menu then win.armor.menu:Hide() end
+            if win.resist and win.resist.menu then win.resist.menu:Hide() end
+            if win.weapon and win.weapon.menu then win.weapon.menu:Hide() end
+            if win.schoolArrow and win.schoolArrow.menu then win.schoolArrow.menu:Hide() end
+            wmenu:SetShown(not wmenu:IsShown())
+        end)
+        arrow:SetScript("OnHide", function() wmenu:Hide() end)
+        arrow:SetScript("OnEnter", function(self)
+            if not GameTooltip then return end
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:SetText(L("LF_WSKILLS"), 1, 0.82, 0.27)
+            GameTooltip:Show()
+            GameTooltip:SetFrameLevel(win:GetFrameLevel() + 40)
+        end)
+        arrow:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+    end
+
     win.matchAll = MakeCheck(win, frame, function() return Settings().matchAll end, function(v) Settings().matchAll = v end)
     win.matchAll:SetPoint("TOPLEFT", win.minLabel, "BOTTOMLEFT", -6, -16 - 34 - math.ceil(#STATS / 2) * 28 - 6)
     win.checks[#win.checks + 1] = win.matchAll
@@ -1605,6 +2029,10 @@ local function CreateWindow(frame)
     win.questRewards = MakeCheck(win, frame, function() return Settings().questRewards end, function(v) Settings().questRewards = v or nil end)
     win.questRewards:SetPoint("TOPLEFT", win.matchAll, "BOTTOMLEFT", 0, -4)
     win.checks[#win.checks + 1] = win.questRewards
+
+    win.raidItems = MakeCheck(win, frame, function() return Settings().raidItems end, function(v) Settings().raidItems = v or nil end)
+    win.raidItems:SetPoint("TOPLEFT", win.questRewards, "BOTTOMLEFT", 0, -4)
+    win.checks[#win.checks + 1] = win.raidItems
 
 
 
@@ -1692,7 +2120,7 @@ local function CreateWindow(frame)
 
 
     win:SetScript("OnShow", function(self)
-        local last = self.questRewards or self.matchAll
+        local last = self.raidItems or self.questRewards or self.matchAll
         local top, bottom = self:GetTop(), last and last:GetBottom()
         if top and bottom then self:SetHeight(math.floor(top - bottom + 0.5) + 70) end
     end)
@@ -1732,6 +2160,7 @@ local function CreateWindow(frame)
     win.clear:SetScript("OnClick", function()
         local s = Settings()
         s.classOnly = false
+        s.raidOnly = nil
         s.stats = {}
         s.minLevel = nil
         s.maxLevel = nil
@@ -1739,6 +2168,7 @@ local function CreateWindow(frame)
         s.weaponTypes = {}
         s.resists = {}
         s.schools = {}
+        s.wskills = {}
         if frame.lootFilterWindow and frame.lootFilterWindow.minBox then frame.lootFilterWindow.minBox:SetText("") end
         if frame.lootFilterWindow and frame.lootFilterWindow.maxBox then frame.lootFilterWindow.maxBox:SetText("") end
         RefreshWindow(frame)
@@ -1965,7 +2395,7 @@ end
 local function CollectResults()
     local list, itemCount = {}, 0
     FDJ.lootFilterStrict = true
-    for _, dungeonName in ipairs(FDJ.ORDER or {}) do
+    for _, dungeonName in ipairs(FilterPages()) do
         local dungeon = FDJ.DB and FDJ.DB[dungeonName]
         if FDJ.IsDungeonLocked and FDJ.IsDungeonLocked(dungeonName) then dungeon = nil end
         local dungeonAdded = false
@@ -2111,7 +2541,10 @@ FDJ.ShowLootFilterList = function(frame)
 
         local watcher = CreateFrame("Frame")
         watcher:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-        watcher:SetScript("OnEvent", function()
+        watcher:SetScript("OnEvent", function(_, _, itemID, success)
+            itemID = tonumber(itemID)
+            if not (itemID and filterWaiting[itemID]) then return end
+            if success == false then filterWaiting[itemID] = nil return end
             if not panel:IsShown() or panel.fdjPending then return end
             panel.fdjPending = true
             local function redraw()
@@ -2272,7 +2705,7 @@ local function BuildPage()
     local db = Settings()
     local recipesOnly = db.enabled and db.recipes and not db.classOnly and not db.minLevel and not db.maxLevel and not AnyArmorTicked(db) and not AnyWeaponTicked(db) and not AnyResistTicked(db) and not AnyStatWanted(db)
     FDJ.lootFilterStrict = true
-    for _, dungeonName in ipairs(FDJ.ORDER or {}) do
+    for _, dungeonName in ipairs(FilterPages()) do
         local dungeon = FDJ.DB and FDJ.DB[dungeonName]
         if FDJ.IsDungeonLocked and FDJ.IsDungeonLocked(dungeonName) then dungeon = nil end
         for _, boss in ipairs((dungeon and dungeon.bosses) or {}) do
@@ -2378,9 +2811,10 @@ local function WarmTooltips(onDone, progress)
     if warmQueue and warmProgress and not progress then return end
     if warmProgress and warmProgress ~= progress then HideLoading(warmProgress) end
     warmProgress = progress
+    if not warmQueue then wipe(filterWaiting) end
     local queue, seen = {}, {}
     local function Add(id)
-        if id and id > 0 and not seen[id] and not textCache[id] then
+        if id and id > 0 and not seen[id] and (not textCache[id] or staleText[id]) then
             seen[id] = true
             queue[#queue + 1] = id
         end
@@ -2388,7 +2822,7 @@ local function WarmTooltips(onDone, progress)
     local hidden, dimmed = FDJ.lootFilterHidden, FDJ.lootFilterDimmed
     local filterOn = Settings().enabled
     FDJ.lootFilterSkipStats = true
-    for _, dungeonName in ipairs(FDJ.ORDER or {}) do
+    for _, dungeonName in ipairs(FilterPages()) do
         local dungeon = FDJ.DB and FDJ.DB[dungeonName]
         if FDJ.IsDungeonLocked and FDJ.IsDungeonLocked(dungeonName) then dungeon = nil end
         for _, boss in ipairs((dungeon and dungeon.bosses) or {}) do
@@ -2439,7 +2873,12 @@ local function WarmTooltips(onDone, progress)
                 if not requestedData and C_Item and type(C_Item.RequestLoadItemDataByID) == "function" then
                     pcall(C_Item.RequestLoadItemDataByID, id)
                 end
-                if not TooltipText(id) then warmLeft = warmLeft + 1 end
+                if not TooltipText(id) then
+                    warmLeft = warmLeft + 1
+                    filterWaiting[id] = true
+                else
+                    filterWaiting[id] = nil
+                end
                 n = n + 1
                 if n >= WARM_PER_FRAME and (not clock or clock() - start >= WARM_BUDGET_MS) then break end
             end
@@ -2558,18 +2997,28 @@ end
 local pageWatcher = CreateFrame and CreateFrame("Frame")
 if pageWatcher then
     pageWatcher:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-    pageWatcher:SetScript("OnEvent", function(self)
+    pageWatcher:SetScript("OnEvent", function(self, _, itemID, success)
+        itemID = tonumber(itemID)
+        if not (itemID and filterWaiting[itemID]) then return end
+        if success == false then filterWaiting[itemID] = nil return end
         local frame = _G.ForeverDungeonJournalFrame
-        if self.pending or not PageIsOpen(frame) then return end
+        local function EmptyListShown()
+            return frame and frame.lootFilterResults and frame.lootFilterResults:IsShown() and not PageIsOpen(frame)
+        end
+        if self.pending or not (PageIsOpen(frame) or EmptyListShown()) then return end
         self.pending = true
         local function check()
             self.pending = nil
-            if not PageIsOpen(frame) or not (AnyStatWanted(Settings()) or AnyResistTicked(Settings())) then return end
+            if not (PageIsOpen(frame) or EmptyListShown()) or not (AnyStatWanted(Settings()) or AnyResistTicked(Settings())) then return end
             WarmTooltips(function()
-                if not PageIsOpen(frame) then return end
-                local _, count = BuildPage()
-                local page = FDJ.DB[PAGE_KEY]
-                if page and count ~= page.fdjItemCount then RebuildOpenPage(frame) end
+                if PageIsOpen(frame) then
+                    local _, count = BuildPage()
+                    local page = FDJ.DB[PAGE_KEY]
+                    if page and count ~= page.fdjItemCount then RebuildOpenPage(frame) end
+                elseif EmptyListShown() then
+                    local _, count = BuildPage()
+                    if count > 0 then FDJ.ShowLootFilterResults(frame) end
+                end
             end)
         end
         if C_Timer and C_Timer.After then C_Timer.After(1, check) else check() end

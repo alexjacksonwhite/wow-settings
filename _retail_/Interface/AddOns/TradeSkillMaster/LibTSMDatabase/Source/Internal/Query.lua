@@ -146,6 +146,7 @@ function DatabaseQuery.__private:__init()
 		return private.DatabaseQuerySortSingle(self, a, b, self._orderByAscending[2])
 	end
 	self._sortValueCache = {}
+	self._sortValueCaches = {} ---@type table<number,any>[]
 	self._resultDependencies = {}
 	self._stream = nil ---@type ReactiveStream|nil
 end
@@ -1278,8 +1279,11 @@ end
 
 function DatabaseQuery.__private:_WipeResults()
 	wipe(self._optimization)
-	wipe(self._result)
-	self._result.count = 0
+	local result = self._result
+	for i = #result, 1, -1 do
+		result[i] = nil
+	end
+	result.count = 0
 	if self._updatesPaused > 0 and not self._inUpdateCallback then
 		self._queuedUpdate = true
 	end
@@ -1578,7 +1582,20 @@ function DatabaseQuery.__private:_SortResults()
 		Table.WipeAndDeallocate(private.sortTemp)
 		wipe(self._sortValueCache)
 	else
+		for i, field in ipairs(self._orderBy) do
+			local cache = self._sortValueCaches[i]
+			if not cache then
+				cache = {}
+				self._sortValueCaches[i] = cache
+			end
+			for _, uuid in ipairs(self._result) do
+				cache[uuid] = Util.ToIndexValue(self:_GetResultRowData(uuid, field))
+			end
+		end
 		Table.Sort(self._result, self._genericSortWrapper)
+		for _, cache in ipairs(self._sortValueCaches) do
+			wipe(cache)
+		end
 	end
 end
 
@@ -1930,9 +1947,8 @@ end
 
 function private.DatabaseQuerySortGeneric(self, aUUID, bUUID)
 	for i = 1, #self._orderBy do
-		local orderByField = self._orderBy[i]
-		local aValue = Util.ToIndexValue(self:_GetResultRowData(aUUID, orderByField))
-		local bValue = Util.ToIndexValue(self:_GetResultRowData(bUUID, orderByField))
+		local aValue = self._sortValueCaches[i][aUUID]
+		local bValue = self._sortValueCaches[i][bUUID]
 		if aValue == bValue then
 			-- continue looping
 		elseif aValue == nil then

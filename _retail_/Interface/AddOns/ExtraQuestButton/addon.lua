@@ -15,6 +15,7 @@ local DEFAULTS = {
 	artworkAlpha = 1,
 	artworkStyle = 'Default',
 	noCooldownText = false,
+	noHotKeyText = false,
 	trackingOnly = false,
 	zoneOnly = false,
 	distanceYd = 1000,
@@ -25,7 +26,7 @@ local ATTRIBUTE_HANDLER = [[
 
 	if name == 'item' then
 		-- update when the item attribute changes
-		if value and not self:IsShown() and not (bindingParent == 'EXTRAACTIONBUTTON1' and HasExtraActionBar()) then
+		if value and not self:IsShown() and self:GetAttribute('state-visible') ~= 'hide' and not (bindingParent == 'EXTRAACTIONBUTTON1' and HasExtraActionBar()) then
 			self:Show()
 		elseif not value then
 			self:Hide()
@@ -33,9 +34,13 @@ local ATTRIBUTE_HANDLER = [[
 		end
 	elseif name == 'state-visible' then
 		-- there is (or was) a pet battle
-		if value == 'show' and self:GetAttribute('item') ~= nil then
-			-- trigger an update to check if we should show an item
-			self:Show()
+		if value == 'show' then
+			if self:GetAttribute('item') ~= nil then
+				self:Show()
+			end
+
+			-- trigger an update to check if we should show an item, the item attribute
+			-- will have been cleared if we were previously hidden by the state driver
 			self:CallMethod('UpdateState')
 		else
 			self:Hide()
@@ -179,6 +184,9 @@ function button:UpdateState()
 	if itemLink then
 		if itemLink ~= self:GetItemLink() then
 			self:SetItem(itemLink)
+		elseif self:GetAttribute('item') == nil and self:GetAttribute('state-visible') ~= 'hide' then
+			-- same item, but the state driver cleared the attribute while we were hidden
+			addon:DeferMethod(self, 'UpdateAttributes')
 		end
 	elseif self:IsShown() then
 		self:Reset()
@@ -236,7 +244,7 @@ function button:UpdateAttributes()
 		return
 	end
 
-	if self:IsItemEmpty() then
+	if self:IsItemEmpty() or self:GetAttribute('state-visible') == 'hide' then
 		self:SetAttribute('item', nil)
 		self:ClearCooldown()
 	else
@@ -305,6 +313,7 @@ function button:OnSettingsChanged(layoutName)
 	self:SetArtworkStyle(profile.artworkStyle)
 	self:SetArtworkAlpha(profile.artworkAlpha)
 	self:EnableCooldownText(not profile.noCooldownText)
+	self:EnableHotKeyText(not profile.noHotKeyText)
 
 	-- TODO: move this to the library
 	local pos = profile.position
@@ -469,6 +478,18 @@ LEM:AddFrameSettings(button, {
 		set = function(layoutName, value)
 			ExtraQuestButtonDB3.profiles[layoutName].noCooldownText = value
 			button:EnableCooldownText(not value)
+		end,
+	},
+	{
+		name = L['Hide hotkey'],
+		kind = LEM.SettingType.Checkbox,
+		default = DEFAULTS.noHotKeyText,
+		get = function(layoutName)
+			return ExtraQuestButtonDB3.profiles[layoutName].noHotKeyText
+		end,
+		set = function(layoutName, value)
+			ExtraQuestButtonDB3.profiles[layoutName].noHotKeyText = value
+			button:EnableHotKeyText(not value)
 		end,
 	},
 	{

@@ -62,7 +62,16 @@ local function BuildIndex()
         end
     end
 
-    for _, dungeonName in ipairs(FDJ.ORDER or {}) do
+
+
+
+
+    local pages = {}
+    for _, name in ipairs(FDJ.ORDER or {}) do pages[#pages + 1] = name end
+    for _, raid in ipairs(FDJ.RAIDS or {}) do
+        if type(raid) == "table" and raid.page and DB[raid.page] then pages[#pages + 1] = raid.page end
+    end
+    for _, dungeonName in ipairs(pages) do
         local dungeon = DB[dungeonName]
         if dungeon then
             for bossIndex, boss in ipairs(dungeon.bosses or {}) do
@@ -383,6 +392,87 @@ function FDJ.ToggleItemSourceStrip()
     ForeverDungeonJournalDB = ForeverDungeonJournalDB or {}
     ForeverDungeonJournalDB.itemSourceStrip = not Enabled()
     return Enabled()
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+local GAME_SLOT_WORDS = {
+    INVTYPE_HEAD = "Head", INVTYPE_NECK = "Neck", INVTYPE_SHOULDER = "Shoulder", INVTYPE_BODY = "Shirt",
+    INVTYPE_CHEST = "Chest", INVTYPE_ROBE = "Chest", INVTYPE_WAIST = "Waist", INVTYPE_LEGS = "Legs",
+    INVTYPE_FEET = "Feet", INVTYPE_WRIST = "Wrist", INVTYPE_HAND = "Hands", INVTYPE_FINGER = "Finger",
+    INVTYPE_TRINKET = "Trinket", INVTYPE_CLOAK = "Back", INVTYPE_WEAPON = "One-Hand", INVTYPE_SHIELD = "Off Hand",
+    INVTYPE_2HWEAPON = "Two-Hand", INVTYPE_WEAPONMAINHAND = "Main Hand", INVTYPE_WEAPONOFFHAND = "Off Hand",
+    INVTYPE_HOLDABLE = "Held In Off-hand", INVTYPE_RANGED = "Ranged", INVTYPE_RANGEDRIGHT = "Ranged",
+    INVTYPE_THROWN = "Thrown", INVTYPE_RELIC = "Relic",
+}
+
+local GAME_SLOT_ONLY = {
+    INVTYPE_NECK = true, INVTYPE_BODY = true, INVTYPE_FINGER = true, INVTYPE_TRINKET = true,
+    INVTYPE_CLOAK = true, INVTYPE_HOLDABLE = true, INVTYPE_THROWN = true,
+}
+local GAME_ARMOR_WORDS = { [1] = "Cloth", [2] = "Leather", [3] = "Mail", [4] = "Plate", [6] = "Shield", [7] = "Libram", [8] = "Idol", [9] = "Totem" }
+local GAME_WEAPON_WORDS = {
+    [0] = "Axe", [1] = "Axe", [2] = "Bow", [3] = "Gun", [4] = "Mace", [5] = "Mace", [6] = "Polearm", [7] = "Sword",
+    [8] = "Sword", [10] = "Staff", [13] = "Fist Weapon", [15] = "Dagger", [18] = "Crossbow", [19] = "Wand",
+}
+function FDJ.GameItemSlot(itemID)
+    itemID = tonumber(itemID)
+    if not itemID or itemID <= 0 then return nil end
+    local getInstant = (C_Item and C_Item.GetItemInfoInstant) or _G.GetItemInfoInstant
+    if type(getInstant) ~= "function" then return nil end
+    local ok, id, _, _, equipLoc, _, classID, subClassID = pcall(getInstant, itemID)
+    if not ok or not id then return nil end
+    equipLoc, classID, subClassID = Plain(equipLoc), Plain(classID), Plain(subClassID)
+    local slot = type(equipLoc) == "string" and GAME_SLOT_WORDS[equipLoc]
+    if not slot or (classID ~= 2 and classID ~= 4) then return nil end
+    if GAME_SLOT_ONLY[equipLoc] then return slot end
+    local kind
+    if classID == 4 then
+        kind = GAME_ARMOR_WORDS[subClassID]
+    else
+        kind = GAME_WEAPON_WORDS[subClassID]
+    end
+    if kind then return slot .. ", " .. kind end
+    return slot
+end
+
+
+
+
+local gameSlotDone = {}
+function FDJ.ApplyGameItemSlots(boss)
+    if type(boss) ~= "table" then return 0 end
+    local changed = 0
+    local function Fix(list)
+        if type(list) ~= "table" then return end
+        for _, item in ipairs(list) do
+            if type(item) == "table" and not gameSlotDone[item] and type(item[3]) == "string"
+                and item[3] ~= "Tier Set" then
+                local text = FDJ.GameItemSlot(item[1])
+                if text then
+                    gameSlotDone[item] = true
+                    if text ~= item[3] then
+                        item.fdjTypedSlot = item.fdjTypedSlot or item[3]
+                        item[3] = text
+                        changed = changed + 1
+                    end
+                end
+            end
+        end
+    end
+    Fix(boss.loot)
+    Fix(boss.probableLoot)
+    return changed
 end
 
 local loader = CreateFrame("Frame")

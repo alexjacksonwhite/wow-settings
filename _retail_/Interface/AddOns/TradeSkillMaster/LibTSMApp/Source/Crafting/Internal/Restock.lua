@@ -55,19 +55,32 @@ end)
 ---Restocks the specified groups.
 ---@param groups GroupPathValue[] The groups to restock
 function Restock.RestockGroups(groups)
+	local numItemsAdded, numCraftsAdded, hasQueuedItem = 0, 0, false
 	for _, groupPath in Crafting.WithQueryUpdatesPaused(ipairs(groups)) do
 		if groupPath ~= Group.GetRootPath() then
 			for _, itemString in Group.ItemIterator(groupPath) do
 				if Crafting.HasCraftedItem(itemString) then
 					local isValid, err = private.IsOperationValid(itemString)
 					if isValid then
-						private.RestockItem(itemString)
+						local numQueued, numAdded = private.RestockItem(itemString)
+						hasQueuedItem = hasQueuedItem or numQueued > 0
+						if numAdded > 0 then
+							numItemsAdded = numItemsAdded + 1
+							numCraftsAdded = numCraftsAdded + numAdded
+						end
 					elseif err then
 						ChatMessage.PrintUser(err)
 					end
 				end
 			end
 		end
+	end
+	if numItemsAdded > 0 then
+		ChatMessage.PrintfUser(L["Restocking added %d items (%d crafts) to the queue"], numItemsAdded, numCraftsAdded)
+	elseif hasQueuedItem then
+		ChatMessage.PrintUser(L["Items already in queue"])
+	else
+		ChatMessage.PrintUser(L["Nothing found to restock"])
 	end
 end
 
@@ -180,6 +193,9 @@ function private.IsOperationValid(itemString)
 	end
 end
 
+---@param itemString string
+---@return number numQueued
+---@return number numAdded
 function private.RestockItem(itemString)
 	assert(not next(private.optionalMatTemp) and not next(private.qualityMatTemp))
 	local cheapestCost, cheapestCraftString, cheapestConcentration = Crafting.GetLowestCostByItem(itemString, private.optionalMatTemp, private.qualityMatTemp)
@@ -187,7 +203,7 @@ function private.RestockItem(itemString)
 		-- Can't craft this item (or need concentration)
 		wipe(private.qualityMatTemp)
 		wipe(private.optionalMatTemp)
-		return
+		return 0, 0
 	end
 	assert(not next(private.slotMatTemp))
 	for _, matQuantityString in ipairs(private.optionalMatTemp) do
@@ -208,7 +224,7 @@ function private.RestockItem(itemString)
 	local hasMinProfit, minProfit = CraftingOperation.GetMinProfit(itemString)
 	if hasMinProfit and (not minProfit or not profit or profit < minProfit) then
 		-- Profit is too low
-		return
+		return 0, 0
 	end
 
 	local haveQuantity = CustomString.GetSourceValue("NumInventory", itemString) or 0
@@ -228,9 +244,12 @@ function private.RestockItem(itemString)
 	assert(haveQuantity >= 0)
 	local neededQuantity = CraftingOperation.GetRestockQuantity(itemString, haveQuantity)
 	if neededQuantity == 0 then
-		return
+		return 0, 0
 	end
+	local prevNumQueued = Crafting.GetNumQueued(recipeString)
 	Crafting.SetNumQueued(recipeString, floor(neededQuantity / Crafting.GetNumResult(cheapestCraftString)))
+	local numQueued = Crafting.GetNumQueued(recipeString)
+	return numQueued, max(numQueued - prevNumQueued, 0)
 end
 
 function private.GetTotalQuantity(itemString)

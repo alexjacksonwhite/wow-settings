@@ -452,15 +452,19 @@ BigWigs:AddSounds("Plaguefall Trash", {
 BigWigs:AddColors("Kryxis the Voracious", {
 	[319650] = "purple",
 	[319654] = "orange",
-	[319685] = "yellow",
+	[319685] = {"blue","yellow"},
 	[319713] = {"blue","red"},
+	[1320391] = "orange",
+	[1320573] = "red",
 })
 
 BigWigs:AddSounds("Kryxis the Voracious", {
-	[319650] = "alarm",
+	[319650] = "alert",
 	[319654] = "alert",
-	[319685] = "alert",
+	[319685] = "info",
 	[319713] = "alarm",
+	[1320391] = "alarm",
+	[1320573] = "long",
 })
 
 BigWigs:AddColors("Executor Tarvold", {
@@ -468,6 +472,8 @@ BigWigs:AddColors("Executor Tarvold", {
 	[322574] = "yellow",
 	[323551] = {"blue","orange"},
 	[328494] = {"blue","yellow"},
+	[1321786] = {"blue","orange"},
+	[1331437] = "yellow",
 })
 
 BigWigs:AddSounds("Executor Tarvold", {
@@ -475,32 +481,42 @@ BigWigs:AddSounds("Executor Tarvold", {
 	[322574] = "info",
 	[323551] = {"alert","underyou"},
 	[328494] = "info",
+	[1321786] = "alert",
+	[1331437] = "info",
 })
 
 BigWigs:AddColors("Grand Proctor Beryllia", {
-	[325254] = "orange",
+	[325254] = "purple",
 	[325360] = "red",
-	[326039] = "yellow",
+	[325791] = "red",
+	[326039] = "orange",
+	[328593] = "yellow",
 	[328737] = "blue",
 })
 
 BigWigs:AddSounds("Grand Proctor Beryllia", {
 	[325254] = "alert",
 	[325360] = "long",
+	[325791] = "long",
 	[326039] = "alert",
+	[328593] = "info",
 	[328737] = "info",
 })
 
 BigWigs:AddColors("General Kaal", {
+	[322895] = "red",
 	[322903] = "red",
 	[323821] = "orange",
-	[323845] = {"blue","orange"},
+	[323845] = {"blue","yellow"},
+	[1321573] = {"blue","yellow"},
 })
 
 BigWigs:AddSounds("General Kaal", {
+	[322895] = "warning",
 	[322903] = "warning",
-	[323821] = "alert",
+	[323821] = "alarm",
 	[323845] = "alert",
+	[1321573] = "alert",
 })
 
 BigWigs:AddColors("Sanguine Depths Trash", {

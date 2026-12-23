@@ -41,7 +41,7 @@ end
 local UnitPosition, UnitIsConnected, UnitInPartyIsAI, UnitClass, UnitTokenFromGUID = UnitPosition, UnitIsConnected, UnitInPartyIsAI, UnitClass, loader.UnitTokenFromGUID
 local GetSpellName, GetSpellTexture, GetTime = loader.GetSpellName, loader.GetSpellTexture, GetTime
 local GetClassColor = C_ClassColor and C_ClassColor.GetClassColor -- XXX [Mainline:✓ MoP:✗ Wrath:✗ Vanilla:✗]
-local UnitSpellTargetName, UnitSpellTargetClass = UnitSpellTargetName, UnitSpellTargetClass
+local UnitSpellTargetName, UnitSpellTargetClass, PlayerIsSpellTarget = UnitSpellTargetName, UnitSpellTargetClass, PlayerIsSpellTarget
 local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 local EJ_GetEncounterInfo = (isCata or isMists) and function(key)
 	return EJ_GetEncounterInfo(key) or BigWigsAPI:GetLocale("BigWigs: Encounters")[key]
@@ -49,6 +49,7 @@ end or isRetail and EJ_GetEncounterInfo or function(key)
 	return BigWigsAPI:GetLocale("BigWigs: Encounters")[key]
 end
 local SendChatMessage, GetInstanceInfo, SimpleTimer, SetRaidTarget = loader.SendChatMessage, loader.GetInstanceInfo, loader.CTimerAfter, loader.SetRaidTarget
+local NewTimedSignalMap = loader.CTimerNewTimedSignalMap
 local hasanysecretvalues = hasanysecretvalues or function() return false end -- XXX 12.0 compat
 local UnitGUID = loader.UnitGUID
 local RegisterAddonMessagePrefix = loader.RegisterAddonMessagePrefix
@@ -65,6 +66,7 @@ local petUtilityFrame = CreateFrame("Frame")
 local activeNameplateUtilityFrame, inactiveNameplateUtilityFrame = CreateFrame("Frame"), CreateFrame("Frame")
 local engagedGUIDs, activeNameplates, nameplateWatcher = {}, {}, nil
 local enabledModules, unitTargetScans, scheduledEvents, ieeuEvents = {}, {}, {}, {}
+local scheduledCallbacksByID, scheduledCallbacksByName = {}, {}
 local allowedEvents = {}
 local difficulty, maxPlayers
 local UpdateDispelStatus, UpdateInterruptStatus = nil, nil
@@ -240,6 +242,23 @@ do
 	-- @return boolean
 	function boss:IsTrashModule()
 		return trashModuleList[self] or false
+	end
+end
+
+do
+	local enabledOnInstanceEntryModuleList = {}
+	--- Mark this module as being a module that enables when entering the instance
+	-- @bool shouldEnable
+	function boss:SetEnabledOnInstanceEntry(shouldEnable)
+		if shouldEnable then
+			enabledOnInstanceEntryModuleList[self] = true
+		end
+	end
+
+	--- Check if this module should be enabled when entering the instance
+	-- @return boolean
+	function boss:IsEnabledOnInstanceEntry()
+		return enabledOnInstanceEntryModuleList[self] or false
 	end
 end
 
@@ -587,7 +606,23 @@ do
 	end
 end
 
-function boss:Initialize() core:RegisterBossModule(self.moduleName) end
+function boss:Initialize()
+	if NewTimedSignalMap then
+		local state
+		state = {
+			callbacks = {},
+			map = NewTimedSignalMap(function(id)
+				local func = state.callbacks[id]
+				if func then
+					state.callbacks[id] = nil
+					func()
+				end
+			end),
+		}
+		scheduledCallbacksByID[self] = state
+	end
+	core:RegisterBossModule(self.moduleName)
+end
 function boss:Enable(isWipe)
 	if not self:IsEnabled() then
 		self.enabled = true
@@ -653,7 +688,22 @@ function boss:Disable(isWipe)
 
 		-- Cancel and clean up scheduled events
 		self:CancelAllTimers()
+		self:StopInfoUpdater()
 		scheduledEvents[self] = nil
+		if NewTimedSignalMap then
+			-- Keep state.map across wipes/disables because Initialize() only runs once per module
+			local idState = scheduledCallbacksByID[self]
+			idState.map:CancelAllSignals()
+			idState.callbacks = {}
+			local nameState = scheduledCallbacksByName[self]
+			if nameState then
+				nameState.map:CancelAllSignals()
+				nameState.keyToId = {}
+				nameState.idToKey = {}
+				nameState.callbacks = {}
+				nameState.nextId = 0
+			end
+		end
 
 		-- No enabled modules? Unregister the combat log!
 		if #enabledModules == 0 then
@@ -2399,7 +2449,9 @@ do
 		[208] = "Delves",
 		[220] = "Story",
 		[233] = "Mythic Flex",
-		[250] = "World"
+		[250] = "World",
+		[242] = "Normal 20", -- 20 Player (WoW Forever)
+		[243] = "Normal 10", -- 10 Player (WoW Forever)
 	}
 	--- Get the current instance difficulty name in English.
 	-- @return difficulty id
@@ -2650,6 +2702,28 @@ function boss:UnitGUID(unit)
 end
 
 do
+	local UnitCastingInfo = UnitCastingInfo
+	--- Get the castBarID of a unit's current spell cast.
+	-- @string unit unit token or name
+	-- @return castBarID the castBarID of the unit's current cast, or nil
+	function boss:UnitCastBarID(unit)
+		local _, _, _, _, _, _, _, _, _, castBarID = UnitCastingInfo(unit)
+		return castBarID
+	end
+end
+
+do
+	local UnitChannelInfo = UnitChannelInfo
+	--- Get the castBarID of a unit's current channeled spell.
+	-- @string unit unit token or name
+	-- @return castBarID the castBarID of the unit's current channel, or nil
+	function boss:UnitChannelBarID(unit)
+		local _, _, _, _, _, _, _, _, _, _, castBarID = UnitChannelInfo(unit)
+		return castBarID
+	end
+end
+
+do
 	local rangeToItemTable
 	do
 		local listOfAvailableRanges = {}
@@ -2688,7 +2762,7 @@ do
 			--65
 			[70] = (isRetail or isWrath or isCata or isMists) and 41265 or nil, -- Eyesore Blaster (WotlK+)
 			[75] = isRetail and 185949 or nil, -- Korayn's Spear (Shadowlands+)
-			[80] = (isRetail or isTBC or isWrath or isCata or isMists) and 28131 or nil, -- Reaver Buster Launcher (TBC+)
+			[80] = isTBC and 28131 or (isRetail or isWrath or isCata or isMists) and 35278 or nil, -- Reaver Buster Launcher (TBC), Reinforced Net (WotlK+)
 			--85
 			[90] = isRetail and 133925 or nil, -- Fel Lash (Legion+)
 			--95
@@ -3062,36 +3136,112 @@ end
 --
 
 do
-	local raidList = { -- Not using a for loop because... REASONS. P.S. I love Torgue.
-		"raid1", "raid2", "raid3", "raid4", "raid5", "raid6", "raid7", "raid8", "raid9", "raid10",
-		"raid11", "raid12", "raid13", "raid14", "raid15", "raid16", "raid17", "raid18", "raid19", "raid20",
-		"raid21", "raid22", "raid23", "raid24", "raid25", "raid26", "raid27", "raid28", "raid29", "raid30",
-		"raid31", "raid32", "raid33", "raid34", "raid35", "raid36", "raid37", "raid38", "raid39", "raid40"
-	}
-	local partyList = {"player", "party1", "party2", "party3", "party4"}
 	local GetNumGroupMembers, IsInRaid = GetNumGroupMembers, IsInRaid
-	--- Iterate over your group.
-	-- Automatically uses "party" or "raid" tokens depending on your group type.
-	-- @bool[opt] noInstanceFilter If true then all group units are returned even if they are not in your instance
-	-- @return iterator
-	function boss:IterateGroup(noInstanceFilter)
-		local _, _, _, instanceId = UnitPosition("player")
-		local num = GetNumGroupMembers() or 0
-		local i = 0
-		local size = num > 0 and num+1 or 2
-		local function iter(t)
-			i = i + 1
-			if i < size then
-				if not noInstanceFilter then
-					local _, _, _, tarInstanceId = UnitPosition(t[i])
-					if instanceId ~= tarInstanceId then
-						return iter(t)
+	do
+		local raidList = { -- Not using a for loop because... REASONS. P.S. I love Torgue.
+			"raid1", "raid2", "raid3", "raid4", "raid5", "raid6", "raid7", "raid8", "raid9", "raid10",
+			"raid11", "raid12", "raid13", "raid14", "raid15", "raid16", "raid17", "raid18", "raid19", "raid20",
+			"raid21", "raid22", "raid23", "raid24", "raid25", "raid26", "raid27", "raid28", "raid29", "raid30",
+			"raid31", "raid32", "raid33", "raid34", "raid35", "raid36", "raid37", "raid38", "raid39", "raid40"
+		}
+		local partyList = {"player", "party1", "party2", "party3", "party4"}
+		--- Iterate over your group.
+		-- Automatically uses "party" or "raid" tokens depending on your group type.
+		-- @bool[opt] noInstanceFilter If true then all group units are returned even if they are not in your instance
+		-- @return iterator
+		function boss:IterateGroup(noInstanceFilter)
+			local _, _, _, instanceId = UnitPosition("player")
+			local num = GetNumGroupMembers() or 0
+			local i = 0
+			local size = num > 0 and num+1 or 2
+			local function iter(t)
+				i = i + 1
+				if i < size then
+					if not noInstanceFilter then
+						local _, _, _, tarInstanceId = UnitPosition(t[i])
+						if instanceId ~= tarInstanceId then
+							return iter(t)
+						end
 					end
+					return t[i]
 				end
-				return t[i]
+			end
+			return iter, IsInRaid() and raidList or partyList
+		end
+	end
+
+	do
+		local raidTargetList = {
+			"target", "focus", "mouseover",
+			"nameplate1", "nameplate2", "nameplate3", "nameplate4", "nameplate5", "nameplate6", "nameplate7", "nameplate8", "nameplate9", "nameplate10",
+			"nameplate11", "nameplate12", "nameplate13", "nameplate14", "nameplate15", "nameplate16", "nameplate17", "nameplate18", "nameplate19", "nameplate20",
+			"nameplate21", "nameplate22", "nameplate23", "nameplate24", "nameplate25", "nameplate26", "nameplate27", "nameplate28", "nameplate29", "nameplate30",
+			"nameplate31", "nameplate32", "nameplate33", "nameplate34", "nameplate35", "nameplate36", "nameplate37", "nameplate38", "nameplate39", "nameplate40",
+			"raid1target", "raid2target", "raid3target", "raid4target", "raid5target", "raid6target", "raid7target", "raid8target", "raid9target", "raid10target",
+			"raid11target", "raid12target", "raid13target", "raid14target", "raid15target", "raid16target", "raid17target", "raid18target", "raid19target", "raid20target",
+			"raid21target", "raid22target", "raid23target", "raid24target", "raid25target", "raid26target", "raid27target", "raid28target", "raid29target", "raid30target",
+			"raid31target", "raid32target", "raid33target", "raid34target", "raid35target", "raid36target", "raid37target", "raid38target", "raid39target", "raid40target",
+		}
+		local partyTargetList = {
+			"target", "focus", "mouseover",
+			"nameplate1", "nameplate2", "nameplate3", "nameplate4", "nameplate5", "nameplate6", "nameplate7", "nameplate8", "nameplate9", "nameplate10",
+			"nameplate11", "nameplate12", "nameplate13", "nameplate14", "nameplate15", "nameplate16", "nameplate17", "nameplate18", "nameplate19", "nameplate20",
+			"nameplate21", "nameplate22", "nameplate23", "nameplate24", "nameplate25", "nameplate26", "nameplate27", "nameplate28", "nameplate29", "nameplate30",
+			"nameplate31", "nameplate32", "nameplate33", "nameplate34", "nameplate35", "nameplate36", "nameplate37", "nameplate38", "nameplate39", "nameplate40",
+			"party1target", "party2target", "party3target", "party4target",
+		}
+		--- Get a list of targetable unit tokens and the active count to scan.
+		-- @return indexed table of unit tokens
+		-- @return number count of active tokens in the list
+		function boss:GetTargetList()
+			local num = GetNumGroupMembers()
+			if IsInRaid() then
+				return raidTargetList, 43 + num
+			else
+				return partyTargetList, num > 1 and (42 + num) or 43
 			end
 		end
-		return iter, IsInRaid() and raidList or partyList
+	end
+
+	do
+		local raidGroupTargetList = {
+			"raid1target", "raid2target", "raid3target", "raid4target", "raid5target", "raid6target", "raid7target", "raid8target", "raid9target", "raid10target",
+			"raid11target", "raid12target", "raid13target", "raid14target", "raid15target", "raid16target", "raid17target", "raid18target", "raid19target", "raid20target",
+			"raid21target", "raid22target", "raid23target", "raid24target", "raid25target", "raid26target", "raid27target", "raid28target", "raid29target", "raid30target",
+			"raid31target", "raid32target", "raid33target", "raid34target", "raid35target", "raid36target", "raid37target", "raid38target", "raid39target", "raid40target",
+		}
+		local partyGroupTargetList = {"party1target", "party2target", "party3target", "party4target"}
+		--- Get a list of group member target unit tokens and the active count to scan.
+		-- @return indexed table of unit tokens
+		-- @return number count of active tokens in the list
+		function boss:GetGroupTargetList()
+			local num = GetNumGroupMembers()
+			if IsInRaid() then
+				return raidGroupTargetList, num
+			else
+				return partyGroupTargetList, num > 1 and (num - 1) or 0
+			end
+		end
+	end
+end
+
+do
+	local groupUnitToTarget = {
+		raid1 = "raid1target", raid2 = "raid2target", raid3 = "raid3target", raid4 = "raid4target", raid5 = "raid5target",
+		raid6 = "raid6target", raid7 = "raid7target", raid8 = "raid8target", raid9 = "raid9target", raid10 = "raid10target",
+		raid11 = "raid11target", raid12 = "raid12target", raid13 = "raid13target", raid14 = "raid14target", raid15 = "raid15target",
+		raid16 = "raid16target", raid17 = "raid17target", raid18 = "raid18target", raid19 = "raid19target", raid20 = "raid20target",
+		raid21 = "raid21target", raid22 = "raid22target", raid23 = "raid23target", raid24 = "raid24target", raid25 = "raid25target",
+		raid26 = "raid26target", raid27 = "raid27target", raid28 = "raid28target", raid29 = "raid29target", raid30 = "raid30target",
+		raid31 = "raid31target", raid32 = "raid32target", raid33 = "raid33target", raid34 = "raid34target", raid35 = "raid35target",
+		raid36 = "raid36target", raid37 = "raid37target", raid38 = "raid38target", raid39 = "raid39target", raid40 = "raid40target",
+		party1 = "party1target", party2 = "party2target", party3 = "party3target", party4 = "party4target",
+	}
+	--- Get the target unit token for a group member unit token (raid1-raid40, party1-party4).
+	-- @string unit group unit token
+	-- @return string target unit token, or nil if unit is not a group member token
+	function boss:GetGroupUnitTarget(unit)
+		return groupUnitToTarget[unit]
 	end
 end
 
@@ -3924,7 +4074,51 @@ end
 -- @param key the option key to check
 function boss:CloseInfo(key)
 	if checkFlag(self, key, C.INFOBOX) then
+		self:StopInfoUpdater()
 		self:SendMessage("BigWigs_HideInfoBox", self)
+	end
+end
+
+do
+	local infoBoxUpdaters = {}
+
+	--- Repeatedly invoke a callback while the "Info Box" is open.
+	-- Automatically canceled on CloseInfo or module Disable.
+	-- @param key the option key to check
+	-- @number interval delay in seconds between updates
+	-- @param func callback function invoked with (self) on each interval
+	function boss:StartInfoUpdater(key, interval, func)
+		if checkFlag(self, key, C.INFOBOX) then
+			local state = infoBoxUpdaters[self]
+			if not state then
+				state = {
+					func = func,
+					interval = interval,
+					active = true,
+					map = NewTimedSignalMap(function()
+						state.func(self)
+						if state.active then
+							state.map:SignalAfter(1, state.interval)
+						end
+					end),
+				}
+				infoBoxUpdaters[self] = state
+			else
+				state.func = func
+				state.interval = interval
+				state.active = true
+			end
+			state.map:SignalAfter(1, interval)
+		end
+	end
+
+	--- Stop the currently running "Info Box" updater, if any.
+	function boss:StopInfoUpdater()
+		local state = infoBoxUpdaters[self]
+		if state then
+			state.active = false
+			state.map:CancelAllSignals()
+		end
 	end
 end
 
@@ -4458,27 +4652,46 @@ do
 	-- @param[opt] text the message text (if nil, key is used)
 	-- @param[opt] icon the message icon (spell id or texture name, key is used if nil)
 	function boss:SecretTargetMessage(key, color, info, text, icon)
-		local player, class
-		if type(info) == "table" then
-			player = info.targetName
-			class = select(2, GetPlayerInfoByGUID(info.targetGUID))
-		else
-			player = UnitSpellTargetName(info)
-			class = UnitSpellTargetClass(info)
-		end
-		if class and classColorMessages then
-			local classColor = GetClassColor(class)
-			if classColor then
-				player = classColor:WrapTextInColorCode(player)
+		if self:CanPassRoleRestrictions(key) then
+			local player, class
+			local isUnit = false
+			if type(info) == "table" then
+				player = info.targetName
+				if player and classColorMessages and info.targetGUID then
+					local _
+					_, class = GetPlayerInfoByGUID(info.targetGUID)
+				end
+			elseif info then
+				isUnit = true
+				player = UnitSpellTargetName(info)
+				if player and classColorMessages then
+					class = UnitSpellTargetClass(info)
+				end
+			end
+			if class then
+				local classColor = GetClassColor(class)
+				if classColor then
+					player = classColor:WrapTextInColorCode(player)
+				end
+			end
+			local baseMsg
+			if not text and self:IsRenameAvailable(key) then
+				baseMsg = self:GetRename(key, 1)
+			else
+				baseMsg = text or self:SpellName(key)
+			end
+			local msg = player and CL.other:format(baseMsg, player) or baseMsg
+			local meOnlyEmph = self:CheckFlag(key, C.ME_ONLY_EMPHASIZE)
+			if isUnit and player and meOnlyEmph then
+				local isOnMe = PlayerIsSpellTarget(info)
+				self:SendMessage("BigWigs_SecretEmphasizedMessage", self, key, CL.you:format(baseMsg), "blue", isOnMe)
+				if not self:CheckFlag(key, C.ME_ONLY) then
+					self:Message(key, color, msg, icon, true)
+				end
+			else
+				self:Message(key, color, msg, icon, meOnlyEmph)
 			end
 		end
-		local msg
-		if not text and self:IsRenameAvailable(key) then
-			msg = self:GetRename(key, 1)
-		else
-			msg = text or self:SpellName(key)
-		end
-		self:Message(key, color, CL.other:format(msg, player), icon)
 	end
 end
 
@@ -4593,7 +4806,7 @@ do
 
 	--- Display a bar.
 	-- @param key the option key
-	-- @param length the bar duration in seconds, or a table containing {remaining duration, max duration}
+	-- @param length the bar duration in seconds, or a table containing {remaining duration, max duration, max queue duration}
 	-- @param[opt] text the bar text (if nil, key is used)
 	-- @param[opt] icon the bar icon (spell id or texture name)
 	-- @param[opt] eventId the timeline event ID (Retail only)
@@ -4619,12 +4832,13 @@ do
 		elseif length == 0 then
 			return
 		end
-		local time, maxTime
+		local time, maxTime, maxQueueDuration = length, nil, false
 		if lengthType == "table" then
 			time = length[1]
 			maxTime = length[2]
-		else
-			time = length
+			if length[3] ~= nil then
+				maxQueueDuration = length[3]
+			end
 		end
 		local textType = type(text)
 		local msg
@@ -4635,7 +4849,7 @@ do
 		end
 		local isBarEnabled = checkFlag(self, key, C.BAR)
 		if isBarEnabled then
-			self:SendMessage("BigWigs_StartBar", self, key, msg, time, icons[icon or textType == "number" and text or key], false, maxTime, nil, eventId)
+			self:SendMessage("BigWigs_StartBar", self, key, msg, time, icons[icon or textType == "number" and text or key], maxQueueDuration, maxTime, nil, eventId)
 		end
 		if checkFlag(self, key, C.COUNTDOWN) then
 			self:SendMessage("BigWigs_StartCountdown", self, key, msg, time)
@@ -4647,7 +4861,7 @@ do
 	--- Display a cooldown bar.
 	-- Indicates an unreliable duration by prefixing the time with "~"
 	-- @param key the option key
-	-- @param length the bar duration in seconds, or a table containing {current duration, max duration}
+	-- @param length the bar duration in seconds, or a table containing {current duration, max duration, max queue duration}
 	-- @param[opt] text the bar text (if nil, key is used)
 	-- @param[opt] icon the bar icon (spell id or texture name)
 	-- @param[opt] eventId the timeline event ID (Retail only)
@@ -4673,12 +4887,13 @@ do
 		elseif length == 0 then
 			return
 		end
-		local time, maxTime
+		local time, maxTime, maxQueueDuration = length, nil, true
 		if lengthType == "table" then
 			time = length[1]
 			maxTime = length[2]
-		else
-			time = length
+			if length[3] ~= nil then
+				maxQueueDuration = length[3]
+			end
 		end
 		local textType = type(text)
 		local msg
@@ -4688,8 +4903,8 @@ do
 			msg = textType == "string" and text or spells[text or key]
 		end
 		local isBarEnabled = checkFlag(self, key, C.BAR)
-		if checkFlag(self, key, C.BAR) then
-			self:SendMessage("BigWigs_StartBar", self, key, msg, time, icons[icon or textType == "number" and text or key], true, maxTime, nil, eventId)
+		if isBarEnabled then
+			self:SendMessage("BigWigs_StartBar", self, key, msg, time, icons[icon or textType == "number" and text or key], maxQueueDuration, maxTime, nil, eventId)
 		end
 		if checkFlag(self, key, C.COUNTDOWN) then
 			self:SendMessage("BigWigs_StartCountdown", self, key, msg, time)
@@ -5186,6 +5401,124 @@ function boss:CancelAllTimers()
 		k:Cancel()
 	end
 	scheduledEvents[self] = {}
+end
+
+do
+	local function setNameCallback(self, name, func)
+		local state = scheduledCallbacksByName[self]
+		if not state then
+			state = {
+				keyToId = {},
+				idToKey = {},
+				callbacks = {},
+				nextId = 0,
+				map = NewTimedSignalMap(function(id)
+					local callback = state.callbacks[id]
+					if callback then
+						local key = state.idToKey[id]
+						state.idToKey[id] = nil
+						state.callbacks[id] = nil
+						if key ~= nil and state.keyToId[key] == id then
+							state.keyToId[key] = nil
+						end
+						callback()
+					end
+				end),
+			}
+			scheduledCallbacksByName[self] = state
+		end
+		local id = state.keyToId[name]
+		if not id then
+			id = state.nextId + 1
+			state.nextId = id
+			state.keyToId[name] = id
+			state.idToKey[id] = name
+		end
+		state.callbacks[id] = func
+		return state.map, id
+	end
+
+	--- Schedule or replace a keyed callback after a delay.
+	-- @param key numeric ID or string name
+	-- @number delay how long to wait in seconds until triggering the function
+	-- @param func callback function to trigger after the delay
+	function boss:ScheduleCallback(key, delay, func)
+		if type(key) == "number" then
+			local state = scheduledCallbacksByID[self]
+			state.callbacks[key] = func
+			state.map:SignalAfter(key, delay)
+		else
+			local map, id = setNameCallback(self, key, func)
+			map:SignalAfter(id, delay)
+		end
+	end
+
+	--- Schedule or replace a keyed callback at a specific GetTime() timestamp.
+	-- @param key numeric ID or string name
+	-- @number timestamp the GetTime() value at which to trigger the function
+	-- @param func callback function to trigger at the timestamp
+	function boss:ScheduleCallbackAt(key, timestamp, func)
+		if type(key) == "number" then
+			local state = scheduledCallbacksByID[self]
+			state.callbacks[key] = func
+			state.map:SignalAt(key, timestamp)
+		else
+			local map, id = setNameCallback(self, key, func)
+			map:SignalAt(id, timestamp)
+		end
+	end
+end
+
+--- Cancel a callback scheduled with ScheduleCallback or ScheduleCallbackAt.
+-- @param key numeric ID or string name
+function boss:CancelCallback(key)
+	if type(key) == "number" then
+		local state = scheduledCallbacksByID[self]
+		state.map:CancelSignal(key)
+		state.callbacks[key] = nil
+		return
+	end
+	local state = scheduledCallbacksByName[self]
+	if not state then return end
+	local id = state.keyToId[key]
+	if not id then return end
+	state.map:CancelSignal(id)
+	state.keyToId[key] = nil
+	state.idToKey[id] = nil
+	state.callbacks[id] = nil
+end
+
+--- Check whether a keyed callback is currently scheduled.
+-- @param key numeric ID or string name
+-- @return boolean
+function boss:HasCallback(key)
+	if type(key) == "number" then
+		return scheduledCallbacksByID[self].map:HasSignal(key)
+	end
+	local state = scheduledCallbacksByName[self]
+	if not state then return false end
+	local id = state.keyToId[key]
+	if not id then return false end
+	return state.map:HasSignal(id)
+end
+
+--- Get the remaining time for a scheduled keyed callback.
+-- @param key numeric ID or string name
+-- @return number
+function boss:GetCallbackRemainingTime(key)
+	local signalTime
+	if type(key) == "number" then
+		signalTime = scheduledCallbacksByID[self].map:GetSignalTime(key)
+	else
+		local state = scheduledCallbacksByName[self]
+		if not state then return 0 end
+		local id = state.keyToId[key]
+		if not id then return 0 end
+		signalTime = state.map:GetSignalTime(id)
+	end
+	if not signalTime then return 0 end
+	local remaining = signalTime - GetTime()
+	return remaining > 0 and remaining or 0
 end
 
 --- Flash the screen edges.

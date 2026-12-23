@@ -1,16 +1,62 @@
 local _, wt = ...
 local ignoreStore = LibStub:GetLibrary("FusionIgnoreStore-1.0")
 local ROW_HEIGHT, ROWS = 18, 16
+local SOURCE_SIZE, SOURCE_GAP, BRACKET_GAP = 16, 4, 1
 local categories, Category = wt.RecipeCategories, wt.RecipeCategory
 local sourceTextures = {
     trainer = "Interface\\GossipFrame\\TrainerGossipIcon",
     vendor = "Interface\\GossipFrame\\VendorGossipIcon",
     quest = "Interface\\GossipFrame\\AvailableQuestIcon",
     drop = "Interface\\Buttons\\UI-GroupLoot-Dice-Up",
+    fishing = "Interface\\Icons\\Trade_Fishing",
+    pickpocket = "Interface\\Icons\\INV_Misc_Bag_11",
+    container = "Interface\\Icons\\INV_Box_01",
     crafted = "Interface\\Icons\\Trade_BlackSmithing",
     world_object = "Interface\\GossipFrame\\BinderGossipIcon",
     discovery = "Interface\\WorldMap\\WorldMap-MagnifyingGlass",
 }
+
+local function paintSources(row)
+    local data, sourceGroup = row.data, row.source
+    local spell = data and data.recipe and data.recipe.spell
+    local sources = spell and data.sources or {}
+    local icons = row.sourceIcons
+    if not icons then
+        local text = {}
+        for _, source in ipairs(sources) do
+            tinsert(text, "|T" .. sourceTextures[source] .. ":16:16|t")
+        end
+        sourceGroup:SetText(table.concat(text, " "))
+        return
+    end
+    local details = wt.RecipeSources
+    local available = spell and details and details.CanShow(spell)
+    -- clickable sources sit in link-colored brackets, like a chat hyperlink
+    local open, close = sourceGroup.open, sourceGroup.close
+    local inset = available and open:GetStringWidth() + BRACKET_GAP or 0
+    for index, source in ipairs(sources) do
+        local icon = icons[index]
+        if not icon then
+            icon = sourceGroup:CreateTexture(nil, "ARTWORK")
+            icon:SetSize(SOURCE_SIZE, SOURCE_SIZE)
+            icons[index] = icon
+        end
+        icon:ClearAllPoints()
+        icon:SetPoint("LEFT", inset + (index - 1) * (SOURCE_SIZE + SOURCE_GAP), 0)
+        icon:SetTexture(sourceTextures[source])
+        icon:SetDesaturated(not (available and details.HasSource(spell, source)))
+        icon:Show()
+    end
+    for index = #sources + 1, #icons do icons[index]:Hide() end
+    local iconsWidth = #sources * (SOURCE_SIZE + SOURCE_GAP) - SOURCE_GAP
+    close:ClearAllPoints()
+    close:SetPoint("LEFT", inset + iconsWidth + BRACKET_GAP, 0)
+    open:SetShown(available)
+    close:SetShown(available)
+    local bracketsWidth = available and inset + BRACKET_GAP + close:GetStringWidth() or 0
+    sourceGroup:SetWidth(math.max(1, iconsWidth + bracketsWidth))
+    sourceGroup:SetShown(#sources > 0)
+end
 
 function wt.CreateSkillsRecipeList(page, scoped, maxRows)
     local rowCount = maxRows or ROWS
@@ -26,7 +72,7 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
     search:SetPoint("TOPLEFT", 8, -8)
     search:HookScript("OnHide", function(self) self:ClearFocus() end)
     view.searchBox = search
-    local dropdown = wt.gameVersion == "forever" and wt.Forever.createDropdown(view, prefix .. "Filter", true)
+    local dropdown = wt.isForever() and wt.Forever.createDropdown(view, prefix .. "Filter", true)
         or CreateFrame("DropdownButton", prefix .. "Filter", view, "WowStyle1FilterDropdownTemplate")
     dropdown.resizeToText = false
     dropdown:SetSize(90, 20)
@@ -52,6 +98,11 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
         GameTooltip:Show()
     end
 
+    local function hideTooltip(row)
+        if view.tooltipRow == row then view.tooltipRow = nil end
+        if GameTooltip:IsOwned(row) then GameTooltip:Hide() end
+    end
+
     local function addRecipeTooltip(tooltip, spellID)
         local row = view.tooltipRow
         if not row or not tooltip:IsOwned(row) then return end
@@ -63,13 +114,15 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
         if data.category == Category.MISSING and data.requirement then
             tooltip:AddLine(data.requirement, 1, 0, 0, true)
         end
+        if data.specRequirement then tooltip:AddLine(data.specRequirement, 1, 0, 0, true) end
+        if data.questRequirement then tooltip:AddLine(data.questRequirement, 1, 0, 0, true) end
         if data.reputationRequirement then
             tooltip:AddLine(data.reputationRequirement, data.reputationMet and 0 or 1,
                 data.reputationMet and 1 or 0, 0, true)
         end
         tooltip:Show()
     end
-    if wt.gameVersion == "forever" then
+    if wt.isForever() then
         TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(tooltip, data)
             addRecipeTooltip(tooltip, data.id)
         end)
@@ -97,25 +150,20 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
             local data = index <= rowCount and self.items[index + offset] or nil
             row.data = data
             row:SetShown(data ~= nil)
+            paintSources(row)
             if data then
                 local recipe, profession = data.recipe, data.items
                 local color = categories[data.category].text
                 row.rankBackground:SetColorTexture(color[1], color[2], color[3], 0.07)
                 row.rankBackground:SetShown(not not (recipe and recipe.rank and data.category <= Category.LATER))
-                local notice = profession and data.notice or ""
-                if profession and data.category == Category.LATER and data.rankCount > 0 then
-                    notice = "|cffaaaaaa" .. string.format(
-                        data.rankCount == 1 and wt.L.RANK_COUNT or wt.L.RANKS_COUNT, data.rankCount) .. "|r"
+                local name, notice = data.name, ""
+                if profession then
+                    local count
+                    count, notice = data:Labels()
+                    name = data.profession .. (count ~= "" and "  |cffaaaaaa" .. count .. "|r" or "")
                 end
                 row.notice:SetText(notice)
                 row.notice:SetTextColor(unpack(color))
-                local sources = {}
-                if recipe then
-                    for _, source in ipairs(data.sources) do
-                        tinsert(sources, "|T" .. sourceTextures[source] .. ":16:16|t")
-                    end
-                end
-                row.source:SetText(table.concat(sources, " "))
                 row.label:ClearAllPoints()
                 row.label:SetWidth(0)
                 row.label:SetFontObject((recipe or profession) and "GameFontNormalSmall" or "GameFontNormal")
@@ -123,12 +171,6 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
                 row.label:SetPoint("LEFT", recipe and (self.scoped and 24 or 42) or profession and 22 or 0, 0)
                 if recipe then row.label:SetPoint("RIGHT", row.source, "LEFT", -4, 0)
                 elseif not profession then row.label:SetPoint("RIGHT", row, "RIGHT", -4, 0) end
-                local name = data.name
-                if profession then
-                    local count = data.recipeCount > 0 and string.format(
-                        data.recipeCount == 1 and wt.L.RECIPE_COUNT or wt.L.RECIPES_COUNT, data.recipeCount) or ""
-                    name = data.profession .. (count ~= "" and "  |cffaaaaaa" .. count .. "|r" or "")
-                end
                 row.label:SetText(name)
                 if profession then
                     local noticeWidth = row.notice:GetStringWidth()
@@ -143,8 +185,7 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
                 row.icon:SetShown(not not (recipe or profession))
                 row.icon:ClearAllPoints()
                 row.icon:SetPoint("LEFT", recipe and (self.scoped and 4 or 22) or 2, 0)
-                local expanded = profession and (self.query ~= "" and not self.searchCollapsed[data.key]
-                    or self.query == "" and self.expanded[data.category][data.id])
+                local expanded = profession and data:IsExpanded(self)
                 row.icon:SetTexture(recipe and data.icon or (expanded
                     and "Interface\\Buttons\\UI-MinusButton-Up" or "Interface\\Buttons\\UI-PlusButton-Up"))
             end
@@ -167,41 +208,33 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
                 if selected and wt.RecipeMatchesFilters(self, recipe, self.query) then
                     local id = recipe.professionID
                     if not byID[id] then
-                        byID[id] = {id = id, profession = recipe.profession, category = category, items = {},
-                            key = category .. ":" .. id, recipeCount = 0, rankCount = 0}
+                        byID[id] = wt.CreateRecipeGroup(category, recipe)
                         tinsert(professions, byID[id])
                     end
                     recipe.category = category
-                    tinsert(byID[id].items, recipe)
-                    local count = recipe.recipe.rank and "rankCount" or "recipeCount"
-                    byID[id][count] = byID[id][count] + 1
-                    if recipe.recipe.rank and (category == Category.AVAILABLE or category == Category.SOON)
-                        and not byID[id].notice then
-                        byID[id].notice = string.format(
-                            category == Category.AVAILABLE and wt.L.RANK_AVAILABLE or wt.L.RANK_SOON,
-                            recipe.rankName and recipe.rankName ~= "" and recipe.rankName or wt.L.RANK_UP)
-                    end
+                    byID[id]:Add(recipe)
                 end
             end
             table.sort(professions, wt.ProfessionLess)
         end
         local items = {}
-        for category, professions in ipairs(self.groups) do
-            if #professions > 0 then
+        for _, category in ipairs(wt.RecipeCategoryOrder) do
+            local professions = self.groups[category]
+            if professions and #professions > 0 then
                 local count = 0
                 for _, profession in ipairs(professions) do count = count + #profession.items end
                 local heading = self.scoped and categories[category].label
                     or string.format(wt.L.SECTION_COUNT, categories[category].label, count)
+                local r, g, b = unpack(categories[category].heading)
+                local color = string.format("|cff%02x%02x%02x", r * 255, g * 255, b * 255)
                 for _, header in ipairs(wt.categories) do
-                    if header.name == categories[category].label then
-                        heading = header.color .. heading .. "|r"; break
-                    end
+                    if header.name == categories[category].label then color = header.color; break end
                 end
+                heading = color .. heading .. "|r"
                 tinsert(items, {category = category, name = heading, count = count})
                 for _, profession in ipairs(professions) do
                     if not self.scoped then tinsert(items, profession) end
-                    if self.scoped or (self.query ~= "" and not self.searchCollapsed[profession.key])
-                        or (self.query == "" and self.expanded[category][profession.id]) then
+                    if self.scoped or profession:IsExpanded(self) then
                         for _, recipe in ipairs(profession.items) do tinsert(items, recipe) end
                     end
                 end
@@ -218,11 +251,7 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
 
     function view:Refresh()
         dirty = false
-        WT_Crafting = WT_Crafting or {}
-        WT_Crafting.expandedProfessions = WT_Crafting.expandedProfessions or {{}, {}, {}, {}, {}}
-        WT_Crafting.selectedProfessions = WT_Crafting.selectedProfessions or {}
-        WT_Crafting.selectedSources = WT_Crafting.selectedSources or {trainer = true, vendor = true, quest = true,
-            drop = false, crafted = false, world_object = false}
+        wt.InitCraftingSettings()
         WT_Crafting.settings = WT_Crafting.settings or {}
         for _, key in ipairs({"showReputationRecipes", "showMerchantsFavorRecipes", "showOtherFactionRecipes"}) do
             if WT_Crafting.settings[key] == nil then WT_Crafting.settings[key] = false end
@@ -255,9 +284,34 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
             row.skill:SetPoint("RIGHT", -2, 0)
             row.skill:SetWidth(24)
             row.skill:SetJustifyH("RIGHT")
-            row.source = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            if wt.isForever() then
+                row.source = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+                row.source:SetWordWrap(false)
+            else
+                local group = CreateFrame("Button", nil, row)
+                group:SetHeight(ROW_HEIGHT)
+                group:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+                group:SetScript("OnClick", function(_, button)
+                    local data, sources = row.data, wt.RecipeSources
+                    if button == "LeftButton" and not IsControlKeyDown() and not IsShiftKeyDown()
+                        and data and data.recipe and sources and sources.CanShow(data.recipe.spell) then
+                        sources.Show(data)
+                    else
+                        row:GetScript("OnClick")(row, button)
+                    end
+                end)
+                group:SetMouseMotionEnabled(false)
+                for _, key in ipairs({"open", "close"}) do
+                    local bracket = group:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+                    bracket:SetText(key == "open" and "[" or "]")
+                    bracket:SetTextColor(unpack(wt.SourceLinkColor))
+                    group[key] = bracket
+                end
+                group.open:SetPoint("LEFT")
+                group:Hide()
+                row.source, row.sourceIcons = group, {}
+            end
             row.source:SetPoint("RIGHT", row.skill, "LEFT", -2, 0)
-            row.source:SetWordWrap(false)
             row.label = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             row.label:SetWordWrap(false)
             row.notice = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -279,12 +333,11 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
                             for _, recipe in ipairs(profession.items) do tinsert(menuData.items, recipe) end
                         end
                     end
-                    local openMenu = wt.gameVersion == "forever" and wt.Forever.openContextMenu or MenuUtil.CreateContextMenu
+                    local openMenu = wt.isForever() and wt.Forever.openContextMenu or MenuUtil.CreateContextMenu
                     openMenu(self, function(_, menu)
                         wt.GenerateRecipeRowMenu(menuData, menu, not view.scoped and function(isCollapsed)
                             for _, profession in ipairs(professions) do
-                                if view.query ~= "" then view.searchCollapsed[profession.key] = isCollapsed
-                                else view.expanded[data.category][profession.id] = not isCollapsed end
+                                profession:SetExpanded(view, not isCollapsed)
                             end
                             PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
                             view:Filter()
@@ -294,18 +347,13 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
                 elseif button == "LeftButton" and data.recipe then
                     wt.LinkRecipe(data.recipe)
                 elseif button == "LeftButton" and data.items then
-                    if view.query ~= "" then view.searchCollapsed[data.key] = not view.searchCollapsed[data.key]
-                    else view.expanded[data.category][data.id] = not view.expanded[data.category][data.id] end
+                    data:SetExpanded(view, not data:IsExpanded(view))
                     view:Filter()
                 end
             end)
             row:SetScript("OnEnter", showTooltip)
-            local function hide(self)
-                if view.tooltipRow == self then view.tooltipRow = nil end
-                if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
-            end
-            row:SetScript("OnLeave", hide)
-            row:SetScript("OnHide", hide)
+            row:SetScript("OnLeave", hideTooltip)
+            row:SetScript("OnHide", hideTooltip)
         end
     end
     createRows()
@@ -348,7 +396,10 @@ function wt.CreateSkillsRecipeList(page, scoped, maxRows)
         if dirty then request() else view:Filter() end
     end)
     for _, event in ipairs({"SKILL_LINES_CHANGED", "SPELLS_CHANGED", "NEW_RECIPE_LEARNED", "PLAYER_LEVEL_UP",
-        "UPDATE_FACTION", "SPELL_DATA_LOAD_RESULT"}) do view:RegisterEvent(event) end
+        "UPDATE_FACTION", "QUEST_TURNED_IN", "QUEST_ACCEPTED", "QUEST_REMOVED", "BAG_UPDATE_DELAYED",
+        "SPELL_DATA_LOAD_RESULT"}) do
+        view:RegisterEvent(event)
+    end
     view:SetScript("OnEvent", function(_, event, spellID, success)
         if event == "SPELL_DATA_LOAD_RESULT" and not wt.RecipeSpellDataLoaded(spellID, success) then return end
         request()

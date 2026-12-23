@@ -7,15 +7,16 @@
 local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local Money = App:From("LibTSMUtil"):Include("UI.Money")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local Theme = App:From("LibTSMService"):Include("UI.Theme")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 local COL_INFO = {
 	item = {
-		title = L["Item"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_ITEM"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 		sortField = "name",
@@ -23,43 +24,43 @@ local COL_INFO = {
 	bought = {
 		title = L["Bought"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "bought",
 	},
 	avgBuyPrice = {
 		title = L["Avg Buy Price"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "avgBuyPrice",
 	},
 	sold = {
 		title = L["Sold"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "sold",
 	},
 	avgSellPrice = {
 		title = L["Avg Sell Price"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "avgSellPrice",
 	},
 	avgProfit = {
 		title = L["Avg Profit"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "avgProfit",
 	},
 	totalProfit = {
 		title = L["Total Profit"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "totalProfit",
 	},
 	profitPct = {
 		title = "%",
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "profitPct",
 	},
 }
@@ -121,7 +122,7 @@ end
 
 function LedgerResaleScrollTable.__protected:_LoadDeferredRowData(dataIndex)
 	local itemString, bought, avgBuyPrice, sold, avgSellPrice, avgProfit, totalProfit, profitPct = self._query:GetNthResult(dataIndex, "itemString", "bought", "avgBuyPrice", "sold", "avgSellPrice", "avgProfit", "totalProfit", "profitPct")
-	self._data.item[dataIndex] = "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or "?")
+	self._data.item[dataIndex] = "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or "?")
 	self._data.item_tooltip[dataIndex] = itemString
 	self._data.bought[dataIndex] = bought
 	self._data.avgBuyPrice[dataIndex] = Money.ToStringForUI(avgBuyPrice)

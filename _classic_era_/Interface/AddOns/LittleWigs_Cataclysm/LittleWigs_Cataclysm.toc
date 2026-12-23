@@ -1,4 +1,4 @@
-## Interface: 40402, 50503, 50504, 120107, 120100, 120105
+## Interface: 40402, 50503, 50504, 120107, 120200, 120105
 ## AllowLoadGameType: cata, mists, standard
 
 ## Title: LittleWigs [|cffeda55fCataclysm|r]
@@ -67,6 +67,7 @@ Stonecore\Corborus.lua
 Stonecore\Slabhide.lua
 Stonecore\Ozruk.lua
 Stonecore\Azil.lua
+Stonecore\Trash.lua [AllowLoadGameType standard]
 ThroneTides\Nazjar.lua
 ThroneTides\Ulthok.lua
 ThroneTides\Mindbender.lua

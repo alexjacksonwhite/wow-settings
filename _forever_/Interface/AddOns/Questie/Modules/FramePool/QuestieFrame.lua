@@ -59,9 +59,12 @@ local HBDPins = QuestieLoader:ImportModule("HBDPins")
 ---@return IconFrame
 function QuestieFrame.CreateIconFrame(frameId, OnEnter)
     ---@class IconFrame : Button
+    ---@field poolGeneration number? @Assigned on first checkout and incremented on every reuse, even for the same quest.
     ---@field isManualIcon boolean
     ---@field data IconData
     ---@field minimapTwin IconFrame? A world map icon's minimap icon; its waypoint paths follow it on the minimap.
+    ---@field _size number? @Width saved by MapIconFlash until the animation ends or the button unloads.
+    ---@field _hidden_by_flash boolean? @Only the solo flash that hid this button should reveal it.
     local newFrame = CreateFrame("Button", "QuestieFrame" .. frameId)
     newFrame.frameId = frameId
 
@@ -241,7 +244,7 @@ function _QuestieFrame.OnClick(self, button)
                 ChatEdit_InsertLink(QuestieLink.GetQuestLinkStringById(frameData.Id))
             else
                 if frameData.Type == "available" and IsShiftKeyDown() then
-                    local questName = QuestieLib:GetColoredQuestName(frameData.Id, Questie.db.profile.enableTooltipsQuestLevel, false)
+                    local questName = QuestieLib:GetColoredQuestName(frameData.Id, Questie.db.profile.enableTooltipsQuestLevel, false, Questie.db.profile.showQuestIDs.tooltip)
                     local confirmText = l10n("Are you sure you want to hide the quest '%s'?\nIf this quest isn't actually available, please report it to us!", questName)
                     Popup.Show("QUESTIE_CONFIRMHIDE", confirmText, nil, frameData.Id)
                 elseif frameData.Type == "manual" and IsShiftKeyDown() and (not frameData.ManualTooltipData.disableShiftToRemove) then
@@ -524,6 +527,7 @@ function _QuestieFrame.Unload(self)
     self.shouldBeShowing = nil
     self.faded = nil
     self._hidden_by_flash = nil
+    self._size = nil -- Stop any running flash from resizing this button after reuse.
     if self.questLogHovered then
         self.questLogHovered = nil
         _RestoreIconTextures(self)
@@ -634,6 +638,7 @@ function _QuestieFrame.ShouldBeHidden(self)
     local itemStart = (data.StarterType ~= nil)
 
     if (not profile.enabled) -- all quest icons disabled
+        or Questie.db.char.hidden[questId] -- Hidden by the player, whether it is in the quest log or not
         or ((not profile.enableMapIcons) and (not self.miniMapIcon))
         or ((not profile.enableMiniMapIcons) and (self.miniMapIcon))
         or ((not profile.enableTurnins) and iconType == "complete")

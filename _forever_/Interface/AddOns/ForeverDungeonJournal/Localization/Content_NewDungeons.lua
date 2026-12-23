@@ -7890,7 +7890,7 @@ do
         },
         [79939] = {
             name = { "Der zerbrochene Hammer", "Le marteau brisé", "El martillo roto", "Il martello spezzato", "O martelo quebrado", "Сломанный молот", "부서진 망치", "破损的战锤", "破損的戰錘" },
-            objective = { "Findet den Zerrissenen Brief (laut einem Spieler von einem Beschwörer der Brennenden Klinge) und kehrt zu Katharina der Reinen zurück.", "Trouvez la lettre déchirée (selon un joueur, sur un invocateur de la Lame ardente) et retournez voir Katherine la Pure.", "Encuentra la carta rota (según un jugador, de un invocador del Filo Ardiente) y vuelve con Katherine la Pura.", "Trova la Lettera strappata (secondo un giocatore, da un Evocatore della Lama Ardente) e torna da Katherine la Pura.", "Encontre a Carta Rasgada (segundo um jogador, de um Evocador da Lâmina Ardente) e volte até Katherine, a Pura.", "Найдите разорванное письмо (по словам игрока, у призывателя из клана Пылающего Клинка) и вернитесь к Катерине Чистой.", "찢어진 편지를 찾아(플레이어 제보: 불타는 칼날단 소환사에게서) 성기사 캐서린에게 돌아가십시오.", "找到撕破的信（据玩家说来自燃刃召唤者），然后回到纯洁的凯瑟琳那里。", "找到撕破的信（據玩家說來自燃刃召喚者），然後回到純潔的凱薩琳那裡。" },
+            objective = { "Plündert den Zerrissenen Brief von einem Beschwörer der Brennenden Klinge am Zirkel der Mannoroc und bringt ihn mit dem zerbrochenen Hammer zu Katharina der Reinen.", "Récupérez la lettre déchirée sur un invocateur de la Lame ardente au convent de Mannoroc, puis apportez-la avec le marteau brisé à Katherine la Pure.", "Consigue la carta rota de un invocador del Filo Ardiente en el Aquelarre Mannoroc y llévala con el martillo roto a Katherine la Pura.", "Prendi la Lettera strappata da un Evocatore della Lama Ardente alla Congrega Mannoroc, poi portala con il martello spezzato a Katherine la Pura.", "Pegue a Carta Rasgada de um Evocador da Lâmina Ardente no Covil Mannoroc e leve-a com o martelo quebrado até Katherine, a Pura.", "Добудьте разорванное письмо у призывателя из клана Пылающего Клинка у ковена Маннорок и отнесите его вместе со сломанным молотом Катерине Чистой.", "마노로크 집회장의 불타는 칼날단 소환사에게서 찢어진 편지를 얻은 뒤, 부서진 망치와 함께 성기사 캐서린에게 가져가십시오.", "从玛诺洛克集会所的燃刃召唤者身上拿到撕破的信，然后把它和破损的战锤一起交给纯洁的凯瑟琳。", "從瑪諾洛克集會所的燃刃召喚者身上拿到撕破的信，然後把它和破損的戰錘一起交給純潔的凱薩琳。" },
         },
         [79940] = {
             name = { "Ein verlorener Bruder", "Un frère perdu", "Un hermano perdido", "Un fratello perduto", "Um irmão perdido", "Пропавший брат", "잃어버린 형제", "失踪的兄弟", "失蹤的兄弟" },
@@ -8021,7 +8021,6 @@ end
 do
     local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
     local FIELDS = {
-        note = { "Krieger und Paladine. Danach gibt Lydros Die Schmiedung von Quel'Serrar, die in Onyxias Hort abgeschlossen wird.", "Guerriers et paladins. Lydros donne ensuite Le forgeage de Quel'Serrar, qui se termine dans le repaire d’Onyxia.", "Guerreros y paladines. Después Lydros da La forja de Quel'Serrar, que se completa en la Guarida de Onyxia.", "Guerrieri e paladini. Poi Lydros dà La forgiatura di Quel'Serrar, che si completa nell'Antro di Onyxia.", "Guerreiros e paladinos. Depois, Lydros dá A Forja de Quel'Serrar, que é concluída no Covil da Onyxia.", "Воины и паладины. Затем Лидрос дает задание «Ковка Кель'Серрара», которое завершается в Логове Ониксии.", "전사와 성기사. 그다음 리드로스가 쿠엘세라 벼리기를 주며, 이 퀘스트는 오닉시아의 둥지에서 완료됩니다.", "战士和圣骑士。之后莱德罗斯会给你铸造奎尔塞拉，这个任务在奥妮克希亚的巢穴中完成。", "戰士和聖騎士。之後萊德羅斯會給你鑄造奎爾塞拉，這個任務在奧妮克希亞的巢穴中完成。" },
         pickup = { "Forors Kompendium des Drachentötens (seltene Beute in Düsterbruch)", "Le guide de Dagharn du tueur de dragons (butin rare de Haches-Tripes)", "Compendium of Dragon Slaying de Foror (botín raro de La Masacre)", "Compendio di Foror sull'uccisione dei draghi (bottino raro di Dire Maul)", "Compêndio de Foror sobre Matar Dragões (saque raro do Gládio Cruel)", "«Справочник Форора по убийству драконов» (редкая добыча в Забытом городе)", "폴로르의 용사냥 개론 (혈투의 전장 희귀 전리품)", "弗洛尔的屠龙技术纲要（厄运之槌的稀有掉落）", "弗洛爾的屠龍技術綱要（厄運之槌的稀有掉落）" },
         turnin = { "Wissenshüter Lydros, Athenaeum, Düsterbruch", "Gardien du savoir Lydros, Athenaeum, Haches-Tripes", "Tradicionalista Lydros, El Athenaeum, La Masacre", "Custode del sapere Lydros, Athenaeum, Dire Maul", "Guarda-saber Lydros, Ateneu, Gládio Cruel", "Хранитель мудрости Лидрос, Атенеум, Забытый город", "현자 리드로스, 도서관, 혈투의 전장", "博学者莱德罗斯，图书馆，厄运之槌", "博學者萊德羅斯，圖書館，厄運之槌" },
     }
@@ -9131,6 +9130,231 @@ end
 do
     local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
     local TEXT = {
+
+        ["Dropped by the Shade of the Archmage"] = {
+            "Beute vom Schemen des Erzmagiers",
+            "Butin de l'Ombre de l'archimage",
+            "Botín de la Sombra del archimago",
+            "Bottino di Shade of the Archmage",
+            "Saque do Vulto do Arquimago",
+            "Добыча с Тени верховного мага",
+            "대마법사의 망령에게서 얻습니다",
+            "大法师之影掉落",
+            "大法師之影掉落",
+        },
+
+        ["Tailoring material: woven from Runecloth; trade or the auction house (4 needed)"] = {
+            "Schneidereimaterial: aus Runenstoff gewebt; Handel oder das Auktionshaus (4 benötigt)",
+            "Matériau de couture : tissé à partir d'étoffe runique ; échange ou hôtel des ventes (4 requis)",
+            "Material de sastrería: tejido con paño rúnico; comercio o la casa de subastas (se necesitan 4)",
+            "Materiale di sartoria: tessuto dalla Stoffa runica; scambio o la casa d'aste (ne servono 4)",
+            "Material de alfaiataria: tecido a partir de Tecido Rúnico; troca ou a Casa de Leilões (4 necessários)",
+            "Материал для портняжного дела: соткан из рунической ткани; обмен или аукцион (нужно 4)",
+            "재봉술 재료: 룬매듭 옷감으로 짭니다; 거래 또는 경매장 (4개 필요)",
+            "裁缝材料：用符文布织成；交易或拍卖行（需要4个）",
+            "裁縫材料：用符文布織成；交易或拍賣場（需要4個）",
+        },
+        ["Leatherworking material: skinning, trade or the auction house (8 needed)"] = {
+            "Material für Lederverarbeitung: Kürschnerei, Handel oder das Auktionshaus (8 benötigt)",
+            "Matériau de travail du cuir : dépeçage, échange ou hôtel des ventes (8 requis)",
+            "Material de peletería: desuello, comercio o la casa de subastas (se necesitan 8)",
+            "Materiale per la lavorazione del cuoio: scuoiatura, scambio o la casa d'aste (ne servono 8)",
+            "Material de couraria: esfolamento, troca ou a Casa de Leilões (8 necessários)",
+            "Материал для кожевничества: снятие шкур, обмен или аукцион (нужно 8)",
+            "가죽세공 재료: 무두질, 거래 또는 경매장 (8개 필요)",
+            "制皮材料：剥皮、交易或拍卖行（需要8个）",
+            "製皮材料：剝皮、交易或拍賣場（需要8個）",
+        },
+        ["Sold by tailoring supply vendors (2 needed)"] = {
+            "Bei Händlern für Schneiderbedarf erhältlich (2 benötigt)",
+            "Vendu par les fournisseurs de couture (2 requis)",
+            "Lo venden los proveedores de sastrería (se necesitan 2)",
+            "Venduto dai fornitori di sartoria (ne servono 2)",
+            "Vendido por fornecedores de alfaiataria (2 necessários)",
+            "Продаётся у торговцев товарами для портных (нужно 2)",
+            "재봉 용품 상인에게서 구매 (2개 필요)",
+            "裁缝用品商人出售（需要2个）",
+            "裁縫用品商人出售（需要2個）",
+        },
+
+        ["From the Fathom Stone underwater, below the walkway. Baron Aquanis spawns when you click it"] = {
+            "Vom Tiefenstein unter Wasser, unter dem Steg. Beim Anklicken erscheint Baron Aquanis",
+            "Sur la Pierre des profondeurs sous l’eau, sous la passerelle. Le baron Aquanis apparaît quand vous cliquez dessus",
+            "De la Piedra abisal bajo el agua, debajo de la pasarela. Al hacer clic aparece el Barón Aquanis",
+            "Dalla Pietra degli Abissi sott’acqua, sotto la passerella. Cliccandola appare il Barone Aquanis",
+            "Da Pedra Abissal debaixo d’água, sob a passarela. O Barão Aquanis aparece ao clicar nela",
+            "С камня глубин под водой, под мостками. При нажатии появляется барон Акванис",
+            "다리 아래 물속의 심연의 돌에서 얻습니다. 클릭하면 남작 아쿠아니스가 나타납니다",
+            "来自走道下方水中的深渊之石。点击时男爵阿奎尼斯会出现",
+            "來自走道下方水中的深淵之石。點擊時男爵阿奎尼斯會出現",
+        },
+        ["On Level 3, in the round room to the left of Fenrus, against the wall"] = {
+            "Auf Ebene 3, im runden Raum links von Fenrus, an der Wand",
+            "Au niveau 3, dans la salle ronde à gauche de Fenrus, contre le mur",
+            "En el nivel 3, en la sala redonda a la izquierda de Fenrus, junto a la pared",
+            "Al livello 3, nella stanza rotonda a sinistra di Fenrus, contro il muro",
+            "No nível 3, na sala redonda à esquerda de Fenrus, encostado à parede",
+            "На 3-м уровне, в круглой комнате слева от Фенруса, у стены",
+            "3층, 펜루스 왼쪽의 둥근 방 벽 쪽",
+            "第3层，芬鲁斯左边的圆形房间里，靠墙",
+            "第3層，芬魯斯左邊的圓形房間裡，靠牆",
+        },
+        ["A green book standing on the floor of the library"] = {
+            "Ein grünes Buch, das auf dem Boden der Bibliothek steht",
+            "Un livre vert posé debout sur le sol de la bibliothèque",
+            "Un libro verde de pie en el suelo de la biblioteca",
+            "Un libro verde in piedi sul pavimento della biblioteca",
+            "Um livro verde em pé no chão da biblioteca",
+            "Зелёная книга, стоящая на полу библиотеки",
+            "도서관 바닥에 세워진 초록색 책",
+            "立在图书馆地板上的一本绿色书",
+            "立在圖書館地板上的一本綠色書",
+        },
+        ["On a bookshelf on the left wall, just before the last turn to Arcanist Doan"] = {
+            "In einem Bücherregal an der linken Wand, kurz vor der letzten Biegung zu Arkanist Doan",
+            "Sur une étagère du mur de gauche, juste avant le dernier virage vers l’Arcaniste Doan",
+            "En una estantería de la pared izquierda, justo antes del último giro hacia el Arcanista Doan",
+            "Su uno scaffale della parete sinistra, poco prima dell’ultima svolta verso Arcanist Doan",
+            "Numa estante na parede da esquerda, logo antes da última curva até o Arcanista Doan",
+            "На книжной полке у левой стены, перед последним поворотом к чародею Доану",
+            "신비술사 도안에게 가는 마지막 모퉁이 직전, 왼쪽 벽의 책장",
+            "在通往奥法师杜安的最后一个拐角前，左侧墙边的书架上",
+            "在通往祕法師杜安的最後一個轉角前，左側牆邊的書架上",
+        },
+        ["On a table on the right side of Arcanist Doan's room"] = {
+            "Auf einem Tisch auf der rechten Seite von Arkanist Doans Raum",
+            "Sur une table du côté droit de la salle de l’Arcaniste Doan",
+            "Sobre una mesa en el lado derecho de la sala del Arcanista Doan",
+            "Su un tavolo sul lato destro della stanza di Arcanist Doan",
+            "Sobre uma mesa no lado direito da sala do Arcanista Doan",
+            "На столе в правой части зала чародея Доана",
+            "신비술사 도안의 방 오른쪽에 있는 탁자 위",
+            "奥法师杜安房间右侧的桌子上",
+            "祕法師杜安房間右側的桌子上",
+        },
+        ["In the Depths of the Elders, near Elder Shaman Bloodmane"] = {
+            "In den Depths of the Elders, nahe Elder Shaman Bloodmane",
+            "Dans les Depths of the Elders, près d’Elder Shaman Bloodmane",
+            "En las Depths of the Elders, cerca de Elder Shaman Bloodmane",
+            "Nelle Depths of the Elders, vicino a Elder Shaman Bloodmane",
+            "Nas Depths of the Elders, perto de Elder Shaman Bloodmane",
+            "В Depths of the Elders, рядом со старейшиной-шаманом Кровогривом",
+            "Depths of the Elders, Elder Shaman Bloodmane 근처",
+            "在Depths of the Elders，Elder Shaman Bloodmane附近",
+            "在Depths of the Elders，Elder Shaman Bloodmane附近",
+        },
+        ["In the Depths of the Burrow"] = {
+            "In den Depths of the Burrow",
+            "Dans les Depths of the Burrow",
+            "En las Depths of the Burrow",
+            "Nelle Depths of the Burrow",
+            "Nas Depths of the Burrow",
+            "В Depths of the Burrow",
+            "Depths of the Burrow",
+            "在Depths of the Burrow",
+            "在Depths of the Burrow",
+        },
+        ["In a basket on the upper level, beyond Knot Thimblejack"] = {
+            "In einem Korb auf der oberen Ebene, hinter Knot Thimblejack",
+            "Dans un panier au niveau supérieur, après Knot Thimblejack",
+            "En una cesta en el nivel superior, más allá de Knot Thimblejack",
+            "In un cesto al piano superiore, oltre Knot Thimblejack",
+            "Num cesto no andar de cima, depois de Knot Thimblejack",
+            "В корзине на верхнем ярусе, за Knot Thimblejack",
+            "Knot Thimblejack 너머 위층의 바구니 안",
+            "在上层的篮子里，Knot Thimblejack的后面",
+            "在上層的籃子裡，Knot Thimblejack的後面",
+        },
+        ["In the Prince's Chest, near Prince Tortheldrin in Dire Maul West"] = {
+            "In der Truhe des Prinzen, nahe Prinz Tortheldrin in Düsterbruch West",
+            "Dans le coffre du prince, près du prince Tortheldrin à Hache-Tripes Ouest",
+            "En el cofre del príncipe, cerca del Príncipe Tortheldrin en La Masacre Oeste",
+            "Nel forziere del principe, vicino a Prince Tortheldrin in Dire Maul West",
+            "No baú do príncipe, perto do Príncipe Tortheldrin em Gládio Cruel Oeste",
+            "В сундуке принца, рядом с принцем Тортелдрином, Забытый город: запад",
+            "혈투의 전장 서쪽, 왕자 토르텔드린 근처의 왕자의 궤짝",
+            "在厄运之槌西区托塞德林王子附近的王子的箱子里",
+            "在厄運之槌西區託塞德林王子附近的王子的箱子裡",
+        },
+        ["In Thermaplugg's Safe, on a pillar in Mekgineer Thermaplugg's room; open it with the combination he drops"] = {
+            "In Thermapluggs Safe an einer Säule in Robogenieur Thermapluggs Raum; öffnet ihn mit der Kombination, die er fallen lässt",
+            "Dans le coffre-fort de Thermaplugg, sur un pilier de la salle du Mekgénieur Thermaplugg ; ouvrez-le avec la combinaison qu’il laisse tomber",
+            "En la caja fuerte de Termochufe, en un pilar de la sala del Mekigeniero Termochufe; ábrela con la combinación que suelta",
+            "Nella cassaforte di Thermaplugg, su un pilastro nella sala di Mekgineer Thermaplugg; aprila con la combinazione che lascia cadere",
+            "No cofre de Termaplugue, num pilar da sala do Mecangenheiro Termaplugue; abra-o com a combinação que ele deixa cair",
+            "В сейфе Термоштепселя на колонне в зале Мекжинера Термоштепселя; откройте его кодом, который с него падает",
+            "기계박사 텔마플러그의 방 기둥에 있는 텔마플러그의 금고 안; 그가 떨어뜨리는 비밀번호로 엽니다",
+            "在麦克尼尔·瑟玛普拉格房间一根柱子上的瑟玛普拉格的保险箱里；用他掉落的密码打开",
+            "在麥克尼爾·瑟瑪普拉格房間一根柱子上的瑟瑪普拉格的保險箱裡；用他掉落的密碼打開",
+        },
+        ["In Malor's Strongbox in the Scarlet Bastion"] = {
+            "In Malors Geldkassette in der Scharlachroten Bastion",
+            "Dans le coffre de Malor, au Bastion écarlate",
+            "En la caja fuerte de Malor, en el Bastión Escarlata",
+            "Nella cassaforte di Malor, nello Scarlet Bastion",
+            "No cofre de Malor, no Bastião Escarlate",
+            "В сейфе Малора, в Бастионе Алого ордена",
+            "붉은십자군 성채에 있는 말로의 금고 안",
+            "在血色堡垒的玛洛尔的保险箱里",
+            "在血色堡壘的瑪洛爾的保險箱裡",
+        },
+
+        ["On the big round bookcase in the library, in the north-west of the city"] = {
+            "Auf dem großen runden Bücherregal in der Bibliothek, im Nordwesten der Stadt",
+            "Sur la grande étagère ronde de la bibliothèque, au nord-ouest de la ville",
+            "En la gran estantería redonda de la biblioteca, al noroeste de la ciudad",
+            "Sulla grande libreria rotonda della biblioteca, nella parte nord-ovest della città",
+            "Na grande estante redonda da biblioteca, no noroeste da cidade",
+            "На большом круглом книжном шкафу в библиотеке, на северо-западе города",
+            "도시 북서쪽 도서관의 커다란 원형 책장",
+            "城市西北部图书馆里的大圆形书架上",
+            "城市西北部圖書館裡的大圓形書架上",
+        },
+        ["Bookcase"] = { "Bücherregal", "Étagère", "Estantería", "Libreria", "Estante", "Книжный шкаф", "책장", "书架", "書架" },
+        ["Earth Song Splash"] = { "Erdlied-Geysir", "Geyser du Chant de la terre", "Géiser del Canto de la Tierra", "Geyser di Earth Song", "Gêiser da Canção da Terra", "Гейзер Песни Земли", "대지의 노래 간헐천", "大地之歌间歇泉", "大地之歌間歇泉" },
+
+        ["The Eyes of the Spire"] = { "Die Augen der Spitze", "Les yeux du Pic", "Los ojos de la Cumbre", "Gli occhi della Guglia", "Os Olhos do Pico", "Глаза Пика", "첨탑의 눈", "尖塔之眼", "尖塔之眼" },
+        ["The Weight of the World"] = { "Die Last der Welt", "Le poids du monde", "El peso del mundo", "Il peso del mondo", "O Peso do Mundo", "Бремя мира", "세상의 무게", "世界的重担", "世界的重擔" },
+        ["Travel to Blackrock Spire and collect the Eye of Blackhand and Eye of Drakkisath for Loren Ravenlock."] = { "Reist zur Schwarzfelsspitze und sammelt das Eye of Blackhand und das Eye of Drakkisath für Loren Ravenlock.", "Rendez-vous au pic Rochenoire et récupérez l'Eye of Blackhand et l'Eye of Drakkisath pour Loren Ravenlock.", "Viaja a la Cumbre de Roca Negra y consigue el Eye of Blackhand y el Eye of Drakkisath para Loren Ravenlock.", "Raggiungi Blackrock Spire e raccogli l'Eye of Blackhand e l'Eye of Drakkisath per Loren Ravenlock.", "Viaje até o Pico da Rocha Negra e colete o Eye of Blackhand e o Eye of Drakkisath para Loren Ravenlock.", "Отправляйтесь к Пику Черной горы и добудьте Eye of Blackhand и Eye of Drakkisath для Loren Ravenlock.", "검은바위 첨탑으로 가서 Loren Ravenlock에게 줄 Eye of Blackhand와 Eye of Drakkisath를 모으십시오.", "前往黑石塔，为Loren Ravenlock收集Eye of Blackhand和Eye of Drakkisath。", "前往黑石塔，為Loren Ravenlock收集Eye of Blackhand和Eye of Drakkisath。" },
+        ["Travel to Stratholme and collect the Mantle of the Grand Crusader and the Shattered Pauldron of Rivendare for Loren Ravenlock."] = { "Reist nach Stratholme und sammelt den Mantle of the Grand Crusader und den Shattered Pauldron of Rivendare für Loren Ravenlock.", "Rendez-vous à Stratholme et récupérez le Mantle of the Grand Crusader et le Shattered Pauldron of Rivendare pour Loren Ravenlock.", "Viaja a Stratholme y consigue el Mantle of the Grand Crusader y el Shattered Pauldron of Rivendare para Loren Ravenlock.", "Raggiungi Stratholme e raccogli il Mantle of the Grand Crusader e lo Shattered Pauldron of Rivendare per Loren Ravenlock.", "Viaje até Stratholme e colete o Mantle of the Grand Crusader e o Shattered Pauldron of Rivendare para Loren Ravenlock.", "Отправляйтесь в Стратхольм и добудьте Mantle of the Grand Crusader и Shattered Pauldron of Rivendare для Loren Ravenlock.", "스트라솔름으로 가서 Loren Ravenlock에게 줄 Mantle of the Grand Crusader와 Shattered Pauldron of Rivendare를 모으십시오.", "前往斯坦索姆，为Loren Ravenlock收集Mantle of the Grand Crusader和Shattered Pauldron of Rivendare。", "前往斯坦索姆，為Loren Ravenlock收集Mantle of the Grand Crusader和Shattered Pauldron of Rivendare。" },
+        ["Loren Ravenlock, Mount Hyjal"] = { "Loren Ravenlock, Hyjal", "Loren Ravenlock, mont Hyjal", "Loren Ravenlock, Monte Hyjal", "Loren Ravenlock, Monte Hyjal", "Loren Ravenlock, Monte Hyjal", "Loren Ravenlock, гора Хиджал", "Loren Ravenlock, 하이잘 산", "Loren Ravenlock，海加尔山", "Loren Ravenlock，海加爾山" },
+        ["Loren Ravenlock — Mount Hyjal"] = { "Loren Ravenlock — Hyjal", "Loren Ravenlock — mont Hyjal", "Loren Ravenlock — Monte Hyjal", "Loren Ravenlock — Monte Hyjal", "Loren Ravenlock — Monte Hyjal", "Loren Ravenlock — гора Хиджал", "Loren Ravenlock — 하이잘 산", "Loren Ravenlock — 海加尔山", "Loren Ravenlock — 海加爾山" },
+
+        ["Seed of the World Tree — Mount Hyjal"] = { "Seed of the World Tree — Hyjal", "Seed of the World Tree — mont Hyjal", "Seed of the World Tree — Monte Hyjal", "Seed of the World Tree — Monte Hyjal", "Seed of the World Tree — Monte Hyjal", "Seed of the World Tree — гора Хиджал", "Seed of the World Tree — 하이잘 산", "Seed of the World Tree — 海加尔山", "Seed of the World Tree — 海加爾山" },
+        ["Dropped by Onyxia, Onyxia's Lair"] = { "Beute von Onyxia, Onyxias Hort", "Butin d'Onyxia, Repaire d'Onyxia", "Botín de Onyxia, Guarida de Onyxia", "Bottino di Onyxia, Covo di Onyxia", "Saque da Onyxia, Covil da Onyxia", "Добыча с Ониксии, Логово Ониксии", "오닉시아의 둥지의 오닉시아에게서 얻습니다", "奥妮克希亚的巢穴：奥妮克希亚掉落", "奧妮克希亞巢穴：奧妮克希亞掉落" },
+        ["Dropped by Kathris the Haunted, Hyjal Summit"] = { "Beute von Kathris der Verwunschenen, Hyjalgipfel", "Butin de Kathris la Hantée, Sommet d'Hyjal", "Botín de Kathris el Embrujado, Cima Hyjal", "Bottino di Kathris the Haunted, Vetta di Hyjal", "Saque de Kathris, a Assombrada, Pico Hyjal", "Добыча с Катрис Одержимой, Гора Хиджал", "하이잘 정상의 귀신 들린 카스리스에게서 얻습니다", "海加尔峰：鬼影缠身的卡斯里斯掉落", "海加爾山之巔：鬼影纏身的卡斯里斯掉落" },
+        ["Dropped by Warchief Rend Blackhand, Upper Blackrock Spire"] = { "Beute von Kriegshäuptling Rend Blackhand, Obere Schwarzfelsspitze", "Butin du Chef de guerre Rend Blackhand, Pic Rochenoire supérieur", "Botín del Jefe de Guerra Desgarro Puño Negro, Cumbre de Roca Negra Superior", "Bottino di Warchief Rend Blackhand, Upper Blackrock Spire", "Saque do Chefe Guerreiro Laceral Mão Negra, Pico da Rocha Negra Superior", "Добыча с Вождя Ренда Чернорука, Верхняя часть пика Черной горы", "검은바위 첨탑 상층의 대족장 렌드 블랙핸드에게서 얻습니다", "黑石塔上层：大酋长雷德·黑手掉落", "黑石塔上層：大酋長雷德·黑手掉落" },
+        ["Dropped by General Drakkisath, Upper Blackrock Spire"] = { "Beute von General Drakkisath, Obere Schwarzfelsspitze", "Butin du Général Drakkisath, Pic Rochenoire supérieur", "Botín del General Drakkisath, Cumbre de Roca Negra Superior", "Bottino di General Drakkisath, Upper Blackrock Spire", "Saque do General Drakkisath, Pico da Rocha Negra Superior", "Добыча с Генерала Драккисата, Верхняя часть пика Черной горы", "검은바위 첨탑 상층의 사령관 드라키사스에게서 얻습니다", "黑石塔上层：达基萨斯将军掉落", "黑石塔上層：達基薩斯將軍掉落" },
+        ["Dropped by Balnazzar, Stratholme"] = { "Beute von Balnazzar, Stratholme", "Butin de Balnazzar, Stratholme", "Botín de Balnazzar, Stratholme", "Bottino di Balnazzar, Stratholme", "Saque de Balnazzar, Stratholme", "Добыча с Балназзара, Стратхольм", "스트라솔름의 발나자르에게서 얻습니다", "斯坦索姆：巴纳扎尔掉落", "斯坦索姆：巴納札爾掉落" },
+        ["Dropped by Baron Rivendare, Stratholme"] = { "Beute von Baron Rivendare, Stratholme", "Butin du Baron Vaillefendre, Stratholme", "Botín del Barón Osahendido, Stratholme", "Bottino di Baron Rivendare, Stratholme", "Saque do Barão Rivendare, Stratholme", "Добыча с Барона Ривендера, Стратхольм", "스트라솔름의 남작 리븐데어에게서 얻습니다", "斯坦索姆：瑞文戴尔男爵掉落", "斯坦索姆：瑞文戴爾男爵掉落" },
+
+        ["Heart of Flesh, Heart of Stone"] = { "Herz aus Fleisch, Herz aus Stein", "Cœur de chair, cœur de pierre", "Corazón de carne, corazón de piedra", "Cuore di carne, cuore di pietra", "Coração de Carne, Coração de Pedra", "Сердце из плоти, сердце из камня", "살의 심장, 돌의 심장", "血肉之心，岩石之心", "血肉之心，岩石之心" },
+        ["The Path of Frost"] = { "Der Pfad des Frosts", "Le chemin du givre", "La senda de la escarcha", "Il sentiero del gelo", "O Caminho do Gelo", "Путь льда", "서리의 길", "冰霜之路", "冰霜之路" },
+        ["Travel to the Shaper's Terrace and collect the Direhorn Matriarch's Heart and the Stone Heart of the Watcher for Loren Ravenlock."] = { "Reist zur Terrasse des Formers und sammelt das Direhorn Matriarch's Heart und das Stone Heart of the Watcher für Loren Ravenlock.", "Rendez-vous à la terrasse du Façonneur et récupérez le Direhorn Matriarch's Heart et le Stone Heart of the Watcher pour Loren Ravenlock.", "Viaja al Bancal del Creador y consigue el Direhorn Matriarch's Heart y el Stone Heart of the Watcher para Loren Ravenlock.", "Raggiungi Shaper's Terrace e raccogli il Direhorn Matriarch's Heart e lo Stone Heart of the Watcher per Loren Ravenlock.", "Viaje até o Terraço do Moldador e colete o Direhorn Matriarch's Heart e o Stone Heart of the Watcher para Loren Ravenlock.", "Отправляйтесь на Террасу Создателя и добудьте Direhorn Matriarch's Heart и Stone Heart of the Watcher для Loren Ravenlock.", "구체자의 정원으로 가서 Loren Ravenlock에게 줄 Direhorn Matriarch's Heart와 Stone Heart of the Watcher를 모으십시오.", "前往塑造者之台，为Loren Ravenlock收集Direhorn Matriarch's Heart和Stone Heart of the Watcher。", "前往塑造者殿堂，為Loren Ravenlock收集Direhorn Matriarch's Heart和Stone Heart of the Watcher。" },
+        ["Travel to Scholomance and retrieve an Everfrost Sample and Gandling's Signet Ring."] = { "Reist nach Scholomance und beschafft das Everfrost Sample und den Gandling's Signet Ring.", "Rendez-vous à Scholomance et récupérez l'Everfrost Sample et le Gandling's Signet Ring.", "Viaja a Scholomance y consigue el Everfrost Sample y el Gandling's Signet Ring.", "Raggiungi Scholomance e recupera l'Everfrost Sample e il Gandling's Signet Ring.", "Viaje até Scholomance e obtenha o Everfrost Sample e o Gandling's Signet Ring.", "Отправляйтесь в Некроситет и добудьте Everfrost Sample и Gandling's Signet Ring.", "스칼로맨스로 가서 Everfrost Sample과 Gandling's Signet Ring을 가져오십시오.", "前往通灵学院，取回Everfrost Sample和Gandling's Signet Ring。", "前往通靈學院，取回Everfrost Sample和Gandling's Signet Ring。" },
+        ["Dropped by The Wild King, Hyjal Summit"] = { "Beute vom Wildniskönig, Hyjalgipfel", "Butin du Roi sauvage, Sommet d'Hyjal", "Botín del Rey Salvaje, Cima Hyjal", "Bottino di The Wild King, Vetta di Hyjal", "Saque do Rei Selvagem, Pico Hyjal", "Добыча с Дикого Короля, Гора Хиджал", "하이잘 정상의 야생왕에게서 얻습니다", "海加尔峰：荒野之王掉落", "海加爾山之巔：荒野之王掉落" },
+        ["Dropped by Tracker Stillwind, Hyjal Summit"] = { "Beute von Fährtenleser Stillwind, Hyjalgipfel", "Butin du Pisteur Mortebrise, Sommet d'Hyjal", "Botín del Rastreador Ventoleve, Cima Hyjal", "Bottino di Tracker Stillwind, Vetta di Hyjal", "Saque do Rastreador Brisacalma, Pico Hyjal", "Добыча со Следопыта Штиля, Гора Хиджал", "하이잘 정상의 추적자 스틸윈드에게서 얻습니다", "海加尔峰：追踪者静风掉落", "海加爾山之巔：追蹤者靜風掉落" },
+        ["Dropped by the Direhorn Matriarch, Shaper's Terrace"] = { "Beute von Direhorn Matriarch, Die Terrasse des Formers", "Butin de Direhorn Matriarch, La terrasse du Façonneur", "Botín de Direhorn Matriarch, El Bancal del Creador", "Bottino di Direhorn Matriarch, Shaper's Terrace", "Saque de Direhorn Matriarch, O Terraço do Moldador", "Добыча с Дикорога-матриарха, Терраса Создателя", "구체자의 정원의 Direhorn Matriarch에게서 얻습니다", "塑造者之台：Direhorn Matriarch掉落", "塑造者殿堂：Direhorn Matriarch掉落" },
+        ["Dropped by Nanaya, Shaper's Terrace"] = { "Beute von Nanaya, Die Terrasse des Formers", "Butin de Nanaya, La terrasse du Façonneur", "Botín de Nanaya, El Bancal del Creador", "Bottino di Nanaya, Shaper's Terrace", "Saque de Nanaya, O Terraço do Moldador", "Добыча с Нанайи, Терраса Создателя", "구체자의 정원의 Nanaya에게서 얻습니다", "塑造者之台：Nanaya掉落", "塑造者殿堂：Nanaya掉落" },
+        ["Dropped by Ras Frostwhisper, Scholomance"] = { "Beute von Ras Frostraunen, Scholomance", "Butin de Ras Murmegivre, Scholomance", "Botín de Ras Levescarcha, Scholomance", "Bottino di Ras Frostwhisper, Scholomance", "Saque de Ras Friomúrmuro, Scholomance", "Добыча с Раса Снегошепота, Некроситет", "스칼로맨스의 라스 프로스트위스퍼에게서 얻습니다", "通灵学院：莱斯·霜语掉落", "通靈學院：萊斯·霜語掉落" },
+        ["Dropped by Darkmaster Gandling, Scholomance"] = { "Beute von Dunkelmeister Gandling, Scholomance", "Butin du Sombre Maître Gandling, Scholomance", "Botín del Maestro oscuro Gandling, Scholomance", "Bottino di Darkmaster Gandling, Scholomance", "Saque do Umbromestre Gandling, Scholomance", "Добыча с Темного магистра Гандлинга, Некроситет", "스칼로맨스의 암흑스승 간들링에게서 얻습니다", "通灵学院：黑暗院长加丁掉落", "通靈學院：黑暗院長加丁掉落" },
+
+        ["Blood Pact"] = { "Blutpakt", "Pacte de sang", "Pacto de sangre", "Patto di sangue", "Pacto de Sangue", "Кровавый договор", "피의 서약", "血之契约", "血之契約" },
+        ["Travel to Dire Maul and retrieve the Blood of Immol'thar."] = { "Reist nach Düsterbruch und beschafft das Blood of Immol'thar.", "Rendez-vous à Hache-Tripes et récupérez le Blood of Immol'thar.", "Viaja a La Masacre y consigue el Blood of Immol'thar.", "Raggiungi Dire Maul e recupera il Blood of Immol'thar.", "Viaje até Gládio Cruel e obtenha o Blood of Immol'thar.", "Отправляйтесь в Забытый город и добудьте Blood of Immol'thar.", "혈투의 전장으로 가서 Blood of Immol'thar를 가져오세요.", "前往厄运之槌，取回Blood of Immol'thar。", "前往厄運之槌，取回Blood of Immol'thar。" },
+        ["Dropped by Ravus and Darlissa, Barrow Deeps"] = { "Beute von Ravus und Darlissa, Tiefengrabhügel", "Butin de Ravus et Darlissa, Profondeurs des Saisons", "Botín de Ravus y Darlissa, Cavernas del Túmulo", "Bottino di Ravus and Darlissa, Barrow Deeps", "Saque de Ravus e Darlissa, Profundezas Tumulares", "Добыча с Равия и Дарлиссы, Обитель", "지하굴의 라부스와 달리사에게서 얻습니다", "深穴：拉弗斯与达莉莎掉落", "獸深地穴：拉弗斯與達莉莎掉落" },
+
+        ["Healthy Dragon Scale"] = { "Gesunde Drachenschuppe", "Écaille de dragon saine", "Escama de dragón sana", "Scaglia di drago sana", "Escama de Dragão Saudável", "Здоровая драконья чешуя", "건강한 용 비늘", "健康的龙鳞", "健康的龍鱗" },
+        ["Bring the Healthy Dragon Scale to Betina Bigglezink at the Light's Hope Chapel in Eastern Plaguelands."] = { "Bringt die gesunde Drachenschuppe zu Betina Bigglezink bei der Kapelle des hoffnungsvollen Lichts in den Östlichen Pestländern.", "Apportez l'Écaille de dragon saine à Betina Bigglezink à la chapelle de l'Espoir de Lumière, dans les Maleterres de l'est.", "Lleva la Escama de dragón sana a Betina Bigglezink en la Capilla de la Esperanza de la Luz, en las Tierras de la Peste del Este.", "Porta la Scaglia di drago sana a Betina Bigglezink alla Light's Hope Chapel, nelle Eastern Plaguelands.", "Leve a Escama de Dragão Saudável para Betina Bigozinco, na Capela Esperança da Luz, nas Terras Pestilentas Orientais.", "Отнесите здоровую драконью чешую Бетине Биггльцинк в Часовню Последней Надежды в Восточных Чумных землях.", "건강한 용 비늘을 동부 역병지대 희망의 빛 예배당에 있는 베티나 비글징크에게 가져가십시오.", "把健康的龙鳞交给东瘟疫之地圣光之愿礼拜堂的贝蒂娜·比格辛克。", "把健康的龍鱗交給東瘟疫之地聖光之願禮拜堂的貝蒂娜·比格辛克。" },
+        ["Item start: Healthy Dragon Scale, dropped by Plagued Hatchlings"] = { "Startet mit einem Gegenstand: Gesunde Drachenschuppe, Beute von verseuchten Jungtieren", "Commence avec un objet : Écaille de dragon saine, sur les Jeunes pestiférés", "Empieza con un objeto: Escama de dragón sana, botín de las crías infectadas", "Inizia da un oggetto: Scaglia di drago sana, bottino dei Plagued Hatchling", "Começa com um item: Escama de Dragão Saudável, saque dos Filhotes Pestilentos", "Начинается с предмета: Здоровая драконья чешуя, добыча с зачумленных детенышей дракона", "아이템으로 시작: 건강한 용 비늘, 역병 걸린 새끼용에게서 얻습니다", "物品开始：健康的龙鳞，瘟疫龙崽掉落", "物品開始：健康的龍鱗，瘟疫龍崽掉落" },
+        ["Dropped by Plagued Hatchlings in Rattlegore's room, once Plagued Hatchlings is turned in"] = { "Beute von verseuchten Jungtieren in Blutrippes Raum, sobald Verseuchte Jungtiere abgegeben ist", "Sur les Jeunes pestiférés dans la salle de Cliquettripes, une fois Portée contaminée rendue", "Botín de las crías infectadas en la sala de Traquesangre, una vez entregada Crías infestadas", "Bottino dei Plagued Hatchling nella stanza di Rattlegore, dopo aver consegnato Plagued Hatchlings", "Saque dos Filhotes Pestilentos na sala de Ossorrange, depois de entregar Filhotes Pestilentos", "Добыча с зачумленных детенышей дракона в зале Громоклина, после сдачи задания «Зачумленные детеныши дракона»", "역병 걸린 작은 새끼용 퀘스트를 완료한 뒤, 들창어금니의 방에 있는 역병 걸린 새끼용에게서 얻습니다", "交付瘟疫之龙后，血骨傀儡房间里的瘟疫龙崽掉落", "交付瘟疫之龍後，血骨傀儡房間裡的瘟疫龍崽掉落" },
+        ["Repeatable. Turn in Plagued Hatchlings first; after that, the hatchlings can drop the scale. Hand one in every time you loot it."] = { "Wiederholbar. Gebt zuerst Verseuchte Jungtiere ab; danach können die Jungtiere die Schuppe fallen lassen. Gebt jedes Mal eine ab, wenn ihr eine erbeutet.", "Répétable. Rendez d'abord Portée contaminée ; ensuite, les jeunes dragons peuvent laisser tomber l'écaille. Rendez-en une chaque fois que vous en ramassez une.", "Repetible. Entrega primero Crías infestadas; después, las crías pueden soltar la escama. Entrega una cada vez que la consigas.", "Ripetibile. Consegna prima Plagued Hatchlings; dopo, i piccoli possono rilasciare la scaglia. Consegnane una ogni volta che ne raccogli una.", "Repetível. Entregue primeiro Filhotes Pestilentos; depois disso, os filhotes podem derrubar a escama. Entregue uma sempre que pegar uma.", "Повторяемое. Сначала сдайте задание «Зачумленные детеныши дракона»; после этого с детенышей может выпадать чешуя. Сдавайте ее каждый раз, когда добудете.", "반복 가능. 먼저 역병 걸린 작은 새끼용 퀘스트를 완료하세요. 그 후에는 새끼용이 비늘을 떨어뜨릴 수 있습니다. 얻을 때마다 하나씩 반납하세요.", "可重复。先交付瘟疫之龙；之后，龙崽可能掉落龙鳞。每拾取一片就交一次。", "可重複。先交付瘟疫之龍；之後，龍崽可能掉落龍鱗。每拾取一片就交一次。" },
+
+        ["A Kingly Tribute"] = { "Ein königlicher Tribut", "Un tribut royal", "Un tributo regio", "Un tributo regale", "Um Tributo Régio", "Королевская дань", "왕에게 바치는 공물", "王者的贡品", "王者的貢品" },
+        ["Recover the crown jewels of Eldre'Thalas through the Gordok tribute in Dire Maul."] = { "Beschafft die Kronjuwelen von Eldre'Thalas über den Tribut der Gordok in Düsterbruch.", "Récupérez les joyaux de la couronne d'Eldre'Thalas grâce au tribut des Gordok à Hache-Tripes.", "Recupera las joyas de la corona de Eldre'Thalas mediante el tributo de los Gordok en La Masacre.", "Recupera i gioielli della corona di Eldre'Thalas tramite il tributo dei Gordok a Dire Maul.", "Recupere as joias da coroa de Eldre'Thalas por meio do tributo dos Gordok em Gládio Cruel.", "Добудьте драгоценности короны Эльдре'Таласа через дань гордоков в Забытом городе.", "혈투의 전장에서 고르독 공물을 통해 엘드레탈라스의 왕관 보석을 되찾으세요.", "在厄运之槌通过戈多克的贡品取回埃尔德雷·萨拉斯的王冠宝石。", "在厄運之槌透過戈多克的貢品取回艾爾德雷·薩拉斯的王冠寶石。" },
+        ["From the Gordok tribute, Dire Maul North"] = { "Aus dem Tribut der Gordok, Düsterbruch Nord", "Dans le tribut des Gordok, Hache-Tripes Nord", "Del tributo de los Gordok, La Masacre Norte", "Dal tributo dei Gordok, Dire Maul North", "Do tributo dos Gordok, Gládio Cruel Norte", "Из дани гордоков, Забытый город: север", "혈투의 전장 북쪽의 고르독 공물에서 얻습니다", "厄运之槌北区：戈多克贡品", "厄運之槌北區：戈多克貢品" },
+        ["Dropped by Sonya Darkhallow, Barrow Deeps"] = { "Beute von Sonya Darkhallow, Tiefengrabhügel", "Butin de Sonya Sanctombre, Profondeurs des Saisons", "Botín de Sonya Sombrasanto, Cavernas del Túmulo", "Bottino di Sonya Darkhallow, Barrow Deeps", "Saque de Sonya Santumbra, Profundezas Tumulares", "Добыча с Сони Священной Тьмы, Обитель", "지하굴의 소냐 다크할로우에게서 얻습니다", "深穴：索尼娅·暗影之谷掉落", "獸深地穴：索尼婭·暗影之谷掉落" },
+        ["Dropped by Immol'thar, Dire Maul West"] = { "Beute von Immol'thar, Düsterbruch West", "Butin d'Immol’thar, Hache-Tripes Ouest", "Botín de Immol'thar, La Masacre Oeste", "Bottino di Immol'thar, Dire Maul West", "Saque de Immol'thar, Gládio Cruel Oeste", "Добыча с Бессмер'тера, Забытый город: запад", "혈투의 전장 서쪽의 이몰타르에게서 얻습니다", "厄运之槌西区：伊莫塔尔掉落", "厄運之槌西區：伊莫塔爾掉落" },
+        ["Loot it after killing the Fel Ancient"] = { "Nach dem Töten des Teufelsurtums plündern", "À récupérer après avoir tué l'Ancien gangrené", "Saquéala tras matar al Anciano vil", "Da raccogliere dopo aver ucciso il Fel Ancient", "Pegue depois de matar o Anciente Vil", "Заберите после убийства Древня Скверны", "지옥의 고대정령을 처치한 후 획득하세요", "击败邪能古树后拾取", "擊敗魔化古樹後拾取" },
         ["From Chieftain Bloodmaw"] = {
             "Von Häuptling Blutmagen",
             "Sur le Chef de clan Saignegueule",
@@ -10132,6 +10356,28 @@ do
             "伊兰尼库斯的阴影掉落",
             "伊蘭尼庫斯的陰影掉落",
         },
+        ["Leads to a follow-up, which will grant you the UBRS key"] = {
+            "Führt zu einer Folgequest, die euch den UBRS-Schlüssel gibt",
+            "Mène à une suite qui vous donnera la clé de l'UBRS",
+            "Lleva a una continuación que te dará la llave de UBRS",
+            "Porta a un seguito che ti darà la chiave dell'UBRS",
+            "Leva a uma continuação que dará a chave da UBRS",
+            "Ведёт к продолжению, которое даст ключ от Верхней части пика Черной горы",
+            "검은바위 첨탑 상층 열쇠를 주는 후속 퀘스트로 이어집니다",
+            "通往一个后续任务，它会给你黑石塔上层的钥匙",
+            "通往一個後續任務，它會給你黑石塔上層的鑰匙",
+        },
+        ["Rare drop in Dire Maul; also tradeable"] = {
+            "Seltene Beute in Düsterbruch; auch handelbar",
+            "Butin rare à Hache-tripes ; s'échange aussi",
+            "Botín raro en La Masacre; también se puede comerciar",
+            "Bottino raro a Dire Maul; anche scambiabile",
+            "Saque raro em Gládio Cruel; também pode ser trocado",
+            "Редкая добыча в Забытом Городе; можно передавать",
+            "혈투의 전장에서 드물게 떨어집니다; 거래도 가능합니다",
+            "在厄运之槌稀有掉落；也可交易",
+            "在厄運之槌稀有掉落；也可交易",
+        },
         ["Drops in Dire Maul; also tradeable"] = {
             "Fällt in Düsterbruch; auch handelbar",
             "Tombe à Hache-tripes ; s'échange aussi",
@@ -10572,6 +10818,17 @@ do
             "接受任务“动乱之源”时提供",
             "接受任務「擾亂之心」時提供",
         },
+        ["Drops from ogres"] = {
+            "Wird von Ogern fallen gelassen",
+            "Butin des ogres",
+            "Lo sueltan los ogros",
+            "Bottino degli ogre",
+            "Saque dos ogros",
+            "Добыча с огров",
+            "오우거에게서 획득",
+            "由食人魔掉落",
+            "由巨魔掉落",
+        },
         ["Given by Cyrus Therepentous when you accept the quest"] = {
             "Von Cyrus Therepentous beim Annehmen der Quest erhalten",
             "Remis par Cyrus Therepentous quand vous acceptez la quête",
@@ -10798,6 +11055,21 @@ do
         FDJ.ContentLocales[lang] = content
         content.slotParts = content.slotParts or {}
         if content.slotParts["Mount"] == nil then content.slotParts["Mount"] = text end
+    end
+end
+
+
+
+
+do
+    local SLOT = { deDE = "Spielzeug", frFR = "Jouet", esES = "Juguete", itIT = "Giocattolo", ptBR = "Brinquedo",
+        ruRU = "Игрушка", koKR = "장난감", zhCN = "玩具", zhTW = "玩具" }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for lang, text in pairs(SLOT) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.slotParts = content.slotParts or {}
+        if content.slotParts["Toy"] == nil then content.slotParts["Toy"] = text end
     end
 end
 
@@ -12504,3 +12776,1094 @@ do
     end
 end
 
+
+
+
+
+do
+    local LANGS = { "deDE", "frFR", "esES", "esMX", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local TEXT = {
+        ["Dropped by Scryer, in a cave in Winterspring near 53, 56"] = {
+            "Beute von Scryer, in einer Höhle in Winterquell bei 53, 56",
+            "Butin de Clairvoyant, dans une grotte du Berceau-de-l'Hiver vers 53, 56",
+            "Botín de Arúspice, en una cueva de Cuna del Invierno cerca de 53, 56",
+            "Botín de Arúspice, en una cueva de Cuna del Invierno cerca de 53, 56",
+            "Bottino di Scryer, in una grotta a Winterspring vicino a 53, 56",
+            "Saque do Áugure, em uma caverna em Hibérnia perto de 53, 56",
+            "Добыча с Провидца, в пещере в Зимних Ключах около 53, 56",
+            "여명의 설원 53, 56 근처 동굴에 있는 스크라이어에게서 얻습니다",
+            "冬泉谷53, 56附近洞穴中的斯克利尔掉落",
+            "冬泉谷53, 56附近洞穴中的斯克利爾掉落",
+        },
+        ["Dropped by Somnus, who wanders round the Pool of Tears in the Swamp of Sorrows"] = {
+            "Beute von Somnus, der um den Tränenteich in den Sümpfen des Elends streift",
+            "Butin de Somnus, qui erre autour du bassin des Larmes, dans le Marais des Chagrins",
+            "Botín de Somnus, que deambula alrededor de la Poza de las Lágrimas, en el Pantano de las Penas",
+            "Botín de Somnus, que deambula alrededor de la Poza de las Lágrimas, en el Pantano de las Penas",
+            "Bottino di Somnus, che si aggira intorno alla Pozza delle Lacrime nella Palude Maledetta",
+            "Saque de Somnus, que vagueia ao redor do Poço das Lágrimas, no Pântano das Mágoas",
+            "Добыча с Сомнуса, который бродит вокруг Озера Слез на Болоте Печали",
+            "슬픔의 늪의 눈물의 웅덩이 주변을 배회하는 솜누스에게서 얻습니다",
+            "在悲伤沼泽的泪水之池周围游荡的索姆努斯掉落",
+            "在悲傷沼澤的淚水之池周圍遊蕩的索姆努斯掉落",
+        },
+        ["Dropped by Chronalis, who guards the Caverns of Time in Tanaris near 64, 49"] = {
+            "Beute von Chronalis, der die Höhlen der Zeit in Tanaris bewacht, bei 64, 49",
+            "Butin de Chronalis, qui garde les Grottes du temps, à Tanaris, vers 64, 49",
+            "Botín de Chronalis, que custodia las Cavernas del Tiempo en Tanaris, cerca de 64, 49",
+            "Botín de Chronalis, que custodia las Cavernas del Tiempo en Tanaris, cerca de 64, 49",
+            "Bottino di Chronalis, che sorveglia le Caverne del Tempo a Tanaris, vicino a 64, 49",
+            "Saque de Chronalis, que guarda as Cavernas do Tempo em Tanaris, perto de 64, 49",
+            "Добыча с Хроналиса, охраняющего Пещеры Времени в Танарисе, около 64, 49",
+            "타나리스 64, 49 근처에서 시간의 동굴을 지키는 크로날리스에게서 얻습니다",
+            "在塔纳利斯64, 49附近守卫时光之穴的克鲁纳里斯掉落",
+            "在塔納利斯64, 49附近守衛時光之穴的克魯納里斯掉落",
+        },
+        ["Dropped by Axtroz, who guards the way to Grim Batol in the Wetlands near 82, 48"] = {
+            "Beute von Axtroz, der den Weg nach Grim Batol im Sumpfland bewacht, bei 82, 48",
+            "Butin d'Axtroz, qui garde le chemin de Grim Batol, dans les Paluns, vers 82, 48",
+            "Botín de Axtroz, que custodia el camino a Grim Batol en Los Humedales, cerca de 82, 48",
+            "Botín de Axtroz, que custodia el camino a Grim Batol en Los Humedales, cerca de 82, 48",
+            "Bottino di Axtroz, che sorveglia la via per Grim Batol nelle Paludi, vicino a 82, 48",
+            "Saque de Axtroz, que guarda o caminho para Grim Batol no Pantanal, perto de 82, 48",
+            "Добыча с Акстроза, охраняющего путь к Грим Батолу на Болотине, около 82, 48",
+            "저습지 82, 48 근처에서 그림 바톨로 가는 길을 지키는 악트로즈에게서 얻습니다",
+            "在湿地82, 48附近守卫通往格瑞姆巴托之路的埃克托兹掉落",
+            "在濕地82, 48附近守衛通往格瑞姆巴託之路的埃克托茲掉落",
+        },
+        ["Scryer \226\128\148 Winterspring"] = { "Scryer \226\128\148 Winterquell", "Clairvoyant \226\128\148 Berceau-de-l'Hiver",
+            "Arúspice \226\128\148 Cuna del Invierno", "Arúspice \226\128\148 Cuna del Invierno", "Scryer \226\128\148 Winterspring",
+            "Áugure \226\128\148 Hibérnia", "Провидец \226\128\148 Зимние Ключи", "스크라이어 \226\128\148 여명의 설원",
+            "斯克利尔 \226\128\148 冬泉谷", "斯克利爾 \226\128\148 冬泉谷" },
+        ["Somnus \226\128\148 Swamp of Sorrows"] = { "Somnus \226\128\148 Sümpfe des Elends", "Somnus \226\128\148 Marais des Chagrins",
+            "Somnus \226\128\148 Pantano de las Penas", "Somnus \226\128\148 Pantano de las Penas", "Somnus \226\128\148 Palude Maledetta",
+            "Somnus \226\128\148 Pântano das Mágoas", "Сомнус \226\128\148 Болото Печали", "솜누스 \226\128\148 슬픔의 늪",
+            "索姆努斯 \226\128\148 悲伤沼泽", "索姆努斯 \226\128\148 悲傷沼澤" },
+        ["Chronalis \226\128\148 Tanaris"] = { "Chronalis \226\128\148 Tanaris", "Chronalis \226\128\148 Tanaris",
+            "Chronalis \226\128\148 Tanaris", "Chronalis \226\128\148 Tanaris", "Chronalis \226\128\148 Tanaris",
+            "Chronalis \226\128\148 Tanaris", "Хроналис \226\128\148 Танарис", "크로날리스 \226\128\148 타나리스",
+            "克鲁纳里斯 \226\128\148 塔纳利斯", "克魯納里斯 \226\128\148 塔納利斯" },
+        ["Axtroz \226\128\148 Wetlands"] = { "Axtroz \226\128\148 Sumpfland", "Axtroz \226\128\148 Les Paluns",
+            "Axtroz \226\128\148 Los Humedales", "Axtroz \226\128\148 Los Humedales", "Axtroz \226\128\148 Paludi",
+            "Axtroz \226\128\148 Pantanal", "Акстроз \226\128\148 Болотина", "악트로즈 \226\128\148 저습지",
+            "埃克托兹 \226\128\148 湿地", "埃克托茲 \226\128\148 濕地" },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
+
+
+
+
+
+
+
+
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local SEP = { ", ", ", ", ", ", ", ", ", ", ", ", ", ", "，", "，" }
+    local DASH = " — "
+    local ASHLAM = { "Kommandant Ashlam Valorfist", "Commandant Ashlam Valorfist", "Comandante Ashlam Puñovalor", "Comandante Ashlam Valorfist", "Comandante Ashlam Punhobom", "Командир Ашлам Отважный Кулак", "사령관 아쉬람 발러피스트", "指挥官阿什拉姆·瓦罗菲斯特", "指揮官阿胥拉姆·瓦羅菲斯特" }
+    local DERRINGTON = { "Hochexekutor Derrington", "Grand exécuteur Derrington", "Sumo Ejecutor Derrington", "Alto Esecutore Derrington", "Alto-executor Arcabuz", "Верховный палач Деррингтон", "고위집행관 델링턴", "高级执行官德灵顿", "高級執行官德靈頓" }
+    local ARBINGTON = { "Alchimist Arbington", "Alchimiste Arbington", "Alquimista Arbington", "Alchimista Arbington", "Alquimista Arvignon", "Алхимик Арбингтон", "연금술사 알빙턴", "化学家阿尔比顿", "化學家阿爾比頓" }
+    local DITHERS = { "Apotheker Dithers", "Apothicaire Dithers", "Boticario Dithers", "Speziale Dithers", "Boticário Trépido", "Аптекарь Дитерс", "연금술사 디더스", "药剂师迪瑟斯", "藥劑師迪瑟斯" }
+    local KRINKLE = { "Krinkle Goodsteel", "Krinkle Goodsteel", "Krinkle Buenacero", "Krinkle Goodsteel", "Rugov A. Massoaço", "Кринкель Сталлер", "크린클 굿스틸", "克林科·古德斯迪尔", "克林科·古德斯迪爾" }
+    local ARAJ = { "Araj der Beschwörer", "Araj l'Invocateur", "Araj el Invocador", "Araj l'Evocatore", "Araj, o Evocador", "Араж Призыватель", "소환사 아라즈", "召唤者阿拉基", "召喚者阿拉基" }
+    local CAMP = { "Chillwindspitze", "Camp du Noroît", "Campamento del Orvallo", "Accampamento di Chillwind", "Acampamento Ventogelante", "Лагерь Промозглого Ветра", "서리바람 야영지", "冰风岗", "冰風崗" }
+    local BULWARK = { "Das Bollwerk", "La Barricade", "El Baluarte", "Il Baluardo", "Baluarte", "Бастион", "보루", "亡灵壁垒", "亡靈壁壘" }
+    local WPL = { "Westliche Pestländer", "Maleterres de l'Ouest", "Tierras de la Peste del Oeste", "Terre Infette Occidentali", "Terras Pestilentas Ocidentais", "Западные Чумные земли", "서부 역병지대", "西瘟疫之地", "西瘟疫之地" }
+    local TIRISFAL = { "Tirisfal", "Clairières de Tirisfal", "Claros de Tirisfal", "Radure di Tirisfal", "Clareiras de Tirisfal", "Тирисфальские леса", "티리스팔 숲", "提瑞斯法林地", "提里斯法林地" }
+    local TANARIS = { "Tanaris", "Tanaris", "Tanaris", "Tanaris", "Tanaris", "Танарис", "타나리스", "塔纳利斯", "塔納利斯" }
+    local GADGETZAN = { "Gadgetzan", "Gadgetzan", "Gadgetzan", "Gadgetzan", "Geringontzan", "Прибамбасск", "가젯잔", "加基森", "加基森" }
+    local UNGORO = { "Krater von Un'Goro", "Cratère d'Un'Goro", "Cráter de Un'Goro", "Cratere di Un'Goro", "Cratera Un'Goro", "Кратер Ун'Горо", "운고로 분화구", "安戈洛环形山", "安戈洛環形山" }
+    local ANDORHAL = { "Andorhal", "Andorhal", "Andorhal", "Andorhal", "Andorhal", "Андорал", "안돌할", "安多哈尔", "安多哈爾" }
+    local SORROW = { "Sorrow Hill", "Colline des chagrins", "Colina de las Penas", "Colle del Dolore", "Colina do Pesar", "Холм Печали", "슬픔의 언덕", "悔恨岭", "悔恨嶺" }
+    local TOWERS = { "Die vier Türme", "Les quatre tours", "Las cuatro torres", "Le quattro torri", "As quatro torres", "Четыре башни", "네 개의 감시탑", "四座哨塔", "四座哨塔" }
+    local SKELETONS = { "Skelette", "Squelettes", "Esqueletos", "Scheletri", "Esqueletos", "Скелеты", "해골", "骷髅", "骷髏" }
+    local function Join(sep, ...)
+        local parts, out = { ... }, {}
+        for i = 1, #LANGS do
+            local list = {}
+            for _, p in ipairs(parts) do list[#list + 1] = p[i] end
+            out[i] = table.concat(list, type(sep) == "table" and sep[i] or sep)
+        end
+        return out
+    end
+    local function Comma(...) return Join(SEP, ...) end
+    local function Dash(a, b) return Join(DASH, a, b) end
+
+    local KEY_NAME = { "Der Schlüssel zur Scholomance", "La clé de Scholomance", "La llave de Scholomance", "La chiave della Scholomance", "A chave para Scolomântia", "Ключ от Некроситета", "스칼로맨스로 가는 열쇠", "通灵学院的钥匙", "通靈學院的鑰匙" }
+    local KEY_NOTE = {
+        "Der Skelettschlüssel öffnet das Tor der Scholomance.",
+        "La Clé squelette ouvre la grille de Scholomance.",
+        "La Llave esqueleto abre la puerta de Scholomance.",
+        "La Chiave Scheletrica apre il cancello della Scholomance.",
+        "A Chave-mestra abre o portão de Scolomântia.",
+        "Отмычка открывает ворота Некроситета.",
+        "해골 열쇠로 스칼로맨스의 문을 엽니다.",
+        "骷髅钥匙可以打开通灵学院的大门。",
+        "骷髏鑰匙可以打開通靈學院的大門。",
+    }
+
+
+    local KEY_WARNING = {
+        "Der Schlüssel ist keine Voraussetzung, um hineinzukommen, er öffnet nur die Tür. Meistens ist sie offen, und Ihr könnt sogar in der Nähe sterben und Euch drinnen wiederbeleben.",
+        "La clé n'est pas nécessaire pour entrer, seulement pour ouvrir la porte. La plupart du temps, elle est ouverte, et vous pouvez même mourir à proximité et ressusciter à l'intérieur.",
+        "La llave no es un requisito para entrar, solo para abrir la puerta. La mayoría de las veces estará abierta, e incluso puedes morir cerca y resucitar dentro.",
+        "La Chiave non è un requisito per entrare, serve solo ad aprire la porta. Il più delle volte sarà aperta, e puoi anche morire nelle vicinanze e resuscitare dentro.",
+        "A chave não é um requisito para entrar, só para abrir a porta. Na maioria das vezes ela estará aberta, e você pode até morrer por perto e ressuscitar lá dentro.",
+        "Отмычка не нужна, чтобы войти, — только чтобы открыть дверь. Чаще всего дверь открыта, а еще можно умереть рядом и воскреснуть внутри.",
+        "열쇠는 입장 조건이 아니라 문을 여는 데만 필요합니다. 대부분은 문이 열려 있으며, 근처에서 죽은 뒤 안에서 부활할 수도 있습니다.",
+        "钥匙不是进入的必要条件，只是用来开门。大多数时候门是开着的，你甚至可以在附近死亡，然后在里面复活。",
+        "鑰匙不是進入的必要條件，只是用來開門。大多數時候門是開著的，你甚至可以在附近死亡，然後在裡面復活。",
+    }
+    local TOWER_NAME = { "Turm um Turm", "Tout au long des tours de guet", "Todas las torres", "Lungo le torri di guardia", "Você não vê as torres?", "Сторожевые башни", "감시탑 공격 준비", "标记哨塔", "標記哨塔" }
+    local TOWER_NOTE = {
+        "Die Signalfackel hat 2 Minuten Abklingzeit. Spieler markieren einen Turm auch knapp außerhalb des Eingangs, ohne die Elite darin anzulocken.",
+        "La Torche-balise a un temps de recharge de 2 minutes. Des joueurs marquent aussi une tour juste devant son entrée, sans attirer l'élite à l'intérieur.",
+        "La Antorcha de aviso tiene 2 minutos de reutilización. Los jugadores también marcan una torre justo fuera de la entrada, sin atraer al élite de dentro.",
+        "La Torcia di Segnalazione ha un tempo di ricarica di 2 minuti. I giocatori segnano una torre anche appena fuori dalla soglia, senza attirare l'élite all'interno.",
+        "A Tocha Sinalizadora tem 2 minutos de recarga. Jogadores também marcam a torre logo do lado de fora da entrada, sem atrair o elite lá dentro.",
+        "У сигнального факела 2 минуты восстановления. Игроки отмечают башню и стоя снаружи, сразу у дверного проема, не привлекая элитного противника внутри.",
+        "신호 횃불은 재사용 대기시간이 2분입니다. 플레이어들은 입구 바로 바깥에서도 탑을 표시해, 안에 있는 정예 몬스터를 끌어들이지 않습니다.",
+        "信号火炬有2分钟的冷却时间。玩家们也会站在哨塔门口外侧进行标记，不会引来里面的精英怪。",
+        "信號火炬有2分鐘的冷卻時間。玩家們也會站在哨塔門口外側進行標記，不會引來裡面的精英怪。",
+    }
+    local SCHOLO_NAME = { "Scholomance", "Scholomance", "Scholomance", "Scholomance", "Scolomântia", "Некроситет", "스칼로맨스", "通灵学院", "通靈學院" }
+    local FRAGMENTS_NAME = { "Skelettfragmente", "Fragments de squelette", "Fragmentos esqueléticos", "Frammenti di scheletro", "Fragmentos de Ossos", "Фрагменты скелетов", "뼈조각", "骸骨碎片", "骸骨碎片" }
+    local MOLD_NAME = { "Sold reimt sich auf...", "Moisissure rime avec…", "Molde rima con... ¿oro?", "Stampo fa rima con...", "Um molde que vale ouro", "Форма денег стоит", "거푸집과 뼈조각", "昂贵的模具", "昂貴的模具" }
+    local FORGED_NAME = { "Feuerfeder geschmiedet", "Forgée dans la Fournaise", "La forja del Penacho en Llamas", "Forgiata nel Pennacchio di Fuoco", "A forja do Pico Penacho de Fogo", "Кузня Пламенного хребта", "불기둥 용광로", "火羽山", "火羽山" }
+    local SCARAB_NAME = { "Arajs Skarabäus", "Le Scarabée d'Araj", "El escarabajo de Araj", "Lo scarabeo di Araj", "O escaravelho de Araj", "Скарабей Араджи", "아라즈의 스카라베", "阿拉基的圣甲虫", "阿拉基的聖甲蟲" }
+    local SCARAB_NOTE = {
+        "Araj ist ein Elitegegner. Der Skarabäus ist keine Beute: Wenn Araj stirbt, klickt auf Arajs Phylakterium am Boden.",
+        "Araj est un élite. Le scarabée n'est pas un butin : quand Araj meurt, cliquez sur le Phylactère d'Araj au sol.",
+        "Araj es un élite. El escarabajo no es botín: cuando Araj muere, haz clic en la Filacteria de Araj del suelo.",
+        "Araj è un élite. Lo scarabeo non è un bottino: quando Araj muore, clicca sul Filatterio di Araj a terra.",
+        "Araj é um elite. O escaravelho não é saque: quando Araj morrer, clique no Filactério de Araj no chão.",
+        "Араж — элитный противник. Скарабей не выпадает с него: когда Араж умрет, щелкните по Оберегу Араджа на земле.",
+        "아라즈는 정예 몬스터입니다. 스카라베는 전리품이 아닙니다. 아라즈가 죽으면 바닥에 있는 아라즈의 성물함을 클릭하십시오.",
+        "阿拉基是精英怪。圣甲虫不是掉落物品：阿拉基死后，点击地上的阿拉基的护符匣。",
+        "阿拉基是精英怪。聖甲蟲不是掉落物品：阿拉基死後，點擊地上的阿拉基的骨匣。",
+    }
+
+    local QUESTS = {
+        [5505] = {
+            name = KEY_NAME,
+            objective = {
+                "Sprecht mit Alchimist Arbington an der Chillwindspitze, Westliche Pestländer, um den fertigen Skelettschlüssel zu erhalten.",
+                "Parler à l’alchimiste Arbington au camp du Noroît, dans les Maleterres de l’ouest, pour recevoir la Clé squelette achevée.",
+                "Habla con el alquimista Arbington en el Campamento del Orvallo, en las Tierras de la Peste del Oeste, para recibir la Llave esqueleto terminada.",
+                "Parla con l'Alchimista Arbington all'Accampamento di Chillwind, Terre Infette Occidentali, per ricevere la Chiave Scheletrica completa.",
+                "Fale com o Alquimista Arvignon no Acampamento Ventogelante, nas Terras Pestilentas Ocidentais, para receber a Chave-mestra pronta.",
+                "Поговорите с алхимиком Арбингтоном в лагере Промозглого Ветра в Западных Чумных землях, чтобы получить готовую отмычку.",
+                "서부 역병지대의 서리바람 야영지에 있는 연금술사 알빙턴과 대화하여 완성된 해골 열쇠를 받으십시오.",
+                "和西瘟疫之地冰风岗的化学家阿尔比顿谈一谈，领取完工的骷髅钥匙。",
+                "和西瘟疫之地冰風崗的化學家阿爾比頓談一談，領取完工的骷髏鑰匙。",
+            },
+            note = KEY_NOTE,
+            warning = KEY_WARNING,
+        },
+        [5511] = {
+            name = KEY_NAME,
+            objective = {
+                "Sprecht mit Apotheker Dithers am Bollwerk, Westliche Pestländer, um den fertigen Skelettschlüssel zu erhalten.",
+                "Parler à l’apothicaire Dithers à la Barricade, dans les Maleterres de l’ouest, pour recevoir la Clé squelette achevée.",
+                "Habla con el boticario Dithers en El Baluarte, en las Tierras de la Peste del Oeste, para recibir la Llave esqueleto terminada.",
+                "Parla con lo Speziale Dithers al Baluardo, Terre Infette Occidentali, per ricevere la Chiave Scheletrica completa.",
+                "Fale com o Boticário Trépido no Baluarte, nas Terras Pestilentas Ocidentais, para receber a Chave-mestra pronta.",
+                "Поговорите с аптекарем Дитерсом в Бастионе в Западных Чумных землях, чтобы получить готовую отмычку.",
+                "서부 역병지대의 보루에 있는 연금술사 디더스와 대화하여 완성된 해골 열쇠를 받으십시오.",
+                "和西瘟疫之地亡灵壁垒的药剂师迪瑟斯谈一谈，领取完工的骷髅钥匙。",
+                "和西瘟疫之地亡靈壁壘的藥劑師迪瑟斯談一談，領取完工的骷髏鑰匙。",
+            },
+            note = KEY_NOTE,
+            warning = KEY_WARNING,
+        },
+        [5092] = {
+            name = { "Den Weg räumen", "Nettoyer le passage", "Despejando el camino", "Sgombrare la strada", "Abrindo caminho", "Зачистка территории", "통로 확보", "扫清道路", "掃清道路" },
+            objective = {
+                "Tötet 10 Skelettschinder und 10 sabbernde Ghuls in Sorrow Hill. Kehrt zu Kommandant Ashlam Valorfist an der Chillwindspitze, Westliche Pestländer, zurück.",
+                "Tuer 10 Ecorcheurs Squelettes et 10 Goules écumantes sur la Colline des chagrins. Retourner auprès du commandant Ashlam Valorfist au camp du Noroît, dans les Maleterres de l’ouest.",
+                "Mata 10 despellejadores esqueléticos y 10 necrófagos esclavizantes en la Colina de las Penas. Vuelve con el comandante Ashlam Puñovalor en el Campamento del Orvallo, en las Tierras de la Peste del Oeste.",
+                "Uccidi 10 Scorticatori Scheletrici e 10 Ghoul Bavosi sul Colle del Dolore. Torna dal Comandante Ashlam Valorfist all'Accampamento di Chillwind, Terre Infette Occidentali.",
+                "Mate 10 Esfoladores Descarnados e 10 Carniçais Salivantes na Colina do Pesar. Fale novamente com o Comandante Ashlam Punhobom no Acampamento Ventogelante, que fica nas Terras Pestilentas Ocidentais.",
+                "Убейте 10 скелетов-свежевателей и 10 слюнявых вурдалаков на холме Печали. Вернитесь к командиру Ашламу Отважному Кулаку в лагерь Промозглого Ветра в Западных Чумных землях.",
+                "슬픔의 언덕에 있는 해골 타작꾼 10마리와 걸신들린 구울 10마리를 처치해야 합니다. 그런 다음 서부 역병지대의 서리바람 야영지에 있는 사령관 아쉬람 발러피스트에게 돌아가십시오.",
+                "杀掉悔恨岭中的10个骷髅剥皮者和10个被奴役的食尸鬼。然后向西瘟疫之地冰风岗的指挥官阿什拉姆·瓦罗菲斯特复命。",
+                "殺掉悔恨嶺中的10個骷髏剝皮者和10個被奴役的食屍鬼。然後向西瘟疫之地冰風崗的指揮官阿胥拉姆·瓦羅菲斯特復命。",
+            },
+        },
+        [5096] = {
+            name = { "Scharlachrote Ablenkung", "Diversions écarlates", "Desvío Escarlata", "Diversivi Scarlatti", "Distrações escarlate", "Вылазка в стан Алого Марша", "붉은십자군의 주의 끌기", "误导血色十字军", "誤導血色十字軍" },
+            objective = {
+                "Zieht zum Basislager des Scharlachroten Kreuzzugs zwischen dem Teufelssteinfeld und Dalsons Tränenfeld und zerstört sein Kommandozelt. Lasst das Banner der Geißel im Lager wehen und kehrt dann zu Hochexekutor Derrington am Bollwerk in den Westlichen Pestländern zurück.",
+                "Se rendre au camp de base de la Croisade écarlate situé entre le Champ de Felstone et les Larmes de Dalson et détruire leur tente d’état-major. Placer la bannière du Fléau sur le camp, puis revenir auprès du Grand exécuteur Derrington à la Barricade, dans les Maleterres de l’ouest.",
+                "Adéntrate en el campamento base de la Cruzada Escarlata entre el Campo de Piedra Mácula y el Llanto de Dalson y destruye su tienda de mando. Coloca el estandarte de la Plaga en el campamento y vuelve con el sumo ejecutor Derrington en El Baluarte, en las Tierras de la Peste del Oeste.",
+                "Raggiungi l'accampamento della Crociata Scarlatta tra il Campo di Felstone e le Lacrime di Dalson e distruggi la tenda di comando. Pianta lo Stendardo del Flagello nell'accampamento, poi torna dall'Alto Esecutore Derrington al Baluardo, Terre Infette Occidentali.",
+                "Vá até a base de operações da Cruzada Escarlate, que fica entre o Campo Pedravil e as Lágrimas de Dalson, e destrua a Tenda de Comando. Plante a bandeira do Flagelo no acampamento e fale novamente com o Alto-executor Arcabuz no Baluarte, nas Terras Pestilentas Ocidentais.",
+                "Отправляйтесь в лагерь Алого ордена между полем Джанис и Слезами Далсона и уничтожьте командный шатер. Разместите в лагере знамя Плети и возвращайтесь к верховному палачу Деррингтону в Бастион, в Западные Чумные земли.",
+                "펠스톤 농장과 달슨의 눈물 사이에 있는 붉은십자군의 야영지로 가서 지휘 막사를 파괴하십시오. 기지에 스컬지 깃발을 세운 후, 서부 역병지대의 보루에 있는 고위집행관 델링턴에게 돌아가야 합니다.",
+                "到血色十字军建在费尔斯通农场和达尔松之泪之间的营地去，摧毁他们的指挥帐篷。将亡灵天灾的战旗插在营地中，然后回到西瘟疫之地亡灵壁垒的高级执行官德灵顿那儿。",
+                "到血色十字軍建在費爾斯通農場和達爾松之淚之間的營地去，摧毀他們的指揮帳篷。將天譴軍團的戰旗插在營地中，然後回到西瘟疫之地亡靈壁壘的高級執行官德靈頓那兒。",
+            },
+            note = {
+                "Nehmt die Flaschenflamme aus dem Kasten mit Anzündern neben Hochexekutor Derrington. Seid außerhalb des Kampfes, wenn Ihr das Zelt anzündet: Im Kampf verliert Ihr die Flamme und müsst die Quest abbrechen und neu annehmen.",
+                "Prenez les Flammes en bouteille dans les Boîtes d'inflammables à côté du Grand exécuteur Derrington. Soyez hors combat quand vous brûlez la tente : en combat, vous perdez la flamme et devez abandonner la quête puis la reprendre.",
+                "Coge la Llama en una botella de la Caja de bombas incendiarias junto al sumo ejecutor Derrington. Quema la tienda fuera de combate: en combate pierdes la llama y tienes que abandonar la misión y volver a aceptarla.",
+                "Prendi la Fiamma in Bottiglia dalla Cassa di Incendiari accanto all'Alto Esecutore Derrington. Brucia la tenda fuori dal combattimento: in combattimento perdi la fiamma e devi abbandonare la missione e riprenderla.",
+                "Pegue a Chama Engarrafada na Caixa de Incendiários ao lado do Alto-executor Arcabuz. Esteja fora de combate ao queimar a tenda: em combate você perde a chama e precisa abandonar a missão e pegá-la de novo.",
+                "Возьмите Пламя в бутылке из Ящика с зажигательной смесью рядом с верховным палачом Деррингтоном. Поджигайте шатер вне боя: в бою пламя пропадает, и задание придется отменить и взять заново.",
+                "고위집행관 델링턴 옆의 화염병 상자에서 화염병을 꺼내십시오. 막사는 전투 중이 아닐 때 불태우십시오. 전투 중에는 화염병이 사라져 퀘스트를 포기하고 다시 받아야 합니다.",
+                "从高级执行官德灵顿旁边的火岩箱里拿取瓶中火。烧帐篷时要处于非战斗状态：战斗中瓶中火会消失，只能放弃任务再重新接。",
+                "從高級執行官德靈頓旁邊的火岩箱裡拿取瓶中火。燒帳篷時要處於非戰鬥狀態：戰鬥中瓶中火會消失，只能放棄任務再重新接。",
+            },
+        },
+        [5097] = {
+            name = TOWER_NAME,
+            objective = {
+                "Markiert mit der Signalfackel jeden Turm in Andorhal; Ihr müsst im Eingang jedes Turmes stehen, um ihn erfolgreich zu markieren. Wenn alle vier Türme markiert sind, bringt Ihr die Signalfackel zu Kommandant Ashlam Valorfist an der Chillwindspitze, Westliche Pestländer, zurück.",
+                "À l’aide de la Torche-balise, marquer chaque tour à Andorhal ; il faut se tenir dans l’embrasure de la porte de la tour pour pouvoir la marquer. Quand les quatre tours seront marquées, rapporter la Torche-balise au commandant Ashlam Valorfist au camp du Noroît, dans les Maleterres de l’ouest.",
+                "Con la Antorcha de aviso, marca las torres de Andorhal. Tendrás que estar en la entrada de la torre para poder marcarla. Cuando estén marcadas las cuatro torres, devuelve la Antorcha de aviso al comandante Ashlam Puñovalor del Campamento del Orvallo, en las Tierras de la Peste del Oeste.",
+                "Con la Torcia di Segnalazione, segna ogni torre di Andorhal; per segnarla devi stare sulla soglia della torre. Quando avrai segnato tutte e quattro le torri, riporta la Torcia di Segnalazione al Comandante Ashlam Valorfist all'Accampamento di Chillwind, Terre Infette Occidentali.",
+                "Usando a Tocha Sinalizadora, marque cada torre em Andorhal. Você tem que ficar na entrada da torre para conseguir marcá-la. Depois de marcar as quatro torres, leve a Tocha Sinalizadora de volta para o Comandante Ashlam Punhobom no Acampamento Ventogelante, que fica nas Terras Pestilentas Ocidentais.",
+                "Отметьте все башни Андорала при помощи сигнального факела; задействовать факел следует, находясь в дверном проеме каждой из башен. Отметив все четыре башни, следует вернуть сигнальный факел командиру Ашламу Отважному Кулаку в лагерь Промозглого Ветра в Западных Чумных землях.",
+                "신호 횃불로 안돌할의 각 탑을 표시해야 합니다. 성공적으로 표시하려면 탑의 입구에 서야 합니다. 네 개의 감시탑에 모두 표시했으면 신호 횃불을 서부 역병지대의 서리바람 야영지에 있는 사령관 아쉬람 발러피스트에게 가져가십시오.",
+                "使用信号火炬为安多哈尔城中的四座哨塔做上标记，你必须站在哨塔门口才能成功地进行标记。在做完了标记之后，将信号火炬还给西瘟疫之地冰风岗的指挥官阿什拉姆·瓦罗菲斯特。",
+                "使用信號火炬為安多哈爾城中的四座哨塔做上標記，你必須站在哨塔門口才能成功地進行標記。在做完了標記之後，將信號火炬還給西瘟疫之地冰風崗的指揮官阿胥拉姆·瓦羅菲斯特。",
+            },
+            note = TOWER_NOTE,
+        },
+        [5098] = {
+            name = TOWER_NAME,
+            objective = {
+                "Markiert mit der Signalfackel jeden Turm in Andorhal; Ihr müsst im Eingang jedes Turmes stehen, um ihn erfolgreich zu markieren. Wenn alle vier Türme markiert sind, bringt Ihr die Signalfackel zu Hochexekutor Derrington am Bollwerk, Westliche Pestländer, zurück.",
+                "À l’aide de la Torche-balise, marquer chaque tour à Andorhal ; il faut se tenir dans l’embrasure de la porte de la tour pour pouvoir la marquer. Quand les quatre tours seront marquées, rapporter la Torche-balise au Grand exécuteur Derrington à la Barricade, dans les Maleterres de l’ouest.",
+                "Con la Antorcha de aviso, marca las torres de Andorhal. Tendrás que estar en la entrada de la torre para poder marcarla. Cuando estén marcadas las cuatro torres, devuelve la Antorcha de aviso al sumo ejecutor Derrington en El Baluarte, en las Tierras de la Peste del Oeste.",
+                "Con la Torcia di Segnalazione, segna ogni torre di Andorhal; per segnarla devi stare sulla soglia della torre. Quando avrai segnato tutte e quattro le torri, riporta la Torcia di Segnalazione all'Alto Esecutore Derrington al Baluardo, Terre Infette Occidentali.",
+                "Usando a Tocha Sinalizadora, marque cada torre em Andorhal. Você tem que ficar na entrada da torre para conseguir marcá-la. Depois de marcar as quatro torres, leve a Tocha Sinalizadora de volta para o Alto-executor Arcabuz no Baluarte, nas Terras Pestilentas Ocidentais.",
+                "Отметьте все башни Андорала при помощи сигнального факела; задействовать факел следует, находясь в дверном проеме каждой из башен. Отметив все четыре башни, следует вернуть сигнальный факел верховному палачу Деррингтону в Бастион в Западных Чумных землях.",
+                "신호 횃불로 안돌할의 각 탑을 표시해야 합니다. 성공적으로 표시하려면 탑의 입구에 서야 합니다. 네 개의 감시탑에 모두 표시했으면 신호 횃불을 서부 역병지대의 보루에 있는 고위집행관 델링턴에게 가져가십시오.",
+                "使用信号火炬为安多哈尔城中的四座哨塔做上标记，你必须站在哨塔门口才能成功地进行标记。在做完了标记之后，将信号火炬还给西瘟疫之地亡灵壁垒的高级执行官德灵顿。",
+                "使用信號火炬為安多哈爾城中的四座哨塔做上標記，你必須站在哨塔門口才能成功地進行標記。在做完了標記之後，將信號火炬還給西瘟疫之地亡靈壁壘的高級執行官德靈頓。",
+            },
+            note = TOWER_NOTE,
+        },
+        [5533] = {
+            name = SCHOLO_NAME,
+            objective = {
+                "Sprecht mit Alchimist Arbington an der Chillwindspitze, Westliche Pestländer.",
+                "Parler à l’alchimiste Arbington à la pointe du Noroît, dans les Maleterres de l’ouest.",
+                "Habla con el alquimista Arbington en el Alto del Orvallo, en las Tierras de la Peste del Oeste.",
+                "Parla con l'Alchimista Arbington all'Accampamento di Chillwind, Terre Infette Occidentali.",
+                "Fale com o Alquimista Arvignon no Morro do Ventogelante, que fica nas Terras Pestilentas Ocidentais.",
+                "Поговорите с алхимиком Арбингтоном с вершины Холодной Скалы, что в Западных Чумных землях.",
+                "서부 역병지대의 서리바람 거점에 있는 연금술사 알빙턴과 대화해야 합니다.",
+                "和西瘟疫之地冰风岗的化学家阿尔比顿谈一谈。",
+                "和西瘟疫之地冰風崗的化學家阿爾比頓談一談。",
+            },
+        },
+        [838] = {
+            name = SCHOLO_NAME,
+            objective = {
+                "Sprecht mit Apotheker Dithers am Bollwerk, Westliche Pestländer.",
+                "Parler au Pharmacien Dithers à la Barricade, dans les Maleterres de l'ouest.",
+                "Habla con el boticario Dithers en el Baluarte, en las Tierras de la Peste del Oeste.",
+                "Parla con lo Speziale Dithers al Baluardo, Terre Infette Occidentali.",
+                "Fale com o Boticário Trépido no Baluarte das Terras Pestilentas Ocidentais.",
+                "Поговорите с аптекарем Дитерсом из Бастиона, что в Западных Чумных землях.",
+                "서부 역병지대의 보루에 있는 연금술사 디더스와 대화하십시오.",
+                "和西瘟疫之地亡灵壁垒的药剂师迪瑟斯谈一谈。",
+                "與西瘟疫之地亡靈壁壘的藥劑師迪瑟斯談話。",
+            },
+        },
+        [5537] = {
+            name = FRAGMENTS_NAME,
+            objective = {
+                "Bringt 15 Skelettfragmente zu Alchimist Arbington an der Chillwindspitze, Westliche Pestländer.",
+                "Apporter 15 Fragments de squelette à l’alchimiste Arbington à la pointe du Noroît, dans les Maleterres de l’ouest.",
+                "Lleva 15 fragmentos esqueléticos al alquimista Arbington, en el Alto del Orvallo, en las Tierras de la Peste del Oeste.",
+                "Porta 15 Frammenti di Scheletro all'Alchimista Arbington all'Accampamento di Chillwind, Terre Infette Occidentali.",
+                "Leve 15 Fragmentos de Ossos para o Alquimista Arvignon no Morro do Ventogelante, que fica nas Terras Pestilentas Ocidentais.",
+                "Принесите 15 фрагментов скелетов алхимику Арбингтону в Берег Промозглого Ветра в Западных Чумных землях.",
+                "서부 역병지대에 서리바람 거점에 있는 연금술사 알빙턴에게 뼈조각 15개를 가져가야 합니다.",
+                "将15块骷髅碎片交给西瘟疫之地冰风岗的化学家阿尔比顿。",
+                "將15塊骷髏碎片交給西瘟疫之地冰風崗的化學家阿爾比頓。",
+            },
+        },
+        [964] = {
+            name = FRAGMENTS_NAME,
+            objective = {
+                "Bringt 15 Skelettfragmente zu Apotheker Dithers am Bollwerk, Westliche Pestländer.",
+                "Apporter 15 Fragments de squelette au Pharmacien Dithers à la Barricade, dans les Maleterres de l'ouest.",
+                "Lleva 15 fragmentos esqueléticos al boticario Dithers en El Baluarte, en las Tierras de la Peste del Oeste.",
+                "Porta 15 Frammenti di Scheletro allo Speziale Dithers al Baluardo, Terre Infette Occidentali.",
+                "Leve 15 Fragmentos de Ossos para o Boticário Trépido no Baluarte, que fica nas Terras Pestilentas Ocidentais.",
+                "Принесите 15 фрагментов скелетов аптекарю Дитерсу в Бастион в Западных Чумных землях.",
+                "서부 역병지대의 보루에 있는 연금술사 디더스에게 뼈조각 15개를 가져가야 합니다.",
+                "将15块骸骨碎片交给西瘟疫之地亡灵壁垒的药剂师迪瑟斯。",
+                "將15塊骸骨碎片交給西瘟疫之地亡靈壁壘的藥劑師迪瑟斯。",
+            },
+        },
+        [5538] = {
+            name = MOLD_NAME,
+            objective = {
+                "Bringt die magieerfüllten Skelettfragmente sowie 15 Goldstücke zu Krinkle Goodsteel in Gadgetzan.",
+                "Apporter les Fragments de squelette imprégnés et 15 pièces d’or à Krinkle Goodsteel à Gadgetzan.",
+                "Lleva los Fragmentos esqueléticos imbuidos y 15 piezas de oro a Krinkle Buenacero en Gadgetzan.",
+                "Porta i Frammenti di Scheletro Infusi e 15 monete d'oro a Krinkle Goodsteel a Gadgetzan.",
+                "Leve os Fragmentos de Ossos Imbuídos e 15 moedas de ouro para Rugov A. Massoaço em Geringontzan.",
+                "Отнесите Кринкелю Сталлеру из Прибамбасска прочные фрагменты скелета и 15 золотых монет.",
+                "가젯잔에 있는 크린클 굿스틸에게 15골드를 지급하고 마력 깃든 뼈조각을 가져가야 합니다.",
+                "把灌魔的骸骨碎片和15枚金币交给加基森的克林科·古德斯迪尔。",
+                "把灌魔的骸骨碎片和15枚金幣交給加基森的克林科·古德斯迪爾。",
+            },
+        },
+        [5514] = {
+            name = MOLD_NAME,
+            objective = {
+                "Bringt die magieerfüllten Skelettfragmente sowie 15 Goldstücke zu Krinkle Goodsteel in Gadgetzan.",
+                "Apporter les Fragments de squelette imprégnés et 15 pièces d’or à Krinkle Goodsteel à Gadgetzan.",
+                "Lleva los Fragmentos esqueléticos imbuidos y 15 piezas de oro a Krinkle Buenacero en Gadgetzan.",
+                "Porta i Frammenti di Scheletro Infusi e 15 monete d'oro a Krinkle Goodsteel a Gadgetzan.",
+                "Leve os Fragmentos de Ossos Imbuídos e 15 moedas de ouro para Rugov A. Massoaço em Geringontzan.",
+                "Отнесите Кринкелю Сталлеру из Прибамбасска прочные фрагменты скелета и 15 золотых монет.",
+                "가젯잔에 있는 크린클 굿스틸에게 15골드와 함께 마력 깃든 뼈조각을 가져가야 합니다.",
+                "把灌魔的骸骨碎片和15枚金币交给加基森的克林科·古德斯迪尔。",
+                "把灌魔的骸骨碎片和15枚金幣交給加基森的克林科·古德斯迪爾。",
+            },
+        },
+        [5801] = {
+            name = FORGED_NAME,
+            objective = {
+                "Bringt die Skelettschlüsselform und 2 Barren Thorium zur Spitze des Feuerfedergrats im Un'Goro Krater. Benutzt die Skelettschlüsselform am Lavasee, um den unvollendeten Skelettschlüssel zu schmieden. Bringt den unvollendeten Skelettschlüssel dann zum Alchimisten Arbington an der Chillwindspitze in den Westlichen Pestländern.",
+                "Emporter le Moule de Clé squelette et 2 Barres de thorium au sommet de la crête de la Fournaise dans le cratère d’Un'Goro. Utiliser le Moule de Clé squelette au lac de lave pour forger la Clé squelette inachevée. Apporter la Clé squelette inachevée à l’alchimiste Arbington à la pointe du Noroît, dans les Maleterres de l’ouest.",
+                "Lleva el molde para llave esqueleto y 2 barras de torio a la cima de la Cresta del Penacho en Llamas en el Cráter de Un'Goro. Utiliza el molde para llave esqueleto en el lago de lava para forjar la llave esqueleto incompleta. Llévale la llave esqueleto incompleta al alquimista Arbington al Alto del Orvallo, en las Tierras de la Peste del Oeste.",
+                "Porta lo Stampo per Chiave Scheletrica e 2 Barre di Torio in cima alla Cresta del Pennacchio di Fuoco, nel Cratere di Un'Goro. Usa lo stampo vicino al lago di lava per forgiare la Chiave Scheletrica Incompleta. Porta la Chiave Scheletrica Incompleta all'Alchimista Arbington all'Accampamento di Chillwind, Terre Infette Occidentali.",
+                "Leve o Molde de Chave-mestra e 2 Barras de Tório para o topo do Pico Penacho de Fogo, na Cratera Un'Goro. Use o Molde de Chave-mestra no lago de lava para forjar a Chave-mestra Inacabada. Leve a Chave-mestra Inacabada para o Alquimista Arvignon no Morro do Ventogelante, que fica nas Terras Pestilentas Ocidentais.",
+                "Отнесите форму для отливки отмычек и 2 ториевых слитка на вершину Вулкана Огненного Венца в Кратере Ун'Горо. Окуните форму для отливки отмычки в озеро лавы. Получится недоделанная отмычка. Отнесите недоделанную отмычку алхимику Арбингтону на Берег Промозглого Ветра в Западные Чумные земли.",
+                "운고로 분화구에 있는 불기둥 마루의 꼭대기로 해골 열쇠 거푸집과 토륨 주괴 2개를 가져가야 합니다. 용암의 강에서 해골 열쇠 거푸집을 이용해서 불완전한 해골 열쇠를 만들어야 합니다. 불완전한 해골 열쇠를 서부 역병지대의 서리바람 거점에 있는 연금술사 알빙턴에게 가져가야 합니다.",
+                "把骷髅钥匙模具和2块瑟银锭带到安戈洛尔环形山地区的火羽山顶部。在熔岩湖旁使用骷髅钥匙模具，铸造出一把未完工的骷髅钥匙。把未完工的骷髅钥匙交给西瘟疫之地冰风岗的化学家阿尔比顿。",
+                "把骷髏鑰匙模具和2塊瑟銀錠帶到安戈洛環形山地區的火羽山頂部。在熔岩湖旁使用骷髏鑰匙模具，鑄造出一把未完工的骷髏鑰匙。把未完工的骷髏鑰匙交給西瘟疫之地冰風崗的化學家阿爾比頓。",
+            },
+        },
+        [5802] = {
+            name = FORGED_NAME,
+            objective = {
+                "Bringt die Skelettschlüsselform und 2 Barren Thorium zur Spitze des Feuerfedergrats im Un'Goro Krater. Benutzt die Skelettschlüsselform am Lavasee, um den unvollendeten Skelettschlüssel zu schmieden. Bringt den unvollendeten Skelettschlüssel zu Apotheker Dithers im Bollwerk, Westliche Pestländer.",
+                "Prendre le moule de la Clé squelette et deux barres de thorium au sommet de la crête de la Fournaise dans le cratère d'Un'Goro. Se servir du moule de la Clé squelette pour forger la Clé squelette inachevée. Apporter la Clé squelette inachevée à l'Apothicaire Dithers à la Barricade, Maleterres de l'Ouest.",
+                "Lleva el molde para llave esqueleto y 2 barras de torio a la cima de la Cresta del Penacho en Llamas en el Cráter de Un'Goro. Utiliza el molde para llave esqueleto en el lago de lava para forjar la llave esqueleto incompleta. Llévale la llave esqueleto incompleta al boticario Dithers a El Baluarte, en las Tierras de la Peste del Oeste.",
+                "Porta lo Stampo per Chiave Scheletrica e 2 Barre di Torio in cima alla Cresta del Pennacchio di Fuoco, nel Cratere di Un'Goro. Usa lo stampo vicino al lago di lava per forgiare la Chiave Scheletrica Incompleta. Porta la Chiave Scheletrica Incompleta allo Speziale Dithers al Baluardo, Terre Infette Occidentali.",
+                "Leve o Molde de Chave-mestra e 2 Barras de Tório para o topo do Pico Penacho de Fogo, na Cratera Un'Goro. Use o Molde de Chave-mestra no lago de lava para forjar a Chave-mestra Inacabada. Leve a Chave-mestra Inacabada para o Boticário Trépido no Baluarte, que fica nas Terras Pestilentas Ocidentais.",
+                "Отнесите форму для отливки отмычек и 2 ториевых слитка на вершину Вулкана Огненного Венца в Кратере Ун'Горо. Окуните форму для отливки отмычки в озеро лавы. Получится недоделанная отмычка. Отнесите недоделанную отмычку аптекарю Дитерсу в Бастион, что в Западных Чумных землях.",
+                "운고로 분화구에 있는 불기둥 마루 꼭대기로 해골 열쇠 거푸집과 토륨 주괴 2개를 가져가야 합니다. 용암의 강에서 해골 열쇠 거푸집으로 불완전한 해골 열쇠를 만들어야 합니다. 불완전한 해골 열쇠를 서부 역병지대의 보루에 있는 연금술사 디더스에게 가져가야 합니다.",
+                "把骷髅钥匙模具和2块瑟银锭带到安戈洛尔环形山地区的火羽山顶部。在熔岩湖旁使用骷髅钥匙模具，铸造出一把未完工的骷髅钥匙。把未完工的骷髅钥匙交给西瘟疫之地亡灵壁垒的药剂师迪瑟斯。",
+                "把骷髏鑰匙模具和2塊瑟銀錠帶到安戈洛環形山地區的火羽山頂部。在熔岩湖旁使用骷髏鑰匙模具，鑄造出一把未完工的骷髏鑰匙。把未完工的骷髏鑰匙交給西瘟疫之地亡靈壁壘的藥劑師迪瑟斯。",
+            },
+        },
+        [5803] = {
+            name = SCARAB_NAME,
+            objective = {
+                "Zerstört Araj den Beschwörer und bringt Arajs Skarabäus zum Alchimisten Arbington an der Chillwindspitze in den westlichen Pestländern.",
+                "Vaincre Araj l'Invocateur et apporter le Scarabée d'Araj à l’alchimiste Arbington à la pointe du Noroît, dans les Maleterres de l’ouest.",
+                "Destruye a Araj el Invocador y lleva el Escarabeo de Araj al alquimista Arbington en el Alto del Orvallo, en las Tierras de la Peste del Oeste.",
+                "Distruggi Araj l'Evocatore e porta lo Scarabeo di Araj all'Alchimista Arbington all'Accampamento di Chillwind, Terre Infette Occidentali.",
+                "Destrua Araj, o Evocador e leve o Escaravelho de Araj para o Alquimista Arvignon no Morro do Ventogelante, que fica nas Terras Pestilentas Ocidentais.",
+                "Убейте Аража Призывателя и отнесите его скарабея алхимику Арбингтону на Берег Промозглого Ветра, что в Западных Чумных землях.",
+                "소환사 아라즈를 처치하고 아라즈의 스카라베를 서부 역병지대의 서리바람 거점에 있는 연금술사 알빙턴에게 가져가야 합니다.",
+                "杀掉召唤者阿拉基，并将阿拉基的圣甲虫交给西瘟疫之地冰风岗的化学家阿尔比顿。",
+                "殺掉召喚者阿拉基，並將阿拉基的聖甲蟲交給西瘟疫之地冰風崗的化學家阿爾比頓。",
+            },
+            note = SCARAB_NOTE,
+        },
+        [5804] = {
+            name = SCARAB_NAME,
+            objective = {
+                "Vernichtet Araj den Beschwörer und bringt Arajs Skarabäus zum Apotheker Dithers im Bollwerk, in den westlichen Pestländern.",
+                "Vaincre Araj l'Invocateur et apporter le Scarabée d'Araj à l’apothicaire Dithers à la Barricade, dans les Maleterres de l’ouest.",
+                "Destruye a Araj el Invocador y lleva el Escarabeo de Araj al boticario Dithers en El Baluarte, en las Tierras de la Peste del Oeste.",
+                "Distruggi Araj l'Evocatore e porta lo Scarabeo di Araj allo Speziale Dithers al Baluardo, Terre Infette Occidentali.",
+                "Destrua Araj, o Evocador e leve o Escaravelho de Araj para o Boticário Trépido no Baluarte, que fica nas Terras Pestilentas Ocidentais.",
+                "Убейте Аража Призывателя и отнесите его скарабея аптекарю Дитерсу в Бастион, что в Западных Чумных землях.",
+                "소환사 아라즈를 처치하고 아라즈의 스카라베를 서부 역병지대의 보루에 있는 연금술사 디더스에게 가져가야 합니다.",
+                "杀掉召唤者阿拉基，并将阿拉基的圣甲虫交给西瘟疫之地亡灵壁垒的药剂师迪瑟斯。",
+                "殺掉召喚者阿拉基，並將阿拉基的聖甲蟲交給西瘟疫之地亡靈壁壘的藥劑師迪瑟斯。",
+            },
+            note = SCARAB_NOTE,
+        },
+    }
+
+    local PLACES = {
+
+        ["Alchemist Arbington, Chillwind Camp, Western Plaguelands"] = Comma(ARBINGTON, CAMP, WPL),
+        ["Apothecary Dithers, The Bulwark, Tirisfal Glades"] = Comma(DITHERS, BULWARK, TIRISFAL),
+        ["Commander Ashlam Valorfist, Chillwind Camp, Western Plaguelands"] = Comma(ASHLAM, CAMP, WPL),
+        ["High Executor Derrington, The Bulwark, Tirisfal Glades"] = Comma(DERRINGTON, BULWARK, TIRISFAL),
+        ["Krinkle Goodsteel, Gadgetzan, Tanaris"] = Comma(KRINKLE, GADGETZAN, TANARIS),
+
+        ["Commander Ashlam Valorfist — Western Plaguelands"] = Dash(ASHLAM, WPL),
+        ["Alchemist Arbington — Western Plaguelands"] = Dash(ARBINGTON, WPL),
+        ["High Executor Derrington — Tirisfal Glades"] = Dash(DERRINGTON, TIRISFAL),
+        ["Apothecary Dithers — Tirisfal Glades"] = Dash(DITHERS, TIRISFAL),
+        ["Krinkle Goodsteel — Tanaris"] = Dash(KRINKLE, TANARIS),
+        ["Sorrow Hill — Western Plaguelands"] = Dash(SORROW, WPL),
+        ["The four towers — Andorhal, Western Plaguelands"] = Dash(TOWERS, Comma(ANDORHAL, WPL)),
+        ["Skeletons — Andorhal, Western Plaguelands"] = Dash(SKELETONS, Comma(ANDORHAL, WPL)),
+        ["Araj the Summoner — Andorhal, Western Plaguelands"] = Dash(ARAJ, Comma(ANDORHAL, WPL)),
+        ["Scarlet Crusade camp — between Felstone Field and Dalson's Tears, Western Plaguelands"] = {
+            "Lager des Scharlachroten Kreuzzugs — zwischen dem Teufelssteinfeld und Dalsons Tränenfeld, Westliche Pestländer",
+            "Camp de la Croisade écarlate — entre le Champ de Felstone et les Larmes de Dalson, Maleterres de l'Ouest",
+            "Campamento de la Cruzada Escarlata — entre el Campo de Piedra Mácula y el Llanto de Dalson, Tierras de la Peste del Oeste",
+            "Accampamento della Crociata Scarlatta — tra il Campo di Felstone e le Lacrime di Dalson, Terre Infette Occidentali",
+            "Acampamento da Cruzada Escarlate — entre o Campo Pedravil e as Lágrimas de Dalson, Terras Pestilentas Ocidentais",
+            "Лагерь Алого ордена — между полем Джанис и Слезами Далсона, Западные Чумные земли",
+            "붉은십자군 야영지 — 펠스톤 농장과 달슨의 눈물 사이, 서부 역병지대",
+            "血色十字军营地 — 费尔斯通农场和达尔松之泪之间，西瘟疫之地",
+            "血色十字軍營地 — 費爾斯通農場和達爾松之淚之間，西瘟疫之地",
+        },
+        ["Lava lake — top of Fire Plume Ridge, Un'Goro Crater"] = {
+            "Lavasee — Spitze des Feuerfedergrats, Krater von Un'Goro",
+            "Lac de lave — sommet de la crête de la Fournaise, Cratère d'Un'Goro",
+            "Lago de lava — cima de la Cresta del Penacho en Llamas, Cráter de Un'Goro",
+            "Lago di lava — in cima alla Cresta del Pennacchio di Fuoco, Cratere di Un'Goro",
+            "Lago de lava — topo do Pico Penacho de Fogo, Cratera Un'Goro",
+            "Озеро лавы — вершина Вулкана Огненного Венца, Кратер Ун'Горо",
+            "용암 호수 — 불기둥 마루 꼭대기, 운고로 분화구",
+            "熔岩湖 — 火羽山顶部，安戈洛环形山",
+            "熔岩湖 — 火羽山頂部，安戈洛環形山",
+        },
+        ["Stand in each tower's doorway"] = {
+            "Stellt Euch in den Eingang jedes Turms",
+            "Placez-vous dans l'embrasure de chaque tour",
+            "Ponte en la entrada de cada torre",
+            "Mettiti sulla soglia di ogni torre",
+            "Fique na entrada de cada torre",
+            "Встаньте в дверной проем каждой башни",
+            "각 탑의 입구에 서십시오",
+            "站在每座哨塔的门口",
+            "站在每座哨塔的門口",
+        },
+        ["Use the Skeleton Key Mold here"] = {
+            "Benutzt hier die Skelettschlüsselform",
+            "Utilisez ici le Moule de clé squelette",
+            "Usa aquí el Molde de llave esqueleto",
+            "Usa qui lo Stampo per Chiave Scheletrica",
+            "Use o Molde de Chave-mestra aqui",
+            "Используйте здесь форму для отливки отмычек",
+            "여기서 해골 열쇠 거푸집을 사용하십시오",
+            "在这里使用骷髅钥匙模具",
+            "在這裡使用骷髏鑰匙模具",
+        },
+
+        ["Box of Incendiaries, next to High Executor Derrington"] = {
+            "Kasten mit Anzündern, neben Hochexekutor Derrington",
+            "Boîtes d'inflammables, à côté du Grand exécuteur Derrington",
+            "Caja de bombas incendiarias, junto al sumo ejecutor Derrington",
+            "Cassa di Incendiari, accanto all'Alto Esecutore Derrington",
+            "Caixa de Incendiários, ao lado do Alto-executor Arcabuz",
+            "Ящик с зажигательной смесью, рядом с верховным палачом Деррингтоном",
+            "화염병 상자, 고위집행관 델링턴 옆",
+            "火岩箱，高级执行官德灵顿旁边",
+            "火岩箱，高級執行官德靈頓旁邊",
+        },
+        ["Given by High Executor Derrington"] = { "Von Hochexekutor Derrington erhalten", "Remis par le Grand exécuteur Derrington", "Te lo da el sumo ejecutor Derrington", "Te lo dà l'Alto Esecutore Derrington", "Dado pelo Alto-executor Arcabuz", "Выдает верховный палач Деррингтон", "고위집행관 델링턴에게 받음", "由高级执行官德灵顿提供", "由高級執行官德靈頓提供" },
+        ["Given by Commander Ashlam Valorfist"] = { "Von Kommandant Ashlam Valorfist erhalten", "Remis par le commandant Ashlam Valorfist", "Te lo da el comandante Ashlam Puñovalor", "Te lo dà il Comandante Ashlam Valorfist", "Dado pelo Comandante Ashlam Punhobom", "Выдает командир Ашлам Отважный Кулак", "사령관 아쉬람 발러피스트에게 받음", "由指挥官阿什拉姆·瓦罗菲斯特提供", "由指揮官阿胥拉姆·瓦羅菲斯特提供" },
+        ["Given by Alchemist Arbington"] = { "Von Alchimist Arbington erhalten", "Remis par l'alchimiste Arbington", "Te lo da el alquimista Arbington", "Te lo dà l'Alchimista Arbington", "Dado pelo Alquimista Arvignon", "Выдает алхимик Арбингтон", "연금술사 알빙턴에게 받음", "由化学家阿尔比顿提供", "由化學家阿爾比頓提供" },
+        ["Given by Apothecary Dithers"] = { "Von Apotheker Dithers erhalten", "Remis par l'apothicaire Dithers", "Te lo da el boticario Dithers", "Te lo dà lo Speziale Dithers", "Dado pelo Boticário Trépido", "Выдает аптекарь Дитерс", "연금술사 디더스에게 받음", "由药剂师迪瑟斯提供", "由藥劑師迪瑟斯提供" },
+        ["Given by Krinkle Goodsteel"] = { "Von Krinkle Goodsteel erhalten", "Remis par Krinkle Goodsteel", "Te lo da Krinkle Buenacero", "Te lo dà Krinkle Goodsteel", "Dado por Rugov A. Massoaço", "Выдает Кринкель Сталлер", "크린클 굿스틸에게 받음", "由克林科·古德斯迪尔提供", "由克林科·古德斯迪爾提供" },
+        ["Skeletons in Andorhal, Western Plaguelands"] = {
+            "Skelette in Andorhal, Westliche Pestländer",
+            "Squelettes d'Andorhal, Maleterres de l'Ouest",
+            "Esqueletos de Andorhal, Tierras de la Peste del Oeste",
+            "Scheletri di Andorhal, Terre Infette Occidentali",
+            "Esqueletos de Andorhal, Terras Pestilentas Ocidentais",
+            "Скелеты в Андорале, Западные Чумные земли",
+            "안돌할의 해골, 서부 역병지대",
+            "安多哈尔的骷髅，西瘟疫之地",
+            "安多哈爾的骷髏，西瘟疫之地",
+        },
+        ["Mining, or the Auction House"] = { "Bergbau oder das Auktionshaus", "Minage, ou l'hôtel des ventes", "Minería, o la casa de subastas", "Estrazione, o la casa d'aste", "Mineração, ou a casa de leilões", "Горное дело или аукцион", "채광 또는 경매장", "采矿或拍卖行", "採礦或拍賣場" },
+        ["Araj's Phylactery, on the ground after Araj dies"] = {
+            "Arajs Phylakterium, am Boden, wenn Araj tot ist",
+            "Phylactère d'Araj, au sol après la mort d'Araj",
+            "Filacteria de Araj, en el suelo cuando Araj muere",
+            "Filatterio di Araj, a terra dopo la morte di Araj",
+            "Filactério de Araj, no chão depois que Araj morre",
+            "Оберег Араджа, на земле после смерти Аража",
+            "아라즈의 성물함, 아라즈가 죽은 뒤 바닥에",
+            "阿拉基的护符匣，阿拉基死后在地上",
+            "阿拉基的骨匣，阿拉基死後在地上",
+        },
+    }
+
+
+
+
+    local DESCRIPTION = {
+        "Die Familiengruft der Barovs auf Caer Darrow, vom Kult der Verdammten zur Schule der Nekromantie gemacht. Dunkelmeister Gandling herrscht über die Hallen; der Skelettschlüssel aus der Questreihe „Der Schlüssel zur Scholomance“ öffnet die Türen.",
+        "La crypte de la famille Barov sur Caer Darrow, devenue l'école de nécromancie du culte des Damnés. Le Sombre Maître Gandling règne sur les salles ; la Clé squelette de la suite de quêtes « La clé de Scholomance » ouvre les portes.",
+        "La cripta de la familia Barov en Castel Darrow, convertida por el Culto de los Malditos en su escuela de nigromancia. El Maestro oscuro Gandling gobierna sus salas; la Llave esqueleto de la cadena de misiones «La llave de Scholomance» abre las puertas.",
+        "La cripta della famiglia Barov a Caer Darrow, trasformata dal Culto dei Dannati nella sua scuola di negromanzia. Il Maestro Oscuro Gandling regna sulle sale; la Chiave Scheletrica della catena di missioni «La chiave della Scholomance» apre le porte.",
+        "A cripta da família Barov em Castro das Flechas, transformada pelo Culto dos Malditos em sua escola de necromancia. O Umbromestre Gandling governa os salões; a Chave-mestra da sequência de missões “A chave para Scolomântia” abre as portas.",
+        "Фамильный склеп Баровых на Каэр Дарроу, превращенный Культом Проклятых в школу некромантии. Залами правит Темный магистр Гандлинг; двери открывает отмычка из цепочки заданий «Ключ от Некроситета».",
+        "카엘 다로우에 있는 바로브 가문의 납골당으로, 저주받은 자의 교단이 강령술 학교로 만든 곳입니다. 암흑스승 간들링이 이곳을 다스리며, '스칼로맨스로 가는 열쇠' 퀘스트 연계에서 얻는 해골 열쇠로 문을 엽니다.",
+        "凯尔达隆岛上的巴罗夫家族墓穴，被诅咒神教改建成了通灵术学校。黑暗院长加丁统治着这里；“通灵学院的钥匙”任务线获得的骷髅钥匙可以打开这里的大门。",
+        "凱爾達隆島上的巴羅夫家族墓穴，被詛咒神教改建成了通靈術學校。黑暗院長加丁統治著這裡；「通靈學院的鑰匙」任務線獲得的骷髏鑰匙可以打開這裡的大門。",
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.quests = content.quests or {}
+        content.places = content.places or {}
+        for id, fields in pairs(QUESTS) do
+            local q = content.quests[id] or {}
+            content.quests[id] = q
+            for field, list in pairs(fields) do
+                if q[field] == nil then q[field] = list[i] end
+            end
+        end
+        for english, list in pairs(PLACES) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+        content.dungeons = content.dungeons or {}
+        local page = content.dungeons["Scholomance"] or {}
+        content.dungeons["Scholomance"] = page
+        if page.description == nil then page.description = DESCRIPTION[i] end
+    end
+end
+
+
+
+
+
+
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local NOTE = {
+        [5047] = {
+            "Er erscheint erst, nachdem jemand den Kadaver der Bestie gehäutet hat. Malyfous bietet dann die Tauschgeschäfte für den Makellosen Balg der Bestie an.",
+            "Il n'apparaît qu'une fois que quelqu'un a dépecé le cadavre de La Bête. Malyfous propose ensuite les échanges contre la Peau de la Bête en parfait état.",
+            "Solo aparece cuando alguien desuella el cadáver de La Bestia. Malyfous ofrece después los intercambios del Pellejo de bestia prístino.",
+            "Appare solo dopo che qualcuno ha scuoiato il cadavere di The Beast. Malyfous offre poi gli scambi per la Pristine Hide of the Beast.",
+            "Ele só aparece depois que alguém esfola o cadáver de A Fera. Málifus então oferece as trocas pelo Pelego Imaculado da Fera.",
+            "Он появляется только после того, как кто-нибудь снимет шкуру с трупа Зверя. Затем Малифой предлагает обмены на Нетронутую звериную шкуру.",
+            "누군가 괴수의 시체에서 가죽을 벗겨야만 나타납니다. 그 후 말리퍼스가 온전한 괴수의 가죽 교환을 제안합니다.",
+            "只有在有人对比斯巨兽的尸体剥皮后，他才会出现。之后玛雷弗斯会提供比斯巨兽的皮的兑换。",
+            "只有在有人對比斯巨獸的屍體剝皮後，他才會出現。之後瑪雷弗斯會提供比斯巨獸的皮的兌換。",
+        },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.quests = content.quests or {}
+        for id, list in pairs(NOTE) do
+            local q = content.quests[id] or {}
+            content.quests[id] = q
+            if list[i] then q.note = list[i] end
+        end
+    end
+end
+
+
+
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local TEXT = {
+        ["In the first large chamber"] = {
+            "In der ersten großen Halle",
+            "Dans la première grande salle",
+            "En la primera sala grande",
+            "Nella prima grande sala",
+            "Na primeira sala grande",
+            "В первом большом зале",
+            "첫 번째 큰 방",
+            "在第一个大厅里",
+            "在第一個大廳裡",
+        },
+        ["In the room before the hatchlings"] = {
+            "Im Raum vor den Drachenwelpen",
+            "Dans la salle avant les dragonnets",
+            "En la sala anterior a las crías de dragón",
+            "Nella stanza prima dei draghetti",
+            "Na sala antes dos filhotes de dragão",
+            "В комнате перед дракончиками",
+            "새끼 용들이 있는 방 바로 앞 방",
+            "在幼龙之前的房间里",
+            "在幼龍之前的房間裡",
+        },
+        ["By Lord Alexei Barov"] = {
+            "Bei Lord Alexei Barov",
+            "Près du Seigneur Alexei Barov",
+            "Junto a Lord Alexei Barov",
+            "Vicino a Lord Alexei Barov",
+            "Perto do Lorde Alexei Barov",
+            "Рядом с лордом Алексеем Баровым",
+            "군주 알렉세이 바로브 근처",
+            "在阿雷克斯·巴罗夫旁边",
+            "在阿萊克斯·巴羅夫旁邊",
+        },
+        ["By Ras Frostwhisper"] = {
+            "Bei Ras Frostraunen",
+            "Près de Ras Murmegivre",
+            "Junto a Ras Levescarcha",
+            "Vicino a Ras Frostwhisper",
+            "Perto de Ras Friomúrmuro",
+            "Рядом с Расом Снегошепотом",
+            "라스 프로스트위스퍼 근처",
+            "在莱斯·霜语旁边",
+            "在萊斯·霜語旁邊",
+        },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
+
+
+
+
+
+
+local PRISON = {
+    deDE = { "Das Fundament des Gefängnisses", "Reist nach Düsterbruch in Feralas und holt Euch das Blut von 15 Satyrn der Wildhufe, die im Wucherborkenviertel ansässig sind. Kehrt anschließend zu Daio in der faulenden Narbe zurück.", "Daio der Klapprige", "Die faulende Narbe" },
+    frFR = { "Les ancrages de la prison", "Rendez-vous à Hache-tripes en Feralas et récupérez 15 doses de Sang de satyre sur les satyres Follengeance qui habitent le quartier de Crochebois. Lorsque ce sera fait, retournez voir Levandre à la Balafre impure.", "Daio le Décrépit", "La Balafre impure" },
+    esES = { "Las selladuras de la prisión", "Viaja a La Masacre en Feralas y consigue 15 muestras de sangre de sátiro del sátiro Mala Hierba que habita en el Barrio Alabeo. Cuando hayas acabado, ve a ver a Daio a la Escara Impía.", "Daio el Decrépito", "La Escara Impía" },
+    ptBR = { "Montando a prisão", "Vá até o Gládio Cruel, em Feralas, e obtenha 15 amostras de Sangue de Sátiro dos Sátiros Criasselvagem que habitam o Distrito Lenhatorta. Fale novamente com Daio no Rasgo Infecto quando tiver feito isso.", "Daio, o Decrépito", "Rasgo Infecto" },
+    ruRU = { "Тюремные кандалы", "Отправляйтесь в Забытый Город, что в Фераласе и добудьте 15 порций крови сатиров из племени Исчадий Природы, что живут в Квартале Криводревов. Вернитесь к Дайо из Гниющего шрама по выполнении поручения.", "Дайо Дряхлый", "Гниющий шрам" },
+    koKR = { "감옥벽의 재료", "페랄라스에 있는 혈투의 전장으로 간 다음 굽이나무 지구에 서식하는 야생혈족 사티르로부터 사티르의 피 15개를 회수한 후 타락의 흉터에 있는 다이오에게 돌아가야 합니다.", "노쇠한 다이오", "타락의 흉터" },
+    zhCN = { "监牢之链", "到菲拉斯的厄运之槌去，从扭木广场的荒野萨特身上找到15份萨特之血，然后把它们交给腐烂之痕的戴奥。", "衰老的戴奥", "腐烂之痕" },
+    zhTW = { "監牢之鏈", "到菲拉斯的厄運之槌去，從扭木廣場的荒野薩特身上找到15份薩特之血，然後把它們交給腐爛之痕的戴奧。", "衰老的戴奧", "腐爛之痕" },
+}
+
+local PRISON_NOTE = {
+    deDE = "Dies ist Teil der Quests, die diesen Zauber freischalten:",
+    frFR = "Cette quête fait partie de celles qui débloquent le sort :",
+    esES = "Esta misión forma parte de las que desbloquean el hechizo:",
+    ptBR = "Esta missão faz parte das que desbloqueiam o feitiço:",
+    ruRU = "Это часть заданий, открывающих заклинание:",
+    koKR = "이 퀘스트는 다음 주문을 배우게 해 주는 퀘스트 중 하나입니다:",
+    zhCN = "这是解锁以下法术的任务之一：",
+    zhTW = "這是解鎖以下法術的任務之一：",
+}
+do
+    local target = FDJ.ContentLocales.itIT or {}
+    FDJ.ContentLocales.itIT = target
+    target.quests = target.quests or {}
+    target.quests[7581] = target.quests[7581] or {}
+    target.quests[7581].note = "Questa missione fa parte di quelle che sbloccano l'incantesimo:"
+end
+for lang, t in pairs(PRISON) do
+    local target = FDJ.ContentLocales[lang] or {}
+    FDJ.ContentLocales[lang] = target
+    target.quests = target.quests or {}
+    target.places = target.places or {}
+    target.quests[7581] = { name = t[1], objective = t[2], note = PRISON_NOTE[lang] }
+    if target.places["Daio the Decrepit"] == nil then target.places["Daio the Decrepit"] = t[3] end
+    if target.places["The Tainted Scar"] == nil then target.places["The Tainted Scar"] = t[4] end
+end
+
+
+do
+    local NOTE = {
+        deDE = "Edward Heartweavers Leiche liegt im ummauerten Friedhof neben Rath'mael, dem letzten Boss. Stell dich daneben, um die Quest abzuschließen. Zählt es nicht, töte die restlichen Gegner im Friedhof und geh noch einmal zur Leiche. Kehre dann zu Tabitha zurück.",
+        frFR = "Le corps d'Edward Tissecœur se trouve dans le cimetière clos à côté de Rath'mael, le dernier boss. Placez-vous à côté pour valider la quête. Si rien ne se passe, tuez les monstres restants dans le cimetière et approchez-vous à nouveau du corps. Retournez ensuite voir Tabitha.",
+        esES = "El cuerpo de Edward Tejecorazón está en el cementerio cercado junto a Rath’mael, el último jefe. Ponte a su lado para completar la misión. Si no cuenta, mata a los enemigos que queden en el cementerio y vuelve a acercarte al cuerpo. Después regresa con Tabitha.",
+        itIT = "Il corpo di Edward Heartweaver si trova nel cimitero recintato accanto a Rath'mael, l'ultimo boss. Mettiti accanto al corpo per completare la missione. Se non conta, uccidi i mostri rimasti nel cimitero e avvicinati di nuovo al corpo. Poi torna da Tabitha.",
+        ptBR = "O corpo de Edward Tececórdio fica no cemitério cercado ao lado de Rath'mael, o último chefe. Fique ao lado dele para concluir a missão. Se não contar, mate os inimigos que restarem no cemitério e aproxime-se do corpo de novo. Depois volte até Tabitha.",
+        ruRU = "Тело Эдварда Хартвивера лежит на огороженном кладбище рядом с Рат'маэлем, последним боссом. Встаньте рядом с ним, чтобы выполнить задание. Если не засчиталось, убейте оставшихся на кладбище противников и снова подойдите к телу. Затем вернитесь к Табите.",
+        koKR = "에드워드 하트위버의 시체는 마지막 우두머리인 라스마엘 옆, 담으로 둘러싸인 묘지에 있습니다. 시체 옆에 서면 퀘스트가 완료됩니다. 완료되지 않으면 묘지에 남은 적을 처치하고 다시 시체로 다가가세요. 그런 다음 Tabitha에게 돌아가세요.",
+        zhCN = "爱德华·织心的尸体位于最后一个首领拉斯玛尔旁边的围墙墓地中。站到尸体旁即可完成任务。如果没有完成，就清掉墓地里剩下的怪物，再走到尸体旁。然后回去找Tabitha。",
+        zhTW = "愛德華·織心的屍體位於最後一個首領拉斯梅爾旁邊的圍牆墓地中。站到屍體旁即可完成任務。如果沒有完成，就清掉墓地裡剩下的怪物，再走到屍體旁。然後回去找Tabitha。",
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for lang, text in pairs(NOTE) do
+        local target = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = target
+        target.quests = target.quests or {}
+        target.quests[92401] = target.quests[92401] or {}
+        target.quests[92401].note = text
+    end
+end
+
+local HORSEPAL = {}
+HORSEPAL.deDE = { quests = {
+    [97185] = { name = "Gerechtigkeit und Vergeltung", objective = "Benutzt das Orakel der Anrufung im Herzen des Kellergewölbes des großen Ossuariums in Scholomance. Damit ruft Ihr die verfluchten Geister, über deren Schicksal Ihr richten müsst. Durch das Besiegen der Geister wird der Todesritter Schattensichel beschworen. Besiegt ihn und holt Euch die verlorene Seele des gefallenen Streitrosses. Gebt den Geist der Vergeltung und das gesegnete und verzauberte Pferdegeschirr Schattensichels gefallenem Streitross.", note = "Paladin-Quest für das Streitross. Räumt Blutrippes Keller im großen Ossuarium, benutzt das Orakel der Anrufung und besiegt die Geister und den Todesritter Schattensichel." },
+    [97174] = { name = "Ein würdiges Unterfangen", objective = "Sprecht mit Danitha Morr in der Bandarionfestung in Tirisfal." },
+    [97175] = { name = "Notwendiges Opfer", objective = "Reist nach Orgrimmar und besorgt Euch Hohepriester Zayus' Weihrauchschwenker. Eine Spende von 150 Gold wird erforderlich sein, um ihn zu bekommen." },
+    [97177] = { name = "Gnadenakt", objective = "Bringt den Weihrauchschwenker zu Danitha Morr in der Bandarionfestung in Tirisfal." },
+    [97176] = { name = "Der Exorzismus des Schreckenstals", objective = "Vertreibt mithilfe des Weihrauchschwenkers die gequälten Geister im Schreckenstal. Wenn Ihr 25 Schreckenstalgeister vernichtet habt, kehrt zu Danitha Morr in der Bandarionfestung in Tirisfal zurück." },
+    [97178] = { name = "Ott aus Tarrens Mühle", objective = "Sprecht mit Ott in Tarrens Mühle im Vorgebirge von Hillsbrad." },
+    [97179] = { name = "Materialsammlung", objective = "Bringt 40 Lagen Runenstoff, 6 Arkanitbarren, 10 Arthas' Tränen, 5 Phiolen Weihwasser aus Stratholme und 150 Gold zu Ott im Vorgebirge von Hillsbrad." },
+    [97180] = { name = "Otts feinste Arbeit", objective = "Bringt das Arkanitpferdegeschirr zur Prüfung zu Danitha Morr in der Bandarionfestung." },
+    [97186] = { name = "Mit Mana angereichertes Pferdefutter", objective = "Treibt 20 angereicherte Manakekse für Nathanos Blightcaller in den Östlichen Pestländern auf. Die Argentumdämmerung ist als alleiniger Händler dieser Kekse bekannt. Zusätzlich müsst Ihr Blightcaller noch 50 Goldstücke für seine Zeit zahlen." },
+    [97182] = { name = "Geschenkte Vergeltung", objective = "Beschafft spezielles Pferdefutter, mit dem man ein Geisterpferd füttern kann. Nathanos Blightcaller in den Östlichen Pestländern könnte Euch ein solches Futter geben. Reist anschließend nach Düsterbruch in Feralas und tötet Tendris Wucherborke. Dies wird den uralten Pferdegeist befreien. Füttert den Geist zur Beruhigung mit dem speziellen Pferdefutter. Gebt dem Pferdegeist schließlich das Arkanitpferdegeschirr und hofft, dass er bereit ist, es zu segnen." },
+    [97183] = { name = "Gesegnetes Arkanitpferdegeschirr", objective = "Kehrt mit dem gesegneten Arkanitpferdegeschirr zu Danitha Morr in der Bandarionfestung in Tirisfal zurück." },
+    [97184] = { name = "Das Orakel der Anrufung", objective = "Bringt Danitha Morr in der Bandarionfestung in Tirisfal einen azerothischen Diamant und einen makellosen schwarzen Diamant." },
+}, places = {
+    ["Bandarion Keep"] = "Bandarionfestung",
+    ["Tirisfal Glades"] = "Tirisfal",
+    ["Darkreaver's Fallen Charger"] = "Schattensichels gefallenes Streitross",
+    ["Your paladin trainer"] = "Euer Paladinlehrer",
+    ["Ancient Equine Spirit"] = "Uralter Pferdegeist",
+    ["Dire Maul"] = "Düsterbruch",
+} }
+HORSEPAL.frFR = { quests = {
+    [97185] = { name = "Justice et vindicte", objective = "Utilisez le clairvoyant au cœur des sous-sols du Grand ossuaire de Scholomance. Vous ferez ainsi apparaître les esprits qui devront répondre de leurs actes. En les vainquant, vous ferez venir le chevalier de la mort Ravassombre. Terrassez-le et récupérez l’âme égarée du destrier déchu. Remettez l’esprit de vindicte ainsi que le caparaçon enchanté béni au destrier déchu de Ravassombre.", note = "Quête du destrier de paladin. Nettoyez le sous-sol de Cliquettripes dans le Grand ossuaire, utilisez le Clairvoyant et vainquez les esprits puis le chevalier de la mort Ravassombre." },
+    [97174] = { name = "Une noble entreprise", objective = "Parlez à Danitha Morr à la forteresse de Bandarion, dans les clairières de Tirisfal." },
+    [97175] = { name = "Juste sacrifice", objective = "Rendez-vous à Orgrimmar et procurez-vous l’encensoir d’exorcisme du grand-prêtre Zayus. Vous devrez faire un don de 150 pièces d’or pour l’obtenir." },
+    [97177] = { name = "Actes de miséricorde", objective = "Rapportez l’encensoir d’exorcisme à Danitha Morr à la forteresse de Bandarion, dans les clairières de Tirisfal." },
+    [97176] = { name = "Exorciser Val-Terreur", objective = "Servez-vous de l’encensoir d’exorcisme pour révéler les esprits tourmentés de Val-Terreur et les libérer de leurs tourments. Lorsque vous aurez délivré 25 esprits, retournez auprès de Danitha Morr à la forteresse de Bandarion dans les clairières de Tirisfal." },
+    [97178] = { name = "Ott de Moulin-de-Tarren", objective = "Parlez à Ott, à Moulin-de-Tarren, dans les contreforts de Hautebrande." },
+    [97179] = { name = "Une ribambelle d’objets", objective = "Apportez 40 échantillons d’étoffe runique, 6 barres d’arcanite, 10 larmes d’Arthas, 5 fioles d’eau sacrée de Stratholme et 150 pièces d’or à Ott dans les contreforts de Hautebrande." },
+    [97180] = { name = "La plus belle création d’Ott", objective = "Apportez le caparaçon en arcanite à Danitha Morr à la forteresse de Bandarion afin qu’elle l’inspecte." },
+    [97186] = { name = "Un fourrage enrichi en manne", objective = "Rapportez 20 biscuits enrichis en manne à Nathanos le Flétrisseur dans les Maleterres de l’Est. L’Aube d’argent est la seule à en fournir. Vous devrez également remettre à Nathanos 50 pièces d’or en compensation de son temps." },
+    [97182] = { name = "Une offrande de vengeance", objective = "Procurez-vous une nourriture spéciale destinée à nourrir un esprit équin. Nathanos le Flétrisseur, dans les Maleterres de l’Est, pourra peut-être vous en fournir. Rendez-vous à Hache-Tripes, en Féralas, et terrassez Tendris Crochebois. Sa mort libérera l’ancien esprit équin. Donnez-lui ensuite cette nourriture spéciale afin de l’apaiser. Enfin, présentez-lui le caparaçon en arcanite et espérez qu’il accepte de lui accorder la bénédiction dont il a besoin." },
+    [97183] = { name = "Un caparaçon en arcanite béni", objective = "Rapportez le caparaçon en arcanite béni à Danitha Morr à la forteresse de Bandarion, dans les clairières de Tirisfal." },
+    [97184] = { name = "Le Clairvoyant", objective = "Rapportez un diamant d’Azeroth et un diamant noir en parfait état à Danitha Morr à la forteresse de Bandarion dans les clairières de Tirisfal." },
+}, places = {
+    ["Bandarion Keep"] = "Forteresse de Bandarion",
+    ["Tirisfal Glades"] = "Clairières de Tirisfal",
+    ["Darkreaver's Fallen Charger"] = "Destrier déchu de Ravassombre",
+    ["Your paladin trainer"] = "Votre maître des paladins",
+    ["Nathanos Blightcaller"] = "Nathanos le Flétrisseur",
+    ["Ancient Equine Spirit"] = "Ancien esprit équin",
+    ["Dire Maul"] = "Hache-Tripes",
+} }
+HORSEPAL.esES = { quests = {
+    [97185] = { name = "Justicia y reprensión", objective = "Utiliza el augurador en el centro del sótano de El Gran Osario en Scholomance. Al hacerlo, aparecerán los espíritus que tienes que juzgar. Si derrotas a esos espíritus, aparecerá el Caballero de la Muerte Atracoscuro. Acaba con él y reclama el alma perdida del destrero caído. Entrega el espíritu de reprensión y la gualdrapa encantada bendecida al destrero caído de Atracoscuro.", note = "Misión del destrero del paladín. Limpia el sótano de Traquesangre en El Gran Osario, usa el augurador y derrota a los espíritus y al Caballero de la Muerte Atracoscuro." },
+    [97174] = { name = "Un esfuerzo digno", objective = "Habla con Danitha Morr en la Fortaleza de Bandarion de los Claros de Tirisfal." },
+    [97175] = { name = "Un sacrificio necesario", objective = "Viaja a Orgrimmar y consigue el incensario de exorcismos del sumo sacerdote Zayus. Tendrás que hacer un donativo de 150 monedas de oro para conseguirlo." },
+    [97177] = { name = "Actos de piedad", objective = "Devuelve el incensario de exorcismo a Danitha Morr en la Fortaleza de Bandarion de los Claros de Tirisfal." },
+    [97176] = { name = "Exorcismo en Valle del Terror", objective = "Usa el incensario de exorcismo para expulsar a los espíritus atormentados del Valle del Terror. Cuando hayas matado a 25 espíritus del Valle del Terror, regresa con Danitha Morr en la Fortaleza de Bandarion de los Claros de Tirisfal." },
+    [97178] = { name = "Ott de Molino Tarren", objective = "Habla con Ott en la aldea de Molino Tarren en la Laderas de Trabalomas." },
+    [97179] = { name = "Recopilación de artículos", objective = "Lleva 40 de paño rúnico, 6 lingotes de arcanita, 10 lágrimas de Arthas, 5 frascos de agua sagrada de Stratholme y 150 monedas de oro a Ott en las Laderas de Trabalomas." },
+    [97180] = { name = "La mejor obra de Ott", objective = "Lleva la gualdrapa de arcanita a Danitha Morr en la Fortaleza de Bandarion para que la inspeccione." },
+    [97186] = { name = "Alimento para caballo enriquecido con maná", objective = "Consigue 20 galletas de maná enriquecido para Nathanos Clamorinfecto en las Tierras de la Peste del Este. Solo el Alba Argenta vende esas galletas. También tendrás que darle 50 monedas de oro a Clamorinfecto por su tiempo." },
+    [97182] = { name = "Una ofrenda de venganza", objective = "Consigue comida especial para alimentar a un espíritu equino. Nathanos Clamorinfecto, en las Tierras de la Peste del Este, podría proporcionártela. Ve a La Masacre, en Feralas, y mata a Tendris Madeguerra. Al hacerlo, liberarás al antiguo espíritu equino. Dale la comida especial para calmarlo. Por último, dale la gualdrapa de arcanita y espera que quiera concederle su bendición." },
+    [97183] = { name = "La gualdrapa de arcanita bendecida", objective = "Regresa con la gualdrapa de arcanita bendecida a Danitha Morr en la Fortaleza de Bandarion de los Claros de Tirisfal." },
+    [97184] = { name = "Arúspice", objective = "Lleva un diamante de Azeroth y un diamante negro prístino a Danitha Morr en la Fortaleza de Bandarion de los Claros de Tirisfal." },
+}, places = {
+    ["Bandarion Keep"] = "Fortaleza de Bandarion",
+    ["Tirisfal Glades"] = "Claros de Tirisfal",
+    ["Darkreaver's Fallen Charger"] = "Arremetedor Atracoscuro",
+    ["Your paladin trainer"] = "Tu instructor de paladines",
+    ["Nathanos Blightcaller"] = "Nathanos Clamorinfecto",
+    ["Ancient Equine Spirit"] = "Antiguo espíritu equino",
+    ["Dire Maul"] = "La Masacre",
+} }
+HORSEPAL.itIT = { quests = {
+    [97185] = { name = "Giustizia e castigo", objective = "Usa il cristallo divinatorio nel cuore del seminterrato del Grande Ossario, a Scholomance. Così facendo evocherai gli spiriti che dovrai giudicare. Sconfiggerli farà comparire il Cavaliere della Morte Darkreaver. Sconfiggilo e recupera l'anima perduta del destriero caduto. Consegna lo spirito del castigo e la bardatura incantata benedetta al destriero caduto di Darkreaver.", note = "Missione del destriero del paladino. Ripulisci il seminterrato di Rattlegore nel Grande Ossario, usa il cristallo divinatorio e sconfiggi gli spiriti e il Cavaliere della Morte Darkreaver." },
+    [97174] = { name = "Un'impresa degna", objective = "Parla con Danitha Morr alla Rocca di Bandarion, nelle Radure di Tirisfal." },
+    [97175] = { name = "Il giusto sacrificio", objective = "Raggiungi Orgrimmar e ottieni l'incensiere dell'esorcismo dell'Alto Sacerdote Zayus. Per averlo dovrai fare una donazione di 150 monete d'oro." },
+    [97177] = { name = "Atti di misericordia", objective = "Riporta l'incensiere dell'esorcismo a Danitha Morr alla Rocca di Bandarion, nelle Radure di Tirisfal." },
+    [97176] = { name = "Esorcismo a Terrordale", objective = "Usa l'incensiere dell'esorcismo per scacciare gli spiriti tormentati di Terrordale. Quando avrai distrutto 25 spiriti di Terrordale, torna da Danitha Morr alla Rocca di Bandarion, nelle Radure di Tirisfal." },
+    [97178] = { name = "Ott di Mulino di Tarren", objective = "Parla con Ott nel villaggio di Mulino di Tarren, nei Colli di Monteverde." },
+    [97179] = { name = "Raccolta di materiali", objective = "Porta 40 stoffe runiche, 6 barre d'arcanite, 10 lacrime di Arthas, 5 fiale d'acqua santa di Stratholme e 150 monete d'oro a Ott, nei Colli di Monteverde." },
+    [97180] = { name = "Il capolavoro di Ott", objective = "Porta la bardatura d'arcanite a Danitha Morr alla Rocca di Bandarion perché la esamini." },
+    [97186] = { name = "Foraggio arricchito di manna", objective = "Procura 20 biscotti di manna arricchiti per Nathanos Blightcaller nelle Terre Infette Orientali. L'Alba d'Argento è nota per essere l'unica a venderli. Dovrai anche dare a Blightcaller 50 monete d'oro per il suo tempo." },
+    [97182] = { name = "Un'offerta di vendetta", objective = "Procura uno speciale foraggio per nutrire un cavallo spirituale. Nathanos Blightcaller, nelle Terre Infette Orientali, potrebbe fornirtelo. Raggiungi Dire Maul, a Feralas, e uccidi Tendris Warpwood: così libererai l'antico spirito equino. Dagli il foraggio speciale per calmarlo. Infine, consegnagli la bardatura d'arcanite e spera che voglia benedirla." },
+    [97183] = { name = "Bardatura d'arcanite benedetta", objective = "Torna con la bardatura d'arcanite benedetta da Danitha Morr alla Rocca di Bandarion, nelle Radure di Tirisfal." },
+    [97184] = { name = "Il cristallo divinatorio", objective = "Porta un diamante di Azeroth e un diamante nero immacolato a Danitha Morr alla Rocca di Bandarion, nelle Radure di Tirisfal." },
+}, places = {
+    ["Bandarion Keep"] = "Rocca di Bandarion",
+    ["Tirisfal Glades"] = "Radure di Tirisfal",
+    ["Darkreaver's Fallen Charger"] = "Destriero caduto di Darkreaver",
+    ["Your paladin trainer"] = "Il tuo istruttore di paladini",
+    ["Ancient Equine Spirit"] = "Antico spirito equino",
+    ["Eastern Plaguelands"] = "Terre Infette Orientali",
+} }
+HORSEPAL.ptBR = { quests = {
+    [97185] = { name = "Justiça e retribuição", objective = "Use o Cristal Divinatório no coração do porão do Grande Ossário, em Scolomântia. Isso invocará os espíritos que você precisará julgar. A derrota dos espíritos evocará o Cavaleiro da Morte Noctilatrus. Derrote-o e reclame a alma perdida do corcel caído. Entregue o Espírito da Retribuição e a Barda Encantada Abençoada ao Corcel Caído de Noctilatrus.", note = "Missão do corcel do paladino. Limpe o porão de Ossorrange no Grande Ossário, use o Cristal Divinatório e derrote os espíritos e o Cavaleiro da Morte Noctilatrus." },
+    [97174] = { name = "Empreitada honrosa", objective = "Fale com Danitha Morr na Bastilha de Bandarion, nas Clareiras de Tirisfal." },
+    [97175] = { name = "Sacrifício necessário", objective = "Viaje para Orgrimmar e obtenha o Incensório de Exorcismo do Sumo Sacerdote Zayus. Você precisará fazer uma doação de 150 moedas de ouro para obtê-lo." },
+    [97177] = { name = "Atos de misericórdia", objective = "Devolva o Incensório de Exorcismo a Danitha Morr na Bastilha de Bandarion, nas Clareiras de Tirisfal." },
+    [97176] = { name = "Exorcizando a Várzea do Medo", objective = "Use o Incensório de Exorcismo para expulsar os espíritos atormentados da Várzea do Medo. Quando tiver eliminado 25 Espíritos da Várzea do Medo, fale novamente com Danitha Morr na Bastilha de Bandarion, nas Clareiras de Tirisfal." },
+    [97178] = { name = "Ott, da Serraria Tarren", objective = "Fale com Ott na aldeia da Serraria Tarren, no Contraforte de Eira dos Montes." },
+    [97179] = { name = "Coleta de produtos", objective = "Leve 40 Runatramas, 6 Barras de Arcanita, 10 Lágrimas-de-arthas, 5 ampolas de Água Benta de Stratholme e 150 moedas de ouro para Ott no Contraforte de Eira dos Montes." },
+    [97180] = { name = "A melhor obra de Ott", objective = "Leve a Barda de Arcanita para Danitha Morr na Bastilha de Bandarion para que ela a inspecione." },
+    [97186] = { name = "Ração de Cavalo Enriquecida com Mana", objective = "Obtenha 20 Biscoitos de Maná Enriquecido para Nathanos Arauto da Praga, nas Terras Pestilentas Orientais. A Aurora Argêntea é conhecida como a única fornecedora dos biscoitos. Você também precisa dar 50 moedas de ouro a Arauto da Praga pelo tempo dele." },
+    [97182] = { name = "Uma oferenda de vingança", objective = "Obtenha uma ração especial para alimentar um cavalo espiritual. Nathanos Arauto da Praga, nas Terras Pestilentas Orientais, talvez possa fornecê-la. Vá até Gládio Cruel, em Feralas, e mate Gavíneo Lenhatorta. Isso libertará o Espírito Equino Antigo. Alimente-o com a ração especial para acalmá-lo. Por fim, dê-lhe a Barda de Arcanita e torça para que ele aceite abençoá-la." },
+    [97183] = { name = "Barda de Arcanita Abençoada", objective = "Leve a Barda de Arcanita Abençoada para Danitha Morr na Bastilha de Bandarion, nas Clareiras de Tirisfal." },
+    [97184] = { name = "O Cristal Divinatório", objective = "Leve um Diamante Azerotiano e um Diamante Preto Límpido para Danitha Morr na Bastilha de Bandarion, nas Clareiras de Tirisfal." },
+}, places = {
+    ["Bandarion Keep"] = "Bastilha de Bandarion",
+    ["Tirisfal Glades"] = "Clareiras de Tirisfal",
+    ["Darkreaver's Fallen Charger"] = "Corcel Caído de Noctilatrus",
+    ["Your paladin trainer"] = "Seu instrutor de paladinos",
+    ["Nathanos Blightcaller"] = "Nathanos Arauto da Praga",
+    ["Ancient Equine Spirit"] = "Espírito Equino Antigo",
+    ["Dire Maul"] = "Gládio Cruel",
+} }
+HORSEPAL.ruRU = { quests = {
+    [97185] = { name = "Справедливость и воздаяние", objective = "Используйте гадальный кристалл в центре подвала главного склепа в Некроситете, чтобы призвать духов, и свершите правосудие. Победите духов, чтобы призвать рыцаря смерти Темного Терзателя, а затем победите и его, чтобы спасти заблудшую душу его падшего скакуна. Дайте падшему скакуну Темного Терзателя дух воздаяния и благословенный зачарованный чепрак.", note = "Задание паладина на боевого коня. Зачистите подвал Громоклина в Великом склепе, используйте Прорицательный кристалл и одолейте духов и Рыцаря смерти Темного Терзателя." },
+    [97174] = { name = "Достойное дело", objective = "Поговорите с Данитой Морр в крепости Бандариона в Тирисфальских лесах." },
+    [97175] = { name = "Должная жертва", objective = "Доберитесь до Оргриммара и получите курильницу экзорцизма у верховного жреца Зайуса. За курильницу нужно будет внести пожертвование в размере 150 золотых монет." },
+    [97177] = { name = "Милосердные поступки", objective = "Принесите курильницу экзорцизма Даните Морр в крепость Бандариона в Тирисфальских лесах." },
+    [97176] = { name = "Экзорцизм в долине Ужаса", objective = "Используйте курильницу экзорцизма, чтобы изгнать страдающие души в Долине Ужаса. Уничтожьте 25 духов Долины Ужаса, а затем вернитесь к Даните Морр в крепость Бандариона в Тирисфальских лесах." },
+    [97178] = { name = "Отт из Мельницы Таррен", objective = "Поговорите с Оттом в Мельнице Таррен в предгорьях Хилсбрада." },
+    [97179] = { name = "Сбор припасов", objective = "Принесите Отту в предгорья Хилсбрада 40 отрезов рунной ткани, 6 арканитовых слитков, 10 цветов слез Артаса, 5 сосудов со святой водой Стратхольма и 150 золотых монет." },
+    [97180] = { name = "Шедевр Отта", objective = "Отнесите арканитовый чепрак Даните Морр в крепость Бандариона." },
+    [97186] = { name = "Обогащенный манной лошадиный корм", objective = "Принесите 20 витаминизированных печений из манны Натаносу Гнилостеню в Восточные Чумные земли. Это печенье продает только орден Серебряного Рассвета. Вам также придется заплатить Гнилостеню 50 золотых за труды." },
+    [97182] = { name = "Возможность отмщения", objective = "Добудьте особый лошадиный корм для призрачного коня. Его можно получить у Натаноса Гнилостеня в Восточных Чумных землях. Отправляйтесь в Забытый город в Фераласе и убейте Тендриса Криводрева, чтобы освободить духа древнего коня. Скормите ему особый лошадиный корм, чтобы успокоить его. После этого дайте духу арканитовый чепрак, чтобы тот благословил его, если захочет." },
+    [97183] = { name = "Благословенный арканитовый чепрак", objective = "Принесите благословенный арканитовый чепрак Даните Морр в крепость Бандариона в Тирисфальских лесах." },
+    [97184] = { name = "Гадальный кристалл", objective = "Принесите азеротский алмаз и безупречный черный алмаз Даните Морр в крепость Бандариона в Тирисфальских лесах." },
+}, places = {
+    ["Danitha Morr"] = "Данита Морр",
+    ["Darkreaver's Fallen Charger"] = "Падший скакун Темного Терзателя",
+    ["Your paladin trainer"] = "Ваш наставник паладинов",
+    ["Zayus"] = "Зайус",
+    ["Ott"] = "Отт",
+    ["Nathanos Blightcaller"] = "Натанос Гнилостень",
+} }
+HORSEPAL.koKR = { quests = {
+    [97185] = { name = "정의와 응보", objective = "스칼로맨스에 있는 대형 납골당 지하의 중심부로 가서 예언의 탐지기를 사용해야 합니다. 그러면 심판해야 할 영혼들이 나타날 것입니다. 그들을 해치우면 죽음의 기사 다크리버가 나타날 것이니 그를 물리친 다음 쓰러진 군마의 잃어버린 영혼을 되찾아야 합니다. 응보의 영혼과 축복받은 아케이나이트 마갑을 다크리버 군마의 영혼에게 주어야 합니다.", note = "성기사 군마 퀘스트입니다. 대형 납골당에 있는 들창어금니의 지하실을 정리하고 예언의 탐지기를 사용한 뒤 영혼들과 죽음의 기사 다크리버를 물리치십시오." },
+    [97174] = { name = "값진 과업", objective = "티리스팔 숲 반다리온 성채에 있는 다니타 모르와 대화해야 합니다." },
+    [97175] = { name = "합당한 희생", objective = "오그리마로 가서 대사제 자유스의 퇴마 향로를 얻어야 합니다. 향로를 얻으려면 150골드를 기부해야 합니다." },
+    [97177] = { name = "자비의 행위", objective = "퇴마 향로를 티리스팔 숲 반다리온 성채에 있는 다니타 모르에게 돌려줘야 합니다." },
+    [97176] = { name = "테러데일 퇴마", objective = "퇴마 향로를 사용하여 테러데일의 고통받는 영혼을 몰아내야 합니다. 테러데일 영혼 25명을 해치운 다음 티리스팔 숲 반다리온 성채에 있는 다니타 모르에게 돌아가야 합니다." },
+    [97178] = { name = "타렌 밀의 오트", objective = "힐스브래드 구릉지의 타렌 밀 마을에 있는 오트와 대화해야 합니다." },
+    [97179] = { name = "마갑 재료 수집", objective = "룬무늬 옷감 40개, 아케이나이트 주괴 6개, 아서스의 눈물 10개, 스트라솔름 성수 5병, 150골드를 힐스브래드 구릉지에 있는 오트에게 가져가야 합니다." },
+    [97180] = { name = "오트의 걸작품", objective = "아케이나이트 마갑을 반다리온 성채에 있는 다니타 모르에게 가져가 검사를 받아야 합니다." },
+    [97186] = { name = "맛좋은 만나 사료", objective = "동부 역병지대에 있는 나타노스 블라이트콜러에게 맛 좋은 만나빵 20개를 가져가야 합니다. 맛 좋은 만나빵은 은빛 여명회에서 독점적으로 파는 것으로 알려져 있습니다. 블라이트콜러의 수고비로 50골드도 주어야 합니다." },
+    [97182] = { name = "복수의 제물", objective = "말의 영혼에게 먹일 특별한 말 먹이를 구해야 합니다. 동부 역병지대의 나타노스 블라이트콜러가 그런 먹이를 줄 수 있을지도 모릅니다. 페랄라스의 혈투의 전장으로 가서 굽이나무 텐드리스를 처치하면 고대 준마의 영혼이 풀려납니다. 특별한 말 먹이를 먹여 영혼을 진정시킨 다음, 아케이나이트 마갑을 주고 축복을 내려 주기를 바라십시오." },
+    [97183] = { name = "축복받은 아케이나이트 마갑", objective = "축복받은 아케이나이트 마갑을 가지고 티리스팔 숲 반다리온 성채에 있는 다니타 모르에게 돌아가야 합니다." },
+    [97184] = { name = "예언의 탐지기", objective = "티리스팔 숲 반다리온 성채에 있는 다니타 모르에게 아제로스 다이아몬드와 온전한 검은 다이아몬드를 가져가야 합니다." },
+}, places = {
+    ["Danitha Morr"] = "다니타 모르",
+    ["Bandarion Keep"] = "반다리온 성채",
+    ["Tirisfal Glades"] = "티리스팔 숲",
+    ["Darkreaver's Fallen Charger"] = "다크리버 군마의 영혼",
+    ["Your paladin trainer"] = "성기사 상급자",
+    ["Zayus"] = "자유스",
+    ["Ott"] = "오트",
+    ["Nathanos Blightcaller"] = "나타노스 블라이트콜러",
+    ["Ancient Equine Spirit"] = "고대 준마의 영혼",
+    ["Dire Maul"] = "혈투의 전장",
+} }
+HORSEPAL.zhCN = { quests = {
+    [97185] = { name = "正义与惩戒", objective = "在通灵学院尸骨储藏所地下室的中心使用预言水晶球，将你要审判的灵魂引领出来。将这些灵魂击败后，死亡骑士达克雷尔就会被召唤出来。将其击败，然后夺回堕落战马失落的灵魂。把惩戒之魂和被祝福的附魔马铠交给达克雷尔的堕落战马。", note = "圣骑士战马任务。清理尸骨储藏所中血骨傀儡的地下室，使用预言水晶球，击败灵魂和死亡骑士达克雷尔。" },
+    [97174] = { name = "崇高的试炼", objective = "在提瑞斯法林地的班达里安堡与丹妮莎·莫尔交谈。" },
+    [97175] = { name = "应付的代价", objective = "前往奥格瑞玛，取得高阶祭司萨尤斯的驱魔香炉。你需要捐赠150金才能拿到它。" },
+    [97177] = { name = "慈悲之举", objective = "将驱魔香炉交还给提瑞斯法林地班达里安堡的丹妮莎·莫尔。" },
+    [97176] = { name = "恐惧谷的灵魂", objective = "使用驱魔香炉驱散恐惧谷中受折磨的灵魂。当你消灭25个恐惧谷的灵魂之后，回到提瑞斯法林地班达里安堡的丹妮莎·莫尔那里。" },
+    [97178] = { name = "塔伦米尔的奥特", objective = "前往希尔斯布莱德丘陵的塔伦米尔，与铁匠奥特交谈。" },
+    [97179] = { name = "收集材料", objective = "将40块符文布、6块奥金锭、10朵阿尔萨斯之泪、5瓶斯坦索姆圣水以及150枚金币交给希尔斯布莱德丘陵的奥特。" },
+    [97180] = { name = "奥特的杰作", objective = "把奥金马铠交给班达里安堡的丹妮莎·莫尔检查。" },
+    [97186] = { name = "魔法粮草", objective = "为东瘟疫之地的纳萨诺斯·凋零者带来20块可口的魔法点心。据说只有银色黎明出售这种点心。你还需要付给凋零者50金币作为报酬。" },
+    [97182] = { name = "复仇的献礼", objective = "你需要特殊的饲料来喂养灵魂马。东瘟疫之地的纳萨诺斯·凋零者也许能为你提供这样的粮草。到菲拉斯的厄运之槌去，杀掉特迪斯·扭木，释放上古圣马之魂。用特殊的粮草喂养它，安抚它的灵魂。最后，把奥金马铠交给它，希望它愿意赐予所需的祝福。" },
+    [97183] = { name = "被祝福的奥金马铠", objective = "将被祝福的奥金马铠交给提瑞斯法林地班达里安堡的丹妮莎·莫尔。" },
+    [97184] = { name = "预言水晶球", objective = "把一块艾泽拉斯钻石和一块原始黑钻石交给提瑞斯法林地班达里安堡的丹妮莎·莫尔。" },
+}, places = {
+    ["Danitha Morr"] = "丹妮莎·莫尔",
+    ["Bandarion Keep"] = "班达里安堡",
+    ["Tirisfal Glades"] = "提瑞斯法林地",
+    ["Darkreaver's Fallen Charger"] = "达克雷尔的堕落战马",
+    ["Your paladin trainer"] = "圣骑士训练师",
+    ["Zayus"] = "萨尤斯",
+    ["Ott"] = "奥特",
+    ["Nathanos Blightcaller"] = "纳萨诺斯·凋零者",
+    ["Ancient Equine Spirit"] = "上古圣马之魂",
+    ["Dire Maul"] = "厄运之槌",
+} }
+HORSEPAL.zhTW = { quests = {
+    [97185] = { name = "正義與懲戒", objective = "在通靈學院屍骨儲藏所地下室的中心使用預言水晶球，將你要審判的靈魂引領出來。將這些靈魂擊敗後，死亡騎士達克雷爾就會被召喚出來。將其擊敗，然後奪回墮落戰騎失落的靈魂。把懲戒之靈和受祝福的附魔馬鎧交給達克雷爾的墮落戰騎。", note = "聖騎士戰騎任務。清理屍骨儲藏所中血骨傀儡的地下室，使用預言水晶球，擊敗靈魂和死亡騎士達克雷爾。" },
+    [97174] = { name = "值得努力", objective = "在提里斯法林地的班達利昂要塞與丹妮莎‧莫爾交談。" },
+    [97175] = { name = "應有的犧牲", objective = "到奧格瑪去找高階牧師薩尤斯，從他那裡拿到驅魔香爐。你需要捐贈150金幣才能得到它。" },
+    [97177] = { name = "慈悲之舉", objective = "到提里斯法林地的班達利昂要塞，把驅魔香爐交給丹妮莎‧莫爾。" },
+    [97176] = { name = "恐懼谷的靈魂", objective = "使用驅魔香爐驅散恐懼谷中受折磨的靈魂。當你消滅25個恐懼谷的靈魂之後，回到提里斯法林地班達利昂要塞的丹妮莎‧莫爾那裡。" },
+    [97178] = { name = "塔倫米爾的奧特", objective = "到希爾斯布萊德丘陵的塔倫米爾村落，並和奧特交談。" },
+    [97179] = { name = "收集材料", objective = "把40塊符文布、6塊奧金錠、10份阿薩斯之淚、5瓶斯坦索姆聖水和150枚金幣交給希爾斯布萊德丘陵的奧特。" },
+    [97180] = { name = "奧特的傑作", objective = "把奧金馬鎧交給班達利昂要塞的丹妮莎‧莫爾檢查。" },
+    [97186] = { name = "魔法糧草", objective = "為東瘟疫之地的納薩諾斯·凋零者帶來20塊可口的魔法點心。據說只有銀色黎明出售這種點心。你還需要付給凋零者50金幣作為報酬。" },
+    [97182] = { name = "復仇的獻禮", objective = "你需要特殊的飼料來餵養靈魂馬。東瘟疫之地的納薩諾斯·凋零者也許能為你提供這樣的糧草。到菲拉斯的厄運之槌去，殺掉特迪斯·扭木，釋放上古聖馬之魂。用特殊的糧草餵養它，安撫它的靈魂。最後，把奧金馬鎧交給它，希望它願意賜予所需的祝福。" },
+    [97183] = { name = "受祝福的奧金馬鎧", objective = "將受祝福的奧金馬鎧交給提里斯法林地班達利昂要塞的丹妮莎‧莫爾。" },
+    [97184] = { name = "預言水晶球", objective = "把一塊艾澤拉斯鑽石和一塊原始黑鑽石交給提里斯法林地班達利昂要塞的丹妮莎‧莫爾。" },
+}, places = {
+    ["Danitha Morr"] = "丹妮莎‧莫爾",
+    ["Bandarion Keep"] = "班達利昂要塞",
+    ["Tirisfal Glades"] = "提里斯法林地",
+    ["Darkreaver's Fallen Charger"] = "達克雷爾的墮落戰騎",
+    ["Your paladin trainer"] = "聖騎士訓練師",
+    ["Zayus"] = "薩尤斯",
+    ["Ott"] = "奧特",
+    ["Nathanos Blightcaller"] = "納薩諾斯·凋零者",
+    ["Ancient Equine Spirit"] = "上古聖馬之魂",
+    ["Dire Maul"] = "厄運之槌",
+} }
+for lang, data in pairs(HORSEPAL) do
+    local target = FDJ.ContentLocales[lang] or {}
+    FDJ.ContentLocales[lang] = target
+    target.quests = target.quests or {}
+    target.places = target.places or {}
+    for id, entry in pairs(data.quests) do
+        local existing = target.quests[id] or {}
+        for field, value in pairs(entry) do existing[field] = value end
+        target.quests[id] = existing
+    end
+    for key, value in pairs(data.places) do
+        if target.places[key] == nil then target.places[key] = value end
+    end
+end
+local RECIPEMOBS = {
+    koKR = {
+        ["Anvilrage Captain"] = "성난모루단 대장",
+        ["Anvilrage Marshal"] = "성난모루단 치안대장",
+        ["Firebrand Grunt"] = "횃불부대 그런트",
+        ["Firebrand Invoker"] = "횃불부대 기원사",
+        ["Firebrand Pyromancer"] = "횃불부대 화염술사",
+        ["Firebrand Invoker / Firebrand Pyromancer"] = "횃불부대 기원사 / 횃불부대 화염술사",
+    },
+    frFR = {
+        ["Anvilrage Captain"] = "Capitaine Ragenclume",
+        ["Anvilrage Marshal"] = "Maréchal Ragenclume",
+        ["Firebrand Grunt"] = "Grunt de Brandefeu",
+        ["Firebrand Invoker"] = "Invocateur de Brandefeu",
+        ["Firebrand Pyromancer"] = "Pyromancien de Brandefeu",
+        ["Firebrand Invoker / Firebrand Pyromancer"] = "Invocateur de Brandefeu / Pyromancien de Brandefeu",
+    },
+    deDE = {
+        ["Anvilrage Captain"] = "Captain der Zorneshämmer",
+        ["Anvilrage Marshal"] = "Marshal der Zorneshämmer",
+        ["Firebrand Grunt"] = "Grunzer der Feuerbrand",
+        ["Firebrand Invoker"] = "Herbeirufer der Feuerbrand",
+        ["Firebrand Pyromancer"] = "Pyromant der Feuerbrand",
+        ["Firebrand Invoker / Firebrand Pyromancer"] = "Herbeirufer der Feuerbrand / Pyromant der Feuerbrand",
+    },
+    zhCN = {
+        ["Anvilrage Captain"] = "铁怒上尉",
+        ["Anvilrage Marshal"] = "铁怒队长",
+        ["Firebrand Grunt"] = "火印步兵",
+        ["Firebrand Invoker"] = "火印祈求者",
+        ["Firebrand Pyromancer"] = "火印炎术师",
+        ["Firebrand Invoker / Firebrand Pyromancer"] = "火印祈求者 / 火印炎术师",
+    },
+    esES = {
+        ["Anvilrage Captain"] = "Capitán de Yunque Colérico",
+        ["Anvilrage Marshal"] = "Mariscal de Yunque Colérico",
+        ["Firebrand Grunt"] = "Bruto Pirotigma",
+        ["Firebrand Invoker"] = "Conjurador Pirotigma",
+        ["Firebrand Pyromancer"] = "Pirómano Pirotigma",
+        ["Firebrand Invoker / Firebrand Pyromancer"] = "Conjurador Pirotigma / Pirómano Pirotigma",
+    },
+    ruRU = {
+        ["Anvilrage Captain"] = "Капитан из клана Ярости Горна",
+        ["Anvilrage Marshal"] = "Маршал из клана Ярости Горна",
+        ["Firebrand Grunt"] = "Рубака из легиона Огненного Клейма",
+        ["Firebrand Invoker"] = "Призыватель духов из легиона Огненного Клейма",
+        ["Firebrand Pyromancer"] = "Пиромант из легиона Огненного Клейма",
+        ["Firebrand Invoker / Firebrand Pyromancer"] = "Призыватель духов из легиона Огненного Клейма / Пиромант из легиона Огненного Клейма",
+    },
+    ptBR = {
+        ["Anvilrage Captain"] = "Capitão Furiadastra",
+        ["Anvilrage Marshal"] = "Marechal Furiadastra",
+        ["Firebrand Grunt"] = "Bruto Temerário",
+        ["Firebrand Invoker"] = "Invocador Temerário",
+        ["Firebrand Pyromancer"] = "Piromante Temerário",
+        ["Firebrand Invoker / Firebrand Pyromancer"] = "Invocador Temerário / Piromante Temerário",
+    },
+    zhTW = {
+        ["Anvilrage Captain"] = "鐵怒上尉",
+        ["Anvilrage Marshal"] = "鐵怒隊長",
+        ["Firebrand Grunt"] = "火印步兵",
+        ["Firebrand Invoker"] = "火印祈求者",
+        ["Firebrand Pyromancer"] = "火印炎術師",
+        ["Firebrand Invoker / Firebrand Pyromancer"] = "火印祈求者 / 火印炎術師",
+    },
+}
+for lang, list in pairs(RECIPEMOBS) do
+    local target = FDJ.ContentLocales[lang] or {}
+    FDJ.ContentLocales[lang] = target
+    target.places = target.places or {}
+    for key, value in pairs(list) do
+        if target.places[key] == nil then target.places[key] = value end
+    end
+end
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local NOTE = {
+        "So kommt ihr zum Düsterteich: Wenn ihr das Gebiet von Düsterbruch betretet, geht nicht durch den Durchgang zum großen Garten mit den Instanzportalen, sondern haltet euch einfach immer links, dann findet ihr den Düsterteich.\n\nOptionale Einführungsquest:",
+        "Pour atteindre le bassin redoutable : une fois dans la zone de Hache-Tripes, au lieu de prendre le passage vers le grand jardin où se trouvent les portails des instances, continuez simplement sur la gauche et vous trouverez le bassin redoutable.\n\nQuête d'introduction facultative :",
+        "Para llegar al Estanque Funesto: al entrar en la zona de La Masacre, en vez de cruzar el pasaje hacia el gran jardín donde están los portales de las instancias, sigue siempre a la izquierda y encontrarás el Estanque Funesto.\n\nMisión introductoria opcional:",
+        "Per arrivare al Dire Pool: una volta entrato nell'area di Dire Maul, invece di passare dal passaggio verso il grande giardino dove ci sono i portali delle istanze, continua semplicemente a sinistra e troverai il Dire Pool.\n\nMissione introduttiva facoltativa:",
+        "Para chegar à fonte maculada: ao entrar na área do Gládio Cruel, em vez de seguir pela passagem para o grande jardim onde ficam os portais das instâncias, continue sempre pela esquerda e você encontrará a fonte maculada.\n\nMissão introdutória opcional:",
+        "Как добраться до Зловещего пруда: войдя на территорию Забытого Города, не идите через проход к большому саду, где находятся порталы подземелий, а просто держитесь левее — и вы найдете Зловещий пруд.\n\nНеобязательное вводное задание:",
+        "혈투의 웅덩이로 가는 법: 혈투의 전장 지역에 들어서면 인스턴스 입구들이 있는 큰 정원으로 가는 통로로 가지 말고 계속 왼쪽으로 가면 혈투의 웅덩이가 나옵니다.\n\n선택 사전 퀘스트:",
+        "前往厄运之池：进入厄运之槌区域后，不要穿过通往副本传送门所在大花园的通道，一直往左走，就能找到厄运之池。\n\n可选的引导任务：",
+        "前往厄運之池：進入厄運之槌區域後，不要穿過通往副本傳送門所在大花園的通道，一直往左走，就能找到厄運之池。\n\n可選的引導任務：",
+    }
+    local WARN = {
+        "Das wird im Gebiet außerhalb des Dungeons erledigt.",
+        "Cela se fait dans la zone à l'extérieur du donjon.",
+        "Esto se completa en la zona fuera de la mazmorra.",
+        "Si completa nell'area fuori dalla spedizione.",
+        "Isto é feito na área do lado de fora da masmorra.",
+        "Это выполняется в области за пределами подземелья.",
+        "이 퀘스트는 던전 바깥 지역에서 완료합니다.",
+        "此任务在副本外面的区域完成。",
+        "此任務在副本外面的區域完成。",
+    }
+    local TEXT = {
+        ["Made at the Northern Crystal Pylon in Un'Goro Crater from 10 Yellow Power Crystals and 10 Green Power Crystals"] = {
+            "Wird am nördlichen Kristallpylonen im Krater von Un'Goro aus 10 Gelben Machtkristallen und 10 Grünen Machtkristallen hergestellt",
+            "Se fabrique au Pylône de cristal nord, dans le Cratère d'Un'Goro, avec 10 Cristaux de puissance jaunes et 10 Cristaux de puissance verts",
+            "Se hace en la Torre de Cristal del Norte, en el Cráter de Un'Goro, con 10 Cristales de poder amarillos y 10 Cristales de poder verdes",
+            "Si crea al Northern Crystal Pylon, nel Cratere di Un'Goro, con 10 Yellow Power Crystal e 10 Green Power Crystal",
+            "Feito na Torre de Cristal Norte, na Cratera Un'Goro, com 10 Cristais de Poder Amarelos e 10 Cristais de Poder Verdes",
+            "Создается у Северного хрустального пилона в Кратере Ун'Горо из 10 желтых и 10 зеленых кристаллов силы",
+            "운고로 분화구의 북쪽 수정탑에서 노란 마력의 수정 10개와 녹색 마력의 수정 10개로 만듭니다",
+            "在安戈洛环形山的北部水晶塔，用10块黄色能量水晶和10块绿色能量水晶制作",
+            "在安戈洛環形山的北部水晶塔，用10塊黃色能量水晶和10塊綠色能量水晶製作",
+        },
+        ["Buy it at the Auction House"] = { "Kauft ihn im Auktionshaus", "Achetez-la à l'hôtel des ventes", "Cómprala en la casa de subastas",
+            "Compralo alla casa d'aste", "Compre na casa de leilões", "Купите на аукционе", "경매장에서 구매하세요", "在拍卖行购买", "在拍賣場購買" },
+        ["Use the Empty Water Vial at the Dire Pool in Eldreth Row"] = {
+            "Benutzt die Leere Wasserphiole am Düsterteich in der Eldrethgasse",
+            "Utilisez la Fiole d'eau vide au bassin redoutable, dans l'allée d'Eldreth",
+            "Usa el Vial de agua vacío en el Estanque Funesto del Pasaje de Eldreth",
+            "Usa la Empty Water Vial al Dire Pool in Eldreth Row",
+            "Use a Ampola Vazia de Água na fonte maculada da Travessa Eldreth",
+            "Используйте Пустой фиал для воды у Зловещего пруда на Пути Элдрета",
+            "엘드레스 관문의 혈투의 웅덩이에서 빈 물병을 사용하세요",
+            "在艾德雷斯区的厄运之池使用空的小水瓶",
+            "在艾德雷斯區的厄運之池使用空的小水瓶",
+        },
+        ["Dire Pool \226\128\148 Eldreth Row, Dire Maul"] = {
+            "Düsterteich \226\128\148 Eldrethgasse, Düsterbruch",
+            "Bassin redoutable \226\128\148 allée d'Eldreth, Hache-Tripes",
+            "Estanque Funesto \226\128\148 Pasaje de Eldreth, La Masacre",
+            "Dire Pool \226\128\148 Eldreth Row, Dire Maul",
+            "Fonte maculada \226\128\148 Travessa Eldreth, Gládio Cruel",
+            "Зловещий пруд \226\128\148 Путь Элдрета, Забытый Город",
+            "혈투의 웅덩이 \226\128\148 엘드레스 관문, 혈투의 전장",
+            "厄运之池 \226\128\148 艾德雷斯区，厄运之槌",
+            "厄運之池 \226\128\148 艾德雷斯區，厄運之槌",
+        },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    local function Put(lang, i)
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.quests = content.quests or {}
+        local q = content.quests[5247] or {}
+        content.quests[5247] = q
+        q.note, q.warning = NOTE[i], WARN[i]
+        content.places = content.places or {}
+        for en, list in pairs(TEXT) do content.places[en] = list[i] end
+    end
+    for i, lang in ipairs(LANGS) do Put(lang, i) end
+    Put("esMX", 3)
+end

@@ -57,7 +57,7 @@ app.ChatCommands.Add("check-fps", function()
 	local missingByMapID, any = {}, false;
 	for flightpathID,flightPaths in pairs(app.GetFieldContainer("flightpathID")) do
 		for i,o in ipairs(flightPaths) do
-			if not (o.crs or o.npcID or o.objectID or o.providers) and (not o.u or o.u >= 11) then
+			if not (o.cr or o.crs or o.npcID or o.objectID or o.providers) and (not o.u or o.u >= 11) then
 				local mapID = app.GetRelativeValue(o, "mapID");
 				if mapID then
 					local missingOnMap = missingByMapID[mapID];
@@ -171,6 +171,9 @@ app.AddEventRegistration("TAXIMAP_OPENED", function()
 end)
 app.AddEventHandler("OnUpdateModeFilters", function(settings)
 	app:UnregisterEvent("TAXIMAP_OPENED")
+	-- the handler is only attached once ATT is ready (which registers the event itself), so a flight map opened
+	-- before then would be reported as an unhandled event
+	if not rawget(app.events, "TAXIMAP_OPENED") then return end
 	if settings:Get("Thing:FlightPaths") or settings:Get("DebugMode") then
 		app:RegisterEvent("TAXIMAP_OPENED")
 	end

@@ -171,8 +171,124 @@ FDJ.DUNGEON_MAPS = {
 
 
 
+
+
+
+    ["Hyjal Summit"] = {
+        floors = {
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HyjalSummitMap.blp",                    texBottom = 683 / 1024, label = "Hyjal Summit" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HyjalSummitUndergroveMap.blp",          texBottom = 683 / 1024, label = "The Undergrove" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HyjalSummitEmeraldAntechamberMap.blp",  texBottom = 683 / 1024, label = "Emerald Antechamber" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HyjalSummitDreamboundPinnacleMap.blp",  texBottom = 683 / 1024, label = "Dreambound Pinnacle" },
+        },
+
+
+
+        transitions = {
+            { floor = 1, to = 2, x = 0.563379, y = 0.303527 },
+        },
+        bosses = {
+
+
+
+            { name = "Bandalar", floor = 1, x = 0.411259, y = 0.503633 },
+
+
+
+            { name = "Ancient of Decay", floor = 1, x = 0.605244, y = 0.502441 },
+
+
+            { name = "Time-Lost Battalion", floor = 1, x = 0.757526, y = 0.502085 },
+
+
+
+            { name = "Sylvestris Dusksong", floor = 1, x = 0.896348, y = 0.498222 },
+
+
+
+            { name = "Old Gloomlurker", floor = 1, x = 0.507325, y = 0.254112 },
+
+
+            { name = "Anara Chillwind", floor = 1, x = 0.332597, y = 0.701391 },
+
+
+
+            { name = "Elder Minderel", floor = 1, x = 0.262191, y = 0.950462 },
+
+
+            { name = "Tracker Stillwind", floor = 1, x = 0.172709, y = 0.889198 },
+
+
+
+            { name = "Gharalis the Abyssal", floor = 2, x = 0.412421, y = 0.393988 },
+
+
+            { name = "Kathris the Haunted", floor = 2, x = 0.787722, y = 0.758076 },
+
+
+
+            { name = "Council of Thorns", floor = 3, x = 0.614808, y = 0.638466 },
+            { name = "Nythus the Dreambound", floor = 3, x = 0.545883, y = 0.635841 },
+
+
+
+            { name = "The Wild King", floor = 4, x = 0.515369, y = 0.494682 },
+        },
+    },
+
+
+
+
+
+    ["Barrow Deeps"] = {
+        floors = {
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BarrowDeepsMap.blp",                 texBottom = 683 / 1024, label = "Barrow Deeps" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BarrowDeepsVordanaarPrisonMap.blp",  texBottom = 683 / 1024, label = "Vor'danaar Prison" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BarrowDeepsShadowExpanseMap.blp",    texBottom = 683 / 1024, label = "The Shadow Expanse" },
+        },
+        transitions = {
+            { floor = 1, to = 2, x = 0.6443, y = 0.4825, tipLineKey = "MAP_BARROW_BROOCH" },
+            { floor = 2, to = 3, x = 0.7099, y = 0.4380 },
+        },
+
+
+
+        bosses = {
+            { name = "Chillhowl", floor = 1, x = 0.601276, y = 0.496715 },
+            { name = "Khalith the Dreadspinner", floor = 1, x = 0.597533, y = 0.109472 },
+            { name = "Amethrax", floor = 1, x = 0.751549, y = 0.477765 },
+            { name = "Elder Tangleclaw", floor = 1, x = 0.762666, y = 0.786811 },
+            { name = "Well of Sorrow", floor = 1, x = 0.428604, y = 0.293597 },
+
+
+
+
+            { name = "Del'lynar Songwood", floor = 2, x = 0.379777, y = 0.270076 },
+            { name = "Ravus and Darlissa", floor = 2, x = 0.370141, y = 0.841967 },
+
+
+
+
+            { name = "Sonya Darkhallow", floor = 3, x = 0.490859, y = 0.591183 },
+            { name = "Umbrinoth", floor = 3, x = 0.490929, y = 0.179628 },
+        },
+    },
+
+
+
+
+
+    ["Onyxia's Lair"] = {
+        floors = {
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\OnyxiasLairMap.blp", texBottom = 683 / 1024, label = "Onyxia's Lair" },
+        },
+        entrance = { floor = 1, x = 0.339086, y = 0.203163, angle = 270, labelPos = "bottom" },
+        bosses = {
+            { name = "Onyxia", floor = 1, x = 0.672769, y = 0.308446 },
+        },
+    },
     ["Hall of Thanes"] = {
-        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HallOfThanesMap", texBottom = 683 / 1024 } },
+        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HallOfThanesMap.blp", texBottom = 683 / 1024 } },
         entrance = { floor = 1, x = 0.51097, y = 0.94423, angle = 0 },
         bosses = {
             { name = "Faldrim Anvilmar",   x = 0.509938, y = 0.668222 },
@@ -182,7 +298,7 @@ FDJ.DUNGEON_MAPS = {
         },
     },
     ["Ruins of Lordaeron"] = {
-        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\RuinsOfLordaeronMap", texBottom = 683 / 1024 } },
+        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\RuinsOfLordaeronMap.blp", texBottom = 683 / 1024 } },
         entrance = { floor = 1, x = 0.61236, y = 0.21436, angle = 180 },
 
 
@@ -196,7 +312,7 @@ FDJ.DUNGEON_MAPS = {
 
         bosses = {
             { name = "Witherfang",        x = 0.704829, y = 0.368982 },
-            { name = "The Baron",         x = 0.615743, y = 0.650449 },
+            { name = "The Baron",         x = 0.596838, y = 0.712291 },
             { name = "Viktor the Vile",   x = 0.376783, y = 0.665202 },
             { name = "The Abandoned",     x = 0.419389, y = 0.524849 },
             { name = "Bjork",             x = 0.345808, y = 0.220173 },
@@ -208,8 +324,8 @@ FDJ.DUNGEON_MAPS = {
     ["City of Dalaran"] = {
 
         floors = {
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DalaranUnderbellyMap", texBottom = 1365 / 2048 },
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DalaranCityMap", texBottom = 1365 / 2048 },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DalaranUnderbellyMap.blp", texBottom = 1365 / 2048 },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DalaranCityMap.blp", texBottom = 1365 / 2048 },
         },
 
         entrance = { floor = 1, x = 0.19041, y = 0.83865, angle = 0 },
@@ -235,8 +351,8 @@ FDJ.DUNGEON_MAPS = {
     ["The Drowned City"] = {
 
         floors = {
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DrownedCityMap", texBottom = 683 / 1024, label = "The Drowned City" },
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DrownedCityAtalByzalMap", texBottom = 683 / 1024, label = "Atal'Byzal" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DrownedCityMap.blp", texBottom = 683 / 1024, label = "The Drowned City" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\DrownedCityAtalByzalMap.blp", texBottom = 683 / 1024, label = "Atal'Byzal" },
         },
         entrance = { floor = 1, x = 0.84654, y = 0.52138, angle = 0 },
 
@@ -280,13 +396,13 @@ FDJ.DUNGEON_MAPS = {
 
 
         floors = {
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldGroveMap",          texBottom = 683 / 1024, label = "Blackmaw Grove" },
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldFesteringGrottoMap", texBottom = 683 / 1024, label = "Festering Grotto" },
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldGroveMap",          texBottom = 683 / 1024, label = "Blackmaw Grove" },
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldFallenGroveMap",    texBottom = 683 / 1024, label = "Depths of the Fallen Grove" },
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldEldersMap",         texBottom = 683 / 1024, label = "Depths of the Elders" },
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldBurrowMap",         texBottom = 683 / 1024, label = "Depths of the Burrow" },
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldForbiddenMagicMap", texBottom = 683 / 1024, label = "Depths of Forbidden Magic" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldGroveMap.blp",          texBottom = 683 / 1024, label = "Blackmaw Grove" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldFesteringGrottoMap.blp", texBottom = 683 / 1024, label = "Festering Grotto" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldGroveMap.blp",          texBottom = 683 / 1024, label = "Blackmaw Grove" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldFallenGroveMap.blp",    texBottom = 683 / 1024, label = "Depths of the Fallen Grove" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldEldersMap.blp",         texBottom = 683 / 1024, label = "Depths of the Elders" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldBurrowMap.blp",         texBottom = 683 / 1024, label = "Depths of the Burrow" },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\BlackmawHoldForbiddenMagicMap.blp", texBottom = 683 / 1024, label = "Depths of Forbidden Magic" },
         },
 
         entrance = { floor = 1, x = 0.18393, y = 0.74077, angle = 90 },
@@ -296,6 +412,7 @@ FDJ.DUNGEON_MAPS = {
 
         transitions = {
             { floor = 1, to = 2, x = 0.71074, y = 0.32827 },
+            { floor = 1, to = 4, x = 0.777935, y = 0.532236 },
             { floor = 2, to = 3, x = 0.57896, y = 0.79182 },
             { floor = 3, to = 4, x = 0.78726, y = 0.51294 },
             { floor = 4, to = 5, x = 0.31349, y = 0.29876 },
@@ -318,6 +435,7 @@ FDJ.DUNGEON_MAPS = {
             { name = "Impaan the Imprisoner",  floor = 1, x = 0.424176, y = 0.700679 },
             { name = "Moontouched Wanderer",   floor = 1, x = 0.743205, y = 0.906292 },
             { name = "Bonesnout the Unbroken", floor = 1, x = 0.711854, y = 0.773841 },
+            { name = "Mopes",                  floor = 1, x = 0.388408, y = 0.689213 },
 
 
             { name = "Withermaw",              floor = 2, x = 0.715173, y = 0.269456 },
@@ -343,7 +461,7 @@ FDJ.DUNGEON_MAPS = {
 
 
     ["Krol'dok Stronghold"] = {
-        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\KroldokMap", texBottom = 683 / 1024 } },
+        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\KroldokMap.blp", texBottom = 683 / 1024 } },
         entrance = { floor = 1, x = 0.20523, y = 0.80755, angle = 180 },
 
 
@@ -387,8 +505,8 @@ FDJ.DUNGEON_MAPS = {
     ["Alcaz Prison"] = {
 
         floors = {
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\AlcazPrisonMap", texBottom = 683 / 1024 },
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\AlcazPrisonMap2", texBottom = 683 / 1024 },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\AlcazPrisonMap.blp", texBottom = 683 / 1024 },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\AlcazPrisonMap2.blp", texBottom = 683 / 1024 },
         },
 
 
@@ -410,7 +528,7 @@ FDJ.DUNGEON_MAPS = {
         },
     },
     ["Shaper's Terrace"] = {
-        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ShapersTerraceMap", texBottom = 683 / 1024 } },
+        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ShapersTerraceMap.blp", texBottom = 683 / 1024 } },
 
 
 
@@ -507,6 +625,7 @@ FDJ.DUNGEON_MAPS = {
             { name = "Overlord Ramtusk",       x = 0.576257, y = 0.313388 },
             { name = "Charlga Razorflank",     x = 0.221799, y = 0.313207 },
             { name = "Agathelos the Raging",  x = 0.082993, y = 0.686818 },
+            { name = "Blind Hunter",           x = 0.087099, y = 0.486887 },
         },
     },
 
@@ -551,6 +670,7 @@ FDJ.DUNGEON_MAPS = {
             { name = "Tuten'kash",               x = 0.589952, y = 0.342861 },
             { name = "Mordresh Fire Eye",        x = 0.860997, y = 0.467439 },
             { name = "Glutton",                  x = 0.345374, y = 0.664475 },
+            { name = "Plaguemaw the Rotting",    x = 0.465480, y = 0.228370 },
             { name = "Amnennar the Coldbringer", x = 0.455229, y = 0.582558 },
         },
     },
@@ -595,14 +715,19 @@ FDJ.DUNGEON_MAPS = {
             { name = "Fineous Darkvire",           floor = 1, x = 0.635228, y = 0.211189 },
 
 
-            { name = "Gorosh the Dervish",         floor = 2, x = 0.530231, y = 0.868932, group = "ring" },
-            { name = "Grizzle",                    floor = 2, x = 0.547442, y = 0.883224, group = "ring" },
-            { name = "Eviscerator",                floor = 2, x = 0.547347, y = 0.913591, group = "ring" },
-            { name = "Ok'thor the Breaker",        floor = 2, x = 0.530514, y = 0.928367, group = "ring" },
-            { name = "Anub'shiah",                 floor = 2, x = 0.513869, y = 0.913499, group = "ring" },
-            { name = "Hedrum the Creeper",         floor = 2, x = 0.513398, y = 0.883864, group = "ring" },
+            { name = "Gorosh the Dervish",         floor = 1, x = 0.517563, y = 0.620609, group = "ring" },
+            { name = "Grizzle",                    floor = 1, x = 0.534702, y = 0.634904, group = "ring" },
+            { name = "Eviscerator",                floor = 1, x = 0.534686, y = 0.665378, group = "ring" },
+            { name = "Ok'thor the Breaker",        floor = 1, x = 0.517889, y = 0.680074, group = "ring" },
+            { name = "Anub'shiah",                 floor = 1, x = 0.501122, y = 0.665202, group = "ring" },
+            { name = "Hedrum the Creeper",         floor = 1, x = 0.500754, y = 0.635544, group = "ring" },
             { name = "Pyromancer Loregrain",       floor = 2, x = 0.549868, y = 0.948451 },
             { name = "Warder Stilgiss",            floor = 2, x = 0.602454, y = 0.659797 },
+
+
+
+            { name = "Lord Incendius",             floor = 2, x = 0.564061, y = 0.602133 },
+            { name = "Fineous Darkvire",           floor = 2, x = 0.613217, y = 0.514293 },
             { name = "General Angerforge",         floor = 2, x = 0.363401, y = 0.823973 },
             { name = "Golem Lord Argelmach",       floor = 2, x = 0.364932, y = 0.651735 },
 
@@ -619,10 +744,17 @@ FDJ.DUNGEON_MAPS = {
 
 
             { name = "Princess Moira Bronzebeard", floor = 2, x = 0.948608, y = 0.118561 },
-            { name = "Emperor Dagran Thaurissan",  floor = 2, x = 0.880547, y = 0.118561 },
+
+
+
+            { name = "Emperor Dagran Thaurissan",  floor = 2, x = 0.898672, y = 0.118561 },
         },
         groups = {
-            ring = { floor = 2, x = 0.52734, y = 0.88672, nameKey = "MAP_RING_OF_LAW" },
+
+
+
+
+            ring = { floor = 1, x = 0.514667, y = 0.638466, nameKey = "MAP_RING_OF_LAW" },
         },
     },
     ["Uldaman"] = {
@@ -648,8 +780,10 @@ FDJ.DUNGEON_MAPS = {
     },
     ["Zul'Farrak"] = {
 
-        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ZulFarrakMap", texBottom = 683 / 1024 } },
-        entrance = { floor = 1, x = 0.55257, y = 0.88001, angle = 0 },
+        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ZulFarrakMap.blp", texBottom = 683 / 1024 } },
+
+
+        entrance = { floor = 1, x = 0.565036, y = 0.901549, angle = 0 },
 
 
 
@@ -676,17 +810,20 @@ FDJ.DUNGEON_MAPS = {
         bosses = {
             { name = "Interrogator Vishas", x = 0.724529, y = 0.600655 },
             { name = "Bloodmage Thalnos",   x = 0.246923, y = 0.566975 },
+            { name = "Azshir the Sleepless", x = 0.279861, y = 0.472194 },
+            { name = "Fallen Champion",      x = 0.393122, y = 0.479192 },
+            { name = "Ironspine",            x = 0.318824, y = 0.681477 },
         },
     },
     ["Excavation Site: Wetlands"] = {
-        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ExcavationSiteMap", texBottom = 683 / 1024 } },
+        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\ExcavationSiteMap.blp", texBottom = 683 / 1024 } },
         entrance = { floor = 1, x = 0.88881, y = 0.25825, angle = 180, labelPos = "top" },
 
 
 
 
         turnins = {
-            { npc = "Ardin Grassman", x = 0.26214, y = 0.66848 },
+            { npc = "Ardin Grassman", x = 0.304487, y = 0.675186 },
             { npc = "Daewyn Songblade", x = 0.07486, y = 0.49721 },
         },
 
@@ -698,12 +835,12 @@ FDJ.DUNGEON_MAPS = {
         bosses = {
             { name = "Saltspine",       x = 0.550262, y = 0.361568 },
             { name = "Shadetooth",      x = 0.298879, y = 0.494181 },
-            { name = "Relic Guardian",  x = 0.324493, y = 0.687495 },
+            { name = "Relic Guardian",  x = 0.357215, y = 0.684877 },
             { name = "Highland Horror", x = 0.082416, y = 0.405895, npcID = 260808, quest = 95646 },
         },
     },
     ["Ragefire Chasm"] = {
-        floors = { { uiMapID = 213, tiles = "Interface\\WorldMap\\Ragefire\\Ragefire1_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Ragefire1_s1", x0 = 0.5259, y0 = 0.2725, x1 = 0.5599, y1 = 0.3234 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Ragefire1_s2", x0 = 0.3752, y0 = 0.5584, x1 = 0.4092, y1 = 0.6093 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Ragefire1_s3", x0 = 0.6806, y0 = 0.6213, x1 = 0.7146, y1 = 0.6722 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Ragefire1_s4", x0 = 0.3253, y0 = 0.7904, x1 = 0.3593, y1 = 0.8413 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Ragefire1_1", x0 = 0.0150, y0 = 0.0120, x1 = 0.5948, y1 = 0.1497 } } } },
+        floors = { { uiMapID = 213, tiles = "Interface\\WorldMap\\Ragefire\\Ragefire1_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Ragefire1_s1", x0 = 0.510978, y0 = 0.250000, x1 = 0.574850, y1 = 0.345808 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Ragefire1_s2", x0 = 0.364271, y0 = 0.534431, x1 = 0.428144, y1 = 0.630240 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Ragefire1_s3", x0 = 0.670659, y0 = 0.597305, x1 = 0.734531, y1 = 0.693114 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Ragefire1_s4", x0 = 0.308383, y0 = 0.784431, x1 = 0.372255, y1 = 0.880240 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Ragefire1_1.blp", x0 = 0.0150, y0 = 0.0120, x1 = 0.5948, y1 = 0.1497 } } } },
         entrance = { floor = 1, x = 0.61051, y = 0.07557, angle = 200 },
         bosses = {
             { name = "Oggleflint",             x = 0.561173, y = 0.378132 },
@@ -732,21 +869,22 @@ FDJ.DUNGEON_MAPS = {
             { floor = 1, to = 2, x = 0.651423, y = 0.686215 },
         },
         floors = {
-            { uiMapID = 291, tiles = "Interface\\WorldMap\\TheDeadmines\\TheDeadmines1_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines1_s1", x0 = 0.3313, y0 = 0.5898, x1 = 0.3653, y1 = 0.6407 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines1_s2", x0 = 0.4671, y0 = 0.8323, x1 = 0.5230, y1 = 0.8982 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines1_1", x0 = 0.3194, y0 = 0.0150, x1 = 0.6996, y1 = 0.1347 } } },
-            { uiMapID = 292, tiles = "Interface\\WorldMap\\TheDeadmines\\TheDeadmines2_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines2_s1", x0 = 0.1088, y0 = 0.7365, x1 = 0.1427, y1 = 0.7874 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines2_s2", x0 = 0.5908, y0 = 0.3428, x1 = 0.6248, y1 = 0.3937 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines2_s3", x0 = 0.5650, y0 = 0.4160, x1 = 0.6168, y1 = 0.4840, alpha = 1.0 } } },
+            { uiMapID = 291, tiles = "Interface\\WorldMap\\TheDeadmines\\TheDeadmines1_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines1_s1", x0 = 0.3313, y0 = 0.5898, x1 = 0.3653, y1 = 0.6407 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines1_s2", x0 = 0.4671, y0 = 0.8323, x1 = 0.5230, y1 = 0.8982 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines1_1.blp", x0 = 0.3194, y0 = 0.0150, x1 = 0.6996, y1 = 0.1347 } } },
+            { uiMapID = 292, tiles = "Interface\\WorldMap\\TheDeadmines\\TheDeadmines2_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines2_s1", x0 = 0.1088, y0 = 0.7365, x1 = 0.1427, y1 = 0.7874 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines2_s2", x0 = 0.5908, y0 = 0.3428, x1 = 0.6248, y1 = 0.3937 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\TheDeadmines2_s3", x0 = 0.530938, y0 = 0.359281, x1 = 0.658683, y1 = 0.550898, alpha = 1.0 } } },
         },
         entrance = { floor = 1, x = 0.29555, y = 0.13524, angle = -15 },
+        spreadSome = true,
         bosses = {
             { name = "Rhahk'Zor",         floor = 1, x = 0.365989, y = 0.610182 },
 
 
             { name = "Miner Johnson",     floor = 1, x = 0.523742, y = 0.502311 },
-            { name = "Sneed's Shredder",  floor = 1, x = 0.475559, y = 0.865646 },
-            { name = "Sneed",             floor = 1, x = 0.535716, y = 0.865869 },
+            { name = "Sneed's Shredder",  floor = 1, x = 0.475559, y = 0.865646, spread = true },
+            { name = "Sneed",             floor = 1, x = 0.488559, y = 0.865869, spread = true },
             { name = "Gilnid",            floor = 2, x = 0.122334, y = 0.755835 },
             { name = "Mr. Smite",         floor = 2, x = 0.515981, y = 0.170755 },
             { name = "Captain Greenskin", floor = 2, x = 0.575205, y = 0.350486 },
-            { name = "Edwin VanCleef",    floor = 2, x = 0.605984, y = 0.452755 },
+            { name = "Edwin VanCleef",    floor = 2, x = 0.604291, y = 0.455838 },
             { name = "Cookie",            floor = 2, x = 0.665792, y = 0.430508 },
         },
     },
@@ -758,7 +896,7 @@ FDJ.DUNGEON_MAPS = {
 
 
         floors = { { uiMapID = 279, tiles = "Interface\\WorldMap\\WailingCaverns\\WailingCaverns1_",
-            texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\WailingCavernsFull", texRight = 1002 / 1024, texBottom = 668 / 1024 } },
+            texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\WailingCavernsFull.blp", texRight = 1002 / 1024, texBottom = 668 / 1024 } },
         entrance = { floor = 1, x = 0.46592, y = 0.59015, angle = 200 },
 
 
@@ -769,6 +907,12 @@ FDJ.DUNGEON_MAPS = {
 
         bosses = {
             { name = "Lady Anacondra",        x = 0.310598, y = 0.430248 },
+
+
+
+            { name = "Lady Anacondra",        x = 0.279795, y = 0.328638, alt = true },
+            { name = "Lady Anacondra",        x = 0.433373, y = 0.322698, alt = true },
+            { name = "Lady Anacondra",        x = 0.471761, y = 0.455825, alt = true },
             { name = "Kresh",                 x = 0.385647, y = 0.350486 },
             { name = "Lord Cobrahn",          x = 0.155649, y = 0.570975 },
             { name = "Lord Pythas",           x = 0.856895, y = 0.289102 },
@@ -830,7 +974,7 @@ FDJ.DUNGEON_MAPS = {
 
 
         turnins = {
-            { npc = "Deathstalker Vincent", floor = 1, x = 0.55837, y = 0.62228 },
+            { npc = "Deathstalker Vincent", floor = 1, x = 0.573036, y = 0.586447 },
         },
 
 
@@ -876,7 +1020,7 @@ FDJ.DUNGEON_MAPS = {
             { floor = 2, to = 3, x = 0.466703, y = 0.774496, labelKey = "MAP_SWIM_LEVEL" },
         },
         floors = {
-            { uiMapID = 221, tiles = "Interface\\WorldMap\\BlackFathomDeeps\\BlackFathomDeeps1_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_s1", x0 = 0.0818, y0 = 0.3728, x1 = 0.1158, y1 = 0.4237 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_s2", x0 = 0.3114, y0 = 0.5793, x1 = 0.3453, y1 = 0.6302 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_s3", x0 = 0.5289, y0 = 0.5479, x1 = 0.5629, y1 = 0.5988 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_1", x0 = 0.2146, y0 = 0.0075, x1 = 0.4391, y1 = 0.1093 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_2", x0 = 0.4691, y0 = 0.0075, x1 = 0.8044, y1 = 0.1093 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_3", x0 = 0.4242, y0 = 0.0075, x1 = 0.4890, y1 = 0.0719 } } },
+            { uiMapID = 221, tiles = "Interface\\WorldMap\\BlackFathomDeeps\\BlackFathomDeeps1_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_s1", x0 = 0.0818, y0 = 0.3728, x1 = 0.1158, y1 = 0.4237 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_s2", x0 = 0.3114, y0 = 0.5793, x1 = 0.3453, y1 = 0.6302 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_s3", x0 = 0.5289, y0 = 0.5479, x1 = 0.5629, y1 = 0.5988 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_1.blp", x0 = 0.2146, y0 = 0.0075, x1 = 0.4391, y1 = 0.1093 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_2.blp", x0 = 0.4691, y0 = 0.0075, x1 = 0.8044, y1 = 0.1093 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps1_3.blp", x0 = 0.4242, y0 = 0.0075, x1 = 0.4890, y1 = 0.0719 } } },
             { uiMapID = 222, tiles = "Interface\\WorldMap\\BlackFathomDeeps\\BlackFathomDeeps2_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps2_s1", x0 = 0.5090, y0 = 0.7934, x1 = 0.5429, y1 = 0.8443 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps2_s2", x0 = 0.8263, y0 = 0.8398, x1 = 0.8603, y1 = 0.8907 } } },
             { uiMapID = 223, tiles = "Interface\\WorldMap\\BlackFathomDeeps\\BlackFathomDeeps3_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\BlackFathomDeeps3_s1", x0 = 0.5569, y0 = 0.2799, x1 = 0.5908, y1 = 0.3308 } } },
         },
@@ -911,7 +1055,7 @@ FDJ.DUNGEON_MAPS = {
 
 
 
-        floors = { { uiMapID = 235, tiles = "Interface\\WorldMap\\DireMaul\\DireMaul1_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\DireMaul1_s1", x0 = 0.5968, y0 = 0.6586, x1 = 0.6208, y1 = 0.7066 } } } },
+        floors = { { uiMapID = 235, tiles = "Interface\\WorldMap\\DireMaul\\DireMaul1_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\DireMaul1_s1", x0 = 0.5968, y0 = 0.6586, x1 = 0.6208, y1 = 0.7066 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\DireMaul1_s2", x0 = 0.286427, y0 = 0.215569, x1 = 0.350299, y1 = 0.311377 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\DireMaul1_s3", x0 = 0.286427, y0 = 0.452096, x1 = 0.350299, y1 = 0.547904 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\DireMaul1_s4", x0 = 0.231537, y0 = 0.523952, x1 = 0.295409, y1 = 0.619760 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\DireMaul1_s5", x0 = 0.464072, y0 = 0.733533, x1 = 0.527944, y1 = 0.829341 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\DireMaul1_s6", x0 = 0.661677, y0 = 0.709581, x1 = 0.725549, y1 = 0.805389 } } } },
         bosses = {
             { name = "Guard Mol'dar",          x = 0.695216, y = 0.760259 },
             { name = "Stomper Kreeg",          x = 0.622367, y = 0.647825 },
@@ -1024,13 +1168,21 @@ FDJ.DUNGEON_MAPS = {
     },
     ["Stratholme: Undead"] = {
         entrance = { floor = 1, x = 0.65857, y = 0.90255, angle = 0 },
-        floors = { { uiMapID = 318, tiles = "Interface\\WorldMap\\Stratholme\\Stratholme2_" } },
+
+
+
+
+
+
+
+        floors = { { uiMapID = 318, tiles = "Interface\\WorldMap\\Stratholme\\Stratholme2_", patches = { { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Stratholme2_s1", x0 = 0.3752, y0 = 0.1766, x1 = 0.4072, y1 = 0.2290 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Stratholme2_s2", x0 = 0.4381, y0 = 0.1707, x1 = 0.4691, y1 = 0.2246 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Stratholme2_s3", x0 = 0.5519, y0 = 0.1272, x1 = 0.5848, y1 = 0.1841 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Stratholme2_s4", x0 = 0.6597, y0 = 0.1901, x1 = 0.6916, y1 = 0.2440 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Stratholme2_s5", x0 = 0.5569, y0 = 0.4356, x1 = 0.5888, y1 = 0.4895 }, { tex = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\MapPatches\\Stratholme2_s6", x0 = 0.7275, y0 = 0.4356, x1 = 0.7585, y1 = 0.4910 } } } },
         bosses = {
             { name = "Magistrate Barthilas", x = 0.566364, y = 0.161533 },
             { name = "Stonespine",           x = 0.649789, y = 0.489622 },
             { name = "Nerub'enkan",          x = 0.572763, y = 0.461689 },
             { name = "Baroness Anastari",    x = 0.745571, y = 0.469158 },
-            { name = "Maleki the Pallid",    x = 0.674264, y = 0.227796 },
+            { name = "Black Guard Swordsmith", x = 0.750868, y = 0.516666 },
+            { name = "Maleki the Pallid",    x = 0.682238, y = 0.202321 },
             { name = "Ramstein the Gorger",  x = 0.456102, y = 0.198334 },
             { name = "Baron Rivendare",      x = 0.372307, y = 0.199161 },
         },
@@ -1154,27 +1306,49 @@ FDJ.DUNGEON_MAPS = {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         floors = {
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\LowerBlackrockSpire1", texRight = 1002 / 1024, texBottom = 668 / 1024 },
-            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\LowerBlackrockSpire2", texRight = 1002 / 1024, texBottom = 668 / 1024 },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\LowerBlackrockSpireEntrance.blp", texRight = 1002 / 1024, texBottom = 668 / 1024 },
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\LowerBlackrockSpire3", texRight = 1002 / 1024, texBottom = 668 / 1024 },
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\LowerBlackrockSpire4", texRight = 1002 / 1024, texBottom = 668 / 1024 },
+            { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\LowerBlackrockSpireUrok.blp", texRight = 1002 / 1024, texBottom = 668 / 1024 },
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\LowerBlackrockSpire5", texRight = 1002 / 1024, texBottom = 668 / 1024 },
             { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\Maps\\LowerBlackrockSpire6", texRight = 1002 / 1024, texBottom = 668 / 1024 },
         },
         bosses = {
-            { name = "Spirestone Butcher",       floor = 2, x = 0.499317, y = 0.582381 },
-            { name = "Spirestone Battle Lord",   floor = 2, x = 0.356029, y = 0.576434 },
-            { name = "Spirestone Lord Magus",    floor = 2, x = 0.378363, y = 0.632344 },
-            { name = "Highlord Omokk",           floor = 2, x = 0.386629, y = 0.590617 },
-            { name = "Shadow Hunter Vosh'gajin", floor = 3, x = 0.553575, y = 0.692944 },
-            { name = "War Master Voone",         floor = 4, x = 0.524849, y = 0.545465 },
-            { name = "Mor Grayhoof",             floor = 4, x = 0.525029, y = 0.600488 },
-            { name = "Mother Smolderweb",        floor = 3, x = 0.621093, y = 0.741758 },
-            { name = "Crystal Fang",             floor = 3, x = 0.665202, y = 0.712429 },
-            { name = "Urok Doomhowl",            floor = 1, x = 0.454946, y = 0.557899 },
-            { name = "Bannok Grimaxe",           floor = 3, x = 0.525357, y = 0.752035 },
-            { name = "Burning Felguard",         floor = 1, x = 0.520053, y = 0.345374 },
+
+
+
+            { name = "Spirestone Butcher",       floor = 1, x = 0.499317, y = 0.582381 },
+            { name = "Spirestone Battle Lord",   floor = 1, x = 0.356029, y = 0.576434 },
+            { name = "Spirestone Lord Magus",    floor = 1, x = 0.378363, y = 0.632344 },
+            { name = "Highlord Omokk",           floor = 1, x = 0.386629, y = 0.590617 },
+            { name = "Shadow Hunter Vosh'gajin", floor = 2, x = 0.553575, y = 0.692944 },
+            { name = "War Master Voone",         floor = 3, x = 0.524849, y = 0.545465 },
+            { name = "Mor Grayhoof",             floor = 3, x = 0.525029, y = 0.600488 },
+            { name = "Mother Smolderweb",        floor = 2, x = 0.621093, y = 0.741758 },
+            { name = "Crystal Fang",             floor = 2, x = 0.665202, y = 0.712429 },
+            { name = "Urok Doomhowl",            floor = 4, x = 0.454946, y = 0.557899 },
+            { name = "Bannok Grimaxe",           floor = 2, x = 0.525357, y = 0.752035 },
+            { name = "Burning Felguard",         floor = 1, x = 0.538922, y = 0.407186 },
             { name = "Quartermaster Zigris",     floor = 5, x = 0.539988, y = 0.844724 },
             { name = "Halycon",                  floor = 5, x = 0.379805, y = 0.840669 },
             { name = "Gizrul the Slavener",      floor = 5, x = 0.395112, y = 0.793057 },
@@ -1195,7 +1369,7 @@ FDJ.DUNGEON_MAPS = {
 
 
 
-        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\UpperBlackrockSpireMap", texBottom = 683 / 1024,
+        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\UpperBlackrockSpireMap.blp", texBottom = 683 / 1024,
             watermark = { x = 0.532076, y = 0.273166, size = 0.027, alpha = 0.14 } } },
         entrance = { floor = 1, x = 0.18657, y = 0.85541, angle = 0 },
 
@@ -1206,22 +1380,25 @@ FDJ.DUNGEON_MAPS = {
 
         links = {
             { x = 0.10496, y = 0.60575, to = 2, angle = 90 },
-            { x = 0.12589, y = 0.16042, to = 1, angle = 0 },
+
+
+
+            { x = 0.13574, y = 0.21669, to = 1, angle = 270 },
             { x = 0.12802, y = 0.50657, to = 4, angle = 270, color = { 0.30, 0.60, 1.00 } },
-            { x = 0.34531, y = 0.58506, to = 3, angle = 45, color = { 0.30, 0.60, 1.00 } },
+            { x = 0.38874, y = 0.60105, to = 3, angle = 118, color = { 0.30, 0.60, 1.00 } },
         },
         bosses = {
             { name = "Pyroguard Emberseer",     x = 0.131193, y = 0.289621 },
             { name = "Solakar Flamewreath",     x = 0.226704, y = 0.416644 },
             { name = "Jed Runewatcher",         x = 0.479862, y = 0.438287 },
-            { name = "Goraluk Anvilcrack",      x = 0.430861, y = 0.438426 },
+            { name = "Goraluk Anvilcrack",      x = 0.389866, y = 0.447865 },
             { name = "Gyth",                    x = 0.615955, y = 0.394491 },
             { name = "Warchief Rend Blackhand", x = 0.615629, y = 0.433996 },
             { name = "The Beast",               x = 0.794356, y = 0.506141 },
 
 
             { name = "Lord Valthalak",          x = 0.765196, y = 0.661514 },
-            { name = "General Drakkisath",      x = 0.459642, y = 0.730397 },
+            { name = "General Drakkisath",      x = 0.440776, y = 0.674028 },
         },
     },
     ["Sunken Temple"] = {
@@ -1233,7 +1410,7 @@ FDJ.DUNGEON_MAPS = {
 
 
 
-        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\SunkenTempleMap", texBottom = 683 / 1024 } },
+        floors = { { texture = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\SunkenTempleMap.blp", texBottom = 683 / 1024 } },
         entrance = { floor = 1, x = 0.49957, y = 0.13034, angle = 0 },
         bosses = {
             { name = "Atal'alarion",           x = 0.499465, y = 0.455483 },
@@ -1645,6 +1822,11 @@ local function ItemIcon(id)
         if icon then return icon end
     end
 
+    if FDJ.ItemPreviewIcon then
+        local icon = FDJ.ItemPreviewIcon(id)
+        if icon then return icon end
+    end
+
     if C_Item and C_Item.GetItemIconByID then
         local icon = C_Item.GetItemIconByID(id)
         if icon then return icon end
@@ -1885,6 +2067,7 @@ FDJ.PlaceNoteImage = function(image, cursorY)
     cursorY = cursorY or 0
     if not frame or not frame.questDetailContent then return cursorY end
     local box = frame.questNoteImage
+    if box and box.tail then box.tail:Hide() end
     if type(image) ~= "table" or type(image.file) ~= "string" then
         if box then box:Hide() end
         return cursorY
@@ -1902,7 +2085,8 @@ FDJ.PlaceNoteImage = function(image, cursorY)
     local size = tonumber(image.size) or 190
     local width = math.max(120, (frame.questDetailContent:GetWidth() or 360) - 8)
     box.art:SetTexture(image.file)
-    box.art:SetSize(size, size)
+    local tall = tonumber(image.height) or size
+    box.art:SetSize(size, tall)
 
 
 
@@ -1945,14 +2129,36 @@ FDJ.PlaceNoteImage = function(image, cursorY)
     local captionHeight = caption ~= "" and ((box.caption:GetStringHeight() or 14) + 4) or 0
     box:ClearAllPoints()
     box:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -(cursorY + 6))
-    box:SetSize(width, size + captionHeight)
+    box:SetSize(width, tall + captionHeight)
     box.fdjY = cursorY + 6
     box:SetScript("OnUpdate", nil)
     box:SetAlpha(1)
     box:Show()
-    return cursorY + 6 + size + captionHeight + 12
+    return cursorY + 6 + tall + captionHeight + 12
 end
 
+
+FDJ.PlaceNoteTail = function(text, cursorY)
+    local box = frame and frame.questNoteImage
+    if not box or not box:IsShown() or type(text) ~= "string" or text == "" then return cursorY end
+    if not box.tail then
+        box.tail = box:CreateFontString(nil, "OVERLAY")
+        box.tail:SetJustifyH("LEFT")
+        box.tail:SetJustifyV("TOP")
+        box.tail:SetWordWrap(true)
+    end
+    local t = box.tail
+    local font, height, flags
+    if frame.questNotesText and frame.questNotesText.GetFont then font, height, flags = frame.questNotesText:GetFont() end
+    if font then t:SetFont(font, height or 12, flags) else t:SetFontObject("GameFontHighlight") end
+    t:SetTextColor(0.10, 0.065, 0.025)
+    t:SetWidth((frame.questNotesText and frame.questNotesText:GetWidth()) or 365)
+    t:ClearAllPoints()
+    t:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
+    t:SetText(text)
+    t:Show()
+    return cursorY + (t:GetStringHeight() or 14)
+end
 
 FDJ.ReapplyDungeonFade = function()
     if frame then FDJ.ShowDungeonFade(frame.questDungeonFadeWanted) end
@@ -2373,6 +2579,67 @@ FDJ.PulseMarker = function(marker, on)
         if now > untilT then FDJ.PulseMarker(self, false) return end
         glow:SetAlpha(0.35 + 0.65 * (0.5 + 0.5 * math.sin(now * 2 * math.pi * 1.5)))
     end)
+end
+
+
+
+
+
+
+
+
+local RIPPLE_GROW, RIPPLE_IN = 1.8, 0.45
+FDJ.RippleDungeonMapSpot = function(floor, x, y)
+    local art = frame and frame.fdjMapArt
+    if not (art and art.holder and x and y) then return end
+    if (art.floor or 1) ~= (floor or 1) then return end
+    local r = frame.fdjMapRipple
+    if not r then
+        r = CreateFrame("Frame", nil, art.holder)
+        r:SetSize(1, 1)
+        r.tint = r:CreateTexture(nil, "OVERLAY", nil, 0)
+        r.tint:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask")
+        r.tint:SetPoint("CENTER")
+        r.glow = r:CreateTexture(nil, "OVERLAY", nil, 1)
+        r.glow:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask")
+        r.glow:SetBlendMode("ADD")
+        r.glow:SetPoint("CENTER")
+        r:SetScript("OnUpdate", function(self, elapsed)
+            self.t = (self.t or 0) + (elapsed or 0)
+            local c = self.t
+            if c >= RIPPLE_GROW then self:Hide() return end
+            local size = (self.base or 32) * (0.9 + 1.1 * c / RIPPLE_GROW)
+            local a = c < RIPPLE_IN and 0.55 * c / RIPPLE_IN or 0.55 * (1 - (c - RIPPLE_IN) / (RIPPLE_GROW - RIPPLE_IN))
+            self.glow:SetSize(size, size)
+            self.glow:SetAlpha(a)
+            self.tint:SetSize(size, size)
+            self.tint:SetAlpha(a * 0.6)
+        end)
+        frame.fdjMapRipple = r
+    end
+    if r:GetParent() ~= art.holder then r:SetParent(art.holder) end
+    r:SetFrameLevel((art.holder:GetFrameLevel() or 1) + 14)
+    r:ClearAllPoints()
+
+    local base, placed = 32, false
+    for _, b in ipairs((FDJ.MapQuestPinButtons and FDJ.MapQuestPinButtons()) or {}) do
+        if not placed and b:IsShown() and b.fdjFloor == (floor or 1) and b.fdjX and b.fdjY
+            and math.abs(b.fdjX - x) < 0.002 and math.abs(b.fdjY - y) < 0.002 then
+            local okP, point, rel, relPoint, ox, oy = pcall(b.GetPoint, b, 1)
+            if okP and point and rel then
+                r:SetPoint("CENTER", rel, relPoint, ox, oy)
+                base = math.max(32, (b:GetWidth() or 24) + 4)
+                placed = true
+            end
+        end
+    end
+    if not placed then r:SetPoint("CENTER", art.holder, "TOPLEFT", x * (art.w or 0), -y * (art.h or 0)) end
+    r.base, r.floor, r.t = base, floor or 1, 0
+    r.glow:SetVertexColor(1.00, 0.82, 0.30, 1)
+    r.tint:SetVertexColor(1.00, 0.82, 0.30, 1)
+    r.glow:SetAlpha(0)
+    r.tint:SetAlpha(0)
+    r:Show()
 end
 
 FDJ.ApplyDungeonMapFocus = function()
@@ -2871,7 +3138,8 @@ local function CurrentDungeon()
         local wanted = Same(instanceName)
         for _, content in pairs(FDJ.ContentLocales or {}) do
             for internal, entry in pairs(content.dungeons or {}) do
-                if DB[internal] and type(entry.name) == "string" and Same(entry.name) == wanted then return internal end
+                if DB[internal] and not DB[internal].raidPage
+                    and type(entry.name) == "string" and Same(entry.name) == wanted then return internal end
             end
         end
     end
@@ -2920,6 +3188,13 @@ local function CurrentDungeon()
     if type(group) == "table" then
         local kept = FDJ.InstanceWing and FDJ.InstanceWing(id)
         if kept then return kept end
+
+
+
+        if id == 429 and FDJ.RunLogProvenWing then
+            local okW, wing = pcall(FDJ.RunLogProvenWing, 429)
+            if okW and wing and DB[wing] then return wing end
+        end
         if id == 229 and DB["Lower Blackrock Spire"] then return "Lower Blackrock Spire" end
     end
     return nil
@@ -2930,9 +3205,11 @@ function FDJ.DungeonFromInstanceName(name)
     if type(issecretvalue) == "function" and issecretvalue(name) then return nil end
     local function Bare(x) return (x:lower():gsub("^the%s+", ""):gsub("[%s%p]", "")) end
     local wanted = Bare(name)
-    if DB[name] then return name end
+
+
+    if DB[name] and not DB[name].raidPage then return name end
     for key in pairs(DB) do
-        if type(key) == "string" and Bare(key) == wanted then return key end
+        if type(key) == "string" and Bare(key) == wanted and not DB[key].raidPage then return key end
     end
 end
 
@@ -3022,7 +3299,11 @@ local function QuestMatchesFaction(quest, faction)
     if not forFaction then return false end
 
 
-    if quest.classOnly and not ForeverDungeonJournalDB.showAllClassQuests then
+
+
+
+
+    if quest.classOnly and (quest.ownClassOnly or not ForeverDungeonJournalDB.showAllClassQuests) then
         local playerClass
         if UnitClass then
             local ok, _, token = pcall(UnitClass, "player")
@@ -3803,6 +4084,10 @@ local function SetQuestRestrictionIcon(texture, token)
 end
 
 local function GetQuestClassRestriction(quest)
+
+
+
+    if quest and quest.noClassTag then return nil end
     if quest and not quest.classOnly and quest.profession then
         local prof = tostring(quest.profession):upper()
         local name = L("PROF_" .. prof)
@@ -4075,6 +4360,12 @@ end
 FDJ.ItemStepDone = function(chain, index, parentID)
     if type(chain) ~= "table" or not chain[index] or not chain[index].itemStep then return false end
     if parentID and (FDJ.QuestTurnedIn(parentID) or IsQuestFinished(parentID)) then return true end
+
+
+    for i = index + 1, #chain do
+        local later = chain[i]
+        if type(later) == "table" and later.id and not later.itemStep and FDJ.QuestTurnedIn(later.id) then return true end
+    end
     local getCount = (C_Item and C_Item.GetItemCount) or GetItemCount
     if not getCount then return false end
     for i = index, #chain do
@@ -5032,7 +5323,15 @@ FDJ.SetPairPortrait = function(holder, main, boss, normal, paired)
     t:Show()
     if FDJ.ReleasePortrait then pcall(FDJ.ReleasePortrait, t) end
     t:SetTexture(nil)
-    TrySetDisplayPortrait(t, STATIC_DISPLAY_IDS[pair])
+    if STATIC_DISPLAY_IDS[pair] then
+        TrySetDisplayPortrait(t, STATIC_DISPLAY_IDS[pair])
+    elseif FDJ.SetBossPortrait then
+
+
+
+
+        pcall(FDJ.SetBossPortrait, t, nil, { name = boss.name, npcID = pair, fdjDungeon = boss.fdjDungeon })
+    end
     return t
 end
 
@@ -5047,6 +5346,15 @@ local function SetBossPortrait(texture, dungeonName, boss)
     texture:SetTexture(nil)
     texture:SetAlpha(1)
     texture:SetTexCoord(0, 1, 0, 1)
+
+
+
+
+
+
+    if FDJ.SetGroupPortrait and FDJ.SetGroupPortrait(texture, dungeonName, boss) then
+        return true
+    end
 
 
 
@@ -5143,6 +5451,69 @@ local function SetBossPortrait(texture, dungeonName, boss)
 end
 
 FDJ.SetBossPortrait = SetBossPortrait
+
+
+
+
+
+
+
+
+FDJ.SetGroupPortrait = function(main, dungeonName, boss)
+    local ids = boss and type(boss.groupNpcIDs) == "table" and boss.groupNpcIDs or nil
+    local g = main and main.fdjGroup
+    if g then
+        main.fdjGroupOn = nil
+        for _, t in ipairs(g) do
+            if FDJ.ReleasePortrait then pcall(FDJ.ReleasePortrait, t) end
+            t:SetTexture(nil)
+            t:Hide()
+        end
+    end
+    if not ids or not main then return false end
+    if not g then
+        local parent = main:GetParent()
+        if not parent then return false end
+        local layer, sub = "ARTWORK", 0
+        if main.GetDrawLayer then
+            local okLayer, l, n = pcall(main.GetDrawLayer, main)
+            if okLayer and l then layer, sub = l, tonumber(n) or 0 end
+        end
+        g = {}
+        for i = 1, 4 do g[i] = parent:CreateTexture(nil, layer, nil, math.min(7, sub + 1)) end
+        main.fdjGroup = g
+        hooksecurefunc(main, "SetTexture", function(self, picture)
+            if picture ~= nil and self.fdjGroupOn then FDJ.SetGroupPortrait(self, nil, nil) end
+        end)
+        hooksecurefunc(main, "Hide", function(self)
+            if self.fdjGroupOn then FDJ.SetGroupPortrait(self, nil, nil) end
+        end)
+    end
+    local over = math.max(1, math.floor((main:GetWidth() or 0) * 0.03 + 0.5))
+    local spots = {
+        { "TOPLEFT", "BOTTOMRIGHT", over, -over },
+        { "TOPRIGHT", "BOTTOMLEFT", -over, -over },
+        { "BOTTOMLEFT", "TOPRIGHT", over, over },
+        { "BOTTOMRIGHT", "TOPLEFT", -over, over },
+    }
+    main.fdjGroupOn = true
+    for i, t in ipairs(g) do
+        local spot = spots[i]
+        t:ClearAllPoints()
+        t:SetPoint(spot[1], main, spot[1], 0, 0)
+        t:SetPoint(spot[2], main, "CENTER", spot[3], spot[4])
+        local id = ids[i]
+        if id then
+            t:Show()
+            local member = { name = (boss.groupNames and boss.groupNames[i]) or boss.name, npcID = id, fdjDungeon = boss.fdjDungeon }
+            if not SetBossPortrait(t, dungeonName, member) then
+                t:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
+                t:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            end
+        end
+    end
+    return true
+end
 
 
 
@@ -5889,10 +6260,40 @@ local function ShowItemTooltip(row)
         PositionPrimaryItemTooltip(row)
         return
     end
-    local _, liveLink = ItemInfo(row.item[1])
-    itemTooltip:SetHyperlink(liveLink or ("item:" .. row.item[1]))
-    if row.item.noLore and FDJ.HideItemLore then pcall(FDJ.HideItemLore, itemTooltip) end
-    FDJ.AddUnseenItemHint(itemTooltip)
+
+
+
+
+
+    local itemKnown = true
+    if C_Item and C_Item.GetItemInfoInstant then
+        local okI, idI = pcall(C_Item.GetItemInfoInstant, row.item[1])
+        itemKnown = okI and idI ~= nil
+    end
+    if itemKnown then
+        local _, liveLink = ItemInfo(row.item[1])
+        itemTooltip:SetHyperlink(liveLink or ("item:" .. row.item[1]))
+        if row.item.noLore and FDJ.HideItemLore then pcall(FDJ.HideItemLore, itemTooltip) end
+    end
+
+
+
+
+
+
+
+    local tipLines = itemKnown and itemTooltip.NumLines and itemTooltip:NumLines() or 0
+    if tipLines == 0 then
+        if not (FDJ.ShowItemPreview and FDJ.ShowItemPreview(itemTooltip, row.item[1], row.item[2])) then
+            local r, g, b = QualityColor(tonumber(row.item[4]) or 1)
+            itemTooltip:AddLine(row.item[2] or L("ITEM"), r, g, b)
+            itemTooltip:AddLine(" ")
+            itemTooltip:AddLine(L("ITEM_UNSEEN_TITLE"), 1.00, 0.82, 0.10)
+            itemTooltip:AddLine(L("ITEM_UNSEEN_TIP"), 0.85, 0.85, 0.85, true)
+        end
+    else
+        FDJ.AddUnseenItemHint(itemTooltip)
+    end
 
 
 
@@ -5951,6 +6352,8 @@ local function ShowItemTooltip(row)
         itemTooltip:AddLine(L("ITEM_CLICK_BOSS"), 0.35, 1.00, 0.35, true)
     elseif type(row.fdjClickHint) == "string" and row.fdjClickHint ~= "" then
         itemTooltip:AddLine(row.fdjClickHint, 0.35, 1.00, 0.35, true)
+    elseif row.fdjBossName and FDJ.ItemQuestHint and FDJ.ItemQuestHint(row.item[1]) then
+        itemTooltip:AddLine(FDJ.ItemQuestHint(row.item[1]), 0.35, 1.00, 0.35, true)
     end
     if FDJ.SetStripHint then pcall(FDJ.SetStripHint, itemTooltip, row) end
     itemTooltip:Show()
@@ -6536,6 +6939,15 @@ local function MakeLootRow(parent)
             return
         end
 
+
+
+
+        if button == "LeftButton" and not (IsModifiedClick and (IsModifiedClick("CHATLINK") or IsModifiedClick("DRESSUP")))
+            and FDJ.ItemQuestJump and FDJ.ItemQuestJump(self.item[1]) then
+            if itemTooltip then itemTooltip:Hide() end
+            HideComparisonTooltips()
+            return
+        end
 
         if button == "LeftButton" and not (IsModifiedClick and (IsModifiedClick("CHATLINK") or IsModifiedClick("DRESSUP")))
             and FDJ.ToggleSetStrip and FDJ.ToggleSetStrip(self) then
@@ -7233,6 +7645,15 @@ local function MakeQuestButton(parent)
     return button
 end
 
+function FDJ.SpellCardClick(self)
+    if not (self and self.spellID) then return end
+    if not (IsModifiedClick and IsModifiedClick("CHATLINK") and ChatEdit_InsertLink) then return end
+    local link
+    if C_Spell and type(C_Spell.GetSpellLink) == "function" then link = C_Spell.GetSpellLink(self.spellID) end
+    if not link and type(GetSpellLink) == "function" then link = GetSpellLink(self.spellID) end
+    if link then ChatEdit_InsertLink(link) end
+end
+
 local function MakeQuestRewardButton(parent)
     local button = CreateFrame("Button", nil, parent, "BackdropTemplate")
     button:SetSize(176, 46)
@@ -7261,6 +7682,13 @@ local function MakeQuestRewardButton(parent)
         if not self.item then return end
         self.fdjHoverColor = { 0.30, 0.22, 0.10 }
         self:SetBackdropColor(0.30, 0.22, 0.10, 1)
+        if self.item.page then
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetText(BossName(self.item[2]), 1, 1, 1)
+            GameTooltip:AddLine(L("TRACK_CLICK"), 0.1, 1, 0.1)
+            GameTooltip:Show()
+            return
+        end
         ShowItemTooltip(self)
     end)
 
@@ -7286,6 +7714,17 @@ local function MakeQuestRewardButton(parent)
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     button:SetScript("OnClick", function(self, mouseButton)
         if not self.item then return end
+        if self.item.page == "recipes" then
+            local dn = selectedDungeon
+            for index, boss in ipairs((DB[dn] and DB[dn].bosses) or {}) do
+                if boss.recipeTab then
+                    if GameTooltip then GameTooltip:Hide() end
+                    if FDJ.OpenBossPage then FDJ.OpenBossPage(dn, index) end
+                    return
+                end
+            end
+            return
+        end
         if not self.item[1] or self.item[1] <= 0 then return end
 
 
@@ -7375,6 +7814,30 @@ local function CreateModeButton(parent, label, x)
     return button
 end
 
+
+
+
+
+FDJ.GreyRaidTabs = function()
+    if not frame then return end
+    local raid = DB[selectedDungeon] and DB[selectedDungeon].raidPage
+
+
+    local raidQuests = raid and type(DB[selectedDungeon].quests) == "table" and #DB[selectedDungeon].quests > 0
+
+    local raidMap = raid and FDJ.DUNGEON_MAPS[selectedDungeon] ~= nil
+    for _, tab in ipairs({ frame.mapTab, frame.questsTab }) do
+        if tab and raid and not (tab == frame.questsTab and raidQuests) and not (tab == frame.mapTab and raidMap) then
+            tab:Disable()
+            tab:SetAlpha(0.55)
+            if tab.text then tab.text:SetTextColor(0.55, 0.55, 0.55) end
+            if tab.fdjIcon and tab.fdjIcon.SetDesaturated then tab.fdjIcon:SetDesaturated(true) end
+        elseif tab and tab == frame.questsTab and tab.fdjIcon and tab.fdjIcon.SetDesaturated then
+            tab.fdjIcon:SetDesaturated(false)
+        end
+    end
+end
+
 local function UpdateModeTabs()
     if not frame or not frame.bossesTab or not frame.questsTab then return end
     local theme = THEMES[selectedDungeon] or THEMES["Hall of Thanes"]
@@ -7401,6 +7864,7 @@ local function UpdateModeTabs()
 
     local mapOf = DB[selectedDungeon] and DB[selectedDungeon].questChainPage and DB[selectedDungeon].parentDungeon or selectedDungeon
     if FDJ.RPGStyleMapTab then FDJ.RPGStyleMapTab(frame.mapTab, mapOf) end
+    FDJ.GreyRaidTabs()
 end
 
 local function UpdateDungeonHeaderTabs()
@@ -7458,7 +7922,7 @@ local function UpdateDungeonHeaderTabs()
 
     if frame.dungeonMapPanel then frame.dungeonMapPanel:Hide() end
     if frame.mapTab then
-        if FDJ.DUNGEON_MAPS[chainParent or selectedDungeon] then
+        if FDJ.DUNGEON_MAPS[chainParent or selectedDungeon] or (currentDungeon and currentDungeon.raidPage) then
             frame.mapTab:ClearAllPoints()
             frame.mapTab:SetSize(108, 30)
 
@@ -7564,6 +8028,7 @@ local function UpdateDungeonHeaderTabs()
 
     local mapOf = DB[selectedDungeon] and DB[selectedDungeon].questChainPage and DB[selectedDungeon].parentDungeon or selectedDungeon
     if FDJ.RPGStyleMapTab then FDJ.RPGStyleMapTab(frame.mapTab, mapOf) end
+    FDJ.GreyRaidTabs()
 end
 
 local function UpdateFactionButtons()
@@ -7629,6 +8094,7 @@ local function BuildVisibleQuestIndexes()
 
 
     local unavailable = {}
+    local done = {}
     for index, quest in ipairs(quests) do
         if QuestMatchesFaction(quest, selectedQuestFaction) and not quest.hideFromMainList then
             if quest.repeatable then
@@ -7640,13 +8106,18 @@ local function BuildVisibleQuestIndexes()
                 if ForeverDungeonJournalDB.hideDoneQuests then
                     FDJ.questDoneHidden = FDJ.questDoneHidden + 1
                 else
-                    table.insert(visibleQuestIndexes, index)
+                    done[#done + 1] = index
                 end
             else
                 table.insert(visibleQuestIndexes, index)
             end
         end
     end
+
+
+
+
+    for _, index in ipairs(done) do table.insert(visibleQuestIndexes, index) end
     for _, index in ipairs(unavailable) do table.insert(visibleQuestIndexes, index) end
 
 
@@ -7831,6 +8302,11 @@ RefreshQuestList = function()
 
     if crumbLine then crumbLine:ClearAllPoints() end
     if repeatLine then repeatLine:ClearAllPoints() end
+    local listHasChain = false
+    for _, qi in ipairs(visibleQuestIndexes) do
+        local q = quests[qi]
+        if q and not (FDJ.RPGQuestHidden and FDJ.RPGQuestHidden(selectedDungeon, q)) and GetQuestPrereqChain(q) then listHasChain = true break end
+    end
     for displayIndex = 1, math.max(#questButtons, #visibleQuestIndexes) do
         local button = questButtons[displayIndex]
         local questIndex = visibleQuestIndexes[displayIndex]
@@ -7882,7 +8358,12 @@ RefreshQuestList = function()
                     button.pickUpLabel:SetJustifyH("RIGHT")
                     button.pickUpLabel:SetTextColor(1.00, 0.82, 0.10)
                 end
-                button.pickUpLabel:SetText(L("PICK_IT_UP"))
+
+
+
+
+
+                button.pickUpLabel:SetText(L(quest.startItem and "QUEST_ROW_AVAILABLE" or "PICK_IT_UP"))
                 button.pickUpLabel:Show()
                 local _, _, _, _, classToken = GetQuestClassRestriction(quest)
                 button.fdjTextRoom = math.max(120, math.min(182, 203 - (button.pickUpLabel:GetStringWidth() or 0) - (classToken and 22 or 0)))
@@ -7897,9 +8378,30 @@ RefreshQuestList = function()
             elseif button.pickUpLabel then
                 button.pickUpLabel:Hide()
             end
+
+
+
+
+
+            local rowClassToken, rowClassMore = nil, nil
+            if not rpgHidden and not ready then
+                rowClassToken, rowClassMore = select(5, GetQuestClassRestriction(quest))
+            end
+            if rowClassToken and type(rowClassMore) == "table" and rowClassMore[1] then
+                local w = button:GetWidth() or 0
+                local pickShown = FDJ.QuestRowTrial(selectedDungeon) and (not complete) and (not inLog) and not FDJ.QuestTurnedIn(quest.id)
+                local iconsLeft = w - (pickShown and 90 or 73)
+                local room = math.floor(iconsLeft - 4 - 42)
+                if w > 0 and room < (button.fdjTextRoom or 182) then button.name:SetWidth(math.max(120, room)) end
+            end
             button.name:SetText(rpgHidden and "???" or QuestField(quest.id, "name", quest.name))
             button.meta:SetText(rpgHidden and "" or L("AVAILABLE_FROM_LEVEL", FDJ.QuestLevelText(quest.requires)))
             local titleHeight = math.max(14, button.name:GetStringHeight() or 14)
+
+
+            local titleTwoLines = false
+            if button.name.GetNumLines then titleTwoLines = (button.name:GetNumLines() or 1) > 1 end
+            if not titleTwoLines then titleTwoLines = titleHeight >= 22 end
             local metaHeight = math.max(12, button.meta:GetStringHeight() or 12)
             local baseRowHeight = math.max(48, 9 + titleHeight + 5 + metaHeight + 10)
             local rowHeight = baseRowHeight
@@ -7954,17 +8456,26 @@ RefreshQuestList = function()
                 or (rawChain and not button.fdjGuide and FDJ.ChainStartsInside(quest, selectedDungeon) == true)), rowIconOffset, metaWrappedY)
 
 
+            local function IconFits(offset)
+                local w = button:GetWidth() or 0
+
+
+                local limit = w - 48 - ((rowClassToken and not titleTwoLines) and 22 or 0)
+                return w > 0 and (42 + offset + 26 + 2) <= limit
+            end
             if not metaWrappedY and chain and button.chainToggle and button.dungeonStartIcon and button.dungeonStartIcon:IsShown() then
-                button.dungeonStartIcon:ClearAllPoints()
-
-
                 if selectedDungeon == "Alcaz Prison" or (button.pickUpLabel and button.pickUpLabel:IsShown()) then
-
-
-
+                    button.dungeonStartIcon:ClearAllPoints()
                     button.dungeonStartIcon:SetPoint("LEFT", FDJ.RowChainControl(button), "RIGHT", 2, 0)
-                else
+                elseif not IconFits(rowIconOffset) then
+                    button.dungeonStartIcon:ClearAllPoints()
                     button.dungeonStartIcon:SetPoint("BOTTOM", FDJ.RowChainControl(button), "TOP", 0, -2)
+                end
+            elseif listHasChain and not metaWrappedY and not chain and button.dungeonStartIcon and button.dungeonStartIcon:IsShown() then
+                local slot = ((button.chainToggle and button.chainToggle:GetWidth()) or 16) + 4
+                if IconFits(rowIconOffset + slot) then
+                    button.dungeonStartIcon:ClearAllPoints()
+                    button.dungeonStartIcon:SetPoint("LEFT", button.meta, "LEFT", rowIconOffset + slot, 0)
                 end
             end
 
@@ -8671,6 +9182,7 @@ FDJ.PlaceItemLocationHint = function(img, show)
     if frame.questRequiredItemButton then frame.questRequiredItemButton.fdjNoteImageClick = nil end
     for _, card in ipairs(frame.questStepItemButtons or {}) do card.fdjNoteImageClick = nil end
     if not show or type(img) ~= "table" or not frame.questDetailContent then return end
+    if img.noHint then return end
 
     local want = type(img.marks) == "table" and type(img.marks[1]) == "table" and tonumber(img.marks[1].item) or nil
 
@@ -9478,7 +9990,8 @@ function FDJ.DrawChoiceHeader(button, quest, chain, first, last, lineHeight)
             elseif IsQuestInLog(s.id) then inLog = true end
         end
     end
-    h.fullText = tostring(FDJ.ChainStepNumber(chain, first)) .. ". " .. L("CHAIN_PICK_ONE")
+    local given = type(chain[first]) == "table" and FDJ.CHAIN_CHOICE_GIVEN and FDJ.CHAIN_CHOICE_GIVEN[chain[first].choice]
+    h.fullText = tostring(FDJ.ChainStepNumber(chain, first)) .. ". " .. L(given and "CHAIN_GIVEN_ONE" or "CHAIN_PICK_ONE")
     h.text:SetWidth(0)
     h.text:SetText(h.fullText)
     if done then
@@ -9895,6 +10408,12 @@ local function RefreshPrerequisiteQuestDetail(step)
     local requiredLevel = step.requires or details.requires
     local description = QuestField(questID, "description", details.description)
     local objectiveText = hubPlaceholder and details.objective or QuestField(questID, "objective", details.objective)
+
+
+
+
+
+    frame.fdjAddonObjective, frame.fdjObjectiveSwapped = objectiveText, false
     if hubPlaceholder or details.suppressDescription then description = nil end
     local canUseClientQuestText = not FDJ.CanUseClientLocalizedText or FDJ.CanUseClientLocalizedText()
 
@@ -9909,7 +10428,7 @@ local function RefreshPrerequisiteQuestDetail(step)
             local ok, desc, obj = pcall(GetQuestLogQuestText, logIndex)
             if ok then
 
-                if not IsSecret(obj) and type(obj) == "string" and obj ~= "" then objectiveText = obj end
+                if not IsSecret(obj) and type(obj) == "string" and obj ~= "" then objectiveText = obj; frame.fdjObjectiveSwapped = true end
             end
         end
     end
@@ -9925,7 +10444,7 @@ local function RefreshPrerequisiteQuestDetail(step)
                     parts[#parts + 1] = FDJ.ObjectiveDoneText and FDJ.ObjectiveDoneText(objective.text, FDJ.ObjectiveDone(questID, i, objective)) or objective.text
                 end
             end
-            if #parts > 0 then objectiveText = table.concat(parts, "\n") end
+            if #parts > 0 then objectiveText = table.concat(parts, "\n"); frame.fdjObjectiveSwapped = true end
         end
     end
 
@@ -10380,6 +10899,9 @@ local function RefreshPrerequisiteQuestDetail(step)
     end
 
     local usefulNote = QuestField(questID, "note", details.note)
+    if details.objectiveNote and frame.fdjObjectiveSwapped and type(frame.fdjAddonObjective) == "string" and frame.fdjAddonObjective ~= "" then
+        usefulNote = frame.fdjAddonObjective .. ((usefulNote and usefulNote ~= "") and ("\n\n" .. usefulNote) or "")
+    end
     if (usefulNote and usefulNote ~= "") or details.noteImage then
         frame.questNotesHeader:ClearAllPoints()
         frame.questNotesHeader:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
@@ -10419,6 +10941,7 @@ local function RefreshPrerequisiteQuestDetail(step)
     end
     local hasPrereqRewards = (#prereqRewardItems > 0) or (#prereqAlsoItems > 0) or (prereqXP and prereqXP > 0) or (prereqMoney > 0) or (#prereqReps > 0)
     if frame.questRewardAlsoHeader then frame.questRewardAlsoHeader:Hide() end
+    if frame.questRewardTBD then frame.questRewardTBD:Hide() end
 
     if hasPrereqRewards then
         frame.questRewardHeader:ClearAllPoints()
@@ -10585,6 +11108,7 @@ RefreshQuestDetail = function()
     if frame.questAltSpawnText then frame.questAltSpawnText:Hide() end
     if frame.questAltMapButton then frame.questAltMapButton.loc = nil frame.questAltMapButton:Hide() end
     if frame.questRewardAlsoHeader then frame.questRewardAlsoHeader:Hide() end
+    if frame.questRewardTBD then frame.questRewardTBD:Hide() end
     FDJ.PlaceDungeonStepLabel(false)
 
     if selectedPrereqStep then
@@ -10840,7 +11364,7 @@ RefreshQuestDetail = function()
     cursorY = FDJ.PlaceSummonHelp(quest, cursorY)
     if FDJ.PlaceRepNeeds then cursorY = FDJ.PlaceRepNeeds(quest, cursorY) end
 
-    local objectiveInside = quest.objectiveInDungeon ~= false and FDJ.TurnInInsideDungeon(quest.turnin, selectedDungeon)
+    local objectiveInside = quest.objectiveInDungeon ~= false and (quest.turninInDungeon == true or FDJ.TurnInInsideDungeon(quest.turnin, selectedDungeon))
     cursorY = FDJ.HeaderIconRoom(cursorY, objectiveInside)
     cursorY = PlaceHeader(frame.questObjectiveHeader, cursorY)
 
@@ -11137,7 +11661,7 @@ RefreshQuestDetail = function()
 
     cursorY = PlaceHeader(frame.questTurninHeader, cursorY)
     FDJ.SetHeaderDungeonIcon("questTurninDungeonIcon", frame.questTurninHeader,
-        FDJ.TurnInInsideDungeon(quest.turnin, selectedDungeon))
+        quest.turninInDungeon == true or FDJ.TurnInInsideDungeon(quest.turnin, selectedDungeon))
     frame.questTurninText:ClearAllPoints()
     frame.questTurninText:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
     frame.questTurninText:SetText(QuestField(quest.id, "turnin", quest.turnin))
@@ -11222,6 +11746,8 @@ RefreshQuestDetail = function()
     if (noteText and noteText ~= "") or quest.leadsToQuestLink or noteQuestLink or quest.noteImage then
         cursorY = cursorY + 13
         cursorY = PlaceHeader(frame.questNotesHeader, cursorY)
+        local imageFirst = type(quest.noteImage) == "table" and quest.noteImage.aboveLinks and noteQuestLink and true or false
+        local noteTail
 
         if noteText and noteText ~= "" then
             frame.questNotesText:ClearAllPoints()
@@ -11234,6 +11760,10 @@ RefreshQuestDetail = function()
                     local colored = string.format("|cff%02x%02x%02x%s|r", math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5), tostring(GetLoadedQuestTitle(nq.id, nq.name)))
                     text = text:gsub("{quest}", function() return colored end)
                 end
+                if imageFirst and type(text) == "string" then
+                    local head, last = text:match("^(.-)\n\n([^\n]+)$")
+                    if head and last then text, noteTail = head, last end
+                end
                 frame.questNotesText:SetText(text)
             end
             frame.questNotesText:SetTextColor(0.10, 0.065, 0.025)
@@ -11244,6 +11774,10 @@ RefreshQuestDetail = function()
             frame.questNotesText:Hide()
         end
 
+        if imageFirst then
+            cursorY = FDJ.PlaceNoteImage(quest.noteImage, cursorY + 7)
+            cursorY = FDJ.PlaceNoteTail(noteTail, cursorY)
+        end
         local noteLink = noteQuestLink
         local leadsLink = quest.leadsToQuestLink
         if (noteLink or leadsLink) and frame.questLeadsToButton then
@@ -11292,6 +11826,33 @@ RefreshQuestDetail = function()
             frame.questNoteItemButton:Hide()
         end
 
+        local noteSpell = type(quest.noteSpell) == "table" and tonumber(quest.noteSpell[1]) or nil
+        if noteSpell and frame.questNoteSpellButton then
+            cursorY = cursorY + 7
+            local b = frame.questNoteSpellButton
+            b.spellID = noteSpell
+            local spellName, icon
+            if C_Spell and type(C_Spell.GetSpellName) == "function" then spellName = C_Spell.GetSpellName(noteSpell) end
+            if not spellName and type(GetSpellInfo) == "function" then
+                local n, _, i = GetSpellInfo(noteSpell)
+                spellName, icon = n, i
+            end
+            if not icon and C_Spell and type(C_Spell.GetSpellTexture) == "function" then icon = C_Spell.GetSpellTexture(noteSpell) end
+            if not icon and type(GetSpellTexture) == "function" then icon = GetSpellTexture(noteSpell) end
+            b.icon:SetTexture(icon or quest.noteSpell[3] or "Interface\\Icons\\INV_Misc_QuestionMark")
+            b.name:SetText(spellName or quest.noteSpell[2] or "")
+            b.name:SetTextColor(1.00, 1.00, 1.00)
+            b:SetBackdropColor(unpack(theme.lootRow))
+            b:SetBackdropBorderColor(unpack(theme.border))
+            b:ClearAllPoints()
+            b:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -cursorY)
+            b:Show()
+            cursorY = cursorY + 38
+        elseif frame.questNoteSpellButton then
+            frame.questNoteSpellButton.spellID = nil
+            frame.questNoteSpellButton:Hide()
+        end
+
         local noteRewardItems = quest.noteRewardItems or {}
         if #noteRewardItems > 0 then
             cursorY = cursorY + 7
@@ -11338,8 +11899,10 @@ RefreshQuestDetail = function()
             end
             cursorY = cursorY + rowsUsed * 54
         end
-        if quest.noteImage then cursorY = cursorY + 7 end
-        cursorY = FDJ.PlaceNoteImage(quest.noteImage, cursorY)
+        if not imageFirst then
+            if quest.noteImage then cursorY = cursorY + 7 end
+            cursorY = FDJ.PlaceNoteImage(quest.noteImage, cursorY)
+        end
     else
         frame.questNotesHeader:Hide()
         frame.questNotesText:SetText("")
@@ -11359,8 +11922,41 @@ RefreshQuestDetail = function()
     end
     if frame.questAlsoReceiveHeader then frame.questAlsoReceiveHeader:Hide() end
 
-    local rewardY = cursorY + 22
+
+
+    local rewardY = cursorY + 12
     local rewardItems = quest.rewardItems or {}
+    if quest.rewardCache or quest.leadsToItem then
+        local list = {}
+        for _, item in ipairs(rewardItems) do list[#list + 1] = item end
+        if quest.leadsToItem then list[#list + 1] = quest.leadsToItem end
+        if quest.rewardCache then list[#list + 1] = quest.rewardCache end
+        rewardItems = list
+    end
+
+
+
+
+    if quest.noRewards then
+        frame.questRewardHeader:SetText("")
+        for _, button in ipairs(questRewardButtons) do
+            button.item = nil
+            button:Hide()
+        end
+        if frame.questRewardTBD then frame.questRewardTBD:Hide() end
+        if frame.questXPReward then frame.questXPReward:Hide() end
+        if frame.questMoneyReward then frame.questMoneyReward:Hide() end
+        if frame.questRewardSpellLabel then frame.questRewardSpellLabel:Hide() end
+        if frame.questRewardSpellButton then frame.questRewardSpellButton.spellID = nil frame.questRewardSpellButton:Hide() end
+        if frame.questRewardLeadsButton then frame.questRewardLeadsButton.link = nil frame.questRewardLeadsButton:Hide() end
+        FDJ.LayoutRepPills({}, cursorY, 0)
+        frame.questRewardSummary:SetText("")
+        local totalHeight = cursorY + 18
+        frame.questDetailContent:SetHeight(math.max(1, totalHeight))
+        FDJ.ApplyQuestDetailScroll("quest:" .. tostring(selectedDungeon) .. ":" .. tostring(selectedQuestFaction) .. ":" .. tostring(quest.id or quest.name), totalHeight)
+        UpdateScrollBarVisibility(frame.questDetailScroll, totalHeight)
+        return
+    end
 
     frame.questRewardHeader:ClearAllPoints()
     frame.questRewardHeader:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -rewardY)
@@ -11368,7 +11964,7 @@ RefreshQuestDetail = function()
     if quest.rewardHeader and quest.rewardHeader ~= "" then
 
         frame.questRewardHeader:SetText("|cffffd36b" .. (QuestField(quest.id, "rewardHeader", quest.rewardHeader) or quest.rewardHeader) .. "|r")
-    elseif #rewardItems > 0 then
+    elseif #rewardItems - (quest.leadsToItem and 1 or 0) > 0 then
         if quest.rewardChoice and #rewardItems > 1 then
             frame.questRewardHeader:SetText("|cffffd36b" .. L("CHOOSE_ONE_REWARD") .. "|r")
         else
@@ -11380,6 +11976,28 @@ RefreshQuestDetail = function()
     end
 
     local firstRewardY = rewardY + 20
+
+
+
+
+
+
+    if quest.rewardsTBD or quest.rewardsNote then
+        if not frame.questRewardTBD then
+            frame.questRewardTBD = frame.questDetailContent:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontNormal")
+            frame.questRewardTBD:SetJustifyH("LEFT")
+        end
+        frame.questRewardTBD:SetText(quest.rewardsTBD and L("REWARD_TBD") or FreeText(quest.rewardsNote))
+        FDJ.WarningFont(frame.questRewardTBD)
+        frame.questRewardTBD:SetWidth(detailWidth)
+        if frame.questRewardTBD.SetWordWrap then frame.questRewardTBD:SetWordWrap(true) end
+        frame.questRewardTBD:ClearAllPoints()
+        frame.questRewardTBD:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -firstRewardY)
+        frame.questRewardTBD:Show()
+        firstRewardY = firstRewardY + (frame.questRewardTBD:GetStringHeight() or 16) + 8
+    elseif frame.questRewardTBD then
+        frame.questRewardTBD:Hide()
+    end
     local rowsUsed = 0
 
     for i = 1, math.max(#questRewardButtons, #rewardItems) do
@@ -11408,7 +12026,7 @@ RefreshQuestDetail = function()
             else
                 r, g, b = QualityColor(item[3] or 3)
             end
-            button.name:SetText((itemName or item[2]) .. ((type(item[4]) == "number" and item[4] > 1) and (" \195\151" .. item[4]) or ""))
+            button.name:SetText((itemName or (item.page and BossName(item[2])) or item[2]) .. ((type(item[4]) == "number" and item[4] > 1) and (" \195\151" .. item[4]) or ""))
             button.name:SetTextColor(r, g, b)
             button:SetBackdropColor(unpack(theme.lootRow))
             button:SetBackdropBorderColor(unpack(theme.border))
@@ -11434,6 +12052,92 @@ RefreshQuestDetail = function()
     local summaryY = firstRewardY
     if #rewardItems > 0 then
         summaryY = firstRewardY + rowsUsed * 54 + 4
+    end
+    if frame.questRewardSpellLabel then frame.questRewardSpellLabel:Hide() end
+    if frame.questRewardSpellButton then frame.questRewardSpellButton.spellID = nil frame.questRewardSpellButton:Hide() end
+    if frame.questRewardLeadsButton then frame.questRewardLeadsButton.link = nil frame.questRewardLeadsButton:Hide() end
+    local rewardSpell = type(quest.rewardSpell) == "table" and tonumber(quest.rewardSpell[1]) or nil
+    if rewardSpell then
+        if not frame.questRewardSpellLabel then
+            frame.questRewardSpellLabel = frame.questDetailContent:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontBlack")
+            frame.questRewardSpellLabel:SetJustifyH("LEFT")
+        end
+        local LEARN = { enUS = "You will learn:", deDE = "Ihr erlernt:", frFR = "Vous apprendrez :", esES = "Aprenderás:",
+            itIT = "Imparerai:", ptBR = "Você aprenderá:", ruRU = "Вы изучите:", koKR = "배우게 될 주문:",
+            zhCN = "你将学会：", zhTW = "你將學會：" }
+        local lang = FDJ.GetLanguage and FDJ.GetLanguage() or "enUS"
+        frame.questRewardSpellLabel:SetText(LEARN[lang == "esMX" and "esES" or lang] or LEARN.enUS)
+        frame.questRewardSpellLabel:ClearAllPoints()
+        frame.questRewardSpellLabel:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -summaryY)
+        frame.questRewardSpellLabel:Show()
+        summaryY = summaryY + 20
+        local b = frame.questRewardSpellButton
+        if not b then
+            b = CreateFrame("Button", nil, frame.questDetailContent, "BackdropTemplate")
+            SetBackdrop(b, "Interface\\Buttons\\WHITE8X8", "Interface\\Tooltips\\UI-Tooltip-Border", 9, 2)
+            b.icon = b:CreateTexture(nil, "ARTWORK")
+            b.icon:SetSize(34, 34)
+            b.icon:SetPoint("LEFT", 6, 0)
+            b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+            b.name = b:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontNormalSmall")
+            b.name:SetPoint("LEFT", b.icon, "RIGHT", 8, 0)
+            b.name:SetPoint("RIGHT", -6, 0)
+            b.name:SetJustifyH("LEFT")
+            b:SetScript("OnEnter", function(self)
+                if not (self.spellID and GameTooltip) then return end
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                local ok = GameTooltip.SetSpellByID and pcall(GameTooltip.SetSpellByID, GameTooltip, self.spellID)
+                if not ok then GameTooltip:SetText(self.name:GetText() or "", 1, 1, 1) end
+                GameTooltip:Show()
+            end)
+            b:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+            b:SetScript("OnClick", function(self) FDJ.SpellCardClick(self) end)
+            frame.questRewardSpellButton = b
+        end
+        b.spellID = rewardSpell
+        local spellName, icon
+        if C_Spell and type(C_Spell.GetSpellName) == "function" then spellName = C_Spell.GetSpellName(rewardSpell) end
+        if not spellName and type(GetSpellInfo) == "function" then
+            local n, _, i = GetSpellInfo(rewardSpell)
+            spellName, icon = n, i
+        end
+        if not icon and C_Spell and type(C_Spell.GetSpellTexture) == "function" then icon = C_Spell.GetSpellTexture(rewardSpell) end
+        if not icon and type(GetSpellTexture) == "function" then icon = GetSpellTexture(rewardSpell) end
+        b.icon:SetTexture(icon or quest.rewardSpell[3] or "Interface\\Icons\\INV_Misc_QuestionMark")
+        b.name:SetText(spellName or quest.rewardSpell[2] or "")
+        b.name:SetTextColor(1.00, 0.82, 0.00)
+        b:SetSize(rewardWidth, 44)
+        b:SetBackdropColor(unpack(theme.lootRow))
+        b:SetBackdropBorderColor(unpack(theme.border))
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -summaryY)
+        b:Show()
+        summaryY = summaryY + 50
+    end
+    local rewardLeads = type(quest.rewardLeadsTo) == "table" and quest.rewardLeadsTo or nil
+    if rewardLeads then
+        local lb = frame.questRewardLeadsButton
+        if not lb then
+            lb = CreateFrame("Button", nil, frame.questDetailContent, "UIPanelButtonTemplate")
+            if FDJ.OwnFonts then FDJ.OwnFonts(lb) end
+            lb:SetSize(270, 24)
+            lb:SetScript("OnClick", function(self)
+                local link = self.link
+                if not link then return end
+                if link.chain and FDJ.OpenQuestChainStep then
+                    FDJ.OpenQuestChainStep(link.dungeon or selectedDungeon, link.chain, link.id)
+                elseif FDJ.OpenQuestPage then
+                    FDJ.OpenQuestPage(link.dungeon or selectedDungeon, link.id)
+                end
+            end)
+            frame.questRewardLeadsButton = lb
+        end
+        lb.link = rewardLeads
+        lb:SetText(L("LEADS_TO", QuestField(rewardLeads.id, "name", rewardLeads.name or L("NEXT_QUEST"))))
+        lb:ClearAllPoints()
+        lb:SetPoint("TOPLEFT", frame.questDetailContent, "TOPLEFT", 0, -summaryY)
+        lb:Show()
+        summaryY = summaryY + 31
     end
 
     local xp = GetLiveQuestXP(quest)
@@ -12018,11 +12722,11 @@ end
 
 
 
-function FDJ.SpreadMapPins(markers, count, size)
+function FDJ.SpreadMapPins(markers, count, size, onlyMarked)
     local gap, pins = size * 1.32, {}
     for i = 1, count do
         local m = markers[i]
-        if m and m.fdjPX and not m.altSpawn and m:IsShown() then
+        if m and m.fdjPX and not m.altSpawn and m:IsShown() and (not onlyMarked or m.fdjSpread) then
             m.fdjSX, m.fdjSY = m.fdjPX, m.fdjPY
             pins[#pins + 1] = m
         end
@@ -12585,7 +13289,11 @@ end
 FDJ.PlaceLivePosNote = function(name, panel, baseH)
     if not frame then return end
     local note = frame.dungeonMapLiveNote
-    if not (name and panel and FDJ.DungeonPosHas) or FDJ.DungeonPosHas(name) then
+
+
+
+    local noNote = { ["Barrow Deeps"] = true }
+    if not (name and panel and FDJ.DungeonPosHas) or FDJ.DungeonPosHas(name) or noNote[name] then
         if note then note:Hide() end
         return
     end
@@ -12890,6 +13598,7 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                     GameTooltip:SetText(self.bossName or "")
                     if self.rareText then GameTooltip:AddLine(self.rareText, 1, 0.82, 0) end
+                    if self.spawnText then GameTooltip:AddLine(self.spawnText, 1, 1, 1, true) end
                     if self.altSpawn then GameTooltip:AddLine(L("MAP_ALT_SPAWN"), 0.85, 0.85, 0.85) end
                     if self.questTitle then
                         GameTooltip:AddLine(self.questTitle, 1, 0.82, 0)
@@ -12950,6 +13659,7 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
 
 
             marker.rareText = nil
+            marker.spawnText = (bossRecord and not rpgHidden and FDJ.BossSpawnText and FDJ.BossSpawnText(bossRecord)) or nil
             if bossRecord and bossRecord.rare == true and not rpgHidden then
                 marker.rareText = (bossRecord.rareLabel and FDJ.RareLabelText and FDJ.RareLabelText(bossRecord.rareLabel)) or bossRecord.rareLabel or L("MAP_PIN_RARE")
             end
@@ -12986,6 +13696,7 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
             marker:SetAlpha(mapBoss.alt and 0.45 or 1)
             if mapBoss.alt then marker:SetFrameLevel(holder:GetFrameLevel() + 8) end
             marker:SetShown(size > 0)
+            marker.fdjSpread = mapBoss.spread and true or nil
             marker.fdjPX, marker.fdjPY = mapBoss.x * artW, mapBoss.y * artH
             if FDJ.WalkMapPin then FDJ.WalkMapPin(marker, mapBoss, artW, artH) end
         end
@@ -12993,7 +13704,7 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
     for i = shown + 1, #frame.dungeonMapBossMarkers do
         frame.dungeonMapBossMarkers[i]:Hide()
     end
-    if data.spreadPins and FDJ.SpreadMapPins then FDJ.SpreadMapPins(frame.dungeonMapBossMarkers, shown, size) end
+    if (data.spreadPins or data.spreadSome) and FDJ.SpreadMapPins then FDJ.SpreadMapPins(frame.dungeonMapBossMarkers, shown, size, not data.spreadPins) end
     if FDJ.RenderMapBossGroups then pcall(FDJ.RenderMapBossGroups, holder, data, floorIndex, artW, artH, size, selectedDungeon) end
 
 
@@ -13340,6 +14051,10 @@ FDJ.RenderCustomDungeonMap = function(data, floorIndex)
     end
 
 
+
+    frame.fdjMapArt = { holder = holder, w = artW, h = artH, floor = floorIndex }
+    if frame.fdjMapRipple and frame.fdjMapRipple.floor ~= floorIndex then frame.fdjMapRipple:Hide() end
+
     if FDJ.RenderMapQuestPins then
         pcall(FDJ.RenderMapQuestPins, selectedDungeon, floorIndex, holder, artW, artH, baseH, selectedQuestFaction)
     end
@@ -13371,6 +14086,8 @@ end
 
 SetMode = function(mode)
     if mode ~= "bosses" and mode ~= "quests" then return end
+    if mode == "quests" and DB[selectedDungeon] and DB[selectedDungeon].raidPage
+        and not (type(DB[selectedDungeon].quests) == "table" and #DB[selectedDungeon].quests > 0) then mode = "bosses" end
     if mode == "bosses" and not FDJ.PageHasBosses(selectedDungeon) then mode = "quests" end
 
     if mode == "quests" and FDJ.ResetChainSheen then FDJ.ResetChainSheen() end
@@ -13940,6 +14657,7 @@ RefreshHomeDungeonCards = function()
         local crop = DUNGEON_HOME_TEXCOORD[dungeonName] or { 0.03, 0.97, 0.05, 0.95 }
         card.art:SetTexCoord(crop[1], crop[2], crop[3], crop[4])
         if FDJ.ApplyHomeBottomBand then pcall(FDJ.ApplyHomeBottomBand, card, dungeonName) end
+        if FDJ.ApplyRealCardMark then pcall(FDJ.ApplyRealCardMark, card, dungeonName) end
         if card.previewIcon then card.previewIcon:Hide() end
 
         if dungeon.previewOnly and not card.comingSoon then
@@ -14022,6 +14740,15 @@ RefreshHomeDungeonCards = function()
     if FDJ.ApplyHomeEditChrome then pcall(FDJ.ApplyHomeEditChrome, frame) end
 end
 
+
+
+FDJ.RaidKillsChanged = function()
+    if not (frame and frame:IsShown()) then return end
+    local d = selectedDungeon and DB[selectedDungeon]
+    if not (d and d.raidPage) then return end
+    if frame.currentView == "dungeon" and RefreshBossList then pcall(RefreshBossList) end
+    if FDJ.MapPathMarkKills then pcall(FDJ.MapPathMarkKills) end
+end
 RefreshBossList = function()
     local dungeon = DB[selectedDungeon]
     local listY = 0
@@ -14170,6 +14897,8 @@ RefreshBossList = function()
         frame.bossCompactButton.text:SetText(L(compact and "LOOT_DETAILED" or "LOOT_COMPACT"))
     end
 
+
+    local weekDead = (dungeon.raidPage and FDJ.RaidWeekKilledBosses) and FDJ.RaidWeekKilledBosses(selectedDungeon) or nil
     for i = 1, math.max(#bossButtons, #dungeon.bosses) do
         local button = bossButtons[i]
 
@@ -14289,6 +15018,52 @@ RefreshBossList = function()
                 button.name:SetPoint("RIGHT", button.fdjFactionIcon, "LEFT", -4, 0)
             end
             if FDJ.ApplyResultQuestMark then FDJ.ApplyResultQuestMark(button, boss) end
+            if FDJ.ApplyBossRealMark then
+                pcall(FDJ.ApplyBossRealMark, button, dungeon.bosses[i], (type(dungeon.bosses[i]) == "table" and rawget(dungeon.bosses[i], "fdjDungeon")) or selectedDungeon, compact)
+            end
+
+
+
+
+
+            local dead = weekDead and type(dungeon.bosses[i]) == "table" and weekDead[dungeon.bosses[i].name] == true
+
+
+
+
+            if dead and not button.fdjDeadX then
+                local x = CreateFrame("Frame", nil, button)
+                x:SetFrameLevel(button:GetFrameLevel() + 4)
+                x:EnableMouse(true)
+                if x.SetMouseClickEnabled then pcall(x.SetMouseClickEnabled, x, false) end
+                x.tex = x:CreateTexture(nil, "OVERLAY")
+                x.tex:SetAllPoints()
+                x.tex:SetTexture("Interface\\RaidFrame\\ReadyCheck-NotReady")
+                x:SetScript("OnEnter", function(self)
+                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                    GameTooltip:SetText(L("RAID_KILLED_WEEK"), 1.00, 0.82, 0.00)
+                    GameTooltip:Show()
+                end)
+                x:SetScript("OnLeave", function() GameTooltip:Hide() end)
+                button.fdjDeadX = x
+            end
+            if button.fdjDeadX then
+                if dead then
+                    local s = compact and 14 or 22
+                    button.fdjDeadX:SetSize(s, s)
+                    button.fdjDeadX:ClearAllPoints()
+                    local coin = button.fdjRealMark and button.fdjRealMark:IsShown() and button.fdjRealMark
+                    if coin then
+                        button.fdjDeadX:SetPoint("RIGHT", coin, "LEFT", -4, 0)
+                    else
+                        button.fdjDeadX:SetPoint("RIGHT", button, "RIGHT", compact and -4 or -18, 0)
+                    end
+                    button.fdjDeadX:Show()
+                    if not coin then button.name:SetPoint("RIGHT", button.fdjDeadX, "LEFT", -6, 0) end
+                else
+                    button.fdjDeadX:Hide()
+                end
+            end
 
             if textList then
 
@@ -14528,6 +15303,22 @@ end
 
 
 
+
+
+
+
+
+FDJ.IsMountLoot = function(item)
+    if type(item) ~= "table" then return false end
+    local slot = type(item[3]) == "string" and item[3] or ""
+    if slot == "Mount" or slot:find("^Mount,") then return true end
+    local id = tonumber(item[1])
+    if id and id > 0 and C_Item and C_Item.GetItemInfoInstant then
+        local ok, _, _, _, _, _, classID, subclassID = pcall(C_Item.GetItemInfoInstant, id)
+        if ok and classID == 15 and subclassID == 5 then return true end
+    end
+    return false
+end
 FDJ.SortLootRange = function(list, first, last, byMobs, uniqueFirst)
     if type(list) ~= "table" or not first or not last or last - first < 1 then return end
     local slice = {}
@@ -14539,7 +15330,7 @@ FDJ.SortLootRange = function(list, first, last, byMobs, uniqueFirst)
             material = FDJ.IsLootMaterial(item) and 1 or 0,
             quality = type(item) == "table" and tonumber(item[4]) or 3,
             unique = (uniqueFirst and type(item) == "table" and FDJ.IsUniqueRecipe and FDJ.IsUniqueRecipe(item[1])) and 0 or 1,
-            pin = (type(item) == "table" and tonumber(item.lootFirst)) or 1000,
+            pin = (type(item) == "table" and tonumber(item.lootFirst)) or (FDJ.IsMountLoot(item) and 0.5) or 1000,
         }
         if byMobs then
             local source = type(item) == "table" and type(item[5]) == "string" and item[5] or ""
@@ -14686,6 +15477,7 @@ RefreshLoot = function()
     for _, row in ipairs(frame.lootChildRows or {}) do HideSearchItemHighlight(row) end
     local dungeon = DB[selectedDungeon]
     local boss = dungeon.bosses[selectedBoss]
+    if FDJ.ApplyGameItemSlots then pcall(FDJ.ApplyGameItemSlots, boss) end
     if FDJ.ShowResultQuest and FDJ.ShowResultQuest(boss) then return end
     if FDJ.FilterBossLoot then
         boss = FDJ.FilterBossLootForPage(boss)
@@ -14745,6 +15537,14 @@ RefreshLoot = function()
         elseif boss.trash then
             frame.selectedBossType:SetText(L("UNIQUE_TRASH"))
             frame.selectedBossType:Show()
+        elseif boss.creatureType and FDJ.BossCreatureType then
+
+
+
+
+
+            frame.selectedBossType:SetText(FDJ.BossCreatureType(boss) or "")
+            frame.selectedBossType:Show()
         else
             frame.selectedBossType:SetText("")
             frame.selectedBossType:Hide()
@@ -14801,7 +15601,7 @@ RefreshLoot = function()
             frame.bossLootNoteText:SetJustifyV("TOP")
             frame.bossLootNoteText:SetWordWrap(true)
         end
-        frame.bossLootNoteText:SetText(L(boss.lootNote))
+        frame.bossLootNoteText:SetText(L(boss.lootNote) .. (boss.lootNoteItemLabel and ("\n" .. L(boss.lootNoteItemLabel)) or ""))
         FDJ.WarningFont(frame.bossLootNoteText, true)
 
 
@@ -14812,6 +15612,121 @@ RefreshLoot = function()
         frame.bossLootNoteText:SetHeight(35)
         frame.bossLootNoteText:SetHeight(math.min(44, math.max(35, math.ceil((frame.bossLootNoteText:GetStringHeight() or 0) + 2))))
         frame.bossLootNoteText:Show()
+    end
+    if frame.bossLootNoteAbove then frame.bossLootNoteAbove:Hide() end
+    if boss.lootNoteAbove and not boss.fdjRPGHint then
+        if not frame.bossLootNoteAbove then
+            frame.bossLootNoteAbove = frame.selectedBossName:GetParent():CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlightSmall")
+            frame.bossLootNoteAbove:SetJustifyH("LEFT")
+        end
+        local t = frame.bossLootNoteAbove
+        t:ClearAllPoints()
+        t:SetPoint("BOTTOMLEFT", frame.selectedBossName, "TOPLEFT", 0, 3)
+        t:SetText(L(boss.lootNoteAbove))
+        FDJ.WarningFont(t, true)
+        t:SetTextColor(0.69, 0.063, 0.063)
+        t:Show()
+    end
+    if frame.bossLootNoteItem then frame.bossLootNoteItem:Hide() end
+    if boss.lootNoteItem and frame.bossLootNoteText and frame.bossLootNoteText:IsShown() then
+        if not frame.bossLootNoteItem then
+            local b = CreateFrame("Button", nil, frame.selectedBossDescription:GetParent())
+            b:SetSize(20, 20)
+            b:SetFrameLevel((b:GetParent():GetFrameLevel() or 1) + 5)
+            b.icon = b:CreateTexture(nil, "ARTWORK")
+            b.icon:SetAllPoints()
+            b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+            b:SetScript("OnEnter", function(self)
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                pcall(GameTooltip.SetHyperlink, GameTooltip, "item:" .. self.itemID)
+                if (GameTooltip:NumLines() or 0) == 0 then
+                    local name = (C_Item and C_Item.GetItemInfo and C_Item.GetItemInfo(self.itemID)) or self.itemID
+                    GameTooltip:AddLine(tostring(name), 1, 1, 1)
+                end
+                for i, line in ipairs(self.tips or {}) do
+                    if i == 1 then GameTooltip:AddLine(line, 1.00, 0.13, 0.13, true) else GameTooltip:AddLine(line, 1.00, 0.82, 0.00, true) end
+                end
+
+                if FDJ.BossNoteItemQuest and FDJ.BossNoteItemQuest(self.itemID) then GameTooltip:AddLine(L("PVP_CLICK_QUEST"), 0.25, 1.00, 0.25, true) end
+                GameTooltip:Show()
+            end)
+            b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            b:SetScript("OnClick", function(self)
+
+
+
+                if not (IsModifiedClick and IsModifiedClick("CHATLINK")) then
+                    local page, quest = nil, nil
+                    if FDJ.BossNoteItemQuest then page, quest = FDJ.BossNoteItemQuest(self.itemID) end
+                    if not (page and quest and FDJ.OpenQuestPage) then return end
+                    local from, bossIndex = nil, nil
+                    if FDJ.GetSelectedDungeon then from, bossIndex = FDJ.GetSelectedDungeon() end
+                    local function go() FDJ.OpenQuestPage(page, quest) end
+                    if from and FDJ.OpenFromPage and FDJ.OpenBossPage then
+                        FDJ.OpenFromPage(page, go, {
+                            text = function() return L("BACK_TO_BOSS") end,
+                            open = function() FDJ.OpenBossPage(from, bossIndex) end,
+                        })
+                    else
+                        go()
+                    end
+                    return
+                end
+                if not ChatEdit_InsertLink then return end
+                local id = self.itemID
+                local _, link = ItemInfo(id)
+                if link then ChatEdit_InsertLink(link) return end
+                if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+                if C_Timer and C_Timer.After then
+                    C_Timer.After(0.3, function()
+                        local _, later = ItemInfo(id)
+                        if later then ChatEdit_InsertLink(later) end
+                    end)
+                end
+            end)
+            frame.bossLootNoteItem = b
+        end
+        local b = frame.bossLootNoteItem
+        b.itemID = boss.lootNoteItem
+        b.tips = {}
+        for _, key in ipairs(type(boss.lootNoteItemTip) == "table" and boss.lootNoteItemTip or { boss.lootNoteItemTip }) do
+            b.tips[#b.tips + 1] = L(key)
+        end
+        if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, boss.lootNoteItem) end
+        b.icon:SetTexture(ItemIcon(boss.lootNoteItem))
+        b:ClearAllPoints()
+        if not frame.bossLootNoteMeasure then
+            frame.bossLootNoteMeasure = frame.selectedBossDescription:GetParent():CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlightSmall")
+            frame.bossLootNoteMeasure:Hide()
+        end
+        local m = frame.bossLootNoteMeasure
+        local font, size, flags = frame.bossLootNoteText:GetFont()
+        if font then m:SetFont(font, size, flags) end
+        m:SetText(boss.lootNoteItemLabel and L(boss.lootNoteItemLabel) or L(boss.lootNote))
+        local lineH = math.max(10, m:GetStringHeight() or 12)
+        local lines = boss.lootNoteItemLabel and 2 or 1
+        b:SetPoint("LEFT", frame.bossLootNoteText, "TOPLEFT", math.ceil(m:GetStringWidth() or 0) + 5, -((lines - 0.5) * lineH))
+        b:Show()
+    end
+
+
+
+
+
+    if frame.bossLootStepsText then frame.bossLootStepsText:Hide() end
+    if boss.lootSteps and #(boss.loot or {}) == 0 then
+        if not frame.bossLootStepsText then
+            frame.bossLootStepsText = frame.lootScroll:GetParent():CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlight")
+            frame.bossLootStepsText:SetJustifyH("LEFT")
+            frame.bossLootStepsText:SetJustifyV("TOP")
+            frame.bossLootStepsText:SetWordWrap(true)
+            if frame.bossLootStepsText.SetSpacing then frame.bossLootStepsText:SetSpacing(7) end
+        end
+        frame.bossLootStepsText:ClearAllPoints()
+        frame.bossLootStepsText:SetPoint("TOPLEFT", frame.lootScroll, "TOPLEFT", 4, -4)
+        frame.bossLootStepsText:SetPoint("RIGHT", frame.lootScroll, "RIGHT", -4, 0)
+        frame.bossLootStepsText:SetText(L(boss.lootSteps))
+        frame.bossLootStepsText:Show()
     end
 
     if FDJ.RPGDoneButton then pcall(FDJ.RPGDoneButton, frame, boss.fdjRPGHint and selectedDungeon or nil) end
@@ -16213,19 +17128,33 @@ local function CreateGlobalSearchUI()
         end
 
 
-        for _, dungeonName in ipairs(ORDER or {}) do
+
+
+
+
+
+        local searchPages = {}
+        for _, name in ipairs(ORDER or {}) do searchPages[#searchPages + 1] = name end
+        for _, raid in ipairs(type(FDJ.RAIDS) == "table" and FDJ.RAIDS or {}) do
+            if raid.page and DB[raid.page] then searchPages[#searchPages + 1] = raid.page end
+        end
+
+
+        for _, dungeonName in ipairs(searchPages) do
             local dungeon = DB[dungeonName]
             if dungeon and not SearchSkipsDungeon(dungeonName) then
                 local localizedDungeon = DungeonName(dungeonName)
                 local aliases = DUNGEON_SEARCH_ALIASES[dungeonName]
                 local aliasText = aliases and table.concat(aliases, " ") or ""
+                local raidArt, raidCoord, raidSub
+                if dungeon.raidPage and FDJ.RaidSearchLook then raidArt, raidCoord, raidSub = FDJ.RaidSearchLook(dungeonName) end
                 AddSearchCandidate(results, {
                     kind = "dungeon",
                     dungeonName = dungeonName,
                     displayName = localizedDungeon,
-                    subText = DungeonField(dungeonName, "location", dungeon.location or ""),
-                    icon = DUNGEON_HOME_ART[dungeonName] or dungeon.icon,
-                    texCoord = DUNGEON_HOME_TEXCOORD[dungeonName],
+                    subText = raidSub or DungeonField(dungeonName, "location", dungeon.location or ""),
+                    icon = DUNGEON_HOME_ART[dungeonName] or dungeon.icon or raidArt,
+                    texCoord = DUNGEON_HOME_TEXCOORD[dungeonName] or raidCoord,
                 }, query, -30, localizedDungeon, dungeonName, aliasText)
 
 
@@ -17139,6 +18068,7 @@ local function CreateMainFrame()
             FDJ.RenderCustomDungeonMap(mapData, floor)
         end
         FDJ.ApplyDungeonMapFocus()
+        if FDJ.RippleDungeonMapSpot then pcall(FDJ.RippleDungeonMapSpot, floor, spot.x, spot.y) end
     end
     FDJ.OpenQuestPage = function(dungeonName, questID)
         if not DB[dungeonName] then return end
@@ -17270,7 +18200,7 @@ local function CreateMainFrame()
     frame.dungeonBackgroundArt = content:CreateTexture(nil, "BACKGROUND", nil, -4)
     frame.dungeonBackgroundArt:SetAllPoints(content)
     frame.dungeonBackgroundArt:SetTexture(
-        "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HallOfThanes.tga"
+        "Interface\\AddOns\\ForeverDungeonJournal\\Media\\HallOfThanes.blp"
     )
     frame.dungeonBackgroundArt:SetTexCoord(0, 1, 0, 1)
     frame.dungeonBackgroundArt:SetAlpha(0)
@@ -18104,6 +19034,35 @@ local function CreateMainFrame()
     frame.questNoteItemButton.fdjBossJump = true
     frame.questNoteItemButton:Hide()
 
+
+
+
+
+
+    frame.questNoteSpellButton = CreateFrame("Button", nil, frame.questDetailContent, "BackdropTemplate")
+    frame.questNoteSpellButton:SetSize(210, 34)
+    SetBackdrop(frame.questNoteSpellButton, "Interface\\Buttons\\WHITE8X8", "Interface\\Tooltips\\UI-Tooltip-Border", 9, 2)
+    frame.questNoteSpellButton.icon = frame.questNoteSpellButton:CreateTexture(nil, "ARTWORK")
+    frame.questNoteSpellButton.icon:SetSize(26, 26)
+    frame.questNoteSpellButton.icon:SetPoint("LEFT", 5, 0)
+    frame.questNoteSpellButton.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    frame.questNoteSpellButton.name = frame.questNoteSpellButton:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontNormalSmall")
+    frame.questNoteSpellButton.name:SetPoint("LEFT", frame.questNoteSpellButton.icon, "RIGHT", 7, 0)
+    frame.questNoteSpellButton.name:SetPoint("RIGHT", -6, 0)
+    frame.questNoteSpellButton.name:SetJustifyH("LEFT")
+    frame.questNoteSpellButton:SetScript("OnEnter", function(self)
+        if not (self.spellID and GameTooltip) then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        local ok = GameTooltip.SetSpellByID and pcall(GameTooltip.SetSpellByID, GameTooltip, self.spellID)
+        if not ok then GameTooltip:SetText(self.name:GetText() or "", 1, 1, 1) end
+        GameTooltip:Show()
+    end)
+    frame.questNoteSpellButton:SetScript("OnLeave", function()
+        if GameTooltip then GameTooltip:Hide() end
+    end)
+    frame.questNoteSpellButton:SetScript("OnClick", function(self) FDJ.SpellCardClick(self) end)
+    frame.questNoteSpellButton:Hide()
+
     frame.noQuestMessage = questInset:CreateFontString(nil, "OVERLAY")
     frame.noQuestMessage:SetPoint("TOPLEFT", 16, -82)
     frame.noQuestMessage:SetPoint("RIGHT", -16, 0)
@@ -18555,6 +19514,14 @@ local function CreateMainFrame()
 
 
         local currentDungeon = CurrentDungeon()
+
+
+
+
+        if not currentDungeon and FDJ.CurrentRaidPage then
+            local okR, page = pcall(FDJ.CurrentRaidPage)
+            if okR and page then currentDungeon = page end
+        end
         if currentDungeon and DB[currentDungeon] and not DB[currentDungeon].previewOnly then
             SelectDungeon(currentDungeon)
         elseif sessionLastView == "dungeon" and DB[selectedDungeon] then

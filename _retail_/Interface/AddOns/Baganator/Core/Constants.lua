@@ -13,7 +13,7 @@ addonTable.Constants = {
   IsEra = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC,
   IsClassic = WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE,
 
-  IsMidnight = select(4, GetBuildInfo()) >= 120000,
+  IsPrivateSVs = build >= 120200,
 
   MaxRecents = 20,
   MaxRecentsTabs = 5,
@@ -95,6 +95,9 @@ addonTable.Constants.Events = {
   "HighlightGuildTabItems",
   "ClearHighlightGuildTab",
 
+  "LockItemsModeStart",
+  "LockItemsModeFinish",
+
   "PluginsUpdated",
 
   "TransferCancel",
@@ -107,6 +110,7 @@ addonTable.Constants.Events = {
   "BankViewChanged",
 
   "ItemContextChanged", -- Baganator specific context highlighting
+  "ItemLockUpdate",
 
   "ItemSpellTargeted", -- Lockpicking (probably)
   "ItemSpellUsed", -- Right-click item spell (maybe)

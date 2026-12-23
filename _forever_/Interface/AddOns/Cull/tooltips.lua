@@ -332,6 +332,7 @@ end
 
 -- id may be a list; source is the kind it derives from, which ends mount and spell cycles.
 local function Collect(tooltip, id, kind, source)
+    if Unreadable(id) then return false end
     if type(id) == "table" and #id == 1 then id = id[1] end
     local changed = AddLine(tooltip, id, kind)
     if not IsStringOrNumber(id) then return changed end

@@ -48,7 +48,7 @@ local WHISPER_EVENT = "CHAT_MSG_WHISPER"
 LFGF.WHISPERS_TAB_TITLE = L.WHISPERS_TAB_TITLE
 
 -- The title of the one section on that tab, above the log. Parallel in shape
--- to the Filters tab's "Find groups by role", whose header carries Reset
+-- to the Filters tab's "Find groups", whose header carries Reset
 -- filters where this one carries Clear chat (core/filterpanel.lua). Ours, not a
 -- GlobalString: English unless a language pack replaces it (core/locale.lua).
 LFGF.WHISPERS_SECTION_TITLE = L.WHISPERS_SECTION_TITLE
@@ -120,15 +120,21 @@ LFGF.WHISPER_TOOLTIP_MAX_CHARS = TOOLTIP_MAX_CHARS
 ---     needs a playerLocation that IsChatLineID (:1479-1490), so this is what
 ---     puts REPORT PLAYER in the menu, against this very whisper.
 ---   * guid -- the 12th, which is what a playerLocation is built from.
----   * chatType "WHISPER", which UnitPopupPopoutChatButtonMixin:CanShow tests
----     for (:412-424), earning Pop Out Chat a place.
+--- And NOT chatType "WHISPER": UnitPopupPopoutChatButtonMixin:CanShow tests for
+--- it (:412-424), and without it the menu has no Move to Whisper Window, a
+--- chat action LFG Forever does not offer (.claude/rules/whisper-popup.md).
+--- Blizzard's Whisper opens LFG Forever's whisper popup while Whisper in a
+--- popup is on (the shared modifier, core/playerrow.lua).
 ---
 --- In chat-messaging lockdown the sender's name cannot be read, and the menu
 --- does not open at all (Row.OpenMenu says why).
 ---
---- SET NOTE, LAST: LFG Forever's own (LFGF.AddSetNoteEntry,
---- core/playernotes.lua), for the sender, with the whisper's GUID, by the
---- author's decision (2026-11-27). .claude/rules/player-notes.md
+--- VIEW CHARACTER ARMORY, VIEW WARCRAFT LOGS, THEN RATE A PLAYER, LAST:
+--- LFG Forever's own, for the sender (LFGF.AddArmoryEntry, core/main.lua,
+--- .claude/rules/armory-link.md; LFGF.AddWarcraftLogsEntry, core/main.lua,
+--- .claude/rules/warcraft-logs-link.md; LFGF.AddRatePlayerEntry,
+--- core/playernotes.lua, with the whisper's GUID,
+--- .claude/rules/rate-a-player.md).
 local function ShowRowMenu(row)
 	local entry = row.entry
 	if not entry then
@@ -137,11 +143,12 @@ local function ShowRowMenu(row)
 
 	local guid = LFGF.Readable(entry.guid, nil)
 	Row.OpenMenu(row, entry.name, {
-		chatType = "WHISPER",
 		lineID = LFGF.Readable(entry.lineID, nil),
 		guid = guid,
 	}, function(rootDescription)
-		LFGF.AddSetNoteEntry(rootDescription, entry.name, guid)
+		LFGF.AddArmoryEntry(rootDescription, entry.name)
+		LFGF.AddWarcraftLogsEntry(rootDescription, entry.name)
+		LFGF.AddRatePlayerEntry(rootDescription, entry.name, guid)
 	end)
 end
 

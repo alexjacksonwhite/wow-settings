@@ -119,6 +119,12 @@ local function categorizeGroup(spellGroup, levelGroup, playerLevel)
                         hasReqs = hasReqs and wt.isAbilityKnown(reqId)
                     end
                 end
+                if spell.skills then
+                    for _, req in ipairs(spell.skills) do
+                        local skill = C_SkillInfo.GetSkillLineInfoByID(req.skill)
+                        hasReqs = hasReqs and (skill and skill.rank or 0) >= req.level
+                    end
+                end
                 categoryKey = hasReqs and wt.AVAILABLE_KEY or wt.MISSINGREQS_KEY
             end
 
@@ -203,9 +209,8 @@ local function categorizeWeaponSkills(playerLevel)
     end
 end
 
--- One wrapper per weapon skill over the shared spellInfo; view-specific fields live on the
--- wrapper, never on spellInfo (the flat view references it too). Stashed unfiltered; applyFilter
--- rebuilds wt.weaponGroupedData from a filtered subset.
+-- grouped views share one wrapper per skill
+-- flat view uses spellInfo directly
 local function buildGroupedWeaponData(playerLevel, isLevelUpEvent)
     wipe(wt.weaponGroupedData)
     wt.weaponWrapperById = {}
@@ -391,11 +396,11 @@ local function filterCategoryData(categoryData, resultsList)
             if hasMatchingSpells then
                 filteredSpells = filteredFamilies
             end
-        else
+        elseif (category.key ~= wt.KNOWN_KEY and category.key ~= wt.KNOWN_PET_KEY or wt.ShowKnownAbilities())
+            and (category.key ~= wt.WEAPON_KNOWN_KEY or WT_ShowKnownWeaponSkills) then
             -- Normal spells
             for _, s in ipairs(categoryEntry.spells) do
-                if matchesFilter(s.searchText) and not
-                    (category.key == wt.WEAPON_KNOWN_KEY and not WT_ShowKnownWeaponSkills) then
+                if matchesFilter(s.searchText) then
                     tinsert(filteredSpells, s)
                     filteredCost = filteredCost + s.cost
                     hasMatchingSpells = true
@@ -415,6 +420,7 @@ local function filterCategoryData(categoryData, resultsList)
                     if family and #family.spells > 0 then
                         tinsert(resultsList, {
                             formattedName = family.localFamily,
+                            family = englishFamily,
                             isHeader = true,
                             cost = family.cost
                         })
@@ -505,9 +511,6 @@ function wt.applyFilter()
     filterCategoryData(wt.spellCategoryData, wt.spellListData)
     filterCategoryData(wt.weaponCategoryData, wt.weaponListData)
 
-    -- Only ONE grouped assembler may run per pass: each stamps wrapper.indent on the
-    -- shared wrappers, so assembling both would clobber the other's indents. Assemble
-    -- exactly the grouped view that is currently selected.
     local mode = WT_WeaponGrouping
     if mode == "weaponskill" then
         buildFilteredSkillGroupedData()

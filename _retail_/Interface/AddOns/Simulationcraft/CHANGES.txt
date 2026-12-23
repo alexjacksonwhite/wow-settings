@@ -1,10 +1,10 @@
-lightweight tag d0f225560949681d1eb5ce693ab7557a3c02064c 12.1.5-05
+lightweight tag 52b37fef19ff1eba6eaf6336d93efdd735489459 12.1.7-01
 Author:	Dave Hendler <sollaires@gmail.com>
-Date:	Fri Nov 20 15:26:50 2026 -0800
+Date:	Mon Dec 7 14:50:09 2026 -0800
 
-commit d0f225560949681d1eb5ce693ab7557a3c02064c
+commit 52b37fef19ff1eba6eaf6336d93efdd735489459
 Author: Dave Hendler <sollaires@gmail.com>
-Date:   Fri Nov 20 15:26:50 2026 -0800
+Date:   Mon Dec 7 14:50:09 2026 -0800
 
-    Handle the API changes Blizz made to stop layer jumping forever addons
+    Update version for 12.1.7 to avoid out-of-date warning
 

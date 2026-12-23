@@ -41,6 +41,9 @@ local PauseCheck
 -- and whether the Update is inside of a BoE Item right now
 local PauseRestoresFilters, InsideUnboundItem
 local RecursiveGroupRequirementsFilter, GroupFilter, GroupVisibilityFilter, ThingVisibilityFilter, TrackableFilter
+local WipeFilterCache
+-- Whether Bounties are listed (the Show Bounties setting)
+local ShowBounties
 local FilterSet, FilterGet, Filters_ItemUnbound, ItemUnboundSetting
 --- @type function,function,function,function
 local SetGroupVisibility, SetThingVisibility, BaseSetGroupVisibility, BaseSetThingVisibility
@@ -71,7 +74,7 @@ local function Visibility_Total_Thing(group)
 	end
 end
 local function Visibility_Cost(group)
-	if group.costTotal > 0 then
+	if (group.costTotal or 0) > 0 then
 		-- app.PrintDebug("SGV.cost",group.hash,visible,group.costTotal)
 		return true
 	end
@@ -94,6 +97,18 @@ local function Visibility_Trackable_Thing(group)
 		return visible and 2 or nil
 	end
 end
+-- A Bounty (isBounty) is listed like an Objective: it shows (and keeps what it is inside of in the list) without
+-- counting toward any total, so players can find it and report what it drops
+local function Visibility_Bounty_Group(group)
+	if ShowBounties and group.isBounty then
+		return (not group.saved or GroupVisibilityFilter(group)) and 2 or nil
+	end
+end
+local function Visibility_Bounty_Thing(group)
+	if ShowBounties and group.isBounty then
+		return (not group.saved or ThingVisibilityFilter(group)) and 2 or nil
+	end
+end
 local function Visibility_Custom(group)
 	if group.OnSetVisibility then
 		return group:OnSetVisibility()
@@ -113,6 +128,8 @@ if app.__perf then
 	Visibility_Trackable_Group = app.__perf.CaptureFunction(Visibility_Trackable_Group, "Visibility_Trackable_Group", "app.Modules.DataHandling")
 	Visibility_Trackable_Thing = app.__perf.CaptureFunction(Visibility_Trackable_Thing, "Visibility_Trackable_Thing", "app.Modules.DataHandling")
 	Visibility_Custom = app.__perf.CaptureFunction(Visibility_Custom, "Visibility_Custom", "app.Modules.DataHandling")
+	Visibility_Bounty_Group = app.__perf.CaptureFunction(Visibility_Bounty_Group, "Visibility_Bounty_Group", "app.Modules.DataHandling")
+	Visibility_Bounty_Thing = app.__perf.CaptureFunction(Visibility_Bounty_Thing, "Visibility_Bounty_Thing", "app.Modules.DataHandling")
 	Visibility_LootMode = app.__perf.CaptureFunction(Visibility_LootMode, "Visibility_LootMode", "app.Modules.DataHandling")
 end
 local GroupVisibilityChecks = {
@@ -121,6 +138,7 @@ local GroupVisibilityChecks = {
 	Visibility_Cost,
 	Visibility_Upgrade,
 	Visibility_Trackable_Group,
+	Visibility_Bounty_Group,
 	Visibility_Custom,
 }
 local ThingVisibilityChecks = {
@@ -129,6 +147,7 @@ local ThingVisibilityChecks = {
 	Visibility_Cost,
 	Visibility_Upgrade,
 	Visibility_Trackable_Thing,
+	Visibility_Bounty_Thing,
 	Visibility_Custom,
 }
 -- Local caches for some heavily used functions within updates
@@ -138,10 +157,13 @@ local function CacheFilterFunctions()
 	FilterGet = FilterApi.Get
 	Filters_ItemUnbound = FilterApi.Filters.ItemUnbound
 	ItemUnboundSetting = FilterGet.ItemUnbound()
-	RecursiveGroupRequirementsFilter = app.RecursiveGroupRequirementsFilter
+	-- (the walk up from each group is kept for the rest of the Update, see Cached Recursive Filters in Filter)
+	RecursiveGroupRequirementsFilter = FilterApi.Filters.CachedRecursiveGroupRequirementsFilter
+	WipeFilterCache = FilterApi.WipeCache
 	GroupFilter = app.GroupFilter
 	GroupVisibilityFilter, ThingVisibilityFilter = app.GroupVisibilityFilter, app.CollectedItemVisibilityFilter
 	TrackableFilter = app.ShowTrackableThings
+	ShowBounties = app.Settings:Get("Show:Bounties")
 	DefaultGroupVisibility, DefaultThingVisibility = app.DefaultGroupFilter(), app.DefaultThingFilter()
 	-- app.PrintDebug("CacheFilterFunctions","DG",DefaultGroupVisibility,"DT",DefaultThingVisibility)
 	-- app.PrintDebug("ItemUnboundSetting",ItemUnboundSetting)
@@ -209,6 +231,15 @@ BaseSetThingVisibility = function(parent, group)
 		end
 	end
 end
+-- Whether a missing 'progress' and 'total' read as 0 for Things with this metatable, which is so unless their Class
+-- has its own functions for them. For those Things a 0 is not kept on the Thing: nearly every Thing has one or both
+-- at 0, and a field on each of them costs memory
+local ReadsZeroWhenMissing = setmetatable({}, { __mode = "k", __index = function(t, meta)
+	local class, zero = meta.__class, app.BaseClass.__class.total
+	local result = class and class.progress == zero and class.total == zero or false
+	t[meta] = result
+	return result
+end })
 local function UpdateGroup(group, parent)
 	group.visible = nil
 
@@ -251,10 +282,18 @@ local function UpdateGroup(group, parent)
 
 		-- Set the total/progress on the group
 		-- if debug then print("UG.prog",progress,total,group.collectible) end
-		group.progress = progress
-		group.total = total
-		group.costTotal = isCost and 1 or 0
-		group.upgradeTotal = group.isUpgrade and 1 or 0
+		local meta = getmetatable(group)
+		if meta and ReadsZeroWhenMissing[meta] then
+			group.progress = progress > 0 and progress or nil
+			group.total = total > 0 and total or nil
+		else
+			group.progress = progress
+			group.total = total
+		end
+		-- (the cost and upgrade counters are only kept on the group while above 0: a missing one reads as 0,
+		-- and most groups have neither, so a field on each of them costs memory)
+		group.costTotal = isCost and 1 or nil
+		group.upgradeTotal = group.isUpgrade and 1 or nil
 
 		-- Check if this is a group
 		local g = group.g
@@ -295,10 +334,15 @@ local function UpdateGroup(group, parent)
 
 		-- Increment the parent group's totals if the group is not ignored for sources
 		if parent and not group.sourceIgnored then
-			parent.total = parent.total + group.total
-			parent.progress = parent.progress + group.progress
-			parent.costTotal = parent.costTotal + group.costTotal
-			parent.upgradeTotal = parent.upgradeTotal + group.upgradeTotal
+			-- (a group can show its own progress without adding it to its parent's, e.g. a popout's Quest Chain)
+			if not group.skipParentTotal then
+				local groupTotal, groupProgress = group.total, group.progress
+				if groupTotal > 0 then parent.total = parent.total + groupTotal end
+				if groupProgress > 0 then parent.progress = parent.progress + groupProgress end
+			end
+			local cost, upgrade = group.costTotal or 0, group.upgradeTotal or 0
+			if cost > 0 then parent.costTotal = (parent.costTotal or 0) + cost end
+			if upgrade > 0 then parent.upgradeTotal = (parent.upgradeTotal or 0) + upgrade end
 		-- else
 			-- print("Ignoring progress/total",group.progress,"/",group.total,"for group",group.text)
 		end
@@ -435,6 +479,7 @@ app.UpdateGroups = UpdateGroups;
 local GetTimePreciseSec = GetTimePreciseSec;
 local TopLevelUpdateGroup = function(group, forceShow)
 	-- TODO: Switch to using the DataHandling function "TopLevelUpdateGroup"
+	if not SetThingVisibility then return end	-- filters aren't cached before OnStartup (see below)
 	group.TLUG = GetTimePreciseSec()
 	group.progress = 0;
 	group.total = 0;
@@ -461,10 +506,19 @@ local function AdjustParentProgress(group, progChange, totalChange, costChange, 
 	if not parent then return end
 
 	-- app.PrintDebug("APP:",parent.progress,progChange,parent.total,totalChange,costChange,upgradeChange,app:SearchLink(parent))
+	if group.skipParentTotal then
+		totalChange, progChange = 0, 0
+	end
 	parent.total = parent.total + totalChange
 	parent.progress = parent.progress + progChange
-	parent.costTotal = parent.costTotal + costChange
-	parent.upgradeTotal = parent.upgradeTotal + upgradeChange
+	if costChange ~= 0 then
+		local cost = (parent.costTotal or 0) + costChange
+		parent.costTotal = cost ~= 0 and cost or nil
+	end
+	if upgradeChange ~= 0 then
+		local upgrade = (parent.upgradeTotal or 0) + upgradeChange
+		parent.upgradeTotal = upgrade ~= 0 and upgrade or nil
+	end
 	-- Assign cost cache
 	-- app.PrintDebug("END:",parent.progress,parent.total)
 	-- verify visibility of the group, always a 'group' since it is already a parent of another group, as long as it's not the root window data
@@ -490,7 +544,12 @@ end
 
 -- For directly applying the full Update operation for the top-level data group within a window
 local function TopLevelUpdateGroup(group, forceShow)
+	-- The filters are only cached on OnStartup, which waits for the database to load (progressively by default).
+	-- Other addons can search through ATT before that (e.g. item overlays at login): leave the group as it is until then
+	if not SetThingVisibility then return end
 	group.TLUG = GetTimePreciseSec()
+	-- (results of the filters from before this Update may be out of date by now)
+	if WipeFilterCache then WipeFilterCache() end
 	group.progress = 0;
 	group.total = 0;
 	group.costTotal = nil
@@ -560,10 +619,10 @@ local function DirectGroupUpdate(group)
 		return
 	end
 	local prevTotal, prevProg, prevCost, prevUpgrade
-		= group.total, group.progress, group.costTotal, group.upgradeTotal
+		= group.total, group.progress, group.costTotal or 0, group.upgradeTotal or 0
 	TopLevelUpdateGroup(group)
 	local progChange, totalChange, costChange, upgradeChange
-		= group.progress - prevProg, group.total - prevTotal, group.costTotal - prevCost, group.upgradeTotal - prevUpgrade
+		= group.progress - prevProg, group.total - prevTotal, (group.costTotal or 0) - prevCost, (group.upgradeTotal or 0) - prevUpgrade
 	-- Something to change for a visible group prior to the DGU or changed in visibility
 	if progChange ~= 0 or totalChange ~= 0 or costChange ~= 0 or upgradeChange ~= 0 then
 		local isHidden = not group.visible
@@ -613,12 +672,18 @@ app.AdjustParentProgress = AdjustParentProgress
 --   * the totals and visibility inside the group are incomplete
 --   * a DirectGroupUpdate inside the group's window is kept in 'update.deferred' for the caller to run afterwards
 local SliceStarted, SliceBudget, SliceCalls, CancellingUpdate = 0, 0, 0, nil
+-- The pausable Update which is running right now: counts the groups it has reached (in steps of 50)
+local SliceUpdate
+-- How many groups the last complete pausable Update of a top-level group reached, which is what the progress of
+-- its next one is measured against
+local LastGroupCounts = setmetatable({}, { __mode = "k" })
 local function CheckPause()
 	if CancellingUpdate then return true end
 	-- only look at the clock every so often
 	SliceCalls = SliceCalls + 1
 	if SliceCalls >= 50 then
 		SliceCalls = 0
+		SliceUpdate.count = SliceUpdate.count + 50
 		if debugprofilestop() - SliceStarted >= SliceBudget then
 			c_yield()
 			return CancellingUpdate
@@ -660,6 +725,24 @@ app.CancelPausableUpdate = CancelPausableUpdate
 -- Whether the Update which is running right now can pause. A group's OnUpdate which has a lot to do
 -- should then leave that for later instead (see RunAfterPausedUpdates), since it cannot be paused itself
 app.IsUpdatePausable = function() return PauseCheck ~= nil end
+-- For the OnUpdate of a group which has a lot to do before the Update can go on (building what it lists): pauses
+-- the Update right here once its time for this frame is up. Not from inside a pcall.
+-- Returns true when the Update was cancelled in the meantime: whatever was being built is to be dropped then, the
+-- next Update asks for it again. Does nothing in an Update which is done in one go.
+app.PauseUpdateIfDue = function()
+	if PauseCheck ~= CheckPause then return end
+	if CancellingUpdate then return true end
+	if debugprofilestop() - SliceStarted >= SliceBudget then
+		c_yield()
+		return CancellingUpdate
+	end
+end
+-- Whether PauseUpdateIfDue would pause (or say that the Update was cancelled) right now. For what has to put
+-- something away before it can pause, and doesn't want to do that for nothing.
+app.IsUpdatePauseDue = function()
+	if PauseCheck ~= CheckPause then return end
+	return CancellingUpdate or debugprofilestop() - SliceStarted >= SliceBudget
+end
 -- A full Update of the group which yields the coroutine it is running in (not from inside a pcall) each time
 -- 'isDue' returns true, e.g. a search result built in the background. 'isDue' is called for each group it reaches
 app.TopLevelUpdateGroupPausable = function(group, forceShow, isDue)
@@ -707,10 +790,18 @@ app.StartPausableUpdate = function(group)
 		window = window,
 		group = group,
 		co = c_create(function() TopLevelUpdateGroup(group) end),
+		count = 0,
 	}
 	PausedUpdates[window] = update
 	PausedUpdateCount = PausedUpdateCount + 1
 	return update
+end
+-- Returns about how far along a pausable Update is, as a whole number from 0 to 99, or nil when that isn't known
+-- (no earlier Update of the same group to measure it against). Changed filters or content can make it jump.
+app.GetPausableUpdatePercent = function(update)
+	local last = LastGroupCounts[update.group]
+	if not last then return end
+	return math.min(99, math.floor(100 * update.count / last))
 end
 -- Runs a pausable Update for 'budgetMs' milliseconds, or to its end without a budget.
 -- Returns true once the Update is complete
@@ -720,10 +811,15 @@ app.ContinuePausableUpdate = function(update, budgetMs)
 	if c_running() == update.co then return end
 	local check
 	if budgetMs then
-		SliceStarted, SliceBudget, SliceCalls = debugprofilestop(), budgetMs, 0
+		-- (SliceCalls carries over from the last slice, so that no groups are missing from the count)
+		SliceStarted, SliceBudget, SliceUpdate = debugprofilestop(), budgetMs, update
 		check = CheckPause
+	else
+		-- (the rest is done without counting)
+		update.uncounted = true
 	end
 	if ResumeUpdate(update, check) then
+		if not update.uncounted and update.count > 0 then LastGroupCounts[update.group] = update.count end
 		ReleaseUpdate(update)
 		return true
 	end
@@ -825,6 +921,11 @@ local function UpdateSearchResults(searchResults, updateFunc, keepSearchCache)
 			-- app.PrintDebug(window.Suffix)
 			SearchForSpecificGroups(found, window.data, hashes)
 		end
+	end
+	-- and the copies in the Shortcuts of the Main list, which aren't the groups in the database
+	local shortcuts = app.GetShortcutsGroup and app.GetShortcutsGroup()
+	if shortcuts and shortcuts.visible then
+		SearchForSpecificGroups(found, shortcuts, hashes)
 	end
 
 	-- apply direct updates to all found groups
@@ -1088,6 +1189,19 @@ local MergeFuncByKeyClone = setmetatable({
 }, { __index = function(t,key)
 	return Assign_Direct
 end})
+-- The two fields of a single ID and of a list of them are one property (see app.SINGLE_ID_FIELDS): when merging one of
+-- them, the other can't stay next to it (or isn't missing when the other one is there)
+for one,many in pairs(app.SINGLE_ID_FIELDS) do
+	for field,other in pairs({ [one] = many, [many] = one }) do
+		MergeFuncByKey[field] = function(g, k, v)
+			g[k] = v
+			if rawget(g, other) ~= nil then g[other] = nil end
+		end
+		MergeFuncByKeyNoReplace[field] = function(g, k, v)
+			if rawget(g, k) == nil and rawget(g, other) == nil then g[k] = v end
+		end
+	end
+end
 -- have merge skip fields do nothing
 for k,v in pairs(MergeSkipFields) do
 	MergeFuncByKey[k] = app.EmptyFunction
@@ -1163,6 +1277,11 @@ app.MergeProperties = MergeProperties
 -- The base logic for turning a Table of data into an 'object' that provides dynamic information concerning the type of object which was identified
 -- based on the priority of possible key values
 -- TODO: this priority-based object creation will move to Classes/base.lua -- CloneClassInstance does not suffice in its current state
+-- A caller which creates a lot of objects inside of a coroutine (the Mini List building a zone) can set a function
+-- which is called for each group whose content is being created, to yield from once its time for the frame is up.
+-- It has to take itself away again before it yields: whatever else creates objects meanwhile isn't in that coroutine
+local CreateObjectPause
+app.SetCreateObjectPause = function(pause) CreateObjectPause = pause end
 local function CreateObject(t, rootOnly)
 	-- app.PrintDebug("CO",t);
 	if not t then return {}; end
@@ -1201,6 +1320,7 @@ local function CreateObject(t, rootOnly)
 		-- if g, then replace each object in all sub groups with an object version of the table
 		local g = t.g;
 		if g then
+			if CreateObjectPause then CreateObjectPause() end
 			local gNew = {};
 			for i=1,#g do
 				gNew[i] = CreateObject(g[i])

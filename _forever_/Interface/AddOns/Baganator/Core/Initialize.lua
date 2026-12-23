@@ -19,6 +19,10 @@ function addonTable.Core.MigrateSettings()
     end
     addonTable.Config.Set(addonTable.Config.Options.MIGRATED_SORT_METHOD, true)
   end
+  if addonTable.Config.Get(addonTable.Config.Options.BUTTONS_MIGRATION) == 0 then
+    addonTable.Config.Set(addonTable.Config.Options.BUTTONS_MIGRATION, 1)
+    addonTable.Config.Get(addonTable.Config.Options.BUTTONS).lockItems = "default"
+  end
 
   addonTable.CategoryViews.SetupData()
 
@@ -48,10 +52,6 @@ addonTable.Utilities.OnAddonLoaded("Baganator", function()
       error(addonTable.Locales.SYNDICATOR_INSTALL_MESSAGE)
     end
     return
-  end
-
-  if SYNDICATOR_DATA then
-    BAGANATOR_DATA = nil
   end
 
   addonTable.Config.InitializeData()

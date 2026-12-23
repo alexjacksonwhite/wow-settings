@@ -6,6 +6,7 @@ local ADDON_NAME, private = ...
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
+local AceGUI = LibStub("AceGUI-3.0")
 
 local RSMapOptions = private.NewLib("RareScannerMapOptions")
 
@@ -14,6 +15,7 @@ local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
 -- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
+local RSIcons = private.ImportLib("RareScannerIcons")
 
 -- RareScanner service libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
@@ -32,6 +34,105 @@ ANIMATIONS_TYPE[RSConstants.MAP_ANIMATIONS_ON_CLICK] = AL["MAP_ANIMATIONS_ON_CLI
 ANIMATIONS_TYPE[RSConstants.MAP_ANIMATIONS_ON_BOTH] = AL["MAP_ANIMATIONS_ON_BOTH"];
 
 -----------------------------------------------------------------------
+-- Icon styles
+-----------------------------------------------------------------------
+
+local ICON_STYLES_SORTING = {}
+for style = 0, RSConstants.NUM_ICON_STYLES - 1 do
+	tinsert(ICON_STYLES_SORTING, style)
+end
+
+local NPC_ICONS = { RSConstants.NORMAL_NPC_ICON, RSConstants.RED_NPC_ICON, RSConstants.PINK_NPC_ICON, RSConstants.BLUE_NPC_ICON, RSConstants.LIGHT_BLUE_NPC_ICON, RSConstants.PURPLE_NPC_ICON }
+local CONTAINER_ICONS = { RSConstants.NORMAL_CONTAINER_ICON, RSConstants.RED_CONTAINER_ICON, RSConstants.PINK_CONTAINER_ICON, RSConstants.BLUE_CONTAINER_ICON, RSConstants.LIGHT_GREEN_CONTAINER_ICON }
+local EVENT_ICONS = { RSConstants.NORMAL_EVENT_ICON, RSConstants.RED_EVENT_ICON, RSConstants.PINK_EVENT_ICON, RSConstants.BLUE_EVENT_ICON }
+
+-- Dropdown item (like Dropdown-Item-Toggle) that shows the icons of the style in a tooltip
+local function RegisterIconStyleItem(widgetType, columns, getIconText)
+	local ItemBase = LibStub("AceGUI-3.0-DropDown-ItemBase").GetItemBase()
+
+	local function UpdateCheck(self)
+		if (self.value) then
+			self.check:Show()
+		else
+			self.check:Hide()
+		end
+	end
+
+	local function SetValue(self, value)
+		self.value = value
+		UpdateCheck(self)
+	end
+
+	local function GetValue(self)
+		return self.value
+	end
+
+	local function OnRelease(self)
+		ItemBase.OnRelease(self)
+		self:SetValue(nil)
+	end
+
+	local function OnClick(frame)
+		local self = frame.obj
+		if (self.disabled) then
+			return
+		end
+		self:SetValue(not self.value)
+		self:Fire("OnValueChanged", self.value)
+	end
+
+	local function ShowPreview(self)
+		local icons = {}
+		for _, column in ipairs(columns) do
+			tinsert(icons, getIconText(column, self.userdata.value, 48))
+		end
+		GameTooltip:SetOwner(self.frame, "ANCHOR_RIGHT")
+		GameTooltip:AddLine(table.concat(icons, " "))
+		GameTooltip:Show()
+	end
+
+	local function HidePreview()
+		GameTooltip:Hide()
+	end
+
+	-- The pullout replaces SetOnEnter and the callbacks are cleared on release
+	local function OnAcquire(self)
+		ItemBase.OnAcquire(self)
+		self:SetCallback("OnEnter", ShowPreview)
+		self:SetCallback("OnLeave", HidePreview)
+	end
+
+	local function Constructor()
+		local self = ItemBase.Create(widgetType)
+		self.frame:SetScript("OnClick", OnClick)
+		self.SetValue = SetValue
+		self.GetValue = GetValue
+		self.OnAcquire = OnAcquire
+		self.OnRelease = OnRelease
+		AceGUI:RegisterAsWidget(self)
+		return self
+	end
+
+	AceGUI:RegisterWidgetType(widgetType, Constructor, 1 + ItemBase.version)
+end
+
+RegisterIconStyleItem("RSIconStyleItem-Npc", NPC_ICONS, RSIcons.GetNpcIconText)
+RegisterIconStyleItem("RSIconStyleItem-Container", CONTAINER_ICONS, RSIcons.GetContainerIconText)
+RegisterIconStyleItem("RSIconStyleItem-Event", EVENT_ICONS, RSIcons.GetEventIconText)
+
+local function GetIconStyles(getIconText, column)
+	local styles = {}
+	for _, style in ipairs(ICON_STYLES_SORTING) do
+		if (style == RSConstants.ICON_STYLE_ORIGINAL) then
+			styles[style] = string.format("%s %s", getIconText(column, style), AL["MAP_ICON_STYLE_ORIGINAL"])
+		else
+			styles[style] = string.format("%s %s", getIconText(column, style), string.format(AL["MAP_ICON_STYLE"], style))
+		end
+	end
+	return styles
+end
+
+-----------------------------------------------------------------------
 -- Options tab: Map options
 -----------------------------------------------------------------------
 
@@ -43,18 +144,6 @@ function RSMapOptions.GetMapOptions()
 			handler = RareScanner,
 			desc = AL["MAP_OPTIONS"],
 			args = {
-				minimap = {
-					order = 0,
-					type = "toggle",
-					name = AL["DISPLAY_MINIMAP_ICONS"],
-					desc = AL["DISPLAY_MINIMAP_ICONS_DESC"],
-					get = function() return RSConfigDB.IsShowingMinimapIcons() end,
-					set = function(_, value)
-						RSConfigDB.SetShowingMinimapIcons(value)
-						RSMinimap.RefreshAllData(true)
-					end,
-					width = "full",
-				},
 				ignoreWmOnMinimap = {
 					order = 1,
 					type = "toggle",
@@ -68,39 +157,6 @@ function RSMapOptions.GetMapOptions()
 					width = "full",
 					disabled = function() return not RSConfigDB.IsShowingMinimapIcons() end,
 				},
-				scale = {
-					order = 2,
-					type = "range",
-					name = AL["MAP_SCALE_ICONS"],
-					desc = AL["MAP_SCALE_ICONS_DESC"],
-					min	= 0.3,
-					max	= 1.4,
-					step = 0.01,
-					bigStep = 0.05,
-					get = function() return RSConfigDB.GetIconsWorldMapScale() end,
-					set = function(_, value)
-						RSConfigDB.SetIconsWorldMapScale(value)
-					end,
-					width = "full",
-					disabled = function() return (not RSConfigDB.IsShowingNpcs() and not RSConfigDB.IsShowingContainers() and not RSConfigDB.IsShowingEvents()) end,
-				},
-				minimapscale = {
-					order = 3,
-					type = "range",
-					name = AL["MINIMAP_SCALE_ICONS"],
-					desc = AL["MINIMAP_SCALE_ICONS_DESC"],
-					min	= 0.3,
-					max	= 1.4,
-					step = 0.01,
-					bigStep = 0.05,
-					get = function() return private.db.map.minimapscale end,
-					set = function(_, value)
-						private.db.map.minimapscale = value
-						RSMinimap.RefreshAllData(true)
-					end,
-					width = "full",
-					disabled = function() return (not RSConfigDB.IsShowingMinimapIcons() or (not RSConfigDB.IsShowingNpcs() and not RSConfigDB.IsShowingContainers() and not RSConfigDB.IsShowingEvents())) end,
-				},
 				icons = {
 					type = "group",
 					order = 4,
@@ -108,13 +164,108 @@ function RSMapOptions.GetMapOptions()
 					handler = RareScanner,
 					desc = AL["MAP_ICONS_DESC"],
 					args = {
-						separatorNpcs = {
+						separatorIconStyles = {
+							order = 3,
+							type = "header",
+							name = AL["MAP_ICON_STYLES"],
+						},
+						npcIconStyle = {
+							order = 4,
+							type = "select",
+							name = AL["MAP_NPC_ICON_STYLE"],
+							desc = AL["MAP_NPC_ICON_STYLE_DESC"],
+							values = function() return GetIconStyles(RSIcons.GetNpcIconText, RSConstants.NORMAL_NPC_ICON) end,
+							itemControl = "RSIconStyleItem-Npc",
+							sorting = ICON_STYLES_SORTING,
+							get = function() return RSConfigDB.GetNpcIconStyle() end,
+							set = function(_, value)
+								RSConfigDB.SetNpcIconStyle(value)
+								RSMinimap.RefreshAllData(true)
+							end,
+							width = "full",
+						},
+						containerIconStyle = {
+							order = 5,
+							type = "select",
+							name = AL["MAP_CONTAINER_ICON_STYLE"],
+							desc = AL["MAP_CONTAINER_ICON_STYLE_DESC"],
+							values = function() return GetIconStyles(RSIcons.GetContainerIconText, RSConstants.NORMAL_CONTAINER_ICON) end,
+							itemControl = "RSIconStyleItem-Container",
+							sorting = ICON_STYLES_SORTING,
+							get = function() return RSConfigDB.GetContainerIconStyle() end,
+							set = function(_, value)
+								RSConfigDB.SetContainerIconStyle(value)
+								RSMinimap.RefreshAllData(true)
+							end,
+							width = "full",
+						},
+						eventIconStyle = {
+							order = 6,
+							type = "select",
+							name = AL["MAP_EVENT_ICON_STYLE"],
+							desc = AL["MAP_EVENT_ICON_STYLE_DESC"],
+							values = function() return GetIconStyles(RSIcons.GetEventIconText, RSConstants.NORMAL_EVENT_ICON) end,
+							itemControl = "RSIconStyleItem-Event",
+							sorting = ICON_STYLES_SORTING,
+							get = function() return RSConfigDB.GetEventIconStyle() end,
+							set = function(_, value)
+								RSConfigDB.SetEventIconStyle(value)
+								RSMinimap.RefreshAllData(true)
+							end,
+							width = "full",
+						},
+						minimap = {
 							order = 0,
+							type = "toggle",
+							name = AL["DISPLAY_MINIMAP_ICONS"],
+							desc = AL["DISPLAY_MINIMAP_ICONS_DESC"],
+							get = function() return RSConfigDB.IsShowingMinimapIcons() end,
+							set = function(_, value)
+								RSConfigDB.SetShowingMinimapIcons(value)
+								RSMinimap.RefreshAllData(true)
+							end,
+							width = "full",
+						},
+						scale = {
+							order = 1,
+							type = "range",
+							name = AL["MAP_SCALE_ICONS"],
+							desc = AL["MAP_SCALE_ICONS_DESC"],
+							min	= 0.3,
+							max	= 1.4,
+							step = 0.01,
+							bigStep = 0.05,
+							get = function() return RSConfigDB.GetIconsWorldMapScale() end,
+							set = function(_, value)
+								RSConfigDB.SetIconsWorldMapScale(value)
+							end,
+							width = "full",
+							disabled = function() return (not RSConfigDB.IsShowingNpcs() and not RSConfigDB.IsShowingContainers() and not RSConfigDB.IsShowingEvents()) end,
+						},
+						minimapscale = {
+							order = 2,
+							type = "range",
+							name = AL["MINIMAP_SCALE_ICONS"],
+							desc = AL["MINIMAP_SCALE_ICONS_DESC"],
+							min	= 0.3,
+							max	= 1.4,
+							step = 0.01,
+							bigStep = 0.05,
+							get = function() return private.db.map.minimapscale end,
+							set = function(_, value)
+								private.db.map.minimapscale = value
+								RSMinimap.RefreshAllData(true)
+							end,
+							width = "full",
+							disabled = function() return (not RSConfigDB.IsShowingMinimapIcons() or (not RSConfigDB.IsShowingNpcs() and not RSConfigDB.IsShowingContainers() and not RSConfigDB.IsShowingEvents())) end,
+						},
+						separatorNpcs = {
+							order = 7,
 							type = "header",
 							name = AL["MAP_NPCS_ICONS"],
 						},
 						displayNpcIcons = {
-							order = 1,
+							order = 8,
 							type = "toggle",
 							name = AL["DISPLAY_NPC_ICONS"],
 							desc = AL["DISPLAY_NPC_ICONS_DESC"],
@@ -126,7 +277,7 @@ function RSMapOptions.GetMapOptions()
 							width = "full",
 						},
 						displayFriendlyNpcIcons = {
-							order = 2,
+							order = 9,
 							type = "toggle",
 							name = AL["DISPLAY_FRIENDLY_NPC_ICONS"],
 							desc = AL["DISPLAY_FRIENDLY_NPC_ICONS_DESC"],
@@ -139,7 +290,7 @@ function RSMapOptions.GetMapOptions()
 							disabled = function() return not RSConfigDB.IsShowingNpcs() end,
 						},
 						displayNotDiscoveredNpcIcons = {
-							order = 3,
+							order = 10,
 							type = "toggle",
 							name = AL["MAP_SHOW_ICON_NOT_DISCOVERED"],
 							desc = AL["MAP_SHOW_ICON_NOT_DISCOVERED_DESC"],
@@ -152,7 +303,7 @@ function RSMapOptions.GetMapOptions()
 							disabled = function() return not RSConfigDB.IsShowingNpcs() end,
 						},
 						displayAlreadyKilledNpcIcons = {
-							order = 4,
+							order = 11,
 							type = "toggle",
 							name = AL["MAP_SHOW_ICON_ALREADY_KILLED"],
 							desc = AL["MAP_SHOW_ICON_ALREADY_KILLED_DESC"],
@@ -166,7 +317,7 @@ function RSMapOptions.GetMapOptions()
 							disabled = function() return not RSConfigDB.IsShowingNpcs() end,
 						},
 						displayAlreadyKilledReseteable = {
-							order = 5,
+							order = 12,
 							type = "toggle",
 							name = AL["MAP_SHOW_ICON_ALREADY_KILLED_RESETEABLE"],
 							desc = AL["MAP_SHOW_ICON_ALREADY_KILLED_RESETEABLE_DESC"],
@@ -179,12 +330,12 @@ function RSMapOptions.GetMapOptions()
 							disabled = function() return not RSConfigDB.IsShowingNpcs() or not RSConfigDB.IsShowingAlreadyKilledNpcs() end,
 						},
 						separatorContainers = {
-							order = 6,
+							order = 13,
 							type = "header",
 							name = AL["MAP_CONTAINERS_ICONS"],
 						},
 						displayContainerIcons = {
-							order = 7,
+							order = 14,
 							type = "toggle",
 							name = AL["DISPLAY_CONTAINER_ICONS"],
 							desc = AL["DISPLAY_CONTAINER_ICONS_DESC"],
@@ -196,7 +347,7 @@ function RSMapOptions.GetMapOptions()
 							width = "full",
 						},
 						displayNotDiscoveredContainerIcons = {
-							order = 8,
+							order = 15,
 							type = "toggle",
 							name = AL["MAP_SHOW_ICON_NOT_DISCOVERED_CONTAINER"],
 							desc = AL["MAP_SHOW_ICON_NOT_DISCOVERED_CONTAINER_DESC"],
@@ -209,7 +360,7 @@ function RSMapOptions.GetMapOptions()
 							disabled = function() return not RSConfigDB.IsShowingContainers() end,
 						},
 						displayAlreadyOpenedContainersIcons = {
-							order = 9,
+							order = 16,
 							type = "toggle",
 							name = AL["MAP_SHOW_ICON_ALREADY_OPENED"],
 							desc = AL["MAP_SHOW_ICON_ALREADY_OPENED_DESC"],
@@ -222,12 +373,12 @@ function RSMapOptions.GetMapOptions()
 							disabled = function() return not RSConfigDB.IsShowingContainers() end,
 						},
 						separatorEvents = {
-							order = 10,
+							order = 17,
 							type = "header",
 							name = AL["MAP_EVENTS_ICONS"],
 						},
 						displayEventIcons = {
-							order = 11,
+							order = 18,
 							type = "toggle",
 							name = AL["DISPLAY_EVENT_ICONS"],
 							desc = AL["DISPLAY_EVENT_ICONS_DESC"],
@@ -239,7 +390,7 @@ function RSMapOptions.GetMapOptions()
 							width = "full",
 						},
 						displayNotDiscoveredEventIcons = {
-							order = 12,
+							order = 19,
 							type = "toggle",
 							name = AL["MAP_SHOW_ICON_NOT_DISCOVERED_EVENT"],
 							desc = AL["MAP_SHOW_ICON_NOT_DISCOVERED_EVENT_DESC"],
@@ -252,7 +403,7 @@ function RSMapOptions.GetMapOptions()
 							disabled = function() return not RSConfigDB.IsShowingEvents() end,
 						},
 						displayAlreadyCompletedEventIcons = {
-							order = 13,
+							order = 20,
 							type = "toggle",
 							name = AL["MAP_SHOW_ICON_ALREADY_COMPLETED"],
 							desc = AL["MAP_SHOW_ICON_ALREADY_COMPLETED_DESC"],
@@ -265,12 +416,12 @@ function RSMapOptions.GetMapOptions()
 							disabled = function() return not RSConfigDB.IsShowingEvents() end,
 						},
 						separatorOthers = {
-							order = 14,
+							order = 21,
 							type = "header",
 							name = AL["MAP_OTHER_ICONS"],
 						},
 						displayDragonGlyphsIcons = {
-							order = 15,
+							order = 22,
 							type = "toggle",
 							name = AL["DISPLAY_MAP_DRAGON_GLYPHS_ICONS"],
 							desc = AL["DISPLAY_MAP_DRAGON_GLYPHS_ICONS_DESC"],
@@ -282,12 +433,12 @@ function RSMapOptions.GetMapOptions()
 							width = "full",
 						},
 						separatorNotDiscovered = {
-							order = 16,
+							order = 23,
 							type = "header",
 							name = AL["MAP_NOT_DISCOVERED_ICONS"],
 						},
 						displayOldNotDiscoveredMapIcons = {
-							order = 17,
+							order = 24,
 							type = "toggle",
 							name = AL["DISPLAY_MAP_OLD_NOT_DISCOVERED_ICONS"],
 							desc = AL["DISPLAY_MAP_OLD_NOT_DISCOVERED_ICONS_DESC"],
@@ -300,12 +451,12 @@ function RSMapOptions.GetMapOptions()
 							disabled = function() return (not RSConfigDB.IsShowingNpcs() and not RSConfigDB.IsShowingContainers() and not RSConfigDB.IsShowingEvents()) or (not RSConfigDB.IsShowingNotDiscoveredNpcs() and not RSConfigDB.IsShowingNotDiscoveredContainers() and not RSConfigDB.IsShowingNotDiscoveredEvents()) end,
 						},
 						separatorIngame = {
-							order = 18,
+							order = 25,
 							type = "header",
 							name = AL["MAP_INGAME_ICONS"],
 						},
 						supportIngameIcons = {
-							order = 19,
+							order = 26,
 							type = "toggle",
 							name = AL["MAP_SUPPORT_INGAME_ICONS"],
 							desc = AL["MAP_SUPPORT_INGAME_ICONS_DESC"],
@@ -316,7 +467,7 @@ function RSMapOptions.GetMapOptions()
 							width = "full",
 						},
 						displayFilteredIngameIcons = {
-							order = 20,
+							order = 27,
 							type = "toggle",
 							name = AL["DISPLAY_MAP_FILTERED_INGAME_ICONS"],
 							desc = AL["DISPLAY_MAP_FILTERED_INGAME_ICONS_DESC"],
@@ -328,7 +479,7 @@ function RSMapOptions.GetMapOptions()
 							disabled = function() return not RSConfigDB.IsSupportingMapIcons() end,
 						},
 						playerPin = {
-							order = 21,
+							order = 28,
 							type = "toggle",
 							name = AL["MAP_PLAYER_KEEP_PLAYER_ONTOP"],
 							desc = AL["MAP_PLAYER_KEEP_PLAYER_ONTOP_DESC"],
@@ -488,7 +639,7 @@ function RSMapOptions.GetMapOptions()
 					desc = AL["MAP_TOOLTIPS_DESC"],
 					args = {
 						scale = {
-							order = 0,
+							order = 1,
 							type = "range",
 							name = AL["MAP_TOOLTIPS_SCALE"],
 							desc = AL["MAP_TOOLTIPS_SCALE_DESC"],
@@ -665,6 +816,21 @@ function RSMapOptions.GetMapOptions()
 					handler = RareScanner,
 					desc = AL["MAP_SPAWN_SPOTS_DESC"],
 					args = {
+						borderThickness = {
+							order = 0,
+							type = "range",
+							name = AL["MAP_SPAWN_SPOTS_BORDER"],
+							desc = AL["MAP_SPAWN_SPOTS_BORDER_DESC"],
+							min	= 0,
+							max	= 2,
+							step = 0.1,
+							get = function() return RSConfigDB.GetWorldMapOverlayBorderThickness() end,
+							set = function(_, value)
+								RSConfigDB.SetWorldMapOverlayBorderThickness(value)
+								RSMinimap.RefreshAllData(true)
+							end,
+							width = "full",
+						},
 					}
 				},
 				animations = {

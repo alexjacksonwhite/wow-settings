@@ -5,7 +5,7 @@
 -- ------------------------------------------------------------------------------ --
 
 local App = select(2, ...).App
-local L = App.Locale.GetTable()
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 
 
@@ -60,7 +60,7 @@ function SettingsCustomStringInputWithResetLine:Acquire()
 			:AddChild(UIElements.New("SmallSecondaryActionButton", "resetButton")
 				:SetWidth("AUTO")
 				:SetPadding(16, 16, 0, 0)
-				:SetText(L["Reset"])
+				:SetText(GlobalStrings.Get("RESET"))
 				:SetDisabled(self._state:Publisher([[isDefaultValue or disabled]]))
 				:SetAction("OnClick", "ACTION_RESET")
 			)

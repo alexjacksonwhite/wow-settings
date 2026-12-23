@@ -2260,7 +2260,6 @@ true,
 },
 ["class"] = "ROGUE",
 ["keys"] = {
-nil,
 true,
 true,
 true,

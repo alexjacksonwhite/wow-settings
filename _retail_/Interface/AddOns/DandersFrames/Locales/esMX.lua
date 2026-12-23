@@ -1726,7 +1726,7 @@ L["Flipped left to right. If it sits on %s's left, it sits on %s's right, and gr
 L["Floating Bar"] = "Barra flotante"
 L["Floating Bar Anchor"] = "Anclaje de la barra flotante"
 L["Floating Bar Position"] = "Posición de la barra flotante"
-L["Focus"] = "Enfoque"
+L["Focus"] = "Foco"
 L["FOCUS"] = "FOCO"
 L["Focus → Mouseover → Target"] = "Foco → Pasar el mouse → Objetivo"
 L["Focus Target"] = "Objetivo del foco"

@@ -80,6 +80,18 @@ settings.ForceAccountWide = {
 	Transmog = true,
 }
 
+-- Things which are only tracked while the Thing they belong to is tracked too (their checkbox is disabled without it).
+-- They keep their own setting, so that tracking the parent again brings them back as they were.
+settings.ThingParents = {
+	HeirloomUpgrades = "Heirlooms",
+	QuestObjectives = "Quests",
+}
+-- Whether the Thing is enabled in the settings, along with the Thing it belongs to (if any)
+local function IsThingEnabled(thing)
+	local parent = settings.ThingParents[thing];
+	return settings:Get("Thing:"..thing) and (not parent or settings:Get("Thing:"..parent));
+end
+
 -- INSANE MODE
 settings.RequiredForInsaneMode = {
 	Achievements = true,
@@ -267,6 +279,15 @@ local Things = {
 local GeneralSettingsBase = {
 	__index = {
 		["AccountMode"] = false,
+		-- Sound Packs and types of sounds which play (Features > Audio)
+		["Audio:EnabledSoundPacks"] = { "Default" },
+		["Audio:COMPLETE"] = true,
+		["Audio:DEATH"] = false,
+		["Audio:FANFARE"] = true,
+		["Audio:MOUNTFANFARE"] = true,
+		["Audio:RAREFIND"] = true,
+		["Audio:REMOVE"] = true,
+		["Audio:REPORT"] = true,
 		["Completionist"] = true,
 		["LootMode"] = false,
 		["MainOnly"] = false,
@@ -308,7 +329,7 @@ local GeneralSettingsBase = {
 		["Thing:ProfessionNodes"] = app.GameBuildVersion >= 100000,
 		["Thing:Quests"] = true,
 		["Thing:QuestsLocked"] = false,
-		["Thing:QuestObjectives"] = app.IsClassic or app.IsForever,
+		["Thing:QuestObjectives"] = app.SupportsObjectives,
 		["Thing:QuestsHidden"] = false,
 		["Thing:Recipes"] = true,
 		["Thing:Reputations"] = true,
@@ -316,15 +337,23 @@ local GeneralSettingsBase = {
 		["Thing:Titles"] = true,
 		["Thing:Toys"] = true,
 		["Thing:Transmog"] = app.GameBuildVersion >= 40000 or app.IsForever,
+		-- Battle Pets are only 'saved' once the most copies the game allows are owned (doesn't change what counts as collected)
+		["Track:BattlePetMaxCopies"] = false,
+		-- Battle Pets which can battle are only 'saved' once a copy (or with Max Copies, every copy) is level 25 and Rare
+		["Track:BattlePetMaxProgression"] = false,
 		["Skip:AutoRefresh"] = false,
 		["Show:CompletedGroups"] = false,
 		["Show:CollectedThings"] = false,
+		["Show:Bounties"] = true,
 		["Show:OnlyActiveEvents"] = true,
 		["Show:PetBattles"] = true,
+		["Show:PreCollectibleObjectives"] = true,
 		["Show:Skyriding"] = true,
 		["Show:UnavailablePersonalLoot"] = true,
 		["Hide:PvP"] = false,
 		["Hide:ChallengeMaster"] = app.GameBuildVersion < 50000 or app.GameBuildVersion > 70000,
+		-- 1 = Simple, 2 = Nested, 3 = Window: what Retail knows from its dynamic headers, and what the windows which
+		-- are Dynamic Categories elsewhere have always listed
 		["Dynamic:Style"] = 1,
 		["CC:SL_COV_KYR"] = false,
 		["CC:SL_COV_VEN"] = false,
@@ -368,7 +397,7 @@ local TooltipSettingsBase = {
 		["Auto:ProfessionList"] = true,
 		["Show:AuctionTab"] = true,
 		["Show:ProfessionTab"] = true,
-		["Celebrate"] = true,
+		["Waypoints:AutoRemove"] = true,
 		["Channel"] = "Master",
 		["Cost"] = true,
 		["Screenshot"] = false,
@@ -379,9 +408,23 @@ local TooltipSettingsBase = {
 		["EnablePetCageTooltips"] = true,
 		["Expand:Difficulty"] = true,
 		["Expand:MiniList"] = true,
+		["Expand:Achievements"] = true,
+		["Expand:BattlePets"] = true,
+		["Expand:CommonBossDrops"] = false,
+		["Expand:Exploration"] = true,
+		["Expand:Factions"] = true,
+		["Expand:Holidays"] = false,
+		["Expand:Professions"] = true,
+		["Expand:Quests"] = true,
+		["Expand:Rares"] = true,
+		["Expand:Vendors"] = true,
+		["Expand:ZoneDrops"] = false,
 		["Fill:SimpleZoneDrops"] = false,
+		-- "key:value" Things which Fillers never fill in tooltips, e.g. "item:12345, currency:1166"
+		["Fill:TooltipIgnore"] = "",
 		["CompletedBy"] = true,
 		["KnownBy"] = true,
+		["Show:CharacterRegion"] = app.IsForever,
 		["GroupByRealm"] = false,
 		["GroupByFaction"] = false,
 		["UsefulFor"] = true,
@@ -396,6 +439,8 @@ local TooltipSettingsBase = {
 		["Row:Spacing"] = 4,
 		["MainListScale"] = 1,
 		["MiniListScale"] = 1,
+		["MiniList:MergeRemoteZones"] = false,
+		["MiniList:MergeInstances"] = false,
 		["IncludeOriginalSource"] = true,
 		["LootSpecializations"] = true,
 		["WorldMapButton"] = true,
@@ -407,7 +452,6 @@ local TooltipSettingsBase = {
 		["Objectives"] = app.GameBuildVersion < 80000,
 		["Owned Pets"] = true,
 		["Precision"] = 2,
-		["PlayDeathSound"] = false,
 		["Progress"] = true,
 		["Repeatables"] = true,
 		["ShowIconOnly"] = false,
@@ -419,24 +463,28 @@ local TooltipSettingsBase = {
 		["Show:Percentage"] = true,
 		["Show:TooltipHelp"] = true,
 		["UseMoreColors"] = true,
+		["Feature:RareMacro"] = false,
+		["WarbandCache:Scan"] = true,
+		["WarbandCache:Count"] = false,
 		["Skip:Cutscenes"] = false,
 		["Skip:Cutscenes:SeenOnly"] = false,
 		["SourceLocations"] = true,
 		["SourceLocations:Completed"] = true,
 		["SourceLocations:Creatures"] = true,
+		["SourceLocations:Gathering"] = true,
 		["SourceLocations:Things"] = true,
 		["SourceLocations:Unsorted"] = false,
 		["SpecializationRequirements"] = true,
 		["SummarizeThings"] = true,
-		["Warn:Removed"] = true,
 		["Currencies"] = true,
-		["QuestChain:Nested"] = true,
+		["QuestChain:Layout"] = "flat",
 		["Popout:AvailableFrom"] = true,
 		["WorldQuestsList:Currencies"] = true,
 		["SocialProgress"] = true,
 
 		-- Features: Reporting
 		["Report:Collected"] = true,
+		["Report:CompletedCategories"] = true,
 		["Report:CompletedQuests"] = true,
 		["Report:UnsortedQuests"] = true,
 		["Report:DeathTracker"] = true,
@@ -483,6 +531,7 @@ local TooltipSettingsBase = {
 		["r"] = true,
 		["u"] = true,
 		["phase"] = true,
+		["AuctionPrice"] = true,
 
 		-- TEMPORARY
 		["achID"] = true,
@@ -658,6 +707,9 @@ settings.DeleteProfile = function(self, key)
 		if key == AllTheThingsProfiles.Assignments[app.GUID] then
 			AllTheThingsProfiles.Assignments[app.GUID] = nil
 			settings.ApplyProfile()
+			-- (a profile switch changes every setting at once: the UpdateMode which follows the deletion always
+			-- recalculates, whatever the Skip:AutoRefresh of the Default profile)
+			settings:ForceRefreshFromToggle()
 		end
 		-- deleting a profile used by other characters, they too will reset to default
 		for char,profKey in pairs(AllTheThingsProfiles.Assignments) do
@@ -819,7 +871,8 @@ settings.UpdateAutomaticProfile = function(self)
 		settings:Set("Profile:ShowProfileLoadedMessage", true)
 		settings:SetProfile(target)
 		settings:ApplyProfile()
-		settings:UpdateMode(1)
+		-- (a profile switch changes every setting at once, so it always recalculates, whatever the Skip:AutoRefresh of the new profile)
+		settings:UpdateMode("FORCE")
 		settings:Set("Profile:ShowProfileLoadedMessage", announceProfile)
 	end
 end
@@ -1156,9 +1209,12 @@ end
 settings.GetFilter = function(self, filterID)
 	return RawFilters[filterID];
 end
-settings.SetFilter = function(self, filterID, value)
+-- skipUpdate: for callers changing many filters at once, which call UpdateMode themselves once they're done
+settings.SetFilter = function(self, filterID, value, skipUpdate)
 	RawFilters[filterID] = value;
-	settings:UpdateMode(1);
+	if not skipUpdate then
+		settings:UpdateMode(1);
+	end
 end
 settings.GetRawSettings = function(self, name)
 	return RawSettings[name];
@@ -1200,12 +1256,9 @@ local function GetTrackingInfo(self)
 			totalThingCount = totalThingCount + 1
 			thingActive = settings:Get(key);
 			if thingActive then
-				-- Heirloom Upgrades only count when Heirlooms are enabled
-				-- This prevents the heirloom upgrades and quests locked from being displayed as a mode.
-				-- Only 'Things' in General settings count towards the mode string
-				if (key ~= "Thing:HeirloomUpgrades" or settings:Get("Thing:Heirlooms"))
-					and keyPrefix == "Thing"
-				then
+				-- Only 'Things' in General settings count towards the mode string, and those which belong to
+				-- another Thing (Heirloom Upgrades, Quest Objectives) only while that one is enabled
+				if keyPrefix == "Thing" and IsThingEnabled(thingName) then
 					thingCount = thingCount + 1
 					things[#things + 1] = thingName
 				end
@@ -1350,6 +1403,8 @@ settings.GetProfileString = function(self)
 	-- The main list only knows its totals once it has been updated, which doesn't happen while it was never shown
 	local prime = app:GetWindow("Prime");
 	local data = prime and prime.data;
+	-- (or are incomplete while its Update is being done over many frames)
+	if data and prime.FinishUpdate then prime:FinishUpdate(); end
 	if data and (not data.TLUG or not data.total) and prime.ForceUpdate then
 		prime:ForceUpdate(true);
 		data = prime.data;
@@ -1380,9 +1435,8 @@ settings.GetShortModeString = function(self)
 				totalThingCount = totalThingCount + 1
 				thingActive = settings:Get(key);
 				if thingActive then
-					-- Heirloom Upgrades only count when Heirlooms are enabled
-					-- This prevents the heirloom upgrades and quests locked from being displayed as a mode.
-					if key ~= "Thing:HeirloomUpgrades" or settings:Get("Thing:Heirlooms") then
+					-- Things which belong to another Thing (Heirloom Upgrades, Quest Objectives) only count while that one is enabled
+					if keyPrefix ~= "Thing" or IsThingEnabled(thingName) then
 						thingCount = thingCount + 1
 						things[#things + 1] = thingName
 					end
@@ -1934,9 +1988,11 @@ settings.Helpers = {
 			self:SetScript("OnValueChanged", function(self, newValue)
 				if self.oldValue ~= newValue then
 					local shortVal = self.__FORMAT:format(newValue)
-					if self.oldValue then
-						-- only trigger the settings update if a value had already been set
-						settings:SetTooltipSetting(self.__KEY, tonumber(shortVal))
+					local value = tonumber(shortVal)
+					-- only trigger the settings update if a value had already been set, and it differs from the setting:
+					-- OnRefresh sets the slider to the stored value, which must not count as a change of the setting
+					if self.oldValue and value ~= settings:GetTooltipSetting(self.__KEY) then
+						settings:SetTooltipSetting(self.__KEY, value)
 					end
 					self.oldValue = newValue
 					self.Label:SetText(shortVal)
@@ -2038,7 +2094,8 @@ local function ActivateProfileInDirection(self, direction)
 			settings:Set("Profile:ShowProfileLoadedMessage", true)
 			settings:SetProfile(nextKey)
 			settings:ApplyProfile()
-			settings:UpdateMode(1)
+			-- (a profile switch changes every setting at once, so it always recalculates, whatever the Skip:AutoRefresh of the new profile)
+			settings:UpdateMode("FORCE")
 			settings:Set("Profile:ShowProfileLoadedMessage", announceProfile)
 		else
 			app.print(L.SWITCH_NO_NEXT_PROFILE)
@@ -2166,12 +2223,12 @@ settings.SetThingTracking = function(self, force)
 	elseif force == "Account" then
 		for _,thing in ipairs(Things) do
 			self.AccountWide[thing] = true
-			self.Collectibles[thing] = self:Get("Thing:"..thing)
+			self.Collectibles[thing] = IsThingEnabled(thing)
 		end
 	else
 		for _,thing in ipairs(Things) do
 			self.AccountWide[thing] = self:Get("AccountWide:"..thing)
-			self.Collectibles[thing] = self:Get("Thing:"..thing)
+			self.Collectibles[thing] = IsThingEnabled(thing)
 		end
 	end
 end
@@ -2365,10 +2422,14 @@ app.AddEventHandler("OnBeforeRecalculate", function()
 		app.HandleEvent("OnSettingsNeedsRefresh")
 	end
 end)
-app.AddEventHandler("OnRefreshCollectionsDone", function()
+-- A change of settings applies its filters right away (UpdateMode), whether or not it refreshes. Only with
+-- Skip:AutoRefresh does one wait for a refresh: until then, NeedsRefresh shows the 'after refresh' mode text. Once a
+-- refresh has been done, that text goes: refresh the settings for it. Nothing else needs to be done again (another
+-- UpdateMode here would apply every filter and refresh the settings once more after every refresh)
+app.AddEventHandler("OnRefreshComplete", function()
+	if not settings.NeedsRefresh then return end
 	settings.NeedsRefresh = nil
-	-- Need to update the Settings window as well if User does not have auto-refresh for Settings
-	settings:UpdateMode()
+	settings:Refresh()
 end)
 local LastSettingsChangeUpdate
 app.AddEventHandler("OnRecalculateDone", function()

@@ -2,8 +2,8 @@
 local _, app = ...;
 
 -- Global locals
-local pairs, ipairs, math_floor, tonumber, pi, MODELFRAME_DEFAULT_ROTATION
-	= pairs, ipairs, math.floor, tonumber, math.pi, MODELFRAME_DEFAULT_ROTATION;
+local pairs, ipairs, math_floor, tonumber, pi, MODELFRAME_DEFAULT_ROTATION, GetTime
+	= pairs, ipairs, math.floor, tonumber, math.pi, MODELFRAME_DEFAULT_ROTATION, GetTime;
 --- Shared game tooltip extended with ATT icon, model, and reference display helpers.
 ---@class ATTGameTooltip: GameTooltip
 local GameTooltip = GameTooltip;
@@ -49,6 +49,9 @@ GameTooltipModel:SetBackdrop({
 });
 GameTooltipModel:SetBackdropBorderColor(1, 1, 1, 1);
 GameTooltipModel:SetBackdropColor(0, 0, 0, 1);
+-- The frame keeps a fixed size, so the backdrop never needs to recompute its texture coordinates.
+-- Midnight can hand this child of GameTooltip a secret width, which errors in Backdrop.lua while ATT taints it.
+GameTooltipModel:SetScript("OnSizeChanged", nil);
 local GameTooltipModelModel = CreateFrame("PlayerModel", nil, GameTooltipModel);
 GameTooltipModel.Model = GameTooltipModelModel
 GameTooltipModelModel:SetPoint("TOPLEFT", GameTooltipModel, "TOPLEFT", 4, -4)
@@ -83,7 +86,7 @@ local function CalculateModelRotation(number)
 	return number and ((number * pi) / 180) or MODELFRAME_DEFAULT_ROTATION;
 end
 local function GetCreatureID(reference)
-	local creatureID = reference.npcID or (reference.qgs and reference.qgs[1]);
+	local creatureID = reference.npcID or app.FirstID(reference.qg, reference.qgs);
 	if creatureID then return creatureID; end
 
 	if reference.providers then
@@ -274,15 +277,33 @@ local function TrySetModel(reference)
 end
 GameTooltipModel:Hide();
 
-GameTooltip.ClearATTReferenceTexture = function()
+-- Windows redraw a row's tooltip by rebuilding it in place (RedrawRowTooltip). Hiding or
+-- reloading the model then would blank it for a frame and reset its rotation, so a redraw
+-- keeps the loaded model shown and reuses it when the same reference is set again.
+local LastModelReference, KeepModel;
+GameTooltip.ClearATTReferenceTexture = function(self, keepModel)
 	GameTooltipIcon.icon.Background:Hide();
 	GameTooltipIcon.icon.Border:Hide();
 	GameTooltipIcon:Hide();
-	GameTooltipModel:Hide();
+	if keepModel and GameTooltipModel:IsShown() then
+		KeepModel = true;
+	else
+		KeepModel = nil;
+		GameTooltipModel:Hide();
+	end
 end
 
 GameTooltip.SetATTReferenceForTexture = function(self, reference)
-	if TrySetModel(reference) or SetReferenceTexture(reference) then
+	local hasModel;
+	if KeepModel and reference == LastModelReference and app.Settings:GetTooltipSetting("Models") then
+		hasModel = true;
+	else
+		GameTooltipModel:Hide();
+		hasModel = TrySetModel(reference);
+	end
+	LastModelReference = hasModel and reference or nil;
+	KeepModel = nil;
+	if hasModel or SetReferenceTexture(reference) then
 		GameTooltipIcon:ClearAllPoints();
 		GameTooltipModel:ClearAllPoints();
 		if GameTooltip:GetAnchorType() == "ANCHOR_LEFT" then

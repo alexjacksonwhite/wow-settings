@@ -71,6 +71,8 @@ local DefaultTankData = DCS_TableData:MergeTable({
         { statKey = "STAMINA" },
 	{ statKey = "OffenseCategory" }, --Re-order before Enhancements to appear more logical.
         { statKey = "ATTACK_DAMAGE" },
+        { statKey = "MAINHAND_DAMAGE" },
+        { statKey = "OFFHAND_DAMAGE" },
         { statKey = "ATTACK_AP" },
         { statKey = "DCS_ATTACK_ATTACKSPEED" },
 		{ statKey = "WEAPON_DPS" },
@@ -132,6 +134,8 @@ local DefaultNonTankData = DCS_TableData:MergeTable({
 		{ statKey = "ARMOR" }, --Armor has always been an main attribute stat, except for tanks where it is a defense stat.
 	{ statKey = "OffenseCategory" }, --Re-order before Enhancements to appear more logical.
         { statKey = "ATTACK_DAMAGE" },
+        { statKey = "MAINHAND_DAMAGE" },
+        { statKey = "OFFHAND_DAMAGE" },
         { statKey = "ATTACK_AP" },
         { statKey = "DCS_ATTACK_ATTACKSPEED" },
 		{ statKey = "WEAPON_DPS" },
@@ -406,6 +410,8 @@ local function DCS_Table_Relevant()
 		end
 		if primaryStat == LE_UNIT_STAT_INTELLECT  then
 			if v.statKey == "ATTACK_DAMAGE" then v.hidden = true end
+			if v.statKey == "MAINHAND_DAMAGE" then v.hidden = true end
+			if v.statKey == "OFFHAND_DAMAGE" then v.hidden = true end
 			if v.statKey == "ATTACK_AP" then v.hidden = true end
 			if v.statKey == "DCS_ATTACK_ATTACKSPEED" then v.hidden = true end
 			if v.statKey == "WEAPON_DPS" then v.hidden = true end

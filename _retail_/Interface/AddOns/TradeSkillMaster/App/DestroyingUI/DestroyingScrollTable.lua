@@ -7,21 +7,22 @@
 local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local Table = App:From("LibTSMUtil"):Include("Lua.Table")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
 local COL_INFO = {
 	item = {
-		title = L["Item"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_ITEM"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 	},
 	num = {
 		title = L["Qty"],
 		justifyH = "CENTER",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 }
 
@@ -129,7 +130,7 @@ function DestroyingScrollTable.__protected:_HandleQueryUpdate()
 	wipe(self._actionIcon)
 	local hasExistingSelection, nextSelectionSlotId = false, nil
 	for _, itemString, quantity, name, slotId in self._query:Iterator("itemString", "quantity", "name", "slotId") do
-		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
+		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
 		tinsert(self._data.item_tooltip, itemString)
 		tinsert(self._data.num, quantity)
 		tinsert(self._data.slotId, slotId)

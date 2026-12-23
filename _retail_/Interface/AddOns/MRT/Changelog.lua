@@ -1,11 +1,21 @@
 local GlobalAddonName, ExRT = ...
 
 ExRT.Options.Changelog = [=[
-v.5340
+v.5355-Forever
+* Raid Check: added new missing flasks & elixirs
+* Invite tools: fixed invite by list for "forever type" names
+* Fixes
+
+v.5350-Forever
+* Note: feral druid will be counted for both roles (tank and damager)
+* Invite tools: readded loot method options
+* Fixes
+
+v.5335
 * toc update
 * Fixes
 
-v.5340-Forever
+v.5335-Forever
 * Raid Inspect: added achievements
 * Loot History: fixed multiply wrong records
 * Loot Link: module readded

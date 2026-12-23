@@ -495,9 +495,9 @@ local function anchorTooltip(tt, owner, at, angle)
 		tt:SetPoint(left and "LEFT" or "RIGHT", proxyFrame, "CENTER", (vis.radius+60)*(left and s or -s), 0)
 	end
 end
-local function updateCentralElements(_self, si, _, tok, usable, state, icon, caption, _, cd, cd2, tipFunc, tipArg, _, stext)
-	local osi, time = vis.oldSlice, GetTime()
-	vis.oldSlice = si
+local function updateCentralElements(_self, si, _, tok, usable, state, icon, caption, _, cd, cd2, tipFunc, tipArg, ext, stext)
+	local osi, ostate, time = vis.oldSlice, state, GetTime()
+	vis.oldSlice, state = si, state or 0
 
 	if tok then
 		local r,g,b = getSliceColor(tok, tokenIcon[tok] or icon or "Interface/Icons/INV_Misc_QuestionMark")
@@ -530,14 +530,15 @@ local function updateCentralElements(_self, si, _, tok, usable, state, icon, cap
 		end
 	end
 
-	local sm = state and (state % 4 > 1) and 0.625 or 1
-	local isPartiallyHinted = state and state % 1048576 >= 524288
-	local cdHintID = isPartiallyHinted and cd == nil and cd2
+	local sm = state % 4 > 1 and 0.625 or 1
+	local hintExt = ext and state % 1073741824 >= 33554432
+	local isPartiallyHinted = hintExt or state % 1048576 >= 524288
+	local cdHintID = hintExt and (state % 67108864 >= 33554432) and ext or isPartiallyHinted and cd == nil and cd2
 	if vis.rotPeriod ~= sm then
 		vis.rotPeriod = sm
 		setRingRotationPeriod(configCache.XTRotationPeriod*sm)
 	end
-	local sUsable = usable or (state and usable ~= false) or false
+	local sUsable = usable or (ostate and usable ~= false) or false
 	local cdDuration = sUsable and cdHintID and GetPartialHintRaw(cdHintID, "cooldownDuration")
 	local glowAlpha = cdDuration and C_CurveUtil.EvaluateColorValueFromBoolean(cdDuration:IsZero(), 0.75, 0) or sUsable and 0.75 or 0
 	if SECRETS then

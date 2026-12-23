@@ -18,6 +18,7 @@ local GetCurrencyInfo = app.WOWAPI.GetCurrencyInfo;
 ---@type function,function,function,function,function
 local GetRawField, GetRelativeByFunc, GetRelativeRawWithField, SearchForObject, IsComplete
 	= app.GetRawField, app.GetRelativeByFunc, app.GetRelativeRawWithField, app.SearchForObject, app.IsComplete
+local GetRawFieldThings = app.GetRawFieldThings
 ---@type function
 local GetItemCount = app.WOWAPI.GetItemCount
 ---@type function,function,function,
@@ -164,8 +165,9 @@ local CollectibleAcceptible = {
 local function CacheFilters()
 	-- Cache repeat-used functions/values
 	local filterModule = app.Modules.Filter
-	RecursiveGroupRequirementsFilter = filterModule.Filters.RecursiveGroupRequirementsExtraFilter
-	GetRecursiveFilterRequirement = filterModule.Filters.GetRecursiveFilterRequirement
+	-- (many of the Things checked share the groups above them: those are checked once, see Cached Recursive Filters)
+	RecursiveGroupRequirementsFilter = filterModule.Filters.CachedRecursiveGroupRequirementsExtraFilter
+	GetRecursiveFilterRequirement = filterModule.Filters.CachedGetRecursiveFilterRequirement
 	Filters_ItemUnbound = filterModule.Filters.ItemUnbound
 	ItemUnboundSetting = filterModule.Get.ItemUnbound()
 	if ItemUnboundSetting then
@@ -309,16 +311,11 @@ local function DoCollectibleCheckForItemRef(ref, itemID, itemUnbound)
 			end
 		end
 	end
-	local refqss = ref.qss
-	if refqss and type(refqss) == "table" then
-		local c
-		for i=1,#refqss do
-			c = refqss[i]
-			if c == itemID then
-				-- a quest is started with a single one of its starter item
-				CostTotals.AddItem(itemID, 1, ref)
-				break
-			end
+	for _,starterItemID in app.EachID(ref.qs, ref.qss) do
+		if starterItemID == itemID then
+			-- a quest is started with a single one of its starter item
+			CostTotals.AddItem(itemID, 1, ref)
+			break
 		end
 	end
 end
@@ -454,7 +451,9 @@ local function UpdateCostsByItemID(itemID, refresh, chainUpdate, refs)
 		-- PrintDebug(itemID, #costs,"item cost groups @",app:SearchLink(costs[1]))
 		-- local isCost, isProv
 		local itemUnbound = Filters_ItemUnbound(costs[1])
-		refs = refs or GetRawField("itemIDAsCost", itemID)
+		-- (a Thing which is the only one with this cost has no list in the cache)
+		local lone
+		if not refs then refs, lone = GetRawFieldThings("itemIDAsCost", itemID) end
 		if refs then
 			-- if #refs > 100 then PrintDebug(itemID, #refs,"item ref groups for",app:SearchLink(costs[1])) end
 			-- PrintDebug(itemID, #refs,"item cost ref groups @",app:SearchLink(costs[1]))
@@ -462,6 +461,8 @@ local function UpdateCostsByItemID(itemID, refresh, chainUpdate, refs)
 			for i=1,#refs do
 				UpdateRunner.Run(DoCollectibleCheckForItemRef, refs[i], itemID, itemUnbound)
 			end
+		elseif lone then
+			UpdateRunner.Run(DoCollectibleCheckForItemRef, lone, itemID, itemUnbound)
 		end
 		UpdateRunner.Run(FinishCostAssignmentsForItem, itemID, costs, refresh, chainUpdate)
 	-- else PrintDebug("Item as Cost is not Sourced!",itemID)
@@ -472,13 +473,16 @@ local function UpdateCostsByCurrencyID(currencyID, refresh, chainUpdate, refs)
 	if costs and #costs > 0 then
 		-- PrintDebug(currencyID, #costs,"curr cost groups @",app:SearchLink(costs[1]))
 		-- local isCost
-		refs = refs or GetRawField("currencyIDAsCost", currencyID)
+		local lone
+		if not refs then refs, lone = GetRawFieldThings("currencyIDAsCost", currencyID) end
 		if refs then
 			-- if #refs > 100 then PrintDebug(currencyID, #refs,"curr ref groups for",app:SearchLink(costs[1])) end
 			-- local ref
 			for i=1,#refs do
 				UpdateRunner.Run(DoCollectibleCheckForCurrRef, refs[i], currencyID)
 			end
+		elseif lone then
+			UpdateRunner.Run(DoCollectibleCheckForCurrRef, lone, currencyID)
 		end
 		UpdateRunner.Run(FinishCostAssignmentsForCurr, currencyID, costs, refresh, chainUpdate)
 	-- else PrintDebug(key,"as Cost is not Sourced!",id)
@@ -488,11 +492,14 @@ local function UpdateCostsBySpellID(spellID, refresh, chainUpdate, refs)
 	local costs = SearchForObject("spellID", spellID, "field", true);
 	if costs and #costs > 0 then
 		local itemUnbound = Filters_ItemUnbound(costs[1])
-		refs = refs or GetRawField("spellIDAsCost", spellID)
+		local lone
+		if not refs then refs, lone = GetRawFieldThings("spellIDAsCost", spellID) end
 		if refs then
 			for i=1,#refs do
 				UpdateRunner.Run(DoCollectibleCheckForSpellRef, refs[i], spellID, itemUnbound)
 			end
+		elseif lone then
+			UpdateRunner.Run(DoCollectibleCheckForSpellRef, lone, spellID, itemUnbound)
 		end
 		UpdateRunner.Run(FinishCostAssignmentsForSpell, spellID, costs, refresh, chainUpdate)
 	end
@@ -503,6 +510,7 @@ local function CostCalcStart()
 		app.print("Cost Updates Starting...")
 	end
 	wipe(GroupFilledWithMissingCollectibles)
+	app.Modules.Filter.WipeCache()
 end
 local function CostCalcComplete()
 	if app.Debugging then
@@ -533,27 +541,30 @@ local function UpdateCosts()
 	-- TODO: Quests can be costs but they're never updated properly since they aren't cached as 'costable-quests' somewhere
 	-- like other objects are below
 
+	-- (by the ids alone: asking for the whole table of a field would give every id of it a list of its own.
+	-- Each update looks up what refers to its id by itself)
 	-- Get all itemIDAsCost entries
-	for itemID,refs in pairs(app.GetFieldContainer("itemIDAsCost")) do
-		UpdateRunner.Run(UpdateCostsByItemID, itemID, refresh, false, refs)
+	for itemID in app.CachedFieldIDs("itemIDAsCost") do
+		UpdateRunner.Run(UpdateCostsByItemID, itemID, refresh, false)
 	end
 
 	-- Get all itemIDAsAttunement entries which are not also costs
-	local itemCosts = app.GetFieldContainer("itemIDAsCost")
-	for itemID,_ in pairs(app.GetFieldContainer("itemIDAsAttunement")) do
-		if not rawget(itemCosts, itemID) then
+	local list, lone
+	for itemID in app.CachedFieldIDs("itemIDAsAttunement") do
+		list, lone = GetRawFieldThings("itemIDAsCost", itemID)
+		if not list and lone == nil then
 			UpdateRunner.Run(UpdateCostsByItemID, itemID, refresh, false)
 		end
 	end
 
 	-- Get all currencyIDAsCost entries
-	for currencyID,refs in pairs(app.GetFieldContainer("currencyIDAsCost")) do
-		UpdateRunner.Run(UpdateCostsByCurrencyID, currencyID, refresh, false, refs)
+	for currencyID in app.CachedFieldIDs("currencyIDAsCost") do
+		UpdateRunner.Run(UpdateCostsByCurrencyID, currencyID, refresh, false)
 	end
 
 	-- Get all spellIDAsCost entries
-	for spellID,refs in pairs(app.GetFieldContainer("spellIDAsCost")) do
-		UpdateRunner.Run(UpdateCostsBySpellID, spellID, refresh, false, refs)
+	for spellID in app.CachedFieldIDs("spellIDAsCost") do
+		UpdateRunner.Run(UpdateCostsBySpellID, spellID, refresh, false)
 	end
 end
 
@@ -603,15 +614,15 @@ local function ReVerifyBlockedParent(parent)
 	end
 end
 local function SendUpdatesToNextCostLinks(c, refresh)
-	local sentUpdates, costs, providers, qss
+	local sentUpdates, costs, providers, qs, qss
 	while c do
-		costs, providers, qss = c.cost, c.providers, c.qss
+		costs, providers, qs, qss = c.cost, c.providers, c.qs, c.qss
 		-- update quest starter items: they count as a cost of the quest they start (see DoCollectibleCheckForItemRef)
-		if qss and type(qss) == "table" then
+		if qs or qss then
 			local Timing = app.Timing
-			for i=1,#qss do
+			for _,itemID in app.EachID(qs, qss) do
 				if Timing and Timing.Enabled then Timing.Count("cost update asked for a quest starter item") end
-				QueueCostTypeUpdate("i", qss[i], refresh, true)
+				QueueCostTypeUpdate("i", itemID, refresh, true)
 				sentUpdates = true
 			end
 		end
@@ -1085,9 +1096,35 @@ end	-- Cost Collector Handling
 local function BuildCost(group)
 	local cost = group.cost;
 	cost = cost and type(cost) == "table" and cost;
+	-- the cost of a quest can be on its Objectives (which a popout may already have moved into their own header)
+	if group.questID and group.g then
+		local objectiveCosts
+		local function AddObjectiveCosts(g)
+			local o, ocost
+			for i=1,#g do
+				o = g[i]
+				if o.objectiveID then
+					ocost = o.cost
+					if type(ocost) == "table" then
+						if not objectiveCosts then
+							objectiveCosts = {}
+							if cost then
+								for j=1,#cost do objectiveCosts[#objectiveCosts + 1] = cost[j] end
+							end
+						end
+						for j=1,#ocost do objectiveCosts[#objectiveCosts + 1] = ocost[j] end
+					end
+				elseif o.g and o.__type == "RawText" then
+					AddObjectiveCosts(o.g)
+				end
+			end
+		end
+		AddObjectiveCosts(group.g)
+		if objectiveCosts then cost = objectiveCosts end
+	end
 	local providers = group.providers;
-	local qss = group.qss
-	if not cost and not providers and not qss then return end
+	local qs, qss = group.qs, group.qss
+	if not cost and not providers and not qs and not qss then return end
 
 	-- Pop out the cost objects into their own sub-groups for accessibility
 	local costGroup = app.CreateRawText(L.COST, {
@@ -1135,15 +1172,10 @@ local function BuildCost(group)
 			end
 		end
 	end
-	if qss then
-		local costItem, c
-		for i=1,#qss do
-			c = qss[i]
-			-- print("Cost",c[1],c[2],c[3]);
-			costItem = app.CreateCostItem(SearchForObject("itemID", c, "field") or app.CreateItem(c), 1)
-			if costItem then
-				app.NestObject(costGroup, costItem)
-			end
+	for _,itemID in app.EachID(qs, qss) do
+		local costItem = app.CreateCostItem(SearchForObject("itemID", itemID, "field") or app.CreateItem(itemID), 1)
+		if costItem then
+			app.NestObject(costGroup, costItem)
 		end
 	end
 	app.NestObject(group, costGroup, nil, 1);
@@ -1282,14 +1314,58 @@ app.AddEventHandler("OnLoad", function()
 			local groupHash = group.hash;
 			-- if FillData.Debug then app.PrintDebug("DeterminePurchaseGroups",app:SearchLink(group),"-collectibles",collectibles and #collectibles) end
 			local groups = {};
-			local clone, o
+			local clone, o, quest, relevant
 			local pause = FillData.Pause
+			-- A cost of a Quest's Objective is listed as its Quest (once), with only the Objectives which need this:
+			-- the Objective alone only says how many of this are needed, not what for
+			local questObjectives
 			for i=1,#collectibles do
 				o = collectibles[i]
-				if o.hash ~= groupHash then
+				if rawget(o, "objectiveID") then
+					quest = rawget(o, "parent")
+					if quest and rawget(quest, "questID") then
+						if not questObjectives then questObjectives = {} end
+						relevant = questObjectives[quest]
+						if not relevant then
+							relevant = {}
+							questObjectives[quest] = relevant
+						end
+						relevant[rawget(o, "objectiveID")] = true
+					end
+				end
+			end
+			local listedQuests
+			for i=1,#collectibles do
+				o = collectibles[i]
+				relevant = nil
+				if questObjectives and rawget(o, "objectiveID") then
+					quest = rawget(o, "parent")
+					relevant = quest and questObjectives[quest]
+					if relevant then
+						if listedQuests then
+							if listedQuests[quest] then quest = nil else listedQuests[quest] = true end
+						else
+							listedQuests = { [quest] = true }
+						end
+						-- (nil: this Quest is listed already)
+						o = quest
+					end
+				end
+				if o and o.hash ~= groupHash then
 					-- if FillData.Debug then app.PrintDebug("Purchase @",app:SearchLink(o)) end
 					clone = CreateObject(o);
 					clone.filledType = "COST"
+					if relevant then
+						-- (the other Objectives of the Quest have nothing to do with this cost)
+						local g = clone.g
+						if g then
+							local objectiveID
+							for index=#g,1,-1 do
+								objectiveID = rawget(g[index], "objectiveID")
+								if objectiveID and not relevant[objectiveID] then table.remove(g, index) end
+							end
+						end
+					end
 					groups[#groups + 1] = clone
 					if pause then pause("clone") end
 				end

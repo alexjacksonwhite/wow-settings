@@ -1,0 +1,4 @@
+
+WoWHackPartyFrameSettings = {
+["isAnchoredToDock"] = true,
+}

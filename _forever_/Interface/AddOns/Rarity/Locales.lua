@@ -3,7 +3,6 @@ L = LibStub("AceLocale-3.0"):NewLocale("Rarity", "enUS", true)
 
 -- L["AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"] = true
 L["Oozing Bag"] = true
-L["Drops from the Abominable Greench during the Feast of Winter Veil."] = true
 L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = true
 L["Wilted Lashling Bud"] = true
 L["Spawn of Grubthor"] = true
@@ -2457,8 +2456,7 @@ L["Athrikus Narassin"] = true
 L["Attempt to enable the Options module"] = "Versuche, das Modul „Optionen“ zu aktivieren"
 L["Attempts"] = "Versuche"
 L["Augmented Stormray"] = "Verstärkter Sturmrochen"
---[[Translation missing --]]
-L["Available once an hour from Gifts/Pledges by interacting with city guards wearing either perfume or cologne and handing them a Love Token."] = "Available once an hour from Gifts/Pledges by interacting with city guards wearing either perfume or cologne and handing them a Love Token."
+L["Available once an hour from Gifts/Pledges by interacting with city guards wearing either perfume or cologne and handing them a Love Token."] = "Kann jede Stunde von einem Geschenk erhalten werden, welches man erhält, indem man mit parfümierten Stadtwachen interagiert und ihnen ein Zeichen der Liebe gibt."
 L["Available starting December 25th"] = "Erhältlich ab dem 25. Dezember"
 L["Avarius"] = true
 L["Avenging Felcrusher"] = "Rachsüchtiger Teufelszermalmer"
@@ -2602,8 +2600,7 @@ L["Can be obtained from Rattling Iron Cage, which has a chance to drop from any 
 L["Can be obtained with a bonus roll"] = "Kann auch mit einen Bonuswurf erbeutet werden"
 L["Can be used to capture the Ivory Cloud Serpent"] = "Kann benutzt werden, um die Elfenbeinwolkenschlange einzufangen"
 L["Can be used to summon %s, but only once per day"] = "Kann benutzt werden um %s zu beschwören, aber nur einmal täglich"
---[[Translation missing --]]
-L["Can drop from any Lvl 58+ Enemy. Cannot be tracked by Rarity inside instances."] = "Can drop from any Lvl 58+ Enemy. Cannot be tracked by Rarity inside instances."
+L["Can drop from any Lvl 58+ Enemy. Cannot be tracked by Rarity inside instances."] = "Kann von allen Stufe 58+ Gegnern erhalten werden. Kann von Rarity nicht in Instanzen verfolgt werden."
 L["Can drop from Fel-Touched Pet Supplies, which is obtained by defeating the Fel-corrupted legendary pets in Tanaan Jungle."] = "Kann in Teufelsberührter Haustierbedarf enthalten sein, die man bekommen kann, wenn man teufelsberührte legendäre Haustiere im Tanaandschungel besiegt."
 L["Captain Nibs"] = "Käpt'n Fips"
 L["Captured Dune Scavenger"] = "Gefangener Dünenaasfresser"
@@ -2614,8 +2611,7 @@ L["Carnivorous Lasher"] = "Fleischfressender Peitscher"
 L["Cart of Crushed Stone"] = "Karren mit Steinbruch"
 L["Cartel Master's Gearglider"] = "Gleitscheibe des Kartellmeisters"
 L["Cat Carrier (Black Tabby)"] = "Katzentransportkorb (Schwarze Tigerkatze)"
---[[Translation missing --]]
-L["Cat Carrier (Corrupted Kitten)"] = "Cat Carrier (Corrupted Kitten)"
+L["Cat Carrier (Corrupted Kitten)"] = "Katzentransportkorb (Verderbtes Kätzchen)"
 L["Cat Carrier (Siamese)"] = "Katzentransportkorb (Siamkatze)"
 L["Cataclysm"] = true
 L["Cauldron Concoction"] = "Kesselgemisch"
@@ -2857,8 +2853,7 @@ L["Dread Horrorling"] = "Schreckensscheusalling"
 L["Dreadwalker"] = "Schreckenswandler"
 L["Dreamseed Cache"] = "Traumsaattruhe"
 L["Dripping Strider Egg"] = "Tropfendes Schreiterei"
---[[Translation missing --]]
-L["Drop chance is 100%. Tracking both Vyragosa and TLPD kills."] = "Drop chance is 100%. Tracking both Vyragosa and TLPD kills."
+L["Drop chance is 100%. Tracking both Vyragosa and TLPD kills."] = "Drop Chance ist 100%. Sowohl Vyragosa Tötungen als auch Tötungen des zeitverloren Protodrachen werden verfolgt."
 L["Droplet of Y'Shaarj"] = "Tröpfchen von Y'Shaarj"
 L["Dropped by any mob in Isle of Dorn (except minor mobs). 10 of these can be combined to pierce Alunira's shield, allowing combat and a guaranteed drop of Alunira."] = "Kann von allen Gegnern auf der Insel von Dorn geplündert warden (ausser von geringen Gegnern) 10 Von diesen können zusammengefügt werden um Aluniras Schild zu brechen. Alunira wird anschließend angreifbar und lässt garantiert das Reittier fallen. "
 L["Dropped by any mob in Vale of Eternal Blossoms (except minor mobs). 10 of these can be combined to pierce Alani's shield, allowing combat and a guaranteed drop of Reins of the Thundering Ruby Cloud Serpent."] = "Wird von allen Gegnern (außer niedere Gegener) im Tal der ewigen Blüten fallengelassen. Zehn von diesen können kombiniert werden, um Alanis Schild zu durchbrechen, einen Kampf zu erlauben und einen garantierten Drop der Zügel der donnernden Rubinwolkenschlange zu erhalten."
@@ -2886,8 +2881,6 @@ L["Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."] = "Läs
 L["Drops from a boss requiring a group"] = "Erbeutet von einem Boss der eine Gruppe benötigt"
 L["Drops from any mob in a zone"] = "Erbeutet von jedem Mob in der Zone"
 L["Drops from NPC(s)"] = "Erbeutet von NPC(s)"
---[[Translation missing --]]
-L["Drops from the Abominable Greench during the Feast of Winter Veil."] = "Drops from the Abominable Greench during the Feast of Winter Veil."
 L["Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."] = "Gefunden in Zuckender giftgetränkter Beutel, welchen man selten als Alternative von Fluchwellen erhalten kann."
 L["Drudge Remains"] = "Sklavenüberreste"
 L["Druid"] = "Druide"
@@ -3597,8 +3590,7 @@ L["Ooze Covered Rich Thorium Vein"] = "Schlammbedecktes reiches Thoriumvorkommen
 L["Ooze Covered Silver Vein"] = "Schlammbedecktes Silbervorkommen"
 L["Ooze Covered Thorium Vein"] = "Schlammbedeckte Thoriumader"
 L["Ooze Covered Truesilver Deposit"] = "Schlammbedecktes Echtsilbervorkommen"
---[[Translation missing --]]
-L["Oozing Bag"] = "Oozing Bag"
+L["Oozing Bag"] = "Schlammiger Beutel"
 L["Open Rarity window"] = "Rarity Fenster öffnen"
 L["Open settings"] = "Einstellungen öffnen"
 L["Opera Chest"] = "Operntruhe"
@@ -3905,10 +3897,8 @@ L["Seafury"] = "Meereszorn"
 L["Search"] = "Suchen"
 L["Search Battle Pets"] = "Suche nach Kampf-Haustieren"
 L["Search battle pets"] = "Suche nach Kampf-Haustieren"
---[[Translation missing --]]
-L["Search Custom"] = "Search Custom"
---[[Translation missing --]]
-L["Search custom"] = "Search custom"
+L["Search Custom"] = "Benutzerdefinierte Suche"
+L["Search custom"] = "Benutzerdefinierte Suche"
 L["Search mounts"] = "Suche nach Reittieren"
 L["Search Mounts"] = "Suche nach Reittieren"
 L["Search Toys & Items"] = "Spielzeug & Gegenstände suchen"
@@ -3936,8 +3926,7 @@ L["Shadowhide Pearltusk"] = "Schattenfellperlzahn"
 L["Shadowlands"] = "Schattenlande"
 L["Shadowy Pile of Bones"] = "Schattenhafter Knochenhaufen"
 L["Shaggy"] = "Zotti"
---[[Translation missing --]]
-L["Shaking Egg"] = "Shaking Egg"
+L["Shaking Egg"] = "Bebendes Ei"
 L["Shaman"] = "Schamane"
 L["Shard of Archstone"] = "Fragment des Abschlusssteins"
 L["Shard of Fozruk"] = "Splitter von Fozruk"
@@ -4045,8 +4034,7 @@ L["Sparse Firefin Snapper School"] = "Spärlicher Feuerflossenschnapperschwarm"
 L["Sparse Oily Blackmouth School"] = "Spärlicher Schwarm öliger Schwarzmaulfische"
 L["Sparse Schooner Wreckage"] = true
 L["Spawn of Garalon"] = "Brut von Garalon"
---[[Translation missing --]]
-L["Spawn of Grubthor"] = "Spawn of Grubthor"
+L["Spawn of Grubthor"] = "Brut von Grubthor"
 L["Spawn of Horridon"] = "Ausgeburt von Horridon"
 L["Spawn of Krag'wa"] = "Spross von Krag'wa"
 L["Spawn of Nalaada"] = "Brut von Nalaada"
@@ -4206,14 +4194,11 @@ L["This mount is a guaranteed drop from a rare spawned using the Chubs battle pe
 L["This mount is a guaranteed drop from completing a summoning ritual in the Broken Throne Ritual Site."] = "Dieses Reittier ist garantiert, wenn man ein Beschwörungsritual in der Ritualstätte: Zerschlagener Thron abschließt"
 L["This mount is obtained by interacting with Washed Up Kelp in the Daggerspine Point Ritual Site."] = "Dieses Reittier kann erhalten werden, indem man mit Angespülter Seetang in der Ritualstätte: Säbelflossenspitze interagiert."
 L["This pet can only drop at Zul'jarra's Forces Renown 9."] = "Dieses Haustier kann nur erhalten werden, nachdem man Ruhmstufe 9 mit Zul'jarras Streitkräfte erreicht hat."
---[[Translation missing --]]
-L["This pet drops from the Sewer Beast in Stormwind."] = "This pet drops from the Sewer Beast in Stormwind."
+L["This pet drops from the Sewer Beast in Stormwind."] = "Dieses Haustier kann von der Kanalbestie in Sturmwind erhalten werden."
 L["This pet drops from the spawned or summoned versions of Nullaeus in regular delve runs. NOT from the Nemesis delve."] = "Dieses Haustier ist geplündert von der beschwörten Version von Nullaeus in normalen Tiefen, NICHT vom Nemesis Bosskampf."
---[[Translation missing --]]
-L["This pet drops from the Tallstrider Matriarch in Darkshore."] = "This pet drops from the Tallstrider Matriarch in Darkshore."
+L["This pet drops from the Tallstrider Matriarch in Darkshore."] = "Dieses Haustier kann von der Schreitergelegemutter in Dunkelküste erhalten werden."
 L["This pet is a rare drop from any of Ofi the Sly's mysterious concoctions."] = "Dies Haustier ist eine seltene Belohnung von den mysteriösen Opfergaben von Ofi die Gewiefte."
---[[Translation missing --]]
-L["This pet requires you to /sing to a circle of frogs."] = "This pet requires you to /sing to a circle of frogs."
+L["This pet requires you to /sing to a circle of frogs."] = "Für dieses Haustier muss man in einem Froschkreis /singen"
 L["This tab lets you import and export items into and out of your Custom tab."] = "Über diesen Reiter können Gegenstande in den benutzerdefinierten Reiter importiert und von dort auch exportiert werden."
 L["This toy is obtained at the end of the Siege on Dragonbane Keep event. The drop rate appears to be much reduced on repeated attempts."] = "Dieses Spielzeug kann am Ende der Belagerung des Drachenfluchwerts erhalten werden. Die Rate scheint geringer zu sein bei wiederholten Versuchen."
 L["This treasure can only be found within the rift phase of The Maw."] = "Dieser Schatz kann nur in der Rissphase vom Schlund gefunden werden."
@@ -4235,8 +4220,7 @@ L["Timewalker 5-player instance"] = "Zeitwanderungsdungeon "
 L["Tin Vein"] = "Zinnader"
 L["Tinder Pup"] = "Zunderwelpe"
 L["Tiny Amber Wings"] = "Winzige Bernschwingen"
---[[Translation missing --]]
-L["Tiny Azure Whelpling"] = "Tiny Azure Whelpling"
+L["Tiny Azure Whelpling"] = "Winziger azurblauer Welpling"
 L["Tiny Crimson Whelpling"] = "Winziger purpurroter Welpling"
 L["Tiny Fel Engine Key"] = "Winziger Teufelszündschlüssel"
 L["Tiny Grimoire"] = "Winziger Foliant"
@@ -4440,12 +4424,10 @@ L["will be imported"] = "wird importiert"
 L["Will hatch into Nightwreathed Watcher pet after five days."] = "Nach 5 Tagen wird hieraus ein Nachtgehüllter Beobachter schlüpfen."
 L["Will of N'zoth"] = "Wille von N'zoth"
 L["Will only drop for druids."] = "Droppt nur für Druiden."
---[[Translation missing --]]
-L["Wilted Lashling Bud"] = "Wilted Lashling Bud"
+L["Wilted Lashling Bud"] = "Verwelkte Peitschlingknospe"
 L["Wind-Bound Strongbox"] = "Windgebundene Schließkassette"
 L["Wind-Up Frog"] = "Aufziehfrosch"
---[[Translation missing --]]
-L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Winterrrgl's Pine-Powered Candy Cane Contraption"
+L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Winterrrgls pinienbetriebene Zuckerstangenkonstruktion"
 L["Wisp in a Bottle"] = "Irrwisch in der Flasche"
 L["Witherbark Direwing"] = "Düsterschwinge der Bleichborken"
 L["Witherbark Gong"] = "Gong der Bleichborken"
@@ -4573,23 +4555,17 @@ L["5-player Event instance"] = "Escenario de evento de 5 jugadores"
 L["5-player Heroic instance"] = "Escenario Heroico de 5 jugadores"
 L["5-player instance"] = "Instancia de 5 jugadores"
 L["A Collection Of Me"] = "Una colección de yoes"
---[[Translation missing --]]
-L["A comma-separated list of encounter IDs that award this item. Use WowHead or a similar service to look up these IDs."] = "A comma-separated list of encounter IDs that award this item. Use WowHead or a similar service to look up these IDs."
+L["A comma-separated list of encounter IDs that award this item. Use WowHead or a similar service to look up these IDs."] = "Una lista, separada por comas, de los ID de encuentro que otorgan este objeto. Utiliza WowHead o un servicio similar para consultar estos ID."
 L["A comma-separated list of item IDs which, when used or opened, can give you this item. Use WowHead or a similar service to lookup item IDs."] = "Una lista separada por comas de ID de objetos que, cuando se utilizan o se abren, pueden darte este objeto. Utilice Wowhead o un servicio similar para buscar la ID de los objetos."
 L["A comma-separated list of NPC IDs who drop this item. Use WowHead or a similar service to lookup NPC IDs."] = "Introduce las IDs del los NPCs separadas por comas. Utiliza el servicio WowHead o similar para ver las IDs de los NPCs"
 L["A comma-separated list of quest IDs. When these quest IDs are completed, the item is considered defeated."] = "Una lista separada por comas de IDs de misiones. Cuando estas misiones con estas IDs están completadas, el objeto se considera derrotado. "
 L["A comma-separated list of Statistic IDs that track the number of kills toward obtaining this item."] = "Una lista separada por comas de IDs estáticas que registran el número de veces que mataste a ese objetivo hasta que conseguiste ese objeto."
 L["A comma-separated list of Statistic IDs that track the number of kills toward obtaining this item. These statistics will be added together. Use WowHead or a similar service to locate statistic IDs."] = "Una lista separada por comas de IDs estáticas que registran el número de veces que mataste a ese objetivo hasta que conseguiste ese objeto. Esas estadísticas serán añadidas juntas. Usa WowHead o un servicio similar para buscar IDs estáticas."
---[[Translation missing --]]
 L[ [=[A comma-separated list of the zones or sub-zones this item can be found in. For zones, you can enter either the Map ID (i.e. 811 is Vale of Eternal Blossoms), or the full name of the zone. For sub-zones, you must enter the full name of the sub-zone.
 
 Enter zone names with proper spelling, capitalization, and punctuation. They can be entered either in US English or your client's local language. Use WowHead or a similar service to make sure you're entering the zone names perfectly.
 
-PLEASE NOTE: Zone translations may not be correct. For zones, it is highly recommended that you use the Map ID instead of the name. For sub-zones, you must enter the name. If sub-zone detection isn't working for you, please visit the LibBabble-SubZone-3.0 library page on wowace.com and update the translations for your language.]=] ] = [=[A comma-separated list of the zones or sub-zones this item can be found in. For zones, you can enter either the Map ID (i.e. 811 is Vale of Eternal Blossoms), or the full name of the zone. For sub-zones, you must enter the full name of the sub-zone.
-
-Enter zone names with proper spelling, capitalization, and punctuation. They can be entered either in US English or your client's local language. Use WowHead or a similar service to make sure you're entering the zone names perfectly.
-
-PLEASE NOTE: Zone translations may not be correct. For zones, it is highly recommended that you use the Map ID instead of the name. For sub-zones, you must enter the name. If sub-zone detection isn't working for you, please visit the LibBabble-SubZone-3.0 library page on wowace.com and update the translations for your language.]=]
+PLEASE NOTE: Zone translations may not be correct. For zones, it is highly recommended that you use the Map ID instead of the name. For sub-zones, you must enter the name. If sub-zone detection isn't working for you, please visit the LibBabble-SubZone-3.0 library page on wowace.com and update the translations for your language.]=] ] = "Una lista, separada por comas, de las zonas o subzonas en las que se puede encontrar este objeto. Para las zonas, puedes introducir el ID de mapa (por ejemplo, 811 corresponde al «Valle de la Flor Eterna») o el nombre completo de la zona. Para las subzonas, debes introducir el nombre completo de la subzona. Asegúrate de escribir los nombres de las zonas con la ortografía, el uso de mayúsculas y la puntuación correctos. Puedes introducirlos tanto en inglés como en el idioma de tu cliente de juego. Utiliza Wowhead o un servicio similar para garantizar que los nombres de las zonas sean exactos. TEN EN CUENTA: Es posible que las traducciones de las zonas no sean correctas. Para las zonas, se recomienda encarecidamente utilizar el ID de mapa en lugar del nombre. Para las subzonas, es obligatorio introducir el nombre. Si la detección de subzonas no te funciona, visita la página de la biblioteca LibBabble-SubZone-3.0 en wowace.com y actualiza las traducciones para tu idioma."
 L[ [=[A comma-separated list of the zones or sub-zones this item can be found in. For zones, you can enter either the Map ID (i.e. 811 is Vale of Eternal Blossoms), or the full name of the zone. For sub-zones, you must enter the full name of the sub-zone.
 
 Enter zone names with proper spelling, capitalization, and punctuation. They can be entered either in US English or your client's local language. Use WowHead or a similar service to make sure you're entering the zone names perfectly.
@@ -4700,8 +4676,7 @@ L["Athrikus Narassin"] = true
 L["Attempt to enable the Options module"] = "Intente habilitar el módulo de Opciones"
 L["Attempts"] = "Intentos"
 L["Augmented Stormray"] = "Rayatormenta aumentada"
---[[Translation missing --]]
-L["Available once an hour from Gifts/Pledges by interacting with city guards wearing either perfume or cologne and handing them a Love Token."] = "Available once an hour from Gifts/Pledges by interacting with city guards wearing either perfume or cologne and handing them a Love Token."
+L["Available once an hour from Gifts/Pledges by interacting with city guards wearing either perfume or cologne and handing them a Love Token."] = "Disponible una vez por hora en la sección de Regalos/Promesas: interactúa con los guardias de la ciudad que llevan perfume o colonia y entrégales una Prueba de amor."
 L["Available starting December 25th"] = "Disponible a partir del 25 de diciembre"
 L["Avarius"] = "Avarius "
 L["Avenging Felcrusher"] = "Machacavil vengativo"
@@ -4842,14 +4817,12 @@ L["Call of the Frozen Blade"] = "Llamada de la hoja gélida"
 L["Can be contained in Heart-Shaped Box, rewarded for defeating the World Event Dungeon during Love is in the Air."] = "Se puede contener en una caja con forma de corazón y se obtiene como recompensa por completar la mazmorra de evento mundial \"El amor está en el aire\"."
 L["Can be contained in Keg-Shaped Treasure Chest, rewarded for defeating the World Event Dungeon during Brewfest."] = "Se puede contener en un cofre del tesoro con forma de barril y se obtiene como recompensa por completar la mazmorra del evento mundial \"Festival de la Cerveza\"."
 L["Can be contained in Loot-Filled Pumpkin, rewarded for defeating the World Event Dungeon during Hallow's End."] = "Se puede contener en la Calabaza llena de botín y se obtiene como recompensa por completar la mazmorra del evento mundial \"Halloween\"."
---[[Translation missing --]]
-L["Can be contained in the Satchel of Chilled Goods, rewarded for defeating the World Event Dungeon during the Midsummer Fire Festival."] = "Can be contained in the Satchel of Chilled Goods, rewarded for defeating the World Event Dungeon during the Midsummer Fire Festival."
+L["Can be contained in the Satchel of Chilled Goods, rewarded for defeating the World Event Dungeon during the Midsummer Fire Festival."] = "Puede encontrarse en la Cartera de bienes fríos, que se obtiene como recompensa al completar la mazmorra del evento mundial durante el Festival de Fuego del Solsticio de Verano."
 L["Can be obtained from Rattling Iron Cage, which has a chance to drop from any of the four champions of Hellfire Citadel in Tanaan Jungle (Terrorfist, Deathtalon, Vengeance, or Doomroller). Each of them can be looted once per day. Rarity will consider this mount \"defeated\" for the day when you kill any of the four."] = "Se puede obtener de la Jaula de Hierro Traqueteante, que puede obtenerse de cualquiera de los cuatro campeones de la Ciudadela del Fuego Infernal en la Jungla de Tanaan (Horropuño, Garramuerte, Venganza o Fatalitas). Cada uno de ellos puede obtenerse una vez al día. Rarity considerará esta montura \"derrotada\" ese día al matar a cualquiera de los cuatro."
 L["Can be obtained with a bonus roll"] = "Se puede obtener con una tirada de dados de bonificación"
 L["Can be used to capture the Ivory Cloud Serpent"] = "Puede usarse para capturar el Dragón Nimbo de Marfil"
 L["Can be used to summon %s, but only once per day"] = "Puede usarse para invocar %s, pero sólo una vez por día"
---[[Translation missing --]]
-L["Can drop from any Lvl 58+ Enemy. Cannot be tracked by Rarity inside instances."] = "Can drop from any Lvl 58+ Enemy. Cannot be tracked by Rarity inside instances."
+L["Can drop from any Lvl 58+ Enemy. Cannot be tracked by Rarity inside instances."] = "Puede obtenerse de cualquier enemigo de nivel 58 o superior. No puede rastrearse por Rarity dentro de las instancias."
 L["Can drop from Fel-Touched Pet Supplies, which is obtained by defeating the Fel-corrupted legendary pets in Tanaan Jungle."] = "Se puede obtener de los Suministros para Mascotas tocados por la Vileza, que a su vez, se obtienen al derrotar a las mascotas legendarias corrompidas por la vileza en la Jungla de Tanaan."
 L["Captain Nibs"] = "Capitán Eminencia"
 L["Captured Dune Scavenger"] = "Carroñero de las dunas capturado"
@@ -4860,8 +4833,7 @@ L["Carnivorous Lasher"] = "Azotador carnívoro"
 L["Cart of Crushed Stone"] = "Carro de piedra machacada"
 L["Cartel Master's Gearglider"] = "Deslizador de carga de maestro del cártel"
 L["Cat Carrier (Black Tabby)"] = "Jaula para gatos (atigrado negro)"
---[[Translation missing --]]
-L["Cat Carrier (Corrupted Kitten)"] = "Cat Carrier (Corrupted Kitten)"
+L["Cat Carrier (Corrupted Kitten)"] = "Jaula para gatos (gatito corrupto)"
 L["Cat Carrier (Siamese)"] = "Jaula para gatos (siamés)"
 L["Cataclysm"] = true
 L["Cauldron Concoction"] = "Brebaje de caldero"
@@ -4895,12 +4867,10 @@ L["Chuck's Bucket"] = "Cubo de Chuck"
 L["Cinderweb Egg"] = "Saco de huevos de Telaceniza"
 L["Classic"] = true
 L["Clayscale Hornstrider"] = "Zancacuerno escamarcilla"
---[[Translation missing --]]
-L["Clear"] = "Clear"
+L["Clear"] = "Limpiar"
 L["Clear accountwide statistics"] = "Borrar estadísticas de toda la cuenta"
 L["Clear All Exports"] = "Borrar todas las Exportaciones"
---[[Translation missing --]]
-L["Clear the search filter."] = "Clear the search filter."
+L["Clear the search filter."] = "Borrar el filtro de búsqueda."
 L["Cleared accountwide statistics"] = "Las estadísticas de toda la cuenta han sido borradas"
 L["Clears the accountwide statistics saved for all characters. You can use this to remove the attempts stored for characters that no longer exist in their original form, e.g., after a server transfer, realm merge, or name change. After clearing this cached data, you will have to log into each character once so attempts can be updated from their statistics again."] = "Borra todas las estadísticas de la cuenta guardadas para todos los personajes. Puedes usar esta opción para eliminar los intentos guardados de personajes que ya no existen cuando se crearon la estadísticas (p.ej.: después de una transferencia de reino, fusión de reinos o cambio de nombre). Después de borrar los datos almacenados en la caché, tienes que ingresar en cada uno de los personajes para que los intentos se puedan actualizar desde las estadísticas."
 L["Click to switch to this item"] = "Click para cambiar a este objeto"
@@ -4949,12 +4919,9 @@ En normal, se incluye el porcentaje estimado y se agrega un enlace para el detal
 L["Copper Lapbug"] = "Bichejo de cobre"
 L["Copper Vein"] = "Filón de cobre"
 L["Copperback Etherwyrm"] = "Vermis de Éter Lomocobre"
---[[Translation missing --]]
 L[ [=[Copy the generated Rarity Export String below using Ctrl-C. You can then paste it elsewhere using Ctrl-V.
 
-Feel free to post it on Curse, GitHub, or Discord to share your Item Pack. We will publish the best ones to the main add-on page.]=] ] = [=[Copy the generated Rarity Export String below using Ctrl-C. You can then paste it elsewhere using Ctrl-V.
-
-Feel free to post it on Curse, GitHub, or Discord to share your Item Pack. We will publish the best ones to the main add-on page.]=]
+Feel free to post it on Curse, GitHub, or Discord to share your Item Pack. We will publish the best ones to the main add-on page.]=] ] = "Copia la cadena de exportación de Rarity generada a continuación usando Ctrl-C. Después, puedes pegarla en otro lugar mediante Ctrl-V. No dudes en publicarla en Curse, GitHub o Discord para compartir tu paquete de objetos. Nosotros publicaremos los mejores en la página principal del complemento."
 L[ [=[Copy the generated Rarity Export String below using Ctrl-C. You can then paste it elsewhere using Ctrl-V.
 
 Feel free to post it on Curse, GitHub, or Discord to share your Item Pack. We will publish the best ones to the main add-on page.]=] ] = [=[Copia la cadena de exportación de Rarity generada a continuación usando Ctrl+C. Luego, puedes pegarla en otro lugar usando Ctrl+V.
@@ -5057,16 +5024,11 @@ L["Determines what type of item this is."] = "Informe de que tipo de objeto se t
 L["Determines whether the item can only be obtained from fishing in pools. In order for this option to work, the fishing pools must have all been translated into your client's language."] = "Determina si el objeto sólo se puede obtener de la pesca en los charcos. Para que esta opción funcione, los bancos de pesca deben haber sido traducidos al idioma de su juego. "
 L["Determines whether tracking should be enabled for this item. Items that are disabled will not appear in the tooltip."] = "Determina si se debería habilitar el seguimiento para este objeto. Los objetos que están desactivados no aparecerán en la descripción. "
 L["Determines whether you want to repeatedly farm this item. If you turn this on and find the item, Rarity will mark the item as un-found after a few seconds."] = "Determina si se desea buscar de forma repetitiva este objeto. Si se activa esta opción y se encuentra el objeto, Rarity marcará el artículo como no localizado después de unos segundos."
---[[Translation missing --]]
 L[ [=[Determines which instance difficulties this item may be obtained in. Leave everything unchecked if the instance difficulty doesn't matter.
 
 If you specified a Statistic ID for this item, the Instance Difficulty is probably meaningless, because all modern statistics already incorporate the difficulty.
 
-You can check multiple items in this list at once.]=] ] = [=[Determines which instance difficulties this item may be obtained in. Leave everything unchecked if the instance difficulty doesn't matter.
-
-If you specified a Statistic ID for this item, the Instance Difficulty is probably meaningless, because all modern statistics already incorporate the difficulty.
-
-You can check multiple items in this list at once.]=]
+You can check multiple items in this list at once.]=] ] = "Determina en qué niveles de dificultad de una instancia se puede obtener este objeto. Deja todas las opciones sin marcar si el nivel de dificultad de la instancia no es relevante. Si has especificado un ID de estadística para este objeto, es probable que el nivel de dificultad de la instancia carezca de importancia, ya que todas las estadísticas actuales ya incluyen la dificultad. Puedes seleccionar varias opciones de esta lista a la vez."
 L[ [=[Determines which instance difficulties this item may be obtained in. Leave everything unchecked if the instance difficulty doesn't matter.
 
 If you specified a Statistic ID for this item, the Instance Difficulty is probably meaningless, because all modern statistics already incorporate the difficulty.
@@ -5115,8 +5077,7 @@ L["Dread Horrorling"] = "Horrorcito aterrador"
 L["Dreadwalker"] = "Terronante"
 L["Dreamseed Cache"] = "Alijo de semillas del Sueño "
 L["Dripping Strider Egg"] = "Huevo de zancudo impregnado"
---[[Translation missing --]]
-L["Drop chance is 100%. Tracking both Vyragosa and TLPD kills."] = "Drop chance is 100%. Tracking both Vyragosa and TLPD kills."
+L["Drop chance is 100%. Tracking both Vyragosa and TLPD kills."] = "La probabilidad de obtención es del 100 %. Se realiza un seguimiento de las muertes tanto de Vyragosa como del Protodraco Tiempo Perdido."
 L["Droplet of Y'Shaarj"] = "Brote de Y'Shaarj"
 L["Dropped by any mob in Isle of Dorn (except minor mobs). 10 of these can be combined to pierce Alunira's shield, allowing combat and a guaranteed drop of Alunira."] = "Puedes obtenerlo de cualquier monstruo en la Isla de Dorn (excepto los monstruos menores). Se pueden combinar 10 de estos para perforar el escudo de Alunira, lo que permite el combate y garantiza la obtención de Alunira."
 L["Dropped by any mob in Vale of Eternal Blossoms (except minor mobs). 10 of these can be combined to pierce Alani's shield, allowing combat and a guaranteed drop of Reins of the Thundering Ruby Cloud Serpent."] = "Puedes obtenerlo de cualquier monstruo en el Valle de la Flor Eterna (excepto los monstruos menores). Se pueden combinar 10 de estos para perforar el escudo de Alani, lo que permite el combate y garantiza la obtención de las Riendas del Dragón Nimbo Rubí Tronador."
@@ -5131,8 +5092,7 @@ L["Dropped by Onyxia in Onyxia's Lair (any raid size)"] = "Botín de Onyxia en l
 L["Dropped by the Madness of Deathwing encounter in Dragon Soul (any raid size or difficulty)"] = "Botín de la Locura de Alamuerte en Alma de Dragón (cualquier tamaño o dificultad de banda)"
 L["Dropped by the Madness of Deathwing encounter in Dragon Soul (heroic, any raid size)"] = "Botín de la Locura de Alamuerte en Alma de Dragón (cualquier tamaño de banda heróica)"
 L["Dropped by the panthara rares on Argus. Has a chance to hatch into one of four Mana Ray mounts as well as one of two Skyfin pets after five days."] = "Puedes obtenerlo de los rares panthara en Argus. Tienes una probabilidad de que eclosionen en una de las 4 monturas de Rayas de Maná así como en una de las 2 mascotas Aletacielo después de 5 días."
---[[Translation missing --]]
-L["Dropped by the prey boss named Ral'kala"] = "Dropped by the prey boss named Ral'kala"
+L["Dropped by the prey boss named Ral'kala"] = "Lo suelta el jefe de presa llamado Ral'kala"
 L["Dropped by Ultraxion in Dragon Soul (any raid size or difficulty)"] = "Botín de Ultraxion en Alma de Dragón (Cualquier tamaño o dificultad de banda)"
 L["Dropped by various flying creatures in Maldraxxus. Will hatch into Callow Flayedwing after five days."] = "Puedes obtenerlo de varias criaturas voladoras en Maldraxxus. Puede eclosionar y convertirse en Alacortada inmaduro después de 5 días."
 L["Dropped by Yogg-Saron in Ulduar with no Keepers assisting"] = "Botín de Yogg-Saron en Ulduar sin la ayuda de ningún guardián"
@@ -5140,22 +5100,16 @@ L["Dropped from dinosaurs on Isle of Giants"] = "Soltado por dinosaurios en la I
 L["Dropped from monsters in Fang'rila"] = "Botín de los monstruos en Fang'rila"
 L["Dropped from the final bosses of Froststone Vault Primal Storm."] = "Botín de los Jefes finales de las Tormentas Primigenias de cada elemento."
 L["Dropped from various creatures in Korthia"] = "Botín de varias criaturas en Korthia"
---[[Translation missing --]]
-L["Dropped off a rare named Big Mon"] = "Dropped off a rare named Big Mon"
---[[Translation missing --]]
-L["Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."] = "Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."
+L["Dropped off a rare named Big Mon"] = "Botín de un raro llamado Colegón"
+L["Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."] = "Botín que puede aparecer en CUALQUIER LUGAR: en bandas, mazmorras y zonas del mundo abierto de Lich king."
 L["Drops from a boss requiring a group"] = "Despojado de Jefe de mazmorra"
 L["Drops from any mob in a zone"] = "Despojado de cuaquier mob en una zona"
 L["Drops from NPC(s)"] = "Despojado de NPC(s)"
---[[Translation missing --]]
-L["Drops from the Abominable Greench during the Feast of Winter Veil."] = "Drops from the Abominable Greench during the Feast of Winter Veil."
---[[Translation missing --]]
-L["Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."] = "Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."
+L["Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."] = "Se obtiene de la Bolsa impregnada de veneno temblorosa, un objeto que puede aparecer de forma poco frecuente al completar Oleadas malditas."
 L["Drudge Remains"] = "Restos de bracero"
 L["Druid"] = "Druida"
 L["Drust"] = true
---[[Translation missing --]]
-L["Due to Blizzard API changes in Midnight, this item can no longer be tracked."] = "Due to Blizzard API changes in Midnight, this item can no longer be tracked."
+L["Due to Blizzard API changes in Midnight, this item can no longer be tracked."] = "Debido a cambios en la API de Blizzard en Midnight, este objeto ya no puede ser rastreado."
 L["Dunegorger Kraulok"] = "Tragadunas Kraulok"
 L["Dungeon ID"] = "ID de Mazmorra"
 L["Duskbrute Harrower"] = "Lacerante brutocaso"
@@ -5189,8 +5143,7 @@ L["Enables announcements whenever you complete a new attempt toward anything Rar
 L["Enables announcements whenever you complete a new attempt toward this item."] = "Activa los anuncios cada vez que se hace un intento para este ítem."
 L["Enchanted Soup Stone"] = "Piedra de sopa encantada"
 L["Enchanted Talon of Pa'ku"] = "Garfa encantada de Pa'ku"
---[[Translation missing --]]
-L["Encounters"] = "Encounters"
+L["Encounters"] = "Encuentros"
 L["Endmire Flyer Tether"] = "Atadura de volador del Cenagal del Fin"
 L["Endothermic Blaster"] = "Acribillador endotérmico"
 L["Enforcer Aegeon"] = "Déspota Aegeon"
@@ -5212,8 +5165,7 @@ L["Ever-Abundant Hearth"] = "Hogar siempre abundante"
 L["Everburning Treant"] = "Antárbol en llamas perpetuas"
 L["Everlasting Horn of Lavaswimming"] = "Cuerno eterno de inmersión en lava"
 L["Everliving Spore"] = "Espora del Eterno"
---[[Translation missing --]]
-L["Every ID must be a number greater than 0."] = "Every ID must be a number greater than 0."
+L["Every ID must be a number greater than 0."] = "Cada ID debe ser un número mayor que 0."
 L["Every item ID must be a number greater than 0."] = "Cada ID de objeto debe ser un número mayor a 0."
 L["Every NPC ID must be a number greater than 0."] = "Cada NPC ID debe ser un número mayor que 0."
 L["Every Quest ID must be a number greater than 0."] = "Cada ID de misión debe ser un número mayor que 0."
@@ -5266,8 +5218,7 @@ L["Fever of Stormrays"] = "Fiebre de las rayatormentas"
 L["Fiendish Hellfire Core"] = "Núcleo de Fuego Infernal maligno"
 L["Fierce Razorwing"] = "Alafilada feroz"
 L["Fiery Warhorse's Reins"] = "Riendas de caballo de guerra ígneo"
---[[Translation missing --]]
-L["Filter the list by name or item ID."] = "Filter the list by name or item ID."
+L["Filter the list by name or item ID."] = "Filtra la lista por nombre o ID de objeto."
 L["Filthy Bucket"] = "Cubo sucio"
 L["Fire Ammonite School"] = "Banco de Amonites de fuego"
 L["Fire Elemental"] = "Elemental de Fuego"
@@ -5484,8 +5435,7 @@ L["Ice Chip"] = "Trozo de hielo"
 L["Identify the Item"] = "Identicar el objeto"
 L["Idol of Blue Water and Blue Sky"] = "Ídolo de agua azul y cielo azul"
 L["If \"On click\" is selected, activating the tracker is done via CTRL + SHIFT + Click, otherwise it's activated with a simple click."] = "Si se selecciona \"Al hacer clic\", la activación del rastreador se realiza mediante CTRL + SHIFT + Clic, de lo contrario, se activa con un simple clic."
---[[Translation missing --]]
-L["If you're farming the same items on multiple accounts at once, set this to the number of accounts to add that many attempts per detected event instead of just one. Can also be set via /rarity multifarm <number>. Resets to 1 whenever you log in."] = "If you're farming the same items on multiple accounts at once, set this to the number of accounts to add that many attempts per detected event instead of just one. Can also be set via /rarity multifarm <number>. Resets to 1 whenever you log in."
+L["If you're farming the same items on multiple accounts at once, set this to the number of accounts to add that many attempts per detected event instead of just one. Can also be set via /rarity multifarm <number>. Resets to 1 whenever you log in."] = "Si estás obteniendo los mismos objetos en varias cuentas simultáneamente, ajusta este valor al número de cuentas que utilices; así, por cada evento detectado, se registrarán tantos intentos como cuentas tengas, en lugar de uno solo. También puedes configurarlo mediante el comando /rarity multifarm <número>. El valor vuelve a 1 cada vez que inicias sesión."
 L["Imbued Jade Fragment"] = "Fragmento de jade imbuido"
 L["Immaculate Sac of Swog Treasures"] = "Saco inmaculado de tesoros de Corno"
 L["Impartial Watcher"] = "Vigía imparcial"
@@ -5634,14 +5584,10 @@ L["Loaded Gnomish Dice"] = "Dado gnómico cargado"
 L["Loading"] = "Carga"
 L["Locked"] = "Bloqueado"
 L["Looking For Raid (10-30 players)"] = "Buscador de Banda (10-30 jugadores)"
---[[Translation missing --]]
-L["Looted from a treasure named Abandoned Amani Privateer's Cache"] = "Looted from a treasure named Abandoned Amani Privateer's Cache"
---[[Translation missing --]]
-L["Looted from a treasure named Brine-Crusted Chest"] = "Looted from a treasure named Brine-Crusted Chest"
---[[Translation missing --]]
-L["Looted from a treasure named Grave of Someone Forgotten"] = "Looted from a treasure named Grave of Someone Forgotten"
---[[Translation missing --]]
-L["Looted from a treasure named Malfunctioning Staff"] = "Looted from a treasure named Malfunctioning Staff"
+L["Looted from a treasure named Abandoned Amani Privateer's Cache"] = "Obtenido de un tesoro llamado Alijo de corsario Amani abandonado"
+L["Looted from a treasure named Brine-Crusted Chest"] = "Obtenido de un tesoro llamado Cofre con sal incrustada"
+L["Looted from a treasure named Grave of Someone Forgotten"] = "Botín de un tesoro llamado Tumba de alguien olvidado"
+L["Looted from a treasure named Malfunctioning Staff"] = "Obtenido de un tesoro llamado Bastón averiado"
 L["Lord Aj'qirai"] = true
 L["Lord Epochbrgl"] = true
 L["Lord Woofington"] = "Lord Guauwington"
@@ -5750,12 +5696,9 @@ L["Mr. Smite's Brass Compass"] = "Brújula de latón de don Mamporro"
 L["Muckbreaths's Bucket"] = "Cubo de Malaliento"
 L["Muddy Churning Water"] = "[Muddy Churning Water]"
 L["Mudfish School"] = "Banco de peces barro"
---[[Translation missing --]]
-L["Multifarm"] = "Multifarm"
---[[Translation missing --]]
-L["Multifarm is currently set to %d. Usage: /rarity multifarm <number>"] = "Multifarm is currently set to %d. Usage: /rarity multifarm <number>"
---[[Translation missing --]]
-L["Multifarm set to %d. Each detected attempt will now count as %d attempt(s)."] = "Multifarm set to %d. Each detected attempt will now count as %d attempt(s)."
+L["Multifarm"] = "Multifarmeo"
+L["Multifarm is currently set to %d. Usage: /rarity multifarm <number>"] = "Actualmente, multifarmeo está configurado en %d. Uso: /rarity multifarm <número>"
+L["Multifarm set to %d. Each detected attempt will now count as %d attempt(s)."] = "Multifarmeo configurado en %d. Cada intento detectado contará ahora como %d intento(s)."
 L["Mummified Raptor Skull"] = "Calavera de raptor momificada"
 L["Murgle"] = true
 L["Musical Gustjumper"] = [=[Brincarráfagas musical
@@ -5792,10 +5735,8 @@ L["Nightmare Whelpling"] = "Vástago de la Pesadilla"
 L["Nightshade Sproutling"] = "Germinador Sombranoche"
 L["Nightwreathed Egg"] = "Huevo noctivelado"
 L["Nimar the Slayer"] = "Nimar el Destripador"
---[[Translation missing --]]
 L[ [=[No items to display! Either you've obtained every item, or you have
-one or more options turned on which hide things from the tooltip.]=] ] = [=[No items to display! Either you've obtained every item, or you have
-one or more options turned on which hide things from the tooltip.]=]
+one or more options turned on which hide things from the tooltip.]=] ] = "¡No hay objetos que mostrar! O bien has obtenido todos los objetos, o tienes activada una o varias opciones que ocultan elementos en la ventana emergente."
 L[ [=[No items to display! Either you've obtained every item, or you have
 one or more options turned on which hide things from the tooltip.]=] ] = "¡No hay artículos para mostrar!. Ya obtuviste todos los artículos o tienes activadas una o más opciones que ocultan objetos de la descripción."
 L["Noble Flying Carpet"] = "Alfombra voladora noble"
@@ -5834,8 +5775,7 @@ L["Obtained by opening Snow Mound in Frostfire Ridge"] = "Obtenido al abrir los 
 L["Obtained by opening Timeless Chests on the Timeless Isle"] = "Obtenido abriendo Cofres intemporales en la Isla Intemporal"
 L["Obtained by skinning creatures on Argus"] = "Obtenido al despellejar criaturas en Argus"
 L["Obtained by using an item or opening a container"] = "Obtenido al usar un objeto o abrir un recipiente"
---[[Translation missing --]]
-L["Obtained from a raid or dungeon encounter"] = "Obtained from a raid or dungeon encounter"
+L["Obtained from a raid or dungeon encounter"] = "Se obtiene en una banda o en un encuentro en una mazmorra."
 L["Obtained On Your First Attempt"] = "Obtenido en tu primer intento"
 L["Obtained Quest ID"] = "ID de misión obtenida"
 L["Obtained very rarely by fishing in pools located in any expansion zone (not Classic zones)"] = "Obtenido muy raramente pescando en bancos localizados en cualquier zona de cualquier expansión (no en zonas de Classic)"
@@ -5873,8 +5813,7 @@ L["Ooze Covered Rich Thorium Vein"] = "Filón de torio enriquecido cubierto de m
 L["Ooze Covered Silver Vein"] = "Filón de plata cubierto de moco"
 L["Ooze Covered Thorium Vein"] = "Filón de torio cubierto de moco"
 L["Ooze Covered Truesilver Deposit"] = "Filón de veraplata cubierta de moco"
---[[Translation missing --]]
-L["Oozing Bag"] = "Oozing Bag"
+L["Oozing Bag"] = "Bolsa de mocos"
 L["Open Rarity window"] = "Abre la ventana de Rarity"
 L["Open settings"] = "Abre los ajustes"
 L["Opera Chest"] = "Cofre de la ópera"
@@ -5929,8 +5868,7 @@ L["Plaguefeather"] = "Plumapeste"
 L["Plainswalker Bearer"] = "Portador caminante de las llanuras"
 L["Players have a personal loot chance to obtain this item."] = "Los jugadores tienen una posibilidad de botín personal para obtener este objeto."
 L["Playful Frostkin"] = "Escarchín juguetón"
---[[Translation missing --]]
-L["Please enter a comma-separated list of IDs"] = "Please enter a comma-separated list of IDs"
+L["Please enter a comma-separated list of IDs"] = "Por favor, introduce una lista de IDs separados por comas."
 L["Please enter a comma-separated list of item IDs."] = "Por favor, introduzca una lista separada por comas de las ID de los objetos. "
 L["Please enter a comma-separated list of NPC IDs."] = "Por favor, introduzca una lista separada por comas de las IDs de los NPC. "
 L["Please enter a comma-separated list of Quest IDs."] = "Por favor, introduzca una lista separada por comas de las ID de las misiones. "
@@ -6179,24 +6117,15 @@ L["Sea Scorpion School"] = "Banco de Escorpina"
 L["Sea Turtle"] = "Tortuga marina"
 L["Seaborne Spore"] = "Espora marina"
 L["Seafury"] = "Furia marina"
---[[Translation missing --]]
-L["Search"] = "Search"
---[[Translation missing --]]
-L["Search Battle Pets"] = "Search Battle Pets"
---[[Translation missing --]]
-L["Search battle pets"] = "Search battle pets"
---[[Translation missing --]]
-L["Search Custom"] = "Search Custom"
---[[Translation missing --]]
-L["Search custom"] = "Search custom"
---[[Translation missing --]]
-L["Search mounts"] = "Search mounts"
---[[Translation missing --]]
-L["Search Mounts"] = "Search Mounts"
---[[Translation missing --]]
-L["Search Toys & Items"] = "Search Toys & Items"
---[[Translation missing --]]
-L["Search toys & items"] = "Search toys & items"
+L["Search"] = "Buscar"
+L["Search Battle Pets"] = "Buscar mascotas de combate"
+L["Search battle pets"] = "Buscar mascotas de combate"
+L["Search Custom"] = "Búsqueda personalizada"
+L["Search custom"] = "Búsqueda personalizada"
+L["Search mounts"] = "Buscar monturas"
+L["Search Mounts"] = "Buscar monturas"
+L["Search Toys & Items"] = "Buscar juguetes y objetos"
+L["Search toys & items"] = "Buscar juguetes y objetos"
 L["Searing Chest"] = "Cofre abrasador"
 L["Secondary tooltip display"] = "Visualización de información sobre descripción secundaria"
 L["Secret Treasure"] = "Tesoro secreto"
@@ -6220,8 +6149,7 @@ L["Shadowhide Pearltusk"] = "Colmiperla Pielsombra"
 L["Shadowlands"] = true
 L["Shadowy Pile of Bones"] = "Pila de huesos sombríos"
 L["Shaggy"] = "Greñuda"
---[[Translation missing --]]
-L["Shaking Egg"] = "Shaking Egg"
+L["Shaking Egg"] = "Huevo tembloroso"
 L["Shaman"] = "Chamán"
 L["Shard of Archstone"] = "Fragmento de piedra de arco"
 L["Shard of Fozruk"] = "Fragmento de Fozruk"
@@ -6242,8 +6170,7 @@ L["Shirakess Warning Sign"] = "Señal de aviso Shirakess"
 L["Show achievement"] = "Muestra el logro"
 L["Show attempts in tooltips"] = "Mostrar intentos en el tooltip"
 L["Show category icons"] = "Muestra los iconos de la categoría"
---[[Translation missing --]]
-L["Show currently tracked item as minimap icon"] = "Show currently tracked item as minimap icon"
+L["Show currently tracked item as minimap icon"] = "Mostrar el objeto que se está rastreando actualmente como un icono en el minimapa"
 L["Show Icon"] = "Mostrar icono "
 L["Show Luckiness column"] = "Mostrar columna de Suerte"
 L["Show minimap icon"] = "Mostrar icono en minimapa "
@@ -6330,8 +6257,7 @@ L["Sparse Firefin Snapper School"] = "[Sparse Firefin Snapper School]"
 L["Sparse Oily Blackmouth School"] = "[Sparse Oily Blackmouth School]"
 L["Sparse Schooner Wreckage"] = "[Sparse Schooner Wreckage]"
 L["Spawn of Garalon"] = "Aparición de Garalon"
---[[Translation missing --]]
-L["Spawn of Grubthor"] = "Spawn of Grubthor"
+L["Spawn of Grubthor"] = "Engendro de Grubthor"
 L["Spawn of Horridon"] = "Aparición de Horridonte"
 L["Spawn of Krag'wa"] = "Aparición de Krag'wa"
 L["Spawn of Nalaada"] = "Aparición de Nalaada"
@@ -6473,47 +6399,31 @@ L["This item appears to be a guaranteed drop for the player who summoned %s"] = 
 L["This item can also be purchased from a vendor."] = "Este objeto también puede ser comprado de un vendedor."
 L["This item can only drop in the Adamant Vaults section of Torghast."] = "Este objeto sólo puede obtenerse en las Cámaras de Adamantita de Torghast."
 L["This item can only drop in the rift phase of Korthia and The Maw."] = "Este objeto sólo puede obtenerse en la fase de la falla en Korthia y Las Fauces."
---[[Translation missing --]]
-L["This item drops from the final cache in either Ritual Site, and is required to craft the Void-Corrupted Lynx Mount."] = "This item drops from the final cache in either Ritual Site, and is required to craft the Void-Corrupted Lynx Mount."
---[[Translation missing --]]
-L["This item drops from the treasure Jaktu's Cursed Blade!"] = "This item drops from the treasure Jaktu's Cursed Blade!"
---[[Translation missing --]]
-L["This item drops the Nether-Swept Drake mount after 7 days."] = "This item drops the Nether-Swept Drake mount after 7 days."
+L["This item drops from the final cache in either Ritual Site, and is required to craft the Void-Corrupted Lynx Mount."] = "Este objeto se obtiene del alijo final en cualquiera de los Lugares de ritual, y es necesario para fabricar la montura Lince corrompido por el Vacío."
+L["This item drops from the treasure Jaktu's Cursed Blade!"] = "¡Este objeto se obtiene del tesoro Espada maldita de Jaktu!"
+L["This item drops the Nether-Swept Drake mount after 7 days."] = [=[Este objeto otorga la montura Draco arrastrado al abismo al cabo de 7 días.
+]=]
 L["This item has a 1 in 4 chance to drop from Golganarr, a rare spawn on Timeless Isle. It has a 1 in 250 chance to drop from Eroded Cliffdweller on Timeless Isle."] = "Este objeto tiene una probabilidad de 1 entre 4 de obtenerse de Golgagnarr, una aparición rara en la Isla Intemporal. Tiene una probabilidad de 1 entre 250 de obtenerse de Habitarrisco erosionado en la Isla Intemporal."
---[[Translation missing --]]
-L["This item is needed to get the diver's key to be able to open the Sunken Diver's Chest to get the Ancient Amani Mask Toy."] = "This item is needed to get the diver's key to be able to open the Sunken Diver's Chest to get the Ancient Amani Mask Toy."
+L["This item is needed to get the diver's key to be able to open the Sunken Diver's Chest to get the Ancient Amani Mask Toy."] = "Este objeto es necesario para obtener la Llave de buzo, la cual permite abrir el Cofre de buzo sumergido y conseguir el juguete Máscara Amani antigua."
 L["This item is only available to Alliance players."] = "Este objeto sólo está disponible para los jugadores Alianza."
 L["This item is only available to Horde players."] = "Este objeto sólo está disponible para los jugadores de la Horda."
 L["This item is only obtainable by Alliance players"] = "Este objeto sólo se puede obtener por los jugadores Alianza."
 L["This item is only obtainable by Horde players"] = "Este objeto sólo se puede obtener por los jugadores de la Horda."
---[[Translation missing --]]
-L["This item is used to create the Stonevault Mechsuit mount."] = "This item is used to create the Stonevault Mechsuit mount."
---[[Translation missing --]]
-L["This mount can also drop on characters below Level 90."] = "This mount can also drop on characters below Level 90."
+L["This item is used to create the Stonevault Mechsuit mount."] = "Este objeto se utiliza para crear la montura Mecatraje de la Petrocámara."
+L["This mount can also drop on characters below Level 90."] = "Esta montura también puede ser botín para personajes por debajo del nivel 90."
 L["This mount can only drop after hitting renown 25 with Dragonscale Expedition."] = "Esta montura sólo puede obtenerse después de alcanzar renombre 25 con Expedición Dragontina."
 L["This mount can only drop while having the Abomination Stitching construct Neena as your active companion."] = "Esta montura sólo puede obtenerse mientras tengas como compañero activo a Neena."
---[[Translation missing --]]
-L["This mount drops only on ?? difficulty."] = "This mount drops only on ?? difficulty."
---[[Translation missing --]]
-L["This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site."] = "This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site."
---[[Translation missing --]]
-L["This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site.'"] = "This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site.'"
---[[Translation missing --]]
-L["This mount is a guaranteed drop from completing a summoning ritual in the Broken Throne Ritual Site."] = "This mount is a guaranteed drop from completing a summoning ritual in the Broken Throne Ritual Site."
---[[Translation missing --]]
-L["This mount is obtained by interacting with Washed Up Kelp in the Daggerspine Point Ritual Site."] = "This mount is obtained by interacting with Washed Up Kelp in the Daggerspine Point Ritual Site."
---[[Translation missing --]]
-L["This pet can only drop at Zul'jarra's Forces Renown 9."] = "This pet can only drop at Zul'jarra's Forces Renown 9."
---[[Translation missing --]]
-L["This pet drops from the Sewer Beast in Stormwind."] = "This pet drops from the Sewer Beast in Stormwind."
---[[Translation missing --]]
-L["This pet drops from the spawned or summoned versions of Nullaeus in regular delve runs. NOT from the Nemesis delve."] = "This pet drops from the spawned or summoned versions of Nullaeus in regular delve runs. NOT from the Nemesis delve."
---[[Translation missing --]]
-L["This pet drops from the Tallstrider Matriarch in Darkshore."] = "This pet drops from the Tallstrider Matriarch in Darkshore."
---[[Translation missing --]]
-L["This pet is a rare drop from any of Ofi the Sly's mysterious concoctions."] = "This pet is a rare drop from any of Ofi the Sly's mysterious concoctions."
---[[Translation missing --]]
-L["This pet requires you to /sing to a circle of frogs."] = "This pet requires you to /sing to a circle of frogs."
+L["This mount drops only on ?? difficulty."] = "Esta montura solo cae en dificultad ??."
+L["This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site."] = "Esta montura es un botín garantizado de un enemigo raro que se invoca utilizando la mascota de duelo Fondoncillo en el Lugar de ritual: Trono Destrozado."
+L["This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site.'"] = "Esta montura es un botín garantizado de un enemigo raro que se invoca utilizando la mascota de duelo Fondoncillo en el Lugar de ritual: Trono Destrozado."
+L["This mount is a guaranteed drop from completing a summoning ritual in the Broken Throne Ritual Site."] = "Esta montura un botín garantizado al completar un ritual de invocación en el Lugar de ritual: Trono Destrozado."
+L["This mount is obtained by interacting with Washed Up Kelp in the Daggerspine Point Ritual Site."] = "Esta montura se obtiene al interactuar con Alga arrastrada a la orilla en el Lugar de ritual: Punto de Espinadaga."
+L["This pet can only drop at Zul'jarra's Forces Renown 9."] = "Esta mascota solo puede obtenerse al alcanzar el nivel 9 de renombre con las Fuerzas de Zul'jarra."
+L["This pet drops from the Sewer Beast in Stormwind."] = "Esta mascota se obtiene de la Bestia de alcantarilla  en Ventormenta."
+L["This pet drops from the spawned or summoned versions of Nullaeus in regular delve runs. NOT from the Nemesis delve."] = "Esta mascota se obtiene de las versiones de Nullaeus que aparecen o son invocadas durante las profundidades normales. NO proviene de la profundidad Némesis."
+L["This pet drops from the Tallstrider Matriarch in Darkshore."] = "Esta mascota se obtiene de la Zancador Pedalar en Costa Oscura."
+L["This pet is a rare drop from any of Ofi the Sly's mysterious concoctions."] = "Esta mascota es un objeto que puede obtenerse, con poca probabilidad, a partir de cualquiera de los misteriosos brebajes de Ofi la Astuta."
+L["This pet requires you to /sing to a circle of frogs."] = "Esta mascota requiere que le cantes a un círculo de ranas."
 L["This tab lets you import and export items into and out of your Custom tab."] = "Esta pestaña te permite importar y exportar objetos dentro y fuera de tu pestaña personalizada."
 L["This toy is obtained at the end of the Siege on Dragonbane Keep event. The drop rate appears to be much reduced on repeated attempts."] = "Este juguete se obtiene al final del evento de Asedio en la Fortaleza de Ruinadragón. El ratio de aparición parece que se reduce mucho en intentos repetitivos."
 L["This treasure can only be found within the rift phase of The Maw."] = "Este tesoro sólo puede encontrarse en la fase de falla de Las Fauces."
@@ -6535,20 +6445,16 @@ L["Timewalker 5-player instance"] = "Instancia de 5 jugadores de Paseo en el tie
 L["Tin Vein"] = "Filón de estaño"
 L["Tinder Pup"] = "Cachorro de yesca"
 L["Tiny Amber Wings"] = "Alas ámbar pequeñas"
---[[Translation missing --]]
-L["Tiny Azure Whelpling"] = "Tiny Azure Whelpling"
+L["Tiny Azure Whelpling"] = "Vástago azur diminuto"
 L["Tiny Crimson Whelpling"] = "Vástago carmesí diminuto"
 L["Tiny Fel Engine Key"] = "Llave de máquina vil diminuta"
 L["Tiny Grimoire"] = "Grimorio diminuto"
 L["Tiragarde Perch School"] = "Banco de percas de Tiragarde"
 L["Titan Coffer"] = "Arca titánica"
 L["Titanium Vein"] = "Filón de titanio"
---[[Translation missing --]]
 L[ [=[To create a new item, enter a unique name for the item, and click Okay. The name will be used if the server does not return the item link or if the item is invalid.
 
-You can't change this name after you create the item, so choose it well.]=] ] = [=[To create a new item, enter a unique name for the item, and click Okay. The name will be used if the server does not return the item link or if the item is invalid.
-
-You can't change this name after you create the item, so choose it well.]=]
+You can't change this name after you create the item, so choose it well.]=] ] = "Para crear un nuevo objeto, introduce un nombre único para el mismo y haz clic en Aceptar. Este nombre se utilizará si el servidor no devuelve el enlace del objeto o si el objeto no es válido. No es posible modificar este nombre una vez creado el elemento, así que elígelo con cuidado."
 L[ [=[To create a new item, enter a unique name for the item, and click Okay. The name will be used if the server does not return the item link or if the item is invalid.
 
 You can't change this name after you create the item, so choose it well.]=] ] = [=[Para crear un nuevo objeto, introduzca un nombre único para el objeto y haga clic en Aceptar. El nombre se utilizará si el servidor no responde con el enlace del objeto o si el objeto es inválido.
@@ -6557,8 +6463,7 @@ No se puede cambiar este nombre después de crear el objeto, así que elige bien
 L["To export a group of items, go through each item in your Custom tab and check or uncheck the Export checkbox. The checkbox will be disabled if you haven't yet filled out enough information for Rarity to detect the item. Once you've done that, return here and click the Export button. A Rarity Item Pack string will be generated that you can copy to the clipboard using Ctrl-C."] = "Para exportar un grupo de objetos, revisa cada artículo en tu pestaña Personalizada y marca o desmarca la casilla \"Exportar\". Esta casilla estará desactivada si aún no has completado suficiente información para que Rarity detecte el artículo. Una vez hecho esto, regresa aquí y haz clic en el botón \"Exportar\". Se generará una Cadena de Paquete de objetos de Rarity que puedes copiar al portapapeles con Ctrl+C."
 L["To import a group of items, paste a Rarity Item Pack string into the Import text box below and click the Import button. Rarity will tell you which items were imported (or which ones failed to import) in your chat window. You can find many Rarity Item Packs on the Curse web site, or elsewhere on the web."] = "Para importar un grupo de objetos, pega la Cadena de Paquete de objetos de Rarity en el cuadro de texto \"Importar\" que aparece a continuación y haz clic en el botón \"Importar\". Rarity te indicará qué objetos se importaron (o cuáles no) en tu ventana de chat. Puedes encontrar muchos Paquetes de objetos de Rarity en el sitio web de Curse o en otras páginas web."
 L["Today"] = "Hoy"
---[[Translation missing --]]
-L["ToDebugString"] = "ToDebugString"
+L["ToDebugString"] = "Cadena de depuración"
 L["Toggle Debug Window"] = "Alterna la Ventana de Depuración"
 L["Toggle tracker"] = "Alterna el rastreamiento"
 L["Toggles"] = "Alterna "
@@ -6722,8 +6627,7 @@ L["When on, Rarity will remind you to go farm holiday items you're missing if th
 L["When on, Rarity will show an icon next to each item in the tooltip indicating which expansion the item belongs to."] = "Cuando esté activado, Rarity mostrará un ícono junto a cada elemento en la descripción indicando a qué expansión pertenece ese objeto."
 L["When on, Rarity will take a screenshot when an item is found."] = "Cuando está activada, Rarity tomará una captura de pantalla cuando un objeto sea encontrado."
 L["When on, the Luckiness column will be shown in the main tooltip."] = "Cuando está activada, la columna de la Suerte se mostrará en la descripción principal."
---[[Translation missing --]]
-L["When on, the minimap icon (and LDB feed icon) will display the icon of the currently tracked item instead of the Rarity addon icon."] = "When on, the minimap icon (and LDB feed icon) will display the icon of the currently tracked item instead of the Rarity addon icon."
+L["When on, the minimap icon (and LDB feed icon) will display the icon of the currently tracked item instead of the Rarity addon icon."] = "Cuando está activado, el ícono del minimapa (y el ícono de la fuente LDB) mostrará el ícono del objeto actualmente rastreado en lugar del ícono del complemento Rarity."
 L["When on, the text \"Rarity:\" will be put on its own line in world and item tooltips."] = "Cuando está activada, el texto \"Rarity:\" se escribirá en su propia línea en el mundo y en la descripción del objeto."
 L["When on, the Time column will be shown in the main tooltip."] = "Cuando está activada, la columna correspondiente al Tiempo se mostrará en la descripción principal."
 L["When on, the TSM Market Price will be shown in the main tooltip."] = "Cuando está activada, el precio de mercado de TSM se mostrará en la descripción principal."
@@ -6747,12 +6651,10 @@ L["will be imported"] = "Será importado "
 L["Will hatch into Nightwreathed Watcher pet after five days."] = "Eclosionará en la mascota Vigía noctivelado después de cinco días."
 L["Will of N'zoth"] = "Voluntad de N'Zoth"
 L["Will only drop for druids."] = "Sólo tienen drop los druidas. "
---[[Translation missing --]]
-L["Wilted Lashling Bud"] = "Wilted Lashling Bud"
+L["Wilted Lashling Bud"] = "Capullo de retoño de azotador marchito"
 L["Wind-Bound Strongbox"] = "Caja fuerte ligada al viento"
 L["Wind-Up Frog"] = "Rana de cuerda"
---[[Translation missing --]]
-L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Winterrrgl's Pine-Powered Candy Cane Contraption"
+L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Mecacaramelo con propulsión de pino de Hiberrrgl"
 L["Wisp in a Bottle"] = "Fuego fatuo en una botella"
 L["Witherbark Direwing"] = "Alafunesta Secacorteza"
 L["Witherbark Gong"] = "Gong Secacorteza"
@@ -6783,12 +6685,9 @@ L["Yiphrim the Will Ravager"] = "Yiphrim el Devastador de Voluntades"
 L["Yogursa"] = true
 L["You already defeated %d of them."] = "Lo has derrotado %d veces. "
 L["You already defeated all of them."] = "Los has derrotado a todos. "
---[[Translation missing --]]
 L[ [=[You can ask questions, follow the latest Rarity news and share the excitement of finally getting that one elusive drop with your fellow collectors in our Discord server.
 
-PS: We have cookies.]=] ] = [=[You can ask questions, follow the latest Rarity news and share the excitement of finally getting that one elusive drop with your fellow collectors in our Discord server.
-
-PS: We have cookies.]=]
+PS: We have cookies.]=] ] = "Puedes hacer preguntas, seguir las últimas novedades de Rarity y compartir con otros coleccionistas la emoción de conseguir, por fin, ese objeto tan difícil de encontrar en nuestro servidor de Discord. PD: Tenemos galletas."
 L[ [=[You can ask questions, follow the latest Rarity news and share the excitement of finally getting that one elusive drop with your fellow collectors in our Discord server.
 
 PS: We have cookies.]=] ] = [=[Puedes hacer preguntas, seguir las novedades de Rarity y compartir tus hallazgos con otros collecionista en nuestro servidor de Discord.
@@ -6806,14 +6705,12 @@ L["You must enter a creature ID."] = "Debe introducir un ID de criatura "
 L["You must enter a number larger than 0."] = "Debe introducir un número mayor que 0. "
 L["You must enter a number larger than 1."] = "Debe introducir un número mayor que 1. "
 L["You must enter a number larger than or equal to 0."] = "Debe introducir un número mayor o igual que 0. "
---[[Translation missing --]]
-L["You must enter a number larger than or equal to 1."] = "You must enter a number larger than or equal to 1."
+L["You must enter a number larger than or equal to 1."] = "Debe introducir un número mayor o igual a 1."
 L["You must enter a spell ID."] = "Debe introducir un ID de hechizo. "
 L["You must enter a valid number."] = "Debe introducir un número válido. "
 L["You must enter an amount."] = "Debe introducir una cantidad. "
 L["You must enter an item ID."] = "Debe introducir un ID de objeto. "
---[[Translation missing --]]
-L["You must enter at least one ID."] = "You must enter at least one ID."
+L["You must enter at least one ID."] = "Debes introducir al menos un ID."
 L["You must enter at least one item ID."] = "Debe introducir, al menos, un ID de objeto. "
 L["You must enter at least one NPC ID."] = "Debe introducir, al menos, un ID de NPC. "
 L["You must enter at least one Statistic ID."] = "Debe introducir, al menos, un ID estático. "
@@ -6887,23 +6784,17 @@ L["5-player Event instance"] = "Calabozo de evento de 5 jugadores"
 L["5-player Heroic instance"] = "Calabozo heroico de 5 jugadores"
 L["5-player instance"] = "Calabozo de 5 jugadores"
 L["A Collection Of Me"] = "Una colección de mí"
---[[Translation missing --]]
-L["A comma-separated list of encounter IDs that award this item. Use WowHead or a similar service to look up these IDs."] = "A comma-separated list of encounter IDs that award this item. Use WowHead or a similar service to look up these IDs."
+L["A comma-separated list of encounter IDs that award this item. Use WowHead or a similar service to look up these IDs."] = "Una lista, separada por comas, de los ID de encuentro que otorgan este objeto. Utiliza WowHead o un servicio similar para consultar estos ID."
 L["A comma-separated list of item IDs which, when used or opened, can give you this item. Use WowHead or a similar service to lookup item IDs."] = "Una lista de IDs de objetos separados por comas que, al usarla o abrirla, te permite obtener este objeto. Usa WowHead o un servicio similar para buscar IDs de objetos."
 L["A comma-separated list of NPC IDs who drop this item. Use WowHead or a similar service to lookup NPC IDs."] = "Una lista separada por comas de los ID de los PNJ que sueltan este objeto. Usa WowHead o un servicio similar para buscarlos."
 L["A comma-separated list of quest IDs. When these quest IDs are completed, the item is considered defeated."] = "Una lista de ID de misiones separadas por comas. Al completarse, el objeto se considera derrotado."
 L["A comma-separated list of Statistic IDs that track the number of kills toward obtaining this item."] = "Una lista separada por comas de id de estadísticas que rastrean la cantidad de muertes para obtener este elemento."
 L["A comma-separated list of Statistic IDs that track the number of kills toward obtaining this item. These statistics will be added together. Use WowHead or a similar service to locate statistic IDs."] = "Una lista separada por comas de IDs de estadísticas que registran el número de bajas para obtener este objeto. Estas estadísticas se sumarán. Usa WowHead o un servicio similar para encontrar los IDs de estadísticas."
---[[Translation missing --]]
 L[ [=[A comma-separated list of the zones or sub-zones this item can be found in. For zones, you can enter either the Map ID (i.e. 811 is Vale of Eternal Blossoms), or the full name of the zone. For sub-zones, you must enter the full name of the sub-zone.
 
 Enter zone names with proper spelling, capitalization, and punctuation. They can be entered either in US English or your client's local language. Use WowHead or a similar service to make sure you're entering the zone names perfectly.
 
-PLEASE NOTE: Zone translations may not be correct. For zones, it is highly recommended that you use the Map ID instead of the name. For sub-zones, you must enter the name. If sub-zone detection isn't working for you, please visit the LibBabble-SubZone-3.0 library page on wowace.com and update the translations for your language.]=] ] = [=[A comma-separated list of the zones or sub-zones this item can be found in. For zones, you can enter either the Map ID (i.e. 811 is Vale of Eternal Blossoms), or the full name of the zone. For sub-zones, you must enter the full name of the sub-zone.
-
-Enter zone names with proper spelling, capitalization, and punctuation. They can be entered either in US English or your client's local language. Use WowHead or a similar service to make sure you're entering the zone names perfectly.
-
-PLEASE NOTE: Zone translations may not be correct. For zones, it is highly recommended that you use the Map ID instead of the name. For sub-zones, you must enter the name. If sub-zone detection isn't working for you, please visit the LibBabble-SubZone-3.0 library page on wowace.com and update the translations for your language.]=]
+PLEASE NOTE: Zone translations may not be correct. For zones, it is highly recommended that you use the Map ID instead of the name. For sub-zones, you must enter the name. If sub-zone detection isn't working for you, please visit the LibBabble-SubZone-3.0 library page on wowace.com and update the translations for your language.]=] ] = "Una lista, separada por comas, de las zonas o subzonas en las que se puede encontrar este objeto. Para las zonas, puedes introducir el ID de mapa (por ejemplo, 811 corresponde al «Valle de la Flor Eterna») o el nombre completo de la zona. Para las subzonas, debes introducir el nombre completo de la subzona. Asegúrate de escribir los nombres de las zonas con la ortografía, el uso de mayúsculas y la puntuación correctos. Puedes introducirlos tanto en inglés como en el idioma de tu cliente de juego. Utiliza Wowhead o un servicio similar para garantizar que los nombres de las zonas sean exactos. TEN EN CUENTA: Es posible que las traducciones de las zonas no sean correctas. Para las zonas, se recomienda encarecidamente utilizar el ID de mapa en lugar del nombre. Para las subzonas, es obligatorio introducir el nombre. Si la detección de subzonas no te funciona, visita la página de la biblioteca LibBabble-SubZone-3.0 en wowace.com y actualiza las traducciones para tu idioma."
 L[ [=[A comma-separated list of the zones or sub-zones this item can be found in. For zones, you can enter either the Map ID (i.e. 811 is Vale of Eternal Blossoms), or the full name of the zone. For sub-zones, you must enter the full name of the sub-zone.
 
 Enter zone names with proper spelling, capitalization, and punctuation. They can be entered either in US English or your client's local language. Use WowHead or a similar service to make sure you're entering the zone names perfectly.
@@ -7014,8 +6905,7 @@ L["Athrikus Narassin"] = true
 L["Attempt to enable the Options module"] = "Intente habilitar el módulo Opciones"
 L["Attempts"] = "Intentos"
 L["Augmented Stormray"] = "Rayatormenta aumentada"
---[[Translation missing --]]
-L["Available once an hour from Gifts/Pledges by interacting with city guards wearing either perfume or cologne and handing them a Love Token."] = "Available once an hour from Gifts/Pledges by interacting with city guards wearing either perfume or cologne and handing them a Love Token."
+L["Available once an hour from Gifts/Pledges by interacting with city guards wearing either perfume or cologne and handing them a Love Token."] = "Disponible una vez por hora en la sección de Regalos/Promesas: interactúa con los guardias de la ciudad que llevan perfume o colonia y entrégales una Prueba de amor."
 L["Available starting December 25th"] = "Disponible desde el 25 de Diciembre"
 L["Avarius"] = "Avario"
 L["Avenging Felcrusher"] = "Triturador vil vengador"
@@ -7154,15 +7044,13 @@ L["Call of the Frozen Blade"] = "Llamada de la hoja gélida"
 L["Can be contained in Heart-Shaped Box, rewarded for defeating the World Event Dungeon during Love is in the Air."] = "Se puede encontrar en una caja con forma de corazón y se obtiene como recompensa por derrotar el calabozo de evento de mundo durante El amor está en el aire."
 L["Can be contained in Keg-Shaped Treasure Chest, rewarded for defeating the World Event Dungeon during Brewfest."] = "Puede ser obtenido en la Arqueta con forma de barril, recompensa por hacer el calabozo de evento de mundo durante la Fiesta de la Cerveza"
 L["Can be contained in Loot-Filled Pumpkin, rewarded for defeating the World Event Dungeon during Hallow's End."] = "Puede ser obtenido en la Calabaza llena de botín, recompensa por hacer el calabozo de evento de mundo durante Halloween,"
---[[Translation missing --]]
-L["Can be contained in the Satchel of Chilled Goods, rewarded for defeating the World Event Dungeon during the Midsummer Fire Festival."] = "Can be contained in the Satchel of Chilled Goods, rewarded for defeating the World Event Dungeon during the Midsummer Fire Festival."
+L["Can be contained in the Satchel of Chilled Goods, rewarded for defeating the World Event Dungeon during the Midsummer Fire Festival."] = "Puede encontrarse en la Cartera de bienes fríos, que se obtiene como recompensa al completar el calabozo del evento mundial durante el Festival de Fuego del Solsticio de Verano."
 L["Can be obtained from Rattling Iron Cage, which has a chance to drop from any of the four champions of Hellfire Citadel in Tanaan Jungle (Terrorfist, Deathtalon, Vengeance, or Doomroller). Each of them can be looted once per day. Rarity will consider this mount \"defeated\" for the day when you kill any of the four."] = [=[Se puede obtener de la Jaula de hierro repiqueteante, que puede obtenerse de cualquiera de los cuatro campeones de la Ciudadela del Fuego Infernal en la Jungla de Tanaan (Puño de terror, Garramuerte, Venganza o Rodador maldito). Cada uno de ellos puede obtenerse una vez al día. Rarity considerará esta montura "derrotada" ese día al matar a cualquiera de los cuatro.
 ]=]
 L["Can be obtained with a bonus roll"] = "Se puede obtener con una tirada de bonificación"
 L["Can be used to capture the Ivory Cloud Serpent"] = "Se puede utilizar para capturar la Dragón nimbo de marfil"
 L["Can be used to summon %s, but only once per day"] = "Se puede usar para invocar a %s, pero solo una vez al día."
---[[Translation missing --]]
-L["Can drop from any Lvl 58+ Enemy. Cannot be tracked by Rarity inside instances."] = "Can drop from any Lvl 58+ Enemy. Cannot be tracked by Rarity inside instances."
+L["Can drop from any Lvl 58+ Enemy. Cannot be tracked by Rarity inside instances."] = "Puede obtenerse de cualquier enemigo de nivel 58 o superior. No puede rastrearse por Rarity dentro de las instancias."
 L["Can drop from Fel-Touched Pet Supplies, which is obtained by defeating the Fel-corrupted legendary pets in Tanaan Jungle."] = "Se puede obtener de los Suministros para mascotas tocados por la vileza, que se obtienen al derrotar a las mascotas legendarias corrompidas por la vileza en la Jungla de Tanaan."
 L["Captain Nibs"] = "Capitán Plumín"
 L["Captured Dune Scavenger"] = "Carroñero de las dunas capturado"
@@ -7173,8 +7061,7 @@ L["Carnivorous Lasher"] = "Azotador carnívoro"
 L["Cart of Crushed Stone"] = "Carro con piedras trituradas"
 L["Cartel Master's Gearglider"] = "Planeador de maestro de cártel"
 L["Cat Carrier (Black Tabby)"] = "Jaula para gatos (atigrado negro)"
---[[Translation missing --]]
-L["Cat Carrier (Corrupted Kitten)"] = "Cat Carrier (Corrupted Kitten)"
+L["Cat Carrier (Corrupted Kitten)"] = "Jaula para gatos (gatito corrupto)"
 L["Cat Carrier (Siamese)"] = "Jaula para gatos (siamés)"
 L["Cataclysm"] = true
 L["Cauldron Concoction"] = "Brebaje del caldero"
@@ -7208,12 +7095,10 @@ L["Chuck's Bucket"] = "Cubo de Chuck"
 L["Cinderweb Egg"] = "Huevo de telaceniza"
 L["Classic"] = true
 L["Clayscale Hornstrider"] = "Zancacuernos de escamarcilla"
---[[Translation missing --]]
-L["Clear"] = "Clear"
+L["Clear"] = "Limpiar"
 L["Clear accountwide statistics"] = "Limpiar estadísticas de toda la cuenta"
 L["Clear All Exports"] = "Borrar todas las exportaciones"
---[[Translation missing --]]
-L["Clear the search filter."] = "Clear the search filter."
+L["Clear the search filter."] = "Borrar el filtro de búsqueda."
 L["Cleared accountwide statistics"] = "Se borraron las estadísticas de toda la cuenta"
 L["Clears the accountwide statistics saved for all characters. You can use this to remove the attempts stored for characters that no longer exist in their original form, e.g., after a server transfer, realm merge, or name change. After clearing this cached data, you will have to log into each character once so attempts can be updated from their statistics again."] = "Borra las estadísticas de la cuenta guardadas para todos los personajes. Puedes usar esto para eliminar los intentos almacenados de personajes que ya no existen en su forma original, por ejemplo, tras una transferencia de servidor, una fusión de reinos o un cambio de nombre. Después de borrar estos datos almacenados en caché, tendrás que iniciar sesión con cada personaje una vez para que los intentos se actualicen a partir de sus estadísticas."
 L["Click to switch to this item"] = "Haga click para cambiar a este objeto"
@@ -7261,12 +7146,9 @@ L["Controls what type of text is shown in Rarity's LDB feed. Minimal shows just 
 L["Copper Lapbug"] = "Chinche cobriza"
 L["Copper Vein"] = "Filón de cobre"
 L["Copperback Etherwyrm"] = "Vermis de éter lomoplateado"
---[[Translation missing --]]
 L[ [=[Copy the generated Rarity Export String below using Ctrl-C. You can then paste it elsewhere using Ctrl-V.
 
-Feel free to post it on Curse, GitHub, or Discord to share your Item Pack. We will publish the best ones to the main add-on page.]=] ] = [=[Copy the generated Rarity Export String below using Ctrl-C. You can then paste it elsewhere using Ctrl-V.
-
-Feel free to post it on Curse, GitHub, or Discord to share your Item Pack. We will publish the best ones to the main add-on page.]=]
+Feel free to post it on Curse, GitHub, or Discord to share your Item Pack. We will publish the best ones to the main add-on page.]=] ] = "Copia la cadena de exportación de Rarity generada a continuación usando Ctrl-C. Después, puedes pegarla en otro lugar mediante Ctrl-V. No dudes en publicarla en Curse, GitHub o Discord para compartir tu paquete de objetos. Nosotros publicaremos los mejores en la página principal del complemento."
 L[ [=[Copy the generated Rarity Export String below using Ctrl-C. You can then paste it elsewhere using Ctrl-V.
 
 Feel free to post it on Curse, GitHub, or Discord to share your Item Pack. We will publish the best ones to the main add-on page.]=] ] = [=[Copia la cadena de exportación generada de Rarity a continuación usando Ctrl+C. Luego, puedes pegarla en otro lugar usando Ctrl+V.
@@ -7369,16 +7251,11 @@ L["Determines what type of item this is."] = "Determina qué tipo de objeto es e
 L["Determines whether the item can only be obtained from fishing in pools. In order for this option to work, the fishing pools must have all been translated into your client's language."] = "Determina si el objeto solo se puede obtener pescando en los bancos de peces. Para que esta opción funcione, todas los bancos de peces deben estar traducidos al idioma del cliente."
 L["Determines whether tracking should be enabled for this item. Items that are disabled will not appear in the tooltip."] = "Determina si se debe habilitar el seguimiento para este objeto. Los objetos deshabilitados no aparecerán en la ventana emergente."
 L["Determines whether you want to repeatedly farm this item. If you turn this on and find the item, Rarity will mark the item as un-found after a few seconds."] = "Determina si quieres sacar este objeto repetidamente. Si lo activas y lo encuentras, Rarity lo marcará como no encontrado después de unos segundos."
---[[Translation missing --]]
 L[ [=[Determines which instance difficulties this item may be obtained in. Leave everything unchecked if the instance difficulty doesn't matter.
 
 If you specified a Statistic ID for this item, the Instance Difficulty is probably meaningless, because all modern statistics already incorporate the difficulty.
 
-You can check multiple items in this list at once.]=] ] = [=[Determines which instance difficulties this item may be obtained in. Leave everything unchecked if the instance difficulty doesn't matter.
-
-If you specified a Statistic ID for this item, the Instance Difficulty is probably meaningless, because all modern statistics already incorporate the difficulty.
-
-You can check multiple items in this list at once.]=]
+You can check multiple items in this list at once.]=] ] = "Determina en qué niveles de dificultad de una instancia se puede obtener este objeto. Deja todas las opciones sin marcar si el nivel de dificultad de la instancia no es relevante. Si has especificado un ID de estadística para este objeto, es probable que el nivel de dificultad de la instancia carezca de importancia, ya que todas las estadísticas actuales ya incluyen la dificultad. Puedes seleccionar varias opciones de esta lista a la vez."
 L[ [=[Determines which instance difficulties this item may be obtained in. Leave everything unchecked if the instance difficulty doesn't matter.
 
 If you specified a Statistic ID for this item, the Instance Difficulty is probably meaningless, because all modern statistics already incorporate the difficulty.
@@ -7429,8 +7306,7 @@ L["Dread Horrorling"] = "Horrorezno del pavor"
 L["Dreadwalker"] = "Caminamuerte"
 L["Dreamseed Cache"] = "Alijo de semilla onírica"
 L["Dripping Strider Egg"] = "Huevo de zancudo impregnado"
---[[Translation missing --]]
-L["Drop chance is 100%. Tracking both Vyragosa and TLPD kills."] = "Drop chance is 100%. Tracking both Vyragosa and TLPD kills."
+L["Drop chance is 100%. Tracking both Vyragosa and TLPD kills."] = "La probabilidad de obtención es del 100 %. Se realiza un seguimiento de las muertes tanto de Vyragosa como del Protodraco Tiempo Perdido."
 L["Droplet of Y'Shaarj"] = "Brote de Y'Shaarj"
 L["Dropped by any mob in Isle of Dorn (except minor mobs). 10 of these can be combined to pierce Alunira's shield, allowing combat and a guaranteed drop of Alunira."] = "Cualquier monstruo en la Isla de Dorn lo deja caer (excepto los monstruos menores). Se pueden combinar 10 de estos para perforar el escudo de Alunira, lo que permite el combate y garantiza el botín de Alunira."
 L["Dropped by any mob in Vale of Eternal Blossoms (except minor mobs). 10 of these can be combined to pierce Alani's shield, allowing combat and a guaranteed drop of Reins of the Thundering Ruby Cloud Serpent."] = "Lo deja caer cualquier monstruo en el Valle de la Flor Eterna (excepto los monstruos menores). Se pueden combinar 10 de estos para perforar el escudo de Alani, lo que permite el combate y el botín garantizado de Riendas del dragón nimbo rubí tronador."
@@ -7445,8 +7321,7 @@ L["Dropped by Onyxia in Onyxia's Lair (any raid size)"] = "Botín de Onyxia en l
 L["Dropped by the Madness of Deathwing encounter in Dragon Soul (any raid size or difficulty)"] = "Botín de Locura de Alamuerte en Alma de Dragón (Banda de cualquier tamaño o dificultad)"
 L["Dropped by the Madness of Deathwing encounter in Dragon Soul (heroic, any raid size)"] = "Botín de Locura de Alamuerte en Alma de Dragón (Banda de cualquier tamaño heroica)"
 L["Dropped by the panthara rares on Argus. Has a chance to hatch into one of four Mana Ray mounts as well as one of two Skyfin pets after five days."] = "Botín de las criaturas raras de Panthara en Argus. Tiene la probabilidad de eclosionar en una de las cuatro monturas Manarraya, así como en una de las dos mascotas Aletacélica, después de cinco días."
---[[Translation missing --]]
-L["Dropped by the prey boss named Ral'kala"] = "Dropped by the prey boss named Ral'kala"
+L["Dropped by the prey boss named Ral'kala"] = "Lo suelta el jefe de presa llamado Ral'kala"
 L["Dropped by Ultraxion in Dragon Soul (any raid size or difficulty)"] = "Botín de Ultraxion en Alma de Dragón (Banda de cualquier tamaño o dificultad)"
 L["Dropped by various flying creatures in Maldraxxus. Will hatch into Callow Flayedwing after five days."] = "Lo sueltan varias criaturas voladoras en Maldraxxus. Eclosiona en Riendas masticadas de Alaflagelada inmaduro tras cinco días."
 L["Dropped by Yogg-Saron in Ulduar with no Keepers assisting"] = "Botín de Yogg-Saron en Ulduar sin vigías que ayuden"
@@ -7454,22 +7329,16 @@ L["Dropped from dinosaurs on Isle of Giants"] = "Obtenido de los dinosaurios en 
 L["Dropped from monsters in Fang'rila"] = "Botín de las criaturas en Fang'rila"
 L["Dropped from the final bosses of Froststone Vault Primal Storm."] = "Botín de los jefes finales de tormenta primigenia en la Bóveda Petroescarcha"
 L["Dropped from various creatures in Korthia"] = "Botín de varias criaturas en Korthia"
---[[Translation missing --]]
-L["Dropped off a rare named Big Mon"] = "Dropped off a rare named Big Mon"
---[[Translation missing --]]
-L["Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."] = "Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."
+L["Dropped off a rare named Big Mon"] = "Botín de un raro llamado Colega grandulón"
+L["Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."] = "Botín que puede aparecer en CUALQUIER LUGAR: en bandas, mazmorras y zonas del mundo abierto de Lich king."
 L["Drops from a boss requiring a group"] = "Botín de un jefe que requiere un grupo"
 L["Drops from any mob in a zone"] = "Botín de cualquier enemigo en una zona"
 L["Drops from NPC(s)"] = "Botín de PNJs"
---[[Translation missing --]]
-L["Drops from the Abominable Greench during the Feast of Winter Veil."] = "Drops from the Abominable Greench during the Feast of Winter Veil."
---[[Translation missing --]]
-L["Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."] = "Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."
+L["Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."] = "Se obtiene de la Cartera empapada de veneno serpenteante, un objeto que puede aparecer de forma poco frecuente al completar Oleadas de maldición."
 L["Drudge Remains"] = "Restos de bracero"
 L["Druid"] = "Druida"
 L["Drust"] = true
---[[Translation missing --]]
-L["Due to Blizzard API changes in Midnight, this item can no longer be tracked."] = "Due to Blizzard API changes in Midnight, this item can no longer be tracked."
+L["Due to Blizzard API changes in Midnight, this item can no longer be tracked."] = "Debido a cambios en la API de Blizzard en Midnight, este objeto ya no puede ser rastreado."
 L["Dunegorger Kraulok"] = "Engulledunas Kraulok"
 L["Dungeon ID"] = "ID de calabozo"
 L["Duskbrute Harrower"] = "Torturador brutocaso"
@@ -7503,8 +7372,7 @@ L["Enables announcements whenever you complete a new attempt toward anything Rar
 L["Enables announcements whenever you complete a new attempt toward this item."] = "Habilita anuncios cada vez que completas un nuevo intento hacia este objeto."
 L["Enchanted Soup Stone"] = "Piedra para sopa encantada"
 L["Enchanted Talon of Pa'ku"] = "Garfa encantada de Pa'ku"
---[[Translation missing --]]
-L["Encounters"] = "Encounters"
+L["Encounters"] = "Encuentros"
 L["Endmire Flyer Tether"] = "Atadura de volador del Pantano del Fin"
 L["Endothermic Blaster"] = "Cañón endotérmico"
 L["Enforcer Aegeon"] = "Agente Aegeon"
@@ -7526,8 +7394,7 @@ L["Ever-Abundant Hearth"] = "Hogar siempre abundante"
 L["Everburning Treant"] = "Antárbol siempreardiente"
 L["Everlasting Horn of Lavaswimming"] = "Cuerno de nadomagma eterno"
 L["Everliving Spore"] = "Espora eterna"
---[[Translation missing --]]
-L["Every ID must be a number greater than 0."] = "Every ID must be a number greater than 0."
+L["Every ID must be a number greater than 0."] = "Cada ID debe ser un número mayor que 0."
 L["Every item ID must be a number greater than 0."] = "Cada ID de objeto debe ser un número mayor que 0."
 L["Every NPC ID must be a number greater than 0."] = "Cada ID de PNJ debe ser un número mayor que 0."
 L["Every Quest ID must be a number greater than 0."] = "Cada ID de misión debe ser un número mayor que 0."
@@ -7580,8 +7447,7 @@ L["Fever of Stormrays"] = "Fiebre de rayatormenta"
 L["Fiendish Hellfire Core"] = "Núcleo de fuego infernal maligno"
 L["Fierce Razorwing"] = "Alatajo feroz"
 L["Fiery Warhorse's Reins"] = "Riendas de caballo de guerra ígneo"
---[[Translation missing --]]
-L["Filter the list by name or item ID."] = "Filter the list by name or item ID."
+L["Filter the list by name or item ID."] = "Filtra la lista por nombre o ID de objeto."
 L["Filthy Bucket"] = "Cubo asqueroso"
 L["Fire Ammonite School"] = "Cardumen de amonitas de fuego"
 L["Fire Elemental"] = "Elemental de Fuego"
@@ -7798,8 +7664,7 @@ L["Ice Chip"] = "Trozo de hielo"
 L["Identify the Item"] = "Identificar el objeto"
 L["Idol of Blue Water and Blue Sky"] = "Ídolo de agua azul y cielo azul"
 L["If \"On click\" is selected, activating the tracker is done via CTRL + SHIFT + Click, otherwise it's activated with a simple click."] = "Si se selecciona \"Al hacer click\", la activación del rastreador se realiza mediante CTRL + SHIFT + Click, de lo contrario, se activa con un simple click."
---[[Translation missing --]]
-L["If you're farming the same items on multiple accounts at once, set this to the number of accounts to add that many attempts per detected event instead of just one. Can also be set via /rarity multifarm <number>. Resets to 1 whenever you log in."] = "If you're farming the same items on multiple accounts at once, set this to the number of accounts to add that many attempts per detected event instead of just one. Can also be set via /rarity multifarm <number>. Resets to 1 whenever you log in."
+L["If you're farming the same items on multiple accounts at once, set this to the number of accounts to add that many attempts per detected event instead of just one. Can also be set via /rarity multifarm <number>. Resets to 1 whenever you log in."] = "Si estás obteniendo los mismos objetos en varias cuentas simultáneamente, ajusta este valor al número de cuentas que utilices; así, por cada evento detectado, se registrarán tantos intentos como cuentas tengas, en lugar de uno solo. También puedes configurarlo mediante el comando /rarity multifarm <número>. El valor vuelve a 1 cada vez que inicias sesión."
 L["Imbued Jade Fragment"] = "Fragmento de jade imbuido"
 L["Immaculate Sac of Swog Treasures"] = "Saco inmaculado de tesoros de croa"
 L["Impartial Watcher"] = "Vigía imparcial"
@@ -7948,14 +7813,10 @@ L["Loaded Gnomish Dice"] = "Dado gnómico cargado"
 L["Loading"] = "Cargando"
 L["Locked"] = "Bloqueado"
 L["Looking For Raid (10-30 players)"] = "Buscador de bandas (10-30 jugadores)"
---[[Translation missing --]]
-L["Looted from a treasure named Abandoned Amani Privateer's Cache"] = "Looted from a treasure named Abandoned Amani Privateer's Cache"
---[[Translation missing --]]
-L["Looted from a treasure named Brine-Crusted Chest"] = "Looted from a treasure named Brine-Crusted Chest"
---[[Translation missing --]]
-L["Looted from a treasure named Grave of Someone Forgotten"] = "Looted from a treasure named Grave of Someone Forgotten"
---[[Translation missing --]]
-L["Looted from a treasure named Malfunctioning Staff"] = "Looted from a treasure named Malfunctioning Staff"
+L["Looted from a treasure named Abandoned Amani Privateer's Cache"] = "Obtenido de un tesoro llamado Alijo de corsario amani abandonado"
+L["Looted from a treasure named Brine-Crusted Chest"] = "Obtenido de un tesoro llamado Cofre costra de salmuera"
+L["Looted from a treasure named Grave of Someone Forgotten"] = "Botín de un tesoro llamado Tumba de difunto olvidado"
+L["Looted from a treasure named Malfunctioning Staff"] = "Obtenido de un tesoro llamado Bastón descompuesto"
 L["Lord Aj'qirai"] = true
 L["Lord Epochbrgl"] = "Lord Épocbrgl"
 L["Lord Woofington"] = "Lord Canington"
@@ -8064,12 +7925,9 @@ L["Mr. Smite's Brass Compass"] = "Brújula de latón de Don Mamporro"
 L["Muckbreaths's Bucket"] = "Cubo de Malaliento"
 L["Muddy Churning Water"] = "Aguas Fangosas"
 L["Mudfish School"] = "Banco de pezfangos"
---[[Translation missing --]]
-L["Multifarm"] = "Multifarm"
---[[Translation missing --]]
-L["Multifarm is currently set to %d. Usage: /rarity multifarm <number>"] = "Multifarm is currently set to %d. Usage: /rarity multifarm <number>"
---[[Translation missing --]]
-L["Multifarm set to %d. Each detected attempt will now count as %d attempt(s)."] = "Multifarm set to %d. Each detected attempt will now count as %d attempt(s)."
+L["Multifarm"] = "Multifarmeo"
+L["Multifarm is currently set to %d. Usage: /rarity multifarm <number>"] = "Actualmente, multifarmeo está configurado en %d. Uso: /rarity multifarm <número>"
+L["Multifarm set to %d. Each detected attempt will now count as %d attempt(s)."] = "Multifarmeo configurado en %d. Cada intento detectado contará ahora como %d intento(s)."
 L["Mummified Raptor Skull"] = "Calavera de raptor momificada"
 L["Murgle"] = true
 L["Musical Gustjumper"] = [=[Saltavientos musical
@@ -8106,10 +7964,8 @@ L["Nightmare Whelpling"] = "Vástago de la Pesadilla"
 L["Nightshade Sproutling"] = "Rebrote de Sombranoche"
 L["Nightwreathed Egg"] = "Huevo velonoche"
 L["Nimar the Slayer"] = "Nimar el Destripador"
---[[Translation missing --]]
 L[ [=[No items to display! Either you've obtained every item, or you have
-one or more options turned on which hide things from the tooltip.]=] ] = [=[No items to display! Either you've obtained every item, or you have
-one or more options turned on which hide things from the tooltip.]=]
+one or more options turned on which hide things from the tooltip.]=] ] = "¡No hay objetos que mostrar! O bien has obtenido todos los objetos, o tienes activada una o varias opciones que ocultan elementos en la ventana emergente."
 L[ [=[No items to display! Either you've obtained every item, or you have
 one or more options turned on which hide things from the tooltip.]=] ] = "¡No hay objetos para mostrar! Ya obtuviste todos los objetos o tienes activadas una o más opciones que ocultan elementos de la ventana emergente."
 L["Noble Flying Carpet"] = "Alfombra voladora noble"
@@ -8148,8 +8004,7 @@ L["Obtained by opening Snow Mound in Frostfire Ridge"] = "Se obtiene al abrir el
 L["Obtained by opening Timeless Chests on the Timeless Isle"] = "Obtenido al abrir Cofres intemporales en la Isla Intemporal"
 L["Obtained by skinning creatures on Argus"] = "Se obtiene desollando criaturas en Argus"
 L["Obtained by using an item or opening a container"] = "Se obtiene al usar un objeto o abrir un contenedor"
---[[Translation missing --]]
-L["Obtained from a raid or dungeon encounter"] = "Obtained from a raid or dungeon encounter"
+L["Obtained from a raid or dungeon encounter"] = "Se obtiene en una banda o en un encuentro en un calabozo."
 L["Obtained On Your First Attempt"] = "Obtenido en tu primer intento"
 L["Obtained Quest ID"] = "ID de misión obtenida"
 L["Obtained very rarely by fishing in pools located in any expansion zone (not Classic zones)"] = "Se obtiene muy raramente pescando en cardúmenes ubicados en cualquier zona de expansión (no zonas Clásicas)"
@@ -8187,8 +8042,7 @@ L["Ooze Covered Rich Thorium Vein"] = "Filón de torio enriquecido cubierto de m
 L["Ooze Covered Silver Vein"] = "Filón de plata cubierto de moco"
 L["Ooze Covered Thorium Vein"] = "Filón de torio cubierto de moco"
 L["Ooze Covered Truesilver Deposit"] = "Depósito de veraplata cubierta de moco"
---[[Translation missing --]]
-L["Oozing Bag"] = "Oozing Bag"
+L["Oozing Bag"] = "Bolsa de mocos"
 L["Open Rarity window"] = "Abrir ventana de Rarity"
 L["Open settings"] = "Abrir configuración"
 L["Opera Chest"] = "Cofre de la ópera"
@@ -8243,8 +8097,7 @@ L["Plaguefeather"] = "Plumapeste"
 L["Plainswalker Bearer"] = "Portador llanero"
 L["Players have a personal loot chance to obtain this item."] = "Los jugadores tienen una posibilidad personal de obtener este objeto."
 L["Playful Frostkin"] = "Gélido juguetón"
---[[Translation missing --]]
-L["Please enter a comma-separated list of IDs"] = "Please enter a comma-separated list of IDs"
+L["Please enter a comma-separated list of IDs"] = "Por favor, introduce una lista de IDs separados por comas."
 L["Please enter a comma-separated list of item IDs."] = "Por favor ingrese una lista de ID de objetos separados por comas."
 L["Please enter a comma-separated list of NPC IDs."] = "Por favor ingrese una lista de ID de PNJ separados por comas."
 L["Please enter a comma-separated list of Quest IDs."] = "Por favor ingrese una lista de ID de misiones separadas por comas."
@@ -8307,7 +8160,7 @@ L["Rarity has %d |4coordinate:coordinates; for this item."] = "Rarity tiene %d |
 L["Rarity is loading..."] = "Rarity está cargando..."
 L["Rarity Item Pack String"] = "Cadena de Paquete de objetos de Rarity"
 L["Rarity Tooltip Options"] = "Opciones de ventana emergente de Rarity"
-L["Rarity: "] = "Rareza:"
+L["Rarity: "] = "Rarity:"
 L["Rasboralus School"] = "Banco de rasboralos"
 L["Rattling Bones"] = "Huesos traqueteantes"
 L["Ravenomous"] = "Voracidia"
@@ -8493,24 +8346,15 @@ L["Sea Scorpion School"] = "Cardumen de escorpiones marinos"
 L["Sea Turtle"] = "Tortuga marina"
 L["Seaborne Spore"] = "Espora acuática"
 L["Seafury"] = "Furia marina"
---[[Translation missing --]]
-L["Search"] = "Search"
---[[Translation missing --]]
-L["Search Battle Pets"] = "Search Battle Pets"
---[[Translation missing --]]
-L["Search battle pets"] = "Search battle pets"
---[[Translation missing --]]
-L["Search Custom"] = "Search Custom"
---[[Translation missing --]]
-L["Search custom"] = "Search custom"
---[[Translation missing --]]
-L["Search mounts"] = "Search mounts"
---[[Translation missing --]]
-L["Search Mounts"] = "Search Mounts"
---[[Translation missing --]]
-L["Search Toys & Items"] = "Search Toys & Items"
---[[Translation missing --]]
-L["Search toys & items"] = "Search toys & items"
+L["Search"] = "Buscar"
+L["Search Battle Pets"] = "Buscar mascotas de combate"
+L["Search battle pets"] = "Buscar mascotas de combate"
+L["Search Custom"] = "Búsqueda personalizada"
+L["Search custom"] = "Búsqueda personalizada"
+L["Search mounts"] = "Buscar monturas"
+L["Search Mounts"] = "Buscar monturas"
+L["Search Toys & Items"] = "Buscar juguetes y objetos"
+L["Search toys & items"] = "Buscar juguetes y objetos"
 L["Searing Chest"] = "Cofre abrasador"
 L["Secondary tooltip display"] = "Visualización de ventana emergente secundaria"
 L["Secret Treasure"] = "Tesoro secreto"
@@ -8534,8 +8378,7 @@ L["Shadowhide Pearltusk"] = "Dentoperla Pielsombra"
 L["Shadowlands"] = true
 L["Shadowy Pile of Bones"] = "Montón de huesos sombríos"
 L["Shaggy"] = "Mechas"
---[[Translation missing --]]
-L["Shaking Egg"] = "Shaking Egg"
+L["Shaking Egg"] = "Huevo tembloroso"
 L["Shaman"] = "Chamán"
 L["Shard of Archstone"] = "Fragmento de piedra de arco"
 L["Shard of Fozruk"] = "Fragmento de Fozruk"
@@ -8556,8 +8399,7 @@ L["Shirakess Warning Sign"] = "Señal de advertencia shirakess"
 L["Show achievement"] = "Mostrar logro"
 L["Show attempts in tooltips"] = "Mostrar intentos en la ventana emergente"
 L["Show category icons"] = "Mostrar iconos de categorías"
---[[Translation missing --]]
-L["Show currently tracked item as minimap icon"] = "Show currently tracked item as minimap icon"
+L["Show currently tracked item as minimap icon"] = "Mostrar el objeto que se está rastreando actualmente como un icono en el minimapa"
 L["Show Icon"] = "Mostrar icono"
 L["Show Luckiness column"] = "Mostrar columna de suerte"
 L["Show minimap icon"] = "Mostrar icono de minimapa"
@@ -8644,8 +8486,7 @@ L["Sparse Firefin Snapper School"] = "Banco de pargos de fuego escaso"
 L["Sparse Oily Blackmouth School"] = "Banco de bocanegras grasos escaso"
 L["Sparse Schooner Wreckage"] = "Restos de goleta"
 L["Spawn of Garalon"] = "Engendro de Garalon"
---[[Translation missing --]]
-L["Spawn of Grubthor"] = "Spawn of Grubthor"
+L["Spawn of Grubthor"] = "Engendro de Grubthor"
 L["Spawn of Horridon"] = "Engendro de Horridonte"
 L["Spawn of Krag'wa"] = "Engendro de Krag'wa"
 L["Spawn of Nalaada"] = "Engendro de Nalaada"
@@ -8785,47 +8626,30 @@ L["This item appears to be a guaranteed drop for the player who summoned %s"] = 
 L["This item can also be purchased from a vendor."] = "Este objeto también puede comprarse a un vendedor."
 L["This item can only drop in the Adamant Vaults section of Torghast."] = "Este objeto solo se puede obtener en la sección Bóvedas Adamantinas de Torghast."
 L["This item can only drop in the rift phase of Korthia and The Maw."] = "Este objeto solo puede obtenerse en la fase de falla de Korthia y Las Fauces."
---[[Translation missing --]]
-L["This item drops from the final cache in either Ritual Site, and is required to craft the Void-Corrupted Lynx Mount."] = "This item drops from the final cache in either Ritual Site, and is required to craft the Void-Corrupted Lynx Mount."
---[[Translation missing --]]
-L["This item drops from the treasure Jaktu's Cursed Blade!"] = "This item drops from the treasure Jaktu's Cursed Blade!"
---[[Translation missing --]]
-L["This item drops the Nether-Swept Drake mount after 7 days."] = "This item drops the Nether-Swept Drake mount after 7 days."
+L["This item drops from the final cache in either Ritual Site, and is required to craft the Void-Corrupted Lynx Mount."] = "Este objeto se obtiene del alijo final en cualquiera de los Sitios de Ritual, y es necesario para fabricar la montura Lince Corrompido por el Vacío."
+L["This item drops from the treasure Jaktu's Cursed Blade!"] = "¡Este objeto se obtiene del tesoro Espada maldita de Jaktu!"
+L["This item drops the Nether-Swept Drake mount after 7 days."] = "Este objeto otorga la montura Draco abrumado por el Vacío al cabo de 7 días."
 L["This item has a 1 in 4 chance to drop from Golganarr, a rare spawn on Timeless Isle. It has a 1 in 250 chance to drop from Eroded Cliffdweller on Timeless Isle."] = "Este objeto tiene una probabilidad de 1 entre 4 de obtenerse de Golganarr, un raro en la Isla Intemporal. Tiene una probabilidad de 1 entre 250 de obtenerse de Habitarrisco erosionado en la Isla Intemporal."
---[[Translation missing --]]
-L["This item is needed to get the diver's key to be able to open the Sunken Diver's Chest to get the Ancient Amani Mask Toy."] = "This item is needed to get the diver's key to be able to open the Sunken Diver's Chest to get the Ancient Amani Mask Toy."
+L["This item is needed to get the diver's key to be able to open the Sunken Diver's Chest to get the Ancient Amani Mask Toy."] = "Este objeto es necesario para obtener la Llave de buceador, la cual permite abrir el Cofre de buceador hundido y conseguir el juguete Máscara amani ancestral."
 L["This item is only available to Alliance players."] = "Este objeto sólo está disponible para jugadores de la Alianza."
 L["This item is only available to Horde players."] = "Este objeto sólo está disponible para jugadores de la Horda."
 L["This item is only obtainable by Alliance players"] = "Este objeto solo lo pueden obtener los jugadores de la Alianza."
 L["This item is only obtainable by Horde players"] = "Este objeto solo puede ser obtenido por jugadores de la Horda."
---[[Translation missing --]]
-L["This item is used to create the Stonevault Mechsuit mount."] = "This item is used to create the Stonevault Mechsuit mount."
---[[Translation missing --]]
-L["This mount can also drop on characters below Level 90."] = "This mount can also drop on characters below Level 90."
+L["This item is used to create the Stonevault Mechsuit mount."] = "Este objeto se utiliza para crear la montura Traje de meca de la Bóveda de Piedra."
+L["This mount can also drop on characters below Level 90."] = "Esta montura también puede ser botín para personajes por debajo del nivel 90."
 L["This mount can only drop after hitting renown 25 with Dragonscale Expedition."] = "Esta montura solo se puede obtener después de alcanzar el renombre 25 con la Expedición Dragontina."
 L["This mount can only drop while having the Abomination Stitching construct Neena as your active companion."] = "Esta montura solo se puede obtener mientras tengas al cuerpo de ensamblaje Neena como compañera activa."
---[[Translation missing --]]
-L["This mount drops only on ?? difficulty."] = "This mount drops only on ?? difficulty."
---[[Translation missing --]]
-L["This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site."] = "This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site."
---[[Translation missing --]]
-L["This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site.'"] = "This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site.'"
---[[Translation missing --]]
-L["This mount is a guaranteed drop from completing a summoning ritual in the Broken Throne Ritual Site."] = "This mount is a guaranteed drop from completing a summoning ritual in the Broken Throne Ritual Site."
---[[Translation missing --]]
-L["This mount is obtained by interacting with Washed Up Kelp in the Daggerspine Point Ritual Site."] = "This mount is obtained by interacting with Washed Up Kelp in the Daggerspine Point Ritual Site."
---[[Translation missing --]]
-L["This pet can only drop at Zul'jarra's Forces Renown 9."] = "This pet can only drop at Zul'jarra's Forces Renown 9."
---[[Translation missing --]]
-L["This pet drops from the Sewer Beast in Stormwind."] = "This pet drops from the Sewer Beast in Stormwind."
---[[Translation missing --]]
-L["This pet drops from the spawned or summoned versions of Nullaeus in regular delve runs. NOT from the Nemesis delve."] = "This pet drops from the spawned or summoned versions of Nullaeus in regular delve runs. NOT from the Nemesis delve."
---[[Translation missing --]]
-L["This pet drops from the Tallstrider Matriarch in Darkshore."] = "This pet drops from the Tallstrider Matriarch in Darkshore."
---[[Translation missing --]]
-L["This pet is a rare drop from any of Ofi the Sly's mysterious concoctions."] = "This pet is a rare drop from any of Ofi the Sly's mysterious concoctions."
---[[Translation missing --]]
-L["This pet requires you to /sing to a circle of frogs."] = "This pet requires you to /sing to a circle of frogs."
+L["This mount drops only on ?? difficulty."] = "Esta montura solo cae en dificultad ??."
+L["This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site."] = "Esta montura es un botín garantizado de un enemigo raro que se invoca utilizando la mascota de duelo Bodoque en el Sitio de ritual: Trono Quebrado."
+L["This mount is a guaranteed drop from a rare spawned using the Chubs battle pet in the Broken Throne Ritual Site.'"] = "Esta montura es un botín garantizado de un enemigo raro que se invoca utilizando la mascota de duelo Bodoque en el Sitio de ritual: Trono Quebrado."
+L["This mount is a guaranteed drop from completing a summoning ritual in the Broken Throne Ritual Site."] = "Esta montura un botín garantizado al completar un ritual de invocación en el Sitio de ritual: Trono Quebrado."
+L["This mount is obtained by interacting with Washed Up Kelp in the Daggerspine Point Ritual Site."] = "Esta montura se obtiene al interactuar con Alga arrastrada a la orilla en el Sitio de ritual: Punto de Espinadaga."
+L["This pet can only drop at Zul'jarra's Forces Renown 9."] = "Esta mascota solo puede obtenerse al alcanzar el nivel 9 de renombre con las Fuerzas de Zul'jarra."
+L["This pet drops from the Sewer Beast in Stormwind."] = "Esta mascota se obtiene de la Bestia de cloaca  en Ventormenta."
+L["This pet drops from the spawned or summoned versions of Nullaeus in regular delve runs. NOT from the Nemesis delve."] = "Esta mascota se obtiene de las versiones de Nullaeus que aparecen o son invocadas durante los abismos normales. NO proviene del abismo Némesis."
+L["This pet drops from the Tallstrider Matriarch in Darkshore."] = "Esta mascota se obtiene de la Zancador Madrezarpa en Costa Oscura."
+L["This pet is a rare drop from any of Ofi the Sly's mysterious concoctions."] = "Esta mascota es un objeto que puede obtenerse, con poca probabilidad, a partir de cualquiera de los misteriosos brebajes de Ofi la Astuta."
+L["This pet requires you to /sing to a circle of frogs."] = "Esta mascota requiere que le cantes a un círculo de ranas."
 L["This tab lets you import and export items into and out of your Custom tab."] = "Esta pestaña le permite importar y exportar elementos dentro y fuera de su pestaña Personalizada."
 L["This toy is obtained at the end of the Siege on Dragonbane Keep event. The drop rate appears to be much reduced on repeated attempts."] = "Este juguete se obtiene al final del evento Asedio del Fuerte Matadragones. La probabilidad de obtenerlo se reduce considerablemente al intentarlo repetidamente."
 L["This treasure can only be found within the rift phase of The Maw."] = "Este tesoro solo se puede encontrar dentro de la fase de falla de Las Fauces."
@@ -8847,20 +8671,16 @@ L["Timewalker 5-player instance"] = "Instancia de 5 jugadores de Cronoviaje"
 L["Tin Vein"] = "Filón de estaño"
 L["Tinder Pup"] = "Cachorro de yesca"
 L["Tiny Amber Wings"] = "Alas de ámbar diminutas"
---[[Translation missing --]]
-L["Tiny Azure Whelpling"] = "Tiny Azure Whelpling"
+L["Tiny Azure Whelpling"] = "Vástago azur diminuto"
 L["Tiny Crimson Whelpling"] = "Vástago carmesí diminuto"
 L["Tiny Fel Engine Key"] = "Llave de máquina vil diminuta"
 L["Tiny Grimoire"] = "Grimorio pequeño"
 L["Tiragarde Perch School"] = "Banco de percas de Tiragarde"
 L["Titan Coffer"] = "Cofre titánico"
 L["Titanium Vein"] = "Filón de titanio"
---[[Translation missing --]]
 L[ [=[To create a new item, enter a unique name for the item, and click Okay. The name will be used if the server does not return the item link or if the item is invalid.
 
-You can't change this name after you create the item, so choose it well.]=] ] = [=[To create a new item, enter a unique name for the item, and click Okay. The name will be used if the server does not return the item link or if the item is invalid.
-
-You can't change this name after you create the item, so choose it well.]=]
+You can't change this name after you create the item, so choose it well.]=] ] = "Para crear un nuevo objeto, introduce un nombre único para el mismo y haz clic en Aceptar. Este nombre se utilizará si el servidor no devuelve el enlace del objeto o si el objeto no es válido. No es posible modificar este nombre una vez creado el elemento, así que elígelo con cuidado."
 L[ [=[To create a new item, enter a unique name for the item, and click Okay. The name will be used if the server does not return the item link or if the item is invalid.
 
 You can't change this name after you create the item, so choose it well.]=] ] = [=[Para crear un objeto nuevo, introduzca un nombre único y haga clic en Aceptar. Este nombre se usará si el servidor no devuelve el enlace del objeto o si este no es válido.
@@ -8870,8 +8690,7 @@ No podrá cambiar este nombre una vez creado el objeto, así que escojalo cuidad
 L["To export a group of items, go through each item in your Custom tab and check or uncheck the Export checkbox. The checkbox will be disabled if you haven't yet filled out enough information for Rarity to detect the item. Once you've done that, return here and click the Export button. A Rarity Item Pack string will be generated that you can copy to the clipboard using Ctrl-C."] = "Para exportar un grupo de objetos, revisa cada objeto en la pestaña Personalizada y marca o desmarca la casilla \"Exportar\". Esta casilla estará desactivada si aún no has completado suficiente información para que Rarity detecte el objeto. Una vez hecho esto, regresa aquí y haz click en el botón \"Exportar\". Se generará una cadena de paquete de objetos de Rarity que puedes copiar al portapapeles con Ctrl+C."
 L["To import a group of items, paste a Rarity Item Pack string into the Import text box below and click the Import button. Rarity will tell you which items were imported (or which ones failed to import) in your chat window. You can find many Rarity Item Packs on the Curse web site, or elsewhere on the web."] = "Para importar un grupo de objetos, pega la cadena de paquete de objetos de Rarity en el cuadro de texto Importar que aparece a continuación y haz clic en el botón Importar. Rarity te indicará qué objetos se importaron (o cuáles no) en tu ventana de chat. Puedes encontrar muchos Paquetes de objetos de Rarity en el sitio web de Curse o en otras páginas web."
 L["Today"] = "Hoy"
---[[Translation missing --]]
-L["ToDebugString"] = "ToDebugString"
+L["ToDebugString"] = "Cadena de debug"
 L["Toggle Debug Window"] = "Switch de ventana de depuración"
 L["Toggle tracker"] = "Switch de rastreador"
 L["Toggles"] = "switchs"
@@ -9035,8 +8854,7 @@ L["When on, Rarity will remind you to go farm holiday items you're missing if th
 L["When on, Rarity will show an icon next to each item in the tooltip indicating which expansion the item belongs to."] = "Cuando esté activado, Rarity mostrará un ícono junto a cada objeto en la ventana emergente indicando a qué expansión pertenece el objeto."
 L["When on, Rarity will take a screenshot when an item is found."] = "Cuando está activado, Rarity tomará una captura de pantalla cuando se encuentre un objeto."
 L["When on, the Luckiness column will be shown in the main tooltip."] = "Cuando esté activada, la columna Suerte se mostrará en la ventana emergente principal."
---[[Translation missing --]]
-L["When on, the minimap icon (and LDB feed icon) will display the icon of the currently tracked item instead of the Rarity addon icon."] = "When on, the minimap icon (and LDB feed icon) will display the icon of the currently tracked item instead of the Rarity addon icon."
+L["When on, the minimap icon (and LDB feed icon) will display the icon of the currently tracked item instead of the Rarity addon icon."] = "Cuando está activado, el ícono del minimapa (y el ícono del feed LDB) mostrará el ícono del objeto actualmente rastreado en lugar del ícono del complemento Rarity."
 L["When on, the text \"Rarity:\" will be put on its own line in world and item tooltips."] = "Cuando esté activada, el texto \"Rarity:\" se colocará en su propia línea en la ventana emergente del mundo y de los objetos."
 L["When on, the Time column will be shown in the main tooltip."] = "Cuando esté activado, la columna Tiempo se mostrará en la ventana emergente principal."
 L["When on, the TSM Market Price will be shown in the main tooltip."] = "Cuando esté activado, el precio de mercado de TSM se mostrará en la ventana emergente principal."
@@ -9060,12 +8878,10 @@ L["will be imported"] = "será importado"
 L["Will hatch into Nightwreathed Watcher pet after five days."] = "Se convertirá en la mascota Vigía velonoche después de cinco días."
 L["Will of N'zoth"] = "Voluntad de N'Zoth"
 L["Will only drop for druids."] = "Solo es obtenible por druidas."
---[[Translation missing --]]
-L["Wilted Lashling Bud"] = "Wilted Lashling Bud"
+L["Wilted Lashling Bud"] = "Brote de Retoño de azotador marchito"
 L["Wind-Bound Strongbox"] = "Caja fuerte vinculada al viento"
 L["Wind-Up Frog"] = "Rana a cuerda"
---[[Translation missing --]]
-L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Winterrrgl's Pine-Powered Candy Cane Contraption"
+L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Artilugio caña de caramelo potenciado con pino de Inverrrgl"
 L["Wisp in a Bottle"] = "Fuego fatuo embotellado"
 L["Witherbark Direwing"] = "Alanefasta secacorteza"
 L["Witherbark Gong"] = "Gong secacorteza"
@@ -9096,12 +8912,9 @@ L["Yiphrim the Will Ravager"] = "Yifrim el Devastador de voluntades"
 L["Yogursa"] = true
 L["You already defeated %d of them."] = "Ya has derrotado %s de ellos."
 L["You already defeated all of them."] = "Ya los derrotaste a todos."
---[[Translation missing --]]
 L[ [=[You can ask questions, follow the latest Rarity news and share the excitement of finally getting that one elusive drop with your fellow collectors in our Discord server.
 
-PS: We have cookies.]=] ] = [=[You can ask questions, follow the latest Rarity news and share the excitement of finally getting that one elusive drop with your fellow collectors in our Discord server.
-
-PS: We have cookies.]=]
+PS: We have cookies.]=] ] = "Puedes hacer preguntas, seguir las últimas novedades de Rarity y compartir con otros coleccionistas la emoción de conseguir, por fin, ese objeto tan difícil de encontrar en nuestro servidor de Discord. PD: Tenemos galletas."
 L[ [=[You can ask questions, follow the latest Rarity news and share the excitement of finally getting that one elusive drop with your fellow collectors in our Discord server.
 
 PS: We have cookies.]=] ] = [=[Puedes hacer preguntas, seguir las últimas noticias de Rarity y compartir la emoción de conseguir por fin ese botín tan difícil de conseguir con tus compañeros coleccionistas en nuestro servidor de Discord.
@@ -9119,14 +8932,12 @@ L["You must enter a creature ID."] = "Debes ingresar un ID de criatura"
 L["You must enter a number larger than 0."] = "Debes ingresar un número mayor a 0."
 L["You must enter a number larger than 1."] = "Debes ingresar un número mayor a 1."
 L["You must enter a number larger than or equal to 0."] = "Debes ingresar un número mayor o igual a 0."
---[[Translation missing --]]
-L["You must enter a number larger than or equal to 1."] = "You must enter a number larger than or equal to 1."
+L["You must enter a number larger than or equal to 1."] = "Debe introducir un número mayor o igual a 1."
 L["You must enter a spell ID."] = "Debes ingresar un ID de hechizo."
 L["You must enter a valid number."] = "Debes ingresar un número válido."
 L["You must enter an amount."] = "Debes ingresar una cantidad."
 L["You must enter an item ID."] = "Debes ingresar un ID de objeto."
---[[Translation missing --]]
-L["You must enter at least one ID."] = "You must enter at least one ID."
+L["You must enter at least one ID."] = "Debes introducir al menos un ID."
 L["You must enter at least one item ID."] = "Debes ingresar al menos un ID de objeto."
 L["You must enter at least one NPC ID."] = "Debes ingresar al menos un ID de PNJ."
 L["You must enter at least one Statistic ID."] = "Debes ingresar al menos un ID de estadística."
@@ -9485,8 +9296,7 @@ L["Carnivorous Lasher"] = "Flagellant carnivore"
 L["Cart of Crushed Stone"] = "Chariot de pierres brisées"
 L["Cartel Master's Gearglider"] = "Mécaplaneur de maître de cartel"
 L["Cat Carrier (Black Tabby)"] = "Panier à chat (tigré noir)"
---[[Translation missing --]]
-L["Cat Carrier (Corrupted Kitten)"] = "Cat Carrier (Corrupted Kitten)"
+L["Cat Carrier (Corrupted Kitten)"] = "Panier à chat (chaton corrompu)"
 L["Cat Carrier (Siamese)"] = "Panier à chat (Siamois)"
 L["Cataclysm"] = "Cataclysme"
 L["Cauldron Concoction"] = "Décoction de chaudron"
@@ -9772,8 +9582,6 @@ L["Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."] = "Drop
 L["Drops from a boss requiring a group"] = "Obtenu sur un boss nécessitant un groupe"
 L["Drops from any mob in a zone"] = "Obtenu sur n'importe quel monstre d'une zone"
 L["Drops from NPC(s)"] = "Obtenu auprès des PNJ"
---[[Translation missing --]]
-L["Drops from the Abominable Greench during the Feast of Winter Veil."] = "Drops from the Abominable Greench during the Feast of Winter Veil."
 --[[Translation missing --]]
 L["Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."] = "Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."
 L["Drudge Remains"] = "Restes de manœuvre besogneux"
@@ -10500,8 +10308,7 @@ L["Ooze Covered Rich Thorium Vein"] = "Riche filon de thorium couvert de limon"
 L["Ooze Covered Silver Vein"] = "Filon d'argent couvert de limon"
 L["Ooze Covered Thorium Vein"] = "Filon de thorium couvert de limon"
 L["Ooze Covered Truesilver Deposit"] = "Gisement de vrai-argent couvert de vase"
---[[Translation missing --]]
-L["Oozing Bag"] = "Oozing Bag"
+L["Oozing Bag"] = "Sac vaseux"
 L["Open Rarity window"] = "Ouvre la fenêtre de Rarity"
 L["Open settings"] = "Ouvrir les paramêtres"
 L["Opera Chest"] = "Coffre d’opéra"
@@ -10847,8 +10654,7 @@ L["Shadowhide Pearltusk"] = "Brocheperle sombrepoil"
 L["Shadowlands"] = true
 L["Shadowy Pile of Bones"] = "Pile d'ossements ténébreuse"
 L["Shaggy"] = "Loustik"
---[[Translation missing --]]
-L["Shaking Egg"] = "Shaking Egg"
+L["Shaking Egg"] = "Œuf tremblant"
 L["Shaman"] = "Chaman"
 L["Shard of Archstone"] = "Éclat de la clé-de voûte"
 L["Shard of Fozruk"] = "Éclat de Fozruk"
@@ -10957,8 +10763,7 @@ L["Sparse Firefin Snapper School"] = "Banc épars de lutjans de nagefeu"
 L["Sparse Oily Blackmouth School"] = "Banc clairsemé de bouches-noires huileux"
 L["Sparse Schooner Wreckage"] = "Débris clairsemés de goélette"
 L["Spawn of Garalon"] = "Rejeton de Garalon"
---[[Translation missing --]]
-L["Spawn of Grubthor"] = "Spawn of Grubthor"
+L["Spawn of Grubthor"] = "Rejeton de Grubthor"
 L["Spawn of Horridon"] = "Rejeton d’Horridon"
 L["Spawn of Krag'wa"] = "Rejeton de Krag'wa"
 L["Spawn of Nalaada"] = "Rejeton de Nalaada"
@@ -11160,8 +10965,8 @@ L["Timewalker 5-player instance"] = "Donjon marcheur du temps à 5 joueurs"
 L["Tin Vein"] = "Filon d'étain"
 L["Tinder Pup"] = "Brandon"
 L["Tiny Amber Wings"] = "Ailes d’ambre minuscules"
---[[Translation missing --]]
-L["Tiny Azure Whelpling"] = "Tiny Azure Whelpling"
+L["Tiny Azure Whelpling"] = [=[Minuscule dragonnet d’azur
+]=]
 L["Tiny Crimson Whelpling"] = "Minuscule jeune dragonnet cramoisi"
 L["Tiny Fel Engine Key"] = "Minuscule clé de contact gangrenée"
 L["Tiny Grimoire"] = "Minuscule grimoire"
@@ -11373,12 +11178,10 @@ L["will be imported"] = "sera importé"
 L["Will hatch into Nightwreathed Watcher pet after five days."] = "Éclora en la mascotte Chouette mornenuit après cinq jours."
 L["Will of N'zoth"] = "Volonté de N'Zoth"
 L["Will only drop for druids."] = "Ne tombera que pour les druides."
---[[Translation missing --]]
-L["Wilted Lashling Bud"] = "Wilted Lashling Bud"
+L["Wilted Lashling Bud"] = "Bourgeon de flagellin fané"
 L["Wind-Bound Strongbox"] = "Coffre-fort cerclé de vent"
 L["Wind-Up Frog"] = "Grenouille remontée"
---[[Translation missing --]]
-L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Winterrrgl's Pine-Powered Candy Cane Contraption"
+L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Sucre d’orge à écorçomoteur d’Hiverrrnl"
 L["Wisp in a Bottle"] = "Feu Follet en Bouteille"
 L["Witherbark Direwing"] = "Redoutaile fanécorce"
 L["Witherbark Gong"] = "Gong fanécorce"
@@ -11796,8 +11599,7 @@ L["Carnivorous Lasher"] = true
 L["Cart of Crushed Stone"] = true
 L["Cartel Master's Gearglider"] = true
 L["Cat Carrier (Black Tabby)"] = true
---[[Translation missing --]]
-L["Cat Carrier (Corrupted Kitten)"] = "Cat Carrier (Corrupted Kitten)"
+L["Cat Carrier (Corrupted Kitten)"] = "오염된 집고양이 가방"
 L["Cat Carrier (Siamese)"] = "샴고양이 가방"
 L["Cataclysm"] = "대격변"
 L["Cauldron Concoction"] = "가마솥 혼합물"
@@ -12081,8 +11883,6 @@ L["Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."] = "Drop
 L["Drops from a boss requiring a group"] = "파티를 필요로하는 우두머리에게서 떨어짐"
 L["Drops from any mob in a zone"] = "지역에 있는 모든 몹에게서 떨어짐"
 L["Drops from NPC(s)"] = "NPC에게서 떨어짐"
---[[Translation missing --]]
-L["Drops from the Abominable Greench during the Feast of Winter Veil."] = "Drops from the Abominable Greench during the Feast of Winter Veil."
 --[[Translation missing --]]
 L["Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."] = "Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."
 L["Drudge Remains"] = true
@@ -12807,8 +12607,7 @@ L["Ooze Covered Rich Thorium Vein"] = "진흙으로 덮인 풍부한 토륨 광�
 L["Ooze Covered Silver Vein"] = "진흙으로 덮인 은 광맥"
 L["Ooze Covered Thorium Vein"] = "진흙으로 덮인 토륨 광맥"
 L["Ooze Covered Truesilver Deposit"] = "진흙으로 덮인 진은 광맥"
---[[Translation missing --]]
-L["Oozing Bag"] = "Oozing Bag"
+L["Oozing Bag"] = "수액으로 뒤덮인 자루"
 L["Open Rarity window"] = true
 L["Open settings"] = true
 L["Opera Chest"] = true
@@ -13154,8 +12953,8 @@ L["Shadowhide Pearltusk"] = true
 L["Shadowlands"] = true
 L["Shadowy Pile of Bones"] = true
 L["Shaggy"] = true
---[[Translation missing --]]
-L["Shaking Egg"] = "Shaking Egg"
+L["Shaking Egg"] = [=[떨리는 알
+]=]
 L["Shaman"] = "주술사"
 L["Shard of Archstone"] = true
 L["Shard of Fozruk"] = true
@@ -13264,8 +13063,7 @@ L["Sparse Firefin Snapper School"] = "드문드문한 불지느러미퉁돔 떼"
 L["Sparse Oily Blackmouth School"] = "드문드문한 기름기 많은 아귀 떼"
 L["Sparse Schooner Wreckage"] = "드문드문한 범선 잔해"
 L["Spawn of Garalon"] = true
---[[Translation missing --]]
-L["Spawn of Grubthor"] = "Spawn of Grubthor"
+L["Spawn of Grubthor"] = "그룹토르의 혈족"
 L["Spawn of Horridon"] = true
 L["Spawn of Krag'wa"] = true
 L["Spawn of Nalaada"] = true
@@ -13467,8 +13265,7 @@ L["Timewalker 5-player instance"] = "시간여행 5인 던전"
 L["Tin Vein"] = "주석 광맥"
 L["Tinder Pup"] = true
 L["Tiny Amber Wings"] = true
---[[Translation missing --]]
-L["Tiny Azure Whelpling"] = "Tiny Azure Whelpling"
+L["Tiny Azure Whelpling"] = "작은 하늘빛 새끼용"
 L["Tiny Crimson Whelpling"] = "진홍빛 새끼용"
 L["Tiny Fel Engine Key"] = "작은 지옥기계 열쇠"
 L["Tiny Grimoire"] = true
@@ -13679,12 +13476,10 @@ L["will be imported"] = "가져오기 가능"
 L["Will hatch into Nightwreathed Watcher pet after five days."] = "5일 후에 밤에 둘러싸인 감시자 애완동물이 부화합니다."
 L["Will of N'zoth"] = true
 L["Will only drop for druids."] = "드루이드에게서만 떨어짐"
---[[Translation missing --]]
-L["Wilted Lashling Bud"] = "Wilted Lashling Bud"
+L["Wilted Lashling Bud"] = "시든 덩굴손 싹"
 L["Wind-Bound Strongbox"] = true
 L["Wind-Up Frog"] = true
---[[Translation missing --]]
-L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Winterrrgl's Pine-Powered Candy Cane Contraption"
+L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "겨욿의 소나무 동력 지팡이 사탕 장치"
 L["Wisp in a Bottle"] = true
 L["Witherbark Direwing"] = true
 L["Witherbark Gong"] = true
@@ -14102,8 +13897,7 @@ L["Carnivorous Lasher"] = "Голодный плеточник"
 L["Cart of Crushed Stone"] = "Повозка с дробленым камнем"
 L["Cartel Master's Gearglider"] = "Техноглайдер главы картеля"
 L["Cat Carrier (Black Tabby)"] = "Кошачья клетка (серая полосатая кошка)"
---[[Translation missing --]]
-L["Cat Carrier (Corrupted Kitten)"] = "Cat Carrier (Corrupted Kitten)"
+L["Cat Carrier (Corrupted Kitten)"] = "Кошачья клетка (оскверненный котенок)"
 L["Cat Carrier (Siamese)"] = "Кошачья клетка (сиамская кошка)"
 L["Cataclysm"] = true
 L["Cauldron Concoction"] = "Варево из котла"
@@ -14384,8 +14178,6 @@ L["Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."] = "Drop
 L["Drops from a boss requiring a group"] = "Добывается из группового босса"
 L["Drops from any mob in a zone"] = "Добывается из любого моба в зоне"
 L["Drops from NPC(s)"] = "Добывается из НИП(ов)"
---[[Translation missing --]]
-L["Drops from the Abominable Greench during the Feast of Winter Veil."] = "Drops from the Abominable Greench during the Feast of Winter Veil."
 --[[Translation missing --]]
 L["Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."] = "Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."
 L["Drudge Remains"] = "Останки невольника"
@@ -15111,8 +14903,7 @@ L["Ooze Covered Rich Thorium Vein"] = "Покрытая слизью богат�
 L["Ooze Covered Silver Vein"] = "Покрытая слизью серебрянная жила"
 L["Ooze Covered Thorium Vein"] = "Покрытая слизью ториевая жила"
 L["Ooze Covered Truesilver Deposit"] = "Покрытые слизью залежи истинного серебра"
---[[Translation missing --]]
-L["Oozing Bag"] = "Oozing Bag"
+L["Oozing Bag"] = "Сумка, сочащаяся грязью"
 L["Open Rarity window"] = "Открыть окно Rarity"
 L["Open settings"] = "Открыть настройки"
 L["Opera Chest"] = "Оперный сундук"
@@ -15458,8 +15249,7 @@ L["Shadowhide Pearltusk"] = "Темный жемчужношкурый элек�
 L["Shadowlands"] = true
 L["Shadowy Pile of Bones"] = "Мрачная кучка костей"
 L["Shaggy"] = "Косматик"
---[[Translation missing --]]
-L["Shaking Egg"] = "Shaking Egg"
+L["Shaking Egg"] = "Трясущееся яйцо"
 L["Shaman"] = "Шаман"
 L["Shard of Archstone"] = "Осколок краеугольного камня"
 L["Shard of Fozruk"] = "Осколок Фозрука"
@@ -15569,8 +15359,7 @@ L["Sparse Firefin Snapper School"] = "Небольшой косяк огнепе
 L["Sparse Oily Blackmouth School"] = "Небольшой косяк масляного черноротика"
 L["Sparse Schooner Wreckage"] = "Небольшая разбитая шхуна"
 L["Spawn of Garalon"] = "Дитя Гаралона"
---[[Translation missing --]]
-L["Spawn of Grubthor"] = "Spawn of Grubthor"
+L["Spawn of Grubthor"] = "Порождение Грубтора"
 L["Spawn of Horridon"] = "Порождение Хорридона"
 L["Spawn of Krag'wa"] = "Дитя Краг'вы"
 L["Spawn of Nalaada"] = "Порождение Налаады"
@@ -15772,8 +15561,7 @@ L["Timewalker 5-player instance"] = "Путешествие во времени 
 L["Tin Vein"] = "Оловянная жила"
 L["Tinder Pup"] = "Трутик"
 L["Tiny Amber Wings"] = "Маленькие янтарные крылышки"
---[[Translation missing --]]
-L["Tiny Azure Whelpling"] = "Tiny Azure Whelpling"
+L["Tiny Azure Whelpling"] = "Маленький лазурный дракончик"
 L["Tiny Crimson Whelpling"] = "Маленький багровый дракончик"
 L["Tiny Fel Engine Key"] = "Маленький ключ от двигателя Скверны"
 L["Tiny Grimoire"] = "Гримуарчик"
@@ -15982,12 +15770,10 @@ L["will be imported"] = "будет импортировано"
 L["Will hatch into Nightwreathed Watcher pet after five days."] = "Через пять дней из него вылупится питомец Полночный разведчик."
 L["Will of N'zoth"] = "Воля Н'Зота"
 L["Will only drop for druids."] = "Выпадает только друидам. "
---[[Translation missing --]]
-L["Wilted Lashling Bud"] = "Wilted Lashling Bud"
+L["Wilted Lashling Bud"] = "Бутон усыхающего плеточника"
 L["Wind-Bound Strongbox"] = "Скованный ветром сундучок"
 L["Wind-Up Frog"] = "Заводная лягушка"
---[[Translation missing --]]
-L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Winterrrgl's Pine-Powered Candy Cane Contraption"
+L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Елкоприводный карамельный аппарат Зимаррргла"
 L["Wisp in a Bottle"] = "Огонек в бутылке"
 L["Witherbark Direwing"] = "Лютокрыл племени Сухокожих"
 L["Witherbark Gong"] = "Гонг племени Сухокожих"
@@ -16261,8 +16047,7 @@ L["Baa'lial Soulstone"] = "咩列灵魂石 "
 L["Baarut the Bloodthirsty"] = "嗜血的巴鲁特"
 L["Baarut the Brisk"] = "敏捷的巴鲁特"
 L["Baby Crawg"] = "抱齿兽宝宝"
---[[Translation missing --]]
-L["Baby Crocolisk"] = "Baby Crocolisk"
+L["Baby Crocolisk"] = "鳄鱼宝宝"
 L["Baby Stonehide"] = "石皮鹿宝宝"
 L["Bad Mojo Banana"] = "劣质魔精香蕉"
 L["Bag of Furious Winds"] = "一袋狂怒之风"
@@ -16406,10 +16191,8 @@ L["Carnivorous Lasher"] = "食肉鞭笞者"
 L["Cart of Crushed Stone"] = "一车碾碎之石"
 L["Cartel Master's Gearglider"] = "财团主宰的齿轮滑翔器"
 L["Cat Carrier (Black Tabby)"] = "猫笼（黑纹灰猫）"
---[[Translation missing --]]
-L["Cat Carrier (Corrupted Kitten)"] = "Cat Carrier (Corrupted Kitten)"
---[[Translation missing --]]
-L["Cat Carrier (Siamese)"] = "Cat Carrier (Siamese)"
+L["Cat Carrier (Corrupted Kitten)"] = "猫笼（腐化猫）"
+L["Cat Carrier (Siamese)"] = "猫笼（黑尾白猫）"
 L["Cataclysm"] = "大地的裂变"
 L["Cauldron Concoction"] = "大锅调和物"
 L["Cave Entrance"] = "洞穴入口"
@@ -16694,8 +16477,6 @@ L["Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."] = "Drop
 L["Drops from a boss requiring a group"] = "需要组队首领掉落"
 L["Drops from any mob in a zone"] = "区域内任意怪物掉落"
 L["Drops from NPC(s)"] = "NPC 掉落"
---[[Translation missing --]]
-L["Drops from the Abominable Greench during the Feast of Winter Veil."] = "Drops from the Abominable Greench during the Feast of Winter Veil."
 --[[Translation missing --]]
 L["Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."] = "Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."
 L["Drudge Remains"] = "苦工遗体"
@@ -17165,8 +16946,7 @@ L["Ley Spider Eggs"] = "魔网蛛卵"
 L["Leystone Deposit"] = "魔石矿脉"
 L["Leystone Seam"] = "魔石矿"
 L["Leywoven Flying Carpet"] = "织魔飞毯"
---[[Translation missing --]]
-L["Libram of the Matriarch"] = "Libram of the Matriarch"
+L["Libram of the Matriarch"] = "领袖圣契"
 L["Life-Binder's Handmaiden"] = "生命缚誓者的仆从"
 L["Lightbinders"] = "缚光铐"
 L["Lightless Ambusher"] = "盲眼伏击蟹"
@@ -17306,8 +17086,7 @@ L["Multifarm is currently set to %d. Usage: /rarity multifarm <number>"] = "Mult
 L["Multifarm set to %d. Each detected attempt will now count as %d attempt(s)."] = "Multifarm set to %d. Each detected attempt will now count as %d attempt(s)."
 L["Mummified Raptor Skull"] = "迅猛龙枯骨"
 L["Murgle"] = "姆格勒"
---[[Translation missing --]]
-L["Musical Gustjumper"] = "Musical Gustjumper"
+L["Musical Gustjumper"] = "音乐跃风蛙"
 L["Muskflank Calfling"] = "麝腹幼犊"
 L["Musselback Sculpin School"] = "蚌背鱼群"
 L["Muyani"] = "穆雅妮"
@@ -17422,14 +17201,12 @@ L["Ooze Covered Rich Thorium Vein"] = "软泥覆盖的富瑟银矿脉"
 L["Ooze Covered Silver Vein"] = "软泥覆盖的银矿脉"
 L["Ooze Covered Thorium Vein"] = "软泥覆盖的瑟银矿脉"
 L["Ooze Covered Truesilver Deposit"] = "软泥覆盖的真银矿脉"
---[[Translation missing --]]
-L["Oozing Bag"] = "Oozing Bag"
+L["Oozing Bag"] = "沾满淤泥的袋子"
 L["Open Rarity window"] = "打开 Rarity 窗口"
 L["Open settings"] = "打开设置"
 L["Opera Chest"] = "歌剧宝箱"
 L["Options"] = "选项"
---[[Translation missing --]]
-L["Orb of Deception"] = "Orb of Deception"
+L["Orb of Deception"] = "欺诈宝珠"
 L["Orb of the Sin'dorei"] = "辛多雷宝珠"
 L["Orc"] = "兽人"
 L["Orophea"] = "奥罗菲亚"
@@ -17616,8 +17393,7 @@ L["Reins of the Springtide Dreamtalon"] = "春潮梦爪獍的缰绳"
 L["Reins of the Sureki Skyrazor"] = "苏雷吉剃天者的缰绳"
 L["Reins of the Thundering Cobalt Cloud Serpent"] = "雷霆蓝晶云端翔龙缰绳"
 L["Reins of the Thundering Onyx Cloud Serpent"] = "雷霆玛瑙云端翔龙缰绳"
---[[Translation missing --]]
-L["Reins of the Time-Lost Proto-Drake"] = "Reins of the Time-Lost Proto-Drake"
+L["Reins of the Time-Lost Proto-Drake"] = "迷时始祖幼龙的缰绳"
 L["Reins of the Vitreous Stone Drake"] = "琉璃石幼龙缰绳"
 L["Reins of the White Polar Bear"] = "白色北极熊的缰绳"
 L["Reins of the White Riding Yak"] = "白色骑乘牦牛缰绳"
@@ -17765,15 +17541,13 @@ L["Shaded Judgment Stone"] = "便携式审判石"
 L["Shadefeather Hatchling"] = "影羽雏鸦"
 L["Shadeisethal"] = "谢戴赛索"
 L["Shadescale"] = "影鳞"
---[[Translation missing --]]
-L["Shadeweaver's Hearthstone"] = "Shadeweaver's Hearthstone"
+L["Shadeweaver's Hearthstone"] = "织影者的炉石"
 L["Shadowclaw"] = "影爪"
 L["Shadowhide Pearltusk"] = "暗皮珠齿象"
 L["Shadowlands"] = "暗影国度"
 L["Shadowy Pile of Bones"] = "一堆黑暗的骨头"
 L["Shaggy"] = "蓬蓬"
---[[Translation missing --]]
-L["Shaking Egg"] = "Shaking Egg"
+L["Shaking Egg"] = "颤动的蛋"
 L["Shaman"] = "萨满"
 L["Shard of Archstone"] = "拱石碎片"
 L["Shard of Fozruk"] = "弗兹鲁克碎片"
@@ -17882,8 +17656,7 @@ L["Sparse Firefin Snapper School"] = "稀疏的火鳞鳝鱼群"
 L["Sparse Oily Blackmouth School"] = "稀疏的黑口鱼群"
 L["Sparse Schooner Wreckage"] = "稀疏的帆船残骸"
 L["Spawn of Garalon"] = "加拉隆的子嗣"
---[[Translation missing --]]
-L["Spawn of Grubthor"] = "Spawn of Grubthor"
+L["Spawn of Grubthor"] = "格鲁布索尔之嗣"
 L["Spawn of Horridon"] = "赫利东的子嗣"
 L["Spawn of Krag'wa"] = "卡格瓦的子嗣"
 L["Spawn of Nalaada"] = "纳拉达之裔"
@@ -17966,8 +17739,7 @@ L["Tainted Core"] = "污染之核"
 L["Tainted Maulclaw"] = "污秽巨螯蟹"
 L["Take screenshots"] = "自动截图"
 L["Talisman of Sargha"] = "莎尔佳护符"
---[[Translation missing --]]
-L["Tallstrider Hatchling"] = "Tallstrider Hatchling"
+L["Tallstrider Hatchling"] = "陆行鸟幼崽"
 L["Tamed Mauler Harness"] = "驯养的重殴者的缰绳"
 L["Tangled Mantis Shrimp Cluster"] = "一袋巨型螳螂虾"
 L["Tashara"] = "塔沙拉"
@@ -18086,8 +17858,7 @@ L["Timewalker 5-player instance"] = "5人随机时空漫游地下城"
 L["Tin Vein"] = "锡矿"
 L["Tinder Pup"] = "火绒幼犬"
 L["Tiny Amber Wings"] = "轻薄的珀炎之翼"
---[[Translation missing --]]
-L["Tiny Azure Whelpling"] = "Tiny Azure Whelpling"
+L["Tiny Azure Whelpling"] = "蓝龙宝宝"
 L["Tiny Crimson Whelpling"] = "红龙宝宝"
 L["Tiny Fel Engine Key"] = "迷你邪能钥匙 "
 L["Tiny Grimoire"] = "袖珍魔典"
@@ -18145,8 +17916,7 @@ L["Trillium Vein"] = "延极矿脉"
 L["Troll"] = "巨魔"
 L["True Iron Deposit"] = "真铁矿脉"
 L["Truesilver Deposit"] = "真银矿石"
---[[Translation missing --]]
-L["Truesilver Shafted Arrow"] = "Truesilver Shafted Arrow"
+L["Truesilver Shafted Arrow"] = "真银箭头"
 L["Tundra Icehoof"] = "苔原冰蹄牛"
 L["Turn this on if the item requires a group to obtain, but every player gets an equal chance to obtain the item. This currently only applies to some of the holiday mounts. When you turn this on, Rarity will stop lowering your chance to obtain based on the group size."] = "启用此项，如果物品需要组队获取，但每个玩家有相同机会获取物品。目前只适用于某些节日坐骑。当你打开这个，Rarity 会停止降低你基于队伍人数来获取物品的机会。"
 L["Turns on a minimap icon for Rarity. Use this option if you don't have an LDB display add-on."] = "打开小地图图标。如果你没有使用 LDB 插件请使用这个设置。"
@@ -18299,12 +18069,10 @@ L["will be imported"] = "将导入到 "
 L["Will hatch into Nightwreathed Watcher pet after five days."] = "五天后将孵化成缭夜监视者宠物。"
 L["Will of N'zoth"] = "恩佐斯的意志"
 L["Will only drop for druids."] = "仅限德鲁伊会掉落。"
---[[Translation missing --]]
-L["Wilted Lashling Bud"] = "Wilted Lashling Bud"
+L["Wilted Lashling Bud"] = "枯萎鞭笞幼蕾"
 L["Wind-Bound Strongbox"] = "风缚保险箱"
 L["Wind-Up Frog"] = "发条青蛙"
---[[Translation missing --]]
-L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Winterrrgl's Pine-Powered Candy Cane Contraption"
+L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "冬姆噜的松木动力糖棒扫帚"
 L["Wisp in a Bottle"] = "瓶中的小精灵"
 L["Witherbark Direwing"] = "枯木恐翼蝠"
 L["Witherbark Gong"] = "枯木之锣"
@@ -18576,8 +18344,8 @@ L["Baa'lial Soulstone"] = true
 L["Baarut the Bloodthirsty"] = true
 L["Baarut the Brisk"] = true
 L["Baby Crawg"] = true
---[[Translation missing --]]
-L["Baby Crocolisk"] = "Baby Crocolisk"
+L["Baby Crocolisk"] = [=[鱷魚寶寶
+]=]
 L["Baby Stonehide"] = true
 L["Bad Mojo Banana"] = true
 L["Bag of Furious Winds"] = true
@@ -18721,10 +18489,8 @@ L["Carnivorous Lasher"] = true
 L["Cart of Crushed Stone"] = true
 L["Cartel Master's Gearglider"] = true
 L["Cat Carrier (Black Tabby)"] = "貓籠(黑色虎斑)"
---[[Translation missing --]]
-L["Cat Carrier (Corrupted Kitten)"] = "Cat Carrier (Corrupted Kitten)"
---[[Translation missing --]]
-L["Cat Carrier (Siamese)"] = "Cat Carrier (Siamese)"
+L["Cat Carrier (Corrupted Kitten)"] = "貓籠（腐化貓）"
+L["Cat Carrier (Siamese)"] = "貓籠（黑尾白貓）"
 L["Cataclysm"] = "浩劫與重生"
 L["Cauldron Concoction"] = "大鍋混合物"
 L["Cave Entrance"] = true
@@ -19003,8 +18769,6 @@ L["Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."] = "Drop
 L["Drops from a boss requiring a group"] = "從需要組隊的首領掉落"
 L["Drops from any mob in a zone"] = "從一個區域的怪物掉落"
 L["Drops from NPC(s)"] = "從NPC掉落"
---[[Translation missing --]]
-L["Drops from the Abominable Greench during the Feast of Winter Veil."] = "Drops from the Abominable Greench during the Feast of Winter Veil."
 --[[Translation missing --]]
 L["Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."] = "Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."
 L["Drudge Remains"] = true
@@ -19474,8 +19238,7 @@ L["Ley Spider Eggs"] = true
 L["Leystone Deposit"] = true
 L["Leystone Seam"] = true
 L["Leywoven Flying Carpet"] = true
---[[Translation missing --]]
-L["Libram of the Matriarch"] = "Libram of the Matriarch"
+L["Libram of the Matriarch"] = "族母的聖契"
 L["Life-Binder's Handmaiden"] = true
 L["Lightbinders"] = true
 L["Lightless Ambusher"] = true
@@ -19615,8 +19378,7 @@ L["Multifarm is currently set to %d. Usage: /rarity multifarm <number>"] = "Mult
 L["Multifarm set to %d. Each detected attempt will now count as %d attempt(s)."] = "Multifarm set to %d. Each detected attempt will now count as %d attempt(s)."
 L["Mummified Raptor Skull"] = true
 L["Murgle"] = true
---[[Translation missing --]]
-L["Musical Gustjumper"] = "Musical Gustjumper"
+L["Musical Gustjumper"] = "美聲狂風跳蛙"
 L["Muskflank Calfling"] = true
 L["Musselback Sculpin School"] = "蚌脊魚群"
 L["Muyani"] = true
@@ -19730,14 +19492,12 @@ L["Ooze Covered Rich Thorium Vein"] = "軟泥覆蓋的富瑟銀礦脈"
 L["Ooze Covered Silver Vein"] = "軟泥覆蓋的銀礦脈"
 L["Ooze Covered Thorium Vein"] = "軟泥覆蓋的瑟銀礦脈"
 L["Ooze Covered Truesilver Deposit"] = "軟泥覆蓋的真銀礦床"
---[[Translation missing --]]
-L["Oozing Bag"] = "Oozing Bag"
+L["Oozing Bag"] = "沾滿淤泥的袋子"
 L["Open Rarity window"] = true
 L["Open settings"] = true
 L["Opera Chest"] = true
 L["Options"] = true
---[[Translation missing --]]
-L["Orb of Deception"] = "Orb of Deception"
+L["Orb of Deception"] = "欺詐寶珠"
 L["Orb of the Sin'dorei"] = true
 L["Orc"] = "獸人"
 L["Orophea"] = true
@@ -19924,8 +19684,7 @@ L["Reins of the Springtide Dreamtalon"] = true
 L["Reins of the Sureki Skyrazor"] = true
 L["Reins of the Thundering Cobalt Cloud Serpent"] = "雷霆鈷藍雲蛟韁繩"
 L["Reins of the Thundering Onyx Cloud Serpent"] = true
---[[Translation missing --]]
-L["Reins of the Time-Lost Proto-Drake"] = "Reins of the Time-Lost Proto-Drake"
+L["Reins of the Time-Lost Proto-Drake"] = "時光迷逝元龍韁繩"
 L["Reins of the Vitreous Stone Drake"] = "玻璃石龍韁繩"
 L["Reins of the White Polar Bear"] = "白色北極熊韁繩"
 L["Reins of the White Riding Yak"] = "白色騎乘犛牛韁繩"
@@ -20073,15 +19832,13 @@ L["Shaded Judgment Stone"] = true
 L["Shadefeather Hatchling"] = true
 L["Shadeisethal"] = true
 L["Shadescale"] = true
---[[Translation missing --]]
-L["Shadeweaver's Hearthstone"] = "Shadeweaver's Hearthstone"
+L["Shadeweaver's Hearthstone"] = "影織者爐石"
 L["Shadowclaw"] = true
 L["Shadowhide Pearltusk"] = true
 L["Shadowlands"] = true
 L["Shadowy Pile of Bones"] = true
 L["Shaggy"] = true
---[[Translation missing --]]
-L["Shaking Egg"] = "Shaking Egg"
+L["Shaking Egg"] = "搖晃的蛋"
 L["Shaman"] = true
 L["Shard of Archstone"] = true
 L["Shard of Fozruk"] = true
@@ -20190,8 +19947,7 @@ L["Sparse Firefin Snapper School"] = "稀疏火鰭鯛魚群"
 L["Sparse Oily Blackmouth School"] = "稀疏黑口魚群"
 L["Sparse Schooner Wreckage"] = "稀疏漂浮的殘骸"
 L["Spawn of Garalon"] = true
---[[Translation missing --]]
-L["Spawn of Grubthor"] = "Spawn of Grubthor"
+L["Spawn of Grubthor"] = "格魯布索爾之子"
 L["Spawn of Horridon"] = "哈里登的子嗣"
 L["Spawn of Krag'wa"] = true
 L["Spawn of Nalaada"] = true
@@ -20274,8 +20030,7 @@ L["Tainted Core"] = "受污染的核心"
 L["Tainted Maulclaw"] = true
 L["Take screenshots"] = "擷取螢幕擷圖"
 L["Talisman of Sargha"] = true
---[[Translation missing --]]
-L["Tallstrider Hatchling"] = "Tallstrider Hatchling"
+L["Tallstrider Hatchling"] = "陸行鳥幼雛"
 L["Tamed Mauler Harness"] = true
 L["Tangled Mantis Shrimp Cluster"] = true
 L["Tashara"] = true
@@ -20394,8 +20149,7 @@ L["Timewalker 5-player instance"] = true
 L["Tin Vein"] = "錫礦脈"
 L["Tinder Pup"] = true
 L["Tiny Amber Wings"] = true
---[[Translation missing --]]
-L["Tiny Azure Whelpling"] = "Tiny Azure Whelpling"
+L["Tiny Azure Whelpling"] = "小藍龍寶寶"
 L["Tiny Crimson Whelpling"] = "小紅龍寶寶"
 L["Tiny Fel Engine Key"] = "惡魔引擎鑰匙"
 L["Tiny Grimoire"] = true
@@ -20451,8 +20205,7 @@ L["Trillium Vein"] = "延齡礦脈"
 L["Troll"] = "食人妖"
 L["True Iron Deposit"] = "真鐵礦床"
 L["Truesilver Deposit"] = "真銀礦床"
---[[Translation missing --]]
-L["Truesilver Shafted Arrow"] = "Truesilver Shafted Arrow"
+L["Truesilver Shafted Arrow"] = "真銀箭桿"
 L["Tundra Icehoof"] = true
 L["Turn this on if the item requires a group to obtain, but every player gets an equal chance to obtain the item. This currently only applies to some of the holiday mounts. When you turn this on, Rarity will stop lowering your chance to obtain based on the group size."] = true
 L["Turns on a minimap icon for Rarity. Use this option if you don't have an LDB display add-on."] = "啟用Rarity的小地圖圖標。如果您沒有LDB顯示插件可以使用此選項。"
@@ -20605,12 +20358,10 @@ L["will be imported"] = true
 L["Will hatch into Nightwreathed Watcher pet after five days."] = true
 L["Will of N'zoth"] = true
 L["Will only drop for druids."] = true
---[[Translation missing --]]
-L["Wilted Lashling Bud"] = "Wilted Lashling Bud"
+L["Wilted Lashling Bud"] = "凋零小鞭笞者"
 L["Wind-Bound Strongbox"] = true
 L["Wind-Up Frog"] = true
---[[Translation missing --]]
-L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Winterrrgl's Pine-Powered Candy Cane Contraption"
+L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "冬嚕咯的松木動力拐杖糖裝置"
 L["Wisp in a Bottle"] = true
 L["Witherbark Direwing"] = true
 L["Witherbark Gong"] = true
@@ -21024,8 +20775,7 @@ L["Carnivorous Lasher"] = "Açoitadeira Carnívora"
 L["Cart of Crushed Stone"] = true
 L["Cartel Master's Gearglider"] = "Planador do Mestre do Cartel"
 L["Cat Carrier (Black Tabby)"] = "Transportador de Gato (Tigrado Preto)"
---[[Translation missing --]]
-L["Cat Carrier (Corrupted Kitten)"] = "Cat Carrier (Corrupted Kitten)"
+L["Cat Carrier (Corrupted Kitten)"] = "Transportador de Gato (Gatinho Corrompido)"
 L["Cat Carrier (Siamese)"] = "Transportador de Gato (Siamês)"
 L["Cataclysm"] = "Cataclismo"
 L["Cauldron Concoction"] = "Concocção de Caldeirão"
@@ -21313,8 +21063,6 @@ L["Drops ANYWHERE in Wrath raids, dungeons and open world wrath zones."] = "Drop
 L["Drops from a boss requiring a group"] = "Saqueado de um chefe, necessitando um grupo"
 L["Drops from any mob in a zone"] = "Saqueado de qualquer mob em uma zona"
 L["Drops from NPC(s)"] = "Saqueado de NPC(s)"
---[[Translation missing --]]
-L["Drops from the Abominable Greench during the Feast of Winter Veil."] = "Drops from the Abominable Greench during the Feast of Winter Veil."
 --[[Translation missing --]]
 L["Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."] = "Drops from the Wiggling version of the Venom-Soaked Satchel, a rare alternative drop from completing Curse Surges."
 L["Drudge Remains"] = true
@@ -22038,8 +21786,7 @@ L["Ooze Covered Rich Thorium Vein"] = "Veio de Tório Abundante Coberto de Gosma
 L["Ooze Covered Silver Vein"] = "Veio de Prata Coberto de Gosma"
 L["Ooze Covered Thorium Vein"] = "Veio de Tório Coberto de Gosma"
 L["Ooze Covered Truesilver Deposit"] = "Depósito de Veraprata Coberto de Gosma"
---[[Translation missing --]]
-L["Oozing Bag"] = "Oozing Bag"
+L["Oozing Bag"] = "Sacola Gosmenta"
 L["Open Rarity window"] = "Abrir janela do Rarity"
 L["Open settings"] = "Abrir configurações"
 L["Opera Chest"] = true
@@ -22385,8 +22132,7 @@ L["Shadowhide Pearltusk"] = true
 L["Shadowlands"] = "Terras Sombrias"
 L["Shadowy Pile of Bones"] = true
 L["Shaggy"] = true
---[[Translation missing --]]
-L["Shaking Egg"] = "Shaking Egg"
+L["Shaking Egg"] = "Ovo Chacoalhando"
 L["Shaman"] = "Xamã"
 L["Shard of Archstone"] = true
 L["Shard of Fozruk"] = true
@@ -22495,8 +22241,7 @@ L["Sparse Firefin Snapper School"] = true
 L["Sparse Oily Blackmouth School"] = true
 L["Sparse Schooner Wreckage"] = true
 L["Spawn of Garalon"] = true
---[[Translation missing --]]
-L["Spawn of Grubthor"] = "Spawn of Grubthor"
+L["Spawn of Grubthor"] = "Cria de Larvator"
 L["Spawn of Horridon"] = "Rebento de Horridon"
 L["Spawn of Krag'wa"] = true
 L["Spawn of Nalaada"] = true
@@ -22698,8 +22443,7 @@ L["Timewalker 5-player instance"] = true
 L["Tin Vein"] = "Veio de Estanho"
 L["Tinder Pup"] = true
 L["Tiny Amber Wings"] = true
---[[Translation missing --]]
-L["Tiny Azure Whelpling"] = "Tiny Azure Whelpling"
+L["Tiny Azure Whelpling"] = "Dragonetinho Lazúli Pequenininho"
 L["Tiny Crimson Whelpling"] = "Dragonetinho Carmesim"
 L["Tiny Fel Engine Key"] = "Chave do Aniquilador de Bolso"
 L["Tiny Grimoire"] = true
@@ -22910,12 +22654,10 @@ L["will be imported"] = true
 L["Will hatch into Nightwreathed Watcher pet after five days."] = true
 L["Will of N'zoth"] = true
 L["Will only drop for druids."] = "Só vai dropar para druidas."
---[[Translation missing --]]
-L["Wilted Lashling Bud"] = "Wilted Lashling Bud"
+L["Wilted Lashling Bud"] = "Brotinho de Açoitadeira Lânguido"
 L["Wind-Bound Strongbox"] = true
 L["Wind-Up Frog"] = true
---[[Translation missing --]]
-L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Winterrrgl's Pine-Powered Candy Cane Contraption"
+L["Winterrrgl's Pine-Powered Candy Cane Contraption"] = "Engenhoca de Bengalinha Doce Movida a Pinho de Inverrrglno"
 L["Wisp in a Bottle"] = true
 L["Witherbark Direwing"] = true
 L["Witherbark Gong"] = true

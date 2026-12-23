@@ -205,33 +205,41 @@ do
 	end
 	-- Classic flavours and Forever teach professions and other spells in ranks
 	local UsesSpellRanks = app.IsClassic or app.IsForever
-	app.AddEventHandler("OnRefreshCollections", function()
-		local state
-		local saved, none = {}, {}
-		local IsAccountCached = app.IsAccountCached
-		for id,g in pairs(app.GetRawFieldContainer(KEY)) do
-			if UsesSpellRanks then
-				-- Cache Spell Names
+	-- Asks the game about every spell in the database (tens of thousands of recipes in Retail), so it is done over
+	-- as many frames as that takes (see app.CreateSlicedHandler). What comes after the list is one last step.
+	local saved, none, IsAccountCached
+	app.AddEventHandler("OnRefreshCollections", app.CreateSlicedHandler(function()
+		saved, none = {}, {}
+		IsAccountCached = app.IsAccountCached
+		-- (by the ids alone: asking for the whole table of the field would give every spell a list of its own)
+		return app.GetCachedFieldIDList(KEY), true
+	end, function(_, id)
+		if UsesSpellRanks then
+			-- Cache Spell Names
+			local g, lone = app.GetRawFieldThings(KEY, id)
+			if g then
 				for i=1,#g do
 					CacheRankForSpell(id, g[i].rank)
 				end
-			end
-
-			-- Don't cache other cached spells within Spells, they're handled separately
-			if not IsAccountCached("Mounts", id) then
-				state = IsSpellKnownHelper(id)
-				if state ~= nil then
-					saved[id] = true
-				else
-					-- for now, don't uncache learned Spells for the character...
-					-- Recipes are weird, and can only properly be refreshed via a TradeSkill window (without crashing the game anyway...)
-					-- none[id] = true
-				end
-			else
-				-- Remove other Spells
-				none[id] = true
+			elseif lone then
+				CacheRankForSpell(id, lone.rank)
 			end
 		end
+
+		-- Don't cache other cached spells within Spells, they're handled separately
+		if not IsAccountCached("Mounts", id) then
+			if IsSpellKnownHelper(id) ~= nil then
+				saved[id] = true
+			else
+				-- for now, don't uncache learned Spells for the character...
+				-- Recipes are weird, and can only properly be refreshed via a TradeSkill window (without crashing the game anyway...)
+				-- none[id] = true
+			end
+		else
+			-- Remove other Spells
+			none[id] = true
+		end
+	end, function()
 		for _,spellID in pairs(app.SkillDB.SkillToSpell) do
 			GetSpellName(spellID);
 		end
@@ -267,6 +275,32 @@ do
 					end
 				end
 			end
+		elseif app.IsForever and C_SpellBook and C_SpellBook.GetSpellBookItemInfo and C_SpellBook.GetSpellBookSkillLineInfo then
+			-- Forever's spellbook only lists the highest known rank of each spell (e.g. Maul "Rank 7"),
+			-- so record that rank so the lower ranks in the database count as known too
+			local GetSpellBookItemInfo, GetSpellBookSkillLineInfo = C_SpellBook.GetSpellBookItemInfo, C_SpellBook.GetSpellBookSkillLineInfo
+			local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+			for skillLineIndex=1,(C_SpellBook.GetNumSpellBookSkillLines() or 0) do
+				local skillLine = GetSpellBookSkillLineInfo(skillLineIndex)
+				if skillLine and skillLine.itemIndexOffset and skillLine.numSpellBookItems then
+					local offset = skillLine.itemIndexOffset
+					for spellIndex=offset+1,offset+skillLine.numSpellBookItems do
+						local info = GetSpellBookItemInfo(spellIndex, bank)
+						local spellID, spellName = info and info.spellID, info and info.name
+						if spellID and spellName and not info.isOffSpec then
+							local currentSpellRank = SpellRankByID[spellID] or tonumber(info.subName and info.subName:match("(%d+)"))
+							if currentSpellRank then
+								saved[spellID] = true
+								local rankedSpell = RankedSpellNames[spellName];
+								rankedSpell[currentSpellRank] = spellID;
+								if (rankedSpell.max or 0) < currentSpellRank then
+									rankedSpell.max = currentSpellRank;
+								end
+							end
+						end
+					end
+				end
+			end
 		end
 
 		if UsesSpellRanks then
@@ -295,7 +329,8 @@ do
 		-- Character Cache
 		app.SetBatchCached(CACHE, saved, 1)
 		app.SetBatchCached(CACHE, none)
-	end);
+		saved, none = nil, nil
+	end));
 	app.AddEventHandler("OnSavedVariablesAvailable", function(currentCharacter, accountWideData)
 		if not currentCharacter[CACHE] then currentCharacter[CACHE] = {} end
 		if not accountWideData[CACHE] then accountWideData[CACHE] = {} end
@@ -345,12 +380,43 @@ do
 	function(t) return t.itemID end);
 	-- onrefresh handled by Spell
 	-- Recipes the character never knows directly (e.g. Hunter Beast Training ranks) carry the spell which teaches them
+	-- Only a few recipes have one (none at all in most flavours), so they are collected once instead of
+	-- searching every recipe each time: recipeID -> { teachSpellID, ... }
+	local TeachSpellsByRecipe, IsLoaded
+	local function GetTeachSpellsByRecipe()
+		if TeachSpellsByRecipe then return TeachSpellsByRecipe end
+		local recipes = {}
+		local function Add(id, group)
+			local teachSpellID = group.teachSpellID
+			if teachSpellID then
+				local teachSpells = recipes[id]
+				if teachSpells then
+					teachSpells[#teachSpells + 1] = teachSpellID
+				else
+					recipes[id] = { teachSpellID }
+				end
+			end
+		end
+		-- (by the ids: asking for the whole table of the field would give every recipe a list of its own)
+		local ids = app.GetCachedFieldIDList(KEY)
+		for index=1,#ids do
+			local id = ids[index]
+			local groups, lone = app.GetRawFieldThings(KEY, id)
+			if groups then
+				for i=1,#groups do Add(id, groups[i]) end
+			elseif lone then
+				Add(id, lone)
+			end
+		end
+		-- the list is only complete once all of the data has been cached
+		if IsLoaded then TeachSpellsByRecipe = recipes end
+		return recipes
+	end
 	local function GetRecipesKnownByTeachSpell()
 		local known = {}
-		for id,groups in pairs(app.GetRawFieldContainer(KEY) or app.EmptyTable) do
-			for i=1,#groups do
-				local teachSpellID = groups[i].teachSpellID
-				if teachSpellID and IsSpellKnownHelper(teachSpellID) then
+		for id,teachSpells in pairs(GetTeachSpellsByRecipe()) do
+			for i=1,#teachSpells do
+				if IsSpellKnownHelper(teachSpells[i]) then
 					known[id] = true
 					break
 				end
@@ -362,12 +428,17 @@ do
 		app.SetBatchCached(CACHE, GetRecipesKnownByTeachSpell(), 1)
 	end);
 	-- Learning a teaching spell (e.g. taming a beast with a new ability rank) doesn't fire NEW_RECIPE_LEARNED for the recipe
-	app.AddEventRegistration("SPELLS_CHANGED", function()
-		for id in pairs(GetRecipesKnownByTeachSpell()) do
-			if not app.IsCached(CACHE, id) then
-				app.SetThingCollected("spellID", id, false, true)
+	app.AddEventHandler("OnLoad", function()
+		IsLoaded = true
+		-- nothing to watch for in a flavour without such recipes
+		if not next(GetTeachSpellsByRecipe()) then return end
+		app.AddEventRegistration("SPELLS_CHANGED", function()
+			for id in pairs(GetRecipesKnownByTeachSpell()) do
+				if not app.IsCached(CACHE, id) then
+					app.SetThingCollected("spellID", id, false, true)
+				end
 			end
-		end
+		end);
 	end);
 	-- saved vars handled by Spell
 	app.AddEventRegistration("NEW_RECIPE_LEARNED", function(spellID, rank, previousSpellID)

@@ -25,6 +25,8 @@ function BaganatorItemViewCommonBackpackViewMixin:OnLoad()
     self.layoutType = "ButtonFrameTemplateNoPortrait"
     self.FrameGlow = CreateFrame("Frame", nil, self, "FrameGlowTemplate")
     self.FrameGlow:Hide()
+
+    self:RegisterEvent("PLAYER_REGEN_ENABLED")
   end
 
   self.ButtonsManager = addonTable.Utilities.InitFrameWithMixin(self, addonTable.ItemViewCommon.ButtonsMixin)
@@ -50,6 +52,9 @@ function BaganatorItemViewCommonBackpackViewMixin:OnLoad()
     function() self:Transfer() end,
     function() return self.isLive and self:IsTransferActive() end
   )
+  self.ButtonsManager:AddButton("topRight", "lockItems", nil, function()
+    return self.isLive
+  end)
   self.ButtonsManager:AddButton("topRight", "sort",
     function(_, button) self:CombineStacksAndSort(button == "RightButton") end,
     function() return self.isLive end,
@@ -161,6 +166,14 @@ function BaganatorItemViewCommonBackpackViewMixin:OnHide()
   addonTable.CallbackRegistry:TriggerEvent("BagHidden")
 end
 
+function BaganatorItemViewCommonBackpackViewMixin:OnEvent(eventName)
+  if eventName == "PLAYER_REGEN_ENABLED" then
+    if self:IsVisible() then
+      addonTable.Gamepad.AnnounceShow(self, false, false)
+    end
+  end
+end
+
 function BaganatorItemViewCommonBackpackViewMixin:SetLiveCharacter(character)
   self.liveCharacter = character
 end
@@ -233,9 +246,7 @@ function BaganatorItemViewCommonBackpackViewMixin:UpdateForCharacter(character, 
     return Syndicator.API.GetCharacter(Syndicator.API.GetCurrentCharacter()).bags
   end, Syndicator.Constants.AllBagIndexes)
 
-  if self.refreshState[addonTable.Constants.RefreshReason.ItemData] then
-    self.BagSlots:Update(self.lastCharacter, self.isLive)
-  end
+  self.BagSlots:Update(self.lastCharacter, self.isLive)
 
   local sideSpacing, topSpacing = addonTable.Utilities.GetSpacing()
 

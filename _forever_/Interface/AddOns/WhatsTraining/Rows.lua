@@ -11,6 +11,16 @@ wt.ClassicPalette = {
 function wt.SetSpellTooltip(tooltip, spell)
     tooltip:SetSpellByID(spell.tooltipId or spell.id)
     if spell.tooltipType == "item" then tooltip:AddLine(spell.formattedFullName, 1, 1, 1) end
+    if not spell.skills then return end
+    for _, req in ipairs(spell.skills) do
+        local skill = C_SkillInfo.GetSkillLineInfoByID(req.skill)
+        local rank = skill and skill.rank or 0
+        local nameSpell = wt.SkillNameSpells and wt.SkillNameSpells[req.skill]
+        local info = skill or (nameSpell and C_Spell.GetSpellInfo(nameSpell))
+        local name = info and info.name or string.format(wt.L.SKILL, req.skill)
+        local text = string.format(wt.L.RECIPE_SOURCE_REQUIRED_SKILL, name, req.level)
+        if rank < req.level then tooltip:AddLine(text, 1, 0, 0) else tooltip:AddLine(text, 1, 1, 1) end
+    end
 end
 
 function wt.InsertLink(spell)
@@ -30,7 +40,8 @@ function wt.weaponStatus(row)
     return wt.L.LEDGER_WEAPON_AVAILABLE, "available"
 end
 
-function wt.SetTooltip(tooltip, row, palette)
+function wt.SetTooltip(owner, row, palette)
+    local tooltip = wt.PrepareTooltip(owner)
     palette = palette or wt.ClassicPalette
     if row.npc or row.altTooltipType == "weapon" then
         tooltip:ClearLines()
@@ -72,7 +83,7 @@ function wt.SetTooltip(tooltip, row, palette)
         if row.cost and row.cost > 0 then
             if row.key == wt.AVAILABLE_KEY then
                 wt.addPricingBlock(tooltip, row, (wt.availableSpells()))
-                if not (InputUtil and InputUtil.IsGamepadUIEnabled and InputUtil.IsGamepadUIEnabled()) then
+                if not wt.isGamepadUIEnabled() then
                     tooltip:AddLine(wt.L.PRICE_MENU_HINT, 0.5, 0.5, 0.5)
                 end
             elseif row.isHeader and (row.key == wt.NEXTLEVEL_KEY or row.level) then
@@ -89,11 +100,11 @@ function wt.SetTooltip(tooltip, row, palette)
     end
     if row.tooltip then tooltip:AddLine(row.tooltip) end
     tooltip:Show()
-    wt.ShowRankComparison(tooltip, tooltip:GetOwner(), wt.knownRankFor(row))
+    wt.ShowRankComparison(tooltip, owner, wt.knownRankFor(row))
 end
 
 local function openContextMenu(owner, generator)
-    if wt.gameVersion == "forever" then return wt.Forever.openContextMenu(owner, generator) end
+    if wt.isForever() then return wt.Forever.openContextMenu(owner, generator) end
     return MenuUtil.CreateContextMenu(owner, generator)
 end
 

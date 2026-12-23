@@ -58,7 +58,7 @@ local myJourneyLocales = {
         ["frFR"] = "Il est temps d'embarquer pour votre premier voyage !",
         ["koKR"] = "당신은 이제 막 첫번째 여정을 시작했습니다!",
         ["ptBR"] = "É hora de embarcar em sua primeira viagem!",
-        ["ruRU"] = "Пора начинать свое первое путешествие!",
+        ["ruRU"] = "Пора начинать свое первое Путешествие!",
         ["zhCN"] = "是时候开启你的首次旅程了！",
         ["zhTW"] = "該是你踏上第一次旅程的時候了！",
     },
@@ -242,18 +242,6 @@ local myJourneyLocales = {
         ["zhCN"] = "未输入标题，在提交前你必须输入一个标题",
         ["zhTW"] = "沒有輸入標題，送出筆記前必須先輸入標題",
     },
-    ["New Note"] = {
-        ["enUS"] = true,
-        ["deDE"] = "Neue Notiz",
-        ["esES"] = "Nueva nota",
-        ["esMX"] = "Nueva nota",
-        ["frFR"] = "Nouvelle note",
-        ["koKR"] = "새 메모",
-        ["ptBR"] = "Nova anotação",
-        ["ruRU"] = "Новая заметка",
-        ["zhCN"] = "新笔记",
-        ["zhTW"] = "新筆記",
-    },
     ["Note: %s"] = {
         ["enUS"] = true,
         ["deDE"] = "Notiz: %s",
@@ -286,7 +274,7 @@ local myJourneyLocales = {
         ["frFR"] = "Créez une note dans votre journal pour vous rappeler un moment précis. Indiquez simplement un titre et une description et Questie s'en souviendra pour vous !",
         ["koKR"] = "여정 내역에 메모를 남겨 특별한 순간을 기억해보세요. 간단하게 제목과 내용을 입력하면 Questie가 당신을 위해 기억해드립니다!",
         ["ptBR"] = "Cria uma entrada no seu diário para lembrá-lo de um momento específico. Basta fornecer um título e uma descrição e o Questie lembrará disso para você!",
-        ["ruRU"] = "Создает заметку в журнале путешествия, чтобы запомнить определенный момент. Просто введите название и описание, и Questie запомнит это для вас!",
+        ["ruRU"] = "Создает заметку в журнале, чтобы запомнить определенный момент. Просто введите название и описание, и Questie запомнит это для вас!",
         ["zhCN"] = "替你的魔兽升级之旅创建一个条目，纪录特别的时刻。只要输入标题和内容，Questie就会替你保存下来！",
         ["zhTW"] = "在你的冒險日記中建立新內容來記錄特別的時刻，只要簡單的輸入標題和內容描述，任務位置提示插件就會幫你保存起來！",
     },
@@ -818,17 +806,17 @@ local myJourneyLocales = {
         ["zhCN"] = "导入",
         ["zhTW"] = "匯入",
     },
-    ["Import Journey data"] = {
+    ["This character's journey can't be imported."] = {
         ["enUS"] = true,
-        ["deDE"] = "Reisedaten importieren",
-        ["esES"] = "Importar datos del viaje",
-        ["esMX"] = "Importar datos del viaje",
-        ["frFR"] = "Importer les données du voyage",
-        ["koKR"] = "여정 데이터 가져오기",
-        ["ptBR"] = "Importar dados da viagem",
-        ["ruRU"] = "Импортировать данные Путешествия",
-        ["zhCN"] = "导入旅程数据",
-        ["zhTW"] = "匯入旅程資料",
+        ["deDE"] = "Die Reise dieses Charakters kann nicht importiert werden.", -- AI 🤖
+        ["esES"] = "No se puede importar el viaje de este personaje.", -- AI 🤖
+        ["esMX"] = "No se puede importar el viaje de este personaje.", -- AI 🤖
+        ["frFR"] = "Le voyage de ce personnage ne peut pas être importé.", -- AI 🤖
+        ["koKR"] = "이 캐릭터의 여정을 가져올 수 없습니다.", -- AI 🤖
+        ["ptBR"] = "Não é possível importar a viagem deste personagem.", -- AI 🤖
+        ["ruRU"] = "Путешествие этого персонажа нельзя импортировать.", -- AI 🤖
+        ["zhCN"] = "无法导入该角色的旅程。", -- AI 🤖
+        ["zhTW"] = "無法匯入此角色的冒險日記。", -- AI 🤖
     },
     ["Browse other characters on this account and import their journey data."] = {
         ["enUS"] = true,
@@ -838,7 +826,7 @@ local myJourneyLocales = {
         ["frFR"] = "Recherche les autres personnages de ce compte et importez leurs données de voyage.",
         ["koKR"] = "이 계정의 다른 캐릭터를 찾아 그 여정 데이터를 가져옵니다.",
         ["ptBR"] = "Procura outros personagens desta conta e importe os dados da viagem deles.",
-        ["ruRU"] = "Посмотреть других персонажей этого аккаунта и импортировать данные их путешествий.",
+        ["ruRU"] = "Посмотреть других персонажей этого аккаунта и импортировать данные их Путешествий",
         ["zhCN"] = "浏览此账号上的其他角色并导入他们的旅程数据",
         ["zhTW"] = "查看此帳號上的其他角色並匯入他們的旅程資料",
     },
@@ -862,7 +850,7 @@ local myJourneyLocales = {
         ["frFR"] = "Aucun autre personnage avec des données de voyage trouvé.",
         ["koKR"] = "여정 데이터가 있는 다른 캐릭터를 찾을 수 없습니다.",
         ["ptBR"] = "Nenhum outro personagem com dados da viagem foi encontrado.",
-        ["ruRU"] = "Не найдено персонажей с путешествиями.",
+        ["ruRU"] = "Не найдено персонажей с Путешествиями.",
         ["zhCN"] = "未找到其他角色的旅程数据",
         ["zhTW"] = "未找到其它有旅程資料的角色",
     },
@@ -874,7 +862,7 @@ local myJourneyLocales = {
         ["frFR"] = "Voyage importé. Ouvrez l’onglet Mon voyage pour voir les modifications.",
         ["koKR"] = "여정이 가져와졌습니다. '내 여정' 탭에서 변경사항을 확인하세요.",
         ["ptBR"] = "Viagem importada. Abra a aba Minha viagem para ver as alterações.",
-        ["ruRU"] = "Путешествие импортировано. Откройте вкладку \"Путешествие\", чтобы увидеть изменения.",
+        ["ruRU"] = "Путешествие импортировано. Откройте \"Путешествие\", чтобы увидеть изменения.",
         ["zhCN"] = "已导入旅程，打开我的旅程页面查看这些变化",
         ["zhTW"] = "旅程匯入完成，請打開「我的旅程」頁籤查看變更",
     },
@@ -886,7 +874,7 @@ local myJourneyLocales = {
         ["frFR"] = "Importer ces données de voyage ? Cela écrasera votre voyage actuel.",
         ["koKR"] = "이 여정 데이터를 가져오시겠습니까? 현재 여정을 덮어씁니다.",
         ["ptBR"] = "Importar estes dados da viagem? Isso substituirá sua viagem atual.",
-        ["ruRU"] = "Импортировать данные этого путешествия? Это перезапишет текущее путешествие.",
+        ["ruRU"] = "Импортировать данные этого Путешествия? Это перезапишет текущее Путешествие.",
         ["zhCN"] = "要导入此旅程数据吗？这会覆盖你当前的旅程",
         ["zhTW"] = "要匯入這份旅程資料嗎？這將會覆蓋你目前的旅程",
     },
@@ -913,6 +901,90 @@ local myJourneyLocales = {
         ["ruRU"] = "Недостаточный рейтинг арены",
         ["zhCN"] = "缺少竞技场等级",
         ["zhTW"] = false,
+    },
+    ["Everything"] = {
+        ["enUS"] = true,
+        ["deDE"] = "Alles", -- AI 🤖
+        ["esES"] = "Todo", -- AI 🤖
+        ["esMX"] = "Todo", -- AI 🤖
+        ["frFR"] = "Tout", -- AI 🤖
+        ["koKR"] = "전체", -- AI 🤖
+        ["ptBR"] = "Tudo", -- AI 🤖
+        ["ruRU"] = "Всё", -- AI 🤖
+        ["zhCN"] = "全部", -- AI 🤖
+        ["zhTW"] = "全部", -- AI 🤖
+    },
+    ["Level ups"] = {
+        ["enUS"] = true,
+        ["deDE"] = "Stufenaufstiege", -- AI 🤖
+        ["esES"] = "Subidas de nivel", -- AI 🤖
+        ["esMX"] = "Subidas de nivel", -- AI 🤖
+        ["frFR"] = "Niveaux gagnés", -- AI 🤖
+        ["koKR"] = "레벨 업", -- AI 🤖
+        ["ptBR"] = "Subidas de nível", -- AI 🤖
+        ["ruRU"] = "Новые уровни", -- AI 🤖
+        ["zhCN"] = "升级", -- AI 🤖
+        ["zhTW"] = "升級", -- AI 🤖
+    },
+    ["Notes"] = {
+        ["enUS"] = true,
+        ["deDE"] = "Notizen", -- AI 🤖
+        ["esES"] = "Notas", -- AI 🤖
+        ["esMX"] = "Notas", -- AI 🤖
+        ["frFR"] = "Notes", -- AI 🤖
+        ["koKR"] = "메모", -- AI 🤖
+        ["ptBR"] = "Notas", -- AI 🤖
+        ["ruRU"] = "Заметки", -- AI 🤖
+        ["zhCN"] = "笔记", -- AI 🤖
+        ["zhTW"] = "筆記", -- AI 🤖
+    },
+    ["%s days after level %s"] = {
+        ["enUS"] = true,
+        ["deDE"] = "%s Tage nach Stufe %s", -- AI 🤖
+        ["esES"] = "%s días después del nivel %s", -- AI 🤖
+        ["esMX"] = "%s días después del nivel %s", -- AI 🤖
+        ["frFR"] = "%s jours après le niveau %s", -- AI 🤖
+        ["koKR"] = "%s일 경과 (레벨 %s 이후)", -- AI 🤖
+        ["ptBR"] = "%s dias após o nível %s", -- AI 🤖
+        ["ruRU"] = "%s дн. после уровня %s", -- AI 🤖
+        ["zhCN"] = "%s天后（自%s级起）", -- AI 🤖
+        ["zhTW"] = "%s天後（自%s級起）", -- AI 🤖
+    },
+    ["%s hours after level %s"] = {
+        ["enUS"] = true,
+        ["deDE"] = "%s Stunden nach Stufe %s", -- AI 🤖
+        ["esES"] = "%s horas después del nivel %s", -- AI 🤖
+        ["esMX"] = "%s horas después del nivel %s", -- AI 🤖
+        ["frFR"] = "%s heures après le niveau %s", -- AI 🤖
+        ["koKR"] = "%s시간 경과 (레벨 %s 이후)", -- AI 🤖
+        ["ptBR"] = "%s horas após o nível %s", -- AI 🤖
+        ["ruRU"] = "%s ч. после уровня %s", -- AI 🤖
+        ["zhCN"] = "%s小时后（自%s级起）", -- AI 🤖
+        ["zhTW"] = "%s小時後（自%s級起）", -- AI 🤖
+    },
+    ["Quests completed on the way"] = {
+        ["enUS"] = true,
+        ["deDE"] = "Unterwegs abgeschlossene Quests", -- AI 🤖
+        ["esES"] = "Misiones completadas por el camino", -- AI 🤖
+        ["esMX"] = "Misiones completadas en el camino", -- AI 🤖
+        ["frFR"] = "Quêtes terminées en chemin", -- AI 🤖
+        ["koKR"] = "그동안 완료한 퀘스트", -- AI 🤖
+        ["ptBR"] = "Missões concluídas pelo caminho", -- AI 🤖
+        ["ruRU"] = "Задания, выполненные по пути", -- AI 🤖
+        ["zhCN"] = "途中完成的任务", -- AI 🤖
+        ["zhTW"] = "途中完成的任務", -- AI 🤖
+    },
+    ["%s quests completed, level %s, since %s"] = {
+        ["enUS"] = true,
+        ["deDE"] = "%s Quests abgeschlossen, Stufe %s, seit %s", -- AI 🤖
+        ["esES"] = "%s misiones completadas, nivel %s, desde %s", -- AI 🤖
+        ["esMX"] = "%s misiones completadas, nivel %s, desde %s", -- AI 🤖
+        ["frFR"] = "%s quêtes terminées, niveau %s, depuis %s", -- AI 🤖
+        ["koKR"] = "퀘스트 %s개 완료, 레벨 %s, %s부터", -- AI 🤖
+        ["ptBR"] = "%s missões concluídas, nível %s, desde %s", -- AI 🤖
+        ["ruRU"] = "Выполнено заданий: %s, уровень %s, с %s", -- AI 🤖
+        ["zhCN"] = "已完成%s个任务，等级%s，自%s起", -- AI 🤖
+        ["zhTW"] = "已完成%s個任務，等級%s，自%s起", -- AI 🤖
     },
 }
 

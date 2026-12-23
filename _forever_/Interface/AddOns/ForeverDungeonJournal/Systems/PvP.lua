@@ -597,12 +597,19 @@ end
 
 FDJ.PvPLayout = function() Layout() end
 
+
+
+
+
+
 local function HideList(f)
-    for _, part in ipairs({ f.homeScroll, f.homeEmptyText, f.homeShowAllButton, f.hideDungeonsButton }) do
+    if FDJ.IsHomeEditMode and FDJ.IsHomeEditMode() and FDJ.SetHomeEditMode then pcall(FDJ.SetHomeEditMode, false, true) end
+    for _, part in ipairs({ f.homeScroll, f.homeEmptyText, f.homeShowAllButton }) do
         if part then part:Hide() end
     end
 
-    if FDJ.HideHomeTop then pcall(FDJ.HideHomeTop, f) end
+    if FDJ.ShowHomeTop then pcall(FDJ.ShowHomeTop, f) end
+    if f.hideDungeonsButton then f.hideDungeonsButton:Show() end
 end
 
 local function Build(f)
@@ -641,6 +648,10 @@ local function Build(f)
     end)
 
     home:HookScript("OnHide", function() panel:Hide() end)
+
+    if f.hideDungeonsButton and f.hideDungeonsButton.HookScript then
+        f.hideDungeonsButton:HookScript("PreClick", function() if panel:IsShown() then panel:Hide() end end)
+    end
     panel:Hide()
     return panel
 end

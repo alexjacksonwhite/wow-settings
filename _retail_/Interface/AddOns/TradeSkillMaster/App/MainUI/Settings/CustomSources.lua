@@ -7,9 +7,9 @@
 local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local CustomSources = App:Init("MainUI.Settings.CustomSources")
-local Iterator = App:From("LibTSMUtil"):Include("BaseType.Iterator")
 local Reactive = App:From("LibTSMReactive"):Include("Reactive")
 local UIManager = App:From("LibTSMReactive"):IncludeClassType("UIManager")
+local Database = App:From("LibTSMDatabase"):Include("Database")
 local CustomString = App:From("LibTSMTypes"):Include("CustomString")
 local Theme = App:From("LibTSMService"):Include("UI.Theme")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
@@ -19,10 +19,17 @@ local AddonSettings = App:From("LibTSMApp"):Include("Service.AddonSettings")
 local private = {
 	settings = nil,
 	manager = nil,
+	db = nil,
+}
+local FORMAT_TEXT = {
+	gold = L["Gold"],
+	number = L["Number"],
+	pct = L["Percent"],
 }
 local STATE_SCHEMA = Reactive.CreateStateSchema("CustomSourcesSettingsUIState")
-	:AddDeferredUIElementField("frame", "BaseScrollFrame")
-	:AddDeferredUIElementField("list", "CustomSourcesList")
+	:AddDeferredUIElementField("frame", "BaseFrame")
+	:AddStringField("searchFilter", "")
+	:AddNumberField("numSources", 0)
 	:Commit()
 
 
@@ -31,11 +38,20 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("CustomSourcesSettingsUIState")
 -- Module Loading
 -- ============================================================================
 
+CustomSources:OnModuleLoad(function()
+	private.db = Database.NewSchema("CUSTOM_SOURCES_SETTINGS")
+		:AddUniqueStringField("name")
+		:AddStringField("formatText")
+		:AddStringField("value")
+		:Commit()
+end)
+
 AddonSettings.RegisterOnLoad(CustomSources, function(db)
 	private.settings = db:NewView("CustomSourcesSettings")
 		:AddKey("global", "userData", "customPriceSources")
 		:AddKey("global", "userData", "customPriceSourceFormat")
 		:AddKey("global", "tooltipOptions", "customPriceTooltips")
+		:AddKey("global", "mainUIContext", "customSourcesScrollingTable")
 		:Commit()
 
 	-- Create the state / manager
@@ -51,7 +67,7 @@ end)
 -- ============================================================================
 
 ---Gets the custom sources settings frame.
----@return BaseScrollFrame
+---@return BaseFrame
 function CustomSources.GetFrame()
 	return private.manager:BuildFrame()
 end
@@ -65,26 +81,64 @@ end
 ---@param state CustomSourcesSettingsUIState
 function private.GetCustomSourcesSettingsFrame(state)
 	UIUtils.AnalyticsRecordPathChange("main", "settings", "custom_sources")
-	return UIElements.New("BaseScrollFrame", "content")
-		:SetPadding(8, 8, 8, 0)
+	state.numSources = private.UpdateDB()
+	return UIElements.New("BaseFrame", "content")
+		:SetLayout("VERTICAL")
+		:SetPadding(0, 0, 4, 0)
 		:BindElement(state, "frame")
 		:SetManager(private.manager)
-		:AddChild(UIElements.New("SettingsCollapsibleContainer", "general")
-			:SetMargin(0, 0, 0, 24)
-			:SetLargeHeading()
-			:SetHeadingDescription(L["Custom Sources"], format(L["Custom sources allow you to create more advanced prices for use throughout the addon. You'll be able to use these new variables in the same way you can use the built-in price sources such as %s and %s."], Theme.GetColor("accent/main"):ColorText("vendorsell"), Theme.GetColor("accent/main"):ColorText("vendorbuy")))
-			:SetDescriptionHeight(60)
-			:AddChild(UIElements.New("CustomSourcesList", "list")
-				:SetData(Iterator.Acquire(CustomPrice.CustomSourceIterator()):SetMapFunc(private.CustomSourceIteratorMap))
-				:BindElement(state, "list")
+		:AddChild(UIElements.New("Text", "title")
+			:SetHeight(34)
+			:SetFont("body/medium/h5")
+			:SetText(L["Custom Sources"])
+		)
+		:AddChild(UIElements.New("Text", "description")
+			:SetHeight(20)
+			:SetMargin(0, 0, 2, 0)
+			:SetFont("body/regular/small")
+			:SetTextColor("on/surface/low")
+			:SetText(L["Reusable price formulas you can use anywhere TSM accepts a price source."])
+		)
+		:AddChild(UIElements.New("BaseFrame", "controls")
+			:SetLayout("HORIZONTAL")
+			:SetHeight(24)
+			:SetMargin(0, 0, 8, 12)
+			:SetSpacing(8)
+			:AddChild(UIElements.New("Input", "search")
+				:SetLeadIconTexture("iconPack.18x18/Search")
+				:SetClearButtonEnabled(true)
+				:SetHintText(L["Search by name or string"])
+				:MirrorValueState(state, "searchFilter")
+			)
+			:AddChild(UIElements.New("SmallPrimaryActionButton", "addBtn")
+				:SetWidth("AUTO")
+				:SetPadding(16, 16, 0, 0)
+				:SetText(L["Add custom source"])
+				:SetAction("OnClick", "ACTION_ADD")
+			)
+		)
+		:AddChild(UIElements.New("ListContainer", "table")
+			:AddChild(UIElements.New("CustomSourcesScrollTable", "scrollTable")
+				:SetSettings(private.settings, "customSourcesScrollingTable")
+				:SetQuery(private.db:NewOwnedQuery())
+				:SetFilter(state:Publisher("searchFilter"))
 				:SetAction("OnEdit", "ACTION_EDIT")
 				:SetAction("OnDelete", "ACTION_DELETE")
 			)
-			:AddChild(UIElements.New("MediumPrimaryActionButton", "addNewBtn")
-				:SetMargin(0, 0, 12, 0)
-				:SetText(L["Add a new custom source"])
-				:SetAction("OnClick", "ACTION_ADD")
+		)
+		:AddChild(UIElements.New("BaseFrame", "footer")
+			:SetLayout("HORIZONTAL")
+			:SetHeight(30)
+			:SetMargin(0, 0, 8, 0)
+			:SetRoundedBackgroundColor("container/low")
+			:SetBorderColor("outline/variant")
+			:AddChild(UIElements.New("Spacer", "leftSpacer"))
+			:AddChild(UIElements.New("Text", "count")
+				:SetWidth("AUTO")
+				:SetFont("body/medium/small")
+				:SetText(state:PublisherForFunctionWithKeys(private.GetCountText, "numSources"))
 			)
+			:AddChild(UIElements.New("Spacer", "rightSpacer"))
 		)
 end
 
@@ -117,28 +171,18 @@ function private.ActionHandler(manager, state, action, ...)
 			private.settings.customPriceTooltips[newName] = private.settings.customPriceTooltips[oldName]
 			private.settings.customPriceTooltips[oldName] = nil
 		end
-		if oldName == newName then
-			state.list:UpdateRow(oldName, formatKey, value)
-		else
-			state.list:RemoveRow(oldName)
-			state.list:AddRow(newName, formatKey, value)
-			state.frame:Draw()
-		end
+		state.numSources = private.UpdateDB()
 	elseif action == "ACTION_DELETE" then
 		local name = ...
 		CustomString.RemoveCustomSource(name)
 		private.settings.customPriceSourceFormat[name] = nil
 		private.settings.customPriceTooltips[name] = nil
-		state.list:RemoveRow(name)
-		state.frame:Draw()
+		state.numSources = private.UpdateDB()
 	elseif action == "ACTION_ADD" then
 		local newName = private.GetNewCustomSourceName()
-		local format = "gold"
-		local value = ""
-		CustomString.AddCustomSource(newName, value)
-		private.settings.customPriceSourceFormat[newName] = format
-		state.list:AddRow(newName, format, value)
-		state.frame:Draw()
+		CustomString.AddCustomSource(newName, "")
+		private.settings.customPriceSourceFormat[newName] = "gold"
+		state.numSources = private.UpdateDB()
 		return manager:ProcessAction("ACTION_EDIT", newName)
 	else
 		error("Unknown action: "..tostring(action))
@@ -152,8 +196,20 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.CustomSourceIteratorMap(_, name)
-	return name, private.settings.customPriceSourceFormat[name], private.settings.customPriceSources[name]
+---@return number
+function private.UpdateDB()
+	local numSources = 0
+	private.db:TruncateAndBulkInsertStart()
+	for name, value in pairs(private.settings.customPriceSources) do
+		private.db:BulkInsertNewRow(name, FORMAT_TEXT[private.settings.customPriceSourceFormat[name]] or "", value)
+		numSources = numSources + 1
+	end
+	private.db:BulkInsertEnd()
+	return numSources
+end
+
+function private.GetCountText(numSources)
+	return format(L["%s custom sources"], Theme.GetColor("accent/main"):ColorText(numSources))
 end
 
 function private.GetNewCustomSourceName()

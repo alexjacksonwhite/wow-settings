@@ -61,6 +61,8 @@ Links.NEVER = { source = true, position = true,
 Links.ON_OFF = {
     castbarEnabled = "castbar", classPowerEnabled = "classpower", portraitEnabled = "portrait",
     resourceBarEnabled = "resource", healPredictionEnabled = "healpred",
+
+    resourceBarManaStripEnabled = "resource",
     showBuffs = "buffs", showDebuffs = "debuffs",
     defensiveIconEnabled = "defensive", dispelOverlayEnabled = "dispel",
     auraDesignerEnabled = "auradesigner",

@@ -1,6 +1,8 @@
 # Baganator
 
-## [871](https://github.com/TheMouseNest/Baganator/tree/871) (2026-12-01)
-[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/870...871) 
+## [878](https://github.com/TheMouseNest/Baganator/tree/878) (2026-12-21)
+[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/877...878) 
 
-- Update toc for 12.1.7  
+- Gamepad: If bags opened in combat enable gamepad on bags when combat ends  
+- Fix lock icon being hidden on ElvUI skin  
+- Update GW2 skin  

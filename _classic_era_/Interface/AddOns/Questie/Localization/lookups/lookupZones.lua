@@ -41,7 +41,7 @@ l10n.zoneLookup = {
         [12]="Elwynn Forest",
         [13]="The World Tree",
         [18]="Crystal Lake",
-        --[19]="Zul'Gurub",
+        [19]="Zul'Gurub",
         [20]="Moonbrook",
         [21]="Kul Tiras",
         [23]="Northshire River",
@@ -2902,6 +2902,9 @@ l10n.zoneLookup = {
     [2974]={
         [16554]="Blackmaw Hold",
     },
+    [2981]={
+        [16597]="Hyjal Summit",
+    },
     [2994]={
         [16620]="Alcaz Prison",
     },
@@ -2916,6 +2919,9 @@ l10n.zoneLookup = {
     },
     [3039]={
         [16842]="Krol'dok Stronghold",
+    },
+    [3052]={
+        [16871]="The Barrow Deeps",
     },
     [3065]={
         [16919]="The Hall of Thanes",
@@ -3061,14 +3067,18 @@ l10n.zoneCategoryLookup = {
         [6298] = "Brawl'gar Arena",
         [6622] = "Throne of Thunder",
         [6738] = "Siege of Orgrimmar",
+        [16074] = "Karazhan Crypts",
+        [16236] = "Scarlet Enclave",
         [16544] = "City of Dalaran",
         [16550] = "The Drowned City",
         [16554] = "Blackmaw Hold",
+        [16597] = "Hyjal Summit",
         [16611] = "Ruins of Lordaeron",
         [16620] = "Alcaz Prison",
         [16667] = "The Shaper's Terrace",
         [16732] = "Excavation Site: Wetlands",
         [16842] = "Krol'dok Stronghold",
+        [16871] = "The Barrow Deeps",
         [16919] = "The Hall of Thanes",
     },
     [10] = {
@@ -3110,6 +3120,7 @@ l10n.zoneCategoryLookup = {
         [-500] = "Skinning", -- Dummy ID
         [-501] = "Mining", -- Dummy ID
         [-502] = "Enchanting", -- Dummy ID
+        [16941] = "Crafting",
     },
     [13] = {
         [-1] = "Epic",
@@ -3146,7 +3157,6 @@ l10n.zoneCategoryLookup = {
         [-402] = "Harvest Festival",
         [-404] = "Winter Veil",
         [-1000] = "Special", -- for actual "Special" quests that are not part of events
-        [16941] = "Crafting",
     },
     [14] = {
         [-394] = "Battle Pets",

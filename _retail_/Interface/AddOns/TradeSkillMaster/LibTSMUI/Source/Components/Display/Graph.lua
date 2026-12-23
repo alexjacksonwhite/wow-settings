@@ -8,6 +8,7 @@ local LibTSMUI = select(2, ...).LibTSMUI
 local ComponentRegistry = LibTSMUI:Include("ComponentRegistry")
 local Math = LibTSMUI:From("LibTSMUtil"):Include("Lua.Math")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
+local private = {}
 local LINE_TEXTURE = "Interface\\AddOns\\TradeSkillMaster\\Media\\line_soft.png"
 local PLOT_X_LABEL_WIDTH = 48
 local PLOT_X_LABEL_HEIGHT = 16
@@ -19,8 +20,9 @@ local PLOT_HIGHLIGHT_TEXT_WIDTH = 80
 local PLOT_HIGHLIGHT_TEXT_HEIGHT = 16
 local PLOT_X_EXTRA_HIT_RECT = 4
 local PLOT_Y_MARGIN = 4
-local LINE_THICKNESS = 3
-local AXIS_LINE_THICKNESS = 1
+local LINE_THICKNESS = 2
+local MAX_SIMPLIFY_ERROR = 0.5
+local MAX_MITER_RATIO = 2
 local PLOT_MIN_X_LINE_SPACING = PLOT_X_LABEL_WIDTH * 1.5 + 8
 local PLOT_MIN_Y_LINE_SPACING = PLOT_Y_LABEL_HEIGHT * 1.5 + 8
 local HOVER_LINE_THICKNESS = 1
@@ -58,11 +60,15 @@ function Graph:__init()
 	self._frame = frame
 	self.__super:__init(frame)
 
-	self._lines = {} ---@type Line[]
+	self._lines = {} ---@type Texture[]
 	self._xAxisLabels = {}
 	self._yAxisLines = {}
 	self._xValuesFiltered = {}
 	self._yLookup = {}
+	self._pointsX = {}
+	self._pointsY = {}
+	self._verticesX = {}
+	self._verticesY = {}
 	self._xAxisValues = {}
 	self._yAxisValues = {}
 	self._yValueFunc = nil ---@type GraphYValueFunc!
@@ -113,6 +119,10 @@ end
 function Graph:Release()
 	wipe(self._xValuesFiltered)
 	wipe(self._yLookup)
+	wipe(self._pointsX)
+	wipe(self._pointsY)
+	wipe(self._verticesX)
+	wipe(self._verticesY)
 	wipe(self._xAxisValues)
 	wipe(self._yAxisValues)
 	self._yValueFunc = nil
@@ -238,12 +248,16 @@ function Graph:Draw()
 	end
 
 	-- Draw the y axis lines and labels
+	local _, physicalHeight = GetPhysicalScreenSize()
+	local pixelSize = 768 / physicalHeight / plot:GetEffectiveScale()
+	local originX = plot:GetLeft() / pixelSize
+	local originY = plot:GetBottom() / pixelSize
 	for i, value in ipairs(self._yAxisValues) do
 		local offset = Math.Scale(value, self._yMin, self._yMax, 0, plotHeight)
 		local line = self._yAxisLines[i]
 		line:Show()
 		line.text:Show()
-		self:_DrawYAxisLine(line, offset, value, plotWidth, plotHeight)
+		self:_DrawYAxisLine(line, offset, value, plotWidth, plotHeight, pixelSize, originY)
 	end
 
 	-- Create X axis labels as needed and hide any extra
@@ -263,18 +277,15 @@ function Graph:Draw()
 		self:_DrawXAxisLabel(label, offset, value, plotWidth, xSuggestedStep)
 	end
 
-	-- Create slices as needed and hide any extra slices
-	local numVisibleSlices = #self._xValuesFiltered - 1
-	while #self._lines < numVisibleSlices do
-		local line = self._plot:CreateLine(nil, "ARTWORK")
-		line:SetTexture(LINE_TEXTURE)
-		tinsert(self._lines, line)
-	end
-	for i = numVisibleSlices + 1, #self._lines do
-		self._lines[i]:Hide()
+	local pointsX = self._pointsX
+	local pointsY = self._pointsY
+	wipe(pointsX)
+	wipe(pointsY)
+	for i, x in ipairs(self._xValuesFiltered) do
+		pointsX[i] = Math.Scale(x, self._zoomStart, self._zoomEnd, 0, plotWidth) / pixelSize
+		pointsY[i] = Math.Scale(self._yLookup[x], self._yMin, self._yMax, 0, plotHeight) / pixelSize
 	end
 
-	-- Draw all the slices
 	local color = nil
 	if self._state.hovered then
 		color = "accent/main"
@@ -283,21 +294,47 @@ function Graph:Draw()
 	else
 		color = "error/main"
 	end
-	local xPrev, yPrev = nil, nil
-	for i, x in ipairs(self._xValuesFiltered) do
-		local y = self._yLookup[x]
-		local xCoord = Math.Scale(x, self._zoomStart, self._zoomEnd, 0, plotWidth)
-		local yCoord = Math.Scale(y, self._yMin, self._yMax, 0, plotHeight)
-		if i > 1 then
-			local line = self._lines[i - 1]
-			line:Show()
-			line:SetThickness(LINE_THICKNESS)
-			line:SetStartPoint("BOTTOMLEFT", self._plot, xPrev, yPrev)
-			line:SetEndPoint("BOTTOMLEFT", self._plot, xCoord, yCoord)
-			line:SetVertexColor(Theme.GetColor(color):GetFractionalRGBA())
+	local thickness = max(Math.Round(LINE_THICKNESS / pixelSize), 1)
+	local verticesX = self._verticesX
+	local verticesY = self._verticesY
+	wipe(verticesX)
+	wipe(verticesY)
+	local index = 1
+	while index do
+		local x = private.SnapToPixel(pointsX[index], originX, thickness)
+		local y = private.SnapToPixel(pointsY[index], originY, thickness)
+		if x ~= verticesX[#verticesX] or y ~= verticesY[#verticesY] then
+			tinsert(verticesX, x)
+			tinsert(verticesY, y)
 		end
-		xPrev = xCoord
-		yPrev = yCoord
+		index = index < #pointsX and private.GetLineEndIndex(pointsX, pointsY, index) or nil
+	end
+
+	local r, g, b, a = Theme.GetColor(color):GetFractionalRGBA()
+	local halfWidth = (thickness + 1) / 2
+	local numSegments = #verticesX - 1
+	for i = 1, numSegments do
+		local quad = self._lines[i]
+		if not quad then
+			quad = plot:CreateTexture(nil, "ARTWORK")
+			quad:SetTexture(LINE_TEXTURE)
+			quad:SetSnapToPixelGrid(false)
+			quad:SetTexelSnappingBias(0)
+			quad:SetPoint("BOTTOMLEFT")
+			quad:SetSize(1, 1)
+			self._lines[i] = quad
+		end
+		local startX, startY, startOffsetX, startOffsetY = private.GetQuadEnd(verticesX, verticesY, i, i, halfWidth)
+		local endX, endY, endOffsetX, endOffsetY = private.GetQuadEnd(verticesX, verticesY, i + 1, i, halfWidth)
+		quad:SetVertexOffset(UPPER_LEFT_VERTEX, (startX + startOffsetX) * pixelSize, (startY + startOffsetY) * pixelSize - 1)
+		quad:SetVertexOffset(LOWER_LEFT_VERTEX, (startX - startOffsetX) * pixelSize, (startY - startOffsetY) * pixelSize)
+		quad:SetVertexOffset(UPPER_RIGHT_VERTEX, (endX + endOffsetX) * pixelSize - 1, (endY + endOffsetY) * pixelSize - 1)
+		quad:SetVertexOffset(LOWER_RIGHT_VERTEX, (endX - endOffsetX) * pixelSize - 1, (endY - endOffsetY) * pixelSize)
+		quad:SetVertexColor(r, g, b, a)
+		quad:Show()
+	end
+	for i = numSegments + 1, #self._lines do
+		self._lines[i]:Hide()
 	end
 end
 
@@ -371,9 +408,7 @@ end
 function Graph.__private:_CreateAxisLine()
 	local plot = self._plot
 	local line = plot:CreateLine(nil, "BACKGROUND")
-	line:SetTexture(LINE_TEXTURE)
-	line:SetThickness(AXIS_LINE_THICKNESS)
-	line:SetVertexColor(Theme.GetColor("outline/variant"):GetFractionalRGBA())
+	line:SetColorTexture(Theme.GetColor("outline/variant"):GetFractionalRGBA())
 	line.text = self:_CreateFontString(plot) ---@diagnostic disable-line: inject-field
 	line.text:TSMSubscribeTextColor(self:_GetOneShotPublisher("on/surface", true))
 	line.text:SetSize(PLOT_Y_LABEL_WIDTH, PLOT_Y_LABEL_HEIGHT)
@@ -391,9 +426,11 @@ function Graph.__private:_CreateAxisLabel()
 	return label
 end
 
-function Graph.__private:_DrawYAxisLine(line, offset, value, plotWidth, plotHeight)
-	line:SetStartPoint("BOTTOMLEFT", self._plot, 0, offset)
-	line:SetEndPoint("BOTTOMLEFT", self._plot, plotWidth, offset)
+function Graph.__private:_DrawYAxisLine(line, offset, value, plotWidth, plotHeight, pixelSize, originY)
+	local lineOffset = private.SnapToPixel(offset / pixelSize, originY, 1) * pixelSize
+	line:SetThickness(pixelSize)
+	line:SetStartPoint("BOTTOMLEFT", self._plot, 0, lineOffset)
+	line:SetEndPoint("BOTTOMLEFT", self._plot, plotWidth, lineOffset)
 	local textOffset = 0
 	if PLOT_Y_LABEL_HEIGHT / 2 > offset then
 		line.text:SetJustifyV("BOTTOM")
@@ -539,4 +576,56 @@ function Graph.__private:_HandlePlotUpdate()
 		plot:TSMSetScript("OnUpdate", nil)
 	end
 	self:_SendActionScript("OnHoverUpdate", isHovered and closestX or nil)
+end
+
+
+
+-- ============================================================================
+-- Private Helper Functions
+-- ============================================================================
+
+function private.SnapToPixel(pixels, origin, thickness)
+	local centerOffset = (thickness % 2) / 2
+	return floor(origin + pixels - centerOffset + 0.5) + centerOffset - origin
+end
+
+function private.GetLineEndIndex(pointsX, pointsY, startIndex)
+	local startX = pointsX[startIndex]
+	local startY = pointsY[startIndex]
+	local endIndex = startIndex + 1
+	for candidateIndex = startIndex + 2, #pointsX do
+		local slope = (pointsY[candidateIndex] - startY) / (pointsX[candidateIndex] - startX)
+		for i = startIndex + 1, candidateIndex - 1 do
+			if abs(startY + slope * (pointsX[i] - startX) - pointsY[i]) > MAX_SIMPLIFY_ERROR then
+				return endIndex
+			end
+		end
+		endIndex = candidateIndex
+	end
+	return endIndex
+end
+
+function private.GetQuadEnd(verticesX, verticesY, vertexIndex, segmentIndex, halfWidth)
+	local x = verticesX[vertexIndex]
+	local y = verticesY[vertexIndex]
+	local normalX, normalY = private.GetNormal(verticesX, verticesY, segmentIndex)
+	local otherSegmentIndex = vertexIndex == segmentIndex and segmentIndex - 1 or segmentIndex + 1
+	if otherSegmentIndex < 1 or otherSegmentIndex >= #verticesX then
+		return x, y, normalX * halfWidth, normalY * halfWidth
+	end
+	local otherNormalX, otherNormalY = private.GetNormal(verticesX, verticesY, otherSegmentIndex)
+	local dot = normalX * otherNormalX + normalY * otherNormalY
+	if 1 + dot >= 2 / MAX_MITER_RATIO ^ 2 then
+		local scale = halfWidth / (1 + dot)
+		return x, y, (normalX + otherNormalX) * scale, (normalY + otherNormalY) * scale
+	end
+	local extension = vertexIndex == segmentIndex and -halfWidth or halfWidth
+	return x + normalY * extension, y - normalX * extension, normalX * halfWidth, normalY * halfWidth
+end
+
+function private.GetNormal(verticesX, verticesY, index)
+	local deltaX = verticesX[index + 1] - verticesX[index]
+	local deltaY = verticesY[index + 1] - verticesY[index]
+	local length = sqrt(deltaX * deltaX + deltaY * deltaY)
+	return -deltaY / length, deltaX / length
 end

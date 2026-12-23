@@ -690,6 +690,9 @@ function DF:ActivateProfile(name, message)
     if DF.MigrateHealthColorStops then
         DF:MigrateHealthColorStops()
     end
+    if DF.MigrateDispelRingInset then
+        DF:MigrateDispelRingInset()
+    end
     if DF.MigrateHealPredictionBelowAbsorb then
         DF:MigrateHealPredictionBelowAbsorb()
     end
@@ -2391,6 +2394,8 @@ function DF:ApplyImportedProfile(importData, selectedCategories, selectedFrameTy
 
 
     if DF.MigrateHealthColorStops then DF:MigrateHealthColorStops() end
+
+    if DF.MigrateDispelRingInset then DF:MigrateDispelRingInset() end
     if DF.MigrateAbsorbClampMode then DF:MigrateAbsorbClampMode() end
 
 

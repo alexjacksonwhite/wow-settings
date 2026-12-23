@@ -17,7 +17,7 @@ local LibDBIcon = LibStub("LibDBIcon-1.0")
 -- Module Loading
 -- ============================================================================
 
----Configures the minimap icon.
+---Configures the minimap icon and the addon compartment entry.
 ---@param settingsTable table The settings table
 ---@param clickHandler fun() The click handler
 function MinimapIcon.Configure(settingsTable, clickHandler)
@@ -36,8 +36,11 @@ function MinimapIcon.Configure(settingsTable, clickHandler)
 			local ce = "|r"
 			tooltip:AddLine("TradeSkillMaster "..LibTSMUI.GetVersionStr())
 			tooltip:AddLine(format(L["%sLeft-Click%s to open the main window"], cs, ce))
-			tooltip:AddLine(format(L["%sDrag%s to move this button"], cs, ce))
+			if tooltip:GetOwner() == LibDBIcon:GetMinimapButton("TradeSkillMaster") then
+				tooltip:AddLine(format(L["%sDrag%s to move this button"], cs, ce))
+			end
 		end,
 	})
 	LibDBIcon:Register("TradeSkillMaster", dataObj, settingsTable)
+	LibDBIcon:AddButtonToCompartment("TradeSkillMaster")
 end

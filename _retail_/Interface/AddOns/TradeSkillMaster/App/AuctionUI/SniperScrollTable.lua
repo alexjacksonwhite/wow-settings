@@ -6,6 +6,7 @@
 
 local App = select(2, ...).App
 local L = App.Locale.GetTable()
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local TextureAtlas = App:From("LibTSMService"):Include("UI.TextureAtlas")
 local Theme = App:From("LibTSMService"):Include("UI.Theme")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
@@ -24,67 +25,67 @@ local COL_INFO = {
 		disableReordering = true,
 	},
 	item = {
-		title = L["Item"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_ITEM"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 		disableReordering = true,
 	},
 	ilvl = {
-		title = L["ilvl"],
+		title = GlobalStrings.Get("ITEM_LEVEL_ABBR"),
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	qty = not AH_HAS_STACKS and {
 		title = L["Qty"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	} or nil,
 	posts = AH_HAS_STACKS and {
 		title = L["Posts"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	} or nil,
 	stack = AH_HAS_STACKS and {
 		title = L["Stack"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	} or nil,
 	seller = {
-		title = L["Seller"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_SELLER"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "TEXT",
 	},
 	itemBid = {
 		title = L["Bid (item)"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	bid = {
 		title = AH_HAS_STACKS and L["Bid (total)"] or L["Bid (stack)"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	itemBuyout = {
 		title = L["Buyout (item)"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	buyout = {
 		title = AH_HAS_STACKS and L["Buyout (total)"] or L["Buyout (stack)"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	bidPct = {
 		title = BID.." %",
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 	pct = {
 		title = "%",
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 	},
 }
 

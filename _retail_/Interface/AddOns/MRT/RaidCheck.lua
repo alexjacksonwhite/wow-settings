@@ -14,16 +14,7 @@ local VMRT = nil
 local module = ExRT:New("RaidCheck",ExRT.L.raidcheck)
 local ELib,L = ExRT.lib,ExRT.L
 
-module.db.tableFood = not ExRT.isClassic and {
---Haste		Mastery		Crit		Versa		Int		Str 		Agi		Stam		Stam		Special
-						[185736]=5,
-[257413]=5,	[257418]=5,	[257408]=5,	[257422]=5,	[259449]=10,	[259452]=10,	[259448]=10,	[259453]=10,	[288074]=5,
-[257415]=10,	[257420]=10,	[257410]=10,	[257424]=10,	[259455]=14,	[259456]=14,	[259454]=14,	[259457]=10,	[288075]=10,
-								[290468]=10,	[290469]=10,	[290467]=10,	--85 actually
-								[285719]=5,	[285720]=5,	[285721]=5,	[288074]=5,	[288075]=10,	[286171]=10,
-								[297117]=14,	[297118]=14,	[297116]=14,
-[297034]=14,	[297035]=14,	[297039]=14,	[297037]=14,							[297119]=14,	[297040]=14,
-} or {
+module.db.tableFood = (ExRT.isClassic or ExRT.isFE) and {
 	[18192]=true,	[24799]=true,	[18194]=true,	[22730]=true,	[25661]=true,	[18141]=true,	[18125]=true,
 	[22790]=true,	[22789]=true,	[25804]=true,
 	[18222]=true,
@@ -55,20 +46,20 @@ module.db.tableFood = not ExRT.isClassic and {
 	[146808]=true,	[146807]=true,	[146806]=true,	[146805]=true,	[146804]=true,	[146809]=true,--5.4 food
 	[104282]=true,	[104279]=true,	[104276]=true,	[104274]=true,	[104271]=true,
 	[104281]=true,	[104278]=true,	[104264]=true,	[104273]=true,	[104267]=true,
-
+} or {
+--Haste		Mastery		Crit		Versa		Int		Str 		Agi		Stam		Stam		Special
+						[185736]=5,
+[257413]=5,	[257418]=5,	[257408]=5,	[257422]=5,	[259449]=10,	[259452]=10,	[259448]=10,	[259453]=10,	[288074]=5,
+[257415]=10,	[257420]=10,	[257410]=10,	[257424]=10,	[259455]=14,	[259456]=14,	[259454]=14,	[259457]=10,	[288075]=10,
+								[290468]=10,	[290469]=10,	[290467]=10,	--85 actually
+								[285719]=5,	[285720]=5,	[285721]=5,	[288074]=5,	[288075]=10,	[286171]=10,
+								[297117]=14,	[297118]=14,	[297116]=14,
+[297034]=14,	[297035]=14,	[297039]=14,	[297037]=14,							[297119]=14,	[297040]=14,
 }
 module.db.StaminaFood = {[201638]=true,[259457]=true,[288075]=true,[288074]=true,[297119]=true,[297040]=true,}
 
 module.db.tableFood_headers = ExRT.isClassic and {0,375} or {0,5,10,14}
-module.db.tableFlask = not ExRT.isClassic and {	--overwritten later on for retail
-	[1236763]=90,	[1239355]=90,	[1235057]=90,	[1239755]=90,	[1236767]=90,
-	[1235111]=90,	[1235110]=90,	[1235108]=90,
-
-	[307187]=70,	[307185]=70,	[307166]=70,
-	[371339]=70,	[374000]=70,	[371354]=70,	[371204]=70,	[370662]=70,	[373257]=70,	[371386]=70,	[370652]=70,	[371172]=70,	[371186]=70,
-
-	[432021]=70,	[432473]=70,	[431971]=70,	[431972]=70,	[431974]=70,	[431973]=70,
-} or {
+module.db.tableFlask = (ExRT.isClassic or ExRT.isFE) and {	--overwritten later on for retail
 	[17629]=true,	[17627]=true,	[17628]=true,	[17626]=true,
 	[17538]=true,	[11474]=true,	[17539]=true,	[26276]=true,
 	[21920]=true,	[17535]=true,	[11348]=true,	[11371]=true,
@@ -81,6 +72,12 @@ module.db.tableFlask = not ExRT.isClassic and {	--overwritten later on for retai
 	[17549]=true,	[17543]=true,	[17544]=true,	[17546]=true,	[17548]=true,
 	[17545]=true,	[17537]=true,
 	[11334]=true,
+
+	--forever
+	[1293743]=true,	[1293741]=true,	[1293740]=true,	[1293742]=true,
+	[1250979]=true,	[1250985]=true,	[1250932]=true,	[1250918]=true,	[1250972]=true,	[1250981]=true,	[1250941]=true,	[1250986]=true,	
+	[1250931]=true,	[1250940]=true,	[1250926]=true,	[1250920]=true,	[1250948]=true,	[1250978]=true,	[1250889]=true,	[1250989]=true,	
+	[1250984]=true,	[1250928]=true,	[1250925]=true,
 
 	--tbc
 	[28518]=true,	[28540]=true,	[28520]=true,	[28521]=true,	[28519]=true,	[42735]=true,
@@ -111,7 +108,17 @@ module.db.tableFlask = not ExRT.isClassic and {	--overwritten later on for retai
 
 	--mop
 	[105694]=true,	[105693]=true,	[105691]=true,	[105689]=true,	[105696]=true,
+} or {
+	[1236763]=90,	[1239355]=90,	[1235057]=90,	[1239755]=90,	[1236767]=90,
+	[1235111]=90,	[1235110]=90,	[1235108]=90,
+
+	[307187]=70,	[307185]=70,	[307166]=70,
+	[371339]=70,	[374000]=70,	[371354]=70,	[371204]=70,	[370662]=70,	[373257]=70,	[371386]=70,	[370652]=70,	[371172]=70,	[371186]=70,
+
+	[432021]=70,	[432473]=70,	[431971]=70,	[431972]=70,	[431974]=70,	[431973]=70,
 }
+
+
 module.db.tableFlask_headers = ExRT.isClassic and {0,1} or {0,70,90}
 module.db.tablePotion = ExRT.isMoP and {
 	[105702]=true,	--Int
@@ -329,6 +336,9 @@ module.db.tableScrolls = not ExRT.isClassic and {} or {
 	[58451]=true,	[48099]=true,	[43194]=true,	[48103]=true,	[58450]=true,	[58448]=true,	[69377]=true,	[43199]=true,
 	[58449]=true,	[48102]=true,	[43196]=true,	[58453]=true,	[58452]=true,	[69994]=true,	[48100]=true,	[43198]=true,
 	[48104]=true,	[43195]=true,	[48101]=true,	[43197]=true,
+
+	--forever
+	[1302310]=true,	[1302308]=true,	[1302217]=true,	[1302311]=true,	[1302312]=true,	[1295720]=true,	
 }
 module.db.tableFoodIsBest = {}
 
@@ -446,7 +456,9 @@ elseif (ExRT.isClassic and UnitFactionGroup("player") == "Alliance") or ExRT.isF
 	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bom","BoM",135908,{[19740]=1,[19834]=2,[19835]=3,[19836]=4,[19837]=5,[19838]=6,[25291]=7,[25782]=6,[25916]=7,}}	--Blessing of Might
 	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bow","BoW",135970,{[19742]=1,[19850]=2,[19852]=3,[19853]=4,[19854]=5,[25290]=6,[25894]=5,[25918]=6,}}	--Blessing of Wisdom
 	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bok","BoK",135993,{[20217]=1,[25898]=1,}}	--Blessing of Kings
-	module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135967,{[1038]=1,[25895]=1,}}	--Blessing of Kings
+	if not ExRT.isFE then
+		module.db.classicBuffs[#module.db.classicBuffs+1] = {"bos","BoS",135967,{[1038]=1,[25895]=1,}}	--Blessing of Kings
+	end
 end
 module.db.tableClassicBuff = {}
 if ExRT.isClassic or ExRT.isFE then
@@ -1899,7 +1911,7 @@ if ExRT.isClassic or ExRT.isFE then
 		RCW_iconsListHeaders[i] = nil
 		RCW_iconsListDebugIcons[i] = nil
 	end
-	if ExRT.isBC and not ExRT.isCata then
+	if (ExRT.isBC and not ExRT.isCata) or ExRT.isFE then
 		RCW_liveToClassicDiff = RCW_liveToClassicDiff + 1
 		RCW_iconsList[#RCW_iconsList+1] = "scrolls"
 		RCW_iconsListHeaders[#RCW_iconsList] = "Scrolls"
@@ -2647,24 +2659,19 @@ function module.frame:UpdateRoster()
 			subgroup = 1
 			class = select(2,UnitClass(unit))
 			if ExRT.isFE and name then
-				local fn,sn = UnitName(unit)
-				if sn then
-					nameFE = fn .. sn
-				end
+				nameFE = GetUnitName(unit,true)
 			end
 		else
 			name,_,subgroup,_,_,class = GetRaidRosterInfo(i)
 			unit = "raid"..i
-			if ExRT.isFE and name then
-				nameFE = strsplit(" ",name)
-			end
+			nameFE = name
 		end
 		if name and subgroup <= gMax then 
 			result[#result+1] = {
-				name = ExRT.F.delUnitNameServer(name),
+				name = nameFE or ExRT.F.delUnitNameServer(name),
 				unit = unit,
 				class = class or "",
-				nameFE = nameFE,
+				nameFE = nameFE and ExRT.F.delUnitNameServer(nameFE),
 			}
 		end
 	end
@@ -2811,7 +2818,7 @@ function module.frame:UpdateData(onlyLine)
 						elseif auraData.icon == 134062 or auraData.icon == 132805 or auraData.icon == 133950 then
 							line.food.texture:SetTexture(134062)
 							line.food.text:SetText("")
-						elseif auraData.icon == 136000 then
+						elseif auraData.icon == 136000 or auraData.icon == 133943 then
 							line.food.texture:SetTexture(136000)
 							line.food.text:SetTextColor(1,1,1)
 							local val1 = auraData.points and auraData.points[1]
@@ -2851,7 +2858,7 @@ function module.frame:UpdateData(onlyLine)
 							frame:Show()
 	
 							buffCount = buffCount + 1
-						elseif module.db.tableScrolls[auraData.spellId] and ExRT.isBC then
+						elseif module.db.tableScrolls[auraData.spellId] and (ExRT.isBC or ExRT.isFE) then
 							local val = module.db.tableScrolls[auraData.spellId]
 	
 							local frame = line["scrolls"..(scrollCount == 1 and "" or tostring(scrollCount))]
@@ -3468,7 +3475,7 @@ do
 			module.frame.timeLeftLine:Start(timer or 35)
 			module.frame.mimimize:Show()
 			module.frame:SetMinimizedFromOptions()
-			module.main:READY_CHECK_CONFIRM(ExRT.F.delUnitNameServer(starter),true,isTest)
+			module.main:READY_CHECK_CONFIRM(ExRT.isFE and GetUnitName(starter,true) or ExRT.F.delUnitNameServer(starter),true,isTest)
 		end
 		if not isTest then
 			module:LibDurability(true)
@@ -3495,8 +3502,7 @@ function module.main:READY_CHECK_CONFIRM(unit,response,isTest)
 	if issecretvalue and issecretvalue(unit) then return end
 	if not (isTest == "TEST") then 
 		if ExRT.isFE then
-			local fn,sn = UnitName(unit)
-			unit = (fn or unit) .. (sn and " "..sn or "")
+			unit = GetUnitName(unit, true)
 		else
 			unit = UnitName(unit) 
 		end

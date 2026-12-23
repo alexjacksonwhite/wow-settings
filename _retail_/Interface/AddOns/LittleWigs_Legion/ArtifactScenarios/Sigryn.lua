@@ -18,7 +18,6 @@ local bladestormCount = 1
 
 local runeTimers = {42, 14, 82, 43, 11, 45, 11, 11}
 local shieldTimers = {96, 70, 120, 65}
-local bloodTimer = nil
 
 --------------------------------------------------------------------------------
 -- Localization
@@ -90,7 +89,7 @@ function mod:OnEngage()
 	self:Bar(237947, 27) -- Berserker's Rage
 	self:Bar(237914, 42) -- Runic Detonation
 	self:Bar(237945, 61) -- Blood of the Father
-	bloodTimer = self:ScheduleTimer("CheckBloodCast", 63)
+	self:ScheduleCallback(237945, 63, function() self:CheckBloodCast() end)
 	self:Bar(237949, 96) -- Ancestral Knowledge
 	self:Bar(237730, 110) -- Dark Wings
 end
@@ -116,8 +115,9 @@ function mod:BloodOfTheFatherCast(args)
 	if bloodCount < 4 then
 		local cd = bloodCount == 2 and 70 or 100 -- 60 70 100
 		self:Bar(args.spellId, cd)
-		self:CancelTimer(bloodTimer)
-		bloodTimer = self:ScheduleTimer("CheckBloodCast", cd + 2)
+		self:ScheduleCallback(237945, cd + 2, function() self:CheckBloodCast() end)
+	else
+		self:CancelCallback(237945)
 	end
 end
 
@@ -128,7 +128,7 @@ function mod:CheckBloodCast()
 	if bloodCount < 4 then
 		local cd = bloodCount == 2 and 70 or 100
 		self:Bar(237945, cd - 2)
-		bloodTimer = self:ScheduleTimer("CheckBloodCast", cd)
+		self:ScheduleCallback(237945, cd, function() self:CheckBloodCast() end)
 	end
 end
 
@@ -154,7 +154,7 @@ do
 			self:StopBar(args.spellName)
 			self:MessageOld(args.spellId, "orange", "alarm", CL.soon:format(args.spellName))
 			self:Bar(args.spellId, 5, 100, args.spellId) -- 100 = Charge
-			self:ScheduleTimer("CDBar", 5, args.spellId, 15) -- mostly ~20
+			self:ScheduleCallback(237730, 5, function() self:CDBar(237730, 15) end) -- mostly ~20
 		end
 	end
 end
@@ -179,17 +179,16 @@ end
 
 do
 	local maxAbsorb = 5000000
-	local function updateInfoBox()
+	local function updateInfoBox(self)
 		local remaining = UnitGetTotalAbsorbs("boss2")
 		local percent = remaining / maxAbsorb
-		mod:SetInfoBar(237949, 1, percent)
+		self:SetInfoBar(237949, 1, percent)
 
-		local text = ("%s (%d%%)"):format(mod:AbbreviateNumber(remaining), math.ceil(percent * 100))
+		local text = ("%s (%d%%)"):format(self:AbbreviateNumber(remaining), math.ceil(percent * 100))
 		if remaining == 0 then
 			text = ("|cff02ff02%s"):format(text)
 		end
-		mod:SetInfo(237949, 2, text)
-		mod:SimpleTimer(updateInfoBox, 0.1)
+		self:SetInfo(237949, 2, text)
 	end
 
 	function mod:AncestralKnowledge(args)
@@ -207,7 +206,7 @@ do
 			self:SetInfoBar(args.spellId, 1, 1)
 			self:SetInfo(args.spellId, 1, CL.absorb)
 			self:SetInfo(args.spellId, 2, ("%s (%d%%)"):format(self:AbbreviateNumber(maxAbsorb), 100))
-			self:SimpleTimer(updateInfoBox, 0.1)
+			self:StartInfoUpdater(args.spellId, 0.1, updateInfoBox)
 		end
 	end
 

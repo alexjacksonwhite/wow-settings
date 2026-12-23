@@ -1,13 +1,19 @@
-# QuestieDB 1.1.10
+# QuestieDB 1.1.16
 
-### Quest fixes
+### New features
 
-- [Forever] Remove trace generated race requirements ([BreakBB](https://github.com/Questie/QuestieDB/commit/306356cb2863385c2071733efe4788c4f638c087))
-- [Forever] Use trace data to improve class/race requirements ([BreakBB](https://github.com/Questie/QuestieDB/commit/c355c5b09680a0937db6c8d32da6e453f64a926b))
+- Let addons subscribe to correction changes in QuestieDB (contract 7) ([Logonz](https://github.com/Questie/QuestieDB/commit/766b8de76b3c678417b0cdcc86e498171992a7e0))
 
 ### Database fixes
 
-- Use wowhead spawns for Murk Threshers ([Cabro](https://github.com/Questie/QuestieDB/commit/f565a048aaec473c4705630fd84e938051e91e73))
-- [forever] Added spawn location for Enchanted Silver Ingot in Shadowfang Keep ([Muehe](https://github.com/Questie/QuestieDB/commit/fa72cd7d02a6fbb4612f45c1ffda4127ad4ee685))
+- [Forever] Add dungeon coords for many NPCs and objects ([BreakBB](https://github.com/Questie/QuestieDB/commit/0cf5cd5f27d2be051c70265a71b998e52374524d))
+- [Forever] Update quests and items data ([BreakBB](https://github.com/Questie/QuestieDB/commit/77cb55ab0a32e25b3b3ea3ff3912bcc68063eadd))
 
-[All changes since v1.1.9](https://github.com/Questie/QuestieDB/compare/v1.1.9..e1850586952b2968cfe17bc2382eb7ece3cdb5af)
+### Localization fixes
+
+- [All] Add Naga Brazier translations ([anon1231823](https://github.com/Questie/QuestieDB/commit/afec1e9d81b937007014339d65696d68b50119ac))
+- [Forever] Add NPC translations for Relic Guardian and Rexxie Copperclutch ([anon1231823](https://github.com/Questie/QuestieDB/commit/3ceed63714c6ed31eed86e6c0ce2f3aaf597dad0))
+- [Forever] Add NPC translations for The Baron and Ghostly Attendant ([anon1231823](https://github.com/Questie/QuestieDB/commit/d06916304d784a1bdc4a90a58f15f6a4ebdf3b51))
+- [Forever] Update all translations ([BreakBB](https://github.com/Questie/QuestieDB/commit/8fc782fd37ac7c1f5475c8d88f366d343e3041cd))
+
+[All changes since v1.1.15](https://github.com/Questie/QuestieDB/compare/v1.1.15..5a68449a377a079b5266ded5ce8bcc132586de17)

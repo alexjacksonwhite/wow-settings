@@ -4,6 +4,8 @@ L["Artwork opacity"] = "Artwork-Deckkraft"
 L["Artwork style"] = "Artwork-Stil"
 L["Button scale"] = "Schaltflächenmaßstab"
 L["Hide cooldown text"] = "Abklingtext ausblenden"
+--[[Translation missing --]]
+--[[ L["Hide hotkey"] = ""--]] 
 L["Only show for quests in current zone"] = "Nur Quests in der aktuellen Zone anzeigen"
 L["Only show for tracked quests"] = "Nur verfolgte Quests anzeigen"
 L["Tracking distance"] = "Verfolgungsreichweite"

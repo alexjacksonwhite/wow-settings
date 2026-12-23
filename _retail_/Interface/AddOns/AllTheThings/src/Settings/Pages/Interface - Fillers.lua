@@ -12,7 +12,7 @@ local ipairs,rawget,type
 -- A table with a row for every Filler, and a column for every place it can be used in.
 local child = settings:CreateOptionsPage(L.FILLERS_LABEL, L.INTERFACE_PAGE)
 
-local NAME_X, NAME_WIDTH, COLUMN_WIDTH, ROW_HEIGHT = 8, 220, 110, 24;
+local NAME_X, NAME_WIDTH, COLUMN_WIDTH, ROW_HEIGHT, SUB_INDENT = 8, 220, 110, 24, 16;
 
 app.AddEventHandler("Fill.DefinedSettings", function(fillSettings)
 
@@ -105,16 +105,19 @@ app.AddEventHandler("Fill.DefinedSettings", function(fillSettings)
 			local tooltip = fillSettings.Tooltips[rowval]
 			if type(tooltip) == "function" then tooltip = tooltip(rowval) end
 			local name = rawget(L, rowval) or rowval
+			-- Sub-Fillers sit indented under their parent Filler
+			local parent = fillSettings.Parents and fillSettings.Parents[rowval]
+			local indent = parent and SUB_INDENT or 0
 			local x = NAME_X + NAME_WIDTH
 			for c,colval in ipairs(fillSettings.Col) do
 				if colval == NAME then
 					local icon = fillSettings.Icons[rowval]
 					local label = content:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
 					label:SetJustifyH("LEFT")
-					label:SetWidth(NAME_WIDTH - 8)
+					label:SetWidth(NAME_WIDTH - 8 - indent)
 					label:SetWordWrap(false)
 					label:SetText(icon and (name .. " |T" .. icon .. ":0|t") or name)
-					label:SetPoint("TOPLEFT", content, "TOPLEFT", NAME_X, y - 6)
+					label:SetPoint("TOPLEFT", content, "TOPLEFT", NAME_X + indent, y - 6)
 				else
 					local settingkey = colval..":"..rowval
 					if fillSettings.ScopesIgnored[colval][rowval] then
@@ -123,8 +126,19 @@ app.AddEventHandler("Fill.DefinedSettings", function(fillSettings)
 						label:SetText("-")
 						label:SetPoint("TOP", content, "TOPLEFT", x + COLUMN_WIDTH / 2, y - 6)
 					else
+						local parentkey = parent and (colval..":"..parent)
 						local cb = content:CreateCheckBox("", function(self)
 							self:SetChecked(settings:GetValue(fillSettings.Container, settingkey))
+							-- a Sub-Filler can only be used where its parent Filler is enabled
+							if parentkey then
+								if settings:GetValue(fillSettings.Container, parentkey) then
+									self:Enable()
+									self:SetAlpha(1)
+								else
+									self:Disable()
+									self:SetAlpha(0.4)
+								end
+							end
 						end, function(self)
 							settings:SetValue(fillSettings.Container, settingkey, self:GetChecked())
 						end)
@@ -159,5 +173,43 @@ app.AddEventHandler("Fill.DefinedSettings", function(fillSettings)
 	checkboxSimpleZoneDrops.SettingsOption.tooltip = L.SIMPLE_ZONE_DROPS_CHECKBOX_TOOLTIP
 	checkboxSimpleZoneDrops.SettingsOption.IsChanged = function() return settings.IsTooltipSettingChanged("Fill:SimpleZoneDrops") end
 	checkboxSimpleZoneDrops:SetPoint("TOPLEFT", content, "TOPLEFT", NAME_X - 4, y - 12)
-	content:SetHeight(-y + 44)
+	y = y - 44
+
+	-- Things which the Tooltip Fillers never fill, as "key:value" text
+	local ignoreTooltip = rawget(L, "FILL_TOOLTIP_IGNORE_TOOLTIP") or "Things which the Tooltip Fillers never fill, as key:value separated by commas or spaces, e.g. item:137642, currency:1166, npc:12345.\n\nUseful for Things whose filled tooltip is huge (like a currency which buys thousands of items).\n\nPress Enter to apply."
+	local ignoreLabel = content:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+	ignoreLabel:SetText(rawget(L, "FILL_TOOLTIP_IGNORE_LABEL") or "Ignore in Tooltip Fillers")
+	ignoreLabel:SetPoint("TOPLEFT", content, "TOPLEFT", NAME_X, y)
+	y = y - 18
+	local ignoreBox = content:CreateTextbox({ name = "FillTooltipIgnore", width = content.SectionWidth - NAME_X - 16 })
+	ignoreBox:SetMaxLetters(1000)
+	ignoreBox:SetPoint("TOPLEFT", content, "TOPLEFT", NAME_X + 6, y)
+	ignoreBox:SetATTTooltip(ignoreTooltip)
+	local function ApplyIgnore(self)
+		local text = (self:GetText() or ""):match("^%s*(.-)%s*$")
+		if text ~= (settings:GetTooltipSetting("Fill:TooltipIgnore") or "") then
+			settings:SetTooltipSetting("Fill:TooltipIgnore", text)
+			-- tooltips cache their filled content
+			app.WipeSearchCache()
+		end
+	end
+	ignoreBox:SetScript("OnEnterPressed", function(self) ApplyIgnore(self); self:ClearFocus() end)
+	ignoreBox:SetScript("OnEditFocusLost", ApplyIgnore)
+	ignoreBox:SetScript("OnEscapePressed", function(self)
+		self:SetText(settings:GetTooltipSetting("Fill:TooltipIgnore") or "")
+		self:ClearFocus()
+	end)
+	ignoreBox.OnRefresh = function(self)
+		if not self:HasFocus() then self:SetText(settings:GetTooltipSetting("Fill:TooltipIgnore") or "") end
+	end
+	ignoreBox:OnRefresh()
+	settings.AddOptionProvider(function(add)
+		add({
+			page = child,
+			text = rawget(L, "FILL_TOOLTIP_IGNORE_LABEL") or "Ignore in Tooltip Fillers",
+			tooltip = ignoreTooltip,
+			IsChanged = function() return (settings:GetTooltipSetting("Fill:TooltipIgnore") or "") ~= "" end,
+		})
+	end)
+	content:SetHeight(-y + 32)
 end)

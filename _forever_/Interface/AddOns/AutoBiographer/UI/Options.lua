@@ -16,8 +16,7 @@ local optionGroups = {
     { Name = "EnableMilestoneMessages", Text = "Show personal milestone messages (minor and major)." },
   } },
   { Title = "Sharing", Controls = {
-    { Name = "ShareMilestonesInGuild", Text = "Automatically share major milestones in guild chat." },
-    { Name = "ShareMilestonesAsEmotes", Text = "Offer major milestones as emotes (click to send)." },
+    { Name = "OfferToShareMajorMilestones", Text = "Offer to share major milestones." },
     { Name = "RecommendCampfireMessages", Text = "Automatically open Campfire Tales when sitting at a campfire." },
     { Name = "EnableCustomEventSharing", Text = "Allow guild members to share custom events with you." },
   } },
@@ -159,8 +158,7 @@ function AutoBiographer_OptionWindow:LoadOptions()
   self.cbEnableCustomEventSharing:SetChecked(AutoBiographer_Settings.Options["EnableCustomEventSharing"])
   self.cbEnableDebugLogging:SetChecked(AutoBiographer_Settings.Options["EnableDebugLogging"])
   self.cbEnableMilestoneMessages:SetChecked(AutoBiographer_Settings.Options["EnableMilestoneMessages"])
-  self.cbShareMilestonesInGuild:SetChecked(AutoBiographer_Settings.Options.ShareMilestonesInGuild)
-  self.cbShareMilestonesAsEmotes:SetChecked(AutoBiographer_Settings.Options.ShareMilestonesAsEmotes)
+  self.cbOfferToShareMajorMilestones:SetChecked(AutoBiographer_Settings.Options.OfferToShareMajorMilestones)
   self.cbRecommendCampfireMessages:SetChecked(AutoBiographer_Settings.Options["RecommendCampfireMessages"])
   self.cbFriendlyPlayerTooltip:SetChecked(AutoBiographer_Settings.Options["ShowFriendlyPlayerToolTips"])
   self.cbKillCountTooltip:SetChecked(AutoBiographer_Settings.Options["ShowKillCountOnUnitToolTips"])
@@ -179,13 +177,7 @@ end
 
 function AutoBiographer_OptionWindow:SaveOptions()
   local options = AutoBiographer_Settings.Options
-  local guild = not not self.cbShareMilestonesInGuild:GetChecked()
-  local emote = not not self.cbShareMilestonesAsEmotes:GetChecked()
-  if (guild ~= options.ShareMilestonesInGuild or emote ~= options.ShareMilestonesAsEmotes) then
-    options.MilestoneSharingPrompted = true
-  end
-  options.ShareMilestonesInGuild = guild
-  options.ShareMilestonesAsEmotes = emote
+  options.OfferToShareMajorMilestones = not not self.cbOfferToShareMajorMilestones:GetChecked()
   AutoBiographer_Settings.Options["EnableCustomEventSharing"] = self.cbEnableCustomEventSharing:GetChecked()
   AutoBiographer_Settings.Options["EnableDebugLogging"] = self.cbEnableDebugLogging:GetChecked()
   AutoBiographer_Settings.Options["EnableMilestoneMessages"] = self.cbEnableMilestoneMessages:GetChecked()

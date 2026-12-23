@@ -700,6 +700,7 @@ local QuestExceptions = {
   [93424] = "Weekly", -- Sparks of War: Zul'Aman
   [93425] = "Weekly", -- Sparks of War: Harandar
   [93426] = "Weekly", -- Sparks of War: Voidstorm
+  [96808] = "Weekly", -- Sparks of War: The Coiled Isle
   -- Other
   [89268] = "AccountWeekly", -- Lost Legends
   [90962] = "Daily", -- Stormarion Assault
@@ -708,6 +709,7 @@ local QuestExceptions = {
   [94386] = "Weekly", -- Void Assaults: Zul'Aman
   [96995] = "Weekly", -- The Coiled Isle: Turn Back the Surge
   [95520] = "Weekly", -- The Coiled Isle: Purging the Vaults
+  [98172] = "Weekly", -- Trailing Xal'atath
 
   -- General
   -- Darkmoon Faire

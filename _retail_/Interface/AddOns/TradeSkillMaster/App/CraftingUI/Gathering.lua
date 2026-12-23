@@ -11,6 +11,7 @@ local TaskListUI = App:Include("TaskListUI")
 local Table = App:From("LibTSMUtil"):Include("Lua.Table")
 local Reactive = App:From("LibTSMReactive"):Include("Reactive")
 local UIManager = App:From("LibTSMReactive"):IncludeClassType("UIManager")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local UIUtils = App:From("LibTSMUI"):Include("Util.UIUtils")
@@ -35,9 +36,9 @@ local SOURCE_LIST = { ---@type GatheringSource[]
 	"auctionCrafting"
 }
 local SOURCE_TEXT_LOOKUP = { ---@type table<GatheringSource,string>
-	bank = L["Bank"],
+	bank = GlobalStrings.Get("BANK"),
 	vendor = L["Vendor"],
-	guildBank = L["Guild Bank"],
+	guildBank = GlobalStrings.Get("GUILD_BANK"),
 	alt = L["Alts"],
 	altGuildBank = L["Alt Guild Bank"],
 	craftProfit = L["Craft (Profitable)"],

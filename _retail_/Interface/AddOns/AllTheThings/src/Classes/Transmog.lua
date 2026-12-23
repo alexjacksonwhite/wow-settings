@@ -32,9 +32,9 @@ local GetItemInfoInstant = app.WOWAPI.GetItemInfoInstant;
 
 -- Transmog is supported!
 -- Global locals
----@type function,function,function,function,function
-local ipairs, select, pairs, rawget,rawset
-	= ipairs, select, pairs, rawget,rawset
+---@type function,function,function,function,function,function
+local ipairs, select, pairs, rawget,rawset,wipe
+	= ipairs, select, pairs, rawget,rawset,wipe
 ---@type function,function
 local C_Item_IsDressableItemByID, GetSlotForInventoryType
 ---@diagnostic disable-next-line: deprecated
@@ -57,7 +57,18 @@ local ATTAccountWideData, AccountSources, CharacterData
 -- Stores the SourceID's which are considered collected via Unique logic per Session
 -- Each SourceID value represents how many 'learned' SourceIDs grant Unique-collection for itself
 local AccountUniqueSources = {}
-local function AccountUniqueSources_ADD(sourceID)
+-- While the Unique pass (CollectUniqueAppearances below) goes through every SourceID over many frames, it collects into
+-- a table of its own, 'UniqueStaging', which takes the place of what AccountUniqueSources has once it is done: until
+-- then everything still shows as collected as it was. What is collected meanwhile goes into the staging table as well.
+-- 'live': the SourceID was just learned (not found by the pass), so it also counts right away, e.g. for the report of
+-- the shared appearances it unlocks
+local UniqueStaging
+local function AccountUniqueSources_ADD(sourceID, live)
+	if UniqueStaging then
+		UniqueStaging[sourceID] = (UniqueStaging[sourceID] or 0) + 1
+		-- (only what is learned meanwhile shows right away; what the pass finds waits for its end)
+		if not live then return end
+	end
 	AccountUniqueSources[sourceID] = (AccountUniqueSources[sourceID] or 0) + 1
 	-- app.PrintDebug("+UniqueSource",sourceID,AccountUniqueSources[sourceID])
 end
@@ -408,7 +419,7 @@ local function GetUniqueUnlockedSourceIDs(sourceID, visualID, filter)
 					AccountUniqueSources[otherSourceID] = nil
 				elseif filter(otherSourceInfo, allSources) then
 					-- app.PrintDebug("CheckUniqueUnlock from filter")
-					AccountUniqueSources_ADD(otherSourceID)
+					AccountUniqueSources_ADD(otherSourceID, true)
 					-- if this otherSourceID was collected only from this new sourceID, then track it
 					if AccountUniqueSources[otherSourceID] == 1 then
 						unlockedSourceIDs[#unlockedSourceIDs + 1] = otherSourceID
@@ -777,31 +788,61 @@ end
 local function DetermineMaxATTSourceID()
 	-- app.PrintDebug("Initial Session Refresh")
 	local maxSourceID = 0;
-	for id,_ in pairs(app.GetFieldContainer("sourceID")) do
+	for id in app.CachedFieldIDs("sourceID") do
 		-- track the max sourceID so we can evaluate sources not in ATT as well
 		if id > maxSourceID then maxSourceID = id; end
 	end
 	app.MaxSourceID = maxSourceID;
 	-- app.PrintDebug("MaxSourceID",maxSourceID)
 end
-local function CollectUniqueAppearances()
-	-- Additionally, for Unique Mode we can grant collection of Appearances which match the Visual of explicitly known SourceIDs if other criteria (Race/Faction/Class) match as well using ATT info
-	-- app.PrintDebug("Unique Refresh",app.MaxSourceID)
-	wipe(AccountUniqueSources);
-	local currentCharacterOnly = app.Settings:Get("MainOnly");
-	local ItemSourceFilter = app.ItemSourceFilter;
+-- The two below go through every SourceID there is (a few hundred thousand), which the game stopped as a script which
+-- ran too long (e.g. zoning into a Timewalking dungeon). Each is spread over as many frames as that takes instead,
+-- see app.CreateSlicedHandler. Neither empties what it fills before it starts: what is collected shows as it was
+-- until the pass has been through all of them (AccountSources is saved, so a pass which is cut short, by a logout or
+-- an error, would otherwise leave the account's Appearances uncollected until the next full refresh)
+-- When the passes run: the SourceID pass on every refresh of the collections (OnRefreshCollections), whatever the
+-- settings, since AccountSources is account-wide saved data. The Unique pass on OnRecalculate, which follows every
+-- refresh and every change of settings, but only when the mode it was last done for (UniqueModePass) is not the current
+-- one: Completionist, Main Only or a profile switch change it, and the SourceID pass clears it. A change of any other
+-- setting needs neither (what is learned meanwhile updates both tables as it happens)
+local UniqueModePass
+-- The mode the Unique pass is done for: "None" while Appearances are not tracked, "Completionist" (nothing is
+-- unique-collected), "MainOnly" or "Unique"
+local function GetUniqueMode()
+	if not (app.MODE_DEBUG or app.Settings:Get("Thing:Transmog")) then return "None" end
+	return app.Settings:Get("Completionist") and "Completionist" or (app.Settings:Get("MainOnly") and "MainOnly" or "Unique")
+end
+-- For Unique Mode: grants collection of Appearances which match the Visual of explicitly known SourceIDs if other
+-- criteria (Race/Faction/Class) match as well using ATT info
+local CollectUniqueAppearances
+CollectUniqueAppearances = app.CreateSlicedHandler(function()
+	UniqueModePass = GetUniqueMode()
+	if UniqueModePass == "Completionist" or UniqueModePass == "None" then
+		-- (nothing is unique-collected then)
+		return;
+	end
+	-- app.PrintDebug("Unique Refresh",app.MaxSourceID,UniqueModePass)
+	UniqueStaging = {};
 	-- Simply determine the max known SourceID from ATT cached sources
 	if not app.MaxSourceID then DetermineMaxATTSourceID() end
 	CurrentCharacterFilterIDSet = app.Presets[app.Class]
-	for sourceID=1,app.MaxSourceID do
-		-- for each known source
-		if AccountSources[sourceID] == 1 then
-			-- collect shared visual sources
-			MarkUniqueCollectedSourcesBySource(sourceID, currentCharacterOnly)
-		end
+	return app.MaxSourceID;
+end, function(sourceID)
+	-- for each known source
+	if AccountSources[sourceID] == 1 then
+		-- collect shared visual sources
+		MarkUniqueCollectedSourcesBySource(sourceID, UniqueModePass == "MainOnly")
+	end
+end, function()
+	-- (the mode changed during the pass: what it found is for the old mode, so it starts over in the same Runner step)
+	if UniqueModePass ~= GetUniqueMode() then
+		UniqueStaging = nil;
+		CollectUniqueAppearances()
+		return
 	end
 	local brokenUniqueSources = ATTAccountWideData.BrokenUniqueSources;
 	if brokenUniqueSources then
+		local ItemSourceFilter = app.ItemSourceFilter;
 		for sourceID,_ in pairs(brokenUniqueSources) do
 			-- special reverse-check-logic for unknown SourceID's whose VisualID does not return
 			-- the SourceID from C_TransmogCollection_GetAllAppearanceSources(VisualID)
@@ -815,40 +856,53 @@ local function CollectUniqueAppearances()
 			end
 		end
 	end
-	-- app.PrintDebug("Unique Refresh done")
-end
-local function RefreshAppearanceSources()
-	-- app.PrintDebug("RefreshAppearanceSources")
-	wipe(AccountSources);
-	-- C_TransmogCollection.PlayerKnowsSource is slower and provides less known sources...
-	-- Simply determine the max known SourceID from ATT cached sources
-	if not app.MaxSourceID then DetermineMaxATTSourceID() end
-	-- Then evaluate all SourceIDs under the maximum which are known explicitly
-	-- app.PrintDebug("Completionist Refresh")
-	for sourceID=1,app.MaxSourceID do
-		-- don't need to check for existing value... everything is cleared beforehand
-		if C_TransmogCollection_PlayerHasTransmogItemModifiedAppearance(sourceID) then
-			AccountSources[sourceID] = 1;
+	-- (what the pass found takes the place of what was there, in the same table)
+	local found = UniqueStaging;
+	UniqueStaging = nil;
+	if found then
+		wipe(AccountUniqueSources);
+		for sourceID,count in pairs(found) do
+			AccountUniqueSources[sourceID] = count;
 		end
 	end
-	-- app.PrintDebugPrior("Completionist Refresh done")
-end
--- These events are technically 'refresh' of collections, but they also cause different results on
--- 'new settings' since they literally change the cached collection state of SourceIDs based on current
--- settings... maybe in future we can revise how these work so that changing settings doesn't require
--- a full refresh of all SourceID data when we simply want to adjust which SourceIDs we consider collected
--- for instance, Data.Sources would only change in refresh, with nil or 1 being stored
--- and a separate storage for Unique-collected Sources, then adjusting Transmog class logic to allow referencing
--- the Unique table when in Unique mode? maybe once events are all good it won't really matter
-app.AddEventHandler("OnRecalculate", function()
-	if app.MODE_DEBUG or app.Settings:Get("Thing:Transmog") then
-		RefreshAppearanceSources();
-		app.HandleEvent("OnSourcesCollected")
+	-- app.PrintDebug("Unique Refresh done",UniqueModePass)
+end);
+-- Every SourceID which is known explicitly
+-- (C_TransmogCollection.PlayerKnowsSource is slower and provides less known sources...)
+-- Each step checks a block of SOURCES_PER_STEP SourceIDs: one check is far too cheap to be a step of its own
+local SOURCES_PER_STEP = 5000
+local RefreshAppearanceSources = app.CreateSlicedHandler(function()
+	-- app.PrintDebug("RefreshAppearanceSources")
+	-- Simply determine the max known SourceID from ATT cached sources
+	if not app.MaxSourceID then DetermineMaxATTSourceID() end
+	return math.ceil(app.MaxSourceID / SOURCES_PER_STEP);
+end, function(block)
+	local last = block * SOURCES_PER_STEP
+	if last > app.MaxSourceID then last = app.MaxSourceID end
+	-- (each one is set to what it is now, collected or not: nothing is emptied beforehand)
+	for sourceID=(block - 1) * SOURCES_PER_STEP + 1,last do
+		if C_TransmogCollection_PlayerHasTransmogItemModifiedAppearance(sourceID) then
+			AccountSources[sourceID] = 1;
+		elseif AccountSources[sourceID] then
+			AccountSources[sourceID] = nil;
+		end
 	end
-end)
-app.AddEventHandler("OnSourcesCollected", function()
-	if not app.Settings:Get("Completionist") then
-		CollectUniqueAppearances();
+end, function()
+	-- app.PrintDebugPrior("RefreshAppearanceSources done")
+	-- (what is learned may have changed: the Unique pass is redone on the OnRecalculate which follows the refresh)
+	UniqueModePass = nil
+end, nil, 1);
+-- Data.Sources only holds what the game says is learned (1 or nil), and Unique-collected Sources have a table of their
+-- own (AccountUniqueSources) which the Transmog class reads in Unique mode. So a change of settings only redoes the
+-- Unique pass, and only when the mode changed.
+app.AddEventHandler("OnRefreshCollections", RefreshAppearanceSources)
+app.AddEventHandler("Transmog.CalculateUnique", CollectUniqueAppearances)
+-- since this event uses a Sliced Handler it MUST use a Runner or the first step is truncated
+app.DesignateRunnerEvent("Transmog.CalculateUnique")
+-- (a pass which is running already when the mode changes ignores this, and starts over by itself once it is done)
+app.AddEventHandler("OnRecalculate", function()
+	if UniqueModePass ~= GetUniqueMode() then
+		app.HandleEvent("Transmog.CalculateUnique")
 	end
 end)
 

@@ -51,8 +51,12 @@ local RepeatableQuestIcon = app.asset("Interface_Questd");
 local OneTimeQuests, ATTCharacterData
 local AccountWideLockedQuestsCache = {}
 local Runner = app.CreateRunner("quests")
--- there's some limit to quest data checking that causes d/c... not entirely sure what or how much
-Runner.SetPerFrameDefault(10)
+-- Quest data requests are paced by time: each frame runs them until 1 ms has gone by. A request is a quick call, so a
+-- frame fits many, and a list full of quests that aren't loaded yet gets its names in a few frames instead of seconds.
+-- There's some limit to quest data checking that causes d/c (not entirely sure what or how much), so a frame still
+-- runs at most 100 of them (formerly a fixed 10 a frame).
+Runner.SetPerFrameDefault(100)
+Runner.SetFrameBudget(1)
 
 -- Quest Name Lib
 ---@type function,function
@@ -73,9 +77,55 @@ else
 	GetTitleForQuestID = C_QuestLog_GetTitleForQuestID;
 end
 
+-- Saved Quest Names
+-- Quest names the server hands out are saved in AllTheThingsAD.QuestNames, so later sessions show them right away
+-- instead of waiting on the server again (it only answers a few requests a frame). They're kept for one client
+-- locale and game version (QuestNamesVersion): a new patch can rename quests, so it starts over then.
+-- The settings can clear them (app.ClearSavedQuestNames).
+-- A saved name is read straight from this table and not copied into the session's name tables: with tens of thousands
+-- of quests, a second table entry per name adds up.
+local SavedQuestNames
+local issecretvalue = app.WOWAPI.issecretvalue
+-- Returns true when the name is saved, so the caller doesn't need to keep it as well
+local function SaveQuestName(questID, name)
+	-- never save a secret name: check that first, before the name is compared or stored anywhere
+	if not SavedQuestNames or issecretvalue(name) or type(name) ~= "string" or name == "" then return end
+	SavedQuestNames[questID] = name
+	return true
+end
+app.AddEventHandler("OnSavedVariablesAvailable", function()
+	local savedData = app.LocalizeGlobalIfAllowed("AllTheThingsAD", true)
+	local version = GetLocale() .. " " .. (GetBuildInfo())
+	if savedData.QuestNamesVersion ~= version then
+		savedData.QuestNames = nil
+		savedData.QuestNamesVersion = version
+	end
+	SavedQuestNames = savedData.QuestNames
+	if not SavedQuestNames then
+		SavedQuestNames = {}
+		savedData.QuestNames = SavedQuestNames
+	end
+end)
+-- How many quest names are saved and roughly how many kB they take
+app.GetSavedQuestNamesSize = function()
+	local count, bytes = 0, 0
+	if SavedQuestNames then
+		for _,name in pairs(SavedQuestNames) do
+			count = count + 1
+			-- (a rough guess for the table entry and the string's header, on top of its text)
+			bytes = bytes + 80 + #name
+		end
+	end
+	return count, bytes / 1024
+end
+
 -- Load Quest Lib
 ---@type function,function,table
 local RequestLoadQuestByID, ResetQuestName, QuestNameFromID;
+-- Forgets the names read this session, so they're asked for again (see ClearSavedQuestNames)
+local ForgetSessionQuestNames
+-- Returns the name kept for this session, if there is one (see app.GetKnownQuestName)
+local GetSessionQuestName
 local RefreshQuestIDs = {}
 local function QuestAsyncRefreshFunc(t)
 	RefreshQuestIDs[t.questID] = t
@@ -102,9 +152,13 @@ if C_QuestLog_RequestLoadQuestByID and pcall(app.RegisterEvent, app, "QUEST_DATA
 
 		local name = GetTitleForQuestID(id);
 		if not IsRetrieving(name) then
-			t[id] = name
+			if not SaveQuestName(id, name) then t[id] = name end
 			return name
 		end
+
+		-- a name saved in an earlier session needs no request
+		name = SavedQuestNames and SavedQuestNames[id]
+		if name then return name end
 
 		RequestLoadQuestByID(id)
 	end});
@@ -116,11 +170,23 @@ if C_QuestLog_RequestLoadQuestByID and pcall(app.RegisterEvent, app, "QUEST_DATA
 		return name;
 	end});
 	QuestNameFromID = setmetatable(L.QUEST_NAMES, { __index = function(t, id)
+		-- saved names come first: they aren't kept in QuestNameFromServer, which would ask the game each time
+		local name = SavedQuestNames and SavedQuestNames[id]
+		if name then return name end
 		return QuestNameFromServer[id] or QuestNameDefault[id]
 	end});
 	ResetQuestName = function(questID)
+		if SavedQuestNames then SavedQuestNames[questID] = nil end
 		QuestNameFromServer[questID] = nil
 		QuestNameDefault[questID] = nil
+	end
+	ForgetSessionQuestNames = function()
+		wipe(QuestNameFromServer)
+		wipe(QuestNameDefault)
+	end
+	GetSessionQuestName = function(questID)
+		-- (false marks a quest the server has no name for)
+		return rawget(QuestNameFromID, questID) or rawget(QuestNameFromServer, questID) or nil
 	end
 
 	-- ATT is hooked into the QUEST_DATA_LOAD_RESULT event, and some addons LOVE to request the existing quest data a bazillion times
@@ -132,9 +198,47 @@ if C_QuestLog_RequestLoadQuestByID and pcall(app.RegisterEvent, app, "QUEST_DATA
 	-- Passing in a Callback Function for when the questID is returned from Server
 	-- will be called with the QuestID and Success of the data lookup event. Additional params will be provided as a
 	-- 3rd parameter table to the callback
+	-- Quests waiting for their request to be sent: the newest go first, so what was just shown on screen loads before a
+	-- long queue of older requests (which may no longer be shown). A quest that's asked for again while it waits goes
+	-- back on top (it's pushed again; the older copy further down is skipped since it was sent by then).
+	local PendingLoads, PendingLoadCount, QuestLoadPending, PendingQuestCount = {}, 0, {}, 0
+	-- Each pending quest queues one Runner step, and each step sends the newest one still waiting
+	local function SendNewestQuestLoad()
+		while PendingLoadCount > 0 do
+			local questID = PendingLoads[PendingLoadCount]
+			PendingLoads[PendingLoadCount] = nil
+			PendingLoadCount = PendingLoadCount - 1
+			if QuestLoadPending[questID] then
+				QuestLoadPending[questID] = nil
+				PendingQuestCount = PendingQuestCount - 1
+				-- nothing else waits: the rest of the stack is copies of quests sent already
+				if PendingQuestCount == 0 then
+					wipe(PendingLoads)
+					PendingLoadCount = 0
+				end
+				-- one request per Runner step, so the Runner's frame budget paces them
+				C_QuestLog_RequestLoadQuestByID(questID)
+				return
+			end
+		end
+	end
+	local function QueueQuestLoad(questID)
+		PendingLoadCount = PendingLoadCount + 1
+		PendingLoads[PendingLoadCount] = questID
+		if not QuestLoadPending[questID] then
+			QuestLoadPending[questID] = true
+			PendingQuestCount = PendingQuestCount + 1
+			Runner.Run(SendNewestQuestLoad)
+		end
+	end
+
 	RequestLoadQuestByID = function(questID, questObjectRef, ...)
 		-- only allow requests once per questID until received
-		if QuestsRequested[questID] then return end
+		if QuestsRequested[questID] then
+			-- still waiting to be sent: move it to the front
+			if QuestLoadPending[questID] then QueueQuestLoad(questID) end
+			return
+		end
 
 		QuestsRequested[questID] = true;
 		-- app.PrintDebug("RequestLoadQuestByID",questID,"Data/CB:",type(questObjectRef) == "table" and "Data" or "CB",...)
@@ -151,7 +255,7 @@ if C_QuestLog_RequestLoadQuestByID and pcall(app.RegisterEvent, app, "QUEST_DATA
 
 		-- since ATT is specifically requesting a questID, we will make sure not to ignore it in the event handler
 		ValidQuestDataLoads[questID] = nil
-		Runner.Run(C_QuestLog_RequestLoadQuestByID, questID)
+		QueueQuestLoad(questID)
 	end
 	if app.Debugging then
 		app.RequestLoadQuestByID = RequestLoadQuestByID
@@ -214,7 +318,10 @@ else
 		return 0;
 	end });
 	QuestNameFromID = setmetatable(L.QUEST_NAMES, { __index = function(t, questID)
-		local title = GetTitleForQuestID(questID);
+		-- a saved name needs no request or retries
+		local title = SavedQuestNames and SavedQuestNames[questID]
+		if title then return title end
+		title = GetTitleForQuestID(questID);
 		if IsRetrieving(title) then
 			local retries = QuestRetries[questID];
 			if retries > 120 then
@@ -227,13 +334,20 @@ else
 			end
 		else
 			rawset(QuestRetries, questID, nil);
-			rawset(t, questID, title);
+			if not SaveQuestName(questID, title) then rawset(t, questID, title); end
 			return title;
 		end
 	end });
 	ResetQuestName = function(questID)
+		if SavedQuestNames then SavedQuestNames[questID] = nil end
 		rawset(QuestNameFromID, questID, nil);
 	end
+	GetSessionQuestName = function(questID)
+		local name = rawget(QuestNameFromID, questID)
+		-- (the placeholder of a quest whose name never loaded is no name)
+		if name and not issecretvalue(name) and name ~= "Quest #" .. questID .. "*" then return name end
+	end
+	-- (QuestNameFromID is the locale's QUEST_NAMES table here, so only the saved names get cleared)
 	RequestLoadQuestByID = function(questID, questObjectRef, ...)
 		-- Function not available in this environment. :(
 		-- need to support callback attempts anyway by just immediately calling on the Runner
@@ -245,6 +359,22 @@ else
 			end
 		end
 	end
+end
+
+-- Forgets every saved quest name; they're saved again as the server hands them out
+app.ClearSavedQuestNames = function()
+	if SavedQuestNames then wipe(SavedQuestNames) end
+	if ForgetSessionQuestNames then ForgetSessionQuestNames() end
+end
+
+-- Returns the name of the quest if ATT already has it (from its own data, saved, or kept for this session). It never
+-- asks the game, so nothing is requested from the server however many quests are checked: for code and other addons
+-- which go through many quests that aren't on screen. Reading a quest's name or text does ask, see QuestNameFromID.
+app.GetKnownQuestName = function(questID)
+	questID = tonumber(questID)
+	if not questID then return end
+	local name = (SavedQuestNames and SavedQuestNames[questID]) or GetSessionQuestName(questID)
+	if name and not issecretvalue(name) then return name end
 end
 
 -- Quest Log Info
@@ -560,7 +690,8 @@ local OtherCharacterCompletedQuests = setmetatable({}, {
 	__index = function(t,key)
 		local charquests
 		for _,character in next,ATTCharacterData do
-			charquests = character.Quests
+			-- the Warband Cache only counts when the player chose to count it
+			charquests = not (character.isWarbandCache and character.ignored) and character.Quests
 			if charquests and charquests[key] then
 				t[key] = true
 				return true
@@ -570,6 +701,8 @@ local OtherCharacterCompletedQuests = setmetatable({}, {
 		-- app.PrintDebug("AnyCharacterCompletedQuests=false",key)
 	end
 })
+-- the Warband Cache can change which quests other 'characters' have completed
+app.WipeOtherCharacterCompletedQuests = function() wipe(OtherCharacterCompletedQuests) end
 local IsPartySyncActive = false;
 local CollectibleAsQuest = function(t)
 	-- consolidated representation of whether a Thing can be collectible via QuestID
@@ -727,9 +860,9 @@ local function GenerateSourceQuestString(quest)
 				info[#info+1] = c
 			end
 			return app.TableConcat(info, nil, nil, ":");
-		elseif quest.sourceQuests then
+		elseif quest.sourceQuest or quest.sourceQuests then
 			local info = {};
-			for _,sq in ipairs(quest.sourceQuests) do
+			for _,sq in app.EachID(quest.sourceQuest, quest.sourceQuests) do
 				info[#info+1] = sq
 				info[#info+1] = IsQuestFlaggedCompleted(sq) and "1" or "0"
 			end
@@ -997,7 +1130,7 @@ end
 -- CRITERIA_UPDATE (distance travelled, ...) asks for one about every second. Sweeps are kept this many seconds apart:
 -- triggers inside the cooldown fold into one sweep at its end, so every change is still found, a little later
 -- (see CallbackThrottled: the first sweep comes 1 second after a trigger, or when combat ends).
-local SWEEP_COOLDOWN = 5
+local SWEEP_COOLDOWN = 3
 local CallbackThrottled = app.CallbackHandlers.CallbackThrottled
 local RefreshAllQuestInfo = function()
 	app:UnregisterEvent("CRITERIA_UPDATE");
@@ -1187,7 +1320,8 @@ end
 
 -- We don't want any reporting/updating of completed quests when ATT starts... simply capture all completed quests
 app.AddEventHandler("OnStartup", QueryCompletedQuests);
-app.AddEventHandler("OnRecalculate", QueryCompletedQuests);
+-- (afterwards on every refresh of the collections: what the game says is completed does not change with the settings)
+app.AddEventHandler("OnRefreshCollections", QueryCompletedQuests);
 app.AddEventHandler("OnStartup", function()
 	-- clean any completed quests from PriorQuests. This should only represent unflagged quests which at one point were completed
 	local priorQuests = app.CurrentCharacter.PriorQuests
@@ -1594,10 +1728,13 @@ local function LockedAsBreadcrumb(t)
 end
 app.LockedAsQuest = LockedAsQuest;
 local function QuestWithReputationDescription(t)
-	if app.Settings.Collectibles.Reputations then
-		local factionID = t.maxReputation[1];
-		local faction = app.LookupFactionData(factionID)
-		return L.ITEM_GIVES_REP .. faction.name.."'"
+	-- (objects built from this one, e.g. for another addon's tooltip, can lack the maxReputation the variant was chosen for)
+	local maxReputation = t.maxReputation
+	if maxReputation and app.Settings.Collectibles.Reputations then
+		local faction = app.LookupFactionData(maxReputation[1])
+		if faction and faction.name then
+			return L.ITEM_GIVES_REP .. faction.name.."'"
+		end
 	end
 end
 -- Basically anything in ATT which has QuestID needs to also support being Locked...
@@ -1728,7 +1865,10 @@ app.AddEventHandler("OnSettingsNeedsRefresh", function()
 	-- since the quest costCollectibles depends on Filtering, it needs to be reset when Settings are changed which can change filtering
 	wipe(QuestWithReputationCostCollectibles)
 end)
-app.AddEventHandler("OnRefreshCollectionsDone", function()
+-- (at the end of a refresh of the collections and of every change of settings, which can change the filtering it
+-- depends on. Not OnRecalculateDone: a later handler of it starts a full cost update (OnRecalculate_NewSettings ->
+-- UpdateCosts) which resets the Costs runner and would drop the checks queued here)
+app.AddEventHandler("OnRefreshComplete", function()
 	-- after refreshing full collection, make sure to do a Cost Update pass on any QuestWithReputation objects
 	-- which have checked their CostCollectibles
 	-- otherwise these only get updated based on chained Item costs onto the Quest
@@ -1837,10 +1977,11 @@ local createQuest = app.CreateClass("Quest", "questID", {
 		return IsQuestSaved(t.questID);
 	end,
 	missingSourceQuests = function(t)
-		if t.sourceQuests and #t.sourceQuests > 0 then
+		local one, many = t.sourceQuest, t.sourceQuests;
+		if one or many then
 			local includeBreadcrumbs = app.Settings:Get("Thing:QuestsLocked");
 			local sq;
-			for _,sourceQuestID in ipairs(t.sourceQuests) do
+			for _,sourceQuestID in app.EachID(one, many) do
 				if not IsQuestFlaggedCompleted(sourceQuestID) then
 					-- consider the breadcrumb as an actual sq since the user is tracking them
 					if includeBreadcrumbs then
@@ -1857,15 +1998,16 @@ local createQuest = app.CreateClass("Quest", "questID", {
 		end
 	end,
 	missingReqs = function(t)
-		local sourceQuests = t.sourceQuests;
-		if sourceQuests and #sourceQuests > 0 then
+		local one, many = t.sourceQuest, t.sourceQuests;
+		local count = app.CountIDs(one, many);
+		if count > 0 then
 			local sq, O, B, L, A, F;
 			local prereqs = t.prereqs or {};
-			local sqreq = t.sqreq or #sourceQuests;
+			local sqreq = t.sqreq or count;
 			local missing = 0;
 			t.prereqs = prereqs;
 			wipe(prereqs);
-			for _,sourceQuestID in ipairs(sourceQuests) do
+			for _,sourceQuestID in app.EachID(one, many) do
 				if not IsQuestFlaggedCompleted(sourceQuestID) then
 					sq = Search("questID", sourceQuestID, "field");
 					if sq then
@@ -1889,7 +2031,7 @@ local createQuest = app.CreateClass("Quest", "questID", {
 					prereqs[sourceQuestID] = "C";
 				end
 			end
-			return (#sourceQuests - missing) < sqreq;
+			return (count - missing) < sqreq;
 		end
 	end,
 	indicatorIcon = GetQuestIndicator,
@@ -1950,12 +2092,63 @@ local function GetCreatureObjectiveIcon()
 end
 -- Whether an objective is tied to a creature (an NPC provider or a cr/crs list)
 local function ObjectiveHasCreature(t)
-	if t.crs or t.cr then return true end
+	if t.cr or t.crs then return true end
 	local providers = t.providers
 	if providers then
 		for i=1,#providers do
 			if providers[i][1] == "n" then return true end
 		end
+	end
+end
+-- Objectives are shown, never counted: an Objective is not a collectible Thing, so accepting or abandoning a quest
+-- and finishing an Objective change no totals anywhere above it. What a row shows of it comes from what the list
+-- never counts with (the same way the copies of a Battle Pet are shown, see BattlePet): its name carries the
+-- progress ("3/8 ..."), 'saved' is its checkmark, and this keeps it (and what it is inside of) in the list while its
+-- quest is in the quest log. A finished one is listed as other completed Things are.
+-- A pre-collectible Objective is one with a 'cost' and no providers: what it asks for can be gathered before its
+-- quest is accepted. (With providers, the cost is what is used up to get those while on the quest.)
+-- With "Show Pre-collectible Objectives" it is listed inside its quest while the quest is not done, without keeping
+-- the quest in the list by itself as an Objective of a quest in the quest log does.
+local ShowPreCollectibleObjectives
+local function CachePreCollectibleSetting()
+	ShowPreCollectibleObjectives = app.Settings:Get("Show:PreCollectibleObjectives")
+end
+app.AddEventHandler("OnStartup", function()
+	CachePreCollectibleSetting()
+	app.AddEventHandler("OnSettingsRefreshed", CachePreCollectibleSetting)
+end)
+local function OnSetVisibilityForObjective(t)
+	local Collectibles = app.Settings.Collectibles;
+	if not (Collectibles.Quests and Collectibles.QuestObjectives) then return; end
+	local questID = t.questID;
+	if not questID then return; end
+	if C_QuestLog_IsOnQuest(questID) then
+		if not t.saved or app.CollectedItemVisibilityFilter(t) then
+			return 2;
+		end
+	elseif ShowPreCollectibleObjectives and t.cost and not t.providers and not t.saved then
+		-- (in a popout the Objectives are inside of their own header, which only shows for an Objective which keeps it)
+		local parent = t.parent;
+		return (parent and parent.questID) and true or 2;
+	end
+end
+-- The first Item or Currency of the cost of a pre-collectible Objective, which names it outside of the quest log
+local GetItemInfo, GetItemIcon = app.WOWAPI.GetItemInfo, app.WOWAPI.GetItemIcon;
+local function GetObjectiveCostInfo(t)
+	local cost = t.cost;
+	if type(cost) ~= "table" then return; end
+	local c, id, name, icon, _
+	for i=1,#cost do
+		c = cost[i];
+		id = c[2];
+		if c[1] == "i" then
+			name, _, _, _, _, _, _, _, _, icon = GetItemInfo(id);
+			if not icon then icon = GetItemIcon(id); end
+		elseif c[1] == "c" then
+			local info = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo and C_CurrencyInfo.GetCurrencyInfo(id);
+			if info then name, icon = info.name, info.iconFileID; end
+		end
+		if name or icon then return name, icon, c[3]; end
 	end
 end
 app.CreateQuestObjective = app.CreateClass("Objective", "objectiveID", {
@@ -1967,15 +2160,22 @@ app.CreateQuestObjective = app.CreateClass("Objective", "objectiveID", {
 				local objective = objectives[t.objectiveID];
 				if objective and not IsRetrieving(objective.text) then return objective.text; end
 			end
-			return app.GetNameFromProviders(t)
-				or (t.spellID and GetSpellName(t.spellID))
-				or RETRIEVING_DATA;
+			local name = app.GetNameFromProviders(t)
+				or (t.spellID and GetSpellName(t.spellID));
+			if name then return name; end
+			local _, count;
+			name, _, count = GetObjectiveCostInfo(t);
+			if name then
+				return (count and count > 1) and (name .. " x" .. count) or name;
+			end
+			return RETRIEVING_DATA;
 		end
 		return "INVALID: Must be relative to a Quest Object.";
 	end,
 	icon = function(t)
 		return app.GetIconFromProviders(t)
 			or (t.spellID and GetSpellIcon(t.spellID))
+			or select(2, GetObjectiveCostInfo(t))
 			or (ObjectiveHasCreature(t) and GetCreatureObjectiveIcon())
 			or (t.parent and t.parent.icon) or 311226;
 	end,
@@ -2007,14 +2207,21 @@ app.CreateQuestObjective = app.CreateClass("Objective", "objectiveID", {
 		return idealParent.questID
 	end,
 	RefreshCollectionOnly = true,
-	collectible = function(t)
-		if app.Settings.Collectibles.Quests and t.questID then
-			if not app.Settings.Collectibles.QuestObjectives then
-				return false;
-			end
-			return C_QuestLog_IsOnQuest(t.questID);
+	OnSetVisibility = function(t)
+		return OnSetVisibilityForObjective;
+	end,
+	-- An Objective isn't collectible, but the items it uses (its providers) are still costs while its quest is in the
+	-- quest log and the Objective isn't finished, as they were before Objectives stopped being collectible
+	-- (e.g. Troll Temper in Zul'Farrak)
+	-- The cost of a pre-collectible Objective is handed in with the quest, so it is needed until the quest is done,
+	-- whether or not the quest is in the quest log and the Objective is finished
+	collectibleAsCost = function(t)
+		local parent = t.parent;
+		if parent and parent.collectible and not parent.collected then
+			if t.cost and not t.providers then return true; end
+			local questID = t.questID;
+			return questID and C_QuestLog_IsOnQuest(questID) and not t.collected;
 		end
-		return false;
 	end,
 	trackable = function(t)
 		if not t.questID then
@@ -2051,6 +2258,11 @@ app.CreateQuestObjective = app.CreateClass("Objective", "objectiveID", {
 		-- Check to see if the objective was completed.
 		local questID = t.questID;
 		if questID then
+			-- A quest which is ready to turn in has every objective done, even when the game still reports one as
+			-- unfinished (e.g. the event objective of Grim Message (2932): finished = false, numFulfilled = 0)
+			-- (GetQuestLogTitle gives -1 for a failed quest)
+			local complete = C_QuestLog_IsComplete(questID);
+			if complete and complete ~= -1 then return 1; end
 			local objectives = C_QuestLog_GetQuestObjectives(questID);
 			if objectives then
 				local objective = objectives[t.objectiveID];
@@ -2082,10 +2294,13 @@ app.CreateQuestObjective = app.CreateClass("Objective", "objectiveID", {
 });
 app.AddEventHandler("OnLoad", function()
 	app.Settings.CreateInformationType("Objectives", {
-		priority = 2.9,
+		-- (just before SummarizeThings at 2.9, which leaves out the Objectives shown here)
+		priority = 2.89,
 		text = L.OBJECTIVES,
 		Process = function(t, reference, tooltipInfo)
 			if reference.questID and not reference.objectiveID then
+				local merged = app.TooltipMergedObjectives
+				if merged then wipe(merged) end
 				local objectified = false;
 				local _, objective = GetQuestLogText(reference.questID);
 				if objective then
@@ -2103,12 +2318,35 @@ app.AddEventHandler("OnLoad", function()
 				if not reference.saved then
 					local objectives = C_QuestLog_GetQuestObjectives(reference.questID);
 					if objectives and #objectives > 0 then
+						-- (a quest ready to turn in can still report an objective as unfinished, see the Objective's 'saved')
+						local questComplete = C_QuestLog_IsComplete(reference.questID);
+						questComplete = questComplete and questComplete ~= -1;
 						if not objectified then
 							tooltipInfo[#tooltipInfo+1] = {
 								left = REQUIREMENTS,
 								r = 1, g = 1, b = 1,
 							}
 						end
+						-- ATT's own Objective groups under this quest, by objectiveID: a quest objective line with a
+						-- matching Objective takes that Objective's look (icon and progress), keeps
+						-- its own text and color, and the Objective is then left out of the Contains list
+						local merged = app.TooltipMergedObjectives
+						local attObjectives
+						-- (a popout moves the Objectives into their own header, so look one header deep too)
+						local function FindObjectives(g)
+							for _,o in ipairs(g) do
+								-- (hidden ones too: a finished Objective is hidden, but the game still shows its line)
+								if o.objectiveID then
+									if not o.sourceIgnored and not o.skipContains then
+										attObjectives = attObjectives or {}
+										attObjectives[o.objectiveID] = o
+									end
+								elseif o.g and o.__type == "RawText" then
+									FindObjectives(o.g)
+								end
+							end
+						end
+						if reference.g and merged then FindObjectives(reference.g) end
 						for i,objective in ipairs(objectives) do
 							local text = objective.text;
 							if text then
@@ -2127,12 +2365,32 @@ app.AddEventHandler("OnLoad", function()
 								reference.working = true;
 							end
 
-							tooltipInfo[#tooltipInfo+1] = {
-								left = "  " .. text,
-								right = app.GetCompletionIcon(objective.finished),
-								r = 1, g = 1, b = 1,
-								wrap = true,
-							}
+							local attObjective = attObjectives and attObjectives[i]
+							if attObjective then
+								merged[attObjective] = true
+								-- (no row indicator: the completion already shows on the right)
+								local prefix = ""
+								local icon = attObjective.icon
+								if icon then prefix = "|T" .. icon .. ":0|t " end
+								tooltipInfo[#tooltipInfo+1] = {
+									left = "  " .. prefix .. text,
+									right = app.GetProgressTextForRow(attObjective, true),
+									r = 1, g = 1, b = 1,
+									wrap = true,
+								}
+							else
+								-- (lines without an ATT Objective still get the icon an Objective falls back to,
+								-- so they line up with the merged lines of the same quest)
+								if attObjectives then
+									text = "|T" .. (reference.icon or 311226) .. ":0|t " .. text
+								end
+								tooltipInfo[#tooltipInfo+1] = {
+									left = "  " .. text,
+									right = app.GetCompletionIcon(objective.finished or questComplete),
+									r = 1, g = 1, b = 1,
+									wrap = true,
+								}
+							end
 						end
 					end
 				end
@@ -2187,12 +2445,11 @@ app.AddEventHandler("OnLoad", function()
 		Process = function(t, reference, tooltipInfo)
 			-- Show Quest Prereqs
 			local isDebugMode = app.MODE_DEBUG;
-			local sourceQuests = reference.sourceQuests;
-			if sourceQuests and (isDebugMode or not reference.saved) then
+			local one, many = reference.sourceQuest, reference.sourceQuests;
+			if (one or many) and (isDebugMode or not reference.saved) then
 				local prereqs, bc, bestMatch, sqs = {}, {}, nil, nil;
-				local sourceQuestID, sq
-				for i=1,#sourceQuests do
-					sourceQuestID = sourceQuests[i]
+				local sq
+				for _,sourceQuestID in app.EachID(one, many) do
 					if sourceQuestID > 0 and (isDebugMode or not IsQuestFlaggedCompleted(sourceQuestID)) then
 						sqs = SearchForField("questID", sourceQuestID);
 						if #sqs > 0 then
@@ -2200,10 +2457,10 @@ app.AddEventHandler("OnLoad", function()
 								sq = sqs[j]
 								if sq.questID == sourceQuestID and not sq.objectiveID then
 									if isDebugMode or (not IsQuestFlaggedCompleted(sourceQuestID) and app.GroupFilter(sq)) then
-										if sq.sourceQuests then
+										if sq.sourceQuest or sq.sourceQuests then
 											-- Always prefer the source quest with additional source quest data.
 											bestMatch = sq;
-										elseif not sq.itemID and (not bestMatch or not bestMatch.sourceQuests) then
+										elseif not sq.itemID and (not bestMatch or not (bestMatch.sourceQuest or bestMatch.sourceQuests)) then
 											-- Otherwise try to find the version of the quest that isn't an item.
 											bestMatch = sq;
 										end
@@ -2405,8 +2662,102 @@ app.AddEventRegistration("BAG_NEW_ITEMS_UPDATED", softRefresh)
 app.AddEventRegistration("QUEST_WATCH_UPDATE", softRefresh)
 -- QUEST_WATCH_UPDATE can arrive before the client has the new objective counts; QUEST_LOG_UPDATE follows once the quest log
 -- data has really changed. Without this, a result re-updated in between kept the old count until the next quest event.
+-- An Objective which is finished may leave the list (see OnSetVisibilityForObjective), and the game doesn't say
+-- which quest a quest log update is about. So this keeps how many Objectives of each quest in the quest log are
+-- finished, and only the quests where that changed have their groups Updated: the windows themselves only draw their
+-- rows anew for a quest log update (see Window Definitions).
+local CheckObjectiveStates
+if app.SupportsObjectives then
+	local GetNumQuestLogEntries = C_QuestLog.GetNumQuestLogEntries or GetNumQuestLogEntries;
+	local C_QuestLog_GetInfo = C_QuestLog.GetInfo;
+	local GetQuestLogTitle = GetQuestLogTitle;
+	-- The number of finished Objectives of the quest: -1 when all of it is done
+	local function GetObjectiveState(questID)
+		if C_QuestLog_IsComplete(questID) then return -1; end
+		local objectives = C_QuestLog_GetQuestObjectives(questID);
+		local finished = 0;
+		if objectives then
+			for i=1,#objectives do
+				if objectives[i].finished then finished = finished + 1; end
+			end
+		end
+		return finished;
+	end
+	local ObjectiveStates, InLog = {}, {};
+	-- The items an Objective uses are costs while its quest is in the quest log and it isn't finished (see
+	-- collectibleAsCost), and the cost update of a quest only walks up from it, so its Objectives are sent through it
+	local function UpdateObjectiveCosts(questID)
+		local quests = app.SearchForField("questID", questID);
+		if not quests then return; end
+		local g, o;
+		for j=1,#quests do
+			g = quests[j].g;
+			if g then
+				for k=1,#g do
+					o = g[k];
+					if o.objectiveID and (o.providers or o.cost) then
+						app.HandleEvent("OnSearchResultUpdate", o);
+					end
+				end
+			end
+		end
+	end
+	-- The first check after loading Updates every quest in the quest log: windows built before the quest log was
+	-- ready (e.g. popouts restored by a reload) hid their Objectives, and nothing else would show them again
+	local FirstCheck = true;
+	CheckObjectiveStates = function()
+		local count = GetNumQuestLogEntries and GetNumQuestLogEntries() or 0;
+		local questID, state, isHeader, info, _;
+		local changed, costs;
+		wipe(InLog);
+		for i=1,count do
+			questID = nil;
+			if C_QuestLog_GetInfo then
+				info = C_QuestLog_GetInfo(i);
+				if info and not info.isHeader then questID = info.questID; end
+			elseif GetQuestLogTitle then
+				_, _, _, isHeader, _, _, _, questID = GetQuestLogTitle(i);
+				if isHeader then questID = nil; end
+			end
+			if questID and questID > 0 then
+				InLog[questID] = true;
+				state = GetObjectiveState(questID);
+				if ObjectiveStates[questID] ~= state then
+					-- (one which is new to the quest log is Updated for that already, see QUEST_ACCEPTED)
+					if ObjectiveStates[questID] ~= nil or FirstCheck then
+						if not changed then changed = {}; end
+						changed[#changed + 1] = questID;
+					end
+					if not costs then costs = {}; end
+					costs[#costs + 1] = questID;
+					ObjectiveStates[questID] = state;
+				end
+			end
+		end
+		if count > 0 then FirstCheck = nil; end
+		for id in pairs(ObjectiveStates) do
+			if not InLog[id] then
+				ObjectiveStates[id] = nil;
+				-- a quest which left the quest log (turned in or abandoned) no longer needs its Objectives' items
+				if not costs then costs = {}; end
+				costs[#costs + 1] = id;
+			end
+		end
+		if changed then
+			for i=1,#changed do
+				app.UpdateRawID("questID", changed[i], app.DirectGroupUpdate, true);
+			end
+		end
+		if costs then
+			for i=1,#costs do
+				UpdateObjectiveCosts(costs[i]);
+			end
+		end
+	end
+end
 local function MarkSearchResultsAfterQuestLogUpdate()
 	app.CallbackHandlers.DelayedCallback(app.MarkSearchResultsForUpdate, 0.25)
+	if CheckObjectiveStates then app.CallbackHandlers.DelayedCallback(CheckObjectiveStates, 0.3) end
 end
 app.AddEventRegistration("QUEST_LOG_UPDATE", MarkSearchResultsAfterQuestLogUpdate)
 -- Objectives need to be updated, whereas without them the Quest group itself can just be redrawn
@@ -2452,11 +2803,8 @@ local function AddQuestItems(group)
 		g[#g + 1] = app.CreateItem(itemID, {OnSetVisibility=app.AlwaysShowUpdate})
 	end
 
-	local qis = group.qis
-	if qis then
-		for i=1,#qis do
-			AddQuestItem(qis[i])
-		end
+	for _,itemID in app.EachID(group.qi, group.qis) do
+		AddQuestItem(itemID)
 	end
 	-- items used by a quest are often listed as providers on the quest or on its objectives
 	local function AddProviderItems(providers)
@@ -2505,11 +2853,8 @@ local function AddQuestMobs(group)
 		g[#g + 1] = app.CreateNPC(npcID, {OnSetVisibility=app.AlwaysShowUpdate})
 	end
 	local function AddMobsFrom(ref)
-		local crs = ref.crs
-		if crs then
-			for i=1,#crs do
-				AddQuestMob(crs[i])
-			end
+		for _,npcID in app.EachID(ref.cr, ref.crs) do
+			AddQuestMob(npcID)
 		end
 		local providers = ref.providers
 		if providers then
@@ -2635,6 +2980,120 @@ local function BackTraceForSelf(parents, questID, checkQuestID)
 		return true;
 	end
 end
+-- QUEST CHAIN STARTERS --
+-- The Items which start a quest, as an array: its 'qs' or 'qss' and any Item in its providers. Returns nil when it has none, or
+-- isn't a quest.
+local function GetStarterItemIDs(quest)
+	if quest.key ~= "questID" then return end
+	local itemIDs = app.ListIDs(quest.qs, quest.qss)
+	local providers = quest.providers
+	if providers then
+		for _,p in ipairs(providers) do
+			if p[1] == "i" and not (itemIDs and app.contains(itemIDs, p[2])) then
+				itemIDs = itemIDs or {}
+				itemIDs[#itemIDs + 1] = p[2]
+			end
+		end
+	end
+	return itemIDs
+end
+-- The quests which have to be done to obtain the given Source of an Item, as an array: the quest which rewards it,
+-- otherwise the source quests closest to it. Returns nil when that Source doesn't need any quest.
+local function GetQuestsForItemSource(source)
+	while source do
+		if source.key == "questID" then return { source.questID } end
+		local sqs = app.ListIDs(source.sourceQuest, source.sourceQuests)
+		if sqs then return sqs end
+		source = source.parent
+	end
+end
+-- Adds the quests which have to be done to obtain an Item that starts 'questID' into the array 'sourceQuests'.
+-- Nothing is added when the Item can be obtained without them: it has a Source which doesn't need a quest, or it can be
+-- traded (i.e. bought from another player).
+local function AddStarterSourceQuests(sourceQuests, questID, itemID)
+	local sources = Search("itemID", itemID, "field", true)
+	if not sources then return end
+	local required = {}
+	for i=1,#sources do
+		local source = sources[i]
+		local b = source.b
+		if not b or b == 0 or b == 2 then return end
+		local quests = GetQuestsForItemSource(source)
+		if not quests then return end
+		for j=1,#quests do required[#required + 1] = quests[j] end
+	end
+	for i=1,#required do
+		local sq = required[i]
+		-- (an Item listed under the quest which it starts says nothing about where it comes from)
+		if sq ~= questID and not app.contains(sourceQuests, sq) then
+			sourceQuests[#sourceQuests + 1] = sq
+		end
+	end
+end
+-- Everything which comes before a quest in its chain, as a new array: its source quests and the quests which have to
+-- be done to obtain the Item that starts it. Returns nil when there is nothing before it.
+local function GetChainSourceQuests(quest)
+	local sourceQuests = app.ListIDs(quest.sourceQuest, quest.sourceQuests) or {}
+	local itemIDs = GetStarterItemIDs(quest)
+	if itemIDs then
+		for i=1,#itemIDs do
+			AddStarterSourceQuests(sourceQuests, quest.questID, itemIDs[i])
+		end
+	end
+	if #sourceQuests > 0 then return sourceQuests end
+end
+-- Shows the Items which start a quest directly under the quest, so that their tooltip and Source are at hand
+local function NestStarterItems(questRef)
+	local itemIDs = GetStarterItemIDs(questRef)
+	if not itemIDs then return end
+	for i=1,#itemIDs do
+		local item = Search("itemID", itemIDs[i], "field")
+		item = item and app.CloneClassInstance(item, true) or app.CreateItem(itemIDs[i])
+		-- Make sure to always show the Quest starting item
+		item.OnSetVisibility = app.ReturnTrue;
+		app.NestObject(questRef, item, nil, 1);
+	end
+end
+-- Calls 'add' with each quest that is started by an Item within 'group', without looking into other quests in there
+local function ForEachQuestStartedWithin(group, add)
+	local itemID = group.itemID
+	if itemID then
+		local results = SearchForField("qItemID", itemID)
+		for i=1,#results do
+			local o = results[i]
+			-- (the objectives which an Item provides are in there as well)
+			if o.key == "questID" then add(o) end
+		end
+	end
+	local g = group.g
+	if g then
+		for i=1,#g do
+			if g[i].key ~= "questID" then ForEachQuestStartedWithin(g[i], add) end
+		end
+	end
+end
+-- Calls 'add' with each quest that 'questID' directly leads to: those which list it as a source quest, and those
+-- started by an Item which can only be obtained by doing it
+local function ForEachFollowupQuest(questID, add)
+	local function addStarted(o)
+		local sqs = GetChainSourceQuests(o)
+		if sqs and app.contains(sqs, questID) then add(o) end
+	end
+	local results = SearchForField("sourceQuestID", questID)
+	for i=1,#results do
+		local o = results[i]
+		if o.key == "questID" then add(o) else ForEachQuestStartedWithin(o, addStarted) end
+	end
+	results = SearchForField("questID", questID)
+	for i=1,#results do
+		local o = results[i]
+		if o.key == "questID" and o.questID == questID then ForEachQuestStartedWithin(o, addStarted) end
+	end
+end
+-- END QUEST CHAIN STARTERS --
+-- Whether the quests mapped by MapSourceQuestsRecursive keep their content (rewards and such): the Flat layout lists
+-- each quest on its own, while the other layouts nest the quests inside of each other instead
+local MapSourceQuestsWithContent
 local function MapSourceQuestsRecursive(parentQuestID, questID, currentDepth, depths, parents, refs, inFilters)
 	if not questID then return; end
 
@@ -2667,43 +3126,19 @@ local function MapSourceQuestsRecursive(parentQuestID, questID, currentDepth, de
 			-- app.PrintDebug("Not in Backtrace",questID)
 		end
 	else
-		questRef = Search("questID",questID,"field");
+		questRef = Search("questID",questID,"key") or Search("questID",questID,"field");
 		if not questRef then
 			app.report("Failed to find Source Quest",questID)
 			return;
 		end
 
 		-- Save this questRef (depth doesn't change the ref so only clone it once)
-		questRef = WrapNestedQuest(app.CloneClassInstance(questRef, true))
+		questRef = WrapNestedQuest(app.CloneClassInstance(questRef, not MapSourceQuestsWithContent))
 
-		-- If the quest is provided by an Item, then show that Item directly under the quest so it can easily show tooltip/Source information if desired
-		if questRef.providers then
-			local id;
-			for _,p in ipairs(questRef.providers) do
-				if p[1] == "i" then
-					id = p[2];
-					-- print("Quest Item Provider",p[1], id);
-					local pRef = Search("itemID", id, "field")
-					if pRef then
-						pRef = app.CloneClassInstance(pRef, true)
-						-- Make sure to always show the Quest starting item
-						pRef.OnSetVisibility = app.ReturnTrue;
-						app.NestObject(questRef, pRef, true, 1);
-					else
-						pRef = app.CreateItem(id);
-						-- Make sure to always show the Quest starting item
-						pRef.OnSetVisibility = app.ReturnTrue;
-						app.NestObject(questRef, pRef, nil, 1);
-					end
-					-- Quest started by this Item should be represented using any sourceQuests on the Item
-					if pRef.sourceQuests then
-						if not questRef.sourceQuests then questRef.sourceQuests = {}; end
-						-- app.PrintDebug("Add Provider SQs to Quest")
-						app.ArrayAppend(questRef.sourceQuests, pRef.sourceQuests);
-					end
-				end
-			end
-		end
+		-- The quests needed to obtain the Item which starts it are part of the chain
+		questRef.sourceQuests = GetChainSourceQuests(questRef)
+		questRef.sourceQuest = nil
+		NestStarterItems(questRef)
 
 		questRef.SortType = "Total"
 		refs[questID] = questRef;
@@ -2735,11 +3170,24 @@ end
 
 local function NestSourceQuests(questChainRoot, group)
 	-- Create a copy of the root group
+	-- (every quest of this layout is a QuestNested as in the other layouts, so that it shows what this character has done
+	-- whichever way its row gets updated or drawn, and not what the Account-Wide Quests setting makes of it)
 	local root = app.__CreateObject(group);
+	if root.questID then root = WrapNestedQuest(root) end
+	-- without the headers which a popout adds to its root (Source(s), Cost...): the chain is built before those on a new
+	-- popout, but they are there when the chain of an open popout is built again (see app.RebuildQuestChains)
+	local rootGroups = root.g
+	if rootGroups then
+		for i=#rootGroups,1,-1 do
+			if rootGroups[i].sourceIgnored then tremove(rootGroups, i) end
+		end
+	end
 	local g = { root };
 
-	local sourceQuests, sourceQuest, subSourceQuests, prereqs = root.sourceQuests, nil, nil, nil;
+	local sourceQuests, sourceQuest, subSourceQuests, prereqs = questChainRoot.sourceQuests, nil, nil, nil;
 	local addedQuests = {};
+	-- (the Item which starts a quest can come from later in its own chain)
+	if root.questID then addedQuests[root.questID] = true end
 	while sourceQuests and #sourceQuests > 0 do
 		subSourceQuests = {}; prereqs = {};
 		for i,sourceQuestID in ipairs(sourceQuests) do
@@ -2767,12 +3215,14 @@ local function NestSourceQuests(questChainRoot, group)
 						and app.CheckCustomCollects(found)
 						-- ensure the current settings do not filter the quest
 						and app.RecursiveGroupRequirementsFilter(found) then
-						sourceQuest = app.__CreateObject(found);
+						sourceQuest = WrapNestedQuest(app.__CreateObject(found));
 						sourceQuest.visible = true;
-						if found.sourceQuests and #found.sourceQuests > 0 and
+						NestStarterItems(sourceQuest)
+						local foundSourceQuests = GetChainSourceQuests(found)
+						if foundSourceQuests and
 							(not found.saved or app.CollectedItemVisibilityFilter(sourceQuest)) then
 							-- Mark the sub source quest IDs as marked (as the same sub quest might point to 1 source quest ID)
-							for j, subsourceQuests in ipairs(found.sourceQuests) do
+							for j, subsourceQuests in ipairs(foundSourceQuests) do
 								subSourceQuests[subsourceQuests] = true;
 							end
 						end
@@ -2781,7 +3231,7 @@ local function NestSourceQuests(questChainRoot, group)
 					end
 				elseif sourceQuestID > 0 then
 					-- Create a Quest Object.
-					sourceQuest = createQuest(sourceQuestID, { ['visible'] = true, ['collectible'] = true });
+					sourceQuest = WrapNestedQuest(createQuest(sourceQuestID, { ['visible'] = true, ['collectible'] = true }));
 				else
 					-- Create an NPC Object.
 					sourceQuest = app.CreateNPC(math.abs(sourceQuestID), { ['visible'] = true });
@@ -2893,7 +3343,7 @@ local function NestSourceQuestsNested(questChainRoot, questID)
 	-- Find the quest being added
 	local questRef = questID > 0 and Search("questID",questID) or app.EmptyTable;
 	-- Traverse recursive quests via 'sourceQuests'
-	local sqs = questRef.sourceQuests or questChainRoot.sourceQuests;
+	local sqs = GetChainSourceQuests(questRef) or questChainRoot.sourceQuests;
 	if not sqs then return; end
 
 	_reportedBadQuestSequence = nil;
@@ -2913,8 +3363,127 @@ local function NestSourceQuestsNested(questChainRoot, questID)
 	end
 end
 
+-- Most quests which the Flat layout lists after the quest itself (a quest early in a zone can lead to most of it)
+local MAX_FOLLOWUP_QUESTS = 50
+local function SortByChainStep(a, b)
+	if a.__chainDepth ~= b.__chainDepth then return a.__chainDepth > b.__chainDepth end
+	return a.questID < b.questID
+end
+-- Lists the whole chain of 'questID' in the order it is played, without nesting: every quest it requires (the
+-- earliest first), then what completing it leads to under an 'Upon Completion' header
+local function NestSourceQuestsFlat(questChainRoot, questID)
+	questID = questID or 0
+	local depths = {[questID] = 9999};
+	local parents = {};
+	local refs = {[questID] = questChainRoot};
+	local inFilters = setmetatable({}, { __index = function(t, key)
+		local keyRef = refs[key]
+		if not keyRef then return false end
+		local filtered = app.CurrentCharacterFilters(keyRef) or false
+		t[key] = filtered
+		return filtered
+	end})
+
+	-- The quests it requires, each at the longest distance it has from the quest
+	local questRef = questID > 0 and (Search("questID",questID,"key") or Search("questID",questID)) or app.EmptyTable;
+	local sqs = GetChainSourceQuests(questRef) or questChainRoot.sourceQuests;
+	if sqs then
+		_reportedBadQuestSequence = nil;
+		MapSourceQuestsWithContent = true
+		for _,sq in ipairs(sqs) do
+			MapSourceQuestsRecursive(questID, sq, 1, depths, parents, refs, inFilters);
+		end
+		MapSourceQuestsWithContent = nil
+	end
+	-- Quests of other classes, races or factions are only there to find the rest of the chain, unless the quest
+	-- itself is one of them (e.g. looking at another class's chain)
+	local onlyInFilters = questRef ~= app.EmptyTable and app.CurrentCharacterFilters(questRef)
+	local steps = {}
+	for qID,ref in pairs(refs) do
+		if qID ~= questID and (not onlyInFilters or inFilters[qID]) then
+			ref.__chainDepth = depths[qID]
+			steps[#steps + 1] = ref
+		end
+	end
+	table.sort(steps, SortByChainStep)
+	for i=1,#steps do
+		local ref = steps[i]
+		ref.__chainDepth = nil
+		app.NestObject(questChainRoot, ref)
+	end
+
+	-- The quests it leads to, and then the ones which those lead to
+	if questID < 1 then return end
+	local followups = {}
+	local listed = {[questID] = true}
+	local level, count = { questID }, 0
+	local depth = 0
+	while #level > 0 and count < MAX_FOLLOWUP_QUESTS do
+		depth = depth - 1
+		local nextLevel = {}
+		for i=1,#level do
+			ForEachFollowupQuest(level[i], function(o)
+				local nextID = o.questID
+				if not nextID or listed[nextID] or refs[nextID] or count >= MAX_FOLLOWUP_QUESTS then return end
+				listed[nextID] = true
+				nextLevel[#nextLevel + 1] = nextID
+				if not onlyInFilters or app.CurrentCharacterFilters(o) then
+					count = count + 1
+					local ref = WrapNestedQuest(app.CloneClassInstance(o))
+					ref.sourceQuests = GetChainSourceQuests(ref)
+					ref.sourceQuest = nil
+					NestStarterItems(ref)
+					ref.SortType = "Total"
+					ref.__chainDepth = depth
+					followups[#followups + 1] = ref
+				end
+			end)
+		end
+		level = nextLevel
+	end
+	if #followups == 0 then return end
+	-- A quest which also requires another of these quests comes after it: order them by their longest path
+	-- from the quest (as negative depths, so that the same sort applies)
+	local followupDepths = {[questID] = 0}
+	for i=1,#followups do followupDepths[followups[i].questID] = followups[i].__chainDepth end
+	for _=1,#followups do
+		local changed
+		for i=1,#followups do
+			local ref = followups[i]
+			local sqs = ref.sourceQuests
+			if sqs then
+				for _,sq in ipairs(sqs) do
+					local sqDepth = followupDepths[sq]
+					if sqDepth and sqDepth - 1 < ref.__chainDepth then
+						ref.__chainDepth = sqDepth - 1
+						followupDepths[ref.questID] = ref.__chainDepth
+						changed = true
+					end
+				end
+			end
+		end
+		if not changed then break end
+	end
+	table.sort(followups, SortByChainStep)
+	local leadsTo = app.CreateRawText(L.UPON_COMPLETION, {
+		description = L.UPON_COMPLETION_DESC,
+		icon = 135932,
+		OnSetVisibility = app.ReturnTrue,
+		OnClick = app.UI.OnClick.IgnoreRightClick,
+		skipFull = true,
+		skipContains = true,
+		SortPriority = 2.0,
+	})
+	for i=1,#followups do
+		local ref = followups[i]
+		ref.__chainDepth = nil
+		app.NestObject(leadsTo, ref)
+	end
+	app.NestObject(questChainRoot, leadsTo)
+end
+
 local function BuildSourceQuestChain(group)
-	if not ((group.key == "questID" and group.questID) or group.sourceQuests) then return end
+	if not ((group.key == "questID" and group.questID) or group.sourceQuest or group.sourceQuests) then return end
 
 	GetRelativeValue(group, "window").isQuestChain = true
 
@@ -2930,7 +3499,7 @@ local function BuildSourceQuestChain(group)
 	end
 
 	-- Check to see if Source Quests are listed elsewhere.
-	if group.questID and not group.sourceQuests then
+	if group.questID and not group.sourceQuest and not group.sourceQuests then
 		local questID = group.questID;
 		local qs = SearchForField("questID", group.questID);
 		if #qs > 1 then
@@ -2938,19 +3507,45 @@ local function BuildSourceQuestChain(group)
 			local i = #qs
 			while not sq and i > 0 do
 				-- found another group with this questID that has sourceQuests listed
-				if qs[i].questID == questID and qs[i].sourceQuests then sq = qs[i]; end
+				if qs[i].questID == questID and (qs[i].sourceQuest or qs[i].sourceQuests) then sq = qs[i]; end
 				i = i - 1;
 			end
 			-- copy the found sq sourceQuests into the group
 			if sq then
-				group.sourceQuests = app.CloneArray(sq.sourceQuests)
+				group.sourceQuests = app.ListIDs(sq.sourceQuest, sq.sourceQuests)
 			end
 		end
 	end
 
+	-- (the quests which the Item that starts it comes from are only for the chain, and don't become requirements of the group)
+	local sourceQuests = GetChainSourceQuests(group)
+	local layout = app.Settings:GetTooltipSetting("QuestChain:Layout")
+	-- Show the whole Quest Chain in the order it is played
+	if layout == "flat" then
+		local questChainHeader = app.CreateRawText(rawget(L, "QUEST_CHAIN") or "Quest Chain", {
+			description = rawget(L, "QUEST_CHAIN_DESC") or "The quests this quest requires, in the order they are played, and the quests which completing it leads to.",
+			icon = 135932,
+			OnSetVisibility = app.ReturnTrue,
+			OnClick = app.UI.OnClick.IgnoreRightClick,
+			skipFull = true,
+			skipContains = true,
+			SortPriority = 1.0,	-- follow any raw content in group
+			sourceQuests = sourceQuests,
+			isQuestChainHeader = true,
+			-- (shows the progress of the chain without adding it to the popout's)
+			skipParentTotal = true,
+		});
+		NestSourceQuestsFlat(questChainHeader, group.questID)
+		questChainHeader.sourceQuests = nil;
+		if questChainHeader.g and #questChainHeader.g > 0 then
+			app.NestObject(group, questChainHeader);
+		end
+		return
+	end
+
 	-- Show Quest Prereqs
-	if group.sourceQuests then
-		local useNested = app.Settings:GetTooltipSetting("QuestChain:Nested");
+	if sourceQuests then
+		local useNested = layout == "nested";
 		local questChainHeader = app.CreateRawText(useNested and L.NESTED_QUEST_REQUIREMENTS or L.QUEST_CHAIN_REQ, {
 			description = L.QUEST_CHAIN_REQ_DESC,
 			icon = 135932,
@@ -2962,7 +3557,10 @@ local function BuildSourceQuestChain(group)
 			SortPriority = 1.0,	-- follow any raw content in group
 			SortType = "Total",
 			-- copy any sourceQuests into the header in case the root is not actually a quest
-			sourceQuests = group.sourceQuests,
+			sourceQuests = sourceQuests,
+			isQuestChainHeader = true,
+			-- (shows the progress of the chain without adding it to the popout's)
+			skipParentTotal = true,
 		});
 		if useNested then
 			NestSourceQuestsNested(questChainHeader, group.questID)
@@ -2974,6 +3572,32 @@ local function BuildSourceQuestChain(group)
 	end
 end
 app.AddEventHandler("OnNewPopoutGroup", BuildSourceQuestChain)
+local function ExpandQuestChain(group)
+	group.expanded = true
+	local g = group.g
+	if g then
+		for i=1,#g do ExpandQuestChain(g[i]) end
+	end
+end
+-- Rebuilds the quest chain in each open popout, i.e. after the Quest Chains layout was changed
+app.RebuildQuestChains = function()
+	for _,window in pairs(app.Windows) do
+		local data = window.dynamic and window.isQuestChain and window.data
+		local g = data and data.g
+		if g then
+			for i=#g,1,-1 do
+				if g[i].isQuestChainHeader then tremove(g, i) end
+			end
+			BuildSourceQuestChain(data)
+			app.AssignChildren(data)
+			-- (like the rest of the popout when it was opened)
+			for i=1,#g do
+				if g[i].isQuestChainHeader then ExpandQuestChain(g[i]) end
+			end
+			if window:IsVisible() then window:Update(true) end
+		end
+	end
+end
 
 -- These are Items/Currencies rewarded by WQs which are treated as currency but have a 'huge' amount of purchases
 -- and are often readily available

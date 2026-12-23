@@ -8,6 +8,7 @@ local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local Table = App:From("LibTSMUtil"):Include("Lua.Table")
 local Money = App:From("LibTSMUtil"):Include("UI.Money")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local TextureAtlas = App:From("LibTSMService"):Include("UI.TextureAtlas")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
@@ -21,9 +22,9 @@ local COL_INFO = {
 		sortField = "index",
 	},
 	item = {
-		title = L["Item"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_ITEM"),
 		justifyH = "LEFT",
-		font = "display/regular/x-small",
+		cellType = "ITEM",
 		hasTooltip = true,
 		disableHiding = true,
 		sortField = "name",
@@ -31,7 +32,7 @@ local COL_INFO = {
 	buyout = {
 		title = L["Your Buyout"],
 		justifyH = "RIGHT",
-		font = "numeric/regular/x-small",
+		cellType = "NUMERIC",
 		sortField = "buyout",
 	},
 	operation = {
@@ -40,7 +41,7 @@ local COL_INFO = {
 		sortField = "operation",
 	},
 	seller = {
-		title = L["Seller"],
+		title = GlobalStrings.Get("AUCTION_HOUSE_HEADER_SELLER"),
 		justifyH = "LEFT",
 		sortField = "seller",
 	},
@@ -131,7 +132,7 @@ function AuctioningLogScrollTable.__protected:_HandleQueryUpdate()
 	for _, indexIcon, itemString, buyout, operation, seller, infoStr, infoTooltip, index in self._query:Iterator("indexIcon", "itemString", "buyout", "operation", "seller", "infoStr", "reasonContext", "index") do
 		tinsert(self._data.index, TextureAtlas.GetTextureLink(indexIcon))
 		tinsert(self._data.index_tooltip, infoTooltip ~= "" and infoTooltip or infoStr)
-		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":0|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
+		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
 		tinsert(self._data.item_tooltip, itemString)
 		tinsert(self._data.buyout, buyout == 0 and "-" or Money.ToStringForAH(buyout))
 		tinsert(self._data.operation, operation)

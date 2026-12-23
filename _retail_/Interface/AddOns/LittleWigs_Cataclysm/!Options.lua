@@ -485,22 +485,38 @@ BigWigs:AddSounds("Lord Godfrey", {
 
 BigWigs:AddColors("Corborus", {
 	[86881] = "blue",
+	[1228449] = {"blue","red"},
+	[1229316] = "orange",
+	[1229342] = "yellow",
+	[1326174] = "purple",
 	["burrow"] = {"red","yellow"},
 })
 
 BigWigs:AddSounds("Corborus", {
 	[86881] = "alarm",
+	[1228449] = "alarm",
+	[1229316] = "alarm",
+	[1229342] = "long",
+	[1326174] = "alert",
 	["burrow"] = "info",
 })
 
 BigWigs:AddColors("Slabhide", {
 	[80801] = "blue",
 	[92265] = "red",
+	[1323140] = "orange",
+	[1324993] = {"blue","red"},
+	[1326268] = "yellow",
+	[1329822] = "purple",
 })
 
 BigWigs:AddSounds("Slabhide", {
 	[80801] = "alarm",
 	[92265] = "alert",
+	[1323140] = "alarm",
+	[1324993] = "alert",
+	[1326268] = "long",
+	[1329822] = "alarm",
 })
 
 BigWigs:AddColors("Ozruk", {
@@ -508,21 +524,47 @@ BigWigs:AddColors("Ozruk", {
 	[78939] = "red",
 	[80467] = "yellow",
 	[92426] = "red",
+	[1230565] = "red",
+	[1323840] = "yellow",
+	[1323957] = "purple",
+	[1324942] = "orange",
 })
 
 BigWigs:AddSounds("Ozruk", {
 	[78903] = "alarm",
 	[78939] = "alarm",
 	[92426] = "alert",
+	[1230565] = "info",
+	[1323840] = "warning",
+	[1323957] = "alarm",
+	[1324942] = "alert",
 })
 
 BigWigs:AddColors("High Priestess Azil", {
 	[79050] = "red",
 	[79345] = {"blue","yellow"},
+	[1323323] = {"blue","red"},
+	[1323532] = "orange",
+	[1323573] = "orange",
+	[1323672] = "cyan",
+	[1323704] = "yellow",
+	[1326283] = {"blue","purple"},
 })
 
 BigWigs:AddSounds("High Priestess Azil", {
 	[79050] = "alert",
+	[1323323] = "info",
+	[1323532] = "alarm",
+	[1323573] = "alert",
+	[1323672] = "long",
+	[1323704] = "info",
+	[1326283] = "alert",
+})
+
+BigWigs:AddColors("Stonecore Trash", {
+})
+
+BigWigs:AddSounds("Stonecore Trash", {
 })
 
 BigWigs:AddColors("Lady Naz'jar", {

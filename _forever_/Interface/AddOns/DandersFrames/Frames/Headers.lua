@@ -224,13 +224,48 @@ DF.unitFrameMap = unitFrameMap
 
 
 
+
+
+local function IsMapFrameUsable(frame)
+    return frame.dfEventsEnabled ~= false and frame:IsVisible()
+end
+
+
+
+
+
+local function IsMapFrameActive(frame)
+    if frame.dfEventsEnabled == false then return false end
+    local parent = frame:GetParent()
+    return not parent or parent:IsShown()
+end
+
+
+
+
+
+
+
+
+
+
+
 function DF:SetHeaderChildrenEventsEnabled(header, enabled)
     if not header then return end
     
+
+
+
+
+    local claim = enabled and header:IsShown()
     for i = 1, 40 do
         local child = header:GetAttribute("child" .. i)
         if child then
             child.dfEventsEnabled = enabled
+            if claim and child.unit and child:IsShown() and not child.dfStandalone
+                and (not child.isPinnedFrame or child.isPinnedBossFrame) then
+                unitFrameMap[child.unit] = child
+            end
         end
     end
 end
@@ -268,7 +303,7 @@ function DF:RebuildUnitFrameMap()
 
 
     local function ProcessChild(child)
-        if not child or (child.isPinnedFrame and not child.isPinnedBossFrame) then return end
+        if not child or child.dfStandalone or (child.isPinnedFrame and not child.isPinnedBossFrame) then return end
         
 
 
@@ -286,8 +321,19 @@ function DF:RebuildUnitFrameMap()
         if not unit then return end
 
         if not child:IsShown() then return end
-        
-        unitFrameMap[unit] = child
+
+
+
+
+
+
+
+
+        local existing = unitFrameMap[unit]
+        if not (existing and existing ~= child and IsMapFrameActive(existing)
+            and not IsMapFrameActive(child)) then
+            unitFrameMap[unit] = child
+        end
         
 
 
@@ -802,6 +848,13 @@ function DF:InitializeHeaderChild(frame)
                 if newGuid and newGuid == oldGuid then
 
                     DF:RosterDebugCount("OnAttributeChanged(unit)-SKIPPED-same")
+
+
+
+                    if not self.dfStandalone and (not self.isPinnedFrame or self.isPinnedBossFrame)
+                        and unitFrameMap[actualUnit] ~= self and IsMapFrameUsable(self) then
+                        unitFrameMap[actualUnit] = self
+                    end
                     return
                 end
 
@@ -1139,8 +1192,16 @@ function DF:InitializeHeaderChild(frame)
 
 
 
+
+
+
+
         if self.unit and not self.dfStandalone and (not self.isPinnedFrame or self.isPinnedBossFrame) then
-            unitFrameMap[self.unit] = self
+            local owner = unitFrameMap[self.unit]
+            if not (self.dfEventsEnabled == false and owner and owner ~= self
+                and IsMapFrameUsable(owner)) then
+                unitFrameMap[self.unit] = self
+            end
         end
 
 
@@ -8418,6 +8479,29 @@ local function tdRefresh(frame, pinnedFrame, hint)
     if pinnedFrame then DF:UpdateTextDesigner(pinnedFrame, hint) end
 end
 
+
+
+
+
+
+
+
+
+
+local function GetMappedFrame(unit)
+    local frame = unitFrameMap[unit]
+    if frame and IsMapFrameUsable(frame) then return frame end
+    if unit == "player" or unit:find("^party%d") or unit:find("^raid%d") then
+        local now = GetTime()
+        if not DF.lastMapRebuild or (now - DF.lastMapRebuild) > 1.0 then
+            DF.lastMapRebuild = now
+            DF:RebuildUnitFrameMap()
+            frame = unitFrameMap[unit]
+        end
+    end
+    return frame
+end
+
 headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
 
     if not DF.headersInitialized then return end
@@ -8436,22 +8520,10 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
         local unit = arg1
         if unit then
-            local frame = unitFrameMap[unit]
-            
 
 
+            local frame = GetMappedFrame(unit)
 
-
-
-            if not frame and (unit:match("^raid%d") or unit:match("^party%d") or unit == "player") then
-                local now = GetTime()
-                if not DF.lastMapRebuild or (now - DF.lastMapRebuild) > 1.0 then
-                    DF.lastMapRebuild = now
-                    DF:RebuildUnitFrameMap()
-                    frame = unitFrameMap[unit]
-                end
-            end
-            
             if frame and frame.dfEventsEnabled ~= false then
                 if DF.UpdateHealthFast then
                     DF:UpdateHealthFast(frame)
@@ -8476,7 +8548,7 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "UNIT_POWER_UPDATE" or event == "UNIT_MAXPOWER" or event == "UNIT_DISPLAYPOWER" then
         local unit = arg1
         if unit then
-            local frame = unitFrameMap[unit]
+            local frame = GetMappedFrame(unit)
             if frame and frame.dfEventsEnabled ~= false then
                 if DF.UpdatePower then
                     DF:UpdatePower(frame)
@@ -8497,23 +8569,11 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "UNIT_NAME_UPDATE" then
         local unit = arg1
         if unit then
-            local frame = unitFrameMap[unit]
 
 
 
 
-
-
-
-
-            if not frame and (unit:match("^raid%d") or unit:match("^party%d") or unit == "player") then
-                local now = GetTime()
-                if not DF.lastMapRebuild or (now - DF.lastMapRebuild) > 1.0 then
-                    DF.lastMapRebuild = now
-                    DF:RebuildUnitFrameMap()
-                    frame = unitFrameMap[unit]
-                end
-            end
+            local frame = GetMappedFrame(unit)
 
 
 
@@ -8560,7 +8620,7 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "UNIT_LEVEL" then
         local unit = arg1
         if unit and DF.UpdateTextDesigner then
-            tdRefresh(unitFrameMap[unit], FindPinnedFrameForUnit(unit), "name")
+            tdRefresh(GetMappedFrame(unit), FindPinnedFrameForUnit(unit), "name")
         end
         return
     end
@@ -8569,19 +8629,9 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "UNIT_CONNECTION" then
         local unit = arg1
         if unit then
-            local frame = unitFrameMap[unit]
 
 
-
-
-            if not frame and (unit:match("^raid%d") or unit:match("^party%d") or unit == "player") then
-                local now = GetTime()
-                if not DF.lastMapRebuild or (now - DF.lastMapRebuild) > 1.0 then
-                    DF.lastMapRebuild = now
-                    DF:RebuildUnitFrameMap()
-                    frame = unitFrameMap[unit]
-                end
-            end
+            local frame = GetMappedFrame(unit)
 
             if frame and frame.dfEventsEnabled ~= false then
                 if DF.UpdateUnitFrame then
@@ -8611,7 +8661,8 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
 
                 local recheckFrame = unitFrameMap[unit]
 
-                if not recheckFrame then
+
+                if not recheckFrame or not IsMapFrameUsable(recheckFrame) then
                     DF:RebuildUnitFrameMap()
                     recheckFrame = unitFrameMap[unit]
                 end
@@ -8774,7 +8825,7 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "UNIT_ABSORB_AMOUNT_CHANGED" then
         local unit = arg1
         if unit and DF.UpdateAbsorb then
-            local frame = unitFrameMap[unit]
+            local frame = GetMappedFrame(unit)
             if frame and frame.dfEventsEnabled ~= false then
                 DF:UpdateAbsorb(frame)
             end
@@ -8792,7 +8843,7 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "UNIT_HEAL_ABSORB_AMOUNT_CHANGED" then
         local unit = arg1
         if unit and DF.UpdateHealAbsorb then
-            local frame = unitFrameMap[unit]
+            local frame = GetMappedFrame(unit)
             if frame and frame.dfEventsEnabled ~= false then
                 DF:UpdateHealAbsorb(frame)
             end
@@ -8809,7 +8860,7 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "UNIT_HEAL_PREDICTION" then
         local unit = arg1
         if unit and DF.UpdateHealPrediction then
-            local frame = unitFrameMap[unit]
+            local frame = GetMappedFrame(unit)
             if frame and frame.dfEventsEnabled ~= false then
                 DF:UpdateHealPrediction(frame)
             end
@@ -8827,7 +8878,7 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
     if event == "INCOMING_SUMMON_CHANGED" then
         local unit = arg1
         if unit then
-            local frame = unitFrameMap[unit]
+            local frame = GetMappedFrame(unit)
             if frame and frame.dfEventsEnabled ~= false then
                 if DF.UpdateSummonIcon then DF:UpdateSummonIcon(frame) end
                 if DF.UpdateCenterStatusIcon then DF:UpdateCenterStatusIcon(frame) end
@@ -8885,7 +8936,7 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
         local unit = arg1
 
         if event == "UNIT_FLAGS" and unit and DF.UpdateCombatIcon then
-            local cFrame = DF.unitFrameMap and DF.unitFrameMap[unit]
+            local cFrame = GetMappedFrame(unit)
             if cFrame then DF:UpdateCombatIcon(cFrame) end
         end
         if unit and DF.UpdatePhasedCacheForUnit then
@@ -8906,7 +8957,7 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
         local unit = arg1
         if unit then
             if DF.UpdateVehicleIcon then
-                local frame = unitFrameMap[unit]
+                local frame = GetMappedFrame(unit)
                 if frame and frame.dfEventsEnabled ~= false then
                     DF:UpdateVehicleIcon(frame)
 
@@ -8941,7 +8992,7 @@ headerChildEventFrame:SetScript("OnEvent", function(self, event, arg1)
             tdRefresh(unitFrameMap[unit], FindPinnedFrameForUnit(unit), "health")
         end
         if unit and DF.UpdateAFKIcon then
-            local frame = unitFrameMap[unit]
+            local frame = GetMappedFrame(unit)
             if frame and frame.dfEventsEnabled ~= false then
                 DF:UpdateAFKIcon(frame)
             end
@@ -8973,7 +9024,7 @@ function externalDefSubscriber:OnUnitAura(event, unit)
     if not DF.headersInitialized then return end
     if not unit then return end
 
-    local frame = unitFrameMap[unit]
+    local frame = GetMappedFrame(unit)
     if frame and frame.dfEventsEnabled ~= false then
         if DF.UpdateExternalDefIcon then
             DF:UpdateExternalDefIcon(frame)

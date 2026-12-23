@@ -8,6 +8,8 @@ local TrackerLine = QuestieLoader:CreateModule("TrackerLine")
 local QuestieTracker = QuestieLoader:ImportModule("QuestieTracker") -- TODO: Remove this explicit dependency
 ---@type TrackerUtils
 local TrackerUtils = QuestieLoader:ImportModule("TrackerUtils")
+---@type ZoneDB
+local ZoneDB = QuestieLoader:ImportModule("ZoneDB")
 ---@type TrackerShortcuts
 local TrackerShortcuts = QuestieLoader:ImportModule("TrackerShortcuts")
 ---@type TrackerBaseFrame
@@ -30,8 +32,6 @@ local ExpandQuestButton = QuestieLoader:ImportModule("ExpandQuestButton")
 local QuestFocusButton = QuestieLoader:ImportModule("QuestFocusButton")
 ---@type ExpandZoneButton
 local ExpandZoneButton = QuestieLoader:ImportModule("ExpandZoneButton")
----@type QuestieCombatQueue
-local QuestieCombatQueue = QuestieLoader:ImportModule("QuestieCombatQueue")
 ---@type TrackerData
 local TrackerData = QuestieLoader:ImportModule("TrackerData")
 ---@type TrackerQuestTooltip
@@ -87,7 +87,7 @@ function TrackerLine.New(index, parent, previousLine, OnEnter, OnLeave, OnQuestA
         if type(zoneId) == "string" then
             self.expandZone.zoneId = zoneId
         elseif type(zoneId) == "number" then
-            self.ZoneId = TrackerUtils:GetZoneNameByID(zoneId)
+            self.ZoneId = ZoneDB.GetZoneName(zoneId)
             self.expandZone.zoneId = zoneId
         end
     end
@@ -287,9 +287,7 @@ _OnClickAchieve = function(self, button)
 
             QuestieCompat.AchievementFrameAchievements_ForceUpdate()
 
-            QuestieCombatQueue:Queue(function()
-                QuestieTracker:Update()
-            end)
+            QuestieTracker.QueueUpdate()
         else
             -- Assume this is an Objective of an Achievement
             UIErrorsFrame:AddMessage(format(l10n("You can't untrack an objective of an achievement.")), 1.0, 0.1, 0.1, 1.0)

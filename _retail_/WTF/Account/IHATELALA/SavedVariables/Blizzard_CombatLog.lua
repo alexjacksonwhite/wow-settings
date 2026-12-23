@@ -747,7 +747,7 @@ nil,
 },
 ["hasQuickButton"] = true,
 ["name"] = "What happened to others?",
-["onQuickBar"] = false,
+["onQuickBar"] = true,
 ["quickButtonDisplay"] = {
 ["party"] = true,
 ["raid"] = true,

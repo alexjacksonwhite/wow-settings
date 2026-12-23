@@ -14,7 +14,7 @@ local Locales = {
   itIT = {},
 }
 
-BAGANATOR_LOCALES = Locales
+addonTable.AllLocales = Locales
 
 local L = Locales.enUS
 
@@ -131,6 +131,7 @@ L["DONATE"] = "Donate"
 L["LINK"] = "Link"
 
 L["NO_STACK_TO_SPLIT"] = "No stack to split"
+L["ITEM_IS_LOCKED"] = "Item is locked"
 
 L["DEPOSIT_REAGENTS"] = "Deposit Reagents"
 L["BUY_REAGENT_BANK"] = "Buy Reagent Bank"
@@ -199,6 +200,7 @@ L["FORGE_OF_BONDS"] = "Forge of Bonds"
 L["CHARACTER_PANEL"] = "Character Panel"
 L["ITEM_UPGRADE"] = "Item Upgrade"
 L["CATALYST"] = "Catalyst"
+L["SPELL_TARGETING_ITEM"] = "Spell Targeting Item"
 
 L["TRANSFER"] = "Transfer"
 L["TRANSFER_BANK_VIEW_TOOLTIP_TEXT"] = "Move searched for items out from the bank into the bags."

@@ -1,17 +1,39 @@
 
-if GetLocale() ~= "esMX" then return end
 local _, mod = ...
 local L = mod.L
 
 L.battleBegins = "La batalla ha comenzado"
 L.finalScore = "Final: %d - %d"
+L.alliance = "Alianza"
+L.horde = "Horda"
+--L.youNeedBases = "You need %d |4base:bases;"
+--L.enemyNeedsBases = "Enemy needs %d |4base:bases;"
+--L.youveWon = "You've Won"
+--L.youveLost = "You've Lost"
+--L.tooltipWinConditions = "Win Conditions (%s)"
+--L.tooltipCurrentScore = "Current: %d - %d"
+--L.tooltipBasesNotEnough = "%d |4base:bases; won't be enough."
+--L.tooltipBasesCount = "%d |4base:bases;"
+--L.tooltipWinConditionRow = "Assault within %s (win in %s)"
+--L.tooltipBlitzWinIn = "Win in %s"
+--L.tooltipNoComeback = "Comeback is no longer possible."
+--L.nodeReset = "%s (Reset)"
 L.flagRespawns = "La bandera se ha restablecido"
+L.allianceFlag = "Bandera de la Alianza"
+L.hordeFlag = "Bandera de la Horda"
+--L.cartsRespawn = "Carts respawn"
 L.timeRemaining = "Tiempo"
-
-L.takenTheFlagTrigger = "^(.+) ha cogido la bandera!"
-L.hasTakenTheTrigger = "ha cogido"
-L.droppedTrigger = "soltado"
-L.capturedTheTrigger = "capturado"
+--L.timeElapsed = "Time Elapsed: %s"
+--L.resurrection = "Resurrection"
+--L.carrierOutOfRange = "Out of range - cannot click"
+--L.enemiesAnchor = "Capping (Enemies)"
+--L.enemiesAnchorTooltipNote = "Open the options and lock the enemies frame to hide this moving anchor."
+--L.enemiesRightClick = "|cffeda55fRight-Click|r to focus"
+--L.enemiesMiddleClick = "|cffeda55fMiddle-Click|r to ping"
+--L.enemiesTargetCountTooltip = "%d |4teammate:teammates; targeting this enemy"
+--L.enemiesFlagCarrierTooltip = "Carrying the flag"
+--L.enemiesOrbCarrierTooltip = "Carrying an orb"
+--L.enemiesAssaultStacksTooltip = "%d |4stack:stacks; of %s"
 
 L.hordeGate = "Puerta de la Horda"
 L.allianceGate = "Puerta de la Alianza"
@@ -69,6 +91,10 @@ L.fangraal = "Fangraal"
 
 -- Arena
 L.arenaStartTrigger = "¡La batalla de arena ha comenzado!" -- Needs to match the in game text exactly
-L.arenaStart60s = "¡Un minuto hasta que comience la batalla de arena!" -- Needs to match the in game text exactly
-L.arenaStart30s = "¡Treinta segundos hasta que comience la batalla de arena!" -- Needs to match the in game text exactly
-L.arenaStart15s = "¡Quince segundos para que comience la batalla de arena!" -- Needs to match the in game text exactly
+
+-- Temple of Kotmogu
+--L.greenOrb = "Green"
+--L.purpleOrb = "Purple"
+--L.blueOrb = "Blue"
+--L.orangeOrb = "Orange"
+--L.orbPointsBonus = "Orb Points x4"

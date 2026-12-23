@@ -1,4 +1,4 @@
-Dungeon Journal 3.0.3
+Dungeon Journal 3.0.15
 by Exehn
 
 A boss, loot and quest journal for the dungeons and raids of WoW Forever.

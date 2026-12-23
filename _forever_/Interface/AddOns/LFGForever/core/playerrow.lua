@@ -378,10 +378,10 @@ local menuModifierRegistered = false
 --- that wrapper builds its own contextData (:202-217) with nowhere to put the
 --- marker, and without one the modifier below would change the friends list's
 --- menu too. Everything the wrapper sets is set here: the name, chatTarget the
---- same name, a chat frame (Whisper hands it to ChatFrameUtil.SendTell,
---- UnitPopupSharedButtonMixins.lua:512), and the caller's fields (a GUID, a
---- chat line). The owner is the ROW, not the chat frame, so the menu closes
---- when the row does.
+--- same name, a chat frame (Blizzard's Whisper hands it to
+--- ChatFrameUtil.SendTell, UnitPopupSharedButtonMixins.lua:512, while Whisper
+--- in a popup is off), and the caller's fields (a GUID, a chat line). The
+--- owner is the ROW, not the chat frame, so the menu closes when the row does.
 ---
 --- REFUSED OUTRIGHT WHEN THE NAME CANNOT BE READ. Blizzard's code works on it
 --- as a string: UnitPopupManager:OpenMenu splits it while regional unique names
@@ -392,13 +392,13 @@ local menuModifierRegistered = false
 ---
 --- ENTRIES OF A LIST'S OWN: addEntries, when given, is called with the menu's
 --- root description after Blizzard has built it, and may append to it (the
---- Player ratings tab's Set Note). Appended, because Menu.ModifyMenu runs after
---- Blizzard's generator (Menu.lua:2751-2764), so they come last.
+--- Player ratings tab's Rate a player). Appended, because Menu.ModifyMenu
+--- runs after Blizzard's generator (Menu.lua:2751-2764), so they come last.
 ---
 --- TAINT, stated rather than hidden: the menu is built in our tainted stack,
---- as core/listpanel.lua's copy of Blizzard's search-entry menu is. The one
---- entry that breaks is Copy Character Name, which opens our copy popup
---- instead (below).
+--- as core/listpanel.lua's copy of Blizzard's search-entry menu is. Two
+--- entries break: Copy Character Name, which opens our copy popup instead, and
+--- Whisper, which opens our whisper popup instead (both below).
 function Row.OpenMenu(row, name, fields, addEntries)
 	name = LFGF.Readable(name, nil)
 	if name == nil then
@@ -438,9 +438,9 @@ end
 --- words, its place and its CanShow (not shown for yourself or a Battle.net
 --- account, UnitPopupSharedButtonMixins.lua:1529-1536), and opens our popup
 --- (LFGF.ShowCopyCharacterName, core/main.lua) with the name in a box, for the
---- player's own Ctrl+C. The popup is the same kind Set Note opens from this
---- menu, and nothing new is written on Blizzard's side: the description was
---- built in our call, and the entry was greyed out the same way before
+--- player's own Ctrl+C. The popup is the same kind Rate a player opens from
+--- this menu, and nothing new is written on Blizzard's side: the description
+--- was built in our call, and the entry was greyed out the same way before
 --- (SetEnabled, :830).
 ---
 --- THE NAME IS THE ONE THE LIST HANDED OVER (MENU_FULL_NAME), not
@@ -510,8 +510,45 @@ local function AddWoWFriend(rootDescription, name)
 	end), 2)
 end
 
---- The one modifier: Copy Character Name opens our copy popup, Add WoW Friend
---- goes first, then the entries the list asked for.
+--- Make Blizzard's Whisper open LFG Forever's whisper popup, while Whisper in
+--- a popup is on.
+---
+--- BLIZZARD'S CLICK TAINTS THE CHAT. UnitPopupWhisperButtonMixin:OnClick calls
+--- ChatFrameUtil.SendTell (UnitPopupSharedButtonMixins.lua:494-514), and the
+--- menu was opened from our click, so the chat box opens in our tainted stack
+--- and Blizzard's chat-box state is left written by this addon: a player's
+--- whisper then failed in HistoryKeeper.lua:9 (.claude/rules/chat-box-taint.md,
+--- .claude/rules/whisper-popup.md).
+---
+--- THE SAME LEVER AS COPY CHARACTER NAME (above): a new responder, matched on
+--- Blizzard's own label (WHISPER), so the entry keeps its words, its place and
+--- its CanShow. The name is the list's own (MENU_FULL_NAME); one that cannot
+--- be keyed greys the entry out. The menu closes on the click.
+---
+--- WHILE THE SETTING IS OFF, nothing here runs and Blizzard's click stays, as
+--- the setting's tooltip says. Read each time a menu is built.
+local function OfferWhisperPopup(rootDescription, name)
+	if not LFGF.WhisperInPopup() then
+		return
+	end
+	for _, elementDescription in rootDescription:EnumerateElementDescriptions() do
+		if MenuUtil.GetElementText(elementDescription) == WHISPER then
+			if LFGF.PlayerKey(name) == nil then
+				elementDescription:SetEnabled(false)
+			else
+				elementDescription:SetResponder(function()
+					LFGF.ShowWhisperPopup(name)
+					return MenuResponse.Close
+				end)
+			end
+			return
+		end
+	end
+end
+
+--- The one modifier: Copy Character Name opens our copy popup, Whisper our
+--- whisper popup, Add WoW Friend goes first, then the entries the list asked
+--- for.
 ---
 --- SCOPED BY THE MARKER, and that is the important part. A modifier registered
 --- for this tag fires for EVERY FRIEND menu in the game -- the friends list, a
@@ -523,6 +560,7 @@ local function ModifyOurMenu(_, rootDescription, contextData)
 		return
 	end
 	OfferCopyCharacterName(rootDescription, contextData[MENU_FULL_NAME])
+	OfferWhisperPopup(rootDescription, contextData[MENU_FULL_NAME])
 	AddWoWFriend(rootDescription, contextData[MENU_FULL_NAME])
 	local addEntries = contextData[MENU_ENTRIES]
 	if addEntries then

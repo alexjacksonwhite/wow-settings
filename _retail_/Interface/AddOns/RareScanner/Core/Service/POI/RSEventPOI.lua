@@ -20,6 +20,7 @@ local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 local RSUtils = private.ImportLib("RareScannerUtils")
+local RSIcons = private.ImportLib("RareScannerIcons")
 
 -- RareScanner services
 local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker")
@@ -56,13 +57,13 @@ function RSEventPOI.GetEventPOI(eventID, mapID, eventInfo, alreadyFoundInfo)
 	
 	-- Textures
 	if (POI.isCompleted) then
-		POI.Texture = RSConstants.BLUE_EVENT_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetEventIcon(RSConstants.BLUE_EVENT_ICON)
 	elseif (RSRecentlySeenTracker.IsRecentlySeen(eventID, POI.x, POI.y)) then
-		POI.Texture = RSConstants.PINK_EVENT_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetEventIcon(RSConstants.PINK_EVENT_ICON)
 	elseif (not POI.isDiscovered) then
-		POI.Texture = RSConstants.RED_EVENT_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetEventIcon(RSConstants.RED_EVENT_ICON)
 	else
-		POI.Texture = RSConstants.NORMAL_EVENT_TEXTURE
+		POI.Texture, POI.TexCoords = RSIcons.GetEventIcon(RSConstants.NORMAL_EVENT_ICON)
 	end
 	
 	-- Mini icons

@@ -269,19 +269,46 @@ function QuestieCompat.GetContainerItemInfo(bagID, slot)
     error(errorMsg, 2)
 end
 
+---@type table<ItemId, boolean>
+local lootableItemCache = {}
+
+---Whether the item can be opened with a right click ("Right Click to Open"). Needs the item to be in the bags.
+---The result is a fixed item property, so it is cached once the item was found.
+---@param itemId ItemId
+---@return boolean isLootable
+function QuestieCompat.IsItemLootable(itemId)
+    if lootableItemCache[itemId] ~= nil then
+        return lootableItemCache[itemId]
+    end
+
+    local lastBag = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4
+    for bagId = 0, lastBag do
+        for slot = 1, QuestieCompat.GetContainerNumSlots(bagId) do
+            local _, _, _, _, _, lootable, _, _, _, slotItemId = QuestieCompat.GetContainerItemInfo(bagId, slot)
+            if slotItemId == itemId then
+                lootableItemCache[itemId] = lootable == true
+                return lootableItemCache[itemId]
+            end
+        end
+    end
+
+    return false
+end
+
 ---[Documentation](https://warcraft.wiki.gg/wiki/API_GetItemCooldown)
 ---Returns an item's cooldown start time, duration, and enabled flag.
 ---@param itemID number The item ID.
 ---@return number? startTime Cooldown start (GetTime units), or zero when no cooldown.
 ---@return number? duration Cooldown seconds, or zero when no cooldown.
----@return number|boolean|nil enable Numeric 1/0 on the container/legacy paths; boolean on the C_Item fallback.
+---@return number? enable 1 when the cooldown timer is enabled, otherwise 0.
 function QuestieCompat.GetItemCooldown(itemID)
     if C_Container and C_Container.GetItemCooldown then
         return C_Container.GetItemCooldown(itemID)
     elseif C_Item and C_Item.GetItemCooldown then
-        -- Forever's C_Item API returns a boolean flag, unlike C_Container's number.
-        -- Forwarded unchanged here; TrackerItemButton currently expects numeric 1.
-        return C_Item.GetItemCooldown(itemID)
+        -- C_Item returns the flag as a boolean, unlike C_Container's number (forever 1.60.1.71139
+        -- ItemDocumentation.lua and ContainerDocumentation.lua). Callers compare it against 1.
+        local startTime, duration, enabled = C_Item.GetItemCooldown(itemID)
+        return startTime, duration, enabled and 1 or 0
     else
         return GetItemCooldown(itemID)
     end
@@ -929,23 +956,55 @@ function QuestieCompat.GetSkillLineInfo(index)
 end
 
 ---Expands all skill line headers, so their skill lines are listed.
+---@return table<string, boolean> collapsedHeaders The names of the headers that were collapsed, to pass to CollapseSkillHeaders.
 function QuestieCompat.ExpandAllSkillHeaders()
+    local collapsedHeaders = {}
     if C_SkillInfo and C_SkillInfo.ExpandSkillHeader then
         -- Back to front: expanding a header adds lines after it and would shift the indices still to check.
         for index = C_SkillInfo.GetNumSkillLines(), 1, -1 do
             local skillLine = C_SkillInfo.GetSkillLineInfo(index)
             if skillLine and skillLine.isHeader and skillLine.isCollapsed then
+                collapsedHeaders[skillLine.name] = true
                 C_SkillInfo.ExpandSkillHeader(index)
             end
         end
-        return
+        return collapsedHeaders
     end
     -- Expanding fires SKILL_LINES_CHANGED, which updates the professions again, so only expand when needed.
+    local needsExpanding = false
     for index = 1, GetNumSkillLines() do
-        local _, isHeader, isExpanded = GetSkillLineInfo(index)
+        local name, isHeader, isExpanded = GetSkillLineInfo(index)
         if isHeader and (not isExpanded) then
-            ExpandSkillHeader(0)
-            return
+            collapsedHeaders[name] = true
+            needsExpanding = true
+        end
+    end
+    if needsExpanding then
+        ExpandSkillHeader(0)
+    end
+    return collapsedHeaders
+end
+
+---Collapses the headers ExpandAllSkillHeaders expanded.
+---@param collapsedHeaders table<string, boolean>
+function QuestieCompat.CollapseSkillHeaders(collapsedHeaders)
+    if next(collapsedHeaders) == nil then
+        return
+    end
+    if C_SkillInfo and C_SkillInfo.CollapseSkillHeader then
+        -- Back to front: collapsing a header removes lines after it and would shift the indices still to check.
+        for index = C_SkillInfo.GetNumSkillLines(), 1, -1 do
+            local skillLine = C_SkillInfo.GetSkillLineInfo(index)
+            if skillLine and skillLine.isHeader and collapsedHeaders[skillLine.name] then
+                C_SkillInfo.CollapseSkillHeader(index)
+            end
+        end
+    elseif CollapseSkillHeader then
+        for index = GetNumSkillLines(), 1, -1 do
+            local name, isHeader = GetSkillLineInfo(index)
+            if isHeader and collapsedHeaders[name] then
+                CollapseSkillHeader(index)
+            end
         end
     end
 end
@@ -1389,23 +1448,6 @@ function QuestieCompat.IsQuestWatched(questLogIndex)
     return false
 end
 
-
-------------------------------------------
--- Early library bridge
-------------------------------------------
-
----Makes a texture grayscale, or restores its original colors.
----@param texture Texture
----@param desaturated boolean
-function QuestieCompat.SetDesaturation(texture, desaturated)
-    texture:SetDesaturated(desaturated)
-end
-
-if isForever then
-    -- AceGUI checkboxes still call this global. Install before embedded libraries without replacing a native helper.
-    SetDesaturation = SetDesaturation or QuestieCompat.SetDesaturation
-end
-
 ---Returns whether an addon is loaded or loading, and whether loading has finished.
 ---@param addon string|number Addon folder name or 1-based addon-list index; use names for Blizzard addons.
 ---@return boolean loadedOrLoading
@@ -1426,6 +1468,30 @@ function QuestieCompat.GetAddOnMetadata(addon, field)
         return C_AddOns.GetAddOnMetadata(addon, field)
     end
     return GetAddOnMetadata(addon, field)
+end
+
+---Send immediately or drop the message during chat lockdown. A retry could reach a different group.
+---@param message string Final text, including any announcement marker.
+---@param channel "PARTY"|"INSTANCE_CHAT"|"RAID"|"EMOTE"
+---@param trigger string Diagnostic label for the action that requested the send.
+---@return boolean attempted False when suppressed. True does not confirm delivery.
+function QuestieCompat.SendPlayerChat(message, channel, trigger)
+    Questie.Debug(Questie.DEBUG_DEVELOP, "[QuestieCompat.SendPlayerChat]", trigger, message)
+
+    -- On Forever 71427 chat locked before combat and cleared while combat continued.
+    -- ChatInfoDocumentation lists the query on Era, Anniversary, Titan, Mists and Forever. Cata 4.4.2 lacks it.
+    local inChatLockdown = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    local locked = inChatLockdown and inChatLockdown()
+    TaintWatch.TraceChatSend(trigger, channel, locked)
+    if locked then
+        return false
+    end
+
+    -- On the same five clients, Deprecated_ChatInfo.lua defines the global only with loadDeprecationFallbacks.
+    -- Cata 4.4.2 still uses the global in ChatFrame.lua.
+    local sendChatMessage = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+    sendChatMessage(message, channel)
+    return true
 end
 
 ---Registers a callback that can hide or rewrite chat messages before display.

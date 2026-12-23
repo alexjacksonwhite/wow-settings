@@ -91,6 +91,16 @@ do -- TradeSkill Functionality
 		end
 		-- Hunter Only (Beast Training)
 		if app.ClassIndex == 3 then cache[261] = 1; end
+		-- Skills which aren't professions but are learned as a spell (e.g. Riding and the racial riding skills such as
+		-- Undead Horsemanship (554 => 10906)), so that Things requiring them count the skill as known
+		local skillToSpell, IsSpellKnownHelper = app.SkillDB.SkillToSpell, app.IsSpellKnownHelper;
+		if skillToSpell and IsSpellKnownHelper then
+			for skillID,spellID in pairs(skillToSpell) do
+				if not cache[skillID] and IsSpellKnownHelper(spellID) then
+					cache[skillID] = true;
+				end
+			end
+		end
 		-- app.PrintDebug("RefreshTradeSkillCache");
 		local prof1, prof2, archaeology, fishing, cooking, firstAid = GetProfessions();
 		for i,j in ipairs({prof1 or 0, prof2 or 0, archaeology or 0, fishing or 0, cooking or 0, firstAid or 0}) do
@@ -170,6 +180,19 @@ do -- TradeSkill Functionality
 	end)
 end -- TradeSkill Functionality
 
+-- The window is created before ATT has finished loading (Preload), and the searches which build its list need the
+-- loaded database. A profession opened before then is refreshed once ATT is ready
+local IsATTReady, RefreshWhenReady
+app.AddEventHandler("OnReady", function()
+	IsATTReady = true
+	if RefreshWhenReady then
+		local window = RefreshWhenReady
+		RefreshWhenReady = nil
+		if C_TradeSkillUI.IsTradeSkillReady and not C_TradeSkillUI.IsTradeSkillReady() then return end
+		window:RefreshRecipes(true)
+	end
+end)
+
 app:CreateWindow("Tradeskills", {
 	SettingsGroup = "Professions",
 	Commands = { "attskills" },
@@ -196,6 +219,22 @@ app:CreateWindow("Tradeskills", {
 		}))
 
 		local MissingRecipes = {}
+		-- The harvested ReagentsDB in the Saved Variables, to replace the content of ReagentsDB.Retail.lua. It uses the readable
+		-- format of that file, [reagentItemID][recipeID] = { craftedItemID, reagentCount }, and starts with everything already known.
+		-- nil until something is harvested (/att harvest-reagents, or opening a profession while debugging)
+		local HarvestedReagents
+		local function StartReagentHarvest()
+			if HarvestedReagents then return end
+			HarvestedReagents = {}
+			for reagentItemID,recipes in pairs(app.ReagentsDB) do
+				local harvested = {}
+				for recipeID,info in pairs(recipes) do
+					harvested[recipeID] = { app.UnpackReagent(info) }
+				end
+				HarvestedReagents[reagentItemID] = harvested
+			end
+			app.LocalizeGlobal("AllTheThingsHarvestItems", true).ReagentsDB = HarvestedReagents
+		end
 		-- Adds the pertinent information about a given recipeID to the reagentcache
 		local function CacheRecipeSchematic(recipeID)
 			local schematic = C_TradeSkillUI_GetRecipeSchematic(recipeID, false);
@@ -241,7 +280,7 @@ app:CreateWindow("Tradeskills", {
 						-- 	reagentItemID = salvageItemID
 						-- 	-- only requirement is Reagent -> Recipe -> Crafted | Reagent Count
 						-- 	-- Minimum Structure
-						-- 	-- reagentCache[reagentItemID][<recipeID>] = { craftedItemID, reagentCount }
+						-- 	-- reagentCache[reagentItemID][<recipeID>] = app.PackReagent(craftedItemID, reagentCount)
 						-- 	if reagentItemID then
 						-- 		itemRecipes = reagentCache[reagentItemID];
 						-- 		if not itemRecipes then
@@ -250,7 +289,7 @@ app:CreateWindow("Tradeskills", {
 						-- 		end
 						-- 		-- app.PrintDebug("Reagent",reagentItemID,"x 5 =>",craftedItemID,"via",app:SearchLink(cachedRecipe))
 						-- 		-- Salvage recipes are always '5' per
-						-- 		itemRecipes[recipeID] = { craftedItemID, 5 };
+						-- 		itemRecipes[recipeID] = app.PackReagent(craftedItemID, 5);
 						-- 	end
 						-- end
 						return
@@ -275,7 +314,7 @@ app:CreateWindow("Tradeskills", {
 						reagentItemID = reagentSlotSchematic.itemID;
 						-- only requirement is Reagent -> Recipe -> Crafted | Reagent Count
 						-- Minimum Structure
-						-- reagentCache[reagentItemID][<recipeID>] = { craftedItemID, reagentCount }
+						-- reagentCache[reagentItemID][<recipeID>] = app.PackReagent(craftedItemID, reagentCount)
 						if reagentItemID then
 							itemRecipes = reagentCache[reagentItemID];
 							if not itemRecipes then
@@ -283,19 +322,26 @@ app:CreateWindow("Tradeskills", {
 								reagentCache[reagentItemID] = itemRecipes;
 							end
 							-- app.PrintDebug("Reagent",reagentItemID,"x",reagentCount,"=>",craftedItemID,"via",recipeID)
-							itemRecipes[recipeID] = { craftedItemID, reagentCount };
+							itemRecipes[recipeID] = app.PackReagent(craftedItemID, reagentCount);
+							if HarvestedReagents then
+								itemRecipes = HarvestedReagents[reagentItemID];
+								if not itemRecipes then
+									itemRecipes = { };
+									HarvestedReagents[reagentItemID] = itemRecipes;
+								end
+								itemRecipes[recipeID] = { craftedItemID, reagentCount };
+							end
 						end
 					end
 				end
 			end
 		end
 		local function HarvestRecipes()
-			local reagentsDB = app.LocalizeGlobal("AllTheThingsHarvestItems", true)
-			reagentsDB.ReagentsDB = app.ReagentsDB
+			StartReagentHarvest()
 			local Runner = self:GetRunner()
 			Runner.SetPerFrame(100);
 			local Run = Runner.Run;
-			for spellID,data in pairs(app.GetFieldContainer("spellID")) do
+			for spellID in app.CachedFieldIDs("spellID") do
 				Run(CacheRecipeSchematic, spellID);
 			end
 			Runner.OnEnd(function()
@@ -335,8 +381,7 @@ app:CreateWindow("Tradeskills", {
 			if not updates.Recipes then
 				-- app.PrintDebug("UpdateLearnedRecipes",self.lastTradeSkillID)
 				if app.Debugging then
-					local reagentsDB = app.LocalizeGlobal("AllTheThingsHarvestItems", true)
-					reagentsDB.ReagentsDB = app.ReagentsDB
+					StartReagentHarvest()
 				end
 				updates.Recipes = true;
 				wipe(MissingRecipes)
@@ -474,6 +519,10 @@ app:CreateWindow("Tradeskills", {
 		self.RefreshRecipes = function(self, doUpdate)
 			-- If it's not yours, don't take credit for it.
 			if C_TradeSkillUI_IsTradeSkillLinked() or C_TradeSkillUI_IsTradeSkillGuild() then return; end
+			if not IsATTReady then
+				RefreshWhenReady = self
+				return
+			end
 
 			if app.Settings.Collectibles.Recipes then
 				-- app.PrintDebug("RefreshRecipes")
@@ -694,6 +743,7 @@ app:CreateWindow("Tradeskills", {
 			self:RefreshRecipes(true)
 		end
 		handlers.TRADE_SKILL_CLOSE = function(self)
+			RefreshWhenReady = nil
 			self:SetVisible(false)
 		end
 		handlers.GARRISON_TRADESKILL_NPC_CLOSED = handlers.TRADE_SKILL_CLOSE

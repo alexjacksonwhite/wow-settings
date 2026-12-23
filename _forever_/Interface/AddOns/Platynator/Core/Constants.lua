@@ -17,6 +17,7 @@ addonTable.Constants = {
   IsCVarsBack = C_CVar.GetCVarInfo("nameplateMotionSpeed") ~= nil,
   IsSecretsActive = C_Secrets and C_Secrets.HasSecretRestrictions() or false,
   IsPixelPerfectPlus = PixelUtil.SetRoundLayoutToNearestPixelRecursively,
+  IsPrivateSVs = build >= 120200,
 
   DeathKnightMaxRunes = 6,
 
@@ -100,6 +101,7 @@ addonTable.Constants.PowerMap = {
   [Enum.PowerType.Mana] = "mana",
   [Enum.PowerType.Rage] = "rage",
   [Enum.PowerType.Energy] = "energy",
+  [Enum.PowerType.Focus] = "focus",
 }
 
 addonTable.Constants.DefaultRange = {

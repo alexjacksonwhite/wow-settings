@@ -16,6 +16,7 @@ local STACK_SPACING = 32
 local FRAME_PADDING = 12
 local BUTTON_HEIGHT = 24
 local BUTTON_TOP_MARGIN = 16
+local TEXT_HEIGHT_PADDING = 2
 
 
 
@@ -91,7 +92,7 @@ function PopupDialog:SetMessage(message)
 		:SetText(message)
 		:GetStringHeight()
 	-- Set the new height to fit the message
-	self:SetHeight(FRAME_PADDING * 2 + BUTTON_HEIGHT + BUTTON_TOP_MARGIN + stringHeight)
+	self:SetHeight(FRAME_PADDING * 2 + BUTTON_HEIGHT + BUTTON_TOP_MARGIN + stringHeight + TEXT_HEIGHT_PADDING)
 	self:Draw()
 	return self
 end

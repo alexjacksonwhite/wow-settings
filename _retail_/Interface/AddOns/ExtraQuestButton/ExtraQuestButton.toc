@@ -1,6 +1,6 @@
-## Interface: 120105, 120107, 16001
+## Interface: 120107, 120200, 16001
 ## Author: p3lim
-## Version: 120100.73-Release
+## Version: 120107.74-Release
 ## Title: ExtraQuestButton
 ## Notes: An extra button for quest items!
 ## IconTexture: Interface\Icons\inv_gizmo_goblingtonkcontroller

@@ -8,10 +8,12 @@ local App = select(2, ...).App
 local L = App.Locale.GetTable()
 local Math = App:From("LibTSMUtil"):Include("Lua.Math")
 local Money = App:From("LibTSMUtil"):Include("UI.Money")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local Theme = App:From("LibTSMService"):Include("UI.Theme")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
-local HEADER_HEIGHT = 20
+local HEADER_HEIGHT = 24
 local HEADER_LINE_HEIGHT = 1
+local CONTENT_TOP_PADDING = 2
 local DIVIDER_LABEL_PADDING = 6
 local POSTING_HORIZONTAL_INSET = 4
 local POSTING_ROUNDED_INSET = 2
@@ -33,6 +35,7 @@ local DIVIDER_LABELS = {
 -- ============================================================================
 
 local ExistingAuctionsList = UIElements.Define("ExistingAuctionsList", "List")
+ExistingAuctionsList.ROW_HEIGHT = 24
 ExistingAuctionsList:_AddActionScripts("OnPostingMoved")
 
 
@@ -66,19 +69,19 @@ function ExistingAuctionsList:__init()
 	header:SetHeight(HEADER_HEIGHT)
 	header:TSMSubscribeBackdropColor(self:_GetOneShotPublisher("container/low"))
 	local headerPrice = self:_CreateFontString(header)
-	headerPrice:TSMSetFont("body/regular/x-small")
+	headerPrice:TSMSetFont("body/medium/small")
 	headerPrice:TSMSubscribeTextColor(self:_GetOneShotPublisher("on/surface"))
 	headerPrice:SetJustifyH("RIGHT")
 	headerPrice:SetPoint("TOPLEFT", colSpacing, 0)
 	headerPrice:SetPoint("BOTTOMRIGHT", header, "BOTTOM", -colSpacing / 2, 0)
-	headerPrice:SetText(L["Unit Price"])
+	headerPrice:SetText(GlobalStrings.Get("AUCTION_HOUSE_HEADER_UNIT_PRICE"))
 	local headerQuantity = self:_CreateFontString(header)
-	headerQuantity:TSMSetFont("body/regular/x-small")
+	headerQuantity:TSMSetFont("body/medium/small")
 	headerQuantity:TSMSubscribeTextColor(self:_GetOneShotPublisher("on/surface"))
 	headerQuantity:SetJustifyH("RIGHT")
 	headerQuantity:SetPoint("TOPLEFT", header, "TOP", colSpacing / 2, 0)
 	headerQuantity:SetPoint("BOTTOMRIGHT", -rightInset, 0)
-	headerQuantity:SetText(L["Quantity"])
+	headerQuantity:SetText(GlobalStrings.Get("AUCTION_HOUSE_QUANTITY_LABEL"))
 
 	local headerLine = self:_CreateTexture(self._hContent)
 	headerLine:SetPoint("TOPLEFT", 0, -HEADER_HEIGHT)
@@ -86,8 +89,8 @@ function ExistingAuctionsList:__init()
 	headerLine:SetHeight(HEADER_LINE_HEIGHT)
 	headerLine:TSMSubscribeColorTexture(self:_GetOneShotPublisher("outline/variant"))
 
-	self._vScrollFrame:SetPoint("TOPLEFT", 0, -HEADER_HEIGHT - HEADER_LINE_HEIGHT)
-	self._vScrollbar:SetPoint("TOPRIGHT", -Theme.GetScrollbarMargin(), -Theme.GetScrollbarMargin() - HEADER_HEIGHT - HEADER_LINE_HEIGHT)
+	self._vScrollFrame:SetPoint("TOPLEFT", 0, -HEADER_HEIGHT - HEADER_LINE_HEIGHT - CONTENT_TOP_PADDING)
+	self._vScrollbar:SetPoint("TOPRIGHT", -Theme.GetScrollbarMargin(), -Theme.GetScrollbarMargin() - HEADER_HEIGHT - HEADER_LINE_HEIGHT - CONTENT_TOP_PADDING)
 
 	self._posting, self._postingPrice, self._postingQuantity = self:_CreatePill("container/medium")
 	self._posting:EnableMouse(true)
@@ -177,11 +180,11 @@ function ExistingAuctionsList.__protected:_HandleRowAcquired(row)
 
 	local price = row:AddText("price")
 	price:SetHeight(self.ROW_HEIGHT)
-	price:TSMSetFont("numeric/regular/x-small")
+	price:TSMSetFont("numeric/regular/small")
 	price:SetJustifyH("RIGHT")
 	local quantity = row:AddText("quantity")
 	quantity:SetHeight(self.ROW_HEIGHT)
-	quantity:TSMSetFont("numeric/regular/x-small")
+	quantity:TSMSetFont("numeric/regular/small")
 	quantity:SetJustifyH("RIGHT")
 	local rowFrame = price:GetParent()
 	price:SetPoint("LEFT", colSpacing, 0)
@@ -191,7 +194,7 @@ function ExistingAuctionsList.__protected:_HandleRowAcquired(row)
 
 	local dividerLabel = row:AddText("dividerLabel")
 	dividerLabel:SetHeight(self.ROW_HEIGHT)
-	dividerLabel:TSMSetFont("body/regular/x-small")
+	dividerLabel:TSMSetFont("body/regular/small")
 	dividerLabel:TSMSetTextColor("on/surface/low")
 	dividerLabel:SetJustifyH("CENTER")
 	dividerLabel:SetPoint("CENTER")
@@ -481,14 +484,14 @@ function ExistingAuctionsList.__private:_CreatePill(backgroundColor)
 	handle:TSMSubscribeVertexColor(self:_GetOneShotPublisher("on/surface"))
 	handle:SetPoint("LEFT", POSTING_ROUNDED_INSET + colSpacing / 2, 0)
 	local price = self:_CreateFontString(frame)
-	price:TSMSetFont("numeric/regular/x-small")
+	price:TSMSetFont("numeric/regular/small")
 	price:TSMSubscribeTextColor(self:_GetOneShotPublisher("on/surface"))
 	price:SetJustifyH("RIGHT")
 	price:SetHeight(self.ROW_HEIGHT)
 	price:SetPoint("LEFT", colSpacing - POSTING_HORIZONTAL_INSET, 0)
 	price:SetPoint("RIGHT", frame, "CENTER", -colSpacing / 2, 0)
 	local quantity = self:_CreateFontString(frame)
-	quantity:TSMSetFont("numeric/regular/x-small")
+	quantity:TSMSetFont("numeric/regular/small")
 	quantity:TSMSubscribeTextColor(self:_GetOneShotPublisher("on/surface"))
 	quantity:SetJustifyH("RIGHT")
 	quantity:SetHeight(self.ROW_HEIGHT)

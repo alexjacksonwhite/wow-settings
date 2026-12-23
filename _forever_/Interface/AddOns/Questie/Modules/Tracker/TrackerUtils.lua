@@ -53,23 +53,18 @@ local DistanceUtils = QuestieLoader:ImportModule("DistanceUtils")
 local QuestieLib = QuestieLoader:ImportModule("QuestieLib")
 ---@type l10n
 local l10n = QuestieLoader:ImportModule("l10n")
----@type QuestieWaypoints
-local QuestieWaypoints = QuestieLoader:ImportModule("QuestieWaypoints")
+---@type MapIconFlash
+local MapIconFlash = QuestieLoader:ImportModule("MapIconFlash")
 
 
 local IsAddOnLoaded = QuestieCompat.IsAddOnLoaded
 local GetItemCount = QuestieCompat.GetItemCount
 local GetItemSpell = QuestieCompat.GetItemSpell
 local IsEquippableItem = QuestieCompat.IsEquippableItem
+local IsItemLootable = QuestieCompat.IsItemLootable
 
 local tinsert = table.insert
 
-local objectiveFlashTicker
--- Time between two steps of the map icon flash animation.
-local FLASH_STEP_SECONDS = 0.065
----@type table<number, table> Icons of the running flash, to restore their size when a new flash starts.
-local flashingIcons = {}
-local zoneCache = {}
 -- Runs while the tracker sort depends on the player's position.
 local movementTicker
 
@@ -178,10 +173,11 @@ function TrackerUtils.SetQuestTomTomTarget(questId, expectedQuest)
     return true
 end
 
----Opens the world map on the zone of the quest's nearest objective or finisher and flashes the quest's icons.
+---Open the zone of the nearest objective or finisher. Focus pulses all of this quest's world icons,
+---leaving the rest of the map visible. Explicit finisher navigation still isolates its selection.
 ---@param questId QuestId
----@param expectedQuest Quest? Original quest captured by the initiating row.
----@return boolean
+---@param expectedQuest? Quest @Original quest captured by the initiating row.
+---@return boolean @False if navigation is unavailable, no spawn was found or the map could not open.
 function TrackerUtils.ShowQuestOnMap(questId, expectedQuest)
     local quest, capabilities = TrackerMapEligibility.RefreshAndGetCapabilities(questId, expectedQuest)
     if not (capabilities and capabilities.canNavigateQuest) then
@@ -192,11 +188,9 @@ function TrackerUtils.ShowQuestOnMap(questId, expectedQuest)
         return false
     end
     if (not QuestieCompat.OpenWorldMap(ZoneDB:GetUiMapIdByAreaId(zone))) then
-        -- Flashing hides all other icons, which must not happen on a map that did not switch.
         return false
     end
-    -- FlashFinisher flashes all map icons of a quest, not only its finisher.
-    TrackerUtils:FlashFinisher(capabilities.quest)
+    MapIconFlash.Pulse(QuestieMap:GetFramesForQuest(questId))
     return true
 end
 
@@ -244,68 +238,6 @@ function TrackerUtils:ShowFinisherOnMap(quest)
     end
 end
 
----Calls the callback for every world map icon, including townsfolk icons, but skips minimap icons.
----@param callback fun(icon: table)
-local function _ForEachFlashableIcon(callback)
-    for _, framelist in pairs(QuestieMap.questIdFrames) do
-        for _, frameName in pairs(framelist) do
-            local icon = _G[frameName]
-            if icon and (not icon.miniMapIcon) then
-                callback(icon)
-            end
-        end
-    end
-    for _, townsfolk in pairs(QuestieMap.manualFrames or {}) do
-        for _, framelist in pairs(townsfolk) do
-            for _, frameName in pairs(framelist) do
-                local icon = _G[frameName]
-                if icon and (not icon.miniMapIcon) then
-                    callback(icon)
-                end
-            end
-        end
-    end
-end
-
----Hides townsfolk icons while a flash runs; _StopFlash shows them again.
-local function _HideManualIconsForFlash()
-    for _, townsfolk in pairs(QuestieMap.manualFrames or {}) do
-        for _, framelist in pairs(townsfolk) do
-            for _, frameName in pairs(framelist) do
-                local icon = _G[frameName]
-                if icon and (not icon.miniMapIcon) and icon:IsShown() then
-                    icon._hidden_by_flash = true
-                    icon:Hide()
-                end
-            end
-        end
-    end
-end
-
----Ends a running flash right away, so a new flash starts from the icons' real sizes and visibility.
-local function _StopFlash()
-    if (not objectiveFlashTicker) then
-        return
-    end
-    objectiveFlashTicker:Cancel()
-    objectiveFlashTicker = nil
-    for _, frame in pairs(flashingIcons) do
-        if frame._size then
-            frame:SetWidth(frame._size)
-            frame:SetHeight(frame._size)
-            frame._size = nil
-        end
-    end
-    flashingIcons = {}
-    _ForEachFlashableIcon(function(icon)
-        if icon._hidden_by_flash then
-            icon._hidden_by_flash = nil
-            icon:Show()
-        end
-    end)
-    QuestieWaypoints.SetSolo(nil)
-end
-
 ---@param objective table The table provided by QuestieDB.GetQuest(questId).Objectives[objective]
 function TrackerUtils:FlashObjective(objective)
     TrackerUtils:FlashObjectives({objective})
@@ -314,202 +246,35 @@ end
 ---Flashes the map icons of all given objectives together, hiding every other icon during the flash.
 ---@param objectives table[] Tables provided by QuestieDB.GetQuest(questId).Objectives
 function TrackerUtils:FlashObjectives(objectives)
-    local hasSpawned = false
+    local frames = {}
     for _, objective in pairs(objectives) do
-        if objective.AlreadySpawned and next(objective.AlreadySpawned) then
-            hasSpawned = true
-            break
+        for _, spawn in pairs(objective.AlreadySpawned or {}) do
+            for _, frame in pairs(spawn.mapRefs or {}) do
+                tinsert(frames, frame)
+            end
         end
     end
-    if hasSpawned then
-        _StopFlash()
-        _HideManualIconsForFlash()
-        local toFlash = {}
-        -- ugly code
-        for _, framelist in pairs(QuestieMap.questIdFrames) do
-            for _, frameName in pairs(framelist) do
-                local icon = _G[frameName]
-                if not icon.miniMapIcon then
-                    -- todo: move into frame.session
-                    if icon:IsShown() then
-                        icon._hidden_by_flash = true
-                        icon:Hide()
-                    end
-                end
-            end
-        end
-
-
-        -- Only the flashed objectives' patrol paths show during the flash.
-        local flashedData = {}
-        -- A frame shared by two objectives must be resized once per tick, not twice.
-        local queued = {}
-        for _, objective in pairs(objectives) do
-            for _, spawn in pairs(objective.AlreadySpawned or {}) do
-                if spawn.mapRefs then
-                    for _, frame in pairs(spawn.mapRefs) do
-                        if not queued[frame] then
-                            queued[frame] = true
-                            tinsert(toFlash, frame)
-                            if frame._hidden_by_flash then
-                                frame:Show()
-                            end
-
-                            -- todo: move into frame.session
-                            frame._hidden_by_flash = nil
-                            frame._size = frame:GetWidth()
-
-                            if frame.data then
-                                flashedData[frame.data] = true
-                            end
-                        end
-                    end
-                end
-            end
-        end
-        QuestieWaypoints.SetSolo(flashedData)
-        local flashW = 1
-        local flashB = true
-        local flashDone = 0
-        flashingIcons = toFlash
-        local ticker
-        ticker = C_Timer.NewTicker(FLASH_STEP_SECONDS, function()
-            for _, frame in pairs(toFlash) do
-                frame:SetWidth(frame._size + flashW)
-                frame:SetHeight(frame._size + flashW)
-            end
-            if flashB then
-                if flashW < 10 then
-                    flashW = flashW + (16 - flashW) / 2 + 0.06
-                    if flashW >= 9.5 then
-                        flashB = false
-                    end
-                end
-            else
-                if flashW > 0 then
-                    flashW = flashW - 2
-                    --flashW = (flashW + (-flashW) / 3) - 0.06
-                    if flashW < 1 then
-                        --flashW = 0
-                        flashB = true
-                        -- ugly code
-                        if flashDone > 0 then
-                            C_Timer.After(0.1, function()
-                                if objectiveFlashTicker ~= ticker then
-                                    return
-                                end
-                                ticker:Cancel()
-                                for _, frame in pairs(toFlash) do
-                                    frame:SetWidth(frame._size)
-                                    frame:SetHeight(frame._size)
-                                    frame._size = nil
-                                end
-                            end)
-                            C_Timer.After(0.5, function()
-                                if objectiveFlashTicker == ticker then
-                                    _StopFlash()
-                                end
-                            end)
-                        end
-                        flashDone = flashDone + 1
-                    end
-                end
-            end
-        end)
-        objectiveFlashTicker = ticker
+    if #frames > 0 then
+        MapIconFlash.Flash(frames)
     end
 end
 
 ---@param quest table The table provided by QuestieDB.GetQuest(questId)
 function TrackerUtils:FlashFinisher(quest)
-    _StopFlash()
-    _HideManualIconsForFlash()
-    local toFlash = {}
-    -- Only the flashed quest's patrol paths show during the flash.
-    local flashedData = {}
-    -- ugly code
-    for questId, framelist in pairs(QuestieMap.questIdFrames) do
-        if questId ~= quest.Id then
-            for _, frameName in pairs(framelist) do
-                local icon = _G[frameName]
-                if not icon.miniMapIcon then
-                    -- todo: move into frame.session
-                    if icon:IsShown() then
-                        icon._hidden_by_flash = true
-                        icon:Hide()
-                    end
-                end
-            end
-        else
-            for _, frameName in pairs(framelist) do
-                local icon = _G[frameName]
-                if not icon.miniMapIcon then
-                    icon._size = icon:GetWidth()
-                    tinsert(toFlash, icon)
-                    if icon.data then
-                        flashedData[icon.data] = true
-                    end
-                end
-            end
+    local frames = {}
+    for _, frameName in pairs(QuestieMap.questIdFrames[quest.Id] or {}) do
+        local icon = _G[frameName]
+        if icon and (not icon.miniMapIcon) then
+            tinsert(frames, icon)
         end
     end
-    QuestieWaypoints.SetSolo(flashedData)
-
-    local flashW = 1
-    local flashB = true
-    local flashDone = 0
-    flashingIcons = toFlash
-    local ticker
-    ticker = C_Timer.NewTicker(FLASH_STEP_SECONDS, function()
-        for _, frame in pairs(toFlash) do
-            frame:SetWidth(frame._size + flashW)
-            frame:SetHeight(frame._size + flashW)
-        end
-        if flashB then
-            if flashW < 10 then
-                flashW = flashW + (16 - flashW) / 2 + 0.06
-                if flashW >= 9.5 then
-                    flashB = false
-                end
-            end
-        else
-            if flashW > 0 then
-                flashW = flashW - 2
-                --flashW = (flashW + (-flashW) / 3) - 0.06
-                if flashW < 1 then
-                    --flashW = 0
-                    flashB = true
-                    -- ugly code
-                    if flashDone > 0 then
-                        C_Timer.After(0.1, function()
-                            if objectiveFlashTicker ~= ticker then
-                                return
-                            end
-                            ticker:Cancel()
-                            for _, frame in pairs(toFlash) do
-                                frame:SetWidth(frame._size)
-                                frame:SetHeight(frame._size)
-                                frame._size = nil
-                            end
-                        end)
-                        C_Timer.After(0.5, function()
-                            if objectiveFlashTicker == ticker then
-                                _StopFlash()
-                            end
-                        end)
-                    end
-                    flashDone = flashDone + 1
-                end
-            end
-        end
-    end)
-    objectiveFlashTicker = ticker
+    MapIconFlash.Flash(frames)
 end
 
 ---@param itemId number
 ---@return boolean
 function TrackerUtils:IsQuestItemUsable(itemId)
-    if itemId and (GetItemSpell(itemId) or IsEquippableItem(itemId)) then
+    if itemId and (GetItemSpell(itemId) or IsEquippableItem(itemId) or IsItemLootable(itemId)) then
         return true
     end
 
@@ -517,11 +282,12 @@ function TrackerUtils:IsQuestItemUsable(itemId)
 end
 
 ---@param quest Quest
+---@param questLogIndex number? The quest's log index when the caller already knows it
 ---@return string|nil completionText Quest Completion text string or nil
-function TrackerUtils:GetCompletionText(quest)
+function TrackerUtils:GetCompletionText(quest, questLogIndex)
     local completionText
     if GetQuestLogCompletionText then
-        local questIndex = QuestieCompat.GetQuestLogIndexByID(quest.Id)
+        local questIndex = questLogIndex or QuestieCompat.GetQuestLogIndexByID(quest.Id)
         completionText = GetQuestLogCompletionText(questIndex)
     end
 
@@ -531,62 +297,6 @@ function TrackerUtils:GetCompletionText(quest)
         local descr = quest.Description[1]
         return descr
     end
-end
-
----@param zoneId number Zone ID number
----@return string @Zone Name (Localized) or l10n("Unknown Zone")
-local function GetZoneNameByIDFallback(zoneId)
-    if zoneCache[zoneId] then
-        return zoneCache[zoneId]
-    end
-
-    if zoneId <= 0 or type(zoneId) ~= "number" then
-        return l10n("Unknown Zone")
-    end
-
-    for _, zone in pairs(l10n.zoneLookup) do
-        if zone[zoneId] then
-            zoneCache[zoneId] = zone[zoneId]
-            return zoneCache[zoneId]
-        end
-    end
-
-    Questie.Debug(Questie.DEBUG_CRITICAL, "[GetZoneNameByIDFallback]: Unable to find a zone name for zoneId", zoneId)
-
-    return l10n("Unknown Zone")
-end
-
----@param zoneId number Zone ID number
----@return string @Zone Name (Localized)
-function TrackerUtils:GetZoneNameByID(zoneId)
-    if zoneCache[zoneId] then
-        return zoneCache[zoneId]
-    end
-
-    if C_Map.GetAreaInfo(zoneId) then
-        zoneCache[zoneId] = C_Map.GetAreaInfo(zoneId)
-    elseif ZoneDB:GetLocalizedDungeonName(zoneId) then
-        zoneCache[zoneId] = ZoneDB:GetLocalizedDungeonName(zoneId)
-    else
-        zoneCache[zoneId] = GetZoneNameByIDFallback(zoneId)
-    end
-
-    return zoneCache[zoneId]
-end
-
----@param catId number Catagory ID number
----@return string CatagoryName Catagory Name (Localized) or "Unknown Category"
-function TrackerUtils:GetCategoryNameByID(catId)
-    if zoneCache[catId] then
-        return zoneCache[catId]
-    end
-
-    if type(catId) == "number" and catId < 0 and type(l10n.questCategoryLookup[catId]) == "string" then
-        zoneCache[catId] = l10n(l10n.questCategoryLookup[catId])
-        return zoneCache[catId]
-    end
-
-    return "Unknown Category"
 end
 
 ---Clears Blizzard super tracking only when it points at the quest Questie focused, so other super tracking stays.
@@ -708,10 +418,10 @@ local function _GetZoneName(zoneOrSort, questId, nativeHeader)
             return l10n("Unknown Zone")
         elseif zoneOrSort > 0 then
             -- Valid ZoneID
-            zoneName = TrackerUtils:GetZoneNameByID(zoneOrSort)
+            zoneName = ZoneDB.GetZoneName(zoneOrSort)
         elseif (zoneOrSort) < 0 then
             -- Valid CategoryID
-            zoneName = TrackerUtils:GetCategoryNameByID(zoneOrSort)
+            zoneName = ZoneDB.GetCategoryName(zoneOrSort)
         else
             -- The quest has no explicit zone or category. Fallback to "Unknown Zone"
             zoneName = l10n("Unknown Zone")
@@ -767,14 +477,18 @@ local function _AddShownState(questDetails)
     end
 end
 
+-- Instances have no distances to follow, and a collapsed tracker shows no quests. Expanding or leaving sorts again.
+local function _CanFollowPlayer()
+    return Questie.db.char.isTrackerExpanded and (not IsInInstance())
+end
+
 ---Redraws the tracker every five seconds while the player is moving, so sorts that use the player's position stay current.
 local function _StartMovementTicker()
     Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerUtils:GetSortedQuestIds] - Proximity Timer Started!")
 
     local lastPosition
     movementTicker = C_Timer.NewTicker(5.0, function()
-        -- Instances have no distances to follow. The first sort after leaving starts a new ticker.
-        if IsInInstance() then
+        if (not _CanFollowPlayer()) then
             Questie.Debug(Questie.DEBUG_DEVELOP, "[TrackerUtils:GetSortedQuestIds] - Proximity Timer Stopped!")
             movementTicker:Cancel()
             movementTicker = nil
@@ -850,13 +564,14 @@ function TrackerUtils:GetSortedQuestIds()
     -- Add what the chosen sorts need beyond the quest itself
     local questSort, zoneSort = Sorter.GetSorts()
     local usesPlayerPosition = (questSort ~= nil and questSort.usesPlayerPosition) or (zoneSort ~= nil and zoneSort.usesPlayerPosition)
-    if usesPlayerPosition then
+    -- Instances have no distances to the quests outside, and measuring them is the most expensive part of a sort
+    if usesPlayerPosition and (not IsInInstance()) then
         _AddProximityDetails(shownQuestDetails)
     end
 
     -- Follow the player only while a sort depends on their position
     if usesPlayerPosition then
-        if (not movementTicker) and (not IsInInstance()) then
+        if (not movementTicker) and _CanFollowPlayer() then
             _StartMovementTicker()
         end
     elseif movementTicker then
@@ -935,9 +650,10 @@ end
 ---Owned, usable items the tracker shows buttons for, in button order. Reads bags, never frames.
 ---@param quest TrackerQuest
 ---@param complete number @0 if the quest is not complete, 1 if the quest is complete, -1 if the quest is failed
+---@param questLogIndex number? The quest's log index when the caller already knows it
 ---@return ItemId[] usableQuestItems
 ---@return ItemId? nativeItemId Blizzard's quest item, even when not owned. Its button skips the database item-class check.
-function TrackerUtils.GetQuestItemIds(quest, complete)
+function TrackerUtils.GetQuestItemIds(quest, complete, questLogIndex)
     local usableQuestItems = {}
     local nativeItemId
     local questComplete = complete == 1 or quest.isComplete == true
@@ -946,7 +662,7 @@ function TrackerUtils.GetQuestItemIds(quest, complete)
     -- It skips only the button's database item-class check. It must still be owned like other candidates:
     -- a primary button that fails to set up stops the rest, so an unowned native item would hide owned database items.
     if GetQuestLogSpecialItemInfo then
-        local index = QuestieCompat.GetQuestLogIndexByID(quest.Id)
+        local index = questLogIndex or QuestieCompat.GetQuestLogIndexByID(quest.Id)
         if index and index > 0 then
             local link, _, _, showWhenComplete = GetQuestLogSpecialItemInfo(index)
             nativeItemId = link and tonumber(link:match("item:(%d+)"))

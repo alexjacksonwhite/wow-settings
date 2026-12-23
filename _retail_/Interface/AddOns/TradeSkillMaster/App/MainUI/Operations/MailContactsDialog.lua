@@ -6,6 +6,7 @@
 
 local App = select(2, ...).App
 local L = App.Locale.GetTable()
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local Mail = App:From("LibTSMService"):Include("Mail")
 local UIElements = App:From("LibTSMUI"):Include("UIElements")
 local AddonSettings = App:From("LibTSMApp"):Include("Service.AddonSettings")
@@ -49,7 +50,7 @@ function MailContactsDialog:Acquire()
 	self:EnableDeletion("RECENT")
 	self:_AddMenuDialogCharacterRows("ALTS", L["Alts"], Mail.AltContactsIterator(private.settings.regionWide))
 	self:_AddMenuDialogCharacterRows("FRIENDS", L["Friends"], Mail.FriendContactsIterator())
-	self:_AddMenuDialogCharacterRows("GUILD", L["Guild"], Mail.GuildContactsIterator())
+	self:_AddMenuDialogCharacterRows("GUILD", GlobalStrings.Get("GUILD"), Mail.GuildContactsIterator())
 	self:SetDataUpdatesPaused(false)
 end
 

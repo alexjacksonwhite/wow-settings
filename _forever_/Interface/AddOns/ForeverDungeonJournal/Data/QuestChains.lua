@@ -8,6 +8,50 @@ FDJ.QUEST_PREREQ_CHAINS = {
 
 
 
+    [99602] = {
+        { id = 93314, name = "The Gods of the Summit" },
+        { id = 99600, name = "The Darkness Below" },
+    },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    [7509] = {
+        { id = 7507, name = "Nostro's Compendium" },
+        { id = 7508, name = "The Forging of Quel'Serrar" },
+    },
+
+
+
+
+
+
+    [97273] = {
+        { id = 97273001, name = "Sonya's Darkened Glaive", itemStep = true },
+        { id = 97269, name = "The Darkened Glaive" },
+        { id = 97272, name = "The Darkened Glaive" },
+    },
+    [97252] = {
+        { id = 97252001, name = "Corrupted Gemstone", itemStep = true },
+        { id = 96265, name = "Secret of the Barrow Deeps" },
+        { id = 96266, name = "Secret of the Barrow Deeps" },
+    },
+
+
+
     [96393] = {
         { id = 96391, name = "Underground Map" },
     },
@@ -433,7 +477,7 @@ FDJ.QUEST_PREREQ_CHAINS = {
         { id = 4808, name = "Felnok Steelspring" },
         { id = 4809, name = "Chillwind Horns" },
         { id = 4810, name = "Return to Tinkee" },
-        { id = 4907, name = "Tinkee Steamboil" },
+        { id = 4907, name = "Tinkee Steamboil", breadcrumb = true },
         { id = 4734, name = "Egg Freezing" },
     },
     [4974] = {
@@ -534,7 +578,7 @@ FDJ.QUEST_PREREQ_CHAINS = {
         { id = 4808, name = "Felnok Steelspring" },
         { id = 4809, name = "Chillwind Horns" },
         { id = 4810, name = "Return to Tinkee" },
-        { id = 4907, name = "Tinkee Steamboil" },
+        { id = 4907, name = "Tinkee Steamboil", breadcrumb = true },
         { id = 4734, name = "Egg Freezing" },
         { id = 4735, name = "Egg Collection" },
         { id = 5522, name = "Leonid Barthalomew" },
@@ -564,6 +608,19 @@ FDJ.QUEST_PREREQ_CHAINS = {
     },
     [97169] = {
         { id = 97168, name = "Material Assistance" },
+    },
+    [97185] = {
+        { id = 97174, name = "A Worthy Endeavor" },
+        { id = 97175, name = "Due Sacrifice" },
+        { id = 97177, name = "Acts of Mercy" },
+        { id = 97176, name = "Exorcising Terrordale" },
+        { id = 97178, name = "Ott of Tarren Mill" },
+        { id = 97179, name = "Collection of Goods" },
+        { id = 97180, name = "Ott's Finest Work" },
+        { id = 97186, name = "Manna-Enriched Horse Feed" },
+        { id = 97182, name = "An Offering of Vengeance" },
+        { id = 97183, name = "Blessed Arcanite Barding" },
+        { id = 97184, name = "The Divination Scryer" },
     },
     [5262] = {
         { id = 5251, name = "The Archivist" },
@@ -606,9 +663,123 @@ FDJ.QUEST_PREREQ_CHAINS = {
         { id = 84318, name = "Oi!" },
         { id = 84319, name = "Oh No Ye Don't!" },
     },
+
+
+
+
+    [5505] = {
+        { id = 5092, name = "Clear the Way" },
+        { id = 5097, name = "All Along the Watchtowers" },
+        { id = 5533, name = "Scholomance" },
+        { id = 5537, name = "Skeletal Fragments" },
+        { id = 5538, name = "Mold Rhymes With..." },
+        { id = 5801, name = "Fire Plume Forged" },
+        { id = 5803, name = "Araj's Scarab" },
+    },
+    [5511] = {
+        { id = 5096, name = "Scarlet Diversions" },
+        { id = 5098, name = "All Along the Watchtowers" },
+        { id = 838, name = "Scholomance" },
+        { id = 964, name = "Skeletal Fragments" },
+        { id = 5514, name = "Mold Rhymes With..." },
+        { id = 5802, name = "Fire Plume Forged" },
+        { id = 5804, name = "Araj's Scarab" },
+    },
 }
 
 FDJ.QUEST_PREREQ_DETAILS = {
+
+
+
+
+
+
+    [93314] = { level = 60, requires = 60, startsInDungeon = true,
+        objective = "Explore the Verdant Labyrinth, the Undergrove and the Southern Peaks.",
+        pickup = "Jereman, after Bandalar",
+        turnin = "Jereman, at the Rootspire" },
+    [99600] = { level = 60, requires = 60, startsInDungeon = true,
+        objective = "Explore the Rootspire.",
+        pickup = "Jereman, Hyjal Summit" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    [7507] = { level = 60, requires = 60, startsInDungeon = true,
+        objective = "Return Nostro's Compendium of Dragon Slaying to the Athenaeum.",
+        pickup = "Nostro's Compendium of Dragon Slaying (rare Dire Maul drop)",
+        startItem = {18401, "Nostro's Compendium of Dragon Slaying", 4, "Rare drop in Dire Maul; also tradeable"},
+        turnin = "Lorekeeper Lydros, Athenaeum, Dire Maul" },
+    [7508] = { level = 60, requires = 60, startsInDungeon = true,
+        objective = "Give the Dull and Flat Elven Blade to Lorekeeper Lydros.",
+        pickup = "Item start: A Dull and Flat Elven Blade",
+        startItem = {18513, "A Dull and Flat Elven Blade", 1, "Given by Lorekeeper Lydros when Nostro's Compendium is handed in"},
+        turnin = "Lorekeeper Lydros, Athenaeum, Dire Maul" },
+    [97252001] = { level = 60, requires = 60, startsInDungeon = true,
+        objective = "Kill the first five bosses, give their five Corrupted Shards to one player and combine them into the Corrupted Gemstone.",
+        pickup = "The first five bosses of Barrow Deeps",
+        turnin = "The Corrupted Gemstone starts Secret of the Barrow Deeps",
+        startItem = {277154, "Corrupted Gemstone", 1, "Made from the five Corrupted Shards"},
+        requiredItems = {
+            {277172, "Corrupted Chillhowl Shard", 1, "Dropped by Chillhowl, Barrow Deeps"},
+            {277175, "Corrupted Tangleclaw Shard", 1, "Dropped by Elder Tangleclaw, Barrow Deeps"},
+            {277174, "Corrupted Dreadspinner Shard", 1, "Dropped by Khalith the Dreadspinner, Barrow Deeps"},
+            {277178, "Corrupted Sorrowful Shard", 1, "Dropped by the Well of Sorrow, Barrow Deeps"},
+            {277179, "Corrupted Amethrax Shard", 1, "Dropped by Amethrax, Barrow Deeps"},
+        },
+        note = "Each boss drops one shard for the raid. Give all five to the same player: once combined, the gemstone can't be traded." },
+
+    [97273001] = { level = 60, requires = 60, startsInDungeon = true,
+        objective = "Get Sonya's Darkened Glaive from Sonya Darkhallow and equip it.",
+        pickup = "Sonya Darkhallow, Barrow Deeps",
+        startItem = {269027, "Sonya's Darkened Glaive", 4, "Dropped by Sonya Darkhallow, Barrow Deeps"},
+        turnin = "Wield it and talk to Maerion Thaelemaches, Dae'gun, Mount Hyjal",
+        turninMap = { mapID = 2482, x = 0.633, y = 0.259, label = "Maerion Thaelemaches — Mount Hyjal", targetName = "Maerion Thaelemaches" },
+        note = "Maerion only reacts while you wield the glaive.",
+
+
+        turninAlways = true },
+    [97269] = { level = 60, requires = 60,
+        objective = "Take the glaive to Lorekeeper Lydros in Dire Maul and hold it up for him to study.",
+        pickup = "Maerion Thaelemaches, Dae'gun, Mount Hyjal",
+        map = { mapID = 2482, x = 0.633, y = 0.259, label = "Maerion Thaelemaches — Mount Hyjal", targetName = "Maerion Thaelemaches" },
+        turnin = "Lorekeeper Lydros, Athenaeum, Dire Maul",
+        requiredItems = { {269027, "Sonya's Darkened Glaive", 1, "Dropped by Sonya Darkhallow, Barrow Deeps"} } },
+    [97272] = { level = 60, requires = 60,
+        objective = "Return to Maerion Thaelemaches in Mount Hyjal.",
+        pickup = "Lorekeeper Lydros, Athenaeum, Dire Maul",
+        turnin = "Maerion Thaelemaches, Dae'gun, Mount Hyjal",
+        turninMap = { mapID = 2482, x = 0.633, y = 0.259, label = "Maerion Thaelemaches — Mount Hyjal", targetName = "Maerion Thaelemaches" } },
+    [96265] = { level = 60, requires = 60,
+        objective = "Take the Corrupted Gemstone to Thera Duskwhisper in Winterspring.",
+        pickup = "Item start: Corrupted Gemstone",
+        startItem = {277154, "Corrupted Gemstone", 1, "Made from the five Corrupted Shards"},
+        turnin = "Thera Duskwhisper, Winterspring",
+        turninMap = { mapID = 1452, x = 0.529, y = 0.404, label = "Thera Duskwhisper — Winterspring", targetName = "Thera Duskwhisper" },
+        repNeeds = { { faction = 2819, name = "The Watchers", standing = 6 } } },
+    [96266] = { level = 60, requires = 60,
+        objective = "Bring 2 Arcanite Bars, a Greater Eternal Essence, and an Intricate Filigree for Thera Duskwhisper in Winterspring.",
+        pickup = "Thera Duskwhisper, Winterspring",
+        map = { mapID = 1452, x = 0.529, y = 0.404, label = "Thera Duskwhisper — Winterspring", targetName = "Thera Duskwhisper" },
+        turnin = "Thera Duskwhisper, Winterspring",
+        turninMap = { mapID = 1452, x = 0.529, y = 0.404, label = "Thera Duskwhisper — Winterspring", targetName = "Thera Duskwhisper" },
+        requiredItems = {
+            {12360, "Arcanite Bar", 2},
+            {16203, "Greater Eternal Essence", 1},
+            {277153, "Intricate Filigree", 1, "Sold by Nelanna Keeneye, Winterspring, at Honored with The Watchers (200g)"},
+        },
+        repNeeds = { { faction = 2819, name = "The Watchers", standing = 6 } } },
+
 
 
     [93594] = {
@@ -653,7 +824,7 @@ FDJ.QUEST_PREREQ_DETAILS = {
         pickup = "Katherine the Pure, Cathedral of Light, Stormwind", turnin = "Broken Warhammer, Mannoroc Coven, Desolace",
         map = { mapID = 1453, x = 0.485, y = 0.491, label = "Katherine the Pure — Cathedral of Light, Stormwind", targetName = "Katherine the Pure" },
         turninMap = { mapID = 1443, x = 0.527, y = 0.848, label = "Broken Warhammer — Mannoroc Coven, Desolace" } },
-    [79939] = { requires = 35, objective = "Find the Torn Letter (a player reports it from a Burning Blade Summoner) and return to Katherine the Pure.",
+    [79939] = { requires = 35, objective = "Loot the Torn Letter from a Burning Blade Summoner at the Mannoroc Coven, then bring it and the Broken Hammer to Katherine the Pure.",
         pickup = "Broken Warhammer, Mannoroc Coven, Desolace", turnin = "Katherine the Pure, Cathedral of Light, Stormwind",
         map = { mapID = 1443, x = 0.527, y = 0.848, label = "Broken Warhammer — Mannoroc Coven, Desolace" },
         turninMap = { mapID = 1453, x = 0.485, y = 0.491, label = "Katherine the Pure — Cathedral of Light, Stormwind", targetName = "Katherine the Pure" } },
@@ -681,6 +852,119 @@ FDJ.QUEST_PREREQ_DETAILS = {
         objective = "Recover Orthas' armor, the Partially-Digested Plate Armor, from an abomination: players get it from the Stitched Horrors around Corin's Crossing.",
         pickup = "Orthas", turnin = "Orthas (rub Orthas' Favorite Gold Tooth to call him)",
         objectiveMap = { mapID = 1423, x = 0.516, y = 0.579, label = "Stitched Horror — Corin's Crossing, Eastern Plaguelands", detail = "Kill them until the Partially-Digested Plate Armor drops" } },
+
+
+
+
+
+
+
+
+    [5092] = { level = 52, requires = 50,
+        objective = "Kill 10 Skeletal Flayers and 10 Slavering Ghouls in Sorrow Hill. Return to Commander Ashlam Valorfist at Chillwind Camp, Western Plaguelands.",
+        pickup = "Commander Ashlam Valorfist, Chillwind Camp, Western Plaguelands",
+        turnin = "Commander Ashlam Valorfist, Chillwind Camp, Western Plaguelands",
+        map = { mapID = 1422, x = 0.428, y = 0.840, label = "Commander Ashlam Valorfist — Western Plaguelands", targetName = "Commander Ashlam Valorfist" },
+        objectiveMap = { mapID = 1422, x = 0.485, y = 0.795, label = "Sorrow Hill — Western Plaguelands" } },
+    [5096] = { level = 53, requires = 50,
+        objective = "Proceed to the Scarlet Crusade's base camp between Felstone Field and Dalson's Tears and destroy their command tent. Place the Scourge banner at the camp, and then return to High Executor Derrington at the Bulwark, Western Plaguelands.",
+        pickup = "High Executor Derrington, The Bulwark, Tirisfal Glades",
+        turnin = "High Executor Derrington, The Bulwark, Tirisfal Glades",
+        requiredItems = {{12814, "Flame in a Bottle", 1, "Box of Incendiaries, next to High Executor Derrington"}},
+        providedItem = {12807, "Scourge Banner", 1, "Given by High Executor Derrington"},
+        note = "Loot the Flame in a Bottle from the Box of Incendiaries next to High Executor Derrington. Be out of combat when you burn the tent: in combat you lose the flame and have to abandon the quest and take it again.",
+        map = { mapID = 1420, x = 0.830, y = 0.690, label = "High Executor Derrington — Tirisfal Glades", targetName = "High Executor Derrington" },
+        objectiveMap = { mapID = 1422, x = 0.407, y = 0.519, label = "Scarlet Crusade camp — between Felstone Field and Dalson's Tears, Western Plaguelands" } },
+    [5097] = { level = 56, requires = 50,
+        objective = "Using the Beacon Torch, mark each tower in Andorhal; you will need to stand in the doorway of the tower to successfully mark it. Once all four towers are marked, return the Beacon Torch to Commander Ashlam Valorfist in Chillwind Camp, Western Plaguelands.",
+        pickup = "Commander Ashlam Valorfist, Chillwind Camp, Western Plaguelands",
+        turnin = "Commander Ashlam Valorfist, Chillwind Camp, Western Plaguelands",
+        providedItem = {12815, "Beacon Torch", 1, "Given by Commander Ashlam Valorfist"},
+        note = "The Beacon Torch has a 2-minute cooldown. Players also mark a tower from just outside its doorway, without pulling the elite inside.",
+        map = { mapID = 1422, x = 0.428, y = 0.840, label = "Commander Ashlam Valorfist — Western Plaguelands", targetName = "Commander Ashlam Valorfist" },
+        objectiveMap = { mapID = 1422, x = 0.433, y = 0.680, label = "The four towers — Andorhal, Western Plaguelands", detail = "Stand in each tower's doorway" } },
+    [5098] = { level = 56, requires = 50,
+        objective = "Using the Beacon Torch, mark each tower in Andorhal; you will need to stand in the doorway of the tower to successfully mark it. Once all four towers are marked, return the Beacon Torch to High Executor Derrington at the Bulwark, Western Plaguelands.",
+        pickup = "High Executor Derrington, The Bulwark, Tirisfal Glades",
+        turnin = "High Executor Derrington, The Bulwark, Tirisfal Glades",
+        providedItem = {12815, "Beacon Torch", 1, "Given by High Executor Derrington"},
+        note = "The Beacon Torch has a 2-minute cooldown. Players also mark a tower from just outside its doorway, without pulling the elite inside.",
+        map = { mapID = 1420, x = 0.830, y = 0.690, label = "High Executor Derrington — Tirisfal Glades", targetName = "High Executor Derrington" },
+        objectiveMap = { mapID = 1422, x = 0.433, y = 0.680, label = "The four towers — Andorhal, Western Plaguelands", detail = "Stand in each tower's doorway" } },
+    [5533] = { level = 55, requires = 55,
+        objective = "Speak with Alchemist Arbington at Chillwind Point, Western Plaguelands.",
+        pickup = "Commander Ashlam Valorfist, Chillwind Camp, Western Plaguelands",
+        turnin = "Alchemist Arbington, Chillwind Camp, Western Plaguelands",
+        map = { mapID = 1422, x = 0.428, y = 0.840, label = "Commander Ashlam Valorfist — Western Plaguelands", targetName = "Commander Ashlam Valorfist" },
+        turninMap = { mapID = 1422, x = 0.426, y = 0.838, label = "Alchemist Arbington — Western Plaguelands", targetName = "Alchemist Arbington" } },
+    [838] = { level = 55, requires = 55,
+        objective = "Speak with Apothecary Dithers at the Bulwark, Western Plaguelands.",
+        pickup = "High Executor Derrington, The Bulwark, Tirisfal Glades",
+        turnin = "Apothecary Dithers, The Bulwark, Tirisfal Glades",
+        map = { mapID = 1420, x = 0.830, y = 0.690, label = "High Executor Derrington — Tirisfal Glades", targetName = "High Executor Derrington" },
+        turninMap = { mapID = 1420, x = 0.832, y = 0.692, label = "Apothecary Dithers — Tirisfal Glades", targetName = "Apothecary Dithers" } },
+    [5537] = { level = 57, requires = 55,
+        objective = "Bring 15 Skeletal Fragments to Alchemist Arbington at Chillwind Point, Western Plaguelands.",
+        pickup = "Alchemist Arbington, Chillwind Camp, Western Plaguelands",
+        turnin = "Alchemist Arbington, Chillwind Camp, Western Plaguelands",
+        requiredItems = {{14619, "Skeletal Fragments", 15, "Skeletons in Andorhal, Western Plaguelands"}},
+        map = { mapID = 1422, x = 0.426, y = 0.838, label = "Alchemist Arbington — Western Plaguelands", targetName = "Alchemist Arbington" },
+        objectiveMap = { mapID = 1422, x = 0.445, y = 0.685, label = "Skeletons — Andorhal, Western Plaguelands" } },
+    [964] = { level = 57, requires = 55,
+        objective = "Bring 15 Skeletal Fragments to Apothecary Dithers at the Bulwark, Western Plaguelands.",
+        pickup = "Apothecary Dithers, The Bulwark, Tirisfal Glades",
+        turnin = "Apothecary Dithers, The Bulwark, Tirisfal Glades",
+        requiredItems = {{14619, "Skeletal Fragments", 15, "Skeletons in Andorhal, Western Plaguelands"}},
+        map = { mapID = 1420, x = 0.832, y = 0.692, label = "Apothecary Dithers — Tirisfal Glades", targetName = "Apothecary Dithers" },
+        objectiveMap = { mapID = 1422, x = 0.445, y = 0.685, label = "Skeletons — Andorhal, Western Plaguelands" } },
+    [5538] = { level = 57, requires = 55,
+        objective = "Bring the Imbued Skeletal Fragments and 15 gold coins to Krinkle Goodsteel in Gadgetzan.",
+        pickup = "Alchemist Arbington, Chillwind Camp, Western Plaguelands",
+        turnin = "Krinkle Goodsteel, Gadgetzan, Tanaris",
+        providedItem = {14628, "Imbued Skeletal Fragments", 1, "Given by Alchemist Arbington"},
+        map = { mapID = 1422, x = 0.426, y = 0.838, label = "Alchemist Arbington — Western Plaguelands", targetName = "Alchemist Arbington" },
+        turninMap = { mapID = 1446, x = 0.515, y = 0.288, label = "Krinkle Goodsteel — Tanaris", targetName = "Krinkle Goodsteel" } },
+    [5514] = { level = 57, requires = 55,
+        objective = "Bring the Imbued Skeletal Fragments and 15 gold coins to Krinkle Goodsteel in Gadgetzan.",
+        pickup = "Apothecary Dithers, The Bulwark, Tirisfal Glades",
+        turnin = "Krinkle Goodsteel, Gadgetzan, Tanaris",
+        providedItem = {14628, "Imbued Skeletal Fragments", 1, "Given by Apothecary Dithers"},
+        map = { mapID = 1420, x = 0.832, y = 0.692, label = "Apothecary Dithers — Tirisfal Glades", targetName = "Apothecary Dithers" },
+        turninMap = { mapID = 1446, x = 0.515, y = 0.288, label = "Krinkle Goodsteel — Tanaris", targetName = "Krinkle Goodsteel" } },
+    [5801] = { level = 57, requires = 55,
+        objective = "Take the Skeleton Key Mold and 2 Thorium Bars to the top of Fire Plume Ridge in Un'Goro Crater. Use the Skeleton Key Mold by the lava lake to forge the Unfinished Skeleton Key. Bring the Unfinished Skeleton Key to Alchemist Arbington at Chillwind Point, Western Plaguelands.",
+        pickup = "Krinkle Goodsteel, Gadgetzan, Tanaris",
+        turnin = "Alchemist Arbington, Chillwind Camp, Western Plaguelands",
+        requiredItems = {{12359, "Thorium Bar", 2, "Mining, or the Auction House"}},
+        providedItem = {14644, "Skeleton Key Mold", 1, "Given by Krinkle Goodsteel"},
+        map = { mapID = 1446, x = 0.515, y = 0.288, label = "Krinkle Goodsteel — Tanaris", targetName = "Krinkle Goodsteel" },
+        objectiveMap = { mapID = 1449, x = 0.482, y = 0.472, label = "Lava lake — top of Fire Plume Ridge, Un'Goro Crater", detail = "Use the Skeleton Key Mold here" },
+        turninMap = { mapID = 1422, x = 0.426, y = 0.838, label = "Alchemist Arbington — Western Plaguelands", targetName = "Alchemist Arbington" } },
+    [5802] = { level = 57, requires = 55,
+        objective = "Take the Skeleton Key Mold and 2 Thorium Bars to the top of Fire Plume Ridge in Un'Goro Crater. Use the Skeleton Key Mold by the lava lake to forge the Unfinished Skeleton Key. Bring the Unfinished Skeleton Key to Apothecary Dithers at the Bulwark, Western Plaguelands.",
+        pickup = "Krinkle Goodsteel, Gadgetzan, Tanaris",
+        turnin = "Apothecary Dithers, The Bulwark, Tirisfal Glades",
+        requiredItems = {{12359, "Thorium Bar", 2, "Mining, or the Auction House"}},
+        providedItem = {14644, "Skeleton Key Mold", 1, "Given by Krinkle Goodsteel"},
+        map = { mapID = 1446, x = 0.515, y = 0.288, label = "Krinkle Goodsteel — Tanaris", targetName = "Krinkle Goodsteel" },
+        objectiveMap = { mapID = 1449, x = 0.482, y = 0.472, label = "Lava lake — top of Fire Plume Ridge, Un'Goro Crater", detail = "Use the Skeleton Key Mold here" },
+        turninMap = { mapID = 1420, x = 0.832, y = 0.692, label = "Apothecary Dithers — Tirisfal Glades", targetName = "Apothecary Dithers" } },
+    [5803] = { level = 60, requires = 55,
+        objective = "Destroy Araj the Summoner and bring Araj's Scarab to Alchemist Arbington at Chillwind Point, Western Plaguelands.",
+        pickup = "Alchemist Arbington, Chillwind Camp, Western Plaguelands",
+        turnin = "Alchemist Arbington, Chillwind Camp, Western Plaguelands",
+        requiredItems = {{14610, "Araj's Scarab", 1, "Araj's Phylactery, on the ground after Araj dies"}},
+        note = "Araj is an elite. The scarab is not a drop: when Araj dies, click Araj's Phylactery on the ground.",
+        map = { mapID = 1422, x = 0.426, y = 0.838, label = "Alchemist Arbington — Western Plaguelands", targetName = "Alchemist Arbington" },
+        objectiveMap = { mapID = 1422, x = 0.454, y = 0.690, label = "Araj the Summoner — Andorhal, Western Plaguelands" } },
+    [5804] = { level = 60, requires = 55,
+        objective = "Destroy Araj the Summoner and bring Araj's Scarab to Apothecary Dithers at the Bulwark, Western Plaguelands.",
+        pickup = "Apothecary Dithers, The Bulwark, Tirisfal Glades",
+        turnin = "Apothecary Dithers, The Bulwark, Tirisfal Glades",
+        requiredItems = {{14610, "Araj's Scarab", 1, "Araj's Phylactery, on the ground after Araj dies"}},
+        note = "Araj is an elite. The scarab is not a drop: when Araj dies, click Araj's Phylactery on the ground.",
+        map = { mapID = 1420, x = 0.832, y = 0.692, label = "Apothecary Dithers — Tirisfal Glades", targetName = "Apothecary Dithers" },
+        objectiveMap = { mapID = 1422, x = 0.454, y = 0.690, label = "Araj the Summoner — Andorhal, Western Plaguelands" } },
 
 
 
@@ -1564,6 +1848,13 @@ FDJ.QUEST_PREREQ_DETAILS = {
         pickup = "Emberstrife, Dustwallow Marsh",
         turnin = "Emberstrife, Dustwallow Marsh",
         map = { mapID = 1445, x = 0.562, y = 0.880, label = "Emberstrife — Dustwallow Marsh", targetName = "Emberstrife" },
+
+
+
+
+
+        requiredItems = { { 16869, "The Skull of Scryer", 1, "Dropped by Scryer, in a cave in Winterspring near 53, 56", noRouteStop = true,
+            map = { markerType = "location", mapID = 1452, x = 0.527, y = 0.559, label = "Scryer — Winterspring", targetName = "Scryer", kill = true } } },
     },
     [6583] = {
         level = 60, requires = 55,
@@ -1571,6 +1862,13 @@ FDJ.QUEST_PREREQ_DETAILS = {
         pickup = "Emberstrife, Dustwallow Marsh",
         turnin = "Emberstrife, Dustwallow Marsh",
         map = { mapID = 1445, x = 0.562, y = 0.880, label = "Emberstrife — Dustwallow Marsh", targetName = "Emberstrife" },
+
+
+
+
+
+        requiredItems = { { 16870, "The Skull of Somnus", 1, "Dropped by Somnus, who wanders round the Pool of Tears in the Swamp of Sorrows", noRouteStop = true,
+            map = { markerType = "location", mapID = 1435, x = 0.760, y = 0.666, label = "Somnus — Swamp of Sorrows", targetName = "Somnus", kill = true } } },
     },
     [6584] = {
         level = 60, requires = 55,
@@ -1578,6 +1876,13 @@ FDJ.QUEST_PREREQ_DETAILS = {
         pickup = "Emberstrife, Dustwallow Marsh",
         turnin = "Emberstrife, Dustwallow Marsh",
         map = { mapID = 1445, x = 0.562, y = 0.880, label = "Emberstrife — Dustwallow Marsh", targetName = "Emberstrife" },
+
+
+
+
+
+        requiredItems = { { 16871, "The Skull of Chronalis", 1, "Dropped by Chronalis, who guards the Caverns of Time in Tanaris near 64, 49", noRouteStop = true,
+            map = { markerType = "location", mapID = 1446, x = 0.642, y = 0.485, label = "Chronalis — Tanaris", targetName = "Chronalis", kill = true } } },
     },
     [6585] = {
         level = 60, requires = 55,
@@ -1585,6 +1890,13 @@ FDJ.QUEST_PREREQ_DETAILS = {
         pickup = "Emberstrife, Dustwallow Marsh",
         turnin = "Emberstrife, Dustwallow Marsh",
         map = { mapID = 1445, x = 0.562, y = 0.880, label = "Emberstrife — Dustwallow Marsh", targetName = "Emberstrife" },
+
+
+
+
+
+        requiredItems = { { 16872, "The Skull of Axtroz", 1, "Dropped by Axtroz, who guards the way to Grim Batol in the Wetlands near 82, 48", noRouteStop = true,
+            map = { markerType = "location", mapID = 1437, x = 0.818, y = 0.482, label = "Axtroz — Wetlands", targetName = "Axtroz", kill = true } } },
     },
     [6601] = {
         level = 60, requires = 55,
@@ -1855,6 +2167,82 @@ FDJ.QUEST_PREREQ_DETAILS = {
         turnin = "Eldrun Stormbreaker, Ironforge",
         map = { mapID = 1455, x = 0.471, y = 0.138, label = "Eldrun Stormbreaker — Ironforge", targetName = "Eldrun Stormbreaker" },
     },
+    [97174] = {
+        level = 60, requires = 60,
+        objective = "Speak with Danitha Morr at Bandarion Keep in Tirisfal Glades.",
+        pickup = "Your paladin trainer",
+        turnin = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+    },
+    [97175] = {
+        level = 60, requires = 60,
+        objective = "Travel to Orgrimmar and get High Priest Zayus's Exorcism Censer. You will need to make a donation of 150 gold in order to secure it.",
+        pickup = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+        turnin = "Zayus, Orgrimmar",
+        map = { mapID = 1420, x = 0.220, y = 0.446, label = "Danitha Morr — Bandarion Keep, Tirisfal Glades", targetName = "Danitha Morr" },
+    },
+    [97177] = {
+        level = 60, requires = 60,
+        objective = "Return the Exorcism Censer to Danitha Morr at Bandarion Keep in Tirisfal Glades.",
+        pickup = "Zayus, Orgrimmar",
+        turnin = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+        map = { mapID = 1454, x = 0.355, y = 0.874, label = "Zayus — Orgrimmar", targetName = "Zayus" },
+    },
+    [97176] = {
+        level = 60, requires = 60,
+        objective = "Use the Exorcism Censer to drive out the tormented spirits in Terrordale. When you have destroyed 25 Terrordale Spirits, return to Danitha Morr at Bandarion Keep in Tirisfal Glades.",
+        pickup = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+        turnin = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+        map = { mapID = 1420, x = 0.220, y = 0.446, label = "Danitha Morr — Bandarion Keep, Tirisfal Glades", targetName = "Danitha Morr" },
+    },
+    [97178] = {
+        level = 60, requires = 60,
+        objective = "Speak with Ott at the village of Tarren Mill in the Hillsbrad Foothills.",
+        pickup = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+        turnin = "Ott, Tarren Mill, Hillsbrad Foothills",
+        map = { mapID = 1420, x = 0.220, y = 0.446, label = "Danitha Morr — Bandarion Keep, Tirisfal Glades", targetName = "Danitha Morr" },
+    },
+    [97179] = {
+        level = 60, requires = 60,
+        objective = "Bring 40 Runecloth, 6 Arcanite Bars, 10 Arthas' Tears, 5 Stratholme Holy Water vials, and 150 gold to Ott in Hillsbrad Foothills.",
+        pickup = "Ott, Tarren Mill, Hillsbrad Foothills",
+        turnin = "Ott, Tarren Mill, Hillsbrad Foothills",
+        map = { mapID = 1424, x = 0.604, y = 0.262, label = "Ott — Tarren Mill", targetName = "Ott" },
+    },
+    [97180] = {
+        level = 60, requires = 60,
+        objective = "Take the Arcanite Barding to Danitha Morr at Bandarion Keep for inspection.",
+        pickup = "Ott, Tarren Mill, Hillsbrad Foothills",
+        turnin = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+        map = { mapID = 1424, x = 0.604, y = 0.262, label = "Ott — Tarren Mill", targetName = "Ott" },
+    },
+    [97186] = {
+        level = 60, requires = 60,
+        objective = "Retrieve 20 Enriched Manna Biscuits for Nathanos Blightcaller in Eastern Plaguelands. The Argent Dawn is known as the sole purveyor of the biscuits. You'll also need to provide Blightcaller with 50 gold for his time.",
+        pickup = "Nathanos Blightcaller, Eastern Plaguelands",
+        turnin = "Nathanos Blightcaller, Eastern Plaguelands",
+        map = { mapID = 1423, x = 0.266, y = 0.748, label = "Nathanos Blightcaller — Eastern Plaguelands", targetName = "Nathanos Blightcaller" },
+    },
+    [97182] = {
+        level = 60, requires = 60,
+        objective = "Acquire special horse feed used for feeding a spirit horse. Nathanos Blightcaller in Eastern Plaguelands may be able to provide such a feed. Travel to the Dire Maul in Feralas and slay Tendris Warpwood. Doing so will free the Ancient Equine Spirit. Feed it the special horse feed to soothe it. Lastly, give it the Arcanite Barding and hope that it is willing to provide the needed blessing.",
+        pickup = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+        turnin = "Ancient Equine Spirit, Dire Maul",
+        map = { mapID = 1420, x = 0.220, y = 0.446, label = "Danitha Morr — Bandarion Keep, Tirisfal Glades", targetName = "Danitha Morr" },
+    },
+    [97183] = {
+        startsInDungeon = true,
+        level = 60, requires = 60,
+        objective = "Return with the Blessed Arcanite Barding to Danitha Morr at Bandarion Keep in Tirisfal Glades.",
+        pickup = "Ancient Equine Spirit, Dire Maul",
+        turnin = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+    },
+    [97184] = {
+        level = 60, requires = 60,
+        objective = "Bring an Azerothian Diamond and a Pristine Black Diamond to Danitha Morr at Bandarion Keep in Tirisfal Glades.",
+        pickup = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+        turnin = "Danitha Morr, Bandarion Keep, Tirisfal Glades",
+        map = { mapID = 1420, x = 0.220, y = 0.446, label = "Danitha Morr — Bandarion Keep, Tirisfal Glades", targetName = "Danitha Morr" },
+    },
     [5251] = {
         level = 60, requires = 55,
         objective = "Travel to Stratholme and find Archivist Galford of the Scarlet Crusade. Destroy him and burn down the Scarlet Archive.",
@@ -2045,7 +2433,10 @@ FDJ.QUEST_PREREQ_DETAILS = {
     [2842] = { level = 35, requires = 20, objective = "Speak with Scooty in Booty Bay.", pickup = "Sovik, Valley of Honor, Orgrimmar", turnin = "Scooty, Booty Bay, Stranglethorn Vale", description = "Required before Gnomer-gooooone!", map = { mapID = 1454, x = 0.756, y = 0.252, label = "Sovik — Valley of Honor, Orgrimmar", detail = "Start Chief Engineer Scooty here" } },
 
 
-    [1100] = { level = 27, requires = 23, objective = "Read Henrig Lonebrow's Journal and take it to Falfindel Waywarder in Thalanaar.", pickup = "Henrig Lonebrow's Journal beside his corpse at the bottom of the Great Lift", turnin = "Falfindel Waywarder, Thalanaar, Feralas", description = "Required before The Crone of the Kraul.", map = { mapID = 1441, x = 0.307, y = 0.244, label = "Henrig Lonebrow — bottom of the Great Lift", detail = "Loot Lonebrow's Journal here",
+
+
+
+    [1100] = { level = 27, requires = 29, objective = "Read Henrig Lonebrow's Journal and take it to Falfindel Waywarder in Thalanaar.", pickup = "Henrig Lonebrow's Journal beside his corpse at the bottom of the Great Lift", turnin = "Falfindel Waywarder, Thalanaar, Feralas", description = "Required before The Crone of the Kraul.", map = { mapID = 1441, x = 0.307, y = 0.244, label = "Henrig Lonebrow — bottom of the Great Lift", detail = "Loot Lonebrow's Journal here",
 
 
 
@@ -2056,11 +2447,11 @@ FDJ.QUEST_PREREQ_DETAILS = {
 
         lootItem = { 5791, "Henrig Lonebrow's Journal" } },
     [1109] = { level = 33, requires = 30, objective = "Bring 1 pile of Kraul Guano to Master Apothecary Faranell in the Undercity.", pickup = "Master Apothecary Faranell, Apothecarium, Undercity", turnin = "Master Apothecary Faranell, Apothecarium, Undercity", description = "Required before Hearts of Zeal.", map = { mapID = 1458, x = 0.480, y = 0.690, label = "Master Apothecary Faranell — Apothecarium", detail = "Start Going, Going, Guano! here" } },
-    [96391] = { level = 15, requires = 9, objective = "Deliver the Dark Iron Map to Earthseer Farsen in Dun Morogh.", pickup = "Dark Iron Map, dropped by Dark Iron Spies at Ironband's Compound, Dun Morogh", turnin = "Earthseer Farsen, Dun Morogh", description = "The Dark Iron Map starts this quest and leads directly into Old Ironforge Incursion.", map = { mapID = 1426, x = 0.770, y = 0.600, label = "Dark Iron Spies — Ironband's Compound", detail = "Farm Dark Iron Spies here for the Dark Iron Map" } },
+    [96391] = { level = 15, requires = 9, objective = "Deliver the Dark Iron Map to Earthseer Farsen in Dun Morogh.", pickup = "Dark Iron Map, dropped by Dark Iron Spies at Ironband's Compound, Dun Morogh", turnin = "Earthseer Farsen, Dun Morogh", description = "The Dark Iron Map starts this quest and leads directly into Old Ironforge Incursion.", map = { mapID = 1426, x = 0.770, y = 0.600, label = "Dark Iron Spies — Ironband's Compound", detail = "Farm Dark Iron Spies here for the Dark Iron Map", targetName = "Dark Iron Spy" } },
 
-    [865]  = { level = 18, requires = 13, objective = "Gather 5 Intact Raptor Horns from Sunscale Scytheclaws and bring them to Mebok Mizzyrix.", pickup = "Mebok Mizzyrix, Ratchet, The Barrens", turnin = "Mebok Mizzyrix, Ratchet, The Barrens", description = "Required before Smart Drinks becomes available.", map = { mapID = 1413, x = 0.6280, y = 0.3670, label = "Mebok Mizzyrix — Ratchet", detail = "Start Raptor Horns here" } },
+    [865]  = { level = 18, requires = 13, objective = "Gather 5 Intact Raptor Horns from Sunscale Scytheclaws and bring them to Mebok Mizzyrix.", pickup = "Mebok Mizzyrix, Ratchet, The Barrens", turnin = "Mebok Mizzyrix, Ratchet, The Barrens", description = "Required before Smart Drinks becomes available.", map = { mapID = 1413, x = 0.624, y = 0.376, label = "Mebok Mizzyrix — Ratchet", targetName = "Mebok Mizzyrix", detail = "Start Raptor Horns here" } },
 
-    [870]  = { level = 13, requires = 10, objective = "Explore the waters of the Forgotten Pools northwest of the Crossroads, then report back.", pickup = "Tonga Runetotem, The Crossroads", turnin = "Tonga Runetotem, The Crossroads", description = "Investigate the fissure beneath the Forgotten Pools.", map = { mapID = 1413, x = 0.520, y = 0.320, label = "Tonga Runetotem — The Crossroads", detail = "Start The Forgotten Pools here" } },
+    [870]  = { level = 13, requires = 10, objective = "Explore the waters of the Forgotten Pools northwest of the Crossroads, then report back.", pickup = "Tonga Runetotem, The Crossroads", turnin = "Tonga Runetotem, The Crossroads", description = "Investigate the fissure beneath the Forgotten Pools.", map = { mapID = 1413, x = 0.523, y = 0.319, label = "Tonga Runetotem — The Crossroads", targetName = "Tonga Runetotem", detail = "Start The Forgotten Pools here" } },
     [877]  = { level = 16, requires = 10, objective = "Take the Dried Seeds to the Stagnant Oasis and test them at the fissure, then return to Tonga.", pickup = "Tonga Runetotem, The Crossroads", turnin = "Tonga Runetotem, The Crossroads", description = "The next required oasis investigation after The Forgotten Pools." },
     [880]  = { level = 16, requires = 10, objective = "Bring 8 Altered Snapjaw Shells to Tonga Runetotem at the Crossroads.", pickup = "Tonga Runetotem, The Crossroads", turnin = "Tonga Runetotem, The Crossroads", description = "Completing Altered Beings unlocks Hamuul Runetotem." },
     [1489] = { level = 16, requires = 10, objective = "Speak with Hamuul Runetotem on Elder Rise in Thunder Bluff.", pickup = "Tonga Runetotem, The Crossroads", turnin = "Hamuul Runetotem, Elder Rise, Thunder Bluff", description = "Tonga sends you to Hamuul after Altered Beings." },
@@ -2076,17 +2467,19 @@ FDJ.QUEST_PREREQ_DETAILS = {
 
     [2041] = { level = 15, requires = 15, objective = "Speak with Shoni the Shilent in Stormwind.", pickup = "Gnoarn, Tinker Town, Ironforge", turnin = "Shoni the Shilent, Dwarven District, Stormwind", description = "This leads directly into Underground Assault.", map = { mapID = 1455, x = 0.692, y = 0.505, label = "Gnoarn — Tinker Town", detail = "Start Speak with Shoni here" } },
 
-    [92742] = { level = 12, requires = 9, objective = "Use the Well Water Sample Kit at the Jansen Stead and Molsen Farm wells.", pickup = ALBA_FAIRMOON_LOCATION, turnin = ALBA_FAIRMOON_LOCATION, description = "First quest of the Toxic Soil chain.", map = { mapID = 1436, x = 0.530, y = 0.533, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Start Testing the Wells here" } },
-    [92744] = { level = 12, requires = 9, objective = "Collect 7 Longshore Murloc Gills along the Westfall shoreline.", pickup = ALBA_FAIRMOON_LOCATION, turnin = ALBA_FAIRMOON_LOCATION, description = "Second quest of the Toxic Soil chain.", map = { mapID = 1436, x = 0.530, y = 0.533, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Alba Fairmoon is inside the Sentinel Hill inn" }},
-    [92745] = { level = 14, requires = 9, objective = "Slay 4 Kobold Diggers in Jangolode Mine and 6 Riverpaw Miners in Gold Coast Quarry.", pickup = ALBA_FAIRMOON_LOCATION, turnin = ALBA_FAIRMOON_LOCATION, description = "Investigate whether Westfall's mines are causing the contamination.", map = { mapID = 1436, x = 0.530, y = 0.533, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Alba Fairmoon is inside the Sentinel Hill inn" }},
-    [92747] = { level = 16, requires = 9, objective = "Collect 8 Suspicious Industrial Supplies from Moonbrook.", pickup = ALBA_FAIRMOON_LOCATION, turnin = ALBA_FAIRMOON_LOCATION, description = "The supplies are found in the caves leading toward the Deadmines entrance.", map = { mapID = 1436, x = 0.530, y = 0.533, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Alba Fairmoon is inside the Sentinel Hill inn" }},
-    [92748] = { level = 16, requires = 9, objective = "Travel to the Dwarven District in Stormwind and find an engineer who can help with explosives.", pickup = ALBA_FAIRMOON_LOCATION, turnin = "Sprite Jumpsprocket, Dwarven District, Stormwind", description = "Begins the explosives portion of the Toxic Soil chain.", map = { mapID = 1436, x = 0.530, y = 0.533, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Alba Fairmoon is inside the Sentinel Hill inn" }},
+
+
+    [92742] = { level = 12, requires = 9, objective = "Use the Well Water Sample Kit at the Jansen Stead and Molsen Farm wells.", pickup = ALBA_FAIRMOON_LOCATION, turnin = ALBA_FAIRMOON_LOCATION, description = "First quest of the Toxic Soil chain.", map = { mapID = 1436, x = 0.524, y = 0.530, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Start Testing the Wells here" } },
+    [92744] = { level = 12, requires = 9, objective = "Collect 7 Longshore Murloc Gills along the Westfall shoreline.", pickup = ALBA_FAIRMOON_LOCATION, turnin = ALBA_FAIRMOON_LOCATION, description = "Second quest of the Toxic Soil chain.", map = { mapID = 1436, x = 0.524, y = 0.530, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Alba Fairmoon is inside the Sentinel Hill inn" }},
+    [92745] = { level = 14, requires = 9, objective = "Slay 4 Kobold Diggers in Jangolode Mine and 6 Riverpaw Miners in Gold Coast Quarry.", pickup = ALBA_FAIRMOON_LOCATION, turnin = ALBA_FAIRMOON_LOCATION, description = "Investigate whether Westfall's mines are causing the contamination.", map = { mapID = 1436, x = 0.524, y = 0.530, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Alba Fairmoon is inside the Sentinel Hill inn" }},
+    [92747] = { level = 16, requires = 9, objective = "Collect 8 Suspicious Industrial Supplies from Moonbrook.", pickup = ALBA_FAIRMOON_LOCATION, turnin = ALBA_FAIRMOON_LOCATION, description = "The supplies are found in the caves leading toward the Deadmines entrance.", map = { mapID = 1436, x = 0.524, y = 0.530, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Alba Fairmoon is inside the Sentinel Hill inn" }},
+    [92748] = { level = 16, requires = 9, objective = "Travel to the Dwarven District in Stormwind and find an engineer who can help with explosives.", pickup = ALBA_FAIRMOON_LOCATION, turnin = "Sprite Jumpsprocket, Dwarven District, Stormwind", description = "Begins the explosives portion of the Toxic Soil chain.", map = { mapID = 1436, x = 0.524, y = 0.530, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Alba Fairmoon is inside the Sentinel Hill inn" }},
     [92749] = { level = 16, requires = 9, objective = "Obtain 10 Rough Dynamite from crafting, trading, or the auction house, then return to Sprite Jumpsprocket in the Dwarven District of Stormwind.", pickup = "Sprite Jumpsprocket, Dwarven District, Stormwind", turnin = "Sprite Jumpsprocket, Dwarven District, Stormwind", description = "Rough Dynamite can be crafted, traded or bought from the auction house.", note = "Rough Dynamite can be crafted, traded or bought from the auction house." },
     [92750] = { level = 16, requires = 9, objective = "Talk to Stormwind Intelligence about acquiring a remote detonator.", pickup = "Sprite Jumpsprocket, Dwarven District, Stormwind", turnin = "Stormwind Intelligence, Stormwind", description = "You need a remote detonator for the planned explosion." },
     [92751] = { level = 16, requires = 9, objective = "Bring the Remote Detonator Kit back to Sprite Jumpsprocket in the Dwarven District.", pickup = "Jasper Fel, SI:7, Old Town, Stormwind", turnin = "Sprite Jumpsprocket, Dwarven District, Stormwind", description = "Returns the remote detonator to the engineer." },
     [92752] = { level = 16, requires = 9, objective = "Return to Alba Fairmoon at the Sentinel Hill inn in Westfall with the completed explosives.", pickup = "Sprite Jumpsprocket, Dwarven District, Stormwind", turnin = ALBA_FAIRMOON_LOCATION, description = "Final preparation before Destruction in Deadmines." },
     [92753] = { level = 18, requires = 9, objective = "Find the forge in the Deadmines and plant the Extra-Destructive Explosives beside it.", pickup = "Extra-Destructive Explosives quest-start item", startItem = {254553, "Extra-Destructive Explosives", 1, "Supplied by Sprite Jumpsprocket during Explosive Consultation; plant it at the Deadmines forge"}, turnin = ALBA_FAIRMOON_LOCATION, description = "Plant the explosives at the forge, then return to Alba Fairmoon." },
-    [92819] = { level = 18, requires = 9, objective = "Use the detonator.", pickup = ALBA_FAIRMOON_LOCATION, turnin = ALBA_FAIRMOON_LOCATION, description = "Final step of the Toxic Soil chain.", map = { mapID = 1436, x = 0.530, y = 0.533, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Alba Fairmoon is inside the Sentinel Hill inn" }},
+    [92819] = { level = 18, requires = 9, objective = "Use the detonator.", pickup = ALBA_FAIRMOON_LOCATION, turnin = ALBA_FAIRMOON_LOCATION, description = "Final step of the Toxic Soil chain.", map = { mapID = 1436, x = 0.524, y = 0.530, label = "Alba Fairmoon — Sentinel Hill inn", detail = "Alba Fairmoon is inside the Sentinel Hill inn" }},
 
 
     [303] = { level = 30, requires = 25, objective = "Kill 10 Dark Iron Dwarves, 5 Dark Iron Tunnelers, 5 Dark Iron Saboteurs and 5 Dark Iron Demolitionists at Dun Modr.", pickup = "Motley Garmason, Dun Modr, Wetlands", turnin = "Motley Garmason, Dun Modr, Wetlands", description = "Complete The Dark Iron War to unlock The Fury Runs Deep.", map = { mapID = 1437, x = 0.496, y = 0.182, label = "Motley Garmason — Dun Modr", detail = "Start The Dark Iron War here" } },
@@ -2143,3 +2536,17 @@ for _, dungeon in pairs(FDJ.DB or {}) do
         end
     end
 end
+
+
+
+
+
+
+
+
+
+
+FDJ.QUEST_DONE_BY = FDJ.QUEST_DONE_BY or {}
+FDJ.QUEST_DONE_BY[4907] = FDJ.QUEST_DONE_BY[4907] or { 4734, 4735 }
+FDJ.QUEST_DONE_BY_LOG = FDJ.QUEST_DONE_BY_LOG or {}
+FDJ.QUEST_DONE_BY_LOG[4907] = FDJ.QUEST_DONE_BY_LOG[4907] or { 4734, 4735 }

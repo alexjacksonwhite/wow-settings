@@ -63,6 +63,245 @@ function mod:OnEngage()
 end
 
 --------------------------------------------------------------------------------
+-- Midnight Locals
+--
+
+local count17 = 1
+local activeBars = {}
+local backupBars = {}
+
+--------------------------------------------------------------------------------
+-- Midnight Renames
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	mod:SetRenames({
+		[272457] = {272457}, -- Shockwave
+		[259717] = {259717, CL.you:format(mod:SpellName(259717)), notes = {CL.generalNote, CL.messageOnYouNote}, original = {259717, CL.you:format(mod:SpellName(259717))}}, -- Upheaval
+		[273271] = {273271}, -- Volatile Pods
+		[259732] = {259732}, -- Festering Harvest
+	})
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Auras
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	mod:SetAuraData({
+		{259718, tip = CL.debuffTargetedNote:format(mod:SpellName(259718))}, -- Upheaval
+		{273226, soundOnAppliedDose = "none", tip = CL.plus:format(CL.debuffWalkIntoObjectNote:format(mod:SpellName(273271)), CL.debuffHitByCastNote:format(mod:SpellName(273271)))}, -- Decaying Spores
+	})
+end
+
+--------------------------------------------------------------------------------
+-- Midnight Initialization
+--
+
+if BigWigsLoader.isNext then -- Midnight+ XXX swap to mod:Retail() in 12.2
+	function mod:GetOptions()
+		return {
+			272457, -- Shockwave
+			259717, -- Upheaval
+			273271, -- Volatile Pods
+			259732, -- Festering Harvest
+		}
+	end
+
+	function mod:OnBossEnable()
+	end
+
+	mod:UseCustomTimers(true)
+	function mod:OnEncounterStart()
+		shockwaveCount = 1
+		upheavalCount = 1
+		volatilePodsCount = 1
+		festeringHarvestCount = 1
+		count17 = 1
+		activeBars = {}
+		backupBars = {}
+		if self:ShouldShowBars() then
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED")
+			self:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_REMOVED")
+		end
+	end
+
+	function mod:OnBossDisable()
+		for eventID in next, backupBars do
+			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+		end
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Timeline Event Handlers
+--
+
+function mod:ENCOUNTER_TIMELINE_EVENT_ADDED(_, eventInfo)
+	if eventInfo.source ~= 0 then return end -- Enum.EncounterTimelineEventSource.Encounter
+	local duration = self:RoundNumber(eventInfo.duration, 0)
+	local barInfo
+	if self:Mythic() then
+		-- repeating cycle: SW 10s->17s, UV 14s->17s, VP 16->17->13, VP/FH 46s
+		-- the Volatile Pods 46 is really Festering Harvest
+		if duration == 10 or (duration == 17 and count17 % 3 == 1) then -- Shockwave
+			barInfo = self:ShockwaveTimeline(eventInfo)
+		elseif duration == 14 or (duration == 17 and count17 % 3 == 2) then -- Upheaval
+			barInfo = self:UpheavalTimeline(eventInfo)
+		elseif duration == 16 or (duration == 17 and count17 % 3 == 0) or duration == 13 then -- Volatile Pods
+			barInfo = self:VolatilePodsTimeline(eventInfo)
+		elseif duration == 46 then -- Festering Harvest
+			barInfo = self:FesteringHarvestTimeline(eventInfo)
+		elseif not self:IsWiping() then
+			self:ErrorForTimelineEvent(eventInfo)
+			backupBars[eventInfo.id] = true
+			self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
+			local state = C_EncounterTimeline.GetEventState(eventInfo.id)
+			if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
+				self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+			end
+		end
+	else -- Normal, Heroic
+		-- repeating cycle: SW 10s->17s, UV 14s->17s, VP/FH 46s
+		-- the Volatile Pods 46 is really Festering Harvest
+		if duration == 10 or (duration == 17 and count17 % 2 == 1) then -- Shockwave
+			barInfo = self:ShockwaveTimeline(eventInfo)
+		elseif duration == 14 or (duration == 17 and count17 % 2 == 0) then -- Upheaval
+			barInfo = self:UpheavalTimeline(eventInfo)
+		elseif duration == 46 then -- Festering Harvest
+			barInfo = self:FesteringHarvestTimeline(eventInfo)
+		elseif not self:IsWiping() then
+			self:ErrorForTimelineEvent(eventInfo)
+			backupBars[eventInfo.id] = true
+			self:SendMessage("BigWigs_StartBar", nil, nil, ("[B] %s"):format(eventInfo.spellName), eventInfo.duration, eventInfo.iconFileID, eventInfo.maxQueueDuration, nil, eventInfo.id, eventInfo.id)
+			local state = C_EncounterTimeline.GetEventState(eventInfo.id)
+			if state == 1 then -- Enum.EncounterTimelineEventState.Paused = 1
+				self:SendMessage("BigWigs_PauseBar", nil, nil, eventInfo.id)
+			end
+		end
+	end
+	if duration == 17 then
+		count17 = count17 + 1
+	end
+	if barInfo then
+		activeBars[eventInfo.id] = barInfo
+	end
+end
+
+function mod:ENCOUNTER_TIMELINE_EVENT_STATE_CHANGED(_, eventID)
+	local barInfo = activeBars[eventID]
+	if barInfo then
+		local state = C_EncounterTimeline.GetEventState(eventID)
+		if state == 0 then -- Active
+			self:ResumeBar(barInfo.key, barInfo.msg)
+		elseif state == 1 then -- Paused
+			self:PauseBar(barInfo.key, barInfo.msg)
+		elseif state == 2 then -- Finished
+			self:StopBar(barInfo.msg)
+			if barInfo.callback then
+				barInfo.callback()
+			end
+			activeBars[eventID] = nil
+		elseif state == 3 then -- Canceled
+			self:StopBar(barInfo.msg)
+			if barInfo.cancelCallback then
+				barInfo.cancelCallback()
+			end
+			activeBars[eventID] = nil
+		end
+	elseif backupBars[eventID] then
+		local newState = C_EncounterTimeline.GetEventState(eventID)
+		if newState == 0 then -- Enum.EncounterTimelineEventState.Active
+			self:SendMessage("BigWigs_ResumeBar", nil, nil, eventID)
+		elseif newState == 1 then -- Enum.EncounterTimelineEventState.Paused
+			self:SendMessage("BigWigs_PauseBar", nil, nil, eventID)
+		else -- Canceled / Finished
+			self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+		end
+	end
+end
+
+function mod:ENCOUNTER_TIMELINE_EVENT_REMOVED(_, eventID)
+	local barInfo = activeBars[eventID]
+	if barInfo then
+		self:StopBar(barInfo.msg)
+		activeBars[eventID] = nil
+	elseif backupBars[eventID] then
+		backupBars[eventID] = nil
+		self:SendMessage("BigWigs_StopBar", nil, nil, eventID)
+	end
+end
+
+--------------------------------------------------------------------------------
+-- Timeline Ability Handlers
+--
+
+function mod:ShockwaveTimeline(eventInfo) -- Shockwave
+	local barText = CL.count:format(self:GetRename(272457), shockwaveCount)
+	self:CDBar(272457, eventInfo.duration, barText, nil, eventInfo.id)
+	shockwaveCount = shockwaveCount + 1
+	return {
+		msg = barText,
+		key = 272457,
+		callback = function()
+			self:Message(272457, "purple", barText)
+			self:PlaySound(272457, "alert")
+		end
+	}
+end
+
+function mod:UpheavalTimeline(eventInfo) -- Upheaval
+	local barText = CL.count:format(self:GetRename(259717), upheavalCount)
+	self:CDBar(259717, eventInfo.duration, barText, nil, eventInfo.id)
+	upheavalCount = upheavalCount + 1
+	return {
+		msg = barText,
+		key = 259717,
+		callback = function()
+			self:PersonalMessageFromBlizzMessage(259717, 4, false, self:GetRename(259717, 2))
+			self:Message(259717, "orange", barText)
+			self:PlaySound(259717, "alarm")
+		end
+	}
+end
+
+function mod:VolatilePodsTimeline(eventInfo) -- Volatile Pods
+	local barText = CL.count:format(self:GetRename(273271), volatilePodsCount)
+	self:CDBar(273271, eventInfo.duration, barText, nil, eventInfo.id)
+	volatilePodsCount = volatilePodsCount + 1
+	return {
+		msg = barText,
+		key = 273271,
+		callback = function()
+			self:Message(273271, "yellow", barText)
+			self:PlaySound(273271, "info")
+		end
+	}
+end
+
+function mod:FesteringHarvestTimeline(eventInfo) -- Festering Harvest
+	local barText = CL.count:format(self:GetRename(259732), festeringHarvestCount)
+	self:CDBar(259732, eventInfo.duration, barText, nil, eventInfo.id)
+	festeringHarvestCount = festeringHarvestCount + 1
+	self:ScheduleCallback(eventInfo.id, eventInfo.duration, function()
+		self:StopBar(barText)
+		self:Message(259732, "red", barText)
+		self:PlaySound(259732, "long")
+	end)
+	return {
+		msg = barText,
+		key = 259732,
+		callback = function() -- callback never fires
+			self:Error("Festering Harvest now has a callback")
+		end,
+		cancelCallback = function()
+			self:CancelCallback(eventInfo.id)
+		end
+	}
+end
+
+--------------------------------------------------------------------------------
 -- Event Handlers
 --
 

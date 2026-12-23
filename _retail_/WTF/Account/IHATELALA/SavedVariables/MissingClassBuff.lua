@@ -1,6 +1,7 @@
 
 MissingClassBuffDB = {
 ["lastRunDBVersion"] = 137,
+["lastSeenFeatureNotice"] = 1,
 ["layouts"] = {
 ["Modern"] = {
 ["alpha"] = 0.8,
@@ -57,6 +58,24 @@ MissingClassBuffDB = {
 ["zoomTop"] = 0,
 },
 ["nostance"] = {
+["alpha"] = 0.8,
+["fontSize"] = 16,
+["frameHeight"] = 100,
+["frameWidth"] = 100,
+["hideText"] = false,
+["iconHeight"] = 80,
+["iconWidth"] = 80,
+["iconZoom"] = 0,
+["point"] = "CENTER",
+["textFont"] = "GameFontNormal",
+["x"] = 0,
+["y"] = 250,
+["zoomBottom"] = 1,
+["zoomLeft"] = 0,
+["zoomRight"] = 1,
+["zoomTop"] = 0,
+},
+["steamdeck"] = {
 ["alpha"] = 0.8,
 ["fontSize"] = 16,
 ["frameHeight"] = 100,

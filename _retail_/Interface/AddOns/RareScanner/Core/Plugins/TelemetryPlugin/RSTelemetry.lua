@@ -56,14 +56,16 @@ end
 
 function RSTelemetry.OnGroupRosterUpdate()
 	if (RSConfigDB.IsTelemetryEnabled()) then
-		-- Joining or leaving a group can move the player to another layer: until SHARD_TRANSFER is proven to cover
-		-- it, it is marked to be safe (the first call only saves the state)
+		-- SHARD_TRANSFER tells when joining or leaving a group moves the player to another layer. Some regions (China)
+		-- don't have it, and there every change is marked (the first call only saves the state)
 		local isInGroup = IsInGroup() or IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
 		if (wasInGroup ~= nil and wasInGroup ~= isInGroup) then
 			if (RSConstants.DEBUG_MODE) then
 				RSLogger:PrintTelemetryDebugMessage(isInGroup and "Entrada en grupo" or "Salida de grupo")
 			end
-			RSTelemetry.OnZoneChanged(false)
+			if (not C_EventUtils.IsEventValid("SHARD_TRANSFER")) then
+				RSTelemetry.OnZoneChanged(false)
+			end
 		end
 		wasInGroup = isInGroup
 
@@ -188,15 +190,6 @@ end
 -- Called for every tracking system (vignettes, nameplates, mouseover...)
 function RSTelemetry.OnEntityFound(npcID, vignetteInfo, mapID)
 	RunHook(OnEntityFound, npcID, vignetteInfo, mapID)
-end
-
--- Called for every creature seen around the player, to know in which shard he is
-function RSTelemetry.OnCreatureSeen(guid)
-	if (not RSConfigDB.IsTelemetryEnabled()) then
-		return
-	end
-
-	RunHook(RSTelemetryEngine.UpdateCurrentShard, guid)
 end
 
 local recentDeadGuids = {}

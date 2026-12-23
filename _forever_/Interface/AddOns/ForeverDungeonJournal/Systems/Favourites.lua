@@ -16,56 +16,67 @@ do
             FAVOURITES = "Favourites", FAVOURITES_EMPTY = "Right Click on items you want to see as favourites.",
             FAV_ADD_ITEM = "Add to Favourites", FAV_REMOVE_ITEM = "Remove from Favourites",
             FAV_REMOVE_HINT = "Left click to view source. Right click to remove from favourites",
+            FAV_SEARCH = "Search favourites", FAV_NO_MATCH = "No favourites match your search.",
         },
         deDE = {
             FAVOURITES = "Favoriten", FAVOURITES_EMPTY = "Rechtsklicke auf Gegenstände, die du als Favoriten sehen möchtest.",
             FAV_ADD_ITEM = "Zu Favoriten hinzufügen", FAV_REMOVE_ITEM = "Aus Favoriten entfernen",
             FAV_REMOVE_HINT = "Linksklick: Quelle anzeigen. Rechtsklick: aus Favoriten entfernen",
+            FAV_SEARCH = "Favoriten durchsuchen", FAV_NO_MATCH = "Keine Favoriten passen zu deiner Suche.",
         },
         frFR = {
             FAVOURITES = "Favoris", FAVOURITES_EMPTY = "Faites un clic droit sur les objets à ajouter aux favoris.",
             FAV_ADD_ITEM = "Ajouter aux favoris", FAV_REMOVE_ITEM = "Retirer des favoris",
             FAV_REMOVE_HINT = "Clic gauche : voir la source. Clic droit : retirer des favoris",
+            FAV_SEARCH = "Rechercher dans les favoris", FAV_NO_MATCH = "Aucun favori ne correspond à votre recherche.",
         },
         esES = {
             FAVOURITES = "Favoritos", FAVOURITES_EMPTY = "Haz clic derecho en los objetos que quieras ver como favoritos.",
             FAV_ADD_ITEM = "Añadir a favoritos", FAV_REMOVE_ITEM = "Quitar de favoritos",
             FAV_REMOVE_HINT = "Clic izquierdo: ver fuente. Clic derecho: quitar de favoritos",
+            FAV_SEARCH = "Buscar en favoritos", FAV_NO_MATCH = "Ningún favorito coincide con tu búsqueda.",
         },
         esMX = {
             FAVOURITES = "Favoritos", FAVOURITES_EMPTY = "Haz clic derecho en los objetos que quieras ver como favoritos.",
             FAV_ADD_ITEM = "Añadir a favoritos", FAV_REMOVE_ITEM = "Quitar de favoritos",
             FAV_REMOVE_HINT = "Clic izquierdo: ver fuente. Clic derecho: quitar de favoritos",
+            FAV_SEARCH = "Buscar en favoritos", FAV_NO_MATCH = "Ningún favorito coincide con tu búsqueda.",
         },
         itIT = {
             FAVOURITES = "Preferiti", FAVOURITES_EMPTY = "Clicca con il tasto destro sugli oggetti che vuoi vedere tra i preferiti.",
             FAV_ADD_ITEM = "Aggiungi ai preferiti", FAV_REMOVE_ITEM = "Rimuovi dai preferiti",
             FAV_REMOVE_HINT = "Clic sinistro: mostra fonte. Clic destro: rimuovi dai preferiti",
+            FAV_SEARCH = "Cerca nei preferiti", FAV_NO_MATCH = "Nessun preferito corrisponde alla ricerca.",
         },
         ptBR = {
             FAVOURITES = "Favoritos", FAVOURITES_EMPTY = "Clique com o botão direito nos itens que deseja ver como favoritos.",
             FAV_ADD_ITEM = "Adicionar aos favoritos", FAV_REMOVE_ITEM = "Remover dos favoritos",
             FAV_REMOVE_HINT = "Clique esquerdo: ver origem. Clique direito: remover dos favoritos",
+            FAV_SEARCH = "Buscar nos favoritos", FAV_NO_MATCH = "Nenhum favorito corresponde à sua busca.",
         },
         ruRU = {
             FAVOURITES = "Избранное", FAVOURITES_EMPTY = "Щёлкните правой кнопкой по предметам, которые хотите видеть в избранном.",
             FAV_ADD_ITEM = "Добавить в избранное", FAV_REMOVE_ITEM = "Удалить из избранного",
             FAV_REMOVE_HINT = "ЛКМ: показать источник. ПКМ: удалить из избранного",
+            FAV_SEARCH = "Поиск в избранном", FAV_NO_MATCH = "В избранном ничего не найдено.",
         },
         koKR = {
             FAVOURITES = "즐겨찾기", FAVOURITES_EMPTY = "즐겨찾기에 표시할 아이템을 우클릭하세요.",
             FAV_ADD_ITEM = "즐겨찾기에 추가", FAV_REMOVE_ITEM = "즐겨찾기에서 제거",
             FAV_REMOVE_HINT = "좌클릭: 획득처 보기. 우클릭: 즐겨찾기에서 제거",
+            FAV_SEARCH = "즐겨찾기 검색", FAV_NO_MATCH = "검색과 일치하는 즐겨찾기가 없습니다.",
         },
         zhCN = {
             FAVOURITES = "收藏", FAVOURITES_EMPTY = "右键点击想要加入收藏的物品。",
             FAV_ADD_ITEM = "添加到收藏", FAV_REMOVE_ITEM = "从收藏中移除",
             FAV_REMOVE_HINT = "左键：查看来源。右键：从收藏中移除",
+            FAV_SEARCH = "搜索收藏", FAV_NO_MATCH = "没有符合搜索的收藏。",
         },
         zhTW = {
             FAVOURITES = "最愛", FAVOURITES_EMPTY = "右鍵點擊想要加入最愛的物品。",
             FAV_ADD_ITEM = "加入最愛", FAV_REMOVE_ITEM = "從最愛移除",
             FAV_REMOVE_HINT = "左鍵：查看來源。右鍵：從最愛中移除",
+            FAV_SEARCH = "搜尋最愛", FAV_NO_MATCH = "沒有符合搜尋的最愛。",
         },
     }
     for locale, entries in pairs(strings) do
@@ -394,6 +405,31 @@ function FDJ.ShowItemFavouriteMenu(owner, item, dungeonName, bossName, quest)
     ArmFavouriteMenuDismiss()
 end
 
+
+
+
+
+function FDJ.ItemFavouriteMenuByID(owner, itemID, sourceName, bossName, quest)
+    itemID = tonumber(itemID)
+    if not (owner and itemID) then return end
+    local name, quality, slot
+    if C_Item then
+        if type(C_Item.GetItemNameByID) == "function" then name = C_Item.GetItemNameByID(itemID) end
+        if type(C_Item.GetItemQualityByID) == "function" then quality = C_Item.GetItemQualityByID(itemID) end
+        if type(C_Item.GetItemInfoInstant) == "function" then
+            local ok, _, _, _, equipLoc = pcall(C_Item.GetItemInfoInstant, itemID)
+            if ok and type(equipLoc) == "string" and equipLoc ~= "" and type(_G[equipLoc]) == "string" then slot = _G[equipLoc] end
+        end
+    end
+    if not name and type(GetItemInfo) == "function" then
+        local n, _, q = GetItemInfo(itemID)
+        name, quality = n, quality or q
+    end
+    if GameTooltip then GameTooltip:Hide() end
+    if FDJ.HideJournalItemTooltip then FDJ.HideJournalItemTooltip() end
+    FDJ.ShowItemFavouriteMenu(owner, { itemID, name, slot, quality }, sourceName, bossName, quest)
+end
+
 local function OpenFavouriteSource(fav)
     if type(fav) ~= "table" or not fav.dungeon or not fav.id then return end
     local dungeon = FDJ.DB and FDJ.DB[fav.dungeon]
@@ -654,6 +690,38 @@ local function CreateWindow(frame)
         end
     end
 
+
+
+
+
+
+
+    local okBox, box = pcall(CreateFrame, "EditBox", nil, win, "SearchBoxTemplate")
+    if not okBox or not box then box = CreateFrame("EditBox", nil, win, "InputBoxTemplate") end
+    win.fdjSearch = box
+    box:SetSize(170, 20)
+
+
+
+
+
+    if inset ~= win then
+        box:SetPoint("BOTTOMLEFT", inset, "TOPLEFT", 62, 11)
+    else
+        box:SetPoint("TOPLEFT", win, "TOPLEFT", 70, -32)
+    end
+    box:SetAutoFocus(false)
+    box:SetFrameLevel((win:GetFrameLevel() or 1) + 5)
+    pcall(FDJ.OwnFonts, box)
+    if box.Instructions then box.Instructions:SetText(L("FAV_SEARCH")) end
+    box:HookScript("OnTextChanged", function()
+        if win.fdjSearchBusy then return end
+        if FDJ.RefreshFavouritesWindow then FDJ.RefreshFavouritesWindow(win) end
+    end)
+    box:HookScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    box:HookScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    box:Hide()
+
     local content = CreateFrame("Frame", nil, scroll)
     win.fdjContent = content
     content:SetSize(275, 1)
@@ -671,12 +739,56 @@ local function CreateWindow(frame)
     return win
 end
 
+
+
+local SEARCH_PREVIEW = false
+local SEARCH_FROM = 10
+local function Lowered(text)
+    if type(text) ~= "string" then return "" end
+    return text:lower()
+end
+local function Matches(fav, query)
+    local texts = { ItemName(fav), fav.name, fav.dungeon, fav.boss, fav.questName }
+    if fav.dungeon and FDJ.LocalizeDungeonName then texts[#texts + 1] = FDJ.LocalizeDungeonName(fav.dungeon) end
+    if fav.boss and FDJ.LocalizeBossName then texts[#texts + 1] = FDJ.LocalizeBossName(fav.boss) end
+    if fav.questID and FDJ.LocalizeQuestField then
+        local ok, q = pcall(FDJ.LocalizeQuestField, fav.questID, "name", fav.questName)
+        if ok then texts[#texts + 1] = q end
+    end
+    for _, text in pairs(texts) do
+        if Lowered(text):find(query, 1, true) then return true end
+    end
+    return false
+end
+local function PlaceSearch(win, shown)
+    local box = win.fdjSearch
+    if not box then return end
+    if not shown and box:GetText() ~= "" then
+        win.fdjSearchBusy = true
+        box:SetText("")
+        win.fdjSearchBusy = nil
+        box:ClearFocus()
+    end
+    box:SetShown(shown)
+
+
+end
+
 local function RefreshWindow(win)
     if not win then return end
-    local list = SortedFavourites()
-    if win.fdjTitle then win.fdjTitle:SetText(L("FAVOURITES") .. (#list > 0 and (" (" .. #list .. ")") or "")) end
+    local all = SortedFavourites()
+    PlaceSearch(win, SEARCH_PREVIEW or #all >= SEARCH_FROM)
+    local query = win.fdjSearch and win.fdjSearch:IsShown() and Lowered(win.fdjSearch:GetText()):gsub("^%s+", ""):gsub("%s+$", "") or ""
+    local list = all
+    if query ~= "" then
+        list = {}
+        for _, fav in ipairs(all) do
+            if Matches(fav, query) then list[#list + 1] = fav end
+        end
+    end
+    if win.fdjTitle then win.fdjTitle:SetText(L("FAVOURITES") .. (#all > 0 and (" (" .. #all .. ")") or "")) end
     if win.fdjEmpty then
-        win.fdjEmpty:SetText(L("FAVOURITES_EMPTY"))
+        win.fdjEmpty:SetText(L(#all == 0 and "FAVOURITES_EMPTY" or "FAV_NO_MATCH"))
         if #list == 0 then win.fdjEmpty:Show() else win.fdjEmpty:Hide() end
     end
     if not win.fdjContent then return end
@@ -716,7 +828,10 @@ local function RefreshWindow(win)
         row:SetWidth(width)
         row.fdjItemID = fav.id
         row.fdjStoredName = fav.name
-        row.fdjStoredSlot = fav.slot
+
+
+        local favSlot = (not fav.questID and FDJ.GameItemSlot and FDJ.GameItemSlot(fav.id)) or fav.slot
+        row.fdjStoredSlot = favSlot
         row.fdjStoredQuality = fav.quality
         row.fdjDungeon = fav.dungeon
         row.fdjBoss = fav.boss
@@ -738,7 +853,7 @@ local function RefreshWindow(win)
 
             row.slot:SetText((FDJ.QuestIconMarkup and FDJ.QuestIconMarkup(fav.questID, 14) or "|TInterface\\GossipFrame\\AvailableQuestIcon:14:14:0:0|t ") .. questName)
         else
-            row.slot:SetText(FDJ.LocalizeItemSlot and FDJ.LocalizeItemSlot(fav.slot) or (fav.slot or ""))
+            row.slot:SetText(FDJ.LocalizeItemSlot and FDJ.LocalizeItemSlot(favSlot) or (favSlot or ""))
         end
 
         local owned = false

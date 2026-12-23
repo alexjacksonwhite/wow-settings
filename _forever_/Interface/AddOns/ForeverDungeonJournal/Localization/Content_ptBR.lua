@@ -493,7 +493,7 @@ FDJ.ContentLocales.ptBR.bosses = {
 FDJ.ContentLocales.ptBR.slotParts = {
 
     ["Relic"] = "Relíquia",
-    ["Libram"] = "Livreto",
+    ["Libram"] = "Livreto", ["Idol"] = "Ídolo",
     ["Totem"] = "Totem",
     ["Chest"] = "Torso",
     ["Leather"] = "Couro",
@@ -502,6 +502,8 @@ FDJ.ContentLocales.ptBR.slotParts = {
     ["Back"] = "Costas",
     ["Waist"] = "Cintura",
     ["Mail"] = "Malha",
+    ["Plate"] = "Placas",
+    ["Recipe"] = "Receita", ["Leatherworking"] = "Couraria", ["Blacksmithing"] = "Ferraria", ["Tailoring"] = "Alfaiataria", ["Enchanting"] = "Encantamento", ["Alchemy"] = "Alquimia", ["First Aid"] = "Primeiros Socorros", ["Cooking"] = "Culinária",
     ["Hands"] = "Mãos",
     ["Feet"] = "Pés",
     ["Legs"] = "Pernas",

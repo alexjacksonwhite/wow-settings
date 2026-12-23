@@ -75,6 +75,8 @@ function Rectangle.__private:__init(frame, subLayer)
 	self._frame = frame
 	self._textures = {} ---@type table<string,TextureExtended>
 	self._inset = 0
+	self._outsetX = 0
+	self._outsetY = 0
 	self._cornerRadius = 0
 	self._roundedCorners = ROUNDED_CORNER_SETS.ALL
 	self._shown = true
@@ -163,6 +165,16 @@ function Rectangle:SetInset(value)
 	end
 end
 
+---Extends the rectangle beyond the bounds of its frame.
+---@param horizontal number The amount to extend the left and right edges by
+---@param vertical number The amount to extend the top and bottom edges by
+function Rectangle:SetOutset(horizontal, vertical)
+	assert(horizontal >= 0 and vertical >= 0)
+	self._outsetX = horizontal
+	self._outsetY = vertical
+	self:_LayoutTextures()
+end
+
 ---Sets the corner radius of the rectangle before any inset is applied (the inset reduces the radius to keep it concentric).
 ---@param value number|ReactivePublisherSchemaBase The corner radius or a publisher
 function Rectangle:SetCornerRadius(value)
@@ -194,8 +206,9 @@ end
 -- ============================================================================
 
 function Rectangle.__private:_LayoutTextures()
-	local inset = self._inset
-	local radius = max(self._cornerRadius - inset, 0)
+	local radius = max(self._cornerRadius - self._inset, 0)
+	local insetX = self._inset - self._outsetX
+	local insetY = self._inset - self._outsetY
 	local isRounded = radius > 0
 	local roundedCorners = self._roundedCorners
 	-- Setting sizes of 0 causes issues, so make it at least 0.1
@@ -205,22 +218,22 @@ function Rectangle.__private:_LayoutTextures()
 		self._textures[key]:SetShown(self._shown and isRounded and roundedCorners[key] or false)
 		self._textures[key]:SetSize(cornerSize, cornerSize)
 	end
-	self._textures.topLeft:SetPoint("TOPLEFT", inset, -inset)
-	self._textures.topRight:SetPoint("TOPRIGHT", -inset, -inset)
-	self._textures.bottomLeft:SetPoint("BOTTOMLEFT", inset, inset)
-	self._textures.bottomRight:SetPoint("BOTTOMRIGHT", -inset, inset)
+	self._textures.topLeft:SetPoint("TOPLEFT", insetX, -insetY)
+	self._textures.topRight:SetPoint("TOPRIGHT", -insetX, -insetY)
+	self._textures.bottomLeft:SetPoint("BOTTOMLEFT", insetX, insetY)
+	self._textures.bottomRight:SetPoint("BOTTOMRIGHT", -insetX, insetY)
 
 	for _, key in ipairs(EDGE_TEXTURE_KEYS) do
 		self._textures[key]:SetShown(self._shown and isRounded)
 		self._textures[key]:SetWidth(cornerSize)
 	end
-	self._textures.left:SetPoint("TOPLEFT", inset, -inset - (roundedCorners.topLeft and radius or 0))
-	self._textures.left:SetPoint("BOTTOMLEFT", inset, inset + (roundedCorners.bottomLeft and radius or 0))
-	self._textures.right:SetPoint("TOPRIGHT", -inset, -inset - (roundedCorners.topRight and radius or 0))
-	self._textures.right:SetPoint("BOTTOMRIGHT", -inset, inset + (roundedCorners.bottomRight and radius or 0))
+	self._textures.left:SetPoint("TOPLEFT", insetX, -insetY - (roundedCorners.topLeft and radius or 0))
+	self._textures.left:SetPoint("BOTTOMLEFT", insetX, insetY + (roundedCorners.bottomLeft and radius or 0))
+	self._textures.right:SetPoint("TOPRIGHT", -insetX, -insetY - (roundedCorners.topRight and radius or 0))
+	self._textures.right:SetPoint("BOTTOMRIGHT", -insetX, insetY + (roundedCorners.bottomRight and radius or 0))
 	self._textures.vertical:SetShown(self._shown)
-	self._textures.vertical:SetPoint("TOPLEFT", inset + radius, -inset)
-	self._textures.vertical:SetPoint("BOTTOMRIGHT", -inset - radius, inset)
+	self._textures.vertical:SetPoint("TOPLEFT", insetX + radius, -insetY)
+	self._textures.vertical:SetPoint("BOTTOMRIGHT", -insetX - radius, insetY)
 end
 
 function Rectangle.__private:_CreateTexture(subLayer, info)

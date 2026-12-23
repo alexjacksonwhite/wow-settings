@@ -21120,26 +21120,6 @@ SYNDICATOR_DATA = {
 },
 ["Danedrad-Sargeras"] = {
 ["auctions"] = {
-{
-["auctionID"] = 1607274892,
-["expirationTime"] = 1790552074,
-["iconTexture"] = 3528280,
-["isBound"] = false,
-["itemCount"] = 5,
-["itemID"] = 241282,
-["itemLink"] = "|cnIQ3:|Hitem:241282::::::::90:261:::::::::|h[Wondrous Synergist |A:Professions-ChatIcon-Quality-12-Tier2:17:15::1|a]|h|r",
-["quality"] = 3,
-},
-{
-["auctionID"] = 1607274677,
-["expirationTime"] = 1790552067,
-["iconTexture"] = 4549191,
-["isBound"] = false,
-["itemCount"] = 1,
-["itemID"] = 257410,
-["itemLink"] = "|cnIQ3:|Hitem:257410::::::::90:261::::1:28:982:::::|h[Schematic: Thalassian Competitor's Cloth Cuffs]|h|r",
-["quality"] = 3,
-},
 },
 ["bags"] = {
 {
@@ -21216,22 +21196,8 @@ SYNDICATOR_DATA = {
 ["quality"] = 4,
 },
 {
-["hasLoot"] = false,
-["iconTexture"] = 133784,
-["isBound"] = true,
-["itemCount"] = 52,
-["itemID"] = 37829,
-["itemLink"] = "|cnIQ2:|Hitem:37829::::::::90:261:::::::::|h[Brewfest Prize Token]|h|r",
-["quality"] = 2,
 },
 {
-["hasLoot"] = false,
-["iconTexture"] = 4352494,
-["isBound"] = true,
-["itemCount"] = 1,
-["itemID"] = 180653,
-["itemLink"] = "|cnIQ4:|Hkeystone:180653:586:12:9:10:147:0:0|h[Keystone: Den of Nalorakk (12)]|h|r",
-["quality"] = 4,
 },
 {
 ["hasLoot"] = false,
@@ -21801,8 +21767,8 @@ SYNDICATOR_DATA = {
 ["isBound"] = true,
 ["itemCount"] = 2,
 ["itemID"] = 268650,
-["itemLink"] = "|cnIQ4:|Hitem:268650::::::::90:261:::::::::|h[Ascendant Voidshard]|h|r",
-["quality"] = 4,
+["itemLink"] = "|cnIQ0:|Hitem:268650::::::::90:261:::::::::|h[Ascendant Voidshard]|h|r",
+["quality"] = 0,
 },
 {
 ["hasLoot"] = false,
@@ -21906,13 +21872,6 @@ SYNDICATOR_DATA = {
 ["quality"] = 3,
 },
 {
-["hasLoot"] = false,
-["iconTexture"] = 538745,
-["isBound"] = false,
-["itemCount"] = 1,
-["itemID"] = 5512,
-["itemLink"] = "|cnIQ1:|Hitem:5512::::::::90:261::5::::::Player-76-0D7648F3:|h[Healthstone]|h|r",
-["quality"] = 1,
 },
 {
 ["hasLoot"] = false,
@@ -22089,7 +22048,7 @@ SYNDICATOR_DATA = {
 {
 ["hasLoot"] = false,
 ["iconTexture"] = 135240,
-["isBound"] = true,
+["isBound"] = false,
 ["itemCount"] = 1,
 ["itemID"] = 266102,
 ["itemLink"] = "|cnIQ1:|Hitem:266102::::::::90:261:::::::::|h[Ambiguous Rock]|h|r",
@@ -26986,7 +26945,7 @@ SYNDICATOR_DATA = {
 [1979] = 1111,
 [2003] = 28760,
 [2009] = 13359,
-[2032] = 3645,
+[2032] = 3055,
 [2118] = 58886,
 [2122] = 113,
 [2123] = 20,
@@ -27032,7 +26991,7 @@ SYNDICATOR_DATA = {
 [3445] = 55,
 [3446] = 8,
 [3448] = 0,
-[3465] = 0,
+[3465] = 6,
 [3509] = 9,
 },
 ["currencyByHeader"] = {
@@ -27420,7 +27379,7 @@ SYNDICATOR_DATA = {
 ["isBound"] = true,
 ["itemCount"] = 1,
 ["itemID"] = 244624,
-["itemLink"] = "|cnIQ3:|Hitem:244624::::::::90:261::13:3:12253:12251:12502:3:28:3615:38:8:40:4047::::Player-76-0ECA6893:|h[Sin'dorei Engineer's Gloves |A:Professions-ChatIcon-Quality-Tier5:17:15::1|a]|h|r",
+["itemLink"] = "|cnIQ3:|Hitem:244624::::::::90:261::13:3:12253:12251:12502:3:28:3615:38:8:40:4047::::Player-3684-0ECA6893:|h[Sin'dorei Engineer's Gloves |A:Professions-ChatIcon-Quality-Tier5:17:15::1|a]|h|r",
 ["quality"] = 3,
 },
 {
@@ -27436,7 +27395,7 @@ SYNDICATOR_DATA = {
 ["isBound"] = true,
 ["itemCount"] = 1,
 ["itemID"] = 245778,
-["itemLink"] = "|cnIQ3:|Hitem:245778::::::::90:261::13:4:12253:12251:12502:8953:5:28:3615:29:76:38:8:40:2871:45:245818::::Player-76-0E7D6E3D:|h[Sin'dorei Alchemist's Mixing Rod |A:Professions-ChatIcon-Quality-Tier5:17:15::1|a]|h|r",
+["itemLink"] = "|cnIQ3:|Hitem:245778::::::::90:261::13:4:12253:12251:12502:8953:5:28:3615:29:76:38:8:40:2871:45:245818::::Player-3684-0E7D6E3D:|h[Sin'dorei Alchemist's Mixing Rod |A:Professions-ChatIcon-Quality-Tier5:17:15::1|a]|h|r",
 ["quality"] = 3,
 },
 {
@@ -27444,7 +27403,7 @@ SYNDICATOR_DATA = {
 ["isBound"] = true,
 ["itemCount"] = 1,
 ["itemID"] = 244626,
-["itemLink"] = "|cnIQ3:|Hitem:244626::::::::90:261::13:3:12253:12251:12502:3:28:3615:38:8:40:4041::::Player-76-0EDB2A24:|h[Sin'dorei Alchemist's Hat |A:Professions-ChatIcon-Quality-Tier5:17:15::1|a]|h|r",
+["itemLink"] = "|cnIQ3:|Hitem:244626::::::::90:261::13:3:12253:12251:12502:3:28:3615:38:8:40:4041::::Player-1427-0EDB2A24:|h[Sin'dorei Alchemist's Hat |A:Professions-ChatIcon-Quality-Tier5:17:15::1|a]|h|r",
 ["quality"] = 3,
 },
 {
@@ -27452,7 +27411,7 @@ SYNDICATOR_DATA = {
 ["isBound"] = true,
 ["itemCount"] = 1,
 ["itemID"] = 239635,
-["itemLink"] = "|cnIQ3:|Hitem:239635::::::::90:261::13:3:12253:12251:12502:3:28:3615:38:8:40:2576::::Player-76-0E1BBB22:|h[Elegant Artisan's Alchemy Coveralls |A:Professions-ChatIcon-Quality-Tier5:17:15::1|a]|h|r",
+["itemLink"] = "|cnIQ3:|Hitem:239635::::::::90:261::13:3:12253:12251:12502:3:28:3615:38:8:40:2576::::Player-57-0E1BBB22:|h[Elegant Artisan's Alchemy Coveralls |A:Professions-ChatIcon-Quality-Tier5:17:15::1|a]|h|r",
 ["quality"] = 3,
 },
 {
@@ -27468,7 +27427,7 @@ SYNDICATOR_DATA = {
 ["isBound"] = true,
 ["itemCount"] = 1,
 ["itemID"] = 239642,
-["itemLink"] = "|cnIQ2:|Hitem:239642::::::::90:261::13:3:12252:12251:12500:3:28:3615:38:6:40:2583::::Player-76-0894F2A7:|h[Chef's Bright Linen Cooking Chapeau |A:Professions-ChatIcon-Quality-Tier3:17:15::1|a]|h|r",
+["itemLink"] = "|cnIQ2:|Hitem:239642::::::::90:261::13:3:12252:12251:12500:3:28:3615:38:6:40:2583::::Player-3209-0894F2A7:|h[Chef's Bright Linen Cooking Chapeau |A:Professions-ChatIcon-Quality-Tier3:17:15::1|a]|h|r",
 ["quality"] = 2,
 },
 {
@@ -108691,25 +108650,9 @@ SYNDICATOR_SUMMARIES = {
 ["mail"] = 0,
 ["void"] = 0,
 },
-["item:260615"] = {
-["auctions"] = 0,
-["bags"] = 0,
-["bank"] = 0,
-["equipped"] = 0,
-["mail"] = 0,
-["void"] = 0,
-},
 ["item:260630"] = {
 ["auctions"] = 0,
 ["bags"] = 5,
-["bank"] = 0,
-["equipped"] = 0,
-["mail"] = 0,
-["void"] = 0,
-},
-["item:260659"] = {
-["auctions"] = 0,
-["bags"] = 0,
 ["bank"] = 0,
 ["equipped"] = 0,
 ["mail"] = 0,
@@ -109323,14 +109266,6 @@ SYNDICATOR_SUMMARIES = {
 ["mail"] = 0,
 ["void"] = 0,
 },
-["item:37829"] = {
-["auctions"] = 0,
-["bags"] = 52,
-["bank"] = 0,
-["equipped"] = 0,
-["mail"] = 0,
-["void"] = 0,
-},
 ["item:38280"] = {
 ["auctions"] = 0,
 ["bags"] = 1,
@@ -109439,14 +109374,6 @@ SYNDICATOR_SUMMARIES = {
 ["auctions"] = 0,
 ["bags"] = 0,
 ["bank"] = 1,
-["equipped"] = 0,
-["mail"] = 0,
-["void"] = 0,
-},
-["item:5512"] = {
-["auctions"] = 0,
-["bags"] = 1,
-["bank"] = 0,
 ["equipped"] = 0,
 ["mail"] = 0,
 ["void"] = 0,
@@ -109631,14 +109558,6 @@ SYNDICATOR_SUMMARIES = {
 ["auctions"] = 0,
 ["bags"] = 0,
 ["bank"] = 1,
-["equipped"] = 0,
-["mail"] = 0,
-["void"] = 0,
-},
-["keystone:180653"] = {
-["auctions"] = 0,
-["bags"] = 1,
-["bank"] = 0,
 ["equipped"] = 0,
 ["mail"] = 0,
 ["void"] = 0,
@@ -124969,7 +124888,6 @@ SYNDICATOR_SUMMARIES = {
 },
 },
 ["Pending"] = {
-["Daneyellsun-Illidan"] = 1,
 },
 },
 ["Guilds"] = {

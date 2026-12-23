@@ -18,6 +18,7 @@ local AuctionHouse = App:From("LibTSMWoW"):Include("API.AuctionHouse")
 local AuctionHouseWrapper = App:From("LibTSMWoW"):Include("API.AuctionHouseWrapper")
 local DelayTimer = App:From("LibTSMWoW"):IncludeClassType("DelayTimer")
 local DefaultUI = App:From("LibTSMWoW"):Include("UI.DefaultUI")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local AuctionPostContext = App:From("LibTSMService"):IncludeClassType("AuctionPostContext")
 local AuctionScan = App:From("LibTSMService"):Include("AuctionScan")
 local AuctionScanManager = App:From("LibTSMService"):IncludeClassType("AuctionScanManager")
@@ -860,7 +861,7 @@ function private.StateToProgressText(auctionScan, isSearchingForSelection, pause
 		elseif pendingFuture then
 			progressText = L["Confirming..."]
 		else
-			progressText = (canPost and canCancel and L["Cancel or Post"]) or (canPost and L["Post"]) or (canCancel and L["Cancel Auction"]) or L["Scan Complete"]
+			progressText = (canPost and canCancel and L["Cancel or Post"]) or (canPost and L["Post"]) or (canCancel and GlobalStrings.Get("AUCTION_HOUSE_CANCEL_AUCTION_BUTTON")) or L["Scan Complete"]
 		end
 		if scanIsPaused then
 			return L["Scan Paused"].." | "..progressText

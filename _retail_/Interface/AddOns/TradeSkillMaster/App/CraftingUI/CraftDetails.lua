@@ -13,6 +13,7 @@ local RecipeString = App:From("LibTSMTypes"):Include("Crafting.RecipeString")
 local TradeSkill = App:From("LibTSMWoW"):Include("API.TradeSkill")
 local Event = App:From("LibTSMWoW"):Include("Service.Event")
 local TimeFormat = App:From("LibTSMWoW"):Include("UI.TimeFormat")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local Crafting = App:From("LibTSMService"):Include("Crafting")
 local BagTracking = App:From("LibTSMService"):Include("Inventory.BagTracking")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
@@ -28,8 +29,8 @@ local private = {
 local CRAFT_TYPE_BUTTON_TEXT_LOOKUP = {
 	ITEM = L["Craft"],
 	RESEARCH = L["Craft"],
-	ENCHANT = L["Enchant"],
-	ENCHANT_VELLUM = L["Enchant"],
+	ENCHANT = GlobalStrings.Get("ENSCRIBE"),
+	ENCHANT_VELLUM = GlobalStrings.Get("ENSCRIBE"),
 	SALVAGE = L["Salvage"],
 	TINKER = L["Tinker"],
 	NONE = "",
@@ -339,7 +340,7 @@ function CraftDetails:SetSpellId(value)
 		local craftString = value and Profession.GetDefaultCraftString(value) or nil
 		local highestLevel = craftString and CraftString.GetLevel(craftString) or nil
 		for i = 1, highestLevel or 0 do
-			tinsert(private.rankDropdownTemp, format(L["Rank %d"], i))
+			tinsert(private.rankDropdownTemp, format(GlobalStrings.Get("TRADESKILL_RANK_HEADER"), i))
 		end
 		self._state.rankDropdown
 			:SetItems(private.rankDropdownTemp)

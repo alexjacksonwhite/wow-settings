@@ -52,10 +52,11 @@ FDJ.ContentLocales.zhCN.dungeons = {
 FDJ.ContentLocales.zhCN.slotParts = {
 
     ["Relic"] = "圣物",
-    ["Libram"] = "圣契",
+    ["Libram"] = "圣契", ["Idol"] = "神像",
     ["Totem"] = "图腾",
     ["Chest"] = "胸部", ["Leather"] = "皮甲", ["Wrist"] = "手腕", ["Cloth"] = "布甲",
-    ["Back"] = "背部", ["Waist"] = "腰部", ["Mail"] = "锁甲", ["Hands"] = "手",
+    ["Back"] = "背部", ["Waist"] = "腰部", ["Mail"] = "锁甲", ["Plate"] = "板甲", ["Hands"] = "手",
+    ["Recipe"] = "配方", ["Leatherworking"] = "制皮", ["Blacksmithing"] = "锻造", ["Tailoring"] = "裁缝", ["Enchanting"] = "附魔", ["Alchemy"] = "炼金术", ["First Aid"] = "急救", ["Cooking"] = "烹饪",
     ["Feet"] = "脚", ["Legs"] = "腿部", ["Neck"] = "颈部", ["Finger"] = "手指",
     ["Trinket"] = "饰品", ["Bag"] = "背包", ["Quiver"] = "箭袋", ["Ammo Pouch"] = "弹药袋", ["One-Hand"] = "单手", ["Main Hand"] = "主手",
     ["Off Hand"] = "副手", ["Two-Hand"] = "双手", ["Dagger"] = "匕首", ["Sword"] = "剑",

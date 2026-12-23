@@ -36,8 +36,8 @@ ExtraQuestButtonDB3 = {
 ["noCooldownText"] = false,
 ["position"] = {
 ["point"] = "CENTER",
-["x"] = -242.5001831054688,
-["y"] = -73.33317565917969,
+["x"] = -354.1666870117188,
+["y"] = -62.49978637695313,
 },
 ["scale"] = 1,
 ["trackingOnly"] = false,

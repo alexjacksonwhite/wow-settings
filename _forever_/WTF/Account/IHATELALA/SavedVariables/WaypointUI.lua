@@ -9,7 +9,7 @@ WaypointDB_Global = {
 ["WaypointDistanceSubtextAlpha"] = 0.7000000000000001,
 ["WaypointDistanceTextAlpha"] = 0.7000000000000001,
 ["fontPath"] = "Interface/AddOns/Platynator/MouseMedia/Assets/Fonts/RobotoCondensed-Bold.ttf",
-["lastLoadedVersion"] = 10706,
+["lastLoadedVersion"] = 10707,
 }
 WaypointDB_Global_Persistent = {
 }

@@ -2,7 +2,7 @@ local appName, app = ...;
 local L, settings = app.L, app.Settings;
 
 -- Global locals
-local ipairs = ipairs;
+local ipairs, rawget = ipairs, rawget;
 
 -- Settings: General Page
 -- A table of every Thing which can be collected: whether it's tracked, whether it counts for the
@@ -22,12 +22,12 @@ local Groups = {
 		-- Heirlooms aren't in the game until late Wrath Classic.
 		C_Heirloom and GameBuildVersion >= 30000 and { "HEIRLOOMS", "Heirlooms", icon = "Expansion_WOTLK", iconBuild = 30000, extras = {
 			-- Heirloom Upgrades added with WOD
-			GameBuildVersion >= 60000 and { "HEIRLOOMS_UPGRADES", "HeirloomUpgrades", icon = "Expansion_WOD", iconBuild = 60000, parent = "Heirlooms" },
+			GameBuildVersion >= 60000 and { "HEIRLOOMS_UPGRADES", "HeirloomUpgrades", icon = "Expansion_WOD", iconBuild = 60000 },
 		} } or false,
 		-- Illusions were added with the Transmog API during Legion
 		C_TransmogCollection and GameBuildVersion >= 70000 and { "ILLUSIONS", "Illusions", icon = "Expansion_LEGION", iconBuild = 70000 } or false,
 		{ "MOUNTS", "Mounts", unofficial = not HasNativeCollections },
-		{ "BATTLE_PETS", "BattlePets", unofficial = not HasNativeCollections },
+		{ "BATTLE_PETS", "BattlePets", unofficial = not HasNativeCollections, isBattlePets = C_PetJournal and C_PetJournal.GetNumCollectedInfo and true },
 		{ "TOYS", "Toys", unofficial = not HasNativeCollections },
 		-- Campsites were added during The War Within
 		GameBuildVersion >= 110100 and { "CAMPSITES", "Campsites", icon = "Expansion_TWW", iconBuild = 110000 },
@@ -46,7 +46,7 @@ local Groups = {
 		{ "QUESTS", "Quests", extras = {
 			{ "QUESTS_LOCKED", "QuestsLocked" },
 			{ "QUESTS_HIDDEN_TRACKER", "QuestsHidden" },
-			(app.IsClassic or app.IsForever) and { "OBJECTIVES", "QuestObjectives", parent = "Quests" },
+			app.SupportsObjectives and { "OBJECTIVES", "QuestObjectives" },
 		} },
 		{ "RECIPES", "Recipes", extras = {
 			GameBuildVersion >= 100000 and { "FIRST_CRAFTS", "FirstCrafts", icon = "Expansion_DF", iconBuild = 100000 },
@@ -94,7 +94,9 @@ local function CreateTrackingCheckbox(thing)
 		tooltip = tooltip .. "\n\n" .. L.ACC_WIDE_DEFAULT;
 	end
 	local trackingOption = "Thing:"..key
-	local parentTrackingOption = thing.parent and "Thing:"..thing.parent
+	-- Things which belong to another Thing can only be changed while that one is tracked
+	local parent = settings.ThingParents[key]
+	local parentTrackingOption = parent and "Thing:"..parent
 	local cb = content:CreateCheckBox(name,
 		function(self)
 			self:SetChecked(settings:Get(trackingOption))
@@ -180,6 +182,51 @@ local function CreateTransmogExtras(previous)
 	checkboxMainOnlyMode:SetATTTooltip(L.MAIN_ONLY_TOOLTIP)
 	checkboxMainOnlyMode.SettingsOption.tooltip = L.MAIN_ONLY_TOOLTIP;
 	AlignAfter(checkboxMainOnlyMode, checkboxSources);
+end
+
+-- Battle Pets can optionally be tracked up to the most copies the game allows of each species.
+-- This is a bonus view only: a species still counts once, so it isn't part of any mode.
+local function CreateBattlePetExtras(previous)
+	local setting = "Track:BattlePetMaxCopies";
+	-- Note: rawget avoids the Localization table's MISSING LOCALE fallback until the strings are exported
+	local label = rawget(L, "BATTLE_PETS_MAX_COPIES_CHECKBOX") or "Max Copies";
+	local tooltip = rawget(L, "BATTLE_PETS_MAX_COPIES_CHECKBOX_TOOLTIP")
+		or "Enable this to also track how many copies of each battle pet species you own, up to the most the game allows (usually 3).\n\nA species still counts once toward your progress as soon as you own one copy, so your totals and mode don't change. With this on, a species you own fewer copies of than allowed shows its count (e.g. 2/3) and stays listed until you own the maximum.";
+	local cb = content:CreateCheckBox(label,
+	function(self)
+		self:SetChecked(settings:Get(setting))
+		settings.SetUsable(self, settings:Get("Thing:BattlePets") or app.MODE_DEBUG)
+	end,
+	function(self)
+		settings:Set(setting, self:GetChecked())
+		settings:UpdateMode(1)
+	end)
+	settings.StyleCheckBox(cb, LABEL_WIDTH);
+	cb:SetATTTooltip(tooltip)
+	cb.SettingsOption.tooltip = tooltip;
+	cb.SettingsOption.IsChanged = function() return settings.IsSettingChanged(setting) end
+	AlignAfter(cb, previous);
+
+	-- Battle Pets can also be tracked until a copy (or with Max Copies, every copy) is level 25 and Rare
+	if not (C_PetJournal and C_PetJournal.GetPetStats) then return end
+	local progressionSetting = "Track:BattlePetMaxProgression";
+	local progressionLabel = rawget(L, "BATTLE_PETS_MAX_PROGRESSION_CHECKBOX") or "Max Level & Rare";
+	local progressionTooltip = rawget(L, "BATTLE_PETS_MAX_PROGRESSION_CHECKBOX_TOOLTIP")
+		or "Enable this to also track whether your battle pets are level 25 and Rare.\n\nOn its own, a species is done once one copy is level 25 and Rare. Together with Max Copies, every copy up to the most the game allows has to be level 25 and Rare.\n\nA species still counts once toward your progress as soon as you own one copy, so your totals and mode don't change. Pets which can't battle only count copies.";
+	local progressionCB = content:CreateCheckBox(progressionLabel,
+	function(self)
+		self:SetChecked(settings:Get(progressionSetting))
+		settings.SetUsable(self, settings:Get("Thing:BattlePets") or app.MODE_DEBUG)
+	end,
+	function(self)
+		settings:Set(progressionSetting, self:GetChecked())
+		settings:UpdateMode(1)
+	end)
+	settings.StyleCheckBox(progressionCB, LABEL_WIDTH);
+	progressionCB:SetATTTooltip(progressionTooltip)
+	progressionCB.SettingsOption.tooltip = progressionTooltip;
+	progressionCB.SettingsOption.IsChanged = function() return settings.IsSettingChanged(progressionSetting) end
+	AlignAfter(progressionCB, cb);
 end
 
 local function DimInDebugMode(self)
@@ -294,6 +341,7 @@ for _,group in ipairs(Groups) do
 				local cb = CreateTrackingCheckbox(thing);
 				cb:SetPoint("TOPLEFT", content, "TOPLEFT", TRACK_X, y);
 				if thing.isTransmog then CreateTransmogExtras(cb); end
+				if thing.isBattlePets and not app.IsForever then CreateBattlePetExtras(cb); end
 				if thing.extras then
 					for _,extra in ipairs(thing.extras) do
 						if extra then

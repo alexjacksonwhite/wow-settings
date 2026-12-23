@@ -18,7 +18,11 @@ local function trackRequest(done)
         -- complete chained requests and rebuilds before announcing idle
         if callback then callback(...) end
         pending = pending - 1
-        if pending == 0 and wt.onCacheIdle then wt.onCacheIdle() end
+        if pending == 0 then
+            -- the burst's one queued rebuild (WhatsTraining.lua), still before announcing idle
+            if wt.flushRebuild then wt.flushRebuild() end
+            if wt.onCacheIdle then wt.onCacheIdle() end
+        end
     end
     return function(...) complete(done, ...) end, function() complete() end
 end
@@ -61,6 +65,10 @@ function wt:CacheSpell(spell, level, done)
         done(true, self.spellInfoCache[spell.id])
         return
     end
+    if spell.creates then
+        continueOnLoad("ITEM_DATA_LOAD_RESULT", spell.creates, C_Item.IsItemDataCachedByID,
+            C_Item.RequestLoadItemDataByID, trackRequest())
+    end
     local si = Spell:CreateFromSpellID(spell.id)
     continueOnLoad("SPELL_DATA_LOAD_RESULT", spell.id, C_Spell.IsSpellDataCached, C_Spell.RequestLoadSpellData, function()
         if (self.spellInfoCache[spell.id] ~= nil) then
@@ -84,6 +92,7 @@ function wt:CacheSpell(spell, level, done)
                 icon = C_Spell.GetSpellTexture(spell.id),
                 cost = spell.cost,
                 quest = spell.quest,
+                skills = spell.skills,
                 tooltipType = "spell",
                 tooltipId = spell.id,
                 formattedCost = C_CurrencyInfo.GetCoinTextureString(spell.cost),

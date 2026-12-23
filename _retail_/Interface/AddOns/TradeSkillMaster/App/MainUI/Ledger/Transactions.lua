@@ -12,6 +12,7 @@ local Table = App:From("LibTSMUtil"):Include("Lua.Table")
 local Money = App:From("LibTSMUtil"):Include("UI.Money")
 local Reactive = App:From("LibTSMReactive"):Include("Reactive")
 local UIManager = App:From("LibTSMReactive"):IncludeClassType("UIManager")
+local GlobalStrings = App:From("LibTSMWoW"):Include("Util.GlobalStrings")
 local ItemInfo = App:From("LibTSMService"):Include("Item.ItemInfo")
 local TransactionsService = App:From("LibTSMService"):Include("Ledger.Transactions")
 local Theme = App:From("LibTSMService"):Include("UI.Theme")
@@ -30,7 +31,7 @@ local private = {
 	groupFilter = {},
 	rarityFilter = {},
 }
-local TYPE_LIST = { L["Auction"], L["C.O.D."], L["Trade"], L["Vendor"] }
+local TYPE_LIST = { L["Auction"], GlobalStrings.Get("COD"), L["Trade"], L["Vendor"] }
 local TYPE_KEYS = { "Auction", "COD", "Trade", "Vendor" }
 local RARITY_LIST = {}
 local RARITY_KEYS = { 0, 1, 2, 3, 4, 5 }

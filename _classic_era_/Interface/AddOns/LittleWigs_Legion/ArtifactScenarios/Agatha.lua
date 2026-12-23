@@ -92,7 +92,7 @@ function mod:OnEngage()
 
 	self:Bar("imp_servant", 16, L.imp_servant, "spell_warlock_demonsoul")
 	self:Bar("fuming_imp", 19, L.fuming_imp, "spell_deathknight_necroticplague")
-	self:ScheduleTimer("FumingImp", 19)
+	self:ScheduleCallback(115640, 19, function() self:FumingImp() end)
 	self:Bar(243111, 51) -- Dark Fury
 	self:Bar(243027, 62, CL.count:format(self:SpellName(243027), partyCount)) -- Shadow Shield
 
@@ -125,7 +125,7 @@ end
 function mod:FumingImp()
 	self:MessageOld("fuming_imp", "orange", "warning", L.fuming_imp, false)
 	self:CDBar("fuming_imp", 35.2, L.fuming_imp, "spell_deathknight_necroticplague")
-	self:ScheduleTimer("FumingImp", 35.2)
+	self:ScheduleCallback(115640, 35.2, function() self:FumingImp() end)
 end
 
 do
@@ -187,7 +187,6 @@ function mod:Warmup(event, msg)
 end
 
 do
-	local timer = nil
 	local maxAbsorb = 4000000
 	local function updateInfoBox(self)
 		local remaining = UnitGetTotalAbsorbs("boss1")
@@ -214,7 +213,7 @@ do
 			self:SetInfo(243111, 2, ("%s (%d%%)"):format(self:AbbreviateNumber(maxAbsorb), 100))
 			self:SetInfo(243111, 3, L.stacks)
 			self:SetInfo(243111, 4, 1)
-			timer = self:ScheduleRepeatingTimer(updateInfoBox, 0.1, self)
+			self:StartInfoUpdater(243111, 0.1, updateInfoBox)
 		end
 	end
 
@@ -233,10 +232,6 @@ do
 	function mod:DarkFuryRemoved(args)
 		hasFury = nil
 		self:CloseInfo(243111)
-		if timer then
-			self:CancelTimer(timer)
-			timer = nil
-		end
 	end
 end
 

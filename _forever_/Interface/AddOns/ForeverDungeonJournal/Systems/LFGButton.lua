@@ -685,9 +685,25 @@ function FDJ.UpdateLFGButton(frame, dungeonName, dungeon)
     b.fdjDungeon = valid and dungeonName or nil
     local show = valid and not FDJ.IsLFGButtonHidden()
     b:SetShown(show and true or false)
+
+
+
+
+
+
+    local under = show and dungeonName == "Scarlet Monastery: Armory"
+        and FDJ.GetLanguage and FDJ.GetLanguage() == "deDE" and frame.dungeonLocationButton and true or false
+    if frame.dungeonLocationButton then
+        b:ClearAllPoints()
+        if under then
+            b:SetPoint("TOP", frame.dungeonLocationButton, "BOTTOM", 0, 12)
+        else
+            b:SetPoint("LEFT", frame.dungeonLocationButton, "RIGHT", 2, 0)
+        end
+    end
     if frame.dungeonRouteButton then
         frame.dungeonRouteButton:ClearAllPoints()
-        frame.dungeonRouteButton:SetPoint("LEFT", show and b or frame.dungeonLocationButton, "RIGHT", 3, 0)
+        frame.dungeonRouteButton:SetPoint("LEFT", (show and not under) and b or frame.dungeonLocationButton, "RIGHT", 3, 0)
     end
 end
 
