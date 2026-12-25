@@ -30095,6 +30095,10 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = 1449,
 ["Name"] = "Arcane Explosion",
 },
+[1671] = {
+["Id"] = 1671,
+["Name"] = "Shield Bash",
+},
 [1680] = {
 ["Id"] = 1680,
 ["Name"] = "Whirlwind",
@@ -31433,6 +31437,10 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 [11538] = {
 ["Id"] = 11538,
 ["Name"] = "Frostbolt",
+},
+[11567] = {
+["Id"] = 11567,
+["Name"] = "Heroic Strike",
 },
 [11574] = {
 ["Id"] = 11574,
@@ -34106,6 +34114,10 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = 24977,
 ["Name"] = "Insect Swarm",
 },
+[25012] = {
+["Id"] = 25012,
+["Name"] = "Lightning Breath",
+},
 [25037] = {
 ["Id"] = 25037,
 ["Name"] = "Rumsey Rum Light",
@@ -34262,6 +34274,10 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = 28858,
 ["Name"] = "Entangling Roots",
 },
+[29639] = {
+["Id"] = 29639,
+["Name"] = "Flaming Cannonball",
+},
 [30285] = {
 ["Id"] = 30285,
 ["Name"] = "Eagle Claw",
@@ -34297,6 +34313,14 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 [350025] = {
 ["Id"] = 350025,
 ["Name"] = "Frostbolt",
+},
+[399960] = {
+["Id"] = 399960,
+["Name"] = "Mutilate",
+},
+[399961] = {
+["Id"] = 399961,
+["Name"] = "Mutilate",
 },
 [402265] = {
 ["Id"] = 402265,
@@ -34980,6 +35004,10 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = 1290464,
 ["Name"] = "Sonic Screech",
 },
+[1290950] = {
+["Id"] = 1290950,
+["Name"] = "Brain Damage",
+},
 [1291176] = {
 ["Id"] = 1291176,
 ["Name"] = "Blast Wave",
@@ -35371,6 +35399,10 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 [1306262] = {
 ["Id"] = 1306262,
 ["Name"] = "Unstable Amethyst",
+},
+[1306683] = {
+["Id"] = 1306683,
+["Name"] = "Rumination",
 },
 [1306684] = {
 ["Id"] = 1306684,
@@ -50831,6 +50863,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6796-0015916B"] = {
+["CType"] = "Humanoid",
+["Class"] = "Druid",
+["Clsfctn"] = "normal",
+["Id"] = "6796-0015916B",
+["LastName"] = "Caymus",
+["Name"] = "Beyond",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
 ["6796-0015A61C"] = {
 ["Id"] = "6796-0015A61C",
 ["Name"] = "Unknown",
@@ -51416,6 +51458,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["6796-0058B044"] = {
 ["Id"] = "6796-0058B044",
 ["Name"] = "Unknown",
+["UType"] = 2,
+},
+["6796-005AB063"] = {
+["CType"] = "Humanoid",
+["Class"] = "Rogue",
+["Clsfctn"] = "normal",
+["Id"] = "6796-005AB063",
+["LastName"] = "Gnomercy",
+["Name"] = "Showem",
+["Race"] = "Gnome",
 ["UType"] = 2,
 },
 ["6796-005AEF8E"] = {
@@ -52088,6 +52140,11 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Name"] = "Unknown",
 ["UType"] = 2,
 },
+["6796-00EB89B9"] = {
+["Id"] = "6796-00EB89B9",
+["Name"] = "Himothy Mchim",
+["UType"] = 2,
+},
 ["6796-00F7A625"] = {
 ["Class"] = "Shaman",
 ["Id"] = "6796-00F7A625",
@@ -52357,6 +52414,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["6796-017E0977"] = {
 ["Id"] = "6796-017E0977",
 ["Name"] = "Unknown",
+["UType"] = 2,
+},
+["6796-0183D9D5"] = {
+["CType"] = "Humanoid",
+["Class"] = "Priest",
+["Clsfctn"] = "normal",
+["Id"] = "6796-0183D9D5",
+["LastName"] = "Uwu",
+["Name"] = "Wololo",
+["Race"] = "Gnome",
 ["UType"] = 2,
 },
 ["6796-01898A17"] = {
@@ -52962,6 +53029,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6797-0007A9C2"] = {
+["CType"] = "Humanoid",
+["Class"] = "Rogue",
+["Clsfctn"] = "normal",
+["Id"] = "6797-0007A9C2",
+["LastName"] = "Sixtynien",
+["Name"] = "Park",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
 ["6797-0008A7B0"] = {
 ["Class"] = "Mage",
 ["Id"] = "6797-0008A7B0",
@@ -53258,6 +53335,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6797-001E6A46"] = {
+["CType"] = "Humanoid",
+["Class"] = "Warrior",
+["Clsfctn"] = "normal",
+["Id"] = "6797-001E6A46",
+["LastName"] = "Dragonshield",
+["Name"] = "Brogan",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
 ["6797-001EBBF1"] = {
 ["Id"] = "6797-001EBBF1",
 ["LastName"] = "Pewpew",
@@ -53326,6 +53413,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Sia",
 ["Name"] = "Aiway",
 ["Race"] = "Human",
+["UType"] = 2,
+},
+["6797-00243017"] = {
+["CType"] = "Humanoid",
+["Class"] = "Shaman",
+["Clsfctn"] = "normal",
+["Id"] = "6797-00243017",
+["LastName"] = "Mushrom",
+["Name"] = "Meat",
+["Race"] = "Dwarf",
 ["UType"] = 2,
 },
 ["6797-00246C4B"] = {
@@ -53601,6 +53698,11 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Dwarf",
 ["UType"] = 2,
 },
+["6798-000D6A16"] = {
+["Id"] = "6798-000D6A16",
+["Name"] = "Molcliff Montoya",
+["UType"] = 2,
+},
 ["6798-000E7A5C"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Rogue",
@@ -53626,6 +53728,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Name"] = "Magi Yak",
 ["UType"] = 2,
 },
+["6798-00276107"] = {
+["CType"] = "Humanoid",
+["Class"] = "Shaman",
+["Clsfctn"] = "normal",
+["Id"] = "6798-00276107",
+["LastName"] = "Jack",
+["Name"] = "Captin",
+["Race"] = "Dwarf",
+["UType"] = 2,
+},
 ["6798-002C4685"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Paladin",
@@ -53634,6 +53746,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Big",
 ["Name"] = "Bob",
 ["Race"] = "Human",
+["UType"] = 2,
+},
+["6798-002CD420"] = {
+["CType"] = "Humanoid",
+["Class"] = "Priest",
+["Clsfctn"] = "normal",
+["Id"] = "6798-002CD420",
+["LastName"] = "Halo",
+["Name"] = "Unown",
+["Race"] = "Night Elf",
 ["UType"] = 2,
 },
 ["6798-00376A86"] = {
@@ -53666,6 +53788,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "High Order Skyborne",
 ["UType"] = 2,
 },
+["6798-0046EE54"] = {
+["CType"] = "Humanoid",
+["Class"] = "Priest",
+["Clsfctn"] = "normal",
+["Id"] = "6798-0046EE54",
+["LastName"] = "Syn",
+["Name"] = "Doctor",
+["Race"] = "Gnome",
+["UType"] = 2,
+},
 ["6798-004CC134"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Priest",
@@ -53691,6 +53823,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6798-004EFE38"] = {
+["CType"] = "Humanoid",
+["Class"] = "Warrior",
+["Clsfctn"] = "normal",
+["Id"] = "6798-004EFE38",
+["LastName"] = "Swiftblade",
+["Name"] = "Aggression",
+["Race"] = "Human",
+["UType"] = 2,
+},
 ["6798-005138C5"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Warrior",
@@ -53698,6 +53840,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = "6798-005138C5",
 ["LastName"] = "Rádánh",
 ["Name"] = "Generáll",
+["Race"] = "Dwarf",
+["UType"] = 2,
+},
+["6798-0051E610"] = {
+["CType"] = "Humanoid",
+["Class"] = "Shaman",
+["Clsfctn"] = "normal",
+["Id"] = "6798-0051E610",
+["LastName"] = "Electropump",
+["Name"] = "Mingyn",
 ["Race"] = "Dwarf",
 ["UType"] = 2,
 },
@@ -53738,6 +53890,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = "6798-007E6DB7",
 ["LastName"] = "Ixela",
 ["Name"] = "Alexi",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
+["6798-008C4E65"] = {
+["CType"] = "Humanoid",
+["Class"] = "Druid",
+["Clsfctn"] = "normal",
+["Id"] = "6798-008C4E65",
+["LastName"] = "Moonclaw",
+["Name"] = "Treesus",
 ["Race"] = "Night Elf",
 ["UType"] = 2,
 },
@@ -53946,6 +54108,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6800-006265AC"] = {
+["CType"] = "Humanoid",
+["Class"] = "Mage",
+["Clsfctn"] = "normal",
+["Id"] = "6800-006265AC",
+["LastName"] = "Sabre",
+["Name"] = "Dragon",
+["Race"] = "Human",
+["UType"] = 2,
+},
 ["6800-0063C41F"] = {
 ["Id"] = "6800-0063C41F",
 ["Name"] = "Jinrai Johnny",
@@ -54021,6 +54193,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Name"] = "Ztal Dark",
 ["UType"] = 2,
 },
+["6800-00F98E68"] = {
+["CType"] = "Humanoid",
+["Class"] = "Mage",
+["Clsfctn"] = "normal",
+["Id"] = "6800-00F98E68",
+["LastName"] = "Manastorm",
+["Name"] = "Victor",
+["Race"] = "High Order Skyborne",
+["UType"] = 2,
+},
 ["6800-011BBCA7"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Paladin",
@@ -54029,6 +54211,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Bobblefuzz",
 ["Name"] = "Barnaby",
 ["Race"] = "Dwarf",
+["UType"] = 2,
+},
+["6800-01311326"] = {
+["CType"] = "Humanoid",
+["Class"] = "Warlock",
+["Clsfctn"] = "normal",
+["Id"] = "6800-01311326",
+["LastName"] = "Quipwhistle",
+["Name"] = "Oscootert",
+["Race"] = "Gnome",
 ["UType"] = 2,
 },
 ["6800-017AC237"] = {
@@ -54101,6 +54293,11 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Gnome",
 ["UType"] = 2,
 },
+["6801-0002C559"] = {
+["Id"] = "6801-0002C559",
+["Name"] = "Raven Aeterna",
+["UType"] = 2,
+},
 ["6801-0003D216"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Druid",
@@ -54119,6 +54316,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Starr",
 ["Name"] = "Kersive",
 ["Race"] = "Dwarf",
+["UType"] = 2,
+},
+["6801-00080247"] = {
+["CType"] = "Humanoid",
+["Class"] = "Warlock",
+["Clsfctn"] = "normal",
+["Id"] = "6801-00080247",
+["LastName"] = "Lol",
+["Name"] = "Phyn",
+["Race"] = "Human",
 ["UType"] = 2,
 },
 ["6801-00081196"] = {
@@ -54247,6 +54454,26 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Name"] = "Acacia Starsong",
 ["UType"] = 2,
 },
+["6801-000F7372"] = {
+["CType"] = "Humanoid",
+["Class"] = "Warlock",
+["Clsfctn"] = "normal",
+["Id"] = "6801-000F7372",
+["LastName"] = "Gemini",
+["Name"] = "Dioscuri",
+["Race"] = "Human",
+["UType"] = 2,
+},
+["6801-000F8BC5"] = {
+["CType"] = "Humanoid",
+["Class"] = "Mage",
+["Clsfctn"] = "normal",
+["Id"] = "6801-000F8BC5",
+["LastName"] = "Nome",
+["Name"] = "Sheebal",
+["Race"] = "Gnome",
+["UType"] = 2,
+},
 ["6801-000F973A"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Druid",
@@ -54267,6 +54494,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6801-000FA805"] = {
+["CType"] = "Humanoid",
+["Class"] = "Druid",
+["Clsfctn"] = "normal",
+["Id"] = "6801-000FA805",
+["LastName"] = "Ii",
+["Name"] = "Beneath",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
 ["6801-000FD6CF"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Shaman",
@@ -54285,6 +54522,11 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Dry",
 ["Name"] = "Oatmeal",
 ["Race"] = "Human",
+["UType"] = 2,
+},
+["6801-00100DD4"] = {
+["Id"] = "6801-00100DD4",
+["Name"] = "Vril Agarthagoy",
 ["UType"] = 2,
 },
 ["6801-00102F1B"] = {
@@ -54317,9 +54559,39 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Night Elf",
 ["UType"] = 2,
 },
+["6801-00106243"] = {
+["CType"] = "Humanoid",
+["Class"] = "Paladin",
+["Clsfctn"] = "normal",
+["Id"] = "6801-00106243",
+["LastName"] = "Akpan",
+["Name"] = "Akpan",
+["Race"] = "Human",
+["UType"] = 2,
+},
+["6801-00106DAC"] = {
+["CType"] = "Humanoid",
+["Class"] = "Hunter",
+["Clsfctn"] = "normal",
+["Id"] = "6801-00106DAC",
+["LastName"] = "Shekki",
+["Name"] = "Shiball",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
 ["6801-0010B849"] = {
 ["Id"] = "6801-0010B849",
 ["Name"] = "Swam Gaming",
+["UType"] = 2,
+},
+["6801-0010DE09"] = {
+["Id"] = "6801-0010DE09",
+["Name"] = "Pepssii War",
+["UType"] = 2,
+},
+["6801-00111B51"] = {
+["Id"] = "6801-00111B51",
+["Name"] = "Lil Quilula",
 ["UType"] = 2,
 },
 ["6801-00113EC1"] = {
@@ -54375,6 +54647,31 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Gnome",
 ["UType"] = 2,
 },
+["6801-00147BD2"] = {
+["CType"] = "Humanoid",
+["Class"] = "Warlock",
+["Clsfctn"] = "normal",
+["Id"] = "6801-00147BD2",
+["LastName"] = "Lok",
+["Name"] = "Zen",
+["Race"] = "Human",
+["UType"] = 2,
+},
+["6801-0015A077"] = {
+["CType"] = "Humanoid",
+["Class"] = "Rogue",
+["Clsfctn"] = "normal",
+["Id"] = "6801-0015A077",
+["LastName"] = "Conqueror",
+["Name"] = "Singlemom",
+["Race"] = "Human",
+["UType"] = 2,
+},
+["6801-0016DC67"] = {
+["Id"] = "6801-0016DC67",
+["Name"] = "Ya Hudi",
+["UType"] = 2,
+},
 ["6801-0016FA6E"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Mage",
@@ -54398,6 +54695,11 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["6801-0019F7BF"] = {
 ["Id"] = "6801-0019F7BF",
 ["Name"] = "Wonzo Monzo",
+["UType"] = 2,
+},
+["6801-001B0E76"] = {
+["Id"] = "6801-001B0E76",
+["Name"] = "Skinni Themaneater",
 ["UType"] = 2,
 },
 ["6801-001B1F87"] = {
@@ -54439,6 +54741,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Em",
 ["Name"] = "Zapp",
 ["Race"] = "Night Elf",
+["UType"] = 2,
+},
+["6801-002030EF"] = {
+["CType"] = "Humanoid",
+["Class"] = "Shaman",
+["Clsfctn"] = "normal",
+["Id"] = "6801-002030EF",
+["LastName"] = "Stormforge",
+["Name"] = "Thror",
+["Race"] = "Dwarf",
 ["UType"] = 2,
 },
 ["6801-0020644E"] = {
@@ -54520,6 +54832,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Kimsangsik",
 ["Name"] = "Anh",
 ["Race"] = "Night Elf",
+["UType"] = 2,
+},
+["6801-002341D9"] = {
+["CType"] = "Humanoid",
+["Class"] = "Hunter",
+["Clsfctn"] = "normal",
+["Id"] = "6801-002341D9",
+["LastName"] = "Insanity",
+["Name"] = "Solo",
+["Race"] = "Human",
 ["UType"] = 2,
 },
 ["6801-0023DFF6"] = {
@@ -54739,6 +55061,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Night Elf",
 ["UType"] = 2,
 },
+["6801-00AEAEA0"] = {
+["CType"] = "Humanoid",
+["Class"] = "Mage",
+["Clsfctn"] = "normal",
+["Id"] = "6801-00AEAEA0",
+["LastName"] = "Meow",
+["Name"] = "Patrickstar",
+["Race"] = "Human",
+["UType"] = 2,
+},
 ["6801-00B2C130"] = {
 ["Id"] = "6801-00B2C130",
 ["Name"] = "Kos Ommak",
@@ -54790,6 +55122,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Breaker",
 ["Name"] = "Ankle",
 ["Race"] = "Gnome",
+["UType"] = 2,
+},
+["6921-000C7205"] = {
+["CType"] = "Humanoid",
+["Class"] = "Warrior",
+["Clsfctn"] = "normal",
+["Id"] = "6921-000C7205",
+["LastName"] = "Deepfury",
+["Name"] = "Garrim",
+["Race"] = "Dwarf",
 ["UType"] = 2,
 },
 ["6921-000CEAF2"] = {
@@ -55104,6 +55446,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = "6921-004B9AB7",
 ["LastName"] = "Theheathen",
 ["Name"] = "Hthn",
+["UType"] = 2,
+},
+["6921-004BACE4"] = {
+["CType"] = "Humanoid",
+["Class"] = "Priest",
+["Clsfctn"] = "normal",
+["Id"] = "6921-004BACE4",
+["LastName"] = "Peygne",
+["Name"] = "Lyiron",
+["Race"] = "Human",
 ["UType"] = 2,
 },
 ["6921-004BD88F"] = {
@@ -55620,6 +55972,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Gnome",
 ["UType"] = 2,
 },
+["6921-017A3965"] = {
+["CType"] = "Humanoid",
+["Class"] = "Rogue",
+["Clsfctn"] = "normal",
+["Id"] = "6921-017A3965",
+["LastName"] = "Nightwind",
+["Name"] = "Malek",
+["Race"] = "High Order Skyborne",
+["UType"] = 2,
+},
 ["6921-017C3C71"] = {
 ["Class"] = "Rogue",
 ["Id"] = "6921-017C3C71",
@@ -55961,6 +56323,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Name"] = "Cute Lobotomite",
 ["UType"] = 2,
 },
+["6922-00577EBD"] = {
+["CType"] = "Humanoid",
+["Class"] = "Mage",
+["Clsfctn"] = "normal",
+["Id"] = "6922-00577EBD",
+["LastName"] = "Tisimo",
+["Name"] = "Benjalisimo",
+["Race"] = "Gnome",
+["UType"] = 2,
+},
 ["6922-0058B370"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Rogue",
@@ -56078,6 +56450,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = "6922-01EED673",
 ["LastName"] = "Nimsprocket",
 ["Name"] = "Awl",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
+["6922-027B9A72"] = {
+["CType"] = "Humanoid",
+["Class"] = "Hunter",
+["Clsfctn"] = "normal",
+["Id"] = "6922-027B9A72",
+["LastName"] = "So",
+["Name"] = "Kisa",
 ["Race"] = "Night Elf",
 ["UType"] = 2,
 },
@@ -57282,6 +57664,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6924-00468C8A"] = {
+["CType"] = "Humanoid",
+["Class"] = "Rogue",
+["Clsfctn"] = "normal",
+["Id"] = "6924-00468C8A",
+["LastName"] = "Deed",
+["Name"] = "Mr",
+["Race"] = "Gnome",
+["UType"] = 2,
+},
 ["6924-0046B0D8"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Paladin",
@@ -57322,6 +57714,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Night Elf",
 ["UType"] = 2,
 },
+["6924-004EFD56"] = {
+["CType"] = "Humanoid",
+["Class"] = "Hunter",
+["Clsfctn"] = "normal",
+["Id"] = "6924-004EFD56",
+["LastName"] = "Forever",
+["Name"] = "Ribshot",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
 ["6924-0051E3B8"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Druid",
@@ -57350,6 +57752,26 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Arin",
 ["Name"] = "Lad",
 ["Race"] = "Gnome",
+["UType"] = 2,
+},
+["6924-005F9FBB"] = {
+["Id"] = "6924-005F9FBB",
+["Name"] = "Dimitrius Dingles",
+["UType"] = 2,
+},
+["6924-00951A63"] = {
+["CType"] = "Humanoid",
+["Class"] = "Hunter",
+["Clsfctn"] = "normal",
+["Id"] = "6924-00951A63",
+["LastName"] = "Pk",
+["Name"] = "Goombastompa",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
+["6924-0096430C"] = {
+["Id"] = "6924-0096430C",
+["Name"] = "Direblood Saurfang",
 ["UType"] = 2,
 },
 ["6924-00DB85D8"] = {
@@ -57453,6 +57875,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Glasscannon",
 ["Name"] = "Acheelees",
 ["Race"] = "Human",
+["UType"] = 2,
+},
+["6924-06F2D7CE"] = {
+["CType"] = "Humanoid",
+["Class"] = "Paladin",
+["Clsfctn"] = "normal",
+["Id"] = "6924-06F2D7CE",
+["LastName"] = "Bitterhammer",
+["Name"] = "Halrom",
+["Race"] = "Dwarf",
 ["UType"] = 2,
 },
 ["6925-00030218"] = {
@@ -58196,6 +58628,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6925-014A5094"] = {
+["CType"] = "Humanoid",
+["Class"] = "Shaman",
+["Clsfctn"] = "normal",
+["Id"] = "6925-014A5094",
+["LastName"] = "Dump",
+["Name"] = "Dumpy",
+["Race"] = "Dwarf",
+["UType"] = 2,
+},
 ["6925-015E576A"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Priest",
@@ -58363,6 +58805,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6925-0512FDFB"] = {
+["CType"] = "Humanoid",
+["Class"] = "Priest",
+["Clsfctn"] = "normal",
+["Id"] = "6925-0512FDFB",
+["LastName"] = "Cyan",
+["Name"] = "Petra",
+["Race"] = "Human",
+["UType"] = 2,
+},
 ["6925-05688590"] = {
 ["Id"] = "6925-05688590",
 ["LastName"] = "Macleod",
@@ -58389,6 +58841,31 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Roots",
 ["Name"] = "Pussin",
 ["Race"] = "High Order Skyborne",
+["UType"] = 2,
+},
+["6926-00040E68"] = {
+["CType"] = "Humanoid",
+["Class"] = "Mage",
+["Clsfctn"] = "normal",
+["Id"] = "6926-00040E68",
+["LastName"] = "Laferrari",
+["Name"] = "Ferrari",
+["Race"] = "High Order Skyborne",
+["UType"] = 2,
+},
+["6926-000A1643"] = {
+["Id"] = "6926-000A1643",
+["Name"] = "Manof Tism",
+["UType"] = 2,
+},
+["6926-000ADF44"] = {
+["CType"] = "Humanoid",
+["Class"] = "Paladin",
+["Clsfctn"] = "normal",
+["Id"] = "6926-000ADF44",
+["LastName"] = "Smite",
+["Name"] = "Smitey",
+["Race"] = "Human",
 ["UType"] = 2,
 },
 ["6926-0021CC92"] = {
@@ -58479,6 +58956,11 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Mh",
 ["Name"] = "Rocklobster",
 ["Race"] = "Human",
+["UType"] = 2,
+},
+["6926-00521100"] = {
+["Id"] = "6926-00521100",
+["Name"] = "Zud Jin",
 ["UType"] = 2,
 },
 ["6926-0052DD8D"] = {
@@ -58603,6 +59085,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = "6926-01D05965",
 ["LastName"] = "Jägerr",
 ["Name"] = "Johann",
+["Race"] = "Dwarf",
+["UType"] = 2,
+},
+["6926-02B44075"] = {
+["CType"] = "Humanoid",
+["Class"] = "Shaman",
+["Clsfctn"] = "normal",
+["Id"] = "6926-02B44075",
+["LastName"] = "Totem",
+["Name"] = "Rubber",
 ["Race"] = "Dwarf",
 ["UType"] = 2,
 },
@@ -58734,6 +59226,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Dwarf",
 ["UType"] = 2,
 },
+["6928-0017C7C5"] = {
+["CType"] = "Humanoid",
+["Class"] = "Hunter",
+["Clsfctn"] = "normal",
+["Id"] = "6928-0017C7C5",
+["LastName"] = "Morgan",
+["Name"] = "Capitan",
+["Race"] = "Human",
+["UType"] = 2,
+},
 ["6928-0038DA37"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Rogue",
@@ -58762,6 +59264,36 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Ayo",
 ["Name"] = "Ellem",
 ["Race"] = "Dwarf",
+["UType"] = 2,
+},
+["6928-005C782B"] = {
+["CType"] = "Humanoid",
+["Class"] = "Mage",
+["Clsfctn"] = "normal",
+["Id"] = "6928-005C782B",
+["LastName"] = "Dreamcatcher",
+["Name"] = "Mystearica",
+["Race"] = "Gnome",
+["UType"] = 2,
+},
+["6928-00830A70"] = {
+["CType"] = "Humanoid",
+["Class"] = "Paladin",
+["Clsfctn"] = "normal",
+["Id"] = "6928-00830A70",
+["LastName"] = "Tiernen",
+["Name"] = "Gedan",
+["Race"] = "Human",
+["UType"] = 2,
+},
+["6928-00A3D3E6"] = {
+["CType"] = "Humanoid",
+["Class"] = "Rogue",
+["Clsfctn"] = "normal",
+["Id"] = "6928-00A3D3E6",
+["LastName"] = "Moonlion",
+["Name"] = "Scar",
+["Race"] = "Night Elf",
 ["UType"] = 2,
 },
 ["6928-00D9E3A9"] = {
@@ -60337,6 +60869,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Night Elf",
 ["UType"] = 2,
 },
+["6929-05F532E5"] = {
+["CType"] = "Humanoid",
+["Class"] = "Rogue",
+["Clsfctn"] = "normal",
+["Id"] = "6929-05F532E5",
+["LastName"] = "Shh",
+["Name"] = "Crewny",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
 ["6929-061F793E"] = {
 ["Class"] = "Warlock",
 ["Id"] = "6929-061F793E",
@@ -60363,6 +60905,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Stick",
 ["Name"] = "Regular",
 ["Race"] = "Gnome",
+["UType"] = 2,
+},
+["6930-002CAD0C"] = {
+["CType"] = "Humanoid",
+["Class"] = "Mage",
+["Clsfctn"] = "normal",
+["Id"] = "6930-002CAD0C",
+["LastName"] = "Lored",
+["Name"] = "Tay",
+["Race"] = "Human",
 ["UType"] = 2,
 },
 ["6930-0043C3DD"] = {
@@ -60490,9 +61042,44 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Night Elf",
 ["UType"] = 2,
 },
+["6930-007DC2D2"] = {
+["CType"] = "Humanoid",
+["Class"] = "Shaman",
+["Clsfctn"] = "normal",
+["Id"] = "6930-007DC2D2",
+["LastName"] = "Dawnhammer",
+["Name"] = "Arran",
+["Race"] = "Dwarf",
+["UType"] = 2,
+},
+["6930-00C7F618"] = {
+["Id"] = "6930-00C7F618",
+["Name"] = "Fruktar Ogar",
+["UType"] = 2,
+},
+["6930-013D7B07"] = {
+["CType"] = "Humanoid",
+["Class"] = "Hunter",
+["Clsfctn"] = "normal",
+["Id"] = "6930-013D7B07",
+["LastName"] = "Xx",
+["Name"] = "Trashley",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
 ["6930-018E8F30"] = {
 ["Id"] = "6930-018E8F30",
 ["Name"] = "Optimus Primux",
+["UType"] = 2,
+},
+["6930-03BC12A9"] = {
+["CType"] = "Humanoid",
+["Class"] = "Paladin",
+["Clsfctn"] = "normal",
+["Id"] = "6930-03BC12A9",
+["LastName"] = "Best",
+["Name"] = "Donye",
+["Race"] = "Human",
 ["UType"] = 2,
 },
 ["6930-043783F2"] = {
@@ -61985,6 +62572,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Night Elf",
 ["UType"] = 2,
 },
+["6931-020B8074"] = {
+["CType"] = "Humanoid",
+["Class"] = "Paladin",
+["Clsfctn"] = "normal",
+["Id"] = "6931-020B8074",
+["LastName"] = "Basemntdwelr",
+["Name"] = "Bubblehearth",
+["Race"] = "Human",
+["UType"] = 2,
+},
 ["6931-020DD992"] = {
 ["Id"] = "6931-020DD992",
 ["LastName"] = "Slap",
@@ -62013,6 +62610,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Maeda",
 ["Name"] = "Naoki",
 ["Race"] = "Gnome",
+["UType"] = 2,
+},
+["6931-02D70C26"] = {
+["CType"] = "Humanoid",
+["Class"] = "Druid",
+["Clsfctn"] = "normal",
+["Id"] = "6931-02D70C26",
+["LastName"] = "Morningdew",
+["Name"] = "Shinwood",
+["Race"] = "High Order Skyborne",
 ["UType"] = 2,
 },
 ["6931-02F19913"] = {
@@ -62174,6 +62781,11 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6932-003C887E"] = {
+["Id"] = "6932-003C887E",
+["Name"] = "Artifact Prime",
+["UType"] = 2,
+},
 ["6932-003EB2A4"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Warrior",
@@ -62234,6 +62846,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Gnome",
 ["UType"] = 2,
 },
+["6932-00644A6C"] = {
+["CType"] = "Humanoid",
+["Class"] = "Paladin",
+["Clsfctn"] = "normal",
+["Id"] = "6932-00644A6C",
+["LastName"] = "Bhutthul",
+["Name"] = "Beavis",
+["Race"] = "Human",
+["UType"] = 2,
+},
 ["6932-006AE100"] = {
 ["Id"] = "6932-006AE100",
 ["Name"] = "Deadthos Ashbringer",
@@ -62269,6 +62891,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6932-006CEF8D"] = {
+["CType"] = "Humanoid",
+["Class"] = "Rogue",
+["Clsfctn"] = "normal",
+["Id"] = "6932-006CEF8D",
+["LastName"] = "Stinks",
+["Name"] = "Nilocon",
+["Race"] = "Night Elf",
+["UType"] = 2,
+},
 ["6932-00715D04"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Priest",
@@ -62287,6 +62919,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Shocks",
 ["Name"] = "Goon",
 ["Race"] = "Dwarf",
+["UType"] = 2,
+},
+["6932-0075A9D1"] = {
+["CType"] = "Humanoid",
+["Class"] = "Warrior",
+["Clsfctn"] = "normal",
+["Id"] = "6932-0075A9D1",
+["LastName"] = "Cut",
+["Name"] = "Obiwoncanoli",
+["Race"] = "Night Elf",
 ["UType"] = 2,
 },
 ["6932-00771D77"] = {
@@ -62339,6 +62981,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6932-00DA032E"] = {
+["CType"] = "Humanoid",
+["Class"] = "Mage",
+["Clsfctn"] = "normal",
+["Id"] = "6932-00DA032E",
+["LastName"] = "Ja",
+["Name"] = "Wisden",
+["Race"] = "Human",
+["UType"] = 2,
+},
 ["6932-02BF31A8"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Warrior",
@@ -62346,6 +62998,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Id"] = "6932-02BF31A8",
 ["LastName"] = "Withcruxpvp",
 ["Name"] = "Slammedcrv",
+["Race"] = "Human",
+["UType"] = 2,
+},
+["6932-067B5A20"] = {
+["CType"] = "Humanoid",
+["Class"] = "Rogue",
+["Clsfctn"] = "normal",
+["Id"] = "6932-067B5A20",
+["LastName"] = "Seis",
+["Name"] = "Car",
 ["Race"] = "Human",
 ["UType"] = 2,
 },
@@ -63184,6 +63846,11 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Dwarf",
 ["UType"] = 2,
 },
+["6933-00798F0D"] = {
+["Id"] = "6933-00798F0D",
+["Name"] = "Manmuscle Steamshovel",
+["UType"] = 2,
+},
 ["6933-0079A7DC"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Warlock",
@@ -63824,6 +64491,11 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Gnome",
 ["UType"] = 2,
 },
+["6934-001905B5"] = {
+["Id"] = "6934-001905B5",
+["Name"] = "Zero Stark",
+["UType"] = 2,
+},
 ["6934-001ABC06"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Hunter",
@@ -63932,6 +64604,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Night Elf",
 ["UType"] = 2,
 },
+["6934-006B1306"] = {
+["CType"] = "Humanoid",
+["Class"] = "Rogue",
+["Clsfctn"] = "normal",
+["Id"] = "6934-006B1306",
+["LastName"] = "Dareaper",
+["Name"] = "Grim",
+["Race"] = "Human",
+["UType"] = 2,
+},
 ["6934-006BCBD4"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Warlock",
@@ -63952,9 +64634,29 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Night Elf",
 ["UType"] = 2,
 },
+["6934-006C1FCB"] = {
+["CType"] = "Humanoid",
+["Class"] = "Warlock",
+["Clsfctn"] = "normal",
+["Id"] = "6934-006C1FCB",
+["LastName"] = "Souls",
+["Name"] = "Happy",
+["Race"] = "Human",
+["UType"] = 2,
+},
 ["6934-006D4CAF"] = {
 ["Id"] = "6934-006D4CAF",
 ["Name"] = "Nitez Dayz",
+["UType"] = 2,
+},
+["6934-0083851F"] = {
+["CType"] = "Humanoid",
+["Class"] = "Hunter",
+["Clsfctn"] = "normal",
+["Id"] = "6934-0083851F",
+["LastName"] = "China",
+["Name"] = "Vla",
+["Race"] = "Night Elf",
 ["UType"] = 2,
 },
 ["6934-0087BC82"] = {
@@ -64003,6 +64705,26 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6935-007491A9"] = {
+["CType"] = "Humanoid",
+["Class"] = "Warlock",
+["Clsfctn"] = "normal",
+["Id"] = "6935-007491A9",
+["LastName"] = "Dontcare",
+["Name"] = "Wilice",
+["Race"] = "Human",
+["UType"] = 2,
+},
+["6935-0076B07D"] = {
+["CType"] = "Humanoid",
+["Class"] = "Paladin",
+["Clsfctn"] = "normal",
+["Id"] = "6935-0076B07D",
+["LastName"] = "Natan",
+["Name"] = "Scorpion",
+["Race"] = "Human",
+["UType"] = 2,
+},
 ["6935-007F7195"] = {
 ["CType"] = "Humanoid",
 ["Class"] = "Druid",
@@ -64021,6 +64743,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Man",
 ["Name"] = "Mooner",
 ["Race"] = "Night Elf",
+["UType"] = 2,
+},
+["6935-00EEF493"] = {
+["CType"] = "Humanoid",
+["Class"] = "Mage",
+["Clsfctn"] = "normal",
+["Id"] = "6935-00EEF493",
+["LastName"] = "Reign",
+["Name"] = "Aesa",
+["Race"] = "Human",
 ["UType"] = 2,
 },
 ["6935-0147F948"] = {
@@ -64073,6 +64805,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["Race"] = "Human",
 ["UType"] = 2,
 },
+["6935-03D7F980"] = {
+["CType"] = "Humanoid",
+["Class"] = "Priest",
+["Clsfctn"] = "normal",
+["Id"] = "6935-03D7F980",
+["LastName"] = "Man",
+["Name"] = "Og",
+["Race"] = "Gnome",
+["UType"] = 2,
+},
 ["6936-006885E7"] = {
 ["Id"] = "6936-006885E7",
 ["Name"] = "Zeibbor Rakah",
@@ -64101,6 +64843,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["6936-007848AA"] = {
 ["Id"] = "6936-007848AA",
 ["Name"] = "Hank Jdoomstorm",
+["UType"] = 2,
+},
+["6936-00D5A263"] = {
+["CType"] = "Humanoid",
+["Class"] = "Hunter",
+["Clsfctn"] = "normal",
+["Id"] = "6936-00D5A263",
+["LastName"] = "Kar",
+["Name"] = "Barh",
+["Race"] = "Dwarf",
 ["UType"] = 2,
 },
 ["6936-00E88631"] = {
@@ -64211,6 +64963,16 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["LastName"] = "Qu",
 ["Name"] = "Grim",
 ["Race"] = "Dwarf",
+["UType"] = 2,
+},
+["7057-0008BD92"] = {
+["CType"] = "Humanoid",
+["Class"] = "Hunter",
+["Clsfctn"] = "normal",
+["Id"] = "7057-0008BD92",
+["LastName"] = "Moonstrider",
+["Name"] = "Nelindra",
+["Race"] = "Night Elf",
 ["UType"] = 2,
 },
 ["7057-00100059"] = {
@@ -141391,6 +142153,268 @@ AUTOBIOGRAPHER_EVENTS_CHAR = {
 ["Timestamp"] = 1798171803,
 ["Type"] = 7,
 },
+{
+["BattlegroundId"] = 3,
+["SubType"] = 14,
+["Timestamp"] = 1798185736,
+["Type"] = 0,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6798-000D6A16",
+["SubType"] = 7,
+["Timestamp"] = 1798186355,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6934-001905B5",
+["SubType"] = 7,
+["Timestamp"] = 1798186795,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6924-005F9FBB",
+["SubType"] = 7,
+["Timestamp"] = 1798186993,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6796-00EB89B9",
+["SubType"] = 7,
+["Timestamp"] = 1798187211,
+["Type"] = 1,
+},
+{
+["BattlegroundId"] = 3,
+["SubType"] = 16,
+["Timestamp"] = 1798187480,
+["Type"] = 0,
+},
+{
+["BattlegroundId"] = 1,
+["SubType"] = 14,
+["Timestamp"] = 1798187517,
+["Type"] = 0,
+},
+{
+["BattlegroundId"] = 1,
+["SubType"] = 16,
+["Timestamp"] = 1798188405,
+["Type"] = 0,
+},
+{
+["BattlegroundId"] = 1,
+["SubType"] = 14,
+["Timestamp"] = 1798188495,
+["Type"] = 0,
+},
+{
+["BattlegroundId"] = 1,
+["SubType"] = 15,
+["Timestamp"] = 1798189390,
+["Type"] = 0,
+},
+{
+["BattlegroundId"] = 3,
+["SubType"] = 14,
+["Timestamp"] = 1798189411,
+["Type"] = 0,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6930-00C7F618",
+["SubType"] = 7,
+["Timestamp"] = 1798189600,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6930-00C7F618",
+["SubType"] = 7,
+["Timestamp"] = 1798189793,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6926-00521100",
+["SubType"] = 7,
+["Timestamp"] = 1798189892,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6926-000A1643",
+["SubType"] = 7,
+["Timestamp"] = 1798189971,
+["Type"] = 1,
+},
+{
+["BattlegroundId"] = 3,
+["SubType"] = 15,
+["Timestamp"] = 1798190119,
+["Type"] = 0,
+},
+{
+["BattlegroundId"] = 5,
+["SubType"] = 14,
+["Timestamp"] = 1798190154,
+["Type"] = 0,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 2997,
+["MapId"] = 2524,
+},
+["KillerCuid"] = "6933-00798F0D",
+["SubType"] = 7,
+["Timestamp"] = 1798191091,
+["Type"] = 1,
+},
+{
+["BattlegroundId"] = 5,
+["SubType"] = 16,
+["Timestamp"] = 1798191311,
+["Type"] = 0,
+},
+{
+["BattlegroundId"] = 3,
+["SubType"] = 14,
+["Timestamp"] = 1798191421,
+["Type"] = 0,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6801-0016DC67",
+["SubType"] = 7,
+["Timestamp"] = 1798191612,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6924-0096430C",
+["SubType"] = 7,
+["Timestamp"] = 1798191696,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6801-0016DC67",
+["SubType"] = 7,
+["Timestamp"] = 1798191749,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6801-00111B51",
+["SubType"] = 7,
+["Timestamp"] = 1798191809,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6801-0010DE09",
+["SubType"] = 7,
+["Timestamp"] = 1798191850,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6801-0002C559",
+["SubType"] = 7,
+["Timestamp"] = 1798191988,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6924-0096430C",
+["SubType"] = 7,
+["Timestamp"] = 1798192125,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6932-003C887E",
+["SubType"] = 7,
+["Timestamp"] = 1798192180,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6801-00100DD4",
+["SubType"] = 7,
+["Timestamp"] = 1798192285,
+["Type"] = 1,
+},
+{
+["Coordinates"] = {
+["InstanceId"] = 529,
+["MapId"] = 1461,
+},
+["KillerCuid"] = "6801-001B0E76",
+["SubType"] = 7,
+["Timestamp"] = 1798192317,
+["Type"] = 1,
+},
+{
+["BattlegroundId"] = 3,
+["SubType"] = 15,
+["Timestamp"] = 1798192614,
+["Type"] = 0,
+},
 }
 AUTOBIOGRAPHER_GEAR_CHAR = {
 ["Changes"] = {
@@ -146584,27 +147608,97 @@ AUTOBIOGRAPHER_GEAR_CHAR = {
 ["SlotId"] = 19,
 ["Timestamp"] = 1798168606,
 },
+{
+["ItemId"] = 272694,
+["SlotId"] = 19,
+["Timestamp"] = 1798185410,
+},
+{
+["ItemId"] = 272855,
+["SlotId"] = 3,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 226978,
+["SlotId"] = 6,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 16728,
+["SlotId"] = 7,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 275438,
+["SlotId"] = 8,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 226977,
+["SlotId"] = 9,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 226982,
+["SlotId"] = 10,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 275738,
+["SlotId"] = 11,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 20505,
+["SlotId"] = 12,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 2820,
+["SlotId"] = 13,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 275711,
+["SlotId"] = 15,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 275698,
+["SlotId"] = 16,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 276754,
+["SlotId"] = 17,
+["Timestamp"] = 1798185427,
+},
+{
+["ItemId"] = 22400,
+["SlotId"] = 18,
+["Timestamp"] = 1798185427,
+},
 },
 ["Snapshot"] = {
 12952,
 275736,
-13955,
+272855,
 221316,
 13168,
-226986,
-11927,
-13259,
-226985,
-226990,
-11669,
-272409,
-280060,
+226978,
+16728,
+275438,
+226977,
+226982,
+275738,
+20505,
+2820,
 20512,
-12967,
-227935,
-12602,
-272435,
-275042,
+275711,
+275698,
+276754,
+22400,
+272694,
 [0] = 0,
 },
 }
@@ -146615,16 +147709,16 @@ AUTOBIOGRAPHER_INFO_CHAR = {
 "queued",
 "queued",
 "finished",
-[5] = "finished",
+[5] = "queued",
 },
-["CurrentSubZone"] = "Mage Quarter",
+["CurrentSubZone"] = "Stormwind Keep",
 ["CurrentZone"] = "Stormwind City",
 ["DatabaseVersion"] = 26,
 ["ForeverBetaAnnouncementShownLastLogin"] = false,
 ["GuildName"] = "Cadia",
 ["GuildRankIndex"] = 2,
 ["GuildRankName"] = "Veteran",
-["LastTotalTimePlayed"] = 1073552,
+["LastTotalTimePlayed"] = 1081660,
 ["PlayerGuid"] = "Player-6794-0052D63C",
 }
 AUTOBIOGRAPHER_LEVELS_CHAR = {
@@ -204790,9 +205884,9 @@ nil,
 },
 ["BattlegroundStatistics"] = {
 {
-["joined"] = 9,
-["losses"] = 5,
-["wins"] = 4,
+["joined"] = 11,
+["losses"] = 6,
+["wins"] = 5,
 },
 {
 ["joined"] = 4,
@@ -204800,14 +205894,14 @@ nil,
 ["wins"] = 2,
 },
 {
-["joined"] = 7,
-["losses"] = 5,
-["wins"] = 2,
+["joined"] = 10,
+["losses"] = 7,
+["wins"] = 3,
 },
 [5] = {
-["joined"] = 5,
+["joined"] = 6,
 ["losses"] = 4,
-["wins"] = 1,
+["wins"] = 2,
 },
 },
 ["DamageStatistics"] = {
@@ -204901,6 +205995,12 @@ nil,
 ["Aggem Thorncurse"] = {
 [6603] = {
 ["Amount"] = 11,
+["Over"] = 0,
+},
+},
+["Aggression Swiftblade"] = {
+[20729] = {
+["Amount"] = 8494,
 ["Over"] = 0,
 },
 },
@@ -205350,6 +206450,28 @@ nil,
 ["Over"] = 0,
 },
 },
+["Artifact Prime"] = {
+[1680] = {
+["Amount"] = 111,
+["Over"] = 0,
+},
+[6603] = {
+["Amount"] = 1958,
+["Over"] = 0,
+},
+[7373] = {
+["Amount"] = 66,
+["Over"] = 0,
+},
+[23894] = {
+["Amount"] = 805,
+["Over"] = 0,
+},
+[462891] = {
+["Amount"] = 72,
+["Over"] = 0,
+},
+},
 ["Aspect of Banality"] = {
 [6603] = {
 ["Amount"] = 337,
@@ -205658,6 +206780,36 @@ nil,
 ["Over"] = 0,
 },
 },
+["Basil Tuten"] = {
+[6603] = {
+["Amount"] = 2468,
+["Over"] = 0,
+},
+[7373] = {
+["Amount"] = 150,
+["Over"] = 0,
+},
+[11574] = {
+["Amount"] = 567,
+["Over"] = 0,
+},
+[11585] = {
+["Amount"] = 569,
+["Over"] = 0,
+},
+[21553] = {
+["Amount"] = 1036,
+["Over"] = 0,
+},
+[412613] = {
+["Amount"] = 228,
+["Over"] = 0,
+},
+[1310222] = {
+["Amount"] = 608,
+["Over"] = 0,
+},
+},
 ["Battle Boar Horror"] = {
 [6603] = {
 ["Amount"] = 235,
@@ -205714,6 +206866,12 @@ nil,
 ["Over"] = 0,
 },
 },
+["Beneath Ii"] = {
+[20729] = {
+["Amount"] = 55,
+["Over"] = 0,
+},
+},
 ["Berserk Owlbeast"] = {
 [6603] = {
 ["Amount"] = 202,
@@ -205723,6 +206881,12 @@ nil,
 ["Bethra'zel the Feeble"] = {
 [6603] = {
 ["Amount"] = 284,
+["Over"] = 0,
+},
+},
+["Beyond Caymus"] = {
+[20729] = {
+["Amount"] = 2289,
 ["Over"] = 0,
 },
 },
@@ -206410,6 +207574,12 @@ nil,
 ["Over"] = 0,
 },
 },
+["Breaux Bridge"] = {
+[75] = {
+["Amount"] = 81,
+["Over"] = 0,
+},
+},
 ["Brenda Whitehorse"] = {
 [8332] = {
 ["Amount"] = 852,
@@ -206428,7 +207598,7 @@ nil,
 ["Over"] = 0,
 },
 [412613] = {
-["Amount"] = 62,
+["Amount"] = 124,
 ["Over"] = 0,
 },
 [1246364] = {
@@ -206636,7 +207806,7 @@ nil,
 ["Over"] = 0,
 },
 [15589] = {
-["Amount"] = 5125,
+["Amount"] = 6034,
 ["Over"] = 0,
 },
 [15754] = {
@@ -207028,9 +208198,15 @@ nil,
 ["Over"] = 0,
 },
 },
+["Commander Malgor"] = {
+[15663] = {
+["Amount"] = 712,
+["Over"] = 0,
+},
+},
 ["Commander Mulfort"] = {
 [6603] = {
-["Amount"] = 3138,
+["Amount"] = 3916,
 ["Over"] = 0,
 },
 [15663] = {
@@ -207422,6 +208598,38 @@ nil,
 ["Over"] = 0,
 },
 },
+["Dain Swifthoof"] = {
+[6603] = {
+["Amount"] = 721,
+["Over"] = 0,
+},
+[9850] = {
+["Amount"] = 224,
+["Over"] = 0,
+},
+[9904] = {
+["Amount"] = 195,
+["Over"] = 0,
+},
+},
+["Dakhyer Krohmarr"] = {
+[1671] = {
+["Amount"] = 9,
+["Over"] = 0,
+},
+[6603] = {
+["Amount"] = 1362,
+["Over"] = 0,
+},
+[20615] = {
+["Amount"] = 90,
+["Over"] = 0,
+},
+[23925] = {
+["Amount"] = 1588,
+["Over"] = 0,
+},
+},
 ["Dannicus Grimskull"] = {
 [6603] = {
 ["Amount"] = 395,
@@ -207724,6 +208932,16 @@ nil,
 ["Over"] = 0,
 },
 },
+["Deborah Vance"] = {
+[10199] = {
+["Amount"] = 610,
+["Over"] = 0,
+},
+[10230] = {
+["Amount"] = 85,
+["Over"] = 0,
+},
+},
 ["Deep Lurker"] = {
 [5568] = {
 ["Amount"] = 1414,
@@ -207958,6 +209176,32 @@ nil,
 ["Over"] = 0,
 },
 },
+["Dimitrius Dingles"] = {
+[1680] = {
+["Amount"] = 332,
+["Over"] = 0,
+},
+[6603] = {
+["Amount"] = 932,
+["Over"] = 0,
+},
+[13897] = {
+["Amount"] = 152,
+["Over"] = 0,
+},
+[23894] = {
+["Amount"] = 221,
+["Over"] = 0,
+},
+[412613] = {
+["Amount"] = 17,
+["Over"] = 0,
+},
+[462891] = {
+["Amount"] = 133,
+["Over"] = 0,
+},
+},
 ["Diophantus Admcmxcii"] = {
 [11672] = {
 ["Amount"] = 1916,
@@ -207977,6 +209221,52 @@ nil,
 },
 [1316697] = {
 ["Amount"] = 451,
+["Over"] = 0,
+},
+},
+["Direblood Saurfang"] = {
+[1680] = {
+["Amount"] = 387,
+["Over"] = 0,
+},
+[6603] = {
+["Amount"] = 4168,
+["Over"] = 0,
+},
+[7373] = {
+["Amount"] = 113,
+["Over"] = 0,
+},
+[11574] = {
+["Amount"] = 421,
+["Over"] = 0,
+},
+[20569] = {
+["Amount"] = 789,
+["Over"] = 0,
+},
+[20615] = {
+["Amount"] = 31,
+["Over"] = 0,
+},
+[20647] = {
+["Amount"] = 698,
+["Over"] = 0,
+},
+[23894] = {
+["Amount"] = 521,
+["Over"] = 0,
+},
+[412613] = {
+["Amount"] = 261,
+["Over"] = 0,
+},
+[462891] = {
+["Amount"] = 215,
+["Over"] = 0,
+},
+[1300680] = {
+["Amount"] = 27,
 ["Over"] = 0,
 },
 },
@@ -208033,6 +209323,32 @@ nil,
 },
 [17742] = {
 ["Amount"] = 26759,
+["Over"] = 0,
+},
+},
+["Disname Stanks"] = {
+[10894] = {
+["Amount"] = 6814,
+["Over"] = 0,
+},
+[10947] = {
+["Amount"] = 3006,
+["Over"] = 0,
+},
+[18807] = {
+["Amount"] = 580,
+["Over"] = 0,
+},
+[19280] = {
+["Amount"] = 168,
+["Over"] = 0,
+},
+[1260198] = {
+["Amount"] = 170,
+["Over"] = 0,
+},
+[1309636] = {
+["Amount"] = 870,
 ["Over"] = 0,
 },
 },
@@ -208318,7 +209634,7 @@ nil,
 ["Over"] = 0,
 },
 [1334285] = {
-["Amount"] = 4149,
+["Amount"] = 10414,
 ["Over"] = 0,
 },
 },
@@ -208401,6 +209717,10 @@ nil,
 ["East Frostwolf Warmaster"] = {
 [6603] = {
 ["Amount"] = 3423,
+["Over"] = 0,
+},
+[22911] = {
+["Amount"] = 101,
 ["Over"] = 0,
 },
 },
@@ -208834,6 +210154,12 @@ nil,
 ["Over"] = 0,
 },
 },
+["Ferrari Laferrari"] = {
+[20729] = {
+["Amount"] = 1730,
+["Over"] = 0,
+},
+},
 ["Festering Swarmer"] = {
 [6603] = {
 ["Amount"] = 2692,
@@ -209220,13 +210546,13 @@ nil,
 ["Over"] = 0,
 },
 [22121] = {
-["Amount"] = 7027,
+["Amount"] = 7292,
 ["Over"] = 0,
 },
 },
 ["Frostwolf Guardian"] = {
 [6603] = {
-["Amount"] = 5915,
+["Amount"] = 8020,
 ["Over"] = 0,
 },
 [19130] = {
@@ -209236,7 +210562,7 @@ nil,
 },
 ["Frostwolf Legionnaire"] = {
 [6603] = {
-["Amount"] = 974,
+["Amount"] = 1136,
 ["Over"] = 0,
 },
 [11977] = {
@@ -209247,6 +210573,24 @@ nil,
 ["Frozen Soul"] = {
 [6603] = {
 ["Amount"] = 124,
+["Over"] = 0,
+},
+},
+["Fruktar Ogar"] = {
+[6603] = {
+["Amount"] = 891,
+["Over"] = 0,
+},
+[11300] = {
+["Amount"] = 2535,
+["Over"] = 0,
+},
+[14278] = {
+["Amount"] = 358,
+["Over"] = 0,
+},
+[16511] = {
+["Amount"] = 362,
 ["Over"] = 0,
 },
 },
@@ -209269,6 +210613,12 @@ nil,
 ["Furious Brave"] = {
 [6603] = {
 ["Amount"] = 95,
+["Over"] = 0,
+},
+},
+["Garrim Deepfury"] = {
+[20729] = {
+["Amount"] = 605,
 ["Over"] = 0,
 },
 },
@@ -209614,6 +210964,28 @@ nil,
 ["Over"] = 0,
 },
 },
+["Goth Mogged"] = {
+[1680] = {
+["Amount"] = 357,
+["Over"] = 0,
+},
+[6603] = {
+["Amount"] = 398,
+["Over"] = 0,
+},
+[20615] = {
+["Amount"] = 52,
+["Over"] = 0,
+},
+[412613] = {
+["Amount"] = 121,
+["Over"] = 0,
+},
+[462891] = {
+["Amount"] = 194,
+["Over"] = 0,
+},
+},
 ["Gothic Serpent"] = {
 [20729] = {
 ["Amount"] = 364,
@@ -209848,6 +211220,24 @@ nil,
 ["Over"] = 0,
 },
 },
+["Hajimi Hei"] = {
+[6603] = {
+["Amount"] = 346,
+["Over"] = 0,
+},
+[16511] = {
+["Amount"] = 370,
+["Over"] = 0,
+},
+[18398] = {
+["Amount"] = 41,
+["Over"] = 0,
+},
+[27655] = {
+["Amount"] = 209,
+["Over"] = 0,
+},
+},
 ["Hakkari Bloodkeeper"] = {
 [6603] = {
 ["Amount"] = 458,
@@ -209891,6 +211281,12 @@ nil,
 ["Hakkari Sapper"] = {
 [6603] = {
 ["Amount"] = 1153,
+["Over"] = 0,
+},
+},
+["Halrom Bitterhammer"] = {
+[20729] = {
+["Amount"] = 529,
 ["Over"] = 0,
 },
 },
@@ -210104,6 +211500,32 @@ nil,
 ["Over"] = 0,
 },
 },
+["Himothy Mchim"] = {
+[10894] = {
+["Amount"] = 4386,
+["Over"] = 0,
+},
+[10947] = {
+["Amount"] = 1304,
+["Over"] = 0,
+},
+[18807] = {
+["Amount"] = 5697,
+["Over"] = 0,
+},
+[19280] = {
+["Amount"] = 1104,
+["Over"] = 0,
+},
+[1260198] = {
+["Amount"] = 729,
+["Over"] = 0,
+},
+[1309636] = {
+["Amount"] = 836,
+["Over"] = 0,
+},
+},
 ["Hinoki Okami"] = {
 [9835] = {
 ["Amount"] = 274,
@@ -210300,7 +211722,7 @@ nil,
 ["Over"] = 0,
 },
 [15589] = {
-["Amount"] = 13040,
+["Amount"] = 15692,
 ["Over"] = 0,
 },
 [22911] = {
@@ -210888,6 +212310,36 @@ nil,
 ["Over"] = 0,
 },
 },
+["Kz Hawkeye"] = {
+[75] = {
+["Amount"] = 700,
+["Over"] = 0,
+},
+[3010] = {
+["Amount"] = 88,
+["Over"] = 0,
+},
+[6603] = {
+["Amount"] = 704,
+["Over"] = 0,
+},
+[13555] = {
+["Amount"] = 1184,
+["Over"] = 0,
+},
+[17260] = {
+["Amount"] = 87,
+["Over"] = 0,
+},
+[29639] = {
+["Amount"] = 184,
+["Over"] = 0,
+},
+[1293527] = {
+["Amount"] = 78,
+["Over"] = 0,
+},
+},
 ["Lady Illucia Barov"] = {
 [6603] = {
 ["Amount"] = 5143,
@@ -210899,6 +212351,20 @@ nil,
 },
 [18671] = {
 ["Amount"] = 4946,
+["Over"] = 0,
+},
+},
+["Laith Yo"] = {
+[1680] = {
+["Amount"] = 272,
+["Over"] = 0,
+},
+[6603] = {
+["Amount"] = 816,
+["Over"] = 0,
+},
+[20615] = {
+["Amount"] = 32,
 ["Over"] = 0,
 },
 },
@@ -211000,6 +212466,20 @@ nil,
 ["Over"] = 0,
 },
 },
+["Leo Stark"] = {
+[6603] = {
+["Amount"] = 517,
+["Over"] = 0,
+},
+[9850] = {
+["Amount"] = 202,
+["Over"] = 0,
+},
+[9904] = {
+["Amount"] = 290,
+["Over"] = 0,
+},
+},
 ["Lethtendris"] = {
 [6603] = {
 ["Amount"] = 725,
@@ -211056,7 +212536,7 @@ nil,
 },
 ["Lieutenant Lewis"] = {
 [6603] = {
-["Amount"] = 7002,
+["Amount"] = 7929,
 ["Over"] = 0,
 },
 [15708] = {
@@ -211119,6 +212599,28 @@ nil,
 },
 [1280349] = {
 ["Amount"] = 531,
+["Over"] = 0,
+},
+},
+["Lil Quilula"] = {
+[6603] = {
+["Amount"] = 896,
+["Over"] = 0,
+},
+[10414] = {
+["Amount"] = 903,
+["Over"] = 0,
+},
+[10448] = {
+["Amount"] = 575,
+["Over"] = 0,
+},
+[10581] = {
+["Amount"] = 140,
+["Over"] = 0,
+},
+[17364] = {
+["Amount"] = 821,
 ["Over"] = 0,
 },
 },
@@ -211324,6 +212826,28 @@ nil,
 ["Over"] = 0,
 },
 },
+["Mael Ashwell"] = {
+[6603] = {
+["Amount"] = 253,
+["Over"] = 0,
+},
+[20286] = {
+["Amount"] = 224,
+["Over"] = 0,
+},
+[25713] = {
+["Amount"] = 92,
+["Over"] = 0,
+},
+[1280345] = {
+["Amount"] = 32,
+["Over"] = 0,
+},
+[1280349] = {
+["Amount"] = 44,
+["Over"] = 0,
+},
+},
 ["Mager Problem"] = {
 [20729] = {
 ["Amount"] = 960,
@@ -211424,6 +212948,12 @@ nil,
 ["Over"] = 0,
 },
 },
+["Malek Nightwind"] = {
+[20729] = {
+["Amount"] = 3467,
+["Over"] = 0,
+},
+},
 ["Maleki the Pallid"] = {
 [6603] = {
 ["Amount"] = 5222,
@@ -211485,6 +213015,66 @@ nil,
 },
 [16143] = {
 ["Amount"] = 264,
+["Over"] = 0,
+},
+},
+["Manmuscle Steamshovel"] = {
+[75] = {
+["Amount"] = 676,
+["Over"] = 0,
+},
+[2643] = {
+["Amount"] = 253,
+["Over"] = 0,
+},
+[6603] = {
+["Amount"] = 471,
+["Over"] = 0,
+},
+[14268] = {
+["Amount"] = 24,
+["Over"] = 0,
+},
+[14287] = {
+["Amount"] = 274,
+["Over"] = 0,
+},
+[20904] = {
+["Amount"] = 989,
+["Over"] = 0,
+},
+[25012] = {
+["Amount"] = 494,
+["Over"] = 0,
+},
+},
+["Manof Tism"] = {
+[6603] = {
+["Amount"] = 2343,
+["Over"] = 0,
+},
+[10333] = {
+["Amount"] = 414,
+["Over"] = 0,
+},
+[20424] = {
+["Amount"] = 2977,
+["Over"] = 0,
+},
+[20966] = {
+["Amount"] = 3627,
+["Over"] = 0,
+},
+[25902] = {
+["Amount"] = 1398,
+["Over"] = 0,
+},
+[27655] = {
+["Amount"] = 140,
+["Over"] = 0,
+},
+[1280349] = {
+["Amount"] = 243,
 ["Over"] = 0,
 },
 },
@@ -211556,6 +213146,12 @@ nil,
 ["Over"] = 0,
 },
 },
+["Meating Somebody"] = {
+[6603] = {
+["Amount"] = 151,
+["Over"] = 0,
+},
+},
 ["Mellus Dot"] = {
 [6603] = {
 ["Amount"] = 117,
@@ -211604,6 +213200,66 @@ nil,
 ["Over"] = 0,
 },
 },
+["Mingyn Electropump"] = {
+[20729] = {
+["Amount"] = 1664,
+["Over"] = 0,
+},
+},
+["Molcliff Montoya"] = {
+[1680] = {
+["Amount"] = 279,
+["Over"] = 0,
+},
+[6554] = {
+["Amount"] = 95,
+["Over"] = 0,
+},
+[6603] = {
+["Amount"] = 5911,
+["Over"] = 0,
+},
+[7373] = {
+["Amount"] = 174,
+["Over"] = 0,
+},
+[11567] = {
+["Amount"] = 742,
+["Over"] = 0,
+},
+[11574] = {
+["Amount"] = 421,
+["Over"] = 0,
+},
+[20615] = {
+["Amount"] = 69,
+["Over"] = 0,
+},
+[20647] = {
+["Amount"] = 455,
+["Over"] = 0,
+},
+[23894] = {
+["Amount"] = 2006,
+["Over"] = 0,
+},
+[402927] = {
+["Amount"] = 120,
+["Over"] = 0,
+},
+[412613] = {
+["Amount"] = 737,
+["Over"] = 0,
+},
+[462891] = {
+["Amount"] = 212,
+["Over"] = 0,
+},
+[1306683] = {
+["Amount"] = 371,
+["Over"] = 0,
+},
+},
 ["Molten War Golem"] = {
 [6603] = {
 ["Amount"] = 25848,
@@ -211615,6 +213271,20 @@ nil,
 },
 [15570] = {
 ["Amount"] = 11140,
+["Over"] = 0,
+},
+},
+["Moly Nene"] = {
+[11672] = {
+["Amount"] = 2474,
+["Over"] = 0,
+},
+[11713] = {
+["Amount"] = 3142,
+["Over"] = 0,
+},
+[18881] = {
+["Amount"] = 380,
 ["Over"] = 0,
 },
 },
@@ -211683,6 +213353,12 @@ nil,
 },
 [27737] = {
 ["Amount"] = 2322,
+["Over"] = 0,
+},
+},
+["Mordecai Lev"] = {
+[10894] = {
+["Amount"] = 373,
 ["Over"] = 0,
 },
 },
@@ -212174,6 +213850,24 @@ nil,
 ["Over"] = 0,
 },
 },
+["Og Throne"] = {
+[6603] = {
+["Amount"] = 208,
+["Over"] = 0,
+},
+[11574] = {
+["Amount"] = 535,
+["Over"] = 0,
+},
+[21553] = {
+["Amount"] = 861,
+["Over"] = 0,
+},
+[412613] = {
+["Amount"] = 72,
+["Over"] = 0,
+},
+},
 ["Oghma"] = {
 [1289130] = {
 ["Amount"] = 3207,
@@ -212219,6 +213913,20 @@ nil,
 },
 [1293527] = {
 ["Amount"] = 136,
+["Over"] = 0,
+},
+},
+["Ollianne Olaris"] = {
+[10448] = {
+["Amount"] = 495,
+["Over"] = 0,
+},
+[15208] = {
+["Amount"] = 2663,
+["Over"] = 0,
+},
+[408477] = {
+["Amount"] = 293,
 ["Over"] = 0,
 },
 },
@@ -212314,6 +214022,12 @@ nil,
 ["Over"] = 0,
 },
 },
+["Parrot Goldbird"] = {
+[20729] = {
+["Amount"] = 403,
+["Over"] = 0,
+},
+},
 ["Partyimp The"] = {
 [1260198] = {
 ["Amount"] = 276,
@@ -212331,6 +214045,12 @@ nil,
 },
 [16346] = {
 ["Amount"] = 2500,
+["Over"] = 0,
+},
+},
+["Patrickstar Meow"] = {
+[20729] = {
+["Amount"] = 379,
 ["Over"] = 0,
 },
 },
@@ -212357,6 +214077,28 @@ nil,
 },
 [1309636] = {
 ["Amount"] = 833,
+["Over"] = 0,
+},
+},
+["Pepssii War"] = {
+[6603] = {
+["Amount"] = 1620,
+["Over"] = 0,
+},
+[7373] = {
+["Amount"] = 77,
+["Over"] = 0,
+},
+[20615] = {
+["Amount"] = 40,
+["Over"] = 0,
+},
+[21553] = {
+["Amount"] = 2796,
+["Over"] = 0,
+},
+[1310222] = {
+["Amount"] = 181,
 ["Over"] = 0,
 },
 },
@@ -212401,6 +214143,12 @@ nil,
 },
 [22519] = {
 ["Amount"] = 150,
+["Over"] = 0,
+},
+},
+["Phyn Lol"] = {
+[20729] = {
+["Amount"] = 330,
 ["Over"] = 0,
 },
 },
@@ -212663,6 +214411,24 @@ nil,
 ["Psong Nini"] = {
 [20729] = {
 ["Amount"] = 715,
+["Over"] = 0,
+},
+},
+["Psychodogg Psychopath"] = {
+[6603] = {
+["Amount"] = 162,
+["Over"] = 0,
+},
+[10473] = {
+["Amount"] = 537,
+["Over"] = 0,
+},
+[13897] = {
+["Amount"] = 40,
+["Over"] = 0,
+},
+[17364] = {
+["Amount"] = 154,
 ["Over"] = 0,
 },
 },
@@ -213028,6 +214794,24 @@ nil,
 ["Over"] = 0,
 },
 },
+["Raven Aeterna"] = {
+[10876] = {
+["Amount"] = 2521,
+["Over"] = 0,
+},
+[10894] = {
+["Amount"] = 2774,
+["Over"] = 0,
+},
+[18807] = {
+["Amount"] = 509,
+["Over"] = 0,
+},
+[1260198] = {
+["Amount"] = 203,
+["Over"] = 0,
+},
+},
 ["Rawky Dennis"] = {
 [6603] = {
 ["Amount"] = 51,
@@ -213262,6 +215046,32 @@ nil,
 ["Over"] = 0,
 },
 },
+["Restless One"] = {
+[6603] = {
+["Amount"] = 1010,
+["Over"] = 0,
+},
+[7373] = {
+["Amount"] = 49,
+["Over"] = 0,
+},
+[11581] = {
+["Amount"] = 148,
+["Over"] = 0,
+},
+[20615] = {
+["Amount"] = 35,
+["Over"] = 0,
+},
+[23925] = {
+["Amount"] = 881,
+["Over"] = 0,
+},
+[1300680] = {
+["Amount"] = 19,
+["Over"] = 0,
+},
+},
 ["Rex Stormbrew"] = {
 [20729] = {
 ["Amount"] = 165,
@@ -213301,6 +215111,22 @@ nil,
 },
 [15692] = {
 ["Amount"] = 150,
+["Over"] = 0,
+},
+},
+["Ribshot Forever"] = {
+[20729] = {
+["Amount"] = 220,
+["Over"] = 0,
+},
+},
+["Riggs Kent"] = {
+[6603] = {
+["Amount"] = 307,
+["Over"] = 0,
+},
+[16511] = {
+["Amount"] = 389,
 ["Over"] = 0,
 },
 },
@@ -213530,6 +215356,32 @@ nil,
 ["Over"] = 0,
 },
 },
+["Saint Vanan"] = {
+[6554] = {
+["Amount"] = 34,
+["Over"] = 0,
+},
+[6603] = {
+["Amount"] = 2055,
+["Over"] = 0,
+},
+[11574] = {
+["Amount"] = 107,
+["Over"] = 0,
+},
+[20615] = {
+["Amount"] = 41,
+["Over"] = 0,
+},
+[21553] = {
+["Amount"] = 1513,
+["Over"] = 0,
+},
+[412613] = {
+["Amount"] = 31,
+["Over"] = 0,
+},
+},
 ["Sainty Prio"] = {
 [20729] = {
 ["Amount"] = 1542,
@@ -213575,6 +215427,16 @@ nil,
 ["Saturated Ooze"] = {
 [6603] = {
 ["Amount"] = 7797,
+["Over"] = 0,
+},
+},
+["Say So"] = {
+[122] = {
+["Amount"] = 32,
+["Over"] = 0,
+},
+[10181] = {
+["Amount"] = 849,
 ["Over"] = 0,
 },
 },
@@ -213909,6 +215771,12 @@ nil,
 },
 [13878] = {
 ["Amount"] = 2876,
+["Over"] = 0,
+},
+},
+["Scorpion Natan"] = {
+[20729] = {
+["Amount"] = 1127,
 ["Over"] = 0,
 },
 },
@@ -214252,6 +216120,12 @@ nil,
 ["Over"] = 0,
 },
 },
+["Shinwood Morningdew"] = {
+[20729] = {
+["Amount"] = 4346,
+["Over"] = 0,
+},
+},
 ["Shrieking Banshee"] = {
 [6603] = {
 ["Amount"] = 8891,
@@ -214495,6 +216369,20 @@ nil,
 },
 [16856] = {
 ["Amount"] = 957,
+["Over"] = 0,
+},
+},
+["Skinni Themaneater"] = {
+[116] = {
+["Amount"] = 453,
+["Over"] = 0,
+},
+[10181] = {
+["Amount"] = 756,
+["Over"] = 0,
+},
+[10274] = {
+["Amount"] = 1357,
 ["Over"] = 0,
 },
 },
@@ -215205,6 +217093,10 @@ nil,
 ["Amount"] = 6132,
 ["Over"] = 0,
 },
+[15589] = {
+["Amount"] = 2814,
+["Over"] = 0,
+},
 },
 ["Stonelash Flayer"] = {
 [5416] = {
@@ -215516,6 +217408,54 @@ nil,
 ["Over"] = 0,
 },
 },
+["Tay Zu"] = {
+[6603] = {
+["Amount"] = 124,
+["Over"] = 0,
+},
+[399960] = {
+["Amount"] = 104,
+["Over"] = 0,
+},
+[399961] = {
+["Amount"] = 57,
+["Over"] = 0,
+},
+},
+["Taylor Taylors"] = {
+[1769] = {
+["Amount"] = 164,
+["Over"] = 0,
+},
+[6603] = {
+["Amount"] = 3232,
+["Over"] = 0,
+},
+[11300] = {
+["Amount"] = 2984,
+["Over"] = 0,
+},
+[14278] = {
+["Amount"] = 137,
+["Over"] = 0,
+},
+[16511] = {
+["Amount"] = 3716,
+["Over"] = 0,
+},
+[1260198] = {
+["Amount"] = 1060,
+["Over"] = 0,
+},
+[1290950] = {
+["Amount"] = 227,
+["Over"] = 0,
+},
+[1329549] = {
+["Amount"] = 23,
+["Over"] = 0,
+},
+},
 ["Tehdruby Prime"] = {
 [6603] = {
 ["Amount"] = 63,
@@ -215639,6 +217579,20 @@ nil,
 },
 [12538] = {
 ["Amount"] = 1359,
+["Over"] = 0,
+},
+},
+["Thuk Ogar"] = {
+[6603] = {
+["Amount"] = 223,
+["Over"] = 0,
+},
+[10436] = {
+["Amount"] = 53,
+["Over"] = 0,
+},
+[17364] = {
+["Amount"] = 180,
 ["Over"] = 0,
 },
 },
@@ -215911,6 +217865,28 @@ nil,
 },
 [412613] = {
 ["Amount"] = 32,
+["Over"] = 0,
+},
+},
+["Ulric Hargrove"] = {
+[6603] = {
+["Amount"] = 1925,
+["Over"] = 0,
+},
+[10333] = {
+["Amount"] = 1607,
+["Over"] = 0,
+},
+[456544] = {
+["Amount"] = 131,
+["Over"] = 0,
+},
+[1260198] = {
+["Amount"] = 788,
+["Over"] = 0,
+},
+[1280349] = {
+["Amount"] = 708,
 ["Over"] = 0,
 },
 },
@@ -216423,6 +218399,42 @@ nil,
 },
 [1300383] = {
 ["Amount"] = 46691,
+["Over"] = 0,
+},
+},
+["Vorrox Umbranox"] = {
+[6603] = {
+["Amount"] = 162,
+["Over"] = 0,
+},
+[16511] = {
+["Amount"] = 683,
+["Over"] = 0,
+},
+},
+["Vril Agarthagoy"] = {
+[116] = {
+["Amount"] = 1801,
+["Over"] = 0,
+},
+[10161] = {
+["Amount"] = 663,
+["Over"] = 0,
+},
+[10181] = {
+["Amount"] = 2215,
+["Over"] = 0,
+},
+[10274] = {
+["Amount"] = 1989,
+["Over"] = 0,
+},
+[1240047] = {
+["Amount"] = 1326,
+["Over"] = 0,
+},
+[1260198] = {
+["Amount"] = 212,
 ["Over"] = 0,
 },
 },
@@ -217020,6 +219032,32 @@ nil,
 ["Over"] = 0,
 },
 },
+["Ya Hudi"] = {
+[11661] = {
+["Amount"] = 789,
+["Over"] = 0,
+},
+[11672] = {
+["Amount"] = 2887,
+["Over"] = 0,
+},
+[11713] = {
+["Amount"] = 7118,
+["Over"] = 0,
+},
+[18881] = {
+["Amount"] = 903,
+["Over"] = 0,
+},
+[1260198] = {
+["Amount"] = 320,
+["Over"] = 0,
+},
+[1316697] = {
+["Amount"] = 2604,
+["Over"] = 0,
+},
+},
 ["Yagmi Idk"] = {
 [10894] = {
 ["Amount"] = 752,
@@ -217130,6 +219168,28 @@ nil,
 ["Over"] = 0,
 },
 },
+["Zero Stark"] = {
+[116] = {
+["Amount"] = 292,
+["Over"] = 0,
+},
+[122] = {
+["Amount"] = 72,
+["Over"] = 0,
+},
+[10161] = {
+["Amount"] = 514,
+["Over"] = 0,
+},
+[10181] = {
+["Amount"] = 713,
+["Over"] = 0,
+},
+[1240047] = {
+["Amount"] = 5253,
+["Over"] = 0,
+},
+},
 ["Zevrim Thornhoof"] = {
 [6603] = {
 ["Amount"] = 1918,
@@ -217212,6 +219272,32 @@ nil,
 ["Over"] = 0,
 },
 },
+["Zud Jin"] = {
+[6603] = {
+["Amount"] = 2131,
+["Over"] = 0,
+},
+[7373] = {
+["Amount"] = 57,
+["Over"] = 0,
+},
+[11574] = {
+["Amount"] = 212,
+["Over"] = 0,
+},
+[21553] = {
+["Amount"] = 1129,
+["Over"] = 0,
+},
+[412613] = {
+["Amount"] = 92,
+["Over"] = 0,
+},
+[1310222] = {
+["Amount"] = 241,
+["Over"] = 0,
+},
+},
 ["Zul'Lor"] = {
 [5532] = {
 ["Amount"] = 108,
@@ -217267,7 +219353,7 @@ nil,
 },
 [0] = {
 [6603] = {
-["Amount"] = 4876087,
+["Amount"] = 4886452,
 ["Over"] = 0,
 },
 [8331] = {
@@ -217287,7 +219373,7 @@ nil,
 ["Over"] = 0,
 },
 [10314] = {
-["Amount"] = 585084,
+["Amount"] = 586750,
 ["Over"] = 0,
 },
 [10318] = {
@@ -217295,7 +219381,7 @@ nil,
 ["Over"] = 0,
 },
 [10333] = {
-["Amount"] = 2248524,
+["Amount"] = 2255859,
 ["Over"] = 0,
 },
 [10608] = {
@@ -217303,7 +219389,7 @@ nil,
 ["Over"] = 0,
 },
 [10610] = {
-["Amount"] = 296937,
+["Amount"] = 298531,
 ["Over"] = 0,
 },
 [11770] = {
@@ -217311,7 +219397,7 @@ nil,
 ["Over"] = 0,
 },
 [11771] = {
-["Amount"] = 88074,
+["Amount"] = 88698,
 ["Over"] = 0,
 },
 [14795] = {
@@ -217319,7 +219405,7 @@ nil,
 ["Over"] = 0,
 },
 [16368] = {
-["Amount"] = 270,
+["Amount"] = 351,
 ["Over"] = 0,
 },
 [16624] = {
@@ -217335,11 +219421,11 @@ nil,
 ["Over"] = 0,
 },
 [20286] = {
-["Amount"] = 139037,
+["Amount"] = 148167,
 ["Over"] = 0,
 },
 [20414] = {
-["Amount"] = 1855054,
+["Amount"] = 1855252,
 ["Over"] = 0,
 },
 [20418] = {
@@ -217355,15 +219441,15 @@ nil,
 ["Over"] = 0,
 },
 [24239] = {
-["Amount"] = 123793,
+["Amount"] = 127085,
 ["Over"] = 0,
 },
 [25713] = {
-["Amount"] = 89756,
+["Amount"] = 90973,
 ["Over"] = 0,
 },
 [25902] = {
-["Amount"] = 15827,
+["Amount"] = 19941,
 ["Over"] = 0,
 },
 [350025] = {
@@ -217387,11 +219473,11 @@ nil,
 ["Over"] = 0,
 },
 [1280345] = {
-["Amount"] = 49069,
+["Amount"] = 50744,
 ["Over"] = 0,
 },
 [1280349] = {
-["Amount"] = 6103154,
+["Amount"] = 6105090,
 ["Over"] = 0,
 },
 [1298414] = {
@@ -217429,11 +219515,11 @@ nil,
 ["Over"] = 0,
 },
 [10310] = {
-["Amount"] = 195685,
+["Amount"] = 199582,
 ["Over"] = 0,
 },
 [10329] = {
-["Amount"] = 231333,
+["Amount"] = 252782,
 ["Over"] = 0,
 },
 [11732] = {
@@ -217445,7 +219531,7 @@ nil,
 ["Over"] = 0,
 },
 [19943] = {
-["Amount"] = 512972,
+["Amount"] = 750800,
 ["Over"] = 0,
 },
 [20007] = {
@@ -217453,7 +219539,7 @@ nil,
 ["Over"] = 0,
 },
 [20340] = {
-["Amount"] = 107182,
+["Amount"] = 107659,
 ["Over"] = 0,
 },
 [20342] = {
@@ -217461,11 +219547,11 @@ nil,
 ["Over"] = 0,
 },
 [20343] = {
-["Amount"] = 103403,
+["Amount"] = 104076,
 ["Over"] = 0,
 },
 [25903] = {
-["Amount"] = 528392,
+["Amount"] = 763804,
 ["Over"] = 0,
 },
 [436432] = {
@@ -217485,7 +219571,7 @@ nil,
 ["Over"] = 0,
 },
 [1311596] = {
-["Amount"] = 32835,
+["Amount"] = 34514,
 ["Over"] = 0,
 },
 },
@@ -217493,7 +219579,7 @@ nil,
 ["DeathStatistics"] = {
 1,
 2,
-63,
+82,
 [0] = 32,
 },
 ["DeathStatisticsByUnit"] = {
@@ -217528,7 +219614,9 @@ nil,
 [272553] = 1,
 ["6794-0052D63C"] = 1,
 ["6794-027BD033"] = 1,
+["6796-00EB89B9"] = 1,
 ["6797-0002C09C"] = 1,
+["6798-000D6A16"] = 1,
 ["6798-00203473"] = 1,
 ["6798-004E7564"] = 1,
 ["6798-0090A418"] = 1,
@@ -217539,13 +219627,19 @@ nil,
 ["6800-00CB7C63"] = 2,
 ["6800-01A3D809"] = 1,
 ["6800-0456206A"] = 1,
+["6801-0002C559"] = 1,
 ["6801-000BBF62"] = 1,
 ["6801-000D3102"] = 1,
 ["6801-000E79BB"] = 1,
 ["6801-000EA07D"] = 1,
+["6801-00100DD4"] = 1,
 ["6801-0010B849"] = 1,
+["6801-0010DE09"] = 1,
+["6801-00111B51"] = 1,
 ["6801-0012B8E0"] = 1,
+["6801-0016DC67"] = 2,
 ["6801-0019F7BF"] = 1,
+["6801-001B0E76"] = 1,
 ["6801-001DBFFC"] = 1,
 ["6801-0020B9ED"] = 1,
 ["6801-00651562"] = 1,
@@ -217560,9 +219654,13 @@ nil,
 ["6922-0078A513"] = 1,
 ["6923-001EBCE9"] = 2,
 ["6923-00BBB846"] = 1,
+["6924-005F9FBB"] = 1,
+["6924-0096430C"] = 2,
 ["6924-00F8DD4D"] = 2,
+["6926-000A1643"] = 1,
 ["6926-00250C1C"] = 1,
 ["6926-0032B38A"] = 1,
+["6926-00521100"] = 1,
 ["6926-007EC948"] = 1,
 ["6926-05F273F1"] = 1,
 ["6927-00100DEF"] = 1,
@@ -217570,11 +219668,15 @@ nil,
 ["6930-0062E761"] = 1,
 ["6930-006EEDB9"] = 1,
 ["6930-00774C24"] = 1,
+["6930-00C7F618"] = 2,
 ["6930-018E8F30"] = 1,
 ["6931-000BF7B5"] = 1,
 ["6931-00A0EBA9"] = 1,
+["6932-003C887E"] = 1,
 ["6932-006AE100"] = 1,
 ["6933-0073CF07"] = 1,
+["6933-00798F0D"] = 1,
+["6934-001905B5"] = 1,
 ["6934-001BB5C2"] = 2,
 ["6934-002AB3B0"] = 1,
 ["6934-00389669"] = 1,
@@ -217586,8 +219688,8 @@ nil,
 },
 ["DistanceStatistics"] = {
 19960.07179705643,
-712381.5075774095,
-146478.2562741453,
+714096.4681331783,
+147877.1798141075,
 441.7834768861995,
 [0] = 930773.2491695556,
 },
@@ -218616,7 +220718,7 @@ nil,
 1,
 },
 ["17422"] = {
-131,
+134,
 },
 ["17423"] = {
 24,
@@ -218637,7 +220739,7 @@ nil,
 7,
 },
 ["17503"] = {
-11,
+12,
 },
 ["17504"] = {
 11,
@@ -218887,10 +220989,10 @@ nil,
 [0] = 8,
 },
 ["20559"] = {
-[0] = 11,
+[0] = 16,
 },
 ["20560"] = {
-[0] = 17,
+[0] = 21,
 },
 ["20647"] = {
 [2] = 1,
@@ -219437,7 +221539,7 @@ nil,
 [2] = 1,
 },
 ["274895"] = {
-[0] = 8,
+[0] = 11,
 },
 ["274956"] = {
 1,
@@ -220087,13 +222189,13 @@ nil,
 2,
 },
 ["8165"] = {
-17,
+18,
 },
 ["8169"] = {
 13,
 },
 ["8170"] = {
-421,
+427,
 },
 ["8171"] = {
 33,
@@ -220217,7 +222319,7 @@ nil,
 [5] = 1,
 },
 [1756] = {
-[0] = 2,
+[0] = 3,
 [5] = 1,
 },
 [1783] = {
@@ -220728,7 +222830,7 @@ nil,
 [3] = 59,
 [4] = 10,
 [5] = 91,
-[6] = 1,
+[6] = 2,
 [11] = 778,
 [12] = 85,
 [13] = 14,
@@ -220737,19 +222839,19 @@ nil,
 [17] = 102,
 },
 ["MiscellaneousStatistics"] = {
-21860,
-[7] = 1772,
+22405,
+[7] = 1893,
 },
 ["MoneyStatistics"] = {
-1462620,
-[0] = 243777,
+1464559,
+[0] = 252906,
 [3] = 2753529,
 [4] = 50000,
-[5] = 3613,
+[5] = 3793,
 [7] = 4410000,
-[9] = 4696404,
-["TotalMoneyGained"] = 13619943,
-["TotalMoneyLost"] = 14915036,
+[9] = 4723868,
+["TotalMoneyGained"] = 13658655,
+["TotalMoneyLost"] = 15004396,
 },
 ["OtherPlayerStatisticsByOtherPlayer"] = {
 ["6794-000276F1"] = {
@@ -221115,6 +223217,9 @@ nil,
 [1328548] = 1,
 },
 },
+["6796-0015916B"] = {
+[2] = 0.4,
+},
 ["6796-0016305E"] = {
 [6] = 1,
 },
@@ -221281,6 +223386,9 @@ nil,
 [5] = 1,
 [6] = 1,
 },
+["6796-005AB063"] = {
+[2] = 0.4,
+},
 ["6796-00679683"] = {
 [5] = 1,
 [6] = 3,
@@ -221420,6 +223528,9 @@ nil,
 },
 ["6796-0165C411"] = {
 [6] = 1,
+},
+["6796-0183D9D5"] = {
+[2] = 0.4,
 },
 ["6796-018EB615"] = {
 [2] = 529.9,
@@ -221780,14 +223891,23 @@ nil,
 ["6798-002C4685"] = {
 [2] = 0.5,
 },
+["6798-0051E610"] = {
+[2] = 0.4,
+},
 ["6798-026A512C"] = {
 [2] = 0,
 },
 ["6800-00370513"] = {
 [2] = 0.5,
 },
+["6800-006265AC"] = {
+[2] = 0.4,
+},
 ["6800-011BBCA7"] = {
 [2] = 0.5,
+},
+["6800-01311326"] = {
+[2] = 0.7,
 },
 ["6800-017AC237"] = {
 [2] = 0.5,
@@ -221804,8 +223924,14 @@ nil,
 ["6801-000F973A"] = {
 [2] = 0.5,
 },
+["6801-00106DAC"] = {
+[2] = 0,
+},
 ["6801-00121460"] = {
 [2] = 0.5,
+},
+["6801-00147BD2"] = {
+[2] = 0,
 },
 ["6801-001B4963"] = {
 [2] = 0.5,
@@ -221824,6 +223950,9 @@ nil,
 },
 ["6801-0022E680"] = {
 [2] = 0,
+},
+["6801-002341D9"] = {
+[2] = 0.7,
 },
 ["6801-0023DFF6"] = {
 [2] = 0.7,
@@ -222132,6 +224261,9 @@ nil,
 },
 ["6922-004138B3"] = {
 [2] = 0.7,
+},
+["6922-00577EBD"] = {
+[2] = 0.4,
 },
 ["6922-005A38AE"] = {
 [2] = 0,
@@ -222520,6 +224652,9 @@ nil,
 ["6924-004D9F52"] = {
 [2] = 0.6,
 },
+["6924-004EFD56"] = {
+[2] = 0.4,
+},
 ["6924-00EB1076"] = {
 [2] = 0.7,
 },
@@ -222722,6 +224857,9 @@ nil,
 },
 ["6926-0195CA77"] = {
 [2] = 0.5,
+},
+["6926-02B44075"] = {
+[2] = 0.7,
 },
 ["6927-01D59146"] = {
 [2] = 0.7,
@@ -223019,6 +225157,9 @@ nil,
 },
 ["6929-061F793E"] = {
 [2] = 2241.4,
+},
+["6930-002CAD0C"] = {
+[2] = 0.4,
 },
 ["6930-043783F2"] = {
 [2] = 0.7,
@@ -223645,6 +225786,12 @@ nil,
 },
 ["6934-02B30FFB"] = {
 [2] = 0.7,
+},
+["6935-00EEF493"] = {
+[2] = 0.4,
+},
+["6935-03D7F980"] = {
+[2] = 0.4,
 },
 ["6936-00752C4B"] = {
 [2] = 0,
@@ -230546,13 +232693,13 @@ nil,
 },
 ["SpellStatisticsBySpell"] = {
 [836] = {
-54,
+55,
 },
 [1020] = {
-60,
+70,
 },
 [1044] = {
-219,
+233,
 },
 [1129] = {
 26,
@@ -230567,7 +232714,7 @@ nil,
 3,
 },
 [1137] = {
-66,
+67,
 },
 [2024] = {
 2,
@@ -230576,7 +232723,7 @@ nil,
 12,
 },
 [2481] = {
-10,
+11,
 },
 [3365] = {
 49,
@@ -230597,7 +232744,7 @@ nil,
 2,
 },
 [4987] = {
-1814,
+1877,
 },
 [5502] = {
 1,
@@ -230659,37 +232806,37 @@ nil,
 [0] = 38,
 },
 [10278] = {
-101,
+106,
 },
 [10293] = {
-86,
+87,
 },
 [10301] = {
 130,
 },
 [10308] = {
-784,
+822,
 },
 [10310] = {
-44,
+45,
 },
 [10314] = {
-961,
+964,
 },
 [10318] = {
 4,
 [0] = 10,
 },
 [10329] = {
-332,
-[0] = 413,
+344,
+[0] = 432,
 },
 [10333] = {
-10651,
+10693,
 },
 [10768] = {
-734,
-[0] = 825,
+739,
+[0] = 834,
 },
 [10838] = {
 1,
@@ -230747,7 +232894,7 @@ nil,
 [0] = 1,
 },
 [14530] = {
-9,
+12,
 },
 [14929] = {
 1,
@@ -230842,7 +232989,7 @@ nil,
 3,
 },
 [19746] = {
-47,
+60,
 },
 [19752] = {
 1,
@@ -230857,7 +233004,7 @@ nil,
 6,
 },
 [19838] = {
-292,
+318,
 },
 [19850] = {
 8,
@@ -230869,10 +233016,10 @@ nil,
 10,
 },
 [19854] = {
-744,
+839,
 },
 [19896] = {
-32,
+34,
 },
 [19898] = {
 27,
@@ -230881,68 +233028,68 @@ nil,
 67,
 },
 [19943] = {
-1151,
-[0] = 1318,
+1658,
+[0] = 1899,
 },
 [20164] = {
-97,
+98,
 },
 [20216] = {
-31,
+45,
 },
 [20217] = {
-458,
+465,
 },
 [20271] = {
-9599,
+9672,
 },
 [20293] = {
-318,
+357,
 },
 [20308] = {
 171,
 },
 [20349] = {
-359,
+377,
 },
 [20357] = {
-663,
+674,
 },
 [20423] = {
-3382,
+3383,
 },
 [20594] = {
-8,
+10,
 },
 [20729] = {
-87,
+112,
 },
 [20773] = {
 5,
 [0] = 6,
 },
 [20924] = {
-5348,
+5353,
 },
 [20925] = {
 46,
 },
 [20930] = {
-506,
+737,
 },
 [21084] = {
 3,
 },
 [21651] = {
 2,
-[0] = 10,
+[0] = 13,
 },
 [22027] = {
-28,
-[0] = 31,
+35,
+[0] = 41,
 },
 [22734] = {
-138,
+144,
 },
 [23000] = {
 2,
@@ -230963,8 +233110,8 @@ nil,
 13,
 },
 [23214] = {
-295,
-[0] = 322,
+347,
+[0] = 379,
 },
 [23253] = {
 13,
@@ -230978,8 +233125,8 @@ nil,
 [0] = 3,
 },
 [24239] = {
-213,
-[0] = 262,
+219,
+[0] = 268,
 },
 [24865] = {
 41,
@@ -230989,10 +233136,10 @@ nil,
 [0] = 1,
 },
 [25780] = {
-301,
+309,
 },
 [26573] = {
-269,
+296,
 },
 [27433] = {
 8,
@@ -231004,8 +233151,8 @@ nil,
 2,
 },
 [63644] = {
-2,
-[0] = 2,
+3,
+[0] = 3,
 },
 [63645] = {
 2,
@@ -231034,16 +233181,16 @@ nil,
 [0] = 34,
 },
 [1239570] = {
-6920,
+6921,
 },
 [1246367] = {
 1,
 },
 [1247613] = {
-1,
+8,
 },
 [1247917] = {
-1,
+4,
 },
 [1248398] = {
 8,
@@ -231208,8 +233355,8 @@ nil,
 233,
 },
 [1311595] = {
-32,
-[0] = 35,
+35,
+[0] = 38,
 },
 [1311649] = {
 10,
@@ -231228,7 +233375,7 @@ nil,
 [0] = 8,
 },
 [1328548] = {
-65,
+75,
 },
 [1328664] = {
 3,
@@ -231300,12 +233447,12 @@ nil,
 [4] = 63.8,
 },
 ["Alterac Valley-Alterac Valley"] = {
-121.3999999999999,
+146.3999999999999,
 30.5,
-760.9000000000001,
-2651.600000000001,
+894.4000000000002,
+3159.4,
 nil,
-2492.600000000001,
+2999.3,
 [22] = 33.01499999996304,
 },
 ["Alterac Valley-Coldtooth Mine"] = {
@@ -231322,41 +233469,41 @@ nil,
 [22] = 49.42000000020926,
 },
 ["Alterac Valley-Dun Baldar Pass"] = {
-33.1,
-[4] = 594.7,
-[6] = 436.0000000000001,
+39.1,
+[4] = 663.7,
+[6] = 505.0000000000001,
 },
 ["Alterac Valley-Field of Strife"] = {
-[4] = 158.4,
-[6] = 125.7,
+[4] = 191.1,
+[6] = 158.4,
 },
 ["Alterac Valley-Frostwolf Graveyard"] = {
-21.7,
-[3] = 122.9,
-[4] = 202.2000000000001,
-[6] = 202.2000000000001,
+22.7,
+[3] = 164.6,
+[4] = 273.5000000000001,
+[6] = 273.5000000000001,
 },
 ["Alterac Valley-Frostwolf Keep"] = {
-214.1000000000005,
+352.8000000000005,
 153.8,
-1132.1,
-2283.9,
-[6] = 2292.3,
-[22] = 29.80400000002192,
+1487.8,
+2934,
+[6] = 2942.900000000001,
+[22] = 32.97200000002704,
 },
 ["Alterac Valley-Frostwolf Village"] = {
 6.6,
 28.6,
-159,
-413,
+167.5,
+463.4,
 76.6,
-337.5,
+387.9,
 },
 ["Alterac Valley-Iceblood Garrison"] = {
-150.2000000000001,
-[3] = 790.2000000000002,
-[4] = 1081.2,
-[6] = 1072,
+230.5000000000001,
+[3] = 980.1000000000001,
+[4] = 1364.9,
+[6] = 1355.7,
 [22] = 60.73200000013458,
 },
 ["Alterac Valley-Iceblood Graveyard"] = {
@@ -231371,9 +233518,9 @@ nil,
 3,
 14,
 7.9,
-143.9,
+164.2,
 nil,
-105.3,
+125.6,
 [22] = 1.013999999966472,
 },
 ["Alterac Valley-Icewing Pass"] = {
@@ -231386,8 +233533,8 @@ nil,
 },
 ["Alterac Valley-Stonehearth Outpost"] = {
 2.6,
-[4] = 186.5,
-[6] = 150.1,
+[4] = 224.5,
+[6] = 188.1,
 },
 ["Alterac Valley-Stormpike Graveyard"] = {
 10,
@@ -231398,29 +233545,29 @@ nil,
 [22] = 12.04199999989942,
 },
 ["Alterac Valley-Tower Point"] = {
-60.19999999999996,
+67.29999999999995,
 28.6,
-400.7000000000001,
-597.1999999999999,
+438.6000000000001,
+670.7999999999998,
 nil,
-597.1999999999999,
+670.7999999999998,
 [22] = 10.93899999999485,
 },
 ["Arathi Basin-Arathi Basin"] = {
-180.3,
-73.3,
-557.4,
-1761.4,
-[6] = 1765.4,
-[22] = 25.93900000001305,
+245.9,
+111.4,
+725.1,
+2364.4,
+[6] = 2368.4,
+[22] = 62.34500000003028,
 },
 ["Arathi Basin-Blacksmith"] = {
-126.4,
-135.2,
-546.9,
-1118,
-[6] = 1118,
-[22] = 31.63199999987409,
+232.3000000000001,
+248.6,
+875.3000000000002,
+1864.6,
+[6] = 1864.9,
+[22] = 136.0769999998956,
 },
 ["Arathi Basin-Defiler's Den"] = {
 44.09999999999999,
@@ -231431,46 +233578,46 @@ nil,
 [22] = 2.506999999750406,
 },
 ["Arathi Basin-Farm"] = {
-77.09999999999995,
-106.8,
-462.6,
-783.9,
-[6] = 787.9,
-[22] = 75.9710000003688,
+102.4,
+178.1,
+568.1000000000001,
+983.5,
+[6] = 987.5,
+[22] = 85.938000000373,
 },
 ["Arathi Basin-Gold Mine"] = {
-116.5,
-78.60000000000001,
-233.8,
-829,
+201.7,
+119,
+520.4,
+1379.8,
 nil,
-832.3,
-[22] = 56.80399999996735,
+1383.1,
+[22] = 103.3689999999988,
 },
 ["Arathi Basin-Lumber Mill"] = {
-98.50000000000001,
-98.6,
-399.3000000000001,
-764.6999999999999,
-[6] = 764.6999999999999,
-[22] = 100.8620000004303,
+122.3,
+124.5,
+479.8000000000001,
+903.7999999999998,
+[6] = 903.7999999999998,
+[22] = 112.4610000004323,
 },
 ["Arathi Basin-Stables"] = {
-138.6,
-62.1,
-260.5,
-1239.8,
-[6] = 1240.1,
-[22] = 52.99499999987893,
+294.8000000000001,
+117.5,
+634.5000000000001,
+2130.1,
+[6] = 2131.8,
+[22] = 155.3269999998447,
 },
 ["Arathi Basin-Trollbane Hall"] = {
-38.3,
+82.1,
 28.9,
-23.3,
-1139.9,
+57.2,
+1676.6,
 205.5,
-939.6000000000001,
-[22] = 5.016999999992549,
+1474.7,
+[22] = 8.449999999982538,
 },
 ["Arathi Highlands-Arathi Highlands"] = {
 12.2,
@@ -232158,12 +234305,12 @@ nil,
 [4] = 18.6,
 },
 ["Darkspear Islands-Abandoned Tower"] = {
-75.30000000000001,
+106.8,
 27.7,
-214.1,
-387.9,
-[6] = 387.9,
-[22] = 39.10000000020955,
+277.1,
+542.3,
+[6] = 544,
+[22] = 69.40100000020175,
 },
 ["Darkspear Islands-Camp"] = {
 13.2,
@@ -232174,13 +234321,13 @@ nil,
 [22] = 4.415999999968335,
 },
 ["Darkspear Islands-Darkspear Islands"] = {
-551.6000000000005,
+725.2000000000005,
 176.4,
-1899.399999999999,
-3912.300000000001,
+2280.399999999999,
+4773.400000000001,
 nil,
-3920.400000000001,
-[22] = 184.345000000787,
+4781.000000000001,
+[22] = 220.2140000007931,
 },
 ["Darkspear Islands-Ruins"] = {
 0.5,
@@ -232190,12 +234337,12 @@ nil,
 [6] = 28.8,
 },
 ["Darkspear Islands-Shipwreck Cove"] = {
-187.1000000000002,
-81.39999999999999,
-579.3,
-1305.6,
-[6] = 1313.1,
-[22] = 95.3010000003269,
+232.1000000000002,
+97.3,
+662.8,
+1464.3,
+[6] = 1471.8,
+[22] = 104.1770000003162,
 },
 ["Darnassus-Darnassus"] = {
 13.4,
@@ -233420,8 +235567,8 @@ nil,
 [4] = 190.6,
 },
 ["Stormwind City-Mage Quarter"] = {
-15.7,
-[4] = 1526.6,
+18.3,
+[4] = 1973.2,
 [6] = 332.3,
 },
 ["Stormwind City-Old Town"] = {
@@ -233446,20 +235593,21 @@ nil,
 [6] = 163.9,
 },
 ["Stormwind City-Stormwind Keep"] = {
-55.09999999999998,
-[3] = 10.9,
-[4] = 1935.1,
+71.69999999999997,
+[0] = 78.5,
+[3] = 12.5,
+[4] = 2714.6,
 [6] = 0.5,
 },
 ["Stormwind City-The Canals"] = {
 38.2,
-[4] = 1749.8,
+[4] = 1798.5,
 [6] = 334.6,
 },
 ["Stormwind City-Trade District"] = {
-102.1,
+104.7,
 [0] = 1520.5,
-[4] = 15378.2,
+[4] = 15558.1,
 [5] = 4349.5,
 [6] = 4475.2,
 },
@@ -234570,12 +236718,12 @@ nil,
 ["TimeStatisticsByCompanionFamily"] = {
 },
 ["TimeStatisticsBySpell"] = {
-[10293] = 65984.28700000065,
+[10293] = 67325.68700000065,
 [10301] = 192906.9069999988,
-[19746] = 24058.55000000084,
-[19896] = 31860.27299999926,
+[19746] = 27683.82700000086,
+[19896] = 32174.83999999928,
 [19898] = 3227.471000000107,
-[19900] = 28427.22100000047,
+[19900] = 28805.83000000047,
 },
 ["TotalTimePlayedAtDing"] = 702298,
 ["UiStatistics"] = {
@@ -234588,16 +236736,16 @@ nil,
 ["TimeSpent"] = 2639.623,
 },
 {
-["OpenCount"] = 3160,
-["TimeSpent"] = 29247.01800000119,
+["OpenCount"] = 3175,
+["TimeSpent"] = 29449.69300000115,
 },
 {
-["OpenCount"] = 55,
-["TimeSpent"] = 2033.621999999924,
+["OpenCount"] = 56,
+["TimeSpent"] = 2042.974999999927,
 },
 {
-["OpenCount"] = 777,
-["TimeSpent"] = 12159.42100000018,
+["OpenCount"] = 801,
+["TimeSpent"] = 12738.03000000021,
 },
 nil,
 {
@@ -234609,12 +236757,12 @@ nil,
 ["TimeSpent"] = 5532.313999999377,
 },
 {
-["OpenCount"] = 442,
-["TimeSpent"] = 2546.642999999031,
+["OpenCount"] = 450,
+["TimeSpent"] = 2578.576999999025,
 },
 {
-["OpenCount"] = 112,
-["TimeSpent"] = 1120.683999999035,
+["OpenCount"] = 113,
+["TimeSpent"] = 1155.950999999042,
 },
 {
 ["OpenCount"] = 1,
@@ -234625,24 +236773,24 @@ nil,
 ["TimeSpent"] = 305.8309999999729,
 },
 {
-["OpenCount"] = 82,
-["TimeSpent"] = 1014.047000000034,
+["OpenCount"] = 83,
+["TimeSpent"] = 1028.58000000003,
 },
 {
-["OpenCount"] = 163,
-["TimeSpent"] = 2319.268000000251,
+["OpenCount"] = 164,
+["TimeSpent"] = 2341.080000000256,
 },
 {
 ["OpenCount"] = 15,
 ["TimeSpent"] = 160.4429999997811,
 },
 {
-["OpenCount"] = 58,
-["TimeSpent"] = 426.1419999999207,
+["OpenCount"] = 59,
+["TimeSpent"] = 426.3419999999178,
 },
 {
-["OpenCount"] = 565,
-["TimeSpent"] = 6673.501000000829,
+["OpenCount"] = 568,
+["TimeSpent"] = 6739.102000000824,
 },
 [0] = {
 ["OpenCount"] = 42,
@@ -234653,20 +236801,20 @@ nil,
 ["TimeSpent"] = 458.695999999869,
 },
 [20] = {
-["OpenCount"] = 129,
-["TimeSpent"] = 354.6170000009833,
+["OpenCount"] = 140,
+["TimeSpent"] = 363.9300000009925,
 },
 [21] = {
-["OpenCount"] = 51,
-["TimeSpent"] = 322.6149999999943,
+["OpenCount"] = 52,
+["TimeSpent"] = 325.5519999999997,
 },
 [22] = {
 ["OpenCount"] = 12,
 ["TimeSpent"] = 59.4869999999428,
 },
 [23] = {
-["OpenCount"] = 3740,
-["TimeSpent"] = 13731.52000000168,
+["OpenCount"] = 3792,
+["TimeSpent"] = 13873.65300000164,
 },
 },
 },
@@ -354941,6 +357089,246 @@ AUTOBIOGRAPHER_TRAVEL_CHAR = {
 ["StartTime"] = 1798171847,
 ["StartX"] = 861.25,
 ["StartY"] = -8998,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798184919,
+["StartX"] = 848.25,
+["StartY"] = -8974.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798184921,
+["StartX"] = 848.25,
+["StartY"] = -8974.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 11,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "",
+["StartTime"] = 1798184922,
+["StartX"] = 848.25,
+["StartY"] = -8974.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 390,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "93,0,0;94,44,-14;95,13,-2;98,0,0;99,31,12;100,8,-1;106,0,0;107,29,-12;108,23,7;110,0,0;111,-1,-10;112,10,18;113,0,-2;121,0,0;122,0,-4;123,0,6;333,0,0;334,-36,-25;335,-23,-21;336,-52,15;337,-58,-5;338,-4,0;340,0,0;341,-33,-16;342,-46,-10;343,-50,-3;344,-26,-10;345,0,0;346,-23,22;347,-44,23;348,-42,44;349,-23,55;350,2,59;351,14,58;352,32,51;353,8,45;354,-47,36;355,-43,42;356,-19,46;357,-45,36;358,-49,35;359,-49,35;360,-56,21;361,-55,24;362,-55,24;363,-49,-8;364,-17,-51;365,-43,2;366,-31,-31;367,-26,-35;382,0,0;383,17,22;384,-15,54;385,-32,51;386,-22,39;387,-14,47;388,-4,11;389,17,3;390,-25,25;",
+["StartTime"] = 1798184934,
+["StartX"] = 848.25,
+["StartY"] = -8974.5,
+["TrackingType"] = 2,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 127,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "1,-14,5;2,12,-4;3,-2,6;4,0,0;5,7,-3;6,-4,2;13,0,0;14,2,5;15,-3,-8;16,0,1;24,0,0;25,20,-11;26,22,-21;27,19,-24;28,3,-32;29,10,-23;30,-2,-6;31,3,-30;32,3,-7;33,1,-2;34,14,-29;35,-17,16;36,-21,25;37,-1,11;38,0,0;39,-13,6;42,0,0;43,13,3;44,22,-3;45,4,-12;46,18,-27;47,15,-28;48,18,-26;49,-5,-27;50,0,8;51,2,18;52,-11,14;53,-11,14;54,-8,10;55,0,0;56,-2,1;57,0,0;58,6,7;59,-3,4;60,-4,4;61,11,-11;62,5,-1;63,-24,0;64,-27,12;65,-12,20;66,-19,20;67,11,22;68,26,10;69,1,0;70,5,-12;71,2,-5;72,-1,-29;73,14,-28;74,15,-28;75,14,-27;76,10,-27;77,3,-32;78,3,-32;79,-5,-30;80,-9,-28;81,-10,-18;82,-7,-16;83,-13,-25;84,-15,-29;85,-12,-22;87,0,0;88,-14,0;89,-26,-16;90,-13,-23;91,-10,-20;92,-9,-5;95,0,0;96,-5,-1;102,0,0;103,4,7;106,0,0;107,2,11;108,18,25;109,22,18;110,0,0;111,14,1;112,3,3;113,25,21;114,18,23;115,10,17;116,8,29;117,4,4;118,13,19;119,15,28;120,20,23;121,14,24;122,18,26;123,15,28;124,13,28;125,19,22;",
+["StartTime"] = 1798185325,
+["StartX"] = 611,
+["StartY"] = -8792.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 140,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "1,21,33;2,50,5;3,54,-28;4,53,-28;5,54,-26;6,53,-23;7,34,-39;8,36,-42;9,22,-46;10,40,-38;11,34,-44;12,10,-41;13,-42,-37;14,-25,-54;15,-2,-56;16,21,-57;17,41,-39;18,52,-28;19,48,-29;20,60,-1;21,59,10;22,57,18;23,58,17;24,57,20;25,13,-3;29,0,0;30,7,4;31,1,4;32,0,0;33,3,-10;34,-2,8;38,0,0;39,2,-6;40,-2,6;46,0,0;47,-1,2;61,0,0;62,-1,2;67,0,0;68,-1,6;69,-5,52;70,1,36;71,-15,-41;72,-51,-21;73,-55,-12;74,-48,-31;75,-33,-46;76,-53,-19;77,-54,13;78,-54,19;79,-45,39;80,-35,45;81,-16,56;82,16,56;83,15,52;84,41,39;85,-20,45;86,-46,39;87,-44,41;88,-5,52;89,-35,43;90,-52,28;91,-54,27;92,-54,20;93,-55,20;94,-51,24;95,-52,-15;96,-32,-46;97,-52,-3;98,-45,40;99,-46,38;100,-44,35;101,0,0;102,-39,32;103,-1,1;104,0,0;105,-1,2;106,-41,36;107,-8,6;108,25,50;109,29,49;110,1,26;111,-31,36;112,-44,36;113,-6,19;115,0,0;116,-8,-9;117,0,0;118,-11,12;119,-50,2;120,-52,-11;121,-41,34;122,-36,47;123,-48,29;124,-1,39;125,34,49;126,39,44;127,13,47;128,20,49;129,-28,44;130,-33,48;131,-40,44;132,-40,46;133,-40,32;134,-43,39;135,-36,41;136,-40,45;137,-32,47;138,-15,57;139,-37,42;140,-49,35;",
+["StartTime"] = 1798185453,
+["StartX"] = 670.25,
+["StartY"] = -8839,
+["TrackingType"] = 2,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 139,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "1,-25,20;2,-25,20;3,-25,21;4,-25,20;5,-21,22;6,-25,20;7,-26,17;8,-26,20;9,-24,20;10,-23,22;11,-26,15;12,-22,22;13,-23,22;14,-20,22;15,-14,24;16,-9,30;17,-8,32;18,-4,16;19,0,0;20,0,-11;21,-23,-13;22,-30,-12;23,-20,-19;24,-4,-8;25,-8,-1;26,7,-16;27,-5,2;28,22,-7;29,2,24;30,5,16;31,8,8;32,3,-3;33,0,0;34,-2,14;35,-8,32;36,-2,12;39,0,0;40,8,-20;41,17,-28;42,4,-32;43,5,-26;44,8,-8;45,-29,13;46,-23,10;47,0,0;48,-2,1;49,-3,1;50,-8,3;51,21,-9;52,4,-2;53,-29,13;54,27,-11;55,-19,7;56,14,-5;57,-16,6;58,11,-5;59,-11,6;60,-13,5;61,30,-13;62,19,-8;71,0,0;72,-5,9;73,1,11;78,0,0;79,-7,8;80,-2,1;82,0,0;83,24,-12;84,23,-21;85,3,-3;87,0,0;88,8,-13;89,27,-14;90,26,-20;91,7,-4;92,-14,10;93,-15,10;94,-3,19;95,-14,11;96,-16,7;97,-14,11;98,-15,11;99,-8,27;100,17,28;101,-8,-13;102,-11,-15;103,-24,11;104,-13,4;105,-26,15;106,-8,4;107,24,-10;108,32,0;109,28,0;110,-4,-22;111,-3,-28;112,-27,-6;113,-18,21;114,20,21;115,27,-8;116,-7,-30;117,-29,-7;118,-6,28;119,12,30;120,-9,17;121,-14,-23;122,4,-32;123,21,-15;124,29,16;125,20,11;126,-14,-26;127,-20,-22;128,-14,-7;129,27,14;130,17,10;",
+["StartTime"] = 1798185594,
+["StartX"] = 436,
+["StartY"] = -8523.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798187486,
+["StartX"] = 340.5,
+["StartY"] = -8445,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 29,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "2,0,0;3,-3,6;4,-11,4;5,-4,17;6,12,29;7,-8,3;8,-21,17;9,-3,6;",
+["StartTime"] = 1798187486,
+["StartX"] = 340.5,
+["StartY"] = -8445,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798188413,
+["StartX"] = 331,
+["StartY"] = -8424.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 79,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "3,0,0;4,-2,3;8,0,0;9,12,0;10,30,-6;11,1,-1;14,0,0;15,-1,-2;16,-10,-16;17,0,0;18,-8,-2;19,-8,1;20,0,0;21,0,-9;22,8,-30;23,-1,-14;27,0,0;28,1,-6;29,-5,-1;34,0,0;35,2,1;39,0,0;40,19,-8;50,0,0;51,-9,20;52,-7,6;53,-9,-16;54,-7,-11;55,4,-2;56,-3,1;57,9,-5;58,-6,11;59,-8,31;60,-4,30;61,25,10;62,23,-13;63,-28,16;64,-26,15;65,8,-4;66,5,-3;68,0,0;69,2,6;70,-23,-19;71,-28,-11;72,-25,-17;73,10,-23;74,-2,-13;",
+["StartTime"] = 1798188414,
+["StartX"] = 331,
+["StartY"] = -8424.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798189396,
+["StartX"] = 315.75,
+["StartY"] = -8444.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 13,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "2,0,0;3,16,12;4,24,18;5,13,29;6,0,26;7,17,-2;8,30,-7;9,1,1;",
+["StartTime"] = 1798189397,
+["StartX"] = 315.75,
+["StartY"] = -8444.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798190127,
+["StartX"] = 341,
+["StartY"] = -8425.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 23,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "1,0,0;2,-6,-7;3,-19,-25;4,-12,-14;5,3,-6;6,-13,10;7,-19,-22;8,-7,-10;10,0,0;11,-8,4;12,-3,-2;13,8,24;14,10,30;15,12,29;16,1,3;",
+["StartTime"] = 1798190128,
+["StartX"] = 341,
+["StartY"] = -8425.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798191329,
+["StartX"] = 327.75,
+["StartY"] = -8422,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 87,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "7,0,0;8,13,-6;9,8,2;10,26,-15;11,-10,-3;12,-4,-30;13,-18,-24;14,-23,-22;15,-9,-3;16,-6,9;17,-4,1;18,-24,6;21,0,0;22,-1,5;23,8,-22;24,-3,-30;25,11,19;26,25,17;27,12,3;",
+["StartTime"] = 1798191330,
+["StartX"] = 327.75,
+["StartY"] = -8422,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798192624,
+["StartX"] = 328,
+["StartY"] = -8445.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 344,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "",
+["StartTime"] = 1798192625,
+["StartX"] = 328,
+["StartY"] = -8445.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 55,
+["InstanceId"] = 0,
+["LevelNum"] = 60,
+["MapId"] = 1453,
+["Points"] = "",
+["StartTime"] = 1798192975,
+["StartX"] = 328,
+["StartY"] = -8445.25,
 ["TrackingType"] = 3,
 },
 },
