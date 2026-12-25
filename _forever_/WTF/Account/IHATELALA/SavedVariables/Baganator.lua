@@ -91,10 +91,10 @@ BAGANATOR_CONFIG = {
 ["bank_current_tab"] = 1,
 ["bank_view_position"] = {
 "BOTTOMLEFT",
-810.0000610351562,
-380.0003051757813,
+239.3278503417969,
+354.949462890625,
 },
-["bank_view_show_bag_slots"] = false,
+["bank_view_show_bag_slots"] = true,
 ["bank_view_type"] = "category",
 ["bank_view_width"] = 18,
 ["buttons"] = {
@@ -548,6 +548,7 @@ BAGANATOR_CONFIG = {
 ["addedItems"] = {
 ["i:11020"] = true,
 ["i:12225"] = true,
+["i:16309"] = true,
 ["i:17191"] = true,
 ["i:2901"] = true,
 ["i:4470"] = true,
@@ -660,11 +661,11 @@ BAGANATOR_CONFIG = {
 },
 ["14"] = {
 ["name"] = "2H",
-["search"] = "#weapon&#two-hand",
+["search"] = "#weapon&#two-hand&!#poor",
 },
 ["15"] = {
 ["name"] = "1H",
-["search"] = "#weapon&(#main hand|#one-hand)",
+["search"] = "#weapon&(#main hand|#one-hand)&!#poor",
 },
 ["16"] = {
 ["name"] = "Shirt",
@@ -676,7 +677,7 @@ BAGANATOR_CONFIG = {
 },
 ["18"] = {
 ["name"] = "Weapon",
-["search"] = "#weapon",
+["search"] = "#weapon&!#poor",
 },
 ["2"] = {
 ["name"] = "Gimmick",
