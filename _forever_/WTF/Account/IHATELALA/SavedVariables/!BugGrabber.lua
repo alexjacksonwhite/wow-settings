@@ -346,14 +346,6 @@ BugGrabberDB = {
 ["time"] = 1797753393,
 },
 {
-["counter"] = 9,
-["locals"] = "entry=Button <ScrollBoxListView.lua:25>{\n Highlight=Texture <Blizzard_LFGVanilla_Browse.xml:250>\n NameMaxWidth=200\n hadNarrationGetIndexInfo=false\n DiscordIcon=Texture <Blizzard_LFGVanilla_Browse.xml:162>\n NameSoloOffsetX=5\n Level=FontString <Blizzard_LFGVanilla_Browse.xml:168>\n WhereYouAtAreaName=FontString <WhereYouAt.lua:4>\n isDelisted=<secret boolean>\n NameGroupOffsetX=0\n PlaystyleLabel=FontString <Blizzard_LFGVanilla_Browse.xml:258>\n DataDisplay=Frame <Blizzard_LFGVanilla_Browse.xml:196>\n ActivityName=FontString <Blizzard_LFGVanilla_Browse.xml:187>\n hasSelf=<secret boolean>\n PartyIcon=Texture <Blizzard_LFGVanilla_Browse.xml:150>\n resultID=226\n NameSoloOffsetY=0\n Name=FontString <Blizzard_LFGVanilla_Browse.xml:155>\n Selected=Texture <Blizzard_LFGVanilla_Browse.xml:267>\n ClassIcon=Texture <Blizzard_LFGVanilla_Browse.xml:174>\n ResultBG=Texture <Blizzard_LFGVanilla_Browse.xml:244>\n NewPlayerFriendlyIcon=Texture <Blizzard_LFGVanilla_Browse.xml:180>\n NameGroupOffsetY=0\n}\nareaLabel=FontString <WhereYouAt.lua:4>\nleaderInfo=<table>{\n assignedRole=<secret string>\n classFilename=<secret string>\n specName=<secret string>\n isLeader=<secret boolean>\n name=<secret string>\n className=<secret string>\n lfgRoles=<table>\n level=<secret number>\n isLeaver=<secret boolean>\n areaName=<secret string>\n}\nareaName=<secret string>\n(*temporary)=226\n(*temporary)=<table>{\n assignedRole=<secret string>\n classFilename=<secret string>\n specName=<secret string>\n isLeader=<secret boolean>\n name=<secret string>\n className=<secret string>\n lfgRoles=<table>\n level=<secret number>\n isLeaver=<secret boolean>\n areaName=<secret string>\n}\n(*temporary)=<secret boolean>\n(*temporary)=<secret boolean>\n(*temporary)=\"attempt to compare local 'areaName' (a secret string value, while execution tainted by 'WhereYouAt')\"\n",
-["message"] = "Interface/AddOns/WhereYouAt/WhereYouAt.lua:22: attempt to compare local 'areaName' (a secret string value, while execution tainted by 'WhereYouAt')",
-["session"] = 593,
-["stack"] = "[Interface/AddOns/WhereYouAt/WhereYouAt.lua]:22: in function <Interface/AddOns/WhereYouAt/WhereYouAt.lua:1>\n[C]: in function 'LFGBrowseSearchEntry_Update'\n[Interface/AddOns/Blizzard_GroupFinder_VanillaStyle/Blizzard_LFGVanilla_Browse.lua]:516: in function <...upFinder_VanillaStyle/Blizzard_LFGVanilla_Browse.lua:511>\n",
-["time"] = 1798156341,
-},
-{
 ["counter"] = 2,
 ["locals"] = "self=Minimap <Minimap.xml:56>{\n ZoomOut=Button <Minimap.xml:86>\n buttonContext=\"ButtonContext_Minimap\"\n ZoomIn=Button <Minimap.xml:71>\n timer=0\n ZoomHitArea=Frame <Minimap.xml:65>\n}\nx=-49.467431\ny=-31.088311\ncx=1721.157837\ncy=1005.630188\n",
 ["message"] = "[ADDON_ACTION_BLOCKED] AddOn 'WaypointUI' tried to call the protected function 'Minimap:PingLocation()'.",
@@ -361,7 +353,15 @@ BugGrabberDB = {
 ["stack"] = "[C]: in function 'PingLocation'\n[Interface/AddOns/Blizzard_Minimap/Mainline/Minimap.lua]:142: in function <...terface/AddOns/Blizzard_Minimap/Mainline/Minimap.lua:133>\n[Interface/AddOns/WaypointUI/Code/Map/MinimapPinPlacement.lua]:123: in function <...e/AddOns/WaypointUI/Code/Map/MinimapPinPlacement.lua:121>\n",
 ["time"] = 1798192502,
 },
+{
+["counter"] = 70,
+["locals"] = "entry=Button <ScrollBoxListView.lua:25>{\n Highlight=Texture <Blizzard_LFGVanilla_Browse.xml:250>\n NameMaxWidth=200\n hadNarrationGetIndexInfo=false\n DiscordIcon=Texture <Blizzard_LFGVanilla_Browse.xml:162>\n NameSoloOffsetX=5\n Level=FontString <Blizzard_LFGVanilla_Browse.xml:168>\n WhereYouAtAreaName=FontString <WhereYouAt.lua:4>\n isDelisted=<secret boolean>\n NameGroupOffsetX=0\n PlaystyleLabel=FontString <Blizzard_LFGVanilla_Browse.xml:258>\n DataDisplay=Frame <Blizzard_LFGVanilla_Browse.xml:196>\n ActivityName=FontString <Blizzard_LFGVanilla_Browse.xml:187>\n hasSelf=<secret boolean>\n PartyIcon=Texture <Blizzard_LFGVanilla_Browse.xml:150>\n resultID=92\n NameSoloOffsetY=0\n Name=FontString <Blizzard_LFGVanilla_Browse.xml:155>\n Selected=Texture <Blizzard_LFGVanilla_Browse.xml:267>\n ClassIcon=Texture <Blizzard_LFGVanilla_Browse.xml:174>\n ResultBG=Texture <Blizzard_LFGVanilla_Browse.xml:244>\n NewPlayerFriendlyIcon=Texture <Blizzard_LFGVanilla_Browse.xml:180>\n NameGroupOffsetY=0\n}\nareaLabel=FontString <WhereYouAt.lua:4>\nleaderInfo=<table>{\n assignedRole=<secret string>\n classFilename=<secret string>\n specName=<secret string>\n isLeader=<secret boolean>\n name=<secret string>\n className=<secret string>\n lfgRoles=<table>\n level=<secret number>\n isLeaver=<secret boolean>\n areaName=<secret string>\n}\nareaName=<secret string>\n(*temporary)=92\n(*temporary)=<table>{\n assignedRole=<secret string>\n classFilename=<secret string>\n specName=<secret string>\n isLeader=<secret boolean>\n name=<secret string>\n className=<secret string>\n lfgRoles=<table>\n level=<secret number>\n isLeaver=<secret boolean>\n areaName=<secret string>\n}\n(*temporary)=<secret boolean>\n(*temporary)=<secret boolean>\n(*temporary)=\"attempt to compare local 'areaName' (a secret string value, while execution tainted by 'WhereYouAt')\"\n",
+["message"] = "Interface/AddOns/WhereYouAt/WhereYouAt.lua:22: attempt to compare local 'areaName' (a secret string value, while execution tainted by 'WhereYouAt')",
+["session"] = 602,
+["stack"] = "[Interface/AddOns/WhereYouAt/WhereYouAt.lua]:22: in function <Interface/AddOns/WhereYouAt/WhereYouAt.lua:1>\n[C]: in function 'LFGBrowseSearchEntry_Update'\n[Interface/AddOns/Blizzard_GroupFinder_VanillaStyle/Blizzard_LFGVanilla_Browse.lua]:516: in function <...upFinder_VanillaStyle/Blizzard_LFGVanilla_Browse.lua:511>\n",
+["time"] = 1798225559,
+},
 },
 ["lastSanitation"] = 3,
-["session"] = 599,
+["session"] = 603,
 }

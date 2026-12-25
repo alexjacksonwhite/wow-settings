@@ -2,7 +2,7 @@
 ## Title: DungeonJournal
 ## Notes: Boss, loot and quest journal for WoW Classic dungeons.
 ## Author: Exehn
-## Version: 3.0.15
+## Version: 4.0.0
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 ## AddonCompartmentFunc: ForeverDungeonJournal_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: ForeverDungeonJournal_OnAddonCompartmentEnter
@@ -44,7 +44,10 @@ Data\QuestRewards.lua
 Data\QuestShareability.lua
 Data\QuestUpdates.lua
 Data\Breadcrumbs.lua
+Data\RouteDrops.lua
 Data\WalkNet.lua
+Data\WalkGridAzshara.lua
+Data\WalkGridRiverglades.lua
 Localization\Content_Verified.lua
 Localization\Content_ruRU_Client.lua
 Localization\Content_ruRU_Extra.lua
@@ -84,6 +87,8 @@ Systems\DoneTickTooltip.lua
 Systems\HomeBottomBand.lua
 Systems\LFGButton.lua
 Systems\QuestText.lua
+Systems\RouteAuto.lua
+Systems\RouteReady.lua
 Systems\DungeonPosition.lua
 Systems\SpotLearn.lua
 Systems\OnyxiaAttunement.lua

@@ -1841,7 +1841,6 @@ do
 
 
             {278407, "Gloves of Flourishing Grace", "Hands, Cloth", 4},
-            {278408, "Chaps of Faded Reverie", "Legs, Leather", 4},
 
             {278457, "Starsong Circlet", "Head, Leather", 4},
             {279488, "Nightsaber Leggings", "Legs, Leather", 4},
@@ -1864,6 +1863,7 @@ do
             {278392, "Grovemender's Cinch", "Waist, Mail", 4},
             {278446, "Cloak of the Verdant Conclave", "Back", 4},
             {278522, "Footpads of the Sisterhood", "Feet, Leather", 4},
+            {278411, "Legplates of Predatory Instinct", "Legs, Plate", 4},
         },
         ["Anara Chillwind"] = {
             {278302, "Crown of the Crescent Hunt", "Head, Mail", 4},
@@ -1907,7 +1907,6 @@ do
 
             {278224, "Yjn'raathma, Sword of the Still Wind", "One-Hand, Sword", 4},
             {278451, "Crown of Vigilance", "Head, Plate", 4},
-            {278411, "Legplates of Predatory Instinct", "Legs, Plate", 4},
 
             {278393, "Primeval Beast Girdle", "Waist, Plate", 4},
         },
@@ -1936,6 +1935,8 @@ do
             {278441, "Dreamless Sky Epaulets", "Shoulder, Cloth", 4},
 
             {278448, "Lucid Slumber Leggings", "Legs, Cloth", 4},
+            {278452, "Warplate of Burden", "Chest, Plate", 4},
+            {278408, "Chaps of Faded Reverie", "Legs, Leather", 4},
         },
         ["The Wild King"] = {
             {278477, "Sorlandris, Branch of a Thousand Shapes", "Two-Hand, Staff", 4},
@@ -2783,6 +2784,9 @@ do
             {279307, "Pattern: Wild Leather Armor Kit", "Recipe, Leatherworking", 4},
             {279308, "Plans: Ironwood Blade", "Recipe, Blacksmithing", 4},
             {279309, "Plans: Forest Defender's Axe", "Recipe, Blacksmithing", 4},
+            {279310, "Plans: Greenhammer", "Recipe, Blacksmithing", 4},
+            {279311, "Plans: Evergreen Shield", "Recipe, Blacksmithing", 4},
+            {279314, "Plans: Azerothium Legplates", "Recipe, Blacksmithing", 4},
             {279319, "Pattern: Cloak of Earth and Sky", "Recipe, Tailoring", 4},
             {279321, "Schematic: SAF-T Ultra Precision Scope", "Recipe, Engineering", 4},
             {279322, "Schematic: Hyper Deluxe Sniper Rifle Mk XVII", "Recipe, Engineering", 4},
@@ -2909,7 +2913,7 @@ do
                 end
                 if raid.key == "BARROW" and REP_LOCKED[name] then
                     bosses[i].lootNote, bosses[i].lootSteps = "RAID_REP_REQUIRES", "RAID_REP_STEPS"
-                    bosses[i].lootNoteItem, bosses[i].lootNoteAbove = 277136, "RAID_LOOT_TBD"
+                    bosses[i].lootNoteItem = 277136
                     bosses[i].lootNoteItemTip = { "RAID_REP_LOCK_TIP", "RAID_REP_ONE_TIP" }
                 end
                 if name == "Umbrinoth" then bosses[i].secretQuest = { quest = 92545, page = raid.page } end
@@ -2933,9 +2937,7 @@ do
 
 
 
-            for _, b in ipairs(FDJ.DB[raid.page].bosses or {}) do
-                if type(b) == "table" and b.lootNote == nil then b.lootNote = "RAID_LOOT_TBD" end
-            end
+
             for _, q in ipairs(FDJ.DB[raid.page].quests) do
                 if FDJ.QuestStandIn then FDJ.QuestStandIn(q) end
             end
@@ -3723,10 +3725,8 @@ local function UpdateOpenNote()
     if on then
         openEU:SetText(OPEN_EU[Lang()] or OPEN_EU.enUS)
         openUS:SetText(OPEN_US[Lang()] or OPEN_US.enUS)
-    elseif raidPage then
-        openEU:SetText(LOOT_TBD[Lang()] or LOOT_TBD.enUS)
     end
-    openEU:SetShown(raidPage)
+    openEU:SetShown(on)
     openUS:SetShown(on)
 
     local right = f.rightPanel

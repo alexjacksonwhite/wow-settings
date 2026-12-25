@@ -4,7 +4,7 @@
 ## Category: Group Finder
 ## IconAtlas: friends-icon-tab-quickJoin
 ## Author: Artefius
-## Version: 4.1.0
+## Version: 4.2.0
 ## X-License: GPLv3
 ## X-Category: Chat/Communication
 ## X-Curse-Project-ID: 1707849
@@ -68,8 +68,8 @@
 #     core/filterpanel.lua: each reads its LFGF.FilterShared (the section
 #     builders) at file scope. .claude/rules/filter-miscellaneous-section.md
 # core/activitynames.lua (data only: the English names of dungeons and raids,
-# for the Invite whisper's %dungeon_en%) sits between core/db.lua and
-# core/main.lua, which reads it only at call time.
+# for the whispers' %dungeon_en%) sits between core/db.lua and core/main.lua;
+# core/whispertext.lua reads it only at call time.
 # .claude/rules/dungeon-en-placeholder.md
 # core/dungeondistance.lua (the zones, borders and entrances of the Dungeon
 # distance filter) sits after it and before core/main.lua: it reads
@@ -140,8 +140,12 @@
 # core/gamepadnav.lua (the D-pad going element by element in Gamepad UI) comes
 # just before core/gamepadui.lua, which hands it the mode at every open of the
 # window, at event time. .claude/rules/gamepad-navigation.md
+# core/whispertext.lua (the text of the Ask to Join and Invite whispers, no UI)
+# comes right after core/main.lua, whose helpers it reads at call time, and
+# before every file that asks it: core/raidautorespond.lua calls its
+# LFGF.SetInviteLootRulesSource at file scope. .claude/rules/whisper-text.md
 # core/ratingstars.lua (the three rating stars, shared by the Player ratings
-# tab and the Rate a player popup) comes right after core/main.lua, before
+# tab and the Rate a player popup) comes right after core/whispertext.lua, before
 # core/playernotes.lua and core/playerratings.lua, which build with it, at call
 # time. .claude/rules/rate-a-player.md
 # core/playernotes.lua (player notes: saved, shown, and the Rate a player popup
@@ -165,6 +169,7 @@ core\activitynames.lua
 core\dungeondistance.lua
 core\popup.lua
 core\main.lua
+core\whispertext.lua
 core\ratingstars.lua
 core\playernotes.lua
 core\whisperpopup.lua

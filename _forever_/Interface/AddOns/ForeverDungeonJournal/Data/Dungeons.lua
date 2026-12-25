@@ -1710,7 +1710,7 @@ FDJ.DB["The Stockade"] = {
         faction = "Alliance",
         pickup = "Motley Garmason, Dun Modr, Wetlands",
         level = 27,
-        requires = 25,
+        requires = 22,
         turnin = "Motley Garmason, Dun Modr, Wetlands",
         liveXPFallback = 5750,
     }, {

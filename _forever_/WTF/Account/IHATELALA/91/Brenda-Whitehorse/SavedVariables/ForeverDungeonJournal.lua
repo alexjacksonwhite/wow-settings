@@ -185,6 +185,8 @@ ForeverDungeonJournalCharacterDB = {
 },
 },
 ["realsSeen"] = true,
+["routeDungeons"] = {
+},
 ["rpgBosses"] = {
 ["Alcaz Prison"] = {
 [255391] = true,

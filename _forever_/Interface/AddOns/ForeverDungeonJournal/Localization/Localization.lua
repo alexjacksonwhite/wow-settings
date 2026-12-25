@@ -402,6 +402,9 @@ FDJ.Locales.enUS = {
 }
 
 FDJ.Locales.deDE = {
+    ROUTE_FP_TARREN_MILL_TEXT = "Die Route macht hier einen Umweg, damit du den Flugpunkt holen kannst. Geh danach die Straße wieder hinunter und weiter nach Osten Richtung Arathi.",
+    ROUTE_FP_TARREN_MILL = "Flugpunkt Tarrens Mühle",
+    ROUTE_REMOVE_HINT = "Rechtsklick, um die Route zu entfernen",
     RANDOM_ENCHANT = "<Zufällige Verzauberung>",
     ALSO_RECEIVE = "Ihr bekommt außerdem:",
     MAP_JUMP_LEVEL = "Auf Ebene %d hinunterspringen",

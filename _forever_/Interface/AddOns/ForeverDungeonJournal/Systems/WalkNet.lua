@@ -51,6 +51,7 @@ do
 
 
     local placeZones, placeCount = {}, 0
+    local joinsMemo, joinsAt = {}, 0
     local function CellKey(c, x, y)
         return c * 100000000 + (math.floor(x / 12) + 3000) * 10000 + math.floor(y / 12) + 3000
     end
@@ -65,6 +66,7 @@ do
         local key = CellKey(c, x, y)
         if placeZones[key] == nil then placeCount = placeCount + 1 end
         placeZones[key] = mapID
+        joinsMemo = {}
     end
     local function ZoneAt(c, x, y)
         local continentMap = CONTINENT_MAP[c]
@@ -222,6 +224,13 @@ do
 
 
     local function Joins(net, c, side, x, y, reach)
+
+
+
+        for i = 1, #joinsMemo do
+            local m = joinsMemo[i]
+            if m.x == x and m.y == y and m.net == net and m.c == c and m.side == side and m.reach == reach then return m.out end
+        end
         local zone = ZoneAt(c, x, y)
         local also = placeZones[CellKey(c, x, y)]
         if also == zone then also = nil end
@@ -278,6 +287,8 @@ do
                 out[#out + 1] = found[i]
             end
         end
+        joinsAt = joinsAt % 8 + 1
+        joinsMemo[joinsAt] = { net = net, c = c, side = side, x = x, y = y, reach = reach, out = out }
         return out
     end
 

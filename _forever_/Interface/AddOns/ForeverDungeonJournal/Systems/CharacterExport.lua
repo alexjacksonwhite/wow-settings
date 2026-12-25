@@ -126,11 +126,42 @@ FDJ.BuildExportCode = function()
 
 
 
-    local code = "FDJ3." .. Base64Url(lib:CompressDeflate(body, {level = 5})) .. "." .. Base36(Checksum(body))
+    local code = "FDJ3." .. Base64Url(lib:CompressDeflate(body, {level = 2})) .. "." .. Base36(Checksum(body))
     return code, #snapshot.completed, snapshot.name
 end
 
 
+
+
+
+
+
+
+FDJ.BuildExportCodeLater = function(done, still)
+    local function Next(step)
+        if C_Timer and C_Timer.After then C_Timer.After(0, step) else step() end
+    end
+    local function Go(step)
+        return function()
+            if still and not still() then return end
+            local ok = pcall(step)
+            if not ok then done(nil) end
+        end
+    end
+    local snapshot, body, packed
+    Next(Go(function()
+        snapshot = FDJ.BuildCharacterSnapshot()
+        body = FDJ.ExportJSON(snapshot)
+        Next(Go(function()
+            local lib = (LibStub and LibStub:GetLibrary("LibDeflate", true)) or _G.FDJLibDeflate
+            assert(lib, "LibDeflate unavailable")
+            packed = lib:CompressDeflate(body, {level = 2})
+            Next(Go(function()
+                done("FDJ3." .. Base64Url(packed) .. "." .. Base36(Checksum(body)), #snapshot.completed, snapshot.name)
+            end))
+        end))
+    end))
+end
 
 local dialog
 

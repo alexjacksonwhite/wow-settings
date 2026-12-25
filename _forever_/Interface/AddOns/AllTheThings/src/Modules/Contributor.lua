@@ -502,6 +502,20 @@ local function Check_coords(objRef, maxCoordDistance)
 	return true
 end
 
+-- Returns the sourced Object to check, or nil when it isn't sourced itself. An Object can be sourced in several zones, each
+-- with only the coords of that zone (e.g. in both Plaguelands), so the one with coords on the current map is preferred.
+local function GetObjectForCurrentMap(id)
+	local objects = SearchForObject("objectID", id, "field", true)
+	if #objects > 1 then
+		local mapID = app.GetPlayerPosition()
+		for i=1,#objects do
+			local coords = objects[i].coords
+			if coords and app.HasCoordOnMap(coords, mapID) then return objects[i] end
+		end
+	end
+	return objects[1]
+end
+
 local function Check_ingame(objRef, reportData)
 	-- check if the object is considered in-game for the current ATT version
 	if not objRef then return end
@@ -922,6 +936,7 @@ MobileDB.Creature = {
 	[244093] = true,	-- Arator
 	[245944] = true,	-- Salandria
 	[247425] = true,	-- Chana
+	[248567] = true,	-- Valeera
 	[249106] = true,	-- Witherbark Scout (Dak'zor)
 	[249130] = true,	-- Ren'dorei Ghostblade (Riftblade Astre)
 	[250295] = true,	-- Valeera Sanguinar
@@ -1067,6 +1082,7 @@ MobileDB.GameObject = {
 	[176151] = true,	-- Musty Tome (decoys for q:5154, loot Ruined Tome)
 	[176208] = true,	-- Horgus' Skull (q:27387)
 	[176209] = true,	-- Shattered Sword of Marduk (q:27387)
+	[176213] = true,	-- Blood of Heroes (over 250 spawns in the Plaguelands)
 	[176224] = true,	-- Supply Crate (Stratholme)
 	[176248] = true,	-- Premium Grimm Tobacco (q:27192)
 	[176582] = true,	-- Shellfish Trap (q:5421)
@@ -2517,6 +2533,7 @@ MobileDB.GameObject = {
 	[340839] = true,	-- Skewering Needle (q:58680)
 	[340843] = true,	-- Razorthread Spool (q:58680)
 	[341808] = true,	-- Gersahl Shrub
+	[341820] = true,	-- Vault of the Black Empire
 	[342366] = true,	-- Veil Blossom (q:59002)
 	[342375] = true,	-- Sands of Shifting Visions (q:56472)
 	[343668] = true,	-- Concentrated Royal Jelly (q:58825)
@@ -3982,7 +3999,7 @@ local function OnPLAYER_SOFT_INTERACT_CHANGED(previousGuid, newGuid)
 
 	-- commenting out the fallback search for now
 	-- don't really see a reason this logic should run on 'items' or anything else marked with an object provider
-	local objRef = SearchForObject("objectID", id, "field") -- or SearchForObject("objectID", id)
+	local objRef = GetObjectForCurrentMap(id)
 	-- an Object only listed as a provider on quest objectives is checked by the coords of those objectives
 	if not objRef then
 		local refs, objectives = app.SearchForField("objectID", id)

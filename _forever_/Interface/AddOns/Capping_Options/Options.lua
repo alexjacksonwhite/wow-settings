@@ -41,6 +41,7 @@ do
 	local function IsEnemiesBackgroundNone() return not cap.db.profile.enemiesEnabled or cap.db.profile.enemiesBackgroundName == "None" end
 	local function IsEnemiesTargetCountDisabled() return not cap.db.profile.enemiesEnabled or not cap.db.profile.enemiesShowTargetCount end
 	local function IsEnemiesCarrierIconDisabled() return not cap.db.profile.enemiesEnabled or not cap.db.profile.enemiesShowCarrierIcon end
+	local function IsTimeElapsedDisabled() return not cap.db.profile.timeElapsed end
 	local function IsInBattleground()
 		local _, instanceType = GetInstanceInfo()
 		return instanceType == "pvp"
@@ -124,11 +125,34 @@ do
 		cap.db.profile[info[#info]] = list[value]
 		cap.UpdateEnemiesProfile()
 	end
+	local function SetTimeElapsedOption(info, value)
+		cap.db.profile[info[#info]] = value
+		cap.UpdateTimeElapsedProfile()
+	end
+	local function SetTimeElapsedColor(info, r, g, b, a)
+		local minAlpha = info.arg
+		if minAlpha and a < minAlpha then
+			a = minAlpha
+		end
+		cap.db.profile[info[#info]] = {r, g, b, a}
+		cap.UpdateTimeElapsedProfile()
+	end
+	local function SetTimeElapsedMedia(info, value)
+		local list = LibSharedMedia:List(info.arg)
+		cap.db.profile[info[#info]] = list[value]
+		cap.UpdateTimeElapsedProfile()
+	end
+	local function SetTimeElapsedPosition(info, value)
+		cap.db.profile[info[#info]] = value
+		cap.UpdateTimeElapsedPosition()
+	end
 
 	local sharingVersion = "CAP1"
 	local excludedFromExport = {
 		targetFriendlyCarrierKeybind = true,
 		targetEnemyCarrierKeybind = true,
+		enemiesFocusClick = true,
+		enemiesPingClick = true,
 	}
 	local importString = ""
 	local importedProfile = nil
@@ -260,6 +284,33 @@ do
 			end
 		end
 		cap.UpdateProfile()
+	end
+
+	local enemiesClickSorting = {
+		"NONE",
+		"RIGHT", "MIDDLE", "BUTTON4", "BUTTON5",
+		"SHIFT-LEFT", "SHIFT-RIGHT", "SHIFT-MIDDLE", "SHIFT-BUTTON4", "SHIFT-BUTTON5",
+		"CTRL-LEFT", "CTRL-RIGHT", "CTRL-MIDDLE", "CTRL-BUTTON4", "CTRL-BUTTON5",
+		"ALT-LEFT", "ALT-RIGHT", "ALT-MIDDLE", "ALT-BUTTON4", "ALT-BUTTON5",
+	}
+	local enemiesClickOptions = { NONE = L.none }
+	if cap.enemiesClickLabels then
+		for k, v in next, cap.enemiesClickLabels do
+			enemiesClickOptions[k] = v
+		end
+	end
+	local function SetEnemiesClickOption(info, value)
+		local optionKey = info[#info]
+		local previousValue = cap.db.profile[optionKey]
+		if value == previousValue then return end
+		if value ~= "NONE" then
+			local otherKey = optionKey == "enemiesFocusClick" and "enemiesPingClick" or "enemiesFocusClick"
+			if cap.db.profile[otherKey] == value then
+				cap.db.profile[otherKey] = previousValue
+			end
+		end
+		cap.db.profile[optionKey] = value
+		cap.UpdateEnemiesProfile()
 	end
 
 	local acOptions = {
@@ -1093,19 +1144,11 @@ do
 						order = 4,
 						width = "full",
 					},
-					timeElapsed = {
-						type = "toggle",
-						name = L.timeElapsed,
-						desc = L.timeElapsedDesc,
-						order = 5,
-						width = "full",
-						hidden = not C_PvP.GetActiveMatchDuration,
-					},
 					graveyardTimer = {
 						type = "toggle",
 						name = L.graveyardTimer,
 						desc = L.graveyardTimerDesc,
-						order = 6,
+						order = 5,
 						width = "full",
 						hidden = cap.isRetail,
 					},
@@ -1113,14 +1156,14 @@ do
 						type = "toggle",
 						name = L.flagCarriers,
 						desc = L.flagCarriersDesc,
-						order = 7,
+						order = 6,
 						width = "full",
 					},
 					targetFriendlyCarrierKeybind = {
 						type = "keybinding",
 						name = L.targetFriendlyCarrier,
 						desc = L.targetFriendlyCarrierDesc,
-						order = 8,
+						order = 7,
 						width = 1.5,
 						disabled = IsFlagCarriersDisabled,
 						set = SetFlagCarrierKeybind,
@@ -1129,7 +1172,7 @@ do
 						type = "keybinding",
 						name = L.targetEnemyCarrier,
 						desc = L.targetEnemyCarrierDesc,
-						order = 9,
+						order = 8,
 						width = 1.5,
 						disabled = IsFlagCarriersDisabled,
 						set = SetFlagCarrierKeybind,
@@ -1137,20 +1180,20 @@ do
 					resetSpacer = {
 						type = "description",
 						name = "\n\n",
-						order = 10,
+						order = 9,
 						width = "full",
 					},
 					resetHeader = {
 						type = "header",
 						name = "",
-						order = 11,
+						order = 10,
 					},
 					reset = {
 						type = "execute",
 						name = L.reset,
 						desc = L.resetDesc,
-						order = 12,
-						arg = {"queueBars", "useMasterForQueue", "autoTurnIn", "autoRelease", "timeElapsed", "graveyardTimer", "flagCarriers", "targetFriendlyCarrierKeybind", "targetEnemyCarrierKeybind"},
+						order = 11,
+						arg = {"queueBars", "useMasterForQueue", "autoTurnIn", "autoRelease", "graveyardTimer", "flagCarriers", "targetFriendlyCarrierKeybind", "targetEnemyCarrierKeybind"},
 						func = ResetSettings,
 					},
 				},
@@ -1167,7 +1210,7 @@ do
 				args = {
 					enemiesEnabled = {
 						type = "toggle",
-						name = L.enemiesEnabled,
+						name = L.enabled,
 						desc = L.enemiesEnabledDesc,
 						order = 0.2,
 						width = 1.5,
@@ -1576,9 +1619,58 @@ do
 							},
 						},
 					},
+					clickableBars = {
+						name = L.clickableBars,
+						order = 5,
+						type = "group",
+						args = {
+							enemiesFocusClick = {
+								type = "select",
+								name = L.enemiesFocusClick,
+								desc = L.enemiesFocusClickDesc,
+								order = 1,
+								width = 1.5,
+								values = enemiesClickOptions,
+								sorting = enemiesClickSorting,
+								set = SetEnemiesClickOption,
+								disabled = IsEnemiesDisabled,
+							},
+							enemiesPingClick = {
+								type = "select",
+								name = L.enemiesPingClick,
+								desc = L.enemiesPingClickDesc,
+								order = 2,
+								width = 1.5,
+								values = enemiesClickOptions,
+								sorting = enemiesClickSorting,
+								set = SetEnemiesClickOption,
+								disabled = IsEnemiesDisabled,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 3,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 4,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 5,
+								disabled = IsEnemiesDisabled,
+								arg = {"enemiesFocusClick", "enemiesPingClick"},
+								func = ResetSettings,
+							},
+						},
+					},
 					position = {
 						name = L.positionExact,
-						order = 5,
+						order = 6,
 						type = "group",
 						args = {
 							enemiesPosX = {
@@ -1637,6 +1729,190 @@ do
 					},
 				},
 			},
+			timeElapsed = {
+				name = L.timeElapsed,
+				icon = 237538,
+				iconCoords = ICON_COORDS,
+				order = 4,
+				type = "group",
+				childGroups = "tab",
+				hidden = not cap.UpdateTimeElapsedProfile,
+				set = SetTimeElapsedOption,
+				args = {
+					timeElapsed = {
+						type = "toggle",
+						name = L.enabled,
+						desc = L.timeElapsedDesc,
+						order = 0.2,
+						width = "full",
+					},
+					text = {
+						name = L.text,
+						order = 1,
+						type = "group",
+						args = {
+							timeElapsedFont = {
+								type = "select",
+								name = L.font,
+								order = 1,
+								width = 1.5,
+								values = LibSharedMedia:List(FONT),
+								itemControl = "DDI-Font",
+								arg = FONT,
+								get = GetMedia,
+								set = SetTimeElapsedMedia,
+								disabled = IsTimeElapsedDisabled,
+							},
+							timeElapsedFontSize = {
+								type = "range",
+								name = L.fontSize,
+								desc = L.fontSizeDesc,
+								order = 2,
+								min = 8,
+								softMax = 100,
+								max = 200,
+								step = 1,
+								width = 1.5,
+								disabled = IsTimeElapsedDisabled,
+							},
+							timeElapsedOutline = {
+								type = "select",
+								name = L.outline,
+								order = 3,
+								width = 1,
+								values = {
+									NONE = L.none,
+									OUTLINE = L.thin,
+									THICKOUTLINE = L.thick,
+								},
+								disabled = IsTimeElapsedDisabled,
+							},
+							timeElapsedMonochrome = {
+								type = "toggle",
+								name = L.monochrome,
+								desc = L.monochromeDesc,
+								order = 4,
+								width = 1,
+								disabled = IsTimeElapsedDisabled,
+							},
+							timeElapsedSlugRendering = {
+								type = "toggle",
+								name = L.slugRendering,
+								desc = L.slugRenderingDesc,
+								order = 5,
+								width = 1,
+								disabled = IsTimeElapsedDisabled,
+							},
+							colorsSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 6,
+								width = "full",
+							},
+							colorsHeader = {
+								type = "header",
+								name = L.colors,
+								order = 7,
+							},
+							timeElapsedColorText = {
+								type = "color",
+								name = L.textColor,
+								order = 8,
+								hasAlpha = true,
+								width = 1.5,
+								arg = 0.3,
+								get = GetColor,
+								set = SetTimeElapsedColor,
+								disabled = IsTimeElapsedDisabled,
+							},
+							timeElapsedColorTextShadow = {
+								type = "color",
+								name = L.textShadow,
+								order = 9,
+								hasAlpha = true,
+								width = 1.5,
+								get = GetColor,
+								set = SetTimeElapsedColor,
+								disabled = IsTimeElapsedDisabled,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 10,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 11,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 12,
+								disabled = IsTimeElapsedDisabled,
+								arg = {"timeElapsedFont", "timeElapsedFontSize", "timeElapsedOutline", "timeElapsedMonochrome", "timeElapsedSlugRendering", "timeElapsedColorText", "timeElapsedColorTextShadow"},
+								func = ResetSettings,
+							},
+						},
+					},
+					position = {
+						name = L.positionExact,
+						order = 2,
+						type = "group",
+						args = {
+							timeElapsedOffsetX = {
+								type = "range",
+								name = L.positionX,
+								desc = L.positionDesc,
+								order = 1,
+								min = -10000,
+								max = 10000,
+								softMin = -500,
+								softMax = 500,
+								step = 1,
+								width = 1.5,
+								set = SetTimeElapsedPosition,
+								disabled = IsTimeElapsedDisabled,
+							},
+							timeElapsedOffsetY = {
+								type = "range",
+								name = L.positionY,
+								desc = L.positionDesc,
+								order = 2,
+								min = -10000,
+								max = 0,
+								softMin = -500,
+								step = 1,
+								width = 1.5,
+								set = SetTimeElapsedPosition,
+								disabled = IsTimeElapsedDisabled,
+							},
+							resetSpacer = {
+								type = "description",
+								name = "\n\n",
+								order = 3,
+								width = "full",
+							},
+							resetHeader = {
+								type = "header",
+								name = "",
+								order = 4,
+							},
+							reset = {
+								type = "execute",
+								name = L.reset,
+								desc = L.resetDesc,
+								order = 5,
+								disabled = IsTimeElapsedDisabled,
+								arg = {"timeElapsedOffsetX", "timeElapsedOffsetY"},
+								func = ResetSettings,
+							},
+						},
+					},
+				},
+			},
 			profiles = {
 				name = profilesName,
 				desc = profilesDesc,
@@ -1644,7 +1920,7 @@ do
 				iconCoords = ICON_COORDS,
 				type = "group",
 				childGroups = "tab",
-				order = 4,
+				order = 5,
 				args = {
 					general = profileOptions,
 					import = {

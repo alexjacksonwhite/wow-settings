@@ -2854,6 +2854,23 @@ do
             if strings[locale] then strings[locale].ARROW_SKIP_NOW, strings[locale].ARROW_SKIP_NOW_TIP = pair[1], pair[2] end
         end
 
+        local shareskip = {
+            enUS = { "This quest is shareable, somebody can share it with you.|r\n|cffff8040Feel free to skip.", "Skip", "Leave this quest off the Route. It comes back as soon as it is in your quest log (someone shared it with you), or when you switch the Route on again." },
+            deDE = { "Diese Quest ist teilbar, jemand kann sie mit dir teilen.|r\n|cffff8040Du kannst sie gern überspringen.", "Überspringen", "Diese Quest aus der Route nehmen. Sie kommt zurück, sobald sie in deinem Questlog ist (jemand hat sie mit dir geteilt) oder wenn du die Route wieder einschaltest." },
+            frFR = { "Cette quête peut être partagée, quelqu'un peut vous la partager.|r\n|cffff8040N'hésitez pas à la passer.", "Passer", "Retirer cette quête de l'itinéraire. Elle revient dès qu'elle est dans votre journal de quêtes (quelqu'un vous l'a partagée) ou quand vous réactivez l'itinéraire." },
+            esES = { "Esta misión se puede compartir, alguien te la puede compartir.|r\n|cffff8040Puedes saltarla.", "Saltar", "Quitar esta misión de la ruta. Vuelve en cuanto esté en tu registro de misiones (alguien te la compartió) o cuando actives la ruta de nuevo." },
+            itIT = { "Questa missione si può condividere, qualcuno può condividerla con te.|r\n|cffff8040Puoi saltarla.", "Salta", "Togli questa missione dal percorso. Torna appena è nel tuo registro missioni (qualcuno te l'ha condivisa) o quando riattivi il percorso." },
+            ptBR = { "Esta missão pode ser compartilhada, alguém pode compartilhá-la com você.|r\n|cffff8040Fique à vontade para pular.", "Pular", "Tirar esta missão da rota. Ela volta assim que estiver no seu registro de missões (alguém a compartilhou com você) ou quando você ativar a rota de novo." },
+            ruRU = { "Этим заданием можно поделиться, кто-нибудь может поделиться им с вами.|r\n|cffff8040Можно пропустить.", "Пропустить", "Убрать это задание из маршрута. Оно вернётся, как только окажется в вашем журнале заданий (кто-то поделился им с вами) или когда вы снова включите маршрут." },
+            koKR = { "이 퀘스트는 공유할 수 있습니다. 다른 사람이 공유해 줄 수 있습니다.|r\n|cffff8040건너뛰어도 됩니다.", "건너뛰기", "이 퀘스트를 경로에서 뺍니다. 퀘스트 목록에 들어오면(누군가 공유해 주면) 또는 경로를 다시 켜면 돌아옵니다." },
+            zhCN = { "此任务可以共享，别人可以把它共享给你。|r\n|cffff8040可以跳过。", "跳过", "将此任务移出路线。一旦它出现在你的任务日志中（有人共享给你），或重新开启路线，它就会回来。" },
+            zhTW = { "此任務可以分享，別人可以把它分享給你。|r\n|cffff8040可以跳過。", "跳過", "將此任務移出路線。一旦它出現在你的任務日誌中（有人分享給你），或重新開啟路線，它就會回來。" },
+        }
+        shareskip.esMX = shareskip.esES
+        for locale, t in pairs(shareskip) do
+            if strings[locale] then strings[locale].ARROW_SHAREABLE, strings[locale].ARROW_SHARE_SKIP, strings[locale].ARROW_SHARE_SKIP_TIP = t[1], t[2], t[3] end
+        end
+
         local lowdrop = {
             enUS = "Low drop chance, no follow-up. Skip if you want.",
             deDE = "Niedrige Dropchance, keine Folgequest. Überspringt sie, wenn ihr wollt.",
@@ -3143,6 +3160,12 @@ do
         { kind = "zeppelin", faction = "Horde", from = { 1420, 0.6074, 0.5887 }, to = { 1411, 0.5082, 0.1354 } },
         { kind = "zeppelin", faction = "Horde", from = { 1411, 0.5069, 0.1289 }, to = { 1434, 0.3143, 0.2991 } },
         { kind = "zeppelin", faction = "Horde", from = { 1434, 0.3143, 0.2991 }, to = { 1411, 0.5069, 0.1289 } },
+
+
+
+
+        { kind = "zeppelin", faction = "Horde", from = { 1420, 0.6187, 0.5905 }, to = { 1434, 0.3157, 0.2915 } },
+        { kind = "zeppelin", faction = "Horde", from = { 1434, 0.3157, 0.2915 }, to = { 1420, 0.6187, 0.5905 } },
         { kind = "zeppelin", faction = "Alliance", from = { 2521, 0.6569, 0.8322 }, to = { 1416, 0.1230, 0.5649 } },
         { kind = "zeppelin", faction = "Horde", from = { 2521, 0.5798, 0.8057 }, to = { 1412, 0.3340, 0.2250 } },
 
@@ -3348,6 +3371,7 @@ do
                         local wx, wy, c = World(mapID, Number(nx), Number(ny))
                         if wx and c then
                             local entry = { wx, wy, name = PlaceName(node.name), node = node.name, c = c, maps = zoned and { [mapID] = true } or nil,
+                                readFrom = mapID, readX = Number(nx), readY = Number(ny),
                                 region = Way.NodeRegion(c, wx, wy) }
                             seen[id] = entry
                             flights[c] = flights[c] or {}
@@ -3377,8 +3401,29 @@ do
     local function FlightPoints(continent)
         local now = (GetTime and GetTime()) or 0
         if not flights or now - flightsAt > 60 then
+
+
+
+
+            local old = flights
             ReadFlights()
             flightsAt = now
+            local parts = {}
+            for c, list in pairs(flights or {}) do
+                for _, entry in ipairs(list) do
+                    local maps = 0
+                    for _ in pairs(entry.maps or {}) do maps = maps + 1 end
+                    parts[#parts + 1] = tostring(c) .. ":" .. tostring(entry.node) .. ":" .. maps
+                end
+            end
+            table.sort(parts)
+            local sig = table.concat(parts, "|")
+            if old and sig == Way.flightsSig then
+                flights = old
+            else
+                Way.flightsStamp = (Way.flightsStamp or 0) + 1
+            end
+            Way.flightsSig = sig
         end
         return flights[continent]
     end
@@ -3542,7 +3587,6 @@ do
 
 
 
-
     function Way.AskMaster(c, px, py)
         local db = type(ForeverDungeonJournalCharacterDB) == "table" and ForeverDungeonJournalCharacterDB or {}
         if type(db.flightMapRead) == "table" and db.flightMapRead[c] then return nil end
@@ -3560,6 +3604,15 @@ do
         end
         return best.asker
     end
+
+
+
+
+
+
+
+
+
     function FDJ.FlightPathFoundHere()
         if not (C_TaxiMap and type(C_TaxiMap.GetTaxiNodesForMap) == "function" and C_Map and type(C_Map.GetBestMapForUnit) == "function") then return end
         local px, py, here = PlayerWorld()
@@ -3860,6 +3913,42 @@ do
     end
 
 
+
+
+
+
+    function Way.Landing()
+        if not (flight and flight.to and OnTaxi()) then return nil end
+        local node = NodeNamed(PlaceName(flight.to))
+        if not (node and node[1] and node.c) then return nil end
+        return node[1], node[2], node.c
+    end
+
+
+
+
+
+
+
+    function FDJ.GroundYards(a, b)
+        local GROUND_FAR = 2000
+        local t = type(b) == "table" and b.mapID and SpotWorld(b) or nil
+        if not t then return nil end
+        local px, py, c
+        if a then
+            local w = type(a) == "table" and a.mapID and SpotWorld(a) or nil
+            if not w then return nil end
+            px, py, c = w[1], w[2], w[3]
+        else
+            px, py, c = Way.Landing()
+            if not px then px, py, c = PlayerWorld() end
+        end
+        if not (px and py and c and t[3] == c) then return nil end
+        if Yards(px, py, t[1], t[2]) > GROUND_FAR then return nil end
+        return Way.Walk(c, px, py, t[1], t[2])
+    end
+
+
     local function PlayerMap()
         if not (C_Map and type(C_Map.GetBestMapForUnit) == "function") then return nil end
         local ok, mapID = pcall(C_Map.GetBestMapForUnit, "player")
@@ -4088,10 +4177,22 @@ do
 
 
 
+
+
     function Way.FootYards(px, py, tx, ty, c)
         if FDJ.WalkFootYards then return FDJ.WalkFootYards(px, py, tx, ty, c) end
         return FDJ.WalkNetYards and FDJ.WalkNetYards(px, py, tx, ty, c) or nil
     end
+
+
+
+
+
+
+
+
+
+
     function Way.LearnFlightMaster()
         if type(NumTaxiNodes) ~= "function" or type(TaxiNodeName) ~= "function" or type(TaxiNodeGetType) ~= "function" then return end
         if type(UnitGUID) ~= "function" or type(UnitName) ~= "function" then return end
@@ -4262,6 +4363,23 @@ do
                 end
             end
         end
+
+
+
+
+
+
+
+        if best and bestTo and Way.FLY_TIE and Way.FLY_SAVE then
+            local pick, pickCost = bestTo, least
+            for _, b2 in ipairs(Nearest(ends, qx, qy)) do
+                if b2 ~= best and b2 ~= bestTo and land[b2] and land[b2] < land[pick] and land[bestTo] - land[b2] >= Way.FLY_SAVE and land[b2] < land[bestTo] * FLY_WORTH then
+                    local cost = Way.StartWalk(c, px, py, best, fromMap) + Yards(best[1], best[2], b2[1], b2[2]) / FLY_SPEED + FLY_EXTRA + land[b2]
+                    if cost <= least * Way.FLY_TIE then pick, pickCost = b2, cost end
+                end
+            end
+            bestTo, least = pick, pickCost
+        end
         return best, bestTo, least
     end
 
@@ -4350,6 +4468,14 @@ do
 
     function Way.Leg(a, b)
         if not a[3] or a[3] ~= b[3] then return nil end
+
+
+
+
+
+
+
+
         local UC = Way.UC
         if UC then
             local da = a.map == UC.map and not a.ucUp
@@ -4568,6 +4694,15 @@ do
         end
         return false
     end
+
+
+
+
+
+
+
+
+
     Way.TELEPORTS = {
         { 3567, 1454, 0.386, 0.860 }, { 3563, 1458, 0.846, 0.163 }, { 3566, 1456, 0.222, 0.169 },
         { 3561, 1453, 0.398, 0.813 }, { 3562, 1455, 0.255, 0.085 }, { 3565, 1457, 0.406, 0.818 },
@@ -4582,6 +4717,10 @@ do
         end
         return false
     end
+
+
+
+
     function Way.TeleportFree(id)
         local usable = C_Spell and C_Spell.IsSpellUsable
         if type(usable) ~= "function" then usable = IsUsableSpell end
@@ -4590,24 +4729,47 @@ do
         return ok and (yes == true or noMana == true)
     end
     function Way.Teleport(p, t, cost)
-        if not cost or cost < Way.HEARTH_SAVES + Way.HEARTH_CAST or type(UnitClass) ~= "function" then return nil end
+
+
+
+
+
+
+        local saves = Way.TELEPORT_SAVES or 100
+        if not cost or cost < saves + Way.HEARTH_CAST or type(UnitClass) ~= "function" then return nil end
         local okC, _, class = pcall(UnitClass, "player")
         if not okC or class ~= "MAGE" then return nil end
         local count = (C_Item and C_Item.GetItemCount) or GetItemCount
         local okN, n = pcall(count, Way.TELEPORT_RUNE)
         local rune = okN and (Number(n) or 0) >= 1
         local saved = Way.CharDB().teleSpots
-        local best, bestTotal
+        local best, bestTotal, rideHere
         for _, tp in ipairs(Way.TELEPORTS) do
             if Way.TeleportKnown(tp[1]) and (rune or Way.TeleportFree(tp[1])) then
                 local at = type(saved) == "table" and saved[tp[1]] or nil
                 local spot = type(at) == "table" and Way.Point(at.mapID, at.x, at.y) or Way.Point(tp[2], tp[3], tp[4])
                 local name = Way.MapName(tp[2])
                 if spot and name ~= "" and not Way.AtBind(name)
-                    and not (spot[3] == p[3] and Yards(p[1], p[2], spot[1], spot[2]) < Way.HEARTH_NEAR)
-                    and not (t[3] == p[3] and spot[3] ~= p[3]) then
-                    local _, from = Way.Search(spot, t)
-                    if from and Way.HEARTH_CAST + from + Way.HEARTH_SAVES <= cost and (not bestTotal or from < bestTotal) then
+                    and not (spot[3] == p[3] and Yards(p[1], p[2], spot[1], spot[2]) < Way.HEARTH_NEAR) then
+
+
+
+
+
+
+
+
+
+
+
+                    local rideThere, from = Way.Search(spot, t)
+                    if rideThere and rideThere.to then
+                        if rideHere == nil then rideHere = Way.Search(p, t) or false end
+                        local a = rideHere and rideHere.to and Way.Point(rideHere.to[1], rideHere.to[2], rideHere.to[3])
+                        local z = Way.Point(rideThere.to[1], rideThere.to[2], rideThere.to[3])
+                        if a and z and a[3] == z[3] and Yards(a[1], a[2], z[1], z[2]) < 400 then from = nil end
+                    end
+                    if from and Way.HEARTH_CAST + from + saves <= cost and (not bestTotal or from < bestTotal) then
                         best, bestTotal = name, from
                     end
                 end
@@ -5001,6 +5163,9 @@ do
 
     Way.UC = { map = 1458, center = { 0.6600, 0.4405 }, lifts = { { 0.6069, 0.4405 }, { 0.7136, 0.4405 } }, ruinsArea = 153,
         liftNear = 25, bat = { 0.6324, 0.4858 },
+
+
+
         midWay = { { 0.6559, 0.6458 }, { 0.6559, 0.5533 }, { 0.6512, 0.5473 }, { 0.6398, 0.5422 }, { 0.6297, 0.5372 }, { 0.6230, 0.5292 },
             { 0.6190, 0.5231 }, { 0.6177, 0.5111 }, { 0.6217, 0.4990 }, { 0.6291, 0.4839 }, { 0.6371, 0.4719 }, { 0.6438, 0.4668 },
             { 0.6400, 0.4480 }, { 0.6478, 0.4397 } } }
@@ -5201,6 +5366,14 @@ do
         if not c or c[3] ~= here then return nil end
         local quarter = Way.UCQuarterHere()
         if quarter then entry.ucTop = nil end
+
+
+
+
+
+
+
+
         local now = (GetTime and GetTime()) or 0
         local d, north = Yards(px, py, c[1], c[2]), px - c[1]
         if not Indoors() and not quarter then
@@ -5231,7 +5404,17 @@ do
         entry.ucLiftRest = nil
         if bestD <= 14 then entry.ucRode, entry.ucLiftFar, entry.ucMid = now, nil, nil return best end
         if entry.ucRode and now - entry.ucRode < 60 then return nil end
+
+
+
+
+
+
+
+
+
         if d <= (UC.liftNear or 25) then entry.ucMid = true elseif d > 80 then entry.ucMid = nil end
+
         if not entry.ucMid and Way.onTaxiAt and now - Way.onTaxiAt < 30 then
             local bw = SpotWorld({ mapID = UC.map, x = UC.bat[1], y = UC.bat[2] })
             if bw and Yards(px, py, bw[1], bw[2]) <= 15 then entry.ucMid = true end
@@ -5249,8 +5432,14 @@ do
                 local ok, a = pcall(Way.RoadAim, entry, { x = bat[1], y = bat[2], final = true }, px, py, here)
                 if ok and type(a) == "table" and a[1] then aim = a end
             end
+
+
+
+
             local p = aim or c
             if Yards(p[1], p[2], c[1], c[2]) <= (UC.liftNear or 25) then
+
+
                 local len = Yards(px, py, p[1], p[2])
                 local steps, total = math.max(1, math.ceil(len)), nil
                 for k = 0, steps do
@@ -5349,6 +5538,7 @@ do
             for other, len in pairs(adj[at] or {}) do
                 local o = w[other]
                 if Yards(o[1], o[2], c[1], c[2]) <= near then
+
                     local steps = math.max(1, math.ceil(len))
                     for k = 0, steps do
                         local x, y = a[1] + (o[1] - a[1]) * k / steps, a[2] + (o[2] - a[2]) * k / steps
@@ -5416,6 +5606,12 @@ do
 
         if plan and PlayerMap() == UC.map and (entry.ucTop or Way.UCRuinsHere()) and not Way.UCQuarterHere()
             and not (plan.final and target and target.map == UC.map) then
+
+
+
+
+
+
             if plan.final and target and target[3] == here then
                 local ruin, aim, r = Way.UCRuinsSpot(px, py, target[1], target[2])
                 if ruin then
@@ -5478,12 +5674,95 @@ do
         return best, false
     end
 
+
+
+
+
+
+
+
     function Way.UCDownHere(entry)
         local UC = Way.UC
         if tonumber(entry and entry.spot and entry.spot.mapID) ~= UC.map or PlayerMap() ~= UC.map then return false end
         if Way.UCRuinsHere() then return false end
         if Way.UCQuarterHere() then return true end
         return not Way.UCUp(entry, PlayerWorld())
+    end
+
+
+
+
+
+
+
+
+
+
+    Way.UC.ring = {
+            { 0.5162, 0.4649 }, { 0.5161, 0.4332 }, { 0.5188, 0.3986 }, { 0.5274, 0.3618 }, { 0.5531, 0.3073 }, { 0.5695, 0.2830 },
+            { 0.5838, 0.2645 }, { 0.5938, 0.2575 }, { 0.5967, 0.2540 }, { 0.6040, 0.2478 }, { 0.6047, 0.2457 }, { 0.6115, 0.2419 },
+            { 0.6145, 0.2387 }, { 0.6342, 0.2304 }, { 0.6633, 0.2301 }, { 0.6947, 0.2347 }, { 0.7121, 0.2467 }, { 0.7451, 0.2797 },
+            { 0.7735, 0.3237 }, { 0.7748, 0.3267 }, { 0.7777, 0.3305 }, { 0.7922, 0.3657 }, { 0.7933, 0.3726 }, { 0.7951, 0.3775 },
+            { 0.7994, 0.4083 }, { 0.8011, 0.4614 }, { 0.7967, 0.4990 }, { 0.7683, 0.5694 }, { 0.7522, 0.5967 }, { 0.7278, 0.6195 },
+            { 0.6980, 0.6444 }, { 0.6878, 0.6480 }, { 0.6277, 0.6482 }, { 0.6148, 0.6433 }, { 0.5945, 0.6248 }, { 0.5714, 0.6027 },
+            { 0.5489, 0.5684 }, { 0.5267, 0.5094 }, { 0.5206, 0.4818 },
+    }
+    Way.UC.ringOut, Way.UC.ringIn, Way.UC.ringNear, Way.UC.ringStep = 70, 16, 45, 10
+    function Way.UCRing(px, py, tx, ty)
+        local UC = Way.UC
+        local R = UC.ringW
+        if R == nil then
+            R = {}
+            for _, n in ipairs(UC.ring or {}) do
+                local s = SpotWorld({ mapID = UC.map, x = n[1], y = n[2] })
+                if not s then R = false break end
+                R[#R + 1] = s
+            end
+            local c = R and SpotWorld({ mapID = UC.map, x = UC.center[1], y = UC.center[2] })
+            if R and c and #R >= 3 then
+                R.c, R.at, R.total = c, {}, 0
+                for i = 1, #R do
+                    local b = R[i % #R + 1]
+                    R.at[i] = R.total
+                    R.total = R.total + Yards(R[i][1], R[i][2], b[1], b[2])
+                end
+            else
+                R = false
+            end
+            UC.ringW = R
+        end
+        if not R then return nil end
+        local function On(x, y)
+            local best
+            for i = 1, #R do
+                local a, b = R[i], R[i % #R + 1]
+                local dx, dy = b[1] - a[1], b[2] - a[2]
+                local len2 = dx * dx + dy * dy
+                local t = 0
+                if len2 > 0 then t = math.max(0, math.min(1, ((x - a[1]) * dx + (y - a[2]) * dy) / len2)) end
+                local qx, qy = a[1] + t * dx, a[2] + t * dy
+                local d = Yards(x, y, qx, qy)
+                if not best or d < best.d then best = { d = d, i = i, s = R.at[i] + t * math.sqrt(len2), qx = qx, qy = qy } end
+            end
+            best.out = Yards(x, y, R.c[1], R.c[2]) >= Yards(best.qx, best.qy, R.c[1], R.c[2])
+            return best
+        end
+        local function By(o) return o.d <= (o.out and UC.ringOut or UC.ringIn) end
+        local P, T = On(px, py), On(tx, ty)
+        if not By(P) or not By(T) then return nil end
+        local ahead = (T.s - P.s) % R.total
+        local back = R.total - ahead
+        local dir, arc = 1, ahead
+        if back < ahead then dir, arc = -1, back end
+        if arc < UC.ringNear then return nil end
+        local i = dir == 1 and (P.i % #R + 1) or P.i
+        for _ = 1, #R do
+            local gone = dir == 1 and ((R.at[i] - P.s) % R.total) or ((P.s - R.at[i]) % R.total)
+            if gone >= arc then return nil end
+            if gone >= UC.ringStep then return R[i], (arc - gone) + T.d end
+            i = dir == 1 and (i % #R + 1) or ((i - 2) % #R + 1)
+        end
+        return nil
     end
     function Way.UCUp(entry, px, py)
         local UC = Way.UC
@@ -5552,18 +5831,48 @@ do
 
 
                 AH1 = { 0.5263, 0.6469 }, AH2 = { 0.5530, 0.6469 },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                 K1 = { 0.5117, 0.5040 }, K2 = { 0.4983, 0.5140 }, K3 = { 0.4876, 0.5140 }, K4 = { 0.4822, 0.5090 }, K5 = { 0.4782, 0.5000 },
                 K6 = { 0.4862, 0.4879 }, Y1 = { 0.5630, 0.3974 }, Y2 = { 0.5644, 0.3813 }, Y3 = { 0.5557, 0.3702 },
+
+
+
+
+
+
+
+                Q1 = { 0.4193, 0.6430 }, Q2 = { 0.4384, 0.6411 }, Q3 = { 0.4536, 0.6072 }, Q4 = { 0.4587, 0.6005 }, Q5 = { 0.4756, 0.5927 },
+                Q6 = { 0.4796, 0.5900 }, Q7 = { 0.5028, 0.5795 }, Q8 = { 0.5078, 0.5840 },
+                QX = { 0.4860, 0.5871 }, QR = { 0.4214, 0.6430 },
             },
             edges = {
-                { "S1", "S2" }, { "S2", "S3" }, { "S3", "S4" }, { "S4", "S5" }, { "S5", "S6" }, { "S6", "S7" }, { "S1", "R1" }, { "R1", "R2" },
-                { "R2", "R3" }, { "R3", "R4" }, { "R4", "R5" }, { "R5", "R6" }, { "R6", "R7" }, { "R7", "R8" }, { "R8", "R9" }, { "R9", "R10" },
+                { "S1", "S2" }, { "S2", "S3" }, { "S3", "S4" }, { "S4", "S5" }, { "S5", "S6" }, { "S6", "S7" }, { "R1", "R2" },
+                { "R2", "R3" }, { "R3", "R4" }, { "R5", "R6" }, { "R6", "R7" }, { "R7", "R8" }, { "R8", "R9" }, { "R9", "R10" },
                 { "R10", "R11" }, { "R11", "R12" }, { "R12", "R13" }, { "R13", "R14" }, { "R14", "V1" }, { "V1", "S3" }, { "R10", "G1" }, { "G1", "G2" }, { "G2", "G3" },
-                { "R11", "G1" }, { "S1", "D1" }, { "D1", "D2" }, { "D2", "D3" }, { "D3", "D4" }, { "D4", "D5" }, { "D5", "D6" }, { "D6", "D7" },
+                { "R11", "G1" }, { "D1", "D2" }, { "D2", "D3" }, { "D3", "D4" }, { "D4", "D5" }, { "D5", "D6" }, { "D6", "D7" },
                 { "D7", "D8" }, { "D8", "D9" }, { "D9", "H1" }, { "H1", "H2" }, { "H2", "H3" }, { "H3", "H4" }, { "D9", "N1" }, { "N1", "N2" },
                 { "N2", "N3" }, { "N3", "N4" }, { "N4", "N5" }, { "N5", "N6" }, { "N6", "N7" }, { "N7", "N8" }, { "N8", "N9" }, { "N7", "T1" },
                 { "T1", "T2" }, { "N9", "W1" }, { "W1", "W2" }, { "W2", "W3" }, { "W3", "W4" }, { "W4", "W5" }, { "W5", "W6" }, { "W6", "W7" },
-                { "W7", "W8" }, { "W8", "W9" }, { "W9", "W10" }, { "W10", "W11" }, { "W11", "W12" }, { "W8", "R5" }, { "R5", "F1" }, { "W9", "R6" },
+                { "W7", "W8" }, { "W8", "W9" }, { "W9", "W10" }, { "W10", "W11" }, { "W11", "W12" }, { "W8", "R5" }, { "W9", "R6" },
                 { "N2", "C1" }, { "C1", "C2" }, { "C2", "C3" }, { "C3", "C4" }, { "C4", "C5" }, { "C5", "C6" }, { "C6", "C7" }, { "C7", "C8" },
                 { "C8", "C9" }, { "C9", "C10" }, { "C10", "C11" }, { "C11", "C12" }, { "C12", "C13" }, { "C13", "C14" }, { "C14", "C15" }, { "C15", "W4" },
                 { "W12", "P1" }, { "P1", "P2" }, { "P2", "P3" }, { "P3", "P4" }, { "P4", "P5" }, { "P5", "P6" },
@@ -5572,6 +5881,7 @@ do
                 { "K1", "K2" }, { "K2", "K3" }, { "K3", "K4" }, { "K4", "K5" }, { "K5", "C9" }, { "K5", "K6" }, { "K6", "C8" },
                 { "C2", "Y1" }, { "Y1", "Y2" }, { "Y2", "Y3" }, { "Y3", "N3" },
                 { "N8", "T1" },
+                { "W8", "Q1" }, { "R5", "Q1" }, { "Q1", "QR" }, { "QR", "Q2" }, { "R5", "QR" }, { "QR", "R4" }, { "Q2", "F1" }, { "Q2", "Q3", down = true }, { "Q3", "Q4" }, { "Q4", "Q5" }, { "Q5", "Q6" }, { "Q6", "QX" }, { "QX", "Q7" }, { "R1", "QX" }, { "QX", "S1" }, { "Q7", "Q8" }, { "S1", "Q8" }, { "Q8", "D1" },
             },
         },
 
@@ -5582,7 +5892,15 @@ do
 
 
         [1434] = {
+
+
+
+
+
+
+
             near = 60, docks = true,
+            lastLegs = { { 0.2760, 0.7748, { 0.27728, 0.76695 }, { 0.27659, 0.76872 }, { 0.27573, 0.77041 }, { 0.27572, 0.77354 } } },
             gates = { "GT" },
             nodes = {
                 B1 = { 0.2791, 0.7669 }, B2 = { 0.2782, 0.7684 }, B3 = { 0.2797, 0.7651 }, B4 = { 0.2782, 0.7669 }, B5 = { 0.3088, 0.6934 },
@@ -5761,19 +6079,37 @@ do
         [1456] = {
             near = 200, targetNear = 200, noNet = true,
             gates = { "ES", "EN" },
+
+
+
+
+
+
+
+
+
+            bridges = { { "NB1", "NB2" }, { "EB1", "EB2" }, { "SN1", "SN2" }, { "SB1", "SB2" }, { "HB2", "HB1" }, { "HE2", "HE1" } }, bridgeHere = 35,
             nodes = {
                 HRC = { 0.589, 0.801 }, HB1 = { 0.546, 0.760 }, HB2 = { 0.476, 0.679 },
                 L1 = { 0.449, 0.640 }, L2 = { 0.400, 0.615 }, L3 = { 0.362, 0.598 }, ES = { 0.355, 0.630 }, L4 = { 0.373, 0.492 },
                 SB1 = { 0.327, 0.442 }, SB2 = { 0.284, 0.327 }, SRC = { 0.254, 0.199 },
                 M1 = { 0.465, 0.500 }, H1 = { 0.546, 0.492 }, NR = { 0.492, 0.394 }, EN = { 0.511, 0.313 },
                 EB1 = { 0.617, 0.394 }, EB2 = { 0.703, 0.337 }, ERC = { 0.768, 0.280 },
-                NB1 = { 0.560, 0.342 }, NB2 = { 0.688, 0.284 }, SN1 = { 0.379, 0.357 }, SN2 = { 0.318, 0.265 },
+
+
+
+
+
+
+
+
+                NB1 = { 0.5585, 0.3454 }, NB2 = { 0.688, 0.284 }, SN1 = { 0.379, 0.357 }, SN2 = { 0.318, 0.265 },
                 HE1 = { 0.621, 0.752 }, HE2 = { 0.614, 0.632 },
             },
             edges = {
                 { "HRC", "HB1" }, { "HB1", "HB2" }, { "HB2", "L1" }, { "L1", "L2" }, { "L2", "L3" }, { "L3", "ES" }, { "L3", "L4" },
                 { "L4", "SB1" }, { "SB1", "SB2" }, { "SB2", "SRC" }, { "L1", "M1" }, { "L4", "M1" }, { "M1", "H1" }, { "M1", "NR" },
-                { "NR", "EN" }, { "NR", "H1" }, { "H1", "EB1" }, { "EB1", "EB2" }, { "EB2", "ERC" },
+                { "NR", "EN" }, { "NR", "H1" }, { "H1", "EB1" }, { "EB1", "EB2", extra = 45 }, { "EB2", "ERC" },
                 { "NR", "NB1" }, { "NB1", "NB2" }, { "NB2", "ERC" }, { "L4", "SN1" }, { "NR", "SN1" }, { "SN1", "SN2" }, { "SN2", "SRC" },
                 { "H1", "HE2" }, { "HE2", "HE1" }, { "HE1", "HRC" },
             },
@@ -5797,7 +6133,7 @@ do
                     nodes = { "SRC", "SB2", "SN2" },
                 },
                 {
-                    poly = { { 0.700, 0.230 }, { 0.770, 0.215 }, { 0.835, 0.240 }, { 0.840, 0.310 }, { 0.790, 0.340 }, { 0.720, 0.335 }, { 0.695, 0.290 } },
+                    poly = { { 0.700, 0.230 }, { 0.770, 0.215 }, { 0.835, 0.240 }, { 0.840, 0.310 }, { 0.790, 0.345 }, { 0.725, 0.345 }, { 0.695, 0.345 }, { 0.695, 0.290 } },
                     nodes = { "ERC", "EB2", "NB2" },
                 },
                 {
@@ -5884,6 +6220,13 @@ do
             landing = "FM",
             floorMarks = { hall = { D = 5, H5 = 10, H6 = 10, H7 = 10, H8 = 10, R1 = 10 }, lab = { L5 = 10, L6 = 10, L7 = 10, L9 = 8, P7 = 8 } },
             labSpots = { { 0.4661, 0.7412 } },
+
+
+
+
+
+
+
             labBox = { 0.43, 0.66, 0.56, 0.82 },
             nodes = {
                 MB0 = { 0.5522, 0.9000 }, MB1 = { 0.5687, 0.9049 },
@@ -5914,7 +6257,19 @@ do
                 P0 = { 0.4690, 0.5872 },
                 P1 = { 0.4520, 0.5872 }, P2 = { 0.4433, 0.6002 }, P3 = { 0.4476, 0.6653 }, P4 = { 0.4433, 0.6718 },
                 P5 = { 0.4346, 0.6913 }, P6 = { 0.4389, 0.7044 }, P7 = { 0.4476, 0.7109 },
+
+
+
+
+
+
+
                 E1 = { 0.4978, 0.5874 }, E2 = { 0.4770, 0.5994 }, LF1 = { 0.4705, 0.7164 }, LF2 = { 0.4833, 0.7033 },
+
+
+
+
+
                 EX = { 0.4900, 0.5900 },
                 T1 = { 0.6995, 0.5026 }, T2 = { 0.6735, 0.4570 }, T4 = { 0.6778, 0.4309 }, T5 = { 0.6821, 0.4375 }, T6 = { 0.6648, 0.4375 },
                 T8 = { 0.6604, 0.4570 }, T9 = { 0.6518, 0.4895 }, FM = { 0.6324, 0.4858 },
@@ -6119,10 +6474,16 @@ do
             if w then
                 for _, e in ipairs(net.edges) do
                     local a, b = w[e[1]], w[e[2]]
-                    local d = Yards(a[1], a[2], b[1], b[2])
+                    local d = Yards(a[1], a[2], b[1], b[2]) + (tonumber(e.extra) or 0)
                     adj[e[1]] = adj[e[1]] or {}
                     adj[e[2]] = adj[e[2]] or {}
-                    adj[e[1]][e[2]], adj[e[2]][e[1]] = d, d
+
+                    adj[e[1]][e[2]] = d
+                    if e.extra then
+                        net.extras = net.extras or {}
+                        net.extras[e[1] .. "|" .. e[2]], net.extras[e[2] .. "|" .. e[1]] = e.extra, e.extra
+                    end
+                    if not e.down then adj[e[2]][e[1]] = d end
 
 
                     local function In(set) return set and (set[e[1]] or set[e[2]]) end
@@ -6161,7 +6522,7 @@ do
                 if len2 > 0 then t = math.max(0, math.min(1, ((x - a[1]) * dx + (y - a[2]) * dy) / len2)) end
                 local qx, qy = a[1] + t * dx, a[2] + t * dy
                 local d = Yards(x, y, qx, qy)
-                if not best or d < best.d then best = { d = d, a = e[1], b = e[2], qx = qx, qy = qy, group = e.group } end
+                if not best or d < best.d then best = { d = d, a = e[1], b = e[2], qx = qx, qy = qy, group = e.group, extra = e.extra } end
             end end
             return best
         end
@@ -6241,8 +6602,19 @@ do
         if net.ucDown and Way.UCUp and Way.UCUp(entry, px, py) then return Keep(nil) end
         if Yards(px, py, tx, ty) < (net.close or 40)
             and not (skipTrade and skipNet == "royal")
-            and not (skipT == "hall" and Way.ucFloor == "hall") then entry.roadDirect = true return Keep(nil) end
+            and not (skipT == "hall" and Way.ucFloor == "hall") then
+            local corner, rest = Way.LastLeg(net, map, entry, px, py, tx, ty)
+            if corner then return Keep(corner, rest) end
+            entry.roadDirect = true
+            return Keep(nil)
+        end
         local T = Nearest(tx, ty, net, w, skipT, nil, skipNet, skipNet == "royal" and "trade" or nil)
+
+
+
+
+
+
         local waySpot = false
         for _, spot in ipairs(net.waySpots or {}) do
             local s0 = SpotWorld({ mapID = map, x = spot[1], y = spot[2] })
@@ -6256,6 +6628,13 @@ do
 
 
 
+
+
+
+
+
+
+
             local PH = net.hallOut and Nearest(px, py, net, w, nil, nil, nil, "hall")
             local PR = PH and Nearest(px, py, net, w, nil, nil, nil, "royal")
             if PH and PH.d <= 25 and not (PR and PR.d < PH.d) and (Way.ucFloor == "hall" or Way.UCSubIs("Royal Quarter")) then
@@ -6264,6 +6643,19 @@ do
             local out = net.leave and P.d <= 12 and ((net.leave[P.a] == P.b and P.b) or (net.leave[P.b] == P.a and P.a))
             if not forceOut and out and Yards(P.qx, P.qy, w[out][1], w[out][2]) > (net.pass or 10) then
                 return Keep(w[out], Yards(w[out][1], w[out][2], tx, ty))
+            end
+            if not forceOut and net.ucDown and map == Way.UC.map and not entry.ucTradeUp then
+                local inLab = false
+                if net.labBox then
+                    local b = net.labBox
+                    local c0 = SpotWorld({ mapID = map, x = b[1], y = b[2] })
+                    local c1 = SpotWorld({ mapID = map, x = b[3], y = b[4] })
+                    inLab = c0 and c1 and px >= math.min(c0[1], c1[1]) and px <= math.max(c0[1], c1[1])
+                        and py >= math.min(c0[2], c1[2]) and py <= math.max(c0[2], c1[2]) and true or false
+                end
+                local ringAim, ringRest = nil, nil
+                if not inLab then ringAim, ringRest = Way.UCRing(px, py, tx, ty) end
+                if ringAim then return Keep(ringAim, ringRest) end
             end
             if not forceOut then return Keep(nil) end
         end
@@ -6305,7 +6697,32 @@ do
                 if not C or C.d > city.near then return Keep(nil) end
             end
         end
+
+
+
+
+
+
+
+        if not outside and PA and TA and PA ~= TA and net.bridges then
+            local function Has(list, name) for _, n in ipairs(list) do if n == name then return true end end return false end
+            for _, br in ipairs(net.bridges) do
+                for k = 1, 2 do
+                    local a, b = br[k], br[3 - k]
+                    if w[a] and w[b] and Has(PA.nodes, a) and Has(TA.nodes, b) then
+                        local d = Yards(px, py, w[a][1], w[a][2])
+                        if d <= (net.bridgeHere or 0) then
+                            local after = Yards(w[b][1], w[b][2], tx, ty)
+                            local along = (px - w[a][1]) * (w[b][1] - w[a][1]) + (py - w[a][2]) * (w[b][2] - w[a][2])
+                            if d > (net.pass or 10) and along <= 0 then return Keep(w[a], Yards(w[a][1], w[a][2], w[b][1], w[b][2]) + after) end
+                            return Keep(w[b], after)
+                        end
+                    end
+                end
+            end
+        end
         if not outside and ((P.a == T.a and P.b == T.b) or (P.a == T.b and P.b == T.a)) then
+
 
 
 
@@ -6337,7 +6754,7 @@ do
                 end
             end
         end
-        local goal, total
+        local goal, total, goalOver
         if outside then
             for _, g in ipairs(net.gates) do
                 if dist[g] then
@@ -6352,8 +6769,14 @@ do
                 if dist[name] and w[name] then
                     local c
                     if i > 2 then c = dist[name] + Yards(w[name][1], w[name][2], tx, ty)
-                    else c = dist[name] + Yards(w[name][1], w[name][2], T.qx, T.qy) + T.d end
-                    if not total or c < total then goal, total = name, c end
+                    else
+                        c = dist[name] + Yards(w[name][1], w[name][2], T.qx, T.qy) + T.d
+                        if T.extra then c = c + T.extra * Yards(w[name][1], w[name][2], T.qx, T.qy) / math.max(1, Yards(w[T.a][1], w[T.a][2], w[T.b][1], w[T.b][2])) end
+                    end
+                    if not total or c < total then
+                        goal, total = name, c
+                        goalOver = (i <= 2 and T.extra) and T.extra * Yards(w[name][1], w[name][2], T.qx, T.qy) / math.max(1, Yards(w[T.a][1], w[T.a][2], w[T.b][1], w[T.b][2])) or nil
+                    end
                 end
             end
         end
@@ -6400,6 +6823,14 @@ do
             end
             if not inHall then i = i + 1 end
         end
+
+
+
+
+
+
+
+
         if not way[i] then
             if not outside then
                 if Yards(px, py, T.qx, T.qy) > (net.pass or 10) then return Keep({ T.qx, T.qy }, T.d) end
@@ -6407,7 +6838,12 @@ do
             end
             return Keep(nil)
         end
-        return Keep(w[way[i]], total - dist[way[i]])
+
+        local over = goalOver or 0
+        if net.extras then
+            for k = i, #way - 1 do over = over + (net.extras[way[k] .. "|" .. way[k + 1]] or 0) end
+        end
+        return Keep(w[way[i]], total - dist[way[i]] - over)
     end
 
 
@@ -6463,12 +6899,17 @@ do
                     end
                 end
             end
+
+
+
+
             if route.fromStart then
                 local db = type(ForeverDungeonJournalCharacterDB) == "table" and ForeverDungeonJournalCharacterDB or {}
                 if type(db.arrowUpper) ~= "table" then db.arrowUpper = {} end
                 local inner, m = map ~= route.outerMap, worlds[route.mouth or 1]
                 if not inner then done.over = nil end
                 if inner and spotWorld and spotWorld[3] == here and Yards(px, py, spotWorld[1], spotWorld[2]) <= 15 then done.over = true end
+
                 if inner and type(IsFalling) == "function" and type(GetTime) == "function" and (done.at or 0) >= #route - 1 and IsFalling() then
                     done.fall = done.fall or GetTime()
                     if GetTime() - done.fall > 1 then done.over = true end
@@ -6477,7 +6918,7 @@ do
                 end
                 if done.over then return nil end
                 local off = not bestD or bestD > route.fromStart
-                if m and m[3] == here then
+                if m and m[3] == here and route.upper then
                     local dm = Yards(px, py, m[1], m[2])
                     if dm <= 12 then db.arrowUpper[route.upper] = true elseif not inner and dm > 25 then db.arrowUpper[route.upper] = nil end
                     if inner and not db.arrowUpper[route.upper]
@@ -6508,6 +6949,7 @@ do
                 if not (w and w[3] == here) then break end
                 local passed = Yards(px, py, w[1], w[2]) <= (route.reach or VIA_REACHED)
                 if not passed and route.fromStart and k == #route and k > 1 then
+
                     local o = worlds[k - 1]
                     passed = (px - w[1]) * (w[1] - o[1]) + (py - w[2]) * (w[2] - o[2]) > 0
                 elseif not passed and On(k) then
@@ -6521,6 +6963,10 @@ do
                 k = k + 1
             end
             if k > #route then
+
+
+
+
                 local e = route.fromStart and worlds[#route]
                 if e and spotWorld and spotWorld[3] == here and Yards(px, py, e[1], e[2]) <= 20 then
                     local o = worlds[#route - 1]
@@ -6862,6 +7308,58 @@ do
 
 
 
+
+
+
+
+
+
+
+    function Way.LastLeg(net, map, entry, px, py, tx, ty)
+        for n, leg in ipairs(net.lastLegs or {}) do
+            local s0 = SpotWorld({ mapID = map, x = leg[1], y = leg[2] })
+            if s0 and Yards(tx, ty, s0[1], s0[2]) <= 8 then
+                local pts = leg.w
+                if not pts then
+                    pts = {}
+                    for i = 3, #leg do pts[#pts + 1] = SpotWorld({ mapID = map, x = leg[i][1], y = leg[i][2] }) end
+                    leg.w = pts
+                end
+                if #pts == 0 then return nil end
+
+                local at, best = 1, nil
+                for i = 1, #pts do
+                    local a, b = pts[i], pts[i + 1] or { tx, ty }
+                    local dx, dy = b[1] - a[1], b[2] - a[2]
+                    local len2 = dx * dx + dy * dy
+                    local t = len2 > 0 and math.max(0, math.min(1, ((px - a[1]) * dx + (py - a[2]) * dy) / len2)) or 0
+                    local d = Yards(px, py, a[1] + dx * t, a[2] + dy * t)
+                    if not best or d < best then best, at = d, (t > 0.02) and (i + 1) or i end
+                end
+                if entry.lastLegKey ~= n then entry.lastLegKey, entry.lastLegAt = n, nil end
+                at = math.max(at, entry.lastLegAt or 1)
+                while pts[at] and Yards(px, py, pts[at][1], pts[at][2]) <= 5 do at = at + 1 end
+                entry.lastLegAt = at
+                if not pts[at] then return nil end
+                local rest = 0
+                for i = at, #pts do
+                    local b = pts[i + 1] or { tx, ty }
+                    rest = rest + Yards(pts[i][1], pts[i][2], b[1], b[2])
+                end
+                return pts[at], rest
+            end
+        end
+        return nil
+    end
+    function Way.ViaStraight(via, px, py, here)
+        local box = type(via) == "table" and via.straightBox
+        if type(box) ~= "table" or not px then return false end
+        local a = SpotWorld({ mapID = via.mapID, x = box[1], y = box[2] })
+        local b = SpotWorld({ mapID = via.mapID, x = box[3], y = box[4] })
+        return (a and b and a[3] == here and b[3] == here
+            and px >= math.min(a[1], b[1]) and px <= math.max(a[1], b[1])
+            and py >= math.min(a[2], b[2]) and py <= math.max(a[2], b[2])) and true or false
+    end
     function Way.InDirectBox(entry, px, py, here)
         local vias = entry and entry.spot and Way.ViasFor(entry.spot)
         local box = type(vias) == "table" and vias.direct
@@ -7104,10 +7602,26 @@ do
         end
         plan.swimWay, plan.swimTo = nil, nil
         if not lift and not road and plan.fly and plan.x and plan.y and Yards(px, py, plan.x, plan.y) > 120 then
+
+
+
+
+
+
+
             local aim, rest, way = Way.SwimWay(here, px, py, plan.x, plan.y)
             if aim and not Way.SwimFlyOpen(way) then aim = nil end
             if aim then road, roadRest, plan.swimWay = aim, rest, true end
         end
+
+
+
+
+
+
+
+
+
         if not lift and not road and plan.final and plan.x and plan.y and Yards(px, py, plan.x, plan.y) > 120 then
             local aim, rest, way, dir = Way.SwimWay(here, px, py, plan.x, plan.y)
             if aim and (dir == 2 or Way.SwimFlyOpen(way)) and tonumber(way.cost) and tonumber(way.yards) and way.yards > 0 then
@@ -7123,6 +7637,7 @@ do
             and not (Way.ROADS[PlayerMap() or 0] or {}).noNet
             and not entry.roadDirect
             and not Way.SwimStraight(entry, plan, px, py)
+            and not Way.ViaStraight(plan.via, px, py, here)
             and not Way.InDirectBox(entry, px, py, here) then
             entry.netTrust = (type(plan.via) == "table" and plan.via.netWay) and true or nil
             road, roadRest = FDJ.WalkNetAim(entry, plan.x, plan.y, px, py, here, plan.via and Yards(px, py, plan.x, plan.y) <= 150 or false)
@@ -7253,6 +7768,13 @@ do
         local lang = FDJ.GetLanguage and FDJ.GetLanguage() or "enUS"
         return names[lang] or english
     end
+
+
+
+
+
+
+
     Way.GET_TO_LANDMARK = { "north[%a%-]*%s+of%s+$", "south[%a%-]*%s+of%s+$", "east%s+of%s+$", "west%s+of%s+$", "near%s+$",
         "outside%s+$", "outside%s+of%s+$", "beyond%s+$", "past%s+$", "behind%s+$", "towards?%s+$", "from%s+$", "above%s+$",
         "below%s+$", "between%s+$" }
@@ -7269,6 +7791,30 @@ do
             if not landmark then return true end
             from = e + 1
         end
+    end
+
+
+
+
+
+
+
+
+
+    Way.FAR_ZONE = 1000
+    function Way.FarZone(entry, step)
+        local spot = entry and entry.spot
+        local zone = type(spot) == "table" and tonumber(spot.mapID) or nil
+        if not zone or zone == 1414 or zone == 1415 or Way.GET_TO_CITY[zone] or zone == PlayerMap() then return step end
+        if type(entry.getTo) == "table" or spot.getToKey then return step end
+        local w = SpotWorld(spot)
+        local px, py, here = PlayerWorld()
+        if not (w and px and py) then return step end
+        if w[3] == here and Yards(px, py, w[1], w[2]) < Way.FAR_ZONE then return step end
+        local name = ZoneName(zone)
+        if type(name) ~= "string" or name == "" then return step end
+        if step ~= "" and step:find(name, 1, true) then return step end
+        return (step ~= "" and (name .. "\n" .. step)) or name
     end
     function Way.GetTo(entry)
         local spot = entry and entry.spot
@@ -7331,7 +7877,7 @@ do
         if place.city then
             local okMap, mapID = false, nil
             if C_Map and type(C_Map.GetBestMapForUnit) == "function" then okMap, mapID = pcall(C_Map.GetBestMapForUnit, "player") end
-            if okMap and Number(mapID) == place.city then return Way.District(entry) end
+            if okMap and Number(mapID) == place.city then return spot.noDistrict and "" or Way.District(entry) end
         else
             for _, fn in ipairs({ GetSubZoneText, GetMinimapZoneText, GetRealZoneText, GetZoneText }) do
                 if type(fn) == "function" then
@@ -7397,6 +7943,7 @@ do
 
 
             local line = via and FreeText(via.label) or ""
+            if via and type(via.nearLabel) == "string" and Way.ViaStraight(via, PlayerWorld()) then line = FreeText(via.nearLabel) or via.nearLabel end
             return line ~= "" and ("|cff8fd0ff" .. line .. "|r") or ""
         end
 
@@ -7570,6 +8117,7 @@ do
             f.route:SetText(flight.to and FDJ.L("ARROW_FLYING", PlaceName(flight.to)) or "")
             f.hearth:SetText("")
             if f.skipNow then f.skipNow:Hide() end
+            if f.shareSkip then f.shareSkip:Hide() end
             return
         end
         Way.FlyBarOff(f)
@@ -7607,7 +8155,9 @@ do
         end
 
         local hide = inside or (near and not spawnHere and not (FDJ.ArrowRPWait and FDJ.ArrowRPWait(NPC(entry.spot))))
-        if f.skipNow then f.skipNow:SetShown(entry.spot.skipQuest ~= nil and not inside) end
+
+
+        if f.skipNow then f.skipNow:SetShown(entry.spot.skipQuest ~= nil and (not inside or entry.spot.showInside == true)) end
         if f.nextSpawn then
             f.nextSpawn:SetShown(spawnHere and not inside)
             if spawnHere then
@@ -7627,12 +8177,24 @@ do
 
 
         hide = inside
+
+
+        if inside and entry.spot.showInside then hide = false end
         if hide ~= f.fdjHidden then
             f.fdjHidden = hide
             f:SetAlpha(hide and 0 or 1)
             f:EnableMouse(not hide)
         end
+
+
+
+
+
+
+
         local npcNear = plan and plan.final and not plan.elevator and distance and distance <= (FDJ.ARROW_PICTURE_NEAR and FDJ.ARROW_PICTURE_NEAR[NPC(entry.spot) or ""] or NEAR_NPC)
+
+
         ClickTargets(f, (not hide and ((npcNear and entry.spot) or fmSpot)) or nil)
 
 
@@ -7780,6 +8342,13 @@ do
                             end
                         end
                     end
+
+
+
+
+
+
+
                     if unit and name and type(UnitGUID) == "function" then
                         local okG, guid = pcall(UnitGUID, unit)
                         local id = okG and type(guid) == "string" and not (type(issecretvalue) == "function" and issecretvalue(guid))
@@ -7897,11 +8466,18 @@ do
             elseif getTo ~= "" then
                 step = (step ~= "" and (getTo .. "\n" .. step)) or getTo
             end
+            step = Way.FarZone(entry, step)
             f.route:SetText(step)
             f.hearth:SetText(hearth)
         else
             f.distance:SetText(entry.zone)
             f.route:SetText(Way.GetTo(entry))
+            f.hearth:SetText("")
+        end
+        if inside and entry.spot.showInside then
+
+            f.distance:SetText(entry.spot.insideNoteKey and ("|cffff8040" .. FDJ.L(entry.spot.insideNoteKey) .. "|r") or "")
+            f.route:SetText("")
             f.hearth:SetText("")
         end
 
@@ -7912,7 +8488,14 @@ do
 
 
 
-            if entry.spot.goalLines.detail and #entry.spot.goalLines > 0 and (FreeText(entry.spot.detail) or "") ~= "" then
+
+
+
+
+            if type(entry.spot.goalLines.dropKill) == "string" and #entry.spot.goalLines > 0 then
+
+                f.distance:SetText("|cff59ff59" .. Way.TwoLines(entry.spot.goalLines.dropKill):gsub("\n", "|r\n|cff59ff59") .. "|r\n" .. (f.distance:GetText() or ""))
+            elseif entry.spot.goalLines.detail and #entry.spot.goalLines > 0 and (FreeText(entry.spot.detail) or "") ~= "" then
                 f.distance:SetText("|cff59ff59" .. Way.TwoLines(FreeText(entry.spot.detail)):gsub("\n", "|r\n|cff59ff59") .. "|r\n" .. (f.distance:GetText() or ""))
             end
 
@@ -7957,7 +8540,7 @@ do
                     f.route:SetText("|cff8fd0ff" .. FDJ.L("ARROW_SWIM_UNDER") .. "|r")
                 end
             elseif near then
-                f.distance:SetText("|cff59ff59" .. FDJ.L("ARROW_PICK_UP") .. "|r")
+                f.distance:SetText(entry.spot.pickUpQuiet and "" or ("|cff59ff59" .. FDJ.L("ARROW_PICK_UP") .. "|r"))
                 f.route:SetText("")
                 f.hearth:SetText("")
                 turn = nil
@@ -8116,6 +8699,10 @@ do
 
 
 
+
+
+
+
         local noteArg = entry.spot.noteArg
         if entry.spot.noteArgDungeon and FDJ.LocalizeDungeonName then noteArg = FDJ.LocalizeDungeonName(noteArg) or noteArg end
 
@@ -8123,16 +8710,27 @@ do
 
 
 
-        if entry.spot.noteKey and not (f.distance:GetText() or ""):find(FDJ.L(entry.spot.noteKey, noteArg), 1, true) then
+
+
+
+
+        local noteHost
+
+        if entry.spot.noteKey and not (type(entry.spot.shareSkip) == "table" and not Way.ShareFar(plan, distance, entry.spot)) and type(entry.spot.goalLines) ~= "table" and not (f.distance:GetText() or ""):find(FDJ.L(entry.spot.noteKey, noteArg), 1, true) then
             if plan and (plan.fly or plan.ride or plan.hearth) and not (plan.aboard or plan.atMaster) and (f.route:GetText() or "") ~= "" then
                 if not (f.route:GetText() or ""):find(FDJ.L(entry.spot.noteKey, noteArg), 1, true) then
                     f.route:SetText(f.route:GetText() .. "\n|cffff8040" .. FDJ.L(entry.spot.noteKey, noteArg) .. "|r")
                 end
+                noteHost = f.route
             else
             f.distance:SetText(((f.distance:GetText() or "") ~= "" and ((f.distance:GetText() or "") .. "\n") or "")
                 .. "|cffff8040" .. FDJ.L(entry.spot.noteKey, noteArg) .. "|r")
+            noteHost = f.distance
             end
+        elseif entry.spot.noteKey and not (type(entry.spot.shareSkip) == "table" and not Way.ShareFar(plan, distance, entry.spot)) and type(entry.spot.goalLines) ~= "table" then
+            noteHost = ((f.route:GetText() or ""):find(FDJ.L(entry.spot.noteKey, noteArg), 1, true) and f.route) or f.distance
         end
+        f.fdjShareHost = (type(entry.spot.shareSkip) == "table" and not inside and not entry.spot.noPointer) and noteHost or nil
 
 
 
@@ -8175,8 +8773,11 @@ do
         if FDJ.ArrowBuyLines then FDJ.ArrowBuyLines(f, entry.spot, inside) end
         if Way.CenterName then Way.CenterName(f) end
         if Way.TextOrder then Way.TextOrder(f) end
+        if Way.ShareSkipPlace then Way.ShareSkipPlace(f, entry) end
         if f.fdjNpcOn or (f.fdjItem and f.fdjItem:IsShown()) then FDJ.ArrowPlacePicture(f, f.fdjNpcOn and true or false) end
+        if Way.LinePics then pcall(Way.LinePics, f, entry, inside) end
         if f.fdjGoalBig then FDJ.ArrowGoalBox(f, true) end
+        if Way.LinePicsPlace then pcall(Way.LinePicsPlace, f) end
         FDJ.ArrowOnWay(f, (not inside) and entry.spot.onWayLines or nil)
         if turn then
             if f.arrow.SetRotation then f.arrow:SetRotation(turn) end
@@ -8426,6 +9027,30 @@ do
                 b:SetScript("OnClick", function() if FDJ.NextArrowSpawn then FDJ.NextArrowSpawn() end end)
                 b:Hide()
                 f.nextSpawn = b
+            end
+        end
+
+
+        do
+            local okS, b = pcall(CreateFrame, "Button", nil, f, "UIPanelButtonTemplate")
+            if okS and b then
+                b:SetSize(60, 17)
+                b:SetText(FDJ.L("ARROW_SHARE_SKIP"))
+                b:SetScript("OnClick", function()
+                    local e = shown
+                    if GameTooltip then GameTooltip:Hide() end
+                    local sk = e and e.spot and e.spot.shareSkip
+                    if type(sk) == "table" and FDJ.RouteShareSkip then FDJ.RouteShareSkip(sk.dungeon, sk.step, sk.quest) end
+                end)
+                b:SetScript("OnEnter", function(self)
+                    if not GameTooltip then return end
+                    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+                    GameTooltip:SetText(FDJ.L("ARROW_SHARE_SKIP_TIP"), 1, 1, 1, 1, true)
+                    GameTooltip:Show()
+                end)
+                b:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+                b:Hide()
+                f.shareSkip = b
             end
         end
 
@@ -8858,6 +9483,14 @@ do
 
         local key = SpotKey(spot) .. (turnIn and "|in" or "|up") .. (spot.useItem and "|use" or "")
             .. "|" .. tostring(NPC(spot) or "")
+
+
+
+
+
+
+
+            .. (type(spot.clickItem) == "table" and "|click" or "")
         local old = follows[source]
 
 
@@ -8868,6 +9501,7 @@ do
             old.spot.goalLines = type(goalLines) == "table" and goalLines or nil
             old.spot.onWayLines = type(onWay) == "table" and onWay or nil
             old.spot.noteKey, old.spot.noteArg = spot.noteKey, spot.noteArg
+            old.spot.shareSkip = spot.shareSkip
             old.spot.noteArgDungeon = spot.noteArgDungeon
             old.spot.buyLines = spot.buyLines
             old.spot.skipQuest = skipQuest
@@ -8966,6 +9600,16 @@ do
             end
             wide = f.fdjMeasureWide or 0
         end
+        local out = math.max(0, math.floor(wide / 2 - half + 3.5))
+
+
+
+
+
+
+
+
+
         local fm = (on and not item) and true or false
         if fm then out = 0 end
         local key = (on and "on" or "off") .. (item and ":item" or "") .. (fm and ":fm" or "") .. ":" .. math.floor(half + 0.5) .. ":" .. out
@@ -9157,6 +9801,7 @@ do
         if not show then
             f.goalBox:Hide()
             if f.goalGrip then f.goalGrip:Hide() end
+            if Way.LinePicsHide then Way.LinePicsHide(f) end
             f.fdjBoxText = nil
             if f.fdjTrackerLook then
                 f.fdjTrackerLook = nil
@@ -9184,6 +9829,9 @@ do
                 local path, size, flags = f.distance:GetFont()
                 if path and tonumber(size) then f.fdjBoxMeasure:SetFont(path, size, flags) end
             end
+
+
+
             local indent = 0
             local wide = tonumber(f.title:GetStringWidth()) or 0
             for line in ((f.distance:GetText() or "") .. "\n"):gmatch("(.-)\n") do
@@ -9258,7 +9906,10 @@ do
         f.onWayBox:Show()
     end
     function FDJ.WaypointArrowTarget()
-        return shown and shown.spot or nil, shown and shown.source or nil
+
+
+        local behind = shown and shown.source == "corpse" and type(Way.lastPick) == "table" and Way.lastPick.source or nil
+        return shown and shown.spot or nil, shown and shown.source or nil, behind
     end
 
 
@@ -9339,6 +9990,11 @@ do
         if not (ok and best == start and least) then return false end
         return least < Way.Walk(p[3], p[1], p[2], t[1], t[2])
     end
+
+    function FDJ.WayStamp()
+        local okH, ready = pcall(Way.HearthReady)
+        return (Way.flightsStamp or 0) * 2 + ((okH and ready) and 1 or 0)
+    end
     function FDJ.WayCost(from, to, net, noHearth)
         if type(to) ~= "table" or not to.mapID then return nil end
         local t = Way.Point(to.mapID, tonumber(to.x) or 0, tonumber(to.y) or 0)
@@ -9347,9 +10003,11 @@ do
         if from then
             p = Way.Point(from.mapID, tonumber(from.x) or 0, tonumber(from.y) or 0)
         else
-            local px, py, here = PlayerWorld()
+            local px, py, here = Way.Landing()
+            local landing = px ~= nil
+            if not px then px, py, here = PlayerWorld() end
             if px and here then
-                local map = PlayerMap()
+                local map = (not landing) and PlayerMap() or nil
                 p = { px, py, here, region = Way.Region(here, map, px, py), map = map }
                 if map and Way.UC and map == Way.UC.map and Way.UCRuinsHere() and not Way.UCQuarterHere() then p.ucUp = true end
             end
@@ -9398,6 +10056,7 @@ do
         if source ~= nil then Done()[source] = nil end
     end
 
+
     function FDJ.ArrowDebugInfo()
         local out, done = {}, Done()
         local f = _G.ForeverDungeonJournalArrow
@@ -9409,6 +10068,45 @@ do
         end
         if manual then out[#out + 1] = "manual: " .. tostring(manual.spot.label) end
         out[#out + 1] = "last error: " .. tostring(FDJ.arrowError or "none")
+
+
+
+
+
+
+        local e = shown
+        local w = e and e.spot and SpotWorld(e.spot)
+        local px, py, here = PlayerWorld()
+        if w then
+            out[#out + 1] = string.format("goal %s: map %s %.3f, %.3f (world %.0f, %.0f, c%s)", tostring(e.spot.targetName or e.spot.label),
+                tostring(e.spot.mapID), tonumber(e.spot.x) or -1, tonumber(e.spot.y) or -1, w[1], w[2], tostring(w[3]))
+            if px then
+                out[#out + 1] = string.format("you: map %s (world %.0f, %.0f, c%s), region %s / goal region %s", tostring(PlayerMap()), px, py, tostring(here),
+                    tostring(Way.Region(here, PlayerMap(), px, py)), tostring(Way.Region(w[3], e.spot.mapID, w[1], w[2])))
+                if here == w[3] then
+                    local net = FDJ.WalkNetYards and FDJ.WalkNetYards(px, py, w[1], w[2], here)
+                    out[#out + 1] = string.format("on foot: straight %.0f, walk %.0f, net %s", Yards(px, py, w[1], w[2]), Way.Walk(here, px, py, w[1], w[2]) or -1, net and string.format("%.0f", net) or "none")
+                end
+            end
+            for _, n in ipairs(FlightPoints(w[3]) or {}) do
+                local d = Yards(n[1], n[2], w[1], w[2])
+                if d <= 3000 then
+                    local net = d >= 100 and FDJ.WalkNetYards and FDJ.WalkNetYards(n[1], n[2], w[1], w[2], w[3]) or nil
+                    out[#out + 1] = string.format("FP %s: %.0f yd from the goal (net %s), read from map %s at %.3f, %.3f, world %.0f, %.0f",
+                        tostring(n.node), d, net and string.format("%.0f", net) or "-", tostring(n.readFrom), tonumber(n.readX) or -1, tonumber(n.readY) or -1, n[1], n[2])
+                end
+            end
+            if e.fly then out[#out + 1] = "flight kept: " .. tostring(e.fly[1] and e.fly[1].node) .. " -> " .. tostring(e.fly[2] and e.fly[2].node) end
+            if px then
+                local ok, plan = pcall(Plan, {}, px, py, here, { w[1], w[2], w[3], map = e.spot.mapID })
+                if ok and plan then
+                    out[#out + 1] = "afresh: " .. (plan.fly and ("fly " .. tostring(plan.flyFrom and plan.flyFrom.node) .. " -> " .. tostring(plan.fly.node)) or "no flight")
+                        .. (plan.atMaster and " (at the flight master)" or "") .. (plan.ride and (", " .. tostring(plan.ride.kind)) or "") .. (plan.hearth and (", hearth " .. tostring(plan.hearth)) or "")
+                elseif not ok then
+                    out[#out + 1] = "afresh: error " .. tostring(plan)
+                end
+            end
+        end
         return out
     end
 
@@ -9437,6 +10135,19 @@ do
             if not okN or type(unitName) ~= "string" then return nil end
             if type(issecretvalue) == "function" and issecretvalue(unitName) then return nil end
             if want[unitName] then return unitName end
+
+            if type(names.npcs) == "table" and type(UnitGUID) == "function" then
+                local okG, guid = pcall(UnitGUID, token)
+                local npc = okG and type(guid) == "string" and not (type(issecretvalue) == "function" and issecretvalue(guid))
+                    and tonumber(guid:match("^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)")) or nil
+                if npc and names.npcs[npc] then
+                    if type(ForeverDungeonJournalDB) == "table" then
+                        if type(ForeverDungeonJournalDB.dropMobNames) ~= "table" then ForeverDungeonJournalDB.dropMobNames = {} end
+                        ForeverDungeonJournalDB.dropMobNames[npc] = unitName
+                    end
+                    return unitName
+                end
+            end
             return nil
         end
         for _, token in ipairs({ "target", "mouseover" }) do
@@ -9525,6 +10236,348 @@ do
 
 
 
+    Way.LINE_BLANK = "|TInterface\\AddOns\\ForeverDungeonJournal\\Media\\LinePicBlank:14|t "
+
+
+
+
+
+    function Way.LinePicSize()
+        local db = ForeverDungeonJournalDB
+        local v = type(db) == "table" and tonumber(db.devLinePicSize) or nil
+        return math.max(12, math.min(30, v or 30))
+    end
+    FDJ.LinePicSize = Way.LinePicSize
+    function Way.LineBlank()
+        return "|TInterface\\AddOns\\ForeverDungeonJournal\\Media\\LinePicBlank:14:" .. Way.LinePicSize() .. "|t "
+    end
+
+
+
+
+
+
+    Way.LINE_MARK = "/tm ~8"
+    function Way.LineSecret(v) return type(issecretvalue) == "function" and issecretvalue(v) end
+    function Way.LinePicsHide(f)
+        local L = f and f.fdjLinePics
+        if not L then return end
+        for _, pic in pairs(L.pics) do
+            pic:Hide()
+            if pic.fdjButton then pic.fdjButton:Hide() end
+        end
+        L.keys = nil
+    end
+    function Way.LineNpc(token)
+        if type(UnitGUID) ~= "function" then return nil end
+        local ok, guid = pcall(UnitGUID, token)
+        if not ok or type(guid) ~= "string" or Way.LineSecret(guid) then return nil end
+        local kind, npc = guid:match("^(%a+)%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")
+        if kind ~= "Creature" and kind ~= "Vehicle" then return nil end
+        return tonumber(npc)
+    end
+    function Way.LineItemName(itemID)
+        if C_Item and type(C_Item.GetItemNameByID) == "function" then
+            local ok, n = pcall(C_Item.GetItemNameByID, itemID)
+            if ok and type(n) == "string" and n ~= "" and not Way.LineSecret(n) then return n end
+            if type(C_Item.RequestLoadItemDataByID) == "function" then pcall(C_Item.RequestLoadItemDataByID, itemID) end
+        end
+        local d = FDJ.ROUTE_DROP_ITEMS and FDJ.ROUTE_DROP_ITEMS[itemID]
+        return d and d[1] or nil
+    end
+    function Way.LinePlain(line)
+        return string.lower((line:gsub("|T.-|t", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")))
+    end
+
+    function Way.LineSeen(f, key, token, uname)
+        local L = f.fdjLinePics
+        local seen = L.seen[key] or {}
+        L.seen[key] = seen
+        seen.name = uname
+        local pic = L.pics[key]
+        if not pic then
+            pic = f:CreateTexture(nil, "OVERLAY", nil, 7)
+            pic:Hide()
+            L.pics[key] = pic
+            if f._fdjCanTarget then
+                local ok, b = pcall(CreateFrame, "Button", nil, f, "InsecureActionButtonTemplate")
+                if ok and b then
+                    b:SetAttribute("useOnKeyDown", false)
+                    if b.RegisterForClicks then b:RegisterForClicks("LeftButtonUp") end
+                    b:SetAllPoints(pic)
+                    b:SetFrameLevel((f:GetFrameLevel() or 1) + 5)
+
+
+
+                    local glow = b:CreateTexture(nil, "HIGHLIGHT")
+                    glow:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask")
+                    glow:SetBlendMode("ADD")
+                    glow:SetAlpha(0.25)
+                    glow:SetAllPoints(b)
+                    b:Hide()
+                    pic.fdjButton = b
+                end
+            end
+        end
+        local now = (GetTime and GetTime()) or 0
+        if not seen.at or now - seen.at >= 1 or seen.token ~= token then
+            seen.at, seen.token = now, token
+            if type(SetPortraitTexture) == "function" then pcall(SetPortraitTexture, pic, token) end
+            pic:SetTexCoord(0, 1, 0, 1)
+        end
+        local b = pic.fdjButton
+        if b and b.fdjName ~= uname then
+            b:SetAttribute("type1", "macro")
+            b:SetAttribute("macrotext1", "/targetexact " .. uname .. "\n" .. Way.LINE_MARK)
+            b.fdjName = uname
+        end
+    end
+
+
+    function Way.LinePics(f, entry, inside)
+        local spot = entry and entry.spot
+        local goal = spot and type(spot.goalLines) == "table" and spot.goalLines or nil
+        if inside or not goal or not f.fdjGoalBig or not f.distance then Way.LinePicsHide(f) return end
+        f.fdjLinePics = f.fdjLinePics or { seen = {}, pics = {} }
+        local L = f.fdjLinePics
+        if L.goal ~= goal then
+            L.goal, L.items = goal, {}
+            for _, q in ipairs(type(goal.questIDs) == "table" and goal.questIDs or {}) do
+                for _, itemID in ipairs(FDJ.ROUTE_QUEST_ITEMS and FDJ.ROUTE_QUEST_ITEMS[q] or {}) do L.items[#L.items + 1] = itemID end
+            end
+            for _, itemID in ipairs(type(goal.dropItems) == "table" and goal.dropItems or {}) do L.items[#L.items + 1] = itemID end
+        end
+        local lines, keys, plains = {}, {}, {}
+        for line in ((f.distance:GetText() or "") .. "\n"):gmatch("(.-)\n") do lines[#lines + 1] = line end
+        for i, line in ipairs(lines) do
+            plains[i] = Way.LinePlain(line)
+            if line:find("|cff59ff59", 1, true) == 1 then
+                plains[i] = nil
+            else
+                for _, itemID in ipairs(L.items) do
+                    local n = Way.LineItemName(itemID)
+                    if n and string.find(plains[i], string.lower(n), 1, true) then keys[i] = "i" .. itemID break end
+                end
+            end
+        end
+        local now = (GetTime and GetTime()) or 0
+        if now - (L.at or 0) >= 0.3 then
+            L.at = now
+            local tokens = { "target", "mouseover" }
+            if C_NamePlate and type(C_NamePlate.GetNamePlates) == "function" then
+                local okP, plates = pcall(C_NamePlate.GetNamePlates)
+                for _, plate in ipairs(okP and type(plates) == "table" and plates or {}) do
+                    local token = plate and (plate.namePlateUnitToken or (plate.UnitFrame and plate.UnitFrame.unit))
+                    if type(token) == "string" then tokens[#tokens + 1] = token end
+                end
+            end
+            for _, token in ipairs(tokens) do
+                local okE, exists = pcall(UnitExists, token)
+                local okD, dead = pcall(UnitIsDead, token)
+                local okP, isPlayer = pcall(UnitIsPlayer, token)
+                local okN, uname = pcall(UnitName, token)
+                if okE and exists == true and not (okD and dead == true) and not (okP and isPlayer == true)
+                    and okN and type(uname) == "string" and uname ~= "" and not Way.LineSecret(uname) then
+                    local npc = Way.LineNpc(token)
+                    for i = 1, #lines do
+                        if plains[i] then
+                            local key = keys[i]
+                            if key then
+                                local d = npc and FDJ.ROUTE_DROP_ITEMS and FDJ.ROUTE_DROP_ITEMS[tonumber(key:sub(2))]
+                                for j = 2, #(d or {}) do
+                                    if d[j] == npc then Way.LineSeen(f, key, token, uname) break end
+                                end
+                            elseif string.find(plains[i], string.lower(uname), 1, true) then
+                                Way.LineSeen(f, "m" .. uname, token, uname)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        for i = 1, #lines do
+            if plains[i] and not keys[i] then
+                for key, seen in pairs(L.seen) do
+                    if key:sub(1, 1) == "m" and string.find(plains[i], string.lower(seen.name), 1, true) then keys[i] = key break end
+                end
+            end
+        end
+
+
+
+
+
+
+
+
+
+
+
+        local main = f.npc and f.npc.IsShown and f.npc:IsShown() and NPC(spot) or nil
+
+
+
+
+
+
+
+
+
+        do
+            local names, count, one = {}, 0, nil
+            for i = 1, #lines do
+                local seen = keys[i] and L.seen[keys[i]]
+                if seen and not (main and seen.name == main) and not names[seen.name] then
+                    names[seen.name] = true
+                    count = count + 1
+                    one = seen.name
+                end
+            end
+            local top = goal.killNames
+            if count == 1 and type(top) == "table" and not goal.pickUpOnly and not goal.talkOnly and not NPC(spot) then
+                local same = (f.fdjKillSeen == one)
+                for _, n in ipairs(top) do if n == one then same = true end end
+                if same then main = one end
+            end
+        end
+        local any = false
+        for i = 1, #lines do
+            local seen = keys[i] and L.seen[keys[i]]
+            if seen and not (main and seen.name == main) then any = true else keys[i] = nil end
+        end
+
+
+
+
+
+        local objectives = 0
+        for i = 1, #lines do
+            local line = lines[i]
+            if plains[i] and (keys[i] or line:find("TrashDropsIcon", 1, true) or line:find("^|cffffffff") or line:find("^|cffb0b0b0")) then objectives = objectives + 1 end
+        end
+        local many = objectives >= 4
+        local size = many and 18 or Way.LinePicSize()
+        local BLANK, BAG = "Interface\\AddOns\\ForeverDungeonJournal\\Media\\LinePicBlank", "Interface\\AddOns\\ForeverDungeonJournal\\Media\\TrashDropsIcon"
+        local padL = math.max(1, math.floor((size - 14) / 2))
+        local padR = math.max(1, size - 14 - padL)
+
+
+
+        local tall = size + (many and 2 or 8)
+        local slotPic = "|T" .. BLANK .. ":" .. tall .. ":" .. size .. "|t "
+        local slotBag = "|T" .. BLANK .. ":" .. tall .. ":" .. padL .. "|t|T" .. BAG .. ":14|t|T" .. BLANK .. ":" .. tall .. ":" .. padR .. "|t "
+        local big = {}
+        local changed = false
+        for i = 1, #lines do
+            local line = lines[i]
+            local bag = line:find("TrashDropsIcon", 1, true) ~= nil
+            local objective = keys[i] or bag or line:find("^|cffffffff") or line:find("^|cffb0b0b0")
+            if any and objective and plains[i] then
+
+                local bare = line:gsub("|T[^|]-LinePicBlank[^|]-|t%s?", ""):gsub("|T[^|]-TrashDropsIcon[^|]-|t%s?", "")
+                local color, rest = bare:match("^(|c%x%x%x%x%x%x%x%x)(.*)$")
+                local slot = (keys[i] or not bag) and slotPic or slotBag
+                local new = color and (color .. slot .. rest) or (slot .. bare)
+                big[i] = true
+                if new ~= line then lines[i], changed = new, true end
+            end
+        end
+        if changed then f.distance:SetText(table.concat(lines, "\n")) end
+        L.keys, L.count, L.big, L.size, L.lines = keys, #lines, big, size, lines
+    end
+
+    function Way.LinePicsPlace(f)
+        local L = f and f.fdjLinePics
+        if not L then return end
+        local used = {}
+        if L.keys and f.fdjTrackerLook and L.count and L.count > 0 then
+
+
+
+
+
+
+            local size = L.size or Way.LinePicSize()
+            local total = tonumber((f.distance:GetStringHeight())) or 0
+            local sp = (f.distance.GetSpacing and tonumber((f.distance:GetSpacing()))) or 0
+            local text = f.distance:GetText() or ""
+            local shownLines = {}
+            for line in (text .. "\n"):gmatch("(.-)\n") do shownLines[#shownLines + 1] = line end
+            if #shownLines ~= L.count then shownLines = L.lines or shownLines end
+            if text ~= L.measured or total ~= L.measuredTotal then
+                local m = f.fdjLineMeasure
+                if not m then
+
+                    m = f:CreateFontString(nil, "OVERLAY")
+                    m:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0)
+                    m:SetAlpha(0)
+                    f.fdjLineMeasure = m
+                end
+                m:Show()
+                local path, fsz, flags = f.distance:GetFont()
+                if path and tonumber(fsz) then m:SetFont(path, fsz, flags or "") end
+                if m.SetSpacing then m:SetSpacing(sp) end
+                L.tops, L.hs = {}, {}
+                local prev = 0
+                for k = 1, #shownLines do
+                    m:SetText(table.concat(shownLines, "\n", 1, k))
+                    local h = tonumber((m:GetStringHeight())) or 0
+                    local top = (k == 1) and 0 or (prev + sp)
+                    L.tops[k], L.hs[k] = top, math.max(0, h - top)
+                    prev = h
+                end
+                m:SetText("")
+                m:Hide()
+
+
+                if prev > 0 and total > 0 and math.abs(prev - total) > 0.5 then
+                    local r = total / prev
+                    for k = 1, #L.tops do L.tops[k], L.hs[k] = L.tops[k] * r, L.hs[k] * r end
+                elseif prev <= 0 and total > 0 and L.count > 0 then
+                    local each = total / L.count
+                    for k = 1, L.count do L.tops[k], L.hs[k] = (k - 1) * each, each end
+                end
+                L.measured, L.measuredTotal = text, total
+            end
+            local tops, bigH = {}, {}
+            for k = 1, L.count do
+                tops[k] = (L.tops and L.tops[k]) or 0
+                bigH[k] = (L.hs and L.hs[k]) or size
+            end
+            for i, key in pairs(L.keys) do
+                local pic = L.pics[key]
+                if pic and L.seen[key] and total > 0 and tops[i] then
+                    pic:ClearAllPoints()
+                    pic:SetSize(size, size)
+                    pic:SetPoint("TOPLEFT", f.distance, "TOPLEFT", -0.5, -(tops[i] + (bigH[i] - size) / 2))
+                    pic:Show()
+                    if pic.fdjButton then pic.fdjButton:Show() end
+                    used[pic] = true
+                end
+            end
+        end
+        for _, pic in pairs(L.pics) do
+            if not used[pic] then
+                pic:Hide()
+                if pic.fdjButton then pic.fdjButton:Hide() end
+            end
+        end
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     Way.YARDS_GAP = 5
     function Way.TextOrder(f, reset)
         if not (f and f.title and f.distance and f.route and f.hearth) then return end
@@ -9575,6 +10628,82 @@ do
             end
         end
         f.fdjPicKey = nil
+    end
+
+
+
+
+
+
+
+    Way.SHARE_GAP = 6
+
+
+
+
+
+
+
+
+
+
+    Way.SHARE_WALK = 1000
+    function Way.ShareFar(plan, distance, spot)
+        if plan and (plan.fly or plan.ride or plan.hearth or plan.aboard or plan.atMaster) then return true end
+        local w = type(spot) == "table" and spot.mapID and SpotWorld(spot) or nil
+        local _, _, here = PlayerWorld()
+        if w and here and w[3] ~= here then return true end
+        return (tonumber(distance) or 0) + ((plan and tonumber(plan.rest)) or 0) > Way.SHARE_WALK
+    end
+    function Way.ShareSpacing(fs, on)
+        if not (fs and fs.SetSpacing) then return end
+        if fs.fdjBaseSpacing == nil then fs.fdjBaseSpacing = (fs.GetSpacing and tonumber(fs:GetSpacing())) or 0 end
+        local want = fs.fdjBaseSpacing + (on and Way.SHARE_GAP or 0)
+        if (fs.GetSpacing and tonumber(fs:GetSpacing())) ~= want then fs:SetSpacing(want) end
+    end
+    function Way.ShareSkipPlace(f, entry)
+        local ShareSpacing = Way.ShareSpacing
+        local b, host = f and f.shareSkip, f and f.fdjShareHost
+        if not b then return end
+        for _, fs in ipairs({ f.distance or false, f.route or false }) do
+            if fs and fs ~= host then ShareSpacing(fs, false) end
+        end
+        if not host or type(entry) ~= "table" or type(entry.spot) ~= "table" or not entry.spot.noteKey then
+            if host then ShareSpacing(host, false) end
+            b:Hide()
+            return
+        end
+        ShareSpacing(host, true)
+
+
+
+        local note = FDJ.L(entry.spot.noteKey, entry.spot.noteArg)
+        local tail = (note:match("([^\n]*)$") or note):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+        local lines, at = {}, nil
+        for line in ((host:GetText() or "") .. "\n"):gmatch("(.-)\n") do
+            lines[#lines + 1] = line
+            if tail ~= "" and line:find(tail, 1, true) then at = #lines end
+        end
+        if not at then ShareSpacing(host, false) b:Hide() return end
+        local font, size, flags = host:GetFont()
+        local lineH = (tonumber(size) or 12) + (tonumber(host.fdjBaseSpacing) or 0) + Way.SHARE_GAP
+        local below = #lines - at
+        local m = f.fdjShareMeasure
+        if not m then
+            m = f:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlightSmall")
+            m:Hide()
+            f.fdjShareMeasure = m
+        end
+        if font then pcall(m.SetFont, m, font, size, flags) end
+        m:SetText(lines[at])
+        local w = tonumber(m:GetStringWidth()) or 0
+        b:ClearAllPoints()
+        if host.GetJustifyH and host:GetJustifyH() == "LEFT" then
+            b:SetPoint("LEFT", host, "BOTTOMLEFT", w + 6, below * lineH + (tonumber(size) or 12) / 2)
+        else
+            b:SetPoint("LEFT", host, "BOTTOM", w / 2 + 6, below * lineH + (tonumber(size) or 12) / 2)
+        end
+        b:Show()
     end
 
 

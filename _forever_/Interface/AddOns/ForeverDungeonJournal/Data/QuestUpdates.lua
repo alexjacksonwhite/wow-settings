@@ -1431,6 +1431,13 @@ do
             quest.objective = "Speak with Sputtervalve in Ratchet about the Glowing Shard, then deliver it to Falla Sagewind on top of the mountain above Wailing Caverns."
             quest.turnin = "Falla Sagewind, on top of the mountain above Wailing Caverns, The Barrens (48.2, 32.8)"
             quest.turninMap = FALLA
+
+
+
+
+
+
+
             if quest.routeFollow == nil then
                 quest.routeFollow = {
                     Horde = { id = 3369, name = "In Nightmares",
@@ -1636,9 +1643,13 @@ do
         },
         {
             { mapID = 1413, x = 0.402, y = 0.249, label = "The road into Stonetalon (round Honor's Stand)", faction = "Alliance" },
-            { mapID = 1442, x = 0.605, y = 0.817, label = "The road west out of the Barrens" },
+            { mapID = 1442, x = 0.605, y = 0.817, label = "The main road, north" },
             { mapID = 1442, x = 0.580, y = 0.672, label = "The road north, past Webwinder Path" },
-            { mapID = 1442, x = 0.540, y = 0.614, label = "The road north, past Webwinder Path" },
+
+            { mapID = 1442, x = 0.5447, y = 0.6326, label = "The road north, past Webwinder Path" },
+            { mapID = 1442, x = 0.5357, y = 0.6226, label = "The road north, past Webwinder Path" },
+            { mapID = 1442, x = 0.5320, y = 0.6161, label = "The road north, past Webwinder Path" },
+            { mapID = 1442, x = 0.5315, y = 0.6010, label = "The road north, past Webwinder Path" },
             { mapID = 1442, x = 0.522, y = 0.560, label = "The main road, north" },
             { mapID = 1442, x = 0.522, y = 0.534, label = "Where the path into the hills leaves the road (left side)" },
             { mapID = 1442, x = 0.510, y = 0.524, label = "Up the path into the hills" },
@@ -1737,7 +1748,8 @@ do
             "++##########  ...................",
             "+###########+....................",
     } }
-    local CART = { mapID = 1424, x = 0.8804, y = 0.4708, label = "The fallen cart at Thoradin's Wall: climb it", climb = WALL, reach = 5 }
+    local CART = { mapID = 1424, x = 0.8804, y = 0.4708, label = "The fallen cart at Thoradin's Wall: climb it", climb = WALL, reach = 5,
+        straightBox = { 0.868, 0.462, 0.882, 0.488 }, nearLabel = "Climb the cart" }
     Via(BAG, { CART })
     Via(SATCHEL, { CART })
 
@@ -1896,7 +1908,7 @@ FDJ.NPC_FLOORS = {
     ["Oglethorpe Obnoticus"] = { { 0, -14417, 411, 14 } },
     ["Priestess Alathea"] = { { 1, 9665.5, 2520, 26 }, { 1, 9666, 2521.5, 26 } },
     ["Sage Truthseeker"] = { { 1, -1177, 157.5, -9 }, { 1, -1176, 157.5, -9 } },
-    ["Scooty"] = { { 0, -14465, 459.5, -11 } },
+
     ["Scout Riell"] = { { 0, -10505, 1033, 28 } },
     ["Sentinel Elissa Starbreeze"] = { { 1, 6431.5, 384, 9 } },
     ["Thurston Xane"] = { { 1, -996, 254, -36 }, { 1, -995.5, 255, -36 } },
@@ -2066,6 +2078,23 @@ do
                 if t[key] == nil then t[key] = texts[i] end
             end
         end
+    end
+end
+
+
+
+
+
+do
+    local strings = {
+        enUS = "Available", deDE = "Verfügbar", frFR = "Disponible", esES = "Disponible",
+        itIT = "Disponibile", ptBR = "Disponível", ruRU = "Доступно",
+        koKR = "이용 가능", zhCN = "可获得", zhTW = "可獲得",
+    }
+    strings.esMX = strings.esES
+    for locale, text in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t and t.QUEST_ROW_AVAILABLE == nil then t.QUEST_ROW_AVAILABLE = text end
     end
 end
 
@@ -2939,8 +2968,36 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    FDJ.ARROW_WALLED = FDJ.ARROW_WALLED or {}
+    local known = false
+    for _, place in ipairs(FDJ.ARROW_WALLED) do if place.name == "Alcaz Island" then known = true end end
+    if not known then
+        FDJ.ARROW_WALLED[#FDJ.ARROW_WALLED + 1] = { name = "Alcaz Island", mapID = 1445,
+            boxes = { { 0.700, 0.100, 0.810, 0.262 } },
+            way = { mapID = 1445, x = 0.703, y = 0.189, label = "Swim across to Alcaz Island", labelNear = 1000 } }
+    end
+end
+
+
+
+
+
 FDJ.FOREVER_QUEST_XP_FALLBACK[8258] = 19900
 FDJ.FOREVER_QUEST_XP_FALLBACK[97169] = 19900
+
 FDJ.FOREVER_QUEST_XP_FALLBACK[97185] = 19900
 
 
@@ -5778,33 +5835,6 @@ end
 
 
 do
-    FDJ.ARROW_BEYOND = FDJ.ARROW_BEYOND or {}
-    local ROCK = { mapID = 1428, x = 0.2896, y = 0.2893 }
-    local depths = { area = 25, centre = ROCK, radius = 255,
-        { mapID = 1428, x = 0.2896, y = 0.2893, reach = 14 },
-        { mapID = 1427, x = 0.3214, y = 0.9469, reach = 22 },
-        { mapID = 1427, x = 0.2681, y = 0.7256 } }
-    local spire = { area = 25, centre = ROCK, radius = 255,
-        { mapID = 1427, x = 0.4051, y = 0.9594 } }
-    FDJ.ARROW_BEYOND[string.format("%s|%.4f|%.4f", "1427", 0.348, 0.840)] = {
-        ["Blackrock Depths"] = depths, ["Lower Blackrock Spire"] = spire, ["Upper Blackrock Spire"] = spire,
-    }
-end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-do
     FDJ.ARROW_VIAS = FDJ.ARROW_VIAS or {}
     local WEST = "Round Dalaran's west wall, along the lake"
     local NORTH = "Round Dalaran's north side, along the lake shore"
@@ -5966,6 +5996,12 @@ do
     Set(1413, 0.624, 0.376,
         Route({ RATCHET_RFK, true, true }),
         Route({ FOOT_THALANAAR, true, false }, { RATCHET_LIFT, true, true }))
+
+
+
+
+
+
     FDJ.ARROW_VIAS["1413|0.6240|0.3760"].southOf = { mapID = 1413, y = 0.55 }
 
     Set(1441, 0.307, 0.244,
@@ -6805,7 +6841,30 @@ do
                 { 6684, "Snufflenose Command Stick", 1, map = At(0.624, 0.376, "Snufflenose Command Sticks") },
                 { 5897, "Snufflenose Owner's Manual", 1, map = At(0.623, 0.376, "Snufflenose Owner's Manual") },
             }
+
+
+
+
+
+            quest.routePickupsLine = "ROUTE_PICKUPS_BY_GIVER"
         end
+    end
+    local strings = {
+        enUS = "Pick up the items next to the quest giver",
+        deDE = "Hebt die Gegenstände neben dem Questgeber auf",
+        frFR = "Ramassez les objets à côté du donneur de quête",
+        esES = "Recoge los objetos junto al que da la misión",
+        itIT = "Raccogli gli oggetti accanto a chi assegna la missione",
+        ptBR = "Pegue os itens ao lado de quem dá a missão",
+        ruRU = "Подберите предметы рядом с тем, кто дал задание",
+        koKR = "퀘스트를 준 NPC 옆에 있는 아이템을 주우세요",
+        zhCN = "拾取任务发布者旁边的物品",
+        zhTW = "拾取任務發布者旁邊的物品",
+    }
+    strings.esMX = strings.esES
+    for locale, text in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t and t.ROUTE_PICKUPS_BY_GIVER == nil then t.ROUTE_PICKUPS_BY_GIVER = text end
     end
 end
 
@@ -8201,6 +8260,10 @@ do
 
 
 
+        if quest.id == 7044 and quest.routeAfter == nil then quest.routeAfter = { "goto:7067:17761", "goto:7067:17762" } end
+
+
+
 
 
         if quest.id == 7067 then quest.warning = "Three of the five gems come from the Khans OUTSIDE the instance, in the outer caves." end
@@ -8250,13 +8313,23 @@ do
         end
         for _, quest in ipairs((md and md.quests) or {}) do
             if quest.id == 7067 and quest.routePickups == nil then
+
+
+
+
+
+
+
+
+
+
                 quest.routePickups = {
-                    { 17757, "Amulet of Spirits", 1, map = { mapID = 1443, x = 0.282, y = 0.624,
+                    { 17757, "Amulet of Spirits", 1, groupFirst = true, map = { mapID = 1443, x = 0.282, y = 0.624,
                         label = "The Nameless Prophet — outer caves of Maraudon", targetName = "The Nameless Prophet", kill = true,
                         spawns = { { x = 0.282, y = 0.624 }, { x = 0.282, y = 0.642 }, { x = 0.288, y = 0.624 }, { x = 0.272, y = 0.631 } } } },
                     { 17761, "Gem of the First Khan", 1, afterItem = 17757, map = Spirit(0.297, 0.605, "Spirit of Kolk", "Kolk's spirit — outer caves of Maraudon", "ROUTE_SIDE_MIDDLE") },
-                    { 17762, "Gem of the Second Khan", 1, afterItem = 17757, map = Spirit(0.294, 0.569, "Spirit of Gelk", "Gelk's spirit — outer caves of Maraudon", "ROUTE_SIDE_PURPLE") },
-                    { 17763, "Gem of the Third Khan", 1, afterItem = 17757, map = Spirit(0.358, 0.604, "Spirit of Magra", "Magra's spirit — outer caves of Maraudon", "ROUTE_SIDE_ORANGE") },
+                    { 17762, "Gem of the Second Khan", 1, afterItem = 17757, after = { "goto:7067:17761" }, map = Spirit(0.294, 0.569, "Spirit of Gelk", "Gelk's spirit — outer caves of Maraudon", "ROUTE_SIDE_PURPLE") },
+                    { 17763, "Gem of the Third Khan", 1, afterItem = 17757, after = { "goto:7067:17761", "goto:7067:17762", "goto:7029:17696", "goto:7041:17696", "take:7044" }, map = Spirit(0.358, 0.604, "Spirit of Magra", "Magra's spirit — outer caves of Maraudon", "ROUTE_SIDE_ORANGE") },
                 }
             end
         end
@@ -8283,6 +8356,24 @@ do
         for locale, text in pairs(strings) do
             local t = FDJ.Locales and FDJ.Locales[locale]
             if t and t.ROUTE_KHAN_NEAR == nil then t.ROUTE_KHAN_NEAR = text end
+        end
+
+        local group = {
+            enUS = "Find a group for %s",
+            deDE = "Such dir eine Gruppe für %s",
+            frFR = "Trouvez un groupe pour %s",
+            esES = "Busca un grupo para %s",
+            itIT = "Trova un gruppo per %s",
+            ptBR = "Encontre um grupo para %s",
+            ruRU = "Найдите группу в «%s»",
+            koKR = "%s 파티를 구하세요",
+            zhCN = "组队前往%s",
+            zhTW = "組隊前往%s",
+        }
+        group.esMX = group.esES
+        for locale, text in pairs(group) do
+            local t = FDJ.Locales and FDJ.Locales[locale]
+            if t and t.ROUTE_FIND_GROUP == nil then t.ROUTE_FIND_GROUP = text end
         end
         local sides = {
             enUS = { "Get to the orange side", "Get to the purple side", "Take the middle path" },
@@ -8320,7 +8411,7 @@ do
             clickItem = { 17693, "Coated Cerulean Vial" }, hintKey = "ROUTE_FILL_VIAL", getToKey = "ROUTE_SIDE_ORANGE" }
         for _, quest in ipairs((md and md.quests) or {}) do
             if (quest.id == 7041 or quest.id == 7029) and quest.routePickups == nil then
-                quest.routePickups = { { 17696, "Filled Cerulean Vial", 1, map = POOL } }
+                quest.routePickups = { { 17696, "Filled Cerulean Vial", 1, after = { "goto:7067:17761", "goto:7067:17762" }, map = POOL } }
             end
         end
         local lines = {
@@ -8407,6 +8498,29 @@ end
 
 
 
+
+
+
+
+
+
+
+do
+    local md = FDJ.DB and FDJ.DB["Maraudon"]
+    for _, quest in ipairs((md and md.quests) or {}) do
+        if quest.id == 7029 and quest.routeAwayFromDoor == nil then quest.routeAwayFromDoor = true end
+    end
+end
+
+
+
+
+
+
+
+
+
+
 do
     local md = FDJ.DB and FDJ.DB["Maraudon"]
     local TREE = { mapID = 2652, x = 0.699, y = 0.721, label = "Woodwyrd \226\128\148 Forlorn Gardens, Shen'dralas", targetName = "Woodwyrd",
@@ -8464,6 +8578,104 @@ do
         local t = FDJ.Locales and FDJ.Locales[locale]
         if t and t.ROUTE_USE_VIAL_TREE == nil then t.ROUTE_USE_VIAL_TREE = text end
     end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    local md = FDJ.DB and FDJ.DB["Maraudon"]
+    if md then
+        md.routeOutFaction = "Horde"
+        md.routeOutOrder = {
+            { "turn:7028" },
+            { "turn:96776" },
+            { "turn:7029", "turn:7064", "turn:7067" },
+            { "goto:93404", "turn:93404" },
+        }
+        md.routeOutLast = { "turn:7066" }
+        md.routeLeaveGroup = "ROUTE_LEAVE_GROUP"
+    end
+    local strings = {
+        enUS = "Leave the group and you will be teleported to the graveyard",
+        deDE = "Verlasse die Gruppe, dann wirst du zum Friedhof teleportiert",
+        frFR = "Quittez le groupe et vous serez téléporté au cimetière",
+        esES = "Abandona el grupo y serás teletransportado al cementerio",
+        itIT = "Lascia il gruppo e verrai teletrasportato al cimitero",
+        ptBR = "Saia do grupo e você será teleportado para o cemitério",
+        ruRU = "Покиньте группу, и вас перенесет на кладбище",
+        koKR = "파티를 떠나면 묘지로 순간이동됩니다",
+        zhCN = "离开队伍，你会被传送到墓地",
+        zhTW = "離開隊伍，你會被傳送到墓地",
+    }
+    strings.esMX = strings.esES
+    for locale, text in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t and t.ROUTE_LEAVE_GROUP == nil then t.ROUTE_LEAVE_GROUP = text end
+    end
+end
+
+
+
+
+
+
+
+do
+    local sd = FDJ.DB and FDJ.DB["Shadowfang Keep"]
+    if sd and sd.routeLeaveGroup == nil then sd.routeLeaveGroup = "ROUTE_LEAVE_GROUP" end
+end
+
+
+
+
+
+
+
+
+
+do
+    local wd = FDJ.DB and FDJ.DB["Excavation Site: Wetlands"]
+    if wd and wd.routeLeaveGroup == nil then
+        wd.routeLeaveGroup, wd.routeLeaveAfterBoss = "ROUTE_LEAVE_DUNGEON", "Relic Guardian"
+    end
+    local strings = {
+        enUS = "Walk out of the dungeon",
+        deDE = "Geht aus dem Dungeon hinaus",
+        frFR = "Sortez du donjon à pied",
+        esES = "Sal de la mazmorra caminando",
+        itIT = "Esci dal dungeon a piedi",
+        ptBR = "Saia da masmorra andando",
+        ruRU = "Выйдите из подземелья пешком",
+        koKR = "걸어서 던전 밖으로 나가세요",
+        zhCN = "步行离开地下城",
+        zhTW = "步行離開地城",
+    }
+    strings.esMX = strings.esES
+    for locale, text in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t and t.ROUTE_LEAVE_DUNGEON == nil then t.ROUTE_LEAVE_DUNGEON = text end
+    end
+end
+
+
+
+
+
+
+do
+    local bd = FDJ.DB and FDJ.DB["Blackfathom Deeps"]
+    if bd and bd.routeLeaveGroup == nil then bd.routeLeaveGroup, bd.routeLeaveAfterBoss = "ROUTE_LEAVE_GROUP", "Aku'mai" end
 end
 
 
@@ -9232,6 +9444,60 @@ end
 
 
 
+do
+    local SOS, UNG = 1435, 1449
+    local D = FDJ.QUEST_PREREQ_DETAILS or {}
+    local function Spot(m, x, y, label, detail, extra)
+        local spot = { markerType = "location", mapID = m, x = x, y = y, label = label, detail = detail }
+        for k, v in pairs(extra or {}) do spot[k] = v end
+        return spot
+    end
+    if D[1424] and D[1424].objectiveMap == nil then
+
+
+
+        D[1424].objectiveMap = Spot(SOS, 0.702, 0.529, "Atal'ai Artifact \226\128\148 Swamp of Sorrows",
+            "Pick up the Atal'ai Artifacts around the temple ruins in the Pool of Tears", { pickUp = true })
+    end
+    if D[4145] and D[4145].objectiveMap == nil then
+        D[4145].objectiveMap = Spot(UNG, 0.670, 0.301, "Bloodpetal \226\128\148 Un'Goro Crater", "Kill the Bloodpetal plants in the zone")
+    end
+
+
+
+
+
+
+    if D[4145] and D[4145].objectiveSpots == nil then
+        local plants = D[4145].objectiveMap
+        D[4145].objectiveSpots = {
+            [1] = plants,
+            [2] = Spot(UNG, 0.400, 0.529, "Bloodpetal Trapper \226\128\148 Un'Goro Crater", "Kill the Bloodpetal Trappers here"),
+            [3] = plants,
+            [4] = plants,
+        }
+    end
+    if D[8410] and D[8410].routeBuy == nil then
+        D[8410].routeBuy = { { 7069, "Elemental Air", 1 }, { 7067, "Elemental Earth", 1 }, { 7068, "Elemental Fire", 1 }, { 7070, "Elemental Water", 1 } }
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -9269,9 +9535,124 @@ do
 
 
 
+
     Steps(4263, {
         [4262] = { needsDungeon = true },
     })
+
+
+
+
+
+
+
+
+    if D[4262] then
+        local e = FDJ.DB and FDJ.DB["Blackrock Depths"] and FDJ.DB["Blackrock Depths"].entrance
+        if D[4262].objectiveMap == nil and type(e) == "table" then
+            local t = {}
+            for k, v in pairs(e) do t[k] = v end
+            t.questNamed = true
+            t.noteKey, t.noteArg, t.noteArgDungeon = "ROUTE_PYRON_FIRST", "Blackrock Depths", true
+            D[4262].objectiveMap = t
+        end
+        D[4262].routeReadyBefore = true
+
+
+
+
+        D[4262].routeReadyWith = { 4242, 4322 }
+    end
+
+
+    if D[4242] then D[4242].routeGoBack = "ROUTE_BACK_MORGAN" end
+
+
+
+
+    if D[4361] then D[4361].routeGoBack = "ROUTE_BACK_IF" end
+    if D[4242] then D[4242].routeTripAfter = { "take:4362", "turn:4361" } end
+    local lines = {
+        ROUTE_ELITE_GIANTS = {
+            enUS = "You need to kill lv 52+ elite giants",
+            deDE = "Ihr müsst Elite-Riesen ab Stufe 52 töten",
+            frFR = "Vous devez tuer des géants élites de niveau 52+",
+            esES = "Tienes que matar gigantes élite de nivel 52+",
+            itIT = "Devi uccidere giganti élite di livello 52+",
+            ptBR = "Você precisa matar gigantes de elite de nível 52+",
+            ruRU = "Нужно убивать элитных великанов 52+ уровня",
+            koKR = "52레벨 이상 정예 거인을 처치해야 합니다",
+            zhCN = "你需要击杀52级以上的精英巨人",
+            zhTW = "你需要擊殺52級以上的精英巨人",
+        },
+        ROUTE_BUY_AH = {
+            enUS = "buy at the Auction House",
+            deDE = "im Auktionshaus kaufen",
+            frFR = "à acheter à l'hôtel des ventes",
+            esES = "cómpralo en la casa de subastas",
+            itIT = "da comprare alla casa d'aste",
+            ptBR = "compre na casa de leilões",
+            ruRU = "купите на аукционе",
+            koKR = "경매장에서 구매",
+            zhCN = "在拍卖行购买",
+            zhTW = "在拍賣場購買",
+        },
+        ROUTE_BACK_IF = {
+            enUS = "Go back to Ironforge to turn in %s",
+            deDE = "Geh zurück nach Eisenschmiede und gib %s ab",
+            frFR = "Retournez à Forgefer pour rendre %s",
+            esES = "Vuelve a Forjaz para entregar %s",
+            itIT = "Torna a Ironforge per consegnare %s",
+            ptBR = "Volte a Altaforja para entregar %s",
+            ruRU = "Вернитесь в Стальгорн, чтобы сдать задание «%s»",
+            koKR = "아이언포지로 돌아가서 %s 퀘스트를 완료하세요",
+            zhCN = "返回铁炉堡交付%s",
+            zhTW = "返回鐵爐堡交付%s",
+        },
+        ROUTE_BACK_MORGAN = {
+            enUS = "Go back to Morgan's Vigil to turn in %s",
+            deDE = "Geh zurück nach Morgans Wacht und gib %s ab",
+            frFR = "Retournez au Guet de Morgan pour rendre %s",
+            esES = "Vuelve a la Vigilia de Morgan para entregar %s",
+            itIT = "Torna a Morgan's Vigil per consegnare %s",
+            ptBR = "Volte à Vigília de Morgan para entregar %s",
+            ruRU = "Вернитесь в Дозор Моргана, чтобы сдать задание «%s»",
+            koKR = "모건의 감시탑으로 돌아가서 %s 퀘스트를 완료하세요",
+            zhCN = "返回摩根的岗哨交付%s",
+            zhTW = "返回摩根的崗哨交付%s",
+        },
+        ROUTE_PYRON_FIRST = {
+            enUS = "Get a party for %s and kill Overmaster Pyron before going in",
+            deDE = "Such dir eine Gruppe für %s und töte Übermeister Pyron, bevor du hineingehst",
+            frFR = "Trouvez un groupe pour %s et tuez le Grand seigneur Pyron avant d'entrer",
+            esES = "Busca un grupo para %s y mata al gran maestro Pyron antes de entrar",
+            itIT = "Trova un gruppo per %s e uccidi Overmaster Pyron prima di entrare",
+            ptBR = "Encontre um grupo para %s e mate o Mestre Supremo Piro antes de entrar",
+            ruRU = "Соберите группу в «%s» и убейте подчинителя Пирона, прежде чем войти",
+            koKR = "%s 파티를 구하고, 들어가기 전에 멸망의 파이론을 처치하세요",
+            zhCN = "组队前往%s，进入前先击杀征服者派隆",
+            zhTW = "組隊前往%s，進入前先擊殺征服者派隆",
+        },
+        ROUTE_TURNIN_NOW = {
+            enUS = "You can turn in the quest and pick up the step inside the dungeon",
+            deDE = "Du kannst die Quest abgeben und den Schritt im Dungeon annehmen",
+            frFR = "Vous pouvez rendre la quête et prendre l'étape dans le donjon",
+            esES = "Puedes entregar la misión y recoger el paso dentro de la mazmorra",
+            itIT = "Puoi consegnare la missione e prendere il passo dentro il dungeon",
+            ptBR = "Você pode entregar a missão e pegar a etapa dentro da masmorra",
+            ruRU = "Можно сдать задание и взять этап в подземелье",
+            koKR = "퀘스트를 완료하고 던전 안에서 하는 단계를 받을 수 있습니다",
+            zhCN = "你可以交付任务，并接取地下城内的步骤",
+            zhTW = "你可以交付任務，並接取地城內的步驟",
+        },
+    }
+    for key, texts in pairs(lines) do
+        texts.esMX = texts.esES
+        for locale, text in pairs(texts) do
+            local t = FDJ.Locales and FDJ.Locales[locale]
+            if t and t[key] == nil then t[key] = text end
+        end
+    end
     Steps(4362, {
         [4341] = { needsDungeon = true },
         [4342] = { startsInDungeon = true, needsDungeon = true },
@@ -9313,9 +9694,205 @@ do
                 { 11413, 1, spot = Spot(UNG, 0.320, 0.503, "Nagmara's Filled Vial — Un'Goro Crater",
                     "Use the vial in the crater on top of the hill (click its icon)",
                     { exact = true, clickItem = { 11412, "Nagmara's Vial" } }) },
-                { 11405, 10, spot = Spot(AZS, 0.540, 0.815, "Giant Silver Vein — Azshara", "Kill the giants around here") },
+
+
+
+                { 11405, 10, spot = Spot(AZS, 0.540, 0.815, "Giant Silver Vein — Azshara", "Kill the giants around here",
+                    { noteKey = "ROUTE_ELITE_GIANTS" }) },
             }
             quest.routeRunBuy = { { 8846, "Gromsblood", 4 } }
+        end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    local BS, SG = 1428, 1427
+    local D = FDJ.QUEST_PREREQ_DETAILS or {}
+    local C = FDJ.QUEST_PREREQ_CHAINS or {}
+    local function Spot(m, x, y, label, detail, extra)
+        local spot = { markerType = "location", mapID = m, x = x, y = y, label = label, detail = detail }
+        for k, v in pairs(extra or {}) do spot[k] = v end
+        return spot
+    end
+    local function Steps(questID, flags)
+        for _, step in ipairs(C[questID] or {}) do
+            local f = type(step) == "table" and flags[step.id]
+            if f then
+                for k, v in pairs(f) do if step[k] == nil then step[k] = v end end
+            end
+        end
+    end
+
+    for _, quest in ipairs({ 3907, 7201, 3982, 4003 }) do
+        Steps(quest, { [3906] = { needsDungeon = true } })
+    end
+    if D[3906] then
+        local e = FDJ.DB and FDJ.DB["Blackrock Depths"] and FDJ.DB["Blackrock Depths"].entrance
+        if D[3906].objectiveMap == nil and type(e) == "table" then
+            local t = {}
+            for k, v in pairs(e) do t[k] = v end
+            t.questNamed = true
+            t.noteKey, t.noteArg, t.noteArgDungeon = "ROUTE_PYRON_FIRST", "Blackrock Depths", true
+            D[3906].objectiveMap = t
+        end
+        D[3906].routeReadyBefore = true
+    end
+
+    local inside = {
+        [3981] = { needsDungeon = true },
+        [3982] = { startsInDungeon = true, needsDungeon = true },
+        [4001] = { startsInDungeon = true },
+    }
+    Steps(3982, inside)
+    Steps(4003, inside)
+    if D[4001] then D[4001].routeGoBack = "ROUTE_BACK_ORG" end
+
+    local kos = { [4081] = { needsDungeon = true }, [4082] = { needsDungeon = true } }
+    Steps(4082, kos)
+    Steps(4132, kos)
+
+
+    if D[4121] and D[4121].objectiveMap == nil then
+        local e = FDJ.DB and FDJ.DB["Blackrock Depths"] and FDJ.DB["Blackrock Depths"].entrance
+        local x, y = 0.348, 0.840
+        if type(e) == "table" and e.mapID == SG then x, y = e.x, e.y end
+        D[4121].objectiveMap = Spot(SG, x, y, "Grark Lorkrub \226\128\148 Searing Gorge",
+            "Lead Grark Lorkrub through Blackrock Mountain out into the Searing Gorge, where Lexlort's men wait")
+    end
+
+
+
+
+    if D[4061] and D[4061].objectiveMap == nil then
+        D[4061].objectiveMap = Spot(BS, 0.616, 0.372, "Fractured Elemental Shard \226\128\148 Burning Steppes",
+            "Kill War Reavers", { detailUnder = true })
+    end
+    local lines = {
+        ROUTE_BACK_ORG = {
+            enUS = "Go back to Orgrimmar to turn in %s",
+            deDE = "Geh zurück nach Orgrimmar und gib %s ab",
+            frFR = "Retournez à Orgrimmar pour rendre %s",
+            esES = "Vuelve a Orgrimmar para entregar %s",
+            itIT = "Torna a Orgrimmar per consegnare %s",
+            ptBR = "Volte a Orgrimmar para entregar %s",
+            ruRU = "Вернитесь в Оргриммар, чтобы сдать задание «%s»",
+            koKR = "오그리마로 돌아가서 %s 퀘스트를 완료하세요",
+            zhCN = "返回奥格瑞玛交付%s",
+            zhTW = "返回奧格瑪交付%s",
+        },
+    }
+    for key, texts in pairs(lines) do
+        texts.esMX = texts.esES
+        for locale, text in pairs(texts) do
+            local t = FDJ.Locales and FDJ.Locales[locale]
+            if t and t[key] == nil then t[key] = text end
+        end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    local D = FDJ.QUEST_PREREQ_DETAILS or {}
+    local base = D[4022] and D[4022].map
+    if D[4023] == nil and type(base) == "table" then
+        local cyrus = {}
+        for k, v in pairs(base) do if k ~= "openItem" then cyrus[k] = v end end
+        D[4023] = {
+            level = 54, requires = 52,
+            pickup = D[4022].pickup, turnin = D[4022].turnin,
+            map = cyrus, turninMap = cyrus,
+
+            objectiveMap = cyrus,
+            routeNote = "ROUTE_ELITE_DRAKE",
+        }
+    end
+    for _, dungeon in ipairs({ "Blackrock Depths" }) do
+        local d = FDJ.DB and FDJ.DB[dungeon]
+        for _, quest in ipairs((d and d.quests) or {}) do
+            if quest.id == 4024 and quest.routeChoice == nil then
+                quest.routeChoice = { via = 4023, replaces = 4022, chain = 3441,
+                    key = "ROUTE_ASK_TASTE", yes = "ROUTE_TASTE_CHAIN", no = "ROUTE_TASTE_DRAKE" }
+            end
+        end
+    end
+    local lines = {
+        ROUTE_ASK_TASTE = {
+            enUS = "%s: do you want to do the %s chain, or skip it by killing the elite drake?",
+            deDE = "%s: Möchtest du die Questreihe %s machen oder sie überspringen, indem du den Elitedrachen tötest?",
+            frFR = "%s : voulez-vous faire la suite de quêtes %s, ou la passer en tuant le drake élite ?",
+            esES = "%s: ¿quieres hacer la cadena de misiones %s, o saltártela matando al draco élite?",
+            itIT = "%s: vuoi fare la catena di missioni %s, o saltarla uccidendo il draco élite?",
+            ptBR = "%s: quer fazer a cadeia de missões %s ou pulá-la matando o draco de elite?",
+            ruRU = "«%s»: выполнить цепочку «%s» или пропустить ее, убив элитного дракона?",
+            koKR = "%s: %s 연퀘를 진행하시겠습니까, 아니면 정예 비룡을 처치해서 건너뛰시겠습니까?",
+            zhCN = "%s：你要完成%s任务链，还是击杀精英幼龙跳过它？",
+            zhTW = "%s：你要完成%s任務鏈，還是擊殺精英幼龍跳過它？",
+        },
+        ROUTE_TASTE_CHAIN = {
+            enUS = "Do the chain", deDE = "Questreihe machen", frFR = "Faire la suite", esES = "Hacer la cadena",
+            itIT = "Fai la catena", ptBR = "Fazer a cadeia", ruRU = "Выполнить цепочку", koKR = "연퀘 진행",
+            zhCN = "完成任务链", zhTW = "完成任務鏈",
+        },
+        ROUTE_TASTE_DRAKE = {
+            enUS = "Kill the drake", deDE = "Drachen töten", frFR = "Tuer le drake", esES = "Matar al draco",
+            itIT = "Uccidi il draco", ptBR = "Matar o draco", ruRU = "Убить дракона", koKR = "비룡 처치",
+            zhCN = "击杀幼龙", zhTW = "擊殺幼龍",
+        },
+        ROUTE_ELITE_DRAKE = {
+            enUS = "Kill the level 54 elite drake",
+            deDE = "Tötet den Elitedrachen der Stufe 54",
+            frFR = "Tuez le drake élite de niveau 54",
+            esES = "Mata al draco élite de nivel 54",
+            itIT = "Uccidi il draco élite di livello 54",
+            ptBR = "Mate o draco de elite de nível 54",
+            ruRU = "Убейте элитного дракона 54 уровня",
+            koKR = "54레벨 정예 비룡을 처치하세요",
+            zhCN = "击杀54级精英幼龙",
+            zhTW = "擊殺54級精英幼龍",
+        },
+    }
+    for key, texts in pairs(lines) do
+        texts.esMX = texts.esES
+        for locale, text in pairs(texts) do
+            local t = FDJ.Locales and FDJ.Locales[locale]
+            if t and t[key] == nil then t[key] = text end
         end
     end
 end
@@ -9353,6 +9930,176 @@ do
         if t and t.ONY_KILL_DRAKKISATH == nil then t.ONY_KILL_DRAKKISATH = text end
     end
 end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    local D = FDJ.QUEST_PREREQ_DETAILS or {}
+    local C = FDJ.QUEST_PREREQ_CHAINS or {}
+    local function Steps(questID, flags)
+        for _, step in ipairs(C[questID] or {}) do
+            local f = type(step) == "table" and flags[step.id]
+            if f then
+                for k, v in pairs(f) do if step[k] == nil then step[k] = v end end
+            end
+        end
+    end
+    Steps(5081, {
+        [5001] = { startsInDungeon = true, needsDungeon = true },
+        [5002] = { startsInDungeon = true },
+    })
+    if D[5002] then D[5002].routeGoBack = "ROUTE_BACK_MORGAN" end
+    if D[5001] and D[5001].warning == nil then
+        D[5001].warning = "Don't kill War Master Voone, Highlord Omokk or Overlord Wyrmthalak before you have Maxwell's Mission"
+    end
+    local lbrs = FDJ.DB and FDJ.DB["Lower Blackrock Spire"]
+
+
+    if lbrs and lbrs.routeDoorNote == nil then lbrs.routeDoorNote = { quest = 5081, key = "ROUTE_LBRS_GENERALS" } end
+    for _, quest in ipairs((lbrs and lbrs.quests) or {}) do
+
+
+
+        if quest.id == 5081 and quest.routeSkipStops == nil then quest.routeSkipStops = { "turn:5002", "take:5081" } end
+
+
+        if quest.id == 4866 and quest.routeSkipStops == nil then
+            quest.routeSkipStops, quest.routeSkipDoor, quest.routeOutReady = { "turn:4866" }, true, true
+        end
+        if quest.id == 4866 and quest.turninMap == nil then
+            local own = FDJ.QUEST_START_MAPS and FDJ.QUEST_START_MAPS[4866]
+            if type(own) == "table" and own.mapID then
+                local t = {}
+                for k, v in pairs(own) do t[k] = v end
+                t.noteKey = "ROUTE_MILK_POISONED"
+                quest.turninMap = t
+            end
+        end
+    end
+    local lines = {
+        ROUTE_MILK_POISONED = {
+            enUS = "Hurry to Ragged John while you are still poisoned: don't let anyone cleanse it",
+            deDE = "Beeil dich zu Ragged John, solange du noch vergiftet bist: lass es von niemandem entfernen",
+            frFR = "Dépêchez-vous d'aller voir Ragged John tant que vous êtes empoisonné : ne laissez personne vous en guérir",
+            esES = "Corre hacia Ragged John mientras sigas envenenado: no dejes que nadie te lo quite",
+            itIT = "Corri da Ragged John finché sei ancora avvelenato: non farti curare da nessuno",
+            ptBR = "Corra até Ragged John enquanto ainda estiver envenenado: não deixe ninguém remover o veneno",
+            ruRU = "Спешите к Ragged John, пока вы еще отравлены: не позволяйте никому снять яд",
+            koKR = "중독된 상태가 풀리기 전에 Ragged John에게 서둘러 가세요: 누구도 해제하지 않게 하세요",
+            zhCN = "趁你仍然中毒时赶紧去找Ragged John：不要让任何人为你驱毒",
+            zhTW = "趁你仍然中毒時趕緊去找Ragged John：不要讓任何人為你驅毒",
+        },
+    }
+    for key, texts in pairs(lines) do
+        texts.esMX = texts.esES
+        for locale, text in pairs(texts) do
+            local t = FDJ.Locales and FDJ.Locales[locale]
+            if t and t[key] == nil then t[key] = text end
+        end
+    end
+
+
+    local warn = {
+        deDE = "Töte Kriegsmeister Voone, Hochlord Omokk und Oberanführer Wyrmthalak erst, wenn du Maxwells Mission hast",
+        frFR = "Ne tuez pas le Maître de guerre Voone, le Généralissime Omokk ni le Seigneur Wyrmthalak avant d'avoir la Mission de Maxwell",
+        esES = "No mates al Maestro de guerra Voone, al Alto Señor Omokk ni al Señor Supremo Vermiothalak antes de tener La misión de Maxwell",
+        itIT = "Non uccidere War Master Voone, Highlord Omokk o Overlord Wyrmthalak prima di avere Maxwell's Mission",
+        ptBR = "Não mate o Senhor da Guerra Voone, o Grão-lorde Omokk nem o Lorde Supremo Wyrmthalak antes de ter A Missão de Maxwell",
+        ruRU = "Не убивайте Воеводу Вуна, Вождя Омокка и Властителя Змейталака, пока у вас нет задания «Задание Максвелла»",
+        koKR = "맥스웰의 임무를 받기 전에는 대장군 부네, 대군주 오모크, 대군주 웜타라크를 처치하지 마세요",
+        zhCN = "在接到麦克斯韦尔的任务之前，不要击杀指挥官沃恩、欧莫克大王或维姆萨拉克",
+        zhTW = "在接到麥克斯韋爾的任務之前，不要擊殺指揮官沃恩、歐莫克大王或維姆薩拉克",
+    }
+    warn.esMX = warn.esES
+    for locale, text in pairs(warn) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t and t.ROUTE_LBRS_GENERALS == nil then t.ROUTE_LBRS_GENERALS = text end
+    end
+    if FDJ.Locales and FDJ.Locales.enUS and FDJ.Locales.enUS.ROUTE_LBRS_GENERALS == nil then
+        FDJ.Locales.enUS.ROUTE_LBRS_GENERALS = D[5001] and D[5001].warning or "Don't kill War Master Voone, Highlord Omokk or Overlord Wyrmthalak before you have Maxwell's Mission"
+    end
+    for lang, text in pairs(warn) do
+        local content = FDJ.ContentLocales and FDJ.ContentLocales[lang]
+        if content then
+            content.quests = content.quests or {}
+            local q = content.quests[5001] or {}
+            content.quests[5001] = q
+            if q.warning == nil then q.warning = text end
+        end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    local lbrs = FDJ.DB and FDJ.DB["Lower Blackrock Spire"]
+    local LEXLORT = { mapID = 1418, x = 0.058, y = 0.474, label = "Lexlort \226\128\148 Badlands", targetName = "Lexlort" }
+    for _, quest in ipairs((lbrs and lbrs.quests) or {}) do
+        if quest.id == 4982 and quest.routeFollow == nil then
+            quest.routeFollow = { Horde = { id = 4983, name = "Bijou's Reconnaissance Report", turnin = LEXLORT } }
+        end
+    end
+    if lbrs and type(lbrs.routeDoorNote) == "table" and lbrs.routeDoorNote.faction == nil then
+        lbrs.routeDoorNote.faction = "Alliance"
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    FDJ.ARROW_BEYOND = FDJ.ARROW_BEYOND or {}
+    local ROCK = { mapID = 1428, x = 0.2896, y = 0.2893 }
+    local depths = { area = 25, centre = ROCK, radius = 255,
+        { mapID = 1428, x = 0.2896, y = 0.2893, reach = 14 },
+        { mapID = 1427, x = 0.3214, y = 0.9469, reach = 22 },
+        { mapID = 1427, x = 0.2681, y = 0.7256 } }
+    local spire = { area = 25, centre = ROCK, radius = 255,
+        { mapID = 1427, x = 0.4051, y = 0.9594 } }
+    FDJ.ARROW_BEYOND[string.format("%s|%.4f|%.4f", "1427", 0.348, 0.840)] = {
+        ["Blackrock Depths"] = depths, ["Lower Blackrock Spire"] = spire, ["Upper Blackrock Spire"] = spire,
+    }
+end
+
 
 
 
@@ -9874,8 +10621,30 @@ end
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 do
     local C = FDJ.QUEST_PREREQ_CHAINS or {}
+    local D = FDJ.QUEST_PREREQ_DETAILS or {}
     local function Door(dungeon)
         local e = FDJ.DB and FDJ.DB[dungeon] and FDJ.DB[dungeon].entrance
         if type(e) ~= "table" then return nil end
@@ -9904,13 +10673,95 @@ do
             end
         end
     end
+    local function Flags(questID, list)
+        for stepID, flags in pairs(list) do
+            local step = Own(questID, stepID)
+            if step then for k, v in pairs(flags) do if step[k] == nil then step[k] = v end end end
+        end
+    end
     local function Places(questID, list)
         for stepID, places in pairs(list) do
             local step = Own(questID, stepID)
             if step and step.details == nil then step.details = places end
         end
     end
-    local LBRS, UBRS = "Lower Blackrock Spire", "Upper Blackrock Spire"
+    local function Quests(dungeon, fn)
+        for _, quest in ipairs((FDJ.DB and FDJ.DB[dungeon] and FDJ.DB[dungeon].quests) or {}) do
+            if type(quest) == "table" and quest.id then fn(quest) end
+        end
+    end
+    local function Ask(dungeon, questID, other, stepID)
+        Quests(dungeon, function(quest)
+            if quest.id == questID and quest.routeAsk == nil then
+                quest.routeAsk = { other, stepID }
+                quest.routeSkipNow = true
+            end
+        end)
+    end
+    local function AskChain(dungeon, questID, key)
+        Quests(dungeon, function(quest)
+            if quest.id == questID and quest.routeAsk == nil then
+                quest.routeAsk = { chainKey = key, [2] = questID, only = dungeon }
+                quest.routeAskChain = { dungeon = dungeon }
+            end
+        end)
+    end
+    local LBRS, UBRS, BRD = "Lower Blackrock Spire", "Upper Blackrock Spire", "Blackrock Depths"
+    local LIVING, UNDEAD, SCHOLO = "Stratholme: Living", "Stratholme: Undead", "Scholomance"
+
+
+    Places(391, { [373] = { dropMap = Door("The Deadmines") } })
+    Ask("The Stockade", 391, "The Deadmines", 373)
+
+
+    Flags(5384, { [5382] = { needsDungeon = true }, [5515] = { needsDungeon = true } })
+    Flags(5515, { [5382] = { needsDungeon = true } })
+    Flags(5466, { [5382] = { needsDungeon = true }, [5515] = { needsDungeon = true }, [5384] = { needsDungeon = true } })
+    Places(5466, { [5463] = { objectiveMap = Door(UNDEAD) } })
+    Ask(SCHOLO, 5466, UNDEAD, 5463)
+    Places(4771, { [4734] = { objectiveMap = Door(UBRS) }, [4735] = { objectiveMap = Door(UBRS) } })
+    Ask(SCHOLO, 4771, UBRS, 4734)
+    Places(7647, { [7643] = { objectiveMap = Door("Dire Maul: West") } })
+    AskChain(SCHOLO, 7647, "ROUTE_CHAIN_PALADIN")
+    Places(97185, { [97182] = { objectiveMap = Door("Dire Maul: West") } })
+    AskChain(SCHOLO, 97185, "ROUTE_CHAIN_PALADIN")
+
+
+    Flags(5262, { [5251] = { needsDungeon = true } })
+    Places(5263, { [5251] = { objectiveMap = Door(LIVING) }, [5262] = { map = Door(LIVING) } })
+    Ask(UNDEAD, 5263, LIVING, 5251)
+    Places(5213, { [5212] = { objectiveMap = Door(LIVING) } })
+    Ask(UNDEAD, 5213, LIVING, 5212)
+    Places(5463, { [5382] = { objectiveMap = Door(SCHOLO) }, [5515] = { objectiveMap = Door(SCHOLO) }, [5384] = { objectiveMap = Door(SCHOLO) } })
+    Ask(UNDEAD, 5463, SCHOLO, 5382)
+
+
+    Flags(4735, { [4734] = { needsDungeon = true } })
+    Places(5102, { [5089] = { dropMap = Door(LBRS) } })
+    Ask(UBRS, 5102, LBRS, 5089)
+    Places(4974, { [4903] = { objectiveMap = Door(LBRS) } })
+    Ask(UBRS, 4974, LBRS, 4903)
+
+
+    Places(4788, { [3528] = { objectiveMap = Door("Sunken Temple") } })
+    Ask(LBRS, 4788, "Sunken Temple", 3528)
+
+    Places(6502, {
+        [4242] = { map = Door(BRD) },
+        [4264] = { dropMap = Door(BRD) },
+        [4282] = { map = Door(BRD) },
+        [4322] = { map = Door(BRD) },
+    })
+    AskChain(UBRS, 6502, "ATTUNE_ONYXIA")
+
+
+    Places(6569, { [4903] = { objectiveMap = Door(LBRS) } })
+    Flags(6569, { [4974] = { needsDungeon = true } })
+
+
+
+
+
     local function Ember()
         local t = { mapID = 1445, x = 0.562, y = 0.880, label = "Emberstrife \226\128\148 Dustwallow Marsh", targetName = "Emberstrife" }
         t.equipItem = { 16787, "Amulet of Draconic Subversion" }
@@ -9927,9 +10778,134 @@ do
         [6585] = { objectiveMap = Spot(1437, 0.818, 0.482, "Axtroz \226\128\148 Wetlands", "Axtroz", true), map = Ember(), turninMap = Ember() },
         [6601] = { map = Ember() },
     })
+    Flags(6602, { [4974] = { needsDungeon = true }, [6569] = { needsDungeon = true } })
+    Quests(UBRS, function(quest)
+        if (quest.id == 6569 or quest.id == 6602) and quest.routeAsk == nil then
+            quest.routeAsk = { chainKey = "ATTUNE_ONYXIA", [2] = quest.id, only = UBRS }
+        end
+    end)
+
+
+    Flags(78307, { [78261] = { needsDungeon = true } })
+    Places(78699, { [78261] = { objectiveMap = Door("Shadowfang Keep") } })
+    Flags(78699, { [78676] = { needsDungeon = true } })
+    Ask("Scarlet Monastery: Graveyard", 78699, "Shadowfang Keep", 78261)
+
+
+    Flags(98824, { [95810] = { startsInDungeon = true, needsDungeon = true } })
+
+
+    Flags(2948, { [2945] = { startsInDungeon = true }, [2947] = { needsDungeon = true } })
+
+
+
+
+
+
+
+
+
+
+
+
+
+    local TUNNEL = { markerType = "location", mapID = 1440, x = 0.137, y = 0.135, label = "Blackfathom Tide Priestess \226\128\148 Ashenvale",
+        goalNear = 30, goalKeep = 200 }
+    do
+        local note = {}
+        for k, v in pairs(TUNNEL) do note[k] = v end
+        note.goalDrop = { item = { 16790, "Damp Note" }, npc = 4802, mob = "Blackfathom Tide Priestess" }
+        Places(6565, { [6564] = { dropMap = note } })
+
+
+
+
+
+        local gems = {}
+        for k, v in pairs(TUNNEL) do gems[k] = v end
+        gems.label = "Sapphire of Aku'Mai \226\128\148 Ashenvale"
+        gems.pickUp = true
+        Quests("Blackfathom Deeps", function(quest)
+            if quest.id == 6563 and quest.routeRunInArea == nil then
+                quest.routeRunInArea = { Horde = { spot = gems, noGroup = true } }
+            end
+        end)
+    end
+
+
+
+
+
+
+    if D[6564] and D[6564].routeNote == nil then D[6564].routeNote = "ROUTE_FARM_NOTE_DOOR" end
+    do
+        local texts = {
+            enUS = "Farm the note outside the dungeon entrance", deDE = "Farmt die Notiz vor dem Dungeoneingang",
+            frFR = "Farmez la note devant l'entr\195\169e du donjon", esES = "Farmea la nota fuera de la entrada de la mazmorra",
+            itIT = "Farma la nota fuori dall'ingresso del dungeon", ptBR = "Farme o bilhete fora da entrada da masmorra",
+            ruRU = "\208\148\208\190\208\177\209\131\208\180\209\140\209\130\208\181 \208\183\208\176\208\191\208\184\209\129\208\186\209\131 \208\191\208\181\209\128\208\181\208\180 \208\178\209\133\208\190\208\180\208\190\208\188 \208\178 \208\191\208\190\208\180\208\183\208\181\208\188\208\181\208\187\209\140\208\181",
+            koKR = "\235\141\152\236\160\132 \236\158\133\234\181\172 \235\176\150\236\151\144\236\132\156 \236\170\189\236\167\128\235\165\188 \234\181\172\237\149\152\236\132\184\236\154\148",
+            zhCN = "\229\156\168\229\156\176\228\184\139\229\159\142\229\133\165\229\143\163\229\164\150\229\136\183\229\143\150\228\190\191\230\157\161",
+            zhTW = "\229\156\168\229\156\176\229\159\142\229\133\165\229\143\163\229\164\150\229\136\183\229\143\150\228\190\191\230\162\157",
+        }
+        texts.esMX = texts.esES
+        for locale, text in pairs(texts) do
+            local t = FDJ.Locales and FDJ.Locales[locale]
+            if t and t.ROUTE_FARM_NOTE_DOOR == nil then t.ROUTE_FARM_NOTE_DOOR = text end
+        end
+    end
+
+
+    local function Parts(questID, stepID, places)
+        local d = D[stepID]
+        local list = {}
+        for i, item in ipairs((type(d) == "table" and d.requiredItems) or {}) do
+            local copy = {}
+            for k, v in pairs(item) do copy[k] = v end
+            local p = places[item[1]]
+            if p then copy.map, copy.dungeon = p.map, p.dungeon end
+            list[i] = copy
+        end
+        Places(questID, { [stepID] = { requiredItems = list } })
+    end
+    Parts(1806, 1654, {
+        [6994] = { map = Door("The Deadmines"), dungeon = "The Deadmines" },
+        [6993] = { map = Spot(1432, 0.360, 0.449, "Bailor Stonehand \226\128\148 Thelsamar", "Bailor Stonehand") },
+        [6895] = { map = Door("Shadowfang Keep"), dungeon = "Shadowfang Keep" },
+        [7083] = { map = Spot(1439, 0.374, 0.401, "Thundris Windweaver \226\128\148 Auberdine", "Thundris Windweaver") },
+    })
+    Parts(95140, 95036, {
+        [6994] = { map = Door("The Deadmines"), dungeon = "The Deadmines" },
+        [267361] = { map = Door("Shadowfang Keep"), dungeon = "Shadowfang Keep" },
+        [272448] = { map = Spot(1440, 0.118, 0.345, "Ulric Frostveil \226\128\148 Zoram'gar Outpost", "Ulric Frostveil") },
+    })
+    for _, dungeon in ipairs({ "Blackfathom Deeps", "Shadowfang Keep", "The Deadmines" }) do
+        AskChain(dungeon, 1806, "ROUTE_CHAIN_PALADIN")
+        AskChain(dungeon, 95140, "ROUTE_CHAIN_PALADIN")
+    end
+
+
+    local ORB = { { 6914, "Soran'ruk Fragment", 1, count = 3, dungeon = "Blackfathom Deeps" }, { 6915, "Large Soran'ruk Fragment", 1, dungeon = "Shadowfang Keep" } }
+    Quests("Blackfathom Deeps", function(quest) if quest.id == 1740 and quest.routeParts == nil then quest.routeParts = ORB end end)
+    Quests("Shadowfang Keep", function(quest) if quest.id == 1740 and quest.routeParts == nil then quest.routeParts = ORB end end)
+    Ask("Blackfathom Deeps", 1740, "Shadowfang Keep", 1740)
+    Ask("Shadowfang Keep", 1740, "Blackfathom Deeps", 1740)
+end
+
+
+
+
+
+
+
+
+
+
+
+do
     local page = FDJ.ONYXIA_PAGE and FDJ.DB and FDJ.DB[FDJ.ONYXIA_PAGE]
     if type(page) == "table" and type(page.noArrow) == "table" then page.noArrow.Horde = nil end
-    local e = FDJ.DB and FDJ.DB[UBRS] and FDJ.DB[UBRS].entrance
+    local e = FDJ.DB and FDJ.DB["Upper Blackrock Spire"] and FDJ.DB["Upper Blackrock Spire"].entrance
     for _, quest in ipairs((page and page.quests) or {}) do
         if quest.id == 6602 and type(e) == "table" then
             if quest.objectiveMap == nil then
@@ -9937,10 +10913,10 @@ do
                 for k, v in pairs(e) do door[k] = v end
                 door.markerType = door.markerType or "dungeon"
                 door.questNamed = true
-                door.noteKey, door.noteArg, door.noteArgDungeon = "ONY_KILL_DRAKKISATH", UBRS, true
+                door.noteKey, door.noteArg, door.noteArgDungeon = "ONY_KILL_DRAKKISATH", "Upper Blackrock Spire", true
                 quest.objectiveMap = door
             end
-            quest.logNoteKey, quest.logNoteDungeon = "ONY_KILL_DRAKKISATH", UBRS
+            quest.logNoteKey, quest.logNoteDungeon = "ONY_KILL_DRAKKISATH", "Upper Blackrock Spire"
         end
     end
 end
@@ -10110,6 +11086,138 @@ end
 
 
 
+
+
+do
+    local W = 1436
+    local function Spot(x, y, label, detail, extra)
+        local spot = { markerType = "location", mapID = W, x = x, y = y, label = label, detail = detail }
+        for k, v in pairs(extra or {}) do spot[k] = v end
+        return spot
+    end
+    local D = FDJ.QUEST_PREREQ_DETAILS or {}
+    local WELL = "Use the Well Water Sample Kit at the well"
+
+
+
+
+
+    local KIT = { exact = true, clickItem = { 254545, "Well Water Sample Kit" }, clickNear = 60,
+        hintKey = "ARROW_USE_WELL_KIT", hintNear = 60 }
+    if D[92742] and D[92742].objectiveSpots == nil then
+        D[92742].objectiveSpots = {
+            [1] = Spot(0.566, 0.187, "Jansen Stead well \226\128\148 Westfall", WELL, KIT),
+            [2] = Spot(0.461, 0.381, "Molsen Farm well \226\128\148 Westfall", WELL, KIT),
+        }
+    end
+    local kitLines = {
+        enUS = "Use the Well Water Sample Kit",
+        deDE = "Benutze das Set für Brunnenwasserproben",
+        frFR = "Utilisez le kit d'échantillonnage d'eau de puits",
+        esES = "Usa el equipo de muestras de agua de pozo",
+        itIT = "Usa il Kit per Campioni d'Acqua dei Pozzi",
+        ptBR = "Use o Kit de Amostras de Água de Poço",
+        ruRU = "Используйте набор для взятия образцов колодезной воды",
+        koKR = "우물물 표본 채취 도구를 사용하세요",
+        zhCN = "使用井水采样工具包",
+        zhTW = "使用井水採樣工具包",
+    }
+    kitLines.esMX = kitLines.esES
+    for locale, text in pairs(kitLines) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t and t.ARROW_USE_WELL_KIT == nil then t.ARROW_USE_WELL_KIT = text end
+    end
+
+
+
+
+
+    if D[92744] and D[92744].objectiveMap == nil then
+        D[92744].objectiveMap = Spot(0.255, 0.484, "Longshore murlocs \226\128\148 Westfall", "Kill the murlocs along the shore here for their gills", { goalAt = 60 })
+    end
+    if D[92745] and D[92745].objectiveSpots == nil then
+        D[92745].objectiveSpots = {
+            [1] = Spot(0.453, 0.203, "Jangolode Mine \226\128\148 Westfall", "Kill the Kobold Diggers inside the mine", { goalAt = 90 }),
+            [2] = Spot(0.300, 0.481, "Gold Coast Quarry \226\128\148 Westfall", "Kill the Riverpaw Miners in the quarry's tunnels", { goalAt = 90 }),
+        }
+    end
+    if D[92747] and D[92747].objectiveMap == nil then
+        D[92747].objectiveMap = Spot(0.432, 0.688, "Moonbrook \226\128\148 Westfall", "Open the glowing yellow tool chests in Moonbrook's houses", { pickUp = true, goalAt = 100 })
+    end
+
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local TEXT = {
+        ["Westfall"] = { "Westfall", "Marche de l'Ouest", "Páramos de Poniente", "Marche Occidentali", "Cerro Oeste",
+            "Западный Край", "서부 몰락지대", "西部荒野", "西部荒野" },
+        ["Jansen Stead well"] = { "Brunnen auf Jansens Hof", "Puits de la ferme des Jansen", "Pozo de la Finca de Jansen",
+            "Pozzo della Fattoria Jansen", "Poço do Sítio dos Jansen", "Колодец во владении Янсена", "얀센 농장 우물",
+            "贾森农场的水井", "賈森農場的水井" },
+        ["Molsen Farm well"] = { "Brunnen auf Molsens Hof", "Puits de la ferme des Molsen", "Pozo de la Granja de Molsen",
+            "Pozzo della Fattoria Molsen", "Poço da Fazenda dos Peçanha", "Колодец на ферме Мольсена", "몰센 농장 우물",
+            "莫尔森农场的水井", "莫爾森農場的水井" },
+        ["Longshore murlocs"] = { "Murlocs von Longshore", "Murlocs de Longrivage", "Múrlocs de Playa Larga",
+            "Murloc di Lungacosta", "Murlocs da Praia Grande", "Мурлоки Бескрайнего берега", "기나긴 해안 멀록",
+            "长岸鱼人", "長岸魚人" },
+        ["Jangolode Mine"] = { "Jangoschacht", "Mine Veine-de-Jango", "Mina de Jango", "Miniera di Jango", "Mina Veiojango",
+            "Рудник Янго", "장고로드 광산", "詹戈洛德矿洞", "詹戈洛德礦洞" },
+        ["Gold Coast Quarry"] = { "Goldküstensteinbruch", "Carrière de la côte de l'Or", "Mina de la Costa del Oro",
+            "Cava della Costa d'Oro", "Pedreira Costa Dourada", "Прииск на Золотом Берегу", "황금해안 채석장",
+            "金海岸矿洞", "金海岸礦洞" },
+        ["Moonbrook"] = { "Mondbruch", "Ruisselune", "Arroyo de la Luna", "Riva del Lago", "Arroio da Lua",
+            "Луноречье", "문브룩", "月溪镇", "月溪鎮" },
+        [WELL] = { "Benutzt das Set für Brunnenwasserproben am Brunnen", "Utilisez le kit d'échantillonnage d'eau de puits sur le puits",
+            "Usa el equipo de muestras de agua de pozo en el pozo", "Usa il Kit per Campioni d'Acqua dei Pozzi al pozzo",
+            "Use o Kit de Amostras de Água de Poço no poço", "Используйте набор для взятия образцов колодезной воды у колодца",
+            "우물에서 우물물 표본 채취 도구를 사용하세요", "在水井旁使用井水采样工具包", "在水井旁使用井水採樣工具包" },
+        ["Kill the murlocs along the shore here for their gills"] = { "Tötet hier die Murlocs an der Küste für ihre Kiemen",
+            "Tuez les murlocs le long de la côte ici pour leurs branchies", "Mata a los múrlocs de la costa aquí para conseguir sus branquias",
+            "Uccidi i murloc lungo la costa qui per le loro branchie", "Mate os murlocs ao longo da costa aqui para pegar as guelras",
+            "Убивайте мурлоков на побережье здесь ради их жабр", "이곳 해안의 멀록을 처치해 아가미를 모으세요",
+            "在这里的海岸边击杀鱼人，收集它们的鳃", "在這裡的海岸邊擊殺魚人，收集牠們的鰓" },
+        ["Kill the Kobold Diggers inside the mine"] = { "Tötet die Koboldbuddler im Schacht", "Tuez les terrassiers kobold dans la mine",
+            "Acaba con los cavadores kóbolds dentro de la mina", "Uccidi gli scavatori coboldi dentro la miniera",
+            "Mate os Escavadores Kobolds dentro da mina", "Убейте кобольдов-землекопов в руднике",
+            "광산 안의 코볼트 채굴꾼을 처치하세요", "消灭矿洞里的狗头人掘地工", "消滅礦洞裡的狗頭人掘地工" },
+        ["Kill the Riverpaw Miners in the quarry's tunnels"] = { "Tötet die Minenarbeiter der Flusspfoten in den Stollen des Steinbruchs",
+            "Tuez les mineurs Rivepatte dans les galeries de la carrière", "Acaba con los mineros Zarparrío en los túneles de la mina",
+            "Uccidi i minatori Zampafiume nelle gallerie della cava", "Mate os Mineradores Pata Molhada nos túneis da pedreira",
+            "Убейте шахтеров из стаи Речной Лапы в штольнях прииска", "채석장 갱도 안의 갈퀴발 광부를 처치하세요",
+            "消灭矿洞坑道里的河爪矿工", "消滅礦洞坑道裡的河爪礦工" },
+        ["Open the glowing yellow tool chests in Moonbrook's houses"] = { "Öffnet die gelb leuchtenden Werkzeugkisten in den Häusern von Mondbruch",
+            "Ouvrez les coffres à outils jaunes et lumineux dans les maisons de Ruisselune",
+            "Abre las cajas de herramientas amarillas brillantes en las casas de Arroyo de la Luna",
+            "Apri le casse degli attrezzi gialle e luminose nelle case di Riva del Lago",
+            "Abra as caixas de ferramentas amarelas brilhantes nas casas do Arroio da Lua",
+            "Откройте светящиеся желтые ящики с инструментами в домах Луноречья",
+            "문브룩 집들 안에 있는 노랗게 빛나는 공구 상자를 여세요", "打开月溪镇房屋里发光的黄色工具箱", "打開月溪鎮房屋裡發光的黃色工具箱" },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+
+        local had = {}
+        for _, pair in ipairs(content.replacements or {}) do
+            if type(pair) == "table" and type(pair[1]) == "string" then had[pair[1]] = true end
+        end
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil and not had[english] then content.places[english] = list[i] end
+        end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
 do
     FDJ.ARROW_WALLED = FDJ.ARROW_WALLED or {}
     local W = 1436
@@ -10139,6 +11247,228 @@ do
         FDJ.ContentLocales[lang] = content
         content.places = content.places or {}
         if content.places[WAY] == nil then content.places[WAY] = line end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    local chain = FDJ.QUEST_PREREQ_CHAINS and FDJ.QUEST_PREREQ_CHAINS[92753]
+    for _, step in ipairs(type(chain) == "table" and chain or {}) do
+        if step.id == 92750 then step.alongside = true end
+        if step.id == 92752 then step.alsoAfter = { 92749 } end
+    end
+
+
+
+
+
+
+
+    local D = FDJ.QUEST_PREREQ_DETAILS
+    if D and D[92749] and D[92749].routeBuy == nil then D[92749].routeBuy = { { 4358, "Rough Dynamite", 10 } } end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    local D = FDJ.QUEST_PREREQ_DETAILS or {}
+    local function Spot(mapID, x, y, label, extra)
+        local spot = { markerType = "location", mapID = mapID, x = x, y = y, label = label }
+        for k, v in pairs(extra or {}) do spot[k] = v end
+        return spot
+    end
+    if D[142] and D[142].objectiveMap == nil then D[142].objectiveMap = Spot(1436, 0.451, 0.693, "Defias Messenger") end
+    if D[155] and D[155].objectiveMap == nil then D[155].objectiveMap = Spot(1436, 0.4255, 0.7153, "The Defias Traitor") end
+    if D[484] and D[484].objectiveMap == nil then D[484].objectiveMap = Spot(1437, 0.645, 0.716, "Young Wetlands Crocolisk") end
+    if D[277] and D[277].objectiveMap == nil then D[277].objectiveMap = Spot(1437, 0.348, 0.311, "Mosshide Brute") end
+    if D[275] and D[275].objectiveMap == nil then D[275].objectiveMap = Spot(1437, 0.239, 0.327, "Fen Creeper") end
+    if D[5726] and D[5726].objectiveMap == nil then D[5726].objectiveMap = Spot(1411, 0.529, 0.093, "Burning Blade Fanatic") end
+    if D[865] and D[865].objectiveMap == nil then D[865].objectiveMap = Spot(1413, 0.571, 0.519, "Sunscale Scytheclaw") end
+    if D[870] and D[870].objectiveMap == nil then D[870].objectiveMap = Spot(1413, 0.4506, 0.2253, "The Forgotten Pools", { exact = true }) end
+    if D[877] and D[877].objectiveMap == nil then D[877].objectiveMap = Spot(1413, 0.5561, 0.4275, "Bubbling Fissure", { exact = true }) end
+    if D[880] and D[880].objectiveMap == nil then D[880].objectiveMap = Spot(1413, 0.556, 0.430, "Oasis Snapjaw") end
+    if D[5543] and D[5543].objectiveMap == nil then D[5543].objectiveMap = Spot(1423, 0.143, 0.641, "Plaguebat") end
+    if D[5544] and D[5544].objectiveMap == nil then D[5544].objectiveMap = Spot(1423, 0.487, 0.465, "Carrion Grub") end
+    if D[5781] and D[5781].objectiveMap == nil then D[5781].objectiveMap = Spot(1423, 0.239, 0.742, "Mercutio Filthgorger") end
+    if D[5845] and D[5845].objectiveMap == nil then D[5845].objectiveMap = Spot(1423, 0.6253, 0.2681, "Symbol of Lost Honor", { exact = true }) end
+    if D[4726] and D[4726].objectiveMap == nil then D[4726].objectiveMap = Spot(1428, 0.885, 0.324, "Black Broodling") end
+    if D[4809] and D[4809].objectiveMap == nil then D[4809].objectiveMap = Spot(1452, 0.584, 0.21, "Chillwind Ravager") end
+    if D[5461] and D[5461].objectiveMap == nil then D[5461].objectiveMap = Spot(1417, 0.192, 0.665, "Keepsake of Remembrance", { spawns = { { x = 0.1791, y = 0.6941 }, { x = 0.185, y = 0.662 }, { x = 0.194, y = 0.645 }, { x = 0.208, y = 0.658 }, { x = 0.276, y = 0.66 }, { x = 0.293, y = 0.649 }, { x = 0.293, y = 0.628 } } }) end
+    if D[1699] and D[1699].objectiveMap == nil then D[1699].objectiveMap = Spot(1433, 0.1405, 0.2471, "Rethban Caverns", { exact = true }) end
+    if D[96135] and D[96135].objectiveMap == nil then D[96135].objectiveMap = Spot(1441, 0.37, 0.402, "Ravaging Tempest") end
+    if D[79366] and D[79366].objectiveMap == nil then D[79366].objectiveMap = Spot(1441, 0.37, 0.402, "Ravaging Tempest") end
+    if D[7640] and D[7640].objectiveMap == nil then D[7640].objectiveMap = Spot(1423, 0.116, 0.212, "Terrordale Spirit") end
+    if D[7563] and D[7563].objectiveMap == nil then D[7563].objectiveMap = Spot(1452, 0.649, 0.21, "Moontouched Owlbeast") end
+    if D[7624] and D[7624].objectiveMap == nil then D[7624].objectiveMap = Spot(1448, 0.408, 0.484, "Ulathek") end
+    if D[1950] and D[1950].objectiveMap == nil then D[1950].objectiveMap = Spot(1441, 0.796, 0.756, "\"Plucky\" Johnson", { exact = true }) end
+    if D[1954] and D[1954].objectiveMap == nil then D[1954].objectiveMap = Spot(1443, 0.808, 0.785, "Burning Blade Summoner") end
+    if D[276] and D[276].objectiveSpots == nil then D[276].objectiveSpots = { [1] = Spot(1437, 0.593, 0.73, "Mosshide Gnoll"), [2] = Spot(1437, 0.625, 0.684, "Mosshide Mongrel") } end
+    if D[303] and D[303].objectiveSpots == nil then D[303].objectiveSpots = { [1] = Spot(1437, 0.482, 0.169, "Dark Iron Dwarf"), [2] = Spot(1437, 0.468, 0.169, "Dark Iron Tunneler"), [3] = Spot(1437, 0.475, 0.167, "Dark Iron Saboteur"), [4] = Spot(1437, 0.618, 0.267, "Dark Iron Demolitionist") } end
+    if D[356] and D[356].objectiveSpots == nil then D[356].objectiveSpots = { [1] = Spot(1420, 0.762, 0.605, "Bleeding Horror"), [2] = Spot(1420, 0.762, 0.605, "Wandering Spirit") } end
+    if D[5542] and D[5542].objectiveSpots == nil then D[5542].objectiveSpots = { [1] = Spot(1423, 0.172, 0.563, "Plaguehound Runt"), [2] = Spot(1423, 0.472, 0.489, "Plaguehound"), [3] = Spot(1423, 0.439, 0.289, "Frenzied Plaguehound") } end
+    if D[1701] and D[1701].routeGoals == nil then D[1701].routeGoals = { { 6838, 50, spot = Spot(1437, 0.503, 0.619, "Leech Stalker") }, { 6839, 12, spot = Spot(1442, 0.33, 0.721, "Fledgling Chimaera") }, { 6840, 1, spot = Spot(1442, 0.336, 0.747, "Chimaera Matriarch") } } end
+    if D[79358] and D[79358].routeGoals == nil then D[79358].routeGoals = { { 274044, 5, spot = Spot(1418, 0.11, 0.762, "Dustbelcher Mauler") }, { 274045, 5, spot = Spot(1435, 0.613, 0.236, "Lost One Hunter") }, { 274046, 5, spot = Spot(1445, 0.583, 0.123, "Mirefin Murloc") }, { 274047, 5, spot = Spot(1443, 0.314, 0.562, "Maraudine Windchaser") } } end
+    if D[7625] and D[7625].routeGoals == nil then D[7625].routeGoals = { { 18687, 1, spot = Spot(1448, 0.3618, 0.4446, "Ur'dan", { targetName = "Ur'dan" }) } } end
+    if D[7645] and D[7645].routeGoals == nil then D[7645].routeGoals = { { 13724, 20, spot = Spot(1422, 0.4284, 0.8372, "Argent Quartermaster Lightspark", { targetName = "Argent Quartermaster Lightspark" }), name = "Enriched Manna Biscuit", rep = { { faction = 529, name = "Argent Dawn", standing = 5 } } } } end
+
+    if D[79939] and D[79939].routeGoals == nil then D[79939].routeGoals = { { 216956, 1, spot = Spot(1443, 0.527, 0.802, "Burning Blade Summoner", { targetName = "Burning Blade Summoner" }) } } end
+    if D[79361] and D[79361].routeGoals == nil then D[79361].routeGoals = { { 274044, 5, spot = Spot(1418, 0.11, 0.762, "Dustbelcher Mauler") }, { 274045, 5, spot = Spot(1435, 0.613, 0.236, "Lost One Hunter") }, { 274046, 5, spot = Spot(1445, 0.583, 0.123, "Mirefin Murloc") }, { 274047, 5, spot = Spot(1443, 0.314, 0.562, "Maraudine Windchaser") } } end
+    if D[7642] and D[7642].routeBuy == nil then D[7642].routeBuy = { { 14047, "Runecloth", 40 }, { 12360, "Arcanite Bar", 6 }, { 8836, "Arthas' Tears", 10 } } end
+    if D[7646] and D[7646].routeBuy == nil then D[7646].routeBuy = { { 12800, "Azerothian Diamond", 1 }, { 18335, "Pristine Black Diamond", 1 } } end
+    if D[97168] and D[97168].routeBuy == nil then D[97168].routeBuy = { { 12800, "Azerothian Diamond", 1 }, { 18335, "Pristine Black Diamond", 1 } } end
+
+    if D[97176] and D[97176].objectiveMap == nil then D[97176].objectiveMap = Spot(1423, 0.116, 0.212, "Terrordale Spirit") end
+    if D[97179] and D[97179].routeBuy == nil then D[97179].routeBuy = { { 14047, "Runecloth", 40 }, { 12360, "Arcanite Bar", 6 }, { 8836, "Arthas' Tears", 10 } } end
+    if D[97184] and D[97184].routeBuy == nil then D[97184].routeBuy = { { 12800, "Azerothian Diamond", 1 }, { 18335, "Pristine Black Diamond", 1 } } end
+    if D[97186] and D[97186].routeGoals == nil then D[97186].routeGoals = { { 13724, 20, spot = Spot(1422, 0.4284, 0.8372, "Argent Quartermaster Lightspark", { targetName = "Argent Quartermaster Lightspark" }), name = "Enriched Manna Biscuit", rep = { { faction = 529, name = "Argent Dawn", standing = 5 } } } } end
+    if D[7667] and D[7667].routeBuy == nil then D[7667].routeBuy = { { 12800, "Azerothian Diamond", 1 }, { 18335, "Pristine Black Diamond", 1 } } end
+    if D[7626] and D[7626].routeBuy == nil then D[7626].routeBuy = { { 9264, "Elixir of Shadow Power", 10 } } end
+    if D[7627] and D[7627].routeBuy == nil then D[7627].routeBuy = { { 14344, "Large Brilliant Shard", 6 }, { 11370, "Dark Iron Ore", 25 } } end
+    if D[7628] and D[7628].routeBuy == nil then D[7628].routeBuy = { { 15416, "Black Dragonscale", 35 } } end
+    local C = FDJ.QUEST_PREREQ_CHAINS or {}
+    local function Flag(chainID, stepID, key, value)
+        for _, step in ipairs(type(C[chainID]) == "table" and C[chainID] or {}) do
+            if step.id == stepID and step[key] == nil then step[key] = value end
+        end
+    end
+    Flag(4735, 4734, "needsDungeon", true)
+    Flag(96016, 96264, "needsDungeon", true)
+    Flag(79442, 79360, "needsDungeon", true)
+    Flag(7631, 7626, "alongside", true)
+    Flag(7631, 7627, "alongside", true)
+    Flag(7631, 7628, "alongside", true)
+    Flag(7631, 7629, "alsoAfter", { 7625 })
+
+    local NAMES = {
+        ["\"Plucky\" Johnson"] = { deDE = "Eisenherz Johnson", frFR = "Johnson \"le Brave\"", esES = "\"Desplumado\" Johnson", ptBR = "Johnson \"Depenado\"", ruRU = "\"Отчаянный\" Джонсон", koKR = "\"씩씩이\" 존슨", zhCN = "胆大的约翰森", zhTW = "大膽的約翰森" },
+        ["Argent Quartermaster Lightspark"] = { deDE = "Argentumrüstmeister Lightspark", frFR = "Intendant de l'Aube d'argent Lightspark", esES = "Intendente Argenta Destelllo de Luz", ptBR = "Intendente Argênteo Centelhuz", ruRU = "Интендант Искромет из ордена Серебряного Рассвета", koKR = "은빛병참장교 라이트스파크", zhCN = "银色黎明军需官莱斯巴克", zhTW = "銀色黎明軍需官萊斯巴克" },
+        ["Black Broodling"] = { deDE = "Schwarzer Brutling", frFR = "Rejeton noir", esES = "Estirpe negra", ptBR = "Filhote Negro", ruRU = "Детеныш черного дракона", koKR = "검은 새끼용", zhCN = "黑色小龙", zhTW = "黑色小龍" },
+        ["Bleeding Horror"] = { deDE = "Blutender Schrecken", frFR = "Horreur sanguinolente", esES = "Horror sangrante", ptBR = "Horror Sangrento", ruRU = "Кровоточащий ужас", koKR = "피투성이 좀비", zhCN = "可怕的血僵尸", zhTW = "可怕的血殭屍" },
+        ["Bubbling Fissure"] = { zhTW = "冒泡的裂隙", deDE = "Blubbernder Felsspalt", frFR = "Fissure bouillonnante", esES = "Fisura burbujeante", ptBR = "Rachadura Borbulhante", ruRU = "Бурлящая расщелина", koKR = "거품이 나오는 균열", zhCN = "冒泡的裂隙" },
+        ["Burning Blade Fanatic"] = { deDE = "Fanatiker der Burning Blade", frFR = "Fanatique de la Lame ardente", esES = "Fanático Filo Ardiente", ptBR = "Fanático da Lâmina Ardente", ruRU = "Фанатик из клана Пылающего Клинка", koKR = "불타는 칼날단 광신자", zhCN = "火刃狂热者", zhTW = "燃刃狂熱者" },
+        ["Burning Blade Summoner"] = { deDE = "Beschwörer der Burning Blade", frFR = "Invocateur de la Lame ardente", esES = "Invocador Filo Ardiente", ptBR = "Evocador da Lâmina Ardente", ruRU = "Призыватель из клана Пылающего Клинка", koKR = "불타는 칼날단 소환사", zhCN = "火刃召唤师", zhTW = "燃刃召喚師" },
+        ["Carrion Grub"] = { deDE = "Aaslarve", frFR = "Larve putride", esES = "Larva carroñera", ptBR = "Verme Carniceiro", ruRU = "Личинка-падальщик", koKR = "청소부구더기", zhCN = "腐肉虫", zhTW = "腐肉蟲" },
+        ["Chillwind Ravager"] = { deDE = "Eiswindverheerer", frFR = "Ravageur Noroît", esES = "Devastador Viento Gélido", ptBR = "Assolador de Ventogelante", ruRU = "Хладновей-опустошитель", koKR = "갈퀴발톱 서리바람 키메라", zhCN = "冰风破坏者", zhTW = "冰風劫毀者" },
+        ["Chimaera Matriarch"] = { deDE = "Schimärenmatriarchin", frFR = "Matriarche chimère", esES = "Matriarca Quimera", ptBR = "Quimera Matriarca", ruRU = "Химера-матриарх", koKR = "우두머리 키메라", zhCN = "雌奇美拉", zhTW = "雌奇美拉" },
+        ["Dark Iron Demolitionist"] = { deDE = "Demolierer der Dunkeleisenzwerge", frFR = "Démolisseur Sombrefer", esES = "Demoledor Hierro Negro", ptBR = "Demolidor Ferro Negro", ruRU = "Подрывник из клана Черного Железа", koKR = "검은무쇠 폭파병", zhCN = "黑铁爆破手", zhTW = "黑鐵爆破手" },
+        ["Dark Iron Dwarf"] = { deDE = "Dunkeleisenzwerg", frFR = "Nain Sombrefer", esES = "Enano Hierro Negro", ptBR = "Anão Ferro Negro", ruRU = "Дворф из клана Черного Железа", koKR = "검은무쇠 드워프", zhCN = "黑铁矮人", zhTW = "黑鐵矮人" },
+        ["Dark Iron Saboteur"] = { deDE = "Saboteur der Dunkeleisenzwerge", frFR = "Saboteur Sombrefer", esES = "Saboteador Hierro Negro", ptBR = "Sabotador Ferro Negro", ruRU = "Саботажник из клана Черного Железа", koKR = "검은무쇠 투사", zhCN = "黑铁破坏者", zhTW = "黑鐵破壞者" },
+        ["Dark Iron Tunneler"] = { deDE = "Tunnelgräber der Dunkeleisenzwerge", frFR = "Tunnelier Sombrefer", esES = "Tunelador Hierro Negro", ptBR = "Escavador Ferro Negro", ruRU = "Проходчик из клана Черного Железа", koKR = "검은무쇠 채굴꾼", zhCN = "黑铁隧道工", zhTW = "黑鐵隧道工" },
+        ["Defias Messenger"] = { deDE = "Bote der Defias", frFR = "Messager défias", esES = "Mensajero Defias", ptBR = "Mensageiro Défias", ruRU = "Вестник из Братства Справедливости", koKR = "데피아즈단 전령", zhCN = "迪菲亚信使", zhTW = "迪菲亞信差" },
+        ["Dustbelcher Mauler"] = { deDE = "Raufer der Staubspeier", frFR = "Marteleur Crache-poussières", esES = "Destructor Rotapolvo", ptBR = "Espancador Arrota-pó", ruRU = "Изверг из клана Гнилобрюхов", koKR = "먼지목도리일족 싸움꾼", zhCN = "火烟虐待者", zhTW = "火煙虐待者" },
+        ["Fen Creeper"] = { deDE = "Moorkrabbler", frFR = "Rampant des tourbières", esES = "Trepador del cubil", ptBR = "Rastejante do Pântano", ruRU = "Трясинный ползун", koKR = "수렁이끼괴물", zhCN = "沼泽爬行者", zhTW = "沼澤爬行者" },
+        ["Fledgling Chimaera"] = { deDE = "Schimärenjunges", frFR = "Petite chimère", esES = "Quimera Fugalante", ptBR = "Quimera Filhote", ruRU = "Химера-слеток", koKR = "어린 키메라", zhCN = "奇美拉雏兽", zhTW = "奇美拉雛獸" },
+        ["Frenzied Plaguehound"] = { deDE = "Rasender Seuchenhund", frFR = "Chien pestiféré frénétique", esES = "Can de peste demenciado", ptBR = "Cão Pestilento Frenético", ruRU = "Бесноватый чумной пес", koKR = "광포한 역병사냥개", zhCN = "狂怒的瘟疫犬", zhTW = "狂怒的瘟疫犬" },
+        ["Keepsake of Remembrance"] = { zhTW = "巫妖生前的遺物", deDE = "Andenken der Erinnerung", frFR = "Livre du souvenir", esES = "Recuerdo de Evocación", ptBR = "Livro de Recordações", ruRU = "Книга Воспоминаний", koKR = "추억의 유품", zhCN = "巫妖生前的遗物" },
+        ["Leech Stalker"] = { deDE = "Egelpirscher", frFR = "Traqueuse sanguine", esES = "Acechador sanguijuela", ptBR = "Espreitadora Sanguessuga", ruRU = "Ловец-кровопийца", koKR = "긴다리흡혈거미", zhCN = "吸血捕猎者", zhTW = "吸血捕獵者" },
+        ["Lost One Hunter"] = { deDE = "Jäger der Verirrten", frFR = "Chasseur Perdu", esES = "Cazador perdido", ptBR = "Caçador dos Perdidos", ruRU = "Охотник из племени Заблудших", koKR = "드레노어 난민 사냥꾼", zhCN = "失落者猎人", zhTW = "失落者獵人" },
+        ["Maraudine Windchaser"] = { deDE = "Windhetzer der Maraudine", frFR = "Chasse-vent maraudine", esES = "Cazavientos Maraudine", ptBR = "Ventilhã Maraudina", ruRU = "Ветроловка из племени Мародин", koKR = "마라우돈일족 바람전사", zhCN = "玛洛迪逐风者", zhTW = "瑪洛迪逐風者" },
+        ["Mercutio Filthgorger"] = { deDE = "Mercutio Dreckschipper", esES = "Mercutio Comerroña", ptBR = "Mercutio Devorapodre", ruRU = "Меркуцио Грязежор", koKR = "머큐시오 플리스고저", zhCN = "米库提奥·污血", zhTW = "米庫提奧·骯髒吞嚥者" },
+        ["Mirefin Murloc"] = { deDE = "Murloc der Schlammflossen", frFR = "Murloc Aileron boueux", esES = "Múrloc Ancalodo", ptBR = "Murloc Lamapina", ruRU = "Мурлок из племени Болотного Плавника", koKR = "진흙아가미멀록", zhCN = "黑鳍鱼人", zhTW = "黑鰭魚人" },
+        ["Moontouched Owlbeast"] = { deDE = "Mondbestrahlte Eulenbestie", frFR = "Chouettard lunaire", esES = "Lechubestia lunadón", ptBR = "Feruja Lunamarca", ruRU = "Луноподобный совух", koKR = "달빛 깃든 올빼미야수", zhCN = "月光枭兽", zhTW = "月光梟獸" },
+        ["Mosshide Brute"] = { deDE = "Schläger der Moosfelle", frFR = "Brute Poil-moussu", esES = "Tosco Pellejomusgo", ptBR = "Brutamontes Pelemusgo", ruRU = "Громила из стаи Мохошкуров", koKR = "이끼가죽일족 투사", zhCN = "藓皮蛮兵", zhTW = "蘚皮蠻兵" },
+        ["Mosshide Gnoll"] = { deDE = "Gnoll der Moosfelle", frFR = "Gnoll Poil-moussu", esES = "Gnoll Pellejomusgo", ptBR = "Gnoll Pelemusgo", ruRU = "Гнолл из стаи Мохошкуров", koKR = "이끼가죽 놀", zhCN = "藓皮豺狼人", zhTW = "蘚皮豺狼人" },
+        ["Mosshide Mongrel"] = { deDE = "Bastard der Moosfelle", frFR = "Bâtard Poil-moussu", esES = "Bastardo Pellejomusgo", ptBR = "Mestiço Pelemusgo", ruRU = "Полукровка из стаи Мохошкуров", koKR = "이끼가죽일족 싸움꾼", zhCN = "混血藓皮豺狼人", zhTW = "混血蘚皮豺狼人" },
+        ["Oasis Snapjaw"] = { deDE = "Oasenschnappkiefer", frFR = "Gueule d'acier des oasis", esES = "Quijaforte del oasis", ptBR = "Mordelisca do Oásis", ruRU = "Оазисный хрустогрыз", koKR = "오아시스 무쇠턱거북", zhCN = "绿洲钳嘴龟", zhTW = "綠洲鉗嘴龜" },
+        ["Plaguebat"] = { deDE = "Seuchenfledermaus", frFR = "Chauve-souris pestiférée", esES = "Murcipeste", ptBR = "Quiróprago", ruRU = "Чумной нетопырь", koKR = "역병박쥐", zhCN = "瘟疫蝙蝠", zhTW = "瘟疫蝙蝠" },
+        ["Plaguehound"] = { deDE = "Seuchenhund", frFR = "Chien pestiféré", esES = "Can de peste", ptBR = "Cão Pestilento", ruRU = "Чумной пес", koKR = "역병사냥개", zhCN = "瘟疫犬", zhTW = "瘟疫犬" },
+        ["Plaguehound Runt"] = { deDE = "Kleiner Seuchenhund", frFR = "Chien pestiféré chétif", esES = "Cachorro de can de peste", ptBR = "Cão Pestilento Miúdo", ruRU = "Карликовый чумной пес", koKR = "새끼 역병사냥개", zhCN = "瘟疫幼犬", zhTW = "瘟疫幼犬" },
+        ["Ravaging Tempest"] = { deDE = "Tobender Gewittersturm", frFR = "Tempête ravageuse", ruRU = "Неистовый ураган", koKR = "맹렬한 폭풍우", zhCN = "肆虐雷暴", zhTW = "肆虐風暴" },
+        ["Rethban Caverns"] = { deDE = "Rethbanhöhlen", frFR = "Cavernes de Rethban", esES = "Cavernas de Rethban", itIT = "Caverne di Rethban", ptBR = "Cavernas de Rethban", ruRU = "Пещеры Ретбана", koKR = "레스밴 동굴", zhCN = "雷斯班洞穴", zhTW = "雷斯班洞穴" },
+        ["Sunscale Scytheclaw"] = { deDE = "Bluthornsensenklaue", frFR = "Faucheur solécaille", esES = "Segador solescama", ptBR = "Garrafoice Helióscamo", ruRU = "Яркочешуйчатый смертехват", koKR = "갈퀴발톱 열대초원랩터", zhCN = "赤鳞镰爪龙", zhTW = "赤鱗鐮爪龍" },
+        ["Symbol of Lost Honor"] = { zhTW = "失落榮耀的象徵", deDE = "Symbol der verlorenen Ehre", frFR = "Symbole de l'honneur perdu", esES = "Símbolo del Honor Perdido", ptBR = "Símbolo da Honra Perdida", ruRU = "Символ утраченной чести", koKR = "실추된 명예의 상징", zhCN = "失落荣耀的象征" },
+        ["Terrordale Spirit"] = { deDE = "Schreckenstalgeist", frFR = "Esprit de Val-Terreur", esES = "Espíritu del Valle del Terror", ptBR = "Espírito da Várzea do Medo", ruRU = "Дух долины Ужаса", koKR = "테러데일 영혼", zhCN = "恐惧谷的灵魂", zhTW = "恐懼谷的靈魂" },
+        ["The Defias Traitor"] = { deDE = "Der Verräter der Defias", frFR = "Le traître défias", esES = "El Traidor de los Defias", ptBR = "Traidor Défias", ruRU = "Предатель Братства Справедливости", koKR = "데피아즈단 변절자", zhCN = "迪菲亚叛徒", zhTW = "迪菲亞叛徒" },
+        ["The Forgotten Pools"] = { deDE = "Die Vergessenen Teiche", frFR = "Les bassins oubliés", esES = "Las Pozas Olvidadas", itIT = "Pozze Dimenticate", ptBR = "As Poças Esquecidas", ruRU = "Забытые пруды", koKR = "잊혀진 웅덩이", zhCN = "遗忘之池", zhTW = "遺忘之池" },
+        ["Ulathek"] = { ruRU = "Улатек", koKR = "울라텍", zhCN = "乌拉泰克", zhTW = "烏拉泰克" },
+        ["Ur'dan"] = { ruRU = "Ур'дан", koKR = "우르단", zhCN = "乌尔丹", zhTW = "烏爾丹" },
+        ["Wandering Spirit"] = { deDE = "Wandernder Geist", frFR = "Esprit vagabond", esES = "Espíritu deambulante", ptBR = "Espírito Errante", ruRU = "Странствующий дух", koKR = "떠도는 영혼", zhCN = "游荡的幽灵", zhTW = "遊蕩的幽靈" },
+        ["Young Wetlands Crocolisk"] = { deDE = "Junger Sumpflandkrokilisk", frFR = "Jeune crocilisque des Paluns", esES = "Crocolisco joven de Los Humedales", ptBR = "Crocolisco do Pantanal Jovem", ruRU = "Молодой болотный кроколиск", koKR = "새끼 습지악어", zhCN = "湿地鳄鱼幼崽", zhTW = "小濕地鱷魚" },
+    }
+
+    local IT = {
+        ["\"Plucky\" Johnson"] = "\"Intrepido\" Johnson",
+        ["Argent Quartermaster Lightspark"] = "Furiere d'Argento Lightspark",
+        ["Black Broodling"] = "Cucciolo di Drago Nero",
+        ["Bleeding Horror"] = "Orrore Sanguinante",
+        ["Bubbling Fissure"] = "Fessura Gorgogliante",
+        ["Burning Blade Fanatic"] = "Fanatico della Lama Ardente",
+        ["Burning Blade Summoner"] = "Evocatore della Lama Ardente",
+        ["Carrion Grub"] = "Larva Necrofaga",
+        ["Chillwind Ravager"] = "Devastatore Ventogelido",
+        ["Chimaera Matriarch"] = "Matriarca Chimera",
+        ["Dark Iron Demolitionist"] = "Demolitore Ferroscuro",
+        ["Dark Iron Dwarf"] = "Nano Ferroscuro",
+        ["Dark Iron Saboteur"] = "Sabotatore Ferroscuro",
+        ["Dark Iron Tunneler"] = "Scavatunnel Ferroscuro",
+        ["Defias Messenger"] = "Messaggero Defias",
+        ["Dustbelcher Mauler"] = "Massacratore Sputapolvere",
+        ["Fen Creeper"] = "Strisciante degli Acquitrini",
+        ["Fledgling Chimaera"] = "Chimera Giovane",
+        ["Frenzied Plaguehound"] = "Segugio della Piaga Frenetico",
+        ["Keepsake of Remembrance"] = "Cimelio del Ricordo",
+        ["Leech Stalker"] = "Predatore Sanguisuga",
+        ["Lost One Hunter"] = "Cacciatore Perduto",
+        ["Maraudine Windchaser"] = "Inseguivento Maraudine",
+        ["Mercutio Filthgorger"] = "Mercutio Divoralerciume",
+        ["Mirefin Murloc"] = "Murloc Pinnafango",
+        ["Moontouched Owlbeast"] = "Gufobestia Lunare",
+        ["Mosshide Brute"] = "Bruto Pelomuschio",
+        ["Mosshide Gnoll"] = "Gnoll Pelomuschio",
+        ["Mosshide Mongrel"] = "Bastardo Pelomuschio",
+        ["Oasis Snapjaw"] = "Azzannatrice dell'Oasi",
+        ["Plaguebat"] = "Pipistrello della Piaga",
+        ["Plaguehound"] = "Segugio della Piaga",
+        ["Plaguehound Runt"] = "Cucciolo di Segugio della Piaga",
+        ["Ravaging Tempest"] = "Tempesta Devastante",
+        ["Sunscale Scytheclaw"] = "Falciartiglio Squamasole",
+        ["Symbol of Lost Honor"] = "Simbolo dell'Onore Perduto",
+        ["Terrordale Spirit"] = "Spirito della Valle del Terrore",
+        ["The Defias Traitor"] = "Il Traditore Defias",
+        ["Wandering Spirit"] = "Spirito Errante",
+        ["Young Wetlands Crocolisk"] = "Giovane Crocolisco delle Paludi",
+    }
+    for english, text in pairs(IT) do if NAMES[english] and NAMES[english].itIT == nil then NAMES[english].itIT = text end end
+    if NAMES["Ravaging Tempest"] then NAMES["Ravaging Tempest"].esES = NAMES["Ravaging Tempest"].esES or "Tempestad devastadora"; NAMES["Ravaging Tempest"].ptBR = NAMES["Ravaging Tempest"].ptBR or "Tempestade Devastadora" end
+    NAMES["Rethban Caverns"].esMX = nil
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for english, list in pairs(NAMES) do
+        for lang, text in pairs(list) do
+            local content = FDJ.ContentLocales[lang] or {}
+            FDJ.ContentLocales[lang] = content
+            content.places = content.places or {}
+            if content.places[english] == nil then content.places[english] = text end
+            if lang == "esES" then
+                local mx = FDJ.ContentLocales.esMX or {}
+                FDJ.ContentLocales.esMX = mx
+                mx.places = mx.places or {}
+                if mx.places[english] == nil then mx.places[english] = text end
+            end
+        end
     end
 end
 
@@ -10257,6 +11587,279 @@ end
 
 
 
+
+
+
+
+
+
+
+
+do
+    FDJ.ROUTE_DROP_KILL = FDJ.ROUTE_DROP_KILL or {}
+    local K = FDJ.ROUTE_DROP_KILL
+    K["1411|0.5290|0.0930"] = { text = "Kill Burning Blade orcs" }
+    K["1413|0.4450|0.7050"] = { "Silithid Swarmer", "Silithid Creeper", "Silithid Grub" }
+    K["1413|0.5560|0.4300"] = { "Oasis Snapjaw", "Oasis Snapjaw Hatchling" }
+    K["1413|0.4850|0.9560"] = { "Ambassador Malcin" }
+    K["1413|0.5710|0.5190"] = { "Sunscale Scytheclaw" }
+    K["1418|0.1100|0.7620"] = { "Dustbelcher Mauler", "Dustbelcher Wyrmhunter", "Dustbelcher Shaman" }
+    K["1418|0.1620|0.5860"] = { "Elder Crag Coyote", "Giant Buzzard" }
+    K["1418|0.3900|0.1970"] = { "Magregan Deepshadow" }
+    K["1418|0.4210|0.2890"] = { "Ambassador Infernus" }
+    K["1418|0.4730|0.1200"] = { "Shadowforge Digger", "Shadowforge Surveyor", "Shadowforge Ruffian" }
+    K["1422|0.3340|0.6140"] = { "Venom Mist Lurker", "Carrion Vulture" }
+    K["1422|0.3650|0.6360"] = { "Diseased Black Bear", "Carrion Vulture" }
+    K["1422|0.4450|0.6850"] = { "Skeletal Acolyte", "Skeletal Executioner", "Skeletal Warlord" }
+    K["1422|0.5080|0.8050"] = { "Slavering Ghoul", "Skeletal Flayer", "Skeletal Sorcerer" }
+    K["1423|0.2390|0.7420"] = { "Mercutio Filthgorger" }
+    K["1423|0.4870|0.4650"] = { "Carrion Grub" }
+    K["1424|0.3010|0.5470"] = { "Hillsbrad Miner" }
+    K["1425|0.3200|0.7200"] = { "Witherbark Broodguard" }
+    K["1427|0.2230|0.3380"] = { "Twilight Fire Guard", "Twilight Dark Shaman" }
+    K["1427|0.4100|0.3650"] = { "Slave Worker", "Dark Iron Taskmaster", "Dark Iron Slaver" }
+    K["1427|0.5150|0.4550"] = { "Magma Elemental", "Blazing Elemental" }
+    K["1428|0.6160|0.3720"] = { "War Reaver", "Greater Obsidian Elemental" }
+    K["1433|0.6320|0.5570"] = { "Blackrock Sentry", "Blackrock Shadowcaster", "Blackrock Hunter" }
+    K["1434|0.2250|0.2560"] = { "Brinescale Skirmisher" }
+    K["1434|0.4470|0.1040"] = { "Kurzen Medicine Man", "Kurzen Witch Doctor", "Kurzen Headshrinker" }
+    K["1434|0.4590|0.3640"] = { "Skullsplitter Mystic", "Skullsplitter Witch Doctor" }
+    K["1435|0.6130|0.2360"] = { "Lost One Hunter", "Lost One Muckdweller", "Lost One Cook" }
+    K["1436|0.2550|0.4840"] = { "Murloc Warrior", "Murloc Hunter", "Murloc Oracle" }
+    K["1436|0.4510|0.6930"] = { "Defias Messenger" }
+    K["1437|0.3480|0.3110"] = { "Mosshide Brute", "Mosshide Trapper", "Mosshide Fenrunner" }
+    K["1437|0.5030|0.6190"] = { "Leech Stalker", "Cave Stalker" }
+    K["1437|0.6450|0.7160"] = { "Young Wetlands Crocolisk" }
+    K["1440|0.8900|0.7700"] = { "Mannoroc Lasher", "Searing Infernal", "Felguard" }
+    K["1441|0.1050|0.2300"] = { "Rok'Alim the Pounder" }
+    K["1441|0.2660|0.5580"] = { "Grenka Bloodscreech" }
+    K["1441|0.3700|0.4020"] = { "Ravaging Tempest" }
+    K["1442|0.3300|0.7210"] = { "Fledgling Chimaera" }
+    K["1442|0.3360|0.7470"] = { "Chimaera Matriarch" }
+    K["1442|0.7300|0.6020"] = { "Windshear Digger", "Windshear Overlord", "Windshear Geomancer" }
+    K["1443|0.3140|0.5620"] = { "Maraudine Windchaser", "Maraudine Mauler", "Maraudine Wrangler" }
+    K["1443|0.5270|0.8020"] = { "Burning Blade Summoner" }
+    K["1443|0.8080|0.7850"] = { "Burning Blade Summoner" }
+    K["1444|0.5370|0.4800"] = { "Grizzled Ironfur Bear", "Ironfur Bear" }
+    K["1444|0.5850|0.5870"] = { "Groddoc Ape" }
+    K["1445|0.5830|0.1230"] = { "Mirefin Murloc", "Mirefin Warrior", "Mirefin Coastrunner" }
+    K["1446|0.4540|0.3850"] = { "Fire Roc", "Roc" }
+    K["1447|0.1660|0.6940"] = { "Highborne Apparition", "Highborne Lichling" }
+    K["1447|0.4050|0.5210"] = { "Spitelash Siren" }
+    K["1447|0.4420|0.2150"] = { "Timbermaw Shaman", "Blackmaw Shaman" }
+    K["1447|0.5400|0.8150"] = { "Cliff Breaker", "Cliff Thunderer", "Cliff Walker" }
+    K["1447|0.5670|0.2810"] = { "Blood Elf Reclaimer", "Blood Elf Surveyor" }
+    K["1447|0.5790|0.2350"] = { "Mosshoof Courser" }
+    K["1447|0.6920|0.2720"] = { "Forest Ooze" }
+    K["1447|0.8620|0.3110"] = { "Wavethrasher" }
+    K["1448|0.4080|0.4840"] = { "Ulathek" }
+    K["1448|0.4170|0.4890"] = { "Tainted Ooze" }
+    K["1448|0.5150|0.2170"] = { "Irontree Stomper", "Irontree Wanderer", "Withered Protector" }
+    K["1449|0.4830|0.8150"] = { "Gorishi Wasp", "Gorishi Stinger" }
+    K["1449|0.6700|0.3010"] = { "Bloodpetal Lasher", "Bloodpetal Thresher" }
+    K["1452|0.5840|0.2100"] = { "Chillwind Ravager" }
+    K["1452|0.6490|0.2100"] = { "Moontouched Owlbeast", "Berserk Owlbeast", "Crazed Owlbeast" }
+    local NAMES = {
+        ["Ambassador Infernus"] = { deDE = "Botschafter Infernus", esES = "Embajador Infernus", frFR = "Ambassadeur Infernus", koKR = "사자 인페르누스", ptBR = "Embaixador Infernus", ruRU = "Посол Инфернос", zhCN = "因弗努斯大使", zhTW = "因弗努斯大使" },
+        ["Ambassador Malcin"] = { deDE = "Botschafter Malcin", esES = "Embajador Malcin", frFR = "Ambassadeur Malcin", koKR = "사절 말킨", ptBR = "Embaixador Malcin", ruRU = "Посол Малкин", zhCN = "玛克林大使", zhTW = "瑪克林大使" },
+        ["Bailor Stonehand"] = { esES = "Bailor Petramano", koKR = "베일러 스톤핸드", ptBR = "Bailor Manopedra", ruRU = "Балор Крепкорук", zhCN = "白洛尔·石手", zhTW = "白洛爾·石手" },
+        ["Berserk Owlbeast"] = { deDE = "Berserkereulenbestie", esES = "Lechubestia rabiosa", frFR = "Chouettard berserk", koKR = "광포한 올빼미야수", ptBR = "Feruja Berserk", ruRU = "Яростный совух", zhCN = "狂暴枭兽", zhTW = "狂暴梟獸" },
+        ["Blackmaw Shaman"] = { deDE = "Schamane des Schwarzschlunds", frFR = "Chaman noiregueule", koKR = "검은아귀 주술사", ruRU = "Шаман из клана Черночревов", zhCN = "黑喉萨满祭司" },
+        ["Blackrock Hunter"] = { deDE = "Jäger der Blackrock", esES = "Cazador Roca Negra", frFR = "Chasseur rochenoire", koKR = "검은바위부족 사냥꾼", ptBR = "Caçador Rocha Negra", ruRU = "Охотник из клана Черной Горы", zhCN = "黑石猎人", zhTW = "黑石獵人" },
+        ["Blackrock Sentry"] = { deDE = "Wachposten der Blackrock", esES = "Argos Roca Negra", frFR = "Sentinelle rochenoire", koKR = "검은바위부족 파수병", ptBR = "Sentinela Rocha Negra", ruRU = "Караульный из клана Черной Горы", zhCN = "黑石哨兵", zhTW = "黑石哨兵" },
+        ["Blackrock Shadowcaster"] = { deDE = "Schattenzauberer der Blackrock", esES = "Nigromante Roca Negra", frFR = "Exhalombre rochenoire", koKR = "검은바위부족 흑마술사", ptBR = "Lança-sombras Rocha Negra", ruRU = "Темный чародей из клана Черной Горы", zhCN = "黑石暗影法师", zhTW = "黑石暗影法師" },
+        ["Blazing Elemental"] = { deDE = "Lodernder Elementar", esES = "Elemental de fuego", frFR = "Elémentaire flamboyant", koKR = "이글거리는 정령", ptBR = "Elemental Fulgurante", ruRU = "Пылающий элементаль", zhCN = "炽热元素", zhTW = "熾熱元素" },
+        ["Blood Elf Reclaimer"] = { deDE = "Blutelfenwiederbeschafferin", esES = "Reivindicador elfo de sangre", frFR = "Vengeur elfe de sang", koKR = "블러드 엘프 수색꾼", ptBR = "Recuperador Sanguinélfico", ruRU = "Эльф крови-землемер", zhCN = "血精灵搜寻者", zhTW = "血精靈搜尋者" },
+        ["Blood Elf Surveyor"] = { deDE = "Blutelfenfeldmesser", esES = "Perito elfo de sangre", frFR = "Géomètre elfe de sang", koKR = "블러드 엘프 감정관", ptBR = "Topógrafo Sanguinélfico", ruRU = "Эльф крови-геодезист", zhCN = "血精灵勘测员", zhTW = "血精靈勘測員" },
+        ["Bloodpetal Lasher"] = { deDE = "Blutblütenpeitscher", esES = "Azotador Sangrepétalo", frFR = "Flagellant Pétale-de-sang", koKR = "채찍줄기 붉은꽃잎덩굴손", ptBR = "Açoitadeira Pétala Sangrenta", ruRU = "Кровоцвет-хлыстун", zhCN = "血瓣花鞭笞者", zhTW = "血瓣花鞭笞者" },
+        ["Bloodpetal Thresher"] = { deDE = "Blutblütendrescher", esES = "Trillador Sangrepétalo", frFR = "Batteur Pétale-de-sang", koKR = "덩이줄기 붉은꽃잎덩굴손", ptBR = "Látega Pétala Sangrenta", ruRU = "Кровоцвет-крепкозуб", zhCN = "血瓣花猛击者", zhTW = "血瓣花痛擊者" },
+        ["Brinescale Skirmisher"] = { deDE = "Scharmützler der Laugenschuppen", esES = "Hostigador Escamasalada", frFR = "Tirailleur écaille-de-mer", koKR = "소금비늘 척후병", ptBR = "Escaramuçador Escamoura", ruRU = "Застрельщик из клана Соленой Чешуи", zhCN = "盐鳞游击者", zhTW = "海鱗爭鬥者" },
+        ["Burning Blade Apprentice"] = { deDE = "Lehrling der Burning Blade", esES = "Aprendiz Filo Ardiente", frFR = "Apprentie de la Lame ardente", koKR = "불타는 칼날단 수습흑마법사", ptBR = "Aprendiz da Lâmina Ardente", ruRU = "Ученик из клана Пылающего Клинка", zhCN = "火刃学徒", zhTW = "燃刃學徒" },
+        ["Burning Blade Fanatic"] = { deDE = "Fanatiker der Burning Blade", esES = "Fanático Filo Ardiente", frFR = "Fanatique de la Lame ardente", koKR = "불타는 칼날단 광신자", ptBR = "Fanático da Lâmina Ardente", ruRU = "Фанатик из клана Пылающего Клинка", zhCN = "火刃狂热者", zhTW = "燃刃狂熱者" },
+        ["Burning Blade Summoner"] = { deDE = "Beschwörer der Burning Blade", esES = "Invocador Filo Ardiente", frFR = "Invocateur de la Lame ardente", koKR = "불타는 칼날단 소환사", ptBR = "Evocador da Lâmina Ardente", ruRU = "Призыватель из клана Пылающего Клинка", zhCN = "火刃召唤师", zhTW = "燃刃召喚師" },
+        ["Carrion Grub"] = { deDE = "Aaslarve", esES = "Larva carroñera", frFR = "Larve putride", koKR = "청소부구더기", ptBR = "Verme Carniceiro", ruRU = "Личинка-падальщик", zhCN = "腐肉虫", zhTW = "腐肉蟲" },
+        ["Carrion Vulture"] = { deDE = "Aasgeier", esES = "Buitre carroñero", frFR = "Vautour putride", koKR = "청소부 독수리", ptBR = "Abutre Carniceiro", ruRU = "Падальщик", zhCN = "食腐秃鹫", zhTW = "食腐禿鷹" },
+        ["Cave Stalker"] = { deDE = "Höhlenpirscher", esES = "Acechador de cuevas", frFR = "Traqueuse des grottes", koKR = "긴다리동굴거미", ptBR = "Espreitadora da Caverna", ruRU = "Пещерный ловец", zhCN = "洞穴捕猎者", zhTW = "洞穴捕獵者" },
+        ["Chillwind Ravager"] = { deDE = "Eiswindverheerer", esES = "Devastador Viento Gélido", frFR = "Ravageur Noroît", koKR = "갈퀴발톱 서리바람 키메라", ptBR = "Assolador de Ventogelante", ruRU = "Хладновей-опустошитель", zhCN = "冰风破坏者", zhTW = "冰風劫毀者" },
+        ["Chimaera Matriarch"] = { deDE = "Schimärenmatriarchin", esES = "Matriarca Quimera", frFR = "Matriarche chimère", koKR = "우두머리 키메라", ptBR = "Quimera Matriarca", ruRU = "Химера-матриарх", zhCN = "雌奇美拉", zhTW = "雌奇美拉" },
+        ["Cliff Breaker"] = { deDE = "Klippenbrecher", esES = "Rompedor del risco", frFR = "Brise-falaises", koKR = "우레절벽거인", ptBR = "Rachador do Penhasco", ruRU = "Скальный разрушитель", zhCN = "峭壁击碎者", zhTW = "峭壁擊碎者" },
+        ["Cliff Thunderer"] = { deDE = "Klippendonnerer", esES = "Tronarisco", frFR = "Foudroyeur des falaises", koKR = "천둥절벽거인", ptBR = "Trovejador do Penhasco", ruRU = "Скальный рокотун", zhCN = "峭壁咆哮者", zhTW = "峭壁咆哮者" },
+        ["Cliff Walker"] = { deDE = "Klippengänger", esES = "Caminarisco", frFR = "Marcheur des falaises", koKR = "절벽거인", ptBR = "Andarilho do Penhasco", ruRU = "Скалоход", zhCN = "峭壁行者", zhTW = "峭壁行者" },
+        ["Crazed Owlbeast"] = { deDE = "Wahnsinnige Eulenbestie", esES = "Lechubestia enloquecida", frFR = "Chouettard affolé", koKR = "광기어린 올빼미야수", ptBR = "Feruja Enlouquecida", ruRU = "Безумный совух", zhCN = "疯狂的枭兽", zhTW = "瘋狂的梟獸" },
+        ["Dark Iron Slaver"] = { deDE = "Sklavenhändler der Dunkeleisenzwerge", esES = "Esclavista Hierro Negro", frFR = "Esclavagiste Sombrefer", koKR = "검은무쇠 노예상인", ptBR = "Feitor Ferro Negro", ruRU = "Поработитель из клана Черного Железа", zhCN = "黑铁奴隶贩子", zhTW = "黑鐵奴隸販子" },
+        ["Dark Iron Taskmaster"] = { deDE = "Zuchtmeister der Dunkeleisenzwerge", esES = "Capataz Hierro Negro", frFR = "Sous-chef Sombrefer", koKR = "검은무쇠 감독관", ptBR = "Capataz Ferro Negro", ruRU = "Надсмотрщик из клана Черного Железа", zhCN = "黑铁工头", zhTW = "黑鐵監工" },
+        ["Defias Messenger"] = { deDE = "Bote der Defias", esES = "Mensajero Defias", frFR = "Messager défias", koKR = "데피아즈단 전령", ptBR = "Mensageiro Défias", ruRU = "Вестник из Братства Справедливости", zhCN = "迪菲亚信使", zhTW = "迪菲亞信差" },
+        ["Diseased Black Bear"] = { deDE = "Kranker Schwarzbär", esES = "Oso negro malsano", frFR = "Ours noir malade", koKR = "오염된 흑곰", ptBR = "Urso Preto Doente", ruRU = "Больной черный медведь", zhCN = "生病的黑熊", zhTW = "生病的黑熊" },
+        ["Dustbelcher Mauler"] = { deDE = "Raufer der Staubspeier", esES = "Destructor Rotapolvo", frFR = "Marteleur Crache-poussières", koKR = "먼지목도리일족 싸움꾼", ptBR = "Espancador Arrota-pó", ruRU = "Изверг из клана Гнилобрюхов", zhCN = "火烟虐待者", zhTW = "火煙虐待者" },
+        ["Dustbelcher Shaman"] = { deDE = "Schamane der Staubspeier", esES = "Chamán Rotapolvo", frFR = "Chaman Crache-poussières", koKR = "먼지목도리일족 주술사", ptBR = "Xamã Arrota-pó", ruRU = "Шаман из клана Гнилобрюхов", zhCN = "火烟萨满祭司", zhTW = "火煙薩滿" },
+        ["Dustbelcher Wyrmhunter"] = { deDE = "Wyrmjäger der Staubspeier", esES = "Cazavermis Rotapolvo", frFR = "Chasseur Wyrm Crache-poussières", koKR = "먼지목도리일족 고룡사냥꾼", ptBR = "Caçador de Serpes Arrota-pó", ruRU = "Охотник на драконов из клана Гнилобрюхов", zhCN = "火烟猎龙者", zhTW = "火煙獵龍者" },
+        ["Elder Crag Coyote"] = { deDE = "Alter Klippenkojote", esES = "Coyote del risco mayor", frFR = "Ancien coyote des rochers", koKR = "덩치큰 바위산코요테", ptBR = "Coiote Ancião do Rochedo", ruRU = "Старый скальный койот", zhCN = "老峭壁山狗", zhTW = "老峭壁山狗" },
+        ["Felguard"] = { deDE = "Teufelswache", esES = "Guardia maldito", frFR = "Gangregarde", koKR = "지옥수호병", ptBR = "Guarda Vil", ruRU = "Страж Скверны", zhCN = "恶魔守卫", zhTW = "惡魔守衛" },
+        ["Fire Roc"] = { deDE = "Feuerroc", esES = "Roc de fuego", frFR = "Roc de feu", koKR = "화염 로크", ptBR = "Roca de Fogo", ruRU = "Огненный рух", zhCN = "火鹏", zhTW = "火鵬" },
+        ["Fledgling Chimaera"] = { deDE = "Schimärenjunges", esES = "Quimera Fugalante", frFR = "Petite chimère", koKR = "어린 키메라", ptBR = "Quimera Filhote", ruRU = "Химера-слеток", zhCN = "奇美拉雏兽", zhTW = "奇美拉雛獸" },
+        ["Forest Ooze"] = { deDE = "Waldbrühschlammer", esES = "Moco del bosque", frFR = "Limon forestier", koKR = "숲수액괴물", ptBR = "Gosma Florestal", ruRU = "Лесной слизнюк", zhCN = "森林软泥怪", zhTW = "森林軟泥怪" },
+        ["Giant Buzzard"] = { deDE = "Riesenbussard", esES = "Águila ratonera gigante", frFR = "Busard géant", koKR = "거대한 대머리수리", ptBR = "Urubu Gigante", ruRU = "Гигантский канюк", zhCN = "巨型秃鹫", zhTW = "巨型禿鷲" },
+        ["Gorishi Stinger"] = { deDE = "Stecher der Gorishi", esES = "Aguijonero Gorishi", frFR = "Dard Gorishi", koKR = "독침 고리쉬", ptBR = "Gorishi Aguilhante", ruRU = "Острожал из улья Гориши", zhCN = "格里什毒刺蝎", zhTW = "格里什毒刺蠍" },
+        ["Gorishi Wasp"] = { deDE = "Wespe der Gorishi", esES = "Avispa Gorishi", frFR = "Guêpe Gorishi", koKR = "병정 고리쉬", ptBR = "Vespa Gorishi", ruRU = "Оса из улья Гориши", zhCN = "格里什异种蝎", zhTW = "格里什異種蠍" },
+        ["Greater Obsidian Elemental"] = { deDE = "Großer Obsidianelementar", esES = "Elemental obsidiano mayor", frFR = "Grand élémentaire d'obsidienne", koKR = "상급 흑요석 정령", ptBR = "Elemental Obsidiano Maior", ruRU = "Большой обсидиановый элементаль", zhCN = "巨型黑曜石元素", zhTW = "巨型黑曜石元素" },
+        ["Grenka Bloodscreech"] = { deDE = "Grenka Blutkreischer", esES = "Grenka Aullasangre", frFR = "Grenka Hurlesang", koKR = "그렌카 블러드스크리치", ptBR = "Grenka Sangrunhidos", ruRU = "Гренка Кровавый Визг", zhCN = "格林卡·血啸", zhTW = "格林卡·血嘯" },
+        ["Grizzled Ironfur Bear"] = { deDE = "Grauer Eisenfellbär", esES = "Oso pielacero grizul", frFR = "Vieil ours Ferpoil", koKR = "무쇠가죽불곰", ptBR = "Urso Veloférreo Cinzento", ruRU = "Седой медведь-сталемех", zhCN = "铁鬃灰熊", zhTW = "鐵鬃灰熊" },
+        ["Groddoc Ape"] = { deDE = "Groddoc-Affe", esES = "Simio Groddoc", frFR = "Singe Groddoc", koKR = "그로독 고릴라", ptBR = "Gorila Groddoc", ruRU = "Гроддокская обезьяна", zhCN = "格罗多克猿人", zhTW = "格羅多克猿人" },
+        ["Highborne Apparition"] = { deDE = "Erscheinung einer Hochgeborenen", esES = "Aparición de Altonato", frFR = "Apparition bien-née", koKR = "명가의 유령", ptBR = "Aparição Altaneira", ruRU = "Тень высокорожденной", zhCN = "上层精灵的幻影", zhTW = "精靈貴族的幻影" },
+        ["Highborne Lichling"] = { deDE = "Lichling eines Hochgeborenen", esES = "Exanimato Altonato", frFR = "Jeune liche bien-née", koKR = "명가의 망령", ptBR = "Sub-lich Altaneiro", ruRU = "Призрак высокорожденного", zhCN = "上层精灵鬼巫", zhTW = "精靈貴族鬼巫" },
+        ["Hillsbrad Miner"] = { deDE = "Minenarbeiter von Hillsbrad", esES = "Minero de Trabalomas", frFR = "Mineur d'Hillsbrad", koKR = "힐스브래드 광부", ptBR = "Minerador de Eira dos Montes", ruRU = "Хилсбрадский шахтер", zhCN = "希尔斯布莱德矿工", zhTW = "希爾斯布萊德礦工" },
+        ["Ironfur Bear"] = { deDE = "Eisenfellbär", esES = "Oso Cueracero", frFR = "Ours Ferpoil", koKR = "무쇠가죽곰", ptBR = "Urso Veloférreo", ruRU = "Медведь-сталемех", zhCN = "铁鬃熊", zhTW = "鐵鬃熊" },
+        ["Irontree Stomper"] = { deDE = "Donnerstampfer der Eisenstämme", esES = "Vapuleador Troncoferro", frFR = "Arbrefer marteleur", koKR = "천둥 강철나무정령", ptBR = "Pisoteador de Ferrárbol", ruRU = "Топотун Железнолесья", zhCN = "铁木践踏者", zhTW = "鐵木踐踏者" },
+        ["Irontree Wanderer"] = { deDE = "Wanderer der Eisenstämme", esES = "Errante Troncoferro", frFR = "Arbrefer errant", koKR = "떠도는 강철나무정령", ptBR = "Errante de Ferrárbol", ruRU = "Бродяга Железнолесья", zhCN = "铁木游荡者", zhTW = "鐵木漫遊者" },
+        ["Kurzen Headshrinker"] = { deDE = "Kurzens Kopfschrumpfer", esES = "Reductor de cabezas Kurzen", frFR = "Réducteur de tête de Kurzen", koKR = "쿠르젠 심리학자", ptBR = "Encolhedor de Cabeças de Kurzen", ruRU = "Охотник за головами Курцена", zhCN = "库尔森精神医师", zhTW = "庫爾森精神醫師" },
+        ["Kurzen Medicine Man"] = { deDE = "Kurzens Medizinmann", esES = "Auxiliador Kurzen", frFR = "Guérisseur de Kurzen", koKR = "쿠르젠 약사", ptBR = "Curandeiro de Kurzen", ruRU = "Целитель Курцена", zhCN = "库尔森药草师", zhTW = "庫爾森藥草師" },
+        ["Kurzen Witch Doctor"] = { deDE = "Kurzens Hexendoktor", esES = "Médico brujo Kurzen", frFR = "Sorcier-docteur de Kurzen", koKR = "쿠르젠 의술사", ptBR = "Mandingueiro de Kurzen", ruRU = "Знахарь Курцена", zhCN = "库尔森巫医", zhTW = "庫爾森巫醫" },
+        ["Leech Stalker"] = { deDE = "Egelpirscher", esES = "Acechador sanguijuela", frFR = "Traqueuse sanguine", koKR = "긴다리흡혈거미", ptBR = "Espreitadora Sanguessuga", ruRU = "Ловец-кровопийца", zhCN = "吸血捕猎者", zhTW = "吸血捕獵者" },
+        ["Lost One Cook"] = { deDE = "Koch der Verirrten", esES = "Cocinero perdido", frFR = "Cuisinier perdu", koKR = "드레노어 난민 요리사", ptBR = "Cozinheiro dos Perdidos", ruRU = "Повар из племени Заблудших", zhCN = "失落者厨师", zhTW = "失落者廚師" },
+        ["Lost One Hunter"] = { deDE = "Jäger der Verirrten", esES = "Cazador perdido", frFR = "Chasseur Perdu", koKR = "드레노어 난민 사냥꾼", ptBR = "Caçador dos Perdidos", ruRU = "Охотник из племени Заблудших", zhCN = "失落者猎人", zhTW = "失落者獵人" },
+        ["Lost One Muckdweller"] = { deDE = "Matschkrabbler der Verirrten", esES = "Habitabosta perdido", frFR = "Marche-boue Perdu", koKR = "드레노어 난민 땅꾼", ptBR = "Moralodo dos Perdidos", ruRU = "Грязекоп из племени Заблудших", zhCN = "失落定居者", zhTW = "失落定居者" },
+        ["Magma Elemental"] = { deDE = "Magmaelementar", esES = "Elemental de magma", frFR = "Elémentaire de magma", koKR = "용암 정령", ptBR = "Elemental de Magma", ruRU = "Элементаль магмы", zhCN = "熔岩元素", zhTW = "熔岩元素" },
+        ["Magregan Deepshadow"] = { deDE = "Magregan Grubenschatten", esES = "Magregan Sombraprofunda", koKR = "마그레간 딥섀도", ptBR = "Magregan Sombrafunda", ruRU = "Магреган Чернотень", zhCN = "马格雷甘·深影", zhTW = "馬格雷甘·深影" },
+        ["Mannoroc Lasher"] = { deDE = "Mannorocpeitscherin", esES = "Azotador Mannoroc", frFR = "Flagellante de Mannoroc", koKR = "만노로크 채찍마녀", ptBR = "Açoitadeira Mannoroth", ruRU = "Бичевательница Маннорока", zhCN = "玛诺洛克鞭笞者", zhTW = "瑪諾洛克鞭笞者" },
+        ["Maraudine Mauler"] = { deDE = "Raufer der Maraudine", esES = "Destructor Maraudine", frFR = "Marteleur maraudine", koKR = "마라우돈일족 투사", ptBR = "Espancador Maraudino", ruRU = "Изверг из племени Мародин", zhCN = "玛洛迪虐待者", zhTW = "瑪洛迪虐待者" },
+        ["Maraudine Windchaser"] = { deDE = "Windhetzer der Maraudine", esES = "Cazavientos Maraudine", frFR = "Chasse-vent maraudine", koKR = "마라우돈일족 바람전사", ptBR = "Ventilhã Maraudina", ruRU = "Ветроловка из племени Мародин", zhCN = "玛洛迪逐风者", zhTW = "瑪洛迪逐風者" },
+        ["Maraudine Wrangler"] = { deDE = "Zänker der Maraudine", esES = "Vaquero Maraudine", frFR = "Querelleur maraudine", koKR = "마라우돈일족 사냥꾼", ptBR = "Cavalgante Maraudino", ruRU = "Пастух из племени Мародин", zhCN = "玛洛迪争斗者", zhTW = "瑪洛迪爭鬥者" },
+        ["Mercutio Filthgorger"] = { deDE = "Mercutio Dreckschipper", esES = "Mercutio Comerroña", koKR = "머큐시오 플리스고저", ptBR = "Mercutio Devorapodre", ruRU = "Меркуцио Грязежор", zhCN = "米库提奥·污血", zhTW = "米庫提奧·骯髒吞嚥者" },
+        ["Mirefin Coastrunner"] = { deDE = "Küstenläufer der Schlammflossen", esES = "Correcostas Mirefín", frFR = "Cours-la-côte Aileron boueux", koKR = "진흙아가미멀록 길잡이", ptBR = "Correcosta Lamapina", ruRU = "Береговик из племени Болотного Плавника", zhCN = "黑鳍滩行鱼人", zhTW = "黑鰭灘行魚人" },
+        ["Mirefin Murloc"] = { deDE = "Murloc der Schlammflossen", esES = "Múrloc Ancalodo", frFR = "Murloc Aileron boueux", koKR = "진흙아가미멀록", ptBR = "Murloc Lamapina", ruRU = "Мурлок из племени Болотного Плавника", zhCN = "黑鳍鱼人", zhTW = "黑鰭魚人" },
+        ["Mirefin Warrior"] = { deDE = "Krieger der Schlammflossen", esES = "Guerrero Ancalodo", frFR = "Guerrier Aileron boueux", koKR = "진흙아가미멀록 전사", ptBR = "Guerreiro Lamapina", ruRU = "Воин из племени Болотного Плавника", zhCN = "黑鳍战士", zhTW = "黑鰭戰士" },
+        ["Moontouched Owlbeast"] = { deDE = "Mondbestrahlte Eulenbestie", esES = "Lechubestia lunadón", frFR = "Chouettard lunaire", koKR = "달빛 깃든 올빼미야수", ptBR = "Feruja Lunamarca", ruRU = "Луноподобный совух", zhCN = "月光枭兽", zhTW = "月光梟獸" },
+        ["Mosshide Brute"] = { deDE = "Schläger der Moosfelle", esES = "Tosco Pellejomusgo", frFR = "Brute Poil-moussu", koKR = "이끼가죽일족 투사", ptBR = "Brutamontes Pelemusgo", ruRU = "Громила из стаи Мохошкуров", zhCN = "藓皮蛮兵", zhTW = "蘚皮蠻兵" },
+        ["Mosshide Fenrunner"] = { deDE = "Moorläufer der Moosfelle", esES = "Correcubil Pellejomusgo", frFR = "Paludier Poil-moussu", koKR = "이끼가죽일족 길잡이", ptBR = "Corre-charco Pelemusgo", ruRU = "Бегун топей из стаи Мохошкуров", zhCN = "藓皮沼泽行者", zhTW = "蘚皮沼澤行者" },
+        ["Mosshide Trapper"] = { deDE = "Fallensteller der Moosfelle", esES = "Trampero Pellejomusgo", frFR = "Trappeur Poil-moussu", koKR = "이끼가죽일족 덫사냥꾼", ptBR = "Coureador Pelemusgo", ruRU = "Зверолов из стаи Мохошкуров", zhCN = "藓皮捕兽者", zhTW = "蘚皮捕獸者" },
+        ["Mosshoof Courser"] = { deDE = "Mooshufrenner", esES = "Trotador Pezuñamusgo", frFR = "Coursier Sabots-de-mousse", koKR = "덩치큰 이끼발굽순록", ptBR = "Ginete Cascomusgo", ruRU = "Мохоногий олень", zhCN = "苔蹄快步者", zhTW = "苔蹄快步者" },
+        ["Murloc Hunter"] = { deDE = "Murlocjäger", esES = "Cazador múrloc", frFR = "Chasseur murloc", koKR = "멀록 사냥꾼", ptBR = "Murloc Caçador", ruRU = "Мурлок-охотник", zhCN = "打猎鱼人", zhTW = "打獵魚人" },
+        ["Murloc Oracle"] = { deDE = "Murlocorakel", esES = "Oráculo múrloc", frFR = "Oracle murloc", koKR = "멀록 점쟁이", ptBR = "Oráculo Murloc", ruRU = "Мурлок-оракул", zhCN = "鱼人智者", zhTW = "魚人智者" },
+        ["Murloc Warrior"] = { deDE = "Murlockrieger", esES = "Guerrero múrloc", frFR = "Guerrier murloc", koKR = "멀록 전사", ptBR = "Murloc Guerreiro", ruRU = "Мурлок-воин", zhCN = "鱼人战士", zhTW = "魚人戰士" },
+        ["Oasis Snapjaw"] = { deDE = "Oasenschnappkiefer", esES = "Quijaforte del oasis", frFR = "Gueule d'acier des oasis", koKR = "오아시스 무쇠턱거북", ptBR = "Mordelisca do Oásis", ruRU = "Оазисный хрустогрыз", zhCN = "绿洲钳嘴龟", zhTW = "綠洲鉗嘴龜" },
+        ["Ravaging Tempest"] = { deDE = "Tobender Gewittersturm", frFR = "Tempête ravageuse", koKR = "맹렬한 폭풍우", ruRU = "Неистовый ураган", zhCN = "肆虐雷暴", zhTW = "肆虐風暴" },
+        ["Roc"] = { koKR = "로크", ptBR = "Roca", ruRU = "Рух", zhCN = "大鹏", zhTW = "大鵬" },
+        ["Rok'Alim the Pounder"] = { deDE = "Rok'Alim der Trommler", esES = "Rok'Alim el Aporreador", frFR = "Rok'Alim le Marteleur", koKR = "돌주먹 로크알림", ptBR = "Petra'lim, o Batedor", ruRU = "Рок'Алим Крушитель", zhCN = "罗卡里姆", zhTW = "羅卡里姆" },
+        ["Searing Infernal"] = { deDE = "Sengende Höllenbestie", esES = "Infernal abrasador", frFR = "Infernal incendiaire", koKR = "불타는 지옥불정령", ptBR = "Infernal Abrasador", ruRU = "Опаляющий инфернал", zhCN = "灼热的地狱火", zhTW = "灼熱的地獄火" },
+        ["Shadowforge Digger"] = { deDE = "Buddler der Schattenschmiede", esES = "Cavador Forjatiniebla", frFR = "Terrassier Ombreforge", koKR = "어둠괴철로단 채굴꾼", ptBR = "Escavador de Umbraforja", ruRU = "Тенегорнский землекоп", zhCN = "暗炉掘地工", zhTW = "暗爐掘地工" },
+        ["Shadowforge Ruffian"] = { deDE = "Grobian der Schattenschmiede", esES = "Rufián Forjatiniebla", frFR = "Forban Ombreforge", koKR = "어둠괴철로단 악당", ptBR = "Rufião de Umbraforja", ruRU = "Тенегорнский бузотер", zhCN = "暗炉恶棍", zhTW = "暗爐惡棍" },
+        ["Shadowforge Surveyor"] = { deDE = "Feldmesser der Schattenschmiede", esES = "Perito Forjatiniebla", frFR = "Géomètre Ombreforge", koKR = "어둠괴철로단 감독관", ptBR = "Topógrafo de Umbraforja", ruRU = "Тенегорнский геодезист", zhCN = "暗炉勘探员", zhTW = "暗爐勘探員" },
+        ["Silithid Creeper"] = { deDE = "Silithidkrabbler", esES = "Trepador silítido", frFR = "Rampant silithide", koKR = "독침 실리시드", ptBR = "Rastejante Silitídeo", ruRU = "Ползучий силитид", zhCN = "异种爬行者", zhTW = "異種爬行者" },
+        ["Silithid Grub"] = { deDE = "Silithidlarve", esES = "Larva silítida", frFR = "Larve silithide", koKR = "실리시드 유충", ptBR = "Larva Silitídea", ruRU = "Личинка силитида", zhCN = "异种幼蝎", zhTW = "異種幼蠍" },
+        ["Silithid Swarmer"] = { deDE = "Silithidschwärmer", esES = "Enjambrista silítido", frFR = "Grouillant silithide", koKR = "우두머리 실리시드", ptBR = "Enxameador Silitídeo", ruRU = "Членистоног Силитида", zhCN = "异种群居蝎", zhTW = "異種群居蠍" },
+        ["Skeletal Acolyte"] = { deDE = "Skelettakolyth", esES = "Acólito esquelético", frFR = "Acolyte Squelette", koKR = "해골 수행사제", ptBR = "Acólito Descarnado", ruRU = "Скелет-послушник", zhCN = "骷髅侍僧", zhTW = "骷髏侍僧" },
+        ["Skeletal Executioner"] = { deDE = "Skeletthenker", esES = "Ejecutor esquelético", frFR = "Bourreau Squelette", koKR = "해골 사형집행인", ptBR = "Carrasco Descarnado", ruRU = "Скелет-палач", zhCN = "骷髅刽子手", zhTW = "骷髏劊子手" },
+        ["Skeletal Flayer"] = { deDE = "Skelettschinder", esES = "Despellejador esquelético", frFR = "Ecorcheur Squelette", koKR = "해골 타작꾼", ptBR = "Esfolador Descarnado", ruRU = "Скелет-живодер", zhCN = "骷髅剥皮者", zhTW = "骷髏剝皮者" },
+        ["Skeletal Sorcerer"] = { deDE = "Skelettzauberhexer", esES = "Hechicero esquelético", frFR = "Ensorceleur Squelette", koKR = "해골 마술사", ptBR = "Feiticeiro Descarnado", ruRU = "Скелет-колдун", zhCN = "骷髅巫师", zhTW = "骷髏巫士" },
+        ["Skeletal Warlord"] = { deDE = "Skelettkriegsherr", esES = "Señor de la guerra esquelético", frFR = "Chef de guerre Squelette", koKR = "해골 사령관", ptBR = "Senhor da Guerra Descarnado", ruRU = "Скелет-вождь", zhCN = "骷髅军官", zhTW = "骷髏督軍" },
+        ["Skullsplitter Mystic"] = { deDE = "Mystiker der Skullsplitter", esES = "Místico Machacacráneos", frFR = "Mystique Skullsplitter", koKR = "백골가루부족 비술사", ptBR = "Místico Rachacrânio", ruRU = "Мистик из племени Дробителей Черепов", zhCN = "劈颅秘法师", zhTW = "劈顱秘法師" },
+        ["Skullsplitter Witch Doctor"] = { deDE = "Hexendoktor der Skullsplitter", esES = "Médico Brujo Machacacráneos", frFR = "Sorcier-docteur Skullsplitter", koKR = "백골가루부족 의술사", ptBR = "Mandingueiro Rachacrânio", ruRU = "Знахарь из племени Дробителей Черепов", zhCN = "劈颅巫医", zhTW = "劈顱巫醫" },
+        ["Slave Worker"] = { deDE = "Sklavenarbeiter", esES = "Trabajador esclavo", frFR = "Esclave ouvrier", koKR = "노예 일꾼", ptBR = "Trabalhador Escravo", ruRU = "Раб-трудяга", zhCN = "奴隶工", zhTW = "奴隸工" },
+        ["Slavering Ghoul"] = { deDE = "Sabbernder Ghul", esES = "Necrófago esclavizante", frFR = "Goule écumante", koKR = "걸신들린 구울", ptBR = "Carniçal Salivante", ruRU = "Слюнявый вурдалак", zhCN = "被奴役的食尸鬼", zhTW = "被奴役的食屍鬼" },
+        ["Spitelash Siren"] = { deDE = "Sirene der Grollflossen", esES = "Sirena Látigo de Ira", frFR = "Sirène Fouette-bile", koKR = "원한의꼬리일족 세이렌", ptBR = "Sirena Iralisca", ruRU = "Сирена из клана Бича Злобы", zhCN = "恶鞭海妖", zhTW = "惡鞭海妖" },
+        ["Sunscale Scytheclaw"] = { deDE = "Bluthornsensenklaue", esES = "Segador solescama", frFR = "Faucheur solécaille", koKR = "갈퀴발톱 열대초원랩터", ptBR = "Garrafoice Helióscamo", ruRU = "Яркочешуйчатый смертехват", zhCN = "赤鳞镰爪龙", zhTW = "赤鱗鐮爪龍" },
+        ["Tainted Ooze"] = { deDE = "Besudelter Brühschlammer", esES = "Moco corrupto", frFR = "Limon corrompu", koKR = "부패한 수액괴물", ptBR = "Gosma Maculada", ruRU = "Нечистый слизнюк", zhCN = "被污染的软泥怪", zhTW = "被污染的軟泥怪" },
+        ["Thundris Windweaver"] = { deDE = "Thundris Windwirker", esES = "Thundris Tejevientos", koKR = "툰드리스 윈드위버", ptBR = "Trovejius Tecevento", ruRU = "Тандрис Ветропряд", zhCN = "桑迪斯·织风", zhTW = "桑迪斯·織風" },
+        ["Timbermaw Shaman"] = { deDE = "Schamane der Holzschlundfeste", esES = "Chamán Fauces de Madera", frFR = "Chaman Grumegueule", koKR = "나무구렁일족 주술사", ptBR = "Xamã Presamatos", ruRU = "Шаман из племени Древобрюхов", zhCN = "木喉萨满祭司", zhTW = "木喉薩滿" },
+        ["Twilight Dark Shaman"] = { deDE = "Dunkelschamanin des Schattenhammers", esES = "Chamán Oscuro Crepuscular", frFR = "Chaman noir du crépuscule", koKR = "황혼의망치단 암흑주술사", ptBR = "Xamã Sombrio do Crepúsculo", ruRU = "Темный шаман из культа Сумеречного Молота", zhCN = "暮光黑暗萨满祭司", zhTW = "暮光黑暗薩滿" },
+        ["Twilight Fire Guard"] = { deDE = "Twilight-Feuerwache", esES = "Guardia de Fuego Crepuscular", frFR = "Gardefeu du crépuscule", koKR = "황혼의망치단 화염경비병", ptBR = "Guarda das Chamas do Crepúsculo", ruRU = "Страж огня из культа Сумеречного Молота", zhCN = "暮光火焰卫士", zhTW = "暮光火焰衛士" },
+        ["Ulathek"] = { koKR = "울라텍", ruRU = "Улатек", zhCN = "乌拉泰克", zhTW = "烏拉泰克" },
+        ["Venom Mist Lurker"] = { deDE = "Giftnebellauerer", esES = "Rondador nebovenenoso", frFR = "Rôdeuse venimeuse des brumes", koKR = "독안개 늑대거미", ptBR = "Tocaieira Rasterruça", ruRU = "Воронковый паук Ядовитого Тумана", zhCN = "毒雾潜伏者", zhTW = "毒霧潛伏者" },
+        ["War Reaver"] = { deDE = "Kriegshäscher", esES = "Atracador de guerra", frFR = "Ravageur de guerre", koKR = "전투절단기", ptBR = "Aniquilador de Guerra", ruRU = "Боевой разоритель", zhCN = "战争掠夺者", zhTW = "戰爭搶奪者" },
+        ["Wavethrasher"] = { deDE = "Wellenhauer", esES = "Vándalo marino", frFR = "Vandale des flots", koKR = "폭풍히드라", ptBR = "Fura-ondas", ruRU = "Волношлеп", zhCN = "碎浪多头怪", zhTW = "碎浪多頭蛇" },
+        ["Windshear Digger"] = { deDE = "Buddler der Scherwindmine", esES = "Cavador Cortaviento", frFR = "Terrassier des Cisailles", koKR = "칼바람일족 채굴꾼", ptBR = "Escavador de Cortavento", ruRU = "Землекоп из племени Ветрорезов", zhCN = "风剪掘地工", zhTW = "風剪掘地工" },
+        ["Windshear Geomancer"] = { deDE = "Geomant der Scherwindmine", esES = "Geomántico Cortaviento", frFR = "Géomancien des Cisailles", koKR = "칼바람일족 흙점쟁이", ptBR = "Geomante de Cortavento", ruRU = "Геомант из племени Ветрорезов", zhCN = "风剪地占师", zhTW = "風剪地占師" },
+        ["Windshear Overlord"] = { deDE = "Oberanführer der Scherwindmine", esES = "Señor Supremo Cortaviento", frFR = "Seigneur des Cisailles", koKR = "칼바람일족 우두머리", ptBR = "Suserano de Cortavento", ruRU = "Властитель племени Ветрорезов", zhCN = "风剪霸主", zhTW = "風剪霸主" },
+        ["Witherbark Broodguard"] = { deDE = "Brutwache der Witherbark", esES = "Guardia de la prole Secacorteza", frFR = "Garde du clan Witherbark", koKR = "마른나무껍질부족 혈거미", ptBR = "Guarda-prole Cascasseca", ruRU = "Паук-нянька племени Сухокожих", zhCN = "枯木巢穴守卫", zhTW = "枯木巢穴守衛" },
+        ["Withered Protector"] = { deDE = "Siechender Beschützer", esES = "Protector marchito", frFR = "Protecteur flétri", koKR = "시들어버린 보호의 고대정령", ptBR = "Protetor Dessecado", ruRU = "Высохший заступник", zhCN = "枯萎的保护者", zhTW = "枯萎的保衛者" },
+        ["Young Wetlands Crocolisk"] = { deDE = "Junger Sumpflandkrokilisk", esES = "Crocolisco joven de Los Humedales", frFR = "Jeune crocilisque des Paluns", koKR = "새끼 습지악어", ptBR = "Crocolisco do Pantanal Jovem", ruRU = "Молодой болотный кроколиск", zhCN = "湿地鳄鱼幼崽", zhTW = "小濕地鱷魚" },
+    }
+    NAMES["Kill Burning Blade orcs"] = { deDE = "Töte Orcs der Burning Blade", frFR = "Tuez les orcs de la Lame ardente", esES = "Mata a los orcos del Filo Ardiente",
+        itIT = "Uccidi gli orchi della Lama Ardente", ptBR = "Mate os orcs da Lâmina Ardente", ruRU = "Убейте орков из клана Пылающего Клинка",
+        koKR = "불타는 칼날단 오크 처치", zhCN = "击杀燃刃氏族兽人", zhTW = "擊殺燃刃氏族獸人" }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for english, list in pairs(NAMES) do
+        for lang, text in pairs(list) do
+            local content = FDJ.ContentLocales[lang] or {}
+            FDJ.ContentLocales[lang] = content
+            content.places = content.places or {}
+            if content.places[english] == nil then content.places[english] = text end
+            if lang == "esES" then
+                local mx = FDJ.ContentLocales.esMX or {}
+                FDJ.ContentLocales.esMX = mx
+                mx.places = mx.places or {}
+                if mx.places[english] == nil then mx.places[english] = text end
+            end
+        end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+do
+    local D = FDJ.QUEST_PREREQ_DETAILS or {}
+    local function Spot(mapID, x, y, label, extra)
+        local s = { mapID = mapID, x = x, y = y, label = label }
+        for k, v in pairs(extra or {}) do s[k] = v end
+        return s
+    end
+
+    if D[5727] and D[5727].objectiveMap == nil then D[5727].objectiveMap = Spot(1454, 0.496, 0.506, "Neeru Fireblade", { targetName = "Neeru Fireblade" }) end
+
+    if D[4941] and D[4941].objectiveMap == nil then D[4941].objectiveMap = Spot(1454, 0.344, 0.386, "Eitrigg \226\128\148 Grommash Hold, Orgrimmar", { targetName = "Eitrigg" }) end
+
+    if D[92434] and D[92434].objectiveMap == nil then D[92434].objectiveMap = Spot(1421, 0.6855, 0.4589, "Lordamere Lake \226\128\148 Silverpine Forest") end
+
+    if D[96204] and D[96204].objectiveMap == nil then D[96204].objectiveMap = Spot(1421, 0.657, 0.297, "Fenris Isle \226\128\148 Silverpine Forest") end
+
+    if D[7630] and D[7630].routeBuy == nil then D[7630].routeBuy = { { 12360, "Arcanite Bar", 3 } } end
+
+    if D[78091] and D[78091].routeGoals == nil then D[78091].routeGoals = { { 209778, 14, spot = Spot(1433, 0.632, 0.557, "Blackrock Shadowcaster") } } end
+
+    if D[1654] and D[1654].routeGoals == nil then
+        D[1654].routeGoals = {
+            { 6993, 1, spot = Spot(1432, 0.360, 0.449, "Bailor Stonehand", { targetName = "Bailor Stonehand" }) },
+            { 7083, 1, spot = Spot(1439, 0.374, 0.401, "Thundris Windweaver", { targetName = "Thundris Windweaver" }) },
+        }
+    end
+    local NAMES = {
+        ["Fenris Isle"] = { deDE = "Fenrisinsel", frFR = "Île de Fenris", esES = "Isla de Fenris", itIT = "Isola di Fenris", ptBR = "Ilha de Fenris", ruRU = "Остров Фенриса", koKR = "펜리스 섬", zhCN = "芬里斯岛", zhTW = "芬里斯島" },
+        ["Lordamere Lake"] = { deDE = "Lordamere-See", frFR = "Lac Lordamere", esES = "Lago Lordamere", itIT = "Lago Lordamere", ptBR = "Lago Lordamere", ruRU = "Озеро Лордамер", koKR = "로다메어 호수", zhCN = "洛丹米尔湖", zhTW = "洛丹米爾湖" },
+        ["Bailor Stonehand"] = { esES = "Bailor Petramano", ptBR = "Bailor Manopedra", ruRU = "Балор Крепкорук", koKR = "베일러 스톤핸드", zhCN = "白洛尔·石手", zhTW = "白洛爾·石手" },
+        ["Thundris Windweaver"] = { deDE = "Thundris Windwirker", esES = "Thundris Tejevientos", ptBR = "Trovejius Tecevento", ruRU = "Тандрис Ветропряд", koKR = "툰드리스 윈드위버", zhCN = "桑迪斯·织风", zhTW = "桑迪斯·織風" },
+        ["Blackrock Shadowcaster"] = { deDE = "Schattenzauberer der Blackrock", frFR = "Exhalombre rochenoire", esES = "Nigromante Roca Negra", ptBR = "Lança-sombras Rocha Negra", ruRU = "Темный чародей из клана Черной Горы", koKR = "검은바위부족 흑마술사", zhCN = "黑石暗影法师", zhTW = "黑石暗影法師" },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for english, list in pairs(NAMES) do
+        for lang, text in pairs(list) do
+            local content = FDJ.ContentLocales[lang] or {}
+            FDJ.ContentLocales[lang] = content
+            content.places = content.places or {}
+            if content.places[english] == nil then content.places[english] = text end
+            if lang == "esES" then
+                local mx = FDJ.ContentLocales.esMX or {}
+                FDJ.ContentLocales.esMX = mx
+                mx.places = mx.places or {}
+                if mx.places[english] == nil then mx.places[english] = text end
+            end
+        end
+    end
+end
+
+
+
+
+
+
 do
     FDJ.QUEST_PREREQ_CHAINS = FDJ.QUEST_PREREQ_CHAINS or {}
     FDJ.QUEST_PREREQ_DETAILS = FDJ.QUEST_PREREQ_DETAILS or {}
@@ -10277,18 +11880,15 @@ end
 
 
 
-do
-    local strings = {
-        enUS = "Available", deDE = "Verfügbar", frFR = "Disponible", esES = "Disponible",
-        itIT = "Disponibile", ptBR = "Disponível", ruRU = "Доступно",
-        koKR = "이용 가능", zhCN = "可获得", zhTW = "可獲得",
-    }
-    strings.esMX = strings.esES
-    for locale, text in pairs(strings) do
-        local t = FDJ.Locales and FDJ.Locales[locale]
-        if t and t.QUEST_ROW_AVAILABLE == nil then t.QUEST_ROW_AVAILABLE = text end
-    end
-end
+
+
+
+
+
+
+
+
+
 
 do
     local NEERU = { mapID = 1454, x = 0.496, y = 0.506, label = "Neeru Fireblade", targetName = "Neeru Fireblade" }
@@ -10315,6 +11915,18 @@ do
         end
     end
 end
+
+
+
+
+
+
+
+
+
+
+
+
 do
     local UC = 1458
     local FARANELL = { mapID = UC, x = 0.4882, y = 0.6928, label = "Master Apothecary Faranell", targetName = "Master Apothecary Faranell" }
@@ -10382,8 +11994,70 @@ do
     end
     if FDJ.ContentLocales.esES and FDJ.ContentLocales.esMX == nil then FDJ.ContentLocales.esMX = FDJ.ContentLocales.esES end
 end
+
+
+
+
+
+
+
+
+
+
+FDJ.ROUTE_TASK_AFTER = FDJ.ROUTE_TASK_AFTER or {}
+FDJ.ROUTE_TASK_AFTER["Wailing Caverns"] = FDJ.ROUTE_TASK_AFTER["Wailing Caverns"] or {}
+FDJ.ROUTE_TASK_AFTER["Wailing Caverns"]["turn:877"] = { "take:865", "take:959" }
+
+
+
+
+
+
+
+
+FDJ.ROUTE_TASK_AFTER["Blackfathom Deeps"] = FDJ.ROUTE_TASK_AFTER["Blackfathom Deeps"] or {}
+FDJ.ROUTE_TASK_AFTER["Blackfathom Deeps"]["goto:6564:drop"] = { "take:6563", "take:6921" }
+
+
+FDJ.ROUTE_TASK_AFTER["Blackfathom Deeps"]["goto:6563"] = { "goto:6564:drop" }
+
+
+
+
+
+
+
+
+
+
+
 do
+    FDJ.ROUTE_DROP_KILL = FDJ.ROUTE_DROP_KILL or {}
+    local K = FDJ.ROUTE_DROP_KILL
+
+
+
+
+
+
+
+    K["1421|0.3580|0.1551"] = { text = "Dropped by bears and spiders" }
+    K["1421|0.4020|0.1720"] = { text = "Dropped by bears and spiders" }
     local NAMES = {
+        ["Mist Creeper"] = { deDE = "Nebelkrabbler", frFR = "Rampant des brumes", esES = "Trepanieblas", ptBR = "Rastejante da Bruma",
+            ruRU = "\208\156\208\179\208\187\208\184\209\129\209\130\209\139\208\185 \208\191\208\190\208\187\208\183\209\131\208\189", koKR = "\236\149\136\234\176\156\235\149\133\234\177\176\235\175\184",
+            zhCN = "\232\191\183\233\155\190\231\136\172\232\161\140\232\128\133", zhTW = "\232\191\183\233\156\167\231\136\172\232\161\140\232\128\133" },
+        ["Moss Stalker"] = { deDE = "Moospirscher", frFR = "R\195\180deuse des sous-bois", esES = "Acechamusgo", ptBR = "Espreitadora do Musgo",
+            ruRU = "\208\156\209\136\208\184\209\129\209\130\209\139\208\185 \208\191\208\176\209\131\208\186-\208\187\208\190\208\178\208\181\209\134", koKR = "\236\157\180\235\129\188\235\149\133\234\177\176\235\175\184",
+            zhCN = "\232\139\148\232\151\147\233\152\148\230\173\165\232\128\133", zhTW = "\232\139\148\232\152\154\233\151\138\230\173\165\232\128\133" },
+        ["Giant Grizzled Bear"] = { deDE = "Ergrauter Riesenb\195\164r", frFR = "Vieil ours g\195\169ant", esES = "Grisoso gigante", ptBR = "Urso Cinzento Gigante",
+            ruRU = "\208\147\208\184\208\179\208\176\208\189\209\130\209\129\208\186\208\184\208\185 \209\129\208\181\208\180\208\190\208\185 \208\188\208\181\208\180\208\178\208\181\208\180\209\140", koKR = "\234\177\176\235\140\128\237\149\156 \235\182\136\234\179\176",
+            zhCN = "\229\183\168\229\158\139\231\129\176\230\150\145\231\134\138", zhTW = "\229\183\168\229\158\139\231\129\176\230\150\145\231\134\138" },
+        ["Dropped by bears and spiders"] = { deDE = "Beute von B\195\164ren und Spinnen", frFR = "Butin des ours et des araign\195\169es",
+            esES = "Bot\195\173n de osos y ara\195\177as", itIT = "Bottino di orsi e ragni", ptBR = "Saque de ursos e aranhas",
+            ruRU = "\208\148\208\190\208\177\209\139\209\135\208\176 \209\129 \208\188\208\181\208\180\208\178\208\181\208\180\208\181\208\185 \208\184 \208\191\208\176\209\131\208\186\208\190\208\178", koKR = "\234\179\176\234\179\188 \234\177\176\235\175\184\236\151\144\234\178\140\236\132\156 \236\150\187\236\138\181\235\139\136\235\139\164",
+            zhCN = "\231\134\138\229\146\140\232\156\152\232\155\155\230\142\137\232\144\189", zhTW = "\231\134\138\229\146\140\232\156\152\232\155\155\230\142\137\232\144\189" },
+
         ["Giant Grizzled Bears"] = { deDE = "Ergraute Riesenb\195\164ren", frFR = "Vieux ours g\195\169ants", esES = "Grisosos gigantes", itIT = "Orsi grigi giganti",
             ptBR = "Ursos Cinzentos Gigantes", ruRU = "\208\147\208\184\208\179\208\176\208\189\209\130\209\129\208\186\208\184\208\181 \209\129\208\181\208\180\209\139\208\181 \208\188\208\181\208\180\208\178\208\181\208\180\208\184",
             koKR = "\234\177\176\235\140\128\237\149\156 \235\182\136\234\179\176", zhCN = "\229\183\168\229\158\139\231\129\176\230\150\145\231\134\138", zhTW = "\229\183\168\229\158\139\231\129\176\230\150\145\231\134\138" },
@@ -10404,6 +12078,16 @@ do
         end
     end
 end
+
+
+
+
+
+
+
+
+
+
 do
     FDJ.ARROW_VIAS = FDJ.ARROW_VIAS or {}
     local OUT = {
@@ -10416,6 +12100,9 @@ do
         0.46239, 0.35259, 0.46228, 0.35498, 0.46236, 0.35549, 0.46214, 0.35850, 0.46192, 0.35930, 0.46149, 0.36007,
         0.45963, 0.36018,
     }
+
+
+
     local CLIMB = "Climb the mountain, follow carefully"
     for lang, line in pairs({
         deDE = "Erklimme den Berg, folge dem Weg vorsichtig",
@@ -10434,6 +12121,9 @@ do
         content.places = content.places or {}
         if content.places[CLIMB] == nil then content.places[CLIMB] = line end
     end
+
+
+
     local JUMP = "Jump down, don't miss"
     for lang, line in pairs({
         deDE = "Spring runter, nicht daneben",
@@ -10456,6 +12146,51 @@ do
     FDJ.ARROW_VIAS["1413|0.4600|0.3570"] = { routes = { route } }
     FDJ.ARROW_PICTURE_NEAR = { ["Ebru"] = 10 }
 end
+
+
+
+
+
+
+
+
+
+
+do
+    FDJ.ARROW_VIAS = FDJ.ARROW_VIAS or {}
+    local WAY = {
+        0.14554, 0.09773, 0.14684, 0.10007, 0.14802, 0.10364, 0.15053, 0.10654, 0.15588, 0.11211, 0.15652, 0.11301,
+        0.15760, 0.11352, 0.16226, 0.11652, 0.16456, 0.11690, 0.16590, 0.11518, 0.16647, 0.11288, 0.16628, 0.11084,
+    }
+
+
+
+
+    local route = { nearest = true, forward = true, reach = 4, leg = 3, fromStart = 30 }
+    for i = 1, #WAY, 2 do route[#route + 1] = { mapID = 1440, x = WAY[i], y = WAY[i + 1], keep = true } end
+    FDJ.ARROW_VIAS["1440|0.1648|0.1099"] = { routes = { route } }
+end
+
+
+
+
+
+
+
+
+
+do
+    FDJ.ARROW_VIAS = FDJ.ARROW_VIAS or {}
+    local WAY = { 0.43305, 0.53521, 0.43283, 0.53518, 0.43253, 0.53510, 0.43241, 0.53476, 0.43243, 0.53447, 0.43195, 0.53386, 0.43178, 0.53371, 0.43154, 0.53370, 0.43133, 0.53369, 0.43111, 0.53391, 0.43100, 0.53426, 0.43093, 0.53459, 0.43081, 0.53567, 0.43079, 0.53613, 0.43083, 0.53635, 0.43074, 0.53678, 0.43034, 0.53779, 0.42988, 0.53803, 0.42970, 0.53800, 0.42955, 0.53798, 0.42948, 0.53832, 0.42926, 0.53832 }
+    local route = { nearest = true, forward = true, reach = 4, leg = 3 }
+    for i = 1, #WAY, 2 do route[#route + 1] = { mapID = 1415, x = WAY[i], y = WAY[i + 1], keep = true } end
+    FDJ.ARROW_VIAS["1415|0.4282|0.5382"] = { routes = { route } }
+end
+
+
+
+
+
 do
     local WARN = {
         enUS = "Completed in the cave outside the instance, he has different spawn locations",
@@ -10484,6 +12219,11 @@ do
         end
     end
 end
+
+
+
+
+
 do
     local WARN = {
         enUS = "You can stay in the dungeon after the last boss and look for these, they respawn",
@@ -10509,3 +12249,4 @@ do
         end
     end
 end
+

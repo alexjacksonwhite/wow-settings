@@ -21,6 +21,25 @@ local notified = false
 
 
 local REMEMBER_FOR = 3 * 24 * 60 * 60
+
+do
+    local lines = {
+        esES = "La versión %s está disponible (tienes la %s). Actualiza en CurseForge.",
+        esMX = "La versión %s está disponible (tienes la %s). Actualiza en CurseForge.",
+        frFR = "La version %s est disponible (vous avez la %s). Mettez à jour sur CurseForge.",
+        itIT = "È disponibile la versione %s (hai la %s). Aggiorna su CurseForge.",
+        ptBR = "A versão %s está disponível (você tem a %s). Atualize no CurseForge.",
+        koKR = "%s 버전을 사용할 수 있습니다 (현재 %s). CurseForge에서 업데이트하세요.",
+        zhCN = "版本 %s 已发布（你当前为 %s）。请在 CurseForge 上更新。",
+        zhTW = "版本 %s 已推出（你目前為 %s）。請在 CurseForge 上更新。",
+    }
+    FDJ.Locales = FDJ.Locales or {}
+    for locale, line in pairs(lines) do
+        FDJ.Locales[locale] = FDJ.Locales[locale] or {}
+        if FDJ.Locales[locale].UPDATE_AVAILABLE == nil then FDJ.Locales[locale].UPDATE_AVAILABLE = line end
+    end
+end
+
 local function Now() return (time and time()) or 0 end
 local lastSent = {}
 local pendingReply = {}

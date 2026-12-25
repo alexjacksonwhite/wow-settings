@@ -1528,6 +1528,7 @@ local ObjectNames = {
 	[524284] = "Highborne Tablet",
 	[524298] = "Highborne Tablet",
 	[524759] = "Sesspira's Hoard",
+	[525441] = "Wasp Nest",
 	[525677] = "Mark of the Queen",
 	[527828] = "Saria's Knapsack",
 	[554626] = "Lumber Pile",
@@ -1790,6 +1791,7 @@ local ObjectNames = {
 	[673496] = "Barrens Operations Best Practices",
 	[673497] = [[One "Gerenzo", of Stonetalon]],
 	[673515] = "Memory of Valor",
+	[673725] = "Dreambound Cache",
 	[673933] = "Blisterweed",
 	[674124] = "Traveler's Cache",
 	[674126] = "Hidden Stash",
@@ -3248,6 +3250,7 @@ local ObjectModels = {
 	[673496] = 198457,
 	[673497] = 198457,
 	[673515] = 200901,
+	[673725] = 219372,
 	[673933] = 219440,
 	[674124] = 196988,
 	[674126] = 362649,
@@ -3318,6 +3321,10 @@ local phases = {
 -- Automatic Types
 L.QUEST_NAMES = {
 	[78682] = "S03 - Rogue 35 Quest Reward",
+	[96396] = "Learned Flask of Natural Accuracy",
+	[96397] = "Learned Flask of Natural Aggression",
+	[96398] = "Learned Flask of Natural Precision",
+	[96399] = "Learned Flask of Natural Swiftness",
 }
 -- Add a Header & Filter debugger
 setmetatable(_.FilterConstants, {

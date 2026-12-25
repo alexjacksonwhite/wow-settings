@@ -121,8 +121,8 @@ LFGForeverCharDB = {
 },
 ["searchSelection"] = {
 ["activities"] = {
-837,
+1064,
 },
-["category"] = 2,
+["category"] = 120,
 },
 }

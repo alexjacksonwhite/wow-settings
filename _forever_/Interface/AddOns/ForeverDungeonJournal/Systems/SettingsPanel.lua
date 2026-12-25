@@ -1505,9 +1505,7 @@ local function BuildExportPage(page)
 
 
 
-    local function Fill()
-        local ok, text, questCount, name = false, nil, nil, nil
-        if FDJ.BuildExportCode then ok, text, questCount, name = pcall(FDJ.BuildExportCode) end
+    local function Fill(ok, text, questCount, name)
         if ok and type(text) == "string" then
             page.code = text
             info:SetText(string.format(L("EXPORT_HINT"), name or "?", questCount or 0))
@@ -1539,10 +1537,19 @@ local function BuildExportPage(page)
         site:ClearFocus()
         page.fillToken = (page.fillToken or 0) + 1
         local token = page.fillToken
+        local function Still() return page.fillToken == token and page:IsVisible() end
         local function Later()
-            if page.fillToken == token and page:IsVisible() then Fill() end
+            if not Still() then return end
+
+            if FDJ.BuildExportCodeLater then
+                FDJ.BuildExportCodeLater(function(text, questCount, name)
+                    if Still() then Fill(text ~= nil, text, questCount, name) end
+                end, Still)
+            else
+                Fill(pcall(FDJ.BuildExportCode))
+            end
         end
-        if C_Timer and C_Timer.After then C_Timer.After(0.05, Later) else Fill() end
+        if C_Timer and C_Timer.After then C_Timer.After(0.05, Later) else Later() end
     end)
     page:SetScript("OnHide", function() page.fillToken = (page.fillToken or 0) + 1 end)
 end

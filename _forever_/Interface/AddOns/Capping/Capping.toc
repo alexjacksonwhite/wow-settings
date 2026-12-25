@@ -1,5 +1,5 @@
 ## Interface: 11508, 11509, 16001, 20505, 20506, 30405, 38002, 40402, 50503, 50504, 120200, 120105, 120107
-## Version: v12.1.38
+## Version: v12.1.39
 ## Title: Capping
 ## Author: Funkeh
 ## Notes: Battleground timers and other PvP features.
@@ -44,8 +44,11 @@ Modules\Gilneas.lua [AllowLoadGameType standard, cata, mists]
 Modules\IsleOfConquest.lua [AllowLoadGameType standard, wrath, cata, mists]
 Modules\QueueTimers.lua
 Modules\Wintergrasp.lua [AllowLoadGameType standard]
+Modules\SeethingShore.lua [AllowLoadGameType standard]
+Modules\SilvershardMines.lua [AllowLoadGameType standard, mists]
 Modules\SlayersRise.lua [AllowLoadGameType standard]
-Modules\TempleOfKotmogu.lua [AllowLoadGameType standard]
+Modules\StrandOfTheAncients.lua [AllowLoadGameType wrath, cata, mists]
+Modules\TempleOfKotmogu.lua [AllowLoadGameType standard, mists]
 Modules\WarsongGulchTwinPeaks.lua
 Modules\DarkspearIslands.lua [ExcludeLoadGameType standard, classic][AllowLoadGameType camelot]
 

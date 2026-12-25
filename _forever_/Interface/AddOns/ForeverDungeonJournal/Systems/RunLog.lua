@@ -632,10 +632,15 @@ local function Trim(log)
     end
 end
 
-local function OpenRunOf(map)
+local function OpenRunOf(map, dungeon)
+    local other
     for _, run in ipairs(Store().runs) do
-        if not run.closed and run.map == map then return run end
+        if not run.closed and run.map == map then
+            if map ~= 189 or not dungeon or not run.dungeon or run.dungeon == dungeon then return run end
+            other = other or run
+        end
     end
+    return nil, other
 end
 
 local function AwaitingWing()
@@ -2997,7 +3002,7 @@ local function Enter(map, dungeon)
     if not inside or insideMap ~= map then unitEvidence = { guid = {}, name = {} } provenWing = nil end
     inside, insideMap, insideDungeon = true, map, dungeon
     recent = {}
-    local run = OpenRunOf(map)
+    local run = OpenRunOf(map, dungeon)
     if run then
 
 

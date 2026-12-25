@@ -819,7 +819,8 @@ do
             { boss = "Lorgus Jett", pts = { 0.327471, 0.288282, 0.392015, 0.299298, 0.396209, 0.339803, 0.394118, 0.411746, 0.378461, 0.496174, 0.355552, 0.546106, 0.326349, 0.571127, 0.308656, 0.610182, 0.312848, 0.682045, 0.321188, 0.697794, 0.327471, 0.699264 } },
             { to = 3, pts = { 0.327471, 0.699264, 0.334979, 0.685493, 0.336297, 0.660481, 0.340971, 0.651423, 0.404243, 0.651423, 0.410979, 0.668471, 0.406937, 0.711464, 0.437684, 0.722456, 0.445604, 0.750447, 0.446328, 0.773575, 0.465619, 0.774596 } },
             { boss = "Twilight Lord Kelris", pts = { 0.465619, 0.774596, 0.445051, 0.770739, 0.429051, 0.731665, 0.411672, 0.718632, 0.409091, 0.782779, 0.414311, 0.813779, 0.461038, 0.810733, 0.465726, 0.819763, 0.466339, 0.842728, 0.481032, 0.844724, 0.491723, 0.836778, 0.499793, 0.819763, 0.525757, 0.811719 } },
-            { boss = "Aku'mai", pts = { 0.525757, 0.811719, 0.511093, 0.792733, 0.545012, 0.793758, 0.545012, 0.842728, 0.515754, 0.840713, 0.509751, 0.839756, 0.513002, 0.835778, 0.532499, 0.827725, 0.580479, 0.815771, 0.655109, 0.853763, 0.707282, 0.851802, 0.735937, 0.859867, 0.841339, 0.854889, 0.854608, 0.863848 } },
+            { spot = "candles", note = "bfdCandles", pts = { 0.525757, 0.811719, 0.511093, 0.792733 } },
+            { boss = "Aku'mai", pts = { 0.511093, 0.792733, 0.545012, 0.793758, 0.545012, 0.842728, 0.515754, 0.840713, 0.509751, 0.839756, 0.513002, 0.835778, 0.532499, 0.827725, 0.580479, 0.815771, 0.655109, 0.853763, 0.707282, 0.851802, 0.735937, 0.859867, 0.841339, 0.854889, 0.854608, 0.863848 } },
         },
         [3] = {
             { boss = "Old Serra'kis", pts = { 0.368238, 0.597935, 0.405642, 0.607701, 0.462682, 0.610182, 0.504938, 0.595551, 0.543907, 0.556419, 0.560268, 0.517455, 0.571611, 0.446672, 0.576517, 0.297697 } },
@@ -902,7 +903,8 @@ do
             { boss = "Baron Aquanis", pts = { 0.3280, 0.7004, 0.3359, 0.6649, 0.3438, 0.6511, 0.4031, 0.6517, 0.4098, 0.6573, 0.4081, 0.6811, 0.4240, 0.6843, 0.4282, 0.6930, 0.4081, 0.7193, 0.4232, 0.7206 } },
             { to = 3, pts = { 0.4232, 0.7206, 0.4368, 0.7317, 0.4468, 0.7617, 0.4672, 0.7755 } },
             { boss = "Twilight Lord Kelris", pts = { 0.4672, 0.7755, 0.4545, 0.7634, 0.4353, 0.7075, 0.4178, 0.6918, 0.4099, 0.6924, 0.4068, 0.7555, 0.4121, 0.8120, 0.4624, 0.8081, 0.4659, 0.8416, 0.4764, 0.8429, 0.5224, 0.8094 } },
-            { boss = "Aku'mai", pts = { 0.5224, 0.8094, 0.5102, 0.7923, 0.5461, 0.7943, 0.5189, 0.8297, 0.5150, 0.8435, 0.5435, 0.8429, 0.5513, 0.8212, 0.5588, 0.8159, 0.5964, 0.8146, 0.6126, 0.8183, 0.6433, 0.8518, 0.6577, 0.8584, 0.7545, 0.8597, 0.8202, 0.8525, 0.8614, 0.8623 } },
+            { spot = "candles", note = "bfdCandles", pts = { 0.5224, 0.8094, 0.5102, 0.7923 } },
+            { boss = "Aku'mai", pts = { 0.5102, 0.7923, 0.5461, 0.7943, 0.5189, 0.8297, 0.5150, 0.8435, 0.5435, 0.8429, 0.5513, 0.8212, 0.5588, 0.8159, 0.5964, 0.8146, 0.6126, 0.8183, 0.6433, 0.8518, 0.6577, 0.8584, 0.7545, 0.8597, 0.8202, 0.8525, 0.8614, 0.8623 } },
         },
         [3] = {
             { boss = "Old Serra'kis", pts = { 0.3764, 0.6052, 0.4198, 0.6177, 0.4516, 0.6177, 0.5501, 0.5626, 0.5668, 0.5150, 0.5701, 0.3697, 0.5852, 0.2870 } },
@@ -1437,7 +1439,7 @@ end
 
 local Path = { lines = {}, shadows = {} }
 FDJ.MapPath = Path
-Path.CONTROLS_ROOM = 66
+Path.CONTROLS_ROOM = 84
 
 
 
@@ -1995,6 +1997,18 @@ local PATH_NOTES = {
     },
 
 
+    bfdCandles = {
+        enUS = "Activate one candle at a time, kill the wave",
+        deDE = "Aktiviere immer nur eine Kerze und töte die Welle",
+        frFR = "Activez une bougie à la fois, tuez la vague",
+        esES = "Activa una vela cada vez y mata la oleada",
+        itIT = "Attiva una candela alla volta, uccidi l'ondata",
+        ptBR = "Ative uma vela de cada vez e mate a onda",
+        ruRU = "Зажигайте по одной свече за раз и убивайте волну",
+        koKR = "촛불을 한 번에 하나씩 켜고, 몰려오는 적을 처치하세요",
+        zhCN = "一次只点燃一根蜡烛，击杀这一波敌人",
+        zhTW = "一次只點燃一根蠟燭，擊殺這一波敵人",
+    },
     dmGunpowder = {
         enUS = "Pick up the Gunpowder",
         deDE = "Nimm das Schießpulver auf",
@@ -3898,7 +3912,7 @@ local function Button(panel)
 
 
         local box = CreateFrame("Frame", nil, b)
-        box:SetSize(100, 56)
+        box:SetSize(100, 74)
         box:SetPoint("TOPLEFT", b, "BOTTOMLEFT", 0, -6)
         box:Hide()
         Path.controls = box
@@ -3977,11 +3991,56 @@ local function Button(panel)
         Path.stopButton = stop
         Path.ShowPlayState()
 
+
+
+
+
+
+
+
+
+        local bar = CreateFrame("Slider", nil, box)
+        bar:SetOrientation("HORIZONTAL")
+        bar:SetSize(100, 14)
+        bar:SetPoint("TOPLEFT", box, "TOPLEFT", 0, 0)
+        bar:SetMinMaxValues(0, 1000)
+        bar:SetValueStep(1)
+        bar:EnableMouse(true)
+        bar.track = bar:CreateTexture(nil, "BACKGROUND")
+        bar.track:SetColorTexture(0, 0, 0, 0.75)
+        bar.track:SetPoint("LEFT", 0, 0)
+        bar.track:SetPoint("RIGHT", 0, 0)
+        bar.track:SetHeight(6)
+        bar.edge = bar:CreateTexture(nil, "BORDER")
+        bar.edge:SetColorTexture(1.00, 0.82, 0.27, 0.55)
+        bar.edge:SetPoint("LEFT", 0, 0)
+        bar.edge:SetPoint("RIGHT", 0, 0)
+        bar.edge:SetHeight(2)
+        bar:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+        do
+            local thumb = bar:GetThumbTexture()
+            if thumb and thumb.SetSize then thumb:SetSize(22, 22) end
+        end
+        bar:SetValue(0)
+        bar:SetScript("OnMouseDown", function() Path.scrubbing = true end)
+        bar:SetScript("OnMouseUp", function() Path.scrubbing = nil end)
+        bar:SetScript("OnHide", function() Path.scrubbing = nil end)
+        bar:SetScript("OnValueChanged", function(self, value)
+            if Path.settingBar or not Path.on then return end
+            local total = Path.plan and Path.plan.total or 0
+            if total <= 0 then return end
+            Path.paused, Path.reverse = true, nil
+            if Path.backButton then Path.backButton:UnlockHighlight() end
+            Seek((tonumber(value) or 0) / 1000 * total)
+            if Path.ShowPlayState then Path.ShowPlayState() end
+        end)
+        Path.bar = bar
+
         Path.speedText = box:CreateFontString(nil, "OVERLAY", "ForeverDJ_GameFontHighlightSmall")
-        Path.speedText:SetPoint("TOPLEFT", box, "TOPLEFT", 2, 0)
+        Path.speedText:SetPoint("TOPLEFT", box, "TOPLEFT", 2, -18)
         Path.speedText:SetText(string.format(T("speed"), Path.speed))
         local slower = Small("-", 48)
-        slower:SetPoint("TOPLEFT", box, "TOPLEFT", 0, -14)
+        slower:SetPoint("TOPLEFT", box, "TOPLEFT", 0, -32)
         back:SetPoint("TOPLEFT", slower, "BOTTOMLEFT", 0, -4)
         slower:SetScript("OnClick", function() SetSpeed(-1) end)
         Tip(slower, "slower")
@@ -4048,8 +4107,8 @@ if type(render) == "function" then
                     btn:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, -10)
 
 
-                    Path.controlsAt = (over and over:IsShown()) and { "TOPLEFT", over, "TOPLEFT", 0, 64 }
-                        or { "TOPLEFT", panel, "BOTTOMLEFT", 10, 110 + 64 }
+                    Path.controlsAt = (over and over:IsShown()) and { "TOPLEFT", over, "TOPLEFT", 0, 82 }
+                        or { "TOPLEFT", panel, "BOTTOMLEFT", 10, 110 + 82 }
                 else
                     Path.controlsAt = nil
                     if over and over:IsShown() then
@@ -4284,31 +4343,89 @@ do
         return true
     end
 
+
+
+
+
+
+
+
+
+
+    local an = { TEXT = {
+        enUS = "Follow the arrow to pick up all the quests before the dungeon",
+        deDE = "Folge dem Pfeil, um vor dem Dungeon alle Quests anzunehmen",
+        frFR = "Suivez la flèche pour prendre toutes les quêtes avant le donjon",
+        esES = "Sigue la flecha para recoger todas las misiones antes de la mazmorra",
+        itIT = "Segui la freccia per prendere tutte le missioni prima della spedizione",
+        ptBR = "Siga a seta para pegar todas as missões antes da masmorra",
+        ruRU = "Следуйте за стрелкой, чтобы взять все задания перед подземельем",
+        koKR = "화살표를 따라가 던전 전에 모든 퀘스트를 받으세요",
+        zhCN = "跟随箭头，在进入地下城前接取所有任务",
+        zhTW = "跟隨箭頭，在進入地城前接取所有任務",
+    } }
+    function an.Show(f)
+        local b = f and f.questRouteButton
+        if not (b and b:IsVisible() and b.dungeon) then return false end
+        if not an.note then
+            an.note = MakeNote(b:GetParent(), false)
+            an.note:SetScript("OnUpdate", function(self, elapsed)
+                local btn = f.questRouteButton
+                if not (btn and btn:IsVisible()) then self:Hide() return end
+                Flash(self, elapsed)
+            end)
+            if f.HookScript then f:HookScript("OnHide", function() if an.note:IsShown() then an.note:Hide() end end) end
+            if b.HookScript then b:HookScript("OnClick", function() if an.note:IsShown() then an.note:Hide() end end) end
+        end
+        an.note:SetFrameLevel((b:GetFrameLevel() or 1) + 20)
+        Fill(an.note, Pick(an.TEXT), true)
+        an.note:ClearAllPoints()
+        an.note:SetPoint("LEFT", b, "RIGHT", 2, 0)
+        Ring(an.note, b)
+        an.note:Show()
+        return true
+    end
+    FDJ.ShowRouteArrowNote = an.Show
     local watch = CreateFrame("Frame")
     local acc = 0
     watch:SetScript("OnUpdate", function(_, elapsed)
         acc = acc + elapsed
         if acc < 0.25 then return end
         acc = 0
+        an.Tick()
+    end)
+    function an.Tick()
+        local f = _G.ForeverDungeonJournalFrame
+        local open = f and f:IsShown()
         if wantSecond then
-            local f = _G.ForeverDungeonJournalFrame
-            if not (f and f:IsShown()) then wantSecond = false
+            if not open then wantSecond = false
             elseif ShowSecond() then wantSecond = false end
             return
         end
-        local seen = type(ForeverDungeonJournalDB) == "table" and ForeverDungeonJournalDB.routeNoteSeen
-        if seen and not (first and first:IsShown()) then
-            watch:SetScript("OnUpdate", nil)
+        if type(ForeverDungeonJournalDB) ~= "table" then ForeverDungeonJournalDB = {} end
+        local db = ForeverDungeonJournalDB
+        if not open then
+            an.thisOpen = false
+            if db.routeNoteSeen and db.routeArrowNoteSeen then watch:SetScript("OnUpdate", nil) end
             return
         end
-        if seen then return end
-        local f = _G.ForeverDungeonJournalFrame
-        if not (f and f:IsShown()) then return end
-        if OnDungeonPage(f) and ShowFirst(f) then
-            ForeverDungeonJournalDB = type(ForeverDungeonJournalDB) == "table" and ForeverDungeonJournalDB or {}
-            ForeverDungeonJournalDB.routeNoteSeen = true
+        local arrowUp = an.note and an.note:IsShown()
+        local firstUp = first and first:IsShown()
+        if not db.routeArrowNoteSeen and not firstUp and an.Show(f) then
+            db.routeArrowNoteSeen = true
+            an.thisOpen = true
+            return
         end
-    end)
+        if db.routeNoteSeen or arrowUp or not OnDungeonPage(f) then return end
+
+
+
+        if db.routeArrowNoteSeen and not an.thisOpen and ShowFirst(f) then
+            db.routeNoteSeen = true
+        end
+    end
+    FDJ.RouteNotesTick = an.Tick
+    function FDJ.RouteNotesUp() return (an.note and an.note:IsShown()) and true or false, (first and first:IsShown()) and true or false end
 
     function FDJ.ShowRouteNote(dungeon)
         local f = _G.ForeverDungeonJournalFrame

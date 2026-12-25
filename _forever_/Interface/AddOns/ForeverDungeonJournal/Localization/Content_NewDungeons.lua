@@ -8385,6 +8385,17 @@ do
             "沿坡道上到安格爾要塞",
         },
 
+        ["Climb the cart"] = {
+            "Klettere auf den Karren",
+            "Grimpez sur la charrette",
+            "Sube al carro",
+            "Sali sul carro",
+            "Suba na carroça",
+            "Заберитесь на телегу",
+            "수레 위로 올라가십시오",
+            "爬上马车",
+            "爬上馬車",
+        },
         ["Get to the bottom of the fortress"] = {
             "Geh ganz nach unten in die Feste",
             "Descendez tout en bas de la forteresse",
@@ -8645,6 +8656,18 @@ do
             "부서진 목걸이 (울다만 바깥과 안에서 떨어짐)",
             "破碎的项链（奥达曼外面和里面都会掉落）",
             "破碎的項鏈（奧達曼外面和裡面都會掉落）",
+        },
+
+        ["Accept the quest"] = {
+            "Nehmt die Quest an",
+            "Acceptez la quête",
+            "Acepta la misión",
+            "Accetta la missione",
+            "Aceite a missão",
+            "Примите задание",
+            "퀘스트를 수락하세요",
+            "接受任务",
+            "接受任務",
         },
 
         ["Click the icon to accept the quest"] = {
@@ -10356,6 +10379,8 @@ do
             "伊兰尼库斯的阴影掉落",
             "伊蘭尼庫斯的陰影掉落",
         },
+
+
         ["Leads to a follow-up, which will grant you the UBRS key"] = {
             "Führt zu einer Folgequest, die euch den UBRS-Schlüssel gibt",
             "Mène à une suite qui vous donnera la clé de l'UBRS",
@@ -10818,6 +10843,7 @@ do
             "接受任务“动乱之源”时提供",
             "接受任務「擾亂之心」時提供",
         },
+
         ["Drops from ogres"] = {
             "Wird von Ogern fallen gelassen",
             "Butin des ogres",
@@ -11326,6 +11352,75 @@ do
     local order = {}
     for i, lang in ipairs(FDJ.OBJECTIVE_NAME_LOCALES or {}) do order[lang] = i end
     for _, thing in ipairs(THINGS) do
+        local names = FDJ.OBJECTIVE_NAMES and FDJ.OBJECTIVE_NAMES[thing]
+        local list = {}
+        for i, lang in ipairs(LANGS) do
+            local n = type(names) == "table" and order[lang] and names[order[lang]] or nil
+            list[i] = (type(n) == "string" and n ~= "") and n or thing
+        end
+        if TEXT[thing] == nil then TEXT[thing] = list end
+    end
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
+
+
+
+
+
+
+
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local TEXT = {
+        ["Grark Lorkrub"] = { "Grark Lorkrub", "Grark Lorkrub", "Grark Lorkrub", "Grark Lorkrub", "Grark Lorkrub",
+            "Грарк Лоркруб", "그랄크 로크럽", "格拉克·洛克鲁布", "格拉克·洛克魯布" },
+        ["Lead Grark Lorkrub through Blackrock Mountain out into the Searing Gorge, where Lexlort's men wait"] = {
+            "Führt Grark Lorkrub durch den Blackrock in die Sengende Schlucht, wo Lexlorts Männer warten",
+            "Conduisez Grark Lorkrub à travers le mont Blackrock jusqu'à la gorge des Vents brûlants, où attendent les hommes de Lexlort",
+            "Lleva a Grark Lorkrub a través de la Montaña Roca Negra hasta La Garganta de Fuego, donde esperan los hombres de Lexlort",
+            "Accompagna Grark Lorkrub attraverso la Montagna Roccianera fino alla Gorgia Rovente, dove aspettano gli uomini di Lexlort",
+            "Leve Grark Lorkrub pela Montanha Rocha Negra até a Garganta Abrasadora, onde os homens de Lexlort esperam",
+            "Проведите Грарка Лоркруба через Черную гору к Тлеющему ущелью, где ждут люди Лекслорта",
+            "그랄크 로크럽을 데리고 검은바위 산을 넘어 렉스로트의 부하들이 기다리는 이글거리는 협곡으로 가세요",
+            "押送格拉克·洛克鲁布穿过黑石山脉，前往灼热峡谷，雷克斯洛特的人在那里等着",
+            "押送格拉克·洛克魯布穿過黑石山脈，前往灼熱峽谷，雷克斯洛特的人在那裡等著",
+        },
+
+        ["Kill War Reavers"] = {
+            "Tötet Kriegshäscher",
+            "Tuez des saccageurs de guerre",
+            "Mata atracadores de guerra",
+            "Uccidi i Razziatori da Guerra",
+            "Mate os Ceifadores de Guerra",
+            "Убейте боевых разорителей",
+            "전쟁 절단기를 처치하세요",
+            "击杀战争收割者",
+            "擊殺戰爭收割者",
+        },
+        ["Kill the golems and elementals around here"] = {
+            "Tötet hier die Golems und Elementare",
+            "Tuez les golems et les élémentaires ici",
+            "Mata a los gólems y elementales por aquí",
+            "Uccidi i golem e gli elementali qui intorno",
+            "Mate os golens e elementais por aqui",
+            "Убивайте големов и элементалей здесь",
+            "이 근처의 골렘과 정령을 처치하세요",
+            "在这附近击杀魔像和元素生物",
+            "在這附近擊殺魔像和元素生物",
+        },
+    }
+
+    local order = {}
+    for i, lang in ipairs(FDJ.OBJECTIVE_NAME_LOCALES or {}) do order[lang] = i end
+    for _, thing in ipairs({ "Fractured Elemental Shard" }) do
         local names = FDJ.OBJECTIVE_NAMES and FDJ.OBJECTIVE_NAMES[thing]
         local list = {}
         for i, lang in ipairs(LANGS) do
@@ -12262,6 +12357,57 @@ do
             "在这里击杀枯木巢穴守卫，直到完好无损的毒囊掉落",
             "在這裡擊殺枯木巢穴守衛，直到完好無損的毒囊掉落" },
     }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for i, lang in ipairs(LANGS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.places = content.places or {}
+        for english, list in pairs(TEXT) do
+            if content.places[english] == nil then content.places[english] = list[i] end
+        end
+    end
+end
+
+
+
+
+
+do
+    local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
+    local TEXT = {
+        ["Pick up the Atal'ai Artifacts around the temple ruins in the Pool of Tears"] = {
+            "Sammelt die Artefakte der Atal'ai rund um die Tempelruinen im Tränenteich auf",
+            "Ramassez les Artefacts atal'ai autour des ruines du temple dans le bassin des Larmes",
+            "Recoge los artefactos Atal'ai alrededor de las ruinas del templo en la Poza de las Lágrimas",
+            "Raccogli gli Atal'ai Artifact intorno alle rovine del tempio nella Pozza delle Lacrime",
+            "Recolha os Artefatos Atal'ai ao redor das ruínas do templo no Poço das Lágrimas",
+            "Соберите артефакты Атал'ай вокруг руин храма в Озере Слез",
+            "눈물의 웅덩이에 있는 신전 폐허 주변에서 아탈라이 유물을 주우세요",
+            "在泪水之池的神庙废墟周围拾取阿塔莱神器",
+            "在淚水之池的神廟廢墟周圍拾取阿塔萊神器" },
+
+        ["Kill the Bloodpetal Trappers here"] = {
+            "Tötet hier die Blutblütenfallen",
+            "Tuez les Trappeurs Pétale-de-sang ici",
+            "Mata a los tramperos pétalo de sangre de aquí",
+            "Uccidi i Bloodpetal Trapper qui",
+            "Mate as Laçadoras Pétala Sangrenta aqui",
+            "Убивайте здесь кровоцветов-звероловов",
+            "이곳의 질긴뿌리 붉은꽃잎덩굴손을 처치하세요",
+            "在这里击杀血瓣花捕兽者",
+            "在這裡擊殺血瓣花捕獸者" },
+    }
+    local order = {}
+    for i, lang in ipairs(FDJ.OBJECTIVE_NAME_LOCALES or {}) do order[lang] = i end
+    for _, english in ipairs({ "Atal'ai Artifact", "Bloodpetal Trapper" }) do
+        local names = FDJ.OBJECTIVE_NAMES and FDJ.OBJECTIVE_NAMES[english]
+        local thing = {}
+        for i, lang in ipairs(LANGS) do
+            local n = type(names) == "table" and order[lang] and names[order[lang]] or nil
+            thing[i] = (type(n) == "string" and n ~= "") and n or english
+        end
+        TEXT[english] = thing
+    end
     FDJ.ContentLocales = FDJ.ContentLocales or {}
     for i, lang in ipairs(LANGS) do
         local content = FDJ.ContentLocales[lang] or {}
@@ -13374,6 +13520,7 @@ end
 
 
 
+
 do
     local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
     local TEXT = {
@@ -13498,6 +13645,11 @@ do
         target.quests[92401].note = text
     end
 end
+
+
+
+
+
 
 local HORSEPAL = {}
 HORSEPAL.deDE = { quests = {
@@ -13718,6 +13870,11 @@ for lang, data in pairs(HORSEPAL) do
         if target.places[key] == nil then target.places[key] = value end
     end
 end
+
+
+
+
+
 local RECIPEMOBS = {
     koKR = {
         ["Anvilrage Captain"] = "성난모루단 대장",
@@ -13792,6 +13949,12 @@ for lang, list in pairs(RECIPEMOBS) do
         if target.places[key] == nil then target.places[key] = value end
     end
 end
+
+
+
+
+
+
 do
     local LANGS = { "deDE", "frFR", "esES", "itIT", "ptBR", "ruRU", "koKR", "zhCN", "zhTW" }
     local NOTE = {
@@ -13867,3 +14030,4 @@ do
     for i, lang in ipairs(LANGS) do Put(lang, i) end
     Put("esMX", 3)
 end
+

@@ -1429,7 +1429,7 @@ events:SetScript("OnEvent", function(_, event, ...)
         if chooserPending then return end
         chooserPending = true
         if CharDB().journalMode == nil and C_Timer and C_Timer.After then
-            C_Timer.After(3, function() FDJ.ShowModeChooser(false) end)
+            C_Timer.After(2, function() FDJ.ShowModeChooser(false) end)
         end
     end
 end)

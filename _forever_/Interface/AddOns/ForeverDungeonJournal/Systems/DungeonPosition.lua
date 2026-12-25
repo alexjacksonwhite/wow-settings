@@ -3581,7 +3581,6 @@ driver:SetScript("OnUpdate", function(_, elapsed)
     d:SetAlpha(1)
     d:Show()
     DotTip(d)
-    LiveIntro()
     shownFor = uiMapID
 end)
 

@@ -186,6 +186,36 @@ RarityDB = {
 },
 ["time"] = 1,
 },
+["Green Helper Box"] = {
+["attempts"] = 1,
+["dates"] = {
+[20261225] = {
+["attempts"] = 1,
+},
+},
+},
+["Jingling Bell"] = {
+["attempts"] = 1,
+["dates"] = {
+[20261225] = {
+["attempts"] = 1,
+},
+},
+["enabled"] = false,
+["finds"] = {
+{
+["attempts"] = 1,
+["num"] = 1,
+["time"] = 0,
+["totalAttempts"] = 1,
+},
+},
+["found"] = true,
+["known"] = true,
+["lastAttempts"] = 1,
+["realAttempts"] = 1,
+["totalFinds"] = 1,
+},
 ["Parrot Cage (Hyacinth Macaw)"] = {
 ["attempts"] = 88,
 ["dates"] = {
@@ -195,6 +225,26 @@ RarityDB = {
 },
 },
 ["time"] = 2945.141000000062,
+},
+["Red Helper Box"] = {
+["attempts"] = 1,
+["dates"] = {
+[20261225] = {
+["attempts"] = 1,
+["time"] = 1,
+},
+},
+["time"] = 1,
+},
+["Snowman Kit"] = {
+["attempts"] = 1,
+["dates"] = {
+[20261225] = {
+["attempts"] = 1,
+["time"] = 1,
+},
+},
+["time"] = 1,
 },
 ["Wilted Lashling Bud"] = {
 ["attempts"] = 1,
@@ -273,8 +323,7 @@ RarityDB = {
 ["hide"] = true,
 ["minimapPos"] = 243.7387150050393,
 },
-["trackedGroup"] = "mounts",
-["trackedItem"] = 13335,
+["trackedItem"] = 21308,
 },
 },
 }

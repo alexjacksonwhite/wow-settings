@@ -2,7 +2,7 @@
 ## IconTexture: Interface/Addons/AllTheThings/assets/logo_32x32
 ## Name: AllTheThings
 ## Author: Crieve
-## Version: 5.5.10
+## Version: 5.5.11
 ## Interface: 11509, 16001, 16002, 20506, 38002, 50504, 120107, 120200
 ## X-Wago-ID: yQKyY5K7
 ## X-Curse-Project-ID: 267285

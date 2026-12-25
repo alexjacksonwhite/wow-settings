@@ -288,6 +288,11 @@ local function Create(frame)
     return b
 end
 
+
+
+
+
+
 function FDJ.BossSpawnText(boss)
     local spawn = type(boss) == "table" and type(boss.spawnQuest) == "table" and tonumber(boss.spawnQuest.quest) and boss.spawnQuest or nil
     if not spawn then return nil end
@@ -361,6 +366,13 @@ function FDJ.UpdateBossSummon(frame, boss, theme)
     button:Show()
 end
 
+
+
+
+
+
+
+
 do
     local TEXT = {
         enUS = "Secret Quest", deDE = "Geheime Quest", frFR = "Quête secrète", esES = "Misión secreta", itIT = "Missione segreta",
@@ -429,11 +441,532 @@ do
             return
         end
         secret = secret or Make(frame.selectedBossName:GetParent())
+        FDJ.BossSecretButton = secret
         secret.questID, secret.questPage = tonumber(sq.quest), sq.page
         secret.text:SetText(Label())
         secret:SetWidth(math.ceil(5 + 24 + 3 + (secret.text:GetStringWidth() or 90) + 12))
         secret:Show()
         Place(frame)
         if C_Timer and C_Timer.After then C_Timer.After(0, function() Place(frame) end) end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+do
+    local function Drops(dungeon, boss)
+        local name = type(boss) == "table" and boss.name or nil
+        if type(dungeon) ~= "string" or type(name) ~= "string" or not (FDJ.RunLog and type(FDJ.RunLog.Current) == "function") then return nil end
+
+
+        do
+            local page = FDJ.DB and FDJ.DB[dungeon]
+            if not (type(page) == "table" and page.raidPage == true) then return nil end
+        end
+        local ok, run = pcall(FDJ.RunLog.Current)
+        if not (ok and type(run) == "table" and run.dungeon == dungeon) then
+            run = nil
+            local okR, runs = pcall(FDJ.RunLog.Runs)
+            local now = (GetServerTime and GetServerTime()) or (time and time()) or 0
+            for i = #(okR and type(runs) == "table" and runs or {}), 1, -1 do
+                local r = runs[i]
+                if type(r) == "table" and r.dungeon == dungeon and not r.test then
+                    if now - (tonumber(r.lastSeen) or tonumber(r.created) or 0) <= 3 * 3600 then run = r end
+                    break
+                end
+            end
+        end
+        local set
+        do
+            local db = type(ForeverDungeonJournalCharacterDB) == "table" and ForeverDungeonJournalCharacterDB.raidDrops
+            local rec = type(db) == "table" and db[dungeon] or nil
+            local now = (GetServerTime and GetServerTime()) or (time and time()) or 0
+            if type(rec) == "table" and type(rec.items) == "table" and now <= (tonumber(rec.expires) or 0) then
+                for id in pairs(rec.items) do
+                    set = set or {}
+                    set[tonumber(id) or 0] = true
+                end
+            end
+        end
+        if not run then return set end
+        for _, k in ipairs(type(run.kills) == "table" and run.kills or {}) do
+            if type(k) == "table" and k.b == name then
+                for _, e in ipairs(type(k.loot) == "table" and k.loot or {}) do
+                    local id = type(e) == "table" and tonumber(e.id) or nil
+                    if id then
+                        set = set or {}
+                        set[id] = true
+                    end
+                end
+            end
+        end
+        return set
+    end
+    FDJ.RunDrops = Drops
+    do
+        local week = { enUS = "Your drops this week", deDE = "Deine Drops diese Woche", frFR = "Vos butins de la semaine", esES = "Tus botines de esta semana",
+            itIT = "I tuoi drop di questa settimana", ptBR = "Seus saques desta semana", ruRU = "Ваша добыча на этой неделе", koKR = "이번 주 내 드롭",
+            zhCN = "本周你的掉落", zhTW = "本週你的掉落" }
+        local run = { enUS = "Your drops this run", deDE = "Deine Drops in diesem Run", frFR = "Vos butins de cette sortie", esES = "Tus botines de esta incursi\195\179n",
+            itIT = "I tuoi drop di questa run", ptBR = "Seus saques desta incurs\195\163o", ruRU = "Ваша добыча за этот забег", koKR = "이번 공략의 내 드롭",
+            zhCN = "本次你的掉落", zhTW = "本次你的掉落" }
+        week.esMX, run.esMX = week.esES, run.esES
+        for locale, text in pairs(week) do
+            local t = FDJ.Locales and FDJ.Locales[locale]
+            if t and t.RUN_DROPS_WEEK == nil then t.RUN_DROPS_WEEK = text end
+            if t and t.RUN_DROPS_RUN == nil then t.RUN_DROPS_RUN = run[locale] end
+        end
+    end
+
+
+
+
+
+
+
+
+
+
+    do
+        local function Plain(v) return not (type(issecretvalue) == "function" and issecretvalue(v)) end
+        local function Now() return (GetServerTime and GetServerTime()) or (time and time()) or 0 end
+        local known = {}
+        local function Known(page)
+            if known[page] then return known[page] end
+            local set = {}
+            local d = FDJ.DB and FDJ.DB[page]
+            for _, boss in ipairs(type(d) == "table" and type(d.bosses) == "table" and d.bosses or {}) do
+                for _, list in ipairs({ boss.loot, boss.probableLoot }) do
+                    for _, item in ipairs(type(list) == "table" and list or {}) do
+                        local id = type(item) == "table" and tonumber(item[1]) or nil
+
+                        if id and id > 0 then set[id] = (set[id] == nil or set[id] == boss.name) and boss.name or true end
+                    end
+                end
+            end
+            known[page] = set
+            return set
+        end
+        local function LockLeft()
+            if type(GetNumSavedInstances) ~= "function" or type(GetSavedInstanceInfo) ~= "function" or type(GetInstanceInfo) ~= "function" then return nil end
+            local okI, here = pcall(GetInstanceInfo)
+            if not okI or type(here) ~= "string" or not Plain(here) then return nil end
+            local okN, count = pcall(GetNumSavedInstances)
+            for i = 1, okN and tonumber(count) or 0 do
+                local okS, name, _, reset, _, locked = pcall(GetSavedInstanceInfo, i)
+                if okS and Plain(name) and name == here and locked == true and tonumber(reset) and tonumber(reset) > 0 then return tonumber(reset) end
+            end
+            return nil
+        end
+        local function Note(link)
+            if type(link) ~= "string" or not Plain(link) then return end
+            local page = FDJ.CurrentRaidPage and FDJ.CurrentRaidPage()
+            if not page then return end
+            local set = Known(page)
+            for idText in link:gmatch("|Hitem:(%d+)") do
+                local id = tonumber(idText)
+                if id and set[id] and type(ForeverDungeonJournalCharacterDB) == "table" then
+                    local db = ForeverDungeonJournalCharacterDB
+                    if type(db.raidDrops) ~= "table" then db.raidDrops = {} end
+                    local now = Now()
+                    local rec = db.raidDrops[page]
+                    if type(rec) ~= "table" or type(rec.items) ~= "table" or now > (tonumber(rec.expires) or 0) then
+                        rec = { items = {} }
+                        db.raidDrops[page] = rec
+                    end
+                    rec.items[id] = rec.items[id] or now
+                    if type(set[id]) == "string" then
+                        if type(rec.kills) ~= "table" then rec.kills = {} end
+                        rec.kills[set[id]] = rec.kills[set[id]] or now
+                    end
+                    local left = LockLeft()
+                    if left then rec.expires = now + left elseif not rec.expires then rec.expires = now + 12 * 3600 end
+                end
+            end
+        end
+        local function History()
+            if not (FDJ.CurrentRaidPage and FDJ.CurrentRaidPage()) or type(C_LootHistory) ~= "table" then return end
+            if type(C_LootHistory.GetAllEncounterInfos) == "function" and type(C_LootHistory.GetSortedDropsForEncounter) == "function" then
+                local okE, infos = pcall(C_LootHistory.GetAllEncounterInfos)
+                for _, info in ipairs(okE and type(infos) == "table" and infos or {}) do
+                    local okD, drops = pcall(C_LootHistory.GetSortedDropsForEncounter, type(info) == "table" and info.encounterID or nil)
+                    for _, drop in ipairs(okD and type(drops) == "table" and drops or {}) do
+                        if type(drop) == "table" then Note(drop.itemHyperlink) end
+                    end
+                end
+            elseif type(C_LootHistory.GetNumItems) == "function" and type(C_LootHistory.GetItem) == "function" then
+                local okN, count = pcall(C_LootHistory.GetNumItems)
+                for i = 1, okN and tonumber(count) or 0 do
+                    local okI, _, link = pcall(C_LootHistory.GetItem, i)
+                    if okI then Note(link) end
+                end
+            end
+        end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        local notDrop
+        local function LootLine(msg)
+            if type(msg) ~= "string" or not Plain(msg) then return false end
+            if not notDrop then
+                notDrop = {}
+                for _, key in ipairs({ "LOOT_ITEM_CREATED_SELF", "LOOT_ITEM_CREATED_SELF_MULTIPLE", "LOOT_ITEM_CREATED", "LOOT_ITEM_CREATED_MULTIPLE",
+                    "LOOT_ITEM_PUSHED_SELF", "LOOT_ITEM_PUSHED_SELF_MULTIPLE", "LOOT_ITEM_PUSHED", "LOOT_ITEM_PUSHED_MULTIPLE",
+                    "TRADESKILL_LOG_FIRSTPERSON", "TRADESKILL_LOG_THIRDPERSON", "LOOT_ITEM_REFUND", "LOOT_ITEM_REFUND_MULTIPLE" }) do
+                    local text = _G[key]
+                    if type(text) == "string" and text ~= "" then
+                        local pattern = text:gsub("[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0"):gsub("%%%d?%$?[sd]", ".-")
+                        notDrop[#notDrop + 1] = "^" .. pattern .. "$"
+                    end
+                end
+            end
+            for _, pattern in ipairs(notDrop) do
+                if msg:find(pattern) then return false end
+            end
+            return true
+        end
+        local function NoBoss(page)
+            local set = {}
+            local d = FDJ.DB and FDJ.DB[page]
+            for _, boss in ipairs(type(d) == "table" and type(d.bosses) == "table" and d.bosses or {}) do
+                if boss.trash or boss.recipeTab or boss.lootChest then set[boss.name or ""] = true end
+            end
+            return set
+        end
+        local function Kills(page)
+            local db = type(ForeverDungeonJournalCharacterDB) == "table" and ForeverDungeonJournalCharacterDB.raidDrops
+            local rec = type(db) == "table" and db[page] or nil
+            if type(rec) ~= "table" or type(rec.items) ~= "table" or Now() > (tonumber(rec.expires) or 0) then return nil end
+            local owners, out = Known(page), nil
+            for id in pairs(rec.items) do
+                local owner = owners[tonumber(id) or 0]
+
+
+
+                if type(owner) == "string" and not NoBoss(page)[owner] then
+                    out = out or {}
+                    out[owner] = true
+                end
+            end
+            return out
+        end
+        local function WrapKilled()
+            if FDJ.fdjDropKillWrapped or type(FDJ.RaidWeekKilledBosses) ~= "function" then return end
+            FDJ.fdjDropKillWrapped = true
+            local base = FDJ.RaidWeekKilledBosses
+            FDJ.RaidWeekKilledBosses = function(page, ...)
+                local killed = base(page, ...)
+                local mine = Kills(page)
+                if mine then
+                    local all = {}
+                    for name, v in pairs(type(killed) == "table" and killed or {}) do all[name] = v end
+                    for name in pairs(mine) do all[name] = true end
+                    return all
+                end
+                return killed
+            end
+        end
+        FDJ.RaidDropsDev = { Note = Note, History = History, LootLine = LootLine, Kills = Kills, WrapKilled = WrapKilled }
+        local f = CreateFrame("Frame")
+        for _, event in ipairs({ "START_LOOT_ROLL", "CHAT_MSG_LOOT", "LOOT_OPENED", "PLAYER_ENTERING_WORLD", "LOOT_HISTORY_UPDATE_ENCOUNTER", "LOOT_HISTORY_UPDATE_DROP",
+            "LOOT_HISTORY_FULL_UPDATE", "LOOT_HISTORY_ROLL_COMPLETE" }) do
+            pcall(f.RegisterEvent, f, event)
+        end
+        f:SetScript("OnEvent", function(_, event, a)
+            WrapKilled()
+            if event == "START_LOOT_ROLL" then
+                if type(GetLootRollItemLink) == "function" then
+                    local ok, link = pcall(GetLootRollItemLink, a)
+                    if ok then Note(link) end
+                end
+            elseif event == "CHAT_MSG_LOOT" then
+                if LootLine(a) then Note(a) end
+            elseif event == "LOOT_OPENED" then
+                if type(GetNumLootItems) == "function" and type(GetLootSlotLink) == "function" then
+                    local okN, count = pcall(GetNumLootItems)
+                    for i = 1, okN and tonumber(count) or 0 do
+                        local ok, link = pcall(GetLootSlotLink, i)
+                        if ok then Note(link) end
+                    end
+                end
+            else
+                pcall(History)
+            end
+        end)
+    end
+    function FDJ.RunDropsFirst(list, first, last, dungeon, boss)
+        if type(list) ~= "table" or not first or not last or last <= first then return end
+        if FDJ.RaidDropsDev then pcall(FDJ.RaidDropsDev.History) end
+        local set = Drops(dungeon, boss)
+        if not set then return end
+        local top, rest = {}, {}
+        for i = first, last do
+            local item = list[i]
+            if type(item) == "table" and set[tonumber(item[1]) or 0] then top[#top + 1] = item else rest[#rest + 1] = item end
+        end
+        if #top == 0 then return end
+        local at = first
+        for _, item in ipairs(top) do list[at] = item at = at + 1 end
+        for _, item in ipairs(rest) do list[at] = item at = at + 1 end
+    end
+    function FDJ.RunDropStyle(row, item, dungeon, boss)
+        if not row then return end
+        local set = Drops(dungeon, boss)
+        local on = set and type(item) == "table" and set[tonumber(item[1]) or 0] and true or false
+        if on and not row.fdjDropGlow and row.CreateTexture then
+            local glow = row:CreateTexture(nil, "BACKGROUND", nil, 1)
+            glow:SetTexture("Interface\\Buttons\\WHITE8X8")
+            glow:SetVertexColor(1.00, 0.80, 0.10, 0.16)
+            glow:SetPoint("TOPLEFT", 5, -5)
+            glow:SetPoint("BOTTOMRIGHT", -5, 5)
+            row.fdjDropGlow = glow
+        end
+        if row.fdjDropGlow then row.fdjDropGlow:SetShown(on) end
+
+
+
+
+
+
+
+
+
+
+
+
+        if on and not row.fdjDropBag and type(CreateFrame) == "function" then
+            local bag = CreateFrame("Frame", nil, row)
+            bag:SetFrameLevel((row.GetFrameLevel and row:GetFrameLevel() or 1) + 4)
+            bag:EnableMouse(true)
+            if bag.SetMouseClickEnabled then pcall(bag.SetMouseClickEnabled, bag, false) end
+            bag.tex = bag:CreateTexture(nil, "OVERLAY")
+            bag.tex:SetAllPoints()
+            bag.tex:SetTexture("Interface\\AddOns\\ForeverDungeonJournal\\Media\\TrashDropsIcon")
+            bag:SetScript("OnEnter", function(self)
+                if not GameTooltip then return end
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                GameTooltip:SetText(FDJ.L(self.fdjRaid and "RUN_DROPS_WEEK" or "RUN_DROPS_RUN"), 1.00, 0.82, 0.00)
+                GameTooltip:Show()
+            end)
+            bag:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+            row.fdjDropBag = bag
+        end
+        if row.fdjDropBag then
+            local bag = row.fdjDropBag
+            if on then
+                local raids = type(ForeverDungeonJournalCharacterDB) == "table" and ForeverDungeonJournalCharacterDB.raidDrops
+                bag.fdjRaid = (type(raids) == "table" and type(raids[dungeon]) == "table") and true or false
+                bag:ClearAllPoints()
+                if FDJ.lootCompact then
+                    bag:SetSize(13, 13)
+                    bag:SetPoint("RIGHT", row, "RIGHT", -27, 0)
+                else
+                    bag:SetSize(15, 15)
+                    bag:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", -9, 10)
+                end
+                bag:Show()
+            else
+                bag:Hide()
+            end
+        end
+    end
+end
+
+
+
+
+
+
+
+
+
+
+
+do
+    local TEST = false
+    local function Plain(v) return not (type(issecretvalue) == "function" and issecretvalue(v)) end
+    local function Want(link)
+        if type(link) ~= "string" or not Plain(link) then return false end
+        if TEST then return true end
+        local id = tonumber(link:match("item:(%d+)"))
+        return (id and FDJ.IsFavouriteItem and FDJ.IsFavouriteItem(id)) and true or false
+    end
+
+
+
+
+
+    local function Glow(host, on, icon)
+        local g = host.fdjLootGlow
+        if not on then
+            if g then g:Hide() end
+            return
+        end
+        icon = icon or host
+        if not g then
+            g = CreateFrame("Frame", nil, host)
+            g:SetFrameLevel((host.GetFrameLevel and host:GetFrameLevel() or 1) + 6)
+            g:EnableMouse(false)
+            g.rays = g:CreateTexture(nil, "BACKGROUND")
+            g.rays:SetTexture("Interface\\Cooldown\\starburst")
+            g.rays:SetVertexColor(1.00, 0.80, 0.15, 0.85)
+            if g.rays.SetBlendMode then g.rays:SetBlendMode("ADD") end
+            g.rays:SetPoint("CENTER")
+            g.ring = g:CreateTexture(nil, "OVERLAY")
+            g.ring:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
+            g.ring:SetVertexColor(1.00, 0.84, 0.20, 1)
+            if g.ring.SetBlendMode then g.ring:SetBlendMode("ADD") end
+            g.ring:SetPoint("CENTER")
+            if g.CreateAnimationGroup then
+                local group = g:CreateAnimationGroup()
+                local fade = group:CreateAnimation("Alpha")
+                if fade.SetFromAlpha then fade:SetFromAlpha(1) fade:SetToAlpha(0.65) end
+                fade:SetDuration(0.9)
+                if fade.SetSmoothing then fade:SetSmoothing("IN_OUT") end
+                group:SetLooping("BOUNCE")
+                g.breath = group
+            end
+
+
+
+
+
+
+
+
+            if g.rays.SetRotation and type(GetTime) == "function" then
+                g:SetScript("OnUpdate", function(self)
+                    self.rays:SetRotation(-((GetTime() % 14) / 14) * 2 * math.pi)
+                end)
+            end
+            host.fdjLootGlow = g
+        end
+        local wide = icon.GetWidth and icon:GetWidth() or nil
+        local size = tonumber(wide) or 0
+        if size < 16 then size = 37 end
+        g:ClearAllPoints()
+        g:SetPoint("CENTER", icon, "CENTER", 0, 0)
+        g:SetSize(size, size)
+        g.rays:SetSize(size * 2.3, size * 2.3)
+        g.ring:SetSize(size * 1.75, size * 1.75)
+        g:Show()
+        if g.breath and not g.breath:IsPlaying() then g.breath:Play() end
+    end
+    local function Rolls()
+        for i = 1, tonumber(NUM_GROUP_LOOT_FRAMES) or 4 do
+            local f = _G["GroupLootFrame" .. i]
+            if type(f) == "table" and f.IsShown then
+                local link
+                if f:IsShown() and f.rollID and type(GetLootRollItemLink) == "function" then
+                    local ok, l = pcall(GetLootRollItemLink, f.rollID)
+                    if ok then link = l end
+                end
+                pcall(Glow, f, Want(link), f.IconFrame or _G["GroupLootFrame" .. i .. "IconFrame"] or f)
+            end
+        end
+    end
+    local function Window()
+        for i = 1, tonumber(LOOTFRAME_NUMBUTTONS) or 4 do
+            local b = _G["LootButton" .. i]
+            if type(b) == "table" and b.IsShown then
+                local link
+                if b:IsShown() and b.slot and type(GetLootSlotLink) == "function" then
+                    local ok, l = pcall(GetLootSlotLink, b.slot)
+                    if ok then link = l end
+                end
+                pcall(Glow, b, Want(link), b)
+            end
+        end
+
+        local box = type(LootFrame) == "table" and LootFrame.ScrollBox
+        if type(box) == "table" and type(box.ForEachFrame) == "function" then
+            pcall(box.ForEachFrame, box, function(line)
+                local data = type(line.GetElementData) == "function" and line:GetElementData() or nil
+                local slot = type(data) == "table" and (data.slotIndex or data.lootListID) or nil
+                local link
+                if slot and type(GetLootSlotLink) == "function" then
+                    local ok, l = pcall(GetLootSlotLink, slot)
+                    if ok then link = l end
+                end
+                local icon = (type(line.Item) == "table" and line.Item) or line.IconFrame or line.Icon or line
+
+                local twice = icon ~= line and type(icon) == "table" and type(icon.fdjLootGlow) == "table"
+                    and icon.fdjLootGlow.IsShown and icon.fdjLootGlow:IsShown()
+                pcall(Glow, line, Want(link) and not twice, icon)
+            end)
+        end
+    end
+    local function Both()
+        pcall(Rolls)
+        pcall(Window)
+    end
+
+
+
+
+
+
+
+    local STAR = "|TInterface\\AddOns\\ForeverDungeonJournal\\Media\\FavouriteStar:16:16:0:0|t "
+    local function Lit(tooltip)
+        local owner = tooltip.GetOwner and tooltip:GetOwner() or nil
+        for _ = 1, 4 do
+            if type(owner) ~= "table" then return false end
+            local g = owner.fdjLootGlow
+            if type(g) == "table" and g.IsShown and g:IsShown() then return true end
+            owner = owner.GetParent and owner:GetParent() or nil
+        end
+        return false
+    end
+    local function Star(tooltip)
+        if type(tooltip) ~= "table" or not tooltip.GetName or not Lit(tooltip) then return end
+        local line = _G[tostring(tooltip:GetName()) .. "TextLeft1"]
+        local text = line and line.GetText and line:GetText() or nil
+        if type(text) ~= "string" or text == "" or not Plain(text) or text:find(STAR, 1, true) then return end
+        line:SetText(STAR .. text)
+        if tooltip.Show then tooltip:Show() end
+    end
+    if GameTooltip then
+        local viaProcessor = false
+        if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType and Enum.TooltipDataType.Item then
+            viaProcessor = pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Item, function(tooltip) pcall(Star, tooltip) end)
+        end
+        if not viaProcessor and GameTooltip.HookScript then
+            pcall(GameTooltip.HookScript, GameTooltip, "OnTooltipSetItem", function(tooltip) pcall(Star, tooltip) end)
+        end
+    end
+    FDJ.LootGlowDev = { Rolls = Rolls, Window = Window, Glow = Glow, Star = Star }
+    local f = CreateFrame("Frame")
+    for _, event in ipairs({ "START_LOOT_ROLL", "CANCEL_LOOT_ROLL", "LOOT_OPENED", "LOOT_SLOT_CLEARED", "LOOT_SLOT_CHANGED", "LOOT_CLOSED" }) do
+        pcall(f.RegisterEvent, f, event)
+    end
+    f:SetScript("OnEvent", function()
+        Both()
+        if C_Timer and C_Timer.After then
+            C_Timer.After(0.05, Both)
+            C_Timer.After(0.4, Both)
+        end
+    end)
+    if type(hooksecurefunc) == "function" then
+        if type(LootFrame_Update) == "function" then pcall(hooksecurefunc, "LootFrame_Update", function() pcall(Window) end) end
+        if type(GroupLootFrame_OpenNewFrame) == "function" then pcall(hooksecurefunc, "GroupLootFrame_OpenNewFrame", function() pcall(Rolls) end) end
     end
 end

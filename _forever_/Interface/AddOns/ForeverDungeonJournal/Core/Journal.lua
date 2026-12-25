@@ -15770,6 +15770,7 @@ RefreshLoot = function()
         FDJ.SortLootRange(loot, ownCount + 1, sharedEnd, byMobs)
         FDJ.SortLootRange(loot, sharedEnd + 1, #loot, byMobs)
     end
+    if FDJ.RunDropsFirst and not boss.recipeTab then pcall(FDJ.RunDropsFirst, loot, 1, FDJ.lootRecipeSplit or ownCount, boss.fdjDungeon or selectedDungeon, boss) end
 
 
 
@@ -16075,6 +16076,7 @@ RefreshLoot = function()
             row:SetBackdropColor(unpack(theme.lootRow))
             row:SetBackdropBorderColor(unpack(theme.border))
             row.slot:SetTextColor(unpack(theme.muted))
+            if FDJ.RunDropStyle then pcall(FDJ.RunDropStyle, row, i <= ownCount and item or nil, boss.fdjDungeon or selectedDungeon, boss) end
 
             local dimmed = FDJ.lootFilterDimmed and FDJ.lootFilterDimmed[item]
             row:SetAlpha(dimmed and 0.28 or 1)

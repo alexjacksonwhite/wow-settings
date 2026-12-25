@@ -57,10 +57,10 @@ FDJ.QUEST_START_MAPS = {
     [3765] = { mapID = 1453, x = 0.363, y = 0.674, label = "Argos Nightwhisper — The Park", targetName = "Argos Nightwhisper" },
     [1198] = { mapID = 1457, x = 0.5500, y = 0.2400, label = "Dawnwatcher Shaedlass" },
     [1199] = { mapID = 1457, x = 0.5500, y = 0.2400, label = "Argent Guard Manados" },
-    [6563] = { mapID = 1440, x = 0.1200, y = 0.3400, label = "Je'neu Sancrea" },
+    [6563] = { mapID = 1440, x = 0.1160, y = 0.3430, label = "Je'neu Sancrea" },
     [6562] = { mapID = 1442, x = 0.4720, y = 0.6420, label = "Tsunaman — Sun Rock Retreat" },
-    [6565] = { mapID = 1440, x = 0.1200, y = 0.3400, label = "Je'neu Sancrea" },
-    [6921] = { mapID = 1440, x = 0.1200, y = 0.3400, label = "Je'neu Sancrea" },
+    [6565] = { mapID = 1440, x = 0.1160, y = 0.3430, label = "Je'neu Sancrea" },
+    [6921] = { mapID = 1440, x = 0.1160, y = 0.3430, label = "Je'neu Sancrea" },
 
 
     [1486] = { mapID = 1413, x = 0.4600, y = 0.3570, label = "Nalpak", targetName = "Nalpak" },
@@ -85,7 +85,7 @@ FDJ.QUEST_START_MAPS = {
     [2924] = { mapID = 1455, x = 0.670, y = 0.460, label = "Klockmort Spannerspan — Tinker Town, Ironforge", targetName = "Klockmort Spannerspan" },
     [2930] = { mapID = 1455, x = 0.690, y = 0.480, label = "Master Mechanic Castpipe — Tinker Town, Ironforge", targetName = "Master Mechanic Castpipe" },
     [2929] = { mapID = 1455, x = 0.680, y = 0.490, label = "High Tinker Mekkatorque — Tinker Town, Ironforge", targetName = "High Tinker Mekkatorque" },
-    [2843] = { mapID = 1434, x = 0.280, y = 0.770, label = "Scooty — Booty Bay", targetName = "Scooty" },
+    [2843] = { mapID = 1434, x = 0.2760, y = 0.7748, label = "Scooty — Booty Bay", targetName = "Scooty" },
     [2841] = { mapID = 1454, x = 0.760, y = 0.250, label = "Nogg — Valley of Honor, Orgrimmar", targetName = "Nogg" },
     [2948] = { mapID = 1455, x = 0.357, y = 0.040, label = "Talvash del Kissel — Mystic Ward, Ironforge", targetName = "Talvash del Kissel" },
     [2950] = { mapID = 1454, x = 0.760, y = 0.250, label = "Nogg — Valley of Honor, Orgrimmar", targetName = "Nogg" },
@@ -342,7 +342,7 @@ FDJ.MAP_QUEST_PINS = {
 
 
 
-        { floor = 2, x = 0.407419, y = 0.721991, spots = {
+        { floor = 2, x = 0.422086, y = 0.747086, spots = {
             { name = "Fathom Stone", quests = {
                 { id = 6921, name = "Amongst the Ruins", dungeon = "Blackfathom Deeps", acts = { "loot" }, item = 16762, itemName = "Fathom Core", textKey = "MAP_OBJ_BFD_FATHOM" },
             } },
