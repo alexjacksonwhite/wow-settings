@@ -17,6 +17,7 @@ VER 3 0000000000000014 ".g.food" "134029"
 /use Conjured Crystal Water
 /use Conjured Sparkling Water
 /use Conjured Mineral Water
+/use Morning Glory Dew
 /use Moonberry Juice
 /use Sweet Nectar
 /use Ice Cold Milk

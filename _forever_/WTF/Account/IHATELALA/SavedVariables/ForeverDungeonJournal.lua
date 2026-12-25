@@ -1478,6 +1478,14 @@ ForeverDungeonJournalDB = {
 "SettingsPanel.SearchBox.clearButton.Icon [Texture] atlas=common-search-clearbutton 10x10",
 "SettingsPanel.SearchBox.searchIcon [Texture] atlas=common-search-magnifyingglass 10x10",
 },
+["flightMasters"] = {
+["Alliance"] = {
+["ironforge, dun morogh"] = {
+"Gryth Thurden",
+1573,
+},
+},
+},
 ["flightTimes"] = {
 ["Aerie Peak, The Hinterlands>Chillwind Camp, Western Plaguelands"] = 55,
 ["Aerie Peak, The Hinterlands>Ironforge, Dun Morogh"] = 255,
@@ -1533,7 +1541,7 @@ ForeverDungeonJournalDB = {
 ["Gadgetzan, Tanaris>Theramore, Dustwallow Marsh"] = 154,
 ["Ironforge, Dun Morogh>Aerie Peak, The Hinterlands"] = 298,
 ["Ironforge, Dun Morogh>Chillwind Camp, Western Plaguelands"] = 294,
-["Ironforge, Dun Morogh>Farholde Keep, Riverglades"] = 283,
+["Ironforge, Dun Morogh>Farholde Keep, Riverglades"] = 282,
 ["Ironforge, Dun Morogh>Lakeshire, Redridge"] = 201,
 ["Ironforge, Dun Morogh>Light's Hope Chapel, Eastern Plaguelands"] = 348,
 ["Ironforge, Dun Morogh>Menethil Harbor, Wetlands"] = 129,
@@ -1624,10 +1632,10 @@ ForeverDungeonJournalDB = {
 1361.7,
 627.5,
 },
-["lastBoss"] = 11,
-["lastDungeon"] = "Blackmaw Hold",
+["lastBoss"] = 8,
+["lastDungeon"] = "Dire Maul: North",
 ["lastMode"] = "bosses",
-["lastQuest"] = 2,
+["lastQuest"] = 1,
 ["lastView"] = "home",
 ["learnedItemIDs"] = {
 ["auroral epaulets"] = {
@@ -2488,8 +2496,6 @@ nil,
 ["hide"] = false,
 ["minimapPos"] = 167.627442093918,
 },
-["newestSeenAt"] = 1798046634,
-["newestSeenVersion"] = "3.0.15",
 ["onyxiaPopupSeen"] = true,
 ["portraitCacheVersion"] = 4,
 ["portraitTexturesByNpcID"] = {
@@ -8101,6 +8107,26 @@ nil,
 [96914] = {
 ["d"] = "I'm seein' some potential here. This next challenge will require you to really get your hands dirty. Hope you're up for it!",
 ["o"] = "Kill 25 players of the enemy faction in Warsong Gulch.",
+},
+[96915] = {
+["d"] = "How hard you can swing a blade or hurl a spell isn't the only measure of a fighter. Their ability to take in the battlefield and change tactics on the fly is just as important. \r\n\r\nYou'll need that and more for this next challenge. Do you have that in you?",
+["o"] = "Complete 3 Arathi Basin battles.",
+},
+[96916] = {
+["d"] = "Different scenery, same wetwork. Let's test your, uh... consistency.",
+["o"] = "Kill 25 players of the enemy faction in Arathi Basin.",
+},
+[96917] = {
+["d"] = "You're in luck, pal. I'm sending you on an unpaid vacation to the sunny Darkspear Isles. Get in there and do your thing. Just uh, try not to die, okay?",
+["o"] = "Complete 3 Darkspear Islands battles.",
+},
+[96918] = {
+["d"] = "I think we've got a regular virtuoso of violence in you, buddy. I'd like to see a bit more of your tenacity though, this week.",
+["o"] = "Kill 25 players of the enemy faction in Darkspear Islands.",
+},
+[96919] = {
+["d"] = "This time it's gonna be every gob for himself! Get yourself over to the Gurubashi Arena and make Kha'damu proud!",
+["o"] = "Kill 25 players in the Battle Ring at Gurubashi Arena.",
 },
 [96930] = {
 ["d"] = "We need powerful magic indeed to counter the strength that Ve'han Talongrasp now commands. The staff Velician snatched might just be the key.\r\n\r\nMy powers as a druid are not what they once were. We will need aid from the divine denizens of the mountain in order to stop this evil.\r\n\r\nReturn to the crow you met up the mountain. She is wise but the spirits of the wilds are ever-capricious, even in the face of dire threats. She may be challenging, but we will need her help.",

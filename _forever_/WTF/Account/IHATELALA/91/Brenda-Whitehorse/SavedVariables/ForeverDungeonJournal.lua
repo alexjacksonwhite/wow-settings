@@ -6,6 +6,9 @@ ForeverDungeonJournalCharacterDB = {
 },
 ["favouriteItems"] = {
 },
+["flightMapRead"] = {
+[0] = true,
+},
 ["flightPoints"] = {
 ["aerie peak, the hinterlands"] = true,
 ["astranaar, ashenvale"] = true,

@@ -322,6 +322,7 @@ BAGANATOR_CONFIG = {
 ["i:1468"] = true,
 ["i:159"] = true,
 ["i:1708"] = true,
+["i:20558"] = true,
 ["i:20559"] = true,
 ["i:20560"] = true,
 ["i:21377"] = true,
