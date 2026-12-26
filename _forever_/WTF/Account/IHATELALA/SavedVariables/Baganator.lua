@@ -91,8 +91,8 @@ BAGANATOR_CONFIG = {
 ["bank_current_tab"] = 1,
 ["bank_view_position"] = {
 "BOTTOMLEFT",
-239.3278503417969,
-354.949462890625,
+702.6609497070312,
+452.4495239257813,
 },
 ["bank_view_show_bag_slots"] = false,
 ["bank_view_type"] = "category",
@@ -304,6 +304,7 @@ BAGANATOR_CONFIG = {
 ["i:11315"] = true,
 ["i:11325"] = true,
 ["i:11512"] = true,
+["i:11751"] = true,
 ["i:11818"] = true,
 ["i:11829"] = true,
 ["i:12207"] = true,

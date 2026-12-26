@@ -361,7 +361,15 @@ BugGrabberDB = {
 ["stack"] = "[Interface/AddOns/WhereYouAt/WhereYouAt.lua]:22: in function <Interface/AddOns/WhereYouAt/WhereYouAt.lua:1>\n[C]: in function 'LFGBrowseSearchEntry_Update'\n[Interface/AddOns/Blizzard_GroupFinder_VanillaStyle/Blizzard_LFGVanilla_Browse.lua]:516: in function <...upFinder_VanillaStyle/Blizzard_LFGVanilla_Browse.lua:511>\n",
 ["time"] = 1798261734,
 },
+{
+["counter"] = 1,
+["locals"] = "msg=\"InviteUnit(\"aaa\");C_Timer.After(1,function() LeaveParty() end)\"\nuserScriptsDisabled=false\n",
+["message"] = "[string \"InviteUnit(\"aaa\");C_Timer.After(1,function(...\"]:1: attempt to call a nil value",
+["session"] = 613,
+["stack"] = "[Interface/AddOns/Blizzard_ChatFrameBase/Shared/SlashCommands.lua]:1235: in function '?'\n[Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua]:271: in function 'ParseText'\n[Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua]:296: in function 'SendText'\n[Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua]:426: in function 'SendMessage'\n[Interface/AddOns/Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua]:455: in function <...s/Blizzard_ChatFrameBase/Shared/ChatFrameEditBox.lua:451>\n",
+["time"] = 1798271338,
+},
 },
 ["lastSanitation"] = 3,
-["session"] = 610,
+["session"] = 617,
 }

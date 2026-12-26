@@ -8,6 +8,264 @@ NITdatabase = {
 {
 ["class"] = "Paladin",
 ["classEnglish"] = "PALADIN",
+["difficultyID"] = 1,
+["enteredLevel"] = 60,
+["enteredMoney"] = 350263,
+["enteredTime"] = 1798287636,
+["enteredXP"] = 0,
+["group"] = {
+},
+["instanceID"] = 34,
+["instanceName"] = "Stormwind Stockade",
+["leftLevel"] = 60,
+["leftMoney"] = 350263,
+["leftTime"] = 1798287645,
+["leftXP"] = 0,
+["mobCount"] = 0,
+["mobCountFromKill"] = 0,
+["playerName"] = "Brenda Whitehorse",
+["rawMoneyCount"] = 0,
+["rep"] = {
+},
+["type"] = "party",
+["xpFromChat"] = 0,
+},
+{
+["GUID"] = "Cast-3-27083-34-548099-20216-ED5586EEB8",
+["GUIDSource"] = "combatLog",
+["class"] = "Paladin",
+["classEnglish"] = "PALADIN",
+["difficultyID"] = 1,
+["enteredLevel"] = 60,
+["enteredMoney"] = 344592,
+["enteredTime"] = 1798287160,
+["enteredXP"] = 0,
+["group"] = {
+},
+["instanceID"] = 34,
+["instanceName"] = "Stormwind Stockade",
+["leftLevel"] = 60,
+["leftMoney"] = 350263,
+["leftTime"] = 1798287498,
+["leftXP"] = 0,
+["mobCount"] = 0,
+["mobCountFromKill"] = 0,
+["playerName"] = "Brenda Whitehorse",
+["rawMoneyCount"] = 5671,
+["rep"] = {
+},
+["type"] = "party",
+["xpFromChat"] = 0,
+["zoneID"] = 548099,
+},
+{
+["GUID"] = "Cast-3-58133-289-14085215-19854-4489F102A3",
+["GUIDSource"] = "combatLog",
+["class"] = "Paladin",
+["classEnglish"] = "PALADIN",
+["currencies"] = {
+[3469] = {
+["count"] = 12,
+["icon"] = 133799,
+["name"] = "Tarnished Undermine Real",
+},
+},
+["difficultyID"] = 1,
+["enteredLevel"] = 60,
+["enteredMoney"] = 782574,
+["enteredTime"] = 1798277026,
+["enteredXP"] = 0,
+["group"] = {
+["Brenda Whitehorse"] = {
+["class"] = "Paladin",
+["classEnglish"] = "PALADIN",
+["guildName"] = "Cadia",
+["level"] = 60,
+},
+["Glutes Daily"] = {
+["class"] = "Shaman",
+["classEnglish"] = "SHAMAN",
+["guildName"] = "N P C",
+["level"] = 60,
+},
+["Shando Calrissian"] = {
+["class"] = "Druid",
+["classEnglish"] = "DRUID",
+["level"] = 60,
+},
+["Tanko Saurus"] = {
+["class"] = "Warrior",
+["classEnglish"] = "WARRIOR",
+["guildName"] = "Whisky Tango Foxtrot",
+["level"] = 60,
+},
+["Wondering Friend"] = {
+["class"] = "Hunter",
+["classEnglish"] = "HUNTER",
+["guildName"] = "Chosen",
+["level"] = 60,
+},
+},
+["groupAverage"] = 60,
+["instanceID"] = 289,
+["instanceName"] = "Scholomance",
+["leftLevel"] = 60,
+["leftMoney"] = 815958,
+["leftTime"] = 1798280399,
+["leftXP"] = 0,
+["mobCount"] = 0,
+["mobCountFromKill"] = 0,
+["playerName"] = "Brenda Whitehorse",
+["rawMoneyCount"] = 33384,
+["rep"] = {
+["Argent Dawn"] = 1014,
+},
+["type"] = "party",
+["xpFromChat"] = 0,
+["zoneID"] = 14085215,
+},
+{
+["GUID"] = "Cast-3-7833-329-8708953-19854-4456DF2F2C",
+["GUIDSource"] = "combatLog",
+["class"] = "Paladin",
+["classEnglish"] = "PALADIN",
+["currencies"] = {
+[3469] = {
+["count"] = 6,
+["icon"] = 133799,
+["name"] = "Tarnished Undermine Real",
+},
+[12811] = {
+["count"] = 2,
+["icon"] = 134122,
+["name"] = "Righteous Orb",
+},
+},
+["difficultyID"] = 1,
+["enteredLevel"] = 60,
+["enteredMoney"] = 578961,
+["enteredTime"] = 1798273831,
+["enteredXP"] = 0,
+["group"] = {
+["Brenda Whitehorse"] = {
+["class"] = "Paladin",
+["classEnglish"] = "PALADIN",
+["guildName"] = "Cadia",
+["level"] = 60,
+},
+["Demetrius Demarcuss"] = {
+["class"] = "Paladin",
+["classEnglish"] = "PALADIN",
+["guildName"] = "Perpetual Momentum",
+["level"] = 60,
+},
+["Hotpockets Moisthammer"] = {
+["class"] = "Shaman",
+["classEnglish"] = "SHAMAN",
+["guildName"] = "Just Trash",
+["level"] = 60,
+},
+["Minnie Shredder"] = {
+["class"] = "Rogue",
+["classEnglish"] = "ROGUE",
+["guildName"] = "Cozy Adventures",
+["level"] = 60,
+},
+["Sena Perceur"] = {
+["class"] = "Mage",
+["classEnglish"] = "MAGE",
+["guildName"] = "Hex",
+["level"] = 60,
+},
+},
+["groupAverage"] = 60,
+["instanceID"] = 329,
+["instanceName"] = "Stratholme",
+["leftLevel"] = 60,
+["leftMoney"] = 633313,
+["leftTime"] = 1798276336,
+["leftXP"] = 0,
+["mobCount"] = 0,
+["mobCountFromKill"] = 0,
+["playerName"] = "Brenda Whitehorse",
+["rawMoneyCount"] = 54352,
+["rep"] = {
+["Argent Dawn"] = 351,
+},
+["type"] = "party",
+["xpFromChat"] = 0,
+["zoneID"] = 8708953,
+},
+{
+["GUID"] = "Cast-3-16017-329-1891359-3366-B80FF78967",
+["GUIDSource"] = "combatLog",
+["class"] = "Paladin",
+["classEnglish"] = "PALADIN",
+["currencies"] = {
+[3469] = {
+["count"] = 7,
+["icon"] = 133799,
+["name"] = "Tarnished Undermine Real",
+},
+},
+["difficultyID"] = 1,
+["enteredLevel"] = 60,
+["enteredMoney"] = 547494,
+["enteredTime"] = 1798271592,
+["enteredXP"] = 0,
+["group"] = {
+["Brenda Whitehorse"] = {
+["class"] = "Paladin",
+["classEnglish"] = "PALADIN",
+["guildName"] = "Cadia",
+["level"] = 60,
+},
+["Frosty Fish"] = {
+["class"] = "Mage",
+["classEnglish"] = "MAGE",
+["guildName"] = "Mogger",
+["level"] = 60,
+},
+["Hotknives Shenanigans"] = {
+["class"] = "Rogue",
+["classEnglish"] = "ROGUE",
+["guildName"] = "Teabag Platoon",
+["level"] = 60,
+},
+["James Hetshied"] = {
+["class"] = "Paladin",
+["classEnglish"] = "PALADIN",
+["guildName"] = "OLYMPUS PRIME",
+["level"] = 60,
+},
+["Smeed Smeed"] = {
+["class"] = "Priest",
+["classEnglish"] = "PRIEST",
+["guildName"] = "whoops",
+["level"] = 60,
+},
+},
+["groupAverage"] = 60,
+["instanceID"] = 329,
+["instanceName"] = "Stratholme",
+["leftLevel"] = 60,
+["leftMoney"] = 578961,
+["leftTime"] = 1798273421,
+["leftXP"] = 0,
+["mobCount"] = 0,
+["mobCountFromKill"] = 0,
+["playerName"] = "Brenda Whitehorse",
+["rawMoneyCount"] = 31467,
+["rep"] = {
+["Argent Dawn"] = 905,
+},
+["type"] = "party",
+["xpFromChat"] = 0,
+["zoneID"] = 1891359,
+},
+{
+["class"] = "Paladin",
+["classEnglish"] = "PALADIN",
 ["currencies"] = {
 [1792] = {
 ["count"] = 211,
@@ -10701,6 +10959,138 @@ NITdatabase = {
 [17033] = 2,
 [21177] = 0,
 ["bossKills"] = {
+[472] = {
+["resetTime"] = 1798297198,
+},
+[474] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[475] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[476] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[477] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[478] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[479] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[480] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[481] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[482] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[483] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[484] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[2797] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[2801] = {
+["resetTime"] = 1798297198,
+},
+[2802] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[2803] = {
+["resetTime"] = 1798297198,
+},
+[2805] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[2806] = {
+["resetTime"] = 1798297198,
+},
+[2807] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[2808] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[2809] = {
+["resetTime"] = 1798297198,
+},
+[2810] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[2811] = {
+["resetTime"] = 1798297198,
+},
+[2812] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
+[2813] = {
+["looted"] = {
+[3469] = true,
+},
+["resetTime"] = 1798297198,
+},
 },
 ["classEnglish"] = "PALADIN",
 ["classLocalized"] = "Paladin",
@@ -10712,36 +11102,36 @@ NITdatabase = {
 },
 ["currency"] = {
 [133799] = {
-["count"] = 93,
+["count"] = 46,
 ["max"] = 165,
 ["name"] = "Tarnished Undermine Real",
 },
 },
 ["currentXP"] = 0,
-["durabilityAverage"] = 93.63636363636364,
+["durabilityAverage"] = 100,
 ["firstaid"] = "First Aid",
 ["firstaidSkill"] = 240,
 ["firstaidSkillMax"] = 300,
 ["fishing"] = "Fishing",
 ["fishingSkill"] = 20,
 ["fishingSkillMax"] = 75,
-["freeBagSlots"] = 47,
+["freeBagSlots"] = 41,
 ["gender"] = "Female",
-["gold"] = 504024,
+["gold"] = 360957,
 ["guild"] = "Cadia",
 ["guildRankName"] = "Veteran",
 ["honor"] = 2677,
 ["instances"] = {
 [30] = 15,
-[34] = 10,
+[34] = 12,
 [47] = 2,
 [109] = 1,
 [129] = 1,
 [189] = 1,
 [229] = 12,
 [230] = 2,
-[289] = 2,
-[329] = 7,
+[289] = 3,
+[329] = 9,
 [429] = 9,
 [489] = 4,
 [529] = 13,
@@ -10755,7 +11145,7 @@ NITdatabase = {
 [60] = {
 ["gold"] = 612432,
 ["played"] = 860041,
-["questCount"] = 119,
+["questCount"] = 125,
 ["subzoneName"] = "Summit of Eternity",
 ["timestamp"] = 1797249001,
 ["x"] = 0.5557528475433808,
@@ -10779,6 +11169,7 @@ NITdatabase = {
 ["profSkillMax1"] = 300,
 ["profSkillMax2"] = 300,
 ["quests"] = {
+["In Demand - Dungeon Weekly"] = 1798556398,
 },
 ["questsDaily"] = {
 },
@@ -10795,10 +11186,10 @@ NITdatabase = {
 ["difficultyName"] = "10 Player",
 ["locked"] = false,
 ["name"] = "The Barrow Deeps",
-["resetTime"] = 1798262626,
+["resetTime"] = 1798287752,
 },
 },
-["time"] = 1798262619,
+["time"] = 1798287746,
 ["totalBagSlots"] = 86,
 ["trackedItems"] = {
 },
@@ -11047,6 +11438,33 @@ NITdatabase = {
 },
 ["trades"] = {
 {
+["playerMoney"] = 10000,
+["targetMoney"] = 0,
+["time"] = 1798286830,
+["tradeWho"] = "Aramos Aeron",
+["tradeWhoClass"] = "MAGE",
+["tradeWhoRealm"] = "PvE",
+["where"] = "Stormwind City",
+},
+{
+["playerMoney"] = 10000,
+["targetMoney"] = 0,
+["time"] = 1798286455,
+["tradeWho"] = "Yuumi Yums",
+["tradeWhoClass"] = "PALADIN",
+["tradeWhoRealm"] = "PvE",
+["where"] = "Stormwind City",
+},
+{
+["playerMoney"] = 5500,
+["targetMoney"] = 0,
+["time"] = 1798270644,
+["tradeWho"] = "Barackk Gnombama",
+["tradeWhoClass"] = "MAGE",
+["tradeWhoRealm"] = "PvE",
+["where"] = "Stormwind City",
+},
+{
 ["playerMoney"] = 50000,
 ["targetMoney"] = 0,
 ["time"] = 1798032542,
@@ -11164,7 +11582,10 @@ NITdatabase = {
 ["where"] = "Stormwind City",
 },
 },
-["weeklyResetTime"] = 1798556399,
+["weeklyResetTime"] = 1798556398,
+},
+["minimapIcon"] = {
+["minimapPos"] = 199.6962540065559,
 },
 ["resetCharData"] = false,
 ["versions"] = {

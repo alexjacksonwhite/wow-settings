@@ -27,7 +27,7 @@ RarityDB = {
 ["playerName"] = "Brenda",
 ["server"] = "",
 ["statistics"] = {
-[1097] = 5,
+[1097] = 6,
 },
 },
 ["Player-6794-00A7C5BE"] = {
@@ -144,7 +144,7 @@ RarityDB = {
 },
 ["mounts"] = {
 ["Deathcharger's Reins"] = {
-["attempts"] = 5,
+["attempts"] = 6,
 },
 },
 ["pets"] = {
@@ -323,7 +323,8 @@ RarityDB = {
 ["hide"] = true,
 ["minimapPos"] = 243.7387150050393,
 },
-["trackedItem"] = 21308,
+["trackedGroup"] = "mounts",
+["trackedItem"] = 13335,
 },
 },
 }

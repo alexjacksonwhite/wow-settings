@@ -633,13 +633,19 @@ do
                     "TRADESKILL_LOG_FIRSTPERSON", "TRADESKILL_LOG_THIRDPERSON", "LOOT_ITEM_REFUND", "LOOT_ITEM_REFUND_MULTIPLE" }) do
                     local text = _G[key]
                     if type(text) == "string" and text ~= "" then
-                        local pattern = text:gsub("[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0"):gsub("%%%d?%$?[sd]", ".-")
+
+
+
+
+
+                        local pattern = text:gsub("%%%d*%$?[sd]", "\001"):gsub("[%^%$%(%)%.%[%]%*%+%-%?%%]", "%%%0"):gsub("\001", ".-")
                         notDrop[#notDrop + 1] = "^" .. pattern .. "$"
                     end
                 end
             end
             for _, pattern in ipairs(notDrop) do
-                if msg:find(pattern) then return false end
+                local ok, found = pcall(string.find, msg, pattern)
+                if ok and found then return false end
             end
             return true
         end

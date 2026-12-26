@@ -1,0 +1,24 @@
+## Interface: 16001
+## Title: BIS List Tooltip
+## Notes: Shows which builds want an item, from the BIS list you choose.
+## Author: Jovo
+## IconTexture: Interface\AddOns\BISListTooltip\Media\Icon
+## Version: 2.2.4
+## OptionalDeps: EllesmereUI
+## SavedVariables: BISListTooltipDB
+## SavedVariablesPerCharacter: BISListTooltipCharDB
+
+Libs\LibStub\LibStub.lua
+Libs\LibDeflate\LibDeflate.lua
+Catalog.lua
+ImportString.lua
+Data\BuiltinLists.lua
+Data\Tokens.lua
+Lists.lua
+ExploreData.lua
+Tooltip.lua
+Comms.lua
+Notices.lua
+Options.lua
+Explore.lua
+Core.lua

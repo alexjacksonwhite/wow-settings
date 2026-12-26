@@ -19,7 +19,23 @@ function ForeverObjectFixes:LoadDynamic()
     local objectKeys = QuestieDB.objectKeys
     local zoneIDs = ZoneDB.zoneIDs
 
-    return {
-        -- [objectId] = { [objectKeys.name] = "Character-specific name" },
+    local objectFixesHorde = {
+        [187236] = { -- Winter Veil Gift
+            [objectKeys.spawns] = {[zoneIDs.ORGRIMMAR] = {{52.43,69.27}}},
+            [objectKeys.zoneID] = zoneIDs.ORGRIMMAR,
+        },
     }
+
+    local objectFixesAlliance = {
+        [187236] = { -- Winter Veil Gift
+            [objectKeys.spawns] = {[zoneIDs.IRONFORGE] = {{33.71,65.85}}},
+            [objectKeys.zoneID] = zoneIDs.IRONFORGE,
+        },
+    }
+
+    if UnitFactionGroup("Player") == "Horde" then
+        return objectFixesHorde
+    else
+        return objectFixesAlliance
+    end
 end

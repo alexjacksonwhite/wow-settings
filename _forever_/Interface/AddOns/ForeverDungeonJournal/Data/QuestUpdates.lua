@@ -12250,3 +12250,29 @@ do
     end
 end
 
+
+
+
+
+do
+    local TEXTS = {
+        deDE = { name = "Der Gordokgeschmackstest", objective = "Sprecht nach einem Tributrun mit Stampfer Kreeg und probiert seine Gebräue.", pickup = "Stampfer Kreeg, Düsterbruch", turnin = "Stampfer Kreeg, Düsterbruch", note = "Lasst Stampfer Kreeg am Leben. Sobald König Gordok tot ist, sprecht mit dem Oger, der dann erscheint, um der neue König zu werden. Geht danach zurück zu Kreeg und klickt euch durch seinen Dialog, bis er die Quest anbietet." },
+        frFR = { name = "La dégustation gordok", objective = "Parlez à Kreeg le Marteleur après une course au tribut pour goûter ses breuvages.", pickup = "Kreeg le Marteleur, Hache-Tripes", turnin = "Kreeg le Marteleur, Hache-Tripes", note = "Laissez Kreeg le Marteleur en vie. Une fois le roi Gordok mort, parlez à l'ogre qui apparaît pour devenir le nouveau roi, puis retournez voir Kreeg et suivez son dialogue jusqu'à ce qu'il propose la quête." },
+        esES = { name = "La cata de los Gordok", objective = "Habla con Vapuleador Kreeg después de una carrera de tributo para probar sus brebajes.", pickup = "Vapuleador Kreeg, La Masacre", turnin = "Vapuleador Kreeg, La Masacre", note = "Deja vivo a Vapuleador Kreeg. Cuando el rey Gordok muera, habla con el ogro que aparece para convertirte en el nuevo rey; después vuelve con Kreeg y sigue su diálogo hasta que te ofrezca la misión." },
+        itIT = { objective = "Parla con Stomper Kreeg dopo una Tribute Run per assaggiare le sue birre.", note = "Lascia in vita Stomper Kreeg. Quando King Gordok è morto, parla con l'ogre che appare per diventare il nuovo re, poi torna da Kreeg e segui il suo dialogo finché non ti offre la missione." },
+        ptBR = { name = "O teste de sabor dos Gordok", objective = "Fale com Pisoteador Kreeg depois de uma corrida de tributo para provar as bebidas dele.", pickup = "Pisoteador Kreeg, Gládio Cruel", turnin = "Pisoteador Kreeg, Gládio Cruel", note = "Deixe Pisoteador Kreeg vivo. Quando o Rei Gordok morrer, fale com o ogro que aparece para se tornar o novo rei; depois volte até Kreeg e siga o diálogo dele até ele oferecer a missão." },
+        ruRU = { name = "Дегустация у Гордоков", objective = "Поговорите с Топотуном Кригом после прохождения с данью, чтобы попробовать его напитки.", pickup = "Топотун Криг, Забытый Город", turnin = "Топотун Криг, Забытый Город", note = "Не убивайте Топотуна Крига. Когда король Гордок погибнет, поговорите с появившимся огром, чтобы стать новым королем, затем вернитесь к Кригу и пройдите его диалог до конца, пока он не предложит задание." },
+        koKR = { name = "고르독 술 맛보기", objective = "공물 공략을 마친 뒤 천둥발 크리그와 대화하여 그의 술을 맛보세요.", pickup = "천둥발 크리그, 혈투의 전장", turnin = "천둥발 크리그, 혈투의 전장", note = "천둥발 크리그를 죽이지 마세요. 왕 고르독이 죽으면 나타나는 오우거와 대화해 새로운 왕이 된 다음, 크리그에게 돌아가 퀘스트가 나올 때까지 대화를 진행하세요." },
+        zhCN = { name = "戈多克好酒", objective = "完成贡品跑法后，与践踏者克雷格交谈，品尝他的好酒。", pickup = "践踏者克雷格，厄运之槌", turnin = "践踏者克雷格，厄运之槌", note = "不要杀死践踏者克雷格。戈多克大王死后，与出现的食人魔交谈，成为新的国王，然后回到克雷格那里，一直对话直到他给出任务。" },
+        zhTW = { name = "戈多克好酒", objective = "完成貢品跑法後，與踐踏者克雷格交談，品嚐他的好酒。", pickup = "踐踏者克雷格，厄運之槌", turnin = "踐踏者克雷格，厄運之槌", note = "不要殺死踐踏者克雷格。戈多克大王死後，與出現的食人魔交談，成為新的國王，然後回到克雷格那裡，一直對話直到他給出任務。" },
+    }
+    FDJ.ContentLocales = FDJ.ContentLocales or {}
+    for lang, texts in pairs(TEXTS) do
+        local content = FDJ.ContentLocales[lang] or {}
+        FDJ.ContentLocales[lang] = content
+        content.quests = content.quests or {}
+        content.quests[5528] = content.quests[5528] or {}
+        for key, value in pairs(texts) do content.quests[5528][key] = value end
+    end
+end
+

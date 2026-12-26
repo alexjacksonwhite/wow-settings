@@ -12,6 +12,7 @@
 
 
 
+
 local FDJ = _G.ForeverDungeonJournal_NS
 if not FDJ then return end
 
@@ -375,14 +376,21 @@ local function Complete()
     pcall(GetQuestReward, choices)
 end
 
+
+local function Wants(key)
+    return type(ForeverDungeonJournalDB) == "table" and ForeverDungeonJournalDB[key] == true
+end
 local watch = CreateFrame("Frame")
 for _, event in ipairs({ "TAXIMAP_OPENED", "GOSSIP_SHOW", "QUEST_GREETING", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE", "UI_ERROR_MESSAGE", "TAXIMAP_CLOSED" }) do
     pcall(watch.RegisterEvent, watch, event)
 end
 watch:SetScript("OnEvent", function(_, event, a1, a2)
-    if event == "TAXIMAP_OPENED" then lastFlight = nil pcall(TakeArrowFlight)
+    if event == "TAXIMAP_OPENED" then
+        lastFlight = nil
+        if Wants("autoRouteFlights") then pcall(TakeArrowFlight) end
     elseif event == "UI_ERROR_MESSAGE" then pcall(NoPath, type(a2) == "string" and a2 or a1)
     elseif event == "TAXIMAP_CLOSED" then lastFlight = nil
+    elseif not Wants("autoRouteQuests") then return
     elseif event == "GOSSIP_SHOW" then pcall(Gossip)
     elseif event == "QUEST_GREETING" then pcall(Greeting)
     elseif event == "QUEST_DETAIL" then pcall(Detail)

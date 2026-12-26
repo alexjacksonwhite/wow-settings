@@ -9433,6 +9433,22 @@ FDJ.DB["Dire Maul: North"] = {
         liveXPFallback = 8300,
     },
     {
+
+
+        objective = "Speak with Stomper Kreeg after a Tribute Run to taste his brews.",
+        rewardSummary = "",
+        id = 5528,
+        name = "The Gordok Taste Test",
+        faction = "Both",
+        pickup = "Stomper Kreeg, Dire Maul",
+        startsInDungeon = true,
+        level = 60,
+        requires = 56,
+        rewardItems = {{18269, "Gordok Green Grog", 1, 5}, {18284, "Kreeg's Stout Beatdown", 1, 5}},
+        note = "Leave Stomper Kreeg alive. Once King Gordok is dead, talk to the ogre that appears to become the new king, then go back to Kreeg and go through his dialogue until he offers the quest.",
+        turnin = "Stomper Kreeg, Dire Maul",
+    },
+    {
         objective = "Find a Gordok Shackle Key on the ogres of the Gordok wing and use it to free Knot Thimblejack.",
         rewardSummary = "",
         id = 5525,

@@ -650,6 +650,21 @@ local OPTIONS = {
             if FDJ.ScheduleQuestRefresh then pcall(FDJ.ScheduleQuestRefresh) end
         end,
     },
+    {
+
+
+
+        label = "OPT_AUTO_ROUTE_QUESTS",
+        tip = "OPT_AUTO_ROUTE_QUESTS_TIP",
+        get = function() return Store().autoRouteQuests == true end,
+        set = function(on) Store().autoRouteQuests = on or nil end,
+    },
+    {
+        label = "OPT_AUTO_ROUTE_FLIGHTS",
+        tip = "OPT_AUTO_ROUTE_FLIGHTS_TIP",
+        get = function() return Store().autoRouteFlights == true end,
+        set = function(on) Store().autoRouteFlights = on or nil end,
+    },
 
 
     { header = "OPT_LOOT" },
@@ -2396,6 +2411,62 @@ do
         local watcher = CreateFrame("Frame")
         watcher:RegisterEvent("PLAYER_LOGIN")
         watcher:SetScript("OnEvent", function() pcall(FDJ.CheckHideUnavailable) end)
+    end
+end
+
+
+
+do
+    local strings = {
+        enUS = { OPT_AUTO_ROUTE_QUESTS = "Pick up quests automatically during \"Arrow Route\"",
+            OPT_AUTO_ROUTE_QUESTS_TIP = "While a Route is on, its quests are accepted and handed in when you talk to the NPC. A reward to choose is always left to you.",
+            OPT_AUTO_ROUTE_FLIGHTS = "Pick up flights automatically during \"Arrow Route\"",
+            OPT_AUTO_ROUTE_FLIGHTS_TIP = "While the arrow says to fly, that flight is taken when you talk to the flight master." },
+        deDE = { OPT_AUTO_ROUTE_QUESTS = "Quests während der „Pfeil-Route“ automatisch annehmen",
+            OPT_AUTO_ROUTE_QUESTS_TIP = "Solange eine Route aktiv ist, werden ihre Quests angenommen und abgegeben, wenn du mit dem NPC sprichst. Eine Belohnung zur Auswahl bleibt immer dir überlassen.",
+            OPT_AUTO_ROUTE_FLIGHTS = "Flüge während der „Pfeil-Route“ automatisch nehmen",
+            OPT_AUTO_ROUTE_FLIGHTS_TIP = "Wenn der Pfeil sagt, dass du fliegen sollst, wird dieser Flug genommen, sobald du mit dem Flugmeister sprichst." },
+        frFR = { OPT_AUTO_ROUTE_QUESTS = "Prendre les quêtes automatiquement pendant la « Route fléchée »",
+            OPT_AUTO_ROUTE_QUESTS_TIP = "Tant qu'une Route est active, ses quêtes sont acceptées et rendues quand vous parlez au PNJ. Une récompense à choisir vous est toujours laissée.",
+            OPT_AUTO_ROUTE_FLIGHTS = "Prendre les vols automatiquement pendant la « Route fléchée »",
+            OPT_AUTO_ROUTE_FLIGHTS_TIP = "Quand la flèche indique de voler, ce vol est pris dès que vous parlez au maître de vol." },
+        esES = { OPT_AUTO_ROUTE_QUESTS = "Recoger misiones automáticamente durante la «Ruta con flecha»",
+            OPT_AUTO_ROUTE_QUESTS_TIP = "Mientras una Ruta está activa, sus misiones se aceptan y se entregan al hablar con el PNJ. Si hay que elegir una recompensa, siempre la eliges tú.",
+            OPT_AUTO_ROUTE_FLIGHTS = "Tomar vuelos automáticamente durante la «Ruta con flecha»",
+            OPT_AUTO_ROUTE_FLIGHTS_TIP = "Cuando la flecha indica volar, ese vuelo se toma al hablar con el maestro de vuelo." },
+        itIT = { OPT_AUTO_ROUTE_QUESTS = "Prendi le missioni automaticamente durante la «Rotta con freccia»",
+            OPT_AUTO_ROUTE_QUESTS_TIP = "Mentre una Rotta è attiva, le sue missioni vengono accettate e consegnate quando parli con il PNG. Una ricompensa da scegliere resta sempre a te.",
+            OPT_AUTO_ROUTE_FLIGHTS = "Prendi i voli automaticamente durante la «Rotta con freccia»",
+            OPT_AUTO_ROUTE_FLIGHTS_TIP = "Quando la freccia dice di volare, quel volo viene preso appena parli con il maestro di volo." },
+        ptBR = { OPT_AUTO_ROUTE_QUESTS = "Pegar missões automaticamente durante a “Rota com seta”",
+            OPT_AUTO_ROUTE_QUESTS_TIP = "Enquanto uma Rota está ativa, as missões dela são aceitas e entregues quando você fala com o PNJ. Uma recompensa a escolher fica sempre com você.",
+            OPT_AUTO_ROUTE_FLIGHTS = "Pegar voos automaticamente durante a “Rota com seta”",
+            OPT_AUTO_ROUTE_FLIGHTS_TIP = "Quando a seta diz para voar, esse voo é pego assim que você fala com o mestre de voo." },
+        ruRU = { OPT_AUTO_ROUTE_QUESTS = "Автоматически брать задания во время «Маршрута по стрелке»",
+            OPT_AUTO_ROUTE_QUESTS_TIP = "Пока маршрут включён, его задания принимаются и сдаются, когда вы говорите с NPC. Если награду нужно выбрать, выбор всегда остаётся за вами.",
+            OPT_AUTO_ROUTE_FLIGHTS = "Автоматически выбирать полёты во время «Маршрута по стрелке»",
+            OPT_AUTO_ROUTE_FLIGHTS_TIP = "Когда стрелка указывает лететь, этот полёт выбирается, как только вы заговорите с распорядителем полётов." },
+        koKR = { OPT_AUTO_ROUTE_QUESTS = "\"화살표 경로\" 중 퀘스트 자동으로 받기",
+            OPT_AUTO_ROUTE_QUESTS_TIP = "경로가 켜져 있는 동안 NPC와 대화하면 경로의 퀘스트를 자동으로 수락하고 완료합니다. 선택해야 하는 보상은 항상 직접 고릅니다.",
+            OPT_AUTO_ROUTE_FLIGHTS = "\"화살표 경로\" 중 비행 자동으로 이용하기",
+            OPT_AUTO_ROUTE_FLIGHTS_TIP = "화살표가 비행을 안내할 때 비행 조련사와 대화하면 그 비행을 자동으로 이용합니다." },
+        zhCN = { OPT_AUTO_ROUTE_QUESTS = "“箭头路线”期间自动接取任务",
+            OPT_AUTO_ROUTE_QUESTS_TIP = "路线开启时，与NPC对话会自动接取和交付该路线的任务。需要选择的奖励始终由你自己选。",
+            OPT_AUTO_ROUTE_FLIGHTS = "“箭头路线”期间自动乘坐飞行",
+            OPT_AUTO_ROUTE_FLIGHTS_TIP = "箭头提示飞行时，与飞行管理员对话会自动乘坐该航线。" },
+        zhTW = { OPT_AUTO_ROUTE_QUESTS = "「箭頭路線」期間自動接取任務",
+            OPT_AUTO_ROUTE_QUESTS_TIP = "路線開啟時，與NPC對話會自動接取和交付該路線的任務。需要選擇的獎勵始終由你自己選。",
+            OPT_AUTO_ROUTE_FLIGHTS = "「箭頭路線」期間自動搭乘飛行",
+            OPT_AUTO_ROUTE_FLIGHTS_TIP = "箭頭提示飛行時，與飛行管理員對話會自動搭乘該航線。" },
+    }
+    strings.esMX = strings.esES
+    for locale, entries in pairs(strings) do
+        local t = FDJ.Locales and FDJ.Locales[locale]
+        if t then
+            for key, value in pairs(entries) do
+                if t[key] == nil then t[key] = value end
+            end
+        end
     end
 end
 

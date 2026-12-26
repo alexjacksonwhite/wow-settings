@@ -2105,6 +2105,8 @@ do
 
             {278978, "Bracers of Unending Watch", "Wrist, Mail", 4},
             {279503, "Talons of the Iron Raven", "Hands, Leather", 4},
+
+            {278987, "Doomwarden Spaulders", "Shoulder, Leather", 4},
         },
 
 

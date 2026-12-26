@@ -897,6 +897,9 @@ function ForeverQuestFixes:LoadDynamic()
         [97490] = { -- Halt the Hail
             [questKeys.reputationReward] = {},
         },
+        [98109] = { -- Bleeding Edge
+            [questKeys.nextQuestInChain] = 97988,
+        },
     }
 
     local questFixesAlliance = {
@@ -1730,6 +1733,9 @@ function ForeverQuestFixes:LoadDynamic()
         [97286] = { -- Research Access
             [questKeys.startedBy] = {{211033}},
             [questKeys.finishedBy] = {{211033}},
+        },
+        [98109] = { -- Bleeding Edge
+            [questKeys.nextQuestInChain] = 97987,
         },
     }
 
