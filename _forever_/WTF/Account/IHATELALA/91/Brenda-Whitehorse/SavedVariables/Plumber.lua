@@ -1,4 +1,4 @@
 
 PlumberDB_PC = {
-["TransmogRestoreLastOutfit"] = 3,
+["TransmogRestoreLastOutfit"] = 2,
 }
