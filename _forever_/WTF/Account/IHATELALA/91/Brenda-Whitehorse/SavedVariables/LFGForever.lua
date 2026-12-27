@@ -3,7 +3,7 @@ LFGForeverCharDB = {
 ["askToJoinMessage"] = "Hi! I am a %talents% %class%, %level%. Inv please to %dungeon_en%",
 ["copiedAccountFilters"] = true,
 ["filters"] = {
-["dungeonDistance"] = "anywhere",
+["dungeonDistance"] = "near",
 ["groupExcludedClasses"] = {
 ["DRUID"] = true,
 ["HUNTER"] = true,
@@ -55,7 +55,7 @@ LFGForeverCharDB = {
 },
 ["playerLevels"] = {
 ["max"] = 60,
-["min"] = 38,
+["min"] = 58,
 },
 ["playerRoles"] = {
 ["dps"] = true,
@@ -70,7 +70,7 @@ LFGForeverCharDB = {
 },
 },
 ["inviteMessage"] = "Hey! Want to join %dungeon_en%?",
-["raidListingSize"] = 5,
+["raidListingSize"] = 10,
 ["raidManagerMembers"] = {
 ["Brenda Whitehorse"] = {
 ["guid"] = "Player-6794-0052D63C",
@@ -121,7 +121,7 @@ LFGForeverCharDB = {
 },
 ["searchSelection"] = {
 ["activities"] = {
-797,
+837,
 },
 ["category"] = 2,
 },

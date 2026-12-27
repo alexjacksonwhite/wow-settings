@@ -82,8 +82,8 @@ BAGANATOR_CONFIG = {
 ["bag_icon_size"] = 37,
 ["bag_view_position"] = {
 "BOTTOMRIGHT",
--63.333251953125,
-0,
+-59.0562744140625,
+111.8125686645508,
 },
 ["bag_view_show_bag_slots"] = false,
 ["bag_view_type"] = "category",
@@ -764,6 +764,7 @@ BAGANATOR_CONFIG = {
 ["icon_corners_auto_insert_applied"] = {
 ["bag_type"] = true,
 ["oneforall_upgrade"] = true,
+["wuber_mark"] = true,
 },
 ["icon_equipment_set_border"] = true,
 ["icon_flash_similar_alt"] = false,
@@ -777,6 +778,7 @@ BAGANATOR_CONFIG = {
 "item_level",
 },
 ["icon_top_right_corner_array"] = {
+"wuber_mark",
 },
 ["junk_plugin"] = "poor_quality",
 ["junk_plugin_ignored"] = {
@@ -786,7 +788,7 @@ BAGANATOR_CONFIG = {
 ["migrated_sort_method"] = true,
 ["new_items_flashing"] = true,
 ["recent_include_owned"] = false,
-["recent_timeout"] = 15,
+["recent_timeout"] = 3600,
 ["reduce_spacing"] = true,
 ["reverse_groups_sort_order"] = false,
 ["saved_searches"] = {

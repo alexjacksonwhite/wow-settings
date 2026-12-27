@@ -72,4 +72,6 @@ LFGForeverDB = {
 ["whisperInPopup"] = true,
 ["whisperLogSize"] = 200,
 ["windowScale"] = 1,
+["windowX"] = 286.3289184570313,
+["windowY"] = 173.4639892578125,
 }

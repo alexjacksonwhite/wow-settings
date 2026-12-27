@@ -1,0 +1,1088 @@
+-- Module: Drive.Careful
+-- Purpose: Strict auto-invite gate DR.Careful(text, channel, sender) and oops learning for whispers and public chat.
+-- API: W.Drive, DR.Careful, DR.CanOops, DR.Oops, DR.CanFalseLead, DR.MarkFalseLead, DR.FalseLead, DR.FalseLeadLog, DR.FalseLeadNames, DR.OopsPortal, DR.OopsForget, DR.OopsLog, DR.RecordUnsure, DR.UnsureLog, DR.ClearUnsure,
+--   DR.OfferedPrice, DR.PriceFor, DR.OfferBelowPrice, DR.LowestPrice, DR.SetLowestPrice, DR.OfferDeal, DR.OfferVerdict, DR.SellerLine
+-- Internals: IsWhisperIf
+-- Uses: Drive.Places
+-- Later: Drive.Queue, Drive.Log (DR.AskedFor, DR.Remove, DR.Changed, DR.CountWrong at run time), UI.Bug (UI.Bug.MakeNameScrubber, UI.Bug.ScrubNames at run time)
+-- Events: (none)
+-- Standalone: no
+-- Test: tests/v24/careful_test.lua
+-- From: (new, Wuber 2.4)
+--
+-- Drive.Careful: decides whether a chat line clearly asks for a summon for the sender ("invite"),
+-- should wait as a clickable lead ("lead"), or should be ignored in public chat ("ignore").
+-- Strict on purpose: a wrong invite costs trust; a messy honest request costs one click.
+
+local _, W = ...
+local Mod = W.Module("Drive.Careful", { "Drive.Places" })
+local PlacesMod = W.Mod("Drive.Places")
+local SELL, SELLISH, ADVERT_PHRASES = PlacesMod.SELL, PlacesMod.SELLISH, PlacesMod.ADVERT_PHRASES
+
+W.Drive = W.Drive or {}
+local DR = W.Drive
+
+local DEFAULT_KEYWORDS = { "summon", "summ", "sum", "inv", "invite", "ride", "taxi" }
+local PRICE_WORDS = { "how much", "price", "cost", "fee", "charge" }
+local EXTRA_SELL = { sellin = true, offers = true }
+-- (#1131) "pay what you feel" and "also carry" are a seller's words (a Mage's portal and water advert): never a lead,
+-- and never a portal ask (Drive.AutoReply's DR.PortalAsk reads Mod.SellerPhrase)
+local OFFER_PHRASES = { "pay what you feel", "pwyw", "also carry" }
+-- (2.8.2 sweep) a buyer (lf/wtb) may say this one: "LF port to UC, do you also carry water?" asks, it sells nothing
+local BUYER_MAY_SAY = { ["also carry"] = true }
+local EXTRA_ADVERT_PHRASES = { "whisper me", "dm me", "dm for", "pm for", "msg for", "w for", "hmu", "pay what you feel", "pwyw",
+	"also carry" }
+local PRICE_UNITS = { g = true, s = true, c = true, gold = true, silver = true, copper = true }
+local FROM_WORDS = { from = true, frm = true, fron = true, ["in"] = true, at = true, leaving = true, outside = true, near = true }
+local THANKS = { ty = true, thx = true, thanks = true }
+local POLITE = { pls = true, plz = true, please = true }
+local BUYER_WORDS = { wtb = true, lf = true, lfs = true, lfg = true, looking = true, buy = true, buying = true, pay = true, paying = true, tip = true }
+local NEED_WANT = { need = true, want = true }
+local FIRST_PERSON_ASK = { "can i", "could i", "i need", "i want" }
+local CAN_YOU_ASK = { "can u", "can you", "could you", "can someone" }
+local PUBLIC_ASK_WORDS = {
+	wtb = true, lf = true, lfs = true, lfg = true, need = true, want = true,
+	buy = true, buying = true, pay = true, paying = true,
+	pls = true, plz = true, please = true,
+	anyone = true, anybody = true, someone = true, somebody = true,
+}
+local PUBLIC_ASK_PHRASES = {
+	"looking for", "looking to", "can i", "could i", "can u", "can you", "could you",
+	"summon me", "sum me", "summ me", "inv me", "invite me",
+}
+local FILLER = {
+	hi = true, hey = true, hello = true,
+	pls = true, plz = true, please = true,
+	can = true, could = true, i = true, get = true, have = true,
+	a = true, an = true, the = true, to = true, ["for"] = true,
+	me = true, my = true, u = true, you = true,
+	need = true, want = true, wtb = true, lf = true, lfs = true, lfg = true,
+	looking = true, buy = true, buying = true, paying = true, pay = true, tip = true,
+	will = true, ill = true, now = true, asap = true, ["if"] = true, possible = true,
+	mate = true, bro = true, ["and"] = true, at = true, ["in"] = true, from = true,
+	im = true, am = true, ok = true, ["then"] = true, someone = true, again = true,
+	-- (lead, from the larger gauntlet's missed requests: each was tried against all its never-invite and unclear lines)
+	fast = true, quick = true, quickly = true, yo = true, sir = true, plss = true, plzz = true,
+}
+
+local function hasPhrase(norm, phrase)
+	return norm:find(" " .. phrase .. " ", 1, true) ~= nil
+end
+
+local function hasAnyPhrase(norm, list)
+	for _, p in ipairs(list) do
+		if hasPhrase(norm, p) then return true end
+	end
+	return false
+end
+
+local function driverKeywords()
+	local opts = DR.opts and DR.opts()
+	local list = (opts and type(opts.keywords) == "table" and opts.keywords) or DR.KEYWORDS or DEFAULT_KEYWORDS
+	local set = {}
+	for _, kw in ipairs(list) do
+		kw = tostring(kw):lower()
+		if kw ~= "" then set[kw] = true end
+	end
+	return set
+end
+
+-- (AU24-03) "whisper"/"ready" and "whisper me" are advert words only when the line does not ask to buy
+local SOFT_SELL = { whisper = true, whisp = true, wisp = true, ready = true }
+local function asksToBuy(words)
+	for _, w in ipairs(words) do
+		if w == "wtb" or w == "lf" or w == "lfs" or w == "lfg" then return true end
+		local rest = w:match("^lf(s?u?m+o?n?s?)$") or w:match("^wtb(s?u?m+o?n?s?)$")
+		if rest and rest ~= "" and rest:find("^s?um") then return true end
+	end
+	return false
+end
+
+-- (DS24-02) soft: the line clearly asks for a summon (wtb/lf/buying/paying, or anyone/someone with a "?") and names
+-- no price, so the weak advert words (service, dm, pst ...) and "dm me" do not make it an advert
+local SOFT_PHRASES = { ["dm me"] = true, ["dm for"] = true }
+local function findSeller(norm, words, soft)
+	local buyer = asksToBuy(words)
+	for _, w in ipairs(words) do
+		if buyer and SOFT_SELL[w] then
+			-- a buyer line: not a seller word
+		elseif (SELL and SELL[w]) or EXTRA_SELL[w] or (not soft and SELLISH and SELLISH[w]) then
+			return "seller word: " .. w
+		end
+	end
+	if ADVERT_PHRASES then
+		for _, p in ipairs(ADVERT_PHRASES) do
+			if hasPhrase(norm, p) then return "advert phrase: " .. p end
+		end
+	end
+	for _, p in ipairs(EXTRA_ADVERT_PHRASES) do
+		if not (soft and SOFT_PHRASES[p]) and not (buyer and (p == "whisper me" or BUYER_MAY_SAY[p])) and hasPhrase(norm, p) then return "advert phrase: " .. p end
+	end
+	return nil
+end
+
+local SOFT_ASK = { wtb = true, lf = true, lfs = true, lfg = true, looking = true, buy = true, buying = true, pay = true, paying = true }
+local SOFT_MAYBE = { anyone = true, anybody = true, someone = true, somebody = true }
+-- "need ... summon" with no question mark, and "pls/plz/please", are a buyer's wording (a seller asks "need a summon?")
+local SOFT_PLEASE = { pls = true, plz = true, please = true }
+local function clearBuyerAsk(text, words)
+	local maybe = false
+	local asked = text:find("?", 1, true) ~= nil
+	local need, summon = false, false
+	for i, w in ipairs(words) do
+		if SOFT_ASK[w] or SOFT_PLEASE[w] then maybe = true end
+		if w == "need" or w == "needs" then need = true end
+		if w:match("^summon") then summon = true end
+		if SOFT_MAYBE[w] and text:find("?", 1, true) then maybe = true end
+		if w:match("^%d+[gsc]$") or w:match("^%d+g%d+s$") or w:match("^%d+s%d+c$")
+			or (PRICE_UNITS[w] and i > 1 and words[i - 1]:match("^%d+$")) then return false end
+	end
+	return maybe or (need and summon and not asked)
+end
+
+local function isNumberOrPrice(words, i)
+	local w = words[i]
+	if w:match("^%d+$") or w:match("^%d+[gsc]$") then return true end
+	if w:match("^%d+g%d+s$") or w:match("^%d+s%d+c$") then return true end
+	if PRICE_UNITS[w] and i > 1 and words[i - 1]:match("^%d+$") then return true end
+	return false
+end
+
+local function hasPrice(words)
+	for i, w in ipairs(words) do
+		if w:match("^%d+[gsc]$") or w:match("^%d+g%d+s$") or w:match("^%d+s%d+c$") then return true end
+		if PRICE_UNITS[w] and i > 1 and words[i - 1]:match("^%d+$") then return true end
+	end
+	return false
+end
+
+local function hasPublicAsk(norm, words)
+	for _, w in ipairs(words) do
+		if PUBLIC_ASK_WORDS[w] then return true end
+	end
+	return hasAnyPhrase(norm, PUBLIC_ASK_PHRASES)
+end
+
+-- Position where a location tail ("I'm at ...", "I'm in ...", "at the ...", "in the ...") starts after a request.
+local function findTail(words)
+	for i = 2, #words - 1 do
+		local w, nxt = words[i], words[i + 1]
+		if w == "im" and (nxt == "at" or nxt == "in") then return i end
+		if (w == "at" or w == "in") and nxt == "the" then return i end
+		if w == "i" and nxt == "am" and (words[i + 2] == "at" or words[i + 2] == "in") then return i end
+	end
+	return nil
+end
+
+-- Mark word indices covered by places found by DR.Mentions, and report whether any is a destination (not from/in/at).
+local function markPlaces(words)
+	local mine, others = DR.Mentions(words)
+	local placePos, hasDest = {}, false
+	local function scan(list)
+		for _, m in ipairs(list) do
+			local before = words[m.at - 1]
+			if before == "the" then before = words[m.at - 2] end
+			if not (before and FROM_WORDS[before]) then hasDest = true end
+			local name = tostring(m.name or "")
+			local nw = 1
+			for _ in name:gmatch(" ") do nw = nw + 1 end
+			if nw == 1 then
+				placePos[m.at] = true
+			elseif m.at + nw - 1 <= #words then
+				local chunk = table.concat(words, " ", m.at, m.at + nw - 1)
+				local limit = #name < 6 and 0 or (#name < 8 and 1 or 2)
+				if chunk == name or (limit > 0 and #chunk >= 4 and DR.Distance(chunk, name, limit) <= limit) then
+					for k = m.at, m.at + nw - 1 do placePos[k] = true end
+				else
+					placePos[m.at] = true
+				end
+			else
+				placePos[m.at] = true
+			end
+		end
+	end
+	scan(mine)
+	scan(others)
+	return placePos, hasDest
+end
+
+local function whisperIfPos(words, reqPos)
+	for i = 1, #words - 1 do
+		if reqPos[i] and words[i + 1] == "if"
+			and (i + 1 == #words or (i + 2 == #words and THANKS[words[i + 2]])) then
+			return i + 1
+		end
+	end
+	return nil
+end
+
+function Mod.IsWhisperIf(text)
+	if type(text) ~= "string" or text == "" then return false end
+	local norm = DR.Norm((text:gsub(">+", " to ")))
+	local allWords = {}
+	for w in norm:gmatch("%S+") do allWords[#allWords + 1] = w end
+	if #allWords == 0 then return false end
+	local words = allWords
+	local tailAt = findTail(allWords)
+	if tailAt then
+		words = {}
+		for i = 1, tailAt - 1 do words[i] = allWords[i] end
+	end
+	local kw = driverKeywords()
+	local reqPos = {}
+	for i, w in ipairs(words) do
+		if kw[w] or (DR.Summonish and DR.Summonish(w)) then reqPos[i] = true end
+	end
+	return whisperIfPos(words, reqPos) ~= nil
+end
+
+local function checkWhisper(text, norm, allWords, isWhisper)
+	if text:lower():find("[wuber]", 1, true) then return false, "wuber advert" end
+	if #text > 80 then return false, "too long" end
+	local lower = text:lower()
+	for _, p in ipairs(PRICE_WORDS) do
+		if lower:find(p, 1, true) then return false, "price question" end
+	end
+	local seller = findSeller(norm, allWords, clearBuyerAsk(text, allWords))
+	if seller then return false, seller end
+	local stripped = text:gsub("\226\128\153", "")
+	if stripped:find("[\128-\255]") then return false, "word not understood" end
+	for i, w in ipairs(allWords) do
+		if THANKS[w] and (i < #allWords or #allWords < 2 or allWords[i - 1] == "for") then
+			return false, "thanks about the past"
+		end
+	end
+	local words = allWords
+	local tailAt = findTail(allWords)
+	if tailAt then
+		words = {}
+		for i = 1, tailAt - 1 do words[i] = allWords[i] end
+	end
+	local kw = driverKeywords()
+	local reqPos, hasReq, hasActionReq = {}, false, false
+	for i, w in ipairs(words) do
+		if kw[w] or (DR.Summonish and DR.Summonish(w)) then
+			reqPos[i] = true
+			hasReq = true
+			if w ~= "summoner" and w ~= "summoning" then hasActionReq = true end
+		end
+	end
+	if not hasReq then return false, "no request word" end
+	local placePos, hasDest = markPlaces(words)
+	if isWhisper then
+		local ifPos = whisperIfPos(words, reqPos)
+		if ifPos then
+			placePos[ifPos] = true
+			hasDest = true
+		end
+	end
+	for i, w in ipairs(words) do
+		local understood = reqPos[i] or placePos[i] or FILLER[w] or isNumberOrPrice(words, i)
+			or (THANKS[w] and i == #words)
+		if not understood then return false, "word not understood: " .. w end
+	end
+	for i, w in ipairs(words) do
+		if reqPos[i] then
+			local nxt, prv = words[i + 1], words[i - 1]
+			if nxt == "u" or nxt == "you" then return false, "an offer, not a request" end
+			if prv == "i" or prv == "ill" then return false, "an offer, not a request" end
+			if (prv == "can" or prv == "could" or prv == "will")
+				and not ((words[i - 2] == "u" or words[i - 2] == "you") and nxt == "me") then
+				return false, "an offer, not a request"
+			end
+		end
+		if w == "for" and (words[i + 1] == "u" or words[i + 1] == "you") then
+			return false, "an offer, not a request"
+		end
+	end
+	local hasMe, hasPolite, hasBuyer, hasNeedWant = false, false, false, false
+	for _, w in ipairs(words) do
+		if w == "me" then hasMe = true end
+		if POLITE[w] then hasPolite = true end
+		if BUYER_WORDS[w] then hasBuyer = true end
+		if NEED_WANT[w] then hasNeedWant = true end
+	end
+	local prefixNorm = " " .. table.concat(words, " ") .. " "
+	local hasFirstAsk = hasAnyPhrase(prefixNorm, FIRST_PERSON_ASK)
+	local hasCanYou = hasAnyPhrase(prefixNorm, CAN_YOU_ASK)
+	if not hasActionReq and not (hasPolite or hasBuyer or hasNeedWant) then
+		return false, "an offer, not a request"
+	end
+	if text:find("?", 1, true) and not (hasPolite or hasBuyer or hasFirstAsk or hasMe) then
+		return false, "a question"
+	end
+	if hasPrice(words) and not (hasPolite or hasBuyer or hasNeedWant or hasFirstAsk or hasMe) then
+		return false, "no asking word"
+	end
+	-- a bare request word ("inv", "summ") is not clear enough: the gauntlet marks it unclear, so it is a lead
+	if not (hasPolite or hasBuyer or hasNeedWant or hasFirstAsk or hasCanYou or hasMe or hasDest) then
+		return false, "no asking word"
+	end
+	return true, "clear request"
+end
+
+local OOPS_MAX = 200
+local lastOopsAt = 0
+
+local function oopsStamp()
+	local t = (W.Now and W.Now()) or 0
+	if t <= lastOopsAt then t = lastOopsAt + 0.0001 end
+	lastOopsAt = t
+	return t
+end
+
+local function oopsDB(create)
+	local db = type(DR.db) == "table" and DR.db
+		or (type(W.db) == "table" and type(W.db.drive) == "table" and W.db.drive) or nil
+	if not db then return nil end
+	local o = db.oops
+	if type(o) ~= "table" then
+		if not create then return nil end
+		o = { players = {}, lines = {}, log = {} }
+		db.oops = o
+	end
+	if create then
+		if type(o.players) ~= "table" then o.players = {} end
+		if type(o.lines) ~= "table" then o.lines = {} end
+		if type(o.log) ~= "table" then o.log = {} end
+	end
+	return o
+end
+
+local function putCapped(map, key, at, max)
+	if map[key] ~= nil then
+		map[key] = at
+		return
+	end
+	local count = 0
+	for _ in pairs(map) do count = count + 1 end
+	while count >= max do
+		local oldK, oldT
+		for k, v in pairs(map) do
+			local tv = tonumber(v) or 0
+			if not oldK or tv < oldT or (tv == oldT and tostring(k) < tostring(oldK)) then
+				oldK, oldT = k, tv
+			end
+		end
+		if not oldK then break end
+		map[oldK] = nil
+		count = count - 1
+	end
+	map[key] = at
+end
+
+-- clear (2.9.9): the careful rule reads the line as a clear request. When it asks for a place we serve ("summon org", what Wuber
+-- itself tells people to whisper; "wtb summon to org"), its words are right whoever says them: the Oops was about that player.
+local function oopsReason(text, sender, clear)
+	local o = oopsDB(false)
+	if not o then return nil end
+	local key = type(sender) == "string" and sender ~= "" and W.Key(sender) or nil
+	-- a hold that has run out takes the player's mark with it (Drive.Book's ServeHold tidies both)
+	if key and DR.ServeHold then DR.ServeHold(sender) end
+	if key and type(o.players) == "table" and o.players[key] then
+		return "you marked this player's invite as wrong"
+	end
+	local norm = DR.Norm and DR.Norm(text) or nil
+	if type(norm) == "string" and norm:match("%S") and type(o.lines) == "table" and o.lines[norm]
+		and not (clear and DR.AskedFor and DR.AskedFor(text) == "match") then
+		return "you marked these words as a wrong invite"
+	end
+	return nil
+end
+
+-- The player's hold has ended (lifted or run out, Drive.Book): the player is no longer marked. The words stay.
+function DR.OopsForget(key)
+	local o = oopsDB(false)
+	if o and type(o.players) == "table" and key then o.players[key] = nil end
+end
+
+-- A portal line (Drive.AutoReply's DR.PortalAsk) skips DR.Careful's verdict, so the driver's Oops is asked here:
+-- marked wrong (the player or the words), it is a lead and no portal request.
+function DR.OopsPortal(text, sender, verdict, why, portalPlace)
+	local marked = portalPlace and oopsReason(text, sender)
+	if marked then return "lead", marked, nil end
+	return verdict, why, portalPlace
+end
+
+-- (#1131) "Oops, false lead": the driver says a lead's line was no ride request (a seller's advert). DR.CanOops and
+-- DR.Oops stay for wrong automatic invites only (a lead never offers them). Session only, never
+-- saved: that player's same words (DR.Norm) are no lead again until a reload; their other words still are. No hold, no
+-- sorry whisper, nobody taken out of a group and no wrong-invite count: a lead was never invited.
+local FALSE_MAX = 200
+local falseLeads, falseOrder, falseLog, falseNames = {}, {}, {}, {}
+
+local function falseKey(name, text)
+	local key = type(name) == "string" and name ~= "" and W.Key(name) or nil
+	local norm = (type(text) == "string" and DR.Norm) and DR.Norm(text) or nil
+	if type(key) ~= "string" or key == "" or type(norm) ~= "string" or not norm:match("%S") then return nil end
+	return key .. "|" .. norm
+end
+
+-- Did the driver mark these words from this player as a false lead in this session?
+function DR.FalseLead(name, text)
+	-- every public chat line comes here: nothing marked this session, no string work at all (no garbage per chat event)
+	if next(falseLeads) == nil then return false end
+	local k = falseKey(name, text)
+	return k ~= nil and falseLeads[k] == true
+end
+
+-- The words marked as false leads in this session, newest first (at most n, default 10); no names.
+function DR.FalseLeadLog(n)
+	local limit = tonumber(n) or 10
+	local out = {}
+	for i = #falseLog, 1, -1 do
+		if #out >= limit then break end
+		out[#out + 1] = falseLog[i]
+	end
+	return out
+end
+
+-- The players whose lines were marked false leads in this session (UI.Bug takes their names out of the report).
+function DR.FalseLeadNames()
+	local out = {}
+	for i, n in ipairs(falseNames) do out[i] = n end
+	return out
+end
+
+-- Can the driver mark this row "Oops, false lead"? Only a lead (never invited) heard with words.
+function DR.CanFalseLead(c)
+	return type(c) == "table" and c.state == "lead" and not c.oops and not c.cameWith and type(c.msg) == "string" and c.msg:match("%S") ~= nil
+		and falseKey(c.name or c.key, c.msg) ~= nil
+end
+
+-- "Oops, false lead": the lead goes and these words from this player are no lead again in this session.
+function DR.MarkFalseLead(c)
+	if not DR.CanFalseLead(c) then return false end
+	local k = falseKey(c.name or c.key, c.msg)
+	if not falseLeads[k] then
+		falseLeads[k] = true
+		falseOrder[#falseOrder + 1] = k
+		while #falseOrder > FALSE_MAX do falseLeads[table.remove(falseOrder, 1)] = nil end
+		falseLog[#falseLog + 1] = c.msg
+		while #falseLog > FALSE_MAX do table.remove(falseLog, 1) end
+		falseNames[#falseNames + 1] = c.name or c.key
+		while #falseNames > FALSE_MAX do table.remove(falseNames, 1) end
+	end
+	c.oops = true
+	if type(DR.Remove) == "function" then DR.Remove(c, "falselead") end
+	return true
+end
+
+function DR.CanOops(c)
+	if type(c) ~= "table" then return false end
+	if not c.auto or c.auto == "" then return false end
+	if c.state == "lead" or c.state == "paid" or c.state == "done" then return false end
+	if c.oops then return false end
+	-- (lead review) only the group's leader can take somebody out: in a crew, the oops lives in the leader's window
+	if W.InGroup and W.InGroup() and DR.IsLeader and not DR.IsLeader() then return false end
+	return true
+end
+
+function DR.Oops(c)
+	if not DR.CanOops(c) then return false end
+	local key = c.key or (type(c.name) == "string" and W.Key(c.name)) or nil
+	-- (#862) and no more by itself: held like "don't serve again until" (Drive.Book) until the driver invites them.
+	-- Before the mark below: tidying an old, run-out hold forgets the player
+	if type(DR.OopsHold) == "function" then DR.OopsHold(c.name or key) end
+	local o = oopsDB(true)
+	if o then
+		local at = oopsStamp()
+		if type(key) == "string" and key ~= "" then
+			putCapped(o.players, key, at, OOPS_MAX)
+		end
+		local raw = type(c.autoMsg) == "string" and c.autoMsg or ""
+		local norm = (raw ~= "" and DR.Norm) and DR.Norm(raw) or ""
+		if type(norm) == "string" and norm:match("%S") then
+			putCapped(o.lines, norm, at, OOPS_MAX)
+			o.log[#o.log + 1] = { text = raw, at = at }
+			while #o.log > OOPS_MAX do table.remove(o.log, 1) end
+		end
+	end
+	if type(DR.CountWrong) == "function" then DR.CountWrong(c) end
+	c.oops = true
+	-- (R50-03) the player said this invite was wrong: the row is no automatic invite any more (no Oops again, no
+	-- self-sent lines in Drive.AutoLines); what it was is kept in c.wrongAuto
+	c.wrongAuto, c.auto = c.auto, nil
+	local inGroup = type(DR.units) == "table" and key ~= nil and DR.units[key] ~= nil
+	if c.state == "queued" and not inGroup then
+		if type(DR.Remove) == "function" then DR.Remove(c, "oops") end
+	else
+		if type(DR.Changed) == "function" then DR.Changed() end
+	end
+	return true
+end
+
+function DR.OopsLog(n)
+	local limit = tonumber(n)
+	if not limit then limit = 10 end
+	local out = {}
+	if limit <= 0 then return out end
+	local o = oopsDB(false)
+	local log = o and type(o.log) == "table" and o.log or nil
+	if not log then return out end
+	for i = #log, 1, -1 do
+		local entry = log[i]
+		local text = type(entry) == "table" and entry.text or (type(entry) == "string" and entry or nil)
+		if type(text) == "string" and text ~= "" then
+			out[#out + 1] = text
+			if #out >= limit then break end
+		end
+	end
+	return out
+end
+
+local UNSURE_SEEN_MAX, unsureSeen, unsureSeenList, lastUnsureAt = 400, {}, {}, 0
+
+local function rememberSeenSender(sender)
+	if type(sender) ~= "string" or sender == "" then return end
+	local short = (type(W.Short) == "function" and W.Short(sender)) or sender:match("^([^%-]+)") or sender
+	short = tostring(short):gsub("^%s+", ""):gsub("%s+$", "")
+	if #short < 2 or #short > 60 or unsureSeen[short] then return end
+	while #unsureSeenList >= UNSURE_SEEN_MAX do
+		local old = table.remove(unsureSeenList, 1)
+		if old then unsureSeen[old] = nil end
+	end
+	unsureSeen[short], unsureSeenList[#unsureSeenList + 1] = true, short
+end
+
+local function unsureStamp(map)
+	if type(map) == "table" then
+		for _, v in pairs(map) do
+			local tv = tonumber(v) or 0
+			if tv > lastUnsureAt then lastUnsureAt = tv end
+		end
+	end
+	local t = (W.Now and W.Now()) or 0
+	if t <= lastUnsureAt then t = lastUnsureAt + 0.0001 end
+	lastUnsureAt = t
+	return t
+end
+
+local function cleanUnsureLine(raw)
+	local s = W.NoCodes(raw):gsub("|n", " "):gsub("|", ""):gsub("[%s\r\n\t]+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+	return #s > 200 and (s:sub(1, 197) .. "...") or s
+end
+
+function DR.RecordUnsure(text, why, sender)
+	if type(text) ~= "string" or why == "you marked this player's invite as wrong" or why == "you marked these words as a wrong invite" then
+		return false
+	end
+	if DR.PortalAsk then
+		local pPlace, pWhy = DR.PortalAsk(text)
+		if pPlace or pWhy == "price" then return false end
+	end
+	rememberSeenSender(sender)
+	local clean = cleanUnsureLine(text)
+	local bug = clean ~= "" and type(W.UI) == "table" and W.UI.Bug or nil
+	if type(bug) ~= "table" or type(bug.ScrubNames) ~= "function" then return false end
+	local scrubbed = cleanUnsureLine(bug.ScrubNames(clean, sender, unsureSeen))
+	local o = scrubbed ~= "" and oopsDB(true) or nil
+	if not o then return false end
+	if type(o.unsure) ~= "table" then o.unsure = {} end
+	local low = scrubbed:lower()
+	for k in pairs(o.unsure) do if type(k) == "string" and k:lower() == low then return true end end
+	putCapped(o.unsure, scrubbed, unsureStamp(o.unsure), OOPS_MAX)
+	return true
+end
+
+function DR.UnsureLog()
+	local out, rows, seen = {}, {}, {}
+	local o = oopsDB(false)
+	local map = o and type(o.unsure) == "table" and o.unsure or nil
+	if not map then return out, true end
+	for k, v in pairs(map) do
+		if type(k) == "string" and k ~= "" then rows[#rows + 1] = { text = k, at = tonumber(v) or 0 } end
+	end
+	if #rows == 0 then return out, true end
+	table.sort(rows, function(a, b) if a.at ~= b.at then return a.at < b.at end return a.text < b.text end)
+	local bug = type(W.UI) == "table" and W.UI.Bug or nil
+	local scrub = nil
+	if type(bug) == "table" then
+		if type(bug.MakeNameScrubber) == "function" then
+			scrub = bug.MakeNameScrubber(nil, unsureSeen)
+		elseif type(bug.ScrubNames) == "function" then
+			scrub = function(s) return bug.ScrubNames(s, nil, unsureSeen) end
+		end
+	end
+	for _, r in ipairs(rows) do
+		local line = scrub and cleanUnsureLine(scrub(r.text)) or r.text
+		local low = line:lower()
+		if line ~= "" and not seen[low] then seen[low] = true out[#out + 1] = line end
+	end
+	return out, scrub ~= nil
+end
+
+function DR.ClearUnsure()
+	local o = oopsDB(false)
+	if o and o.unsure ~= nil then o.unsure = nil end
+	return true
+end
+
+-- True when the line names a mage, or its only topic words are portal / port / tp words (no summon or Warlock word).
+local PORTAL_WORD = { portal = true, portals = true, port = true, ports = true, tp = true, tele = true, teleport = true,
+	poral = true, porals = true, protal = true, portl = true }
+local MAGE_WORD = { mage = true, mages = true }
+local LOCK_WORD = { warlock = true, warlocks = true, lock = true, locks = true, lfs = true }
+local function mageAsk(words)
+	local portal = false
+	for _, w in ipairs(words) do
+		if MAGE_WORD[w] then return true end
+		if PORTAL_WORD[w] then portal = true
+		elseif LOCK_WORD[w] or (DR.Summonish and DR.Summonish(w)) then return false end
+	end
+	return portal
+end
+
+local LAYER_WORD = { layer = true, layers = true }
+local function publicFalsePositive(words)
+	local kw
+	for i, w in ipairs(words) do
+		if w:match("^lf%d+m$") then return "group finder line" end
+		if LAYER_WORD[w] then return "layer invite" end
+		local nxt = words[i + 1]
+		if w == "we" and (nxt == "have" or nxt == "got") then return "already has summon" end
+		if w == "have" or w == "got" then
+			local prv = words[i - 1]
+			if prv ~= "i" and prv ~= "u" and prv ~= "you" then
+				local target = (nxt == "a") and words[i + 2] or nxt
+				if target then
+					kw = kw or driverKeywords()
+					if kw[target] or PORTAL_WORD[target] or (DR.Summonish and DR.Summonish(target)) then
+						return "already has summon"
+					end
+				end
+			end
+		end
+	end
+	return nil
+end
+Mod.PublicFalsePositive = publicFalsePositive
+
+-- (#1131) a seller's own words in a DR.Norm'd line
+function Mod.SellerPhrase(norm, buyer)
+	if type(norm) ~= "string" then return false end
+	for _, p in ipairs(OFFER_PHRASES) do
+		if not (buyer and BUYER_MAY_SAY[p]) and hasPhrase(norm, p) then return true end
+	end
+	return false
+end
+
+-- (2.9.13) A whisper to a driver that is nothing but one word that asks (these, or the driver's own whisper word) is a clear
+-- request. Capitals, punctuation and the same word again make no difference. Returns that word, else nil. For whispers alone: in
+-- public chat such a line says nothing about who is asked.
+local BARE_ASK = { inv = true, invite = true, summon = true, summ = true, sum = true }
+local INVITE_WORD = { inv = true, invite = true }
+function DR.BareAsk(text)
+	if type(text) ~= "string" or #text > 80 or text:find("[|\128-\255]") then return nil end
+	local said
+	for w in text:lower():gsub("[%p%c]", " "):gmatch("%S+") do
+		if said and w ~= said then return nil end
+		said = w
+	end
+	if said and (BARE_ASK[said] or DR.Keyword and said == tostring(DR.Keyword()):lower()) then return said end
+	return nil
+end
+
+local function knowsUs(name)
+	return name ~= nil and (DR.KnownFriend and DR.KnownFriend(name) or W.InMyGuild and W.InMyGuild(name)) and true or false
+end
+
+-- Decides whether a chat line clearly asks for a summon for the sender.
+-- channel: "whisper" or "public". sender: optional player name. Returns verdict ("invite", "lead", "ignore") and a plain reason.
+function DR.Careful(text, channel, sender)
+	local isPublic = channel == "public"
+	if type(text) ~= "string" or text:match("^%s*$") then
+		return isPublic and "ignore" or "lead", "empty"
+	end
+	local norm = DR.Norm((text:gsub(">+", " to ")))
+	local allWords = {}
+	for w in norm:gmatch("%S+") do allWords[#allWords + 1] = w end
+	if #allWords == 0 then
+		return isPublic and "ignore" or "lead", "empty"
+	end
+	if not isPublic then
+		local bare = DR.BareAsk(text)
+		if bare then
+			-- (words the driver marked as a wrong invite are held for everyone here)
+			local oopsWhy = oopsReason(text, sender)
+			if oopsWhy then return "lead", oopsWhy end
+			-- a friend or guild member who says only "inv" may want the group, not a ride
+			if INVITE_WORD[bare] and knowsUs(sender) then return "lead", "no asking word" end
+			return "invite", "clear request"
+		end
+		local okW, reason = checkWhisper(text, norm, allWords, true)
+		if okW then
+			if not (DR.WuberLine and DR.WuberLine(text)) then
+				local oopsWhy = oopsReason(text, sender, true)
+				if oopsWhy then return "lead", oopsWhy end
+			end
+			return "invite", reason
+		end
+		return "lead", reason
+	end
+	if text:lower():find("[wuber]", 1, true) then return "ignore", "wuber advert" end
+	if DR.HasGameLink and DR.HasGameLink(text) then return "ignore", "game link" end
+	local seller = findSeller(norm, allWords, clearBuyerAsk(text, allWords))
+	if seller then return "ignore", seller end
+	local want = DR.PublicWant and DR.PublicWant(text)
+	-- (lead review) the third value is what DR.PublicWant said, so the caller does not ask it twice
+	if not want or want == "elsewhere" then
+		return "ignore", want == "elsewhere" and "another place" or "not a buyer", want
+	end
+	local hasAsk = hasPublicAsk(norm, allWords)
+	local hasQ = text:find("?", 1, true) ~= nil
+	if not hasAsk and not hasQ then return "ignore", "no asking word", nil end
+	if want == "match" and hasAsk then
+		local fp = publicFalsePositive(allWords)
+		if fp then return "lead", fp, want end
+		local okW, reason = checkWhisper(text, norm, allWords)
+		if okW then
+			local oopsWhy = oopsReason(text, sender, true)
+			if oopsWhy then return "lead", oopsWhy, want end
+			return "invite", reason, want
+		end
+		return "lead", reason, want
+	end
+	-- (the maintainer, 1 Dec 2026) a public line becomes a rider only when it asks for a place we serve: a line with
+	-- no place or an unclear one ("LF MAGE portal", "summon plz") is ignored; whispers are not read here
+	if want ~= "match" then
+		return "ignore", mageAsk(allWords) and "asks for a mage's portal" or (want == "noplace" and "no place named" or "unclear destination"), want
+	end
+	return "lead", "no asking word", want
+end
+
+---------------------------------------------------------------------------
+-- A price named in a public request (the driver's "Skip requests that offer less than my price")
+---------------------------------------------------------------------------
+
+local COIN = { g = 10000, gp = 10000, gold = 10000, s = 100, sil = 100, silver = 100, c = 1, cu = 1, copper = 1 }
+local PAY_MARK = { pay = true, paying = true, ["for"] = true, offer = true, offering = true, give = true, giving = true, tip = true, tipping = true }
+local TIP_MARK = { tip = true, tipping = true }
+local TIME_MARK = { ["in"] = true, within = true, after = true }
+-- "free" is a price of nothing only where it asks for a free summon ("free summon", "for free", the last word),
+-- not where the rider says they are free (available): "im free now", "free to go", "got a free slot", "will be free soon"
+local FREE_NOT_BEFORE = { im = true, m = true, am = true, are = true, be = true, is = true, got = true }
+local FREE_NOT_AFTER = { to = true, now = true, after = true, soon = true, slot = true, later = true, atm = true, rn = true, ["in"] = true }
+
+local function readNumber(str)
+	str = str:gsub("[%.,]+$", "")
+	if str:match("^%d+,%d%d%d$") then str = str:gsub(",", "")
+	elseif str:match("^%d+,%d%d?$") then str = str:gsub(",", ".") end
+	return tonumber(str)
+end
+
+-- The words just before position i of s (at most two, lower case).
+local function wordsBefore(s, i)
+	local a, b
+	for w in s:sub(math.max(1, i - 24), i - 1):gmatch("%a+") do a, b = b, w end
+	return a, b
+end
+
+-- The price a public line offers, in copper: "70s", "70 silver", "1g", "1.5g", "1g50s", "50c", "free". A tip is extra money, so the word tip alone is no price.
+-- nil when it names none (a bare number is no price), or names several and none stands next to a word like
+-- pay / for / paying / offering.
+function DR.OfferedPrice(text)
+	if type(text) ~= "string" then return nil end
+	local s = (text:lower():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+	local found, i, n = {}, 1, #s
+	while i <= n do
+		local numStr = s:match("^%d[%d%.,]*", i)
+		if numStr and (i == 1 or not s:sub(i - 1, i - 1):match("%w")) then
+			local cur, total, last, any = i, 0, math.huge, false
+			while true do
+				local ns = s:match("^%d[%d%.,]*", cur)
+				if not ns then break end
+				local ne = cur + #ns
+				local us = s:match("^ ?(%a+)", ne)
+				local mult = us and COIN[us]
+				if not mult or mult >= last then
+					-- "1g50": two digits tight after gold are silver
+					local tight = (any and last == 10000 and ns:match("^%d%d?$") and s:sub(cur - 1, cur - 1):match("%a")) and ns or nil
+					if tight then total = total + tonumber(tight) * 100 cur = ne end
+					break
+				end
+				local v = readNumber(ns)
+				if not v then any = false break end
+				total, last, any = total + v * mult, mult, true
+				cur = ne + (s:sub(ne, ne) == " " and 1 or 0) + #us
+				local after = s:sub(cur, cur)
+				if after:match("%a") then any = false break end -- "70sec", "5 coins": a word, not a unit
+				if s:sub(cur, cur) == " " then
+					local nxt = s:match("^ (%d[%d%.,]*)", cur)
+					if nxt then cur = cur + 1 end
+				end
+			end
+			if any then
+				local a, b = wordsBefore(s, i)
+				if not (TIME_MARK[b or ""] and total < 10000) then
+					found[#found + 1] = { v = math.floor(total + 0.5), mark = (PAY_MARK[a or ""] or PAY_MARK[b or ""]) and true or false,
+						tip = (TIP_MARK[a or ""] or TIP_MARK[b or ""]) and true or false }
+				end
+			end
+			i = math.max(cur, i + #numStr)
+		else
+			i = i + 1
+		end
+	end
+	if #found == 0 then
+		local words = {}
+		for w in s:gmatch("%a+") do words[#words + 1] = w end
+		for k, w in ipairs(words) do
+			if w == "free" then
+				local before, after = words[k - 1], words[k + 1]
+				if before == "for" or not (FREE_NOT_BEFORE[before or ""] or FREE_NOT_AFTER[after or ""]) then return 0 end
+			end
+		end
+		return nil
+	end
+	-- an amount after the word tip is extra money on top of a price named elsewhere in the line, never the price itself
+	local rest = {}
+	for _, f in ipairs(found) do if not f.tip then rest[#rest + 1] = f end end
+	if #rest > 0 then found = rest end
+	local only, marked = nil, nil
+	for _, f in ipairs(found) do
+		if only == nil then only = f.v elseif only ~= f.v then only = false end
+		if f.mark then
+			if marked == nil then marked = f.v elseif marked ~= f.v then marked = false end
+		end
+	end
+	if only then return only end
+	return marked or nil
+end
+
+-- What the driver asks for a ride to this place (copper). One price for every place today.
+function DR.PriceFor(place)
+	local ch = DR.char and DR.char()
+	return tonumber(ch and ch.price) or W.MIN_PRICE or 5000
+end
+
+-- true, offered, mine when the line names a price below the driver's own (and the switch is on).
+function DR.OfferBelowPrice(text, place)
+	if DR.opts and DR.opts().skipLowOffers == false then return false end
+	local offered = DR.OfferedPrice(text)
+	if offered == nil then return false end
+	local mine = DR.PriceFor(place)
+	if mine > 0 and offered < mine then return true, offered, mine end
+	return false
+end
+
+---------------------------------------------------------------------------
+-- The lowest price the driver accepts (accept lower price): with "Skip requests that offer less than my price"
+-- off, a public line naming a price under the driver's own but at least this is taken at the asker's price.
+---------------------------------------------------------------------------
+
+-- The lowest price in force (copper), or nil when it does nothing: unset, the skip switch on, or not below the
+-- driver's own price (then there is no lower deal to make). Never under Wuber's lowest fare.
+function DR.LowestPrice(place)
+	if not (DR.opts and DR.opts().skipLowOffers == false) then return nil end
+	local ch = DR.char and DR.char()
+	local low = tonumber(ch and ch.lowestPrice)
+	if not low or low ~= low or low <= 0 then return nil end
+	low = math.max(W.MIN_PRICE or 5000, math.floor(low))
+	if low >= DR.PriceFor(place) then return nil end
+	return low
+end
+
+-- Sets the lowest price (copper); nil or 0 switches it off. Kept on the character, next to the price.
+function DR.SetLowestPrice(copper)
+	local ch = DR.char and DR.char()
+	if type(ch) ~= "table" then return nil end
+	copper = tonumber(copper)
+	if not copper or copper ~= copper or copper <= 0 then
+		ch.lowestPrice = nil
+	else
+		ch.lowestPrice = math.max(W.MIN_PRICE or 5000, math.min(99999999, math.floor(copper + 0.5)))
+	end
+	if DR.Changed then DR.Changed() end
+	return ch.lowestPrice
+end
+
+-- What a public line's price means for the driver: "skip", offered, limit (below the price with the skip switch on,
+-- or below the lowest price with it off); "deal", offered, mine (taken at the asker's price); or nil (no price, a
+-- price that cannot be read, or at or above the driver's own: the normal price).
+function DR.OfferDeal(text, place)
+	return DR.OfferVerdict(DR.OfferedPrice(text), place)
+end
+
+-- The same rule on a number (copper) instead of a line of text: an offer made in the app. Gives what OfferDeal
+-- gives: "skip", offered, limit / "deal", offered, mine / nil. nil also for no number.
+function DR.OfferVerdict(offered, place)
+	offered = tonumber(offered)
+	if offered == nil or offered ~= offered then return nil end
+	local mine = DR.PriceFor(place)
+	if not (DR.opts and DR.opts().skipLowOffers == false) and mine > 0 and offered < mine then
+		return "skip", offered, mine
+	end
+	local lowest = DR.LowestPrice(place)
+	if not lowest then return nil end
+	if offered >= mine then return nil end
+	if offered < lowest then return "skip", offered, lowest end
+	return "deal", math.floor(offered), mine
+end
+
+---------------------------------------------------------------------------
+-- A seller's advert in public chat ("Heard in chat", reader only: it lists nothing, sends nothing, saves nothing)
+---------------------------------------------------------------------------
+
+local SELLER_LINE_MAX = 160
+local PORT_WORDS = { port = true, portal = true, ports = true, portals = true }
+-- Words of a line that asks, recruits or looks for a group: never a seller of a summon.
+local NOT_SELLER = { lfm = true, lfg = true, lf = true, lfs = true, wtb = true, iso = true, looking = true, lookin = true,
+	recruiting = true, guild = true, anyone = true, anybody = true, someone = true, somebody = true,
+	need = true, needs = true, needed = true, want = true, wanted = true, wanting = true,
+	buy = true, buying = true, pay = true, paying = true, can = true, could = true, any = true,
+	stone = true, stones = true, mail = true,
+	-- a carry, a farm, a boost or a dungeon run is what is sold; the summon only comes with it
+	carry = true, carries = true, carrying = true, farm = true, farms = true, farming = true,
+	boost = true, boosts = true, boosting = true, run = true, runs = true }
+-- A seller marker that cannot be read as the asker's own words ("ready", "open", "whisper" alone are not enough).
+local STRONG_SELL = { wts = true, sell = true, sells = true, sellin = true, offering = true, offer = true,
+	offers = true, available = true, avail = true, cheapest = true }
+-- (#337) "tp" sells a summon too: "wts tp uc" is a seller like "wts summon uc"
+local SHORT_SUMMON = { sum = true, summ = true, sums = true, summs = true, tp = true }
+
+-- The one place a line names (its entry in the place table), counted over the whole line whatever word stands
+-- before it, or nil for none or for two or more different places.
+local function onePlace(words)
+	if not (DR.Mentions and DR.PlaceEntry) then return nil end
+	local mine, others = DR.Mentions(words)
+	local seen, count, first = {}, 0, nil
+	local function add(entry)
+		if entry and not seen[entry] then
+			seen[entry] = true
+			count = count + 1
+			first = first or entry
+		end
+	end
+	for _, m in ipairs(mine) do add(DR.PlaceEntry(m.name)) end
+	for _, m in ipairs(others) do add(m.entry) end
+	if count == 1 then return first end
+	return nil
+end
+
+-- The plain advert: a line with "selling", "cheap", "gold", "dm me" or "pls" is a seller's only when ALL of it reads as
+--   [lock] selling [cheap] [lock] summon(s) [to] <one place>, then a price and / or "w me [pls]" in any order ("pls" may also end a line with a price)
+-- (or "cheap summons to <place> <price>", with no seller word: more than one summon and a price, as a buyer may say
+-- "cheap summon"). Every word has its turn; one that has none (an item, "boost", "guild", "portal", "who") ends it.
+local PLAIN_OFFER = { wts = true, selling = true, sellin = true, offering = true }
+local PLAIN_LOCK = { lock = true, warlock = true }
+local PLAIN_CHEAP = { cheap = true, cheapest = true, fast = true, quick = true }
+local PLAIN_CONTACT = { w = true, whisper = true, pm = true, dm = true, msg = true, message = true, pst = true }
+local PLAIN_ALONE = { whisper = true, pm = true, pst = true } -- a contact word that needs no "me"
+local PLAIN_EACH = { each = true, ea = true, pp = true }
+
+-- "summon" or "summons" (one letter wrong at most), never "summoner" or "summoning".
+local function oneSummon(w)
+	return SHORT_SUMMON[w] or w == "sums" or (#w >= 4 and (DR.Distance(w, "summon", 1) <= 1 or DR.Distance(w, "summons", 1) <= 1))
+end
+
+-- The price that starts at word i: the word after it, or nil ("1g", "1g50s", "1g 50s", "50 silver"; three digits at most).
+local function plainPrice(words, i)
+	local w, unit = words[i] or "", words[i + 1] or ""
+	if w:match("^%d%d?%d?g%d%d?s?$") then return i + 1 end
+	local tight = w:match("^%d%d?%d?([gs])$")
+	local apart = not tight and w:match("^%d%d?%d?$") and (unit == "gold" or unit == "silver" or unit == "g" or unit == "s") and unit:sub(1, 1)
+	if not (tight or apart) then return nil end
+	local after = i + (tight and 1 or 2)
+	if (tight or apart) == "g" and (words[after] or ""):match("^%d%d?s$") then return after + 1 end
+	if (tight or apart) == "g" and (words[after] or ""):match("^%d%d?$") and words[after + 1] == "silver" then return after + 2 end
+	return after
+end
+
+-- The place such a line sells a summon to (its entry) and the price (copper or nil); nil when any word is out of turn.
+local function plainAdvert(text)
+	if text:find("[^%w%s%.,!:'>%-]") then return nil end
+	-- "1.5g" is one price, not "1" and "5g"
+	local words = {}
+	for w in DR.Norm((text:gsub("(%d)[%.,](%d)", "%1%2"):gsub(">+", " to "))):gmatch("%S+") do words[#words + 1] = w end
+	local i = PLAIN_LOCK[words[1] or ""] and 2 or 1
+	local offer = PLAIN_OFFER[words[i] or ""]
+	if offer then i = i + 1 end
+	local cheap = false
+	while PLAIN_CHEAP[words[i] or ""] or PLAIN_LOCK[words[i] or ""] do
+		cheap = cheap or words[i] == "cheap" or words[i] == "cheapest"
+		i = i + 1
+	end
+	local summon = words[i]
+	if not (summon and oneSummon(summon)) then return nil end
+	if not offer and not (cheap and summon:sub(-1) == "s") then return nil end
+	i = i + 1
+	if words[i] == "to" or words[i] == "2" then i = i + 1 end
+	-- the place, spelled as the table has it, the longest name first; "dm" alone is two dungeons and "dm me"
+	local entry
+	for n = 4, 1, -1 do
+		if i + n - 1 <= #words then
+			local name = table.concat(words, " ", i, i + n - 1)
+			entry = name ~= "dm" and DR.PlaceEntry(name) or nil
+			if entry then i = i + n break end
+		end
+	end
+	if not entry then return nil end
+	local priced, contact = false, false
+	while words[i] do
+		local w = words[i]
+		local after = not priced and plainPrice(words, w == "for" and i + 1 or i)
+		if after then
+			priced, i = true, after
+			if PLAIN_EACH[words[i] or ""] then i = i + 1 end
+		elseif not contact and PLAIN_CONTACT[w] and (words[i + 1] == "me" or PLAIN_ALONE[w]) then
+			contact, i = true, i + (words[i + 1] == "me" and 2 or 1)
+			if words[i] == "for" and (words[i + 1] == "inv" or words[i + 1] == "invite") then i = i + 2 end
+			if POLITE[words[i] or ""] then i = i + 1 end
+		elseif PLAIN_CHEAP[w] then
+			i = i + 1
+		elseif offer and priced and POLITE[w] and i == #words then -- "selling summon to <place> 1g pls"
+			i = i + 1
+		else
+			return nil
+		end
+	end
+	-- no price and no "whisper me": it may be somebody asking who sells
+	if not (priced or (offer and contact)) then return nil end
+	local price = DR.OfferedPrice(text)
+	if priced and not price then return nil end
+	return entry, price
+end
+
+-- What a public line sells: the place (the place table's own spelling) and the price in copper (nil when it names
+-- none), or nil when the line is not clearly one seller's advert for one summon to one known place. Strict on
+-- purpose: a missed seller costs nothing, a wrong one costs trust. The careful gate's reading in reverse; it uses
+-- the same word lists. Pure: no state, nothing logged.
+function DR.SellerLine(text)
+	if type(text) ~= "string" or #text == 0 or #text > SELLER_LINE_MAX then return nil end
+	if text:lower():find("[wuber]", 1, true) then return nil end
+	if DR.HasGameLink and DR.HasGameLink(text) then return nil end
+	if text:find("\n", 1, true) or text:find("\r", 1, true) or text:find("|", 1, true) then return nil end
+	if text:gsub("\226\128\153", "'"):find("[\128-\255]") then return nil end
+	if text:find("?", 1, true) or text:find("[", 1, true) or text:find("]", 1, true)
+		or text:find("/", 1, true) then return nil end
+	if not W.SentenceSpam then return nil end
+	-- a link or a long number is never a seller's; a blocked word ("selling", "cheap", "gold") only in a plain advert
+	local spam = W.SentenceSpam(text, true)
+	if spam and spam ~= "word" then return nil end
+	local plain, plainCost = plainAdvert(text)
+	if plain then return plain[1], plainCost end
+	if spam then return nil end
+	local norm = DR.Norm((text:gsub(">+", " to ")))
+	local words = {}
+	for w in norm:gmatch("%S+") do words[#words + 1] = w end
+	if #words == 0 then return nil end
+	local sells = findSeller(norm, words, false)
+	if not sells then return nil end
+	local strong = sells:find("^advert phrase") ~= nil
+	for _, w in ipairs(words) do
+		if STRONG_SELL[w] then strong = true end
+	end
+	if not strong then return nil end
+	if asksToBuy(words) or clearBuyerAsk(text, words) or hasPublicAsk(norm, words) then return nil end
+	local about = false
+	for _, w in ipairs(words) do
+		if PORT_WORDS[w] or NOT_SELLER[w] then return nil end
+		if SHORT_SUMMON[w] or DR.Summonish(w) then about = true end
+	end
+	if not about and (hasPhrase(norm, "lock taxi") or hasPhrase(norm, "locks taxi") or hasPhrase(norm, "warlock taxi")) then about = true end
+	if not about then return nil end
+	local entry = onePlace(words)
+	if not entry then return nil end
+	return entry[1], DR.OfferedPrice(text)
+end

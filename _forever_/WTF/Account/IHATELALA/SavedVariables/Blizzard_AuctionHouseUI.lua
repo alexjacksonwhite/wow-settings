@@ -43,11 +43,11 @@ g_auctionHouseSortsBySearchContext = {
 {
 {
 ["reverseSort"] = true,
-["sortOrder"] = 0,
+["sortOrder"] = 2,
 },
 {
 ["reverseSort"] = true,
-["sortOrder"] = 2,
+["sortOrder"] = 0,
 },
 },
 {
