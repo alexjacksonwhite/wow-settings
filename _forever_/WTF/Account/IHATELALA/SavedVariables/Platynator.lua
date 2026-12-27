@@ -809,7 +809,9 @@ PLATYNATOR_CONFIG = {
 ["r"] = 1,
 },
 },
+["count"] = true,
 ["kind"] = "quest",
+["percent"] = true,
 },
 {
 ["applyCasterAlways"] = false,
@@ -1416,7 +1418,7 @@ PLATYNATOR_CONFIG = {
 ["value"] = "raw",
 },
 },
-["version"] = 38,
+["version"] = 40,
 },
 },
 ["designs_assigned"] = {

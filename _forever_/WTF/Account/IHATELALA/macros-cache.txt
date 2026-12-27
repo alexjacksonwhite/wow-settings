@@ -11,6 +11,7 @@ VER 3 0000000000000002 ".g.bandage" "134400"
 /use [@player]item:1251
 END
 VER 3 0000000000000005 ".g.cancel" "132110"
+/cancelaura divine shield
 END
 VER 3 0000000000000014 ".g.food" "134029"
 #showtooltip
@@ -45,7 +46,11 @@ VER 3 0000000000000022 ".g.petattack" "132152"
 /petattack
 END
 VER 3 0000000000000027 ".g.prio" "136187"
+/cleartarget
+/startattack
 /tar healing
+/tar greater healing
+/tar lava spout
 /tar earthgrab
 /startattack
 END
@@ -57,7 +62,10 @@ VER 3 0000000000000015 ".g.range" "132324"
 /cast shoot crossbow
 END
 VER 3 0000000000000001 ".g.tmp" "135614"
-/target healing
+/target cursed sycamore
+/target sandarr dunereaver
+/target dustwraith
+/target zerillis
 /cleartarget [dead]
 END
 VER 3 0000000000000008 ".g.trinket1" "134400"

@@ -1257,6 +1257,60 @@ local function HandleLeftClickDefault(self, reference, window)
 	end
 end
 
+-- Finds the deepest Auction House category which contains the item, as the path Auctionator names it, like
+-- "Armor/Leather/Hands". Nothing for items without a category (tabards aren't listed under Armor, for example).
+-- A category for the slot of the item goes first: cloaks have their own, next to the one for all Cloth.
+-- Also returns whether the category is for that slot.
+local function GetAuctionCategoryPath(categories, parentFilters, classID, subClassID, inventoryType)
+	local otherPath;
+	for _,category in ipairs(categories) do
+		-- A sub category which shares the filters of its parent is only another way to show all of it
+		local filters, subCategories = category.filters, category.subCategories;
+		if filters and filters ~= parentFilters then
+			for _,filter in ipairs(filters) do
+				if filter.classID == classID and (not filter.subClassID or filter.subClassID == subClassID)
+					and (not filter.inventoryType or filter.inventoryType == inventoryType) then
+					local path, isSlot;
+					if subCategories then
+						path, isSlot = GetAuctionCategoryPath(subCategories, filters, classID, subClassID, inventoryType);
+					end
+					if path then
+						path = category.name .. "/" .. path;
+					else
+						path, isSlot = category.name, filter.inventoryType ~= nil;
+					end
+					if isSlot then return path, true; end
+					otherPath = otherPath or path;
+					break;
+				end
+			end
+		end
+	end
+	return otherPath, false;
+end
+
+-- Builds the Auctionator search for an item. Auctions of weapons and armor of Uncommon quality or better can have a random
+-- suffix like "of the Eagle", so these can't be searched by their exact name: their category and quality keep out
+-- other items (like the recipe to craft it) instead. Everything else is an exact search.
+local function CreateAuctionatorSearch(item)
+	local itemID = item.itemID;
+	local classID, subClassID = select(6, app.WOWAPI.GetItemInfoInstant(itemID));
+	-- Without a known quality, assume it can have a suffix
+	local quality = select(3, app.WOWAPI.GetItemInfo(itemID)) or item.q;
+	local isGear = classID == 2 or classID == 4;
+	if classID and (not isGear or (quality and quality < 2)) then
+		return { searchString = item.name, isExact = true };
+	end
+	return {
+		searchString = item.name,
+		isExact = false,
+		categoryKey = isGear and AuctionCategories and GetAuctionCategoryPath(AuctionCategories, nil, classID, subClassID,
+			C_Item and C_Item.GetItemInventoryTypeByID and C_Item.GetItemInventoryTypeByID(itemID)) or nil,
+		-- Bonus IDs (added in 6.0) can upgrade the quality of an item, so only the older versions can rely on it
+		quality = app.GameBuildVersion < 60000 and quality or nil,
+	};
+end
+
 local function HandleLeftClickShift(self, reference, window)
 	-- If we're at the Auction House
 	local isTSMOpen = TSM_API and TSM_API.IsUIVisible("AUCTION");
@@ -1292,19 +1346,28 @@ local function HandleLeftClickShift(self, reference, window)
 				app:ShowPopupDialogWithMultiLineEditBox(search, nil, rawget(L, "TSM_IMPORT_POPUP") or "Copy this to your TSM Import Group Popup");
 				return true;
 			elseif Auctionator and Auctionator.API and (AuctionatorShoppingFrame and (AuctionatorShoppingFrame:IsVisible() or count > 1)) then
-				-- Auctionator needs unique Item Names. Nothing else.
-				local uniqueNames = {}
+				-- Auctionator needs unique Item Names. Items which share a name share one search, which has to find all of them.
+				-- The searches keep the order of the rows. Older versions of Auctionator only take names.
+				local MultiSearchAdvanced = Auctionator.API.v1.MultiSearchAdvanced;
+				local searchByName, arr = {}, {};
 				for i=1,#missingItems do
-					local name = missingItems[i].name;
-					if name then uniqueNames[name] = 1; end
+					local item = missingItems[i];
+					local name = item.name;
+					if name then
+						local search = CreateAuctionatorSearch(item);
+						local other = searchByName[name];
+						if not other then
+							searchByName[name] = search;
+							arr[#arr + 1] = MultiSearchAdvanced and search or name;
+						else
+							other.isExact = other.isExact and search.isExact;
+							if other.categoryKey ~= search.categoryKey then other.categoryKey = nil; end
+							if other.quality ~= search.quality then other.quality = nil; end
+						end
+					end
 				end
 
-				-- Build the array of names.
-				local arr = {};
-				for key,value in pairs(uniqueNames) do
-					arr[#arr + 1] = key
-				end
-				Auctionator.API.v1.MultiSearch(L.TITLE, arr);
+				(MultiSearchAdvanced or Auctionator.API.v1.MultiSearch)(L.TITLE, arr);
 				return;
 			elseif TSMAPI and TSMAPI.Auction then
 				-- This was the old, better, TSM API that made sense.

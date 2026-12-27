@@ -660,6 +660,19 @@ local function heardHello(key, name, p)
 	local roleWas = m and m.role
 	if m and role == "L" and m.role ~= "lock" then m.role = "lock" end
 	if m and role == "H" and m.role ~= "helper" then m.role = "helper" end
+	-- (2.9.25) A crew Warlock too low for the summoning spell could not be ticked under "Who summons?". The mark is saved with the
+	-- member, so on the day they know the spell they go to the end of a list that is in use, also after a relog. A Warlock the
+	-- driver left unticked has no mark and stays off it.
+	if m and role == "L" and DR.IsCaptain() then
+		if cant then
+			m.cant = true
+		elseif m.cant and p[14] == "1" and not DR.NotLinked(key) then
+			m.cant = nil
+			if #DR.char().summoners > 0 and DR.AddSummoner then DR.AddSummoner(m.name) end
+		elseif DR.FillTurns then
+			DR.FillTurns(key)
+		end
+	end
 	-- (a member's role learned late - an offer taken out of the group -
 	-- reaches the other windows at once)
 	if m and m.role ~= roleWas and DR.IsCaptain() then DR.SendCrew() end

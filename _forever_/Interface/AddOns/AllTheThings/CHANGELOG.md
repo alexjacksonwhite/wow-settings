@@ -1,514 +1,462 @@
 # AllTheThings
 
-## [5.5.11](https://github.com/ATTWoWAddon/AllTheThings/tree/5.5.11) (2026-12-22)
-[Full Changelog](https://github.com/ATTWoWAddon/AllTheThings/compare/5.5.10...5.5.11) [Previous Releases](https://github.com/ATTWoWAddon/AllTheThings/releases)
+## [5.5.12](https://github.com/ATTWoWAddon/AllTheThings/tree/5.5.12) (2026-12-26)
+[Full Changelog](https://github.com/ATTWoWAddon/AllTheThings/compare/5.5.11...5.5.12) [Previous Releases](https://github.com/ATTWoWAddon/AllTheThings/releases)
 
-- [Pets] Fix other-faction levels and copy limits.  
-    - Max Level & Rare: the game doesn't tell the level of pets locked to the  
-      other faction (Horde Fanatic, Moonkin Hatchling...), so they always  
-      showed 0/1. Counts are now remembered account-wide by a character who  
-      can read them. Until one has, such pets only count copies.  
-    - Max Copies: Timbered Sky Snakelet (4684), Hopeflutter (4811) and  
-      Doomfeathers (4812) can only be owned once, although the game says 3.  
-    - Max Copies: pets which aren't owned yet show 0/1 or 0/3.  
-    - Extend tests/battle-pet-progression.lua with all three.  
-    Assisted-by: claude-opus-5-6.  
-- [Forever] Remove Harlown Darkweave's pattern.  
-    - Harlown Darkweave (6731) no longer sells Pattern: Herbalist's Gloves  
-      (7361) in Forever: it only drops from Shadethicket Raincaller (3783).  
-    Source: https://www.wowhead.com/forever/item=7361  
-    Source: https://www.wowhead.com/forever/npc=6731  
-    Assisted-by: claude-opus-5-6.  
-- [Forever] Add the Herbalist's Gloves pattern drop.  
-    - Pattern: Herbalist's Gloves (7361) drops from Shadethicket Raincaller  
-      (3783) in Ashenvale.  
-    - Add a TODO to confirm that Harlown Darkweave (6731) still sells it.  
-    Source: https://www.wowhead.com/forever/item=7361  
-    Source: https://www.wowhead.com/forever/npc=3783  
-    Assisted-by: claude-opus-5-6.  
-- [Fix] Make Buy All match the Auctions list.  
-    - Learned appearances that are still needed as a cost are listed under  
-      Miscellaneous instead of Appearances, unless completed Things show.  
-    - Remember vendor prices once seen, so items don't leave the list when  
-      the game drops them from its cache.  
-    - Buy All waits as long as vendor prices keep arriving (it stopped after  
-      10 seconds) and no longer depends on the last window refresh.  
-    - Buy All includes items priced low enough without a vendor price.  
-    Assisted-by: claude-opus-5-6.  
-- [Locale] Unify the zhTW Twilight vendor title.  
-    - Use 黑曜石碎魂交易商 for Protocol Twilight NPCs 241467 and 241468.  
-    - Remove the MoP override for the shared Obsidian Fragment Exchange header.  
-    - See https://www.wowhead.com/cata/tw/npc=241468  
-    Assisted-by: GPT-6.  
-- [Forever] Fix the shaman Call of Fire races.  
-    * Call of Fire (2983, 1522-1527) and Fire Sapta (1464) are for Orc, Tauren  
-      and Troll shamans; Skyborne have their own chain on Zephras Isle.  
-    * Call of Fire (2984), Call of Earth (1519-1521) and Earth Sapta (1462) in  
-      Mulgore are for Orc and Tauren shamans.  
-    * Move the Skyborne breadcrumb Call of Fire (98517) to Zephras Isle with all  
-      of its givers, and link it to Call of Fire (97243).  
-    * Add Aarnor Galestrike and the provided torch to Call of Fire (97243).  
-    * Add the Totem of Charged Flames (263412) to 1527 and 97257.  
-    Assisted-by: claude-opus-5-6.  
-- [Forever] Fill in the Hyjal Summit boss loot.  
-    * Added 29 newly seen boss drops, as listed on Wowhead and in a player  
-      report, including Direclaw Greaves (278459), Grovemender's Cinch  
-      (278392), Wild God's Favor (278487) and Bracers of Borrowed Power  
-      (280211).  
-    * Nythus the Dreambound: loot comes from the Dreambound Cache (673725).  
-      Band of the Bound Wyrm (278395) and Secare'alas (278461) have been  
-      seen, so they are no longer hidden.  
-    * Dreamless Sky Epaulets (278441) moved from Gharalis to Nythus.  
-    * Basaltus' Seal (278269) and Phantom Commander Cloak (278259) moved  
-      from the Council of Thorns to the Time-Lost Battalion.  
-    * Council of Thorns: added Mave Whisperwind (250085).  
-    * Pruned the Missing DB and rebuilt the Forever database.  
-    Assisted-by: claude-opus-5-6.  
-- [Forever] Add newly seen Hyjal Summit drops.  
-    * Added the toy Gift of Cenarius (279519) to the trash drops.  
-    * These boss drops have been seen now, so they are no longer hidden as  
-      never available: Convergence Plate (278500), Moonsplitter Cord  
-      (278308), Crown of Vigilance (278451), Yjn'raathma (278224),  
-      Shriekstep Slippers (278463) and Sorlandris (278477).  
-    * Pruned the toy from the Missing DB, named it in the Toy DB and  
-      rebuilt the Forever database.  
-    Assisted-by: claude-opus-5-6.  
-- [Forever] Link the Hyjal armor crafting quests.  
-    * Friendly Advice (96344) now follows Skill Issue (96351), and the note  
-      about 300 skill moved to Skill Issue, where it is needed to turn in.  
-    * Added the next step, Honorable Mentions (96366).  
-    * Pruned 96366 from the Missing DB and rebuilt the Forever database.  
-    Assisted-by: claude-opus-5-6.  
-- [Forever] Fix Guardians of Hyjal quest limits.  
-    * Skill Issue (96351) and A Useful Concoction (96404) are no longer  
-      Horde only; Wowhead lists both for both factions.  
-    * Both now require Friendly with the Guardians of Hyjal, as do Choice  
-      Ammunition (96414), Dust to Dust (96422) and Friendly Advice (96344).  
-    * Rebuilt the Forever database.  
-    Assisted-by: claude-opus-5-6.  
-- [Forever] Add the Flask of Natural recipes.  
-    * List the Accuracy, Aggression, Precision and Swiftness recipes as rewards  
-      of A Useful Concoction (96404)  
-    * Add their hidden quest triggers (96396-96399), completed by learning each  
-      recipe (ItemEffect and SpellEffect, build 1.60.1.71619)  
-    * Move the recipes to the sourced part of Alchemy and add their reagents  
-    * Remove these items and quests from the Missing DB  
-    Assisted-by: claude-opus-5-6.  
-- [Forever] Add rewards of Loren Ravenlock's quests.  
-    * Add 40 class armor rewards listed on Wowhead (NPC 268044) to Blood Pact,  
-      Heart of Flesh, Heart of Stone, The Eyes of the Spire, The Path of Frost  
-      and The Weight of the World  
-    * Add Spiritcaller Greaves (280945) to The Path of Frost (Harbinger), from  
-      a player's report  
-    * Remove these items from the Missing DB  
-    Assisted-by: claude-opus-5-6.  
-- [DB] Merge combined item costs into master.  
-    * Give items made by combining other items those parts as their cost  
-    * Don't repeat a cost on objectives or below the group which already has it  
-    * List treasure keys next to their treasure instead of inside of it  
-    * Rebuild every flavour, which also brings in the data changes made on  
-      master since the last rebuild  
-    Assisted-by: claude-opus-5-6.  
-- [DB] Fix Dornogal profession table coords.  
-    * Give the tables of the 7 Dornogal Crafting Orders quests their coords in  
-      the city instead of on the Isle of Dorn map, so using them isn't reported  
-    * Alchemy, Blacksmithing, Engineering, Inscription, Jewelcrafting and  
-      Leatherworking come from Contributor Reports  
-    * Tailoring had no report: its Isle of Dorn coord is converted to the city map  
-    Assisted-by: claude-opus-5-6.  
-- [Settings] Add a toggle for popout totals.  
-    * Add "Show Total Cost & Reagents" to the Interface settings, on by default  
-    * Hide both headers in popouts while it is off, also in open ones  
-    * Skip the scans behind the headers while they are hidden  
-    * Add the texts for every locale and rebuild the Forever ones  
-    * Add a test for the setting  
-    Assisted-by: claude-opus-5-6.  
-- [Docs] Allow official sites for names and titles.  
-    - Accept official sites for brand names, collaboration event names, and titles.  
-    - Require direct links showing the name or title in the relevant language.  
-    - Document the exception in PR and issue guidance and keep other rules intact.  
-    Assisted-by: GPT-6.  
-- [Forever] Add the giver of Legashi Horns.  
-    - Ekkal (235903) offers Legashi Horns (86747) in Azshara, from a  
-      Contributor Report.  
-    - Rebuild the Forever database.  
-    Assisted-by: claude-opus-5-6.  
-- [Forever] Move unused PvP achievements to NYI.  
-    - Move the second copies of the PvP Legacy achievements (64021-64029,  
-      64031-64033) from PvP to Never Implemented.  
-    - Data for Azeroth shows no player with any of them, while most first  
-      copies (62041-62049, 63340-63342) have been earned.  
-    - Rebuild the Forever database.  
-    Assisted-by: claude-opus-5-6.  
-- [Forever] Fix factions of the PvP achievements.  
-    - Rank 3 to 14 (62041-62045), Field of Honor (63340-63342) and Master of  
-      Darkspear Islands (62049) are no longer limited to one faction.  
-    - Hide their second copies (64021-64029, 64031-64033) until someone earns  
-      one: same requirements, and the client marks both for both factions.  
-    - Rebuild the Forever database.  
-    Assisted-by: claude-opus-5-6.  
-- [Forever] Add coords for the Sin'dorei Tome quests.  
-    - Add the giver's coordinate to Seals of the Sin'dorei (91497), An  
-      Explosive Gambit (91500) and Sin'dorei Tome of Summoning (91538).  
-    - Betrayed (3505): the objective comments now say 6 kills instead of 10.  
-    - Rebuild the Forever database.  
-    Assisted-by: claude-opus-5-6.  
-- [Docs] Accept Wago DB2 as a data source.  
-    - List Wago DB2 alongside the other sources for ATT data changes.  
-    - Specify the table, record ID, build, and locale for localized data.  
-    - Update the PR and issue templates to include direct Wago links.  
-    Assisted-by: GPT-6.  
-- [Settings] Show ammo by default, add Thrown filter.  
-    - Hunters, Rogues and Warriors have Ammo on by default before Cataclysm.  
-    - List Thrown with the weapon filters before Mists of Pandaria.  
-    - Rebuild Forever, Vanilla, Season of Discovery, TBC and Wrath; this also  
-      compiles the texts for once-per-account quests and the Rare macro.  
-    Assisted-by: claude-opus-5-6.  
-- [Settings] Add Ammo and Bag appearance filters.  
-    - List both under Other on the Filters page's appearances section.  
-    - Offer Ammo only before Cataclysm, which removed it.  
-    - Skip filters missing from EquipmentFilters, as Artifacts did by itself.  
-    Assisted-by: claude-opus-5-6.  
-- [UI] Stop looping over EmptyTable in waypoints.  
-    - Check for a table before each loop instead of looping over an empty one.  
-    - Covers the TomTom waypoint checks and the nested search for coordinates.  
-    Assisted-by: claude-opus-5-6.  
-- [UI] Localize type in Waypoints.lua.  
-    - The TomTom waypoint checks now use a local instead of the global.  
-    Assisted-by: claude-opus-5-6.  
-- [UI] Skip non-table TomTom waypoint entries (#2886)  
-    Removing completed waypoints reads TomTom.waypoints as if every value were TomTom's per-map table. On WoW Forever, where addons can stand in for TomTom, one of the values was a number:  
-    src/UI/Waypoints.lua:455: bad argument #1 to 'pairs' (table expected, got number)  
-    Both loops over TomTom.waypoints now read tables only. Nothing changes with TomTom itself.  
-    Reproduced and checked with this file in Lua 5.1 outside the game.  
-- [Mini List] Free the lists of maps left behind.  
-    - A list not shown for 5 minutes leaves the per-map cache. The  
-      cache still covers flying back and forth over a zone border.  
-    - The cache holds its lists itself instead of by weak values.  
-    - The build clears its work lists once a list is put together;  
-      they kept the last built list's copies until the next build.  
-    - A newly resolved symlink returns copies, so its cache no longer  
-      points into the list which asked first.  
-    - Rows no longer store their previous Thing in \_\_ref.  
-    - Two quest cost tables have weak keys, so a quest of a list  
-      which is gone is dropped.  
-    - Built lists are counted for /att memory holders.  
-    Assisted-by: claude-fable-5-2.  
-- [Debug] Add /att memory holders and leaked.  
-    - /att memory holders lists, for each list a root should hold  
-      alone, the fields which lead to it from another place.  
-    - /att memory leaked also takes lists nothing keeps apart and  
-      names the Things something still holds, and the places whose  
-      tables point into such a list.  
-    - app.Memory.Track counts tables still in memory after a  
-      collection; both reports print that count.  
-    - AddRoot can mark a root as the only holder of its values.  
-    Assisted-by: claude-fable-5-2.  
-- [Quests] Fix once-per-account tracking (#2882).  
-    - Mark quests unavailable only when a known character has completed them.  
-    - Preserve active quests and direct character credit.  
-    - Exclude unavailable quests from character totals and show them with +Locked.  
-    - Explain the restriction in search results, quest chains and tooltips.  
-    - Keep active quests visible in the Tracker after collecting follow-up rewards.  
-    - Skip unavailable quests on indirect TomTom routes and ignore stale searches.  
-    - Add Lua 5.1 regression tests for progress, visibility and waypoints.  
-    Refs #2649  
+- [DB] Rebuilt DB for Git users.  
+- [DB] Use long brackets for description references.  
+    - Use [[~L.KEY]] for Doomrigger's Coffer (object 175382) and Seal of  
+      Ascension (item 12344) in all three Blackrock Spire files.  
+    - Keep the lookup values unchanged and update the example in Standard.md.  
     Assisted-by: gpt-6.3-astra.  
-- [Quests] Add Waywatcher Alvi's second location.  
-    * Dragon Isles Adventuring: Being Yourself (79513): Waywatcher Alvi (191753)  
-      moves to the Emerald Gardens in Ohn'ahran Plains after Alvi's side quests.  
-      List both locations on objective 3.  
+- [DB] Make three descriptions translatable (#2892).  
+    Keep createLocalizationString calls outside item and object records so  
+    translators can add languages without making the records harder to read.  
+    - Share the hints for Doomrigger's Coffer (object 175382) and Seal of  
+      Ascension (item 12344) across all three Blackrock Spire files.  
+    - Define the Smoke-Stained Locket (item 69854) hint at the top of  
+      Molten Front.lua.  
+    - Preserve the English text, line breaks and patch conditions.  
+    - Mark ten missing translations per description with commented TODOs.  
+    - Document when to use local and shared strings in Standard.md.  
+    Refs #2693  
+    Assisted-by: gpt-6.3-astra.  
+- [Docs] Refresh the WoW API and wrapper audits.  
+    - Date the Retail BNIsSelf shim and update the two PTR comparisons.  
+    - Document the Forever region and ruleset helpers and the Diplomacy call.  
+    - Record Lua 5.1 checks and callback issues across eight Parser outputs.  
+    Assisted-by: gpt-6.3-astra.  
+- [Settings] Fix text overlaps on the Features page.  
+    * Button rows use fewer buttons per row when a translation doesn't fit.  
+    * Icon legends start below their heading, even after an entry wraps.  
+    * All icon legend entries are white and aligned, not just the first one.  
     Assisted-by: claude-opus-5-6.  
-- [Quests] Clarify when interviews count.  
-    * Dragon Isles Adventuring: Being Yourself (79513): residents may offer the  
-      interview early, but it only counts once their own side quests are done.  
+- [Settings] Fit the sound buttons to their text.  
+    * The "Play Next" buttons on the Audio page widen for longer translations.  
+    * In Spanish the text ran over the sound names and the counter next to it.  
     Assisted-by: claude-opus-5-6.  
-- [Quests] Correct the note on Being Yourself.  
-    * Dragon Isles Adventuring: Being Yourself (79513): only some residents need  
-      their own side quests done first. Waywatcher Alvi (191753) offers the  
-      interview while Alvi's quests are still open.  
+- [Docs] Clarify instance coordinate rules.  
+    - Make coordinates optional inside instances.  
+    - Explain map API limits and how to recognize fallback positions.  
+    - Keep the coordinate requirement for quest objects outside instances.  
+    Assisted-by: gpt-6.3-astra.  
+- [Docs] Revise the ATT database style guide.  
+    - Link database templates to shared rules and current source examples.  
+    - Separate quest, rare, and treasure fields into focused Lua examples.  
+    - Clarify default timeline inheritance and the WoW Forever exception.  
+    Assisted-by: GPT-6.  
+- [Docs] Focus CLAUDE.md on ATT database edits.  
+    - Defer shared contribution rules to AGENTS.md to prevent conflicts.  
+    - Group quest, timeline, and WoW Forever guidance by editing task.  
+    - Link to the Parser helpers and timeline constants for current defaults.  
+    Assisted-by: GPT-6.  
+- [Forever] Enable the Enchanted Thorium quests.  
+    * Uncomment the Enchanted Thorium Platemail quests (7649, 7650, 7651).  
+    * A player completed 7649 and 7650 on 1.60.1; Wowhead Forever lists all 3.  
+    * Move plans 12725, 12726 and 12727 out of the unreleased recipes.  
+    * Remove the quests and their items from the Missing DB.  
+    * Rebuild the reagent data and the Forever database.  
     Assisted-by: claude-opus-5-6.  
-- [Quests] Add Scout Santuun to Being Yourself.  
-    * Dragon Isles Adventuring: Being Yourself (79513): add the missing  
-      objective 2, Scout Santuun (196734), with her location.  
-    * Say "interviewed" instead of "slain" in its objective comments.  
+- [Quests] Add mobs for Feeding the Fire.  
+    * Feeding the Fire (66308): added the six creatures that drop Cindershard  
+      Coal (191659), next to the object it was already listed from.  
+    Sources: in-game report from milotic (Retail) that enemies drop it too;  
+    Wowhead's drop list.  
+    https://www.wowhead.com/item=191659  
     Assisted-by: claude-opus-5-6.  
-- [Quests] Fix when Being Yourself is offered.  
-    * Dragon Isles Adventuring: Being Yourself (79513) is offered without For  
-      the Ward! (65920): remove it from the source quests.  
-    * That quest is only needed to interview Zuttiki, so describe the residents'  
-      side quests on the quest instead.  
+- [Quests] Fix the Unlocking Our Past prerequisite.  
+    * Unlocking Our Past (66130, Wrathion): removed Greater Obsidian Key  
+      (72337) as its prerequisite, it is offered without it. Sabellian's  
+      version (66131) never had one.  
+    Sources: Contributor Report for 66130 (Retail, build 120107) posted by  
+    milotic, who was offered it with 72337 not completed.  
     Assisted-by: claude-opus-5-6.  
-- [Forever] Bump wago files to 1.60.1.71619  
-- [Forever] Add the Blackmaw Hold entrance.  
-    * Blackmaw Hold (2974): add the coordinates of its entrance in Azshara, as  
-      seen in game.  
-    * Rebuild the Forever database.  
+- [Items] Add plans to the Obsidian Citadel caches.  
+    * Obsidian Seared Crusher (194481), Hexsword (194476) and Slicer (194483)  
+      plans are now linked in the Obsidian Cache (200069), Obsidian Strongbox  
+      (200070) and Twilight Cache (201817).  
+    * The Twilight Strongbox (201818) shows them through the Twilight Cache.  
+    * Obsidian Forgemaster's Cache (201754) only had the Slicer, now all three.  
+    Sources: in-game screenshot from milotic (Retail, build 120107) with the  
+    Crusher plans from the Obsidian Cache; the contents on Wowhead.  
+    https://www.wowhead.com/item=200069  
+    https://www.wowhead.com/item=200070  
+    https://www.wowhead.com/item=201754  
+    https://www.wowhead.com/item=201817  
+    https://www.wowhead.com/item=201818  
     Assisted-by: claude-opus-5-6.  
-- [Forever] Show The Legashi Threat to the Horde.  
-    * The Legashi Threat (86746) from Ekkal is for both factions, not only for  
-      the Alliance.  
-    * Rebuild the Forever database.  
+- [Quests] Add mobs for Honor Our Fallen.  
+    * Honor Our Fallen (66445): added the 25 creatures that drop the  
+      Earth-Warder's Flame Blade (194544) to its second objective.  
+    * Left out creatures with only one recorded drop, or none.  
+    Sources: in-game report from milotic (Retail, build 120107), who looted it  
+    from Molten Uprising (187868) and Qalashi mobs; Wowhead's drop list.  
+    https://www.wowhead.com/item=194544  
     Assisted-by: claude-opus-5-6.  
-- [Forever] Add the Wasp Nest to Gettin' Buzzed.  
-    * The Honey Wasps of Gettin' Buzzed (89013, 91608) come out of Wasp Nests  
-      (525441) shot with the Pellet Gun: add the nest and two locations.  
-    * Move the Pellet Gun (238501) from the quest to the objective it is for.  
-    * Add the Wasp Nest to the ObjectDB, without a model (not known yet).  
-    * Rebuild the Forever database.  
+- [Quests] Add coords for Bar Their Efforts.  
+    * Bar Their Efforts (66321): added the location of its giver, Exadria  
+      (191193), in The Waking Shores.  
+    Sources: Contributor Report for 66321 at 27.7, 56.4 (Retail, build 120107)  
+    posted by milotic; Exadria's location on Wowhead.  
+    https://www.wowhead.com/quest=66321  
+    https://www.wowhead.com/npc=191193  
     Assisted-by: claude-opus-5-6.  
-- [Rares] Add old world bosses to the Rare macro.  
-    * The Rare Target Macro also lists the world bosses from before Mists of  
-      Pandaria (e.g. Garr in Mount Hyjal), which respawn as rarely as Rares.  
-    * World bosses from Mists on respawn faster and are left out.  
-    * Say so in the tooltip of the option.  
-    * Add tests/rare-macro-world-bosses.lua.  
+- [Docs] Organize ATT agent guidelines by task.  
+    - Map addon, data, Parser, and documentation tasks to files and checks.  
+    - Group evidence, Git, and GitHub rules while preserving existing anchors.  
+    - Clarify required PR sections and simplify the AI disclosure templates.  
+    Assisted-by: GPT-6.  
+- [Mini List] Keep a list only once it is built.  
+    - A list built over frames was put in the per-map cache before  
+      its last pause. A build given up there (the map changed again)  
+      left it without parents and without a time it was last shown.  
+    - Showing that map again then failed in TrySwapFromCache with  
+      "attempt to compare nil with number", e.g. when leaving and  
+      entering a dungeon repeatedly.  
+    - The list is now kept for its maps at the end of the build.  
+    Assisted-by: claude-fable-5-2.  
+- [Forever] Fix the source of Winter Veil Eggnog.  
+    * Winter Veil Eggnog (21241): moved into the Gently Shaken Gift (21270)  
+      of quest 8767, next to Winter Veil Roast. It was only listed under the  
+      hidden spell caster quest (8788), so it showed as never available.  
+    * Rebuilt the Forever database.  
+    Sources: in-game screenshot from lightman\_666 with the Eggnog in their  
+    bags (Forever); Wowhead's Forever guide lists the gift's contents as Roast  
+    or Eggnog.  
+    https://www.wowhead.com/forever/guide/holidays/feast-of-winter-veil  
     Assisted-by: claude-opus-5-6.  
-- [Forever] Add Kurll and Berdun's quest order.  
-    * Gettin' Buzzed (89013, 91608) and Winter Frontier Fishery (89228, 91610)  
-      are offered after Home on the Range (89001, 91488).  
-    * Deadliest Catch (89015, 91611) follows Winter Frontier Fishery.  
-    * Rebuild the Forever database.  
+- [Quests] Fix Erion Shadewhisper's prerequisite.  
+    * Erion Shadewhisper (2259): removed The Apple Falls (2241) as its  
+      prerequisite. Jannok Breezesong offers both at the same time.  
+    * Applied to the Forever, Season of Discovery and Standard sources.  
+    * Rebuilt the Forever and Classic databases.  
+    Sources: in-game screenshot from toasts01012 (Forever) with both quests  
+    offered by Jannok Breezesong (3599); Wowhead's quest series for 2259 starts  
+    with 2259 itself.  
+    https://www.wowhead.com/forever/quest=2259  
+    https://www.wowhead.com/classic/quest=2259  
     Assisted-by: claude-opus-5-6.  
-- [Fix] Show needed tokens in Shortcuts after login.  
-    * The copies in Shortcuts are made before ATT knows which tokens still buy  
-      something that is needed, so after a login or reload they stayed hidden.  
-    * Every group in a shortcut now reads this from the group it is a copy of.  
-    * Extend tests/shortcuts.lua with a token whose cost state changes.  
+- [Holidays] Adjust a Winter Veil present's coords.  
+    * A Carefully Wrapped Present (8744): moved the Ironforge spot to the  
+      middle of where the presents are, so it no longer triggers reports.  
+    * Applied to the Standard, Forever and Season of Discovery sources.  
+    * Rebuilt the Forever and Classic databases.  
+    Sources: Contributor Report for 8744 at 34.2, 65.5 in Ironforge (Retail,  
+    build 120107) posted by milotic; locations of object 180743 on Wowhead.  
+    https://www.wowhead.com/object=180743  
+    https://www.wowhead.com/classic/object=180743  
+    https://www.wowhead.com/forever/object=180743  
     Assisted-by: claude-opus-5-6.  
-- [Fix] Show raids added from other lists in Shortcuts.  
-    * Adding a row of a popout or Mini List looked its group up by ID only. That  
-      could find the raid of the Hidden Quest Triggers, which never shows.  
-    * Shortcuts now use the group of the Main list when there is one, e.g. for  
-      Hellfire Citadel, Sepulcher of the First Ones and Aberrus.  
-    * Shortcuts which were already saved that way are repaired on login.  
-    * Extend tests/shortcuts.lua with groups that hidden lists have as well.  
+- [Holidays] Complete A Tiny, Fragile Gift.  
+    * A Tiny, Fragile Gift 2026 (99343): added the Enchanted Snowflakes (264162)  
+      it rewards, and corrected the Orgrimmar coordinates.  
+    * Added its present (702445) to the ObjectDB, in English and Mexican Spanish.  
+    Sources: Contributor Report and in-game screenshots by milotic (Retail,  
+    build 120107).  
     Assisted-by: claude-opus-5-6.  
-- [Forever] Add where Calefactus roams.  
-    - Brought to Heel (81919): add coordinates for Calefactus the Unleashed  
-      (221740) in Blasted Lands to the Fel Lifeblood objective.  
+- Add new Druid decor, fix Winter Veil quest  
+- [Forever] Prune the Winter Veil gift from Missing DB.  
+    * A Winter Veil Gift (quest 99145, item 286210) and Festive Mystery Gift  
+      (286203) are sourced in the Feast of Winter Veil file, so they are no  
+      longer listed as missing.  
     Assisted-by: claude-opus-5-6.  
-- [Fix] Collapse expanded groups on Ctrl + Click.  
-    - Ctrl + Click on a group now does the opposite of how it shows: an  
-      expanded one, partly or fully, collapses with everything in it, and  
-      a collapsed one expands fully  
-    - Before, a partly expanded group was expanded fully first  
-    - The same goes for the row of a Dynamic Category  
-    - Only the choice made by the click itself changes: the inherited  
-      expand states, and how groups take them on, are not changed  
-- [Forever] Fix two Blasted Lands records.  
-    - Snickerfang Jowl (8391) also drops from Snickerfang Matriarch (272386).  
-    - Brought to Heel (81919) is open to every class, not only Hunters and  
-      Druids as in Season of Discovery.  
-    - The rebuilt locales drop a text key that no longer has a source.  
+- [Forever] Move Winter Veil patterns to vendors.  
+    * Pattern: Green Winter Clothes (34261) is sold by the Horde holiday vendors  
+      and Pattern: Red Winter Clothes (34319) by the Alliance ones; neither is  
+      mailed.  
+    * Pattern: Winter Boots (34262) is sold by all of the holiday vendors, and  
+      Khole Jinglepocket (13435) in Stormwind sells the common items too.  
+    * Removed Pattern: Green Holiday Shirt (17724) from the Mailbox; it stays in  
+      the quest gifts it comes from.  
+    * Rebuilt the Forever database.  
+    Sources: player report (Forever, Winter Veil 2026); vendors on Wowhead:  
+    https://www.wowhead.com/forever/item=34261  
+    https://www.wowhead.com/forever/item=34319  
+    https://www.wowhead.com/forever/item=34262  
+    https://www.wowhead.com/forever/item=17724  
+    https://www.wowhead.com/forever/npc=13435  
     Assisted-by: claude-opus-5-6.  
-- [Tooltip] Show only the nearest object in combat.  
-    - In combat, Forever hides an Object's name, so ATT showed every Object  
-      on the map with that name, e.g. all four Stones of Binding.  
-    - Now it shows the one nearest to the player, as it does out of combat.  
-      The choice is made on each hover, so it follows the player.  
-    - Every Object with that name is still shown if none is nearest.  
-    - Add tests/combat-object-tooltip.lua.  
+- [Holidays] Fix the 2026 Winter Veil gift boxes.  
+    * A Winter Veil Gift 2026 (99263): the Throw Bow (286660) now sits in the  
+      Winter Veil Gift (286668) that the quest gives.  
+    * A Gently Shaken Gift 2026 (99262): gives the Gently Shaken Gift 286667,  
+      not the one from 2025 (244906).  
+    Sources: in-game screenshots of 99263, 286668 and 286660 by milotic (Retail,  
+    build 120107); 99262 and 286667 on Wowhead.  
+    https://www.wowhead.com/quest=99262  
+    https://www.wowhead.com/item=286667  
     Assisted-by: claude-opus-5-6.  
-- [Forever] Don't repeat item costs on objectives.  
-    - 11 objectives list only the final item, and its parts are the cost of  
-      that item, like in the Standard DB: Lord Valthalak's Amulet, Filled  
-      Egg of Hakkar, Pamela's Doll, Good Luck Charm, Divined Scroll and the  
-      chapters of the Shredder Operating Manual.  
-    - Rebuild Forever.  
+- [Holidays] Adjust the Festive Gift coordinates.  
+    * A Festive Gift (8803): moved the Orgrimmar spot (Cataclysm and later) to  
+      the middle of where the presents are, so it no longer triggers reports.  
+    * Rebuilt the Cata and Mists databases.  
+    Sources: Contributor Report for 8803 at 49.7, 78.9 (Retail, build 120107)  
+    posted by milotic; locations of object 180793 on Wowhead.  
+    https://www.wowhead.com/object=180793  
     Assisted-by: claude-opus-5-6.  
-- [DB] List treasure keys next to their treasure.  
-    - Cache of the Moon, The Harvest, Old Trunk, Rookery Cache, Stone Vat,  
-      Triple-Locked Safebox and Void-Shielded Tomb: a header for the object  
-      holds the treasure and its keys, so no cost is inside of itself.  
-    - Otto and Jenafur: list the parts next to the step which needs them.  
-    - Soulsteel Anvil: remove the Armored Husk as cost, it's crafted there.  
-    - Rebuild Retail.  
+- [Quests] Fix the Set Them Ablaze! tower coords.  
+    * Set Them Ablaze! (3463): corrected the coordinates of all four Sentry  
+      Braziers (149025, 149030, 149031, 149032) in Searing Gorge.  
+    * Rebuilt the Forever and Classic databases.  
+    Sources: Contributor Report for object 149025 (Forever, build 16001) at  
+    35.9, 60.7; the locations of all four objects on Wowhead Forever.  
+    https://www.wowhead.com/forever/object=149025  
     Assisted-by: claude-opus-5-6.  
-- Update Mount/ToyDB for 12.2.0.71601  
-- Fix some reported errors  
-- [DB] Don't repeat an item's cost on its objective.  
-    - Objectives list only the final item. Its parts are the cost of that  
-      item, such as Filled Egg of Hakkar, the Shredder Operating Manual,  
-      Lord Valthalak's Amulet, Divined Scroll and Pamela's Doll.  
-    - Staff of the Lightborn and The Sunbloom: don't list their parts again,  
-      these are sourced where they drop or are sold.  
-    - Artifacts.lua: an item without nested content stays a plain item.  
-    - Sack of Fragrant Sands: name the Empty Pouch.  
-    - Rebuild every flavour.  
+- [Contributor] Curator Thorius moves around.  
+    * Curator Thorius (8256) walks through Ironforge, so reports no longer check  
+      the coordinates of quests they give, such as Dwarven Justice (3371).  
+    Sources: Contributor Report for 3371 (Forever, build 16001) at 76.8, 26.7;  
+    the route of NPC 8256 on Wowhead Forever and Classic.  
     Assisted-by: claude-opus-5-6.  
-- [DB] Leave out combinations cast by another item.  
-    - 108 more recipes leave the ReagentsDB of Retail, such as the decks  
-      and the charms of Zul'Gurub: most items already had the right cost.  
-    - Evergreen Herb Casing, Bountiful Feast and Draconic For Dummies are  
-      listed next to the item which makes them, with their cost.  
-    - Rivermane Remedy: add its cost. Bloodcup Braid: only on its objective.  
-    - Add Runic Healing Injector and Runic Mana Injector.  
-    - ReagentsDB.py: a recipe without a profession which any item casts is  
-      a combination.  
-    - Rebuild every flavour.  
+- [Holidays] Remove wrong Winter Veil gift notes.  
+    * A Gently Shaken Gift (8767, 8788): removed the "Given prior to 2015" note.  
+      The tooltip already shows the classes and the patch it was removed in.  
+    * A Winter Veil Gift of 2007 to 2013 (11528, 13203, 13966, 28878, 29385,  
+      32106, 33252): the "Gift from <year>" notes only show in Retail now, the  
+      years don't match the Classic versions.  
+    * Rebuilt the Classic databases.  
+    Source: in-game screenshot of 8767 in Mists Classic, posted by milotic.  
     Assisted-by: claude-opus-5-6.  
-- [Harvester] Exclude two recipes nobody can craft.  
-    - ReagentsDB.py: add EXCLUDED\_RECIPES, with Obliterum from Obliterum  
-      Ash and Nightshade from Nightshade Petals.  
-    - Thousand Boat Bash: list Submarine Tar under Zone Drops.  
-    - Rebuild Retail.  
+- [Holidays] Add coords to A Gently Shaken Gift.  
+    * Both versions of A Gently Shaken Gift (8767, 8788) only listed the maps  
+      after Cataclysm, so Mists reported missing coordinates.  
+    * Rebuilt Cata and Mists.  
+    Source: Contributor Report for 8767 (Mists, build 50504). 8788 starts from  
+    the same object (180746).  
     Assisted-by: claude-opus-5-6.  
-- [DB] Don't list items inside of their own cost.  
-    - 64 herbs and ores from their nuggets, petals and stems, Knothide and  
-      Borean Leather: the cost is on the entry which they already had.  
-    - 16 other items, such as Elemental Tablet and Spark of Ingenuity, are  
-      listed next to the item which they are made of.  
-    - Hopebreaker's Boots and the 3 other pairs cost both of their boots.  
-    - Rebuild every flavour.  
+- Christmas gifts  
+    Think this is correct.  
+- 2026 Christmas Gift?  
+- [Holidays] Add coordinates to old yearly gifts.  
+    * A Winter Veil Gift of 2007 to 2013 (11528, 13203, 13966, 28878, 29385,  
+      32106, 33252) only listed the maps, so the Classic versions reported  
+      missing coordinates.  
+    * TBC and Wrath use the Orgrimmar spot from before Cataclysm.  
+    * Rebuilt TBC, Wrath, Cata and Mists.  
+    Sources: Contributor Report for 11528 (TBC, build 20506) for the old  
+    Orgrimmar spot; object 187236 on Wowhead Cata and MoP for the others.  
     Assisted-by: claude-opus-5-6.  
-- [DB] Merge master, list combined items only once.  
-    - Leave out the 10 combined items which an objective of the same quest  
-      already lists with its parts, such as Pamela's Doll.  
-    - Clamshell Band: in the Zone Drops of Krasarang Wilds. Clawlord  
-      Kril'mandar costs only the band.  
-    - Small Boat: with its parts under Thousand Boat Bash.  
-    - Mark of the Slumbering Somnowl takes 1 Runed Writhebark.  
-    - ReagentsDB.py: the items of objectives count as sourced.  
-    - Rebuild every flavour.  
+- Rebuild all flavors  
+- [Holidays] Put all Winter Veil rewards in gifts.  
+    * Classic to Retail: the rewards of the 36 Winter Veil gift quests were  
+      listed directly on the quest. They are now listed in the gift the quest  
+      rewards, like in Forever and SoD.  
+    * The Gift Receipts (70928, 70932) of 2011 stay on their quest, no source  
+      shows them in the gift.  
+    * TBC: the gift of 2008 (43504) is hidden like its toy (37710), the item  
+      isn't in the TBC data.  
+    * Rebuilt the Classic databases. Retail still needs a rebuild.  
+    Sources: the "Contains" lists of the gifts on Wowhead. It has none for the  
+    gifts of 2007 (34426), 2008 (43504), 2010 (67443) and 2012 (90892), which  
+    keep the rewards they already had.  
     Assisted-by: claude-opus-5-6.  
-- [Fix] Hide unneeded heirloom upgrade tokens.  
-    - With "+Upgrades" off, one Heirloom which isn't owned still marked its  
-      upgrade tokens as needed, such as the Eternal Heirloom Armor Casing.  
-    - Costs: the clone which checks what gets filled into a Thing no longer  
-      uses the content of the Thing which it wraps.  
-    - Add tests/cost-heirloom-tokens.lua.  
+- [Holidays] Put Winter Veil rewards in their gifts.  
+    * Forever and SoD: the rewards of 8744, 8767, 8768, 8769, 8788 and 8803 were  
+      listed directly on the quests. They come out of the gift each quest rewards  
+      (21191, 21270, 21310, 21327, 21271, 21363), so they are now listed in it.  
+    * The gifts are no longer marked as items provided by the quest.  
+    * Rebuilt both databases.  
+    Sources: the item pages of the gifts on Wowhead Forever; milotic opened a  
+    Gaily Wrapped Present (21310) for Snowman Kit (21309) in Forever.  
     Assisted-by: claude-opus-5-6.  
-- [DB] List quest items of objectives only once.  
-    - 251 quest items were both on an objective and in the groups of the  
-      quest, such as Azerite Cutlass and Anima Survey Notes. They stay on  
-      the objective.  
-    - Items with their own data, and items which aren't quest items, stay.  
-    - Rebuild Mists, Cata and Wrath.  
+- [Search] Keep the row order in Auctionator lists.  
+    * The shopping list made by shift-clicking a list at the Auction House was in  
+      a random order. It now follows the order of the rows in the window.  
     Assisted-by: claude-opus-5-6.  
-- [DB] Don't repeat the cost of a parent.  
-    - Rhok'delar, the Solved Cipher and Felsoul Ink repeated a part which  
-      the item or quest they are listed under already costs.  
-    - Rebuild the flavours which have them.  
+- [Holidays] Fix the Winter Veil gifts in Orgrimmar.  
+    * Forever, Classic Era, SoD, TBC and Wrath: the gifts used the Orgrimmar  
+      spots from Cataclysm. Updated 8744, 8768, 8769 and 8803, and added  
+      coordinates to A Gently Shaken Gift (8767, 8788).  
+    * Forever: added the Orgrimmar spot of A Winter Veil Gift (99145) and the  
+      esMX name of its object (694801).  
+    * Forever: A Gently Shaken Gift (8767) is for all classes, it was offered to  
+      a Druid. The spell caster version (8788) is hidden until it is reported,  
+      the client names its item (21271) DEPRECATED ITEM.  
+    * Rebuilt the affected databases.  
+    Sources: Contributor Reports for 8744, 8767, 8768, 8803 and 99145 (5.5.11,  
+    Forever); the object pages on Wowhead Classic, TBC, WotLK and Forever.  
     Assisted-by: claude-opus-5-6.  
-- [DB] Rebuild every flavour for the combined items.  
-    - Also drops the text of the removed harvest-reagents command.  
+- [Search] Search cloaks in their own category.  
+    * Auctionator searches for green and better cloaks used the Cloth category,  
+      although Retail and Forever list cloaks separately under Miscellaneous.  
+    * A category for the slot of the item now goes before a more general one.  
     Assisted-by: claude-opus-5-6.  
-- [DB] Give combined items their parts as cost.  
-    - 348 combinations, such as 10 Motes into a Primal or 8 cards into a  
-      deck, leave the ReagentsDB of Retail: they belong to no profession.  
-    - Add the parts as cost to about 200 items which didn't have them.  
-    - Source 13 combined items which were missing, such as Pamela's Doll,  
-      Ley Pigment and the Universal Language Module.  
-    - Angler's Glimmerline takes 5 Weak Glimmerlines, not 20.  
-    - ReagentsDB.py lists the combinations whose item ATT doesn't have.  
+- [Search] Filter Auctionator searches for gear.  
+    * Uncommon and better weapons and armor can't be searched by exact name, so  
+      Barbaric Gloves also found its pattern and other plans.  
+    * These searches now set the item's Auction House category, like Armor,  
+      Leather, Hands. Items without a category (tabards) are searched as before.  
+    * They also set the quality, except where bonus IDs can upgrade it (Retail).  
+    * Items which share a name only keep the filters they have in common.  
     Assisted-by: claude-opus-5-6.  
-- [DB] Merge doubled groups and drop wrong objects.  
-    - The objective import gave about 40 quests a second "groups", and Lua  
-      only keeps the last one. Merge both, which brings back 22 items.  
-    - Do the same for other doubled fields (qg, maps, provider), such as the  
-      NPCs of three runes in Season of Discovery.  
-    - Remove 131 objects from 99 objectives: creatures drop those items, and  
-      the cages, books and banners aren't sources of them.  
-    - Rebuild the Classic flavours.  
+- [Search] Use exact names in Auctionator searches.  
+    * Shift-clicking a list at the Auction House searched Auctionator for any name  
+      containing the item's name: War Hammer also found Bronze Warhammer.  
+    * White and grey items, and items which aren't weapons or armor, are now  
+      searched by their exact name.  
+    * Uncommon and better weapons and armor keep the loose search, as they can  
+      have a suffix such as "of the Eagle".  
     Assisted-by: claude-opus-5-6.  
-- [Harvester] Warn about recipes without a source.  
-    - ReagentsDB.py lists the profession recipes it can't write because ATT  
-      has no source for them. Those in Never Implemented aren't listed.  
-    - Remove /att harvest-reagents and its text: the script builds the same  
-      data from the client's tables.  
-    - Opening a profession while debugging still harvests its recipes and  
-      lists the ones which ATT is missing.  
+- Objects  
+- [Fix] Save the Maximum Above Vendor Price.  
+    * The Auctions window forgot this limit on every logout or reload, while the  
+      Maximum Price next to it was saved. Both are now saved with the window.  
+    * A limit of 0 is kept, and no limit is stored as nothing.  
     Assisted-by: claude-opus-5-6.  
-- [Harvester] Count the used item in combine recipes.  
-    - "Combine 10 of X" recipes said 9: using X takes one more than the  
-      reagents of the recipe. ReagentsDB.py now adds it for items which lose  
-      their charge by casting the recipe (ItemEffect).  
-    - Corrects 153 recipes of Retail, such as the Primals, the Greater  
-      Essences, the Sparks, the Frame of Atiesh and Val'anyr's fragments.  
-    - The Classic flavours have no such recipes in their files.  
-    - Rebuild the ReferenceDB of Retail.  
+- [Forever] Trim Antonio Perelli's vendor list.  
+    * Antonio Perelli (844) no longer lists the four weapons he had in Classic:  
+      Ironwood Maul (4777), Heavy Spiked Mace (4778), Blessed Claymore (4817)  
+      and Executioner's Sword (4818).  
+    * Wowhead Forever shows only the Bear, Owl and Wolf Bracers on this vendor.  
+    * The weapons stay listed on their other vendors.  
+    * Rebuilt the Forever database.  
+    Source: https://www.wowhead.com/forever/npc=844/antonio-perelli  
     Assisted-by: claude-opus-5-6.  
-- [DB] Don't source quest items to M+ caches.  
-    - Remove the Challenger's Caches from 35 quest item objectives. The items  
-      drop from the bosses, which are still listed.  
-    - Affects quests of Plaguefall, The Nokhud Offensive, Oribos, Valdrakken,  
-      The Azure Span and the Valdrakken Accord.  
+- [Fix] Hide learned cost items from Appearances.  
+    - Learned appearances still needed as a cost stayed in the Auctions list's  
+      Appearances, because their hidden rows read as visible.  
+    - Appearances still to learn no longer show under Miscellaneous as well.  
     Assisted-by: claude-opus-5-6.  
-- [DB] Restore a Soulstone Fragment for warlocks.  
-    - The Soulstone Fragment 216327 is a correct source for the Netherstorm,  
-      Blade's Edge and Shadowmoon Fragments of Seeking the Soulstones, as  
-      confirmed by Eremeir. It was removed in ba63ab4953.  
-    - Remove the Challenger's Cache (390748) from the Earthbound Primordial  
-      Core again: Eremeir confirmed it's not a source.  
-    - Includes the compiled Mists DB.  
+- [Forever] Add the Winter Veil Gift object.  
+    * Winter Veil Gift (694801) starts A Winter Veil Gift (99145)  
+    * Add its name, icon and model to ObjectDB  
     Assisted-by: claude-opus-5-6.  
-- [DB] Restore the Wandering Isle weapon racks.  
-    - The Weapon Racks (181627, 195519, 210005) are correct sources for the  
-      weapons of The Lesson of the Iron Bough, as confirmed by Eremeir. They  
-      were removed in ba63ab4953 because of a low share of their lootings on  
-      Wowhead.  
-    - Restore the Challenger's Cache (390748) for the Earthbound Primordial  
-      Core, removed for the same reason.  
-    - Includes the compiled Mists DB.  
+- [Forever] Add the Festive Mystery Gift toy.  
+    * A Winter Veil Gift (99145) is live: Ironforge coord, yearly  
+    * Its present (286210) holds Festive Mystery Gift (286203)  
+    * Name the toy in ToyDB and drop it from the Missing DB  
     Assisted-by: claude-opus-5-6.  
-- [Contributor] Check objects with their zone's coords.  
-    - An object sourced in several zones was only checked with one of them,  
-      so Blood of Heroes (176213) reported "No Coordinates on current Map!"  
-      in Western Plaguelands. The copy with coords on the current map is now  
-      used.  
-    - Blood of Heroes' position isn't checked anymore: it has over 250  
-      spawns in the Plaguelands.  
-    - Add tests/contributor-object-map.lua.  
+- [Locale] Add the esMX Poisoned Spear Stash name.  
+    * Object 376699 (Cache and Release) used the Spanish name on Mexican  
+      clients, so the object wasn't recognized there  
     Assisted-by: claude-opus-5-6.  
-- [DB] Drop objects that aren't an item's real source.  
-    - Objectives listed every object from an item's Wowhead "Contained in"  
-      list when there were six or fewer, also when the item was only looted  
-      next to it: Tidespray Linen from an Ancient Gong or a War Supply Crate.  
-    - Remove 162 such objects from 76 objectives, and the coords which came  
-      with them:  
-      - all objects on cloth, gems, meat and other general goods (the BfA  
-        work orders and warfront donations, Zereth Mortis, Ember Court),  
-      - objects where creatures drop the item at least 100 times as often  
-        (Sandfury Head, the Freehold crews' orders),  
-      - objects under 5% while another holds the item (the Weapon Racks in  
-        The Wandering Isle), or with a single stray loot.  
-    - The counts are from the items' Wowhead pages. Hochenblume and Blood of  
-      Sargeras keep their nodes.  
-    - Includes the compiled TBC, Wrath, Cata and Mists DBs.  
+- [NYI] Remove 25 quest items that players can get.  
+    * Envenomed Spear (191308), for A Poisonous Palette  
+    * Relic Recovery / Preserving the Past items (193395-193417)  
+    * Exhumed Hunter's Spear, Enchanted Tools, Riverbeast Meat  
+    * Shadowlands quest items (172220, 180785-180898, 182249, 183961)  
+    * Abyssal Shard (169326)  
+    * Their quests already list them; being in Never Implemented  
+      dropped them from the objectives  
     Assisted-by: claude-opus-5-6.  
-- [Classic/SoD] Add Andorhal's Small Lockbox spawns.  
-    - Small Lockbox (175802), which holds the Andorhal Watch for Counting Out  
-      Time (4972, 4973), only had one of its spawn points. The others are from  
-      its Wowhead Classic page, without near-identical ones.  
-    - Includes the compiled Classic Era, SoD, TBC, Wrath, Cata and Mists DBs.  
+- [DB] Rebuild for the Morrowgrain vendors.  
+    * Compiled Forever, Vanilla, SoD, TBC, Wrath, Cata and Mists data for  
+      the vendors added in #2889: Mathrengyl Bearwalker, Bashana Runetotem  
+      and Quintis Jonespyre.  
     Assisted-by: claude-opus-5-6.  
-- [Forever] Add the Small Lockbox spawns in Andorhal.  
-    - Small Lockbox (175802), which holds the Andorhal Watch for Counting Out  
-      Time (4972, 4973), only had one of its spawn points. The others are from  
-      its Wowhead Forever page, without near-identical ones.  
-    - Includes the compiled Forever DB.  
+- [Vanilla, SoD, Forever] Added Morrowgrain vendors  
+- [Forever] Count Apprentice Riding with Journeyman.  
+    * Journeyman Riding (33391) replaces Apprentice Riding (33388) in the  
+      game, so a character who trained both was shown as missing the first.  
+    * The rank handling only matched ranks by spell name, and these two  
+      have different names. Forever only.  
+    * Reported in #forever-reports. Source: SkillLineAbility 15030, build  
+      1.60.1.71619 (33391 supersedes 33388).  
     Assisted-by: claude-opus-5-6.  
-- [Fix] Let the quest item keybind take turns.  
-    - An NPC which counts for several quests (a Cliff Giant for Mountain  
-      Giant Muisek and Again With the Zapped Giants) only ever got the first  
-      item. Each key press now uses the next one, in combat as well.  
-    - The tooltip of the target lists all of them, the next one first.  
-    - Extend tests/quest-items.lua with several items for one target.  
+- [Forever] Mark Darkspear Islands repeat quests.  
+    * Conflict at Darkspear Islands 98888, 98890, 98892 and 98894 and  
+      Darkspear Islands Clash 98900 and 98902 are the repeatable versions  
+      (reported for 98894 in #forever-reports).  
+    * Wowhead flags them like the known repeatables 98896 and 98898: less  
+      reputation and no money, while the first of each pair pays full.  
     Assisted-by: claude-opus-5-6.  
-- [DB] Rebuild all DBs for the quest item keybind.  
-    - Adds the keybinding's name and the tooltip line of the target in every  
-      language, for every flavour. Nothing else changes.  
+- The Mantle Vault/Sojourner: Explosive Expectations  
+    Assisted-by: nvidia/nemotron-3.5-super-vl-120b-a12b.  
+- PTR/Eclipse: Forsaken Paladins, unlocking questline  
+- PTR: Parse  
+- PTR: Update Wago  
+- Quel'Thalas/Zul'Aman: Update 'A Fiery Blast from the Past' to use questLineID  
+- Retail: Parse to include zhCN locale updates  
+- [Forever] Complete the vendors' shared weapons.  
+    * Link the missing shared weapons on 34 vendors, such as Nargal  
+      Deatheye (3479), Lizzarik (3658) and Ariyell Skyshadow (4203).  
+    * Add 67 vendor entries for sellers of shared weapons, including the  
+      Dalaran and Zephras Isle weapon merchants and general goods vendors.  
+    * List Crude Throwing Axe (3111), Heavy Throwing Dagger (3108) and Small  
+      Throwing Knife (2947) under Common Vendor Items.  
+    * Fix wrong item IDs on Gavin Gnarltree (225) and Blixrez Goodstitch  
+      (2846).  
+    * Rebuild Forever.  
     Assisted-by: claude-opus-5-6.  
-- [Feature] Add a quest item keybind for the target.  
-    - "Use Quest Item on Target" uses the item of an unfinished Objective  
-      which lists the targeted NPC, e.g. a Muisek Vessel on a Wildkin.  
-    - The key presses a hidden secure button. Its item is picked when the key  
-      is pressed, and when combat starts: it can't be changed in combat.  
-    - The tooltip of the target says which key uses which item, once a key  
-      is set. Nothing happens for targets the game keeps secret.  
-    - Extend tests/quest-items.lua, and stub the new tooltip line in  
-      tests/information-settings.lua.  
-    - Add the texts (translations need verifying). The databases aren't  
-      rebuilt yet, so the texts are in English until then.  
+- [DB] Fix wrong item IDs on two vendors.  
+    * Gavin Gnarltree (225) sells Battle Axe (926), not 929.  
+    * Blixrez Goodstitch (2846) sells Pattern: Murloc Scale Bracers (5789)  
+      and Pattern: Thick Murloc Armor (5788); the list had the NPC ID.  
+    * Rebuild the Classic flavours.  
+    Assisted-by: claude-opus-5-6.  
+- [Forever] Move Disorienting Smog Potion to NYI.  
+    * The recipe (250996) was only sold during the beta: remove it from  
+      Apothecary Durelle (248196) and Nina Surefire (256729).  
+    * Move the recipe and the potion it teaches (250952) to Never  
+      Implemented.  
+    * Rebuild Forever.  
+    Assisted-by: claude-opus-5-6.  
+- [Forever] Add missing guns to vendors.  
+    * Link the shared guns on Uthrok (3488, The Barrens) and Starn (9551,  
+      Thousand Needles), who only listed their bows.  
+    * Add the gun vendors Kennah Hawkseye (3078, Mulgore) and Torq Ironblast  
+      (4889, Dustwallow Marsh).  
+    * Rebuild Forever.  
+    Assisted-by: claude-opus-5-6.  
+- [Forever] Add 42 new herb nodes.  
+    * Add the Forever versions of the Classic herb nodes: 657384 to 657406,  
+      657408 to 657411, and Wilted Peacebloom / Stunted Silverleaf  
+      (657454, 657455).  
+    * Add The Barrens (657456 to 657461) and Felwood (657462 to 657468)  
+      versions, including the reported Earthroot (657458).  
+    * Add their names and models to the ObjectDB and rebuild Forever.  
+    * Zones and gathered items come from Wowhead Forever's object pages.  
+    Assisted-by: claude-opus-5-6.  
+- [DB] Add a Flawed Power Stone quest object.  
+    * Flawed Power Stone (926) also starts at Flawed Power Stones (5621),  
+      in Forever, Season of Discovery and Standard.  
+    * Rebuild Forever, Vanilla, SoD, TBC, Wrath, Cata and Mists. This also  
+      compiles the zhCN translations from #2887.  
+    Assisted-by: claude-opus-5-6.  
+- [Core] Skip removed shortcut locations.  
+    * Remember deleted paths on other shortcuts with the same key and ID.  
+    * Prefer the saved source and allow a move to one new location.  
+    * Test removals, repeated logins, moved sources and manual re-adds.  
+    Assisted-by: gpt-6.3-astra, gpt-6-luna.  
+- [Locale] Localize objects and UI for zhCN (#2887).  
+    - Add 238 zhCN object names and correct the English names of Mailbox (182939),  
+      Rebel Writings (385002), and Blackrock Supplies (673385).  
+    - Add 14 zhCN strings for the UI, quests, C.H.E.T.T., and Winter Veil.  
+    - Explain in the zhCN +HQT tooltip how hidden quests count toward completion.  
+    - Replace account unlock claims with English and zhCN story summaries for  
+      the Night Elf (6392) and Darkspear troll (6286) Paladin quest lines.  
+    Assisted-by: deepseek-v4.1-flash.  
+- [DB] Keep Morrowgrain as pre-collectible.  
+    - Morrowgrain (11040) isn't soulbound and is sold on the Auction House, so  
+      it can be gathered before its quest is accepted.  
+    - Show it as a pre-collectible objective again on Morrowgrain Research  
+      (3785, 3786) and The Mystery of Morrowgrain (3791).  
+    - Keep the Evergreen Pouch (11020) as their provided item.  
+    Assisted-by: claude-opus-5-6.  
+- [DB] Tie Morrowgrain to its first quests.  
+    - Morrowgrain Research (3785, 3786) and The Mystery of Morrowgrain (3791)  
+      hand out the Evergreen Pouch (11020) that makes Morrowgrain (11040).  
+    - List the pouch as their provided item.  
+    - Stop showing their Morrowgrain as a pre-collectible objective.  
+    - Match the Forever change for Classic and Season of Discovery.  
+    Assisted-by: claude-opus-5-6.  
+- [Forever] Tie Morrowgrain to its first quests.  
+    - Morrowgrain Research (3785, 3786) and The Mystery of Morrowgrain (3791)  
+      hand out the Evergreen Pouch (11020) that makes Morrowgrain (11040).  
+    - List the pouch as their provided item.  
+    - Stop showing their Morrowgrain as a pre-collectible objective.  
+    - Leave the repeatable turn-ins (3792, 3803, 3804) as they were.  
+    Assisted-by: claude-opus-5-6.  
+- Add Classic Timewalking decor, fix some reported errors  
+- [Tools] Rebuild the ATT Sync Tool.  
+    - Combine ATT's characters from several WoW accounts on this computer.  
+    - Keep every game version apart; the old tool only knew two of them.  
+    - Follow the in-game sync rules: the newest copy of a character wins.  
+    - Leave out the Warband Cache and ignored or Forever Hardcore characters.  
+    - Show each change first and allow characters to be unticked.  
+    - Change only ATTCharacterData; keep the rest of each file as it was.  
+    - Refuse to write while the game runs or after a file changed.  
+    - Back up every file first and add an undo button.  
+    - Remove the Lua runtime, CSV export, tray icon and hourly rewrite.  
+    - Add tests and a README, and update the file list of the style check.  
     Assisted-by: claude-opus-5-6.  

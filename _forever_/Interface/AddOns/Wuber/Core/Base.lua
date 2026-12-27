@@ -54,7 +54,7 @@ Wuber = W -- the one global (also read by tests and by /dump)
 -- Internal builds say "a.b.c-dev" (PLAN-2.3.2 release rule): the update notice's strict a.b.c
 -- parse ignores it, every version gate (W.VerAtLeast) reads it as a.b.c. Only the CurseForge build
 -- says the plain number.
-W.VERSION = "2.9.24"
+W.VERSION = "2.9.25"
 -- A TEST install (the build the maintainer looks at in the game before it is published) is marked by one toc line,
 -- "## X-Wuber-Test-Build: 1", that tools/test-build.py writes into the installed Wuber.toc only; the published zip
 -- never has it (tools/make_release_zip.py refuses one that does). W.VERSION stays the plain number, because Leylines
@@ -205,17 +205,23 @@ W.FOUNDER_SERVERS = { [6841] = true, [6855] = true, [6937] = true, [6939] = true
 	[6947] = true, [6949] = true }
 -- (2.9.24) The servers whose realm type 3 or more installs of the Wuber Helper agree on (its list of 26 December 2026): the player
 -- need not say it there, so nobody stands in a list of another realm type for want of an answer. [server id] = ruleset.
+-- (2.9.25) The EU's RP-PvP servers too: fewer installs name them, and the drivers' own beacons say the same. The player's own pick
+-- still goes first. A server whose players do not agree is not in it: a wrong type hides drivers who can be reached.
 W.SERVER_TYPES = {}
 for rs, ids in pairs({
 	["US-PvE"] = { 6794, 6796, 6797, 6921, 6923, 6925, 6929, 6931, 6933 },
 	["US-PvP"] = { 6798, 6800, 6801, 6922, 6924, 6926, 6930, 6932, 6934 },
 	["US-RP"] = { 6928, 7055 },
-	["US-RPPvP"] = { 6927, 6935, 6936 },
+	["US-RPPvP"] = { 6927, 6935 },
 	["EU-PvE"] = { 6841, 6855, 6937, 6939, 6941, 6945, 6947, 6949 },
 	["EU-PvP"] = { 6842, 6856, 6938, 6940, 6942, 6946, 6948, 6950 },
+	["EU-RPPvP"] = { 6943, 6951 },
 }) do
 	for _, id in ipairs(ids) do W.SERVER_TYPES[id] = rs end
 end
+-- (2.9.25) A type 2.9.24 had built in, and saved, for a server whose players do not agree on it: not remembered there any more
+-- (resolveRuleset), so nobody is left out by it. The player's own pick, and the game's own word, stand.
+W.SERVER_UNSURE = { [6936] = "US-RPPvP" }
 
 -- "CAMWOW EU5 Realm 5 PvE" -> "EU-PvE"; "... US2 Realm 1 PvP" -> "US-PvP"; also RP, RPPvP
 -- and HC (Hardcore). The internal realm numbers are ignored. nil when the name carries no
@@ -402,6 +408,11 @@ local function resolveRuleset()
 		setChar(charEntry(chars, me), built, id, nil)
 		keepServer(db, id, built)
 		return built, "servers"
+	end
+	local unsure = id and W.SERVER_UNSURE[id]
+	if unsure then
+		if sr == unsure then db.serverRuleset[id], sr = nil, nil end
+		if m == unsure then c.ruleset, m = nil, nil end
 	end
 	if sr then
 		setChar(charEntry(chars, me), sr, id, nil)

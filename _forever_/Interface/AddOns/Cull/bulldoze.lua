@@ -13,6 +13,8 @@ local function ToStr(v)
     return tostring(v)
 end
 
+local CHAT_RELOAD_HINT = "  /reload to finish the chat tabs"
+
 -- ============
 -- CVar data (keyed by cvar name, same shape as main.lua's CVARS table:
 -- force = value bulldoze applies; default = WoW's out-of-box value, for
@@ -588,11 +590,79 @@ local function EvaluateActionBars(dryRun)
     return results, counts
 end
 
-local function PrintReport(cvarResults, cvarCounts, keybindResults, keybindCounts, unbindResults, unbindCounts, barResults, barCounts, dryRun)
+local function GroupExists(group)
+    return not ChatTypeGroup or ChatTypeGroup[group] ~= nil
+end
+
+local function ConfigureTab(tab)
+    if FCF_SetUninteractable then FCF_SetUninteractable(tab, false) end
+    local _, fontSize, r, g, b, alpha = GetChatWindowInfo(1)
+    if fontSize and FCF_SetChatWindowFontSize then FCF_SetChatWindowFontSize(nil, tab, fontSize) end
+    if r and FCF_SetWindowColor then FCF_SetWindowColor(tab, r, g, b) end
+    if alpha and FCF_SetWindowAlpha then FCF_SetWindowAlpha(tab, alpha) end
+end
+
+-- Loot, Whispers and Trade tabs. Chat frame writes happen only here, from /cull bulldoze --force.
+local function EvaluateChatTabs(dryRun)
+    local results = {}
+    local counts = { CHANGED = 0, UNCHANGED = 0, FAILED = 0 }
+    local chat = CullChat
+    if not (chat and chat.SplitTabs and chat.FindChatWindow and chat.ChatRestricted and GetChatWindowInfo
+        and FCF_OpenNewWindow and ChatFrame_RemoveAllMessageGroups and ChatFrame_AddMessageGroup and ChatFrame_RemoveMessageGroup) then
+        return results, counts
+    end
+
+    local restricted = chat.ChatRestricted()
+    local created = false
+    for _, tabInfo in ipairs(chat.SplitTabs) do
+        local r = { label = "Chat tab " .. tabInfo.name }
+        local tab, index = chat.FindChatWindow(tabInfo.name)
+        if tab then
+            r.status = "UNCHANGED"
+        elseif tabInfo.channels and not (AddChatWindowChannel and ChatFrame_RemoveAllChannels) then
+            r.status = "FAILED"
+            r.reason = "client lacks channel API"
+        elseif restricted then
+            r.status = "FAILED"
+            r.reason = "in an instance or chat lockdown"
+        elseif dryRun then
+            r.status = "CHANGED"
+        else
+            FCF_OpenNewWindow(tabInfo.name)
+            tab, index = chat.FindChatWindow(tabInfo.name)
+            if not tab then
+                r.status = "FAILED"
+                r.reason = "window not created"
+            else
+                ChatFrame_RemoveAllMessageGroups(tab)
+                if tabInfo.channels then ChatFrame_RemoveAllChannels(tab) end
+                for _, group in ipairs(tabInfo.groups or {}) do
+                    if GroupExists(group) then ChatFrame_AddMessageGroup(tab, group) end
+                end
+                ConfigureTab(tab)
+                if ChatFrame1 then
+                    for _, group in ipairs(tabInfo.groups or {}) do
+                        if GroupExists(group) then ChatFrame_RemoveMessageGroup(ChatFrame1, group) end
+                    end
+                end
+                if tabInfo.channels and index then AddChatWindowChannel(index, tabInfo.channels[1]) end
+                created = true
+                r.status = "CHANGED"
+            end
+        end
+        counts[r.status] = counts[r.status] + 1
+        results[#results + 1] = r
+    end
+
+    if created and ChatFrame1 and FCF_SelectDockFrame then FCF_SelectDockFrame(ChatFrame1) end
+    return results, counts
+end
+
+local function PrintReport(cvarResults, cvarCounts, keybindResults, keybindCounts, unbindResults, unbindCounts, barResults, barCounts, chatResults, chatCounts, dryRun)
     local counts = {
-        CHANGED = cvarCounts.CHANGED + keybindCounts.CHANGED + unbindCounts.CHANGED + barCounts.CHANGED,
-        UNCHANGED = cvarCounts.UNCHANGED + keybindCounts.UNCHANGED + unbindCounts.UNCHANGED + barCounts.UNCHANGED,
-        FAILED = cvarCounts.FAILED + keybindCounts.FAILED + unbindCounts.FAILED + barCounts.FAILED,
+        CHANGED = cvarCounts.CHANGED + keybindCounts.CHANGED + unbindCounts.CHANGED + barCounts.CHANGED + chatCounts.CHANGED,
+        UNCHANGED = cvarCounts.UNCHANGED + keybindCounts.UNCHANGED + unbindCounts.UNCHANGED + barCounts.UNCHANGED + chatCounts.UNCHANGED,
+        FAILED = cvarCounts.FAILED + keybindCounts.FAILED + unbindCounts.FAILED + barCounts.FAILED + chatCounts.FAILED,
     }
 
     Print(dryRun and "bulldoze (dry run)" or "bulldoze")
@@ -624,6 +694,11 @@ local function PrintReport(cvarResults, cvarCounts, keybindResults, keybindCount
             Print(string.format("  CHANGED  %s", r.label))
         end
     end
+    for _, r in ipairs(chatResults) do
+        if r.status == "CHANGED" then
+            Print(string.format("  CHANGED  %s", r.label))
+        end
+    end
     for _, r in ipairs(cvarResults) do
         if r.status == "FAILED" then
             Print(string.format("  FAILED   %s: %s", r.label, r.reason or "?"))
@@ -644,6 +719,19 @@ local function PrintReport(cvarResults, cvarCounts, keybindResults, keybindCount
             Print(string.format("  FAILED   %s: %s", r.label, r.reason or "?"))
         end
     end
+    for _, r in ipairs(chatResults) do
+        if r.status == "FAILED" then
+            Print(string.format("  FAILED   %s: %s", r.label, r.reason or "?"))
+        end
+    end
+    if not dryRun then
+        for _, r in ipairs(chatResults) do
+            if r.status == "CHANGED" then
+                Print(CHAT_RELOAD_HINT)
+                break
+            end
+        end
+    end
 end
 
 local function RunBulldoze(dryRun)
@@ -651,7 +739,8 @@ local function RunBulldoze(dryRun)
     local keybindResults, keybindCounts = EvaluateKeybinds(dryRun)
     local unbindResults, unbindCounts = EvaluateUnbinds(dryRun)
     local barResults, barCounts = EvaluateActionBars(dryRun)
-    PrintReport(cvarResults, cvarCounts, keybindResults, keybindCounts, unbindResults, unbindCounts, barResults, barCounts, dryRun)
+    local chatResults, chatCounts = EvaluateChatTabs(dryRun)
+    PrintReport(cvarResults, cvarCounts, keybindResults, keybindCounts, unbindResults, unbindCounts, barResults, barCounts, chatResults, chatCounts, dryRun)
 end
 
 -- ============
@@ -709,5 +798,5 @@ end
 -- ============
 -- Feature Registry
 -- ============
-table.insert(CullFeatures, { module = "Bulldoze", label = "/cull bulldoze", description = "Applies a curated set of CVar and keybind defaults (combo points, names, camera, targeting, loot, cooldown manager, portraits, raid/arena frames, audio, chat, item comparison, mature language filter, interact/autorun/zoom/utility/action bar keybinds, key and action page unbinds) on demand via --dry or --force" })
+table.insert(CullFeatures, { module = "Bulldoze", label = "/cull bulldoze", description = "Applies a curated set of CVar and keybind defaults (combo points, names, camera, targeting, loot, cooldown manager, portraits, raid/arena frames, audio, chat, item comparison, mature language filter, interact/autorun/zoom/utility/action bar keybinds, key and action page unbinds, and the Loot, Whispers and Trade chat tabs) on demand via --dry or --force" })
 -- GENERATED, edit src/modules/bulldoze.lua

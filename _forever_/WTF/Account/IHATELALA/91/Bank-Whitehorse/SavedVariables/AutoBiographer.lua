@@ -9071,7 +9071,7 @@ AUTOBIOGRAPHER_INFO_CHAR = {
 ["CurrentZone"] = "Ironforge",
 ["DatabaseVersion"] = 26,
 ["ForeverBetaAnnouncementShownLastLogin"] = false,
-["LastTotalTimePlayed"] = 21655,
+["LastTotalTimePlayed"] = 21714,
 ["PlayerGuid"] = "Player-6794-00A7C5BE",
 }
 AUTOBIOGRAPHER_LEVELS_CHAR = {
@@ -9087,7 +9087,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["DeathStatisticsByUnit"] = {
 },
 ["DistanceStatistics"] = {
-[3] = 20183.92565992941,
+[3] = 20275.17497643078,
 },
 ["ExperienceStatistics"] = {
 [0] = 110,
@@ -10477,16 +10477,16 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [17] = 2,
 },
 ["MiscellaneousStatistics"] = {
-656,
+659,
 },
 ["MoneyStatistics"] = {
-[0] = 4211656,
+[0] = 4329958,
 [4] = 1000000,
-[5] = 69404,
+[5] = 72416,
 [7] = 1950000,
 [9] = 299787,
-["TotalMoneyGained"] = 8250173,
-["TotalMoneyLost"] = 8345890,
+["TotalMoneyGained"] = 8371487,
+["TotalMoneyLost"] = 8495920,
 },
 ["OtherPlayerStatisticsByOtherPlayer"] = {
 ["6796-00421B0A"] = {
@@ -10513,7 +10513,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["SpellStatisticsBySpell"] = {
 [836] = {
-63,
+64,
 },
 },
 ["TimeStatisticsByArea"] = {
@@ -10524,7 +10524,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [4] = 38,
 },
 ["Ironforge-Ironforge"] = {
-[4] = 18910.2,
+[4] = 18948.1,
 [6] = 592.4,
 },
 ["Ironforge-The Great Forge"] = {
@@ -10551,8 +10551,8 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["TimeSpent"] = 9970.36600000061,
 },
 {
-["OpenCount"] = 242,
-["TimeSpent"] = 15292.87500000053,
+["OpenCount"] = 245,
+["TimeSpent"] = 15311.57600000041,
 },
 {
 ["OpenCount"] = 34,
@@ -10567,16 +10567,16 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["TimeSpent"] = 5.767000000021653,
 },
 [9] = {
-["OpenCount"] = 10,
-["TimeSpent"] = 21.70099999988453,
+["OpenCount"] = 12,
+["TimeSpent"] = 22.90299999993296,
 },
 [10] = {
 ["OpenCount"] = 1,
 ["TimeSpent"] = 27.90399999986403,
 },
 [13] = {
-["OpenCount"] = 120,
-["TimeSpent"] = 2308.770999999255,
+["OpenCount"] = 122,
+["TimeSpent"] = 2326.348999999234,
 },
 [14] = {
 ["OpenCount"] = 27,
@@ -12746,6 +12746,42 @@ AUTOBIOGRAPHER_TRAVEL_CHAR = {
 ["StartTime"] = 1798341543,
 ["StartX"] = -974.75,
 ["StartY"] = -4909.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798370414,
+["StartX"] = -917.75,
+["StartY"] = -4949.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798370416,
+["StartX"] = -917.75,
+["StartY"] = -4949.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 33,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "1,-16,7;2,-11,8;3,-23,17;4,-23,16;5,-22,17;6,-23,17;7,-23,16;8,-16,22;9,-20,18;10,-26,8;11,-17,6;17,0,0;18,8,0;19,28,0;20,-4,2;21,-27,2;22,-4,0;30,0,0;31,2,6;32,16,-1;",
+["StartTime"] = 1798370416,
+["StartX"] = -917.75,
+["StartY"] = -4949.5,
 ["TrackingType"] = 3,
 },
 },

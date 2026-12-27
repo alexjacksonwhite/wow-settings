@@ -972,6 +972,28 @@ function DR.PublicWant(text)
 	return "noplace"
 end
 
+-- (2.9.25) The place meant by one of the driver's own words. The typed place may be a name of the driver's own ("OG FP") that no
+-- list knows, with the real place under "Also called": DR.ServedPlaces answers with the real one, so a request that names it
+-- must too, or every ride booked through Wuber is refused as "elsewhere". Order: the word itself, then the "Also called" words.
+local function realPlace(name)
+	local e = DR.PlaceEntry(name)
+	return e and ((e.place and e.place.name) or e[1]) or nil
+end
+local function ownPlace(m, dest)
+	if realPlace(dest) or W.ExactPlace(dest) then return dest end
+	-- (a zone no list knows by this name, as many are in other languages, with the driver standing in it: served as it is)
+	for _, p in ipairs(DR.ServedPlaces and DR.ServedPlaces() or {}) do
+		if DR.SamePlace(dest, p) then return dest end
+	end
+	local real = realPlace(m.name)
+	if real then return real end
+	for w in tostring(DR.char and DR.char().destWords or ""):gmatch("[^,]+") do
+		real = realPlace(w)
+		if real then return real end
+	end
+	return dest
+end
+
 -- The places a request (a whisper, a Wuber app line) asks to go to: { {name, to} },
 -- to = written after "to". A place after "in"/"at"/"from" is where the rider stands, never where
 -- they go ("summon pls, I'm in Ironforge"), so it is left out. Empty: no place named.
@@ -989,7 +1011,7 @@ function DR.AskedPlaces(text)
 		if fromAt[m.at] or (before and FROM[before]) then return end
 		if type(name) == "string" and name ~= "" then out[#out + 1] = { name = name, to = before ~= nil and TO[before] == true } end
 	end
-	for _, m in ipairs(mine) do add(m, dest) end
+	for _, m in ipairs(mine) do add(m, ownPlace(m, dest)) end
 	for _, m in ipairs(others) do
 		local e = m.entry
 		add(m, e and ((e.place and e.place.name) or e[1]) or m.name)

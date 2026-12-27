@@ -9,7 +9,7 @@
 --   DR.CanInvite, DR.LeadTarget, DR.HandLead, DR.LeadFix, DR.NextWaiting, DR.PumpInvites, DR.owing, DR.OWING_GRACE, DR.recentLeft, DR.LEFT_KEEP (riders who left in the last 120 s: a late PAID still counts),
 --   DR.leftEarly, DR.LEFT_EARLY_KEEP (riders who left or declined before the summon: a Block row for 30 minutes),
 --   DR.DecidesNonPayer, DR.OwingTick, DR.SyncRoster, DR.LockPrice, DR.AppDeal, DR.OFFER_GAP, DR.offerRefused, DR.Apply, DR.QueueTick,
---   DR.PLACE_SETTLE, DR.MOVED_TTL, DR.moved, DR.ServedPlaces, DR.PlaceOK, DR.PlaceStale, DR.PlaceSweep,
+--   DR.PLACE_SETTLE, DR.BACK_AFTER, DR.MOVED_TTL, DR.moved, DR.ServedPlaces, DR.PlaceOK, DR.PlaceStale, DR.PlaceSweep,
 --   DR.Travelling (a request's place; riders for a place the driver left), DR.AskedFor,
 --   DR.AskOK (a request naming a place we don't serve is a lead, never invited),
 --   DR.DEAL_KEEP, DR.AgreedPrice (accept lower price: a public asker's own price, kept on their record),
@@ -699,8 +699,10 @@ local function onWhisper(text, sender)
 	end
 	local c = DR.customers[key]
 	-- (2.7.0) paid and still in the group, clearly asking again (not a thank-you, nor one word alone): a new ride
-	if c and c.state == "paid" and DR.units[key] and (DR.WuberLine(text)
-		or (DR.Classify(text) == "request" and DR.Careful and not DR.BareAsk(text) and DR.Careful(text, "whisper", sender) == "invite")) then
+	-- (2.9.25) the same when they have left; there one word alone counts too, and is judged below like anybody's
+	if c and c.state == "paid" and (DR.units[key] or c.gone) and (DR.WuberLine(text)
+		or (DR.Classify(text) == "request" and DR.Careful and (not DR.BareAsk(text) or not DR.units[key])
+			and (DR.Careful(text, "whisper", sender) == "invite" or not DR.units[key] and DR.BareAsk(text)))) then
 		DR.Remove(c, "rebook")
 		c = nil
 	end
@@ -1314,13 +1316,14 @@ end
 -- (AUD-20) set by DR.SyncRoster: this window left its group itself (it is out of a group now and more than
 -- one other member was there), so the riders it no longer sees are still there, not walk-outs. With one
 -- other member it is that member who left (a rider walking out of a two-person party).
-local selfLeft = false
+local selfLeft, unread = false, false
 
 local function left(c)
 	if c.state == "done" then
 		DR.Remove(c, "done")
 	elseif c.state == "paid" then
-		c.gone = true -- the thanks can still go out
+		-- (this window left, or a name could not be read: they did not go, so being seen again is no new ride)
+		c.gone, c.goneAt = true, (selfLeft or unread) and math.huge or GetTime() -- the thanks can still go out
 	else
 		local now = GetTime()
 		-- (AUD-20) this window left the group itself: the rider is still there, not a walk-out
@@ -1532,6 +1535,7 @@ function DR.SyncRoster()
 	local roster = DR.Roster()
 	local isOpen = open()
 	local short = W.InGroup() and #roster < DR.GroupSize() - 1
+	unread = short
 	if not short then
 		shortSince = nil
 	elseif not shortSince then
@@ -1568,7 +1572,14 @@ function DR.SyncRoster()
 		if not DR.NeverRider(m.key) then
 			local c = DR.customers[m.key]
 			if c then
-				c.name, c.gone = m.name, nil
+				local back = c.gone and not c.crewRide and (c.state == "paid" or c.state == "done") and (not c.goneAt or now - c.goneAt >= DR.BACK_AFTER)
+				c.name, c.gone, c.goneAt = m.name, nil, nil
+				if back and isOpen and DR.Role() == "driver" then
+					-- (2.9.25) paid, left, and in the group again while the thank-you was still open: a new ride, not a finished rider to remove
+					resetRide(c)
+					c.joinedAt = now
+					DR.SetState(c, "joined")
+				end
 				if DR.Online(m.unit) ~= false then c.offlineAt = nil end
 				if RANK[c.state] < RANK.joined and not c.cameWith then
 					if c.state == "invited" then DR.inviteMisses = 0 end
@@ -2278,6 +2289,7 @@ end
 -- while open; two riders for Undercity stayed queued and were invited, to be summoned to Orgrimmar)
 ---------------------------------------------------------------------------
 
+DR.BACK_AFTER = 3 -- seconds out of the group after which a paid rider who joins again starts a new ride
 DR.PLACE_SETTLE = 3 -- seconds a new place must hold before riders for the old one go (a zone line, a loading screen)
 DR.MOVED_TTL = 300  -- how long a rider dropped for a place we left is no rider when they join (their invite was out)
 -- [key] = { name, key, from, to, movedTo, at, told }: riders dropped for a place we left; told = false: the

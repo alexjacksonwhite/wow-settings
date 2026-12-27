@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.9
+- Beta support for Enhanced Quest Tracker, Forever Quest Pins and Daylight UI. Please report anything that looks off.
+- Works with Enhanced Quest Tracker: non-vanilla quest titles in its tracker get the name marker, and the optional logo beside the title (marked again whenever it redraws). The addon now loads after it.
+- Works with Forever Quest Pins: its yellow ! quest-giver markers on the world map get the teal gradient for non-vanilla quests (the same "map icon tint" option). Its own highlight option, if on, is left to draw alone. The addon now loads after it.
+- Works with Daylight UI's quest tracker: non-vanilla quest titles get the name marker, and the optional logo beside the title. A marker that would wrap a title onto another line is left off (the logo still shows). The addon now loads after it.
+
+## 0.7.8
+- Fixes for the quest log with EllesmereUI's skin: the teal now ends on the line above Rewards, runs down to the buttons on quests with no rewards, and no longer stops in the middle of a long quest's text.
+
+## 0.7.7
+- Works with Classic Quest Log (v1.0.0 or later): in its quest details pane, non-vanilla quests get the tint over the parchment, the logo on the left of the header strip, and the quest name marker on their rows in its list. It tells this addon what it shows through its public `ClassicQuestLogAPI`, so there is nothing to configure. `/fqt status` shows whether it was hooked. Thanks to yak for the contribution.
+
 ## 0.7.6
 - Works with DungeonJournal (ForeverDungeonJournal): non-vanilla quests get the marker after their name in its quest list and in the quest details, and a teal wash over the details pane. A long name that wraps keeps the marker beside its last word, and the row grows to fit. The marker is put back the moment the journal redraws its list, so it doesn't flicker when you click a quest. The addon now loads after the journal. `/fqt status` shows whether it was hooked.
 

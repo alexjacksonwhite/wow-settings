@@ -64,10 +64,6 @@ local function RouteSeconds(times, ids, source, slot)
   return total, true
 end
 
-local function DurationText(route)
-  return (route.estimated and ESTIMATE_MARK or "") .. FormatDuration(route.seconds)
-end
-
 local function CacheRoutes()
   wipe(routes)
   if not IsUsable() then return end
@@ -96,7 +92,8 @@ local function AnnounceRoute(slot)
   end
   CullLog("flighttimes", "%s -> %s: %d seconds%s", route.source, route.destination, route.seconds,
     route.estimated and " (summed)" or "")
-  CullPrint(string.format("Flight: %s (%s)", DurationText(route), date(CLOCK_FORMAT, time() + route.seconds)))
+  CullPrint(string.format("Flight: %s%s (%s)", route.estimated and ESTIMATE_MARK or "",
+    FormatDuration(route.seconds), date(CLOCK_FORMAT, time() + route.seconds)))
   CullLog("flighttimes", "zones: %s -> %s", route.sourceZone, route.zone)
   CullPrint(string.format("Flight: [%s] -> [%s]", route.sourceZone, route.zone))
 end
@@ -107,18 +104,9 @@ ev:SetScript("OnEvent", CacheRoutes)
 
 if TakeTaxiNode then hooksecurefunc("TakeTaxiNode", AnnounceRoute) end
 
-local function AddTooltipTime(button)
-  local route = routes[button:GetID()]
-  if not (route and route.seconds) then return end
-  GameTooltip:AddLine("Flight time: " .. DurationText(route), unpack(CullColors.silver))
-  GameTooltip:Show()
-end
-
-if TaxiNodeOnButtonEnter then hooksecurefunc("TaxiNodeOnButtonEnter", AddTooltipTime) end
-
 table.insert(CullFeatures, {
   module = "Flight Times",
-  label = "Flight Time in Chat and Tooltip",
-  description = "Prints the expected duration in chat when you take a flight and on the flight map tooltip before you do, from a table of known flight times",
+  label = "Flight Time in Chat",
+  description = "Prints the expected duration in chat when you take a flight, from a table of known flight times",
 })
 -- GENERATED, edit src/modules/flighttimes.lua
