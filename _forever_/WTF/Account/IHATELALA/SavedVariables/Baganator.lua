@@ -82,8 +82,8 @@ BAGANATOR_CONFIG = {
 ["bag_icon_size"] = 37,
 ["bag_view_position"] = {
 "BOTTOMRIGHT",
--59.0562744140625,
-111.8125686645508,
+-19.8896484375,
+128.4793090820313,
 },
 ["bag_view_show_bag_slots"] = false,
 ["bag_view_type"] = "category",
@@ -244,6 +244,7 @@ BAGANATOR_CONFIG = {
 ["i:275729"] = true,
 ["i:275833"] = true,
 ["i:281281"] = true,
+["i:9379"] = true,
 },
 ["priority"] = 0,
 ["showGroupPrefix"] = true,

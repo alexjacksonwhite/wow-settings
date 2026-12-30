@@ -1643,6 +1643,15 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SubType"] = "Reagent Bag",
 ["Type"] = "Container",
 },
+["254038"] = {
+["Acquired"] = true,
+["Id"] = "254038",
+["Level"] = 45,
+["Name"] = "Pattern: Gilded Cord",
+["Rarity"] = 3,
+["SubType"] = "Tailoring",
+["Type"] = "Recipe",
+},
 ["254079"] = {
 ["Acquired"] = true,
 ["Id"] = "254079",
@@ -9005,6 +9014,18 @@ AUTOBIOGRAPHER_EVENTS_CHAR = {
 ["Timestamp"] = 1798341571,
 ["Type"] = 6,
 },
+{
+["CatalogItemId"] = "254038",
+["Coordinates"] = {
+["InstanceId"] = 0,
+["MapId"] = 1455,
+["X"] = 32.92,
+["Y"] = 64.68,
+},
+["SubType"] = 1,
+["Timestamp"] = 1798488248,
+["Type"] = 6,
+},
 }
 AUTOBIOGRAPHER_GEAR_CHAR = {
 ["Changes"] = {
@@ -9071,7 +9092,7 @@ AUTOBIOGRAPHER_INFO_CHAR = {
 ["CurrentZone"] = "Ironforge",
 ["DatabaseVersion"] = 26,
 ["ForeverBetaAnnouncementShownLastLogin"] = false,
-["LastTotalTimePlayed"] = 21714,
+["LastTotalTimePlayed"] = 22183,
 ["PlayerGuid"] = "Player-6794-00A7C5BE",
 }
 AUTOBIOGRAPHER_LEVELS_CHAR = {
@@ -9087,7 +9108,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["DeathStatisticsByUnit"] = {
 },
 ["DistanceStatistics"] = {
-[3] = 20275.17497643078,
+[3] = 20641.1588799328,
 },
 ["ExperienceStatistics"] = {
 [0] = 110,
@@ -9668,6 +9689,9 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["254035"] = {
 [5] = 1,
 },
+["254038"] = {
+[6] = 1,
+},
 ["254079"] = {
 [5] = 1,
 },
@@ -9957,7 +9981,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [2] = 1,
 },
 ["3928"] = {
-[6] = 13,
+[6] = 15,
 },
 ["4232"] = {
 [2] = 7,
@@ -9993,12 +10017,12 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["4304"] = {
 [2] = 11,
 [5] = 290,
-[6] = 486,
+[6] = 492,
 },
 ["4306"] = {
 [2] = 26,
 [5] = 220,
-[6] = 190,
+[6] = 202,
 },
 ["4314"] = {
 [6] = 5,
@@ -10009,7 +10033,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["4338"] = {
 [2] = 48,
 [5] = 115,
-[6] = 418,
+[6] = 486,
 },
 ["4363"] = {
 [6] = 1,
@@ -10345,7 +10369,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["8153"] = {
 [2] = 1,
-[6] = 16,
+[6] = 19,
 },
 ["8154"] = {
 [2] = 1,
@@ -10360,10 +10384,10 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["8169"] = {
 [2] = 1,
-[6] = 35,
+[6] = 36,
 },
 ["8170"] = {
-[6] = 614,
+[6] = 616,
 },
 ["8171"] = {
 [6] = 12,
@@ -10477,16 +10501,16 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [17] = 2,
 },
 ["MiscellaneousStatistics"] = {
-659,
+665,
 },
 ["MoneyStatistics"] = {
-[0] = 4329958,
+[0] = 4632699,
 [4] = 1000000,
-[5] = 72416,
+[5] = 77164,
 [7] = 1950000,
-[9] = 299787,
-["TotalMoneyGained"] = 8371487,
-["TotalMoneyLost"] = 8495920,
+[9] = 397343,
+["TotalMoneyGained"] = 8776532,
+["TotalMoneyLost"] = 8500772,
 },
 ["OtherPlayerStatisticsByOtherPlayer"] = {
 ["6796-00421B0A"] = {
@@ -10513,7 +10537,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 ["SpellStatisticsBySpell"] = {
 [836] = {
-64,
+66,
 },
 },
 ["TimeStatisticsByArea"] = {
@@ -10524,14 +10548,14 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [4] = 38,
 },
 ["Ironforge-Ironforge"] = {
-[4] = 18948.1,
+[4] = 19374.1,
 [6] = 592.4,
 },
 ["Ironforge-The Great Forge"] = {
 [4] = 79.9,
 },
 ["Ironforge-Vault of Ironforge"] = {
-[4] = 1319.5,
+[4] = 1374.2,
 },
 ["nil-nil"] = {
 [4] = 12.8,
@@ -10547,16 +10571,16 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["TimeSpent"] = 49.9900000001071,
 },
 {
-["OpenCount"] = 101,
-["TimeSpent"] = 9970.36600000061,
+["OpenCount"] = 103,
+["TimeSpent"] = 10186.54400000068,
 },
 {
-["OpenCount"] = 245,
-["TimeSpent"] = 15311.57600000041,
+["OpenCount"] = 249,
+["TimeSpent"] = 15693.1350000003,
 },
 {
-["OpenCount"] = 34,
-["TimeSpent"] = 941.8099999999249,
+["OpenCount"] = 35,
+["TimeSpent"] = 992.9579999997368,
 },
 {
 ["OpenCount"] = 6,
@@ -10567,20 +10591,20 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["TimeSpent"] = 5.767000000021653,
 },
 [9] = {
-["OpenCount"] = 12,
-["TimeSpent"] = 22.90299999993296,
+["OpenCount"] = 14,
+["TimeSpent"] = 26.34899999992923,
 },
 [10] = {
 ["OpenCount"] = 1,
 ["TimeSpent"] = 27.90399999986403,
 },
 [13] = {
-["OpenCount"] = 122,
-["TimeSpent"] = 2326.348999999234,
+["OpenCount"] = 124,
+["TimeSpent"] = 2352.253999999261,
 },
 [14] = {
-["OpenCount"] = 27,
-["TimeSpent"] = 193.1429999998509,
+["OpenCount"] = 29,
+["TimeSpent"] = 223.4029999998602,
 },
 [15] = {
 ["OpenCount"] = 3,
@@ -12782,6 +12806,78 @@ AUTOBIOGRAPHER_TRAVEL_CHAR = {
 ["StartTime"] = 1798370416,
 ["StartX"] = -917.75,
 ["StartY"] = -4949.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798488234,
+["StartX"] = -968,
+["StartY"] = -4909.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798488236,
+["StartX"] = -968,
+["StartY"] = -4909.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 369,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "7,0,0;8,4,-8;9,-27,3;14,0,0;15,-9,22;16,-8,6;17,-22,17;18,-22,17;19,-20,20;20,-4,4;69,0,0;70,7,-5;71,20,-19;72,21,-20;73,21,-18;74,23,-12;75,22,-18;76,23,-14;77,21,-18;78,22,-18;79,22,-17;80,22,-17;81,22,-17;82,23,-17;83,23,-16;84,22,-17;85,28,4;86,23,-2;281,0,0;282,-14,-1;283,-26,-2;284,-26,0;285,-2,20;286,8,26;287,6,28;288,15,23;289,7,11;290,4,6;301,0,0;302,5,8;303,11,16;321,0,0;322,-3,-6;323,-12,-25;324,-12,-26;325,-18,-21;326,-16,-22;327,12,-24;328,7,-8;329,27,-4;330,13,1;331,15,3;349,0,0;350,-9,-1;351,-22,4;352,-25,-10;353,-24,14;354,-22,17;355,-22,17;356,-23,17;357,-23,17;358,-22,17;359,-23,16;360,-21,20;361,-24,12;362,-18,8;363,-6,-5;365,0,0;366,0,-1;367,20,15;368,2,2;",
+["StartTime"] = 1798488237,
+["StartX"] = -968,
+["StartY"] = -4909.25,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798540138,
+["StartX"] = -969,
+["StartY"] = -4908.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798540140,
+["StartX"] = -969,
+["StartY"] = -4908.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 103,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "74,0,0;75,-20,-1;76,-2,-1;96,0,0;97,8,-8;98,18,-11;99,2,-2;",
+["StartTime"] = 1798540141,
+["StartX"] = -969,
+["StartY"] = -4908.75,
 ["TrackingType"] = 3,
 },
 },
