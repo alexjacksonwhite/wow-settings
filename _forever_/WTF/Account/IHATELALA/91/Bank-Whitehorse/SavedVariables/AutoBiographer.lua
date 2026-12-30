@@ -3800,6 +3800,10 @@ AUTOBIOGRAPHER_CATALOGS_CHAR = {
 ["SkillCatalog"] = {
 },
 ["SpellCatalog"] = {
+[168] = {
+["Id"] = 168,
+["Name"] = "Frost Armor",
+},
 [836] = {
 ["Id"] = 836,
 ["Name"] = "LOGINEFFECT",
@@ -9092,7 +9096,7 @@ AUTOBIOGRAPHER_INFO_CHAR = {
 ["CurrentZone"] = "Ironforge",
 ["DatabaseVersion"] = 26,
 ["ForeverBetaAnnouncementShownLastLogin"] = false,
-["LastTotalTimePlayed"] = 22183,
+["LastTotalTimePlayed"] = 22289,
 ["PlayerGuid"] = "Player-6794-00A7C5BE",
 }
 AUTOBIOGRAPHER_LEVELS_CHAR = {
@@ -9108,7 +9112,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["DeathStatisticsByUnit"] = {
 },
 ["DistanceStatistics"] = {
-[3] = 20641.1588799328,
+[3] = 20783.91320014436,
 },
 ["ExperienceStatistics"] = {
 [0] = 110,
@@ -10017,12 +10021,12 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["4304"] = {
 [2] = 11,
 [5] = 290,
-[6] = 492,
+[6] = 496,
 },
 ["4306"] = {
 [2] = 26,
 [5] = 220,
-[6] = 202,
+[6] = 205,
 },
 ["4314"] = {
 [6] = 5,
@@ -10033,7 +10037,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["4338"] = {
 [2] = 48,
 [5] = 115,
-[6] = 486,
+[6] = 510,
 },
 ["4363"] = {
 [6] = 1,
@@ -10387,7 +10391,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [6] = 36,
 },
 ["8170"] = {
-[6] = 616,
+[6] = 618,
 },
 ["8171"] = {
 [6] = 12,
@@ -10501,16 +10505,16 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [17] = 2,
 },
 ["MiscellaneousStatistics"] = {
-665,
+668,
 },
 ["MoneyStatistics"] = {
 [0] = 4632699,
 [4] = 1000000,
 [5] = 77164,
 [7] = 1950000,
-[9] = 397343,
-["TotalMoneyGained"] = 8776532,
-["TotalMoneyLost"] = 8500772,
+[9] = 398843,
+["TotalMoneyGained"] = 8778032,
+["TotalMoneyLost"] = 8501207,
 },
 ["OtherPlayerStatisticsByOtherPlayer"] = {
 ["6796-00421B0A"] = {
@@ -10536,8 +10540,11 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 },
 },
 ["SpellStatisticsBySpell"] = {
+[168] = {
+1,
+},
 [836] = {
-66,
+67,
 },
 },
 ["TimeStatisticsByArea"] = {
@@ -10548,7 +10555,7 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 [4] = 38,
 },
 ["Ironforge-Ironforge"] = {
-[4] = 19374.1,
+[4] = 19490.7,
 [6] = 592.4,
 },
 ["Ironforge-The Great Forge"] = {
@@ -10571,12 +10578,12 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["TimeSpent"] = 49.9900000001071,
 },
 {
-["OpenCount"] = 103,
-["TimeSpent"] = 10186.54400000068,
+["OpenCount"] = 104,
+["TimeSpent"] = 10221.27300000065,
 },
 {
-["OpenCount"] = 249,
-["TimeSpent"] = 15693.1350000003,
+["OpenCount"] = 250,
+["TimeSpent"] = 15757.02100000025,
 },
 {
 ["OpenCount"] = 35,
@@ -10599,12 +10606,12 @@ AUTOBIOGRAPHER_LEVELS_CHAR = {
 ["TimeSpent"] = 27.90399999986403,
 },
 [13] = {
-["OpenCount"] = 124,
-["TimeSpent"] = 2352.253999999261,
+["OpenCount"] = 125,
+["TimeSpent"] = 2356.953999999262,
 },
 [14] = {
-["OpenCount"] = 29,
-["TimeSpent"] = 223.4029999998602,
+["OpenCount"] = 30,
+["TimeSpent"] = 228.6359999998603,
 },
 [15] = {
 ["OpenCount"] = 3,
@@ -12878,6 +12885,42 @@ AUTOBIOGRAPHER_TRAVEL_CHAR = {
 ["StartTime"] = 1798540141,
 ["StartX"] = -969,
 ["StartY"] = -4908.75,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798591600,
+["StartX"] = -967.5,
+["StartY"] = -4914.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = false,
+["EndOffsetSeconds"] = 0,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1415,
+["Points"] = "",
+["StartTime"] = 1798591602,
+["StartX"] = -967.5,
+["StartY"] = -4914.5,
+["TrackingType"] = 3,
+},
+{
+["ContinuesPrevious"] = true,
+["EndOffsetSeconds"] = 112,
+["InstanceId"] = 0,
+["LevelNum"] = 1,
+["MapId"] = 1455,
+["Points"] = "45,0,0;46,-15,12;47,-13,5;48,0,4;50,0,0;51,5,-1;52,22,-15;53,24,-11;54,24,-10;55,19,-19;56,21,-19;57,22,-18;58,21,-18;59,23,-15;60,22,-16;61,1,-1;62,0,0;63,20,-13;64,26,-5;65,26,0;66,8,4;99,0,0;100,-16,0;101,-25,-7;102,-24,8;103,-26,3;104,-26,-2;105,7,6;106,6,1;107,2,2;109,0,0;110,-4,3;111,-17,20;112,-22,18;",
+["StartTime"] = 1798591603,
+["StartX"] = -967.5,
+["StartY"] = -4914.5,
 ["TrackingType"] = 3,
 },
 },

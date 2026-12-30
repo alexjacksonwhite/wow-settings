@@ -1,6 +1,6 @@
 
 ExplorersMapDB = {
-["angle"] = 119.5437257276148,
+["angle"] = 103.667652382967,
 ["announce"] = true,
 ["color"] = 1,
 ["colorMode"] = "single",

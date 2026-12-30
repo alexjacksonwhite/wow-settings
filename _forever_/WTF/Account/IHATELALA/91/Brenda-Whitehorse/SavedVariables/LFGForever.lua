@@ -70,11 +70,11 @@ LFGForeverCharDB = {
 },
 },
 ["inviteMessage"] = "Hey! Want to join %dungeon_en%?",
-["raidListingSize"] = 10,
+["raidListingSize"] = 5,
 ["raidManagerMembers"] = {
 ["Brenda Whitehorse"] = {
 ["guid"] = "Player-6794-0052D63C",
-["slot"] = 1,
+["slot"] = 2,
 },
 },
 ["recentPartyMembers"] = {
@@ -121,8 +121,8 @@ LFGForeverCharDB = {
 },
 ["searchSelection"] = {
 ["activities"] = {
-837,
+1064,
 },
-["category"] = 2,
+["category"] = 120,
 },
 }
