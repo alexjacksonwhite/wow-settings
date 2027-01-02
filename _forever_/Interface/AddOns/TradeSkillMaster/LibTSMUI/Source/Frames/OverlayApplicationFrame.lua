@@ -34,6 +34,10 @@ OverlayApplicationFrame._STATE_SCHEMA = OverlayApplicationFrame._STATE_SCHEMA:Ex
 OverlayApplicationFrame:_AddActionScripts("OnClose")
 UISettings.RegisterKeys("lockWindows")
 
+---@event OverlayApplicationFrameAction
+---| "ACTION_CLOSE"
+---| "ACTION_TOGGLE_MINIMIZE"
+
 
 
 -- ============================================================================
@@ -223,6 +227,8 @@ end
 
 ---@param manager UIManager<OverlayApplicationFrameState>
 ---@param state OverlayApplicationFrameState
+---@param action OverlayApplicationFrameAction
+---@param ... params<OverlayApplicationFrameAction>
 function OverlayApplicationFrame.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_CLOSE" then
 		self:_SendActionScript("OnClose")

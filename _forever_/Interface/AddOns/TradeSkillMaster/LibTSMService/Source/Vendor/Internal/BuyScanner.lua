@@ -20,9 +20,12 @@ local private = {
 	db = nil,
 	updateTimer = nil,
 	rescanTimer = nil,
+	numRescans = 0,
 	costItemTemp = {},
 	costQuantityTemp = {},
 }
+local RESCAN_DELAY = 0.2
+local MAX_RESCANS = 50
 
 
 
@@ -54,7 +57,7 @@ end)
 -- ============================================================================
 
 ---Creates a new query for the scanner DB.
----@return DatabaseQuery
+---@return DatabaseQuery<VENDOR_ITEMS>
 function BuyScanner.NewQuery()
 	return private.db:NewOwnedQuery()
 end
@@ -149,6 +152,7 @@ end
 
 function private.MerchantVisibilityHandler(visible)
 	if visible then
+		private.numRescans = 0
 		private.updateTimer:RunForFrames(1)
 	else
 		private.updateTimer:Cancel()
@@ -158,6 +162,7 @@ function private.MerchantVisibilityHandler(visible)
 end
 
 function private.MerchantUpdateEventHandler()
+	private.numRescans = 0
 	private.updateTimer:RunForFrames(1)
 end
 
@@ -167,8 +172,10 @@ function private.UpdateMerchantDB()
 	for i = 1, Merchant.GetNumItems() do
 		local link = Merchant.GetItemLink(i)
 		local itemString = link and ItemString.Get(link)
-		if itemString then
-			local price, stackSize, numAvailable = Merchant.GetItemInfo(i)
+		local price, stackSize, numAvailable = Merchant.GetItemInfo(i)
+		if not link or not price then
+			needsRetry = true
+		elseif itemString then
 			assert(#private.costItemTemp == 0 and #private.costQuantityTemp == 0)
 			for j = 1, Merchant.GetNumCostItems(i) do
 				local costItemLink, costNum = Merchant.GetCostItemInfo(i, j)
@@ -188,9 +195,10 @@ function private.UpdateMerchantDB()
 	end
 	private.db:BulkInsertEnd()
 
-	if needsRetry then
+	if needsRetry and private.numRescans < MAX_RESCANS then
 		Log.Err("Failed to scan merchant")
-		private.rescanTimer:RunForTime(0.2)
+		private.numRescans = private.numRescans + 1
+		private.rescanTimer:RunForTime(RESCAN_DELAY)
 	else
 		private.rescanTimer:Cancel()
 	end

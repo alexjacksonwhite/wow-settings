@@ -32,6 +32,10 @@ local REMOVE_OLD_THRESHOLD = 180 * 24 * 60 * 60 -- remove records over 6 months 
 local SECONDS_PER_DAY = 24 * 60 * 60
 local CSV_KEYS = { "itemString", "stackSize", "quantity", "player", "time" }
 
+---@class AuctionsRow: ACCOUNTING_AUCTIONS
+---@field filteredItemString string
+---@field groupPath string?
+
 
 
 -- ============================================================================
@@ -170,7 +174,7 @@ function Auctions.GetNumExpires(itemString, minTime)
 end
 
 ---Creates a DB query.
----@return DatabaseQuery
+---@return DatabaseQuery<AuctionsRow>
 function Auctions.CreateQuery()
 	return private.db:NewOwnedQuery()
 		:VirtualSmartMapField("filteredItemString", private.filteredItemStringSmartMap, "itemString")
@@ -178,7 +182,7 @@ function Auctions.CreateQuery()
 end
 
 ---Creates a raw DB query.
----@return DatabaseQuery
+---@return DatabaseQuery<ACCOUNTING_AUCTIONS>
 function Auctions.CreateRawQuery()
 	return private.db:NewOwnedQuery()
 end

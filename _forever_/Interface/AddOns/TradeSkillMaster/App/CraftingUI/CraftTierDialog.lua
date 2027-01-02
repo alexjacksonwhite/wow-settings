@@ -24,6 +24,9 @@ CraftTierDialog._STATE_SCHEMA = CraftTierDialog._STATE_SCHEMA:Extend("CraftTierD
 	:Commit()
 CraftTierDialog:_AddActionScripts("OnQualityChanged")
 
+---@event CraftTierDialogAction
+---| "ACTION_UPDATE_QUALITY" -> craftString: string, concentration: number
+
 
 
 -- ============================================================================
@@ -83,6 +86,8 @@ end
 
 ---@param manager UIManager<CraftTierDialogState>
 ---@param state CraftTierDialogState
+---@param action CraftTierDialogAction
+---@param ... params<CraftTierDialogAction>
 function CraftTierDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_UPDATE_QUALITY" then
 		local craftString, concentration = ...

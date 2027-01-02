@@ -24,6 +24,9 @@ SoundDropdown._STATE_SCHEMA = SoundDropdown._STATE_SCHEMA:Extend("SoundDropdownS
 	:UpdateFieldDefault("hintText", L["Select sound"])
 	:Commit()
 
+---@event SoundDropdownAction
+---| "ACTION_HANDLE_SELECTION_CHANGED" -> selection: string
+
 
 
 -- ============================================================================
@@ -79,6 +82,8 @@ end
 
 ---@param manager UIManager<SoundDropdownState>
 ---@param state SoundDropdownState
+---@param action SoundDropdownAction
+---@param ... params<SoundDropdownAction>
 function SoundDropdown.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_SELECTION_CHANGED" then
 		local selection = ...

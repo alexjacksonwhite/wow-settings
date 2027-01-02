@@ -152,7 +152,7 @@ function Group.Load(groups, items)
 end
 
 ---Gets the group item DB for joining.
----@return DatabaseTable
+---@return DatabaseTable<GroupItemRow>
 function Group.GetItemDBForJoin()
 	return private.itemDB:GetForJoin()
 end
@@ -160,7 +160,7 @@ end
 ---Creates an item DB query.
 ---@param groupPathFilter? GroupPathValue The group path to filter on
 ---@param includeSubGroups? boolean Whether or not to include subgroups
----@return DatabaseQuery
+---@return DatabaseQuery<GroupItemRow>
 function Group.CreateItemsQuery(groupPathFilter, includeSubGroups)
 	return private.itemDB:CreateQuery(groupPathFilter, includeSubGroups)
 end

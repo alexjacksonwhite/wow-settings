@@ -53,6 +53,8 @@ local TT = {
 	tableQ = {},      -- when my table questions left (ownRoom)
 	alone = 0,        -- how often since the last turn (or the opening) the D alone answered
 	farAt = nil,      -- when a driver heard on WuberNet was last asked (K.FAR_ASK)
+	fullAt = nil,     -- (3.0.3) when a table last came with as many messages as one may have: there may be more drivers than it told
+	placeAt = nil, placeAsked = nil, placeTry = nil, placeMiss = 0, -- the last question for one place, which, not again before, and the misses (askPlace)
 	far = {},         -- key -> { from, at, heard }: another driver named that one open last (Mod.keepFar)
 	failAt = -1000,   -- the last failover
 	said = {},        -- key -> { driver key -> true }: what each driver's last table carried
@@ -62,6 +64,7 @@ local TT = {
 	caught = {},      -- key -> true: drivers my checks marked, their rows dropped
 	st = { asked = 0, opening = 0, third = 0, poll = 0, failover = 0, tables = 0, old = 0, rows = 0, cut = 0, banned = 0,
 		toldAsked = 0, bounced = 0, opens = 0, audits = 0, caught = 0, unknown = 0 },
+	rodeLast = false, -- whether the last such question went to the driver of a ride today (askUnknown: every second one may)
 	turns = 0,        -- polls so far (every K.UNKNOWN_EVERY-th asks a name of unknown version)
 	miss = {},        -- key -> { prev, last }: when her last two turn questions left (both unanswered: a saved name rests)
 	named = {},       -- key -> when a table last named her open (an older driver it names is asked herself less often)
@@ -161,7 +164,7 @@ function openCandidates(t, recentToo)
 		local resting = m ~= nil and m.prev ~= nil and t - m.last < K.UNKNOWN_GAP and (fb.answeredAt[key] or -1) < m.prev
 			and listedAny -- (only while another driver is listed: never the only one I could ask)
 		local xAt = listCodec().saidXAt and listCodec().saidXAt(key) -- (she said X since her last D: closed, not asked in turn)
-		if not have[key] and not L.old[key] and not resting and not (xAt and xAt > (fb.answeredAt[key] or -1)) and type(s) == "table"
+		if not have[key] and not L.old[key] and not resting and not (xAt and t - xAt < K.X_REST and xAt > (fb.answeredAt[key] or -1)) and type(s) == "table"
 			and s.name and usable(key, t) and W.SeenHere(s) then
 			out[#out + 1] = { key = key, name = s.name, addr = s.addr or s.name, at = tonumber(s.at) or 0, first = false }
 		end
@@ -344,9 +347,8 @@ end
 
 -- (2.9.21) K.OWN_ROOM table questions in 70 s go whatever else has left: one brings up to 36 drivers, a plain one the driver asked, and
 -- the plain ones of an opening alone used up the room of the whole minute (NETK.Q_CAP counts both), so that a list stood still.
-local function ownRoom(t, why)
-	local D = W.Mod("Net.Discovery")
-	return why ~= "saved" and D.capLeft(TT.tableQ, t, K.OWN_ROOM, 70) > 0
+local function ownRoom(t)
+	return W.Mod("Net.Discovery").capLeft(TT.tableQ, t, K.OWN_ROOM, 70) > 0
 end
 
 -- (2.9.21) A driver with many askers says the D alone (Net.Beacons NETK.TURN_BUSY). How often another one heard first-hand may then be
@@ -360,19 +362,31 @@ local function aloneMax(t)
 	return open < K.ALONE_FOR and K.ALONE_MAX or 0
 end
 
--- One table question to e; why is "opening", "third", "poll" or "failover". False when it could not be staged now.
-local function askTurn(e, t, why)
+-- (3.0.3) The place the rider looks at now: the one the driver list is narrowed to, else the one chosen on "Where to?"; nil: none.
+local function lookedAt()
+	local p = W.Mod("Net.Discovery").riderPlaces()
+	local place = p.picked or p.chosen
+	return type(place) == "string" and place ~= "" and place or nil
+end
+
+-- One table question to e; why is "opening", "third", "poll", "failover" or "place" (then place: askPlace). False when it could not be staged now.
+local function askTurn(e, t, why, place)
+	local D = W.Mod("Net.Discovery")
+	if not D.mapMay() then return false end -- (3.0.0: the world map alone asks few)
 	local d = W.drivers[e.key]
 	local isTold = type(d) == "table" and d.told == true
-	local rec = {}
+	local rec, own = {}, place ~= nil or ownRoom(t) -- (3.0.3: askPlace has its own pace, and takes none of the turns' room)
 	if d == nil then
 		-- a saved name I hold no row of: her version is not known, and a 2.6.4 driver reads a table question as a list request
 		-- (a subscription of 260 s, one of her 20 places). She gets a plain question; her D says her version, and an updated
 		-- driver is asked for her table as soon as it lands (turnStep, a.probe)
 		if not probeQ(e, t, rec) then return false end
-	elseif not ask(e, "l", "", {}, rec, { hint = pickHint(e.key, t), held = type(d) == "table" and not d.told and d.heard ~= nil,
-		reserve = ownRoom(t, why) and base().NETK.OPEN_MAX or why == "confirm" and K.CONFIRM_MAX or nil }) then return false end
-	if d ~= nil then TT.tableQ[#TT.tableQ + 1] = t end
+	elseif not ask(e, "l", place or "", {}, rec, { hint = not place and pickHint(e.key, t) or nil, held = type(d) == "table" and not d.told and d.heard ~= nil,
+		reserve = own and base().NETK.OPEN_MAX or why == "confirm" and K.CONFIRM_MAX or nil }) then return false end
+	if d ~= nil then
+		if not place then TT.tableQ[#TT.tableQ + 1] = t end
+		D.mapMay(true)
+	end
 	local tellers
 	if isTold and L.told[e.key] then
 		tellers = {}
@@ -386,6 +400,36 @@ local function askTurn(e, t, why)
 	TT.st[why] = (TT.st[why] or 0) + 1
 	if isTold then TT.st.toldAsked = TT.st.toldAsked + 1 end
 	return true
+end
+
+-- (3.0.3) A table holds a part of the drivers when there are many, each time others: of eight at one place a new rider was told of some, and
+-- somebody else of others. So once a table came full, one question more in K.POLL s names the place the rider looks at: its answer is all
+-- of that place, and short. The turns go on beside it as if it had not gone, each for every place: only they find a driver somewhere else.
+-- Never when no table was full (the turns bring everybody then). Every driver who answers tables answers this (2.6.5 on).
+local function askPlace(t)
+	if not TT.fullAt or t - TT.fullAt >= K.FULL_KEEP or t < (TT.placeTry or 0) then return end
+	local place = lookedAt()
+	local gap = place and TT.placeAsked and W.SamePlace(place, TT.placeAsked) and K.POLL or K.PICK_GAP
+	if not place or TT.placeAt and t - TT.placeAt < gap then return end
+	TT.placeTry = t + 2
+	-- (somebody not asked lately, else whoever owes me no answer and gave me no table in the last K.PICK_GAP s: Net.RingList K.LIST_GAP)
+	local first = pollPool(t, nil, false)
+	if #first == 0 then
+		for _, e in ipairs((pollPool(t, nil, true))) do
+			local a = TT.asked[e.key]
+			if not a or a.done and t - a.at > K.PICK_GAP then first[#first + 1] = e end
+		end
+	end
+	if #first == 0 then return end
+	local last, lastTold, lastRecheck, farAt = TT.last, TT.lastTold, TT.lastRecheck, TT.farAt
+	if not askTurn(first[math.random(1, #first)], t, "place", place) then return end
+	TT.placeAt, TT.placeAsked, TT.placeTry = t, place, nil
+	TT.last, TT.lastTold, TT.lastRecheck, TT.farAt = last, lastTold, lastRecheck, farAt
+end
+-- No table came for it: another driver is asked K.PICK_GAP s after that question.
+local function placeMissed()
+	TT.placeMiss = (TT.placeMiss or 0) + 1
+	if TT.placeMiss <= K.PLACE_MISS then TT.placeAsked = nil else TT.placeMiss = 0 end
 end
 
 -- A turn's plain question to a name whose version I do not know: a name of my saved list I hold no row of, or a name waiting
@@ -409,6 +453,13 @@ function askUnknown(t)
 	for key, s in pairs(base().seenList()) do
 		if type(s) == "table" and W.SeenHere(s) then consider(key, s.name, s.addr, s.at, 0) end
 	end
+	-- (3.0.0) every second time first of all who took them somewhere today, the one asked longest ago: in a crowd everybody else is a
+	-- fresher name, and this driver may speak where the rider does not hear (Net.Discovery NETK.RODE_FOR)
+	if not TT.rodeLast then
+		for _, e in ipairs(W.KnownDrivers()) do
+			if e.rode then consider(e.key, e.name, e.addr, -(fb.qAt[e.key] or 0), 2) end
+		end
+	end
 	-- (names to confirm first: a driver named them lately, so they are the likeliest to be driving now)
 	for key, u in pairs(fb.unconfirmed or {}) do
 		if type(u) == "table" then consider(key, u.name, u.addr, u.at, 1) end
@@ -429,6 +480,7 @@ function askUnknown(t)
 	fb.qAt[best.key], fb.qAddr[best.key] = t, best.addr
 	fb.qSent[#fb.qSent + 1] = t
 	TT.st.unknown = TT.st.unknown + 1
+	TT.rodeLast = bestPri == 2
 	return true
 end
 
@@ -467,7 +519,8 @@ local function openBurst(t)
 	TT.st.opens = TT.st.opens + 1
 	local list = openCandidates(t, false)
 	local n, i = 0, 1
-	while n < K.OPEN_ASK and i <= #list do
+	local most = W.Mod("Net.Discovery").mapLooks() and 1 or K.OPEN_ASK -- (3.0.0: the map alone asks one)
+	while n < most and i <= #list do
 		if askTurn(list[i], t, "opening") then n = n + 1 end
 		i = i + 1
 	end
@@ -492,30 +545,16 @@ local function failover(t, failed)
 	if e and e.key ~= failed and askTurn(e, t, "failover") then TT.failAt = t end
 end
 
--- (2.9.20) A driver I know from another's table only, whose proof I have saved (Net.Vig), is asked at once, not at one of the next
--- turns: only their own D brings the mark, the price and the place in the order that go with it. One a second, each once in K.OPEN_SKIP s.
--- (2.9.21: Net/Vig.lua came with 2.9.6. A game started with an older Wuber has not loaded it after an update and /reload alone: nobody
--- has a proof there. Called all the same, it ended this step with an error each second, and no turn came while such a name stood.)
-local function askSaved(t)
-	local saved, best = W.Mod("Net.Vig").saved, nil
-	if not saved then return end
-	for key, d in pairs(W.drivers) do
-		if d.told and L.told[key] and not L.old[key] and d.state ~= "paused" and (not best or key < best.key) then
-			local q = base().fb.qAt[key]
-			if not (q and t - q < K.OPEN_SKIP) and usable(key, t) and saved(key) then
-				best = { key = key, name = d.name, addr = d.addr or d.name }
-			end
-		end
-	end
-	if best then askTurn(best, t, "saved") end
-end
-
 -- Every second while the window is open and turns are on.
 local function turnStep(t)
 	local fb = base().fb
 	if not TT.on then
 		TT.on = true
-		openBurst(t)
+		-- (3.0.0: a map open for long asks one driver, no opening; and a window opened just after a table came for the map goes on from there)
+		local D = W.Mod("Net.Discovery")
+		local _, keep = D.mapLooks()
+		if keep then TT.nextAt = t
+		elseif not (TT.openAt and TT.openAt >= D.mapLookAt() and (TT.gotAt or -1) >= TT.openAt and t - D.mapLookAt() < base().NETK.MAP_GAP) then openBurst(t) end
 	end
 	if TT.emptyAt or TT.noneListed then
 		-- (a cold opening: nobody to ask; or the last step listed nobody, the opening's saved names silent) the first updated
@@ -553,7 +592,8 @@ local function turnStep(t)
 				end
 			elseif a.got or (sent and dAt >= sent and t - dAt >= K.D_ALONE) then -- (a D with her table close behind waits for it)
 				a.done, a.alive = true, true
-				if not a.got and TT.alone < aloneMax(t) then TT.alone, TT.emptyAt = TT.alone + 1, t end
+				if a.why == "place" then if not a.got then placeMissed() end
+				elseif not a.got and TT.alone < aloneMax(t) then TT.alone, TT.emptyAt = TT.alone + 1, t end
 			elseif sent and off and off > t then
 				-- her whisper bounced: a told row was a driver who is not there; each who gave her as heard first-hand gets a strike
 				a.done = true
@@ -572,7 +612,9 @@ local function turnStep(t)
 		end
 		if t - a.at > K.TURN_KEEP then TT.asked[key] = nil end
 	end
-	for _, key in ipairs(failed) do failover(t, key) end
+	for _, key in ipairs(failed) do
+		if TT.asked[key] and TT.asked[key].why == "place" then placeMissed() else failover(t, key) end
+	end
 	if TT.thirdAt and t >= TT.thirdAt then
 		TT.thirdAt = nil
 		local answered = false
@@ -588,14 +630,14 @@ local function turnStep(t)
 		TT.rest = nil
 	end
 	if TT.freshAt then fillSoon(t) end
-	askSaved(t)
+	askPlace(t)
 	if t >= TT.nextAt then
 		-- every K.UNKNOWN_EVERY-th turn asks a name of unknown version instead (and any turn with nobody else to ask); a
 		-- confirm turn is no such turn and is not counted: rows are waiting for a table
 		local sent = false
 		if not TT.confirmDue then
 			TT.turns = TT.turns + 1
-			sent = TT.turns % K.UNKNOWN_EVERY == 0 and askUnknown(t)
+			sent = not W.Mod("Net.Discovery").mapOnly() and TT.turns % K.UNKNOWN_EVERY == 0 and askUnknown(t)
 		end
 		local e, waitTo
 		if not sent then
@@ -668,6 +710,11 @@ function Mod.keepFar(d, t)
 	return true
 end
 
+-- Whether my own checks have proven this driver's word about others wrong (this session).
+local function untrusted(from)
+	return TT.caught[from] or trust("distrusted", from) == true
+end
+
 -- One row of a table from driver "from" (rules in the header of this section).
 -- waited (2.9.15): it was taken before and waited for the question of Net.Beacons Mod.list ({ w }: who else had vouched for it).
 local applyTurnRow
@@ -693,16 +740,19 @@ function applyTurnRow(row, from, place, t, me, askedAt, waited)
 	end
 	if row.state == "g" then
 		if not d then W.Mod("Net.Beacons").takenBack(key, from) end
-		if TT.caught[from] then return end -- (2.9.23: my own checks marked her: no row on her word, and none off on it)
+		if untrusted(from) then return end -- (3.0.0: my own checks marked her: no row on her word, and none off on it)
+		-- (3.0.0: closed before I last heard of this driver, who has opened again since. K.TELL_LAG: a word may reach two players some
+		-- seconds apart. A driver of 2.9 says no age here: always news)
+		if d and t - (row.age or 0) < (d.heard or 0) - K.TELL_LAG then return end
 		if d and d.told and L.told[key] and L.told[key].goneAt then return end -- (spec B6 v2: already "closed"; goes at its 150 s, or hers)
 		if d and d.told then
 			local meta = L.told[key]
 			if meta then meta.vouchers[from] = nil end
 			if not meta or next(meta.vouchers) == nil then dropTold(key, "g")
-			elseif row.mark == 1 then meta.goneAt = t end -- (2.9.23: others vouch for her: asked herself at the next turn; her word, or gone in K.ROW_LIFE s)
+			elseif row.mark == 1 then meta.goneAt = t end -- (3.0.0: others vouch for her: asked herself at the next turn; her word, or gone in K.ROW_LIFE s)
 		elseif d and row.mark == 1 then
 			trust("goneSaid", from, key, true) -- (a voice, never a removal: a driver I heard myself stays)
-			-- (spec B6 v3, A5: no ghosts; 2.9.23: not before she had time to answer my own question) expireTurn looks again
+			-- (spec B6 v3, A5: no ghosts; 3.0.0: not before she had time to answer my own question) expireTurn looks again
 			if d.chanAt and not TT.doubt[key] then TT.doubt[key] = { from = from, at = t } end
 		end
 		return
@@ -715,11 +765,13 @@ function applyTurnRow(row, from, place, t, me, askedAt, waited)
 		-- behind, so no question of its own leaves for it: she is asked at the next turn, in another driver's place
 		local st = I().STATE[row.state]
 		if st and st ~= "paused" and farDriver(key) then TT.far[key] = { from = from, at = t, heard = t - row.age } end
-		if row.mark == 1 and st and st ~= "paused" and ((d.saidState or d.state) ~= st or d.price ~= row.price) then
+		-- (3.0.0) so too when it puts her somewhere else: places compare as they travel (W.PlaceMatch), and a text that names none says nothing
+		local moved = row.mark == 1 and W.ExactPlace(place) ~= nil and not W.SamePlace(W.PlaceMatch(d.dest or ""), W.PlaceMatch(place))
+		if row.mark == 1 and st and st ~= "paused" and ((d.saidState or d.state) ~= st or d.price ~= row.price or moved) then
 			TT.recheck[key] = t
 			TT.st.conflicts = (TT.st.conflicts or 0) + 1
 			local no = TT.denied[key]
-			if st == "open" and d.state == "busy" and d.price == row.price and not (no and t - no < K.ROW_LIFE)
+			if st == "open" and d.state == "busy" and d.price == row.price and not moved and not (no and t - no < K.ROW_LIFE)
 				and askedAt and askedAt - row.age - K.TELL_LAG > (d.heard or 0) then
 				d.state, TT.freed[key] = st, t
 				TT.st.freed = (TT.st.freed or 0) + 1
@@ -733,7 +785,7 @@ function applyTurnRow(row, from, place, t, me, askedAt, waited)
 	if d and d.told then
 		local meta = L.told[key]
 		if not meta then return end
-		if t - row.age >= (d.heard or 0) then -- (a newer word replaces an older one)
+		if t - row.age >= (d.heard or 0) and not untrusted(from) then -- (a newer word replaces an older one)
 			d.state, d.price = I().STATE[row.state], row.price
 			setPlace(d, place)
 			d.heard, d.whisperAt = t - row.age, t - row.age
@@ -748,6 +800,7 @@ function applyTurnRow(row, from, place, t, me, askedAt, waited)
 		L.changed = true
 		return
 	end
+	if W.Mod("Net.Beacons").tooLow({ price = row.price, told = true }) then return end -- (3.0.1: under the lowest fare: not listed, so nobody is asked)
 	local ban = TT.ban[from .. "|" .. key]
 	if ban and t < ban then L.st.refused = L.st.refused + 1 return end
 	if TT.caught[from] then L.st.refused = L.st.refused + 1 return end -- (my own checks marked her: no new row on her word)
@@ -755,7 +808,13 @@ function applyTurnRow(row, from, place, t, me, askedAt, waited)
 	local xAt = listCodec().saidXAt and listCodec().saidXAt(key)
 	if xAt and t - row.age <= xAt then L.st.refused = L.st.refused + 1 return end -- (she said X to me after that word)
 	local B = W.Mod("Net.Beacons")
-	if not waited and toldCount() + B.waiting(nil, key) >= K.TOLD_MAX then L.st.refused = L.st.refused + 1 return end -- (2.9.15: those who wait for their question count as well)
+	-- (3.0.3: the place the rider looks at has K.TOLD_PER_TELLER rows of its own above that: sixty drivers of other places kept it out)
+	local held = waited and 0 or toldCount() + B.waiting(nil, key)
+	if held >= K.TOLD_MAX then
+		local looks = lookedAt()
+		if held < K.TOLD_MAX + K.TOLD_PER_TELLER and looks and W.SamePlace(place, looks) then held = 0 end
+	end
+	if held >= K.TOLD_MAX then L.st.refused = L.st.refused + 1 return end -- (2.9.15: those who wait for their question count as well)
 	-- (one teller cannot fill my told rows. 14 Dec 2026, the still-here cadence: a cold ask's answers carry up to 36 rows each,
 	-- so a row her cap refused waits K.TURN_KEEP s; another teller who gives it too confirms it: no longer one teller's word)
 	local w = waited and waited.w or TT.waiting[key]
@@ -937,7 +996,8 @@ local function turnHeard(key, m)
 			W.After(K.OLD_LOST, function() askOldAgain(key, addr) end)
 		end
 	end
-	if not a.got then TT.said[key] = {} end
+	if not a.got then TT.said[key] = a.why == "place" and TT.said[key] or {} end -- (3.0.3: a table of one place says nothing of who is missing elsewhere)
+	if a.why == "place" then TT.placeMiss = 0 end
 	a.got, a.done, a.alive = true, true, true
 	a.rows = a.rows or 0
 	TT.gotAt = t
@@ -958,12 +1018,21 @@ local function turnHeard(key, m)
 			if row.state ~= "g" and rk then said[rk], TT.named[rk] = true, t end
 			local had = rk == nil or W.drivers[rk] ~= nil
 			applyTurnRow(row, key, row.place ~= nil and row.place or m.place, t, me, a.at)
-			fresh = fresh or not had and W.drivers[rk] ~= nil
+			-- (2.9.15: one who waits for my question on this table's word is new as well)
+			fresh = fresh or not had and (W.drivers[rk] ~= nil or W.Mod("Net.Beacons").waitsFor(rk, key))
 			local d = rk and row.state ~= "g" and row.state ~= "p" and W.drivers[rk]
 			if d and d.state ~= "paused" then W.NetHeard("table", rk) end
 		end
 	end
-	if TT.waitN > waitN then confirmSoon(t) end
+	a.fresh = a.fresh or fresh
+	-- (3.0.0) as many messages as one answer has, and drivers in them I did not know: it may have had no room for all (Net.RingList
+	-- turnTable leaves out others each time), so somebody else is asked soon as well, until a table names nobody new
+	local teller, list = W.drivers[key], listCodec().K
+	local most = list.TABLE_Z + (teller and W.VerAtLeast(teller.ver, list.TABLE_LONG) == true and 1 or 0)
+	local full = m.form == "Z" and a.tables == most
+	if full then TT.fullAt = t end
+	local cut = full and a.fresh
+	if TT.waitN > waitN or cut then confirmSoon(t) end
 	if fresh then TT.freshAt = t fillSoon(t) end
 	if next(TT.recheck) ~= nil then recheckSoon(t) end
 	if K.SELF_AUDIT and a.rows > 0 and not L.selfAudited[key] then TT.audits[key] = true end
@@ -1025,15 +1094,15 @@ end
 
 -- The told rows under section C's rules: a row lives K.ROW_LIFE s after the last table that carried it; a row one teller
 -- alone gave, whose owner did not answer herself in K.ROW_LIFE s, goes and is not taken from that teller for K.SOLE_BAN s.
--- (2.9.23) A driver I hold on a channel's word alone (the whisper rule by itself would no longer keep her row: no whisper of her own
+-- (3.0.0) A driver I hold on a channel's word alone (the whisper rule by itself would no longer keep her row: no whisper of her own
 -- in the last NETK.DRIVER_TTL_WHISPER s), whom a table called closed: her X may have been lost. She was asked at once (Net.RingTrust);
 -- any word of hers ends the doubt. With none K.DOUBT_WAIT s after a question of mine, or K.ROW_LIFE s after the table where none
 -- could go, her row becomes a told row (shown, not bookable), asked herself at the next turn and gone K.ROW_LIFE s later unless
 -- she speaks (Net.Beacons hands her word to RingRider.firstHand). One table's word alone takes nobody's place.
 local function settleDoubts(t)
 	for key, o in pairs(TT.doubt) do
-		local d, q = W.drivers[key], base().fb.qAt[key]
-		if not d or d.told or (d.heard or 0) > o.at or d.whisperAt and t - d.whisperAt <= base().NETK.DRIVER_TTL_WHISPER then
+		local d, q = W.drivers[key], trust("askedAt", key) -- (3.0.0: from the moment the question left)
+		if not d or d.told or untrusted(o.from) or (d.heard or 0) > o.at or d.whisperAt and t - d.whisperAt <= base().NETK.DRIVER_TTL_WHISPER then
 			TT.doubt[key] = nil
 		elseif q and q >= o.at and t - q >= K.DOUBT_WAIT or t - o.at >= K.ROW_LIFE then
 			TT.doubt[key] = nil
@@ -1065,8 +1134,11 @@ function expireTurn(t)
 			if not live then
 				dropTold(key, "keep")
 			elseif n == 1 and only and t - (meta.since or t) >= K.ROW_LIFE then
-				TT.ban[only .. "|" .. key] = t + K.SOLE_BAN
-				TT.st.banned = TT.st.banned + 1
+				-- (3.0.0: an open driver asked nobody meanwhile: that nobody else gave the row says nothing about who gave it)
+				if not (W.BeaconFor and W.BeaconFor(nil)) then
+					TT.ban[only .. "|" .. key] = t + K.SOLE_BAN
+					TT.st.banned = TT.st.banned + 1
+				end
 				dropTold(key, "sole")
 			end
 		end

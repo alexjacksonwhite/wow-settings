@@ -46,6 +46,10 @@ local COL_INFO = {
 	},
 }
 
+---@class VendorBuyRow: VENDOR_ITEMS
+---@field name string
+---@field itemLevel number
+
 
 
 -- ============================================================================
@@ -62,11 +66,12 @@ local VendorBuyScrollTable = UIElements.Define("VendorBuyScrollTable", "ScrollTa
 
 function VendorBuyScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<VendorBuyRow>!
 	self._customSourceItemStringDataCol = "item_tooltip"
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<VendorBuyRow> The query object
 ---@return self
 function VendorBuyScrollTable:SetQuery(query)
 	query:ResetFilters()

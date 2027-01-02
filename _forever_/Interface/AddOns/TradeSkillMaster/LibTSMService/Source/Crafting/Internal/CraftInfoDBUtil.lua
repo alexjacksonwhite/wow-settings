@@ -112,11 +112,13 @@ end
 ---@param itemString string The item string of the material
 ---@return number
 function CraftInfoDBUtil.GetOptionalMatQuantity(craftString, itemString)
-	return CraftInfoDB.NewMatQuery()
+	local quantity = CraftInfoDB.NewMatQuery()
 		:AutoRelease()
 		:Equal("craftString", craftString)
 		:Matches("matString", "^[qofr]:.*"..ItemString.ToId(itemString))
 		:GetFirstResult("quantity")
+	assert(quantity)
+	return quantity
 end
 
 ---Iterates over all known craft strings.

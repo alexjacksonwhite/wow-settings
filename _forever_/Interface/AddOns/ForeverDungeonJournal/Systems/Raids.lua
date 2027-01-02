@@ -2150,6 +2150,10 @@ do
             {278990, "Left Tusk of Umbrinoth", "Trinket", 4},
             {280573, "Right Tusk of Umbrinoth", "Trinket", 4},
             {278678, "Drazhuul, Harvester of Empires", "Two-Hand, Polearm", 4},
+
+            {278948, "Destructive Bindings", "Wrist, Leather", 4},
+            {278972, "Hood of Fractured Halls", "Head, Leather", 4},
+            {278974, "Dreadbound Sabatons", "Feet, Plate", 4},
         },
         ["Sylvestris Dusksong"] = {
             {278219, "Featherstorm Longbow", "Ranged, Bow", 4},

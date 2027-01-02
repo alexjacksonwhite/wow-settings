@@ -56,4 +56,10 @@ QuestieTrace: disabled
 LittleWigs: disabled
 LittleWigs_Forever: enabled
 AllTheThings: disabled
-BigWigs_Forever: enabled
+BigWigs_Forever: disabled
+NovaInstanceTracker: disabled
+WhatsTraining_RecipeSources: disabled
+WowSimsExporter: disabled
+ExplorersMap: disabled
+QuestChain: disabled
+Wuber: disabled

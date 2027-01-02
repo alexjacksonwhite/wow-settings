@@ -15,6 +15,11 @@ local private = {
 }
 
 
+---@class GroupItemRow
+---@field itemString string
+---@field groupPath string
+---@field baseItemString string
+
 
 
 -- ============================================================================
@@ -42,7 +47,7 @@ function GroupItemDB.__private:__init(name)
 		:AddSmartMapField("baseItemString", GroupItemMap.GetBaseItemMap(), "itemString")
 		:AddIndex("groupPath")
 		:AddIndex("baseItemString")
-		:Commit()
+		:Commit() --[[@as DatabaseTable<GroupItemRow>]]
 	self._baseItemQuery = self._db:NewOwnedQuery()
 		:Equal("baseItemString", Database.BoundQueryParam())
 end
@@ -64,7 +69,7 @@ function GroupItemDB:Load(items)
 end
 
 ---Returns the underlying DB table for joining.
----@return DatabaseTable
+---@return DatabaseTable<GroupItemRow>
 function GroupItemDB:GetForJoin()
 	return self._db
 end
@@ -72,7 +77,7 @@ end
 ---Creates a query.
 ---@param groupPathFilter? GroupPathValue The group path to filter on
 ---@param includeSubGroups? boolean Whether or not to include subgroups
----@return DatabaseQuery
+---@return DatabaseQuery<GroupItemRow>
 function GroupItemDB:CreateQuery(groupPathFilter, includeSubGroups)
 	assert(groupPathFilter == nil or not Path.IsRoot(groupPathFilter))
 	if not groupPathFilter then

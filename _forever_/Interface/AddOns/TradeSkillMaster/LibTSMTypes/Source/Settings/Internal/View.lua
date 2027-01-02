@@ -256,7 +256,9 @@ function VIEW_METHODS:GetForScopeKey(key, ...)
 	local scopeKey = nil
 	if scopeType == "sync" then
 		assert(select("#", ...) == 2)
-		scopeKey = context.settingsDB:GetSyncScopeKeyByCharacter(...)
+		local character, factionrealm = ...
+		assert(character)
+		scopeKey = context.settingsDB:GetSyncScopeKeyByCharacter(character, factionrealm)
 	elseif scopeType == "factionrealm" then
 		assert(select("#", ...) == 1)
 		scopeKey = ...

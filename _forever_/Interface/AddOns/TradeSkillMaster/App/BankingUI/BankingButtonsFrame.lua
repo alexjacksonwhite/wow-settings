@@ -29,6 +29,9 @@ BankingButtonsFrame._STATE_SCHEMA = BankingButtonsFrame._STATE_SCHEMA:Extend("Ba
 	:Commit()
 BankingButtonsFrame:_AddActionScripts("OnButtonClick")
 
+---@event BankingButtonsFrameAction
+---| "ACTION_HANDLE_MOVE_CLICK" -> moveType: EnumValue
+
 
 
 -- ============================================================================
@@ -67,6 +70,8 @@ end
 
 ---@param manager UIManager<BankingButtonsFrameState>
 ---@param state BankingButtonsFrameState
+---@param action BankingButtonsFrameAction
+---@param ... params<BankingButtonsFrameAction>
 function BankingButtonsFrame.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_MOVE_CLICK" then
 		local moveType = ...

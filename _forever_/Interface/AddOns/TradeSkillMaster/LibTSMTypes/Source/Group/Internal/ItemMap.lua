@@ -22,7 +22,7 @@ function GroupItemMap.__static.New(inGroupFunc)
 end
 
 ---Gets the base item string map.
----@return SmartMap
+---@return SmartMap<string,string>
 function GroupItemMap.__static.GetBaseItemMap()
 	return ItemString.GetBaseMap()
 end

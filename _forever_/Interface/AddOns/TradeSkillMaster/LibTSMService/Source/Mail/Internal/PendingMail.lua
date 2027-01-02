@@ -38,8 +38,8 @@ function PendingMail.Load(pendingMailData, characterValidationFunc)
 	for character, characterData in pairs(pendingMailData) do
 		if characterData.items then
 			Log.Info("Converting pending mail data for %s", character)
-			pendingMailData[character] = characterData.items
 			characterData = characterData.items --[[@as table<string,number>]]
+			pendingMailData[character] = characterData
 		end
 		for levelItemString, quantity in pairs(characterData) do
 			if quantity <= 0 then
@@ -74,6 +74,7 @@ function PendingMail.Start()
 	else
 		private.cancelAuctionQuery = Auction.NewIndexQuery()
 			:Equal("auctionId", Database.BoundQueryParam())
+			:Equal("isSold", false)
 		AuctionHouse.SecureHookCancel(function(auctionId)
 			private.cancelAuctionQuery:BindParams(auctionId)
 			for _, levelItemString, stackSize in private.cancelAuctionQuery:Iterator("levelItemString", "stackSize") do

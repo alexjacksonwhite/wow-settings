@@ -53,6 +53,13 @@ ShoppingAdvancedSearch._STATE_SCHEMA = ShoppingAdvancedSearch._STATE_SCHEMA:Exte
 	:Commit()
 ShoppingAdvancedSearch:_AddActionScripts("OnBackClicked", "OnStartScanClicked")
 
+---@event ShoppingAdvancedSearchAction
+---| "ACTION_BACK"
+---| "ACTION_CLASS_CHANGED"
+---| "ACTION_SUB_CLASS_CHANGED"
+---| "ACTION_RESET"
+---| "ACTION_START_SCAN"
+
 
 
 -- ============================================================================
@@ -300,6 +307,8 @@ end
 -- ============================================================================
 
 ---@param state ShoppingAdvancedSearchState
+---@param action ShoppingAdvancedSearchAction
+---@param ... params<ShoppingAdvancedSearchAction>
 function ShoppingAdvancedSearch.__private:_ActionHandler(_, state, action, ...)
 	if action == "ACTION_BACK" then
 		self:_SendActionScript("OnBackClicked")

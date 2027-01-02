@@ -116,7 +116,7 @@ function Money.InsertGarrisonIncome(amount)
 end
 
 ---Creates a query.
----@return DatabaseQuery
+---@return DatabaseQuery<ACCOUNTING_MONEY>
 function Money.CreateQuery()
 	return private.db:NewOwnedQuery()
 end

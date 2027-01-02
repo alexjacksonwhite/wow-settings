@@ -39,6 +39,15 @@ GroupOperationsCollapsibleContainer._STATE_SCHEMA = GroupOperationsCollapsibleCo
 	:Commit()
 GroupOperationsCollapsibleContainer:_AddActionScripts("OnDraggingUpdate", "OnShowSettings", "OnContentUpdated")
 
+---@event GroupOperationsCollapsibleContainerAction
+---| "ACTION_UPDATE_CONTENT"
+---| "ACTION_UPDATE_DRAGGING"
+---| "ACTION_SET_OVERRIDE"
+---| "ACTION_REMOVE" -> operationName: string
+---| "ACTION_SHOW_ADD_DIALOG"
+---| "ACTION_SHOW_SETTINGS" -> operationName: string
+---| "ACTION_HANDLE_OPERATION_ADDED"
+
 
 
 -- ============================================================================
@@ -116,6 +125,8 @@ end
 
 ---@param manager UIManager<GroupOperationsCollapsibleContainerState>
 ---@param state GroupOperationsCollapsibleContainerState
+---@param action GroupOperationsCollapsibleContainerAction
+---@param ... params<GroupOperationsCollapsibleContainerAction>
 function GroupOperationsCollapsibleContainer.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_UPDATE_CONTENT" then
 		assert(state.typeName and state.groupPath)

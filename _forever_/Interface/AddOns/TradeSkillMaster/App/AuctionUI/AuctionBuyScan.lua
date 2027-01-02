@@ -86,6 +86,42 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("AuctionBuyScanState")
 
 ---@alias AuctionBuyScanAlertThresholdFunc fun(itemString: string): number?
 
+---@event AuctionBuyScanAction
+---| "ACTION_START_SEARCH" -> searchContext: AuctionSearchContext
+---| "ACTION_RESET_STATE"
+---| "ACTION_SET_SCROLL_TABLE" -> auctionScrollTable?: AuctionScrollTable
+---| "ACTION_SCAN_PROGRESS_UPDATED"
+---| "ACTION_PAUSE_RESUME_CLICKED"
+---| "ACTION_PAUSE_SCAN"
+---| "ACTION_RESUME_SCAN"
+---| "ACTION_SCAN_COMPLETE" -> success: boolean
+---| "ACTION_RESTART_DELAYED"
+---| "ACTION_UPDATE_CANCEL_BUTTON"
+---| "ACTION_AUCTION_ROW_REMOVED" -> row: AuctionRow|AuctionSubRow
+---| "ACTION_AUCTION_SELECTION_CHANGED"
+---| "ACTION_AUCTION_SELECTION_CHANGED_DELAYED"
+---| "ACTION_SET_SELECTED_AUCTION" -> selection?: AuctionRow|AuctionSubRow
+---| "ACTION_FIND_SELECTED_AUCTION"
+---| "ACTION_HANDLE_FIND_RESULT" -> result?: number|number[]
+---| "ACTION_BAG_QUANTITY_UPDATED"
+---| "ACTION_AUCTION_ID_UPDATED" -> oldAuctionId: number, newAuctionId: number, newResultInfo?: ExtendedItemSearchResultInfo
+---| "ACTION_BUY_AUCTION"
+---| "ACTION_COMMODITY_PRICE_UPDATED"
+---| "ACTION_BUY_AUCTION_CONFIRMED" -> quantity: number
+---| "ACTION_BUYOUT_FUTURE_DONE" -> result: boolean
+---| "ACTION_REMOVE_BOUGHT_AUCTIONS" -> quantity: number
+---| "ACTION_BID_AUCTION"
+---| "ACTION_BID_AUCTION_CONFIRMED" -> quantity: number
+---| "ACTION_BID_FUTURE_DONE" -> result: boolean
+---| "ACTION_CANCEL_AUCTION"
+---| "ACTION_CANCEL_FUTURE_DONE" -> result: boolean
+---| "ACTION_POST_AUCTION"
+---| "ACTION_POST_AUCTION_CONFIRMED" -> itemString: string, duration: number, stackSize: number, numStacks: number, bid: number, buyout: number
+---| "ACTION_POST_FUTURE_DONE" -> result: boolean
+---| "ACTION_HANDLE_POST_DIALOG_HIDDEN"
+---| "ACTION_HIDE_POST_DIALOG"
+---| "ACTION_END_SEARCH"
+
 
 
 -- ============================================================================
@@ -281,6 +317,8 @@ end
 
 ---@param manager UIManager<AuctionBuyScanState>
 ---@param state AuctionBuyScanState
+---@param action AuctionBuyScanAction
+---@param ... params<AuctionBuyScanAction>
 function AuctionBuyScan.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_START_SEARCH" then
 		local searchContext = ...
@@ -430,6 +468,7 @@ function AuctionBuyScan.__private:_ActionHandler(manager, state, action, ...)
 		if not row:IsSubRow() then
 			return
 		end
+		---@cast row AuctionSubRow
 		row:GetResultRow():RemoveSubRow(row)
 	elseif action == "ACTION_AUCTION_SELECTION_CHANGED" then
 		-- Delay selection updates so we can completely cancel find queries before starting new ones
@@ -523,6 +562,7 @@ function AuctionBuyScan.__private:_ActionHandler(manager, state, action, ...)
 			local itemString = state.selectedAuction:GetItemString()
 			local maxQuantity = itemString and state.searchContext:GetMaxCanBuy(itemString) or nil
 			if IS_LEGACY_AH then
+				---@cast result number[]
 				state.findResult = result
 				local quantity = state.selectedAuction:GetQuantities()
 				assert(quantity)
@@ -530,6 +570,7 @@ function AuctionBuyScan.__private:_ActionHandler(manager, state, action, ...)
 				state.maxQuantity = maxQuantity and min(maxQuantity, state.numFound) or 1
 				state.defaultBuyQuantity = state.numFound
 			else
+				---@cast result number
 				local maxCommodity = state.selectedAuction:IsCommodity() and state.selectedAuction:GetResultRow():GetMaxQuantities()
 				local numCanBuy = min(maxCommodity or result, maxQuantity or math.huge)
 				state.findResult = numCanBuy > 0 and RETAIL_FIND_RESULT_PLACEHOLDER or nil

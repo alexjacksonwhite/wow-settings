@@ -22,7 +22,7 @@ local SlashCommands = App:From("LibTSMApp"):Include("Service.SlashCommands")
 local private = {
 	manager = nil,
 	settings = nil, ---@type SettingsView
-	query = nil, ---@type DatabaseQuery
+	query = nil, ---@type DatabaseQuery<DestroyingBagRow>
 }
 local MIN_FRAME_SIZE = { width = 280, height = 280 }
 local STATE_SCHEMA = Reactive.CreateStateSchema("DestroyingUIState")

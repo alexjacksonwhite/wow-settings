@@ -29,6 +29,10 @@ FilterMenuDialog._STATE_SCHEMA = FilterMenuDialog._STATE_SCHEMA:Extend("FilterMe
 	:Commit()
 FilterMenuDialog:_AddActionScripts("OnRowClick", "OnClear")
 
+---@event FilterMenuDialogAction
+---| "ACTION_ROW_CLICKED" -> id: string
+---| "ACTION_CLEAR"
+
 
 
 -- ============================================================================
@@ -140,6 +144,8 @@ end
 
 ---@param manager UIManager<FilterMenuDialogState>
 ---@param state FilterMenuDialogState
+---@param action FilterMenuDialogAction
+---@param ... params<FilterMenuDialogAction>
 function FilterMenuDialog.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_ROW_CLICKED" then
 		local id = ...

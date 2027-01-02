@@ -27,6 +27,10 @@ MailInboxButtonsFrame._STATE_SCHEMA = MailInboxButtonsFrame._STATE_SCHEMA:Extend
 	:Commit()
 MailInboxButtonsFrame:_AddActionScripts("OnStartOpening")
 
+---@event MailInboxButtonsFrameAction
+---| "ACTION_UPDATE_DATA"
+---| "ACTION_START_OPENING" -> openType: EnumValue, autoRefresh: boolean, keepMoney: boolean
+
 
 
 -- ============================================================================
@@ -37,7 +41,7 @@ function MailInboxButtonsFrame:__init()
 	self.__super:__init()
 	self._childManager = self:_CreateUIManager(self:__closure("_ActionHandler"))
 		:SuppressActionLog("ACTION_UPDATE_DATA")
-	self._query = nil ---@type DatabaseQuery!
+	self._query = nil ---@type DatabaseQuery<MailingInboxRow>!
 end
 
 function MailInboxButtonsFrame:Acquire()
@@ -99,7 +103,7 @@ function MailInboxButtonsFrame:Release()
 end
 
 ---Sets the query which is being used to populate the list of visible mail.
----@param query DatabaseQuery
+---@param query DatabaseQuery<MailingInboxRow>
 ---@return self
 function MailInboxButtonsFrame:SetQuery(query)
 	assert(not self._query)
@@ -128,7 +132,10 @@ end
 -- Private Class Methods
 -- ============================================================================
 
+---@param manager UIManager<MailInboxButtonsFrameState>
 ---@param state MailInboxButtonsFrameState
+---@param action MailInboxButtonsFrameAction
+---@param ... params<MailInboxButtonsFrameAction>
 function MailInboxButtonsFrame.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_UPDATE_DATA" then
 		local sales, buys, cancels, expires, other = 0, 0, 0, 0, 0

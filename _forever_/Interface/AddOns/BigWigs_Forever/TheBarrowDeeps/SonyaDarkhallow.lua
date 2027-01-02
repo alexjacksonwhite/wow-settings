@@ -49,6 +49,7 @@ local prevEnvelopingShadows = 0
 local prevShadowBarrage = 0
 local nextForcefulKickTime = 0
 local nextFanOfKnivesTime = 0
+local prevMarkOfTheRavenTime = 0
 local nextMarkOfTheRavenTime = 0
 
 --------------------------------------------------------------------------------
@@ -57,6 +58,9 @@ local nextMarkOfTheRavenTime = 0
 
 local L = mod:SetDefaultLocale({
 	bossName = "Sonya Darkhallow",
+	["1308915_icon"] = 1308908, -- 1308915 has a gear icon (136243)
+	["1295565_desc"] = 1292836, -- 1295565 has no description
+	["1295565_icon"] = 1292836, -- 1295565 has a gear icon (136243)
 })
 mod.displayName = L.bossName
 
@@ -75,8 +79,8 @@ mod:SetRenames({
 		original = false,
 	}, -- Enveloping Shadows
 	[1305053] = {1305053, CL.cast:format(mod:SpellName(1305053)), notes = {CL.generalNote, CL.castTimerNote}, original = false}, -- Shadow Barrage
-	[1308908] = {CL.fixates}, -- Mark of the Raven (Fixates)
-	[1292836] = {1292836}, -- Avatar of Vengeance
+	[1308915] = {CL.fixates}, -- Mark of the Raven (Fixates)
+	[1295565] = {1295565}, -- Avatar of Vengeance
 	[1292832] = {CL.weakened}, -- Assimilate (Weakened)
 })
 
@@ -91,7 +95,7 @@ mod:SetAuraData({
 	{1305343, soundOnApplied = "underyou", tip = CL.debuffUnderYouNote}, -- Shadow Pool
 	{1305350, soundOnApplied = "warning", mechanic = "rooted", isPlayerSource = true}, -- Trap of Night
 	{1308908, soundOnApplied = "warning", note = CL.fixate, mechanic = "snared"}, -- Mark of the Raven (Fixate)
-	{1310753, soundOnApplied = "alarm", tip = CL.debuffHitByCastNote:format(mod:SpellName(1308908))}, -- Mark of the Raven
+	{1310753, soundOnApplied = "alarm", tip = CL.debuffHitByCastNote:format(mod:SpellName(1308915))}, -- Mark of the Raven
 })
 
 function mod:GetOptions()
@@ -102,8 +106,8 @@ function mod:GetOptions()
 		1292396, -- Fan of Knives
 		{1292989, "CASTBAR"}, -- Enveloping Shadows
 		{1305053, "CASTBAR"}, -- Shadow Barrage
-		1308908, -- Mark of the Raven (Fixates), using 1308908 for icon instead of 1308915
-		1292836, -- Avatar of Vengeance, using 1292836 for description instead of 1295565/1285610
+		1308915, -- Mark of the Raven (Fixates)
+		1295565, -- Avatar of Vengeance
 		1292832, -- Assimilate (Weakened)
 	}
 end
@@ -171,6 +175,7 @@ function mod:OnEncounterStart()
 	local now = GetTime()
 	nextForcefulKickTime = now + 15.0
 	nextFanOfKnivesTime = now + 20.5
+	prevMarkOfTheRavenTime = 0
 	nextMarkOfTheRavenTime = 0
 
 	self:Berserk(390, true)
@@ -220,10 +225,37 @@ local function clearCastEntry(castBarID)
 			activeCastBarSpellID = nil
 		end
 		if castSpellID == 1292753 then
+			mod:StopBar(CL.count:format(mod:GetRename(1292753), forcefulKickCount))
+			forcefulKickCount = forcefulKickCount - 1
 			prevForcefulKick = 0
+			prevForcefulKickStart = 0
+			nextForcefulKickTime = GetTime() + 10.0
+			local maxTime = intermissionCount == 0 and 15.6 or 20.5
+			mod:CDBar(1292753, {10.0, maxTime}, CL.count:format(mod:GetRename(1292753), forcefulKickCount))
 		end
 		castCollector = {}
 		castSpellIDs = {}
+	end
+end
+
+local function extendMarkOfTheRavenBar(castStart, lockEnd, now)
+	if nextMarkOfTheRavenTime > 0 then
+		if nextMarkOfTheRavenTime >= castStart - 0.25 and nextMarkOfTheRavenTime < lockEnd then
+			nextMarkOfTheRavenTime = lockEnd
+			local remaining = nextMarkOfTheRavenTime - now
+			if remaining > 0 then
+				mod:Bar(1308915, {remaining, 25.46}, CL.count:format(mod:GetRename(1308915), markOfTheRavenCount), L["1308915_icon"])
+				mod:ScheduleCallbackAt(1308915, nextMarkOfTheRavenTime, function() mod:MarkOfTheRavenTimer() end)
+			end
+		elseif prevMarkOfTheRavenTime > 0 and prevMarkOfTheRavenTime >= castStart - 0.25 and prevMarkOfTheRavenTime < lockEnd then
+			prevMarkOfTheRavenTime = lockEnd
+			nextMarkOfTheRavenTime = prevMarkOfTheRavenTime + 25.46
+			local remaining = nextMarkOfTheRavenTime - now
+			if remaining > 0 then
+				mod:Bar(1308915, {remaining, 25.46}, CL.count:format(mod:GetRename(1308915), markOfTheRavenCount), L["1308915_icon"])
+				mod:ScheduleCallbackAt(1308915, nextMarkOfTheRavenTime, function() mod:MarkOfTheRavenTimer() end)
+			end
+		end
 	end
 end
 
@@ -231,7 +263,7 @@ local function handleBossCastStart(now, offset, unit)
 	local castTime = now - offset
 	if UnitSpellTargetName(unit) ~= nil then
 		if prevForcefulKickStart > 0 and castTime - prevForcefulKickStart < 2.5 then
-			mod:ShadowStrike(unit)
+			mod:ShadowStrike(offset, unit)
 			return 1292387
 		else
 			mod:ForcefulKick(offset, unit)
@@ -281,7 +313,7 @@ function mod:UNIT_SPELLCAST_START(_, unit, castGUID, _, castBarID)
 			castSpellIDs = { [castBarID] = polledBoss.castSpellID }
 			polledBoss.castStart = nil
 			polledBoss.castSpellID = nil
-			if not activeCast.spellID or activeCast.spellID == 1292396 then
+			if activeCast.spellID == 1292396 then
 				local remaining = 0.75 - (now - activeCast.start)
 				self:ScheduleCallback(ENVELOPING_SHADOWS_CHECK_CALLBACK_ID, remaining > 0.05 and remaining or 0.05, checkEnvelopingShadowsCallback)
 			end
@@ -323,17 +355,15 @@ function mod:UNIT_SPELLCAST_START(_, unit, castGUID, _, castBarID)
 	castSpellIDs = {}
 
 	local castSpellID = handleBossCastStart(now, 0, unit)
-	if castSpellID then
-		activeCast.spellID = castSpellID
-		castSpellIDs[castBarID] = castSpellID
-	end
-	if not castSpellID or castSpellID == 1292396 then
+	activeCast.spellID = castSpellID
+	castSpellIDs[castBarID] = castSpellID
+	if castSpellID == 1292396 then
 		self:ScheduleCallback(ENVELOPING_SHADOWS_CHECK_CALLBACK_ID, 0.75, checkEnvelopingShadowsCallback)
 	end
 end
 
 function mod:CheckEnvelopingShadows()
-	if not activeCast.start or (activeCast.spellID and activeCast.spellID ~= 1292396) then return end
+	if not activeCast.start or activeCast.spellID ~= 1292396 then return end
 	if not getActiveCastUnit() then
 		if activeCastBarSpellID then
 			self:StopCastBar(activeCastBarSpellID, activeCastBarSpellID == 1292989 and 4 or 2)
@@ -353,27 +383,12 @@ end
 
 function mod:UNIT_SPELLCAST_SUCCEEDED(_, unit, _, _, castBarID)
 	if not castBarID or not isSonya(unit) then return end
-	local castStart = castCollector[castBarID]
-	if not castStart then return end
-	local castSpellID = castSpellIDs[castBarID] or activeCast.spellID
+	if not castCollector[castBarID] then return end
 	self:CancelCallback(ENVELOPING_SHADOWS_CHECK_CALLBACK_ID)
 	activeCast = { units = {} }
 	activeCastBarSpellID = nil
 	castCollector = {}
 	castSpellIDs = {}
-
-	if not castSpellID then
-		local castDuration = GetTime() - castStart
-		if castDuration >= 1.5 then
-			if isInIntermission then
-				self:ShadowBarrage(castDuration)
-			else
-				self:EnvelopingShadows(castDuration)
-			end
-		else
-			self:FanOfKnives(castDuration)
-		end
-	end
 end
 
 function mod:UNIT_SPELLCAST_STOP(_, _, _, _, castBarID)
@@ -464,7 +479,7 @@ function mod:PollRaidTargets()
 					elseif currentCastBarID ~= polledBoss.castBarID then
 						polledBoss.castBarID = currentCastBarID
 					end
-					if (not polledBoss.castSpellID or polledBoss.castSpellID == 1292396) and now - polledBoss.castStart >= 0.75 then
+					if polledBoss.castSpellID == 1292396 and now - polledBoss.castStart >= 0.75 then
 						polledBoss.castSpellID = 1292989
 						local elapsed = now - polledBoss.castStart
 						self:EnvelopingShadows(elapsed)
@@ -473,24 +488,10 @@ function mod:PollRaidTargets()
 			else
 				polledBoss.ignoredCastBarID = nil
 				if polledBoss.castStart then
-					local castDuration = (now - 0.1) - polledBoss.castStart
-					local elapsedFromStart = now - polledBoss.castStart
-					local castSpellID = polledBoss.castSpellID
 					polledBoss.castStart = nil
 					polledBoss.castBarID = nil
 					polledBoss.castSpellID = nil
 					activeCastBarSpellID = nil
-					if not castSpellID then
-						if castDuration >= 1.5 then
-							if isInIntermission then
-								self:ShadowBarrage(elapsedFromStart)
-							elseif castDuration >= 2.2 then
-								self:EnvelopingShadows(elapsedFromStart)
-							end
-						elseif castDuration >= 0.2 then
-							self:FanOfKnives(elapsedFromStart)
-						end
-					end
 				end
 			end
 		end
@@ -519,13 +520,17 @@ function mod:ForcefulKick(offset, unit) -- Tank Knockback
 	self:PlaySound(1292753, "info")
 end
 
-function mod:ShadowStrike(unit) -- Tank Debuff
+function mod:ShadowStrike(offset, unit) -- Tank Debuff
+	offset = offset or 0
 	local now = GetTime()
-	if prevShadowStrike > 0 and now - prevShadowStrike < 5 then return end
-	prevShadowStrike = now
+	local castStart = now - offset
+	if prevShadowStrike > 0 and castStart - prevShadowStrike < 5 then return end
+	prevShadowStrike = castStart
 
 	self:SecretTargetMessage(1292387, "purple", unit, self:GetRename(1292387))
 	self:PlaySound(1292387, "alert")
+
+	extendMarkOfTheRavenBar(castStart, castStart + 2.73, now)
 end
 
 function mod:FanOfKnives(offset)
@@ -543,6 +548,8 @@ function mod:FanOfKnives(offset)
 	nextFanOfKnivesTime = castStart + nextFanOfKnivesCooldown
 	self:CDBar(1292396, nextFanOfKnivesCooldown - offset, CL.count:format(self:GetRename(1292396), fanOfKnivesCount))
 	self:PlaySound(1292396, "alert")
+
+	extendMarkOfTheRavenBar(castStart, castStart + 2.23, now)
 end
 
 function mod:EnvelopingShadows(offset)
@@ -552,11 +559,13 @@ function mod:EnvelopingShadows(offset)
 	if prevEnvelopingShadows > 0 and castStart - prevEnvelopingShadows < 15 then return end
 	prevEnvelopingShadows = castStart
 
-	self:CancelCallback(1308908)
-	self:CancelCallback(1292836)
+	self:CancelCallback(1308915)
+	self:CancelCallback(1295565)
 	self:StopBar(CL.count:format(self:GetRename(1292753), forcefulKickCount))
 	self:StopBar(CL.count:format(self:GetRename(1292396), fanOfKnivesCount))
-	self:StopBar(CL.count:format(self:GetRename(1308908), markOfTheRavenCount))
+	self:StopBar(CL.count:format(self:GetRename(1308915), markOfTheRavenCount))
+	prevMarkOfTheRavenTime = 0
+	nextMarkOfTheRavenTime = 0
 
 	isInIntermission = true
 	intermissionCount = intermissionCount + 1
@@ -597,7 +606,7 @@ function mod:ShadowBarrage(offset)
 		self:Bar(1305053, 6.0 - offset, CL.count:format(self:GetRename(1305053), shadowBarrageCount))
 		expectedShadowBarrageTime = castStart + 6.06
 		-- Backup for players facing away when Sonya teleports in mid-cast
-		self:ScheduleCallbackAt(SHADOW_BARRAGE_BACKUP_CALLBACK_ID, castStart + 6.6, shadowBarrageBackupCallback)
+		self:ScheduleCallbackAt(SHADOW_BARRAGE_BACKUP_CALLBACK_ID, castStart + 7.1, shadowBarrageBackupCallback)
 	else
 		expectedShadowBarrageTime = 0
 	end
@@ -617,31 +626,33 @@ function mod:IntermissionOver(envelopingShadowsStart)
 	nextFanOfKnivesTime = envelopingShadowsStart + 45.5
 	self:CDBar(1292396, nextFanOfKnivesTime - now, CL.count:format(self:GetRename(1292396), fanOfKnivesCount))
 
-	nextMarkOfTheRavenTime = envelopingShadowsStart + 36.8
-	self:Bar(1308908, nextMarkOfTheRavenTime - now, CL.count:format(self:GetRename(1308908), markOfTheRavenCount))
-	self:ScheduleCallbackAt(1308908, nextMarkOfTheRavenTime, function() self:MarkOfTheRavenTimer() end)
+	prevMarkOfTheRavenTime = 0
+	nextMarkOfTheRavenTime = envelopingShadowsStart + (intermissionCount == 3 and 36.9 or 36.7)
+	self:Bar(1308915, nextMarkOfTheRavenTime - now, CL.count:format(self:GetRename(1308915), markOfTheRavenCount), L["1308915_icon"])
+	self:ScheduleCallbackAt(1308915, nextMarkOfTheRavenTime, function() self:MarkOfTheRavenTimer() end)
 
 	if intermissionCount == 3 then
 		local avatarOfVengeanceTime = envelopingShadowsStart + 30.0
-		self:Bar(1292836, avatarOfVengeanceTime - now, self:GetRename(1292836))
-		self:ScheduleCallbackAt(1292836, avatarOfVengeanceTime, function() self:AvatarOfVengeance() end)
+		self:Bar(1295565, avatarOfVengeanceTime - now, self:GetRename(1295565), L["1295565_icon"])
+		self:ScheduleCallbackAt(1295565, avatarOfVengeanceTime, function() self:AvatarOfVengeance() end)
 	end
 end
 
 function mod:MarkOfTheRavenTimer() -- Fixates
 	if isInIntermission then return end
+	prevMarkOfTheRavenTime = nextMarkOfTheRavenTime
 	markOfTheRavenCount = markOfTheRavenCount + 1
-	nextMarkOfTheRavenTime = nextMarkOfTheRavenTime + 25.5
+	nextMarkOfTheRavenTime = prevMarkOfTheRavenTime + 25.46
 	local remaining = nextMarkOfTheRavenTime - GetTime()
 	if remaining > 0 then
-		self:Bar(1308908, remaining, CL.count:format(self:GetRename(1308908), markOfTheRavenCount))
-		self:ScheduleCallbackAt(1308908, nextMarkOfTheRavenTime, function() self:MarkOfTheRavenTimer() end)
+		self:Bar(1308915, remaining, CL.count:format(self:GetRename(1308915), markOfTheRavenCount), L["1308915_icon"])
+		self:ScheduleCallbackAt(1308915, nextMarkOfTheRavenTime, function() self:MarkOfTheRavenTimer() end)
 	end
 end
 
 function mod:AvatarOfVengeance()
-	self:Message(1292836, "cyan", self:GetRename(1292836))
-	self:PlaySound(1292836, "long")
+	self:Message(1295565, "cyan", self:GetRename(1295565), L["1295565_icon"])
+	self:PlaySound(1295565, "long")
 	self:RegisterEvent("UNIT_HEALTH")
 end
 
@@ -667,10 +678,10 @@ function mod:Assimilate() -- Weakened
 			nextFanOfKnivesTime = now + 10.5
 			self:CDBar(1292396, {10.5, 30.0}, CL.count:format(self:GetRename(1292396), fanOfKnivesCount))
 		end
-		if nextMarkOfTheRavenTime > now + 1.0 and nextMarkOfTheRavenTime < now + 10.5 then
-			nextMarkOfTheRavenTime = now + 11.5
-			self:Bar(1308908, {11.5, 25.5}, CL.count:format(self:GetRename(1308908), markOfTheRavenCount))
-			self:ScheduleCallbackAt(1308908, nextMarkOfTheRavenTime, function() self:MarkOfTheRavenTimer() end)
+		if nextMarkOfTheRavenTime > now + 1.6 and nextMarkOfTheRavenTime < now + 11.7 then
+			nextMarkOfTheRavenTime = now + 11.7
+			self:Bar(1308915, {11.7, 25.46}, CL.count:format(self:GetRename(1308915), markOfTheRavenCount), L["1308915_icon"])
+			self:ScheduleCallbackAt(1308915, nextMarkOfTheRavenTime, function() self:MarkOfTheRavenTimer() end)
 		end
 	end
 end

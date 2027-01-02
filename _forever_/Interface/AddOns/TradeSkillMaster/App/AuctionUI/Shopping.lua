@@ -501,6 +501,7 @@ function private.GetAlertThreshold(itemString)
 	return private.settings.buyoutConfirm and (CustomString.GetValue(private.settings.buyoutAlertSource, itemString) or 0) or nil
 end
 
+---@return ...any
 function private.GetSearchListFields(listType, index, ...)
 	local query = nil
 	if listType == "RECENT" then

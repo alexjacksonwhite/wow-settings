@@ -22,6 +22,9 @@ OperationLinkedAuctioningBidPercentInput._STATE_SCHEMA = OperationLinkedAuctioni
 	:AddDeferredUIElementField("input", "Input")
 	:Commit()
 
+---@event OperationLinkedAuctioningBidPercentInputAction
+---| "ACTION_VALUE_CHANGED"
+
 
 
 -- ============================================================================
@@ -78,6 +81,8 @@ end
 
 ---@param manager UIManager<OperationLinkedAuctioningBidPercentInputState>
 ---@param state OperationLinkedAuctioningBidPercentInputState
+---@param action OperationLinkedAuctioningBidPercentInputAction
+---@param ... params<OperationLinkedAuctioningBidPercentInputAction>
 function OperationLinkedAuctioningBidPercentInput.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_VALUE_CHANGED" then
 		local value = String.StrictMatchNumber(self._state.input:GetValue(), "^([0-9]+) *%%?$") / 100

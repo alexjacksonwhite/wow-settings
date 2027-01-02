@@ -563,8 +563,6 @@ function private.IsTSMAddon(str)
 	elseif strfind(str, "Master[\\/]Core[\\/]API.lua") then
 		-- ignore errors from public APIs
 		return nil
-	elseif strfind(str, "Master_AppHelper[\\/]") then
-		return "TradeSkillMaster_AppHelper"
 	elseif strfind(str, "lMaster[\\/]") then
 		return "TradeSkillMaster"
 	elseif strfind(str, "ster[\\/]Core[\\/]UI[\\/]") then

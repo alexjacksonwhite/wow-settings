@@ -61,6 +61,12 @@ AddonSettings.RegisterOnLoad(CraftingReports, function(db)
 		:SuppressActionLog("ACTION_UPDATE_MATS_CONTEXT")
 end)
 
+---@event CraftingReportsAction
+---| "ACTION_UPDATE_CRAFTS_CONTEXT"
+---| "ACTION_UPDATE_MATS_CONTEXT"
+---| "ACTION_UPDATE_QUEUE" -> craftString: string, change: number
+---| "ACTION_SHOW_MAT_DIALOG" -> itemString: string
+
 
 
 -- ============================================================================
@@ -211,6 +217,8 @@ end
 
 ---@param manager UIManager<CraftingReportsUIState>
 ---@param state CraftingReportsUIState
+---@param action CraftingReportsAction
+---@param ... params<CraftingReportsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_UPDATE_CRAFTS_CONTEXT" then
 		local name = String.Escape(strtrim(state.filterText))

@@ -82,8 +82,8 @@ BAGANATOR_CONFIG = {
 ["bag_icon_size"] = 37,
 ["bag_view_position"] = {
 "BOTTOMRIGHT",
--19.8896484375,
-128.4793090820313,
+-179.890380859375,
+113.4793472290039,
 },
 ["bag_view_show_bag_slots"] = false,
 ["bag_view_type"] = "category",
@@ -505,6 +505,10 @@ BAGANATOR_CONFIG = {
 ["priority"] = -1,
 ["showGroupPrefix"] = true,
 },
+["default_auto_equipment_sets"] = {
+["priority"] = -1,
+["showGroupPrefix"] = true,
+},
 ["default_consumable"] = {
 ["addedItems"] = {
 ["i:20746"] = true,
@@ -554,6 +558,7 @@ BAGANATOR_CONFIG = {
 ["i:8146"] = true,
 ["i:8165"] = true,
 ["i:8171"] = true,
+["i:8368"] = true,
 ["i:9296"] = true,
 },
 },

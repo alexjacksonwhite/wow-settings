@@ -24,6 +24,16 @@ MenuDialog._STATE_SCHEMA = MenuDialog._STATE_SCHEMA:Extend("MenuDialogState")
 	:Commit()
 MenuDialog:_AddActionScripts("OnRowClick", "OnRowDelete")
 
+---@event MenuDialogAction
+---| "ACTION_UPDATE_HEIGHT" -> listMaxHeight: number
+---| "ACTION_HANDLE_ROW_ENTER" -> id: string, hasChildren: boolean
+---| "ACTION_SET_CURRENT_ID" -> id: string
+---| "ACTION_SHOW_SUB_MENU"
+---| "ACTION_HANDLE_ROW_CLICK" -> id: string
+---| "ACTION_HANDLE_ROW_DELETE" -> id: string
+---| "ACTION_HANDLE_SUB_MENU_ROW_CLICK" -> menuDialog: MenuDialog, id1: string, id2?: string, id3?: string
+---| "ACTION_HANDLE_SUB_MENU_ROW_DELETE" -> menuDialog: MenuDialog, id1: string, id2?: string, id3?: string
+
 
 
 -- ============================================================================
@@ -122,6 +132,8 @@ end
 
 ---@param manager UIManager<MenuDialogState>
 ---@param state MenuDialogState
+---@param action MenuDialogAction
+---@param ... params<MenuDialogAction>
 function MenuDialog.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_UPDATE_HEIGHT" then
 		local listMaxHeight = ...

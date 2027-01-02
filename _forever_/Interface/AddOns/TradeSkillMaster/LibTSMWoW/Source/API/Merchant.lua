@@ -150,11 +150,6 @@ function Merchant.GetDefaultUIFrame()
 	return MerchantFrame
 end
 
----Updates the default UI frame.
-function Merchant.UpdateDefaultUIFrame()
-	MerchantFrame_Update()
-end
-
 ---Adds a tab after the default UI frame's own tabs (retail only).
 ---@param text string The text to display within the tab
 ---@param onClickHandler fun() The "OnClick" script handler

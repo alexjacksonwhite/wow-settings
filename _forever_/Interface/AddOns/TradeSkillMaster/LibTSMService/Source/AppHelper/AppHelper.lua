@@ -4,7 +4,8 @@
 --    All Rights Reserved - Detailed license information included with addon.     --
 -- ------------------------------------------------------------------------------ --
 
-local LibTSMService = select(2, ...).LibTSMService
+local ADDON_TABLE = select(2, ...)
+local LibTSMService = ADDON_TABLE.LibTSMService
 local AppHelper = LibTSMService:Init("AppHelper")
 local Auction = LibTSMService:Include("Auction")
 local ErrorHandler = LibTSMService:Include("Debug.ErrorHandler")
@@ -17,11 +18,11 @@ local BinarySearch = LibTSMService:From("LibTSMUtil"):Include("Util.BinarySearch
 local ExecutionTime = LibTSMService:From("LibTSMUtil"):Include("Util.ExecutionTime")
 local Hash = LibTSMService:From("LibTSMUtil"):Include("Util.Hash")
 local Log = LibTSMService:From("LibTSMUtil"):Include("Util.Log")
-local Addon = LibTSMService:From("LibTSMWoW"):Include("API.Addon")
 local SessionInfo = LibTSMService:From("LibTSMWoW"):Include("Util.SessionInfo")
 local private = {
 	altAuctionDBRealm = nil,
 	dataLoadCallback = nil,
+	pendingData = {}, ---@type AppHelperPendingData[]
 	-- The addon has historically had the game version as a suffix, whereas the app data has it as a prefix, so we store both
 	addonRegion = nil,
 	appDataRegion = nil,
@@ -34,8 +35,6 @@ local private = {
 	groupImportResults = nil, ---@type table<string,AppGroupImportResultInfo>!
 }
 local DATA_STATUS = EnumType.New("APP_HELPER_DATA_STATUS", {
-	APP_HELPER_NOT_ENABLED = EnumType.NewValue(),
-	APP_NOT_RUN = EnumType.NewValue(),
 	DATA_OLD = EnumType.NewValue(),
 	LOADED = EnumType.NewValue(),
 })
@@ -63,7 +62,12 @@ local GROUP_IMPORT_RESULTS = {
 local MAX_ANALYTICS_AGE = 14 * 24 * 60 * 60 -- 2 weeks
 local MIN_GROUP_IMPORT_RESULT_AGE = 7 * 24 * 60 * 60
 local MAX_FULL_SCAN_AGE = 12 * 60 * 60 -- 12 hours
-local APP_DB_GLOBAL_NAME = "TradeSkillMaster_AppHelperDB"
+local APP_DB_GLOBAL_NAME = "TradeSkillMasterAppDB"
+
+---@class AppHelperPendingData
+---@field tag string
+---@field realmOrRegion string
+---@field data string
 
 ---@class AppInfo
 ---@field news AppInfoNewsEntry[]
@@ -102,76 +106,15 @@ local APP_DB_GLOBAL_NAME = "TradeSkillMaster_AppHelperDB"
 
 
 -- ============================================================================
--- Global Function
+-- App Data Loading
 -- ============================================================================
 
-function TSM_APPHELPER_LOAD_DATA(tag, realmOrRegion, data)
+function ADDON_TABLE.LoadAppData(tag, realmOrRegion, data) ---@diagnostic disable-line: unused-function
 	if type(tag) ~= "string" or type(realmOrRegion) ~= "string" or type(data) ~= "string" then
 		Log.Err("Unknown AppHelper data: %s, %s, %s", strsub(tostring(tag), 1, 20), strsub(tostring(realmOrRegion), 1, 20), strsub(tostring(data), 1, 20))
 		return
 	end
-	if tag == "APP_INFO" and realmOrRegion == "Global" then
-		if private.appInfo then
-			Log.Err("Duplicate app info")
-			return
-		end
-		Log.Info("Got app info")
-
-		-- Load the app info
-		private.appInfo = assert(loadstring(data))()
-		assert(private.appInfo)
-		for _, key in ipairs(APP_INFO_REQUIRED_KEYS) do
-			assert(private.appInfo[key])
-		end
-
-		-- Clean up the news content strings
-		for _, info in ipairs(private.appInfo.news) do
-			-- For some reason the data is missing a few newlines before bold headings, so add one
-			info.content = gsub(info.content, "(<strong>)", "\n\n%1")
-			info.content = gsub(info.content, "<br%s+/>", "\n")
-			info.content = gsub(info.content, "<strong>(.-)</strong>", "%1")
-			info.content = gsub(info.content, "<a href='.-'>(.-)</a>", "%1")
-			info.content = gsub(info.content, "&#8211;", "-")
-			info.content = gsub(info.content, "&#8216;", "'")
-		end
-	elseif AUCTIONDB_REALM_TAGS[tag] or AUCTIONDB_REGION_TAGS[tag] or AUCTIONDB_COMMODITY_TAGS[tag] then
-		private.auctionDBData = private.auctionDBData or {
-			realm = {},
-			region = {},
-			commodity = {},
-			altRealm = {},
-		}
-		if AUCTIONDB_REALM_TAGS[tag] and private.IsCurrentRealm(realmOrRegion) then
-			private.StoreAuctionDBData(private.auctionDBData.realm, tag, data, "realm")
-		elseif AUCTIONDB_REALM_TAGS[tag] and private.IsRealm(realmOrRegion, private.altAuctionDBRealm) then
-			private.altRealms[realmOrRegion] = true
-			private.StoreAuctionDBData(private.auctionDBData.altRealm, tag, data, "alt realm")
-		elseif AUCTIONDB_REGION_TAGS[tag] and realmOrRegion == private.appDataRegion then
-			private.StoreAuctionDBData(private.auctionDBData.region, tag, data, "region")
-		elseif AUCTIONDB_COMMODITY_TAGS[tag] and realmOrRegion == private.appDataRegion then
-			private.StoreAuctionDBData(private.auctionDBData.commodity, tag, data, "commodity")
-		else
-			Log.Info("Ignoring AuctionDB data (%s) for '%s'", tag, realmOrRegion)
-			if AUCTIONDB_REALM_TAGS[tag] then
-				private.altRealms[realmOrRegion] = true
-			end
-		end
-	elseif tag == "SHOPPING_SEARCHES" then
-		if not private.IsCurrentRealm(realmOrRegion) then
-			Log.Info("Ignoring Shopping data for '%s'", realmOrRegion)
-			private.altRealms[realmOrRegion] = true
-			return
-		elseif private.shoppingData then
-			Log.Err("Duplicate Shopping data")
-			return
-		end
-		private.shoppingData = data
-		Log.Info("Got Shopping data")
-	elseif tag == "GROUP_IMPORTS" then
-		private.LoadGroupImports(data)
-	else
-		Log.Err("Unknown AppHelper data: %s, %s", strsub(tag, 1, 25), strsub(realmOrRegion, 1, 25))
-	end
+	tinsert(private.pendingData, { tag = tag, realmOrRegion = realmOrRegion, data = data })
 end
 
 
@@ -232,6 +175,10 @@ function AppHelper.Configure(altAuctionDBRealm, groupImportResults, dataLoadCall
 	private.altAuctionDBRealm = altAuctionDBRealm
 	private.groupImportResults = groupImportResults
 	private.dataLoadCallback = dataLoadCallback
+	for _, info in ipairs(private.pendingData) do
+		private.ProcessData(info.tag, info.realmOrRegion, info.data)
+	end
+	wipe(private.pendingData)
 end
 
 ---Gets the latest app message.
@@ -322,21 +269,78 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.HandleLogin()
-	TSM_APPHELPER_LOAD_DATA = function(tag)
-		Log.Err("Got late app data: %s", tag)
+---@param tag string
+---@param realmOrRegion string
+---@param data string
+function private.ProcessData(tag, realmOrRegion, data)
+	if tag == "APP_INFO" and realmOrRegion == "Global" then
+		if private.appInfo then
+			Log.Err("Duplicate app info")
+			return
+		end
+		Log.Info("Got app info")
+
+		-- Load the app info
+		private.appInfo = assert(loadstring(data))()
+		assert(private.appInfo)
+		for _, key in ipairs(APP_INFO_REQUIRED_KEYS) do
+			assert(private.appInfo[key])
+		end
+
+		-- Clean up the news content strings
+		for _, info in ipairs(private.appInfo.news) do
+			-- For some reason the data is missing a few newlines before bold headings, so add one
+			info.content = gsub(info.content, "(<strong>)", "\n\n%1")
+			info.content = gsub(info.content, "<br%s+/>", "\n")
+			info.content = gsub(info.content, "<strong>(.-)</strong>", "%1")
+			info.content = gsub(info.content, "<a href='.-'>(.-)</a>", "%1")
+			info.content = gsub(info.content, "&#8211;", "-")
+			info.content = gsub(info.content, "&#8216;", "'")
+		end
+	elseif AUCTIONDB_REALM_TAGS[tag] or AUCTIONDB_REGION_TAGS[tag] or AUCTIONDB_COMMODITY_TAGS[tag] then
+		private.auctionDBData = private.auctionDBData or {
+			realm = {},
+			region = {},
+			commodity = {},
+			altRealm = {},
+		}
+		if AUCTIONDB_REALM_TAGS[tag] and private.IsCurrentRealm(realmOrRegion) then
+			private.StoreAuctionDBData(private.auctionDBData.realm, tag, data, "realm")
+		elseif AUCTIONDB_REALM_TAGS[tag] and private.IsRealm(realmOrRegion, private.altAuctionDBRealm) then
+			private.altRealms[realmOrRegion] = true
+			private.StoreAuctionDBData(private.auctionDBData.altRealm, tag, data, "alt realm")
+		elseif AUCTIONDB_REGION_TAGS[tag] and realmOrRegion == private.appDataRegion then
+			private.StoreAuctionDBData(private.auctionDBData.region, tag, data, "region")
+		elseif AUCTIONDB_COMMODITY_TAGS[tag] and realmOrRegion == private.appDataRegion then
+			private.StoreAuctionDBData(private.auctionDBData.commodity, tag, data, "commodity")
+		else
+			Log.Info("Ignoring AuctionDB data (%s) for '%s'", tag, realmOrRegion)
+			if AUCTIONDB_REALM_TAGS[tag] then
+				private.altRealms[realmOrRegion] = true
+			end
+		end
+	elseif tag == "SHOPPING_SEARCHES" then
+		if not private.IsCurrentRealm(realmOrRegion) then
+			Log.Info("Ignoring Shopping data for '%s'", realmOrRegion)
+			private.altRealms[realmOrRegion] = true
+			return
+		elseif private.shoppingData then
+			Log.Err("Duplicate Shopping data")
+			return
+		end
+		private.shoppingData = data
+		Log.Info("Got Shopping data")
+	elseif tag == "GROUP_IMPORTS" then
+		private.LoadGroupImports(data)
+	else
+		Log.Err("Unknown AppHelper data: %s, %s", strsub(tag, 1, 25), strsub(realmOrRegion, 1, 25))
 	end
+end
+
+function private.HandleLogin()
 	private.PruneGroupImportResults()
 
-	if not Addon.IsInstalled("TradeSkillMaster_AppHelper") then
-		return true
-	elseif not Addon.IsEnabled("TradeSkillMaster_AppHelper") then
-		-- TSM_AppHelper is disabled
-		private.dataLoadCallback(DATA_STATUS.APP_HELPER_NOT_ENABLED)
-		return true
-	elseif not private.appInfo or not private.appInfo.lastSync then
-		-- The app hasn't run yet or isn't pointing at the right WoW directory
-		private.dataLoadCallback(DATA_STATUS.APP_NOT_RUN)
+	if not private.appInfo then
 		return true
 	end
 
@@ -426,7 +430,7 @@ function private.IsRealm(realm, targetRealm)
 end
 
 function private.SaveAppData()
-	if not Addon.IsInstalled("TradeSkillMaster_AppHelper") or not Addon.IsEnabled("TradeSkillMaster_AppHelper") then
+	if not private.appInfo then
 		return
 	end
 

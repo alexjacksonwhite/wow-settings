@@ -138,7 +138,7 @@ function Operation.RegisterType(operationType)
 end
 
 ---Creates a new DB query.
----@return DatabaseQuery
+---@return DatabaseQuery<OPERATIONS>
 function Operation.NewQuery()
 	return private.db:NewOwnedQuery()
 end

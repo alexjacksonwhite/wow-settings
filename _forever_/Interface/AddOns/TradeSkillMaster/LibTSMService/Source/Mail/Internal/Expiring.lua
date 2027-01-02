@@ -7,10 +7,14 @@
 local LibTSMService = select(2, ...).LibTSMService
 local Expiring = LibTSMService:InitInternal("Mail.Expiring")
 local Scanner = LibTSMService:Include("Mail.Scanner")
+local AuctionExpiring = LibTSMService:Include("Auction.Expiring")
 local CallbackRegistry = LibTSMService:From("LibTSMUtil"):IncludeClassType("CallbackRegistry")
+local Inbox = LibTSMService:From("LibTSMWoW"):Include("API.Inbox")
+local DefaultUI = LibTSMService:From("LibTSMWoW"):Include("UI.DefaultUI")
 local SessionInfo = LibTSMService:From("LibTSMWoW"):Include("Util.SessionInfo")
 local private = {
 	expiringStorage = nil,
+	expiredMailCheckTime = 0,
 	callbacks = CallbackRegistry.NewList(),
 }
 
@@ -25,6 +29,7 @@ local private = {
 function Expiring.Load(expiringData)
 	private.expiringStorage = expiringData
 	Scanner.RegisterMailCallback(private.HandleMailCallback)
+	DefaultUI.RegisterMailVisibleCallback(private.HandleMailVisible, true)
 end
 
 ---Registers a callback for when the expiring time changes.
@@ -39,6 +44,10 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
+function private.HandleMailVisible()
+	private.expiredMailCheckTime = LibTSMService.GetTime()
+end
+
 function private.HandleMailCallback()
 	-- Update the expiration time
 	local nextExpiration = Scanner.NewMailQuery()
@@ -50,4 +59,16 @@ function private.HandleMailCallback()
 	local playerName = SessionInfo.GetCharacterName()
 	private.expiringStorage[playerName] = nextExpiration and floor(LibTSMService.GetTime() + (nextExpiration * 24 * 60 * 60)) or nil
 	private.callbacks:CallAll()
+
+	local numExpiredAuctions = Scanner.NewMailQuery()
+		:AutoRelease()
+		:Equal("type", Inbox.MAIL_TYPE.EXPIRE.AUCTION)
+		:Count()
+	local numItems, totalItems = Inbox.GetNumItems()
+	if numExpiredAuctions > 0 then
+		private.expiredMailCheckTime = LibTSMService.GetTime()
+		AuctionExpiring.HandleExpiredMail()
+	elseif numItems >= totalItems then
+		AuctionExpiring.HandleNoExpiredMail(private.expiredMailCheckTime)
+	end
 end

@@ -71,6 +71,11 @@ local COL_INFO = {
 	},
 }
 
+---@class LedgerInventoryRow: LEDGER_INVENTORY
+---@field totalValue number
+---@field name string
+---@field groupPath string
+
 
 
 -- ============================================================================
@@ -87,11 +92,12 @@ local LedgerInventoryScrollTable = UIElements.Define("LedgerInventoryScrollTable
 
 function LedgerInventoryScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<LedgerInventoryRow>!
 	self._customSourceItemStringDataCol = "item_tooltip"
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<LedgerInventoryRow> The query object
 ---@return self
 function LedgerInventoryScrollTable:SetQuery(query)
 	query:ResetFilters()
@@ -101,7 +107,7 @@ end
 
 ---Sets the filters.
 ---@param name? string Name filter
----@param group? string[] Group filter
+---@param group? table<string,boolean> Group filter
 ---@return self
 function LedgerInventoryScrollTable:SetFilters(name, group)
 	self._query:ResetFilters()

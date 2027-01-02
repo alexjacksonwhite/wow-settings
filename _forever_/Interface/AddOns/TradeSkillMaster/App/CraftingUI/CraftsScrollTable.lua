@@ -77,6 +77,12 @@ local COL_INFO = {
 	},
 }
 
+---@class CraftsScrollTableRow: CraftingCraftRow
+---@field bagQuantity number
+---@field auctionQuantity number
+---@field firstOperation string
+---@field itemName string
+
 
 
 -- ============================================================================
@@ -94,11 +100,12 @@ CraftsScrollTable:_AddActionScripts("OnQueueChanged")
 
 function CraftsScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<CraftsScrollTableRow>!
 	self._customSourceItemStringDataCol = "craftName_tooltip"
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<CraftsScrollTableRow> The query object
 ---@return self
 function CraftsScrollTable:SetQuery(query)
 	query:ResetFilters()
@@ -145,8 +152,8 @@ function CraftsScrollTable.__protected:_HandleQueryUpdate()
 		tinsert(self._data.craftName, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or name))
 		tinsert(self._data.craftName_tooltip, itemString)
 		tinsert(self._data.operation, firstOperation)
-		tinsert(self._data.bags, bagQuantity or "0")
-		tinsert(self._data.ah, auctionQuantity or "0")
+		tinsert(self._data.bags, bagQuantity)
+		tinsert(self._data.ah, auctionQuantity)
 		tinsert(self._data.craftingCost, self.DEFERRED_DATA)
 		tinsert(self._data.itemValue, self.DEFERRED_DATA)
 		tinsert(self._data.profit, self.DEFERRED_DATA)

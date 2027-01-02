@@ -495,7 +495,7 @@ end
 ---Adds a tooltip region which overlays an existing element.
 ---@param key string The key which identifies the tooltip region
 ---@param element FontStringExtended|TextureExtended The element to overlay
----@param dataFunc fun(dataIndex: number, key: string): number|string|function|nil, boolean? The function to get the tooltip data
+---@param dataFunc fun(dataIndex: number, key: string): number|string|function|nil, boolean?, number? The function to get the tooltip data
 function ListRow:AddTooltipRegion(key, element, dataFunc)
 	self:AddMouseRegion(key, element, dataFunc)
 end
@@ -503,7 +503,7 @@ end
 ---Adds a tooltip region which overlays an existing element.
 ---@param key string The key which identifies the tooltip region
 ---@param element FontStringExtended|TextureExtended The element to overlay
----@param tooltipFunc fun(dataIndex: number, key: string): number|string|function|nil, boolean? The function to get the tooltip data
+---@param tooltipFunc fun(dataIndex: number, key: string): number|string|function|nil, boolean?, number? The function to get the tooltip data
 ---@param clickFunc? fun(mouseButton: string, dataIndex: number, key: string) The function to handle clicks
 function ListRow:AddMouseRegion(key, element, tooltipFunc, clickFunc)
 	assert(tooltipFunc)

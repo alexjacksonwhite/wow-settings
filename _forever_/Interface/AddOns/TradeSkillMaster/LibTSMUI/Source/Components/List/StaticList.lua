@@ -90,6 +90,7 @@ end
 -- Abstract Class Methods
 -- ============================================================================
 
+---@param row ListRow
 function StaticList.__abstract:_HandleRowDraw(row)
 	-- Must be implemented by subclass
 end
@@ -145,26 +146,35 @@ function StaticList.__protected:_DrawRows(startRowIndex, endRowIndex)
 	end
 end
 
+---@param row ListRow
 function StaticList.__protected:_HandleRowAcquired(row)
 	-- Do nothing if not implemented by the subclass
 end
 
+---@param row ListRow
 function StaticList.__protected:_HandleRowEnter(row)
 	-- Do nothing if not implemented by the subclass
 end
 
+---@param row ListRow
 function StaticList.__protected:_HandleRowLeave(row)
 	-- Do nothing if not implemented by the subclass
 end
 
+---@param row ListRow
+---@param mouseButton string
 function StaticList.__protected:_HandleRowClick(row, mouseButton)
 	-- Do nothing if not implemented by the subclass
 end
 
+---@param row ListRow
+---@param mouseButton string
 function StaticList.__protected:_HandleRowDoubleClick(row, mouseButton)
 	-- Do nothing if not implemented by the subclass
 end
 
+---@param row ListRow
+---@param mouseButton string
 function StaticList.__protected:_HandleRowMouseDown(row, mouseButton)
 	-- Do nothing if not implemented by the subclass
 end
@@ -196,6 +206,8 @@ function StaticList.__private:_UpdateRowBackground(color)
 	end
 end
 
+---@param row ListRow
+---@param event string
 function StaticList.__private:_HandleRowFrameEvent(row, event, ...)
 	if event == "OnEnter" then
 		local focus = GetMouseFoci()[1]

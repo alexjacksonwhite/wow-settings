@@ -37,6 +37,10 @@ CustomSourceEditDialog._STATE_SCHEMA = CustomSourceEditDialog._STATE_SCHEMA:Exte
 	:AddNumberField("formatSelection", 1)
 	:Commit()
 
+---@event CustomSourceEditDialogAction
+---| "ACTION_HANDLE_NAME_CHANGE"
+---| "ACTION_HANDLE_NAME_VALIDATION_CHANGE"
+
 
 
 -- ============================================================================
@@ -125,6 +129,8 @@ end
 
 ---@param manager UIManager<CustomSourceEditDialogState>
 ---@param state CustomSourceEditDialogState
+---@param action CustomSourceEditDialogAction
+---@param ... params<CustomSourceEditDialogAction>
 function CustomSourceEditDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_NAME_CHANGE" then
 		state.newName = state.nameInput:GetValue()

@@ -107,7 +107,7 @@ function addonTable.Display.NameplateMixin:ApplyPixelPerfectSizing(force)
     end
   end
   if self.aurasInfo and not addonTable.Constants.IsSecretsActive then
-    self:AnchorAurasLegacy(self.aurasInfo, self.mapping)
+    self:AnchorAuras(self.aurasInfo, self.mapping)
   end
   self.lastScale = self:GetEffectiveScale()
 end
@@ -138,6 +138,9 @@ function addonTable.Display.NameplateMixin:InitializeWidgets(design, scaleOffset
   local auraFrames
   if addonTable.Constants.IsSecretsActive then
     auraFrames = self.AurasManager
+    self.BuffDisplay:ClearAllPoints()
+    self.DebuffDisplay:ClearAllPoints()
+    self.CrowdControlDisplay:ClearAllPoints()
     self.AurasManager:AssignDetails(self, self.aurasInfo)
   else
     auraFrames = {
@@ -146,6 +149,7 @@ function addonTable.Display.NameplateMixin:InitializeWidgets(design, scaleOffset
       crowdControl = self.CrowdControlDisplay,
     }
     for key, details in pairs(self.aurasInfo) do
+      auraFrames[key]:ClearAllPoints()
       auraFrames[key].details = details
     end
   end

@@ -84,6 +84,23 @@ CraftDetails._STATE_SCHEMA = CraftDetails._STATE_SCHEMA:Extend("CraftDetailsStat
 	:Commit()
 CraftDetails:_AddActionScripts("OnQueueButtonClick", "OnCraftButtonMouseDown", "OnCraftButtonClick")
 
+---@event CraftDetailsAction
+---| "ACTION_HANDLE_ITEM_CLICKED"
+---| "ACTION_SHOW_QUANTITY_DIALOG"
+---| "ACTION_HIDE_QUALITY_DIALOG"
+---| "ACTION_HANDLE_QUALITY_CHANGED" -> craftString: string, concentration: number
+---| "ACTION_HANDLE_USE_CONCENTRATION_CHANGED"
+---| "ACTION_HANDLE_RANK_CHANGED"
+---| "ACTION_HANDLE_ITEM_SELECTED_CHANGED"
+---| "ACTION_SET_RECIPE_STRING" -> recipeString: string
+---| "ACTION_SET_MAX_QUANTITY"
+---| "ACTION_PREPARE_CRAFT"
+---| "ACTION_PREPARE_CRAFT_VELLUM"
+---| "ACTION_CRAFT"
+---| "ACTION_CRAFT_VELLUM"
+---| "ACTION_SEND_CRAFT_BUTTON_ACTION_SCRIPT" -> actionScript: string, isVellum: boolean
+---| "ACTION_HANDLE_QUEUE_BUTTON_CLICKED"
+
 
 
 -- ============================================================================
@@ -390,6 +407,8 @@ end
 
 ---@param manager UIManager<CraftDetailsState>
 ---@param state CraftDetailsState
+---@param action CraftDetailsAction
+---@param ... params<CraftDetailsAction>
 function CraftDetails.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_ITEM_CLICKED" then
 		assert(state.craftString)

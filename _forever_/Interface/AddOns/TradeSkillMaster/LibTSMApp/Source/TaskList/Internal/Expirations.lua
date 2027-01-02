@@ -115,7 +115,8 @@ function private.PopulateTasks()
 	end
 
 	-- Expired auctions
-	for character, expTime in pairs(private.settings.expiringAuction) do
+	local currentTime = LibTSMApp.GetTime()
+	for character, expireTimes in pairs(private.settings.expiringAuction) do
 		local task = private.expiredAuctionTasks["ExpiredAuctions"]
 		if not task then
 			task = private.auctionTaskPool:Get()
@@ -123,12 +124,11 @@ function private.PopulateTasks()
 			private.expiredAuctionTasks["ExpiredAuctions"] = task
 		end
 
-		local expiration = floor(expTime - LibTSMApp.GetTime()) / 24 / 60 / 60
-		if expiration > 0 then
-			minPendingCooldown = min(minPendingCooldown, expiration * 24 * 60 * 60)
-		else
-			if not task:HasCharacter(character) then
-				task:AddCharacter(character, expiration)
+		for expireTime in pairs(expireTimes) do
+			if expireTime > currentTime then
+				minPendingCooldown = min(minPendingCooldown, expireTime - currentTime)
+			elseif not task:HasCharacter(character) then
+				task:AddCharacter(character, (expireTime - currentTime) / 24 / 60 / 60)
 			end
 		end
 	end

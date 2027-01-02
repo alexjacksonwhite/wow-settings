@@ -79,5 +79,7 @@ AllTheThings: disabled
 InFlight: disabled
 LittleWigs_Forever: enabled
 MountJournalEnhanced: disabled
-ForeverAppearanceBrowser: disabled
+ForeverAppearanceBrowser: enabled
 BigWigs_Forever: enabled
+Wuber: enabled
+QuestChain: enabled

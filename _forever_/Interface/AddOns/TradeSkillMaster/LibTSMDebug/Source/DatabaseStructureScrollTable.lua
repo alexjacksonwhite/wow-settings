@@ -56,6 +56,7 @@ local DatabaseStructureScrollTable = UIElements.Define("DatabaseStructureScrollT
 
 function DatabaseStructureScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<DEBUG_INFO_FIELD>!
 end
 
 function DatabaseStructureScrollTable:Acquire()
@@ -71,7 +72,7 @@ function DatabaseStructureScrollTable:SetSettings()
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<DEBUG_INFO_FIELD> The query object
 ---@return self
 function DatabaseStructureScrollTable:SetQuery(query)
 	return self:_SetSortedQuery(query, true)

@@ -99,7 +99,7 @@ function Gathering.SetContextChangedCallback(callback)
 end
 
 ---Creates a query.
----@return DatabaseQuery
+---@return DatabaseQuery<GATHERING_MATS>
 function Gathering.CreateQuery()
 	return private.db:NewOwnedQuery()
 end
@@ -334,27 +334,19 @@ function private.UpdateDB()
 						assert(craftString)
 						local numToCraft = ceil(prevNumNeed / Crafting.GetNumResult(craftString))
 						for _, intMatItemString, intMatQuantity in Crafting.MatIterator(craftString) do
+							if not updateTemp.matsNumHave[intMatItemString] then
+								updateTemp.matsNumHave[intMatItemString] = private.GetCrafterInventoryQuantity(intMatItemString)
+								updateTemp.matsNumHaveExtra[intMatItemString] = updateTemp.matsNumHave[intMatItemString]
+							end
 							local intMatNumNeed, numUsed = private.HandleNumHave(intMatItemString, numToCraft * intMatQuantity, updateTemp.matsNumHaveExtra[intMatItemString] or 0)
 							if numUsed > 0 then
 								updateTemp.matsNumHaveExtra[intMatItemString] = updateTemp.matsNumHaveExtra[intMatItemString] - numUsed
 							end
 							if intMatNumNeed > 0 then
-								if not updateTemp.matsNumNeed[intMatItemString] then
-									local intMatNumHave = private.GetCrafterInventoryQuantity(intMatItemString)
-									if intMatNumNeed > intMatNumHave then
-										updateTemp.matsNumHave[intMatItemString] = intMatNumHave
-										updateTemp.matsNumNeed[intMatItemString] = intMatNumNeed - intMatNumHave
-										tinsert(updateTemp.matQueue, intMatItemString)
-									elseif intMatNumHave > intMatNumNeed then
-										updateTemp.matsNumHaveExtra[intMatItemString] = intMatNumHave - intMatNumNeed
-									end
-								else
-									updateTemp.matsNumNeed[intMatItemString] = (updateTemp.matsNumNeed[intMatItemString] or 0) + intMatNumNeed
-									if updateTemp.matSourceList[intMatItemString] then
-										-- already processed this item, so queue it again
-										tinsert(updateTemp.matQueue, intMatItemString)
-									end
+								if not updateTemp.matsNumNeed[intMatItemString] or updateTemp.matSourceList[intMatItemString] then
+									tinsert(updateTemp.matQueue, intMatItemString)
 								end
+								updateTemp.matsNumNeed[intMatItemString] = (updateTemp.matsNumNeed[intMatItemString] or 0) + intMatNumNeed
 							end
 						end
 					end
@@ -391,10 +383,10 @@ function private.ProcessSource(itemString, numNeed, source, sourceList)
 		end
 	elseif source == "bank" then
 		local bankQuantity = BagTracking.GetBankQuantity(itemString)
-		if bankQuantity > 0 then
+		if bankQuantity > 0 and not private.HasSource(sourceList, "bank") then
 			bankQuantity = min(numNeed, bankQuantity)
 			tinsert(sourceList, "bank/"..bankQuantity.."/")
-			return 0
+			return numNeed - bankQuantity
 		end
 	elseif source == "vendor" then
 		if VendorBuy.Get(itemString) then
@@ -442,7 +434,7 @@ function private.ProcessSource(itemString, numNeed, source, sourceList)
 					return 0
 				end
 			end
-			if bankQuantity > 0 then
+			if bankQuantity > 0 and not private.HasSource(sourceList, "bank") then
 				bankQuantity = min(numNeed, bankQuantity)
 				tinsert(sourceList, "bank/"..bankQuantity.."/")
 				numNeed = numNeed - bankQuantity
@@ -567,6 +559,15 @@ function private.ProcessSource(itemString, numNeed, source, sourceList)
 		error("Unknown source: "..tostring(source))
 	end
 	return numNeed
+end
+
+function private.HasSource(sourceList, source)
+	for _, sourceStr in ipairs(sourceList) do
+		if strmatch(sourceStr, "^[^/]+") == source then
+			return true
+		end
+	end
+	return false
 end
 
 function private.GetCrafterInventoryQuantity(itemString)

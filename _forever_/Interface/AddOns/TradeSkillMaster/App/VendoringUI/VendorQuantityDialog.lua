@@ -34,6 +34,12 @@ VendorQuantityDialog._STATE_SCHEMA = VendorQuantityDialog._STATE_SCHEMA:Extend("
 	:AddBooleanField("quantityInputValid", true)
 	:Commit()
 
+---@event VendorQuantityDialogAction
+---| "ACTION_UPDATE_QUANTITY"
+---| "ACTION_CLICK_PURCHASE"
+---| "ACTION_SET_MAX_QUANTITY"
+---| "ACTION_PURCHASE"
+
 
 
 -- ============================================================================
@@ -162,6 +168,8 @@ end
 
 ---@param manager UIManager<VendorQuantityDialogState>
 ---@param state VendorQuantityDialogState
+---@param action VendorQuantityDialogAction
+---@param ... params<VendorQuantityDialogAction>
 function VendorQuantityDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_UPDATE_QUANTITY" then
 		state.quantity = state.quantityInput:GetValue()

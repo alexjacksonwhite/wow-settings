@@ -65,6 +65,10 @@ local COL_INFO = {
 	},
 }
 
+---@class LedgerResaleRow: TransactionsSummaryRow
+---@field name string
+---@field quality number
+
 
 
 -- ============================================================================
@@ -82,11 +86,12 @@ LedgerResaleScrollTable:_AddActionScripts("OnItemRowClick")
 
 function LedgerResaleScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<LedgerResaleRow>!
 	self._customSourceItemStringDataCol = "item_tooltip"
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<LedgerResaleRow> The query object
 ---@return self
 function LedgerResaleScrollTable:SetQuery(query)
 	query:ResetFilters()
@@ -94,7 +99,7 @@ function LedgerResaleScrollTable:SetQuery(query)
 end
 
 ---Sets the filters.
----@param quality? string[] Quality filter
+---@param quality? table<number,boolean> Quality filter
 ---@return self
 function LedgerResaleScrollTable:SetFilters(quality)
 	self._query:ResetFilters()

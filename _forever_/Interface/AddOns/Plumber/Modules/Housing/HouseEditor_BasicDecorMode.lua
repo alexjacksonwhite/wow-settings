@@ -1,7 +1,13 @@
 local _, addon = ...
+
+
+-- Copy/paste decor became native in 12.2.0. Decor size is also shown on the tooltip when pressing Ctrl.
+if addon.IS_12_2_0 then return; end
+
+
 local L = addon.L;
 local API = addon.API;
-local Housing = addon.Housing;  --Housing.HouseEditorController
+local Housing = addon.Housing; ---@class PlumberHousingAPI
 
 
 local C_HousingDecor = C_HousingDecor;
@@ -258,7 +264,40 @@ do
 		local decorID = self.decorInstanceInfo.decorID;
 		if decorID then
 			local entryInfo = GetCatalogDecorInfo(decorID)
-			return entryInfo and entryInfo.entryID
+			if entryInfo and entryInfo.entryID then
+				local variantInfos = C_HousingCatalog.GetAllVariantInfosForEntry(entryInfo.entryID);
+				if variantInfos then
+					-- Prefer to find an available item in the storage with the identical dyes
+					-- Convert a dyeSlots (table) into string.
+					local function SerializeDyeSlots(dyeSlots)
+						local result = "";
+						if dyeSlots then
+							for _, slot in ipairs(dyeSlots) do
+								result = result .. slot.ID;
+							end
+						end
+						return result;
+					end
+
+					local currentDye = SerializeDyeSlots(self.decorInstanceInfo.dyeSlots);
+					local firstAvailableEntry;
+
+					for _, info in ipairs(variantInfos) do
+						if info.numStored > 0 then
+							if not firstAvailableEntry then
+								firstAvailableEntry = info.entryVariantID;
+							end
+
+							local dye = SerializeDyeSlots(info.dyeSlots);
+							if dye == currentDye then
+								return info.entryVariantID;
+							end
+						end
+					end
+
+					return firstAvailableEntry;
+				end
+			end
 		end
 	end
 

@@ -42,6 +42,17 @@ MailContentsFrame._STATE_SCHEMA = MailContentsFrame._STATE_SCHEMA:Extend("MailCo
 	:Commit()
 MailContentsFrame:_AddActionScripts("OnMailClosed", "OnReply")
 
+---@event MailContentsFrameAction
+---| "ACTION_BACK_BUTTON_CLICKED"
+---| "ACTION_COPY_LETTER"
+---| "ACTION_HANDLE_ITEM_CLICKED" -> index: number, itemIndex: number
+---| "ACTION_TAKE_ITEM" -> itemIndex: number
+---| "ACTION_TAKE_ALL"
+---| "ACTION_AUTO_LOOT_MAIL"
+---| "ACTION_REPORT_SPAM"
+---| "ACTION_REPLY"
+---| "ACTION_DELETE"
+
 
 
 -- ============================================================================
@@ -51,7 +62,7 @@ MailContentsFrame:_AddActionScripts("OnMailClosed", "OnReply")
 function MailContentsFrame:__init()
 	self.__super:__init()
 	self._childManager = self:_CreateUIManager(self:__closure("_ActionHandler"))
-	self._itemsQuery = nil ---@type DatabaseQuery!
+	self._itemsQuery = nil ---@type DatabaseQuery<MAIL_TRACKING_INBOX_ITEMS>!
 end
 
 function MailContentsFrame:Acquire()
@@ -264,6 +275,8 @@ end
 
 ---@param manager UIManager<MailContentsFrameState>
 ---@param state MailContentsFrameState
+---@param action MailContentsFrameAction
+---@param ... params<MailContentsFrameAction>
 function MailContentsFrame.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_BACK_BUTTON_CLICKED" then
 		self:_SendActionScript("OnMailClosed")

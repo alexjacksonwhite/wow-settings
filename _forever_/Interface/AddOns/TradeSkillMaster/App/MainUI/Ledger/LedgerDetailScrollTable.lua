@@ -60,6 +60,9 @@ local ACTIVITY_TYPE_LOOKUP = { ---@type table<LedgerTransactionType,string>
 ---@alias LedgerDetailScrollTableDeleteValidateFunc fun(uuid: number): boolean
 ---@alias LedgerDetailScrollTableDeleteFunc fun(uuid: number)
 
+---@class LedgerDetailRow: TransactionsRow
+---@field totalPrice number
+
 
 
 -- ============================================================================
@@ -76,6 +79,7 @@ local LedgerDetailScrollTable = UIElements.Define("LedgerDetailScrollTable", "Sc
 
 function LedgerDetailScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<LedgerDetailRow>!
 	self._deleteValidateFunc = nil ---@type LedgerDetailScrollTableDeleteValidateFunc!
 	self._deleteFunc = nil ---@type LedgerDetailScrollTableDeleteFunc!
 end
@@ -87,7 +91,7 @@ function LedgerDetailScrollTable:Release()
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<LedgerDetailRow> The query object
 ---@return self
 function LedgerDetailScrollTable:SetQuery(query)
 	return self:_SetSortedQuery(query, true)

@@ -54,8 +54,8 @@ local DashboardFeed = UIElements.Define("DashboardFeed", "FlexList")
 
 function DashboardFeed:__init()
 	self.__super:__init()
-	self._query = nil ---@type DatabaseQuery!
-	self._lineQuery = nil ---@type DatabaseQuery!
+	self._query = nil ---@type DatabaseQuery<ACTIVITY_LOG>!
+	self._lineQuery = nil ---@type DatabaseQuery<ACTIVITY_LOG_LINE>!
 	self._news = {} ---@type AppInfoNewsEntry[]
 	self._emptyText = nil ---@type string!
 	self._lastDayIndex = nil ---@type number?
@@ -115,7 +115,7 @@ function DashboardFeed:SetNews(news)
 end
 
 ---Populates the feed with the results of an activity query.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<ACTIVITY_LOG> The query object
 ---@return self
 function DashboardFeed:SetQuery(query)
 	assert(not self._query and #self._news == 0)

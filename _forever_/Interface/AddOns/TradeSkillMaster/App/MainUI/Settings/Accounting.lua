@@ -48,6 +48,10 @@ AddonSettings.RegisterOnLoad(Accounting, function(db)
 		:AddFrameBuilder(private.GetAccountingSettingsFrame)
 end)
 
+---@event AccountingSettingsAction
+---| "ACTION_CLEAR"
+---| "ACTION_CLEAR_CONFIRMED"
+
 
 
 -- ============================================================================
@@ -140,6 +144,8 @@ end
 
 ---@param manager UIManager<AccountingSettingsUIState>
 ---@param state AccountingSettingsUIState
+---@param action AccountingSettingsAction
+---@param ... params<AccountingSettingsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_CLEAR" then
 		local desc = format(L["Are you sure you want to clear accounting data older than %d days for the current realm?"], state.days)

@@ -61,13 +61,13 @@ function Mail.QuantityIterator()
 end
 
 ---Creates a new query against the mail DB.
----@return DatabaseQuery
+---@return DatabaseQuery<MAIL_TRACKING_INBOX_INFO>
 function Mail.NewMailQuery()
 	return Scanner.NewMailQuery()
 end
 
 ---Creates a new query against the item DB.
----@return DatabaseQuery
+---@return DatabaseQuery<MAIL_TRACKING_INBOX_ITEMS>
 function Mail.NewItemQuery()
 	return Scanner.NewItemQuery()
 end

@@ -40,7 +40,7 @@ function SendItemsList:__init()
 		itemTooltip = {},
 		quantity = {},
 	}
-	self._query = nil ---@type DatabaseQuery!
+	self._query = nil ---@type DatabaseQuery<MAILTRACKING_SEND_INFO>!
 
 	local headerBgPublisher = self:_GetOneShotPublisher("container/low")
 		:Share()
@@ -93,7 +93,7 @@ function SendItemsList:Release()
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<MAILTRACKING_SEND_INFO> The query object
 ---@return self
 function SendItemsList:SetQuery(query)
 	assert(not self._query)

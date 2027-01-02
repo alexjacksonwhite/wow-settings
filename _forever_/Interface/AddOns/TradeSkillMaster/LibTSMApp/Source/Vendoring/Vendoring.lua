@@ -13,6 +13,14 @@ local Sell = LibTSMApp:Include("Vendoring.Sell")
 local BagTracking = LibTSMApp:From("LibTSMService"):Include("Inventory.BagTracking")
 local ItemInfo = LibTSMApp:From("LibTSMService"):Include("Item.ItemInfo")
 
+---@class VendoringBagRow: BAG_TRACKING_SLOTS
+---@field ignoreSession boolean?
+---@field ignorePermanent boolean?
+---@field potentialValue number?
+---@field name string
+---@field vendorSell number
+---@field quality number
+
 
 
 -- ============================================================================
@@ -38,13 +46,13 @@ function Vendoring.ForgetIgnoreItemPermanent(itemString)
 end
 
 ---Creates an ignore DB query.
----@return DatabaseQuery
+---@return DatabaseQuery<VendoringIgnoreRow>
 function Vendoring.CreateIgnoreQuery()
 	return Ignore.CreateQuery()
 end
 
 ---Creates a sell DB bag query.
----@return DatabaseQuery
+---@return DatabaseQuery<VendoringBagRow>
 function Vendoring.CreateBagsQuery()
 	local query = BagTracking.CreateQueryBags()
 		:Distinct("itemString")

@@ -43,6 +43,7 @@ DestroyingScrollTable:_AddActionScripts("OnSelectionChanged", "OnHideIconClick")
 
 function DestroyingScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<DestroyingBagRow>!
 	self._customSourceItemStringDataCol = "item_tooltip"
 	self._data.slotId = {}
 	self._selectionItemString = nil
@@ -61,7 +62,7 @@ function DestroyingScrollTable:Release()
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<DestroyingBagRow> The query object
 ---@return self
 function DestroyingScrollTable:SetQuery(query)
 	assert(self._settings)

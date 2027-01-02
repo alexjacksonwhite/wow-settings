@@ -20,6 +20,9 @@ ThemeExportDialog._STATE_SCHEMA = ThemeExportDialog._STATE_SCHEMA:Extend("ThemeE
 	:AddStringField("value", "")
 	:Commit()
 
+---@event ThemeExportDialogAction
+---| "ACTION_ENTER_PRESSED"
+
 
 
 -- ============================================================================
@@ -69,6 +72,8 @@ end
 
 ---@param manager UIManager<ThemeExportDialogState>
 ---@param state ThemeExportDialogState
+---@param action ThemeExportDialogAction
+---@param ... params<ThemeExportDialogAction>
 function ThemeExportDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_ENTER_PRESSED" then
 		state.input

@@ -56,6 +56,7 @@ do
 		borderOffset = 0,
 		backgroundName = "Solid",
 		backgroundColor = {0, 0, 0, 0.7},
+		backgroundEmptyOnly = false,
 
 		-- Text
 		time = true,
@@ -276,6 +277,7 @@ do
 		db.profile.borderOffset = defaults.borderOffset
 		db.profile.backgroundName = defaults.backgroundName
 		db.profile.backgroundColor = CopyTable(defaults.backgroundColor)
+		db.profile.backgroundEmptyOnly = defaults.backgroundEmptyOnly
 	end
 
 	ProfileUtils.ResetText = function()
@@ -526,21 +528,15 @@ do
 			text:ClearText()
 		end
 
-		local hasBorder = db.profile.borderName ~= "None"
-		local hasBackground = db.profile.backgroundName ~= "None"
-		local borderSize = db.profile.borderSize
-		local borderOffset = hasBorder and db.profile.borderOffset or 0
-
-		if hasBackground then
-			local inset = 0
-			if hasBorder then
-				local maxInset = math.floor((db.profile.height + borderOffset * 2) / 2)
-				inset = math.min(math.floor(borderSize / 4), maxInset)
-			end
-			local backgroundOffset = borderOffset - inset
+		if db.profile.backgroundName ~= "None" then
 			backgroundTexture:ClearAllPoints()
-			backgroundTexture:SetPoint("TOPLEFT", barFrame, "TOPLEFT", -backgroundOffset, backgroundOffset)
-			backgroundTexture:SetPoint("BOTTOMRIGHT", barFrame, "BOTTOMRIGHT", backgroundOffset, -backgroundOffset)
+			if db.profile.backgroundEmptyOnly then
+				local fillTexture = barFrame:GetStatusBarTexture()
+				backgroundTexture:SetPoint("TOPLEFT", fillTexture, "TOPRIGHT")
+				backgroundTexture:SetPoint("BOTTOMRIGHT", barFrame, "BOTTOMRIGHT")
+			else
+				backgroundTexture:SetAllPoints(barFrame)
+			end
 			local backgroundPath = LibSharedMedia:Fetch("background", db.profile.backgroundName)
 			backgroundTexture:SetTexture(backgroundPath)
 			backgroundTexture:Show()
@@ -549,14 +545,15 @@ do
 			backgroundTexture:SetTexture(nil)
 		end
 
-		if hasBorder then
+		if db.profile.borderName ~= "None" then
+			local borderOffset = db.profile.borderOffset
 			borderFrame:ClearAllPoints()
 			borderFrame:SetPoint("TOPLEFT", barFrame, "TOPLEFT", -borderOffset, borderOffset)
 			borderFrame:SetPoint("BOTTOMRIGHT", barFrame, "BOTTOMRIGHT", borderOffset, -borderOffset)
 			local borderPath = LibSharedMedia:Fetch("border", db.profile.borderName)
 			borderFrame:SetBackdrop({
 				edgeFile = borderPath,
-				edgeSize = borderSize,
+				edgeSize = db.profile.borderSize,
 			})
 		else
 			borderFrame:ClearBackdrop()
@@ -998,10 +995,18 @@ BigWigsAPI.RegisterToolOptions("LFGTimer", function()
 						order = 13,
 						disabled = IsBackgroundDisabled,
 					},
+					backgroundEmptyOnly = {
+						type = "toggle",
+						name = L.backgroundEmptyOnly,
+						desc = L.backgroundEmptyOnlyDesc,
+						width = "full",
+						order = 14,
+						disabled = IsBackgroundDisabled,
+					},
 					resetHeader = {
 						type = "header",
 						name = "",
-						order = 14,
+						order = 15,
 					},
 					reset = {
 						type = "execute",
@@ -1011,7 +1016,7 @@ BigWigsAPI.RegisterToolOptions("LFGTimer", function()
 							ProfileUtils.ResetGeneral()
 							UpdateStyle()
 						end,
-						order = 15,
+						order = 16,
 					},
 					resetAll = {
 						type = "execute",
@@ -1021,7 +1026,7 @@ BigWigsAPI.RegisterToolOptions("LFGTimer", function()
 							ProfileUtils.ResetAll()
 							UpdateStyle()
 						end,
-						order = 16,
+						order = 17,
 					},
 				},
 			},

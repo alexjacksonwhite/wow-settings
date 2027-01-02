@@ -81,6 +81,7 @@ MyAuctionsScrollTable._STATE_SCHEMA = MyAuctionsScrollTable._STATE_SCHEMA:Extend
 
 function MyAuctionsScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<MyAuctionsRow>!
 	self._customSourceItemStringDataCol = "item_tooltip"
 	self._data.auctionId = {}
 	self._selectionSortValue = nil
@@ -107,7 +108,7 @@ function MyAuctionsScrollTable:SetSortingDisabled(disabled)
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<MyAuctionsRow> The query object
 ---@return self
 function MyAuctionsScrollTable:SetQuery(query)
 	assert(self._settings)
@@ -291,7 +292,7 @@ function MyAuctionsScrollTable.__protected:_HandleQueryUpdate()
 		end
 		local groupName = Group.GetName(group)
 		tinsert(self._data.group, Theme.GetGroupColor(Group.GetLevel(group)):ColorText(groupName))
-		tinsert(self._data.auctionId, auctionId)
+		tinsert(self._data.auctionId, not isSold and auctionId)
 		if self._state.selectedAuctionId and not isSold then
 			if auctionId == self._state.selectedAuctionId then
 				hasExistingSelection = true

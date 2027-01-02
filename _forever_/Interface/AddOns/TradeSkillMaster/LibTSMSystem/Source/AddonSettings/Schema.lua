@@ -81,7 +81,8 @@ function Schema.Get()
 	-- [154] added global.appearanceOptions.lockWindows
 	-- [155] moved RP PvP characters' gold logs and accounting data off the Roleplay realm on forever
 	-- [156] added global.mainUIContext.customSourcesScrollingTable
-	return Settings.NewSchema(156, 102)
+	-- [157] updated factionrealm.internalData.expiringAuction
+	return Settings.NewSchema(157, 102)
 		:EnterScope("global")
 			:EnterNamespace("debug")
 				:AddBoolean("chatLoggingEnabled", false, 102)

@@ -69,6 +69,7 @@ local AuctioningLogScrollTable = UIElements.Define("AuctioningLogScrollTable", "
 
 function AuctioningLogScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<AuctioningLogRow>!
 	self._customSourceItemStringDataCol = "item_tooltip"
 	self._data.rawIndex = {}
 	self._selectedIndex = nil
@@ -80,7 +81,7 @@ function AuctioningLogScrollTable:Release()
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<AuctioningLogRow> The query object
 ---@return self
 function AuctioningLogScrollTable:SetQuery(query)
 	return self:_SetSortedQuery(query, true)

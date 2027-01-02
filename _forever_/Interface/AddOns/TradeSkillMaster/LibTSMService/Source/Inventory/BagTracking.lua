@@ -175,8 +175,9 @@ function BagTracking.QuantityIterator()
 end
 
 ---Adds a filter to a DB query to restrict it to just the bags.
----@param query DatabaseQuery the query
----@return DatabaseQuery
+---@generic T
+---@param query DatabaseQuery<T> the query
+---@return DatabaseQuery<T>
 function BagTracking.FilterQueryBags(query)
 	return query
 		:GreaterThanOrEqual("slotId", SlotId.Join(0, 1))
@@ -184,19 +185,19 @@ function BagTracking.FilterQueryBags(query)
 end
 
 ---Creates a new query for just the bags.
----@return DatabaseQuery
+---@return DatabaseQuery<BAG_TRACKING_SLOTS>
 function BagTracking.CreateQueryBags()
 	return BagTracking.FilterQueryBags(private.slotDB:NewOwnedQuery())
 end
 
 ---Creates a new query for the bags and bank.
----@return DatabaseQuery
+---@return DatabaseQuery<BAG_TRACKING_SLOTS>
 function BagTracking.CreateQueryBagsBank()
 	return private.slotDB:NewOwnedQuery()
 end
 
 ---Creates a new query of auctionable items in the bags.
----@return DatabaseQuery
+---@return DatabaseQuery<BAG_TRACKING_SLOTS>
 function BagTracking.CreateQueryBagsAuctionable()
 	return BagTracking.CreateQueryBags()
 		:Equal("isBound", false)
@@ -204,7 +205,7 @@ function BagTracking.CreateQueryBagsAuctionable()
 end
 
 ---Creates a new query of mailable items in the bags.
----@return DatabaseQuery
+---@return DatabaseQuery<BAG_TRACKING_SLOTS>
 function BagTracking.CreateQueryBagsMailable()
 	return BagTracking.CreateQueryBags()
 		:Or()
@@ -215,7 +216,7 @@ end
 
 ---Creates a query of bag slots with the specified item.
 ---@param itemString string The item string
----@return DatabaseQuery
+---@return DatabaseQuery<BAG_TRACKING_SLOTS>
 function BagTracking.CreateQueryBagsItem(itemString)
 	return BagTracking.CreateQueryBags()
 		:Equal(private.GetItemStringField(itemString), itemString)
@@ -223,7 +224,7 @@ end
 
 ---Creates a query of bag slots with the specified item that are auctionable.
 ---@param itemString string The item string
----@return DatabaseQuery
+---@return DatabaseQuery<BAG_TRACKING_SLOTS>
 function BagTracking.CreateQueryBagsItemAuctionable(itemString)
 	return BagTracking.CreateQueryBagsItem(itemString)
 		:Equal("isBound", false)
@@ -231,7 +232,7 @@ function BagTracking.CreateQueryBagsItemAuctionable(itemString)
 end
 
 ---Creates a query of the bank.
----@return DatabaseQuery
+---@return DatabaseQuery<BAG_TRACKING_SLOTS>
 function BagTracking.CreateQueryBank()
 	return private.slotDB:NewOwnedQuery()
 		:Function("slotId", private.IsWithinBank)
@@ -239,7 +240,7 @@ end
 
 ---Creates a query of the bank for the specified item.
 ---@param itemString string The item string
----@return DatabaseQuery
+---@return DatabaseQuery<BAG_TRACKING_SLOTS>
 function BagTracking.CreateQueryBankItem(itemString)
 	return BagTracking.CreateQueryBank()
 		:Equal(private.GetItemStringField(itemString), itemString)
@@ -289,7 +290,7 @@ end
 ---@param slotId number The slot ID
 ---@return number
 function BagTracking.GetQuantityBySlotId(slotId)
-	return private.slotDB:GetRowFields(private.slotDB:GetUniqueRow("slotId", slotId), "quantity") or 0
+	return private.slotDB:GetRowFields(private.slotDB:GetUniqueRow("slotId", slotId), "quantity")
 end
 
 ---Gets the number of an item in the bags.

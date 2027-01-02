@@ -3405,7 +3405,8 @@ do
 
 
 
-            local old = flights
+            local old = flights or Way.flightsKept
+            Way.flightsKept = nil
             ReadFlights()
             flightsAt = now
             local parts = {}
@@ -3649,7 +3650,7 @@ do
         local text = _G.ERR_NEWTAXIPATH
         if type(text) ~= "string" then return end
         for i = 1, select("#", ...) do
-            if select(i, ...) == text then return FDJ.FlightPathFoundHere() end
+            if select(i, ...) == text then FDJ.FlightPathFoundHere() return true end
         end
     end
 
@@ -3681,11 +3682,17 @@ do
         end
         watch:SetScript("OnEvent", function(_, event, ...)
             if event == "GOSSIP_SHOW" then pcall(FDJ.FlightMasterGossip) return end
-            if event == "UI_INFO_MESSAGE" then pcall(FDJ.FlightPathHeard, ...) end
+
+
+            if event == "UI_INFO_MESSAGE" then
+                local ok, new = pcall(FDJ.FlightPathHeard, ...)
+                if not (ok and new) then return end
+            end
             if event == "TAXIMAP_OPENED" then FDJ.taxiMapOpen = true end
             if event == "TAXIMAP_CLOSED" then FDJ.taxiMapOpen = nil end
             if event == "TAXIMAP_OPENED" or event == "TAXI_NODE_STATUS_CHANGED" then pcall(RecordFlightMap) end
             if event == "TAXIMAP_OPENED" then pcall(Way.LearnFlightMaster) end
+            Way.flightsKept = flights or Way.flightsKept
             flights = nil
             FDJ.fpMissing = nil
         end)
@@ -4179,9 +4186,11 @@ do
 
 
 
-    function Way.FootYards(px, py, tx, ty, c)
-        if FDJ.WalkFootYards then return FDJ.WalkFootYards(px, py, tx, ty, c) end
-        return FDJ.WalkNetYards and FDJ.WalkNetYards(px, py, tx, ty, c) or nil
+
+
+    function Way.FootYards(px, py, tx, ty, c, fromFixed)
+        if FDJ.WalkFootYards then return FDJ.WalkFootYards(px, py, tx, ty, c, fromFixed) end
+        return FDJ.WalkNetYards and FDJ.WalkNetYards(px, py, tx, ty, c, fromFixed) or nil
     end
 
 
@@ -4288,7 +4297,7 @@ do
 
 
         if net and FDJ.WalkNetYards and (Yards(node[1], node[2], qx, qy) >= FLY_MIN or walk > Yards(node[1], node[2], qx, qy) + 1) then
-            local yards = Way.FootYards(node[1], node[2], qx, qy, c)
+            local yards = Way.FootYards(node[1], node[2], qx, qy, c, true)
             if yards then walk = yards end
         end
         do
@@ -9989,6 +9998,119 @@ do
         Way.hereFP = kept
         if not (ok and best == start and least) then return false end
         return least < Way.Walk(p[3], p[1], p[2], t[1], t[2])
+    end
+
+
+
+
+
+
+
+
+
+    Way.WARM_STOPS, Way.WARM_STEP = 4, 150
+    function Way.WarmJobs(plan)
+        local jobs, points, seen, keys = {}, {}, {}, {}
+        for _, task in ipairs(plan) do
+            local spot = type(task) == "table" and task.spot or nil
+            if type(spot) == "table" and spot.mapID and #points < Way.WARM_STOPS then
+                local key = tostring(task.key or (tostring(spot.mapID) .. "|" .. tostring(spot.x) .. "|" .. tostring(spot.y)))
+                if not seen[key] then
+                    seen[key] = true
+                    local t = Way.Point(spot.mapID, tonumber(spot.x) or 0, tonumber(spot.y) or 0)
+                    if t and t[3] then points[#points + 1] = t keys[#keys + 1] = key end
+                end
+            end
+        end
+        local sig = table.concat(keys, ">") .. ">" .. tostring(Way.flightsStamp)
+        local function Round(t)
+            local ends = {}
+            for _, node in ipairs(FlightPoints(t[3]) or {}) do
+                if (node.region or node.c) == t.region then ends[#ends + 1] = node end
+            end
+            return Nearest(ends, t[1], t[2])
+        end
+        local function Land(t)
+            for _, node in ipairs(Round(t)) do
+                if Yards(node[1], node[2], t[1], t[2]) >= FLY_MIN then
+                    jobs[#jobs + 1] = { node[1], node[2], t[1], t[2], t[3], foot = true }
+                end
+            end
+        end
+        local here, nxt = points[1], points[2]
+        if here then jobs[1] = { here[1], here[2], here[1], here[2], here[3] } end
+        for k = 3, #points do Land(points[k]) end
+        if here then
+            Land(here)
+            for _, node in ipairs(Round(here)) do
+                if Yards(node[1], node[2], here[1], here[2]) >= FLY_MIN then
+                    jobs[#jobs + 1] = { here[1], here[2], node[1], node[2], here[3], grid = true }
+                end
+            end
+        end
+        local function Next(t)
+            Land(t)
+            if here[3] == t[3] and Yards(here[1], here[2], t[1], t[2]) >= 60 then
+                jobs[#jobs + 1] = { here[1], here[2], t[1], t[2], here[3], grid = true }
+            end
+        end
+
+        local d = here and type(plan[1]) == "table" and plan[1].goalsOf or nil
+        if type(d) == "table" then
+            local spots = {}
+            if type(d.objectiveMap) == "table" then spots[1] = d.objectiveMap end
+            for _, goal in ipairs(type(d.routeGoals) == "table" and d.routeGoals or {}) do
+                if type(goal) == "table" and type(goal.spot) == "table" then spots[#spots + 1] = goal.spot end
+            end
+            for _, spot in pairs(type(d.objectiveSpots) == "table" and d.objectiveSpots or {}) do
+                if type(spot) == "table" then spots[#spots + 1] = spot end
+            end
+            for i = 1, math.min(#spots, 3) do
+                local t = spots[i].mapID and Way.Point(spots[i].mapID, tonumber(spots[i].x) or 0, tonumber(spots[i].y) or 0)
+                if t and t[3] then Next(t) end
+            end
+        end
+        if nxt then Next(nxt) end
+        return jobs, sig
+    end
+    function Way.WarmStep()
+        local w = Way.warm
+        local job = w.jobs[w.at]
+        if not job then return false end
+        if job.ready then
+            FDJ.WalkFootYards(job[1], job[2], job[3], job[4], job[5], job.foot)
+            w.at = w.at + 1
+            return true
+        end
+        if job.gridNow then
+            if FDJ.WalkGridWarm(job[1], job[2], job[3], job[4], job[5], Way.WARM_STEP * 2) then w.at = w.at + 1 end
+            return true
+        end
+        local done = FDJ.WalkNetWarm(job[1], job[2], job[3], job[4], job[5], Way.WARM_STEP, job.foot)
+        if done and job.grid and FDJ.WalkGridWarm then job.gridNow = true
+        elseif done == true and job.foot then job.ready = true
+        elseif done then w.at = w.at + 1 end
+        return true
+    end
+    function FDJ.WayWarm(plan)
+        if type(plan) ~= "table" or not (FDJ.WalkNetWarm and FDJ.WalkFootYards) or InInstance() then return end
+        local w = Way.warm
+        if not w then
+            w = { jobs = {}, at = 1, frame = CreateFrame("Frame") }
+            w.frame:Hide()
+            w.frame:SetScript("OnUpdate", function(self)
+                local ok, more = pcall(Way.WarmStep)
+                if not ok or not more then self:Hide() end
+            end)
+            Way.warm = w
+        end
+        local now = (GetTime and GetTime()) or 0
+        if w.plan == plan and now - (w.made or 0) < 60 then return end
+        local jobs, sig = Way.WarmJobs(plan)
+        w.plan = plan
+        if sig == w.sig and now - (w.made or 0) < 60 then return end
+        w.jobs, w.at, w.sig, w.made = jobs, 1, sig, now
+        if jobs[1] then w.frame:Show() end
     end
 
     function FDJ.WayStamp()

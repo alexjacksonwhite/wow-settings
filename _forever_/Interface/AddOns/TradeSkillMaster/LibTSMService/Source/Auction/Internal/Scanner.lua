@@ -144,7 +144,7 @@ function Scanner.RegisterQuantityCallback(callback)
 end
 
 ---Creates a new query against the index DB.
----@return DatabaseQuery
+---@return DatabaseQuery<AUCTION_TRACKING_INDEX>
 function Scanner.NewIndexQuery()
 	return private.indexDB:NewOwnedQuery()
 end
@@ -156,7 +156,7 @@ function Scanner.IsIndexComplete()
 end
 
 ---Creates a new query against the index DB.
----@return DatabaseQuery
+---@return DatabaseQuery<AUCTION_TRACKING_QUANTITY>
 function Scanner.NewQuantityQuery()
 	return private.quantityDB:NewOwnedQuery()
 end
@@ -230,6 +230,7 @@ function private.AuctionCanceledHandler(_, auctionId)
 	end
 	local uuid, levelItemString, stackSize = private.indexDB:NewAutoReleaseQuery()
 		:Equal("auctionId", private.cancelAuctionId)
+		:Equal("isSold", false)
 		:GetFirstResultWithUUID("levelItemString", "stackSize")
 	private.cancelAuctionId = nil
 	if not uuid then

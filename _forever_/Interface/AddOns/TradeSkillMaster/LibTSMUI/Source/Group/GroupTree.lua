@@ -33,6 +33,10 @@ local EXPANDER_TEXTURE_COLLAPSED = "iconPack.14x14/Caret/Right"
 ---@class GroupTreeContextTable
 ---@field collapsed table<string,true?>
 
+---@class GroupTreeRow
+---@field groupPath string
+---@field orderStr string
+
 
 
 -- ============================================================================
@@ -57,7 +61,7 @@ function GroupTree:__init()
 	self._contextTable = nil ---@type GroupTreeContextTable!
 	self._defaultContextTable = nil ---@type GroupTreeContextTable!
 	self._hasChildrenLookup = {}
-	self._query = nil ---@type DatabaseQuery!
+	self._query = nil ---@type DatabaseQuery<GroupTreeRow>!
 	self._searchStr = ""
 	self._moduleOperationFilter = nil
 	self._queryUpdatesPaused = false
@@ -111,7 +115,7 @@ function GroupTree:SetSettingsContext(settings, key)
 end
 
 ---Sets the query used to populate the group tree.
----@param query DatabaseQuery The database query object
+---@param query DatabaseQuery<GroupTreeRow> The database query object
 ---@param operationType? string The operation type to filter groups by
 ---@return self
 function GroupTree:SetQuery(query, operationType)

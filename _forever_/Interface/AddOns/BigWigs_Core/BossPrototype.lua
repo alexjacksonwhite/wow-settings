@@ -3389,9 +3389,19 @@ end)
 
 do
 	local IsSpellKnownOrInSpellBook = loader.IsSpellKnownOrInSpellBook
+	local GetInventoryItemID, GetItemInfoInstant = GetInventoryItemID, C_Item.GetItemInfoInstant
+	local function HasShieldEquipped()
+		local itemID = GetInventoryItemID("player", 17) -- Get the item ID of the off hand slot (shield)
+		if itemID then
+			local _, _, _, _, _, itemClassID, itemSubClassID = GetItemInfoInstant(itemID)
+			if itemClassID == 4 and itemSubClassID == 6 then -- Enum.ItemClass.Armor == 4 || Enum.ItemArmorSubclass.Shield == 6
+				return true
+			end
+		end
+	end
 	do
 		local offensiveDispel_Magic, offensiveDispel_Enrage, defensiveDispel_Magic, defensiveDispel_Disease, defensiveDispel_Poison, defensiveDispel_Curse, defensiveDispel_Movement
-		if isVanilla then -- Vanilla (1.x)
+		if isVanilla or isForever then -- Vanilla (1.x) & Forever
 			-- Offensive
 			offensiveDispel_Magic = {
 				[988] = 0, -- Dispel Magic Rank 2 (Priest)
@@ -3415,6 +3425,10 @@ do
 				[4987] = 0, -- Cleanse (Paladin)
 				[988] = 0, -- Dispel Magic Rank 2 (Priest)
 				[527] = 0, -- Dispel Magic Rank 1 (Priest)
+				[19736] = 1, -- Devour Magic Rank 4 (Warlock Felhunter)
+				[19734] = 1, -- Devour Magic Rank 3 (Warlock Felhunter)
+				[19731] = 1, -- Devour Magic Rank 2 (Warlock Felhunter)
+				[19505] = 1, -- Devour Magic Rank 1 (Warlock Felhunter)
 			}
 			defensiveDispel_Disease = {
 				[1152] = 0, -- Purify (Paladin)
@@ -3591,7 +3605,13 @@ do
 			offDispel, defDispel = {}, {}
 			for spellId, playerOrPet in next, offensiveDispel_Magic do
 				if IsSpellKnownOrInSpellBook(spellId, playerOrPet) then
-					offDispel.magic = true
+					if spellId == 23925 or spellId == 23924 or spellId == 23923 or spellId == 23922 or spellId == 58375 then -- Shield Slam (Warrior, requires a shield)
+						if HasShieldEquipped() then
+							offDispel.magic = true
+						end
+					else
+						offDispel.magic = true
+					end
 					break
 				end
 			end
@@ -3651,9 +3671,10 @@ do
 
 	do
 		local canInterrupt = false
-		if isVanilla then -- Vanilla (1.x)
+		if isVanilla or isForever then -- Vanilla (1.x) & Forever
 			local spellList = {
 				16979, -- Feral Charge (Druid, talent in Feral tree)
+				1238122, -- Feral Charge (Druid, talent in Feral tree, WoW Forever)
 				2139, -- Counterspell (Mage)
 				15487, -- Silence (Priest, talent in Shadow tree)
 				1769, -- Kick Rank 4 (Rogue)
@@ -3677,20 +3698,15 @@ do
 				19647, -- Spell Lock Rank 2 (Warlock Felhunter)
 				19244, -- Spell Lock Rank 1 (Warlock Felhunter)
 			}
-			local GetInventoryItemID = GetInventoryItemID
 			function UpdateInterruptStatus()
 				canInterrupt = false
 				for i = 1, #spellList do
 					local spellID = spellList[i]
 					if IsSpellKnownOrInSpellBook(spellID) then
 						if spellID == 72 or spellID == 1671 or spellID == 1672 then -- Shield Bash (Warrior)
-							local itemID = GetInventoryItemID("player", 17) -- Get the item ID of the off hand slot (shield)
-							if itemID then
-								local _, _, _, _, _, itemClassID, itemSubClassID = C_Item.GetItemInfoInstant(itemID) -- Check if it's a shield, for using Shield Bash
-								if itemClassID == 4 and itemSubClassID == 6 then -- Enum.ItemClass.Armor == 4 || Enum.ItemArmorSubclass.Shield == 6
-									canInterrupt = spellID
-									return
-								end
+							if HasShieldEquipped() then
+								canInterrupt = spellID
+								return
 							end
 						else
 							canInterrupt = spellID
@@ -3821,31 +3837,46 @@ do
 		end
 
 		local GetSpellCooldown = loader.GetSpellCooldown
-		--- Check if you can interrupt.
-		-- @string[opt] guid if not nil, will only return true if the GUID matches your target or focus.
-		-- @return boolean, if the unit can interrupt
-		-- @return boolean, if the interrupt is off cooldown and ready to use
-		function boss:Interrupter(guid)
-			if canInterrupt then
-				local ready = true
-				local cooldownInfoTable = GetSpellCooldown(canInterrupt)
-				local start, duration = cooldownInfoTable.startTime, cooldownInfoTable.duration
-				if start > 0 then -- On cooldown currently
-					local endTime = start + duration
-					local t = GetTime()
-					if endTime - t > 1 then -- Greater than 1 second remaining on cooldown, not ready
-						ready = false
+		if isModern then
+			--- Check if you can interrupt.
+			-- @return number|nil, spellID if the player can interrupt
+			-- @return boolean, if the interrupt is off cooldown and ready to use
+			function boss:Interrupter()
+				if canInterrupt then
+					local cooldownInfoTable = GetSpellCooldown(canInterrupt)
+					if cooldownInfoTable then
+						if cooldownInfoTable.isActive and not cooldownInfoTable.isOnGCD then
+							return canInterrupt, false
+						end
+						return canInterrupt, true
 					end
 				end
-
-				if guid then
-					if UnitGUID("target") == guid or UnitGUID("focus") == guid then
-						return canInterrupt, ready
+			end
+		else
+			function boss:Interrupter(guid)
+				if canInterrupt then
+					local ready = true
+					local cooldownInfoTable = GetSpellCooldown(canInterrupt)
+					if cooldownInfoTable then
+						local start, duration = cooldownInfoTable.startTime, cooldownInfoTable.duration
+						if start > 0 then -- On cooldown currently
+							local endTime = start + duration
+							local t = GetTime()
+							if endTime - t > 1 then -- Greater than 1 second remaining on cooldown, not ready
+								ready = false
+							end
+						end
 					end
-					return
-				end
 
-				return canInterrupt, ready
+					if guid then
+						if UnitGUID("target") == guid or UnitGUID("focus") == guid then
+							return canInterrupt, ready
+						end
+						return
+					end
+
+					return canInterrupt, ready
+				end
 			end
 		end
 	end

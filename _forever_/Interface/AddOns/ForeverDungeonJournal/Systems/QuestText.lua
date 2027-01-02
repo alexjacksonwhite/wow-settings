@@ -964,6 +964,43 @@ do
         return db.trackerSlots
     end
 
+
+
+
+
+
+
+
+
+
+    FDJ.TRACK_WINGS = {}
+    do
+        local dm = { "Dire Maul: East", "Dire Maul: West", "Dire Maul: North" }
+        for _, wing in ipairs(dm) do FDJ.TRACK_WINGS[wing] = dm end
+    end
+
+    function FDJ.TrackerWingOpen()
+        local db = CharDB()
+        if type(db.trackerWingOpen) ~= "table" then db.trackerWingOpen = {} end
+        return db.trackerWingOpen
+    end
+
+    function FDJ.TrackerAddWings(name)
+        local list = TrackedList()
+        for _, wing in ipairs(FDJ.TRACK_WINGS[name] or {}) do
+            if not IsTracked(wing) and Trackable(wing) then list[#list + 1] = wing end
+        end
+    end
+
+    function FDJ.TrackerTopWing(name)
+        local wings = FDJ.TRACK_WINGS[name]
+        if not wings then return nil end
+        for _, tracked in ipairs(TrackedList()) do
+            if FDJ.TRACK_WINGS[tracked] == wings then return tracked end
+        end
+        return nil
+    end
+
     local function Faction()
         local ok, faction = pcall(UnitFactionGroup, "player")
         faction = ok and Plain(faction) or nil
@@ -2593,6 +2630,7 @@ do
                                 After(take, last)
                                 for _, need in ipairs(type(entry.step.alsoAfter) == "table" and entry.step.alsoAfter or {}) do After(take, byID["turn:" .. tostring(need)]) end
                                 if take and not entry.step.startsInDungeon then before[#before + 1] = take end
+                                if take then take.goalsOf = d end
                                 last = take or last
                             end
 
@@ -3003,11 +3041,14 @@ do
                 local crumb = link and all[link.id] or nil
                 if crumb and crumb.hideFromMainList and not skip[quest.id] and not skip[crumb.id] and not passed[crumb.id]
                     and Matches(crumb, Faction()) and RowInfo(quest, level).state ~= "done" then
+
+
+                    local gone = FDJ.RouteCrumbGone(quest, crumb.id)
                     local info = RowInfo(crumb, level)
                     local inside = FDJ.TurnInInsideDungeon and FDJ.TurnInInsideDungeon(crumb.turnin, name) or false
                     local hand = (not inside) and TurnInSpot(crumb) or nil
                     local title = Field(crumb.id, "name", crumb.name)
-                    if info.state == "todo" and not info.low then
+                    if info.state == "todo" and not info.low and not gone then
                         local start = StartSpot(crumb)
                         if start and Near(start, before) and (inside or (hand and Near(hand, tasks))) then
                             local take = Task("take:" .. crumb.id, Mark(start, crumb.id), title, false)
@@ -3264,13 +3305,27 @@ do
                 return (x and y and tonumber(spot.mapID) == tonumber(site.mapID)
                     and x >= site.x0 and x <= site.x1 and y >= site.y0 and y <= site.y1) and true or false
             end
+
+
+
+
+            local atDoor, nearDoor = {}, {}
+            local AtDoorNow
             local function AtDoor(task)
+                local v = atDoor[task]
+                if v == nil then
+                    v = AtDoorNow(task)
+                    atDoor[task] = v
+                end
+                return v
+            end
+            AtDoorNow = function(task)
                 if task.awayFromDoor then return false end
                 if task.doorLast then return true end
                 if type(task.spot) ~= "table" or not FDJ.WayCost then return false end
                 if InSite(task.spot) then return true end
                 if not (task.id:find("^take:") or task.id:find("^goto:") or task.spot.runIn) then return false end
-                local ok, cost = pcall(FDJ.WayCost, task.spot, entrance)
+                local ok, cost = pcall(FDJ.RouteSpotCost, task.spot, entrance)
                 return ok and type(cost) == "number" and cost <= 400
             end
 
@@ -3278,13 +3333,21 @@ do
 
 
 
-            local function NearDoor(task)
+            local function NearDoorNow(task)
                 if task.awayFromDoor then return false end
                 if task.doorLast then return true end
                 if type(task.spot) ~= "table" or not FDJ.WayCost then return false end
                 if InSite(task.spot) then return true end
-                local ok, cost = pcall(FDJ.WayCost, task.spot, entrance)
+                local ok, cost = pcall(FDJ.RouteSpotCost, task.spot, entrance)
                 return ok and type(cost) == "number" and cost <= 400
+            end
+            local function NearDoor(task)
+                local v = nearDoor[task]
+                if v == nil then
+                    v = NearDoorNow(task)
+                    nearDoor[task] = v
+                end
+                return v
             end
             local function NeededOutside(task)
                 for _, other in ipairs(before) do
@@ -3378,7 +3441,7 @@ do
                 local hereTasks = {}
                 for _, other in ipairs(tasks) do
                     if type(other.id) == "string" and not other.id:find("^fp:") and type(other.spot) == "table" and FDJ.WayCost then
-                        local okW, cost = pcall(FDJ.WayCost, other.spot, fp.spot)
+                        local okW, cost = pcall(FDJ.RouteSpotCost, other.spot, fp.spot)
                         if okW and type(cost) == "number" and cost <= 300 then
                             if next(other.after) == nil then hereNow = true hereTasks[#hereTasks + 1] = other else hereLater = true end
                         end
@@ -4043,6 +4106,32 @@ do
 
 
     FDJ.routeStamp = { STALE = 600 }
+
+
+
+    function FDJ.RouteSpotCost(a, b)
+        if not FDJ.WayCost then return nil end
+        if type(a) ~= "table" or type(b) ~= "table" or not a.mapID or not b.mapID then return FDJ.WayCost(a, b) end
+        local rs = FDJ.routeStamp
+        local now = (GetTime and GetTime()) or 0
+        local stamp = FDJ.RouteStamp(now)
+        if not rs.spots or rs.spotStamp ~= stamp or now - rs.spotsAt > rs.STALE then
+            rs.spots, rs.spotStamp, rs.spotsAt = {}, stamp, now
+        end
+        local from = tostring(a.mapID) .. "|" .. tostring(a.x) .. "|" .. tostring(a.y)
+        local to = tostring(b.mapID) .. "|" .. tostring(b.x) .. "|" .. tostring(b.y)
+        local row = rs.spots[to]
+        if not row then
+            row = {}
+            rs.spots[to] = row
+        end
+        local cost = row[from]
+        if cost == nil then
+            cost = FDJ.WayCost(a, b) or false
+            row[from] = cost
+        end
+        return cost or nil
+    end
     function FDJ.RouteStamp(now)
         local rs = FDJ.routeStamp
         if rs.at ~= now then
@@ -4058,13 +4147,32 @@ do
             routeCosts, routeCostsAt = {}, now
             FDJ.routeStamp.costs = stamp
         end
-        if not a then return (FDJ.WayCost and FDJ.WayCost(nil, b.spot)) or ROUTE_FAR end
+        if not a then
+
+
+            local here = FDJ.routeHere
+            if here and here.at == now then
+                local cost = here[b.key]
+                if cost == nil then
+                    cost = (FDJ.WayCost and FDJ.WayCost(nil, b.spot)) or ROUTE_FAR
+                    here[b.key] = cost
+                end
+                return cost
+            end
+            return (FDJ.WayCost and FDJ.WayCost(nil, b.spot)) or ROUTE_FAR
+        end
         if a.key == b.key then return 0 end
-        local key = a.key .. ">" .. b.key
-        local cost = routeCosts[key]
+
+
+        local row = routeCosts[a.key]
+        if not row then
+            row = {}
+            routeCosts[a.key] = row
+        end
+        local cost = row[b.key]
         if cost == nil then
             cost = (FDJ.WayCost and FDJ.WayCost(a.spot, b.spot)) or ROUTE_FAR
-            routeCosts[key] = cost
+            row[b.key] = cost
         end
         return cost
     end
@@ -4390,26 +4498,90 @@ do
         end
         if not Valid(order) then return order end
         local now = Total(order)
+
+
+
+
+
+
+
+
+
+        local keyOf, keys, legs = {}, 0, {}
+        local function KeyNumber(task)
+            local k = keyOf[task.key]
+            if not k then
+                keys = keys + 1
+                k = keys
+                keyOf[task.key] = k
+                legs[k] = {}
+            end
+            return k
+        end
         for _ = 1, 12 do
             local blocks, i = {}, 1
+            local blockOf = {}
             while i <= n do
                 local j = i
                 while j < n and order[j + 1].key == order[i].key do j = j + 1 end
-                blocks[#blocks + 1] = { i, j }
+                blocks[#blocks + 1] = { i, j, KeyNumber(order[i]) }
+                for m = i, j do blockOf[order[m].id] = #blocks end
                 i = j + 1
             end
+            local count = #blocks
+
+
+            local up, down = {}, {}
+            for b = 1, count do up[b], down[b] = 0, count end
+            for m = 1, n do
+                local b = blockOf[order[m].id]
+                for id in pairs(order[m].after) do
+                    local w = blockOf[id]
+                    if w and w ~= b then
+                        if w > up[b] then up[b] = w end
+                        if b - 1 < down[w] then down[w] = b - 1 end
+                    end
+                end
+            end
+
+            local pinned = anchors[order[1].id] == true
+            local function Way(x, y)
+                if x == 0 then return Leg(nil, order[blocks[y][1]]) end
+                local kx, ky = blocks[x][3], blocks[y][3]
+                if kx == ky then return 0 end
+                local c = legs[kx][ky]
+                if c == nil then
+                    c = RouteCost(order[blocks[x][2]], order[blocks[y][1]])
+                    legs[kx][ky] = c
+                end
+                return c
+            end
             local best, bestList
-            for b = (keepFirst and 2 or 1), #blocks do
-                for g = (keepFirst and 1 or 0), #blocks do
+            for b = (keepFirst and 2 or 1), count do
+                local lo, hi = up[b], down[b]
+                if keepFirst and lo < 1 then lo = 1 end
+                if pinned then
+                    if b == 1 then hi = 0 elseif lo < 1 then lo = 1 end
+                end
+                local without
+                for g = lo, hi do
                     if g ~= b and g ~= b - 1 then
-                        local list = {}
-                        local function Put(k) for m = blocks[k][1], blocks[k][2] do list[#list + 1] = order[m] end end
-                        for k = 1, g do if k ~= b then Put(k) end end
-                        Put(b)
-                        for k = g + 1, #blocks do if k ~= b then Put(k) end end
-                        if Valid(list) then
-                            local c = Total(list)
-                            if c < now - 200 and (not best or c < best) then best, bestList = c, list end
+                        if not without then
+                            without = now - Way(b - 1, b)
+                            if b < count then without = without - Way(b, b + 1) + Way(b - 1, b + 1) end
+                        end
+                        local about = without + Way(g, b)
+                        if g < count then about = about + Way(b, g + 1) - Way(g, g + 1) end
+                        if about < now - 199 and (not best or about < best + 1) then
+                            local list = {}
+                            local function Put(k) for m = blocks[k][1], blocks[k][2] do list[#list + 1] = order[m] end end
+                            for k = 1, g do if k ~= b then Put(k) end end
+                            Put(b)
+                            for k = g + 1, count do if k ~= b then Put(k) end end
+                            if Valid(list) then
+                                local c = Total(list)
+                                if c < now - 200 and (not best or c < best) then best, bestList = c, list end
+                            end
                         end
                     end
                 end
@@ -4785,7 +4957,9 @@ do
 
         local commit = (not keep) and FDJ.RouteCommit.Held(name, tasks, signature) or nil
         local force = (keep or commit) and true or nil
+        FDJ.routeHere = { at = now }
         local order = FDJ.RouteWaitLast(FDJ.RouteLogFirst(FDJ.RouteHearthLater(FDJ.RoutePolish(RouteFrom(state.solver, keep or commit or routeHeading[name], force), force))))
+        FDJ.routeHere = nil
         state.order = order
         state.toFirst = order[1] and RouteCost(nil, order[1]) or nil
         routeHeading[name] = order[1] and order[1].id or nil
@@ -5003,7 +5177,7 @@ do
                 if heading and b.id == heading then c = force and 0 or c * ROUTE_KEEP end
                 return c
             end
-            if a.key ~= b.key and routeCosts[a.key .. ">" .. b.key] == nil then tries = tries + 1 end
+            if a.key ~= b.key and (routeCosts[a.key] == nil or routeCosts[a.key][b.key] == nil) then tries = tries + 1 end
             return RouteCost(a, b)
         end
         local function Waits(task, done)
@@ -5573,6 +5747,7 @@ do
 
 
     local function Place(f)
+        if FDJ.TrackerInWindow(f) then FDJ.TrackerStack(f) return end
         local slot = Slot(f.slot)
         f:ClearAllPoints()
         if type(slot.left) == "number" and type(slot.top) == "number" then
@@ -5580,6 +5755,7 @@ do
             return
         end
         local prev = windows[f.slot - 1]
+        if prev and prev.fdjTop then prev = prev.fdjTop end
         local left, bottom = prev and prev:IsShown() and prev:GetLeft(), prev and prev:IsShown() and prev:GetBottom()
         if left and bottom then
             local ratio = (prev:GetEffectiveScale() or 1) / (f:GetEffectiveScale() or 1)
@@ -5593,6 +5769,43 @@ do
     local function WindowOf(region)
         while region and not region.fdjTracker do region = region:GetParent() end
         return region
+    end
+
+
+    function FDJ.TrackerInWindow(f)
+        return f ~= nil and f.fdjTop ~= nil and not f.fdjDocked
+    end
+
+    function FDJ.TrackerWingLook(f)
+        local bar = FDJ.TrackerInWindow(f)
+        if f.fdjBarLook == bar then return end
+        if f.fdjBarLook == nil and not bar then return end
+        f.fdjBarLook = bar
+        if f.artClip then f.artClip:SetShown(not bar) end
+        for _, region in ipairs(f.linedArt or {}) do region:SetShown(not bar) end
+        f:SetBackdropColor(0.176, 0.13, 0.15, bar and 0 or 0.90)
+        f:SetClampedToScreen(not bar)
+        f:SetFrameLevel(bar and 24 or 20)
+        if not f.wingBar then
+
+            local strip = { f:CreateTexture(nil, "BACKGROUND", nil, 3) }
+            f.wingBar = strip
+            strip[1]:SetTexture(WHITE)
+            strip[1]:SetVertexColor(0.13, 0.085, 0.06, 1)
+            strip[1]:SetPoint("TOPLEFT", f, "TOPLEFT", 6, 0)
+            strip[1]:SetPoint("TOPRIGHT", f, "TOPRIGHT", -6, 0)
+            strip[1]:SetHeight(TITLE_H + 2)
+            for i, line in ipairs({ { 0, 58, 39, 18 }, { 1, 107, 74, 34 }, { 2, 40, 16, 4 }, { TITLE_H, 58, 39, 18 }, { TITLE_H + 1, 107, 74, 34 } }) do
+                local tex = f:CreateTexture(nil, "BORDER")
+                tex:SetTexture(WHITE)
+                tex:SetVertexColor(line[2] / 255, line[3] / 255, line[4] / 255, 1)
+                tex:SetPoint("TOPLEFT", f, "TOPLEFT", 6, -line[1])
+                tex:SetPoint("TOPRIGHT", f, "TOPRIGHT", -6, -line[1])
+                tex:SetHeight(1)
+                strip[i + 1] = tex
+            end
+        end
+        for _, tex in ipairs(f.wingBar) do tex:SetShown(bar) end
     end
 
 
@@ -5630,6 +5843,7 @@ do
     local function MoveStart(self)
         local f = WindowOf(self)
         if not f then return end
+        if FDJ.TrackerInWindow(f) then f = f.fdjTop end
         if f.fdjDocked then
             local a = _G.ForeverDungeonJournalArrow
             local start = a and a.GetScript and a:GetScript("OnDragStart")
@@ -5656,7 +5870,9 @@ do
             return
         end
         local f = mover.window
-        if not f or f ~= WindowOf(self) then return end
+        local mine = WindowOf(self)
+        if FDJ.TrackerInWindow(mine) then mine = mine.fdjTop end
+        if not f or f ~= mine then return end
         MoveTo(f)
         MoveEnd()
     end
@@ -5672,6 +5888,9 @@ do
         local eff = f:GetEffectiveScale()
         local left, top = f:GetLeft(), f:GetTop()
         f:SetScale(scale)
+        for _, wing in ipairs(f.fdjWings or {}) do
+            if FDJ.TrackerInWindow(wing) then wing:SetScale(scale) end
+        end
         if left and top then
             local now = f:GetEffectiveScale()
             f:ClearAllPoints()
@@ -6410,6 +6629,7 @@ do
         if not (ok and copied) then
             f.art = nil
             LinedArt(f)
+            f.linedArt = { f:GetRegions() }
         end
 
 
@@ -6459,7 +6679,7 @@ do
         fold:SetHighlightTexture("Interface\\Buttons\\UI-PlusButton-Hilight", "ADD")
         fold:SetScript("OnClick", function()
             if not f.dungeon then return end
-            local folded = Folded()
+            local folded = FDJ.TrackerInWindow(f) and FDJ.TrackerWingOpen() or Folded()
             folded[f.dungeon] = not folded[f.dungeon] or nil
             if PlaySound and SOUNDKIT and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON then
                 pcall(PlaySound, SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
@@ -6574,7 +6794,9 @@ do
         over.icon:ClearAllPoints()
         over.icon:SetPoint("LEFT", f, "TOPLEFT", left + 18, -12)
 
+        FDJ.TrackerWingLook(f)
         local collapsed = Folded()[name] == true
+        if FDJ.TrackerInWindow(f) then collapsed = FDJ.TrackerWingOpen()[name] ~= true end
         f.fold:SetNormalTexture(collapsed and "Interface\\Buttons\\UI-PlusButton-Up" or "Interface\\Buttons\\UI-MinusButton-Up")
         f.fold:SetPushedTexture(collapsed and "Interface\\Buttons\\UI-PlusButton-Down" or "Interface\\Buttons\\UI-MinusButton-Down")
         if f.fdjDocked and FDJ.TrackerStepView and FDJ.TrackerStepView() and FDJ.TrackerSteps then
@@ -7042,6 +7264,34 @@ do
         f:SetHeight(height)
         f.grip:SetShown(not collapsed)
         FitArt(f, height, collapsed)
+        f.fdjOwnH, f.fdjShut = height, collapsed
+        FDJ.TrackerStack(f)
+    end
+
+
+    function FDJ.TrackerStack(f)
+        local top = f.fdjTop or f
+        local wings = top.fdjWings
+        if not wings or #wings == 0 or not top.fdjOwnH or top.fdjDocked then return end
+        local y = top.fdjShut and TITLE_H + 1 or top.fdjOwnH - 5
+        local last
+        for _, wing in ipairs(wings) do
+            if FDJ.TrackerInWindow(wing) and wing.dungeon and wing.fdjOwnH then
+                local h = wing.fdjShut and TITLE_H + 2 or wing.fdjOwnH - 5
+                wing:SetHeight(h)
+                wing.grip:Hide()
+                wing:SetScale(top:GetScale() or 1)
+                wing:ClearAllPoints()
+                wing:SetPoint("TOPLEFT", top, "TOPLEFT", 0, -y)
+                y = y + h - (wing.fdjShut and 2 or 0)
+                last = wing
+            end
+        end
+        if not last then return end
+        y = y + (last.fdjShut and 2 or 0) + 6
+        top:SetHeight(y)
+        top.grip:Show()
+        FitArt(top, y, false)
     end
 
 
@@ -7211,6 +7461,7 @@ do
 
 
                 if FDJ.RouteNowFrom then FDJ.RouteNowFrom(name, plan, stop) end
+                if stop and FDJ.WayWarm then pcall(FDJ.WayWarm, plan) end
                 if stop and stop.entrance and FDJ.RouteReady and not FDJ.RouteReady(name) then
                     FDJ.FollowWaypoint(name, nil)
                 elseif stop and FDJ.RouteGoalHere and FDJ.RouteGoalHere(stop) then
@@ -8082,6 +8333,14 @@ do
     end
 
     Refresh = function()
+
+        if not CharDB().trackerWingsAdded then
+            CharDB().trackerWingsAdded = true
+            for _, name in ipairs(ShownTracked()) do
+                if FDJ.TRACK_WINGS[name] then FDJ.TrackerAddWings(name) end
+            end
+        end
+        local tops = {}
         local shown = {}
         for _, name in ipairs(ShownTracked()) do
             if not Locked(name) and #QuestsOf(name) > 0 then shown[#shown + 1] = name end
@@ -8113,6 +8372,20 @@ do
             end
             local fresh = (not f:IsShown() and not f.fdjDockHidden) or f.dungeon ~= name
             f.dungeon = name
+            do
+                local group, was = FDJ.TRACK_WINGS[name], f.fdjTop
+                f.fdjTop, f.fdjWings = nil, nil
+                if group and tops[group] then
+                    f.fdjTop = tops[group]
+                    table.insert(f.fdjTop.fdjWings, f)
+                elseif group then
+                    tops[group], f.fdjWings = f, {}
+                end
+                if was and not f.fdjTop then
+                    f:SetScale(math.max(MIN_SCALE, math.min(MAX_SCALE, tonumber(Slot(f.slot).scale) or 1)))
+                    fresh = true
+                end
+            end
             Layout(f)
             if fresh and not f.fdjDocked then Place(f) end
             if not f.fdjDockHidden then f:Show() end
@@ -8121,6 +8394,7 @@ do
             if not used[index] then
                 f.dungeon = nil
                 f:Hide()
+                f.fdjTop, f.fdjWings, f.fdjOwnH = nil, nil, nil
             end
         end
         FollowChains()
@@ -8257,6 +8531,11 @@ do
             if want == "apart" and name and source == name and not off and not Locked(name)
                 and FDJ.DB and type(FDJ.DB[name]) == "table" and FDJ.DB[name].questChainPage then
                 want = "dock"
+            end
+
+            if want == "apart" and name and source and source ~= name and not off
+                and FDJ.TRACK_WINGS[name] and FDJ.TRACK_WINGS[name] == FDJ.TRACK_WINGS[source] and RouteOn(source) then
+                want = "hide"
             end
             if want == "dock" then
                 any = true
@@ -8670,6 +8949,27 @@ do
 
 
 
+
+
+
+
+    function FDJ.RouteCrumbGone(quest, crumbID)
+        if FDJ.CrumbLost and FDJ.CrumbLost(crumbID) then return true end
+        for _, crumb in ipairs(type(FDJ.QUEST_BREADCRUMBS) == "table" and FDJ.QUEST_BREADCRUMBS[quest.id] or {}) do
+            if crumb.id == crumbID then return (FDJ.IsQuestInLog and FDJ.IsQuestInLog(quest.id)) and true or false end
+        end
+        return false
+    end
+
+
+    function FDJ.RouteCrumbOf(page, quest)
+        local link = type(quest.noteQuestLink) == "table" and quest.noteQuestLink.id or nil
+        if not link then return nil end
+        for _, q in ipairs((FDJ.DB[page] and FDJ.DB[page].quests) or {}) do
+            if type(q) == "table" and q.id == link then return q.hideFromMainList and q or nil end
+        end
+        return nil
+    end
     do
 
     local function RouteMains(pages, id)
@@ -8690,6 +8990,12 @@ do
                     end
                     if hit then out[#out + 1] = { page = page, quest = quest } end
                 end
+                if #out == 0 then
+                    for _, quest in ipairs(QuestsOf(page)) do
+                        local crumb = FDJ.RouteCrumbOf(page, quest)
+                        if crumb and crumb.id == id then out[#out + 1] = { page = page, quest = crumb } break end
+                    end
+                end
             end
         end
         return out
@@ -8706,6 +9012,16 @@ do
             for _, quest in ipairs(QuestsOf(page)) do
                 if (skip[quest.id] or OptedOut(quest, skip)) and RowInfo(quest, level).state ~= "done" then
                     out[#out + 1] = { page = page, quest = quest }
+                end
+            end
+
+            local seen = {}
+            for _, quest in ipairs(QuestsOf(page)) do
+                local crumb = FDJ.RouteCrumbOf(page, quest)
+                if crumb and skip[crumb.id] and not seen[crumb.id] and not skip[quest.id] and RowInfo(quest, level).state ~= "done"
+                    and RowInfo(crumb, level).state ~= "done" and not FDJ.RouteCrumbGone(quest, crumb.id) then
+                    seen[crumb.id] = true
+                    out[#out + 1] = { page = page, quest = crumb }
                 end
             end
         end
@@ -9140,8 +9456,11 @@ do
         if not Trackable(name) then return end
         local list = TrackedList()
         local on = not IsTracked(name)
+        local first = #ShownTracked() == 0
+        local topWing = FDJ.TrackerTopWing(name)
         if on then
             list[#list + 1] = name
+            if not topWing then FDJ.TrackerAddWings(name) end
 
 
             if FDJ.ResetWaypointDone then FDJ.ResetWaypointDone(name) end
@@ -9154,7 +9473,13 @@ do
             end
         else
             for i = #list, 1, -1 do
-                if list[i] == name then table.remove(list, i) end
+
+                local wing = list[i]
+                if wing == name or (topWing == name and FDJ.TRACK_WINGS[wing] == FDJ.TRACK_WINGS[name]) then
+                    table.remove(list, i)
+                    if wing ~= name then WindowSlots()[wing], Folded()[wing] = nil, nil end
+                    FDJ.TrackerWingOpen()[wing] = nil
+                end
             end
             WindowSlots()[name] = nil
 
@@ -9169,7 +9494,7 @@ do
         end
         Refresh()
 
-        local index = on and #ShownTracked() == 1 and WindowSlots()[name]
+        local index = on and first and WindowSlots()[name]
         if index and windows[index] and type(Slot(index).left) ~= "number" then
             PopOutBeside(windows[index], _G.ForeverDungeonJournalFrame)
         end
@@ -9658,12 +9983,19 @@ do
             routes[other] = nil
             routeHeading[other], routeState[other] = nil, nil
             FDJ.RouteCommit.Store()[other] = nil
-            for i = #list, 1, -1 do
-                if list[i] == other then table.remove(list, i) end
+
+
+            local wings = FDJ.TRACK_WINGS[other]
+            if not wings or FDJ.TRACK_WINGS[name] ~= wings then
+                for i = #list, 1, -1 do
+                    local gone = list[i]
+                    if gone == other or (wings and FDJ.TRACK_WINGS[gone] == wings) then
+                        table.remove(list, i)
+                        WindowSlots()[gone], Folded()[gone], FDJ.TrackerWingOpen()[gone] = nil, nil, nil
+                    end
+                end
+                ArrowChains()[other] = nil
             end
-            WindowSlots()[other] = nil
-            ArrowChains()[other] = nil
-            Folded()[other] = nil
         end
         return #off
     end

@@ -28,6 +28,14 @@ DividedContainer._STATE_SCHEMA = DividedContainer._STATE_SCHEMA:Extend("DividedC
 	:AddBooleanField("mouseOver", false)
 	:Commit()
 
+---@event DividedContainerAction
+---| "ACTION_HANDLE_DIVIDER_MOUSE_DOWN" -> frame: Frame, mouseButton: string
+---| "ACTION_HANDLE_DIVIDER_MOUSE_UP" -> frame: Frame, mouseButton: string
+---| "ACTION_HANDLE_DIVIDER_CLICK" -> mouseButton: string
+---| "ACTION_HANDLE_DIVIDER_ENTER"
+---| "ACTION_HANDLE_DIVIDER_LEAVE"
+---| "ACTION_HANDLE_DIVIDER_UPDATE"
+
 
 
 -- ============================================================================
@@ -215,6 +223,8 @@ end
 
 ---@param manager UIManager<DividedContainerState>
 ---@param state DividedContainerState
+---@param action DividedContainerAction
+---@param ... params<DividedContainerAction>
 function DividedContainer.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_DIVIDER_MOUSE_DOWN" then
 		local _, mouseButton = ...

@@ -71,6 +71,8 @@ local ITERATOR_TYPE = EnumType.New("DB_QUERY_ITERATOR_TYPE", {
 	LOCAL_FIELDS = EnumType.NewValue(),
 })
 
+---@class DatabaseQuery<T>
+
 ---@diagnostic disable: invisible
 
 
@@ -220,14 +222,15 @@ function DatabaseQuery:Release(abortIterator)
 end
 
 ---Adds a virtual field to the query.
----@generic T: string|number|boolean
+---@generic V: string|number|boolean
 ---@param field string The name of the new virtual field
----@param fieldType `T` The type of the virtual field
----@param func fun(...: any): T A function which takes the arg field(s) and returns the value of the virtual field
+---@param fieldType `V` The type of the virtual field
+---@param func fun(...: any): V A function which takes the arg field(s) and returns the value of the virtual field
 ---@param argField string|string[] The field (or list of fields) to pass into the function
----@param defaultValue? T The default value to use if the function returns nil
----@overload fun(field: string, fieldType: `T`, func: fun(...: any): T?, argField: string|string[], defaultValue: T)
----@return self
+---@param defaultValue? V The default value to use if the function returns nil
+---@overload fun(field: string, fieldType: `V`, func: fun(...: any): V?, argField: string|string[], defaultValue: V): self<T & built>
+---@builds-field 1 V
+---@return self<T & built>
 function DatabaseQuery:VirtualField(field, fieldType, func, argField, defaultValue)
 	if self._currentClause:_IgnoringSubClauses() then
 		return self
@@ -255,10 +258,12 @@ function DatabaseQuery:VirtualField(field, fieldType, func, argField, defaultVal
 end
 
 ---Adds a virtual field with a smart map.
+---@generic V
 ---@param field string The name of the new virtual field
----@param map SmartMap The smart map
+---@param map SmartMap<any,V> The smart map
 ---@param inputFieldName string The field to use as the input to the smart map
----@return self
+---@builds-field 1 V
+---@return self<T & built>
 function DatabaseQuery:VirtualSmartMapField(field, map, inputFieldName)
 	if self._currentClause:_IgnoringSubClauses() then
 		return self
@@ -277,7 +282,8 @@ end
 ---Adds a virtual field which is the hash of a list of other fields.
 ---@param field string The name of the new virtual field
 ---@param hashFields string[] The list of fields to calculate the hash of (NOTE: this reference must remain valid and constant for the lifecycle of the query)
----@return self
+---@builds-field 1 number
+---@return self<T & built>
 function DatabaseQuery:VirtualHashField(field, hashFields)
 	if self._currentClause:_IgnoringSubClauses() then
 		return self
@@ -566,7 +572,7 @@ end
 ---@param db DatabaseTable The database table to join with
 ---@param field string The field to join on
 ---@param foreignField? string The foreign field to join on (defaults to `field`)
----@return self
+---@return self<T & table>
 function DatabaseQuery:LeftJoin(db, field, foreignField)
 	if self._currentClause:_IsConditinal() then
 		error("Can't have joins inside of conditionals")
@@ -576,10 +582,11 @@ function DatabaseQuery:LeftJoin(db, field, foreignField)
 end
 
 ---Performs an inner join with another table.
----@param db DatabaseTable The database table to join with
+---@generic U
+---@param db DatabaseTable<U> The database table to join with
 ---@param field string The field to join on
 ---@param foreignField? string The foreign field to join on (defaults to `field`)
----@return self
+---@return self<T & U>
 function DatabaseQuery:InnerJoin(db, field, foreignField)
 	if self._currentClause:_IsConditinal() then
 		error("Can't have joins inside of conditionals")
@@ -592,7 +599,8 @@ end
 ---@param db DatabaseTable The database to join with
 ---@param field string The name of the field in the other table to join on
 ---@param sumField string The name of the field in the other table to sum
----@return self
+---@builds-field 3 number
+---@return self<T & built>
 function DatabaseQuery:AggregateJoinSummed(db, field, sumField)
 	if self._currentClause:_IsConditinal() then
 		error("Can't have joins inside of conditionals")
@@ -693,6 +701,7 @@ function DatabaseQuery:AutoRelease()
 end
 
 ---Automatically pauses query updates on the DB for the lifecycle of this query.
+---@return self
 function DatabaseQuery:AutoPauseDBQueryUpdates()
 	assert(self._db and not self._autoPause)
 	self._autoPause = true
@@ -701,8 +710,9 @@ function DatabaseQuery:AutoPauseDBQueryUpdates()
 end
 
 ---Iterate over the result rows, extracting the specified fields.
----@param ... string Fields to get
----@return IteratorObject<fun(): number, ...> @Iterator with fields: `uuid`, ...
+---@generic K: keyof T
+---@param ... K Fields to get
+---@return IteratorObject<fun(): number, ...T[K]> @Iterator with fields: `uuid`, ...
 function DatabaseQuery:Iterator(...)
 	assert(self._iteratorIndex == nil)
 	self:_Execute()
@@ -717,8 +727,9 @@ end
 ---Iterator which can be aborted if the underlying data is updated.
 ---
 ---Abortion must be handled by the caller by calling `IsIteratorAborted()` at the end of each iteration loop
----@param ... string Fields to get
----@return IteratorObject<fun(): number, ...> @Iterator with fields: `uuid`, ...
+---@generic K: keyof T
+---@param ... K Fields to get
+---@return IteratorObject<fun(): number, ...T[K]> @Iterator with fields: `uuid`, ...
 function DatabaseQuery:AbortableIterator(...)
 	assert(self._iteratorIndex == nil)
 	self:_Execute()
@@ -839,8 +850,9 @@ function DatabaseQuery:IsNotEmpty()
 end
 
 ---Assert that there's a single result row and get the selected fields from it.
----@param ... string Fields to get
----@return ...any
+---@generic K: keyof T
+---@param ... K Fields to get
+---@return ...T[K]
 function DatabaseQuery:GetSingleResult(...)
 	self:_Execute()
 	assert(self._result.count == 1)
@@ -848,9 +860,10 @@ function DatabaseQuery:GetSingleResult(...)
 end
 
 ---Assert that there's a single result row and get the UUID and the selected fields from it.
----@param ... string Fields to get
+---@generic K: keyof T
+---@param ... K Fields to get
 ---@return number uuid
----@return ...any
+---@return ...T[K]
 function DatabaseQuery:GetSingleResultWithUUID(...)
 	self:_Execute()
 	assert(self._result.count == 1)
@@ -858,23 +871,26 @@ function DatabaseQuery:GetSingleResultWithUUID(...)
 end
 
 ---Get the selected fields from the first result row.
----@param ... string Fields to get
----@return ...any
+---@generic K: keyof T
+---@param ... K Fields to get
+---@return (...T[K])|(nil)
 function DatabaseQuery:GetFirstResult(...)
 	return self:GetNthResult(1, ...)
 end
 
 ---Get the UUID and the selected fields from the first result row.
----@param ... string Fields to get
----@return (number? uuid, ...any)|(nil)
+---@generic K: keyof T
+---@param ... K Fields to get
+---@return (number uuid, ...T[K])|(nil)
 function DatabaseQuery:GetFirstResultWithUUID(...)
 	return self:GetNthResultWithUUID(1, ...)
 end
 
 ---Get the selected fields from the n-th result row.
 ---@param n number The index of the result row to get
----@param ... string Fields to get
----@return ...any
+---@generic K: keyof T
+---@param ... K Fields to get
+---@return ...T[K]
 function DatabaseQuery:GetNthResult(n, ...)
 	self:_Execute()
 	assert(self._iteratorState == ITERATOR_STATE.IDLE)
@@ -893,8 +909,9 @@ end
 
 ---Get the UUID and the selected fields from the n-th result row.
 ---@param n number The index of the result row to get
----@param ... string Fields to get
----@return (number uuid, ...any)|(nil)
+---@generic K: keyof T
+---@param ... K Fields to get
+---@return (number uuid, ...T[K])|(nil)
 function DatabaseQuery:GetNthResultWithUUID(n, ...)
 	self:_Execute()
 	assert(self._iteratorState == ITERATOR_STATE.IDLE)
@@ -913,8 +930,9 @@ end
 
 ---Get the specified fields by UUID.
 ---@param uuid number The UUID of the row to get
----@param ... string Fields to get
----@return ...
+---@generic K: keyof T
+---@param ... K Fields to get
+---@return ...T[K]
 function DatabaseQuery:GetResultByUUID(uuid, ...)
 	assert(self._resultState == RESULT_STATE.DONE)
 	assert(not self._autoRelease)

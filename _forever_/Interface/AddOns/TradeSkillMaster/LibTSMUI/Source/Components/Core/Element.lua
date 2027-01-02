@@ -773,6 +773,7 @@ function Element:_ClearBaseElementCache()
 	end
 end
 
+---@param dimension "WIDTH"|"HEIGHT"
 function Element:_GetMinimumDimension(dimension)
 	if dimension == "WIDTH" then
 		local width = self._state.width
@@ -785,6 +786,7 @@ function Element:_GetMinimumDimension(dimension)
 	end
 end
 
+---@param dimension "WIDTH"|"HEIGHT"
 function Element:_GetPreferredDimension(dimension)
 	if dimension == "WIDTH" then
 		return nil
@@ -795,6 +797,7 @@ function Element:_GetPreferredDimension(dimension)
 	end
 end
 
+---@param dimension "WIDTH"|"HEIGHT"
 function Element:_GetDimension(dimension)
 	if dimension == "WIDTH" then
 		return self._frame:GetWidth()
@@ -805,6 +808,7 @@ function Element:_GetDimension(dimension)
 	end
 end
 
+---@param dimension "WIDTH"|"HEIGHT"
 function Element:_SetDimension(dimension, ...)
 	if dimension == "WIDTH" then
 		self._frame:SetWidth(...)
@@ -820,6 +824,7 @@ function Element:_GetBaseFrame()
 	return self._frame
 end
 
+---@param side "LEFT"|"RIGHT"|"TOP"|"BOTTOM"
 function Element:_GetPadding(side)
 	if side == "LEFT" then
 		return self._state.paddingLeft

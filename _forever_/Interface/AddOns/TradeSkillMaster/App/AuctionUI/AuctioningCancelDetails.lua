@@ -106,11 +106,11 @@ function AuctioningCancelDetails:Acquire()
 end
 
 ---Sets the current scan row.
----@param value DatabaseQuery|ReactivePublisherSchemaBase The query to get the first result from or a publisher
+---@param value DatabaseQuery<AUCTIONING_CANCEL_QUEUE>|ReactivePublisherSchemaBase The query to get the first result from or a publisher
 ---@return self
 function AuctioningCancelDetails:SetAuctionRow(value)
 	if value.__class.__name == "DatabaseQuery" then
-		---@cast value DatabaseQuery
+		---@cast value DatabaseQuery<AUCTIONING_CANCEL_QUEUE>
 		local itemString, buyout, itemBuyout, numProcessed, numStacks, stackSize, duration = value:GetFirstResult("itemString", "buyout", "itemBuyout", "numProcessed", "numStacks", "stackSize", "duration")
 		if not itemString then
 			self._state.itemString = nil

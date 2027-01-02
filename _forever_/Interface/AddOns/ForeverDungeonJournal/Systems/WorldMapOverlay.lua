@@ -687,7 +687,12 @@ local function MapDungeon()
     if dungeonName == "Lower Blackrock Spire" and FDJ.RunLogSpireSide
         and type(IsInInstance) == "function" and IsInInstance() then
         local okSide, side = pcall(FDJ.RunLogSpireSide)
-        if okSide and side ~= "Lower Blackrock Spire" then dungeonName = nil end
+
+
+
+        if okSide and side ~= "Lower Blackrock Spire" then
+            dungeonName = side == "Upper Blackrock Spire" and side or nil
+        end
     end
 
     dmGuess = false

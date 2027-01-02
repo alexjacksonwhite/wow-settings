@@ -32,14 +32,14 @@ function Guild.RegisterNameCallback(func)
 end
 
 ---Creates a query against the index DB.
----@return DatabaseQuery
+---@return DatabaseQuery<GUILD_BANK_INDEX>
 function Guild.NewIndexQuery()
 	return Scanner.NewIndexQuery()
 end
 
 ---Creates a query against the index DB for a specific item.
 ---@param itemString string The item string
----@return DatabaseQuery
+---@return DatabaseQuery<GUILD_BANK_INDEX>
 function Guild.NewIndexQueryItem(itemString)
 	return Scanner.NewIndexQueryItem(itemString)
 end

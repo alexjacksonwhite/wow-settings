@@ -185,6 +185,11 @@ function private.ActionHandler(manager, state, action, ...)
 			ChatMessage.PrintUser(L["Your task list is currently empty."])
 			return
 		end
+		if CombatLockdown.IsActive() then
+			ChatMessage.PrintUser(L["The TSM Task List UI will open when you leave combat."])
+			state.wasVisible = true
+			return
+		end
 		state.isOpen = true
 		state.frame = private.CreateMainFrame(state)
 		state.frame:Show()
@@ -226,11 +231,11 @@ function private.ActionHandler(manager, state, action, ...)
 		if inLockdown then
 			state.wasVisible = state.frame ~= nil
 			return manager:ProcessAction("ACTION_HIDE_FRAME")
-		elseif state.wasVisible then
-			return manager:ProcessAction("ACTION_SHOW_FRAME")
-		else
-			return manager:ProcessAction("ACTION_UPDATE_TASKS")
 		end
+		if state.wasVisible then
+			state.didAutoShow = false
+		end
+		return manager:ProcessAction("ACTION_UPDATE_TASKS")
 	else
 		error("Unknown action: "..tostring(action))
 	end

@@ -28,6 +28,13 @@ GroupOperationRow._STATE_SCHEMA = GroupOperationRow._STATE_SCHEMA:Extend("GroupO
 	:Commit()
 GroupOperationRow:_AddActionScripts("OnDraggingUpdate", "OnDraggingDone", "OnConfigure", "OnRemove")
 
+---@event GroupOperationRowAction
+---| "ACTION_START_DRAGGING"
+---| "ACTION_UPDATE_DRAGGING"
+---| "ACTION_STOP_DRAGGING"
+---| "ACTION_CONFIGURE"
+---| "ACTION_REMOVE"
+
 
 
 -- ============================================================================
@@ -129,6 +136,8 @@ end
 
 ---@param manager UIManager<GroupOperationRowState>
 ---@param state GroupOperationRowState
+---@param action GroupOperationRowAction
+---@param ... params<GroupOperationRowAction>
 function GroupOperationRow.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_START_DRAGGING" then
 		state.titleFrame:StartMoving()

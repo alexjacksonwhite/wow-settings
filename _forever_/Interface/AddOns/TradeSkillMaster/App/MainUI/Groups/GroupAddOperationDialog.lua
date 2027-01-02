@@ -26,6 +26,10 @@ GroupAddOperationDialog._STATE_SCHEMA = GroupAddOperationDialog._STATE_SCHEMA:Ex
 	:Commit()
 GroupAddOperationDialog:_AddActionScripts("OnOperationCreatedAndAdded", "OnOperationAdded")
 
+---@event GroupAddOperationDialogAction
+---| "ACTION_ADD_CREATE"
+---| "ACTION_ADD"
+
 
 
 -- ============================================================================
@@ -98,6 +102,8 @@ end
 
 ---@param manager UIManager<GroupAddOperationDialogState>
 ---@param state GroupAddOperationDialogState
+---@param action GroupAddOperationDialogAction
+---@param ... params<GroupAddOperationDialogAction>
 function GroupAddOperationDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_ADD_CREATE" then
 		assert(state.typeName)

@@ -50,12 +50,17 @@ function SaleHint.GetItemString(name, stackSize, buyout)
 	if isUnitPrice then
 		buyout = buyout / stackSize
 	end
+	local result = nil
 	for info in pairs(private.storage) do
 		local infoName, itemString, infoStackSize, infoBuyout = strsplit(SALE_HINT_SEP, info)
 		if infoName == name and tonumber(infoBuyout) == buyout and (isUnitPrice or tonumber(infoStackSize) == stackSize) then
-			return itemString
+			if result and result ~= itemString then
+				return nil
+			end
+			result = itemString
 		end
 	end
+	return result
 end
 
 

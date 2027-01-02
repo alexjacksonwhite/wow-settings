@@ -43,6 +43,11 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("MyAuctionsState")
 	:AddOptionalNumberField("pendingHash")
 	:Commit()
 
+---@class MyAuctionsRow: AUCTION_TRACKING_INDEX
+---@field hash number?
+---@field isPending boolean?
+---@field group string
+
 
 
 -- ===========================================================================
@@ -54,7 +59,6 @@ MyAuctions:OnModuleLoad(function()
 		:AddUniqueNumberField("index")
 		:AddNumberField("hash")
 		:AddBooleanField("isPending")
-		:AddNumberField("pendingAuctionId")
 		:AddIndex("index")
 		:Commit()
 	DefaultUI.RegisterAuctionHouseVisibleCallback(private.AuctionHouseClosed, false)
@@ -68,7 +72,7 @@ end)
 -- ============================================================================
 
 ---Gets a query of all posted auctions.
----@return DatabaseQuery
+---@return DatabaseQuery<MyAuctionsRow>
 function MyAuctions.CreateQuery()
 	local query = Auction.NewIndexQuery()
 		:LeftJoin(private.db, "index")
@@ -94,10 +98,14 @@ end
 ---@param auctionId number The ID of the auction to cancel
 function MyAuctions.CancelAuction(auctionId)
 	assert(not private.state.pendingFuture)
-	local uuid, hash, isPending = private.db:NewAutoReleaseQuery()
-		:Equal("pendingAuctionId", auctionId)
-		:GetFirstResultWithUUID("hash", "isPending")
-	assert(uuid)
+	local index = Auction.NewIndexQuery()
+		:AutoRelease()
+		:Equal("auctionId", auctionId)
+		:Equal("isSold", false)
+		:GetFirstResult("index")
+	assert(index)
+	local uuid = private.db:GetUniqueRow("index", index)
+	local hash, isPending = private.db:GetRowFields(uuid, "hash", "isPending")
 
 	Log.Info("Canceling (auctionId=%d, hash=%d)", auctionId, hash)
 	private.state.pendingFuture = AuctionHouseWrapper.CancelAuction(auctionId)
@@ -176,7 +184,7 @@ function private.OnAuctionsUpdated()
 		end
 	end
 	private.db:TruncateAndBulkInsertStart()
-	for _, hash, index, auctionId in query:Iterator("hash", "index", "auctionId") do
+	for _, hash, index in query:Iterator("hash", "index") do
 		assert(updateTemp.numByHash[hash] > 0)
 		local expectedCount = private.expectedCounts[hash]
 		local isPending = nil
@@ -196,7 +204,7 @@ function private.OnAuctionsUpdated()
 			-- It's a later auction which is pending
 			isPending = false
 		end
-		private.db:BulkInsertNewRow(index, hash, isPending, auctionId)
+		private.db:BulkInsertNewRow(index, hash, isPending)
 	end
 	private.db:BulkInsertEnd()
 

@@ -22,6 +22,10 @@ DropdownDialog._STATE_SCHEMA = DropdownDialog._STATE_SCHEMA:Extend("DropdownDial
 	:Commit()
 DropdownDialog:_AddActionScripts("OnSelectionChanged")
 
+---@event DropdownDialogAction
+---| "ACTION_TOGGLE_SELECT_ALL"
+---| "ACTION_HANDLE_SELECTION_CHANGED" -> selected?: string|table<string,boolean>
+
 
 
 -- ============================================================================
@@ -73,6 +77,8 @@ end
 
 ---@param manager UIManager<DropdownDialogState>
 ---@param state DropdownDialogState
+---@param action DropdownDialogAction
+---@param ... params<DropdownDialogAction>
 function DropdownDialog.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_TOGGLE_SELECT_ALL" then
 		if state.list:IsAllSelected() then

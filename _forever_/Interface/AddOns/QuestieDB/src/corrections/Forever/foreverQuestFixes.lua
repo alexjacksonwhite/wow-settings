@@ -18,6 +18,7 @@ QuestieCorrections.itemObjectiveFirst[93404] = true
 QuestieCorrections.killCreditObjectiveFirst[94489] = true
 QuestieCorrections.objectObjectiveFirst[95885] = true
 QuestieCorrections.itemObjectiveFirst[96018] = true
+QuestieCorrections.eventObjectiveFirst[96301] = true
 QuestieCorrections.itemObjectiveFirst[97277] = true
 QuestieCorrections.itemObjectiveFirst[97485] = true
 QuestieCorrections.itemObjectiveFirst[97663] = true

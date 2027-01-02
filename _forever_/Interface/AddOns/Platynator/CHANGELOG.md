@@ -1,7 +1,8 @@
 # Platynator
 
-## [560](https://github.com/TheMouseNest/Platynator/tree/560) (2026-12-26)
-[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/559...560) 
+## [563](https://github.com/TheMouseNest/Platynator/tree/563) (2026-12-28)
+[Full Changelog](https://github.com/TheMouseNest/Platynator/compare/562...563) 
 
-- Cleanup  
-- Modern: Fix aura anchoring  
+- Slightly larger health on "Blizzard Forever" style  
+- Fix error when swapping styles sometimes  
+- Fix missing health on "Forever" style  

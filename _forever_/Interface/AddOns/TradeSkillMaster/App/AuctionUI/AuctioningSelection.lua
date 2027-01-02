@@ -35,6 +35,18 @@ AuctioningSelection._STATE_SCHEMA = AuctioningSelection._STATE_SCHEMA:Extend("Au
 	:Commit()
 AuctioningSelection:_AddActionScripts("OnStartGroupPostScan", "OnStartBagPostScan", "OnStartGroupCancelScan", "OnStartSavedSearch")
 
+---@event AuctioningSelectionAction
+---| "ACTION_START_GROUP_POST_SCAN"
+---| "ACTION_START_GROUP_CANCEL_SCAN"
+---| "ACTION_FAVORITE_SAVED_SEARCH" -> index: number, isFavorite: boolean
+---| "ACTION_DELETE_SAVED_SEARCH" -> index: number
+---| "ACTION_EDIT_FAVORITE_SEARCH" -> index: number, name: string
+---| "ACTION_RENAMED_SAVED_SEARCH" -> name: string, index: number
+---| "ACTION_START_SAVED_SEARCH" -> index: number
+---| "ACTION_START_BAGS_POST_SCAN"
+---| "ACTION_BAG_SELECT_ALL"
+---| "ACTION_BAG_CLEAR_ALL"
+
 
 
 -- ============================================================================
@@ -148,7 +160,7 @@ end
 
 ---Configure the Auctioning selection UI.
 ---@param settings AuctioningSelectionSettings The settings object
----@param bagsQuery DatabaseQuery The query for posting from bags
+---@param bagsQuery DatabaseQuery<AuctioningPostBagRow> The query for posting from bags
 ---@return self
 function AuctioningSelection:Configure(settings, bagsQuery)
 	self:SetSettingsContext(settings, "auctioningSelectionDividedContainer")
@@ -168,6 +180,8 @@ end
 
 ---@param manager UIManager<AuctioningSelectionState>
 ---@param state AuctioningSelectionState
+---@param action AuctioningSelectionAction
+---@param ... params<AuctioningSelectionAction>
 function AuctioningSelection.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_START_GROUP_POST_SCAN" then
 		self:_SendActionScript("OnStartGroupPostScan", state.groupTree:SelectedGroupsIterator())

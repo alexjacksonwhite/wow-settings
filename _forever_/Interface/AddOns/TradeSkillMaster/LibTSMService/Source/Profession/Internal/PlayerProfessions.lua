@@ -38,7 +38,7 @@ local FIRST_AID_SPELL_ID = 129
 ---@field level number
 ---@field maxLevel number
 ---@field isSecondary boolean
----@field prompted boolean
+---@field prompted boolean?
 ---@field link string
 
 
@@ -101,7 +101,7 @@ function PlayerProfessions.HasProfession(character, profession)
 end
 
 ---Creates a query for the player professions.
----@return DatabaseQuery
+---@return DatabaseQuery<PLAYER_PROFESSIONS>
 function PlayerProfessions.CreateQuery()
 	return private.db:NewOwnedQuery()
 end

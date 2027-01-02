@@ -32,6 +32,8 @@ L.health = "Health"
 L.health_desc = "Enable functions for displaying various health information during the boss encounter."
 L.energy = "Energy"
 L.energy_desc = "Enable functions for displaying information about the various energy levels during the boss encounter."
+L.flight = "Flight Timer"
+L.flight_desc = "Show how long a flight will take."
 
 L.already_registered = "|cffff0000WARNING:|r |cff00ff00%s|r (|cffffff00%s|r) already exists as a module in BigWigs, but something is trying to register it again. This usually means you have two copies of this module in your addons folder due to some addon updater failure. It is recommended that you delete any BigWigs folders you have and then reinstall it from scratch."
 
@@ -927,6 +929,8 @@ L.spacing = "Spacing"
 L.spacingDesc = "Change the space between each bar."
 L.visibleBarLimit = "Visible bar limit"
 L.visibleBarLimitDesc = "Set the maximum amount of bars that are visible at the same time."
+L.backgroundEmptyOnly = "Empty Area Only"
+L.backgroundEmptyOnlyDesc = "Only show the background in the empty part of the bar, preventing it from showing through a transparent bar color."
 
 L.localTimer = "Local"
 L.timerFinished = "%s: Timer [%s] finished."

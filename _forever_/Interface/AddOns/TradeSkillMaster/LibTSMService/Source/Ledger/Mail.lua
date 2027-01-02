@@ -179,11 +179,8 @@ function private.RecordMail(index, subIndex, resolveNames)
 			return false
 		end
 		assert(itemName and quantity)
-		local itemString = ItemInfo.ItemNameToItemString(itemName)
-		if not itemString or itemString == ItemString.GetUnknown() then
-			itemString = Auction.GetSaleHintItemString(itemName, quantity, bid)
-		end
-		if itemString then
+		local itemString = Auction.GetSaleHintItemString(itemName, quantity, bid) or ItemInfo.ItemNameToItemString(itemName)
+		if itemString and itemString ~= ItemString.GetUnknown() then
 			local copper = floor((bid - ahcut) / quantity + 0.5)
 			local saleTime = floor(LibTSMService.GetTime()) + (daysLeft - 30) * SECONDS_PER_DAY
 			Transactions.InsertAuctionSale(itemString, quantity, copper, buyer, saleTime)

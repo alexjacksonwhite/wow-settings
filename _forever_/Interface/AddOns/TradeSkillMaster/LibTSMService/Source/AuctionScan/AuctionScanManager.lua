@@ -331,21 +331,19 @@ function AuctionScanManager:CanBuy(subRow)
 	if not LibTSMService.IsVanillaClassic() and not LibTSMService.IsBCClassic() then
 		buyout = itemBuyout
 	end
-	local itemString = subRow:GetItemString()
-	if buyout == 0 or Currency.GetMoney() < buyout then
-		return false
-	elseif not LibTSMService.IsVanillaClassic() and not LibTSMService.IsBCClassic() and subRow:IsCommodity() then
+	if not LibTSMService.IsVanillaClassic() and not LibTSMService.IsBCClassic() and subRow:IsCommodity() then
+		local itemString = subRow:GetItemString()
 		assert(itemString)
-		-- Make sure it's the cheapest
-		local isCheapest = false
+		buyout = math.huge
 		for _, query in self:QueryIterator() do
-			isCheapest = isCheapest or subRow == query:GetCheapestSubRow(itemString)
-		end
-		if not isCheapest then
-			return false
+			local cheapestSubRow = query:GetCheapestSubRow(itemString)
+			if cheapestSubRow then
+				local _, cheapestItemBuyout = cheapestSubRow:GetBuyouts()
+				buyout = min(buyout, cheapestItemBuyout)
+			end
 		end
 	end
-	return true
+	return buyout > 0 and Currency.GetMoney() >= buyout
 end
 
 ---Prepares to bid or buy on an auction.

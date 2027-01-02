@@ -15,6 +15,9 @@ local private = {
 	settings = nil,
 }
 
+---@class VendoringIgnoreRow: VENDORING_IGNORE
+---@field name string
+
 
 
 -- ============================================================================
@@ -105,7 +108,7 @@ function Ignore.RemovePermanent(itemString)
 end
 
 ---Creates an ignore DB query.
----@return DatabaseQuery
+---@return DatabaseQuery<VendoringIgnoreRow>
 function Ignore.CreateQuery()
 	return private.db:NewOwnedQuery()
 		:Equal("ignorePermanent", true)
@@ -114,7 +117,7 @@ function Ignore.CreateQuery()
 end
 
 ---Gets the ignore DB for a join.
----@return DatabaseTable
+---@return DatabaseTable<VENDORING_IGNORE>
 function Ignore.GetDBForJoin()
 	return private.db
 end

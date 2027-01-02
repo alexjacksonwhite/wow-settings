@@ -34,6 +34,16 @@ ProfilesList._STATE_SCHEMA = ProfilesList._STATE_SCHEMA:Extend("ProfilesListStat
 	:Commit()
 ProfilesList:_AddActionScripts("OnReset", "OnRename", "OnDuplicate", "OnDelete", "OnActivated")
 
+---@event ProfilesListAction
+---| "ACTION_RESET" -> profile: string
+---| "ACTION_RESET_CONFIRMED" -> profile: string
+---| "ACTION_RENAME" -> profile: string
+---| "ACTION_RENAME_CONFIRMED"
+---| "ACTION_DUPLICATE" -> profile: string
+---| "ACTION_DELETE" -> profile: string
+---| "ACTION_DELETE_CONFIRMED" -> profile: string
+---| "ACTION_SET_ACTIVE" -> profile: string
+
 
 
 -- ============================================================================
@@ -89,6 +99,8 @@ end
 
 ---@param manager UIManager<ProfilesListState>
 ---@param state ProfilesListState
+---@param action ProfilesListAction
+---@param ... params<ProfilesListAction>
 function ProfilesList.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_RESET" then
 		local profile = ...

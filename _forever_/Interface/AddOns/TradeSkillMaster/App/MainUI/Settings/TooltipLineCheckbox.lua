@@ -9,6 +9,11 @@ local UIElements = App:From("LibTSMUI"):Include("UIElements")
 
 ---@class TooltipLineInfo
 ---@field label string
+---@field settingKey string
+---@field settingTbl? string
+---@field settingModule? string
+---@field setValue? string
+---@field clearValue? string
 
 
 

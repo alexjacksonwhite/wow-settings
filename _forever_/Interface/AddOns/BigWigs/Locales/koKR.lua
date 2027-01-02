@@ -33,6 +33,8 @@ L.health = "체력"
 L.health_desc = "보스와의 전투 중 다양한 체력 정보를 표시하는 기능을 활성화합니다."
 L.energy = "기력"
 L.energy_desc = "보스와의 전투 중 다양한 기력 정보를 표시하는 기능을 활성화합니다."
+--L.flight = "Flight Timer"
+--L.flight_desc = "Show how long a flight will take."
 
 L.already_registered = "|cffff0000경고:|r |cff00ff00%s|r (|cffffff00%s|r)|1은;는; 이미 BigWigs 내에 모듈로 존재합니다, 하지만 무엇인가 다시 등록하려고 시도했습니다. 이는 일반적으로 몇몇 애드온 업데이터 오류로 인해 애드온 폴더 내에 이 모듈의 사본을 가지고 있다는 것을 의미합니다. 설치된 모든 BigWigs 폴더를 삭제한 후 처음부터 다시 설치하는 것을 권장합니다."
 
@@ -928,6 +930,8 @@ L.spacing = "간격"
 L.spacingDesc = "각 바 사이의 간격을 조절합니다."
 L.visibleBarLimit = "표시되는 바의 수"
 L.visibleBarLimitDesc = "동시에 표시할 바의 최대 개수를 설정합니다."
+--L.backgroundEmptyOnly = "Empty Area Only"
+--L.backgroundEmptyOnlyDesc = "Only show the background in the empty part of the bar, preventing it from showing through a transparent bar color."
 
 L.localTimer = "지역"
 L.timerFinished = "%s: 타이머 [%s] 종료됨."

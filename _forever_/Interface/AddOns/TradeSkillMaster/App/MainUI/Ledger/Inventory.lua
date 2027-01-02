@@ -87,6 +87,10 @@ AddonSettings.RegisterOnLoad(Inventory, function(db)
 		:AddFrameBuilder(private.GetInventoryFrame)
 end)
 
+---@event LedgerInventoryAction
+---| "ACTION_HANDLE_GROUP_FILTER_CHANGED"
+---| "ACTION_UPDATE_CONTENT"
+
 
 
 -- ============================================================================
@@ -215,6 +219,8 @@ end
 
 ---@param manager UIManager<LedgerInventoryUIState>
 ---@param state LedgerInventoryUIState
+---@param action LedgerInventoryAction
+---@param ... params<LedgerInventoryAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_GROUP_FILTER_CHANGED" then
 		wipe(private.groupFilter)

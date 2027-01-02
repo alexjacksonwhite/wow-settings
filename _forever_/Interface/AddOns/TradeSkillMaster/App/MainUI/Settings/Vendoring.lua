@@ -42,6 +42,9 @@ AddonSettings.RegisterOnLoad(Vendoring, function(db)
 		:AddFrameBuilder(private.GetVendoringSettingsFrame)
 end)
 
+---@event VendoringSettingsAction
+---| "ACTION_REMOVE_IGNORED_ITEM" -> itemString: string
+
 
 
 -- ============================================================================
@@ -107,6 +110,8 @@ end
 
 ---@param manager UIManager<VendoringSettingsUIState>
 ---@param state VendoringSettingsUIState
+---@param action VendoringSettingsAction
+---@param ... params<VendoringSettingsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_REMOVE_IGNORED_ITEM" then
 		local itemString = ...

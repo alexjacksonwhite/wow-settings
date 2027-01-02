@@ -46,6 +46,11 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("DestroyingBagDBState")
 	:AddBooleanField("canCombine", false)
 	:Commit()
 
+---@class DestroyingBagRow: BAG_TRACKING_SLOTS, DESTROYING_INFO
+---@field ignoreSession boolean?
+---@field ignorePermanent boolean?
+---@field name string
+
 
 
 -- ============================================================================
@@ -99,7 +104,7 @@ function BagDB.PendingCombineIterator()
 end
 
 ---Creates a query.
----@return DatabaseQuery
+---@return DatabaseQuery<DestroyingBagRow>
 function BagDB.CreateQuery()
 	return BagTracking.CreateQueryBags()
 		:LeftJoin(Ignore.GetDBForJoin(), "itemString")

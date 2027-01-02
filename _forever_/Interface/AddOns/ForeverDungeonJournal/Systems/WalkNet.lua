@@ -52,12 +52,19 @@ do
 
     local placeZones, placeCount = {}, 0
     local joinsMemo, joinsAt = {}, 0
+
+
+    local yardsMemo, yardsCount = {}, 0
+
+
+    local warmLeft
     local function CellKey(c, x, y)
         return c * 100000000 + (math.floor(x / 12) + 3000) * 10000 + math.floor(y / 12) + 3000
     end
     function FDJ.WalkNetPlaceZone(c, x, y, mapID)
         local continentMap = CONTINENT_MAP[c]
         if not (continentMap and Number(x) and Number(y) and Number(mapID)) then return end
+        if placeZones[CellKey(c, x, y)] == mapID then return end
         if not (C_Map and type(C_Map.GetMapInfo) == "function") then return end
         local ok, info = pcall(C_Map.GetMapInfo, mapID)
 
@@ -66,7 +73,8 @@ do
         local key = CellKey(c, x, y)
         if placeZones[key] == nil then placeCount = placeCount + 1 end
         placeZones[key] = mapID
-        joinsMemo = {}
+        joinsMemo, joinsAt = {}, 0
+        yardsMemo, yardsCount = {}, 0
     end
     local function ZoneAt(c, x, y)
         local continentMap = CONTINENT_MAP[c]
@@ -93,22 +101,31 @@ do
     end
 
 
-    local nets = {}
-    local function Net(c)
-        local net = nets[c]
-        if net ~= nil then return net or nil end
+
+
+
+    local nets, netReading = {}, {}
+    local function ReadNet(c, pieces)
         local data = FDJ.WALKNET and FDJ.WALKNET[c]
-        if not data then nets[c] = false return nil end
-        local X, Y, n = {}, {}, 0
-        for _, chunk in ipairs(data.nodes) do
-            for x, y in string.gmatch(chunk, "(-?%d+) (-?%d+) ") do
+        local r = netReading[c]
+        if not r then
+            r = { piece = 0, X = {}, Y = {}, n = 0, A = {}, B = {}, L = {}, C = {}, F = {}, m = 0, at = {}, buckets = {} }
+            netReading[c] = r
+        end
+        local X, Y, n = r.X, r.Y, r.n
+        while r.piece < #data.nodes do
+            if pieces and pieces <= 0 then return nil end
+            pieces = pieces and pieces - 1
+            r.piece = r.piece + 1
+            for x, y in string.gmatch(data.nodes[r.piece], "(-?%d+) (-?%d+) ") do
                 n = n + 1
                 X[n], Y[n] = tonumber(x), tonumber(y)
             end
+            r.n = n
         end
-        local A, B, L, C, F, m = {}, {}, {}, {}, {}, 0
-        local at = {}
-        local buckets = {}
+        local A, B, L, C, F, m = r.A, r.B, r.L, r.C, r.F, r.m
+        local at = r.at
+        local buckets = r.buckets
 
 
         local closed = {}
@@ -119,8 +136,11 @@ do
                 closed[tonumber(b) * 100000 + tonumber(a)] = true
             end
         end
-        for _, chunk in ipairs(data.edges) do
-            for a, b, l, cost, f in string.gmatch(chunk, "(%d+) (%d+) (%d+) (%d+) (%d+) ") do
+        while r.piece < #data.nodes + #data.edges do
+            if pieces and pieces <= 0 then return nil end
+            pieces = pieces and pieces - 1
+            r.piece = r.piece + 1
+            for a, b, l, cost, f in string.gmatch(data.edges[r.piece - #data.nodes], "(%d+) (%d+) (%d+) (%d+) (%d+) ") do
                 a, b = tonumber(a), tonumber(b)
                 if X[a] and X[b] and not closed[a * 100000 + b] then
                     m = m + 1
@@ -141,11 +161,19 @@ do
                     end
                 end
             end
+            r.m = m
         end
-        net = { X = X, Y = Y, A = A, B = B, L = L, C = C, F = F, at = at, buckets = buckets, n = n, m = m, mesh = tonumber(data.mesh), meshEnd = tonumber(data.meshEnd) }
+        local net = { X = X, Y = Y, A = A, B = B, L = L, C = C, F = F, at = at, buckets = buckets, n = n, m = m, mesh = tonumber(data.mesh), meshEnd = tonumber(data.meshEnd) }
         nets[c] = net
+        netReading[c] = nil
         FDJ.WALKNET[c] = { nodes = {}, edges = {} }
         return net
+    end
+    local function Net(c)
+        local net = nets[c]
+        if net ~= nil then return net or nil end
+        if not (FDJ.WALKNET and FDJ.WALKNET[c]) then nets[c] = false return nil end
+        return ReadNet(c)
     end
 
 
@@ -172,7 +200,17 @@ do
             for _, a in ipairs(FDJ.WALKNET_AVOID and FDJ.WALKNET_AVOID[c] or {}) do
                 local list = {}
                 for x, y in string.gmatch(a.points or "", "(-?%d+) (-?%d+) ") do list[#list + 1] = { tonumber(x), tonumber(y) } end
-                camps[#camps + 1] = { side = a.side, r = tonumber(a.r) or 90, list = list }
+                local camp = { side = a.side, r = tonumber(a.r) or 90, list = list }
+
+                camp.x0, camp.x1, camp.y0, camp.y1 = math.huge, -math.huge, math.huge, -math.huge
+                for j = 1, #list do
+                    local q = list[j]
+                    if q[1] - camp.r < camp.x0 then camp.x0 = q[1] - camp.r end
+                    if q[1] + camp.r > camp.x1 then camp.x1 = q[1] + camp.r end
+                    if q[2] - camp.r < camp.y0 then camp.y0 = q[2] - camp.r end
+                    if q[2] + camp.r > camp.y1 then camp.y1 = q[2] + camp.r end
+                end
+                camps[#camps + 1] = camp
             end
             avoid[c] = camps
         end
@@ -180,7 +218,10 @@ do
         local len2 = dx * dx + dy * dy
         for i = 1, #camps do
             local camp = camps[i]
-            if camp.side == side or camp.side == 3 then
+            if (camp.side == side or camp.side == 3)
+
+                and not ((px < camp.x0 and tx < camp.x0) or (px > camp.x1 and tx > camp.x1)
+                    or (py < camp.y0 and ty < camp.y0) or (py > camp.y1 and ty > camp.y1)) then
                 for j = 1, #camp.list do
                     local q = camp.list[j]
                     local t = 0
@@ -296,15 +337,39 @@ do
 
 
     local fields = {}
-    local function Field(net, c, side, tx, ty, plain)
+
+
+
+    local function Field(net, c, side, tx, ty, plain, out)
         for i = 1, #fields do
             local f = fields[i]
-            if f.c == c and f.side == side and f.plain == plain and Yards(f.tx, f.ty, tx, ty) < 2 then return f end
+            if f.c == c and f.side == side and f.plain == plain and f.out == out and Yards(f.tx, f.ty, tx, ty) < 2 then
+
+                if not warmLeft and f.ahead then f.ahead = nil end
+                if i < #fields then table.remove(fields, i) fields[#fields + 1] = f end
+                return f
+            end
         end
         local joins = Joins(net, c, side, tx, ty, NEAR)
         if joins and #joins == 0 then joins = Joins(net, c, side, tx, ty, FAR) end
-        local field = { c = c, side = side, tx = tx, ty = ty, plain = plain, dist = {}, walk = {}, next = {} }
-        if #fields >= 4 then table.remove(fields, 1) end
+        local field = { c = c, side = side, tx = tx, ty = ty, plain = plain, out = out, dist = {}, walk = {}, next = {} }
+
+
+
+
+        field.ahead = warmLeft and true or nil
+        local same, oldest = 0, nil
+        for i = 1, #fields do
+            if fields[i].ahead == field.ahead then
+                same = same + 1
+                oldest = oldest or i
+            end
+        end
+        if oldest and same >= (field.ahead and 3 or 8) then table.remove(fields, oldest) end
+
+        local all = 0
+        for i = 1, #fields do all = all + (fields[i].size or 0) end
+        while all > 60000 and #fields > 2 do all = all - (table.remove(fields, 1).size or 0) end
         fields[#fields + 1] = field
         if not joins or #joins == 0 then field.none = true return field end
         local A, B, L, C, F, at = net.A, net.B, net.L, net.C, net.F, net.at
@@ -348,14 +413,15 @@ do
             local e = j.e
             local f = F[e]
 
-            if Bit(f, 4) then
+
+            if Bit(f, out and 8 or 4) then
                 local cost = OFF * j.d + j.t * C[e]
                 if not dist[A[e]] or cost < dist[A[e]] then
                     dist[A[e]], walk[A[e]], nextOf[A[e]] = cost, j.d + j.t * L[e], nil
                     Push(cost, A[e])
                 end
             end
-            if Bit(f, 8) then
+            if Bit(f, out and 4 or 8) then
                 local cost = OFF * j.d + (1 - j.t) * C[e]
                 if not dist[B[e]] or cost < dist[B[e]] then
                     dist[B[e]], walk[B[e]], nextOf[B[e]] = cost, j.d + (1 - j.t) * L[e], nil
@@ -363,26 +429,66 @@ do
                 end
             end
         end
-        while size > 0 do
-            local cost, u = Pop()
-            if cost <= dist[u] then
-                local list = at[u]
-                for i = 1, #list do
-                    local e = list[i]
-                    local f = F[e]
-                    if side == 3 or Bit(f, side) then
-                        local v, open
-                        if B[e] == u then v, open = A[e], Bit(f, 4) else v, open = B[e], Bit(f, 8) end
-                        if open then
-                            local to = cost + C[e]
-                            if not dist[v] or to < dist[v] then
-                                dist[v], walk[v], nextOf[v] = to, walk[u] + L[e], u
-                                Push(to, v)
+
+
+
+
+
+
+        net.open = net.open or {}
+        local sort = out and side + 8 or side
+        local open = net.open[sort]
+        if not open or net.openCount > 9000 then
+            if not open and net.openCount and net.openCount <= 9000 then open = {} net.open[sort] = open
+            else open = {} net.open, net.openCount = { [sort] = open }, 0 end
+        end
+
+        local reached, last = -1, nil
+        field.size = 0
+        function field.settle(corner)
+            local d = dist[corner]
+            if (d and d < reached) or corner == last then return true end
+            while size > 0 do
+                if warmLeft then
+                    if warmLeft <= 0 then return false end
+                    warmLeft = warmLeft - 1
+                end
+                local cost, u = Pop()
+                if cost <= dist[u] then
+                    local ways = open[u]
+                    if not ways then
+                        ways = {}
+                        local list = at[u]
+                        for i = 1, #list do
+                            local e = list[i]
+                            local f = F[e]
+                            if side == 3 or Bit(f, side) then
+                                if B[e] == u then
+                                    if Bit(f, out and 8 or 4) then ways[#ways + 1] = A[e] ways[#ways + 1] = e end
+                                elseif Bit(f, out and 4 or 8) then
+                                    ways[#ways + 1] = B[e] ways[#ways + 1] = e
+                                end
                             end
                         end
+                        open[u], net.openCount = ways, net.openCount + 1
                     end
+                    for i = 1, #ways, 2 do
+                        local v, e = ways[i], ways[i + 1]
+                        local to = cost + C[e]
+                        local had = dist[v]
+                        if not had or to < had then
+                            if not had then field.size = field.size + 1 end
+                            dist[v], walk[v], nextOf[v] = to, walk[u] + L[e], u
+                            Push(to, v)
+                        end
+                    end
+                    reached, last = cost, u
+                    if u == corner then return true end
+                    d = dist[corner]
+                    if d and d < cost then return true end
                 end
             end
+            return true
         end
         return field
     end
@@ -495,7 +601,9 @@ do
                 local j = joins[i]
                 local e = j.e
                 local f = net.F[e]
-                local a, b = plain.walk[net.A[e]], plain.walk[net.B[e]]
+                local a, b
+                if Bit(f, 8) then plain.settle(net.A[e]) a = plain.walk[net.A[e]] end
+                if Bit(f, 4) then plain.settle(net.B[e]) b = plain.walk[net.B[e]] end
                 if Bit(f, 8) and a then
                     local w = j.d + j.t * net.L[e] + a
                     if not short or w < short then short = w end
@@ -535,6 +643,8 @@ do
                         local e = j.e
                         local f = net.F[e]
                         local na, nb = net.A[e], net.B[e]
+                        if Bit(f, 8) then field.settle(na) end
+                        if Bit(f, 4) then field.settle(nb) end
                         if Bit(f, 8) and field.dist[na] then
                             local cost = OFF * j.d + j.t * net.C[e] + field.dist[na]
                             if not best or cost < best then best, fresh, way = cost, na, j.d + j.t * net.L[e] + field.walk[na] end
@@ -568,6 +678,8 @@ do
                 local j = joins[i]
                 local e = j.e
                 local f = F[e]
+                if Bit(f, 8) then field.settle(A[e]) end
+                if Bit(f, 4) then field.settle(B[e]) end
 
                 if Bit(f, 8) and dist[A[e]] then
                     local cost = OFF * j.d + j.t * C[e] + dist[A[e]]
@@ -763,7 +875,8 @@ do
                 end
             end
 
-            for i = 1, nx do
+
+            for i = 1, data.clean and 0 or nx do
                 for j = 1, ny do
                     local idx = (i - 1) * ny + j
                     local mask = open[idx]
@@ -829,16 +942,18 @@ do
 
 
 
-    local function GridField(g, goal, tx, ty, from)
+
+
+
+    local function GridField(g, goal, tx, ty, from, most)
         for i = 1, #g.fields do
             local f = g.fields[i]
             if f.goal == goal then
-                if not f.limit or not from or (f.dist[from] and f.dist[from] <= f.limit) then return f end
-                table.remove(g.fields, i)
-                break
+                if i < #g.fields then table.remove(g.fields, i) g.fields[#g.fields + 1] = f end
+                if not most then f.settle(from) end
+                return f
             end
         end
-        local limit
         local ny, open, cost, cell = g.ny, g.open, g.cost, g.cell
         local dist, walk, heapCost, heapNode, size
         if type(goal) == "number" then
@@ -871,7 +986,16 @@ do
             for k = 1, #edge do heapCost[k], heapNode[k] = dist[edge[k]], edge[k] end
             size = #edge
         end
-        while size > 0 do
+        local reached, last = -1, nil
+        local field = { goal = goal, dist = dist, walk = walk }
+        function field.settle(upTo, most)
+          local known = upTo and dist[upTo]
+          if upTo and ((known and known < reached) or upTo == last) then return true end
+          while size > 0 do
+            if most then
+                if most <= 0 then return false end
+                most = most - 1
+            end
             local c, u = heapCost[1], heapNode[1]
             local lastCost, lastNode = heapCost[size], heapNode[size]
             heapCost[size], heapNode[size] = nil, nil
@@ -888,8 +1012,6 @@ do
                 end
                 heapCost[i], heapNode[i] = lastCost, lastNode
             end
-            if limit and c > limit then break end
-            if u == from then limit = c * 1.3 + 150 end
             if c <= dist[u] then
                 for d = 1, 8 do
                     local dir = DIRS[d]
@@ -913,10 +1035,16 @@ do
                         end
                     end
                 end
+                reached, last = c, u
+                if u == upTo then return true end
+                known = upTo and dist[upTo]
+                if known and known < c then return true end
             end
+          end
+          return true
         end
-        local field = { goal = goal, dist = dist, walk = walk, limit = (size > 0) and limit or nil }
-        if #g.fields >= 4 then table.remove(g.fields, 1) end
+        if not most then field.settle(from) end
+        if #g.fields >= 3 then table.remove(g.fields, 1) end
         g.fields[#g.fields + 1] = field
         return field
     end
@@ -1041,23 +1169,86 @@ do
     end
 
 
+    function FDJ.WalkGridWarm(px, py, tx, ty, c, most)
+        if not (Number(tx) and Number(ty) and Number(px) and Number(py)) then return true end
+        local ok, done = pcall(function()
+            local g, off
+            for _, grid in ipairs(Grids()) do
+                if grid.c == c and CellAt(grid, px, py) then
+                    if CellAt(grid, tx, ty) then g = grid break end
+                    if grid.leave and not off then off = grid end
+                end
+            end
+            g = g or off
+            if not g then return true end
+            Ready(g)
+            local goal = CellAt(g, tx, ty) == nil and string.format("off:%.0f:%.0f", tx, ty) or Stand(g, tx, ty)
+            local from = Stand(g, px, py)
+            if not goal or not from then return true end
+            return GridField(g, goal, tx, ty, from, most).settle(from, most)
+        end)
+        return not ok or done ~= false
+    end
 
 
-    function FDJ.WalkNetYards(px, py, tx, ty, c)
+
+
+    function FDJ.WalkNetYards(px, py, tx, ty, c, fromFixed)
         if not (Number(tx) and Number(ty) and Number(px) and Number(py)) or not CONTINENT_MAP[c] then return nil end
+        local key
         local ok, yards = pcall(function()
             local net = Net(c)
             if not net then return nil end
             local side = Side()
+
+
+            if ZoneAt(c, px, py) and ZoneAt(c, tx, ty) then
+                key = c .. "|" .. side .. "|" .. px .. "|" .. py .. "|" .. tx .. "|" .. ty .. (fromFixed and "|f" or "")
+                local kept = yardsMemo[key]
+                if kept ~= nil then
+                    key = nil
+                    return kept or nil
+                end
+            end
+            local A, B, C, F, L = net.A, net.B, net.C, net.F, net.L
+            if fromFixed then
+                local field = Field(net, c, side, px, py, nil, true)
+                if field.none then return nil end
+                local joins = Joins(net, c, side, tx, ty, NEAR)
+                if joins and #joins == 0 then joins = Joins(net, c, side, tx, ty, FAR) end
+                local dist = field.dist
+                local best, way
+                for i = 1, joins and #joins or 0 do
+                    local j = joins[i]
+                    local e = j.e
+                    if Bit(F[e], 4) then
+                        field.settle(A[e])
+                        if dist[A[e]] then
+                            local cost = OFF * j.d + j.t * C[e] + dist[A[e]]
+                            if not best or cost < best then best, way = cost, j.d + j.t * L[e] + field.walk[A[e]] end
+                        end
+                    end
+                    if Bit(F[e], 8) then
+                        field.settle(B[e])
+                        if dist[B[e]] then
+                            local cost = OFF * j.d + (1 - j.t) * C[e] + dist[B[e]]
+                            if not best or cost < best then best, way = cost, j.d + (1 - j.t) * L[e] + field.walk[B[e]] end
+                        end
+                    end
+                end
+                return way
+            end
             local field = Field(net, c, side, tx, ty)
             if field.none then return nil end
             local joins = Joins(net, c, side, px, py, NEAR)
             if joins and #joins == 0 then joins = Joins(net, c, side, px, py, FAR) end
-            local A, B, C, F, L, dist = net.A, net.B, net.C, net.F, net.L, field.dist
+            local dist = field.dist
             local best, way
             for i = 1, joins and #joins or 0 do
                 local j = joins[i]
                 local e = j.e
+                if Bit(F[e], 8) then field.settle(A[e]) end
+                if Bit(F[e], 4) then field.settle(B[e]) end
                 if Bit(F[e], 8) and dist[A[e]] then
                     local cost = OFF * j.d + j.t * C[e] + dist[A[e]]
                     if not best or cost < best then best, way = cost, j.d + j.t * L[e] + field.walk[A[e]] end
@@ -1069,7 +1260,41 @@ do
             end
             return way
         end)
+        if ok and key then
+            if yardsCount > 3000 then yardsMemo, yardsCount = {}, 0 end
+            yardsMemo[key], yardsCount = yards or false, yardsCount + 1
+        end
         return ok and yards or nil
+    end
+
+
+
+    function FDJ.WalkNetWarm(px, py, tx, ty, c, most, fromFixed)
+        if not (Number(tx) and Number(ty) and Number(px) and Number(py)) or not CONTINENT_MAP[c] then return "none" end
+        if nets[c] == false or not (FDJ.WALKNET and FDJ.WALKNET[c]) then return "none" end
+        local ok, done = pcall(function()
+            if not nets[c] then
+                ReadNet(c, 2)
+                return false
+            end
+            local net, side = nets[c], Side()
+            if yardsMemo[c .. "|" .. side .. "|" .. px .. "|" .. py .. "|" .. tx .. "|" .. ty .. (fromFixed and "|f" or "")] ~= nil then return true end
+            warmLeft = most
+            if fromFixed then px, py, tx, ty = tx, ty, px, py end
+            local field = Field(net, c, side, tx, ty, nil, fromFixed)
+            if field.none then return true end
+            local joins = Joins(net, c, side, px, py, NEAR)
+            if joins and #joins == 0 then joins = Joins(net, c, side, px, py, FAR) end
+            for i = 1, joins and #joins or 0 do
+                local e = joins[i].e
+                if Bit(net.F[e], 8) and not field.settle(net.A[e]) then return false end
+                if Bit(net.F[e], 4) and not field.settle(net.B[e]) then return false end
+            end
+            return true
+        end)
+        warmLeft = nil
+        if not ok then return "none" end
+        return done
     end
 
 
@@ -1095,6 +1320,18 @@ do
     local function Barred(c, side, ax, ay, bx, by)
         if Crosses(c, side, ax, ay, bx, by) then return true end
         return (FDJ.WalkNetHostile and FDJ.WalkNetHostile(c, side, ax, ay, bx, by)) and true or false
+    end
+
+
+    local barredAt, barredCount = {}, 0
+    local function BarredAt(c, side, x, y)
+        if barredCount > 20000 then barredAt, barredCount = {}, 0 end
+        local of = barredAt[c * 4 + side]
+        if not of then of = {} barredAt[c * 4 + side] = of end
+        local key = math.floor(x) * 65536 + math.floor(y)
+        local v = of[key]
+        if v == nil then v = Barred(c, side, x, y, x, y) of[key], barredCount = v, barredCount + 1 end
+        return v
     end
     local function CoarseAim(memo, tx, ty, px, py, c)
         if not (FDJ.WalkNetPath and FDJ.WalkNetClear and CONTINENT_MAP[c]) then return false end
@@ -1158,7 +1395,7 @@ do
             st.clear = (FDJ.WalkNetClear(c, px, py, tx, ty) and not Barred(c, side, px, py, tx, ty)) and true or false
             if not st.clear then
                 local corners, yards = FDJ.WalkNetPath(c, px, py, tx, ty,
-                    function(x, y) return Barred(c, side, x, y, x, y) end,
+                    function(x, y) return BarredAt(c, side, x, y) end,
                     function(ax, ay, bx, by) return Barred(c, side, ax, ay, bx, by) end)
                 if corners then
                     local way = FDJ.WalkNetYards(px, py, tx, ty, c)
@@ -1240,7 +1477,7 @@ do
                 local dry = FDJ.WalkNetYards(px, py, tx, ty, c)
                 if FDJ.WalkNetPath and FDJ.WalkNetSolid and FDJ.WalkNetSolid(c, px, py) and FDJ.WalkNetSolid(c, tx, ty) then
                     local _, yards = FDJ.WalkNetPath(c, px, py, tx, ty,
-                        function(x, y) return Barred(c, side, x, y, x, y) end,
+                        function(x, y) return BarredAt(c, side, x, y) end,
                         function(ax, ay, bx, by) return Barred(c, side, ax, ay, bx, by) end)
                     if yards and (not dry or yards < dry) then dry = yards end
                 end
@@ -1253,8 +1490,8 @@ do
     end
 
     local footCache, footCount = {}, 0
-    function FDJ.WalkFootYards(px, py, tx, ty, c)
-        local net = FDJ.WalkNetYards(px, py, tx, ty, c)
+    function FDJ.WalkFootYards(px, py, tx, ty, c, fromFixed)
+        local net = FDJ.WalkNetYards(px, py, tx, ty, c, fromFixed)
         if not (Number(px) and Number(py) and Number(tx) and Number(ty)) or not CONTINENT_MAP[c] then return net end
         local straight = Yards(px, py, tx, ty)
         if straight < 60 or straight > 1500 or not (FDJ.WalkNetPath and FDJ.WalkNetClear and FDJ.WalkNetSolid) then return net end
@@ -1268,7 +1505,7 @@ do
                 if okNet and n and InCorridor(n, side, px, py) then return nil end
                 if FDJ.WalkNetClear(c, px, py, tx, ty) and not Barred(c, side, px, py, tx, ty) then return straight end
                 local _, y = FDJ.WalkNetPath(c, px, py, tx, ty,
-                    function(x, y) return Barred(c, side, x, y, x, y) end,
+                    function(x, y) return BarredAt(c, side, x, y) end,
                     function(ax, ay, bx, by) return Barred(c, side, ax, ay, bx, by) end)
                 return y
             end)

@@ -24,6 +24,10 @@ ToggleYesNo._STATE_SCHEMA = ToggleYesNo._STATE_SCHEMA:Extend("ToggleYesNoState")
 	:Commit()
 ToggleYesNo:_AddActionScripts("OnValueChanged")
 
+---@event ToggleYesNoAction
+---| "ACTION_SET_YES"
+---| "ACTION_SET_NO"
+
 
 
 -- ============================================================================
@@ -168,6 +172,8 @@ end
 
 ---@param manager UIManager<ToggleYesNoState>
 ---@param state ToggleYesNoState
+---@param action ToggleYesNoAction
+---@param ... params<ToggleYesNoAction>
 function ToggleYesNo.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_SET_YES" then
 		if not state.yesCheckbox:IsChecked() then

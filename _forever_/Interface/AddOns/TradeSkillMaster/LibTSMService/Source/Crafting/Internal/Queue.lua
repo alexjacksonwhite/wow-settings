@@ -48,13 +48,13 @@ function Queue.Load(crafts, queue)
 end
 
 ---Creates a query against the queue DB.
----@return DatabaseQuery
+---@return DatabaseQuery<CRAFTING_QUEUE>
 function Queue.CreateQuery()
 	return private.db:NewOwnedQuery()
 end
 
 ---Gets the queue DB for joining.
----@return DatabaseTable
+---@return DatabaseTable<CRAFTING_QUEUE>
 function Queue.GetDBForJoin()
 	return private.db
 end

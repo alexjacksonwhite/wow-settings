@@ -27,6 +27,10 @@ ItemIconButton._STATE_SCHEMA = ItemIconButton._STATE_SCHEMA:Extend("ItemIconButt
 	:Commit()
 ItemIconButton:_AddActionScripts("OnClick")
 
+---@event ItemIconButtonAction
+---| "ACTION_HANDLE_CLICK"
+---| "ACTION_HANDLE_BAG_UPDATE" -> itemsChanged: table<string,true>
+
 
 
 -- ============================================================================
@@ -91,6 +95,8 @@ end
 
 ---@param manager UIManager<ItemIconButtonState>
 ---@param state ItemIconButtonState
+---@param action ItemIconButtonAction
+---@param ... params<ItemIconButtonAction>
 function ItemIconButton.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_CLICK" then
 		self:_SendActionScript("OnClick", state.itemString)

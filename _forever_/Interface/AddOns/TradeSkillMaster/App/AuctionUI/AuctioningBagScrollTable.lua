@@ -61,6 +61,7 @@ local AuctioningBagScrollTable = UIElements.Define("AuctioningBagScrollTable", "
 
 function AuctioningBagScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<AuctioningPostBagRow>!
 	self._customSourceItemStringDataCol = "item_tooltip"
 	self._data.slotId = {}
 	self._selectedItems = {}
@@ -74,7 +75,7 @@ function AuctioningBagScrollTable:Release()
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<AuctioningPostBagRow> The query object
 ---@return self
 function AuctioningBagScrollTable:SetQuery(query)
 	return self:_SetSortedQuery(query, true)

@@ -123,12 +123,23 @@ AddonSettings.RegisterOnLoad(PostScan, function(db)
 		:SetUpdateCallback(private.OnGroupsOperationsChanged)
 end)
 
+---@class AuctioningPostQueueRow: AUCTIONING_POST_QUEUE
+---@field depositCost number
+
+---@class AuctioningPostBagRow: BAG_TRACKING_SLOTS
+---@field autoBaseItemString string
+---@field name string
+---@field groupPath string
+---@field firstOperation string?
+
 
 
 -- ============================================================================
 -- Module Functions
 -- ============================================================================
 
+---Creates a query for the items in the player's bags which can be posted.
+---@return DatabaseQuery<AuctioningPostBagRow>
 function PostScan.CreateBagsQuery()
 	return BagTracking.CreateQueryBagsAuctionable()
 		:VirtualField("autoBaseItemString", "string", Group.TranslateItemString, "itemString")

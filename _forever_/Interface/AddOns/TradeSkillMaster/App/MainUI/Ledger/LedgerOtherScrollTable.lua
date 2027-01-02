@@ -38,6 +38,9 @@ local COL_INFO = {
 	},
 }
 
+---@class LedgerOtherRow: ACCOUNTING_MONEY
+---@field typeStr string
+
 
 
 -- ============================================================================
@@ -54,10 +57,11 @@ local LedgerOtherScrollTable = UIElements.Define("LedgerOtherScrollTable", "Scro
 
 function LedgerOtherScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<LedgerOtherRow>!
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<LedgerOtherRow> The query object
 ---@return self
 function LedgerOtherScrollTable:SetQuery(query)
 	query:ResetFilters()

@@ -45,8 +45,8 @@ function DashboardSummary:Acquire()
 				:SetLayout("VERTICAL")
 				:SetMargin(0, 8, 0, 0)
 				:SetPadding(0, 8, 0, 0)
-				:AddChild(private.CreateRow("high", L["52W HIGH"], self._state:Publisher("rangeHigh"):MapNonNil(Money.ToStringForUIShort):CoalesceNil("-")))
-				:AddChild(private.CreateRow("low", L["52W LOW"], self._state:Publisher("rangeLow"):MapNonNil(Money.ToStringForUIShort):CoalesceNil("-"))
+				:AddChild(private.CreateRow("high", L["HIGH"], self._state:Publisher("rangeHigh"):MapNonNil(Money.ToStringForUIShort):CoalesceNil("-")))
+				:AddChild(private.CreateRow("low", L["LOW"], self._state:Publisher("rangeLow"):MapNonNil(Money.ToStringForUIShort):CoalesceNil("-"))
 					:SetMargin(0, 0, 2, 0)
 				)
 			)
@@ -69,7 +69,7 @@ function DashboardSummary:Acquire()
 	end
 end
 
----Sets the 52 week range.
+---Sets the range of gold values over the visible time range.
 ---@param low? number The low value of the range
 ---@param high? number The high value of the range
 ---@return self

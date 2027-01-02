@@ -20,6 +20,9 @@ OperationLinkedToggleYesNoLine._STATE_SCHEMA = OperationLinkedToggleYesNoLine._S
 	:Commit()
 OperationLinkedToggleYesNoLine:_AddActionScripts("OnValueChanged")
 
+---@event OperationLinkedToggleYesNoLineAction
+---| "ACTION_VALUE_CHANGED" -> value: boolean
+
 
 
 -- ============================================================================
@@ -66,7 +69,10 @@ end
 -- Protected Class Methods
 -- ============================================================================
 
+---@param manager UIManager<OperationLinkedToggleYesNoLineState>
 ---@param state OperationLinkedToggleYesNoLineState
+---@param action OperationLinkedToggleYesNoLineAction
+---@param ... params<OperationLinkedToggleYesNoLineAction>
 function OperationLinkedToggleYesNoLine.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_VALUE_CHANGED" then
 		local value = ...

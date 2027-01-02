@@ -16,6 +16,9 @@ local private = {
 local SETTINGS_SEP = "\001"
 local CHARACTER_KEY = SessionInfo.GetCharacterName().." - "..SessionInfo.GetRealmName()
 
+---@class CraftingIgnoredCooldownRow: IGNORED_COOLDOWNS
+---@field name string
+
 
 
 -- ============================================================================
@@ -43,7 +46,7 @@ function IgnoredCooldowns.Load(ignored)
 end
 
 ---Creates a query.
----@return DatabaseQuery
+---@return DatabaseQuery<CraftingIgnoredCooldownRow>
 function IgnoredCooldowns.CreateQuery()
 	return private.db:NewOwnedQuery()
 		:VirtualField("name", "string", CraftInfoDB.GetName, "craftString", "?")

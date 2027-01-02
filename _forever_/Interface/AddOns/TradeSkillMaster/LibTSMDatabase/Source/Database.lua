@@ -48,6 +48,7 @@ end)
 
 ---Gets a new DB schema object.
 ---@param name string The name of the schema
+---@built-name 1
 ---@return DatabaseSchema
 function Database.NewSchema(name)
 	return Schema.Get(name)
@@ -83,7 +84,7 @@ end
 
 ---Debug function which creates an info query for a DB.
 ---@param dbName string The name of the DB table
----@return DatabaseQuery
+---@return DatabaseQuery<DEBUG_INFO_FIELD>
 function Database.CreateInfoFieldQuery(dbName)
 	return private.infoFieldDB:NewOwnedQuery()
 		:Equal("dbName", dbName)

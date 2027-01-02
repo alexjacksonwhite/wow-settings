@@ -62,6 +62,7 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
+---@param query DatabaseQuery<VENDOR_ITEMS>
 function private.HandleVendorQueryUpdate(query)
 	for _, itemString, price, stackSize in query:Iterator("itemString", "price", "stackSize") do
 		local newValue = price > 0 and Math.Round(price / stackSize) or nil

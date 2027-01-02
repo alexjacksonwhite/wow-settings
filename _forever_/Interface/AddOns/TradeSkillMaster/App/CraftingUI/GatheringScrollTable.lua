@@ -37,6 +37,10 @@ local COL_INFO = {
 	},
 }
 
+---@class GatheringScrollTableRow: GATHERING_MATS
+---@field name string
+---@field sourcesDisplayStr string
+
 
 
 -- ============================================================================
@@ -53,11 +57,12 @@ local GatheringScrollTable = UIElements.Define("GatheringScrollTable", "ScrollTa
 
 function GatheringScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<GatheringScrollTableRow>!
 	self._customSourceItemStringDataCol = "name_tooltip"
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<GatheringScrollTableRow> The query object
 ---@return self
 function GatheringScrollTable:SetQuery(query)
 	return self:_SetSortedQuery(query, true)

@@ -56,6 +56,16 @@ ApplicationFrame._STATE_SCHEMA = ApplicationFrame._STATE_SCHEMA:Extend("Applicat
 	:Commit()
 UISettings.RegisterKeys("lockWindows")
 
+---@event ApplicationFrameAction
+---| "ACTION_HIDE"
+---| "ACTION_HANDLE_RESIZE_MOUSE_DOWN" -> button: Button, mouseButton: string
+---| "ACTION_HANDLE_RESIZE_MOUSE_UP" -> button: Button, mouseButton: string
+---| "ACTION_HANDLE_RESIZE_CLICK" -> button: Button, mouseButton: string
+---| "ACTION_HANDLE_DRAG_START"
+---| "ACTION_HANDLE_DRAG_STOP"
+---| "ACTION_DIALOG_CONFIRMED"
+---| "ACTION_SWITCH_TO_DEFAULT"
+
 
 
 -- ============================================================================
@@ -454,6 +464,8 @@ end
 
 ---@param manager UIManager<ApplicationFrameState>
 ---@param state ApplicationFrameState
+---@param action ApplicationFrameAction
+---@param ... params<ApplicationFrameAction>
 function ApplicationFrame.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HIDE" then
 		self:Hide()

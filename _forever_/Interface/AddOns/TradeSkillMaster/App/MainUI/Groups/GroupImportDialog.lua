@@ -56,6 +56,14 @@ GroupImportDialog._STATE_SCHEMA = GroupImportDialog._STATE_SCHEMA:Extend("GroupI
 	:Commit()
 GroupImportDialog:_AddActionScripts("OnGroupImported")
 
+---@event GroupImportDialogAction
+---| "ACTION_HANDLE_VALUE_CHANGED"
+---| "ACTION_REVIEW_APP_GROUP_IMPORT" -> id: string
+---| "ACTION_PROCESS_IMPORT_STRING" -> importString: string
+---| "ACTION_HANDLE_GROUPS_UPDATED"
+---| "ACTION_COMMIT"
+---| "ACTION_DISCARD"
+
 
 
 -- ============================================================================
@@ -64,7 +72,7 @@ GroupImportDialog:_AddActionScripts("OnGroupImported")
 
 function GroupImportDialog:__init()
 	self.__super:__init()
-	self._db = nil ---@type DatabaseTable!
+	self._db = nil ---@type DatabaseTable<IMPORT_EXPORT_GROUPS>!
 	self._groupTreeContext = {}
 	self._importObj = GroupImport.New(L["Imported Group"], CustomString.IsCustomSourceRegistered, IMPORT_EXPORT_IGNORED_OPERATION_TYPES)
 end
@@ -110,6 +118,8 @@ end
 
 ---@param manager UIManager<GroupImportDialogState>
 ---@param state GroupImportDialogState
+---@param action GroupImportDialogAction
+---@param ... params<GroupImportDialogAction>
 function GroupImportDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_VALUE_CHANGED" then
 		return manager:ProcessAction("ACTION_PROCESS_IMPORT_STRING", state.input:GetValue())

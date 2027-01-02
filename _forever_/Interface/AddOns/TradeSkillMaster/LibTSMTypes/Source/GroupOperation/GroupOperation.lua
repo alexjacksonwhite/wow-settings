@@ -108,7 +108,7 @@ function GroupOperation.WithDBRebuildPaused(func, obj, key)
 end
 
 ---Creates a group operation DB query.
----@return DatabaseQuery
+---@return DatabaseQuery<GROUP_OPERATION>
 function GroupOperation.CreateQuery()
 	return private.db:NewOwnedQuery()
 		:OrderBy("orderStr", true)

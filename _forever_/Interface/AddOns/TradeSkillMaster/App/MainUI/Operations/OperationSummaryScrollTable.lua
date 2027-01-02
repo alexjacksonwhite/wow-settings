@@ -42,6 +42,10 @@ local COL_INFO = {
 	},
 }
 
+---@class OperationSummaryRow: OPERATIONS
+---@field numGroups number
+---@field numItems number
+
 
 
 -- ============================================================================
@@ -59,6 +63,7 @@ OperationSummaryScrollTable:_AddActionScripts("OnOperationConfigure")
 
 function OperationSummaryScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<OperationSummaryRow>!
 	self._data.slotId = {}
 	self._selectedOperations = {}
 end
@@ -69,7 +74,7 @@ function OperationSummaryScrollTable:Release()
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<OperationSummaryRow> The query object
 ---@return self
 function OperationSummaryScrollTable:SetQuery(query)
 	return self:_SetSortedQuery(query, true)

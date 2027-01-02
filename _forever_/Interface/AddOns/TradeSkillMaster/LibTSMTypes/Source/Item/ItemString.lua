@@ -70,13 +70,13 @@ function ItemString.GetPetCage()
 end
 
 ---Gets the base itemString smart map.
----@return SmartMap
+---@return SmartMap<string,string>
 function ItemString.GetBaseMap()
 	return private.baseItemStringMap
 end
 
 ---Gets the level itemString smart map.
----@return SmartMap
+---@return SmartMap<string,string>
 function ItemString.GetLevelMap()
 	return private.levelItemStringMap
 end

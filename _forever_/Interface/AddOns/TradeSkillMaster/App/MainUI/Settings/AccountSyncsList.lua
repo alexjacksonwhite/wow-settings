@@ -36,6 +36,10 @@ AccountSyncsList._STATE_SCHEMA = AccountSyncsList._STATE_SCHEMA:Extend("AccountS
 	:Commit()
 AccountSyncsList:_AddActionScripts("OnSendProfile", "OnRemove")
 
+---@event AccountSyncsListAction
+---| "ACTION_CONNECTION_CHANGED" -> account: string
+---| "ACTION_DELETE" -> account: string
+
 
 
 -- ============================================================================
@@ -96,6 +100,8 @@ end
 
 ---@param manager UIManager<AccountSyncsListState>
 ---@param state AccountSyncsListState
+---@param action AccountSyncsListAction
+---@param ... params<AccountSyncsListAction>
 function AccountSyncsList.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_CONNECTION_CHANGED" then
 		local account = ...

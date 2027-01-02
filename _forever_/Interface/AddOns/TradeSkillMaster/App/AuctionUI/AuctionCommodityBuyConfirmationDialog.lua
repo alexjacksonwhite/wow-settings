@@ -25,6 +25,7 @@ local WARNING_TEXTS = {
 	matValue = L["Contains auctions above your material value!"],
 	alert = L["Contains auctions above your alert threshold!"],
 	priceUpdated = AUCTION_HOUSE_DIALOG_PRICE_UPDATED,
+	notSelected = L["This will buy the cheapest auctions instead."],
 }
 
 ---@alias AuctionCommodityBuyConfirmationMarketValueFunc fun(subRow: AuctionSubRow): number?
@@ -49,6 +50,7 @@ AuctionCommodityBuyConfirmationDialog._STATE_SCHEMA = AuctionCommodityBuyConfirm
 	:AddNumberField("marketValue", 0)
 	:AddNumberField("totalPrice", 0)
 	:AddNumberField("maxPrice", 0)
+	:AddNumberField("selectedItemBuyout", 0)
 	:AddNumberField("marketThreshold", math.huge)
 	:AddNumberField("alertThreshold", math.huge)
 	:AddOptionalClassField("future", "Future")
@@ -60,6 +62,15 @@ AuctionCommodityBuyConfirmationDialog._STATE_SCHEMA = AuctionCommodityBuyConfirm
 	:AddBooleanField("requireManualClick", false)
 	:Commit()
 AuctionCommodityBuyConfirmationDialog:_AddActionScripts("OnBuyoutClicked", "OnCommodityPriceUpdated")
+
+---@event AuctionCommodityBuyConfirmationDialogAction
+---| "ACTION_QUANTITY_INPUT_CHANGED"
+---| "ACTION_BUYOUT_CLICKED"
+---| "ACTION_COMMODITY_ROW_CLICKED" -> index: number
+---| "ACTION_PREPARE" -> quantity: number
+---| "ACTION_FUTURE_DONE" -> result: number|false
+---| "ACTION_CANCEL_CONFIRMATION"
+---| "ACTION_BUYOUT_CONFIRMED"
 
 
 
@@ -116,6 +127,7 @@ function AuctionCommodityBuyConfirmationDialog:Configure(auctionScan, subRow, de
 	self._state.auctionScan = auctionScan
 	self._state.subRow = subRow
 	self._state.itemString = subRow:GetItemString()
+	self._state.selectedItemBuyout = select(2, subRow:GetBuyouts())
 	self._marketValueFunc = marketValueFunc
 	self._state.quantity = defaultQuantity
 	self._state.maxQuantity = maxQuantity
@@ -224,7 +236,7 @@ function AuctionCommodityBuyConfirmationDialog.__private:_GetContentFrame(_, pat
 							:SetFont("body/regular/x-small")
 							:SetJustifyH("CENTER")
 							:SetTextColor("warning/main")
-							:SetText(state:Publisher([[(requireManualClick and maxPrice >= marketThreshold and "matValue") or (requireManualClick and "alert") or (prepareSuccess and priceUpdated and "priceUpdated") or "none"]]):Map(WARNING_TEXTS))
+							:SetText(state:Publisher([[(requireManualClick and maxPrice >= marketThreshold and "matValue") or (requireManualClick and "alert") or (prepareSuccess and priceUpdated and "priceUpdated") or (selectedItemBuyout > maxPrice and "notSelected") or "none"]]):Map(WARNING_TEXTS))
 						)
 						:AddChild(UIElements.NewNamed("MediumPrimaryActionButton", "confirmBtn", "TSMBidBuyConfirmBtn")
 							:SetText(state:PublisherForFunctionWithKeys(private.StateToBuyText, "money", "totalPrice", "quantity", "maxQuantity", "prepareSuccess", "prepareQuantity", "quoteDuration"))
@@ -346,6 +358,8 @@ end
 
 ---@param manager UIManager<AuctionCommodityBuyConfirmationDialogState>
 ---@param state AuctionCommodityBuyConfirmationDialogState
+---@param action AuctionCommodityBuyConfirmationDialogAction
+---@param ... params<AuctionCommodityBuyConfirmationDialogAction>
 function AuctionCommodityBuyConfirmationDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_QUANTITY_INPUT_CHANGED" then
 		self:_UpdateDetails(state, false)

@@ -21,7 +21,7 @@ local ENCODING_NUM_VALUES = 2 ^ ENCODING_NUM_BITS
 local ENCODING_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 assert(#ENCODING_ALPHABET == ENCODING_NUM_VALUES)
 local ENCODING_TABLE = {} ---@type table<number,number>
-local ENCODING_TABLE_2 = {} ---@type table<number,number>
+local ENCODING_TABLE_2 = {} ---@type table<number,number[]>
 local DECODING_TABLE = {} ---@type table<number,number>
 local DECODING_TABLE_1 = {} ---@type table<number,number>
 local DECODED_NIL_VALUE = ENCODING_NUM_VALUES - 1

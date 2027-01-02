@@ -139,7 +139,7 @@ function List:Draw()
 	self.__super:Draw()
 
 	self:_DrawHFrames()
-	self:_DrawVFrames()
+	self._hContent:SetHeight(self._hScrollFrame:GetHeight())
 
 	-- Add/hide rows as needed
 	local backgroundColor = self._state.backgroundColor
@@ -153,6 +153,8 @@ function List:Draw()
 	end
 	self:_HideExtraRows()
 
+	self:_DrawVFrames()
+
 	-- Draw all the rows
 	self:_DrawRows()
 end
@@ -163,6 +165,7 @@ end
 -- List - Abstract Class Methods
 -- ============================================================================
 
+---@param row ListRow
 function List.__abstract:_HandleRowDraw(row)
 	-- must be implemented by subclass
 end
@@ -173,11 +176,13 @@ end
 -- List - Protected Class Methods
 -- ============================================================================
 
+---@param numRows number
 function List.__protected:_SetNumRows(numRows)
 	self._numRows = numRows
 	return self
 end
 
+---@param index number
 function List.__protected:_GetRow(index)
 	local dataOffset = self:_GetDataOffset()
 	local numVisibleRows = self:_GetNumVisibleRows()
@@ -330,6 +335,8 @@ function List.__protected:_RemoveRows(removeDataRange)
 	visibleDataRange:Release()
 end
 
+---@param fromDataIndex number
+---@param toDataIndex number
 function List.__protected:_MoveRow(fromDataIndex, toDataIndex)
 	assert(fromDataIndex ~= toDataIndex)
 	local dataOffset = self:_GetDataOffset()
@@ -357,6 +364,7 @@ function List.__protected:_MoveRow(fromDataIndex, toDataIndex)
 	self:_DrawRows(moveToRowIndex, moveToRowIndex)
 end
 
+---@param dataIndex? number
 function List.__protected:_ScrollToRow(dataIndex)
 	if not dataIndex then
 		return
@@ -412,6 +420,7 @@ function List.__protected:_DrawHFrames()
 	self._hScrollFrame:SetHorizontalScroll(hScrollOffset)
 end
 
+---@param dataIndex number
 function List.__protected:_GetRowVerticalOffset(dataIndex)
 	return (dataIndex - 1) * self.ROW_HEIGHT - self._vScrollValue
 end
@@ -422,26 +431,35 @@ function List.__protected:_HideExtraRows()
 	end
 end
 
+---@param row ListRow
 function List.__protected:_HandleRowAcquired(row)
 	-- Do nothing if not implemented by the subclass
 end
 
+---@param row ListRow
 function List.__protected:_HandleRowEnter(row)
 	-- Do nothing if not implemented by the subclass
 end
 
+---@param row ListRow
 function List.__protected:_HandleRowLeave(row)
 	-- Do nothing if not implemented by the subclass
 end
 
+---@param row ListRow
+---@param mouseButton string
 function List.__protected:_HandleRowClick(row, mouseButton)
 	-- Do nothing if not implemented by the subclass
 end
 
+---@param row ListRow
+---@param mouseButton string
 function List.__protected:_HandleRowDoubleClick(row, mouseButton)
 	-- Do nothing if not implemented by the subclass
 end
 
+---@param row ListRow
+---@param mouseButton string
 function List.__protected:_HandleRowMouseDown(row, mouseButton)
 	-- Do nothing if not implemented by the subclass
 end
@@ -459,8 +477,6 @@ function List.__private:_UpdateRowBackground(color)
 end
 
 function List.__private:_DrawVFrames()
-	self._hContent:SetHeight(self._hScrollFrame:GetHeight())
-
 	local totalHeight = self._numRows * self.ROW_HEIGHT
 	local visibleHeight = self._vScrollFrame:GetHeight()
 	local numVisibleRows = self:_GetNumVisibleRows()
@@ -477,6 +493,8 @@ function List.__private:_DrawVFrames()
 	self._vScrollFrame:SetVerticalScroll(vScrollOffset % self.ROW_HEIGHT)
 end
 
+---@param row ListRow
+---@param event string
 function List.__private:_HandleRowFrameEvent(row, event, ...)
 	if event == "OnEnter" then
 		local focus = GetMouseFoci()[1]

@@ -51,6 +51,11 @@ AddonSettings.RegisterOnLoad(Groups, function(db)
 		:Commit()
 end)
 
+---@event MailingGroupsAction
+---| "ACTION_STOP_SENDING"
+---| "ACTION_START_SENDING"
+---| "ACTION_DONE_SENDING"
+
 
 
 -- ============================================================================
@@ -107,6 +112,8 @@ end
 
 ---@param manager UIManager<MailingGroupsUIState>
 ---@param state MailingGroupsUIState
+---@param action MailingGroupsAction
+---@param ... params<MailingGroupsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_STOP_SENDING" then
 		Mailing.StopSending()

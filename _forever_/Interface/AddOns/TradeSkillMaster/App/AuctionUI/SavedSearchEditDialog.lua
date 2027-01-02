@@ -22,6 +22,10 @@ SavedSearchEditDialog._STATE_SCHEMA = SavedSearchEditDialog._STATE_SCHEMA:Extend
 	:Commit()
 SavedSearchEditDialog:_AddActionScripts("OnNameChanged")
 
+---@event SavedSearchEditDialogAction
+---| "ACTION_ENTER_PRESSED"
+---| "ACTION_CLOSE"
+
 
 
 -- ============================================================================
@@ -95,7 +99,10 @@ end
 -- Private Class Methods
 -- ============================================================================
 
+---@param manager UIManager<SavedSearchEditDialogState>
 ---@param state SavedSearchEditDialogState
+---@param action SavedSearchEditDialogAction
+---@param ... params<SavedSearchEditDialogAction>
 function SavedSearchEditDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_ENTER_PRESSED" then
 		if state.name == "" then

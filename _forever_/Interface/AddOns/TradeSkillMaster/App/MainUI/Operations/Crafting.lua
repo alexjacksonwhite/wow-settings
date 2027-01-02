@@ -52,6 +52,10 @@ AddonSettings.RegisterOnLoad(Crafting, function(db)
 		:AddFrameBuilder(private.GetCraftingOperationSettings)
 end)
 
+---@event CraftingOperationsAction
+---| "ACTION_VIEW_GROUP" -> groupPath: GroupPathValue
+---| "ACTION_REDRAW"
+
 
 
 -- ============================================================================
@@ -126,6 +130,8 @@ end
 
 ---@param manager UIManager<CraftingOperationsUIState>
 ---@param state CraftingOperationsUIState
+---@param action CraftingOperationsAction
+---@param ... params<CraftingOperationsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_VIEW_GROUP" then
 		local groupPath = ...

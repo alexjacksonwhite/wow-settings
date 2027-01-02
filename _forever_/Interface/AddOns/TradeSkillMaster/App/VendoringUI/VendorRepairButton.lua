@@ -31,6 +31,9 @@ VendorRepairButton._STATE_SCHEMA = VendorRepairButton._STATE_SCHEMA:Extend("Vend
 	:AddBooleanField("repairDisabled", true)
 	:Commit()
 
+---@event VendorRepairButtonAction
+---| "ACTION_REPAIR"
+
 
 
 -- ============================================================================
@@ -63,6 +66,8 @@ end
 
 ---@param manager UIManager<VendorRepairButtonState>
 ---@param state VendorRepairButtonState
+---@param action VendorRepairButtonAction
+---@param ... params<VendorRepairButtonAction>
 function VendorRepairButton.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_REPAIR" then
 		if IsAltKeyDown() then

@@ -62,6 +62,12 @@ local COL_INFO = {
 	},
 }
 
+---@class LedgerTransactionsRow: TransactionsRow
+---@field name string
+---@field quality number
+---@field total number
+---@field auctions number
+
 
 
 -- ============================================================================
@@ -79,6 +85,7 @@ LedgerTransactionsScrollTable:_AddActionScripts("OnItemRowClick")
 
 function LedgerTransactionsScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<LedgerTransactionsRow>!
 	self._customSourceItemStringDataCol = "item_tooltip"
 	self._createdGroupName = nil
 end
@@ -98,7 +105,7 @@ function LedgerTransactionsScrollTable:SetCreatedGroupName(name)
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<LedgerTransactionsRow> The query object
 ---@return self
 function LedgerTransactionsScrollTable:SetQuery(query)
 	query:ResetFilters()
@@ -108,11 +115,11 @@ end
 ---Sets the filters.
 ---@param type string Type filter
 ---@param name? string Item name filter
----@param source? string[] Source filter
----@param quality? string[] Quality filter
----@param player? string[] Player filter
+---@param source? table<string,boolean> Source filter
+---@param quality? table<number,boolean> Quality filter
+---@param player? table<string,boolean> Player filter
 ---@param minTimeFrame? number Minimum time frame
----@param group? string[] Group filter
+---@param group? table<string,boolean> Group filter
 ---@return self
 function LedgerTransactionsScrollTable:SetFilters(type, name, source, quality, player, minTimeFrame, group)
 	self._query:ResetFilters()

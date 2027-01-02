@@ -27,7 +27,7 @@
 
 ## LoadOnDemand: 1
 ## Dependencies: BigWigs
-## Version: v12.1.19
+## Version: v12.1.21
 ## IconTexture: Interface\AddOns\BigWigs\Media\Icons\minimap_legacy.tga
 
 ## X-Category: Raid
@@ -36,7 +36,7 @@
 ## X-Curse-Project-ID: 1863778
 ## X-Wago-ID: 56nbJa69
 ## X-BigWigs-LoadOn-InstanceId: 249, 2981, 3052
-## X-BigWigs-Minimum: 433
+## X-BigWigs-Minimum: 434
 
 !Locales\[TextLocale].lua [AllowLoadTextLocale deDE, esES, esMX, frFR, itIT, koKR, ptBR, ruRU, zhCN, zhTW]
 
@@ -53,6 +53,7 @@ HyjalSummit\SylvestrisAndStormwraith.lua
 HyjalSummit\CouncilOfThorns.lua
 HyjalSummit\NythusTheDreambound.lua
 HyjalSummit\TheWildKing.lua
+HyjalSummit\Trash.lua
 OnyxiasLair\Onyxia.lua
 TheBarrowDeeps\Chillhowl.lua
 TheBarrowDeeps\KhalithTheDreadspinner.lua

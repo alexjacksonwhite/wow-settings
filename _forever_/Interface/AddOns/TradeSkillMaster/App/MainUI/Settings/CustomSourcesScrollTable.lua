@@ -51,6 +51,7 @@ CustomSourcesScrollTable:_AddActionScripts("OnEdit", "OnDelete")
 
 function CustomSourcesScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<CUSTOM_SOURCES_SETTINGS>!
 	self._filter = ""
 end
 
@@ -60,7 +61,7 @@ function CustomSourcesScrollTable:Release()
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<CUSTOM_SOURCES_SETTINGS> The query object
 ---@return self
 function CustomSourcesScrollTable:SetQuery(query)
 	return self:_SetSortedQuery(query, true)

@@ -21,6 +21,9 @@ AuctionDurationToggle._STATE_SCHEMA = AuctionDurationToggle._STATE_SCHEMA:Extend
 	:Commit()
 AuctionDurationToggle:_AddActionScripts("OnValueChanged")
 
+---@event AuctionDurationToggleAction
+---| "ACTION_SET_VALUE" -> duration: number
+
 
 
 -- ============================================================================
@@ -90,6 +93,8 @@ end
 
 ---@param manager UIManager<AuctionDurationToggleState>
 ---@param state AuctionDurationToggleState
+---@param action AuctionDurationToggleAction
+---@param ... params<AuctionDurationToggleAction>
 function AuctionDurationToggle.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_SET_VALUE" then
 		local duration = ...

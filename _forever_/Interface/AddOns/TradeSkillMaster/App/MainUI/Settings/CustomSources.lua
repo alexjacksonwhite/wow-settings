@@ -60,6 +60,12 @@ AddonSettings.RegisterOnLoad(CustomSources, function(db)
 		:AddFrameBuilder(private.GetCustomSourcesSettingsFrame)
 end)
 
+---@event CustomSourcesSettingsAction
+---| "ACTION_EDIT" -> name: string
+---| "ACTION_HANDLE_EDIT" -> oldName: string, newName: string, formatKey?: string, value: string
+---| "ACTION_DELETE" -> name: string
+---| "ACTION_ADD"
+
 
 
 -- ============================================================================
@@ -150,6 +156,8 @@ end
 
 ---@param manager UIManager<CustomSourcesSettingsUIState>
 ---@param state CustomSourcesSettingsUIState
+---@param action CustomSourcesSettingsAction
+---@param ... params<CustomSourcesSettingsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_EDIT" then
 		local name = ...

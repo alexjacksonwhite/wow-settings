@@ -30,6 +30,9 @@ PopupDialog._STATE_SCHEMA = PopupDialog._STATE_SCHEMA:Extend("PopupDialogState")
 	:AddDeferredUIElementField("buttonsFrame", "BaseFrame")
 	:Commit()
 
+---@event PopupDialogAction
+---| "ACTION_CLOSE"
+
 
 
 -- ============================================================================
@@ -120,6 +123,8 @@ end
 
 ---@param manager UIManager<PopupDialogState>
 ---@param state PopupDialogState
+---@param action PopupDialogAction
+---@param ... params<PopupDialogAction>
 function PopupDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_CLOSE" then
 		self:Hide()

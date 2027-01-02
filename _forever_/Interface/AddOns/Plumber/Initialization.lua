@@ -1,5 +1,5 @@
-local VERSION_TEXT = "1.9.7 h";
-local VERSION_DATE = 1797000000;
+local VERSION_TEXT = "1.9.8";
+local VERSION_DATE = 1798300000;
 
 -- If "AutoShowChangelog" is enabled: The following dates determine if the changelog should auto open
 local RETAIL_CHANGELOG_DATE = 1794200000;
@@ -235,6 +235,7 @@ local DefaultValues = {
 	TransmogRaestorePending = true,		--Restore unsaved transmog changes
 		TransmogRaestorePending_AlwaysMoveChanges = false,
 	PetHappiness = true,				--Forever Only: Click PetFrameHappiness to show food buttons
+	MageComprehension = true,			--Forever Only: Right click a scroll to decipher
 
 
 	--Tooltip
@@ -569,7 +570,7 @@ do
 	addon.IS_MODERN = addon.IS_RETAIL or addon.IS_FOREVER;
 	addon.IS_CLASSIC = not addon.IS_MODERN;
 
-	addon.IS_12_1_0 = IsToCVersionEqualOrNewerThan(120100);
+	addon.IS_12_2_0 = IsToCVersionEqualOrNewerThan(120200);
 
 
 	function addon.GetLastLoginTime()

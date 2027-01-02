@@ -25,6 +25,12 @@ CustomStringDialog._STATE_SCHEMA = CustomStringDialog._STATE_SCHEMA:Extend("Cust
 	:Commit()
 CustomStringDialog:_AddActionScripts("OnDoneEditing", "OnValueChanged")
 
+---@event CustomStringDialogAction
+---| "ACTION_CANCEL"
+---| "ACTION_SAVE"
+---| "ACTION_HANDLE_INPUT_VALUE_CHANGED" -> value: string
+---| "ACTION_HANDLE_INPUT_DONE_EDITING" -> shouldSave: boolean
+
 
 
 -- ============================================================================
@@ -133,6 +139,8 @@ end
 
 ---@param manager UIManager<CustomStringDialogState>
 ---@param state CustomStringDialogState
+---@param action CustomStringDialogAction
+---@param ... params<CustomStringDialogAction>
 function CustomStringDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_CANCEL" then
 		self:_HandleValue(self._originalValue)

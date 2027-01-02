@@ -345,7 +345,7 @@ FDJ.RunLogRoomNamesL10n = {
     ["blackrock stadium"] = { deDE = "Schwarzfelsstadion", esES = "Estadio de Roca Negra", esMX = "Estadio de Roca Negra", frFR = "Stade Rochenoire", itIT = "Stadio di Roccianera", koKR = "검은바위 투기장", ptBR = "Estádio Rocha Negra", ruRU = "Стадион Черной горы", zhCN = "黑石竞技场", zhTW = "黑石競技場" },
     ["capital gardens"] = { deDE = "Hauptstadtgärten", esES = "Jardines de la Capital", esMX = "Jardines de la Capital", frFR = "Grands jardins", itIT = "Giardini della Capitale", koKR = "수도 정원", ptBR = "Jardins Capitais", ruRU = "Центральный сад", zhCN = "中心花园", zhTW = "中心花園" },
     ["chamber of atonement"] = { deDE = "Kammer der Buße", esES = "Cámara Expiatoria", esMX = "Cámara Expiatoria", frFR = "Chambre de l'expiation", itIT = "Stanza dell'Espiazione", koKR = "속죄의 방", ptBR = "Câmara da Redenção", ruRU = "Чертог Искупления", zhCN = "忏悔室", zhTW = "懺悔室" },
-    ["chamber of battle"] = { deDE = "Kammer der Schlachten", esES = "Sala de la Batalla", esMX = "Sala de la Batalla", frFR = "Chambre de guerre", itIT = "Stanza della Guerra", koKR = "전투의 방", ptBR = "Câmara de Batalha", ruRU = "Чертог Битвы", zhCN = "战斗之厅", zhTW = "戰鬥之廳" },
+    ["chamber of battle"] = { deDE = "Die Kammer der Schlachten", esES = "Sala de la Batalla", esMX = "Sala de la Batalla", frFR = "Chambre de guerre", itIT = "Stanza della Guerra", koKR = "전투의 방", ptBR = "Câmara de Batalha", ruRU = "Чертог Битвы", zhCN = "战斗之厅", zhTW = "戰鬥之廳" },
     ["chapel gardens"] = { deDE = "Kapellengarten", esES = "Jardines de la Capilla", esMX = "Jardines de la Capilla", frFR = "Jardins de la Chapelle", itIT = "Giardini della Cappella", koKR = "예배당 정원", ptBR = "Jardins da Capela", ruRU = "Церковные сады", zhCN = "教堂花园", zhTW = "教堂花園" },
     ["court of the highborne"] = { deDE = "Hof der Hochgeborenen", esES = "Corte de los Altonato", esMX = "Corte de los Altonato", frFR = "Cour des Bien-nés", itIT = "Corte degli Alti Nobili", koKR = "명가의 궁정", ptBR = "A Corte dos Altaneiros", ruRU = "Двор высокорожденных", zhCN = "上层精灵庭院", zhTW = "精靈貴族庭院" },
     ["crusader's armory"] = { deDE = "Waffenkammer der Kreuzzügler", esES = "Arsenal de los Cruzados", esMX = "Arsenal de los Cruzados", frFR = "Armurerie des Croisés", itIT = "Armeria dei Crociati", koKR = "십자군 무기고", ptBR = "Armaria do Cruzado", ruRU = "Оружейная рыцарей", zhCN = "十字军武器库", zhTW = "十字軍軍械庫" },
@@ -370,7 +370,7 @@ FDJ.RunLogRoomNamesL10n = {
     ["market row"] = { deDE = "Marktgasse", esES = "Fila del Mercado", esMX = "Fila del Mercado", frFR = "Allée du marché", itIT = "Strada del Mercato", koKR = "상가", ptBR = "Travessa do Comércio", ruRU = "Торговый ряд", zhCN = "市场区", zhTW = "市場區" },
     ["mok'doom"] = { deDE = "Mok'Doom", esES = "Mok'Doom", esMX = "Mok'Doom", frFR = "Mok’Deuil", itIT = "Presidio di Omokk", koKR = "모크둠", ptBR = "Mok'Doom", ruRU = "Мок'Дум", zhCN = "摩多姆", zhTW = "摩多姆" },
     ["prison of immol'thar"] = { deDE = "Das Gefängnis von Immol'thar", esES = "Prisión de Immol'thar", esMX = "Prisión de Immol'thar", frFR = "Prison d'Immol'thar", itIT = "Prigione di Immol'thar", koKR = "이몰타르의 감옥", ptBR = "Prisão de Immol'thar", ruRU = "Тюрьма Бессмер'тера", zhCN = "伊莫塔尔的牢笼", zhTW = "伊莫塔爾的牢籠" },
-    ["skitterweb tunnels"] = { deDE = "Listspinnertunnel", esES = "Túneles de Arácnidas", esMX = "Túneles de Arácnidas", frFR = "Tunnels de Toile-grouillante", itIT = "Tunnel dei Filatela", koKR = "그물걸이 통로", ptBR = "Túneis Tremeteia", ruRU = "Паучий лабиринт", zhCN = "蛛网隧道", zhTW = "蛛網隧道" },
+    ["skitterweb tunnels"] = { deDE = "Die Skitterwebtunnel", esES = "Túneles de Arácnidas", esMX = "Túneles de Arácnidas", frFR = "Tunnels de Toile-grouillante", itIT = "Tunnel dei Filatela", koKR = "그물걸이 통로", ptBR = "Túneis Tremeteia", ruRU = "Паучий лабиринт", zhCN = "蛛网隧道", zhTW = "蛛網隧道" },
     ["slaughter square"] = { deDE = "Schlächterplatz", esES = "Plaza Degolladero", esMX = "Plaza Degolladero", frFR = "Place du Massacre", itIT = "Piazza del Mattatoio", koKR = "학살의 광장", ptBR = "Praça do Massacre", ruRU = "Площадь Живодерни", zhCN = "屠杀广场", zhTW = "屠殺廣場" },
     ["spire throne"] = { deDE = "Spitzenthron", esES = "Trono Espiral", esMX = "Trono Espiral", frFR = "Trône du Pic", itIT = "Trono dei Bastioni", koKR = "첨탑 사령실", ptBR = "Trono da Espícula", ruRU = "Верховный трон", zhCN = "尖塔王座", zhTW = "尖塔王座" },
     ["tazz'alaor"] = { deDE = "Tazz'Alaor", esES = "Tazz'Alor", esMX = "Tazz'Alaor", frFR = "Tazz’Alaor", itIT = "Tazz'Alaor", koKR = "타즈알라올", ptBR = "Tazz'Alaor", ruRU = "Тазз'Алаор", zhCN = "塔萨洛尔", zhTW = "塔薩洛爾" },
@@ -415,5 +415,41 @@ do
             if rooms[key] == nil then rooms[key] = wing end
         end
     end
+end
+
+
+
+
+
+local ARTICLES = {
+    deDE = "der die das den dem", frFR = "le la les", esES = "el la los las", esMX = "el la los las",
+    itIT = "il lo la i gli le", ptBR = "o a os as",
+}
+function FDJ.RunLogRoomBare(text)
+    local list = ARTICLES[(type(GetLocale) == "function" and GetLocale()) or "enUS"]
+    if not list or type(text) ~= "string" then return nil end
+    text = text:lower():gsub("\226\128\153", "'")
+    if text:sub(1, 2) == "l'" then return text:sub(3) end
+    local first, rest = text:match("^(%S+)%s+(.+)$")
+    if first and (" " .. list .. " "):find(" " .. first .. " ", 1, true) then return rest end
+    return text
+end
+
+local bareRooms = {}
+function FDJ.RunLogRoomFind(rooms, text)
+    if type(rooms) ~= "table" or type(text) ~= "string" then return nil end
+    if rooms[text] ~= nil then return rooms[text] end
+    local bare = FDJ.RunLogRoomBare(text)
+    if not bare then return nil end
+    local index = bareRooms[rooms]
+    if not index then
+        index = {}
+        for name, wing in pairs(rooms) do
+            local key = FDJ.RunLogRoomBare(name)
+            if key then index[key] = (index[key] == nil or index[key] == wing) and wing or false end
+        end
+        bareRooms[rooms] = index
+    end
+    return index[bare] or nil
 end
 

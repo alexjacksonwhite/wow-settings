@@ -28,6 +28,10 @@ FlashingNavButton._STATE_SCHEMA = FlashingNavButton._STATE_SCHEMA:Extend("Flashi
 	:AddBooleanField("isMouseOver", false)
 	:Commit()
 
+---@event FlashingNavButtonAction
+---| "ACTION_HANDLE_ENTER"
+---| "ACTION_HANDLE_LEAVE"
+
 
 
 -- ============================================================================
@@ -94,6 +98,8 @@ end
 
 ---@param manager UIManager<FlashingNavButtonState>
 ---@param state FlashingNavButtonState
+---@param action FlashingNavButtonAction
+---@param ... params<FlashingNavButtonAction>
 function FlashingNavButton.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_ENTER" then
 		state.isMouseOver = true

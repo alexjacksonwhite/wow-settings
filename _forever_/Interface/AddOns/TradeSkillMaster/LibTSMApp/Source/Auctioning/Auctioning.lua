@@ -54,13 +54,13 @@ function Auctioning.Reset()
 end
 
 ---Create a log query.
----@return DatabaseQuery
+---@return DatabaseQuery<AuctioningLogRow>
 function Auctioning.CreateLogQuery()
 	return Log.CreateQuery()
 end
 
 ---Creates a query for posting from the bags.
----@return DatabaseQuery
+---@return DatabaseQuery<AuctioningPostBagRow>
 function Auctioning.CreatePostBagsQuery()
 	return PostScan.CreateBagsQuery()
 end

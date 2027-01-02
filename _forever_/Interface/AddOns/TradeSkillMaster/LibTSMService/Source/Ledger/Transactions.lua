@@ -69,6 +69,14 @@ local SYNC_FIELDS = { "type", "itemString", "stackSize", "quantity", "price", "o
 
 ---@alias LedgerTransactionType "sale"|"buy"
 
+---@class TransactionsRow: TRANSACTIONS_LOG
+---@field filteredItemString string
+---@field groupPath string?
+
+---@class TransactionsSummaryRow: TRANSACTIONS_SUMMARY
+---@field filteredItemString string
+---@field groupPath string?
+
 
 
 -- ============================================================================
@@ -259,7 +267,7 @@ function Transactions.InsertVendorBuy(itemString, stackSize, price)
 end
 
 ---Creates a DB query.
----@return DatabaseQuery
+---@return DatabaseQuery<TransactionsRow>
 function Transactions.CreateQuery()
 	return private.db:NewOwnedQuery()
 		:VirtualSmartMapField("filteredItemString", private.filteredItemStringSmartMap, "itemString")
@@ -267,7 +275,7 @@ function Transactions.CreateQuery()
 end
 
 ---Creates a raw DB query.
----@return DatabaseQuery
+---@return DatabaseQuery<TRANSACTIONS_LOG>
 function Transactions.CreateRawQuery()
 	return private.db:NewOwnedQuery()
 end
@@ -512,7 +520,7 @@ function Transactions.GetTotalPrice(itemString, timeFilter, typeFilter)
 end
 
 ---Creates a summary query.
----@return DatabaseQuery
+---@return DatabaseQuery<TransactionsSummaryRow>
 function Transactions.CreateSummaryQuery()
 	return private.dbSummary:NewOwnedQuery()
 		:VirtualSmartMapField("filteredItemString", private.filteredItemStringSmartMap, "itemString")
@@ -570,8 +578,9 @@ function Transactions.UpdateSummaryData(filteredItemMode, groupFilter, searchFil
 	end
 
 	for _, itemString, price, quantity, recordType in itemsQuery:Iterator("filteredItemString", "price", "quantity", "type") do
-		summaryTemp[recordType].quantity[itemString] = (summaryTemp[recordType].quantity[itemString] or 0) + quantity
-		summaryTemp[recordType].price[itemString] = (summaryTemp[recordType].price[itemString] or 0) + price * quantity
+		local recordTypeInfo = summaryTemp[recordType --[[@as "sale"|"buy"]]]
+		recordTypeInfo.quantity[itemString] = (recordTypeInfo.quantity[itemString] or 0) + quantity
+		recordTypeInfo.price[itemString] = (recordTypeInfo.price[itemString] or 0) + price * quantity
 	end
 
 	private.dbSummary:TruncateAndBulkInsertStart()

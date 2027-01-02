@@ -22,6 +22,9 @@ ThemeButton._STATE_SCHEMA = ThemeButton._STATE_SCHEMA:Extend("ThemeButtonState")
 	:Commit()
 ThemeButton:_AddActionScripts("OnSelected")
 
+---@event ThemeButtonAction
+---| "ACTION_SET_ACTIVE"
+
 
 
 -- ============================================================================
@@ -125,6 +128,8 @@ end
 
 ---@param manager UIManager<ThemeButtonState>
 ---@param state ThemeButtonState
+---@param action ThemeButtonAction
+---@param ... params<ThemeButtonAction>
 function ThemeButton.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_SET_ACTIVE" then
 		self:_SendActionScript("OnSelected", state.key)

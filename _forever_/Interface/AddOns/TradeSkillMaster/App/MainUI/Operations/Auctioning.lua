@@ -71,6 +71,10 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("AuctioningOperationsUIState")
 	:AddDeferredStringField("operationName")
 	:Commit()
 
+---@event AuctioningOperationsAction
+---| "ACTION_VIEW_GROUP" -> groupPath: GroupPathValue
+---| "ACTION_GROUPS_CHANGED"
+
 
 
 -- ============================================================================
@@ -314,6 +318,8 @@ end
 
 ---@param manager UIManager<AuctioningOperationsUIState>
 ---@param state AuctioningOperationsUIState
+---@param action AuctioningOperationsAction
+---@param ... params<AuctioningOperationsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_VIEW_GROUP" then
 		local groupPath = ...

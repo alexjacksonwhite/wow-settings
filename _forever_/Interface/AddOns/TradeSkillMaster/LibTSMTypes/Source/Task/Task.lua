@@ -30,13 +30,16 @@ end
 
 function Task:__init()
 	assert(private.updateCallback)
-	self._category = nil
-	self._desc = nil
-	self._buttonEnabled = nil
-	self._buttonText = nil
-	self._doneHandler = nil
+	self._category = nil ---@type string!
+	self._desc = nil ---@type string!
+	self._buttonEnabled = nil ---@type boolean!
+	self._buttonText = nil ---@type string!
+	self._doneHandler = nil ---@type (fun(task: Task))!
 end
 
+---@param doneHandler fun(task: Task)
+---@param category string
+---@param desc? string
 function Task:Acquire(doneHandler, category, desc)
 	self._doneHandler = doneHandler
 	self._category = category
@@ -112,6 +115,7 @@ function Task:CanHideSubTasks()
 	return false
 end
 
+---@param index number
 function Task:HideSubTask(index)
 	error("Must be implemented by the subclass")
 end
@@ -126,6 +130,8 @@ function Task:_UpdateState()
 	error("Must be implemented by the subclass")
 end
 
+---@param buttonEnabled boolean
+---@param buttonText string
 function Task:_SetButtonState(buttonEnabled, buttonText)
 	if buttonEnabled == self._buttonEnabled and buttonText == self._buttonText then
 		-- nothing changed

@@ -41,6 +41,12 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("VendoringOperationsUIState")
 	:AddBooleanField("enableSell", false)
 	:Commit()
 
+---@event VendoringOperationsAction
+---| "ACTION_ENABLE_BUY_CHANGED"
+---| "ACTION_ENABLE_SELL_CHANGED"
+---| "ACTION_VIEW_GROUP" -> groupPath: GroupPathValue
+---| "ACTION_GROUPS_CHANGED"
+
 
 
 -- ============================================================================
@@ -183,6 +189,8 @@ end
 
 ---@param manager UIManager<VendoringOperationsUIState>
 ---@param state VendoringOperationsUIState
+---@param action VendoringOperationsAction
+---@param ... params<VendoringOperationsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_ENABLE_BUY_CHANGED" then
 		local operationSettings = VendoringOperation.GetSettings(state.operationName)

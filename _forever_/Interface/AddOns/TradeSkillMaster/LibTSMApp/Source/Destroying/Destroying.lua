@@ -18,13 +18,13 @@ local Ignore = LibTSMApp:Include("Destroying.Ignore")
 -- ============================================================================
 
 ---Creates a bag DB query.
----@return DatabaseQuery
+---@return DatabaseQuery<DestroyingBagRow>
 function Destroying.CreateBagQuery()
 	return BagDB.CreateQuery()
 end
 
 ---Creates an ignore DB query.
----@return DatabaseQuery
+---@return DatabaseQuery<DestroyingIgnoreRow>
 function Destroying.CreateIgnoreQuery()
 	return Ignore.CreateQuery()
 end

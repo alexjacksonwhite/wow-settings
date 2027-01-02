@@ -85,6 +85,11 @@ AddonSettings.RegisterOnLoad(Other, function(db)
 	private.manager:MirrorStateWithTable("goldLimit", private.settings, "mailExcessGoldLimit")
 end)
 
+---@event MailingOtherAction
+---| "ACTION_SEND_DISENCHANT"
+---| "ACTION_SEND_GOLD"
+---| "ACTION_DONE_SENDING"
+
 
 
 -- ============================================================================
@@ -218,6 +223,8 @@ end
 
 ---@param manager UIManager<MailingOtherUIState>
 ---@param state MailingOtherUIState
+---@param action MailingOtherAction
+---@param ... params<MailingOtherAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_SEND_DISENCHANT" then
 		assert(not next(private.itemsTemp))

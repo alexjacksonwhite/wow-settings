@@ -24,6 +24,11 @@ TaskListTask._STATE_SCHEMA = TaskListTask._STATE_SCHEMA:Extend("TaskListTaskStat
 	:AddBooleanField("buttonDisabled", false)
 	:Commit()
 
+---@event TaskListTaskAction
+---| "ACTION_BUTTON_MOUSE_DOWN"
+---| "ACTION_BUTTON_CLICK"
+---| "ACTION_EXPANDER_CLICK"
+
 
 
 -- ============================================================================
@@ -135,6 +140,8 @@ end
 
 ---@param manager UIManager<TaskListTaskState>
 ---@param state TaskListTaskState
+---@param action TaskListTaskAction
+---@param ... params<TaskListTaskAction>
 function TaskListTask.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_BUTTON_MOUSE_DOWN" then
 		state.task:OnMouseDown()

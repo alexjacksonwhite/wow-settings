@@ -20,14 +20,14 @@ function ForeverObjectFixes:LoadDynamic()
     local zoneIDs = ZoneDB.zoneIDs
 
     local objectFixesHorde = {
-        [187236] = { -- Winter Veil Gift
+        [694801] = { -- Winter Veil Gift
             [objectKeys.spawns] = {[zoneIDs.ORGRIMMAR] = {{52.43,69.27}}},
             [objectKeys.zoneID] = zoneIDs.ORGRIMMAR,
         },
     }
 
     local objectFixesAlliance = {
-        [187236] = { -- Winter Veil Gift
+        [694801] = { -- Winter Veil Gift
             [objectKeys.spawns] = {[zoneIDs.IRONFORGE] = {{33.71,65.85}}},
             [objectKeys.zoneID] = zoneIDs.IRONFORGE,
         },

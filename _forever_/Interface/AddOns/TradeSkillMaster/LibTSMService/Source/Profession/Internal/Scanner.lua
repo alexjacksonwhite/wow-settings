@@ -179,7 +179,7 @@ function Scanner.IgnoreNextProfessionUpdates()
 end
 
 ---Creates a query against the DB.
----@return DatabaseQuery
+---@return DatabaseQuery<CRAFTING_RECIPES>
 function Scanner.CreateQuery()
 	return private.db:NewOwnedQuery()
 end
@@ -375,19 +375,21 @@ function Scanner.GetResultItem(craftString)
 			if not baseLevel then
 				return nil, nil
 			end
-			result = ilvlBonuses
+			result = ilvlBonuses --[[@as string[] ]]
 			wipe(private.resultQualityTemp)
-			for i = 1, #result do
-				local relLevel = result[i]
+			for i = 1, #ilvlBonuses do
+				local relLevel = ilvlBonuses[i]
 				assert(relLevel >= 0)
 				local itemString = baseItemString.."::i"..(baseLevel + relLevel)
-				result[i] = baseItemString.."::i"..(baseLevel + relLevel)
+				result[i] = itemString
 				private.resultQualityTemp[itemString] = relLevel
 			end
 		else
+			local itemIds = result
+			result = itemIds --[[@as string[] ]]
 			wipe(private.resultQualityTemp)
-			for i = 1, #result do
-				local itemId = result[i]
+			for i = 1, #itemIds do
+				local itemId = itemIds[i]
 				local itemString = ItemString.FromItemId(itemId)
 				result[i] = itemString
 				local quality = TradeSkill.GetItemCraftedQuality(itemId) or ItemInfo.GetCraftedQuality(itemString)
@@ -397,7 +399,6 @@ function Scanner.GetResultItem(craftString)
 				private.resultQualityTemp[itemString] = quality
 			end
 		end
-		---@cast result string[]
 		Table.SortWithValueLookup(result, private.resultQualityTemp)
 		for i = 1, #result do
 			local link = ItemInfo.GetLink(result[i])
@@ -846,13 +847,14 @@ function private.BulkInsertMats(craftString)
 	if LibTSMService.IsRetail() or LibTSMService.IsForever() then
 		local categorySkillLevel = TradeSkill.GetCurrentCategorySkillLevel(private.recipeInfoCache[craftString].categoryID)
 		local level = CraftString.GetLevel(craftString)
-		local salvageItems, salvageQuantityMin = TradeSkill.GetSalvageInfo(spellId, level)
-		if salvageItems then
-			for i = 1, #salvageItems do
-				salvageItems[i] = ItemString.FromItemId(salvageItems[i])
+		local salvageItemIds, salvageQuantityMin = TradeSkill.GetSalvageInfo(spellId, level)
+		if salvageItemIds then
+			assert(not next(private.matStringItemsTemp))
+			for _, itemId in ipairs(salvageItemIds) do
+				tinsert(private.matStringItemsTemp, ItemString.FromItemId(itemId))
 			end
-			---@cast salvageItems string[]
-			local matString = MatString.Create(MatString.TYPE.REQUIRED, 1, salvageItems)
+			local matString = MatString.Create(MatString.TYPE.REQUIRED, 1, private.matStringItemsTemp)
+			wipe(private.matStringItemsTemp)
 			private.matDB:BulkInsertNewRow(craftString, matString, salvageQuantityMin, "")
 		end
 		for _, matType, quantityRequired, dataSlotIndex, slotTextOrId, reagents in TradeSkill.SpecialMatIterator(spellId, level, categorySkillLevel) do
@@ -871,7 +873,7 @@ function private.BulkInsertMats(craftString)
 			if type(slotTextOrId) == "number" then
 				slotTextOrId = ItemInfo.GetName(ItemString.FromItemId(slotTextOrId)) or ""
 			end
-			if salvageItems then
+			if salvageItemIds then
 				dataSlotIndex = dataSlotIndex + 1
 			end
 			assert(not next(private.matStringItemsTemp))

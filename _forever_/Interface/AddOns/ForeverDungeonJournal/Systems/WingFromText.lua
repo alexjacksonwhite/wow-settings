@@ -36,7 +36,8 @@ end
 function FDJ.WingFromText(n)
     if type(n) ~= "string" or n == "" then return nil end
     n = n:lower()
-    if ROOMS[n] then return ROOMS[n] end
+    local known = ROOMS[n] or (FDJ.RunLogRoomFind and FDJ.RunLogRoomFind(ROOMS, n))
+    if known then return known end
     if n:find("dire maul", 1, true) then
         if n:find("east", 1, true) then return EAST end
         if n:find("west", 1, true) then return WEST end

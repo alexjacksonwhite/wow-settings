@@ -129,7 +129,7 @@ function SniperScrollTable.__protected:_UpdateData(updatedScan, updatedQuery, up
 	if updatedRow and (self._rowByItem[updatedRow:GetBaseItemString()] or updatedRow:GetNumSubRows() == 0) then
 		for _, subRow in updatedRow:SubRowIterator() do
 			local _, _, browseId = subRow:GetListingInfo()
-			self._highestBrowseId = max(self._highestBrowseId, browseId or 0)
+			self._highestBrowseId = max(self._highestBrowseId, browseId)
 		end
 		return self.__super:_UpdateData(updatedScan, updatedQuery, updatedRow)
 	end

@@ -26,7 +26,7 @@ IgnoredCooldownList.ROW_HEIGHT = 24
 
 function IgnoredCooldownList:__init()
 	self.__super:__init()
-	self._query = nil ---@type DatabaseQuery!
+	self._query = nil ---@type DatabaseQuery<CraftingIgnoredCooldownRow>!
 	self._characterKey = {}
 	self._craftString = {}
 	self._text = {}

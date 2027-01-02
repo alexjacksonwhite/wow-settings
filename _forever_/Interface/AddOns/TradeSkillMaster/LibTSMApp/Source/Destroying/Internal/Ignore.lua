@@ -15,6 +15,10 @@ local private = {
 	settings = nil,
 }
 
+---@class DestroyingIgnoreRow: DESTROYING_IGNORE
+---@field name string
+---@field texture number
+
 
 
 -- ============================================================================
@@ -112,7 +116,7 @@ function Ignore.HasItem(itemString)
 end
 
 ---Creates an ignore DB query.
----@return DatabaseQuery
+---@return DatabaseQuery<DestroyingIgnoreRow>
 function Ignore.CreateQuery()
 	return private.db:NewOwnedQuery()
 		:VirtualField("name", "string", ItemInfo.GetName, "itemString", "?")
@@ -122,7 +126,7 @@ function Ignore.CreateQuery()
 end
 
 ---Gets the ignore DB for joining.
----@return DatabaseTable
+---@return DatabaseTable<DESTROYING_IGNORE>
 function Ignore.GetDBForJoin()
 	return private.db
 end

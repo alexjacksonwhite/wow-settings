@@ -1,15 +1,18 @@
 # BigWigs
 
-## [v433](https://github.com/BigWigsMods/BigWigs/tree/v433) (2026-12-24)
-[Full Changelog](https://github.com/BigWigsMods/BigWigs/compare/v432.1...v433) [Previous Releases](https://github.com/BigWigsMods/BigWigs/releases)
+## [v434](https://github.com/BigWigsMods/BigWigs/tree/v434) (2026-12-29)
+[Full Changelog](https://github.com/BigWigsMods/BigWigs/compare/v433...v434) [Previous Releases](https://github.com/BigWigsMods/BigWigs/releases)
 
-- Tools/LFGTimer: Tweak defaults  
 - Bump version  
-- Plugins/Auras: Attempt to work around player-sourced encounter debuffs being hidden, requires boss modules to define `isPlayerSource = true`  
-- Rename "auras" tab to "aura sounds" in boss settings  
-- Core/BossPrototype: Allow using StopCastBar with renames  
-- Plugins/BossBlock: Fix potential error when levelling up  
-- Update koKR (#2858)  
-- Update deDE (#2857)  
-- Update zhCN (#2856)  
+- Core/BossPrototype: More fixes for dispel/interrupt checking on Forever  
+- Plugins/Auras: Tweak  
+- Update deDE (#2862)  
+- Core/Constants: Add generic flight timer option  
+- Tools/CombatTimer: Tweak backdrop insets  
+- Tools/LFGTimer: Add option to only show the background on the empty area of the bar  
+- Update zhCN (#2861)  
+- Tools/LFGTimer: Fix backgrounds sticking outside of rounded borders  
+- Update koKR (#2860)  
+- Update deDE (#2859)  
+- Core/BossPrototype: Fix dispel/interrupt checks on Forever  
 - Locales: Add more common locale  

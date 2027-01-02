@@ -40,7 +40,7 @@ local MIRROR_SETTING_KEYS = {
 	mailQuantity = true,
 }
 
----@alias AltTrackingQuantityCallbackFunc fun(items: table<string,number>)
+---@alias AltTrackingQuantityCallbackFunc fun(items: table<string,true>)
 
 
 

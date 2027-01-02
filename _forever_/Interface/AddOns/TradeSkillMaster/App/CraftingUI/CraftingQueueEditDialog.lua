@@ -21,6 +21,10 @@ CraftingQueueEditDialog._STATE_SCHEMA = CraftingQueueEditDialog._STATE_SCHEMA:Ex
 	:AddOptionalStringField("tooltip")
 	:Commit()
 
+---@event CraftingQueueEditDialogAction
+---| "ACTION_HANDLE_FOCUS_LOST"
+---| "ACTION_HANDLE_VALUE_CHANGED"
+
 
 
 -- ============================================================================
@@ -112,6 +116,8 @@ end
 
 ---@param manager UIManager<CraftingQueueEditDialogState>
 ---@param state CraftingQueueEditDialogState
+---@param action CraftingQueueEditDialogAction
+---@param ... params<CraftingQueueEditDialogAction>
 function CraftingQueueEditDialog.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_FOCUS_LOST" then
 		self:GetBaseElement():HideDialog()

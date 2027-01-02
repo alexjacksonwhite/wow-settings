@@ -73,6 +73,9 @@ local COL_INFO = {
 ---@class ProfessionScrollTable.SettingsValue: ScrollTable.SettingsValue
 ---@field collapsed table<number,boolean?>
 
+---@class ProfessionScrollTableRow: CRAFTING_RECIPES
+---@field matNames string
+
 
 
 -- ============================================================================
@@ -90,8 +93,8 @@ ProfessionScrollTable:_AddActionScripts("OnSelectionChanged")
 
 function ProfessionScrollTable:__init()
 	self.__super:__init(COL_INFO)
-	self._query = nil ---@type DatabaseQuery!
-	self._rawData = {}
+	self._query = nil ---@type DatabaseQuery<ProfessionScrollTableRow>!
+	self._rawData = {} ---@type any[]
 	self._isCraftString = {}
 	self._selectedCraftString = nil
 	self._currentFilters = {

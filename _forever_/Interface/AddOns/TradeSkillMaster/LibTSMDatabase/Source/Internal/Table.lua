@@ -39,6 +39,8 @@ local LIST_FIELD_ENTRY_TYPE_LOOKUP = {
 	NUMBER_LIST = "number",
 }
 
+---@class DatabaseTable<T>
+
 
 
 -- ============================================================================
@@ -78,7 +80,7 @@ function DatabaseTable.__private:__init(schema)
 	self._bulkInsertContext = {
 		inUse = nil,
 		firstDataIndex = nil,
-		firstUUIDIndex = nil,
+		firstUUIDIndex = nil, ---@type number!
 		fastNum = nil,
 		fastUnique = nil,
 	}
@@ -89,7 +91,7 @@ function DatabaseTable.__private:__init(schema)
 	self._numStoredFields = 0
 	self._data = {}
 	self._uuids = {}
-	self._uuidToDataOffsetLookup = {} ---@type table<number,number?>
+	self._uuidToDataOffsetLookup = {} ---@type table<number,number>
 	self._smartMapInputLookup = {}
 	self._smartMapInputFields = {}
 	self._smartMapReaderLookup = {} ---@type table<string,SmartMapReader?>
@@ -324,8 +326,9 @@ end
 
 ---Gets fields from a row in the DB.
 ---@param uuid number The UUID
----@param ... string The fields to get the values of
----@return ...
+---@generic K: keyof T
+---@param ... K The fields to get the values of
+---@return ...T[K]
 function DatabaseTable:GetRowFields(uuid, ...)
 	-- Get up to 4 fields at a time - recursing as needed for more
 	local numFields = select("#", ...)
@@ -423,7 +426,7 @@ function DatabaseTable:GetUniqueRow(uniqueField, uniqueValue)
 end
 
 ---Gets a new query which is automatically released after execution.
----@return DatabaseQuery
+---@return DatabaseQuery<T>
 function DatabaseTable:NewAutoReleaseQuery()
 	assert(not self._bulkInsertContext.inUse)
 	return DatabaseQuery.Get(self)
@@ -431,7 +434,7 @@ function DatabaseTable:NewAutoReleaseQuery()
 end
 
 ---Gets a new query which is owned by the caller (the caller is responsible for calling `:Release()`).
----@return DatabaseQuery
+---@return DatabaseQuery<T>
 function DatabaseTable:NewOwnedQuery()
 	assert(not self._bulkInsertContext.inUse)
 	return DatabaseQuery.Get(self)

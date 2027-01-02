@@ -1,8 +1,7 @@
 # Baganator
 
-## [878](https://github.com/TheMouseNest/Baganator/tree/878) (2026-12-21)
-[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/877...878) 
+## [880](https://github.com/TheMouseNest/Baganator/tree/880) (2026-12-30)
+[Full Changelog](https://github.com/TheMouseNest/Baganator/compare/879...880) 
 
-- Gamepad: If bags opened in combat enable gamepad on bags when combat ends  
-- Fix lock icon being hidden on ElvUI skin  
-- Update GW2 skin  
+- Leave compat logic for Scrap 1 alongside Scrap 2  
+- Fix item locking not removing blank slots properly on first load  

@@ -21,6 +21,9 @@ AppGroupImportRow._STATE_SCHEMA = AppGroupImportRow._STATE_SCHEMA:Extend("AppGro
 	:Commit()
 AppGroupImportRow:_AddActionScripts("OnReview")
 
+---@event AppGroupImportRowAction
+---| "ACTION_REVIEW"
+
 
 
 -- ============================================================================
@@ -68,6 +71,8 @@ end
 
 ---@param manager UIManager<AppGroupImportRowState>
 ---@param state AppGroupImportRowState
+---@param action AppGroupImportRowAction
+---@param ... params<AppGroupImportRowAction>
 function AppGroupImportRow.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_REVIEW" then
 		self:_SendActionScript("OnReview", state.groupImportId)

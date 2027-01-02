@@ -74,7 +74,7 @@ LFGForeverCharDB = {
 ["raidManagerMembers"] = {
 ["Brenda Whitehorse"] = {
 ["guid"] = "Player-6794-0052D63C",
-["slot"] = 2,
+["slot"] = 1,
 },
 },
 ["recentPartyMembers"] = {
@@ -121,8 +121,8 @@ LFGForeverCharDB = {
 },
 ["searchSelection"] = {
 ["activities"] = {
-1064,
+812,
 },
-["category"] = 120,
+["category"] = 2,
 },
 }

@@ -34,7 +34,7 @@ end)
 -- ============================================================================
 
 ---Creates a new query for the scanner DB.
----@return DatabaseQuery
+---@return DatabaseQuery<VENDOR_ITEMS>
 function Vendor.NewScannerQuery()
 	return BuyScanner.NewQuery()
 end
@@ -70,7 +70,7 @@ function Vendor.GetTotalCost(index, quantity)
 end
 
 ---Creates a new query for the buyback scanner DB.
----@return DatabaseQuery
+---@return DatabaseQuery<VENDOR_BUYBACK>
 function Vendor.NewBuybackScannerQuery()
 	return BuybackScanner.NewQuery()
 end

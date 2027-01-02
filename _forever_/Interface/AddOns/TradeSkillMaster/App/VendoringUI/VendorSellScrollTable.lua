@@ -53,8 +53,9 @@ VendorSellScrollTable:_AddActionScripts("OnIgnoreItem", "OnSellItem")
 
 function VendorSellScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<VendoringBagRow>!
 	self._customSourceItemStringDataCol = "item_tooltip"
-	self._queryResetFiltersFunc = nil ---@type fun(query: DatabaseQuery)!
+	self._queryResetFiltersFunc = nil ---@type fun(query: DatabaseQuery<VendoringBagRow>)!
 end
 
 function VendorSellScrollTable:Release()
@@ -63,8 +64,8 @@ function VendorSellScrollTable:Release()
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
----@param resetFiltersFunc fun(query: DatabaseQuery) Function to reset the filters on the query
+---@param query DatabaseQuery<VendoringBagRow> The query object
+---@param resetFiltersFunc fun(query: DatabaseQuery<VendoringBagRow>) Function to reset the filters on the query
 ---@return self
 function VendorSellScrollTable:SetQuery(query, resetFiltersFunc)
 	self._queryResetFiltersFunc = resetFiltersFunc
@@ -106,7 +107,7 @@ function VendorSellScrollTable.__protected:_HandleQueryUpdate()
 		tinsert(self._data.item, "|T"..(ItemInfo.GetTexture(itemString) or 0)..":14|t "..(UIUtils.GetDisplayItemName(itemString) or "?"))
 		tinsert(self._data.item_tooltip, itemString)
 		tinsert(self._data.vendorSell, vendorSell > 0 and Money.ToStringForUI(vendorSell) or "")
-		tinsert(self._data.potential, (potentialValue or 0) > 0 and Money.ToStringForUI(potentialValue) or "")
+		tinsert(self._data.potential, potentialValue and potentialValue > 0 and Money.ToStringForUI(potentialValue) or "")
 		self._createGroupsData[itemString] = L["Vendoring"].." - "..L["Sell"]
 		tinsert(self._actionIcon, "iconPack.12x12/Hide")
 	end

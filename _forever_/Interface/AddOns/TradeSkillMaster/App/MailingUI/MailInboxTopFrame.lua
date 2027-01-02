@@ -24,6 +24,9 @@ MailInboxTopFrame._STATE_SCHEMA = MailInboxTopFrame._STATE_SCHEMA:Extend("MailIn
 	:AddNumberField("nextUpdateSeconds", MAIL_REFRESH_TIME)
 	:Commit()
 
+---@event MailInboxTopFrameAction
+---| "ACTION_UPDATE_COUNTDOWN" -> force?: boolean
+
 
 
 -- ============================================================================
@@ -84,6 +87,8 @@ end
 
 ---@param manager UIManager<MailInboxTopFrameState>
 ---@param state MailInboxTopFrameState
+---@param action MailInboxTopFrameAction
+---@param ... params<MailInboxTopFrameAction>
 function MailInboxTopFrame.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_UPDATE_COUNTDOWN" then
 		local force = ...

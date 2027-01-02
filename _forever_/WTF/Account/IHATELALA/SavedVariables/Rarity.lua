@@ -131,6 +131,22 @@ RarityDB = {
 ["time"] = 1399.362999999981,
 ["totalFinds"] = 1,
 },
+["Orb of Deception"] = {
+["attempts"] = 1,
+["enabled"] = false,
+["finds"] = {
+{
+["attempts"] = 1,
+["num"] = 1,
+["time"] = 0,
+["totalAttempts"] = 1,
+},
+},
+["found"] = true,
+["lastAttempts"] = 1,
+["realAttempts"] = 1,
+["totalFinds"] = 1,
+},
 ["Piccolo of the Flaming Fire"] = {
 ["attempts"] = 1,
 ["dates"] = {
@@ -323,8 +339,8 @@ RarityDB = {
 ["hide"] = true,
 ["minimapPos"] = 243.7387150050393,
 },
-["trackedGroup"] = "mounts",
-["trackedItem"] = 13335,
+["trackedGroup"] = "items",
+["trackedItem"] = 1973,
 },
 },
 }

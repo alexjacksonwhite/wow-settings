@@ -705,7 +705,7 @@ end
 ---Creates a query which matches the specified item filter.
 ---@param itemFilter ItemFilter The item filter
 ---@param query? DatabaseQuery Optionally, an existing query to reset and reuse
----@return DatabaseQuery
+---@return DatabaseQuery<ITEM_INFO>
 function ItemInfo.MatchItemFilterQuery(itemFilter, query)
 	if query then
 		query:Reset()

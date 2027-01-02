@@ -25,6 +25,10 @@ OperationGroupLine._STATE_SCHEMA = OperationGroupLine._STATE_SCHEMA:Extend("Oper
 	:Commit()
 OperationGroupLine:_AddActionScripts("OnViewGroup", "OnRemoved")
 
+---@event OperationGroupLineAction
+---| "ACTION_VIEW_GROUP"
+---| "ACTION_REMOVE_GROUP"
+
 
 
 -- ============================================================================
@@ -82,6 +86,8 @@ end
 -- ============================================================================
 
 ---@param state OperationGroupLineState
+---@param action OperationGroupLineAction
+---@param ... params<OperationGroupLineAction>
 function OperationGroupLine.__private:_ActionHandler(_, state, action, ...)
 	if action == "ACTION_VIEW_GROUP" then
 		self:_SendActionScript("OnViewGroup", state.groupPath)

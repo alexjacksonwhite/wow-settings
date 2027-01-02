@@ -18,6 +18,7 @@ local GroupOperation = App:From("LibTSMTypes"):Include("GroupOperation")
 local ItemString = App:From("LibTSMTypes"):Include("Item.ItemString")
 local Crafting = App:From("LibTSMService"):Include("Crafting")
 local Auction = App:From("LibTSMService"):Include("Auction")
+local AuctionDB = App:From("LibTSMService"):Include("AuctionDB")
 local Guild = App:From("LibTSMService"):Include("Guild")
 local BagTracking = App:From("LibTSMService"):Include("Inventory.BagTracking")
 local WarbankTracking = App:From("LibTSMService"):Include("Inventory.WarbankTracking")
@@ -281,6 +282,14 @@ function TSM_API.GetCustomPriceValue(customPriceStr, itemString)
 	private.ValidateArgumentType(customPriceStr, "string", "customPriceStr")
 	itemString = private.ValidateTSMItemString(itemString)
 	return CustomPrice.GetValue(customPriceStr, itemString)
+end
+
+---Gets when the AuctionDB data provided by the TSM desktop app was last updated.
+---@return number? realmUpdateTime @The unix timestamp of the realm data, or nil if there isn't any loaded
+---@return number? regionUpdateTime @The unix timestamp of the region data, or nil if there isn't any loaded
+function TSM_API.GetAuctionDBUpdateTimes()
+	local realmUpdateTime, regionUpdateTime = AuctionDB.GetAppDataUpdateTimes()
+	return realmUpdateTime ~= 0 and realmUpdateTime or nil, regionUpdateTime ~= 0 and regionUpdateTime or nil
 end
 
 

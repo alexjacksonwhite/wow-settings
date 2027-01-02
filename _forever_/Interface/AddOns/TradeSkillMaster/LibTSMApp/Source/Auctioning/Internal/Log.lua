@@ -26,6 +26,11 @@ Log.STATE = STATE
 local INFO_STR_ARG_FIELDS = { "state", "reasonKey" }
 local INDEX_ICON_ARG_FIELDS = { "state", "reasonKey" }
 
+---@class AuctioningLogRow: AUCTIONING_LOG
+---@field name string
+---@field infoStr string
+---@field indexIcon string
+
 
 
 -- ============================================================================
@@ -59,7 +64,7 @@ function Log.Truncate()
 end
 
 ---Create a query.
----@return DatabaseQuery
+---@return DatabaseQuery<AuctioningLogRow>
 function Log.CreateQuery()
 	return private.db:NewOwnedQuery()
 		:VirtualField("name", "string", ItemInfo.GetName, "itemString", "")

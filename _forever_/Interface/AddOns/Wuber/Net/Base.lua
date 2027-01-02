@@ -6,7 +6,7 @@
 --   W.BADGE_BY_ID, W.ValidBadge, W.RIDE_RANK, W.RIDE_ENDED, W.RIDE_LIMITS, W.CleanName, W.SaidName,
 --   W.MacroName, W.Encode, W.Decode, W.NewRideId, W.Faction, W.ChannelIndex, W.OnNetwork,
 --   W.HideChannel, W.ChannelFilter, W.NotFoundName, W.NotFoundKey, W.OddSpelling, W.ExpectNotFound, W.OwnNotFound, W.fallback, W.SystemFilter,
---   W.CheckChannel, W.NetKind, W.VerAtLeast, W.SeenHere, W.DriverUsuallyOn, W.HourLog (Hours, Yesterday, HeardDriver, HeardAsk, HomeEmpty),
+--   W.CheckChannel, W.NotListenedYet (3.0.0), W.NetKind, W.VerAtLeast, W.SeenHere, W.DriverUsuallyOn, W.HourLog (Hours, Yesterday, HeardDriver, HeardAsk, HomeEmpty),
 --   NETK.{DRIVER_TTL,OFFER_WAIT,RIDE_TIMEOUT,QUEUE_SILENCE,RESEND_AFTER,BEACON_EVERY,BEACON_JITTER,BEACON_GAP,Q_QUIET,PING_GAP,ACCEPT_WINDOW,BURST,RATE,MAX_QUEUE,MAX_BYTES,MAX_INCOMING,INCOMING_MAX_AGE,RESTORE_MAX_AGE,MAX_PRICE,NOT_FOUND_WINDOW,SEEN_MAX,SEEN_KEEP,SEEN_STALE,HOUR_LOG_DAYS,HOUR_LOG_MAX,HOUR_LOG_QUIET,BOOK_MAX,BOOK_STEP}
 -- Internals: CHANNEL_KINDS, ENDED, KINDS, NETK, NET_HANDLERS, RANK, REASONS, STAGES, STAGE_ALIAS, STATES,
 --   STATE_LIMIT, WHISPER_TOO, addFilters, address, call, clamp, clock, copy, fb,
@@ -20,7 +20,7 @@
 --   W.net.chanRefused, W.net.chanBarred; find log "barred"; rejoin (always refused)
 --   (W.net.chanNotice, W.net.chanSend: the game's last words on the channel, this session only; Net.Inbox, Net.Transport)
 -- Uses: (none)
--- Later: Net.Portal, Net.Raincheck, Net.Bounty, Drive.Rank, Drive.ScrollHop (their `heard`, for kinds G, V, W, L, J), Net.Outreach,
+-- Later: Net.Portal, Net.Requests, Net.Bounty, Drive.Rank, Drive.ScrollHop (their `heard`, for kinds G, V, W, L, J), Net.Outreach,
 --   Net.Channels (the name walk: sync, off, kill, isName)
 --   (W.ChannelBase: the game's channel names in every language)
 -- Events: listens (none); fires NETWORK
@@ -43,7 +43,7 @@
 --
 -- Round two, backward compatible (proto stays 1, fields only added at the end):
 --   D ... faction, ver, badge (12), queue (13)   R ... tier (4), rides (5), more: Net.Requests
---   P rideId, position, eta  (whisper, driver -> rider: place in the driver's queue)
+--   P rideId, position, eta  (whisper, driver -> rider: place in the driver's queue; eta: a minute for each summon before theirs)
 -- A round-one peer ignores the extra fields and the P kind; missing fields read as
 -- badge "", queue nil, tier 0, rides nil.
 --
@@ -151,7 +151,7 @@ local function lateHandler(module)
 	end
 end
 W.NetKind("G", {}, lateHandler("Net.Portal"))         -- portal tracker (driver -> rider)
-W.NetKind("V", {}, lateHandler("Net.Raincheck"))      -- raincheck (both ways)
+W.NetKind("V", {}, lateHandler("Net.Requests"))       -- "no summon here" (rider -> driver); up to 2.9 the raincheck's words too
 W.NetKind("W", { channel = true, whisperToo = true }, lateHandler("Net.Bounty")) -- want-to-go bounty
 W.NetKind("L", {}, lateHandler("Drive.Rank"))         -- 2.4: landed, the rider's own arrival report (rider -> driver; an older Wuber drops it)
 W.NetKind("Y", {}, lateHandler("Drive.Queue"))        -- summon accepted report (rider -> driver; an older Wuber drops it)
@@ -548,10 +548,19 @@ local function joinName(name)
 end
 -- (2.9.20) A name that refused the player stays in the game's list, through a /reload too, and nothing of the last session says so
 -- then: it was taken for joined, and a rider sat there hearing nobody. The list marks it (its third value: false for every name the
--- player is in, 26 of 26 in the logs; true for one refused or left). Read for a name not asked for since the login; riders only.
+-- player is in, 26 of 26 in the logs; true for one refused or left). Read for a name not asked for since the login.
+-- (3.0.0) The mark alone is no refusal:
+--   in the first MARK_SETTLE s after a login or a /reload (the game marks its own channels then too, before it turns them on): the name
+--   is waited for, neither joined nor refused;
+--   within LEAVE_SETTLE s of our own leave of a name the player was in: it is marked until it is gone;
+--   for a driver, whose working name is never let go for it: from the first message that came back from a marked name (markProof) on it
+--   counts, for that name at once, for every other one as for a rider.
+local MARK_SETTLE, LEAVE_SETTLE = 6, 5
 local marked, markedAt = {}, -1e9
-local function markedOff(n)
-	if joinAt[n] or not W.CHANNEL_CYCLE_ON or W.Mod("Net.ChannelSlots").tester() then return false end
+local markFrom, markProven = now() + MARK_SETTLE, false
+local cameBack, leftNow = {}, {} -- [lower name] = true: a message came back from it while marked; = now() of our leave of it
+local function markRead(n)
+	if joinAt[n] or not W.CHANNEL_CYCLE_ON or not markProven and W.Mod("Net.ChannelSlots").tester() then return false end
 	if now() - markedAt >= 1 then
 		marked, markedAt = {}, now()
 		local res = { pcall(GetChannelList) }
@@ -561,6 +570,22 @@ local function markedOff(n)
 		end
 	end
 	return marked[n] == true
+end
+local function markedOff(n)
+	return markRead(n) and (cameBack[n] or now() >= markFrom and now() - (leftNow[n] or -1e9) >= LEAVE_SETTLE) and true or false
+end
+-- Marked, and too early to say what that means.
+local function markWaits(n) return markRead(n) and not markedOff(n) end
+-- A message came back from name ("not in that channel"): true when the list's mark says the same of it, a refusal of an earlier session.
+-- (not in the first MARK_SETTLE s: then a name the player is in may be marked and give a message back too)
+local function markProof(name)
+	local n = joinName(name)
+	if not n or joinAt[n] or not W.CHANNEL_CYCLE_ON or now() < markFrom then return false end
+	local was = markProven
+	if not was then markProven, markedAt = true, -1e9 end -- (the list is read now)
+	if markRead(n) then cameBack[n] = true return true end
+	markProven = was
+	return false
 end
 local function unanswered(n)
 	if not waiting[n] then return false end
@@ -609,9 +634,12 @@ end
 -- Whether a listed name may count as joined; whether the game refused it; when we last asked to join it (nil: not this session).
 function Mod.answered(name)
 	local n = joinName(name)
-	return n ~= nil and not unanswered(n) and not turned[n] and not markedOff(n)
+	return n ~= nil and not unanswered(n) and not turned[n] and not markRead(n)
 end
-function Mod.waitingJoin(name) return unanswered(joinName(name) or "") end
+function Mod.waitingJoin(name)
+	local n = joinName(name) or ""
+	return unanswered(n) or markWaits(n)
+end
 function Mod.turnedAway(name)
 	local n = joinName(name) or ""
 	return not unanswered(n) and (turned[n] == true or markedOff(n))
@@ -652,6 +680,8 @@ local function hideChannel(name)
 				pcall(ChatFrame_RemoveChannel, f, name)
 			elseif type(ChatFrameUtil) == "table" and type(ChatFrameUtil.RemoveChannel) == "function" then
 				pcall(ChatFrameUtil.RemoveChannel, f, name)
+			elseif type(f.RemoveChannel) == "function" then -- (3.0.0: the window's own, should the game take the old names away)
+				pcall(f.RemoveChannel, f, name)
 			end
 		end
 	end
@@ -798,10 +828,12 @@ local fb = {
 	joinedAt = nil,     -- when we joined the channel (this time)
 	pingLost = nil,     -- our channel Q went into a refused join (Mod.joinRefused): the next join asks again at once
 	whispered = {},     -- key -> when our last addon whisper to them went out
+	askedAll = nil,     -- when my last question that went to a channel, the guild or the group left (rider)
+	proofOut = {},      -- key -> the same, when that was a question for a VIG proof alone (3.0.0, Net.Vig)
+	proofWas = {},      -- key -> ... and when the last other one went (nil: none lately)
 	qAt = {},           -- key -> when we last whispered them a Q (rider)
 	qAddr = {},         -- key -> the address that Q went to (rider; for B)
 	offlineUntil = {},  -- key -> no Q to them before this: they were offline (rider)
-	wasOff = {},        -- key -> the offlineUntil that backOnline last ended
 	answeredAt = {},    -- key -> when a whispered D last came from them (rider)
 	lastBeacon = {},    -- key -> { state, dest, at } of their last beacon (rider; toasts)
 	peerOnChanAt = nil, -- last whispered D from a peer who hears others on the channel
@@ -837,9 +869,11 @@ end
 -- She is on again (a message, a whisper or a public line from her): end the hold-back of a bounced name, the flag and the
 -- row together, and take her as a name again if the bounce had set her aside. The one place that clears either.
 local function backOnline(key, keepRejected)
-	if key then fb.gone[key] = nil end -- (heard again: back on the Helper's list, also after the hold-back lapsed)
+	if key then
+		fb.gone[key] = nil -- (heard again: back on the Helper's list, also after the hold-back lapsed)
+		if W.modules["Net.Transport"] then W.Mod("Net.Transport").hereNow(key) end
+	end
 	if not (key and (fb.offlineUntil[key] or fb.bounced[key])) then return end
-	fb.wasOff[key] = fb.offlineUntil[key] or fb.wasOff[key] -- (a message lost to that bounce stays lost: Net.Raincheck)
 	fb.offlineUntil[key], fb.bounced[key] = nil, nil
 	if fb.rejected and not keepRejected then fb.rejected[key] = nil end
 end
@@ -1212,7 +1246,7 @@ local bar = { on = false, n = 0, untilT = 0, leaving = false } -- a channel the 
 
 -- Said instead of the 10-channels line when the join was refused for a password (requests go by whisper,
 -- the same as with no channel at all).
-local LOCKED_LINE = "The Wuber channel has a password; requests still work by whisper."
+local function lockedLine() return W.L["The Wuber channel has a password; requests still work by whisper."] end
 local lastClear, clearLater -- when this character last cleared a password, and whether one more clear is waiting (Mod.channelPassword)
 
 -- A notice of a password on our channel (Net.Inbox). refused = false: a password was set; when we own the channel,
@@ -1246,7 +1280,7 @@ function Mod.channelPassword(refused, name)
 	W.net.locked = true
 	if W.net.warned and not W.net.lockedSaid then
 		W.net.lockedSaid = true
-		W.Print(LOCKED_LINE)
+		W.Print(lockedLine())
 	end
 end
 
@@ -1312,10 +1346,16 @@ local function otherChannels()
 	return out
 end
 
+-- (3.0.2) Whether the game may refuse a leave now: in a dungeon, raid, battleground or arena, and under an addon restriction, it said
+-- "blocked" to the player. Who wants to leave waits until they are out.
+function Mod.leaveShut()
+	return W.InInstance() == true or (type(W.Restricted) == "function" and W.Restricted() == true)
+end
+
 -- (2.7.3) The one place Wuber leaves a chat channel: a name of Wuber's own only (WuberNet, or a name of either faction's
 -- walk), never one of the game's or the player's (General, Trade, Services, LocalDefense, LookingForGroup, a custom
 -- channel of hers). Anything else is refused and counted (W.net.leaveRefused). Returns whether the leave was sent.
-function Mod.leaveOurs(name)
+function Mod.leaveOurs(name, why)
 	local s = str(name)
 	if not s or type(LeaveChannelByName) ~= "function" then return false end
 	s = s:gsub("^%d+%.%s*", "")
@@ -1327,6 +1367,9 @@ function Mod.leaveOurs(name)
 		W.net.leaveRefused = (W.net.leaveRefused or 0) + 1
 		return false
 	end
+	if W.FindLog then W.FindLog.NameOut(s) end
+	W.Log("channel.leave", why, nil, Mod.ownName(s))
+	if not Mod.turnedAway(low) then leftNow[low] = now() end
 	pcall(LeaveChannelByName, s)
 	return true
 end
@@ -1378,6 +1421,7 @@ W.On("PLAYER_ENTERING_WORLD", function(isInitialLogin, isReloadingUi)
 	local since, gave = W.db and num(W.db.keepFreeSince) or nil, W.db and W.db.keepFreeGave == true
 	if W.db then W.db.keepFreeSince, W.db.keepFreeGave = nil, nil end
 	entered = true
+	markFrom = now() + MARK_SETTLE
 	if isReloadingUi then
 		if since and since > now() then since = nil end
 		reloadOf = { at = now(), since = since, gave = gave }
@@ -1423,6 +1467,8 @@ end
 -- keeps the minute's wait (a fresh login's channels may still come and must keep /1 and /2).
 local waitSince, listSince, listCount
 local function joinReady()
+	-- (the game refuses the join inside a battleground, with an error on the player's screen: it goes when the match is left)
+	if W.InBattleground and W.InBattleground() then return false end
 	if type(GetChannelList) ~= "function" then return true end
 	-- (2.7.3) not into /1 or /2 while the session's KEEP_FREE_WAIT runs: General and Trade may still come
 	if holdGameNumbers() then
@@ -1524,7 +1570,7 @@ local function giveBackGameNumbers()
 	judgeReload()
 	if not entered or reloadOf or keepOurs then return end
 	if not keepFreeWaiting() then return end
-	if type(W.InCombat) == "function" and W.InCombat() then return end -- (the next update or the 10 s check)
+	if type(W.InCombat) == "function" and W.InCombat() or Mod.leaveShut() then return end -- (the next update or the 10 s check)
 	for _, name in ipairs(ourJoined()) do
 		local id = indexOfName(name)
 		local l = name:lower()
@@ -1535,9 +1581,22 @@ local function giveBackGameNumbers()
 			if chan.leaveSent then chan.leaveSent(name) end
 			local slots = W.modules["Net.ChannelSlots"] and W.Mod("Net.ChannelSlots") or nil
 			if slots and type(slots.noteLeft) == "function" then slots.noteLeft(name) end
-			Mod.leaveOurs(name)
+			Mod.leaveOurs(name, "gives-general-and-trade-their-numbers")
 		end
 	end
+end
+
+-- (3.0.0) Whether Wuber has not really listened yet, so that "no driver is open" would be more than it knows. For the pages, when they list
+-- nobody. The channel is still to come (after a login the join waits for the game's own channels, up to KEEP_FREE_WAIT s where General or
+-- Trade is missing), or it came less than HEARD s ago: open drivers answer in that time. It ends by itself after MOST s without a channel;
+-- W.ChannelNote has the words for that.
+local YET = { HEARD = 10, MOST = 90, since = nil } -- (since: when somebody first asked while the channel was missing)
+function W.NotListenedYet()
+	local t = now()
+	if W.OnNetwork() then return not fb.joinedAt or t - fb.joinedAt < YET.HEARD end
+	if W.ChannelNote and W.ChannelNote() then return false end
+	YET.since = YET.since or t
+	return t - YET.since < YET.MOST
 end
 
 -- Looks at the channel: hides it, notices joining or losing it (fires "NETWORK" with
@@ -1563,7 +1622,7 @@ function W.CheckChannel(tryJoin)
 			W.net.joined = true
 			W.net.joins = (W.net.joins or 0) + 1
 			W.net.locked = nil
-			fb.joinedAt, fb.echoAt = now(), nil
+			fb.joinedAt, fb.echoAt, YET.since = now(), nil, nil
 			W.Fire("NETWORK", true)
 			Mod.onJoined()
 			if W.FindLog then W.FindLog.Channel("joined", W.ChannelIndex()) end
@@ -1585,6 +1644,7 @@ function W.CheckChannel(tryJoin)
 		and now() - lastJoinTry >= (((W.net.joinFails or 0) >= 2) and 60 or 10) then
 		lastJoinTry = now()
 		bar.on = false -- (the one quiet try after a wait: a refusal of it gives the channel up again, for longer)
+		W.Log("channel.join", "asked-the-game", nil, W.CHANNEL)
 		local join = (type(JoinTemporaryChannel) == "function" and JoinTemporaryChannel)
 			or (type(JoinChannelByName) == "function" and JoinChannelByName) or nil
 		local tried = W.CHANNEL
@@ -1613,9 +1673,9 @@ function W.CheckChannel(tryJoin)
 				W.net.warned = true
 				if W.net.locked then
 					W.net.lockedSaid = true
-					W.Print(LOCKED_LINE)
+					W.Print(lockedLine())
 				else
-					W.Print("Couldn't join the Wuber network. You may be in 10 chat channels already. You may see fewer drivers, but requests still work by whisper.")
+					W.Print(W.L["Couldn't join the Wuber network. You may be in 10 chat channels already. You may see fewer drivers, but requests still work by whisper."])
 				end
 			end
 		end)
@@ -1651,11 +1711,11 @@ local function barChannel(why, delay, name)
 	bar.untilT = now() + NETK.BAR_WAITS[math.min(bar.n, #NETK.BAR_WAITS)]
 	if W.FindLog then W.FindLog.Channel("barred", why) end
 	local function leave()
-		if type(W.InCombat) == "function" and W.InCombat() then
-			W.After(5, leave) -- (the leave waits for the fight to end)
+		if type(W.InCombat) == "function" and W.InCombat() or Mod.leaveShut() then
+			W.After(5, leave) -- (the leave waits for the fight to end, 3.0.2: and until they are out of a dungeon)
 			return
 		end
-		Mod.leaveOurs(W.CHANNEL)
+		Mod.leaveOurs(W.CHANNEL, "the-game-takes-nothing-there")
 		if why == "refused" then fb.pingLost = true end -- (the question sent into it was lost: the next join asks again)
 		W.After(LEAVE_WAIT, function()
 			bar.leaving = false
@@ -1675,6 +1735,7 @@ function Mod.channelSent(accepted, name, test, kind)
 	if stop then return stop.sent(name, accepted) end
 	if accepted and W.Mod("Net.ChannelSlots").sent then W.Mod("Net.ChannelSlots").sent(name, kind) end -- (2.6.5: the echo time)
 	if accepted then
+		if W.FindLog then W.FindLog.NameSent(name) end
 		lost, bar.n = 0, 0
 		local chan = chanMod()
 		if W.CHANNEL_CYCLE_ON and chan.sent then chan.sent(name, test) end -- (the walk: does it come back?)
@@ -1683,7 +1744,10 @@ function Mod.channelSent(accepted, name, test, kind)
 	W.net.chanRefused = (W.net.chanRefused or 0) + 1
 	local slots = W.Mod("Net.ChannelSlots")
 	if slots.returned then slots.returned(name or W.CHANNEL) end
-	if bar.on or tooEarly(name or W.CHANNEL) then return end -- (sent before the join was answered: says nothing about the name)
+	if bar.on then return end
+	-- (3.0.0: a name that refused the player before a /reload: refused, as its notice said then; no test of it again, it stays shut)
+	if markProof(name or W.CHANNEL) then return barChannel("refused", nil, name or W.CHANNEL) end
+	if tooEarly(name or W.CHANNEL) then return end -- (sent before the join was answered: says nothing about the name)
 	lost = lost + 1
 	-- (the walk: one refused send is a dead sign of an open driver's name; the retries guard against a passing refusal)
 	if lost >= ((W.CHANNEL_CYCLE_ON and 1) or NETK.LOST_AFTER) then barChannel("lost", nil, W.CHANNEL_CYCLE_ON and name or nil) end
@@ -1704,6 +1768,14 @@ function Mod.joinRefused(name, kind) -- (Net.Inbox; kind: the notice, NOT_ALLOWE
 		return
 	end
 	barChannel(why, 1)
+end
+
+-- One of Wuber's own channel names as the log keeps it (a stop's name ends in a number, which goes: one row counts them all); nil for any other.
+function Mod.ownName(name)
+	local s = str(name)
+	s = s and s:gsub("^%d+%.%s*", "") or ""
+	if not s:lower():find("^wuber%a*%d*$") then return nil end
+	return (s:gsub("%d+$", ""))
 end
 
 -- Whether the channel is given up for now (for tests and diagnostics).

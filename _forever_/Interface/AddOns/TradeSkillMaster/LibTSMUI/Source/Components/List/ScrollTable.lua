@@ -77,6 +77,10 @@ local EXTRA_SOURCE_DEFAULT_WIDTH = 100
 
 ---@alias ScrollTable.ColInfo ScrollTable.ColInfoWithTextTitle | ScrollTable.ColInfoWithIconTitle
 
+---@event ScrollTableAction
+---| "ACTION_HANDLE_MENU_ROW_CLICK" -> menuDialog: MenuDialog, id1: string, id2?: string, id3?: string, extra?: string
+---| "ACTION_HIDE_MORE_DIALOG"
+
 
 
 -- ============================================================================
@@ -249,6 +253,8 @@ end
 -- Protected/Private Class Methods
 -- ============================================================================
 
+---@param action ScrollTableAction
+---@param ... params<ScrollTableAction>
 function ScrollTable.__private:_ActionHandler(_, _, action, ...)
 	if action == "ACTION_HANDLE_MENU_ROW_CLICK" then
 		self:_HandleMoreDialogClick(...)
@@ -669,13 +675,11 @@ function ScrollTable.__protected:_LayoutDataRow(row)
 end
 
 function ScrollTable.__private:_LinkRowTooltip(mouseButton, dataIndex, key)
-	if not IsShiftKeyDown() and not IsControlKeyDown() then
-		self:_HandleRowClick(self:_GetRow(dataIndex), mouseButton)
-		return
-	end
-	local item = self:_GetRowData(dataIndex, key)
+	local item = (IsShiftKeyDown() or IsControlKeyDown()) and self:_GetRowData(dataIndex, key)
 	if not item then
-		self:_HandleRowClick(self:_GetRow(dataIndex), mouseButton)
+		local row = self:_GetRow(dataIndex)
+		assert(row)
+		self:_HandleRowClick(row, mouseButton)
 		return
 	end
 	UIUtils.HandleModifiedItemClick(item)
@@ -759,6 +763,8 @@ function ScrollTable.__private:_GetColMoveHoverCell()
 	return lastCellId, self._colMoveId ~= lastCellId
 end
 
+---@param button Button
+---@param mouseButton string
 function ScrollTable.__protected:_HandleHeaderCellClick(button, mouseButton)
 	if mouseButton ~= "LeftButton" or self._sortDisabled then
 		return false

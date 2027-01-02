@@ -87,7 +87,8 @@ local function WingFromText(text)
     text = PlainString(text)
     if not text then return nil end
     local n = text:lower()
-    if FDJ.SCARLET_WING_SUBZONES[n] then return FDJ.SCARLET_WING_SUBZONES[n] end
+    local known = FDJ.SCARLET_WING_SUBZONES[n] or (FDJ.RunLogRoomFind and FDJ.RunLogRoomFind(FDJ.SCARLET_WING_SUBZONES, n))
+    if known then return known end
     if n:find("graveyard", 1, true) then return GRAVEYARD end
     if n:find("library", 1, true) then return LIBRARY end
     if n:find("armory", 1, true) then return ARMORY end

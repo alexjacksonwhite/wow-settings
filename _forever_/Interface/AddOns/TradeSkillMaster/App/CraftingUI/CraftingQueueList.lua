@@ -38,6 +38,9 @@ local ICON_SIZE = 14
 
 ---@alias CraftingQueueListMatIterFunc fun(recipeString: string): function, any, any
 
+---@class CraftingQueueListRow: CraftingQueuedCraftRow
+---@field numCraftable number
+
 
 
 -- ============================================================================
@@ -68,8 +71,8 @@ function CraftingQueueList:__init()
 	self._texture = {} ---@type table<number,number>
 	self._itemString = {} ---@type table<number,string>
 	self._numResult = {} ---@type table<number,number>
-	self._collapsed = {} ---@type table<number,boolean?>
-	self._query = nil ---@type DatabaseQuery!
+	self._collapsed = {} ---@type table<string,boolean?>
+	self._query = nil ---@type DatabaseQuery<CraftingQueueListRow>!
 end
 
 function CraftingQueueList:Release()
@@ -152,7 +155,7 @@ function CraftingQueueList:HandleProfessionChange()
 end
 
 ---Sets the query source for this list.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<CraftingQueueListRow> The query object
 ---@return self
 function CraftingQueueList:SetQuery(query)
 	if self._query then
@@ -195,7 +198,7 @@ function CraftingQueueList.__private:_HandleQueryUpdate()
 		end
 		private.categoriesTemp[category] = rawCategory
 		if not self._collapsed[rawCategory] then
-			assert(itemString and itemString ~= "")
+			assert(itemString ~= "")
 			tinsert(self._data, uuid)
 			self._numCraftable[uuid] = numCraftable
 			self._profit[uuid] = not Math.IsNan(profit) and profit or nil

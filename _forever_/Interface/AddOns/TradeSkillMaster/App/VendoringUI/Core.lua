@@ -172,7 +172,6 @@ function private.ActionHandler(manager, state, action, ...)
 			Merchant.AddDefaultUITab(Theme.GetColor("accent/main"):ColorText("TSM"), manager:CallbackToProcessAction("ACTION_SWITCH"))
 		end
 		Move.RestoreDefaultUI(Merchant.GetDefaultUIFrame())
-		Merchant.UpdateDefaultUIFrame()
 	elseif action == "ACTION_SHOW_FRAME" then
 		assert(not state.frame)
 		Move.SetDefaultUIOffScreen(Merchant.GetDefaultUIFrame())

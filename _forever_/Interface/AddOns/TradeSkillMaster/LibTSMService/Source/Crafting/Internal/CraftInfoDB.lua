@@ -426,25 +426,25 @@ function CraftInfoDB.SetFavorite(spellId, isFavorite)
 end
 
 ---Returns a new query for the spell DB.
----@return DatabaseQuery
+---@return DatabaseQuery<CRAFTING_CRAFTS>
 function CraftInfoDB.NewCraftQuery()
 	return private.craftDB:NewOwnedQuery()
 end
 
 ---Returns a new query for the mat DB.
----@return DatabaseQuery
+---@return DatabaseQuery<CRAFTING_MATS>
 function CraftInfoDB.NewMatQuery()
 	return private.matDB:NewOwnedQuery()
 end
 
 ---Returns a new query for the mat item DB.
----@return DatabaseQuery
+---@return DatabaseQuery<CRAFTING_MAT_ITEMS>
 function CraftInfoDB.NewMatItemQuery()
 	return private.matItemDB:NewOwnedQuery()
 end
 
 ---Gets the craft DB for use in a join.
----@return DatabaseTable
+---@return DatabaseTable<CRAFTING_CRAFTS>
 function CraftInfoDB.GetCraftDBForJoin()
 	return private.craftDB
 end

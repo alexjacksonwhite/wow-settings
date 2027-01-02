@@ -42,6 +42,12 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("MailingOperationsUIState")
 	:AddBooleanField("restockEnabled", false)
 	:Commit()
 
+---@event MailingOperationsAction
+---| "ACTION_MAX_QTY_ENABLED_CHANGED"
+---| "ACTION_RESTOCK_VALUE_CHANGED"
+---| "ACTION_VIEW_GROUP" -> groupPath: GroupPathValue
+---| "ACTION_GROUPS_CHANGED"
+
 
 
 -- ============================================================================
@@ -144,6 +150,8 @@ end
 
 ---@param manager UIManager<MailingOperationsUIState>
 ---@param state MailingOperationsUIState
+---@param action MailingOperationsAction
+---@param ... params<MailingOperationsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_MAX_QTY_ENABLED_CHANGED" then
 		local operationSettings = MailingOperation.GetSettings(state.operationName)

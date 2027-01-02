@@ -81,6 +81,22 @@ StoryBoard:OnModuleUnload(function()
 	private.manager:ProcessAction("ACTION_ON_DISABLE")
 end)
 
+---@event StoryboardAction
+---| "ACTION_FRAME_SHOW"
+---| "ACTION_FRAME_ON_HIDE"
+---| "ACTION_TOGGLE"
+---| "ACTION_ON_DISABLE"
+---| "ACTION_SHOW_ACTION_BUTTON_PAGE"
+---| "ACTION_SHOW_BASE_BUTTON_PAGE"
+---| "ACTION_SHOW_ITEM_SELECTOR_PAGE"
+---| "ACTION_SHOW_CRAFT_TIER_BUTTON_PAGE"
+---| "ACTION_SHOW_GRAPH_PAGE"
+---| "ACTION_SHOW_COMBO_BOX_PAGE"
+---| "ACTION_SHOW_ITEM_LIST_PAGE"
+---| "ACTION_HANDLE_BUTTON_CLICK"
+---| "ACTION_HANDLE_SELECTION_CHANGED" -> itemString?: string, matString?: string
+---| "ACTION_UPDATE_ITEM_LIST_MODE"
+
 
 
 -- ============================================================================
@@ -89,6 +105,8 @@ end)
 
 ---@param manager UIManager<StoryboardUIState>
 ---@param state StoryboardUIState
+---@param action StoryboardAction
+---@param ... params<StoryboardAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_FRAME_SHOW" then
 		assert(not state.frame)

@@ -100,13 +100,13 @@ function Scanner.RegisterQuantityCallback(callback)
 end
 
 ---Creates a new query against the mail DB.
----@return DatabaseQuery
+---@return DatabaseQuery<MAIL_TRACKING_INBOX_INFO>
 function Scanner.NewMailQuery()
 	return private.mailDB:NewOwnedQuery()
 end
 
 ---Creates a new query against the item DB.
----@return DatabaseQuery
+---@return DatabaseQuery<MAIL_TRACKING_INBOX_ITEMS>
 function Scanner.NewItemQuery()
 	return private.itemDB:NewOwnedQuery()
 end

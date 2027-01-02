@@ -89,14 +89,14 @@ function Scanner.RegisterNameCallback(func)
 end
 
 ---Creates a query against the index DB.
----@return DatabaseQuery
+---@return DatabaseQuery<GUILD_BANK_INDEX>
 function Scanner.NewIndexQuery()
 	return private.indexDB:NewOwnedQuery()
 end
 
 ---Creates a query against the index DB for a specific item.
 ---@param itemString string The item string
----@return DatabaseQuery
+---@return DatabaseQuery<GUILD_BANK_INDEX>
 function Scanner.NewIndexQueryItem(itemString)
 	local itemStringField = nil
 	if itemString == ItemString.GetBaseFast(itemString) then

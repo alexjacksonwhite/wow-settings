@@ -41,6 +41,10 @@ AuctioningPostDetails._STATE_SCHEMA = AuctioningPostDetails._STATE_SCHEMA:Extend
 ---@class AuctioningPostDetailsState
 ---@correlated itemString, duration, bid, itemBid, buyout, itemBuyout, numProcessed, numStacks, stackSize, operationName, depositCost
 
+---@event AuctioningPostDetailsAction
+---| "ACTION_EDIT_BUTTON_CLICKED"
+---| "ACTION_EDIT_DIALOG_SAVED" -> bid: number, buyout: number, perItem: boolean, duration: number
+
 
 
 -- ============================================================================
@@ -173,11 +177,11 @@ function AuctioningPostDetails:Configure(changePostDetailFunc)
 end
 
 ---Sets the current scan row.
----@param value DatabaseQuery|ReactivePublisherSchemaBase The query to get the first result from or a publisher
+---@param value DatabaseQuery<AuctioningPostQueueRow>|ReactivePublisherSchemaBase The query to get the first result from or a publisher
 ---@return self
 function AuctioningPostDetails:SetAuctionRow(value)
 	if value.__class.__name == "DatabaseQuery" then
-		---@cast value DatabaseQuery
+		---@cast value DatabaseQuery<AuctioningPostQueueRow>
 		local itemString, bid, itemBid, buyout, itemBuyout, numProcessed, numStacks, stackSize, operationName = value:GetFirstResult("itemString", "bid", "itemBid", "buyout", "itemBuyout", "numProcessed", "numStacks", "stackSize", "operationName")
 		if not itemString then
 			self._state.itemString = nil
@@ -222,6 +226,8 @@ end
 
 ---@param manager UIManager
 ---@param state AuctioningPostDetailsState
+---@param action AuctioningPostDetailsAction
+---@param ... params<AuctioningPostDetailsAction>
 function AuctioningPostDetails.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_EDIT_BUTTON_CLICKED" then
 		if not state.itemString then

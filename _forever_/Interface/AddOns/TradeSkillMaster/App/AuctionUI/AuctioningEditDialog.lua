@@ -28,6 +28,10 @@ AuctioningEditDialog._STATE_SCHEMA = AuctioningEditDialog._STATE_SCHEMA:Extend("
 	:Commit()
 AuctioningEditDialog:_AddActionScripts("OnSaveClicked")
 
+---@event AuctioningEditDialogAction
+---| "ACTION_PRICE_IS_VALID_CHANGED" -> isValid: boolean
+---| "ACTION_SAVE_CLICKED"
+
 
 
 -- ============================================================================
@@ -144,6 +148,8 @@ end
 
 ---@param manager UIManager<AuctioningEditDialogState>
 ---@param state AuctioningEditDialogState
+---@param action AuctioningEditDialogAction
+---@param ... params<AuctioningEditDialogAction>
 function AuctioningEditDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_PRICE_IS_VALID_CHANGED" then
 		state.priceIsValid = ...

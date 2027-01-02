@@ -22,6 +22,9 @@ OperationLinkedSettingLine._STATE_SCHEMA = OperationLinkedSettingLine._STATE_SCH
 	:AddBooleanField("disabled", false)
 	:Commit()
 
+---@event OperationLinkedSettingLineAction
+---| "ACTION_HANDLE_RELATIONSHIP_CHANGED"
+
 
 
 -- ============================================================================
@@ -109,6 +112,8 @@ end
 -- Protected Class Methods
 -- ============================================================================
 
+---@param action OperationLinkedSettingLineAction
+---@param ... params<OperationLinkedSettingLineAction>
 function OperationLinkedSettingLine.__protected:_ActionHandler(_, _, action, ...)
 	if action == "ACTION_HANDLE_RELATIONSHIP_CHANGED" then
 		self:_HandleRelationshipChanged()

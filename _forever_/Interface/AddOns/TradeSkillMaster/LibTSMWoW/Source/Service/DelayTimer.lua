@@ -94,7 +94,6 @@ end
 -- Private Class Methods
 -- ============================================================================
 
----@private
 function DelayTimer:_CheckIfDone()
 	assert(private.activeTimers[self])
 	if (self._endTime or math.huge) <= GetTime() or (self._endFrame or math.huge) <= private.frameNumber then

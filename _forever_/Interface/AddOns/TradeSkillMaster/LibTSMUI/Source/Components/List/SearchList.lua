@@ -14,6 +14,11 @@ local NON_FAVORITE_TEXTURE = "iconPack.18x18/Star/Unfilled"
 local EDIT_TEXTURE = "iconPack.18x18/Edit"
 local DELETE_TEXTURE = "iconPack.18x18/Delete"
 
+---@class SearchListRow
+---@field index number
+---@field name string
+---@field isFavorite boolean
+
 
 
 -- ============================================================================
@@ -32,7 +37,7 @@ SearchList:_AddActionScripts("OnRowClick", "OnFavoriteChanged", "OnEdit", "OnDel
 
 function SearchList:__init()
 	self.__super:__init()
-	self._query = nil ---@type DatabaseQuery!
+	self._query = nil ---@type DatabaseQuery<SearchListRow>!
 	self._name = {}
 	self._isFavorite = {}
 	self._index = {}
@@ -61,7 +66,7 @@ function SearchList:SetEditEnabled(enabled)
 end
 
 ---Sets the query used to populate the list.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<SearchListRow> The query object
 ---@return self
 function SearchList:SetQuery(query)
 	if self._query then

@@ -33,6 +33,9 @@ AuctionItemBuyConfirmationDialog._STATE_SCHEMA = AuctionItemBuyConfirmationDialo
 	:Commit()
 AuctionItemBuyConfirmationDialog:_AddActionScripts("OnBuyoutClicked")
 
+---@event AuctionItemBuyConfirmationDialogAction
+---| "ACTION_BUY_AUCTION"
+
 
 
 -- ============================================================================
@@ -162,7 +165,10 @@ end
 -- Private Class Methods
 -- ============================================================================
 
+---@param manager UIManager<AuctionItemBuyConfirmationDialogState>
 ---@param state AuctionItemBuyConfirmationDialogState
+---@param action AuctionItemBuyConfirmationDialogAction
+---@param ... params<AuctionItemBuyConfirmationDialogAction>
 function AuctionItemBuyConfirmationDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_BUY_AUCTION" then
 		self:_SendActionScript("OnBuyoutClicked", state.quantity)

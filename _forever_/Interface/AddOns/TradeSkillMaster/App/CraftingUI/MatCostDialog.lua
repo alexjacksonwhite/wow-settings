@@ -26,6 +26,10 @@ MatCostDialog._STATE_SCHEMA = MatCostDialog._STATE_SCHEMA:Extend("MatCostDialogS
 	:Commit()
 MatCostDialog:_AddActionScripts("OnRestockClick")
 
+---@event MatCostDialogAction
+---| "ACTION_CLOSE_DIALOG"
+---| "ACTION_RESET"
+
 
 
 -- ============================================================================
@@ -90,6 +94,8 @@ end
 
 ---@param manager UIManager<MatCostDialogState>
 ---@param state MatCostDialogState
+---@param action MatCostDialogAction
+---@param ... params<MatCostDialogAction>
 function MatCostDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_CLOSE_DIALOG" then
 		self:GetBaseElement():HideDialog()

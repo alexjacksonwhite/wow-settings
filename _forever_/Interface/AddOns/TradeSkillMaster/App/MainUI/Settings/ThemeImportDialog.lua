@@ -20,6 +20,9 @@ ThemeImportDialog._STATE_SCHEMA = ThemeImportDialog._STATE_SCHEMA:Extend("ThemeI
 	:Commit()
 ThemeImportDialog:_AddActionScripts("OnImport")
 
+---@event ThemeImportDialogAction
+---| "ACTION_IMPORT_VALUE"
+
 
 
 -- ============================================================================
@@ -63,6 +66,8 @@ end
 
 ---@param manager UIManager<ThemeImportDialogState>
 ---@param state ThemeImportDialogState
+---@param action ThemeImportDialogAction
+---@param ... params<ThemeImportDialogAction>
 function ThemeImportDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_IMPORT_VALUE" then
 		local value = strtrim(state.value)

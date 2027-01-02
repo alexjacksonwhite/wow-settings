@@ -62,6 +62,23 @@ local INDIRECT_RESULT_MATERIALS = {
 ---@class MatInfo
 ---@field customValue string?
 
+---@class CraftingMatItemRow: CRAFTING_MAT_ITEMS
+---@field name string
+---@field matCost number
+---@field totalQuantity number
+
+---@class CraftingQueuedCraftRow: CRAFTING_QUEUE, CRAFTING_CRAFTS
+---@field profit number
+---@field levelItemString string
+
+---@class CraftingCraftRow: CRAFTING_CRAFTS
+---@field num number
+---@field craftingCost number
+---@field itemValue number
+---@field profit number
+---@field profitPct number
+---@field saleRate number
+
 
 
 -- ============================================================================
@@ -191,7 +208,7 @@ function Crafting.SetMatCustomValue(itemString, value)
 end
 
 ---Creates a mat item query.
----@return DatabaseQuery
+---@return DatabaseQuery<CraftingMatItemRow>
 function Crafting.CreateMatItemQuery()
 	return CraftInfoDB.NewMatItemQuery()
 		:VirtualField("name", "string", ItemInfo.GetName, "itemString", "?")
@@ -201,7 +218,7 @@ end
 
 ---Creates a query for crafts which are on cooldown for a given character.
 ---@param character string The character name
----@return DatabaseQuery
+---@return DatabaseQuery<CRAFTING_CRAFTS>
 function Crafting.CreateCooldownCraftsQuery(character)
 	return CraftInfoDB.NewCraftQuery()
 		:Equal("hasCD", true)
@@ -210,6 +227,8 @@ end
 
 ---Creates a query for queued crafts.
 ---@param full? boolean Set the full set of fields (adds `profit` and `levelItemString`)
+---@return DatabaseQuery<CRAFTING_QUEUE & CRAFTING_CRAFTS>
+---@overload fun(full: true): DatabaseQuery<CraftingQueuedCraftRow>
 function Crafting.CreateQueuedCraftsQuery(full)
 	local query = Queue.CreateQuery()
 		:InnerJoin(CraftInfoDB.GetCraftDBForJoin(), "craftString")
@@ -221,7 +240,7 @@ function Crafting.CreateQueuedCraftsQuery(full)
 end
 
 ---Creates a query for all crafts.
----@return DatabaseQuery
+---@return DatabaseQuery<CraftingCraftRow>
 function Crafting.CreateCraftsQuery()
 	return CraftInfoDB.NewCraftQuery()
 		:AggregateJoinSummed(Queue.GetDBForJoin(), "craftString", "num")
@@ -471,7 +490,7 @@ function Crafting.ExecuteCraft(recipeString, quantity, useVellum, salvageSlotId,
 end
 
 ---Creates a query against the queue DB.
----@return DatabaseQuery
+---@return DatabaseQuery<CRAFTING_QUEUE>
 function Crafting.CreateQueueQuery()
 	return Queue.CreateQuery()
 end
@@ -573,7 +592,7 @@ function Crafting.GetLowestCostByItem(itemString, optionalMats, qualityMats)
 end
 
 ---Creates an ignored cooldowns query.
----@return DatabaseQuery
+---@return DatabaseQuery<CraftingIgnoredCooldownRow>
 function Crafting.CreateIgnoredCooldownsQuery()
 	return IgnoredCooldowns.CreateQuery()
 end

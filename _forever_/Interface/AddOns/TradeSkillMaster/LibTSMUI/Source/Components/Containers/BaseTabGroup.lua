@@ -20,6 +20,9 @@ BaseTabGroup._STATE_SCHEMA = BaseTabGroup._STATE_SCHEMA:Extend("BaseTabGroupStat
 	:AddBooleanField("tabsDisabled", false)
 	:Commit()
 
+---@event BaseTabGroupAction
+---| "ACTION_SET_PATH" -> path: string
+
 
 
 -- ============================================================================
@@ -99,6 +102,8 @@ end
 
 ---@param manager UIManager<BaseTabGroupState>
 ---@param state BaseTabGroupState
+---@param action BaseTabGroupAction
+---@param ... params<BaseTabGroupAction>
 function BaseTabGroup.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_SET_PATH" then
 		local path = ...

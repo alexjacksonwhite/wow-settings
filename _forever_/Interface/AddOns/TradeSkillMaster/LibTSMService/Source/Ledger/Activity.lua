@@ -85,7 +85,7 @@ end)
 -- ============================================================================
 
 ---Creates a query over the activity records.
----@return DatabaseQuery
+---@return DatabaseQuery<ACTIVITY_LOG>
 function Activity.CreateQuery()
 	private.UpdateIfNeeded()
 	return private.db:NewOwnedQuery()
@@ -93,7 +93,7 @@ function Activity.CreateQuery()
 end
 
 ---Creates a query over the lines which make up a single activity from the last `Activity.CreateQuery()`, with the activity id as a bound parameter.
----@return DatabaseQuery
+---@return DatabaseQuery<ACTIVITY_LOG_LINE>
 function Activity.CreateLineQuery()
 	return private.lineDB:NewOwnedQuery()
 		:Equal("activityId", Database.BoundQueryParam())

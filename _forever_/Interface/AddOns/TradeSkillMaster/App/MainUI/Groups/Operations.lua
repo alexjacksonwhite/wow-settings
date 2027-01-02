@@ -21,6 +21,11 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("GroupsOperationsUIState")
 	:AddStringField("groupPath", Group.GetRootPath())
 	:Commit()
 
+---@event GroupsOperationsAction
+---| "ACTION_UPDATE_DRAGGING"
+---| "ACTION_SHOW_SETTINGS" -> typeName: string, operationName: string
+---| "ACTION_REDRAW"
+
 
 
 -- ============================================================================
@@ -96,6 +101,8 @@ end
 
 ---@param manager UIManager<GroupsOperationsUIState>
 ---@param state GroupsOperationsUIState
+---@param action GroupsOperationsAction
+---@param ... params<GroupsOperationsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_UPDATE_DRAGGING" then
 		state.frame:ScrollForDragging()

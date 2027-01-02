@@ -43,7 +43,7 @@ end)
 -- ============================================================================
 
 ---Gets the potential value DB for a join.
----@return DatabaseTable
+---@return DatabaseTable<VENDORING_POTENTIAL_VALUE>
 function PotentialValue.GetDBForJoin()
 	return private.potentialValueDB
 end

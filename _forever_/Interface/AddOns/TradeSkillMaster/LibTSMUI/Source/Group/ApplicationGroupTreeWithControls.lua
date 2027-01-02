@@ -25,6 +25,11 @@ ApplicationGroupTreeWithControls._STATE_SCHEMA = ApplicationGroupTreeWithControl
 	:Commit()
 ApplicationGroupTreeWithControls:_AddActionScripts("OnGroupSelectionChanged")
 
+---@event ApplicationGroupTreeWithControlsAction
+---| "ACTION_TOGGLE_EXPAND_ALL"
+---| "ACTION_TOGGLE_SELECT_ALL"
+---| "ACTION_HANDLE_SELECTION_CHANGED"
+
 
 
 -- ============================================================================
@@ -100,7 +105,7 @@ function ApplicationGroupTreeWithControls:SetOperationType(operationType)
 end
 
 ---Sets the query used to populate the group tree.
----@param query DatabaseQuery The database query object
+---@param query DatabaseQuery<GroupTreeRow> The database query object
 ---@param operationType? string The operation type to filter groups by
 ---@return self
 function ApplicationGroupTreeWithControls:SetQuery(query, operationType)
@@ -180,6 +185,8 @@ end
 
 ---@param manager UIManager<ApplicationGroupTreeWithControlsState>
 ---@param state ApplicationGroupTreeWithControlsState
+---@param action ApplicationGroupTreeWithControlsAction
+---@param ... params<ApplicationGroupTreeWithControlsAction>
 function ApplicationGroupTreeWithControls.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_TOGGLE_EXPAND_ALL" then
 		state.groupTree:ToggleExpandAll()

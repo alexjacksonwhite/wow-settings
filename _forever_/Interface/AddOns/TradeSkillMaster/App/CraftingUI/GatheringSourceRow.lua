@@ -29,6 +29,10 @@ GatheringSourceRow._STATE_SCHEMA = GatheringSourceRow._STATE_SCHEMA:Extend("Gath
 	:Commit()
 GatheringSourceRow:_AddActionScripts("OnDraggingDone")
 
+---@event GatheringSourceRowAction
+---| "ACTION_START_DRAGGING"
+---| "ACTION_STOP_DRAGGING"
+
 
 
 -- ============================================================================
@@ -131,6 +135,8 @@ end
 
 ---@param manager UIManager<GatheringSourceRowState>
 ---@param state GatheringSourceRowState
+---@param action GatheringSourceRowAction
+---@param ... params<GatheringSourceRowAction>
 function GatheringSourceRow.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_START_DRAGGING" then
 		state.titleFrame:StartMoving()

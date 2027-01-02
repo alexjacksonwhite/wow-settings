@@ -32,6 +32,12 @@ ShoppingPostDialog._STATE_SCHEMA = ShoppingPostDialog._STATE_SCHEMA:Extend("Shop
 	:Commit()
 ShoppingPostDialog:_AddActionScripts("OnPostClicked")
 
+---@event ShoppingPostDialogAction
+---| "ACTION_ITEM_EDIT_CLICKED"
+---| "ACTION_POST_CLICKED" -> itemString: string, duration: number, stackSize: number, numStacks: number, bid: number, buyout: number
+---| "ACTION_ITEM_CLICKED" -> itemString: string
+---| "ACTION_ITEM_BACK"
+
 
 
 -- ============================================================================
@@ -125,6 +131,8 @@ end
 
 ---@param manager UIManager<ShoppingPostDialogState>
 ---@param state ShoppingPostDialogState
+---@param action ShoppingPostDialogAction
+---@param ... params<ShoppingPostDialogAction>
 function ShoppingPostDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_ITEM_EDIT_CLICKED" then
 		state.view:SetPath("selection", true)

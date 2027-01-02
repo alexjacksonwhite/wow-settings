@@ -24,6 +24,9 @@ MailSendTextDialog._STATE_SCHEMA = MailSendTextDialog._STATE_SCHEMA:Extend("Mail
 	:AddStringField("body", "")
 	:Commit()
 
+---@event MailSendTextDialogAction
+---| "ACTION_CLEAR_ALL"
+
 
 
 -- ============================================================================
@@ -117,6 +120,8 @@ end
 
 ---@param manager UIManager<MailSendTextDialogState>
 ---@param state MailSendTextDialogState
+---@param action MailSendTextDialogAction
+---@param ... params<MailSendTextDialogAction>
 function MailSendTextDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_CLEAR_ALL" then
 		state.subject = ""

@@ -27,6 +27,9 @@ OperationLinkDialog._STATE_SCHEMA = OperationLinkDialog._STATE_SCHEMA:Extend("Op
 	:Commit()
 OperationLinkDialog:_AddActionScripts("OnValueChanged")
 
+---@event OperationLinkDialogAction
+---| "ACTION_HANDLE_ENTRY_SELECTED" -> operationName: string
+
 
 
 -- ============================================================================
@@ -86,6 +89,8 @@ end
 -- ============================================================================
 
 ---@param state OperationLinkDialogState
+---@param action OperationLinkDialogAction
+---@param ... params<OperationLinkDialogAction>
 function OperationLinkDialog.__private:_ActionHandler(_, state, action, ...)
 	if action == "ACTION_HANDLE_ENTRY_SELECTED" then
 		local operationName = ...

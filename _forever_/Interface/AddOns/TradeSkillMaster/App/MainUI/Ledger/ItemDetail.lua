@@ -55,6 +55,11 @@ AddonSettings.RegisterOnLoad(ItemDetail, function(db)
 	private.manager:SetStateFromPublisher("topPlayers", state:PublisherForFunctionWithKeys(private.StateToTopPlayers, "recordType", "itemString"))
 end)
 
+---@event LedgerItemDetailAction
+---| "ACTION_BACK"
+---| "ACTION_SHOW_SALES"
+---| "ACTION_SHOW_BUYS"
+
 
 
 -- ============================================================================
@@ -293,6 +298,8 @@ end
 
 ---@param manager UIManager<LedgerItemDetailUIState>
 ---@param state LedgerItemDetailUIState
+---@param action LedgerItemDetailAction
+---@param ... params<LedgerItemDetailAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_BACK" then
 		private.backCallback()

@@ -23,6 +23,9 @@ OperationLinkedCraftingPrice._STATE_SCHEMA = OperationLinkedCraftingPrice._STATE
 	:Commit()
 OperationLinkedCraftingPrice:_AddActionScripts("OnValueChanged")
 
+---@event OperationLinkedCraftingPriceAction
+---| "ACTION_VALUE_CHANGED" -> value: boolean
+
 
 
 -- ============================================================================
@@ -109,7 +112,10 @@ end
 -- Protected Class Methods
 -- ============================================================================
 
+---@param manager UIManager<OperationLinkedCraftingPriceState>
 ---@param state OperationLinkedCraftingPriceState
+---@param action OperationLinkedCraftingPriceAction
+---@param ... params<OperationLinkedCraftingPriceAction>
 function OperationLinkedCraftingPrice.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_VALUE_CHANGED" then
 		local value = ...

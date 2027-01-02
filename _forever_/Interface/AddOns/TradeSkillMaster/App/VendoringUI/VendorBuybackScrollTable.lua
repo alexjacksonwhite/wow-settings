@@ -36,6 +36,9 @@ local COL_INFO = {
 	},
 }
 
+---@class VendorBuybackRow: VENDOR_BUYBACK
+---@field name string
+
 
 
 -- ============================================================================
@@ -53,11 +56,12 @@ VendorBuybackScrollTable:_AddActionScripts("OnBuyback")
 
 function VendorBuybackScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<VendorBuybackRow>!
 	self._customSourceItemStringDataCol = "item_tooltip"
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<VendorBuybackRow> The query object
 ---@return self
 function VendorBuybackScrollTable:SetQuery(query)
 	return self:_SetSortedQuery(query, true)

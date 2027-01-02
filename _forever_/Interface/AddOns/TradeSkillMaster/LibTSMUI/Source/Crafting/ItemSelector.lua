@@ -49,6 +49,14 @@ ItemSelector._STATE_SCHEMA = ItemSelector._STATE_SCHEMA:Extend("ItemSelectorStat
 	:Commit()
 ItemSelector:_AddActionScripts("OnSelectionChanged")
 
+---@event ItemSelectorAction
+---| "ACTION_HANDLE_MOUSE_UP" -> frame: Frame, mouseButton: string
+---| "ACTION_HANDLE_ENTER"
+---| "ACTION_HANDLE_LEAVE"
+---| "ACTION_CLOSE_DIALOG"
+---| "ACTION_SET_SELECTION" -> itemString: string
+---| "ACTION_UPDATE_DIALOG_ITEMS"
+
 
 
 -- ============================================================================
@@ -259,6 +267,8 @@ end
 
 ---@param manager UIManager<ItemSelectorState>
 ---@param state ItemSelectorState
+---@param action ItemSelectorAction
+---@param ... params<ItemSelectorAction>
 function ItemSelector.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_MOUSE_UP" then
 		local _, mouseButton = ...

@@ -139,6 +139,10 @@ AddonSettings.RegisterOnLoad(Tooltip, function(db)
 		:AddFrameBuilder(private.GetTooltipSettingsFrame)
 end)
 
+---@event TooltipSettingsAction
+---| "ACTION_HANDLE_CHECKBOX_VALUE_CHANGED" -> info: TooltipLineInfo, isChecked: boolean
+---| "ACTION_REBUILD_EXAMPLE_TOOLTIP"
+
 
 
 -- ============================================================================
@@ -347,6 +351,8 @@ end
 
 ---@param manager UIManager<TooltipSettingsUIState>
 ---@param state TooltipSettingsUIState
+---@param action TooltipSettingsAction
+---@param ... params<TooltipSettingsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_CHECKBOX_VALUE_CHANGED" then
 		local info, isChecked = ...

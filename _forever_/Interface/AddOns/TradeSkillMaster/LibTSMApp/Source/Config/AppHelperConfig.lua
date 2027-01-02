@@ -8,7 +8,6 @@ local LibTSMApp = select(2, ...).LibTSMApp
 local L = LibTSMApp.Locale.GetTable()
 local AppHelperConfig = LibTSMApp:Init("Config.AppHelperConfig")
 local AddonSettings = LibTSMApp:Include("Service.AddonSettings")
-local Addon = LibTSMApp:From("LibTSMWoW"):Include("API.Addon")
 local SessionInfo = LibTSMApp:From("LibTSMWoW"):Include("Util.SessionInfo")
 local AppHelper = LibTSMApp:From("LibTSMService"):Include("AppHelper")
 local UIElements = LibTSMApp:From("LibTSMUI"):Include("UIElements")
@@ -64,14 +63,7 @@ function private.HandleDataLoaded(status)
 				:Show()
 				:Draw()
 		end
-	elseif status == AppHelper.DATA_STATUS.APP_HELPER_NOT_ENABLED then
-		Addon.Enable("TradeSkillMaster_AppHelper")
-		UIElements.New("ReloadPopupDialog", "dialog")
-			:SetMessage(L["The TradeSkillMaster_AppHelper addon is installed, but not enabled. TSM has enabled it and requires a reload."])
-			:Show()
-			:Draw()
-		return
-	elseif status == AppHelper.DATA_STATUS.APP_NOT_RUN or status == AppHelper.DATA_STATUS.DATA_OLD then
+	elseif status == AppHelper.DATA_STATUS.DATA_OLD then
 		UIElements.New("InfoPopupDialog", "dialog")
 			:SetMessage(L["TSM is missing important information from the TSM Desktop Application. Please ensure the TSM Desktop Application is running and is properly configured."])
 			:Show()

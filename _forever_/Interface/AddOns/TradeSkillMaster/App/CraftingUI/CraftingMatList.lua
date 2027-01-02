@@ -53,6 +53,16 @@ CraftingMatList._STATE_SCHEMA = CraftingMatList._STATE_SCHEMA:Extend("CraftingMa
 	:Commit()
 CraftingMatList:_AddActionScripts("OnQualityChanged")
 
+---@event CraftingMatListAction
+---| "ACTION_HANDLE_ITEM_SELECTED" -> itemString: string
+---| "ACTION_HANDLE_QUALITY_SELECTED" -> itemString: string
+---| "ACTION_HANDLE_Q1_QUANTITY_CHANGED"
+---| "ACTION_HANDLE_Q2_QUANTITY_CHANGED"
+---| "ACTION_HANDLE_Q3_QUANTITY_CHANGED"
+---| "ACTION_REBALANCE_QUANTITIES" -> otherKey1: string, otherKey2: string
+---| "ACTION_CONFIRM_QUALITIES"
+---| "ACTION_CLOSE_DIALOG"
+
 
 
 -- ============================================================================
@@ -183,6 +193,8 @@ end
 
 ---@param manager UIManager<CraftingMatListState>
 ---@param state CraftingMatListState
+---@param action CraftingMatListAction
+---@param ... params<CraftingMatListAction>
 function CraftingMatList.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_ITEM_SELECTED" then
 		local itemString = ...

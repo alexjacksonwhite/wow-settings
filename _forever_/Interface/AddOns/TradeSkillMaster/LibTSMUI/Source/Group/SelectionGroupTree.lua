@@ -73,7 +73,7 @@ function SelectionGroupTree:SetContextTable(tbl, defaultTbl)
 end
 
 ---Sets the query used to populate the group tree.
----@param query DatabaseQuery The database query object
+---@param query DatabaseQuery<GroupTreeRow> The database query object
 ---@return self
 function SelectionGroupTree:SetQuery(query)
 	self.__super:SetQuery(query)

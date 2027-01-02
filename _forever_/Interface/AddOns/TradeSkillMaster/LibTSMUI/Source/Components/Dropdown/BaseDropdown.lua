@@ -71,6 +71,11 @@ BaseDropdown._STATE_SCHEMA = BaseDropdown._STATE_SCHEMA:Extend("BaseDropdownStat
 	:Commit()
 BaseDropdown:_AddActionScripts("OnSelectionChanged")
 
+---@event BaseDropdownAction
+---| "ACTION_TOGGLE_DIALOG"
+---| "ACTION_HANDLE_SELECTION_CHANGED"
+---| "ACTION_DIALOG_TOGGLE_SELECT_ALL"
+
 
 
 -- ============================================================================
@@ -185,6 +190,8 @@ end
 
 ---@param manager UIManager<BaseDropdownState>
 ---@param state BaseDropdownState
+---@param action BaseDropdownAction
+---@param ... params<BaseDropdownAction>
 function BaseDropdown.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_TOGGLE_DIALOG" then
 		if state.dialogFrame then

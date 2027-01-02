@@ -42,7 +42,7 @@ end)
 -- ============================================================================
 
 ---Creates a new query for the scanner DB.
----@return DatabaseQuery
+---@return DatabaseQuery<VENDOR_BUYBACK>
 function BuybackScanner.NewQuery()
 	return private.db:NewOwnedQuery()
 end

@@ -114,13 +114,13 @@ function WarbankTracking.RegisterQuantityCallback(callback)
 end
 
 ---Creates a query of the account warbank.
----@return DatabaseQuery
+---@return DatabaseQuery<WARBANK_TRACKING_SLOTS>
 function WarbankTracking.CreateQuerySlot()
 	return private.slotDB:NewOwnedQuery()
 end
 
 ---Creates a query of warbank slots with the specified item.
----@return DatabaseQuery
+---@return DatabaseQuery<WARBANK_TRACKING_SLOTS>
 function WarbankTracking.CreateQuerySlotItem(itemString)
 	return private.slotDB:NewOwnedQuery()
 		:Equal(private.GetItemStringField(itemString), itemString)

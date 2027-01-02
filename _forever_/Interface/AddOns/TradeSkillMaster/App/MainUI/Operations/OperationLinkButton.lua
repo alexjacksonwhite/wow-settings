@@ -23,6 +23,9 @@ OperationLinkButton._STATE_SCHEMA = OperationLinkButton._STATE_SCHEMA:Extend("Op
 	:Commit()
 OperationLinkButton:_AddActionScripts("OnValueChanged")
 
+---@event OperationLinkButtonAction
+---| "ACTION_HANDLE_DIALOG_VALUE_CHANGED"
+
 
 
 -- ============================================================================
@@ -71,6 +74,8 @@ end
 -- Private Class Methods
 -- ============================================================================
 
+---@param action OperationLinkButtonAction
+---@param ... params<OperationLinkButtonAction>
 function OperationLinkButton.__private:_ActionHandler(_, _, action, ...)
 	if action == "ACTION_HANDLE_DIALOG_VALUE_CHANGED" then
 		self.__super:_SendActionScript("OnValueChanged")

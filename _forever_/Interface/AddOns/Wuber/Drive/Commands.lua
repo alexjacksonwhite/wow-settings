@@ -88,7 +88,6 @@ local TOGGLES = W.LWords(function() return {
 	autotrade = { key = "autoTrade", text = W.L["Opening the trade for a rider who landed"] },
 	public = { key = "watchPublic", text = W.L["Listing people who ask for a summon in public chat"] },
 	market = { key = "autoPublic", text = W.L["Inviting riders in the public chat channels you read who name your place"] },
-	oneatatime = { key = "oneAtATime", text = W.L["One rider at a time"] },
 	autoblock = { key = "autoBlock", text = W.L["Blocking riders who leave without paying"] },
 	tellblocked = { key = "tellBlocked", text = W.L["Telling blocked players why"] },
 	remind = { key = "remindPay", text = W.L["Reminding riders who haven't paid"] },
@@ -128,7 +127,7 @@ end
 
 local function open(on)
 	if not on and W.Driver and type(W.Driver.SetOnline) == "function" then
-		local ok, closed = pcall(W.Driver.SetOnline, false, nil, true)
+		local ok, closed = pcall(W.Driver.SetOnline, false)
 		if not ok then
 			W.Error("drive SetOnline", closed)
 			return
@@ -140,7 +139,7 @@ local function open(on)
 	if ok == false then
 		-- the Start button's sentence for the code (D.OPEN_WHY lives in UI, which loads later)
 		local table_ = W.Driver and W.Driver.OPEN_WHY
-		local line = why and why ~= "" and ((type(table_) == "table" and table_[why]) or tostring(why)) or nil
+		local line = why == "crew" and call("CrewLine") or why and why ~= "" and ((type(table_) == "table" and table_[why]) or tostring(why)) or nil
 		if line then say(line .. (line:find("[%.!?]$") and "" or "."))
 		elseif on then say(W.L["Can't open right now."])
 		else say(W.L["Can't close right now."]) end
@@ -191,17 +190,21 @@ function C.price(arg)
 		say(W.Lf("Wuber's lowest fare is %s, so that's your price.", W.Money(W.MIN_PRICE)))
 		copper = W.MIN_PRICE
 	end
-	if type(DR.SetPrice) == "function" then call("SetPrice", copper) else W.Char().price = copper end
+	if type(DR.SetPrice) == "function" then
+		if call("PriceFrom") then say(DR.PriceFromLine()) return end -- (3.0.0) a crew member's: the captain's counts
+		call("SetPrice", copper)
+	else W.Char().price = copper end
 	say(W.Lf("Price: %s (riders already in the group keep the price they were told).", W.Money(price())))
 end
 
 function C.dest(arg)
 	if arg == "" then
 		local d = W.Char().dest
-		if d == nil or d == "" then say(W.Lf("You summon to %s (where you stand).", dest())) else say(W.Lf("You summon to %s.", dest())) end
+		if (d == nil or d == "") and dest() == W.DestHere() then say(W.Lf("You summon to %s (where you stand).", dest())) else say(W.Lf("You summon to %s.", dest())) end
 		return
 	end
-	call("SetDest", arg:lower() == "auto" and "" or arg)
+	local place = arg:lower() == "auto" and "" or arg
+	call("SetDest", place, call("NamesFor", place))
 	say(W.Lf("You summon to %s.", dest()))
 end
 
@@ -274,6 +277,7 @@ function C.adevery(arg)
 end
 
 function C.caster(arg)
+	if not DR.ChoosesCaster() then say(W.L["Whoever clicks first summons."]) return end -- (3.0.0: "Choose who summons" is off)
 	if arg ~= "" then
 		local low = arg:lower()
 		if low == "any" or low == "anyone" then
@@ -286,11 +290,11 @@ function C.caster(arg)
 	end
 	local c = W.Char().caster
 	if c == "-" then
-		say(W.L["Whoever clicks first casts."])
+		say(W.L["Whoever clicks first summons."])
 	elseif c == nil or c == "" then
-		say(W.L["You are the main caster (the next Warlock takes over when you can't)."])
+		say(W.L["You summon first. The next Warlock takes over when you can't."])
 	else
-		say(W.Lf("Main caster: %s (the next Warlock takes over when they can't).", tostring(c)))
+		say(W.Lf("%s summons first. The next Warlock takes over when they can't.", tostring(c)))
 	end
 end
 
@@ -351,6 +355,7 @@ function C.paid(arg)
 		say(W.Lf("Nobody called \"%s\" is on the list.", arg))
 		return
 	end
+	if c.crewRide then say(c.name .. ": " .. W.L["Crew ride"]) return end -- (nothing to pay, so nothing is marked)
 	if type(DR.MarkPaid) == "function" then
 		call("MarkPaid", c)
 	else
@@ -510,7 +515,11 @@ end
 
 C.spell = C.ritual -- (round 13, I8: the help says "spell"; the old word still works)
 
-function C.log() call("LogReport") end
+-- the earnings in a few lines, and the bug report (/wuber bug): whoever types "log" is asked for that one
+function C.log()
+	call("LogReport")
+	if type(W.SlashCommand) == "function" then W.SlashCommand("bug") end
+end
 
 function C.bell(arg)
 	local low = arg:lower()
@@ -590,6 +599,7 @@ local function keyOf(name)
 end
 
 function C.summoners(arg)
+	if DR.Mode() ~= "raid" and not DR.ChoosesCaster() then say(W.L["Whoever clicks first summons."]) return end
 	if arg ~= "" then
 		local list = {}
 		if arg:lower() ~= "clear" and arg:lower() ~= "none" then

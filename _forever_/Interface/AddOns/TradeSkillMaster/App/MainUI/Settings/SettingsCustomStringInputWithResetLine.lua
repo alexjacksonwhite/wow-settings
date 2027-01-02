@@ -22,6 +22,9 @@ SettingsCustomStringInputWithResetLine._STATE_SCHEMA = SettingsCustomStringInput
 	:AddStringField("label", "")
 	:Commit()
 
+---@event SettingsCustomStringInputWithResetLineAction
+---| "ACTION_RESET"
+
 
 
 -- ============================================================================
@@ -130,6 +133,8 @@ end
 
 ---@param manager UIManager<SettingsCustomStringInputWithResetLineState>
 ---@param state SettingsCustomStringInputWithResetLineState
+---@param action SettingsCustomStringInputWithResetLineAction
+---@param ... params<SettingsCustomStringInputWithResetLineAction>
 function SettingsCustomStringInputWithResetLine.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_RESET" then
 		self._settings:ResetToDefault(self._key)

@@ -333,7 +333,7 @@ function Profession.IgnoreNextProfessionUpdates()
 end
 
 ---Creates a query for crafts.
----@return DatabaseQuery
+---@return DatabaseQuery<CRAFTING_RECIPES>
 function Profession.CreateScannerQuery()
 	return Scanner.CreateQuery()
 end
@@ -552,7 +552,7 @@ function Profession.PlayerProfessionsIterator()
 end
 
 ---Creates a query for the player professions.
----@return DatabaseQuery
+---@return DatabaseQuery<PLAYER_PROFESSIONS>
 function Profession.CreatePlayerProfessionsQuery()
 	return PlayerProfessions.CreateQuery()
 end

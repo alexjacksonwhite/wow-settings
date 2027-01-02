@@ -29,7 +29,7 @@ local private = {
 ---@param script string The script to set
 ---@param handler function The handler to set
 ---@param obj? table The object to pass to the handler as the first parameter (instead of frame)
----@param debugNameObj? string An object which is converted to a string to represent the frame / object for debugging purposes
+---@param debugNameObj? table An object which is converted to a string to represent the frame / object for debugging purposes
 function ScriptWrapper.Set(frame, script, handler, obj, debugNameObj)
 	assert(type(frame) == "table" and type(script) == "string" and type(handler) == "function")
 	obj = obj or frame
@@ -45,7 +45,7 @@ end
 ---@param script string The script to hook
 ---@param handler function The handler to call
 ---@param obj? table The object to pass to the handler as the first parameter (instead of frame)
----@param debugNameObj? string An object which is converted to a string to represent the frame / object for debugging purposes
+---@param debugNameObj? table An object which is converted to a string to represent the frame / object for debugging purposes
 function ScriptWrapper.Hook(frame, script, handler, obj, debugNameObj)
 	assert(type(frame) == "table" and type(script) == "string" and type(handler) == "function")
 	obj = obj or frame

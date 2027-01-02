@@ -14,8 +14,8 @@
 ## Category-zhTW: 拍賣
 ## Notes: Auction house and gold making addon.
 ## Author: TradeSkillMaster Team
-## Version: v4.15.15
-## SavedVariables: TradeSkillMasterDB, TSMItemInfoDB
+## Version: v4.15.16
+## SavedVariables: TradeSkillMasterDB, TSMItemInfoDB, TradeSkillMasterAppDB
 ## OptionalDeps: ArkInventory, Auc-Advanced, Auctionator, OribosExchange, AuctionDB, CanIMogIt
 ## X-Embeds: Ace3, LibDataBroker-1.1, LibDBIcon-1.0, LibDeflate, LibSerialize, LibAHTab
 
@@ -42,3 +42,4 @@ LibTSMUI\LibTSMUI.xml
 LibTSMApp\LibTSMApp.xml
 LibTSMDebug\LibTSMDebug.xml
 App\App.xml
+AppData.lua

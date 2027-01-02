@@ -52,8 +52,6 @@ local private = {
 }
 local COPPER_PER_GOLD = 100 * 100
 local SECONDS_PER_DAY = 60 * 60 * 24
-local GOLD_STATS_PERIOD = SECONDS_PER_DAY * 7 * 52
-local GOLD_STATS_SAMPLE_INTERVAL = 60 * 60 * 6
 local MIN_GRAPH_STEP_SIZE = App.IsRetail() and (COPPER_PER_GOLD * 1000) or COPPER_PER_GOLD
 local TIME_RANGE_LOOKUP = {
 	[EnumTypes.DASHBOARD_TIME_RANGE.ONE_DAY] = SECONDS_PER_DAY,
@@ -379,11 +377,13 @@ function private.ActionHandler(manager, state, action, ...)
 		return manager:ProcessAction("ACTION_UPDATE_GRAPH")
 	elseif action == "ACTION_UPDATE_GRAPH" then
 		local minTime, maxTime, stepInterval = GoldTracker.GetGraphTimeRange(private.settings.dashboardUnselectedCharacters)
-		local zoomStart, zoomEnd = state.goldGraph:GetZoom()
-		if state.selectedTimeRange == EnumTypes.DASHBOARD_TIME_RANGE.ALL then
+		local zoomStart, zoomEnd = nil, nil
+		if state.manualZoomSet then
+			zoomStart, zoomEnd = state.goldGraph:GetZoom()
+		elseif state.selectedTimeRange == EnumTypes.DASHBOARD_TIME_RANGE.ALL then
 			zoomStart = minTime
 			zoomEnd = maxTime
-		elseif not state.manualZoomSet then
+		else
 			local now = floor(App.GetTime())
 			zoomStart = max(now - TIME_RANGE_LOOKUP[state.selectedTimeRange], minTime)
 			zoomEnd = now
@@ -391,9 +391,9 @@ function private.ActionHandler(manager, state, action, ...)
 		state.goldGraph:SetXRange(minTime, maxTime, stepInterval)
 			:SetZoom(zoomStart, zoomEnd)
 			:Draw()
-		private.UpdateGoldStats(state, minTime, maxTime)
 		return manager:ProcessAction("ACTION_POPULATE_DETAILS")
 	elseif action == "ACTION_POPULATE_DETAILS" then
+		private.UpdateGoldStats(state)
 		private.PopulateDetails(state)
 	else
 		error("Unknown action: "..tostring(action))
@@ -496,20 +496,13 @@ function private.GraphYStepFunc(mode, ...)
 end
 
 ---@param state DashboardUIState
----@param minTime number
----@param maxTime number
-function private.UpdateGoldStats(state, minTime, maxTime)
+function private.UpdateGoldStats(state)
 	local unselectedCharacters = private.settings.dashboardUnselectedCharacters
-	local currentValue = GoldTracker.GetGoldAtTime(maxTime, unselectedCharacters)
-	local low, high = currentValue, currentValue
-	for timestamp = max(maxTime - GOLD_STATS_PERIOD, minTime), maxTime, GOLD_STATS_SAMPLE_INTERVAL do
-		local value = GoldTracker.GetGoldAtTime(timestamp, unselectedCharacters)
-		low = min(low, value)
-		high = max(high, value)
-	end
+	local minTime, maxTime = state.goldGraph:GetXRange()
+	local zoomStart, zoomEnd = state.goldGraph:GetZoom()
 	state.summary
-		:SetRange(low, high)
-		:SetDailyChange(currentValue - GoldTracker.GetGoldAtTime(max(maxTime - SECONDS_PER_DAY, minTime), unselectedCharacters))
+		:SetRange(GoldTracker.GetGoldRange(zoomStart, zoomEnd, unselectedCharacters))
+		:SetDailyChange(GoldTracker.GetGoldAtTime(maxTime, unselectedCharacters) - GoldTracker.GetGoldAtTime(max(maxTime - SECONDS_PER_DAY, minTime), unselectedCharacters))
 end
 
 ---@param state DashboardUIState

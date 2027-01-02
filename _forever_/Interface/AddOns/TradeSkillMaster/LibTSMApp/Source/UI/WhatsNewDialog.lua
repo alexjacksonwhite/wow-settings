@@ -28,6 +28,9 @@ WhatsNewDialog._STATE_SCHEMA = WhatsNewDialog._STATE_SCHEMA:Extend("WhatsNewDial
 	:AddStringField("content", "")
 	:Commit()
 
+---@event WhatsNewDialogAction
+---| "ACTION_CLOSE_DIALOG"
+
 
 
 -- ============================================================================
@@ -111,6 +114,8 @@ end
 
 ---@param manager UIManager<WhatsNewDialogState>
 ---@param state WhatsNewDialogState
+---@param action WhatsNewDialogAction
+---@param ... params<WhatsNewDialogAction>
 function WhatsNewDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_CLOSE_DIALOG" then
 		assert(self._version)

@@ -81,14 +81,14 @@ function AuctioningSavedSearches.GetFilterSeparator()
 end
 
 ---Get a query for recent searches.
----@return DatabaseQuery
+---@return DatabaseQuery<AUCTIONING_SAVED_SEARCHES>
 function AuctioningSavedSearches.CreateRecentQuery()
 	return private.db:NewOwnedQuery()
 		:OrderBy("index", false)
 end
 
 ---Get a query for favorite searches.
----@return DatabaseQuery
+---@return DatabaseQuery<AUCTIONING_SAVED_SEARCHES>
 function AuctioningSavedSearches.CreateFavoriteQuery()
 	return private.db:NewOwnedQuery()
 		:Equal("isFavorite", true)

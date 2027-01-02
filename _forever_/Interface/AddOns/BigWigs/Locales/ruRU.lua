@@ -33,6 +33,8 @@ L.health = "Здоровье"
 L.health_desc = "Активирует отображение различной информации, связанной со здоровьем во время боя с боссом."
 L.energy = "Энергия"
 L.energy_desc = "Активирует отображение различной информации, связанной с уровнями энергии во время боя с боссом."
+--L.flight = "Flight Timer"
+--L.flight_desc = "Show how long a flight will take."
 
 L.already_registered = "|cffff0000ВНИМАНИЕ:|r |cff00ff00%s|r (|cffffff00%s|r) уже загружен как модуль BigWigs, но что-то пытается зарегистрировать его ещё раз. Обычно, это означает, что у вас две копии этого модуля в папке с модификациями (возможно, из-за ошибки программы для обновления модификаций). Мы рекомендуем вам удалить все папки BigWigs и установить его с нуля."
 
@@ -864,6 +866,8 @@ L.spacing = "Промежуток"
 L.spacingDesc = "Изменить промежуток между полосами."
 L.visibleBarLimit = "Лимит отображаемых полос"
 L.visibleBarLimitDesc = "Установить максимальное количество полос, отображаемых единовременно."
+--L.backgroundEmptyOnly = "Empty Area Only"
+--L.backgroundEmptyOnlyDesc = "Only show the background in the empty part of the bar, preventing it from showing through a transparent bar color."
 
 L.localTimer = "Локальный"
 L.timerFinished = "%s: Таймер [%s] завершен."

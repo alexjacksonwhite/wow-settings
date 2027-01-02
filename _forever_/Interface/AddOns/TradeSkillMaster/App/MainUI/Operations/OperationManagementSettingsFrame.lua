@@ -20,6 +20,10 @@ OperationManagementSettingsFrame._STATE_SCHEMA = OperationManagementSettingsFram
 	:Commit()
 OperationManagementSettingsFrame:_AddActionScripts("OnViewGroup", "OnGroupsChanged")
 
+---@event OperationManagementSettingsFrameAction
+---| "ACTION_VIEW_GROUP" -> groupPath: GroupPathValue
+---| "ACTION_GROUPS_CHANGED"
+
 
 
 -- ============================================================================
@@ -66,7 +70,10 @@ end
 -- Private Class Methods
 -- ============================================================================
 
+---@param manager UIManager<OperationGroupManagementFrameState>
 ---@param state OperationGroupManagementFrameState
+---@param action OperationManagementSettingsFrameAction
+---@param ... params<OperationManagementSettingsFrameAction>
 function OperationManagementSettingsFrame.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_VIEW_GROUP" then
 		local groupPath = ...

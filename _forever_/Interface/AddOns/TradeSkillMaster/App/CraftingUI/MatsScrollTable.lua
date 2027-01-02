@@ -42,6 +42,9 @@ local COL_INFO = {
 }
 local PROFESSION_SEP = ","
 
+---@class MatsScrollTableRow: CraftingMatItemRow
+---@field professionsStr string
+
 
 
 -- ============================================================================
@@ -59,6 +62,7 @@ MatsScrollTable:_AddActionScripts("OnRowClick")
 
 function MatsScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<MatsScrollTableRow>!
 	self._customSourceItemStringDataCol = "name_tooltip"
 end
 
@@ -112,7 +116,7 @@ function MatsScrollTable.__protected:_HandleQueryUpdate()
 		tinsert(self._data.name_tooltip, itemString)
 		tinsert(self._data.price, self.DEFERRED_DATA)
 		tinsert(self._data.professions, professions)
-		tinsert(self._data.num, totalQuantity or "0")
+		tinsert(self._data.num, totalQuantity)
 		self._createGroupsData[itemString] = L["Materials"]
 	end
 	self:_SetNumRows(#self._data.name)

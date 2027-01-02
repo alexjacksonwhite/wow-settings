@@ -49,6 +49,9 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("MacroSettingsUIState")
 	:AddBooleanField("vendoringSellAll", false)
 	:Commit()
 
+---@event MacroSettingsAction
+---| "ACTION_CREATE_OR_UPDATE"
+
 
 
 -- ============================================================================
@@ -239,6 +242,8 @@ end
 
 ---@param manager UIManager<MacroSettingsUIState>
 ---@param state MacroSettingsUIState
+---@param action MacroSettingsAction
+---@param ... params<MacroSettingsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_CREATE_OR_UPDATE" then
 		if CombatLockdown.IsActive() then

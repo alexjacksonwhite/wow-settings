@@ -8,6 +8,7 @@ local LibTSMTypes = select(2, ...).LibTSMTypes
 local GoldLog = LibTSMTypes:DefineClassType("GoldLog")
 local CSV = LibTSMTypes:From("LibTSMUtil"):Include("Format.CSV")
 local BinarySearch = LibTSMTypes:From("LibTSMUtil"):Include("Util.BinarySearch")
+local Iterator = LibTSMTypes:From("LibTSMUtil"):Include("BaseType.Iterator")
 local private = {}
 local CSV_KEYS = { "minute", "copper" }
 local COPPER_PER_GOLD = 100 * 100
@@ -111,6 +112,15 @@ function GoldLog:GetValue(minute)
 	return self._values[index]
 end
 
+---Iterates over the changes in value which occur after the start minute (up to and including the end minute).
+---@param startMinute number The start minute
+---@param endMinute number The end minute
+---@return IteratorObject<fun(): number, number, number> @Iterator with fields: `index`, `minute`, `change`
+function GoldLog:ChangeIterator(startMinute, endMinute)
+	local index, insertIndex = BinarySearch.Table(self._minutes, startMinute)
+	return Iterator.Acquire(private.ChangeIteratorHelper, self._minutes, index or (insertIndex - 1), self._values, endMinute)
+end
+
 ---Gets the first minute included in the log.
 ---@return number?
 function GoldLog:GetStartMinute()
@@ -166,6 +176,15 @@ end
 -- ============================================================================
 -- Private Helper Functions
 -- ============================================================================
+
+function private.ChangeIteratorHelper(minutes, index, values, endMinute)
+	index = index + 1
+	local minute = minutes[index]
+	if not minute or minute > endMinute then
+		return nil, nil, nil
+	end
+	return index, minute, values[index] - (values[index - 1] or 0)
+end
 
 function private.Decode(data)
 	-- Extract to a list

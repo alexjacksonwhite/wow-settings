@@ -101,7 +101,13 @@ function ExpiredAuctionTask:HideSubTask(index)
 	if not character then
 		return
 	end
-	private.settings.expiringAuction[character] = nil
+	local expireTimes = private.settings.expiringAuction[character] or {}
+	local currentTime = LibTSMApp.GetTime()
+	for expireTime in pairs(expireTimes) do
+		if expireTime <= currentTime then
+			expireTimes[expireTime] = nil
+		end
+	end
 	private.updateFunc()
 end
 

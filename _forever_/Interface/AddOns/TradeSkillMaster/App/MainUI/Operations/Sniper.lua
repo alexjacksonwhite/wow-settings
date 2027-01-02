@@ -28,6 +28,10 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("SniperOperationsUIState")
 	:AddOptionalStringField("operationName")
 	:Commit()
 
+---@event SniperOperationsAction
+---| "ACTION_VIEW_GROUP" -> groupPath: GroupPathValue
+---| "ACTION_GROUPS_CHANGED"
+
 
 
 -- ============================================================================
@@ -94,6 +98,8 @@ end
 
 ---@param manager UIManager<SniperOperationsUIState>
 ---@param state SniperOperationsUIState
+---@param action SniperOperationsAction
+---@param ... params<SniperOperationsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_VIEW_GROUP" then
 		local groupPath = ...

@@ -3,7 +3,7 @@ LFGForeverDB = {
 ["advancedMessaging"] = false,
 ["armoryRegion"] = "auto",
 ["askForPlayerNote"] = false,
-["askToJoinAutoWhisper"] = true,
+["askToJoinAutoWhisper"] = false,
 ["filters"] = {
 ["groupExcludedClasses"] = {
 ["DRUID"] = true,
@@ -55,7 +55,8 @@ LFGForeverDB = {
 ["Learning"] = true,
 },
 },
-["inviteAutoWhisper"] = true,
+["hideDuration"] = "day",
+["inviteAutoWhisper"] = false,
 ["markFriends"] = true,
 ["markGuildmates"] = true,
 ["minimapAngle"] = 130.5357203453949,
@@ -64,6 +65,7 @@ LFGForeverDB = {
 ["showAllLevelRanges"] = true,
 ["showCharacterLinks"] = true,
 ["showChatMessages"] = true,
+["showGroupClassIcons"] = false,
 ["showListingNotes"] = true,
 ["showMinimapButton"] = false,
 ["showPlayerRatings"] = false,
@@ -72,6 +74,6 @@ LFGForeverDB = {
 ["whisperInPopup"] = true,
 ["whisperLogSize"] = 200,
 ["windowScale"] = 1,
-["windowX"] = 286.3289184570313,
-["windowY"] = 173.4639892578125,
+["windowX"] = -227.0045776367188,
+["windowY"] = 68.46395874023438,
 }

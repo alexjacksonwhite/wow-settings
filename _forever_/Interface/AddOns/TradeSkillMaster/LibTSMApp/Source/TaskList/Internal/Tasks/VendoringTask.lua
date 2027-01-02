@@ -25,7 +25,7 @@ local private = {
 ---Configures the vendoring task code.
 function VendoringTask.__static.Configure()
 	private.query = Vendor.NewScannerQuery()
-		:SetUpdateCallback(private.QueryUpdateCallback)
+		:SetUpdateCallback(private.UpdateActiveTasks)
 end
 
 ---Sets whether or not the required UI is currently visible.
@@ -33,6 +33,7 @@ end
 function VendoringTask.__static.SetUIVisible(visible)
 	assert(type(visible) == "boolean")
 	private.uiVisible = visible
+	private.UpdateActiveTasks()
 end
 
 
@@ -106,7 +107,7 @@ end
 -- Private Helper Functions
 -- ============================================================================
 
-function private.QueryUpdateCallback()
+function private.UpdateActiveTasks()
 	for task in pairs(private.activeTasks) do
 		task:Update()
 	end

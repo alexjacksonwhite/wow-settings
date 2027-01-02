@@ -33,6 +33,8 @@ local private = {
 	currentCharacterKey = nil, ---@type string
 	playerLogCount = 0,
 	playerGoldRetryTimer = nil,
+	changesTemp = {}, ---@type table<number,number>
+	changeMinutesTemp = {}, ---@type number[]
 }
 local SECONDS_PER_MIN = 60
 local SECONDS_PER_DAY = 60 * 60 * 24
@@ -210,6 +212,45 @@ function GoldTracker.GetGoldAtTime(timestamp, ignoredCharactersGuilds)
 	return value
 end
 
+---Gets the lowest and highest gold values within the specified time range.
+---@param startTime number The start time
+---@param endTime number The end time
+---@param ignoredCharactersGuilds table<string,boolean> Whether or not characters / guilds are ignored
+---@return number low
+---@return number high
+function GoldTracker.GetGoldRange(startTime, endTime, ignoredCharactersGuilds)
+	local startMinute = floor(startTime / SECONDS_PER_MIN)
+	local endMinute = floor(endTime / SECONDS_PER_MIN)
+	local changes = private.changesTemp
+	local changeMinutes = private.changeMinutesTemp
+	assert(not next(changes) and not next(changeMinutes))
+	for key, log in pairs(private.characterLog) do
+		if not ignoredCharactersGuilds[key] then
+			private.SumLogChanges(log, private.truncateGoldLog[key], startMinute, endMinute, changes)
+		end
+	end
+	for key, log in pairs(private.guildLog) do
+		if not ignoredCharactersGuilds[key] then
+			private.SumLogChanges(log, private.truncateGoldLog[key], startMinute, endMinute, changes)
+		end
+	end
+	if private.warbankLog and not ignoredCharactersGuilds[private.warbankString] then
+		private.SumLogChanges(private.warbankLog, nil, startMinute, endMinute, changes)
+	end
+	Table.GetKeys(changes, changeMinutes)
+	sort(changeMinutes)
+	local value = GoldTracker.GetGoldAtTime(startTime, ignoredCharactersGuilds)
+	local low, high = value, value
+	for _, minute in ipairs(changeMinutes) do
+		value = value + changes[minute]
+		low = min(low, value)
+		high = max(high, value)
+	end
+	wipe(changes)
+	wipe(changeMinutes)
+	return low, high
+end
+
 ---Gets the time range of available data.
 ---@param ignoredCharactersGuilds table<string,boolean> Whether or not characters / guilds are ignored
 ---@return number minTime
@@ -247,6 +288,20 @@ end
 -- ============================================================================
 -- Private Helper Functions
 -- ============================================================================
+
+---@param log GoldLog
+function private.SumLogChanges(log, truncateTime, startMinute, endMinute, changes)
+	local truncateMinute = truncateTime and truncateTime / SECONDS_PER_MIN or math.huge
+	if truncateMinute <= startMinute then
+		return
+	end
+	for _, minute, change in log:ChangeIterator(startMinute, min(endMinute, truncateMinute - 1)) do
+		changes[minute] = (changes[minute] or 0) + change
+	end
+	if truncateMinute <= endMinute then
+		changes[truncateMinute] = (changes[truncateMinute] or 0) - log:GetValue(truncateMinute - 1)
+	end
+end
 
 function private.GuildLogGold()
 	local guild = Guild.GetName()

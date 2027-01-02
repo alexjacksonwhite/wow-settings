@@ -26,6 +26,10 @@ AppGroupImportPopupDialog._STATE_SCHEMA = AppGroupImportPopupDialog._STATE_SCHEM
 	:AddDeferredStringField("groupImportId")
 	:Commit()
 
+---@event AppGroupImportPopupDialogAction
+---| "ACTION_REVIEW"
+---| "ACTION_LATER"
+
 
 
 -- ============================================================================
@@ -90,6 +94,8 @@ end
 
 ---@param manager UIManager<AppGroupImportPopupDialogState>
 ---@param state AppGroupImportPopupDialogState
+---@param action AppGroupImportPopupDialogAction
+---@param ... params<AppGroupImportPopupDialogAction>
 function AppGroupImportPopupDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_REVIEW" or action == "ACTION_LATER" then
 		local id, closeCallback = state.groupImportId, self._closeCallback

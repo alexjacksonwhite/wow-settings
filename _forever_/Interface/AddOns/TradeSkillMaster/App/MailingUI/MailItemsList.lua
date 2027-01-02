@@ -31,9 +31,9 @@ MailItemsList:_AddActionScripts("OnItemClick")
 
 function MailItemsList:__init()
 	self.__super:__init()
-	self._query = nil ---@type DatabaseQuery!
+	self._query = nil ---@type DatabaseQuery<MAIL_TRACKING_INBOX_ITEMS>!
 	self._text = {}
-	self._tooltipData = {}
+	self._tooltipData = {} ---@type (string|false)[]
 	self._index = {}
 	self._itemIndex = {}
 end
@@ -48,7 +48,7 @@ function MailItemsList:Release()
 end
 
 ---Sets the query used to populate the list.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<MAIL_TRACKING_INBOX_ITEMS> The query object
 ---@return self
 function MailItemsList:SetQuery(query)
 	assert(not self._query)

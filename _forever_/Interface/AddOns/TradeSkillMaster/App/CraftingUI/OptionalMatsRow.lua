@@ -36,6 +36,9 @@ OptionalMatsRow._STATE_SCHEMA = OptionalMatsRow._STATE_SCHEMA:Extend("OptionalMa
 	:Commit()
 OptionalMatsRow:_AddActionScripts("OnRecipeStringChanged")
 
+---@event OptionalMatsRowAction
+---| "ACTION_HANDLE_ITEM_SELECTION_CHANGED" -> itemString?: string, matString?: string
+
 
 
 -- ============================================================================
@@ -160,6 +163,8 @@ end
 
 ---@param manager UIManager<OptionalMatsRowState>
 ---@param state OptionalMatsRowState
+---@param action OptionalMatsRowAction
+---@param ... params<OptionalMatsRowAction>
 function OptionalMatsRow.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_ITEM_SELECTION_CHANGED" then
 		local itemString, matString = ...

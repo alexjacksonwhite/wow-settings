@@ -122,13 +122,13 @@ function ItemInfoCache:Save(saved, versionStr)
 end
 
 ---Creates a new database query which is automatically released after execution.
----@return DatabaseQuery
+---@return DatabaseQuery<ITEM_INFO>
 function ItemInfoCache:NewAutoReleaseQuery()
 	return self._db:NewAutoReleaseQuery()
 end
 
 ---Creates a new database query which is owned by the caller.
----@return DatabaseQuery
+---@return DatabaseQuery<ITEM_INFO>
 function ItemInfoCache:NewOwnedQuery()
 	return self._db:NewOwnedQuery()
 end
@@ -147,7 +147,7 @@ function ItemInfoCache:HaveInfo(itemString)
 		return false
 	end
 	local name, quality, itemLevel = self._db:GetRowFields(self._db:GetUniqueRow("itemString", itemString), "name", "quality", "itemLevel")
-	return name and name ~= "" and quality and quality >= 0 and itemLevel and itemLevel >= 0 or false
+	return name ~= "" and quality >= 0 and itemLevel >= 0
 end
 
 ---Gets the value of a field for an item.

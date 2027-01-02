@@ -22,6 +22,9 @@ CollapsibleContainer._STATE_SCHEMA = CollapsibleContainer._STATE_SCHEMA:Extend("
 	:AddBooleanField("setContext", false)
 	:Commit()
 
+---@event CollapsibleContainerAction
+---| "ACTION_TOGGLE_EXPAND"
+
 
 
 -- ============================================================================
@@ -142,6 +145,8 @@ end
 
 ---@param manager UIManager<CollapsibleContainerState>
 ---@param state CollapsibleContainerState
+---@param action CollapsibleContainerAction
+---@param ... params<CollapsibleContainerAction>
 function CollapsibleContainer.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_TOGGLE_EXPAND" then
 		self._state.collapsed = not self._state.collapsed

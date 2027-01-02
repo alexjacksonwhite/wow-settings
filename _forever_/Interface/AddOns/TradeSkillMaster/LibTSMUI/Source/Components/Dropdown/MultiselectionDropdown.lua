@@ -25,6 +25,9 @@ MultiselectionDropdown._STATE_SCHEMA = MultiselectionDropdown._STATE_SCHEMA:Exte
 	:AddStringField("allSelectionText", L["All Selected"])
 	:Commit()
 
+---@event MultiselectionDropdownAction
+---| "ACTION_HANDLE_SELECTION_CHANGED" -> selection: table<string,boolean>
+
 
 
 -- ============================================================================
@@ -220,6 +223,8 @@ end
 
 ---@param manager UIManager<MultiselectionDropdownState>
 ---@param state MultiselectionDropdownState
+---@param action MultiselectionDropdownAction
+---@param ... params<MultiselectionDropdownAction>
 function MultiselectionDropdown.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_SELECTION_CHANGED" then
 		local selection = ...

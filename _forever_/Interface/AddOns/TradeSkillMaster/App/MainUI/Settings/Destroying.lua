@@ -58,6 +58,9 @@ AddonSettings.RegisterOnLoad(Destroying, function(db)
 		:AddFrameBuilder(private.GetDestroyingSettingsFrame)
 end)
 
+---@event DestroyingSettingsAction
+---| "ACTION_REMOVE_IGNORED_ITEM" -> itemString: string
+
 
 
 -- ============================================================================
@@ -162,6 +165,8 @@ end
 
 ---@param manager UIManager<DestroyingSettingsUIState>
 ---@param state DestroyingSettingsUIState
+---@param action DestroyingSettingsAction
+---@param ... params<DestroyingSettingsAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_REMOVE_IGNORED_ITEM" then
 		local itemString = ...

@@ -24,6 +24,9 @@ LargeApplicationFrame._STATE_SCHEMA = LargeApplicationFrame._STATE_SCHEMA:Extend
 	:AddOptionalNumberField("mouseOverButtonIndex")
 	:Commit()
 
+---@event LargeApplicationFrameAction
+---| "ACTION_HANDLE_NAV_CLICK" -> buttonText: string
+
 
 
 -- ============================================================================
@@ -164,6 +167,8 @@ end
 
 ---@param manager UIManager<LargeApplicationFrameState>
 ---@param state LargeApplicationFrameState
+---@param action LargeApplicationFrameAction
+---@param ... params<LargeApplicationFrameAction>
 function LargeApplicationFrame.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_NAV_CLICK" then
 		local buttonText = ...

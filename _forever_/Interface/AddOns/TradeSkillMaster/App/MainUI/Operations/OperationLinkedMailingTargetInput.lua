@@ -21,6 +21,10 @@ OperationLinkedMailingTargetInput._STATE_SCHEMA = OperationLinkedMailingTargetIn
 	:AddDeferredUIElementField("contactsButton", "ActionButton")
 	:Commit()
 
+---@event OperationLinkedMailingTargetInputAction
+---| "ACTION_SHOW_CONTACTS_DIALOG"
+---| "ACTION_CONTACT_SELECTED" -> character: string
+
 
 
 -- ============================================================================
@@ -81,6 +85,8 @@ end
 
 ---@param manager UIManager<OperationLinkedMailingTargetInputState>
 ---@param state OperationLinkedMailingTargetInputState
+---@param action OperationLinkedMailingTargetInputAction
+---@param ... params<OperationLinkedMailingTargetInputAction>
 function OperationLinkedMailingTargetInput.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_SHOW_CONTACTS_DIALOG" then
 		state.input:SetFocused(false)

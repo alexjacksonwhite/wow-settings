@@ -29,6 +29,9 @@ local CustomStringSingleLineInput = ComponentRegistry.Define("CustomStringSingle
 CustomStringSingleLineInput._STATE_SCHEMA = CustomStringSingleLineInput._STATE_SCHEMA:Extend("CustomStringSingleLineInputState")
 	:Commit()
 
+---@event CustomStringSingleLineInputAction
+---| "ACTION_HANDLE_DONE_EDITING" -> value: string
+
 
 
 -- ============================================================================
@@ -161,6 +164,8 @@ end
 
 ---@param manager UIManager<CustomStringSingleLineInputState>
 ---@param state CustomStringSingleLineInputState
+---@param action CustomStringSingleLineInputAction
+---@param ... params<CustomStringSingleLineInputAction>
 function CustomStringSingleLineInput.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_DONE_EDITING" then
 		local value = ...

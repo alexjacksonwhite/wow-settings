@@ -35,6 +35,9 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("SettingsUIState")
 	:AddStringField("selectedPath", "")
 	:Commit()
 
+---@event SettingsAction
+---| "ACTION_SELECT_PATH" -> path: string
+
 
 
 -- ============================================================================
@@ -138,6 +141,8 @@ end
 -- ============================================================================
 
 ---@param state SettingsUIState
+---@param action SettingsAction
+---@param ... params<SettingsAction>
 function private.ActionHandler(_, state, action, ...)
 	if action == "ACTION_SELECT_PATH" then
 		local path = ...

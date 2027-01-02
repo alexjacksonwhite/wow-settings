@@ -33,6 +33,8 @@ L.health = "Salud"
 L.health_desc = "Activa las funciones para mostrar varias informaciones de salud durante un encuentro con un jefe."
 L.energy = "Energía"
 L.energy_desc = "Activa las funciones para mostrar varias informaciones de energía durante un encuentro con un jefe."
+--L.flight = "Flight Timer"
+--L.flight_desc = "Show how long a flight will take."
 
 L.already_registered = "|cffff0000ATENCIÓN:|r |cff00ff00%s|r (|cffffff00%s|r) ya existe ese módulo en BigWigs, pero está intentando registrarlo de nuevo. Esto normalmente ocurre cuando tienes varias copias de este módulo en tu carpeta de addons posiblemente por una actualización fallida. Es recomendable que borres la carpeta de BigWigs y lo reinstales por completo."
 
@@ -928,6 +930,8 @@ L.spacing = "Espaciado"
 L.spacingDesc = "Cambia el espacio entre cada barra."
 L.visibleBarLimit = "Límite de barras visibles"
 L.visibleBarLimitDesc = "Establece la cantidad máxima de barras visibles al mismo tiempo."
+--L.backgroundEmptyOnly = "Empty Area Only"
+--L.backgroundEmptyOnlyDesc = "Only show the background in the empty part of the bar, preventing it from showing through a transparent bar color."
 
 L.localTimer = "Local"
 L.timerFinished = "%s: Contador [%s] terminado."

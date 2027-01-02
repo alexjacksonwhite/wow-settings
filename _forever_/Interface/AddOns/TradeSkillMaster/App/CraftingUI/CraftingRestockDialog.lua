@@ -28,6 +28,10 @@ CraftingRestockDialog._STATE_SCHEMA = CraftingRestockDialog._STATE_SCHEMA:Extend
 	:AddNumberField("numGroups", 0)
 	:Commit()
 
+---@event CraftingRestockDialogAction
+---| "ACTION_GROUP_SELECTION_CHANGED"
+---| "ACTION_RESTOCK_CLICKED"
+
 
 
 -- ============================================================================
@@ -108,6 +112,8 @@ end
 
 ---@param manager UIManager<CraftingRestockDialogState>
 ---@param state CraftingRestockDialogState
+---@param action CraftingRestockDialogAction
+---@param ... params<CraftingRestockDialogAction>
 function CraftingRestockDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_GROUP_SELECTION_CHANGED" then
 		state.selectionCleared = state.groupTree:IsSelectionCleared()

@@ -30,6 +30,9 @@ RecordTradeDialog._STATE_SCHEMA = RecordTradeDialog._STATE_SCHEMA:Extend("Record
 ---@class RecordTradeDialogState
 ---@field type LedgerTransactionType
 
+---@event RecordTradeDialogAction
+---| "ACTION_RECORD_TRADE"
+
 
 
 -- ============================================================================
@@ -91,6 +94,8 @@ end
 
 ---@param manager UIManager<RecordTradeDialogState>
 ---@param state RecordTradeDialogState
+---@param action RecordTradeDialogAction
+---@param ... params<RecordTradeDialogAction>
 function RecordTradeDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_RECORD_TRADE" then
 		if state.type == "sale" then

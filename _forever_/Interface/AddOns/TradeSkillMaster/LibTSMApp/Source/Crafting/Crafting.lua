@@ -105,7 +105,7 @@ function Crafting.SetGatheringContextChangedCallback(callback)
 end
 
 ---Creates a gathering query.
----@return DatabaseQuery
+---@return DatabaseQuery<GATHERING_MATS>
 function Crafting.CreateGatheringQuery()
 	return Gathering.CreateQuery()
 end

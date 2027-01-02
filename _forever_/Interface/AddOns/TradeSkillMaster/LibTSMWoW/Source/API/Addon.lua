@@ -38,23 +38,10 @@ function Addon.GetInfo(nameOrIndex)
 	return name, version, loaded, loadable
 end
 
----Checks if an addon is installed.
----@param name string The name of the addon
----@return boolean
-function Addon.IsInstalled(name)
-	return (select(2, C_AddOns.GetAddOnInfo(name)) --[[@as string?]]) and true or false
-end
-
 ---Checks if an addon is currently enabled.
 ---@param name string The name of the addon
 ---@return boolean
 function Addon.IsEnabled(name)
 	local character = UnitName("player")
 	return C_AddOns.GetAddOnEnableState(name, character) == Enum.AddOnEnableState.All and select(4, C_AddOns.GetAddOnInfo(name))
-end
-
----Enables the specified addon.
----@param name string The name of the addon
-function Addon.Enable(name)
-	C_AddOns.EnableAddOn(name)
 end

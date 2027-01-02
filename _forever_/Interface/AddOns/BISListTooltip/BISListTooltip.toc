@@ -3,7 +3,7 @@
 ## Notes: Shows which builds want an item, from the BIS list you choose.
 ## Author: Jovo
 ## IconTexture: Interface\AddOns\BISListTooltip\Media\Icon
-## Version: 2.2.4
+## Version: 2.2.9
 ## OptionalDeps: EllesmereUI
 ## SavedVariables: BISListTooltipDB
 ## SavedVariablesPerCharacter: BISListTooltipCharDB

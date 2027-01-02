@@ -285,6 +285,14 @@ function private.ProcessUpgrade(db, upgradeObj)
 			private.MoveRoleplayPvPCharacter(db, character, faction)
 		end
 	end
+	if prevVersion < 157 then
+		for _, factionrealm in db:ScopeKeyIterator("factionrealm") do
+			local expiringAuction = db:Get("factionrealm", factionrealm, "internalData", "expiringAuction")
+			for character, expireTime in pairs(expiringAuction) do
+				expiringAuction[character] = { [expireTime] = true }
+			end
+		end
+	end
 	-- NOTE: When adding migrations, be careful of multiple migrations modifying the same key, as
 	-- the RemovedSettingIterator value could be stale.
 end

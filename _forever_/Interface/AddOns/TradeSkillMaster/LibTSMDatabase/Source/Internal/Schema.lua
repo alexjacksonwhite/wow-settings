@@ -35,7 +35,7 @@ end
 -- ============================================================================
 
 function DatabaseSchema.__private:__init()
-	self._name = nil
+	self._name = nil ---@type string!
 	self._fieldList = {}
 	self._fieldTypeLookup = {}
 	self._fieldTypeEnumType = {}
@@ -71,6 +71,7 @@ end
 
 ---Adds a string field to the DB schema.
 ---@param fieldName string The name of the field
+---@builds-field 1 string
 ---@return self
 function DatabaseSchema:AddStringField(fieldName)
 	self:_AddField("string", fieldName)
@@ -79,6 +80,7 @@ end
 
 ---Adds a number field to the DB schema.
 ---@param fieldName string The name of the field
+---@builds-field 1 number
 ---@return self
 function DatabaseSchema:AddNumberField(fieldName)
 	self:_AddField("number", fieldName)
@@ -87,6 +89,7 @@ end
 
 ---Adds a boolean field to the DB schema.
 ---@param fieldName string The name of the field
+---@builds-field 1 boolean
 ---@return self
 function DatabaseSchema:AddBooleanField(fieldName)
 	self:_AddField("boolean", fieldName)
@@ -96,6 +99,7 @@ end
 ---Adds an enum type field to the DB schema.
 ---@param fieldName string The name of the field
 ---@param enumType EnumObject The enum type
+---@builds-field 1 EnumValue
 ---@return self
 function DatabaseSchema:AddEnumField(fieldName, enumType)
 	assert(EnumType.IsType(enumType))
@@ -105,6 +109,7 @@ end
 
 ---Adds a string field with a unique index to the DB schema.
 ---@param fieldName string The name of the field
+---@builds-field 1 string
 ---@return self
 function DatabaseSchema:AddUniqueStringField(fieldName)
 	self:_AddField("string", fieldName, true)
@@ -113,6 +118,7 @@ end
 
 ---Adds a number field with a unique index to the DB schema.
 ---@param fieldName string The name of the field
+---@builds-field 1 number
 ---@return self
 function DatabaseSchema:AddUniqueNumberField(fieldName)
 	self:_AddField("number", fieldName, true)
@@ -121,6 +127,7 @@ end
 
 ---Adds a string list field to the DB schema.
 ---@param fieldName string The name of the field
+---@builds-field 1 IteratorObject<fun(): number, string>
 ---@return self
 function DatabaseSchema:AddStringListField(fieldName)
 	self:_AddField("STRING_LIST", fieldName)
@@ -129,6 +136,7 @@ end
 
 ---Adds a number list field to the DB schema.
 ---@param fieldName string The name of the field
+---@builds-field 1 IteratorObject<fun(): number, number>
 ---@return self
 function DatabaseSchema:AddNumberListField(fieldName)
 	self:_AddField("NUMBER_LIST", fieldName)
@@ -136,9 +144,11 @@ function DatabaseSchema:AddNumberListField(fieldName)
 end
 
 ---Adds a smart map field to the DB schema.
+---@generic V
 ---@param fieldName string The name of the field
----@param map SmartMap The smart map object
+---@param map SmartMap<any,V> The smart map object
 ---@param inputFieldName string The name of the field which is used as an input to the smart map
+---@builds-field 1 V
 ---@return self
 function DatabaseSchema:AddSmartMapField(fieldName, map, inputFieldName)
 	assert(self._fieldTypeLookup[inputFieldName] == map:GetKeyType())
@@ -171,7 +181,7 @@ function DatabaseSchema:AddTrigramIndex(fieldName)
 end
 
 ---Commits the schema and creates a DB table.
----@return DatabaseTable
+---@return DatabaseTable<built>
 function DatabaseSchema:Commit()
 	local db = DatabaseTable.Create(self)
 	self:_Release()

@@ -25,6 +25,10 @@ TabGroupButton._STATE_SCHEMA = TabGroupButton._STATE_SCHEMA:Extend("TabGroupButt
 	:AddBooleanField("isMouseOver", false)
 	:Commit()
 
+---@event TabGroupButtonAction
+---| "ACTION_HANDLE_ENTER"
+---| "ACTION_HANDLE_LEAVE"
+
 
 
 -- ============================================================================
@@ -81,6 +85,8 @@ end
 
 ---@param manager UIManager<TabGroupButtonState>
 ---@param state TabGroupButtonState
+---@param action TabGroupButtonAction
+---@param ... params<TabGroupButtonAction>
 function TabGroupButton.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_ENTER" then
 		state.isMouseOver = true

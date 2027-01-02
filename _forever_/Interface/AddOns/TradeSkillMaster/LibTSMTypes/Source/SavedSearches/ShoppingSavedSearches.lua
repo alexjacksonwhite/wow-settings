@@ -51,14 +51,14 @@ function ShoppingSavedSearches.Configure(data)
 end
 
 ---Creates a recent searches query.
----@return DatabaseQuery
+---@return DatabaseQuery<SHOPPING_SAVED_SEARCHES>
 function ShoppingSavedSearches.CreateRecentQuery()
 	return private.db:NewOwnedQuery()
 		:OrderBy("index", false)
 end
 
 ---Creates a favorite searches query.
----@return DatabaseQuery
+---@return DatabaseQuery<SHOPPING_SAVED_SEARCHES>
 function ShoppingSavedSearches.CreateFavoriteQuery()
 	return private.db:NewOwnedQuery()
 		:Equal("isFavorite", true)

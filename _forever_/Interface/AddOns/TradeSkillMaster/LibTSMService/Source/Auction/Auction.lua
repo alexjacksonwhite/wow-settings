@@ -21,7 +21,7 @@ local SaleHint = LibTSMService:Include("Auction.SaleHint")
 ---Loads and sets the stored data tables.
 ---@param quantityData table<string,number> Auction item quantities
 ---@param saleHintData table<string,number> Auction sale hints
----@param expiresData table<string,number> Auction expires
+---@param expiresData table<string,table<number,true>> Auction expire times by character
 function Auction.Load(quantityData, saleHintData, expiresData)
 	Scanner.Load(quantityData)
 	SaleHint.Load(saleHintData)
@@ -61,7 +61,7 @@ function Auction.RegisterExpiresCallback(callback)
 end
 
 ---Creates a new query against the index DB.
----@return DatabaseQuery
+---@return DatabaseQuery<AUCTION_TRACKING_INDEX>
 function Auction.NewIndexQuery()
 	return Scanner.NewIndexQuery()
 end

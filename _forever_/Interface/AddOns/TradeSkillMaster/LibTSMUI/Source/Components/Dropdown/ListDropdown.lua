@@ -18,6 +18,9 @@ ListDropdown._STATE_SCHEMA = ListDropdown._STATE_SCHEMA:Extend("ListDropdownStat
 	:AddOptionalStringField("selectedItem")
 	:Commit()
 
+---@event ListDropdownAction
+---| "ACTION_HANDLE_SELECTION_CHANGED" -> selection?: string
+
 
 
 -- ============================================================================
@@ -142,6 +145,8 @@ end
 
 ---@param manager UIManager<ListDropdownState>
 ---@param state ListDropdownState
+---@param action ListDropdownAction
+---@param ... params<ListDropdownAction>
 function ListDropdown.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_SELECTION_CHANGED" then
 		local selection = ...

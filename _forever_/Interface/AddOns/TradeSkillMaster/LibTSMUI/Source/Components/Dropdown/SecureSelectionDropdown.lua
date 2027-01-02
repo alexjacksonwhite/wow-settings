@@ -23,6 +23,10 @@ SecureSelectionDropdown._STATE_SCHEMA = SecureSelectionDropdown._STATE_SCHEMA:Ex
 	:AddDeferredUIElementField("secureList", "BaseFrame")
 	:Commit()
 
+---@event SecureSelectionDropdownAction
+---| "ACTION_TOGGLE_DIALOG"
+---| "ACTION_HANDLE_ROW_CLICK" -> mouseButton: string, item: string
+
 
 
 -- ============================================================================
@@ -76,6 +80,8 @@ end
 
 ---@param manager UIManager<SecureSelectionDropdownState>
 ---@param state SecureSelectionDropdownState
+---@param action SecureSelectionDropdownAction
+---@param ... params<SecureSelectionDropdownAction>
 function SecureSelectionDropdown.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_TOGGLE_DIALOG" then
 		if state.secureList then

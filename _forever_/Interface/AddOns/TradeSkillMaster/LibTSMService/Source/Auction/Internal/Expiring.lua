@@ -7,6 +7,7 @@
 local LibTSMService = select(2, ...).LibTSMService
 local Expiring = LibTSMService:InitInternal("Auction.Expiring")
 local Scanner = LibTSMService:Include("Auction.Scanner")
+local Table = LibTSMService:From("LibTSMUtil"):Include("Lua.Table")
 local CallbackRegistry = LibTSMService:From("LibTSMUtil"):IncludeClassType("CallbackRegistry")
 local AuctionHouse = LibTSMService:From("LibTSMWoW"):Include("API.AuctionHouse")
 local SessionInfo = LibTSMService:From("LibTSMWoW"):Include("Util.SessionInfo")
@@ -15,11 +16,7 @@ local private = {
 	callbacks = CallbackRegistry.NewList(),
 }
 local SECONDS_PER_HOUR = 60 * 60
-local DURATION_ENUM_VALUES = {
-	[1] = AuctionHouse.TIME_LEFT_HOURS[1] * SECONDS_PER_HOUR,
-	[2] = AuctionHouse.TIME_LEFT_HOURS[2] * SECONDS_PER_HOUR,
-	[3] = AuctionHouse.TIME_LEFT_HOURS[3] * SECONDS_PER_HOUR,
-}
+local EXPIRE_TIME_PRECISION = 60
 
 
 
@@ -28,7 +25,7 @@ local DURATION_ENUM_VALUES = {
 -- ============================================================================
 
 ---Loads and sets the stored data table.
----@param expiresData table<string,number> Auction expires
+---@param expiresData table<string,table<number,true>> Auction expire times by character
 function Expiring.Load(expiresData)
 	private.storage = expiresData
 end
@@ -45,6 +42,29 @@ function Expiring.RegisterCallback(callback)
 	private.callbacks:Add(callback)
 end
 
+---Handles expired auction mail being in the inbox.
+function Expiring.HandleExpiredMail()
+	local expireTimes = private.CopyExpireTimes()
+	local currentTime = LibTSMService.GetTime()
+	if private.HasExpireTimeBetween(expireTimes, 0, currentTime) then
+		return
+	end
+	expireTimes[currentTime] = true
+	private.SetExpireTimes(expireTimes)
+end
+
+---Handles there being no expired auction mail left in the inbox.
+---@param maxExpireTime number The latest expire time to clear
+function Expiring.HandleNoExpiredMail(maxExpireTime)
+	local expireTimes = private.CopyExpireTimes()
+	for expireTime in pairs(expireTimes) do
+		if expireTime <= maxExpireTime then
+			expireTimes[expireTime] = nil
+		end
+	end
+	private.SetExpireTimes(expireTimes)
+end
+
 
 
 -- ============================================================================
@@ -52,34 +72,35 @@ end
 -- ============================================================================
 
 function private.HandleThrottledAuctionsUpdate()
-	local nextExpire = nil
-	local canRaiseExpire = false
-	if LibTSMService.IsVanillaClassic() or LibTSMService.IsBCClassic() then
-		local minDuration = Scanner.NewIndexQuery()
-			:AutoRelease()
-			:InTable("duration", DURATION_ENUM_VALUES)
-			:Min("duration")
-		if minDuration then
-			nextExpire = floor(LibTSMService.GetTime() + DURATION_ENUM_VALUES[minDuration])
+	local expireTimes = private.CopyExpireTimes()
+	local currentTime = LibTSMService.GetTime()
+	local isClassicAuctionHouse = LibTSMService.IsVanillaClassic() or LibTSMService.IsBCClassic()
+	local hasAllExpireTimes = Scanner.IsIndexComplete()
+	if isClassicAuctionHouse then
+		hasAllExpireTimes = AuctionHouse.GetNumOwned() == 0
+	end
+	if hasAllExpireTimes then
+		for expireTime in pairs(expireTimes) do
+			if expireTime > currentTime + EXPIRE_TIME_PRECISION then
+				expireTimes[expireTime] = nil
+			end
 		end
-	else
-		nextExpire = Scanner.NewIndexQuery()
+	end
+	if not isClassicAuctionHouse then
+		local query = Scanner.NewIndexQuery()
 			:AutoRelease()
 			:Equal("isSold", false)
-			:Min("duration")
-		canRaiseExpire = Scanner.IsIndexComplete()
+			:GreaterThan("duration", currentTime)
+			:OrderBy("duration", true)
+		local prevExpireTime = 0
+		for _, expireTime in query:Iterator("duration") do
+			if expireTime > prevExpireTime + EXPIRE_TIME_PRECISION then
+				expireTimes[expireTime] = true
+				prevExpireTime = expireTime
+			end
+		end
 	end
-
-	-- Update expiring auctions
-	local characterName = SessionInfo.GetCharacterName()
-	local storedExpire = private.storage[characterName]
-	if nextExpire and (storedExpire or math.huge) > nextExpire then
-		private.SetNextExpire(nextExpire)
-	elseif AuctionHouse.GetNumOwned() == 0 and storedExpire then
-		private.SetNextExpire(nil)
-	elseif canRaiseExpire and storedExpire and storedExpire > LibTSMService.GetTime() and nextExpire ~= storedExpire then
-		private.SetNextExpire(nextExpire)
-	end
+	private.SetExpireTimes(expireTimes)
 end
 
 function private.PostAuctionHookHandler(duration)
@@ -87,16 +108,35 @@ function private.PostAuctionHookHandler(duration)
 	if not hours then
 		error("Invalid duration: "..tostring(duration))
 	end
-
-	local characterName = SessionInfo.GetCharacterName()
-	local nextExpire = floor(LibTSMService.GetTime() + hours * SECONDS_PER_HOUR)
-	if (private.storage[characterName] or math.huge) < nextExpire then
+	local expireTimes = private.CopyExpireTimes()
+	local expireTime = floor(LibTSMService.GetTime() + hours * SECONDS_PER_HOUR)
+	if private.HasExpireTimeBetween(expireTimes, expireTime - EXPIRE_TIME_PRECISION, expireTime) then
 		return
 	end
-	private.SetNextExpire(nextExpire)
+	expireTimes[expireTime] = true
+	private.SetExpireTimes(expireTimes)
 end
 
-function private.SetNextExpire(nextExpire)
-	private.storage[SessionInfo.GetCharacterName()] = nextExpire
+function private.HasExpireTimeBetween(expireTimes, minTime, maxTime)
+	for expireTime in pairs(expireTimes) do
+		if expireTime > minTime and expireTime <= maxTime then
+			return true
+		end
+	end
+	return false
+end
+
+function private.CopyExpireTimes()
+	local expireTimes = {}
+	Table.CopyFrom(expireTimes, private.storage[SessionInfo.GetCharacterName()] or {})
+	return expireTimes
+end
+
+function private.SetExpireTimes(expireTimes)
+	local characterName = SessionInfo.GetCharacterName()
+	if Table.Equal(private.storage[characterName] or {}, expireTimes) then
+		return
+	end
+	private.storage[characterName] = next(expireTimes) and expireTimes or nil
 	private.callbacks:CallAll()
 end

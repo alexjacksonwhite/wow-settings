@@ -38,6 +38,10 @@ AddonSettings.RegisterOnLoad(Buyback, function(db)
 		:AddFrameBuilder(private.GetFrame)
 end)
 
+---@event VendoringBuybackAction
+---| "ACTION_BUYBACK" -> index: number
+---| "ACTION_BUYBACK_ALL"
+
 
 
 -- ============================================================================
@@ -105,6 +109,8 @@ end
 
 ---@param manager UIManager<VendoringBuybackState>
 ---@param state VendoringBuybackState
+---@param action VendoringBuybackAction
+---@param ... params<VendoringBuybackAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_BUYBACK" then
 		local index = ...

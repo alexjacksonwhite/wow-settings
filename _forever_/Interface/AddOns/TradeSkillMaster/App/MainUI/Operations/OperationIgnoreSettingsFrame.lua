@@ -27,6 +27,9 @@ OperationIgnoreSettingsFrame._STATE_SCHEMA = OperationIgnoreSettingsFrame._STATE
 	:AddDeferredUIElementField("characterDropdown", "MultiselectionDropdown")
 	:Commit()
 
+---@event OperationIgnoreSettingsFrameAction
+---| "ACTION_REBUILD_DB"
+
 
 
 -- ============================================================================
@@ -118,6 +121,8 @@ end
 
 ---@param manager UIManager<OperationIgnoreSettingsFrameState>
 ---@param state OperationIgnoreSettingsFrameState
+---@param action OperationIgnoreSettingsFrameAction
+---@param ... params<OperationIgnoreSettingsFrameAction>
 function OperationIgnoreSettingsFrame.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_REBUILD_DB" then
 		GroupOperation.RebuildDB()

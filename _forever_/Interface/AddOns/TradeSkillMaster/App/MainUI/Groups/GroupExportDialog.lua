@@ -35,6 +35,11 @@ GroupExportDialog._STATE_SCHEMA = GroupExportDialog._STATE_SCHEMA:Extend("GroupE
 	:AddBooleanField("excludeCustomSources", false)
 	:Commit()
 
+---@event GroupExportDialogAction
+---| "ACTION_HANDLE_EXCLUDE_OPTIONS_CHANGED"
+---| "ACTION_UPDATE_SUB_GROUPS"
+---| "ACTION_HANDLE_INPUT_CHANGED"
+
 
 
 -- ============================================================================
@@ -44,7 +49,7 @@ GroupExportDialog._STATE_SCHEMA = GroupExportDialog._STATE_SCHEMA:Extend("GroupE
 function GroupExportDialog:__init()
 	self.__super:__init()
 	self._exportObj = GroupExport.New(IGNORED_OPERATION_TYPES)
-	self._db = nil ---@type DatabaseTable!
+	self._db = nil ---@type DatabaseTable<IMPORT_EXPORT_GROUPS>!
 	self._exportSubGroups = {}
 end
 
@@ -181,6 +186,8 @@ end
 
 ---@param manager UIManager<GroupExportDialogState>
 ---@param state GroupExportDialogState
+---@param action GroupExportDialogAction
+---@param ... params<GroupExportDialogAction>
 function GroupExportDialog.__protected:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_EXCLUDE_OPTIONS_CHANGED" then
 		self._exportObj:SetOperationsIncluded(not state.excludeOperations, not state.excludeOperations and not state.excludeCustomSources)

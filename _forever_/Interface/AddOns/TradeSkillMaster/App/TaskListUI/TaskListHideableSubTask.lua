@@ -21,6 +21,9 @@ TaskListHideableSubTask._STATE_SCHEMA = TaskListHideableSubTask._STATE_SCHEMA:Ex
 	:AddStringField("desc", "")
 	:Commit()
 
+---@event TaskListHideableSubTaskAction
+---| "ACTION_HIDE"
+
 
 
 -- ============================================================================
@@ -70,6 +73,8 @@ end
 
 ---@param manager UIManager<TaskListHideableSubTaskState>
 ---@param state TaskListHideableSubTaskState
+---@param action TaskListHideableSubTaskAction
+---@param ... params<TaskListHideableSubTaskAction>
 function TaskListHideableSubTask.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HIDE" then
 		state.task:HideSubTask(state.index)

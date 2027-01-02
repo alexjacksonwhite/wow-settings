@@ -42,6 +42,14 @@ GroupSelector._STATE_SCHEMA = GroupSelector._STATE_SCHEMA:Extend("GroupSelectorS
 	:Commit()
 GroupSelector:_AddActionScripts("OnSelectionChanged")
 
+---@event GroupSelectorAction
+---| "ACTION_HANDLE_CLICK"
+---| "ACTION_HANDLE_ICON_CLICK"
+---| "ACTION_TOGGLE_COLLAPSE_ALL"
+---| "ACTION_TOGGLE_SELECT_ALL"
+---| "ACTION_CREATE_GROUP"
+---| "ACTION_SELECT_GROUP"
+
 
 
 -- ============================================================================
@@ -195,6 +203,8 @@ end
 
 ---@param manager UIManager<GroupSelectorState>
 ---@param state GroupSelectorState
+---@param action GroupSelectorAction
+---@param ... params<GroupSelectorAction>
 function GroupSelector.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_HANDLE_CLICK" then
 		local query = self._customQueryFunc and self._customQueryFunc() or GroupOperation.CreateQuery()

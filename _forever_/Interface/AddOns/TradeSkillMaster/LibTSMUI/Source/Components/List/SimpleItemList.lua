@@ -11,6 +11,9 @@ local UIUtils = LibTSMUI:Include("Util.UIUtils")
 local ItemInfo = LibTSMUI:From("LibTSMService"):Include("Item.ItemInfo")
 local Theme = LibTSMUI:From("LibTSMService"):Include("UI.Theme")
 
+---@class SimpleItemListRow
+---@field itemString string
+
 
 
 -- ============================================================================
@@ -29,7 +32,7 @@ SimpleItemList:_AddActionScripts("OnItemClick")
 
 function SimpleItemList:__init()
 	self.__super:__init()
-	self._query = nil ---@type DatabaseQuery!
+	self._query = nil ---@type DatabaseQuery<SimpleItemListRow>!
 	self._text = {}
 	self._itemString = {}
 end
@@ -46,7 +49,7 @@ function SimpleItemList:Release()
 end
 
 ---Sets the query used to populate the list.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<SimpleItemListRow> The query object
 ---@return self
 function SimpleItemList:SetQuery(query)
 	if self._query then

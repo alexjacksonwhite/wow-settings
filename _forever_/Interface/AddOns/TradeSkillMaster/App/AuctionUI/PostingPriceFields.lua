@@ -34,6 +34,13 @@ PostingPriceFields._STATE_SCHEMA = PostingPriceFields._STATE_SCHEMA:Extend("Post
 	:Commit()
 PostingPriceFields:_AddActionScripts("IsValidChanged", "OnPriceChanged")
 
+---@event PostingPriceFieldsAction
+---| "ACTION_PER_ITEM_TOGGLE"
+---| "ACTION_BID_VALUE_CHANGED"
+---| "ACTION_BUYOUT_VALUE_CHANGED"
+---| "ACTION_BID_ENTER_PRESSED"
+---| "ACTION_BUYOUT_ENTER_PRESSED"
+
 
 
 -- ============================================================================
@@ -179,6 +186,8 @@ end
 -- ============================================================================
 
 ---@param state PostingPriceFieldsState
+---@param action PostingPriceFieldsAction
+---@param ... params<PostingPriceFieldsAction>
 function PostingPriceFields.__private:_ActionHandler(_, state, action, ...)
 	if action == "ACTION_PER_ITEM_TOGGLE" then
 		if not App.IsVanillaClassic() and not App.IsBCClassic() then

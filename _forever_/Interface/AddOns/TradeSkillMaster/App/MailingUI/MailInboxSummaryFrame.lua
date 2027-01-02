@@ -75,7 +75,7 @@ function MailInboxSummaryFrame:Acquire()
 end
 
 ---Sets the query which is being used to populate the list of visible mail.
----@param query DatabaseQuery
+---@param query DatabaseQuery<MailingInboxRow>
 ---@return self
 function MailInboxSummaryFrame:SetQuery(query)
 	self:_AddQueryUpdatePublisher(query, self:__closure("_HandleQueryUpdate"))

@@ -62,9 +62,10 @@ MailsScrollTable:_AddActionScripts("OnRowClick")
 
 function MailsScrollTable:__init()
 	self.__super:__init(COL_INFO)
+	self._query = nil ---@type DatabaseQuery<MailingInboxRow>!
 	self._customSourceItemStringDataCol = "items_tooltip"
 	self._filter = nil
-	self._itemsQuery = nil ---@type DatabaseQuery!
+	self._itemsQuery = nil ---@type DatabaseQuery<MAIL_TRACKING_INBOX_ITEMS>!
 	self._soldItemStrings = {} ---@type table<string,string>
 end
 
@@ -86,7 +87,7 @@ function MailsScrollTable:Release()
 end
 
 ---Sets the query used to populate the table.
----@param query DatabaseQuery The query object
+---@param query DatabaseQuery<MailingInboxRow> The query object
 ---@return self
 function MailsScrollTable:SetQuery(query)
 	assert(self._settings)

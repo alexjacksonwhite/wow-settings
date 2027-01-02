@@ -125,8 +125,7 @@ function Conversion.SourceItemsByMethodIterator(targetItemString, method)
 end
 
 function Conversion.GetRate(sourceItemString, targetItemString)
-	local info = private.data[targetItemString][sourceItemString]
-	return info and info.rate or nil
+	return private.data[targetItemString][sourceItemString].rate
 end
 
 ---@return fun(): string @Iterator with fields: `itemString`

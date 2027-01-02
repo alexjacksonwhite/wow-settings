@@ -21,6 +21,9 @@ TaskListCategory._STATE_SCHEMA = TaskListCategory._STATE_SCHEMA:Extend("TaskList
 	:AddNumberField("numTasks", 0)
 	:Commit()
 
+---@event TaskListCategoryAction
+---| "ACTION_EXPANDER_CLICKED"
+
 
 
 -- ============================================================================
@@ -101,6 +104,8 @@ end
 
 ---@param manager UIManager<TaskListCategoryState>
 ---@param state TaskListCategoryState
+---@param action TaskListCategoryAction
+---@param ... params<TaskListCategoryAction>
 function TaskListCategory.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_EXPANDER_CLICKED" then
 		state.expanded = not state.expanded

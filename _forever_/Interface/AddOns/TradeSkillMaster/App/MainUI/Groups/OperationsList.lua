@@ -26,7 +26,7 @@ local OperationsList = UIElements.Define("OperationsList", "List")
 
 function OperationsList:__init()
 	self.__super:__init()
-	self._query = nil ---@type DatabaseQuery!
+	self._query = nil ---@type DatabaseQuery<OPERATIONS>!
 	self._typeName = nil
 	self._filterText = nil
 	self._name = {}

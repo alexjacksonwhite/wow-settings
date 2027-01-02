@@ -1314,7 +1314,7 @@ local function RoomWing(map)
     if not rooms then return nil end
     local room = RoomHere()
     if not room then return nil end
-    local wing = rooms[room] or LearnedRooms(map)[room]
+    local wing = FDJ.RunLogRoomFind(rooms, room) or LearnedRooms(map)[room]
     if wing == "shared" then return nil end
     return wing
 end
@@ -1327,7 +1327,7 @@ local function LearnRoom(map, wing)
     local rooms = FDJ.RunLogRoomWings and map and FDJ.RunLogRoomWings[map]
     if not learn or not rooms or not wing then return end
     local room = RoomHere()
-    if not room or rooms[room] then return end
+    if not room or FDJ.RunLogRoomFind(rooms, room) then return end
     local learned = LearnedRooms(map)
     local was = learned[room]
     if wing == learn then
@@ -1994,7 +1994,8 @@ function FDJ.RunLogRareCandidates(unit, dungeon, test)
                 local here = room == sp.room
                 if not here and FDJ.RunLogRoomNames then
                     local name = FDJ.RunLogRoomNames(sp.room)
-                    here = type(name) == "string" and (name:lower():gsub("\226\128\153", "'")) == room
+                    here = type(name) == "string" and ((name:lower():gsub("\226\128\153", "'")) == room
+                        or (FDJ.RunLogRoomBare(name) ~= nil and FDJ.RunLogRoomBare(name) == FDJ.RunLogRoomBare(room)))
                 end
                 if here then return {} end
             end

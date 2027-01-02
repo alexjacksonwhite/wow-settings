@@ -1,12 +1,11 @@
 -- Module: UI.Map.Base
--- Purpose: World-map constants, colours, guarded helpers, OpenMap and Blizzard map positions, the driver
+-- Purpose: World-map constants, colours that read on the map, guarded helpers, OpenMap and Blizzard map positions, the driver
 --   list for pins.
 -- API: W.Map, M.focus
--- Internals: AMBER, Accent, BRIGHT, BadgeInfo, BlizzardPos, CHOSEN_LEVEL, CREATOR_LEVEL, CREATOR_SCALE,
---   Canvas, Chosen, ClickOver, DOT, Driver, Drivers, FILL, FLOW, GAP, GLIDE_ZOOM, GOLD, IsFav, LEVEL_ABOVE, MAGENTA,
---   MAX_DOTS, MEDIA, MUTED, MapShown, MapXY, NewFrame, OM, OMHas, OpenMapPos, PAUSED, PIN, PinsOn, PriceRanks,
---   Prominence, ROUTE, STATE_LEVEL, ScaleTo, Seed, ShownMapID, Stitched, TEXT, TICK, Text, VIOLET, World,
---   WorldUV, XY, call, hex, pins, plainIcon
+-- Internals: BadgeInfo, Beside, BlizzardPos, CHOSEN_LEVEL, CREATOR_LEVEL, CREATOR_SCALE, Canvas, Chosen, ClickOver, DOT, Driver,
+--   Drivers, FLOW, GAP, GLIDE_ZOOM, IsFav, LEVEL_ABOVE, MAX_DOTS, MEDIA, MapFit, MapShown, MapXY, NewFrame, OM, OMHas, OnMap,
+--   OpenMapPos, PIN, Pic, PinsOn, PriceRanks, Prominence, ROUTE, STATE_LEVEL, ScaleTo, Seed, ShownMapID, Stand, Stitched, TICK, Text,
+--   World, WorldUV, XY, call, pins, plainIcon
 -- Uses: (none: Core via W)
 -- Later: (none)
 -- Events: listens (none); fires (none)
@@ -15,12 +14,11 @@
 -- From: Map.lua 1-381 (its pin and tick state locals, lines 68-71, moved to UI.Map.Map) (Wuber 2.2.1)
 --
 -- Wuber: drivers on the world map, both on Blizzard's map and on OpenMap's stitched map.
--- Each driver is a round pin (black circle, white summon glyph, grey while busy or paused).
--- The cheaper an open driver, the stronger its violet glow (W.Prominence); the creator's pin
--- is bigger, crowned, gold-ringed and sparkles. Badges, favourite hearts; hidden drivers are
--- not drawn. Hover: who, where to, how much. Click: the Wuber window opens on Confirm for
--- that driver; nothing else is closed. While a ride is under way (requesting..portal) an
--- animated dotted violet line runs from the rider to the destination.
+-- (3.0.0) Each driver is a small portal in a dark disc, turning, in the theme's colour: wide open while they are open, half shut while
+-- busy, shut while paused. Round an open one runs a light; the cheaper, the stronger its glow (W.Prominence). A very low price is a plain
+-- pin. The creator's pin is bigger, crowned and gold. Badges, favourite hearts; hidden drivers are not drawn. Hover: who, where to,
+-- how much. Click: the Wuber window opens on Confirm for that driver; nothing else is closed. While a ride is under way
+-- (requesting..portal) a dotted line flows from the rider to the destination.
 --
 -- W.Map.Refresh()            redraw the pins and the route (cheap; nothing while the map is closed)
 -- W.Map.ShowDriver(key)      open the world map on that driver (OpenMap: glide there)
@@ -30,7 +28,8 @@
 --                            the same flowing dotted line on any frame (Home's mini map):
 --                            fromXY/toXY = { x, y } (or { x = , y = }) as fractions 0..1 of
 --                            the frame from its top-left corner; nil hides it. opts: dot, gap
---                            (pixels), level (above the frame), alpha. Returns a handle with
+--                            (pixels), level (above the frame), alpha, room (pixels: how far
+--                            the light at its end may go). Returns a handle with
 --                            :Hide(); also W.Map.HideRouteOnPanel(frame).
 -- W.Map.PlaceUnderCursor([wide])  the W.PLACES entry under the cursor on the world map, or nil
 --                            (wide: a click's wider search: the zone's nearest or main place)
@@ -45,7 +44,10 @@ local M = {}
 W.Map = M
 
 local MEDIA = "Interface\\AddOns\\" .. tostring(W.ADDON or "Wuber") .. "\\Media\\"
-local PIN = 24           -- the pin's size on screen, whatever the zoom
+local PIN = 24           -- the pin's size on the large map, whatever the zoom
+-- (3.0.0) On a smaller map the pins are smaller: FIT.small of that in the game's own window (its map is 467 high) and in every smaller one,
+-- whole from a map FIT.full high (the maximised one is 620 at the least, on a screen of 5 to 4), evenly between the two.
+local FIT = { small = 2 / 3, window = 467, full = 619 }
 local TICK = 0.1         -- 10 Hz while the map is open
 local GLIDE_ZOOM = 4     -- OpenMap: at least this close when showing a driver
 local LEVEL_ABOVE = 500  -- pins sit this far above the canvas (Blizzard's own pins stay below)
@@ -62,27 +64,28 @@ local MAX_DOTS = 40      -- route dots per line, at most
 local FLOW = 0.7         -- seconds for the dots to flow one gap
 local CREATOR_SCALE = 1.3
 
--- the accent: violet to magenta, as the Wuber icon
-local function hex(h)
-	return { tonumber(h:sub(1, 2), 16) / 255, tonumber(h:sub(3, 4), 16) / 255, tonumber(h:sub(5, 6), 16) / 255 }
+-- (3.0.0) What lies on the game's map lies on a picture nobody can choose, light in one place and dark in the next. So a pin, a ring and
+-- the route have a dark line of their own round them, and their colour is the theme's hue at its brightest: OnMap("accent") -> r, g, b.
+-- Gold is the gold of what stands on black (the look's island.tag): a light theme's own gold is a brown.
+local function OnMap(role)
+	local T = W.Theme
+	local r, g, b
+	if role == "gold" then
+		local c = T.Look("island.tag")
+		return c[1], c[2], c[3]
+	end
+	r, g, b = T.RGB(role)
+	local hi = math.max(r, g, b, 0.01)
+	return r / hi, g / hi, b / hi
 end
--- (design round 4) the colours are Wuber's tokens (T.C): the route and rings violet, gold for prices only; the hex is the
--- fallback if the theme is not there
-local function tok(name, fallback)
-	local C = W.Theme and W.Theme.C
-	local c = C and C[name]
-	if type(c) == "table" then return { c[1], c[2], c[3] } end
-	return hex(fallback)
+-- Pic(frame, new, old, size, layer, sub): one of the version 3 pictures (Media/v3), until the game's restart the older one
+local function Pic(frame, new, old, size, layer, sub)
+	local t = frame:CreateTexture(nil, layer, nil, sub)
+	t:SetTexture(MEDIA .. (new and W.Theme.HasArt() and "v3\\" .. new or old))
+	if size then t:SetSize(size, size) end
+	t:SetPoint("CENTER", frame, "CENTER", 0, 0)
+	return t
 end
-local VIOLET = tok("accent", "A974F5")
-local MAGENTA = tok("magenta", "A974F5")
-local BRIGHT = tok("accent", "A974F5")
-local GOLD = tok("gold", "F9C53E")
-local AMBER = tok("amber", "F9A23E")
-local PAUSED = tok("off", "8B83AC")
-local FILL = tok("panel", "181630")    -- the pin: black-violet
-local TEXT = tok("white", "F2EEFF")
-local MUTED = tok("muted", "ABA5C9")
 
 -- open drivers draw above busy ones, busy above paused, the creator above them, the chosen on top
 local STATE_LEVEL = { open = 12, busy = 6, paused = 0 } -- each pin uses six levels
@@ -201,6 +204,24 @@ end
 local function MapShown()
 	local ok, shown = call(WorldMapFrame, "IsShown")
 	return ok and W.Plain(shown) and true or false
+end
+
+-- MapFit() -> how large the pins are on the map as it is drawn now (FIT.small to 1), and the scale of the map's window against the rest of
+-- the screen (another addon may have one that is dragged larger by its scale). It goes by the part of the window that holds the map, its
+-- shorter side, so a zoom into a zone changes nothing.
+local function MapFit()
+	local sc = WorldMapFrame and WorldMapFrame.ScrollContainer
+	if type(sc) ~= "table" then return 1, 1 end
+	local okw, w = call(sc, "GetWidth")
+	local okh, h = call(sc, "GetHeight")
+	w, h = okw and W.Num(w), okh and W.Num(h)
+	if not (w and h and w > 0 and h > 0) then return 1, 1 end
+	local oks, s = call(sc, "GetEffectiveScale")
+	local oku, u = call(UIParent, "GetEffectiveScale")
+	s, u = oks and W.Num(s), oku and W.Num(u)
+	local k = s and u and s > 0 and u > 0 and s / u or 1
+	local t = (math.min(w, h) * k - FIT.window) / (FIT.full - FIT.window)
+	return FIT.small + (1 - FIT.small) * math.max(0, math.min(1, t)), k
 end
 
 local function ShownMapID()
@@ -356,6 +377,35 @@ local function Drivers()
 	return out
 end
 
+-- Stand(d) -> mapID, x, y, and whether that is only the place's own spot: where a driver stands. One who has not said it yet (known from
+-- another player's list, or a message without it) stands at their place; nil when that is no place Wuber knows. The row itself is left
+-- as it is: a position in it is always the driver's own word.
+local function Stand(d)
+	local mapID, x, y = W.Num(d.mapID), W.Num(d.x), W.Num(d.y)
+	if mapID and mapID > 0 and x and y then return mapID, x, y, false end
+	local name = W.Str(d.dest)
+	local p = name and W.ExactPlace(name)
+	if type(p) ~= "table" then return nil end
+	if p.mapID then return p.mapID, p.x, p.y, true end
+	if p.at then return p.at[1], p.at[2], p.at[3], true end -- (a flight master's town: its spot on the zone's map)
+	-- a town with nothing but its flight master's world position: the game knows the map under it
+	local cont, wx, wy = W.PlaceWorld(p)
+	if not (cont and C_Map and type(C_Map.GetMapPosFromWorldPos) == "function" and type(CreateVector2D) == "function") then return nil end
+	local ok, id, pos = pcall(C_Map.GetMapPosFromWorldPos, cont, CreateVector2D(wx, wy))
+	id = ok and W.Num(id)
+	x, y = XY(pos)
+	if id and x then return id, x, y, true end
+	return nil
+end
+
+-- Beside(n) -> dx, dy in pin widths (right, down): where the nth driver more goes who stands on the very same spot. The first of them
+-- (n = 0) is on it, the others lie round it, each to be seen and clicked.
+local function Beside(n)
+	if n < 1 then return 0, 0 end
+	local r, a = 0.6 * math.sqrt(n + 1), (n - 1) * 2.4
+	return r * math.cos(a), r * math.sin(a)
+end
+
 local function IsCreator(d)
 	if type(W.IsCreator) ~= "function" then return false end
 	local ok, yes = pcall(W.IsCreator, d.key or d.name)
@@ -443,6 +493,51 @@ local function Driver(key)
 	return nil
 end
 
+-- (3.0.2) Pins that lie on each other: whichever was drawn last got every click. Crowd(pin, list, size) -> the place and its drivers under this
+-- pin, cheapest first, or nil when it stands by itself. A click then opens the place's list, and the player chooses. size: how wide a pin is
+-- drawn; two of them lie on each other when their middles are closer than OVER of that. Only drivers to the same place who are not paused.
+local OVER = 0.6
+local function Middle(f)
+	local x, y = f:GetCenter()
+	x, y = W.Num(x), W.Num(y)
+	local s = W.Num(f:GetEffectiveScale()) or 1
+	if x and y then return x * s, y * s, s end
+end
+local function Crowd(pin, list, size)
+	local d = Driver(pin.key)
+	if not d or not W.Str(d.dest) then return nil end
+	local x, y, s = Middle(pin)
+	if not x then return nil end
+	local near, all = (size * s * OVER) ^ 2, { d }
+	for _, p in ipairs(list) do
+		local o = p ~= pin and p.key ~= nil and p.key ~= W.myKey and p:IsShown() and Driver(p.key) or nil
+		if o and o.state ~= "paused" and W.Str(o.dest) and (o.dest == d.dest or W.SamePlace(o.dest, d.dest)) then
+			local ox, oy = Middle(p)
+			if ox and (ox - x) ^ 2 + (oy - y) ^ 2 < near then all[#all + 1] = o end
+		end
+	end
+	if #all < 2 or pin.key == W.myKey then return nil end
+	table.sort(all, function(a, b)
+		local pa, pb = W.Num(a.price) or 0, W.Num(b.price) or 0
+		if pa ~= pb then return pa < pb end
+		return a.key < b.key
+	end)
+	return d.dest, all
+end
+-- the lines of such a pin's card: everybody there with their fare (the first CROWD_LINES), and what a click does
+local CROWD_LINES = 8
+local function CrowdLines(all)
+	local lines = {}
+	for i = 1, math.min(#all, CROWD_LINES) do
+		local d = all[i]
+		local fare = W.GuildRideWith(d) and W.L["On the house"] or W.Money(W.Num(d.price) or 0)
+		lines[i] = { W.ShowName(Mod.Text(d.name, "?"), "driver", "as") .. " · " .. fare .. (d.state == "busy" and W.L[" · busy"] or ""), "white" }
+	end
+	if #all > CROWD_LINES then lines[#lines + 1] = { "...", "muted" } end
+	lines[#lines + 1] = { W.L["Click to see every driver here."], "glow" }
+	return lines
+end
+
 local function Chosen()
 	local ride = W.ride
 	if type(ride) == "table" and LIVE[ride.state] and ride.driverKey then return ride.driverKey end
@@ -454,20 +549,6 @@ local function Text(v, fallback)
 	return W.Str(v) or fallback
 end
 
--- violet to magenta across a texture (falls back to plain violet)
-local function Accent(t, alpha)
-	local done = false
-	if type(CreateColor) == "function" then
-		done = pcall(t.SetGradient, t, "HORIZONTAL", CreateColor(VIOLET[1], VIOLET[2], VIOLET[3], alpha),
-			CreateColor(MAGENTA[1], MAGENTA[2], MAGENTA[3], alpha))
-	end
-	if not done and t.SetGradientAlpha then
-		done = pcall(t.SetGradientAlpha, t, "HORIZONTAL", VIOLET[1], VIOLET[2], VIOLET[3], alpha,
-			MAGENTA[1], MAGENTA[2], MAGENTA[3], alpha)
-	end
-	if not done then t:SetVertexColor(VIOLET[1], VIOLET[2], VIOLET[3], alpha) end
-end
-
 local function ScaleTo(a, from, to)
 	local f = a.SetScaleFrom or a.SetFromScale
 	local t = a.SetScaleTo or a.SetToScale
@@ -476,39 +557,37 @@ local function ScaleTo(a, from, to)
 end
 
 -- internals other modules use (bound at load by later modules, or called late)
-Mod.AMBER = AMBER
-Mod.Accent = Accent
-Mod.BRIGHT = BRIGHT
 Mod.BadgeInfo = BadgeInfo
 Mod.BlizzardPos = BlizzardPos
+Mod.Beside = Beside
 Mod.CHOSEN_LEVEL = CHOSEN_LEVEL
 Mod.CREATOR_LEVEL = CREATOR_LEVEL
 Mod.CREATOR_SCALE = CREATOR_SCALE
 Mod.Canvas = Canvas
 Mod.Chosen = Chosen
+Mod.Crowd = Crowd
+Mod.CrowdLines = CrowdLines
 Mod.ClickOver = ClickOver
 Mod.DOT = DOT
 Mod.Driver = Driver
 Mod.Drivers = Drivers
-Mod.FILL = FILL
 Mod.FLOW = FLOW
 Mod.GAP = GAP
 Mod.GLIDE_ZOOM = GLIDE_ZOOM
-Mod.GOLD = GOLD
 Mod.IsFav = IsFav
 Mod.LEVEL_ABOVE = LEVEL_ABOVE
-Mod.MAGENTA = MAGENTA
 Mod.MAX_DOTS = MAX_DOTS
 Mod.MEDIA = MEDIA
-Mod.MUTED = MUTED
+Mod.MapFit = MapFit
 Mod.MapShown = MapShown
 Mod.MapXY = MapXY
 Mod.NewFrame = NewFrame
 Mod.OM = OM
 Mod.OMHas = OMHas
+Mod.OnMap = OnMap
 Mod.OpenMapPos = OpenMapPos
-Mod.PAUSED = PAUSED
 Mod.PIN = PIN
+Mod.Pic = Pic
 Mod.PinsOn = PinsOn
 Mod.PriceRanks = PriceRanks
 Mod.Prominence = Prominence
@@ -517,15 +596,13 @@ Mod.STATE_LEVEL = STATE_LEVEL
 Mod.ScaleTo = ScaleTo
 Mod.Seed = Seed
 Mod.ShownMapID = ShownMapID
+Mod.Stand = Stand
 Mod.Stitched = Stitched
-Mod.TEXT = TEXT
 Mod.TICK = TICK
 Mod.Text = Text
-Mod.VIOLET = VIOLET
 Mod.World = World
 Mod.WorldUV = WorldUV
 Mod.XY = XY
 Mod.call = call
-Mod.hex = hex
 Mod.pins = pins
 Mod.plainIcon = plainIcon

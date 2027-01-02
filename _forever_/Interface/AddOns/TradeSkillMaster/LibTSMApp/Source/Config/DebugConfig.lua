@@ -11,7 +11,6 @@ local SlashCommands = LibTSMApp:Include("Service.SlashCommands")
 local TempTable = LibTSMApp:From("LibTSMUtil"):Include("BaseType.TempTable")
 local DebugStack = LibTSMApp:From("LibTSMUtil"):Include("Lua.DebugStack")
 local ObjectPool = LibTSMApp:From("LibTSMUtil"):IncludeClassType("ObjectPool")
-local Addon = LibTSMApp:From("LibTSMWoW"):Include("API.Addon")
 local ChatMessage = LibTSMApp:From("LibTSMService"):Include("UI.ChatMessage")
 local Lifecycle = LibTSMApp:From("LibTSMService"):Include("Util.Lifecycle")
 local private = {}
@@ -41,14 +40,6 @@ end)
 function private.PrintVersions()
 	ChatMessage.PrintUser(L["TSM Version Info:"])
 	ChatMessage.PrintUserRaw("TradeSkillMaster "..ChatMessage.ColorUserAccentText(LibTSMApp.GetVersionStr()))
-	local _, appHelperVersion = Addon.GetInfo("TradeSkillMaster_AppHelper")
-	if appHelperVersion == "" then
-		return
-	end
-	if strmatch(appHelperVersion, "project%-version@$") then
-		appHelperVersion = "Dev"
-	end
-	ChatMessage.PrintUserRaw("TradeSkillMaster_AppHelper "..ChatMessage.ColorUserAccentText(appHelperVersion))
 end
 
 function private.EnableLeakDebug()

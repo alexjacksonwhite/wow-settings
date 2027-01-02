@@ -38,6 +38,13 @@ local STATE_SCHEMA = Reactive.CreateStateSchema("DBViewerUIState")
 	:AddStringField("queryCode", "query")
 	:Commit()
 
+---@event DBViewerAction
+---| "ACTION_TOGGLE"
+---| "ACTION_HIDE_FRAME"
+---| "ACTION_HANDLE_FRAME_HIDE"
+---| "ACTION_UPDATE_QUERY"
+---| "ACTION_SHOW_TABLE" -> selectedDBName: string
+
 
 
 -- ============================================================================
@@ -172,6 +179,8 @@ end
 
 ---@param manager UIManager<DBViewerUIState>
 ---@param state DBViewerUIState
+---@param action DBViewerAction
+---@param ... params<DBViewerAction>
 function private.ActionHandler(manager, state, action, ...)
 	if action == "ACTION_TOGGLE" then
 		if state.frame then

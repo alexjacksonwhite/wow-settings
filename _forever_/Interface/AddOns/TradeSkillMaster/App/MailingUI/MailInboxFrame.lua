@@ -29,6 +29,10 @@ MailInboxFrame._STATE_SCHEMA = MailInboxFrame._STATE_SCHEMA:Extend("MailInboxFra
 	:Commit()
 MailInboxFrame:_AddActionScripts("OnShowContents", "OnStartOpening")
 
+---@event MailInboxFrameAction
+---| "ACTION_ROW_CLICKED" -> index: number
+---| "ACTION_START_OPENING" -> filterType?: EnumValue, autoRefresh: boolean, keepMoney: boolean
+
 
 
 -- ============================================================================
@@ -38,8 +42,8 @@ MailInboxFrame:_AddActionScripts("OnShowContents", "OnStartOpening")
 function MailInboxFrame:__init()
 	self.__super:__init()
 	self._childManager = self:_CreateUIManager(self:__closure("_ActionHandler"))
-	self._itemsQuery = nil
-	self._inboxQuery = nil
+	self._itemsQuery = nil ---@type DatabaseQuery<MAIL_TRACKING_INBOX_ITEMS>!
+	self._inboxQuery = nil ---@type DatabaseQuery<MailingInboxRow>!
 end
 
 function MailInboxFrame:Acquire()
@@ -117,6 +121,8 @@ end
 
 ---@param manager UIManager<MailInboxFrameState>
 ---@param state MailInboxFrameState
+---@param action MailInboxFrameAction
+---@param ... params<MailInboxFrameAction>
 function MailInboxFrame.__private:_ActionHandler(manager, state, action, ...)
 	if action == "ACTION_ROW_CLICKED" then
 		local index = ...

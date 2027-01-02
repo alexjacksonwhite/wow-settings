@@ -21,6 +21,9 @@ local private = {
 	itemsQuery = nil,
 }
 
+---@class MailingInboxRow: MAIL_TRACKING_INBOX_INFO
+---@field itemList string
+
 
 
 -- ============================================================================
@@ -45,7 +48,7 @@ end)
 -- ============================================================================
 
 ---Creates an inbox query.
----@return DatabaseQuery
+---@return DatabaseQuery<MailingInboxRow>
 function Util.CreateInboxQuery()
 	return Mail.NewMailQuery()
 		:VirtualField("itemList", "string", private.GetItemListVirtualField, "index")

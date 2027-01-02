@@ -45,6 +45,16 @@ ShoppingPostDialogPriceView._STATE_SCHEMA = ShoppingPostDialogPriceView._STATE_S
 	:Commit()
 ShoppingPostDialogPriceView:_AddActionScripts("OnItemEditClicked", "OnPostClicked")
 
+---@event ShoppingPostDialogPriceViewAction
+---| "ACTION_DURATION_CHANGED"
+---| "ACTION_PRICE_IS_VALID_CHANGED" -> isValid: boolean
+---| "ACTION_PRICE_CHANGED"
+---| "ACTION_STACK_SIZE_VALUE_CHANGED"
+---| "ACTION_MAX_NUM_STACKS"
+---| "ACTION_MAX_STACK_SIZE"
+---| "ACTION_ITEM_EDIT_CLICKED"
+---| "ACTION_POST_AUCTION"
+
 
 
 -- ============================================================================
@@ -278,6 +288,8 @@ end
 -- ============================================================================
 
 ---@param state ShoppingPostDialogPriceViewState
+---@param action ShoppingPostDialogPriceViewAction
+---@param ... params<ShoppingPostDialogPriceViewAction>
 function ShoppingPostDialogPriceView.__private:_ActionHandler(_, state, action, ...)
 	if action == "ACTION_DURATION_CHANGED" then
 		state.duration = state.durationToggle:GetValue()
